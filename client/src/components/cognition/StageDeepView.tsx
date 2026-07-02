@@ -10,7 +10,7 @@
  */
 
 import React from 'react';
-import type { AnalysisResponse, RagPipelineSourceCandidate, ScanEvent } from '@shared/types';
+import type { AnalysisResponse, RagPipelineSourceCandidate, ScanEvent } from '@aivis/shared-types';
 import type { ScanStage } from './ScanStageTimeline';
 
 type TimelineEvent = {
@@ -770,7 +770,9 @@ export default function StageDeepView({
       {stage === 'schema' && <SchemaPanel result={result} />}
       {(stage as string) === 'trust' && <TrustPanel result={result} />}
       {(stage as string) === 'competitor' && <CompetitorPanel result={result} />}
-      {(stage as string) === 'conflict' && <ConflictPanel result={result} graphConflicts={graphConflicts} />}
+      {(stage as string) === 'conflict' && (
+        <ConflictPanel result={result} graphConflicts={graphConflicts} />
+      )}
       {stage === 'score' && <ScorePanel result={result} />}
       {(stage as string) !== 'competitor' && result && (
         <>

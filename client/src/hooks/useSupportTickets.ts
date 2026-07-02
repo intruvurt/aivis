@@ -5,7 +5,7 @@ import { API_URL } from '../config';
 import type {
   SupportTicket,
   SupportTicketMessage,
-} from '@shared/types';
+} from '@aivis/shared-types';
 
 interface TicketWithMessages {
   ticket: SupportTicket;
@@ -175,10 +175,10 @@ export function useSupportTickets() {
 
         const nextPhase: MotionPhase =
           data.phase === 'requesting' ||
-          data.phase === 'receiving' ||
-          data.phase === 'resolving' ||
-          data.phase === 'complete' ||
-          data.phase === 'error'
+            data.phase === 'receiving' ||
+            data.phase === 'resolving' ||
+            data.phase === 'complete' ||
+            data.phase === 'error'
             ? data.phase
             : 'requesting';
 

@@ -1,14 +1,35 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Activity, AlertTriangle, Bell, CheckCircle2, ChevronDown, Clock,
-  ExternalLink, Eye, Globe, Loader2, Plus, RefreshCw, Settings,
-  Sparkles, TrendingUp, X, Zap, Building2, FileText, Users, Megaphone,
-  DollarSign, Code2, MessageSquare, Filter,
+  Activity,
+  AlertTriangle,
+  Bell,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  ExternalLink,
+  Eye,
+  Globe,
+  Loader2,
+  Plus,
+  RefreshCw,
+  Settings,
+  Sparkles,
+  TrendingUp,
+  X,
+  Zap,
+  Building2,
+  FileText,
+  Users,
+  Megaphone,
+  DollarSign,
+  Code2,
+  MessageSquare,
+  Filter,
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import { useAnalysisStore } from '../stores/analysisStore';
-import { meetsMinimumTier, uiTierFromCanonical } from '@shared/types';
+import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { API_URL } from '../config';
 import apiFetch from '../utils/api';
@@ -61,19 +82,47 @@ interface AlertRules {
 // ─── Signal config ────────────────────────────────────────────────────────────
 
 const SIGNAL_META: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
-  pricing:   { label: 'Pricing',       icon: <DollarSign className="h-3 w-3" />,    color: 'text-amber-400 bg-amber-400/10 border-amber-400/20' },
-  feature:   { label: 'Feature',       icon: <Code2 className="h-3 w-3" />,          color: 'text-blue-400 bg-blue-400/10 border-blue-400/20' },
-  messaging: { label: 'Messaging',     icon: <MessageSquare className="h-3 w-3" />,  color: 'text-purple-400 bg-purple-400/10 border-purple-400/20' },
-  company:   { label: 'Company Event', icon: <Building2 className="h-3 w-3" />,      color: 'text-rose-400 bg-rose-400/10 border-rose-400/20' },
-  content:   { label: 'Content',       icon: <FileText className="h-3 w-3" />,       color: 'text-slate-400 bg-slate-400/10 border-slate-400/20' },
-  hiring:    { label: 'Hiring',        icon: <Users className="h-3 w-3" />,          color: 'text-green-400 bg-green-400/10 border-green-400/20' },
-  social:    { label: 'Social',        icon: <Megaphone className="h-3 w-3" />,      color: 'text-cyan-400 bg-cyan-400/10 border-cyan-400/20' },
+  pricing: {
+    label: 'Pricing',
+    icon: <DollarSign className="h-3 w-3" />,
+    color: 'text-amber-400 bg-amber-400/10 border-amber-400/20',
+  },
+  feature: {
+    label: 'Feature',
+    icon: <Code2 className="h-3 w-3" />,
+    color: 'text-blue-400 bg-blue-400/10 border-blue-400/20',
+  },
+  messaging: {
+    label: 'Messaging',
+    icon: <MessageSquare className="h-3 w-3" />,
+    color: 'text-purple-400 bg-purple-400/10 border-purple-400/20',
+  },
+  company: {
+    label: 'Company Event',
+    icon: <Building2 className="h-3 w-3" />,
+    color: 'text-rose-400 bg-rose-400/10 border-rose-400/20',
+  },
+  content: {
+    label: 'Content',
+    icon: <FileText className="h-3 w-3" />,
+    color: 'text-slate-400 bg-slate-400/10 border-slate-400/20',
+  },
+  hiring: {
+    label: 'Hiring',
+    icon: <Users className="h-3 w-3" />,
+    color: 'text-green-400 bg-green-400/10 border-green-400/20',
+  },
+  social: {
+    label: 'Social',
+    icon: <Megaphone className="h-3 w-3" />,
+    color: 'text-cyan-400 bg-cyan-400/10 border-cyan-400/20',
+  },
 };
 
 const MATERIALITY_BADGE: Record<string, string> = {
-  high:   'text-red-400 bg-red-400/10 border border-red-400/20',
+  high: 'text-red-400 bg-red-400/10 border border-red-400/20',
   medium: 'text-amber-400 bg-amber-400/10 border border-amber-400/20',
-  low:    'text-slate-400 bg-slate-400/10 border border-slate-400/20',
+  low: 'text-slate-400 bg-slate-400/10 border border-slate-400/20',
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -89,9 +138,15 @@ function timeAgo(iso: string): string {
 }
 
 function SignalBadge({ type }: { type: string }) {
-  const meta = SIGNAL_META[type] ?? { label: type, icon: <Activity className="h-3 w-3" />, color: 'text-white/60 bg-white/5 border-white/10' };
+  const meta = SIGNAL_META[type] ?? {
+    label: type,
+    icon: <Activity className="h-3 w-3" />,
+    color: 'text-white/60 bg-white/5 border-white/10',
+  };
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide ${meta.color}`}>
+    <span
+      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide ${meta.color}`}
+    >
       {meta.icon}
       {meta.label}
     </span>
@@ -102,10 +157,32 @@ function SignalBadge({ type }: { type: string }) {
 
 function OverviewHeader({ stats, loading }: { stats: MonitorStats | null; loading: boolean }) {
   const statItems = [
-    { label: 'Tracked', value: stats?.tracked_count ?? 0, icon: <Globe className="h-4 w-4" />, sub: `${stats?.monitoring_active ?? 0} on autopilot` },
-    { label: 'Pending', value: stats?.pending_count ?? 0, icon: <Bell className="h-4 w-4" />, sub: 'unreviewed changes', highlight: (stats?.pending_count ?? 0) > 0 },
-    { label: 'High priority', value: stats?.high_priority_count ?? 0, icon: <AlertTriangle className="h-4 w-4" />, sub: 'need attention', highlight: (stats?.high_priority_count ?? 0) > 0 },
-    { label: 'Today', value: stats?.today_count ?? 0, icon: <Activity className="h-4 w-4" />, sub: 'new signals' },
+    {
+      label: 'Tracked',
+      value: stats?.tracked_count ?? 0,
+      icon: <Globe className="h-4 w-4" />,
+      sub: `${stats?.monitoring_active ?? 0} on autopilot`,
+    },
+    {
+      label: 'Pending',
+      value: stats?.pending_count ?? 0,
+      icon: <Bell className="h-4 w-4" />,
+      sub: 'unreviewed changes',
+      highlight: (stats?.pending_count ?? 0) > 0,
+    },
+    {
+      label: 'High priority',
+      value: stats?.high_priority_count ?? 0,
+      icon: <AlertTriangle className="h-4 w-4" />,
+      sub: 'need attention',
+      highlight: (stats?.high_priority_count ?? 0) > 0,
+    },
+    {
+      label: 'Today',
+      value: stats?.today_count ?? 0,
+      icon: <Activity className="h-4 w-4" />,
+      sub: 'new signals',
+    },
   ];
 
   return (
@@ -115,7 +192,9 @@ function OverviewHeader({ stats, loading }: { stats: MonitorStats | null; loadin
           key={item.label}
           className={`rounded-xl border p-4 ${item.highlight ? 'border-amber-400/20 bg-amber-400/5' : 'border-white/8 bg-white/4'}`}
         >
-          <div className={`flex items-center gap-2 text-xs uppercase tracking-wide ${item.highlight ? 'text-amber-400' : 'text-white/50'}`}>
+          <div
+            className={`flex items-center gap-2 text-xs uppercase tracking-wide ${item.highlight ? 'text-amber-400' : 'text-white/50'}`}
+          >
             {item.icon}
             {item.label}
           </div>
@@ -171,7 +250,7 @@ function ChangeFeed({
                 : 'border-white/8 text-white/40 hover:text-white/70'
             }`}
           >
-            {type === 'all' ? 'All signals' : SIGNAL_META[type]?.label ?? type}
+            {type === 'all' ? 'All signals' : (SIGNAL_META[type]?.label ?? type)}
           </button>
         ))}
       </div>
@@ -193,19 +272,28 @@ function ChangeFeed({
             >
               <div className="flex items-start gap-3 p-4">
                 {/* Materiality dot */}
-                <div className={`mt-1 h-2 w-2 shrink-0 rounded-full ${
-                  ev.materiality === 'high' ? 'bg-red-400' :
-                  ev.materiality === 'medium' ? 'bg-amber-400' : 'bg-slate-500'
-                }`} />
+                <div
+                  className={`mt-1 h-2 w-2 shrink-0 rounded-full ${
+                    ev.materiality === 'high'
+                      ? 'bg-red-400'
+                      : ev.materiality === 'medium'
+                        ? 'bg-amber-400'
+                        : 'bg-slate-500'
+                  }`}
+                />
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-medium text-white">{ev.nickname}</span>
                     <SignalBadge type={ev.signal_type} />
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${MATERIALITY_BADGE[ev.materiality]}`}>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${MATERIALITY_BADGE[ev.materiality]}`}
+                    >
                       {ev.materiality}
                     </span>
-                    <span className="ml-auto text-[11px] text-white/35">{timeAgo(ev.detected_at)}</span>
+                    <span className="ml-auto text-[11px] text-white/35">
+                      {timeAgo(ev.detected_at)}
+                    </span>
                   </div>
 
                   <p className="mt-1.5 text-sm text-white/75">{ev.summary}</p>
@@ -218,7 +306,8 @@ function ChangeFeed({
                       className="mt-1 inline-flex items-center gap-1 text-[11px] text-white/40 hover:text-white/70"
                     >
                       <ExternalLink className="h-3 w-3" />
-                      {ev.source_url.slice(0, 60)}{ev.source_url.length > 60 ? '…' : ''}
+                      {ev.source_url.slice(0, 60)}
+                      {ev.source_url.length > 60 ? '…' : ''}
                     </a>
                   )}
 
@@ -230,7 +319,9 @@ function ChangeFeed({
                     >
                       <Eye className="h-3 w-3" />
                       {expanded === ev.id ? 'Hide diff' : 'Show diff'}
-                      <ChevronDown className={`h-3 w-3 transition-transform ${expanded === ev.id ? 'rotate-180' : ''}`} />
+                      <ChevronDown
+                        className={`h-3 w-3 transition-transform ${expanded === ev.id ? 'rotate-180' : ''}`}
+                      />
                     </button>
                   )}
 
@@ -239,13 +330,17 @@ function ChangeFeed({
                       {ev.before_snapshot && (
                         <div>
                           <div className="mb-1 font-medium text-red-400/70">Before</div>
-                          <pre className="whitespace-pre-wrap text-white/50">{ev.before_snapshot.slice(0, 400)}</pre>
+                          <pre className="whitespace-pre-wrap text-white/50">
+                            {ev.before_snapshot.slice(0, 400)}
+                          </pre>
                         </div>
                       )}
                       {ev.after_snapshot && (
                         <div>
                           <div className="mb-1 font-medium text-green-400/70">After</div>
-                          <pre className="whitespace-pre-wrap text-white/60">{ev.after_snapshot.slice(0, 400)}</pre>
+                          <pre className="whitespace-pre-wrap text-white/60">
+                            {ev.after_snapshot.slice(0, 400)}
+                          </pre>
                         </div>
                       )}
                     </div>
@@ -259,7 +354,9 @@ function ChangeFeed({
                         style={{ width: `${Math.round(ev.confidence * 100)}%` }}
                       />
                     </div>
-                    <span className="text-[10px] text-white/35">{Math.round(ev.confidence * 100)}% confidence</span>
+                    <span className="text-[10px] text-white/35">
+                      {Math.round(ev.confidence * 100)}% confidence
+                    </span>
                   </div>
                 </div>
 
@@ -309,9 +406,9 @@ function AlertSettingsPanel({
 }) {
   const ALL_SIGNALS = Object.keys(SIGNAL_META);
   const validMats = [
-    { value: 'high',   label: 'High only',          desc: 'Pricing changes, funding rounds, major launches' },
-    { value: 'medium', label: 'Medium and above',    desc: 'Most meaningful competitive moves' },
-    { value: 'all',    label: 'All signals',         desc: 'Every detected change including minor edits' },
+    { value: 'high', label: 'High only', desc: 'Pricing changes, funding rounds, major launches' },
+    { value: 'medium', label: 'Medium and above', desc: 'Most meaningful competitive moves' },
+    { value: 'all', label: 'All signals', desc: 'Every detected change including minor edits' },
   ];
 
   return (
@@ -319,7 +416,9 @@ function AlertSettingsPanel({
       {/* Signal toggles */}
       <div>
         <h3 className="text-sm font-medium text-white">Signal types to watch</h3>
-        <p className="mt-0.5 text-xs text-white/45">Only these signal types will create alert events.</p>
+        <p className="mt-0.5 text-xs text-white/45">
+          Only these signal types will create alert events.
+        </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {ALL_SIGNALS.map((type) => {
             const active = rules.signal_types.includes(type);
@@ -348,7 +447,9 @@ function AlertSettingsPanel({
       {/* Materiality threshold */}
       <div>
         <h3 className="text-sm font-medium text-white">Alert threshold</h3>
-        <p className="mt-0.5 text-xs text-white/45">Minimum materiality level to generate an alert.</p>
+        <p className="mt-0.5 text-xs text-white/45">
+          Minimum materiality level to generate an alert.
+        </p>
         <div className="mt-3 space-y-2">
           {validMats.map((m) => (
             <label
@@ -389,7 +490,9 @@ function AlertSettingsPanel({
             />
             <div>
               <div className="text-sm text-white">Email notifications</div>
-              <div className="text-xs text-white/40">Sent to your account email for high-priority changes</div>
+              <div className="text-xs text-white/40">
+                Sent to your account email for high-priority changes
+              </div>
             </div>
           </label>
           <label className="flex cursor-pointer items-center gap-3">
@@ -419,7 +522,9 @@ function AlertSettingsPanel({
       {/* Quiet hours */}
       <div>
         <h3 className="text-sm font-medium text-white">Quiet hours</h3>
-        <p className="mt-0.5 text-xs text-white/45">Suppress notifications during these hours (24h clock, UTC).</p>
+        <p className="mt-0.5 text-xs text-white/45">
+          Suppress notifications during these hours (24h clock, UTC).
+        </p>
         <div className="mt-3 flex items-center gap-3">
           <input
             type="number"
@@ -427,7 +532,9 @@ function AlertSettingsPanel({
             max={23}
             placeholder="e.g. 22"
             value={rules.quiet_hours_start ?? ''}
-            onChange={(e) => onChange({ quiet_hours_start: e.target.value !== '' ? Number(e.target.value) : null })}
+            onChange={(e) =>
+              onChange({ quiet_hours_start: e.target.value !== '' ? Number(e.target.value) : null })
+            }
             className="w-24 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white focus:outline-none"
           />
           <span className="text-xs text-white/40">to</span>
@@ -437,7 +544,9 @@ function AlertSettingsPanel({
             max={23}
             placeholder="e.g. 7"
             value={rules.quiet_hours_end ?? ''}
-            onChange={(e) => onChange({ quiet_hours_end: e.target.value !== '' ? Number(e.target.value) : null })}
+            onChange={(e) =>
+              onChange({ quiet_hours_end: e.target.value !== '' ? Number(e.target.value) : null })
+            }
             className="w-24 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white focus:outline-none"
           />
         </div>
@@ -448,7 +557,11 @@ function AlertSettingsPanel({
         disabled={saving}
         className="flex items-center gap-2 rounded-lg bg-white/10 px-4 py-2 text-sm text-white transition-colors hover:bg-white/15 disabled:opacity-50"
       >
-        {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+        {saving ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+        ) : (
+          <CheckCircle2 className="h-3.5 w-3.5" />
+        )}
         Save alert rules
       </button>
     </div>
@@ -466,7 +579,8 @@ function normalizeUrlInput(raw: string): string {
   if (!value) return '';
   const candidate = /^https?:\/\//i.test(value) ? value : `https://${value}`;
   const parsed = new URL(candidate);
-  if (['localhost', '127.0.0.1', '0.0.0.0'].includes(parsed.hostname)) throw new Error('Invalid host');
+  if (['localhost', '127.0.0.1', '0.0.0.0'].includes(parsed.hostname))
+    throw new Error('Invalid host');
   return parsed.href;
 }
 
@@ -486,7 +600,8 @@ export default function CompetitorsPage() {
       buildWebPageSchema({
         path: '/competitors',
         name: 'Competitor Monitoring | AiVIS.biz',
-        description: 'Monitor competitor changes across pricing, features, messaging, and company events. Compare AI citation scores side by side.',
+        description:
+          'Monitor competitor changes across pricing, features, messaging, and company events. Compare AI citation scores side by side.',
       }),
     ],
   });
@@ -522,8 +637,15 @@ export default function CompetitorsPage() {
   useEffect(() => {
     if (!isAuthenticated) return;
     const stored = window.localStorage.getItem(COMPETITOR_TARGET_URL_KEY) || '';
-    if (stored) { setComparisonUrl(stored); setComparisonUrlInput(stored); return; }
-    if (latestResult?.url) { setComparisonUrl(latestResult.url); setComparisonUrlInput(latestResult.url); }
+    if (stored) {
+      setComparisonUrl(stored);
+      setComparisonUrlInput(stored);
+      return;
+    }
+    if (latestResult?.url) {
+      setComparisonUrl(latestResult.url);
+      setComparisonUrlInput(latestResult.url);
+    }
   }, [isAuthenticated, latestResult?.url]);
 
   const loadStats = useCallback(async () => {
@@ -532,7 +654,9 @@ export default function CompetitorsPage() {
     try {
       const r = await apiFetch(`${API_URL}/api/competitors/change-events/stats`);
       if (r.ok) setStats(await r.json());
-    } catch { /* non-fatal */ } finally {
+    } catch {
+      /* non-fatal */
+    } finally {
       setStatsLoading(false);
     }
   }, [token, hasAccess]);
@@ -545,10 +669,12 @@ export default function CompetitorsPage() {
       if (filterSignal !== 'all') qs.set('signal_type', filterSignal);
       const r = await apiFetch(`${API_URL}/api/competitors/change-events?${qs}`);
       if (r.ok) {
-        const data = await r.json() as { events: ChangeEvent[] };
+        const data = (await r.json()) as { events: ChangeEvent[] };
         setEvents(data.events ?? []);
       }
-    } catch { /* non-fatal */ } finally {
+    } catch {
+      /* non-fatal */
+    } finally {
       setEventsLoading(false);
     }
   }, [token, hasAccess, eventStatus, filterSignal]);
@@ -558,12 +684,20 @@ export default function CompetitorsPage() {
     try {
       const r = await apiFetch(`${API_URL}/api/competitors/alert-rules`);
       if (r.ok) setAlertRules(await r.json());
-    } catch { /* non-fatal */ }
+    } catch {
+      /* non-fatal */
+    }
   }, [token, hasAccess]);
 
-  useEffect(() => { void loadStats(); }, [loadStats]);
-  useEffect(() => { void loadEvents(); }, [loadEvents]);
-  useEffect(() => { void loadAlertRules(); }, [loadAlertRules]);
+  useEffect(() => {
+    void loadStats();
+  }, [loadStats]);
+  useEffect(() => {
+    void loadEvents();
+  }, [loadEvents]);
+  useEffect(() => {
+    void loadAlertRules();
+  }, [loadAlertRules]);
 
   async function handleReview(id: string, status: string) {
     try {
@@ -573,11 +707,12 @@ export default function CompetitorsPage() {
         body: JSON.stringify({ status }),
       });
       setEvents((prev) => prev.filter((e) => e.id !== id));
-      setStats((prev) => prev
-        ? { ...prev, pending_count: Math.max(0, prev.pending_count - 1) }
-        : prev
+      setStats((prev) =>
+        prev ? { ...prev, pending_count: Math.max(0, prev.pending_count - 1) } : prev
       );
-    } catch { /* non-fatal */ }
+    } catch {
+      /* non-fatal */
+    }
   }
 
   async function handleSaveAlerts() {
@@ -589,7 +724,9 @@ export default function CompetitorsPage() {
         body: JSON.stringify(alertRules),
       });
       if (r.ok) setAlertRules(await r.json());
-    } catch { /* non-fatal */ } finally {
+    } catch {
+      /* non-fatal */
+    } finally {
       setAlertSaving(false);
     }
   }
@@ -609,10 +746,15 @@ export default function CompetitorsPage() {
   }
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode; badge?: number }[] = [
-    { id: 'feed',        label: 'Change feed',  icon: <Activity className="h-3.5 w-3.5" />, badge: stats?.pending_count },
-    { id: 'competitors', label: 'Competitors',  icon: <Globe className="h-3.5 w-3.5" /> },
-    { id: 'compare',     label: 'Compare',      icon: <TrendingUp className="h-3.5 w-3.5" /> },
-    { id: 'alerts',      label: 'Alert rules',  icon: <Bell className="h-3.5 w-3.5" /> },
+    {
+      id: 'feed',
+      label: 'Change feed',
+      icon: <Activity className="h-3.5 w-3.5" />,
+      badge: stats?.pending_count,
+    },
+    { id: 'competitors', label: 'Competitors', icon: <Globe className="h-3.5 w-3.5" /> },
+    { id: 'compare', label: 'Compare', icon: <TrendingUp className="h-3.5 w-3.5" /> },
+    { id: 'alerts', label: 'Alert rules', icon: <Bell className="h-3.5 w-3.5" /> },
   ];
 
   return (
@@ -685,7 +827,9 @@ export default function CompetitorsPage() {
                         key={s}
                         onClick={() => setEventStatus(s)}
                         className={`rounded-md px-2.5 py-1 text-[11px] transition-colors ${
-                          eventStatus === s ? 'bg-white/10 text-white' : 'text-white/40 hover:text-white/70'
+                          eventStatus === s
+                            ? 'bg-white/10 text-white'
+                            : 'text-white/40 hover:text-white/70'
                         }`}
                       >
                         {s === 'pending' ? 'Needs review' : 'All'}
@@ -694,7 +838,10 @@ export default function CompetitorsPage() {
                   </div>
                 </div>
                 <button
-                  onClick={() => { void loadEvents(); void loadStats(); }}
+                  onClick={() => {
+                    void loadEvents();
+                    void loadStats();
+                  }}
                   className="flex items-center gap-1.5 rounded-lg border border-white/8 px-3 py-1.5 text-xs text-white/50 transition-colors hover:text-white/80"
                 >
                   <RefreshCw className="h-3 w-3" />
@@ -726,7 +873,9 @@ export default function CompetitorsPage() {
                     type="text"
                     value={comparisonUrlInput}
                     onChange={(e) => setComparisonUrlInput(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && comparisonUrlInput.trim() && applyComparisonUrl()}
+                    onKeyDown={(e) =>
+                      e.key === 'Enter' && comparisonUrlInput.trim() && applyComparisonUrl()
+                    }
                     placeholder="https://your-site.com"
                     className="flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:outline-none"
                   />
@@ -759,7 +908,10 @@ export default function CompetitorsPage() {
                 <CompetitorManager
                   token={token}
                   comparisonUrl={comparisonUrl}
-                  onCompetitorsChange={() => { setRefreshKey((k) => k + 1); void loadStats(); }}
+                  onCompetitorsChange={() => {
+                    setRefreshKey((k) => k + 1);
+                    void loadStats();
+                  }}
                   onScanComplete={(url) => {
                     setComparisonUrl(url);
                     setComparisonUrlInput(url);
@@ -770,7 +922,9 @@ export default function CompetitorsPage() {
               ) : (
                 <div className="rounded-xl border border-white/8 bg-charcoal p-8 text-center">
                   <Plus className="mx-auto h-8 w-8 text-white/20" />
-                  <p className="mt-3 text-sm text-white/50">Set your baseline URL above to start tracking competitors</p>
+                  <p className="mt-3 text-sm text-white/50">
+                    Set your baseline URL above to start tracking competitors
+                  </p>
                   <button
                     onClick={() => navigate('/app/analyze')}
                     className="mt-4 inline-flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2 text-sm text-white/70 hover:text-white"

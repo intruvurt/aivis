@@ -18,7 +18,7 @@ import type {
   SSFRRuleResult,
   SSFRFixpack,
   SSFRFixpackAsset,
-} from '@shared/types';
+} from '@aivis/shared-types';
 
 interface SSFRPanelProps {
   auditId: string;

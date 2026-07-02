@@ -1,5 +1,5 @@
 import React from 'react';
-import type { AIPlatformScores } from '@shared/types';
+import type { AIPlatformScores } from '@aivis/shared-types';
 import { AlertTriangle, Eye, EyeOff, MessageSquare } from 'lucide-react';
 
 interface AIAnswerRealityProps {
@@ -23,9 +23,24 @@ const PLATFORMS = [
  * < 40 = Not cited / Invisible
  */
 function visibilityLabel(score: number) {
-  if (score >= 70) return { text: 'Likely cited', tone: 'text-emerald-300', bg: 'bg-emerald-400/10 border-emerald-400/20' };
-  if (score >= 40) return { text: 'Occasionally mentioned', tone: 'text-amber-300', bg: 'bg-amber-400/10 border-amber-400/20' };
-  if (score >= 20) return { text: 'Rarely mentioned', tone: 'text-orange-300', bg: 'bg-orange-400/10 border-orange-400/20' };
+  if (score >= 70)
+    return {
+      text: 'Likely cited',
+      tone: 'text-emerald-300',
+      bg: 'bg-emerald-400/10 border-emerald-400/20',
+    };
+  if (score >= 40)
+    return {
+      text: 'Occasionally mentioned',
+      tone: 'text-amber-300',
+      bg: 'bg-amber-400/10 border-amber-400/20',
+    };
+  if (score >= 20)
+    return {
+      text: 'Rarely mentioned',
+      tone: 'text-orange-300',
+      bg: 'bg-orange-400/10 border-orange-400/20',
+    };
   return { text: 'Invisible', tone: 'text-rose-300', bg: 'bg-rose-400/10 border-rose-400/20' };
 }
 
@@ -38,7 +53,7 @@ const AIAnswerReality: React.FC<AIAnswerRealityProps> = ({
   const domain = url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
   const brand = brandEntities[0] || domain.split('.')[0];
   const keywords = topicalKeywords.slice(0, 3);
-  const invisibleCount = PLATFORMS.filter(p => scores[p.key] < 40).length;
+  const invisibleCount = PLATFORMS.filter((p) => scores[p.key] < 40).length;
   const avgScore = Math.round(PLATFORMS.reduce((s, p) => s + scores[p.key], 0) / PLATFORMS.length);
 
   // Generate realistic-looking queries from the brand + keywords
@@ -56,14 +71,15 @@ const AIAnswerReality: React.FC<AIAnswerRealityProps> = ({
           <EyeOff className="h-5 w-5 text-rose-400" />
         </div>
         <div>
-          <h2 className="text-lg font-semibold tracking-tight text-white">AI Answer Reality Check</h2>
+          <h2 className="text-lg font-semibold tracking-tight text-white">
+            AI Answer Reality Check
+          </h2>
           <p className="mt-1 text-sm text-white/55">
             {invisibleCount >= 3
               ? `Your site is invisible on ${invisibleCount} of 4 major answer engines. When people ask about "${keywords[0] || 'your category'}", AI systems are answering without you.`
               : invisibleCount >= 1
                 ? `AI answer engines are inconsistent, ${invisibleCount} platform${invisibleCount > 1 ? 's' : ''} can't see you clearly enough to cite.`
-                : 'Your site is generally visible to AI answer engines, but there is room to strengthen citation likelihood.'
-            }
+                : 'Your site is generally visible to AI answer engines, but there is room to strengthen citation likelihood.'}
           </p>
         </div>
       </div>
@@ -74,7 +90,11 @@ const AIAnswerReality: React.FC<AIAnswerRealityProps> = ({
           const score = scores[platform.key];
           const vis = visibilityLabel(score);
           return (
-            <div key={platform.key} className={`reveal card-lift rounded-2xl border ${vis.bg} p-3.5 text-center`} data-delay={i + 1}>
+            <div
+              key={platform.key}
+              className={`reveal card-lift rounded-2xl border ${vis.bg} p-3.5 text-center`}
+              data-delay={i + 1}
+            >
               <div className="text-lg mb-1">{platform.icon}</div>
               <div className="text-sm font-medium text-white/80">{platform.name}</div>
               <div className={`text-2xl font-semibold mt-1 ${vis.tone}`}>{score}</div>
@@ -89,7 +109,9 @@ const AIAnswerReality: React.FC<AIAnswerRealityProps> = ({
         <div className="rounded-2xl border border-white/10 bg-black/30 p-4 mb-4">
           <div className="flex items-center gap-2 mb-3">
             <MessageSquare className="h-4 w-4 text-white/40" />
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/35">What AI sees when people search</span>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/35">
+              What AI sees when people search
+            </span>
           </div>
           <div className="space-y-3">
             {sampleQueries.map((query, idx) => (
@@ -108,7 +130,9 @@ const AIAnswerReality: React.FC<AIAnswerRealityProps> = ({
                   ) : (
                     <>
                       <span className="text-white/40">AI may reference your category but </span>
-                      <span className="text-amber-300 font-medium">citation of {brand} is unreliable</span>
+                      <span className="text-amber-300 font-medium">
+                        citation of {brand} is unreliable
+                      </span>
                     </>
                   )}
                 </div>
@@ -132,8 +156,7 @@ const AIAnswerReality: React.FC<AIAnswerRealityProps> = ({
               ? `${invisibleCount} platform${invisibleCount > 1 ? 's' : ''} can't reliably cite you yet. The fixes below target the specific gaps holding back full AI visibility.`
               : avgScore >= 70
                 ? `Your visibility is strong across platforms. Optimization can improve consistency and push occasional mentions toward regular citation.`
-                : `Your AI visibility is growing. The fixes below can push you from occasional mentions to reliable citation across all platforms.`
-          }
+                : `Your AI visibility is growing. The fixes below can push you from occasional mentions to reliable citation across all platforms.`}
         </p>
       </div>
     </section>

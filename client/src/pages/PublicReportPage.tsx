@@ -10,7 +10,7 @@ import {
   Lock,
   ShieldCheck,
 } from 'lucide-react';
-import type { AnalysisResponse } from '@shared/types';
+import type { AnalysisResponse } from '@aivis/shared-types';
 
 import { API_URL } from '../config';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -462,10 +462,12 @@ export default function PublicReportPage() {
         value: (() => {
           const det = Number(
             (reportResult as { domain_intelligence?: { entity_clarity_score?: number } })
-              ?.domain_intelligence?.entity_clarity_score,
+              ?.domain_intelligence?.entity_clarity_score
           );
           if (Number.isFinite(det) && det > 0) return Math.max(0, Math.min(100, det));
-          return findGrade(/entity|identity|consistency|disambiguation/i) ?? Math.max(0, baseScore - 4);
+          return (
+            findGrade(/entity|identity|consistency|disambiguation/i) ?? Math.max(0, baseScore - 4)
+          );
         })(),
       },
       {
@@ -481,7 +483,8 @@ export default function PublicReportPage() {
       {
         label: 'Citation Consistency',
         value:
-          findGrade(/stability|consistency|interpretation|drift|citation/i) ?? Math.max(0, baseScore - 8),
+          findGrade(/stability|consistency|interpretation|drift|citation/i) ??
+          Math.max(0, baseScore - 8),
       },
       {
         label: 'Competitive Substitution Risk',
@@ -500,11 +503,17 @@ export default function PublicReportPage() {
   // Grounded, value-bearing findings derived from the page's ACTUAL scraped
   // evidence (deterministic, target-specific). Present on new audits.
   const groundedFindings = useMemo(() => {
-    const di = (reportResult as {
-      domain_intelligence?: {
-        grounded_findings?: Array<{ dimensionLabel?: string; status?: string; statement?: string }>;
-      };
-    })?.domain_intelligence;
+    const di = (
+      reportResult as {
+        domain_intelligence?: {
+          grounded_findings?: Array<{
+            dimensionLabel?: string;
+            status?: string;
+            statement?: string;
+          }>;
+        };
+      }
+    )?.domain_intelligence;
     return Array.isArray(di?.grounded_findings)
       ? di!.grounded_findings!.filter((f) => typeof f?.statement === 'string')
       : [];
@@ -518,8 +527,10 @@ export default function PublicReportPage() {
   // Real extracted page facts (surfaces the scraped numbers, word count, headings,
   // links, images, so the audit shows the data it actually measured).
   const pageFacts = useMemo(() => {
-    const ca = (reportResult as unknown as { content_analysis?: Record<string, unknown> })?.content_analysis;
-    const ts = (reportResult as unknown as { technical_signals?: Record<string, unknown> })?.technical_signals;
+    const ca = (reportResult as unknown as { content_analysis?: Record<string, unknown> })
+      ?.content_analysis;
+    const ts = (reportResult as unknown as { technical_signals?: Record<string, unknown> })
+      ?.technical_signals;
     if (!ca && !ts) return null;
     const h = (ca?.headings ?? {}) as { h1?: number; h2?: number; h3?: number };
     return {
@@ -648,7 +659,8 @@ export default function PublicReportPage() {
                 </span>
               </p>
               <p className="text-xs text-white/45">
-                This report summarizes an AiVIS audit for the listed URL. Scores are directional and evidence-based, not a guarantee of placement in any AI answer system.
+                This report summarizes an AiVIS audit for the listed URL. Scores are directional and
+                evidence-based, not a guarantee of placement in any AI answer system.
               </p>
             </div>
           ) : (
@@ -801,7 +813,9 @@ export default function PublicReportPage() {
 
             {/* ── PROMINENT SCORE HEADER (MOVED TO TOP) ── */}
             <div className="rounded-3xl border-2 border-emerald-500/40 bg-gradient-to-br from-emerald-500/15 to-emerald-600/10 p-8 mb-6">
-              <p className="text-xs uppercase tracking-widest text-emerald-200/70 mb-3">AI Citation Readiness Score</p>
+              <p className="text-xs uppercase tracking-widest text-emerald-200/70 mb-3">
+                AI Citation Readiness Score
+              </p>
               <div className="flex items-baseline gap-4 mb-4">
                 <span className="text-7xl font-bold text-white">{audit.visibility_score}</span>
                 <span className="text-2xl text-emerald-300/80">/100</span>
@@ -809,12 +823,16 @@ export default function PublicReportPage() {
               <p className="text-sm text-white/70">{audit.url}</p>
               {audit.result?.geekflare?.lighthouse && (
                 <div className="mt-4 pt-4 border-t border-emerald-400/20">
-                  <p className="text-xs uppercase tracking-wide text-emerald-200/70 mb-3">Lighthouse Metrics</p>
+                  <p className="text-xs uppercase tracking-wide text-emerald-200/70 mb-3">
+                    Lighthouse Metrics
+                  </p>
                   <div className="grid grid-cols-2 gap-3">
                     {audit.result.geekflare.lighthouse.performance !== undefined && (
                       <div className="rounded-lg bg-black/30 p-3">
                         <p className="text-xs text-white/50 uppercase tracking-wide">Performance</p>
-                        <p className={`text-2xl font-bold mt-1 ${(audit.result.geekflare.lighthouse.performance ?? 0) >= 70 ? 'text-emerald-400' : 'text-amber-400'}`}>
+                        <p
+                          className={`text-2xl font-bold mt-1 ${(audit.result.geekflare.lighthouse.performance ?? 0) >= 70 ? 'text-emerald-400' : 'text-amber-400'}`}
+                        >
                           {audit.result.geekflare.lighthouse.performance ?? '—'}
                         </p>
                       </div>
@@ -822,7 +840,9 @@ export default function PublicReportPage() {
                     {audit.result.geekflare.lighthouse.seo !== undefined && (
                       <div className="rounded-lg bg-black/30 p-3">
                         <p className="text-xs text-white/50 uppercase tracking-wide">SEO</p>
-                        <p className={`text-2xl font-bold mt-1 ${(audit.result.geekflare.lighthouse.seo ?? 0) >= 70 ? 'text-emerald-400' : 'text-amber-400'}`}>
+                        <p
+                          className={`text-2xl font-bold mt-1 ${(audit.result.geekflare.lighthouse.seo ?? 0) >= 70 ? 'text-emerald-400' : 'text-amber-400'}`}
+                        >
                           {audit.result.geekflare.lighthouse.seo ?? '—'}
                         </p>
                       </div>
@@ -866,7 +886,9 @@ export default function PublicReportPage() {
               {/* Real extracted page facts, the numbers the audit actually measured */}
               {pageFacts && (
                 <div className="rounded-xl border border-white/10 bg-black/20 p-4">
-                  <p className="mb-2 text-xs uppercase tracking-wide text-white/45">What we measured on this page</p>
+                  <p className="mb-2 text-xs uppercase tracking-wide text-white/45">
+                    What we measured on this page
+                  </p>
                   <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                     {[
                       { label: 'Words', value: pageFacts.wordCount.toLocaleString() },
@@ -880,16 +902,22 @@ export default function PublicReportPage() {
                         : []),
                       { label: 'HTTPS', value: pageFacts.https ? 'Yes' : 'No' },
                     ].map((f) => (
-                      <div key={f.label} className="rounded-lg border border-white/8 bg-black/20 px-2 py-2 text-center">
-                        <p className="text-[10px] uppercase tracking-wide text-white/40">{f.label}</p>
+                      <div
+                        key={f.label}
+                        className="rounded-lg border border-white/8 bg-black/20 px-2 py-2 text-center"
+                      >
+                        <p className="text-[10px] uppercase tracking-wide text-white/40">
+                          {f.label}
+                        </p>
                         <p className="mt-0.5 text-lg font-semibold text-white">{f.value}</p>
                       </div>
                     ))}
                   </div>
                   {pageFacts.wordCount === 0 && (
                     <p className="mt-2 text-xs text-amber-300/80">
-                      0 words extracted, this page likely renders its content with JavaScript that AI
-                      crawlers don't execute. Server-render or pre-render the page so AI can read it.
+                      0 words extracted, this page likely renders its content with JavaScript that
+                      AI crawlers don't execute. Server-render or pre-render the page so AI can read
+                      it.
                     </p>
                   )}
                 </div>
@@ -1305,14 +1333,25 @@ export default function PublicReportPage() {
                   </div>
                   <RecommendationList
                     recommendations={reportResult.recommendations.filter(
-                      (rec) => !showOnlyNonAivis || !String(rec?.title || '').toLowerCase().includes('aivis')
+                      (rec) =>
+                        !showOnlyNonAivis ||
+                        !String(rec?.title || '')
+                          .toLowerCase()
+                          .includes('aivis')
                     )}
                   />
-                  {showOnlyNonAivis && reportResult.recommendations.filter((rec) => !String(rec?.title || '').toLowerCase().includes('aivis')).length === 0 && (
-                    <p className="text-sm text-white/50 py-4 text-center">
-                      All recommendations are from the AiVIS audit methodology. No external tools detected.
-                    </p>
-                  )}
+                  {showOnlyNonAivis &&
+                    reportResult.recommendations.filter(
+                      (rec) =>
+                        !String(rec?.title || '')
+                          .toLowerCase()
+                          .includes('aivis')
+                    ).length === 0 && (
+                      <p className="text-sm text-white/50 py-4 text-center">
+                        All recommendations are from the AiVIS audit methodology. No external tools
+                        detected.
+                      </p>
+                    )}
                 </div>
               )}
 

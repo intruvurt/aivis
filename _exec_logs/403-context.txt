@@ -112,7 +112,7 @@ server/src\middleware\featureGate.ts:255:      return res.status(403).json({
 server/src\middleware\featureGate.ts-256-        error: `Your plan allows up to ${maxAllowed} ${limitKey === 'pagesPerScan' ? 'pages per scan' : 'competitor comparisons'}${user.isTrialing ? ' (trial)' : ''}`,
 server/src\middleware\featureGate.ts-257-        code: 'LIMIT_EXCEEDED',
 --
-server/src\middleware\featureGate.ts-310-    // Delegate to @shared/types TIER_HIERARCHY, canonical, all tiers covered
+server/src\middleware\featureGate.ts-310-    // Delegate to @aivis/shared-types TIER_HIERARCHY, canonical, all tiers covered
 server/src\middleware\featureGate.ts-311-    if (!meetsMinimumTier(userTier, requiredTier)) {
 server/src\middleware\featureGate.ts:312:      return res.status(403).json({
 server/src\middleware\featureGate.ts-313-        error: 'Feature not available for your plan',

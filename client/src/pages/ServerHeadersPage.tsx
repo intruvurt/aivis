@@ -22,7 +22,7 @@ import toast from 'react-hot-toast';
 import { usePageMeta } from '../hooks/usePageMeta';
 import FeatureInstruction from '../components/FeatureInstruction';
 import { checkServerHeaders } from '../api';
-import type { ServerHeadersCheckResult } from '@shared/types';
+import type { ServerHeadersCheckResult } from '@aivis/shared-types';
 import { useAnalysisStore } from '../stores/analysisStore';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
 import '../styles/animations.css';

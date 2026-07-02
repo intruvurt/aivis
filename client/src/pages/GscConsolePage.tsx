@@ -27,7 +27,7 @@ import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useAuthStore } from '../stores/authStore';
-import { meetsMinimumTier, type CanonicalTier } from '@shared/types';
+import { meetsMinimumTier, type CanonicalTier } from '@aivis/shared-types';
 import UpgradeWall from '../components/UpgradeWall';
 import FeatureInstruction from '../components/FeatureInstruction';
 import apiFetch from '../utils/api';

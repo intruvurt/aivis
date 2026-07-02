@@ -27,7 +27,12 @@ import {
 import { useAuthStore } from '../stores/authStore';
 import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
 import { API_URL } from '../config';
-import type { AnalysisResponse, PipelineScanStage, ScanEvent, TextSummary } from '@shared/types';
+import type {
+  AnalysisResponse,
+  PipelineScanStage,
+  ScanEvent,
+  TextSummary,
+} from '@aivis/shared-types';
 import apiFetch from '../utils/api';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { PLATFORM_NARRATIVE } from '../constants/platformNarrative';
@@ -325,22 +330,26 @@ const AUDIT_EXPECTATIONS: AuditExpectation[] = [
   {
     icon: AuditEngineIcon,
     label: 'CITE LEDGER Score',
-    detail: 'A 0–100 composite across 10 weighted AEO families — Schema, Entity, Authority, Content, Technical, and more.',
+    detail:
+      'A 0–100 composite across 10 weighted AEO families — Schema, Entity, Authority, Content, Technical, and more.',
   },
   {
     icon: AnswerDecompilerIcon,
     label: 'Blocker-level findings',
-    detail: 'Hard blockers cap your score and suppress AI citations. The audit surfaces exactly which ones apply and why.',
+    detail:
+      'Hard blockers cap your score and suppress AI citations. The audit surfaces exactly which ones apply and why.',
   },
   {
     icon: ScoreFixIcon,
     label: 'Prioritized fix roadmap',
-    detail: 'Each finding maps to a concrete AEO fix — content block, schema type, or technical change — ordered by score impact.',
+    detail:
+      'Each finding maps to a concrete AEO fix — content block, schema type, or technical change — ordered by score impact.',
   },
   {
     icon: AiVisibilityIcon,
     label: 'Pre-citation readiness',
-    detail: 'AEO (Answer Engine Optimization) readiness score calibrated against ChatGPT, Perplexity, Claude, and Google AI Overviews.',
+    detail:
+      'AEO (Answer Engine Optimization) readiness score calibrated against ChatGPT, Perplexity, Claude, and Google AI Overviews.',
   },
 ];
 
@@ -349,31 +358,36 @@ const QUICK_EXAMPLES = ['notion.so', 'openai.com', 'stripe.com', 'hubspot.com'];
 const TOOL_LAUNCHERS: ToolLauncher[] = [
   {
     title: 'Audit Reports',
-    description: 'Full CITE LEDGER evidence chain, score history, and BRAG-stamped findings per run.',
+    description:
+      'Full CITE LEDGER evidence chain, score history, and BRAG-stamped findings per run.',
     to: '/app/reports',
     icon: Workflow,
   },
   {
     title: 'Score Fix',
-    description: 'Prioritized AEO fix roadmap — each blocker mapped to the exact content, schema, or technical change needed.',
+    description:
+      'Prioritized AEO fix roadmap — each blocker mapped to the exact content, schema, or technical change needed.',
     to: '/app/score-fix',
     icon: Wand2,
   },
   {
     title: 'Reverse Engineer',
-    description: 'See how AI answer engines parse and reinterpret your page — surface meaning drift and extraction gaps.',
+    description:
+      'See how AI answer engines parse and reinterpret your page — surface meaning drift and extraction gaps.',
     to: '/app/reverse-engineer',
     icon: Info,
   },
   {
     title: 'Site Crawl',
-    description: 'AEO extractability scan across your full site — catch citation blockers that single-URL audits miss.',
+    description:
+      'AEO extractability scan across your full site — catch citation blockers that single-URL audits miss.',
     to: '/app/site-crawl',
     icon: Globe,
   },
   {
     title: 'AI Visibility Crawl',
-    description: 'Multi-page AEO readiness analysis with NIST AI RMF trust profiles, entity graph, and cross-page citation signals.',
+    description:
+      'Multi-page AEO readiness analysis with NIST AI RMF trust profiles, entity graph, and cross-page citation signals.',
     to: '/app/ai-site-crawl',
     icon: Globe,
   },
@@ -969,9 +983,13 @@ const AnalyzePage: React.FC = () => {
         changed = true;
         // Maintain incremental counters so useMemo full-array scans aren't needed.
         const t = event?.event?.type;
-        if (t === 'cite:add') { liveCitesRef.current += 1; countsChanged = true; }
-        else if (t === 'issue:add') { liveIssuesRef.current += 1; countsChanged = true; }
-        else if (t === 'score:update') {
+        if (t === 'cite:add') {
+          liveCitesRef.current += 1;
+          countsChanged = true;
+        } else if (t === 'issue:add') {
+          liveIssuesRef.current += 1;
+          countsChanged = true;
+        } else if (t === 'score:update') {
           const e = event.event as { layer?: string; value?: number };
           if (typeof e.value === 'number' && e.layer) {
             liveScoreByLayerRef.current[e.layer] = e.value;
@@ -982,7 +1000,9 @@ const AnalyzePage: React.FC = () => {
       if (countsChanged) {
         setLiveCounts({ cites: liveCitesRef.current, issues: liveIssuesRef.current });
         const vals = Object.values(liveScoreByLayerRef.current);
-        setLiveScore(vals.length > 0 ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null);
+        setLiveScore(
+          vals.length > 0 ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null
+        );
       }
 
       if (!changed) return prev;
@@ -1025,7 +1045,10 @@ const AnalyzePage: React.FC = () => {
         window.location.origin
       );
     } catch (urlErr) {
-      console.warn('[openTimelineStream] Could not construct SSE URL, skipping timeline stream:', urlErr);
+      console.warn(
+        '[openTimelineStream] Could not construct SSE URL, skipping timeline stream:',
+        urlErr
+      );
       return;
     }
     timelineUrl.searchParams.set('limit', '50');
@@ -1079,7 +1102,10 @@ const AnalyzePage: React.FC = () => {
     } catch (urlErr) {
       // API_URL is malformed (e.g. env var with embedded newline). Progress stream
       // is non-critical, skip it silently rather than surfacing a confusing error.
-      console.warn('[openProgressStream] Could not construct SSE URL, skipping progress stream:', urlErr);
+      console.warn(
+        '[openProgressStream] Could not construct SSE URL, skipping progress stream:',
+        urlErr
+      );
       return;
     }
     if (token) sseUrl.searchParams.set('authToken', token);
@@ -1440,8 +1466,11 @@ const AnalyzePage: React.FC = () => {
       setTimelineEvents([]);
       setActiveTimelineScanId(null);
       latestTimelineSeqRef.current = -1;
-      liveCitesRef.current = 0; liveIssuesRef.current = 0; liveScoreByLayerRef.current = {};
-      setLiveCounts({ cites: 0, issues: 0 }); setLiveScore(null);
+      liveCitesRef.current = 0;
+      liveIssuesRef.current = 0;
+      liveScoreByLayerRef.current = {};
+      setLiveCounts({ cites: 0, issues: 0 });
+      setLiveScore(null);
       setResultView('summary');
       sseAliveRef.current = false;
       const requestId = createRequestId();
@@ -1576,8 +1605,11 @@ const AnalyzePage: React.FC = () => {
       setShareMessage(undefined);
       setTimelineEvents([]);
       latestTimelineSeqRef.current = -1;
-      liveCitesRef.current = 0; liveIssuesRef.current = 0; liveScoreByLayerRef.current = {};
-      setLiveCounts({ cites: 0, issues: 0 }); setLiveScore(null);
+      liveCitesRef.current = 0;
+      liveIssuesRef.current = 0;
+      liveScoreByLayerRef.current = {};
+      setLiveCounts({ cites: 0, issues: 0 });
+      setLiveScore(null);
       setResultView('summary');
       sseAliveRef.current = false;
       const requestId = createRequestId();
@@ -1783,12 +1815,16 @@ const AnalyzePage: React.FC = () => {
               body: JSON.stringify({ auditId: data.audit_id, url: data.url }),
             });
             if (slRes.ok) {
-              const slPayload = await slRes.json() as { slug?: string; share_message?: string };
+              const slPayload = (await slRes.json()) as { slug?: string; share_message?: string };
               if (slPayload.slug) setShareSlug(slPayload.slug);
               if (slPayload.share_message) setShareMessage(slPayload.share_message);
             } else {
               let errBody = '';
-              try { errBody = await slRes.text(); } catch { /**/ }
+              try {
+                errBody = await slRes.text();
+              } catch {
+                /**/
+              }
               console.error('[share-link] POST failed', slRes.status, errBody);
             }
           } catch (slErr) {
@@ -1796,7 +1832,14 @@ const AnalyzePage: React.FC = () => {
           }
         })();
       } else {
-        console.warn('[share-link] skipped — isAuthenticated:', isAuthenticated, 'audit_id:', data.audit_id, 'url:', data.url);
+        console.warn(
+          '[share-link] skipped — isAuthenticated:',
+          isAuthenticated,
+          'audit_id:',
+          data.audit_id,
+          'url:',
+          data.url
+        );
       }
       try {
         window.localStorage.setItem('aivis.lastAnalyzedUrl', data.url || normalizedUrl);
@@ -1835,7 +1878,9 @@ const AnalyzePage: React.FC = () => {
             dedupeSessionKey: 'first_audit_lifetime',
           });
         }
-      } catch { /**/ }
+      } catch {
+        /**/
+      }
     } catch (err: any) {
       closeProgressStream();
       console.error('[AnalyzePage] Audit API call failed', err);
@@ -2115,7 +2160,9 @@ const AnalyzePage: React.FC = () => {
             onReset={handleResetToIdle}
             activeUrl={scannedUrl}
             progressArtifacts={progress.artifacts}
-            timelineScanId={(result as AnalysisResponse | null)?.timeline_scan_id || activeTimelineScanId}
+            timelineScanId={
+              (result as AnalysisResponse | null)?.timeline_scan_id || activeTimelineScanId
+            }
             timelineEvents={timelineEvents}
           />
         </SafePanel>
@@ -2125,23 +2172,24 @@ const AnalyzePage: React.FC = () => {
 
   // Floating pill shown when the audit is running in the background (minimized),
   // so the user can keep using the page and re-expand or see progress at a glance.
-  const backgroundAuditPill = loading && auditMinimized ? (
-    <button
-      type="button"
-      onClick={() => setAuditMinimized(false)}
-      className="fixed bottom-6 left-6 z-[110] flex items-center gap-3 rounded-full border border-[#22ff6e]/30 bg-[#0b0f0d]/95 px-4 py-2.5 text-left shadow-2xl backdrop-blur transition-colors hover:border-[#22ff6e]/50"
-      title="Audit running in the background, click to expand"
-    >
-      <span className="relative flex h-2.5 w-2.5">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#22ff6e]/60" />
-        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#22ff6e]" />
-      </span>
-      <span className="text-xs">
-        <span className="font-semibold text-white/90">Auditing… {animatedProgressPercent}%</span>
-        <span className="ml-2 text-white/40">tap to expand</span>
-      </span>
-    </button>
-  ) : null;
+  const backgroundAuditPill =
+    loading && auditMinimized ? (
+      <button
+        type="button"
+        onClick={() => setAuditMinimized(false)}
+        className="fixed bottom-6 left-6 z-[110] flex items-center gap-3 rounded-full border border-[#22ff6e]/30 bg-[#0b0f0d]/95 px-4 py-2.5 text-left shadow-2xl backdrop-blur transition-colors hover:border-[#22ff6e]/50"
+        title="Audit running in the background, click to expand"
+      >
+        <span className="relative flex h-2.5 w-2.5">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#22ff6e]/60" />
+          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#22ff6e]" />
+        </span>
+        <span className="text-xs">
+          <span className="font-semibold text-white/90">Auditing… {animatedProgressPercent}%</span>
+          <span className="ml-2 text-white/40">tap to expand</span>
+        </span>
+      </button>
+    ) : null;
 
   // ── No result → idle input view ─────────────────────────────────────────
   if (!hasResult) {
@@ -2638,7 +2686,8 @@ function _LegacyRender_UNUSED(props: {
             </div>
             <p className="mt-2 text-sm leading-7 text-[color:var(--text-muted)]">
               Enter any URL — your homepage, docs page, pricing, or a competitor. You will see your
-              AEO readiness score, exact citation blockers, and the highest-impact fixes to deploy first.
+              AEO readiness score, exact citation blockers, and the highest-impact fixes to deploy
+              first.
             </p>
 
             <div className="mt-5 space-y-4">
@@ -3014,12 +3063,7 @@ function _LegacyRender_UNUSED(props: {
               </div>
 
               {/* AEO context: tech/saas framing shown below tool launchers */}
-              <AeoContextPanel
-                variant="tech-saas"
-                collapsed
-                dismissible
-                className="mt-4"
-              />
+              <AeoContextPanel variant="tech-saas" collapsed dismissible className="mt-4" />
             </div>
           </div>
         </div>

@@ -7,7 +7,7 @@
  * Components are dumb renderers; this machine owns every transition.
  */
 
-import type { CiteEntry, EntityRef, CausalityGraph } from '@shared/types';
+import type { CiteEntry, EntityRef, CausalityGraph } from '@aivis/shared-types';
 
 // ── Stage ─────────────────────────────────────────────────────────────────────
 
@@ -75,8 +75,8 @@ export interface ScanResult {
   causality_graph?: CausalityGraph;
   /** Grounded layer, deterministic, target-specific narrative + findings + validation */
   grounded_summary?: string;
-  grounded_findings?: import('@shared/types').GroundedFinding[];
-  grounding_validation?: import('@shared/types').GroundingValidation;
+  grounded_findings?: import('@aivis/shared-types').GroundedFinding[];
+  grounding_validation?: import('@aivis/shared-types').GroundingValidation;
 }
 
 // ── Discovery (pre-scan assumption capture) ───────────────────────────────────

@@ -230,7 +230,7 @@ curl https://aivis.biz/crawlers.txt
 The BRAG (Build-Reference-Audit-Ground) evidence system is **explicitly protected**:
 
 - ❌ **NOT accessible:** Implementation code in `/server/src/` (BRAG internals)
-- ❌ **NOT accessible:** Type definitions in `/@shared/types` (BRAG schema)
+- ❌ **NOT accessible:** Type definitions in `/@aivis/shared-types` (BRAG schema)
 - ❌ **NOT accessible:** API response payloads containing BRAG data
 - ✅ **Accessible:** Blog post explaining BRAG methodology
 - ✅ **Accessible:** Methodology page with BRAG overview

@@ -1,4 +1,4 @@
-import type { AnalysisResponse } from '@shared/types';
+import type { AnalysisResponse } from '@aivis/shared-types';
 
 export function hasValidAnalysisResult(
   result: AnalysisResponse | null | undefined

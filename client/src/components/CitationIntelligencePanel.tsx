@@ -37,7 +37,7 @@ import {
 } from 'lucide-react';
 import { apiFetch } from '../utils/api';
 import { API_URL } from '../config';
-import { meetsMinimumTier } from '@shared/types';
+import { meetsMinimumTier } from '@aivis/shared-types';
 import { useAuthStore } from '../stores/authStore';
 import UpgradeWall from './UpgradeWall';
 import CitationEngineTrendChart from './CitationEngineTrendChart';

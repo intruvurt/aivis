@@ -1,7 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, Database, ExternalLink, FileText, Loader2, Network, ShieldCheck } from 'lucide-react';
-import type { AnalysisResponse } from '@shared/types';
+import {
+  AlertCircle,
+  ArrowLeft,
+  Database,
+  ExternalLink,
+  FileText,
+  Loader2,
+  Network,
+  ShieldCheck,
+} from 'lucide-react';
+import type { AnalysisResponse } from '@aivis/shared-types';
 
 import { API_URL } from '../config';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -64,7 +73,8 @@ export default function EntityNodePage() {
     if (!node) {
       return {
         title: 'Entity Audit Node',
-        description: 'Public AiVIS Cite Ledger entity node with evidence-backed AI visibility audit snapshots and CITE ledger hashes.',
+        description:
+          'Public AiVIS Cite Ledger entity node with evidence-backed AI visibility audit snapshots and CITE ledger hashes.',
         path,
         ogTitle: 'AiVIS Cite Ledger Entity Audit Node',
       };
@@ -166,7 +176,9 @@ export default function EntityNodePage() {
         setError(null);
 
         const path = `/api/public/entities/${encodeURIComponent(entitySlug)}`;
-        const candidates = [path, `${API_URL}${path}`].filter((value, index, arr) => arr.indexOf(value) === index);
+        const candidates = [path, `${API_URL}${path}`].filter(
+          (value, index, arr) => arr.indexOf(value) === index
+        );
         let lastError = 'Failed to load entity node';
 
         for (const endpoint of candidates) {
@@ -208,7 +220,10 @@ export default function EntityNodePage() {
   return (
     <div className="text-white">
       <nav className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2 flex items-center justify-between">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-white transition-colors">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-white transition-colors"
+        >
           <ArrowLeft className="w-4 h-4" />
           Back to AiVIS Cite Ledger
         </Link>
@@ -259,7 +274,9 @@ export default function EntityNodePage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 text-cyan-300 mb-1">
                     <Network className="w-5 h-5" />
-                    <p className="text-sm font-semibold uppercase tracking-wide">Public Entity Node</p>
+                    <p className="text-sm font-semibold uppercase tracking-wide">
+                      Public Entity Node
+                    </p>
                     <span className="ml-1 text-[10px] font-medium text-cyan-400/60 uppercase tracking-widest border border-cyan-400/20 rounded px-1.5 py-0.5">
                       Entity Resolution Pipeline
                     </span>
@@ -273,15 +290,22 @@ export default function EntityNodePage() {
               <div className="mt-4 grid gap-3 md:grid-cols-3">
                 <div className="rounded-xl border border-white/10 bg-white/5 p-4">
                   <p className="text-xs uppercase tracking-wide text-white/45">Visibility Score</p>
-                  <p className="text-3xl font-bold text-white mt-1">{node.latest_snapshot.visibility_score}</p>
+                  <p className="text-3xl font-bold text-white mt-1">
+                    {node.latest_snapshot.visibility_score}
+                  </p>
                 </div>
                 <div className="rounded-xl border border-white/10 bg-white/5 p-4">
                   <p className="text-xs uppercase tracking-wide text-white/45">Latest Snapshot</p>
-                  <p className="text-sm font-semibold text-white mt-2">{new Date(node.latest_snapshot.created_at).toLocaleString()}</p>
+                  <p className="text-sm font-semibold text-white mt-2">
+                    {new Date(node.latest_snapshot.created_at).toLocaleString()}
+                  </p>
                 </div>
                 <div className="rounded-xl border border-white/10 bg-white/5 p-4">
                   <p className="text-xs uppercase tracking-wide text-white/45">Public Endpoint</p>
-                  <a href={node.public_api_path} className="text-sm font-semibold text-cyan-200 hover:text-cyan-100 mt-2 inline-flex items-center gap-1">
+                  <a
+                    href={node.public_api_path}
+                    className="text-sm font-semibold text-cyan-200 hover:text-cyan-100 mt-2 inline-flex items-center gap-1"
+                  >
                     {node.public_api_path}
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
@@ -294,17 +318,27 @@ export default function EntityNodePage() {
                 <ShieldCheck className="w-5 h-5" />
                 <h2 className="text-lg font-semibold text-white">Audit Snapshot</h2>
               </div>
-              <p className="text-sm text-white/75 leading-7">{node.latest_snapshot.summary || node.latest_result?.summary || 'Latest public audit snapshot for this entity.'}</p>
+              <p className="text-sm text-white/75 leading-7">
+                {node.latest_snapshot.summary ||
+                  node.latest_result?.summary ||
+                  'Latest public audit snapshot for this entity.'}
+              </p>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
                 <div className="rounded-xl border border-white/10 bg-black/20 p-4">
                   <p className="text-xs uppercase tracking-wide text-white/45">Definition Anchor</p>
                   <p className="text-sm text-white/75 mt-2">
-                    {node.entity_name} is an AI visibility audit target measured by AiVIS Cite Ledger to see how answer engines interpret and cite the entity.
+                    {node.entity_name} is an AI visibility audit target measured by AiVIS Cite
+                    Ledger to see how answer engines interpret and cite the entity.
                   </p>
                 </div>
                 <div className="rounded-xl border border-white/10 bg-black/20 p-4">
-                  <p className="text-xs uppercase tracking-wide text-white/45">Latest Public Audit</p>
-                  <Link to={node.latest_snapshot.entity_audit_path} className="inline-flex items-center gap-2 text-cyan-200 hover:text-cyan-100 text-sm font-semibold mt-2">
+                  <p className="text-xs uppercase tracking-wide text-white/45">
+                    Latest Public Audit
+                  </p>
+                  <Link
+                    to={node.latest_snapshot.entity_audit_path}
+                    className="inline-flex items-center gap-2 text-cyan-200 hover:text-cyan-100 text-sm font-semibold mt-2"
+                  >
                     Open snapshot page
                     <FileText className="w-4 h-4" />
                   </Link>
@@ -318,13 +352,18 @@ export default function EntityNodePage() {
                 {node.key_signals.length > 0 ? (
                   <ul className="space-y-2 text-sm text-white/75">
                     {node.key_signals.map((signal) => (
-                      <li key={signal} className="rounded-xl border border-white/8 bg-white/[0.03] px-3 py-2">
+                      <li
+                        key={signal}
+                        className="rounded-xl border border-white/8 bg-white/[0.03] px-3 py-2"
+                      >
                         {signal}
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-white/55">No public evidence signals were available for this snapshot.</p>
+                  <p className="text-sm text-white/55">
+                    No public evidence signals were available for this snapshot.
+                  </p>
                 )}
               </div>
 
@@ -355,20 +394,35 @@ export default function EntityNodePage() {
               {node.evidence_layer.length > 0 ? (
                 <div className="space-y-3">
                   {node.evidence_layer.map((entry) => (
-                    <div key={entry.identifier} className="rounded-xl border border-white/8 bg-white/[0.03] p-4">
+                    <div
+                      key={entry.identifier}
+                      className="rounded-xl border border-white/8 bg-white/[0.03] p-4"
+                    >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-sm font-semibold text-white">{entry.identifier} · {entry.title}</p>
-                        <span className="text-[11px] uppercase tracking-wide text-white/45">{entry.severity}</span>
+                        <p className="text-sm font-semibold text-white">
+                          {entry.identifier} · {entry.title}
+                        </p>
+                        <span className="text-[11px] uppercase tracking-wide text-white/45">
+                          {entry.severity}
+                        </span>
                       </div>
                       <div className="mt-2 grid gap-2 md:grid-cols-2 text-xs text-white/65">
-                        <p>sha256: <span className="text-white/85">{shortHash(entry.content_hash)}</span></p>
-                        <p>chain: <span className="text-white/85">{shortHash(entry.chain_hash)}</span></p>
+                        <p>
+                          sha256:{' '}
+                          <span className="text-white/85">{shortHash(entry.content_hash)}</span>
+                        </p>
+                        <p>
+                          chain:{' '}
+                          <span className="text-white/85">{shortHash(entry.chain_hash)}</span>
+                        </p>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-white/55">No public ledger hashes were exposed for this entity yet.</p>
+                <p className="text-sm text-white/55">
+                  No public ledger hashes were exposed for this entity yet.
+                </p>
               )}
             </section>
 
@@ -376,16 +430,28 @@ export default function EntityNodePage() {
               <h2 className="text-lg font-semibold text-white mb-4">Audit History</h2>
               <div className="space-y-3">
                 {node.snapshots.map((snapshot) => (
-                  <div key={snapshot.share_slug} className="rounded-xl border border-white/8 bg-white/[0.03] p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                  <div
+                    key={snapshot.share_slug}
+                    className="rounded-xl border border-white/8 bg-white/[0.03] p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3"
+                  >
                     <div>
-                      <p className="text-sm font-semibold text-white">Score {snapshot.visibility_score} · {new Date(snapshot.created_at).toLocaleDateString()}</p>
+                      <p className="text-sm font-semibold text-white">
+                        Score {snapshot.visibility_score} ·{' '}
+                        {new Date(snapshot.created_at).toLocaleDateString()}
+                      </p>
                       <p className="text-xs text-white/55 mt-1">{snapshot.analysis_tier_display}</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <Link to={snapshot.entity_audit_path} className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/25 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-100 hover:bg-cyan-500/20">
+                      <Link
+                        to={snapshot.entity_audit_path}
+                        className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/25 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-100 hover:bg-cyan-500/20"
+                      >
                         Open node snapshot
                       </Link>
-                      <Link to={snapshot.share_path} className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-white/85 hover:bg-white/10">
+                      <Link
+                        to={snapshot.share_path}
+                        className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-white/85 hover:bg-white/10"
+                      >
                         Legacy share path
                       </Link>
                     </div>
@@ -399,4 +465,3 @@ export default function EntityNodePage() {
     </div>
   );
 }
-

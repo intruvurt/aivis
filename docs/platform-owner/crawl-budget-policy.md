@@ -66,7 +66,7 @@ Policy:
 
 ## Tier Baseline Policy
 
-Use canonical limits from `@shared/types` as source of truth for sampling limits.
+Use canonical limits from `@aivis/shared-types` as source of truth for sampling limits.
 
 Platform owner may apply temporary emergency caps during incidents but must emit an audit event for override usage.
 

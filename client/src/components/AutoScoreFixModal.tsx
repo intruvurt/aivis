@@ -11,7 +11,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useAuthStore } from '../stores/authStore';
 import { API_URL } from '../config';
 import { buildBearerHeader } from '../utils/authToken';
-import type { AnalysisResponse } from '@shared/types';
+import type { AnalysisResponse } from '@aivis/shared-types';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -378,7 +378,8 @@ export const AutoScoreFixModal: React.FC<Props> = ({ open, onClose, auditResult 
         window.location.href = payload.authorization_url;
       })
       .catch((error: unknown) => {
-        const message = error instanceof Error ? error.message : 'Failed to start GitHub connection';
+        const message =
+          error instanceof Error ? error.message : 'Failed to start GitHub connection';
         setTokenMsg({ ok: false, text: message });
       });
   }
@@ -1186,4 +1187,3 @@ export const AutoScoreFixModal: React.FC<Props> = ({ open, onClose, auditResult 
 };
 
 export default AutoScoreFixModal;
-

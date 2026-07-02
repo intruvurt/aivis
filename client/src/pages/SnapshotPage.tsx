@@ -9,7 +9,7 @@ import {
   XCircle,
   AlertTriangle,
 } from 'lucide-react';
-import type { AnalysisResponse } from '@shared/types';
+import type { AnalysisResponse } from '@aivis/shared-types';
 import ShareButtons from '../components/ShareButtons';
 
 function scoreColor(score: number) {

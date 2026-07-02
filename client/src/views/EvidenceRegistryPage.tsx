@@ -19,7 +19,7 @@ import AppPageFrame from '../components/AppPageFrame';
 import Spinner from '../components/Spinner';
 import apiFetch from '../utils/api';
 import { useEffectiveTheme } from '../stores/settingsStore';
-import type { EvidenceLedgerProjection } from '@shared/types';
+import type { EvidenceLedgerProjection } from '@aivis/shared-types';
 
 interface AuditRow {
   id?: string;

@@ -36,7 +36,7 @@ import {
   Loader2,
   Fingerprint,
 } from 'lucide-react';
-import { meetsMinimumTier } from '@shared/types';
+import { meetsMinimumTier } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta';
 import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
 import UpgradeWall from '../components/UpgradeWall';
@@ -527,13 +527,18 @@ export default function CitationsPage() {
                       stroke="#00E6C3"
                       strokeWidth="16"
                       strokeDasharray="327"
-                      strokeDashoffset={327 * (1 - Math.max(0, Math.min(100, latestResult.visibility_score ?? 0)) / 100)}
+                      strokeDashoffset={
+                        327 *
+                        (1 - Math.max(0, Math.min(100, latestResult.visibility_score ?? 0)) / 100)
+                      }
                       strokeLinecap="round"
                       transform="rotate(-90 60 60)"
                     />
                   </svg>
                   <div className="absolute text-center">
-                    <div className="text-4xl font-bold text-teal-300">{latestResult.visibility_score ?? '--'}</div>
+                    <div className="text-4xl font-bold text-teal-300">
+                      {latestResult.visibility_score ?? '--'}
+                    </div>
                     <div className="text-xs text-slate-400">/100</div>
                   </div>
                 </div>
@@ -541,7 +546,8 @@ export default function CitationsPage() {
                   <p className="text-sm text-white/70 mb-1">Latest audit for</p>
                   <p className="text-sm font-medium text-white/90 truncate">{latestResult.url}</p>
                   <p className="mt-3 text-xs text-slate-400">
-                    Score shown is from your most recent audit. Run the Citation Engine below for a live test and per-platform evidence.
+                    Score shown is from your most recent audit. Run the Citation Engine below for a
+                    live test and per-platform evidence.
                   </p>
                   <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                     <Link
@@ -566,7 +572,8 @@ export default function CitationsPage() {
                 <Globe className="h-10 w-10 text-white/25 mx-auto mb-3" />
                 <h3 className="text-base font-semibold text-white">No audit data yet</h3>
                 <p className="mt-2 max-w-sm mx-auto text-sm text-white/50">
-                  Run your first audit to see your citation readiness score, dimension breakdown, and evidence here.
+                  Run your first audit to see your citation readiness score, dimension breakdown,
+                  and evidence here.
                 </p>
                 <Link
                   to="/app/scan"

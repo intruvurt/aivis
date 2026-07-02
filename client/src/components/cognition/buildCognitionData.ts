@@ -11,7 +11,7 @@
  *  - Cap counts to keep the graph readable (max ~35 nodes).
  */
 
-import type { AnalysisResponse } from '@shared/types';
+import type { AnalysisResponse } from '@aivis/shared-types';
 import type {
     CognitionNode,
     CognitionEdge,

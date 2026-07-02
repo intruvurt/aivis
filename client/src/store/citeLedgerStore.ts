@@ -8,7 +8,7 @@
  */
 
 import { create } from 'zustand';
-import type { CiteEntry, CiteSourceType } from '@shared/types';
+import type { CiteEntry, CiteSourceType } from '@aivis/shared-types';
 
 /**
  * UI State Shape - Everything keys off cites

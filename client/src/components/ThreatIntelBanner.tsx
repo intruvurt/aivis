@@ -1,5 +1,5 @@
 // client/src/components/ThreatIntelBanner.tsx
-import React, { useState } from "react";
+import React, { useState } from 'react';
 import {
   Shield,
   ShieldAlert,
@@ -10,8 +10,8 @@ import {
   AlertTriangle,
   ExternalLink,
   Info,
-} from "lucide-react";
-import type { UrlRiskAssessment } from "@shared/types";
+} from 'lucide-react';
+import type { UrlRiskAssessment } from '@aivis/shared-types';
 
 interface ThreatIntelBannerProps {
   data: UrlRiskAssessment;
@@ -30,35 +30,35 @@ const RISK_CONFIG: Record<
 > = {
   low: {
     icon: ShieldCheck,
-    color: "text-green-400",
-    bg: "bg-green-500/8",
-    border: "border-green-500/20",
-    label: "Low Risk",
-    description: "No known threats detected. Standard security posture.",
+    color: 'text-green-400',
+    bg: 'bg-green-500/8',
+    border: 'border-green-500/20',
+    label: 'Low Risk',
+    description: 'No known threats detected. Standard security posture.',
   },
   medium: {
     icon: Shield,
-    color: "text-yellow-400",
-    bg: "bg-yellow-500/8",
-    border: "border-yellow-500/20",
-    label: "Medium Risk",
-    description: "Some heuristic flags detected. Review recommended.",
+    color: 'text-yellow-400',
+    bg: 'bg-yellow-500/8',
+    border: 'border-yellow-500/20',
+    label: 'Medium Risk',
+    description: 'Some heuristic flags detected. Review recommended.',
   },
   high: {
     icon: ShieldAlert,
-    color: "text-orange-400",
-    bg: "bg-orange-500/8",
-    border: "border-orange-500/20",
-    label: "High Risk",
-    description: "Threat indicators found. Exercise caution.",
+    color: 'text-orange-400',
+    bg: 'bg-orange-500/8',
+    border: 'border-orange-500/20',
+    label: 'High Risk',
+    description: 'Threat indicators found. Exercise caution.',
   },
   critical: {
     icon: ShieldX,
-    color: "text-red-400",
-    bg: "bg-red-500/8",
-    border: "border-red-500/20",
-    label: "Critical Risk",
-    description: "Active threats detected across multiple providers.",
+    color: 'text-red-400',
+    bg: 'bg-red-500/8',
+    border: 'border-red-500/20',
+    label: 'Critical Risk',
+    description: 'Active threats detected across multiple providers.',
   },
 };
 
@@ -82,9 +82,7 @@ const ThreatIntelBanner: React.FC<ThreatIntelBannerProps> = ({ data }) => {
         </div>
         <div className="flex-1 text-left">
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-semibold text-white">
-              Threat Intelligence
-            </h3>
+            <h3 className="text-sm font-semibold text-white">Threat Intelligence</h3>
             <span
               className={`text-xs font-semibold px-2 py-0.5 rounded-full ${config.bg} ${config.color} border ${config.border}`}
             >
@@ -92,8 +90,8 @@ const ThreatIntelBanner: React.FC<ThreatIntelBannerProps> = ({ data }) => {
             </span>
           </div>
           <p className="text-xs text-white/50 mt-0.5">
-            {data.hostname} &bull; Score: {data.risk_score}/100 &bull;{" "}
-            {data.flags.length} flag{data.flags.length !== 1 ? "s" : ""}
+            {data.hostname} &bull; Score: {data.risk_score}/100 &bull; {data.flags.length} flag
+            {data.flags.length !== 1 ? 's' : ''}
           </p>
         </div>
         {expanded ? (
@@ -108,9 +106,7 @@ const ThreatIntelBanner: React.FC<ThreatIntelBannerProps> = ({ data }) => {
           {/* Description */}
           <div className="flex items-start gap-2 bg-charcoal rounded-lg p-3 border border-white/10">
             <Info className="w-4 h-4 flex-shrink-0 mt-0.5 text-white/60" />
-            <p className="text-sm text-white/70 leading-relaxed">
-              {config.description}
-            </p>
+            <p className="text-sm text-white/70 leading-relaxed">{config.description}</p>
           </div>
 
           {/* Flags */}
@@ -122,10 +118,7 @@ const ThreatIntelBanner: React.FC<ThreatIntelBannerProps> = ({ data }) => {
               </h4>
               <ul className="space-y-1.5">
                 {data.flags.map((flag, i) => (
-                  <li
-                    key={i}
-                    className="text-sm text-white/75 flex items-start gap-2"
-                  >
+                  <li key={i} className="text-sm text-white/75 flex items-start gap-2">
                     <span className="mt-0.5 flex-shrink-0 text-white/40">•</span>
                     {flag}
                   </li>
@@ -201,7 +194,8 @@ const ThreatIntelBanner: React.FC<ThreatIntelBannerProps> = ({ data }) => {
                   <div className="space-y-1">
                     {providers.google_safe_browsing.matches.map((m, i) => (
                       <p key={i} className="text-xs text-white/60">
-                        {m.threatType}{m.platformType ? ` (${m.platformType})` : ""}
+                        {m.threatType}
+                        {m.platformType ? ` (${m.platformType})` : ''}
                       </p>
                     ))}
                   </div>
@@ -223,8 +217,8 @@ const ThreatIntelBanner: React.FC<ThreatIntelBannerProps> = ({ data }) => {
           <div className="flex items-start gap-2 text-[11px] text-white/40">
             <ExternalLink className="w-3 h-3 flex-shrink-0 mt-0.5" />
             <span>
-              Threat intel checks are advisory and should be paired with endpoint/network
-              security tooling. Sources: abuse.ch URLhaus, Google Safe Browsing API v4.
+              Threat intel checks are advisory and should be paired with endpoint/network security
+              tooling. Sources: abuse.ch URLhaus, Google Safe Browsing API v4.
             </span>
           </div>
         </div>

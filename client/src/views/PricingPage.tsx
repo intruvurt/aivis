@@ -30,7 +30,7 @@ import {
   buildOrganizationSchema,
   buildWebPageSchema,
 } from '../lib/seoSchema';
-import { PRICING, TIER_LIMITS, type CanonicalTier } from '@shared/types';
+import { PRICING, TIER_LIMITS, type CanonicalTier } from '@aivis/shared-types';
 import { getClientTierLimits } from '../lib/clientTierLimits';
 import {
   CITE_LEDGER_SCORING_MANIFEST,

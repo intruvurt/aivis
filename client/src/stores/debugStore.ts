@@ -17,7 +17,7 @@
  */
 
 import { create } from 'zustand';
-import type { ScanEvent } from '@shared/types';
+import type { ScanEvent } from '@aivis/shared-types';
 
 // ── Debug graph primitives ────────────────────────────────────────────────────
 

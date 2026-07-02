@@ -12,7 +12,10 @@ import {
   TriangleAlert,
   Wand2,
 } from 'lucide-react';
-import type { CompetitorComparison as ComparisonType, CompetitorFixPayload } from '@shared/types';
+import type {
+  CompetitorComparison as ComparisonType,
+  CompetitorFixPayload,
+} from '@aivis/shared-types';
 import Spinner from './Spinner';
 import { API_URL } from '../config';
 import apiFetch from '../utils/api';
@@ -152,18 +155,18 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
   const topCompetitors = useMemo(() => insights?.top_competitors?.slice(0, 3) ?? [], [insights]);
   const missingList = useMemo(
     () => [...(insights?.gaps?.missing ?? []), ...(insights?.gaps?.weak ?? [])],
-    [insights],
+    [insights]
   );
   const quoteableFormula = useMemo(
     () =>
       insights && topCompetitors[0]
         ? buildAnswerFormula(yourUrl, topCompetitors[0], missingList, insights.ai_behavior.fix)
         : '',
-    [yourUrl, topCompetitors, missingList, insights],
+    [yourUrl, topCompetitors, missingList, insights]
   );
   const schemaBlueprint = useMemo(
     () => (comparison && fixes ? buildSchemaBlueprint(comparison, fixes) : null),
-    [comparison, fixes],
+    [comparison, fixes]
   );
 
   useEffect(() => {
@@ -380,7 +383,9 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
       </section>
 
       <section className="rounded-2xl border border-white/10 bg-charcoal/90 p-5 sm:p-6">
-        <p className="text-[10px] uppercase tracking-[0.2em] text-white/45">Out-cite this competitor in four moves</p>
+        <p className="text-[10px] uppercase tracking-[0.2em] text-white/45">
+          Out-cite this competitor in four moves
+        </p>
         <div className="mt-3 grid gap-3 md:grid-cols-4">
           {[
             'Set the baseline URL and keep the comparison target stable.',

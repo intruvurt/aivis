@@ -7,7 +7,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { apiFetch } from '../utils/api';
 import { API_URL } from '../config';
-import type { ConsistencyMatrixCell } from '@shared/types';
+import type { ConsistencyMatrixCell } from '@aivis/shared-types';
 
 interface Props {
   url: string;

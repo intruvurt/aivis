@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import apiFetch from '../utils/api';
 import { useAuthStore } from '../stores/authStore';
-import { meetsMinimumTier, uiTierFromCanonical } from '@shared/types';
+import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
 import UpgradeWall from '../components/UpgradeWall';
 import type {
   DatasetVertical,
@@ -28,7 +28,7 @@ import type {
   DatasetEntryOrigin,
   DatasetVerticalSummary,
   DatasetAuditProof,
-} from '@shared/types';
+} from '@aivis/shared-types';
 import toast from 'react-hot-toast';
 
 /* ── Constants ─────────────────────────────────────────────────────────── */

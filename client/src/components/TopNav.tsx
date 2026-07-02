@@ -35,7 +35,7 @@ import { useAuthStore } from '../stores/authStore';
 import { useWorkspaceStore } from '../stores/workspaceStore';
 import useFeatureStatus from '../hooks/useFeatureStatus';
 import useNotifications, { getNotificationDestination } from '../hooks/useNotifications';
-import { meetsMinimumTier, uiTierFromCanonical } from '@shared/types';
+import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
 import { getClientTierLimits } from '../lib/clientTierLimits';
 import WhatsNewPanel from './WhatsNewPanel';
 import LanguageSwitcher from './LanguageSwitcher';
@@ -289,21 +289,69 @@ const DOCS_GROUPS: DocsGroup[] = [
   {
     heading: 'Learn',
     links: [
-      { to: '/methodology', label: 'Methodology', labelKey: 'nav.methodology', icon: FlaskConical, color: 'text-[#ffd27a]' },
+      {
+        to: '/methodology',
+        label: 'Methodology',
+        labelKey: 'nav.methodology',
+        icon: FlaskConical,
+        color: 'text-[#ffd27a]',
+      },
       { to: '/determinism', label: 'Determinism', icon: ShieldCheck, color: 'text-amber-300' },
-      { to: '/api-docs', label: 'API Docs', labelKey: 'navItems.apiDocs', icon: Cpu, color: 'text-[#ffb830]' },
-      { to: '/guide', label: 'Guide', labelKey: 'nav.guide', icon: BookOpen, color: 'text-[#c8ffd8]' },
-      { to: '/blog', label: 'Blog', labelKey: 'sidebar.blog', icon: FileText, color: 'text-[#22ff6e]' },
+      {
+        to: '/api-docs',
+        label: 'API Docs',
+        labelKey: 'navItems.apiDocs',
+        icon: Cpu,
+        color: 'text-[#ffb830]',
+      },
+      {
+        to: '/guide',
+        label: 'Guide',
+        labelKey: 'nav.guide',
+        icon: BookOpen,
+        color: 'text-[#c8ffd8]',
+      },
+      {
+        to: '/blog',
+        label: 'Blog',
+        labelKey: 'sidebar.blog',
+        icon: FileText,
+        color: 'text-[#22ff6e]',
+      },
     ],
   },
   {
     heading: 'Resources',
     links: [
-      { to: '/help', label: 'Help Center', labelKey: 'navItems.helpCenter', icon: HelpCircle, color: 'text-emerald-300' },
-      { to: '/changelog', label: 'Changelog', labelKey: 'navItems.changelog', icon: FileText, color: 'text-white/70' },
-      { to: '/compliance', label: 'Compliance', labelKey: 'navItems.complianceSecurity', icon: Shield, color: 'text-rose-300' },
+      {
+        to: '/help',
+        label: 'Help Center',
+        labelKey: 'navItems.helpCenter',
+        icon: HelpCircle,
+        color: 'text-emerald-300',
+      },
+      {
+        to: '/changelog',
+        label: 'Changelog',
+        labelKey: 'navItems.changelog',
+        icon: FileText,
+        color: 'text-white/70',
+      },
+      {
+        to: '/compliance',
+        label: 'Compliance',
+        labelKey: 'navItems.complianceSecurity',
+        icon: Shield,
+        color: 'text-rose-300',
+      },
       { to: '/trust', label: 'Brand Integrity', icon: BadgeCheck, color: 'text-cyan-300' },
-      { to: '/compare', label: 'Compare', labelKey: 'navItems.compare', icon: BarChart3, color: 'text-indigo-300' },
+      {
+        to: '/compare',
+        label: 'Compare',
+        labelKey: 'navItems.compare',
+        icon: BarChart3,
+        color: 'text-indigo-300',
+      },
     ],
   },
 ];
@@ -891,7 +939,9 @@ export default function TopNav() {
                               to={link.to}
                               className={`group flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${isActive ? navActiveClass : 'text-white/75 hover:text-white hover:bg-charcoal-light'}`}
                             >
-                              <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-white' : link.color}`} />
+                              <Icon
+                                className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-white' : link.color}`}
+                              />
                               {link.label}
                             </Link>
                           );

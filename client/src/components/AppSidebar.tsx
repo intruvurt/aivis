@@ -39,7 +39,7 @@ import {
 import { useAuthStore } from '../stores/authStore';
 import { useWorkspaceStore } from '../stores/workspaceStore';
 import { getDisplayAvatarUrl, getDisplayName, getIdentityInitials } from '../utils/userIdentity';
-import { meetsMinimumTier, type CanonicalTier, uiTierFromCanonical } from '@shared/types';
+import { meetsMinimumTier, type CanonicalTier, uiTierFromCanonical } from '@aivis/shared-types';
 import { APP_NAV_GROUPS, formatTierGateLabel, type NavItem } from '../config/routeIntelligence';
 const LOGO_URL = '/aivis-logo.png';
 

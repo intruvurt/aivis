@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { AlertCircle, Check, TrendingUp, Zap, Eye, Brain, Shield } from 'lucide-react';
-import type { NistRmfProfile } from '@shared/types';
+import type { NistRmfProfile } from '@aivis/shared-types';
 
 interface NistRmfProfileCardProps {
   profile: NistRmfProfile | null | undefined;

@@ -23,7 +23,7 @@
  *   - Safe for multiple parallel scans
  */
 
-import type { CiteEntry, EntityRef } from '@shared/types';
+import type { CiteEntry, EntityRef } from '@aivis/shared-types';
 import type { Action, ScanResult, ScanStage, LayerScores } from '../machines/scanMachine';
 import type React from 'react';
 

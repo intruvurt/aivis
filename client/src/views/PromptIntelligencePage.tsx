@@ -19,7 +19,7 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react';
-import { meetsMinimumTier } from '@shared/types';
+import { meetsMinimumTier } from '@aivis/shared-types';
 import { useAuthStore } from '../stores/authStore';
 import { useEffectiveTheme } from '../stores/settingsStore';
 import { useAnalysisStore } from '../stores/analysisStore';
@@ -28,7 +28,10 @@ import UpgradeWall from '../components/UpgradeWall';
 import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
 import PromptIntelCompactMonitor from '../components/PromptIntelCompactMonitor';
 import PageQASection from '../components/PageQASection';
-import MetricsBreakdown, { adaptAnalysisToCategories, MetricsBreakdownSkeleton } from '../components/MetricsBreakdown';
+import MetricsBreakdown, {
+  adaptAnalysisToCategories,
+  MetricsBreakdownSkeleton,
+} from '../components/MetricsBreakdown';
 import AeoContextPanel from '../components/AeoContextPanel';
 import { normalizePublicUrlInput } from '../utils/targetKey';
 import apiFetch from '../utils/api';
@@ -63,7 +66,11 @@ interface PromptAnswerPack {
   context_boundaries: { use_when: string[]; avoid_when: string[]; related: string[] };
   title: string;
   definition_block: string;
-  how_ai_citation_works_table: Array<{ metric: string; traditional_seo: string; ai_visibility: string }>;
+  how_ai_citation_works_table: Array<{
+    metric: string;
+    traditional_seo: string;
+    ai_visibility: string;
+  }>;
   optimization_steps: string[];
   why_this_structure_succeeds: string[];
   faq: Array<{ question: string; answer: string }>;
@@ -88,7 +95,11 @@ interface PromptIntelligenceReport {
     schema_targets: string[];
     evidence_requirements: string[];
   };
-  action_graph: Array<{ action: string; owner: 'content' | 'schema' | 'technical'; impact: 'high' | 'medium' | 'low' }>;
+  action_graph: Array<{
+    action: string;
+    owner: 'content' | 'schema' | 'technical';
+    impact: 'high' | 'medium' | 'low';
+  }>;
   confidence: number;
 }
 
@@ -123,35 +134,51 @@ type EvidenceOrigin = 'ai' | 'deterministic';
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const INTENT_COLORS: Record<string, { bg: string; text: string; border: string }> = {
-  recommendation:      { bg: 'bg-violet-500/10', text: 'text-violet-300',  border: 'border-violet-500/30'  },
-  comparison:          { bg: 'bg-blue-500/10',   text: 'text-blue-300',    border: 'border-blue-500/30'    },
-  buyer_intent:        { bg: 'bg-emerald-500/10',text: 'text-emerald-300', border: 'border-emerald-500/30' },
-  category_leadership: { bg: 'bg-amber-500/10',  text: 'text-amber-300',   border: 'border-amber-500/30'   },
-  authority:           { bg: 'bg-orange-500/10', text: 'text-orange-300',  border: 'border-orange-500/30'  },
-  definition:          { bg: 'bg-sky-500/10',    text: 'text-sky-300',     border: 'border-sky-500/30'     },
-  competitor:          { bg: 'bg-rose-500/10',   text: 'text-rose-300',    border: 'border-rose-500/30'    },
-  research:            { bg: 'bg-teal-500/10',   text: 'text-teal-300',    border: 'border-teal-500/30'    },
-  product:             { bg: 'bg-indigo-500/10', text: 'text-indigo-300',  border: 'border-indigo-500/30'  },
-  local:               { bg: 'bg-lime-500/10',   text: 'text-lime-300',    border: 'border-lime-500/30'    },
-  calibration:         { bg: 'bg-slate-500/10',  text: 'text-slate-300',   border: 'border-slate-500/30'   },
+  recommendation: {
+    bg: 'bg-violet-500/10',
+    text: 'text-violet-300',
+    border: 'border-violet-500/30',
+  },
+  comparison: { bg: 'bg-blue-500/10', text: 'text-blue-300', border: 'border-blue-500/30' },
+  buyer_intent: {
+    bg: 'bg-emerald-500/10',
+    text: 'text-emerald-300',
+    border: 'border-emerald-500/30',
+  },
+  category_leadership: {
+    bg: 'bg-amber-500/10',
+    text: 'text-amber-300',
+    border: 'border-amber-500/30',
+  },
+  authority: { bg: 'bg-orange-500/10', text: 'text-orange-300', border: 'border-orange-500/30' },
+  definition: { bg: 'bg-sky-500/10', text: 'text-sky-300', border: 'border-sky-500/30' },
+  competitor: { bg: 'bg-rose-500/10', text: 'text-rose-300', border: 'border-rose-500/30' },
+  research: { bg: 'bg-teal-500/10', text: 'text-teal-300', border: 'border-teal-500/30' },
+  product: { bg: 'bg-indigo-500/10', text: 'text-indigo-300', border: 'border-indigo-500/30' },
+  local: { bg: 'bg-lime-500/10', text: 'text-lime-300', border: 'border-lime-500/30' },
+  calibration: { bg: 'bg-slate-500/10', text: 'text-slate-300', border: 'border-slate-500/30' },
 };
 
 const PROMPT_INTELLIGENCE_FAQ = [
   {
     question: 'What is Prompt Intelligence?',
-    answer: 'Prompt Intelligence tests how AI models respond to different query phrasings about your brand. It maps which prompt types trigger inclusion, exclusion, or competitor displacement in AI-generated answers.',
+    answer:
+      'Prompt Intelligence tests how AI models respond to different query phrasings about your brand. It maps which prompt types trigger inclusion, exclusion, or competitor displacement in AI-generated answers.',
   },
   {
     question: 'Which AI platforms are analyzed?',
-    answer: 'Prompt Intelligence models citation behavior across ChatGPT, Perplexity, Claude, and Google AI response patterns by running query variants through multi-source retrieval simulations and answer-engine prompt modeling. Results represent evidence-backed citation probability estimates, not direct platform telemetry.',
+    answer:
+      'Prompt Intelligence models citation behavior across ChatGPT, Perplexity, Claude, and Google AI response patterns by running query variants through multi-source retrieval simulations and answer-engine prompt modeling. Results represent evidence-backed citation probability estimates, not direct platform telemetry.',
   },
   {
     question: 'What tier do I need to access Prompt Intelligence?',
-    answer: 'Prompt Intelligence is available on the Alignment plan and above. It generates realistic prompt variants from your page content and runs them across AI platforms to detect coverage gaps.',
+    answer:
+      'Prompt Intelligence is available on the Alignment plan and above. It generates realistic prompt variants from your page content and runs them across AI platforms to detect coverage gaps.',
   },
   {
     question: 'How do I close prompt coverage gaps?',
-    answer: 'Review the query types where your brand is absent or displaced, then build content that addresses those intent patterns through answer-ready definitions, step blocks, and FAQ schema.',
+    answer:
+      'Review the query types where your brand is absent or displaced, then build content that addresses those intent patterns through answer-ready definitions, step blocks, and FAQ schema.',
   },
 ];
 
@@ -184,19 +211,26 @@ function barWidth(n: number) {
 
 function IntentChip({ intent }: { intent: string }) {
   const normalized = intent.toLowerCase().replace(/[\s-]/g, '_');
-  const colors = INTENT_COLORS[normalized] ?? { bg: 'bg-slate-700/40', text: 'text-slate-300', border: 'border-slate-600/40' };
+  const colors = INTENT_COLORS[normalized] ?? {
+    bg: 'bg-slate-700/40',
+    text: 'text-slate-300',
+    border: 'border-slate-600/40',
+  };
   const label = intent.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
   return (
-    <span className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase tracking-widest ${colors.bg} ${colors.text} ${colors.border}`}>
+    <span
+      className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase tracking-widest ${colors.bg} ${colors.text} ${colors.border}`}
+    >
       {label}
     </span>
   );
 }
 
 function EvidenceOriginBadge({ origin, detail }: { origin: EvidenceOrigin; detail?: string }) {
-  const tone = origin === 'deterministic'
-    ? 'border-amber-500/40 bg-amber-500/10 text-amber-200'
-    : 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text';
+  const tone =
+    origin === 'deterministic'
+      ? 'border-amber-500/40 bg-amber-500/10 text-amber-200'
+      : 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text';
   return (
     <span
       className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${tone}`}
@@ -210,13 +244,19 @@ function EvidenceOriginBadge({ origin, detail }: { origin: EvidenceOrigin; detai
 // ─── Citation Likelihood Bar (heatmap-style) ──────────────────────────────────
 
 function CitationLikelihoodBar({ value }: { value: number }) {
-  const color = value >= 70 ? 'bg-emerald-500/70' : value >= 45 ? 'bg-amber-400/70' : 'bg-rose-500/70';
+  const color =
+    value >= 70 ? 'bg-emerald-500/70' : value >= 45 ? 'bg-amber-400/70' : 'bg-rose-500/70';
   return (
     <div className="flex items-center gap-2" title={`Citation likelihood: ${value}%`}>
       <div className="flex-1 h-1.5 rounded-full bg-white/6 overflow-hidden">
-        <div className={`h-full rounded-full ${color} transition-all duration-700`} style={{ width: barWidth(value) }} />
+        <div
+          className={`h-full rounded-full ${color} transition-all duration-700`}
+          style={{ width: barWidth(value) }}
+        />
       </div>
-      <span className={`w-8 text-right text-[10px] font-bold tabular-nums shrink-0 ${likelihoodColor(value)}`}>
+      <span
+        className={`w-8 text-right text-[10px] font-bold tabular-nums shrink-0 ${likelihoodColor(value)}`}
+      >
         {value}%
       </span>
     </div>
@@ -236,7 +276,9 @@ function TopPromptsTable({
   onSelect: (p: string) => void;
   onOptimize: (p: string) => void;
 }) {
-  const [sortKey, setSortKey] = useState<'citationLikelihood' | 'status' | 'intent'>('citationLikelihood');
+  const [sortKey, setSortKey] = useState<'citationLikelihood' | 'status' | 'intent'>(
+    'citationLikelihood'
+  );
   const [sortAsc, setSortAsc] = useState(false);
 
   const sorted = useMemo(() => {
@@ -256,7 +298,10 @@ function TopPromptsTable({
 
   function toggleSort(key: typeof sortKey) {
     if (key === sortKey) setSortAsc((v) => !v);
-    else { setSortKey(key); setSortAsc(false); }
+    else {
+      setSortKey(key);
+      setSortAsc(false);
+    }
   }
 
   function SortTh({ col, label }: { col: typeof sortKey; label: string }) {
@@ -281,13 +326,19 @@ function TopPromptsTable({
       <table className="min-w-full text-xs sm:text-sm">
         <thead className="border-b border-slate-700/60">
           <tr className="px-3">
-            <th scope="col" className="py-2 pl-3 pr-3 text-left text-[9px] font-bold uppercase tracking-widest text-white/35 w-[40%]">
+            <th
+              scope="col"
+              className="py-2 pl-3 pr-3 text-left text-[9px] font-bold uppercase tracking-widest text-white/35 w-[40%]"
+            >
               Query
             </th>
-            <SortTh col="intent"              label="Intent" />
-            <SortTh col="citationLikelihood"  label="Citation %" />
-            <SortTh col="status"              label="Status" />
-            <th scope="col" className="py-2 pr-3 text-right text-[9px] font-bold uppercase tracking-widest text-white/35">
+            <SortTh col="intent" label="Intent" />
+            <SortTh col="citationLikelihood" label="Citation %" />
+            <SortTh col="status" label="Status" />
+            <th
+              scope="col"
+              className="py-2 pr-3 text-right text-[9px] font-bold uppercase tracking-widest text-white/35"
+            >
               Action
             </th>
           </tr>
@@ -305,16 +356,26 @@ function TopPromptsTable({
                 {/* Query */}
                 <td className="py-2.5 pl-3 pr-3">
                   <div className="flex items-start gap-2">
-                    {isSelected && <div className="mt-1 w-1 h-1 rounded-full bg-[#f4b860] shrink-0" />}
+                    {isSelected && (
+                      <div className="mt-1 w-1 h-1 rounded-full bg-[#f4b860] shrink-0" />
+                    )}
                     <div className="min-w-0">
-                      <p className="text-[12px] text-white/85 leading-snug line-clamp-2">{row.prompt}</p>
-                      <p className="mt-0.5 font-mono text-[9px] text-white/20 select-all">{row.evidenceId}</p>
+                      <p className="text-[12px] text-white/85 leading-snug line-clamp-2">
+                        {row.prompt}
+                      </p>
+                      <p className="mt-0.5 font-mono text-[9px] text-white/20 select-all">
+                        {row.evidenceId}
+                      </p>
                     </div>
                   </div>
                 </td>
                 {/* Intent */}
                 <td className="py-2.5 pr-3 whitespace-nowrap">
-                  {row.intent ? <IntentChip intent={row.intent} /> : <span className="text-white/20">—</span>}
+                  {row.intent ? (
+                    <IntentChip intent={row.intent} />
+                  ) : (
+                    <span className="text-white/20">—</span>
+                  )}
                 </td>
                 {/* Citation likelihood */}
                 <td className="py-2.5 pr-3 min-w-[100px]">
@@ -342,7 +403,10 @@ function TopPromptsTable({
                 <td className="py-2.5 pr-3 text-right">
                   <button
                     type="button"
-                    onClick={(e) => { e.stopPropagation(); onOptimize(row.prompt); }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOptimize(row.prompt);
+                    }}
                     className="inline-flex items-center gap-1 rounded-lg border border-[#f4b860]/20 bg-[#f4b860]/8 px-2 py-1 text-[10px] font-semibold text-[#f4b860] transition hover:bg-[#f4b860]/15 whitespace-nowrap"
                   >
                     <Zap className="w-2.5 h-2.5" />
@@ -362,18 +426,30 @@ function TopPromptsTable({
 
 function IntentHeatmap({ rows }: { rows: PromptRow[] }) {
   const byIntent = useMemo(() => {
-    const map = new Map<string, { appearing: number; missing: number; untested: number; total: number; avgLikelihood: number }>();
+    const map = new Map<
+      string,
+      { appearing: number; missing: number; untested: number; total: number; avgLikelihood: number }
+    >();
     for (const row of rows) {
       const intent = row.intent ?? 'unknown';
-      const prev = map.get(intent) ?? { appearing: 0, missing: 0, untested: 0, total: 0, avgLikelihood: 0 };
+      const prev = map.get(intent) ?? {
+        appearing: 0,
+        missing: 0,
+        untested: 0,
+        total: 0,
+        avgLikelihood: 0,
+      };
       const counts = { ...prev, total: prev.total + 1 };
       counts[row.citationStatus] += 1;
-      counts.avgLikelihood = prev.total === 0
-        ? (row.citationLikelihood ?? 0)
-        : (prev.avgLikelihood * prev.total + (row.citationLikelihood ?? 0)) / counts.total;
+      counts.avgLikelihood =
+        prev.total === 0
+          ? (row.citationLikelihood ?? 0)
+          : (prev.avgLikelihood * prev.total + (row.citationLikelihood ?? 0)) / counts.total;
       map.set(intent, counts);
     }
-    return [...map.entries()].sort((a, b) => b[1].appearing / b[1].total - a[1].appearing / a[1].total);
+    return [...map.entries()].sort(
+      (a, b) => b[1].appearing / b[1].total - a[1].appearing / a[1].total
+    );
   }, [rows]);
 
   if (!byIntent.length) return null;
@@ -388,7 +464,11 @@ function IntentHeatmap({ rows }: { rows: PromptRow[] }) {
         {byIntent.map(([intent, counts]) => {
           const pct = Math.round((counts.appearing / counts.total) * 100);
           const missedPct = Math.round((counts.missing / counts.total) * 100);
-          const colors = INTENT_COLORS[intent.toLowerCase().replace(/[\s-]/g, '_')] ?? { bg: 'bg-slate-500/10', text: 'text-slate-300', border: 'border-slate-500/30' };
+          const colors = INTENT_COLORS[intent.toLowerCase().replace(/[\s-]/g, '_')] ?? {
+            bg: 'bg-slate-500/10',
+            text: 'text-slate-300',
+            border: 'border-slate-500/30',
+          };
           return (
             <div key={intent}>
               <div className="flex items-center justify-between mb-1">
@@ -408,17 +488,32 @@ function IntentHeatmap({ rows }: { rows: PromptRow[] }) {
               </div>
               {/* Stacked bar */}
               <div className="h-2 w-full rounded-full bg-white/5 overflow-hidden flex">
-                <div className="h-full bg-emerald-500/60 transition-all duration-700" style={{ width: `${pct}%` }} />
-                <div className="h-full bg-rose-500/40 transition-all duration-700" style={{ width: `${missedPct}%` }} />
+                <div
+                  className="h-full bg-emerald-500/60 transition-all duration-700"
+                  style={{ width: `${pct}%` }}
+                />
+                <div
+                  className="h-full bg-rose-500/40 transition-all duration-700"
+                  style={{ width: `${missedPct}%` }}
+                />
               </div>
             </div>
           );
         })}
       </div>
       <div className="flex items-center gap-4 mt-3 text-[9px] text-white/30 font-semibold uppercase tracking-widest">
-        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500/60 inline-block" />Cited</span>
-        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-500/40 inline-block" />Missing</span>
-        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-white/5 inline-block" />Untested</span>
+        <span className="flex items-center gap-1">
+          <span className="w-2 h-2 rounded-full bg-emerald-500/60 inline-block" />
+          Cited
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="w-2 h-2 rounded-full bg-rose-500/40 inline-block" />
+          Missing
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="w-2 h-2 rounded-full bg-white/5 inline-block" />
+          Untested
+        </span>
       </div>
     </div>
   );
@@ -450,29 +545,41 @@ function GapAnalysisPanel({
           <AlertTriangle className="w-4 h-4 text-rose-400" />
           Gap Analysis — Why Citations Fail
         </h2>
-        <ChevronDown className={`w-4 h-4 text-white/30 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown
+          className={`w-4 h-4 text-white/30 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+        />
       </button>
 
       {open && (
         <div className="mt-4 space-y-2">
           {reasons.map((r, i) => (
-            <div key={`r-${i}`} className="flex items-start gap-2.5 rounded-lg border border-rose-500/20 bg-rose-500/5 p-3">
+            <div
+              key={`r-${i}`}
+              className="flex items-start gap-2.5 rounded-lg border border-rose-500/20 bg-rose-500/5 p-3"
+            >
               <XCircle className="w-3.5 h-3.5 text-rose-400 mt-0.5 shrink-0" />
               <p className="text-[12px] text-rose-200 leading-relaxed">{r}</p>
             </div>
           ))}
           {strengths.map((s, i) => (
-            <div key={`s-${i}`} className="flex items-start gap-2.5 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3">
+            <div
+              key={`s-${i}`}
+              className="flex items-start gap-2.5 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3"
+            >
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 mt-0.5 shrink-0" />
               <p className="text-[12px] text-emerald-200 leading-relaxed">{s}</p>
             </div>
           ))}
           {gaps.length > 0 && (
             <div className="mt-2 rounded-lg border border-slate-700 bg-slate-950/40 p-3">
-              <p className="text-[9px] uppercase tracking-widest text-white/35 font-bold mb-2">Content gaps</p>
+              <p className="text-[9px] uppercase tracking-widest text-white/35 font-bold mb-2">
+                Content gaps
+              </p>
               <ul className="space-y-1">
                 {gaps.map((g, i) => (
-                  <li key={`g-${i}`} className="text-[12px] text-white/65">• {g}</li>
+                  <li key={`g-${i}`} className="text-[12px] text-white/65">
+                    • {g}
+                  </li>
                 ))}
               </ul>
             </div>
@@ -498,9 +605,11 @@ function PromptReportPanel({
     impact === 'high' ? 'text-rose-300' : impact === 'medium' ? 'text-amber-300' : 'text-slate-400';
 
   const ownerBadge = (owner: string) =>
-    owner === 'schema' ? 'bg-violet-500/10 text-violet-300 border-violet-500/25'
-    : owner === 'technical' ? 'bg-sky-500/10 text-sky-300 border-sky-500/25'
-    : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25';
+    owner === 'schema'
+      ? 'bg-violet-500/10 text-violet-300 border-violet-500/25'
+      : owner === 'technical'
+        ? 'bg-sky-500/10 text-sky-300 border-sky-500/25'
+        : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25';
 
   return (
     <div className="space-y-3">
@@ -524,7 +633,9 @@ function PromptReportPanel({
           <Gauge className="w-3.5 h-3.5" /> Citation Likelihood Score
         </p>
         <div className="flex items-end gap-2 mb-3">
-          <span className={`text-3xl font-bold tabular-nums ${likelihoodColor(report.citation_likelihood_signals.score)}`}>
+          <span
+            className={`text-3xl font-bold tabular-nums ${likelihoodColor(report.citation_likelihood_signals.score)}`}
+          >
             {report.citation_likelihood_signals.score}
           </span>
           <span className="text-white/30 mb-1">/100</span>
@@ -532,19 +643,25 @@ function PromptReportPanel({
         <div className="h-2 rounded-full bg-white/5 overflow-hidden mb-3">
           <div
             className={`h-full rounded-full transition-all duration-700 ${
-              report.citation_likelihood_signals.score >= 70 ? 'bg-emerald-500/70'
-              : report.citation_likelihood_signals.score >= 45 ? 'bg-amber-400/70'
-              : 'bg-rose-500/70'
+              report.citation_likelihood_signals.score >= 70
+                ? 'bg-emerald-500/70'
+                : report.citation_likelihood_signals.score >= 45
+                  ? 'bg-amber-400/70'
+                  : 'bg-rose-500/70'
             }`}
             style={{ width: barWidth(report.citation_likelihood_signals.score) }}
           />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
           {report.citation_likelihood_signals.positives.map((p, i) => (
-            <p key={`pos-${i}`} className="text-[11px] text-emerald-300">+ {p}</p>
+            <p key={`pos-${i}`} className="text-[11px] text-emerald-300">
+              + {p}
+            </p>
           ))}
           {report.citation_likelihood_signals.risks.map((r, i) => (
-            <p key={`risk-${i}`} className="text-[11px] text-rose-300">− {r}</p>
+            <p key={`risk-${i}`} className="text-[11px] text-rose-300">
+              − {r}
+            </p>
           ))}
         </div>
       </div>
@@ -554,46 +671,68 @@ function PromptReportPanel({
         <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
           <p className="text-xs uppercase tracking-wider text-white/50 mb-2">Intent breakdown</p>
           {report.intent_decomposition.map((item, i) => (
-            <p key={i} className="text-[12px] text-white/80">• {item}</p>
+            <p key={i} className="text-[12px] text-white/80">
+              • {item}
+            </p>
           ))}
         </div>
         <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
           <p className="text-xs uppercase tracking-wider text-white/50 mb-2">Output structure</p>
           {report.output_structure_analysis.map((item, i) => (
-            <p key={i} className="text-[12px] text-white/80">• {item}</p>
+            <p key={i} className="text-[12px] text-white/80">
+              • {item}
+            </p>
           ))}
         </div>
         <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
           <p className="text-xs uppercase tracking-wider text-white/50 mb-2">Pattern highlights</p>
           {report.pattern_signature_extraction.map((item, i) => (
-            <p key={i} className="text-[12px] text-white/80">• {item}</p>
+            <p key={i} className="text-[12px] text-white/80">
+              • {item}
+            </p>
           ))}
         </div>
         <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
-          <p className="text-xs uppercase tracking-wider text-white/50 mb-2">Prompt → answer links</p>
+          <p className="text-xs uppercase tracking-wider text-white/50 mb-2">
+            Prompt → answer links
+          </p>
           {report.prompt_output_causality.map((item, i) => (
-            <p key={i} className="text-[12px] text-white/80">• {item}</p>
+            <p key={i} className="text-[12px] text-white/80">
+              • {item}
+            </p>
           ))}
         </div>
 
         {/* Optimized prompt rewrite */}
         <div className="rounded-xl border ui-accent-border-soft ui-accent-bg-subtle p-3 md:col-span-2">
-          <p className="text-xs uppercase tracking-wider ui-accent-text mb-2 font-bold">Optimized prompt rewrite</p>
-          <p className="text-sm text-white/90 font-medium leading-relaxed">{report.optimized_prompt_rewrite}</p>
+          <p className="text-xs uppercase tracking-wider ui-accent-text mb-2 font-bold">
+            Optimized prompt rewrite
+          </p>
+          <p className="text-sm text-white/90 font-medium leading-relaxed">
+            {report.optimized_prompt_rewrite}
+          </p>
         </div>
 
         {/* Content plan */}
         <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3 md:col-span-2">
           <p className="text-xs uppercase tracking-wider text-white/50 mb-2">Content blueprint</p>
-          <p className="text-[12px] text-white/75 mb-2">{report.content_blueprint_generation.opening_block}</p>
+          <p className="text-[12px] text-white/75 mb-2">
+            {report.content_blueprint_generation.opening_block}
+          </p>
           {report.content_blueprint_generation.sections.map((s, i) => (
-            <p key={i} className="text-[12px] text-white/70">• {s}</p>
+            <p key={i} className="text-[12px] text-white/70">
+              • {s}
+            </p>
           ))}
           {report.content_blueprint_generation.evidence_requirements.length > 0 && (
             <div className="mt-2 pt-2 border-t border-white/5">
-              <p className="text-[9px] uppercase tracking-widest text-white/30 font-bold mb-1">Evidence needed</p>
+              <p className="text-[9px] uppercase tracking-widest text-white/30 font-bold mb-1">
+                Evidence needed
+              </p>
               {report.content_blueprint_generation.evidence_requirements.map((e, i) => (
-                <p key={i} className="text-[11px] ui-accent-text-soft">• {e}</p>
+                <p key={i} className="text-[11px] ui-accent-text-soft">
+                  • {e}
+                </p>
               ))}
             </div>
           )}
@@ -601,14 +740,20 @@ function PromptReportPanel({
 
         {/* Priority action graph */}
         <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3 md:col-span-2">
-          <p className="text-xs uppercase tracking-wider text-white/50 mb-3">Priority action list</p>
+          <p className="text-xs uppercase tracking-wider text-white/50 mb-3">
+            Priority action list
+          </p>
           <div className="space-y-1.5">
             {report.action_graph.map((row, i) => (
               <div key={i} className="flex items-start gap-2.5 text-[12px]">
-                <span className={`shrink-0 mt-0.5 w-10 text-[8px] font-bold uppercase text-right ${impactColor(row.impact)}`}>
+                <span
+                  className={`shrink-0 mt-0.5 w-10 text-[8px] font-bold uppercase text-right ${impactColor(row.impact)}`}
+                >
                   {row.impact}
                 </span>
-                <span className={`shrink-0 mt-0.5 inline-flex items-center rounded border px-1 py-px text-[8px] font-semibold uppercase tracking-widest ${ownerBadge(row.owner)}`}>
+                <span
+                  className={`shrink-0 mt-0.5 inline-flex items-center rounded border px-1 py-px text-[8px] font-semibold uppercase tracking-widest ${ownerBadge(row.owner)}`}
+                >
                   {row.owner}
                 </span>
                 <span className="text-white/80 leading-snug">{row.action}</span>
@@ -634,13 +779,15 @@ export default function PromptIntelligencePage() {
 
   usePageMeta({
     title: 'Prompt Intelligence - AI Query Analysis',
-    description: 'Understand how AI models interpret queries about your brand. Map prompt patterns to inclusion, exclusion, and competitor displacement outcomes.',
+    description:
+      'Understand how AI models interpret queries about your brand. Map prompt patterns to inclusion, exclusion, and competitor displacement outcomes.',
     path: '/prompt-intelligence',
     structuredData: [
       buildWebPageSchema({
         path: '/prompt-intelligence',
         name: 'Prompt Intelligence, AI Query Pattern Analysis | Workspace',
-        description: 'Test how AI models respond to different query phrasings about your brand. Map prompt variant patterns to citation inclusion, exclusion, and competitor displacement outcomes.',
+        description:
+          'Test how AI models respond to different query phrasings about your brand. Map prompt variant patterns to citation inclusion, exclusion, and competitor displacement outcomes.',
       }),
       buildFaqSchema(PROMPT_INTELLIGENCE_FAQ, { path: '/prompt-intelligence' }),
     ],
@@ -661,12 +808,19 @@ export default function PromptIntelligencePage() {
 
   // ── Query data ──
   const [queryResults, setQueryResults] = useState<any[] | null>(null);
-  const [queriesWithIntent, setQueriesWithIntent] = useState<Array<{ query: string; intent: string }> | null>(null);
+  const [queriesWithIntent, setQueriesWithIntent] = useState<Array<{
+    query: string;
+    intent: string;
+  }> | null>(null);
   const [generatingModel, setGeneratingModel] = useState<string | null>(null);
   const [promptMapping, setPromptMapping] = useState<PromptMappingHint[]>([]);
-  const [coverageDiagnostics, setCoverageDiagnostics] = useState<PromptCoverageDiagnostics | null>(null);
+  const [coverageDiagnostics, setCoverageDiagnostics] = useState<PromptCoverageDiagnostics | null>(
+    null
+  );
   const [identity, setIdentity] = useState<{ business_name?: string } | null>(null);
-  const [promptLedger, setPromptLedger] = useState<Array<{ query?: string; mentioned?: boolean }>>([]);
+  const [promptLedger, setPromptLedger] = useState<Array<{ query?: string; mentioned?: boolean }>>(
+    []
+  );
 
   // ── Selection / report state ──
   const [selectedPrompt, setSelectedPrompt] = useState('');
@@ -681,12 +835,16 @@ export default function PromptIntelligencePage() {
   const [hasFastPassReport, setHasFastPassReport] = useState(false);
 
   // ── Competitors ──
-  const [userCompetitors, setUserCompetitors] = useState<Array<{ id: string; domain: string; label?: string; latest_score?: number }>>([]);
+  const [userCompetitors, setUserCompetitors] = useState<
+    Array<{ id: string; domain: string; label?: string; latest_score?: number }>
+  >([]);
   React.useEffect(() => {
     if (!token) return;
     apiFetch(`${API_URL}/api/competitors`)
       .then((r) => r.json())
-      .then((d) => { if (d?.competitors) setUserCompetitors(d.competitors); })
+      .then((d) => {
+        if (d?.competitors) setUserCompetitors(d.competitors);
+      })
       .catch(() => undefined);
   }, [token]);
 
@@ -738,7 +896,9 @@ export default function PromptIntelligencePage() {
   }, [visiblePrompts, ledgerState, queriesWithIntent, promptMapping, promptReport, isFallback]);
 
   const coverageSummary = useMemo(() => {
-    let appearing = 0, missing = 0, untested = 0;
+    let appearing = 0,
+      missing = 0,
+      untested = 0;
     for (const row of promptRows) {
       if (row.citationStatus === 'appearing') appearing++;
       else if (row.citationStatus === 'missing') missing++;
@@ -748,25 +908,29 @@ export default function PromptIntelligencePage() {
   }, [promptRows]);
 
   // ── Scoring categories from latest analysis result ──
-  const scoringCategories = useMemo(
-    () => adaptAnalysisToCategories(latestResult),
-    [latestResult]
-  );
+  const scoringCategories = useMemo(() => adaptAnalysisToCategories(latestResult), [latestResult]);
 
   const promptEvidenceOrigin: EvidenceOrigin = isFallback ? 'deterministic' : 'ai';
 
   // ── Handlers ──
   const runPromptExtraction = useCallback(
-    async (mode: 'fast' | 'deep', options?: { promptOverride?: string; normalizedUrl?: string; silent?: boolean }) => {
+    async (
+      mode: 'fast' | 'deep',
+      options?: { promptOverride?: string; normalizedUrl?: string; silent?: boolean }
+    ) => {
       const normalized = options?.normalizedUrl || normalizePublicUrlInput(urlInput.trim());
       if (!normalized || !token) return false;
 
       const activePrompt =
-        options?.promptOverride || selectedPrompt || promptMapping[0]?.prompt || visiblePrompts[0] ||
+        options?.promptOverride ||
+        selectedPrompt ||
+        promptMapping[0]?.prompt ||
+        visiblePrompts[0] ||
         (typeof queryResults?.[0] === 'string' ? queryResults[0] : '');
 
       if (!activePrompt) {
-        if (!options?.silent) setError('Run prompt analysis first so we have a prompt to evaluate.');
+        if (!options?.silent)
+          setError('Run prompt analysis first so we have a prompt to evaluate.');
         return false;
       }
       if (mode === 'deep' && !hasFastPassReport) {
@@ -782,7 +946,12 @@ export default function PromptIntelligencePage() {
         const response = await apiFetch(`${API_URL}/api/content/prompt-intelligence-report`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ url: normalized, prompt: activePrompt, answer: answerSample.trim() || undefined, mode }),
+          body: JSON.stringify({
+            url: normalized,
+            prompt: activePrompt,
+            answer: answerSample.trim() || undefined,
+            mode,
+          }),
         });
         if (!response.ok) throw new Error(`Failed to run ${mode} pass analysis`);
         const payload = (await response.json()) as PromptIntelligenceReportResponse;
@@ -799,7 +968,16 @@ export default function PromptIntelligencePage() {
         else setRunningDeepPass(false);
       }
     },
-    [urlInput, token, selectedPrompt, promptMapping, visiblePrompts, queryResults, answerSample, hasFastPassReport]
+    [
+      urlInput,
+      token,
+      selectedPrompt,
+      promptMapping,
+      visiblePrompts,
+      queryResults,
+      answerSample,
+      hasFastPassReport,
+    ]
   );
 
   const handleAnalyze = useCallback(
@@ -827,8 +1005,12 @@ export default function PromptIntelligencePage() {
         const mapping = Array.isArray(data.prompt_mapping) ? data.prompt_mapping : [];
 
         setQueryResults(queries);
-        setQueriesWithIntent(Array.isArray(data.queries_with_intent) ? data.queries_with_intent : null);
-        setGeneratingModel(typeof data.generating_model === 'string' ? data.generating_model : null);
+        setQueriesWithIntent(
+          Array.isArray(data.queries_with_intent) ? data.queries_with_intent : null
+        );
+        setGeneratingModel(
+          typeof data.generating_model === 'string' ? data.generating_model : null
+        );
         setPromptMapping(mapping);
         setCoverageDiagnostics(data.coverage_diagnostics || null);
         setIdentity(data.identity || null);
@@ -836,12 +1018,18 @@ export default function PromptIntelligencePage() {
 
         const firstPrompt =
           (mapping[0]?.prompt && typeof mapping[0].prompt === 'string' ? mapping[0].prompt : '') ||
-          (typeof queries[0] === 'string' ? queries[0] : queries[0]?.query || queries[0]?.text || '');
+          (typeof queries[0] === 'string'
+            ? queries[0]
+            : queries[0]?.query || queries[0]?.text || '');
         const resolvedPrompt = typeof firstPrompt === 'string' ? firstPrompt : '';
         setSelectedPrompt(resolvedPrompt);
 
         if (resolvedPrompt) {
-          await runPromptExtraction('fast', { promptOverride: resolvedPrompt, normalizedUrl: normalized, silent: true });
+          await runPromptExtraction('fast', {
+            promptOverride: resolvedPrompt,
+            normalizedUrl: normalized,
+            silent: true,
+          });
         }
 
         if (meetsMinimumTier(userTier, 'signal')) {
@@ -890,8 +1078,10 @@ export default function PromptIntelligencePage() {
         let message = 'Failed to generate answer-ready content';
         try {
           const errPayload = await response.json();
-          if (typeof errPayload?.error === 'string' && errPayload.error.trim()) message = errPayload.error.trim();
-          if (typeof errPayload?.detail === 'string' && errPayload.detail.trim()) message = `${message}: ${errPayload.detail.trim()}`;
+          if (typeof errPayload?.error === 'string' && errPayload.error.trim())
+            message = errPayload.error.trim();
+          if (typeof errPayload?.detail === 'string' && errPayload.detail.trim())
+            message = `${message}: ${errPayload.detail.trim()}`;
         } catch {}
         throw new Error(message);
       }
@@ -904,15 +1094,20 @@ export default function PromptIntelligencePage() {
     }
   }, [urlInput, token, selectedPrompt, promptMapping, identity]);
 
-  const handleOptimizePrompt = useCallback((prompt: string) => {
-    setSelectedPrompt(prompt);
-    handleGenerateAnswerPack();
-  }, [handleGenerateAnswerPack]);
+  const handleOptimizePrompt = useCallback(
+    (prompt: string) => {
+      setSelectedPrompt(prompt);
+      handleGenerateAnswerPack();
+    },
+    [handleGenerateAnswerPack]
+  );
 
   // ─── Upgrade wall ──────────────────────────────────────────────────────────
   if (!hasAccess) {
     return (
-      <div className={`prompt-intelligence-page py-16 ${isLightTheme ? 'prompt-intelligence-page--light' : ''}`}>
+      <div
+        className={`prompt-intelligence-page py-16 ${isLightTheme ? 'prompt-intelligence-page--light' : ''}`}
+      >
         <h1 className="text-2xl font-semibold text-white mb-4">Prompt Intelligence</h1>
         <p className="text-white/60 text-lg mb-8 max-w-2xl">
           Understand how AI models interpret questions about your brand. See which query phrasings
@@ -929,8 +1124,9 @@ export default function PromptIntelligencePage() {
 
   // ─── Page ──────────────────────────────────────────────────────────────────
   return (
-    <div className={`prompt-intelligence-page space-y-6 ${isLightTheme ? 'prompt-intelligence-page--light' : ''}`}>
-
+    <div
+      className={`prompt-intelligence-page space-y-6 ${isLightTheme ? 'prompt-intelligence-page--light' : ''}`}
+    >
       {/* ── Hero summary strip ─────────────────────────────────────────────── */}
       <section className="overflow-hidden rounded-[24px] border border-white/10 bg-[linear-gradient(135deg,rgba(244,184,96,0.18),rgba(15,15,15,0.98)_42%,rgba(15,15,15,0.94)_100%)] p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-3 mb-2">
@@ -954,7 +1150,9 @@ export default function PromptIntelligencePage() {
           </div>
           <div className="rounded-xl border border-white/10 bg-white/5 p-3">
             <p className="text-[10px] uppercase tracking-[0.18em] text-white/45">Missing</p>
-            <p className={`mt-1 text-lg font-semibold ${coverageSummary.missing > 0 ? 'text-rose-300' : 'text-white'}`}>
+            <p
+              className={`mt-1 text-lg font-semibold ${coverageSummary.missing > 0 ? 'text-rose-300' : 'text-white'}`}
+            >
               {queryResults ? coverageSummary.missing : '—'}
             </p>
           </div>
@@ -966,11 +1164,17 @@ export default function PromptIntelligencePage() {
           </div>
           <div className="rounded-xl border border-white/10 bg-white/5 p-3">
             <p className="text-[10px] uppercase tracking-[0.18em] text-white/45">Coverage score</p>
-            <p className={`mt-1 text-lg font-semibold ${
-              !coverageDiagnostics ? 'text-white' :
-              coverageDiagnostics.coverage_score >= 70 ? 'text-emerald-400' :
-              coverageDiagnostics.coverage_score >= 40 ? 'text-amber-400' : 'text-rose-400'
-            }`}>
+            <p
+              className={`mt-1 text-lg font-semibold ${
+                !coverageDiagnostics
+                  ? 'text-white'
+                  : coverageDiagnostics.coverage_score >= 70
+                    ? 'text-emerald-400'
+                    : coverageDiagnostics.coverage_score >= 40
+                      ? 'text-amber-400'
+                      : 'text-rose-400'
+              }`}
+            >
               {coverageDiagnostics ? `${Math.round(coverageDiagnostics.coverage_score)}/100` : '—'}
             </p>
           </div>
@@ -1017,14 +1221,11 @@ export default function PromptIntelligencePage() {
         </div>
       )}
 
-      {!queryResults && !loading && !error && (
-        <EmptyStatePromptIntelligence className="mt-2" />
-      )}
+      {!queryResults && !loading && !error && <EmptyStatePromptIntelligence className="mt-2" />}
 
       {/* ── Results ───────────────────────────────────────────────────────── */}
       {queryResults && queryResults.length > 0 && !loading && (
         <div className="space-y-6">
-
           {/* AEO context: prompt gap education */}
           <AeoContextPanel variant="prompt-gap" collapsed dismissible />
 
@@ -1038,10 +1239,18 @@ export default function PromptIntelligencePage() {
                 </span>
               )}
               {generatingModel && !isFallback && (
-                <span>Model: <span className="font-mono font-semibold text-emerald-400">{generatingModel}</span></span>
+                <span>
+                  Model:{' '}
+                  <span className="font-mono font-semibold text-emerald-400">
+                    {generatingModel}
+                  </span>
+                </span>
               )}
               <span className="ml-auto">
-                Fast pass: <span className="font-semibold text-white">{hasFastPassReport ? 'Ready' : 'Pending'}</span>
+                Fast pass:{' '}
+                <span className="font-semibold text-white">
+                  {hasFastPassReport ? 'Ready' : 'Pending'}
+                </span>
               </span>
             </div>
           )}
@@ -1121,15 +1330,19 @@ export default function PromptIntelligencePage() {
                     className="rounded-lg border border-slate-700/60 bg-slate-950/40 p-3 grid grid-cols-1 gap-1.5"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-[13px] font-medium text-white/90 leading-snug flex-1">{row.prompt}</p>
+                      <p className="text-[13px] font-medium text-white/90 leading-snug flex-1">
+                        {row.prompt}
+                      </p>
                       {row.intent && <IntentChip intent={row.intent} />}
                     </div>
                     <div className="flex flex-wrap gap-2 mt-1">
                       <span className="text-[10px] bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-white/50">
-                        <span className="text-white/25">Block → </span>{row.recommended_block}
+                        <span className="text-white/25">Block → </span>
+                        {row.recommended_block}
                       </span>
                       <span className="text-[10px] bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-white/50">
-                        <span className="text-white/25">Schema → </span>{row.recommended_schema}
+                        <span className="text-white/25">Schema → </span>
+                        {row.recommended_schema}
                       </span>
                     </div>
                     {row.reason && (
@@ -1165,11 +1378,16 @@ export default function PromptIntelligencePage() {
               >
                 <option value="">Select a prompt</option>
                 {promptMapping.map((row) => (
-                  <option key={row.prompt} value={row.prompt}>{row.prompt}</option>
+                  <option key={row.prompt} value={row.prompt}>
+                    {row.prompt}
+                  </option>
                 ))}
-                {promptMapping.length === 0 && visiblePrompts.map((p) => (
-                  <option key={p} value={p}>{p}</option>
-                ))}
+                {promptMapping.length === 0 &&
+                  visiblePrompts.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
               </select>
               <p className="text-[10px] uppercase tracking-wider text-white/50 mb-2">
                 Optional AI answer sample (improves accuracy)
@@ -1190,7 +1408,11 @@ export default function PromptIntelligencePage() {
                 disabled={runningFastPass || runningDeepPass || !visiblePrompts.length}
                 className="px-4 py-2.5 rounded-xl bg-[color:var(--accent-primary)] text-white font-semibold hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center justify-center gap-2"
               >
-                {runningFastPass ? <Loader2 className="w-4 h-4 animate-spin" /> : <Workflow className="w-4 h-4" />}
+                {runningFastPass ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Workflow className="w-4 h-4" />
+                )}
                 Run Fast Pass
               </button>
               <button
@@ -1199,7 +1421,11 @@ export default function PromptIntelligencePage() {
                 disabled={runningFastPass || runningDeepPass || !hasFastPassReport}
                 className="px-4 py-2.5 rounded-xl bg-[color:var(--accent-primary)] text-white font-semibold hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center justify-center gap-2"
               >
-                {runningDeepPass ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                {runningDeepPass ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Sparkles className="w-4 h-4" />
+                )}
                 Run Deep Pass
               </button>
             </div>
@@ -1220,7 +1446,8 @@ export default function PromptIntelligencePage() {
               Generate Answer-Ready Content
             </h2>
             <p className="text-xs text-white/45 mb-4">
-              Build an answer pack optimized for the selected prompt. Maps to content blocks + schema type.
+              Build an answer pack optimized for the selected prompt. Maps to content blocks +
+              schema type.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 mb-4">
@@ -1232,11 +1459,16 @@ export default function PromptIntelligencePage() {
               >
                 <option value="">Select a prompt</option>
                 {promptMapping.map((row) => (
-                  <option key={row.prompt} value={row.prompt}>{row.prompt}</option>
+                  <option key={row.prompt} value={row.prompt}>
+                    {row.prompt}
+                  </option>
                 ))}
-                {promptMapping.length === 0 && visiblePrompts.map((p) => (
-                  <option key={p} value={p}>{p}</option>
-                ))}
+                {promptMapping.length === 0 &&
+                  visiblePrompts.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
               </select>
               <button
                 type="button"
@@ -1244,7 +1476,11 @@ export default function PromptIntelligencePage() {
                 disabled={generatingPack || !selectedPrompt}
                 className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[color:var(--accent-primary)] to-[color:var(--accent-primary)] text-white font-semibold hover:from-[color:var(--accent-primary-hover)] hover:to-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center gap-2 whitespace-nowrap"
               >
-                {generatingPack ? <Loader2 className="w-4 h-4 animate-spin" /> : <WandSparkles className="w-4 h-4" />}
+                {generatingPack ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <WandSparkles className="w-4 h-4" />
+                )}
                 Fix My Prompt Coverage
               </button>
             </div>
@@ -1252,26 +1488,36 @@ export default function PromptIntelligencePage() {
             {answerPack && (
               <div className="space-y-3">
                 <div className="rounded-xl border ui-accent-border-soft ui-accent-bg-subtle p-3">
-                  <p className="text-[10px] uppercase tracking-wider ui-accent-text font-bold mb-1">Definition</p>
+                  <p className="text-[10px] uppercase tracking-wider ui-accent-text font-bold mb-1">
+                    Definition
+                  </p>
                   <p className="text-sm text-white">{answerPack.definition.text}</p>
                 </div>
                 {answerPack.title && (
                   <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
-                    <p className="text-[10px] uppercase tracking-wider text-white/50 font-bold mb-1">Page title</p>
+                    <p className="text-[10px] uppercase tracking-wider text-white/50 font-bold mb-1">
+                      Page title
+                    </p>
                     <p className="text-sm text-white font-semibold">{answerPack.title}</p>
                   </div>
                 )}
                 <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
-                  <p className="text-[10px] uppercase tracking-wider text-white/50 font-bold mb-2">Optimization steps</p>
+                  <p className="text-[10px] uppercase tracking-wider text-white/50 font-bold mb-2">
+                    Optimization steps
+                  </p>
                   <ol className="space-y-1">
                     {answerPack.optimization_steps.map((step, i) => (
-                      <li key={i} className="text-[12px] text-white/80">{i + 1}. {step}</li>
+                      <li key={i} className="text-[12px] text-white/80">
+                        {i + 1}. {step}
+                      </li>
                     ))}
                   </ol>
                 </div>
                 {answerPack.sections.length > 0 && (
                   <div className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
-                    <p className="text-[10px] uppercase tracking-wider text-white/50 font-bold mb-2">Content sections</p>
+                    <p className="text-[10px] uppercase tracking-wider text-white/50 font-bold mb-2">
+                      Content sections
+                    </p>
                     <div className="space-y-2">
                       {answerPack.sections.map((s, i) => (
                         <div key={i}>
@@ -1296,15 +1542,20 @@ export default function PromptIntelligencePage() {
               Competitor Citation Map
             </h2>
             <p className="text-xs text-white/45 mb-4">
-              Your tracked competitors and their citation scores — compare against your own coverage gaps.
+              Your tracked competitors and their citation scores — compare against your own coverage
+              gaps.
             </p>
             {userCompetitors.length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-700 bg-slate-800/40 px-5 py-8 text-center">
                 <p className="text-sm text-white/50 mb-2">No competitors tracked yet.</p>
                 <p className="text-xs text-white/35 mb-4">
-                  Add your direct competitors to map prompt displacement patterns against your actual competitive landscape.
+                  Add your direct competitors to map prompt displacement patterns against your
+                  actual competitive landscape.
                 </p>
-                <Link to="/app/competitors" className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 px-4 py-2 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/25 transition-colors">
+                <Link
+                  to="/app/competitors"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 px-4 py-2 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/25 transition-colors"
+                >
                   Add competitors →
                 </Link>
               </div>
@@ -1313,19 +1564,29 @@ export default function PromptIntelligencePage() {
                 <table className="min-w-full text-xs sm:text-sm text-white/75">
                   <thead className="text-left text-white/40 border-b border-slate-700">
                     <tr>
-                      <th className="py-2 pr-4 text-[9px] font-bold uppercase tracking-widest">Competitor</th>
-                      <th className="py-2 pr-4 text-[9px] font-bold uppercase tracking-widest">Domain</th>
-                      <th className="py-2 text-[9px] font-bold uppercase tracking-widest">Citation score</th>
+                      <th className="py-2 pr-4 text-[9px] font-bold uppercase tracking-widest">
+                        Competitor
+                      </th>
+                      <th className="py-2 pr-4 text-[9px] font-bold uppercase tracking-widest">
+                        Domain
+                      </th>
+                      <th className="py-2 text-[9px] font-bold uppercase tracking-widest">
+                        Citation score
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/60">
                     {userCompetitors.map((c) => (
                       <tr key={c.id}>
-                        <td className="py-2.5 pr-4 font-semibold text-white">{c.label || c.domain}</td>
+                        <td className="py-2.5 pr-4 font-semibold text-white">
+                          {c.label || c.domain}
+                        </td>
                         <td className="py-2.5 pr-4 text-white/45">{c.domain}</td>
                         <td className="py-2.5">
                           {typeof c.latest_score === 'number' ? (
-                            <span className={`font-bold tabular-nums ${c.latest_score >= 70 ? 'text-emerald-400' : c.latest_score >= 45 ? 'text-amber-400' : 'text-rose-400'}`}>
+                            <span
+                              className={`font-bold tabular-nums ${c.latest_score >= 70 ? 'text-emerald-400' : c.latest_score >= 45 ? 'text-amber-400' : 'text-rose-400'}`}
+                            >
                               {c.latest_score}
                             </span>
                           ) : (
@@ -1337,7 +1598,9 @@ export default function PromptIntelligencePage() {
                   </tbody>
                 </table>
                 <p className="mt-3 text-xs text-white/30">
-                  <Link to="/app/competitors" className="text-cyan-400 hover:underline">Manage competitors</Link>
+                  <Link to="/app/competitors" className="text-cyan-400 hover:underline">
+                    Manage competitors
+                  </Link>
                   {' · '}Run competitor scans to populate citation scores.
                 </p>
               </div>
@@ -1374,7 +1637,6 @@ export default function PromptIntelligencePage() {
               </Link>
             </div>
           </section>
-
         </div>
       )}
 

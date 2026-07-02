@@ -16,7 +16,7 @@ import {
 import apiFetch from '../utils/api';
 import UpgradeWall from '../components/UpgradeWall';
 import { useAuthStore } from '../stores/authStore';
-import { meetsMinimumTier, uiTierFromCanonical } from '@shared/types';
+import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
 
 type ConsensusFixItem = {
   key: string;

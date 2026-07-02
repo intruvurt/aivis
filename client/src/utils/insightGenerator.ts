@@ -1,5 +1,5 @@
 // client/src/utils/insightGenerator.ts
-import type { AnalysisResponse, Recommendation } from "@shared/types";
+import type { AnalysisResponse, Recommendation } from "@aivis/shared-types";
 import { Zap, Activity, Target, Eye, FileText, TrendingUp, Shield } from "lucide-react";
 import { createElement } from "react";
 

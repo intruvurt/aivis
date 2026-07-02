@@ -13,7 +13,7 @@ Select a bounded, reproducible page set for expensive deep audits.
 - `tier`
 - `explicit_pages_per_scan` (optional)
 - discovered targets from discovery stage
-- canonical tier limits from `@shared/types`
+- canonical tier limits from `@aivis/shared-types`
 
 ## Effective Sampling Cap
 

@@ -39,7 +39,7 @@ import {
   RefreshCcw,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import type { AnalysisResponse } from '@shared/types';
+import type { AnalysisResponse } from '@aivis/shared-types';
 import UpgradeWall from './UpgradeWall';
 
 /* ─── Tier helpers ─────────────────────────────────────────────────── */

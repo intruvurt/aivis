@@ -35,8 +35,8 @@ import { useAuthStore } from '../stores/authStore';
 import { API_URL } from '../config';
 import { appInputSurfaceClass, appSelectSurfaceClass } from '../lib/formStyles';
 import toast from 'react-hot-toast';
-import { meetsMinimumTier, TIER_LIMITS, uiTierFromCanonical } from '@shared/types';
-import type { CanonicalTier } from '@shared/types';
+import { meetsMinimumTier, TIER_LIMITS, uiTierFromCanonical } from '@aivis/shared-types';
+import type { CanonicalTier } from '@aivis/shared-types';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -1026,8 +1026,8 @@ function ThirdPartyIntegrationsPanel() {
               {selected === 'custom' && (
                 <p className="text-[11px] text-white/40 mt-1.5">
                   Receives <code className="text-white/60">POST</code> with{' '}
-                  <code className="text-white/60">X-AiVIS Cite Ledger-Signature</code> HMAC header on audit
-                  events.
+                  <code className="text-white/60">X-AiVIS Cite Ledger-Signature</code> HMAC header
+                  on audit events.
                 </p>
               )}
             </div>
@@ -1459,9 +1459,9 @@ function ReportDeliveryPanel() {
   return (
     <div className="space-y-3">
       <div className="rounded-lg bg-charcoal-deep border border-white/8 p-3 text-xs text-white/60 leading-relaxed">
-        When an audit completes, AiVIS Cite Ledger can render a PDF and deliver it automatically. Email
-        receives the PDF attachment. Slack, Discord, Zapier, and generic webhooks receive a summary
-        plus public report link when available.
+        When an audit completes, AiVIS Cite Ledger can render a PDF and deliver it automatically.
+        Email receives the PDF attachment. Slack, Discord, Zapier, and generic webhooks receive a
+        summary plus public report link when available.
       </div>
 
       <div className="grid gap-2 md:grid-cols-2">
@@ -2145,4 +2145,3 @@ const AdvancedFeaturesPanel: React.FC = () => {
 };
 
 export default AdvancedFeaturesPanel;
-

@@ -34,8 +34,8 @@ import type {
   BrandMentionTimelinePoint,
   MentionKPIData,
   NERRunSummary,
-} from '@shared/types';
-import { meetsMinimumTier } from '@shared/types';
+} from '@aivis/shared-types';
+import { meetsMinimumTier } from '@aivis/shared-types';
 
 import { API_URL } from '../config';
 import apiFetch from '../utils/api';
@@ -1461,7 +1461,8 @@ export default function CitationTracker({
           <div>
             <h3 className="text-lg font-semibold text-white">Brand Mention Tracker</h3>
             <p className="text-xs text-white/55">
-              Scan public source categories and search operators for live brand mentions - no API keys required.
+              Scan public source categories and search operators for live brand mentions - no API
+              keys required.
             </p>
           </div>
         </div>

@@ -8,7 +8,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { useCiteLedgerStore } from '../store/citeLedgerStore';
 import { API_URL } from '../config';
-import type { CiteEntry, ScanEvent } from '@shared/types';
+import type { CiteEntry, ScanEvent } from '@aivis/shared-types';
 
 type StreamMessage = ScanEvent | {
   type: 'cite:add' | 'score:update' | 'issue:add' | 'fix:add' | 'scan:progress' | 'error' | 'complete';

@@ -69,7 +69,7 @@ correct, but was **dormant on the live database** for schema reasons. Fixes appl
   webhook (`upsertSubscriptionRecordTransactional`) already populates all the new
   columns via `findPlanByStripePriceId`, so once the schema exists the path is live.
 
-- **Pricing drift (FIXED in `@shared/types`):** `CLIENT_TIER_LIMITS` was a hardcoded
+- **Pricing drift (FIXED in `@aivis/shared-types`):** `CLIENT_TIER_LIMITS` was a hardcoded
   object that leaked the _price_ into the _audit count_, Starter `15`, Alignment `60`,
   Signal `200`. Corrected to `PRICING`-aligned `30 / 100 / 400`. (`TIER_LIMITS`, the
   enforcement object, was already correct.)

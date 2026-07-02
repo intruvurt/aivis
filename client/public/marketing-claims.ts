@@ -1,4 +1,4 @@
-import { BRAG_ACRONYM, BRAG_EXPANSION } from '@shared/types';
+import { BRAG_ACRONYM, BRAG_EXPANSION } from '@aivis/shared-types';
 
 export const CANONICAL_MODELS = {
   observerPrimary: 'Gemma 4 31B',

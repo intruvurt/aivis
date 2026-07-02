@@ -134,7 +134,7 @@ import {
 } from '../lib/seoSchema';
 import { PLATFORM_NARRATIVE } from '../constants/platformNarrative';
 import PlatformShiftBanner from '../components/PlatformShiftBanner';
-import { PRICING } from '@shared/types';
+import { PRICING } from '@aivis/shared-types';
 import { formatTierLimit, getClientTierLimits } from '../lib/clientTierLimits';
 
 const observerLimits = getClientTierLimits('observer');
@@ -1236,11 +1236,11 @@ export default function AboutPage() {
               </p>
               <p>
                 The output is a structured JSON report containing the overall visibility score, a
-                per-platform citation readiness score for each AI engine, category grades across
-                ten scoring families (avs-v3) including schema, entity signals, authority, meta tags,
-                content depth, crawlability, renderability, citation quality, indexability, and security), a prioritized
-                list of BRAG deductions with specific remediation steps, and the full CITE LEDGER
-                evidence trail.
+                per-platform citation readiness score for each AI engine, category grades across ten
+                scoring families (avs-v3) including schema, entity signals, authority, meta tags,
+                content depth, crawlability, renderability, citation quality, indexability, and
+                security), a prioritized list of BRAG deductions with specific remediation steps,
+                and the full CITE LEDGER evidence trail.
               </p>
               <p>
                 Remediation paths are tier-gated. Observer and Starter users receive finding

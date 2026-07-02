@@ -5,7 +5,7 @@ import { API_URL } from '../config';
 import { useAuthStore } from '../stores/authStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import apiFetch from '../utils/api';
-import { meetsMinimumTier } from '@shared/types';
+import { meetsMinimumTier } from '@aivis/shared-types';
 
 export interface ChatMessage {
   id: string;

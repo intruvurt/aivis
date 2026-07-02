@@ -35,7 +35,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
-import { type AnalysisResponse, type ScanEvent } from '@shared/types';
+import { type AnalysisResponse, type ScanEvent } from '@aivis/shared-types';
 
 import { useAuthStore } from '../stores/authStore';
 import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
@@ -4065,9 +4065,7 @@ export default function ReportsPage() {
                 itemLabel="reports"
               />
 
-              {cursorScopedDisplayedReports.length === 0 && (
-                <EmptyStateReports className="mt-2" />
-              )}
+              {cursorScopedDisplayedReports.length === 0 && <EmptyStateReports className="mt-2" />}
             </div>
           </>
         )}

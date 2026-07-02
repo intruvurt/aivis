@@ -49,7 +49,7 @@ import {
   BRAG_EXPANSION,
   BRAG_TRAIL_LABEL,
   SUPPORT_TICKET_CATEGORIES,
-} from '@shared/types';
+} from '@aivis/shared-types';
 import {
   CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY,
   CITE_LEDGER_WEIGHT_SUMMARY,
@@ -59,7 +59,7 @@ import type {
   SupportTicketPriority,
   SupportTicket as SupportTicketType,
   SupportTicketStatus,
-} from '@shared/types';
+} from '@aivis/shared-types';
 import { useSupportTickets, type MotionState } from '../hooks/useSupportTickets';
 import { useAuthStore } from '../stores/authStore';
 import { useTranslation } from 'react-i18next';
@@ -2379,14 +2379,25 @@ export default function HelpCenter() {
                     {/* 2026 SEO: AI Crawler Layer */}
                     <div className="space-y-4">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">2026</span>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">
+                          2026
+                        </span>
                         <h3 className="text-base font-semibold text-white">The AI Crawler Layer</h3>
                       </div>
                       <p>
-                        In 2026, search traffic now competes with AI answer traffic. Three AI systems &mdash; ChatGPT Search, Perplexity, and Google AI Overviews &mdash; each run their own crawlers. If your <code className="text-cyan-300/80 bg-white/5 px-1 rounded text-xs">robots.txt</code> blocks them, you are invisible in AI answers no matter how well your pages rank.
+                        In 2026, search traffic now competes with AI answer traffic. Three AI
+                        systems &mdash; ChatGPT Search, Perplexity, and Google AI Overviews &mdash;
+                        each run their own crawlers. If your{' '}
+                        <code className="text-cyan-300/80 bg-white/5 px-1 rounded text-xs">
+                          robots.txt
+                        </code>{' '}
+                        blocks them, you are invisible in AI answers no matter how well your pages
+                        rank.
                       </p>
                       <div className="rounded-xl bg-white/[0.03] border border-white/8 p-4 space-y-2">
-                        <p className="text-xs font-semibold text-white/60 uppercase tracking-wider">AI Crawlers to allow</p>
+                        <p className="text-xs font-semibold text-white/60 uppercase tracking-wider">
+                          AI Crawlers to allow
+                        </p>
                         <div className="space-y-1.5 text-xs font-mono text-white/50">
                           <div className="flex items-center justify-between">
                             <span className="text-cyan-300/70">GPTBot</span>
@@ -2411,7 +2422,9 @@ export default function HelpCenter() {
                         </div>
                       </div>
                       <p className="text-white/50 text-xs">
-                        AiVIS checks your crawler access configuration as part of the audit. A blocked AI crawler is scored as a critical crawlability gap &mdash; it shows in your Entity Clarity and Extraction scores immediately.
+                        AiVIS checks your crawler access configuration as part of the audit. A
+                        blocked AI crawler is scored as a critical crawlability gap &mdash; it shows
+                        in your Entity Clarity and Extraction scores immediately.
                       </p>
                     </div>
 
@@ -2420,24 +2433,53 @@ export default function HelpCenter() {
                     {/* Entity-First Architecture */}
                     <div className="space-y-4">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">2026</span>
-                        <h3 className="text-base font-semibold text-white">Entity-First Content Architecture</h3>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">
+                          2026
+                        </span>
+                        <h3 className="text-base font-semibold text-white">
+                          Entity-First Content Architecture
+                        </h3>
                       </div>
                       <p>
-                        Traditional SEO built pages around keywords. In 2026, the lever is entity association &mdash; whether AI systems link your brand to the right category before they surface results.
+                        Traditional SEO built pages around keywords. In 2026, the lever is entity
+                        association &mdash; whether AI systems link your brand to the right category
+                        before they surface results.
                       </p>
                       <p>
-                        An entity association is built in layers. If you only do the first layer, AI systems know you exist but cannot confidently place you. You need all four:
+                        An entity association is built in layers. If you only do the first layer, AI
+                        systems know you exist but cannot confidently place you. You need all four:
                       </p>
                       <div className="space-y-3">
                         {[
-                          { layer: '1', label: 'Name clarity', detail: 'Your brand name appears in your title, H1, and first paragraph. Consistently. Not abbreviated, not assumed.' },
-                          { layer: '2', label: 'Category statement', detail: 'A sentence on your homepage or About page explicitly names the category you compete in. "We are a knowledge management tool" beats letting Google infer it.' },
-                          { layer: '3', label: 'Schema entity declaration', detail: 'SoftwareApplication, Organization, or Product schema with applicationCategory, description, and sameAs linking to external profiles.' },
-                          { layer: '4', label: 'Third-party corroboration', detail: 'Your brand name appears on G2, Product Hunt, Capterra, or GitHub in connection with that same category phrase. AI systems cross-reference these.' },
+                          {
+                            layer: '1',
+                            label: 'Name clarity',
+                            detail:
+                              'Your brand name appears in your title, H1, and first paragraph. Consistently. Not abbreviated, not assumed.',
+                          },
+                          {
+                            layer: '2',
+                            label: 'Category statement',
+                            detail:
+                              'A sentence on your homepage or About page explicitly names the category you compete in. "We are a knowledge management tool" beats letting Google infer it.',
+                          },
+                          {
+                            layer: '3',
+                            label: 'Schema entity declaration',
+                            detail:
+                              'SoftwareApplication, Organization, or Product schema with applicationCategory, description, and sameAs linking to external profiles.',
+                          },
+                          {
+                            layer: '4',
+                            label: 'Third-party corroboration',
+                            detail:
+                              'Your brand name appears on G2, Product Hunt, Capterra, or GitHub in connection with that same category phrase. AI systems cross-reference these.',
+                          },
                         ].map(({ layer, label, detail }) => (
                           <div key={layer} className="flex gap-3">
-                            <span className="w-6 h-6 rounded-full bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center text-[10px] text-cyan-300 font-bold shrink-0 mt-0.5">{layer}</span>
+                            <span className="w-6 h-6 rounded-full bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center text-[10px] text-cyan-300 font-bold shrink-0 mt-0.5">
+                              {layer}
+                            </span>
                             <div>
                               <p className="text-sm font-medium text-white/85">{label}</p>
                               <p className="text-xs text-white/50 mt-0.5">{detail}</p>
@@ -2447,7 +2489,9 @@ export default function HelpCenter() {
                       </div>
                       <div className="rounded-xl bg-cyan-500/[0.06] border border-cyan-400/15 p-4 text-xs text-white/60">
                         <span className="text-cyan-300 font-medium">AiVIS shortcut: </span>
-                        Run an audit and check the Entity Clarity score. Any score below 70 means at least one of these layers is incomplete. The gap list tells you exactly which layer is missing.
+                        Run an audit and check the Entity Clarity score. Any score below 70 means at
+                        least one of these layers is incomplete. The gap list tells you exactly
+                        which layer is missing.
                       </div>
                     </div>
 
@@ -2456,24 +2500,36 @@ export default function HelpCenter() {
                     {/* Topic Cluster Strategy */}
                     <div className="space-y-4">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">2026</span>
-                        <h3 className="text-base font-semibold text-white">The Category Ownership Gap</h3>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">
+                          2026
+                        </span>
+                        <h3 className="text-base font-semibold text-white">
+                          The Category Ownership Gap
+                        </h3>
                       </div>
                       <p>
-                        The most expensive SEO mistake in 2026 is having a brand page but no category ownership. AI systems use the same signals search engines do: if your site has one page about your product but no content about the category it belongs to, AI systems cannot confidently place you in retrieval results.
+                        The most expensive SEO mistake in 2026 is having a brand page but no
+                        category ownership. AI systems use the same signals search engines do: if
+                        your site has one page about your product but no content about the category
+                        it belongs to, AI systems cannot confidently place you in retrieval results.
                       </p>
                       <p>
-                        The fix is a query-matched content cluster. For each category query your brand should appear in, there should be a corresponding page:
+                        The fix is a query-matched content cluster. For each category query your
+                        brand should appear in, there should be a corresponding page:
                       </p>
                       <div className="rounded-xl bg-white/[0.03] border border-white/8 p-4 space-y-3">
-                        <p className="text-xs font-semibold text-white/50 uppercase tracking-wider">Example: a project management tool</p>
+                        <p className="text-xs font-semibold text-white/50 uppercase tracking-wider">
+                          Example: a project management tool
+                        </p>
                         <div className="space-y-1.5 text-xs text-white/50 font-mono">
                           <div className="flex justify-between items-center">
                             <span className="text-white/70">/project-management-software</span>
                             <span className="text-emerald-400/60">pillar page</span>
                           </div>
                           <div className="flex justify-between items-center">
-                            <span className="text-white/70">/project-management-software-comparison</span>
+                            <span className="text-white/70">
+                              /project-management-software-comparison
+                            </span>
                             <span className="text-cyan-400/60">comparison</span>
                           </div>
                           <div className="flex justify-between items-center">
@@ -2481,18 +2537,27 @@ export default function HelpCenter() {
                             <span className="text-cyan-400/60">intent-match</span>
                           </div>
                           <div className="flex justify-between items-center">
-                            <span className="text-white/70">/project-management-for-small-teams</span>
+                            <span className="text-white/70">
+                              /project-management-for-small-teams
+                            </span>
                             <span className="text-cyan-400/60">use-case</span>
                           </div>
                           <div className="flex justify-between items-center">
-                            <span className="text-white/70">/what-is-project-management-software</span>
+                            <span className="text-white/70">
+                              /what-is-project-management-software
+                            </span>
                             <span className="text-cyan-400/60">definition</span>
                           </div>
                         </div>
-                        <p className="text-[11px] text-white/35 mt-1">Each page targets one real query. Together they establish category ownership.</p>
+                        <p className="text-[11px] text-white/35 mt-1">
+                          Each page targets one real query. Together they establish category
+                          ownership.
+                        </p>
                       </div>
                       <p className="text-white/50 text-xs">
-                        AiVIS audit results show exactly which category queries your brand is missing from. The &ldquo;Search Visibility Gaps&rdquo; in your audit results are the specific pages you need to build.
+                        AiVIS audit results show exactly which category queries your brand is
+                        missing from. The &ldquo;Search Visibility Gaps&rdquo; in your audit results
+                        are the specific pages you need to build.
                       </p>
                     </div>
 
@@ -2500,28 +2565,56 @@ export default function HelpCenter() {
 
                     {/* Use AiVIS as SEO diagnostic */}
                     <div className="rounded-xl bg-white/[0.03] border border-white/8 p-5 space-y-4">
-                      <h3 className="text-base font-semibold text-white">Using AiVIS as your SEO diagnostic</h3>
+                      <h3 className="text-base font-semibold text-white">
+                        Using AiVIS as your SEO diagnostic
+                      </h3>
                       <p className="text-sm text-white/60">
-                        Instead of guessing which SEO improvements matter, run an audit and read the score breakdown. Each of the ten scoring families maps directly to a fixable SEO layer:
+                        Instead of guessing which SEO improvements matter, run an audit and read the
+                        score breakdown. Each of the ten scoring families maps directly to a fixable
+                        SEO layer:
                       </p>
                       <div className="space-y-2 text-xs">
                         {[
-                          { dim: 'Entity Clarity', fix: 'Schema markup, brand name placement, category statement' },
-                          { dim: 'Content Extraction', fix: 'Semantic HTML, answer placement, structured sections' },
-                          { dim: 'LLM Interpretability', fix: 'Plain language, defined terms, crawlable structure' },
-                          { dim: 'Citation & Authority', fix: 'Third-party mentions, backlinks, review profiles' },
-                          { dim: 'Crawler Accessibility', fix: 'robots.txt, sitemap, AI bot allowlist' },
-                          { dim: 'Freshness', fix: 'Visible dates, content updates, changelog pages' },
-                          { dim: 'Answer Presence', fix: 'Category content cluster, FAQ pages, comparison pages' },
+                          {
+                            dim: 'Entity Clarity',
+                            fix: 'Schema markup, brand name placement, category statement',
+                          },
+                          {
+                            dim: 'Content Extraction',
+                            fix: 'Semantic HTML, answer placement, structured sections',
+                          },
+                          {
+                            dim: 'LLM Interpretability',
+                            fix: 'Plain language, defined terms, crawlable structure',
+                          },
+                          {
+                            dim: 'Citation & Authority',
+                            fix: 'Third-party mentions, backlinks, review profiles',
+                          },
+                          {
+                            dim: 'Crawler Accessibility',
+                            fix: 'robots.txt, sitemap, AI bot allowlist',
+                          },
+                          {
+                            dim: 'Freshness',
+                            fix: 'Visible dates, content updates, changelog pages',
+                          },
+                          {
+                            dim: 'Answer Presence',
+                            fix: 'Category content cluster, FAQ pages, comparison pages',
+                          },
                         ].map(({ dim, fix }) => (
                           <div key={dim} className="flex gap-3 items-start">
-                            <span className="text-cyan-300/60 font-medium shrink-0 w-36">{dim}</span>
+                            <span className="text-cyan-300/60 font-medium shrink-0 w-36">
+                              {dim}
+                            </span>
                             <span className="text-white/45">{fix}</span>
                           </div>
                         ))}
                       </div>
                       <p className="text-[11px] text-white/35 mt-1">
-                        A score below 60 on any dimension is a gap worth fixing this week. Above 80 on all ten means your SEO foundation is solid.
+                        A score below 60 on any dimension is a gap worth fixing this week. Above 80
+                        on all ten means your SEO foundation is solid.
                       </p>
                     </div>
                   </div>
@@ -2792,11 +2885,18 @@ export default function HelpCenter() {
                     {/* 2026: Platform-specific AEO */}
                     <div className="space-y-4">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">2026</span>
-                        <h3 className="text-base font-semibold text-white">Platform-Specific AEO</h3>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">
+                          2026
+                        </span>
+                        <h3 className="text-base font-semibold text-white">
+                          Platform-Specific AEO
+                        </h3>
                       </div>
                       <p>
-                        In 2026 there is no single &ldquo;answer engine.&rdquo; ChatGPT Search, Perplexity, Google AI Overviews, and Claude web retrieval each use different signals to decide what to pull. Optimizing for the average is losing strategy. Here is what each one actually leans into:
+                        In 2026 there is no single &ldquo;answer engine.&rdquo; ChatGPT Search,
+                        Perplexity, Google AI Overviews, and Claude web retrieval each use different
+                        signals to decide what to pull. Optimizing for the average is losing
+                        strategy. Here is what each one actually leans into:
                       </p>
                       <div className="space-y-4">
                         {[
@@ -2840,12 +2940,17 @@ export default function HelpCenter() {
                             ],
                           },
                         ].map(({ platform, color, border, bg, signals }) => (
-                          <div key={platform} className={`rounded-xl border ${border} ${bg} p-4 space-y-2`}>
+                          <div
+                            key={platform}
+                            className={`rounded-xl border ${border} ${bg} p-4 space-y-2`}
+                          >
                             <p className={`text-sm font-semibold ${color}`}>{platform}</p>
                             <ul className="space-y-1 text-xs text-white/55">
                               {signals.map((s) => (
                                 <li key={s} className="flex items-start gap-2">
-                                  <span className={`mt-1 w-1 h-1 rounded-full shrink-0 ${color.replace('text-', 'bg-').replace('/300', '/50')}`} />
+                                  <span
+                                    className={`mt-1 w-1 h-1 rounded-full shrink-0 ${color.replace('text-', 'bg-').replace('/300', '/50')}`}
+                                  />
                                   {s}
                                 </li>
                               ))}
@@ -2860,26 +2965,50 @@ export default function HelpCenter() {
                     {/* The 40-word answer rule */}
                     <div className="space-y-4">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">2026</span>
-                        <h3 className="text-base font-semibold text-white">The 40-Word Answer Rule</h3>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">
+                          2026
+                        </span>
+                        <h3 className="text-base font-semibold text-white">
+                          The 40-Word Answer Rule
+                        </h3>
                       </div>
                       <p>
-                        Every page with an AEO goal needs an extractable answer in the first 40&ndash;60 words of its main content. Not in the intro. Not in a callout box. In the first paragraph under the main heading, in plain HTML.
+                        Every page with an AEO goal needs an extractable answer in the first
+                        40&ndash;60 words of its main content. Not in the intro. Not in a callout
+                        box. In the first paragraph under the main heading, in plain HTML.
                       </p>
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div className="rounded-lg bg-red-500/[0.06] border border-red-400/15 p-3 space-y-1.5">
                           <p className="text-xs font-semibold text-red-300/70">Fails extraction</p>
-                          <p className="text-xs text-white/45 italic">&ldquo;In today&rsquo;s fast-paced business environment, knowledge management has become increasingly important for organizations looking to stay competitive. In this comprehensive guide, we will explore&hellip;&rdquo;</p>
-                          <p className="text-[11px] text-red-400/50 mt-1">AI model gives up by word 30. Picks someone else&rsquo;s page.</p>
+                          <p className="text-xs text-white/45 italic">
+                            &ldquo;In today&rsquo;s fast-paced business environment, knowledge
+                            management has become increasingly important for organizations looking
+                            to stay competitive. In this comprehensive guide, we will
+                            explore&hellip;&rdquo;
+                          </p>
+                          <p className="text-[11px] text-red-400/50 mt-1">
+                            AI model gives up by word 30. Picks someone else&rsquo;s page.
+                          </p>
                         </div>
                         <div className="rounded-lg bg-emerald-500/[0.06] border border-emerald-400/15 p-3 space-y-1.5">
-                          <p className="text-xs font-semibold text-emerald-300/70">Wins extraction</p>
-                          <p className="text-xs text-white/45 italic">&ldquo;Knowledge management software helps teams capture, organize, and retrieve information in one place. Just a Moment is a knowledge management tool built for async teams who need searchable, linked notes without the wiki overhead.&rdquo;</p>
-                          <p className="text-[11px] text-emerald-400/50 mt-1">Answer + brand + category in 40 words. Extractable and citable.</p>
+                          <p className="text-xs font-semibold text-emerald-300/70">
+                            Wins extraction
+                          </p>
+                          <p className="text-xs text-white/45 italic">
+                            &ldquo;Knowledge management software helps teams capture, organize, and
+                            retrieve information in one place. Just a Moment is a knowledge
+                            management tool built for async teams who need searchable, linked notes
+                            without the wiki overhead.&rdquo;
+                          </p>
+                          <p className="text-[11px] text-emerald-400/50 mt-1">
+                            Answer + brand + category in 40 words. Extractable and citable.
+                          </p>
                         </div>
                       </div>
                       <p className="text-white/50 text-xs">
-                        The AiVIS Content Extraction score measures exactly this. A low extraction score almost always traces back to slow answer delivery &mdash; the fix is moving the core answer earlier, not rewriting the whole page.
+                        The AiVIS Content Extraction score measures exactly this. A low extraction
+                        score almost always traces back to slow answer delivery &mdash; the fix is
+                        moving the core answer earlier, not rewriting the whole page.
                       </p>
                     </div>
 
@@ -2888,17 +3017,27 @@ export default function HelpCenter() {
                     {/* FAQ Schema Injection Strategy */}
                     <div className="space-y-4">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">2026</span>
-                        <h3 className="text-base font-semibold text-white">FAQ Schema Injection Strategy</h3>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">
+                          2026
+                        </span>
+                        <h3 className="text-base font-semibold text-white">
+                          FAQ Schema Injection Strategy
+                        </h3>
                       </div>
                       <p>
-                        FAQ schema is one of the highest-ROI AEO moves in 2026. Each FAQ block is an individual extraction unit &mdash; a question-answer pair that AI models can grab independently of the rest of the page.
+                        FAQ schema is one of the highest-ROI AEO moves in 2026. Each FAQ block is an
+                        individual extraction unit &mdash; a question-answer pair that AI models can
+                        grab independently of the rest of the page.
                       </p>
                       <p>
-                        The technique is to reverse-engineer the exact queries AI systems are answering about your category, then build FAQ blocks that match those queries word for word.
+                        The technique is to reverse-engineer the exact queries AI systems are
+                        answering about your category, then build FAQ blocks that match those
+                        queries word for word.
                       </p>
                       <div className="rounded-xl bg-white/[0.03] border border-white/8 p-4 space-y-3">
-                        <p className="text-xs font-semibold text-white/50 uppercase tracking-wider">High-value FAQ targets (use exact query phrasing)</p>
+                        <p className="text-xs font-semibold text-white/50 uppercase tracking-wider">
+                          High-value FAQ targets (use exact query phrasing)
+                        </p>
                         <ul className="space-y-1.5 text-xs text-white/50">
                           {[
                             'What is the best [category] for [use case]?',
@@ -2914,7 +3053,11 @@ export default function HelpCenter() {
                             </li>
                           ))}
                         </ul>
-                        <p className="text-[11px] text-white/30">Use AiVIS Prompt Intelligence to find exactly which of these queries AI models are already answering about your category &mdash; and which ones are missing your brand.</p>
+                        <p className="text-[11px] text-white/30">
+                          Use AiVIS Prompt Intelligence to find exactly which of these queries AI
+                          models are already answering about your category &mdash; and which ones
+                          are missing your brand.
+                        </p>
                       </div>
                     </div>
 
@@ -2922,20 +3065,51 @@ export default function HelpCenter() {
 
                     {/* AiVIS Answer Presence workflow */}
                     <div className="rounded-xl bg-white/[0.03] border border-white/8 p-5 space-y-4">
-                      <h3 className="text-base font-semibold text-white">Using AiVIS to benchmark AEO</h3>
+                      <h3 className="text-base font-semibold text-white">
+                        Using AiVIS to benchmark AEO
+                      </h3>
                       <p className="text-sm text-white/60">
-                        The Answer Presence section of every AiVIS audit tells you exactly which queries your brand was found for and which ones it missed. Use this as your AEO scoreboard:
+                        The Answer Presence section of every AiVIS audit tells you exactly which
+                        queries your brand was found for and which ones it missed. Use this as your
+                        AEO scoreboard:
                       </p>
                       <div className="space-y-2 text-xs text-white/50">
                         {[
-                          { step: '1', action: 'Run an audit', detail: 'The audit tests your brand against category-level and brand-level queries across web search.' },
-                          { step: '2', action: 'Read the evidence section', detail: 'Green items = queries where your brand was found. Red gaps = queries where you were absent.' },
-                          { step: '3', action: 'Prioritize by gap type', detail: 'Comparative gaps ("X vs Y") convert better than informational gaps ("what is X") — fix those first.' },
-                          { step: '4', action: 'Create the missing content', detail: 'Each gap maps to a specific page type: comparison page, FAQ page, use-case page, or category pillar.' },
-                          { step: '5', action: 'Re-audit after 2–4 weeks', detail: 'Content takes time to index and be picked up by AI retrieval. The Answer Presence score will reflect improvement.' },
+                          {
+                            step: '1',
+                            action: 'Run an audit',
+                            detail:
+                              'The audit tests your brand against category-level and brand-level queries across web search.',
+                          },
+                          {
+                            step: '2',
+                            action: 'Read the evidence section',
+                            detail:
+                              'Green items = queries where your brand was found. Red gaps = queries where you were absent.',
+                          },
+                          {
+                            step: '3',
+                            action: 'Prioritize by gap type',
+                            detail:
+                              'Comparative gaps ("X vs Y") convert better than informational gaps ("what is X") — fix those first.',
+                          },
+                          {
+                            step: '4',
+                            action: 'Create the missing content',
+                            detail:
+                              'Each gap maps to a specific page type: comparison page, FAQ page, use-case page, or category pillar.',
+                          },
+                          {
+                            step: '5',
+                            action: 'Re-audit after 2–4 weeks',
+                            detail:
+                              'Content takes time to index and be picked up by AI retrieval. The Answer Presence score will reflect improvement.',
+                          },
                         ].map(({ step, action, detail }) => (
                           <div key={step} className="flex gap-3 items-start">
-                            <span className="w-5 h-5 rounded-full bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center text-[10px] text-cyan-300 font-bold shrink-0 mt-0.5">{step}</span>
+                            <span className="w-5 h-5 rounded-full bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center text-[10px] text-cyan-300 font-bold shrink-0 mt-0.5">
+                              {step}
+                            </span>
                             <div>
                               <span className="text-white/80 font-medium">{action} &mdash; </span>
                               <span>{detail}</span>
@@ -3274,24 +3448,87 @@ export default function HelpCenter() {
                     {/* 2026: Entity Disambiguation Protocol */}
                     <div className="space-y-4">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">2026</span>
-                        <h3 className="text-base font-semibold text-white">Entity Disambiguation Protocol</h3>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">
+                          2026
+                        </span>
+                        <h3 className="text-base font-semibold text-white">
+                          Entity Disambiguation Protocol
+                        </h3>
                       </div>
                       <p>
-                        AI systems build internal entity graphs. If your brand name is ambiguous &mdash; shared with another company, a common word, or a place &mdash; the model will frequently resolve queries to the wrong entity and skip your brand entirely. Entity disambiguation is how you fix that.
+                        AI systems build internal entity graphs. If your brand name is ambiguous
+                        &mdash; shared with another company, a common word, or a place &mdash; the
+                        model will frequently resolve queries to the wrong entity and skip your
+                        brand entirely. Entity disambiguation is how you fix that.
                       </p>
                       <div className="space-y-3">
                         <GuideBlock number={1} heading="Deploy the full entity schema block">
-                          The minimum viable schema for GEO in 2026 includes: <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">@type</code>, <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">name</code>, <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">alternateName</code> (every known variation), <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">url</code>, <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">description</code>, <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">applicationCategory</code> or <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">knowsAbout</code>, and <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">sameAs</code> pointing to every verified external profile.
+                          The minimum viable schema for GEO in 2026 includes:{' '}
+                          <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">
+                            @type
+                          </code>
+                          ,{' '}
+                          <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">
+                            name
+                          </code>
+                          ,{' '}
+                          <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">
+                            alternateName
+                          </code>{' '}
+                          (every known variation),{' '}
+                          <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">
+                            url
+                          </code>
+                          ,{' '}
+                          <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">
+                            description
+                          </code>
+                          ,{' '}
+                          <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">
+                            applicationCategory
+                          </code>{' '}
+                          or{' '}
+                          <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">
+                            knowsAbout
+                          </code>
+                          , and{' '}
+                          <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">
+                            sameAs
+                          </code>{' '}
+                          pointing to every verified external profile.
                         </GuideBlock>
                         <GuideBlock number={2} heading="Build your sameAs web">
-                          The <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">sameAs</code> property is how AI systems cross-reference your entity with external knowledge bases. Priority profiles to create or claim: LinkedIn company page, Crunchbase, GitHub organization, Product Hunt, G2, Wikidata (if eligible), and any industry-specific directory. Each link gives the model an independent anchor to resolve your entity correctly.
+                          The{' '}
+                          <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">
+                            sameAs
+                          </code>{' '}
+                          property is how AI systems cross-reference your entity with external
+                          knowledge bases. Priority profiles to create or claim: LinkedIn company
+                          page, Crunchbase, GitHub organization, Product Hunt, G2, Wikidata (if
+                          eligible), and any industry-specific directory. Each link gives the model
+                          an independent anchor to resolve your entity correctly.
                         </GuideBlock>
                         <GuideBlock number={3} heading="Use the same name everywhere">
-                          If your homepage says &ldquo;Acme,&rdquo; your LinkedIn says &ldquo;Acme Inc.,&rdquo; your schema says &ldquo;Acme Technologies,&rdquo; and GitHub says &ldquo;acme-hq,&rdquo; you have four entity candidates in the AI model&rsquo;s graph. None has enough signal weight to be selected confidently. Pick the canonical form and use it everywhere &mdash; exactly.
+                          If your homepage says &ldquo;Acme,&rdquo; your LinkedIn says &ldquo;Acme
+                          Inc.,&rdquo; your schema says &ldquo;Acme Technologies,&rdquo; and GitHub
+                          says &ldquo;acme-hq,&rdquo; you have four entity candidates in the AI
+                          model&rsquo;s graph. None has enough signal weight to be selected
+                          confidently. Pick the canonical form and use it everywhere &mdash;
+                          exactly.
                         </GuideBlock>
-                        <GuideBlock number={4} heading="Add a machine-readable 'known for' statement">
-                          On your homepage or About page, include a short, factual sentence in this format: &ldquo;[Brand] is a [category] that [primary function].&rdquo; This sentence is the core extraction target for entity resolution queries. It should be in plain HTML, in the first visible text block, and match your schema <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">description</code> field verbatim.
+                        <GuideBlock
+                          number={4}
+                          heading="Add a machine-readable 'known for' statement"
+                        >
+                          On your homepage or About page, include a short, factual sentence in this
+                          format: &ldquo;[Brand] is a [category] that [primary function].&rdquo;
+                          This sentence is the core extraction target for entity resolution queries.
+                          It should be in plain HTML, in the first visible text block, and match
+                          your schema{' '}
+                          <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">
+                            description
+                          </code>{' '}
+                          field verbatim.
                         </GuideBlock>
                       </div>
                     </div>
@@ -3301,15 +3538,20 @@ export default function HelpCenter() {
                     {/* Third-party evidence strategy */}
                     <div className="space-y-4">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">2026</span>
-                        <h3 className="text-base font-semibold text-white">Third-Party Evidence Strategy</h3>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">
+                          2026
+                        </span>
+                        <h3 className="text-base font-semibold text-white">
+                          Third-Party Evidence Strategy
+                        </h3>
                       </div>
                       <p>
-                        AI systems are trained on the public internet and use live retrieval when generating answers. Your own website is one source. But AI models weight independent third-party mentions heavily &mdash; they serve as corroboration that your brand is real, active, and relevant to the claimed category.
+                        AI systems are trained on the public internet and use live retrieval when
+                        generating answers. Your own website is one source. But AI models weight
+                        independent third-party mentions heavily &mdash; they serve as corroboration
+                        that your brand is real, active, and relevant to the claimed category.
                       </p>
-                      <p>
-                        Build evidence on the platforms LLMs actually retrieve from:
-                      </p>
+                      <p>Build evidence on the platforms LLMs actually retrieve from:</p>
                       <div className="space-y-3">
                         {[
                           {
@@ -3318,10 +3560,22 @@ export default function HelpCenter() {
                             bg: 'bg-emerald-500/[0.04]',
                             border: 'border-emerald-400/12',
                             sites: [
-                              { name: 'G2', note: 'create and maintain a product profile; encourage reviews' },
-                              { name: 'Product Hunt', note: 'launch page with full description, category tags, and replies' },
-                              { name: 'GitHub', note: 'organization profile + repos; cited heavily for tech brands' },
-                              { name: 'LinkedIn', note: 'company page with category, description, and regular activity' },
+                              {
+                                name: 'G2',
+                                note: 'create and maintain a product profile; encourage reviews',
+                              },
+                              {
+                                name: 'Product Hunt',
+                                note: 'launch page with full description, category tags, and replies',
+                              },
+                              {
+                                name: 'GitHub',
+                                note: 'organization profile + repos; cited heavily for tech brands',
+                              },
+                              {
+                                name: 'LinkedIn',
+                                note: 'company page with category, description, and regular activity',
+                              },
                             ],
                           },
                           {
@@ -3330,10 +3584,22 @@ export default function HelpCenter() {
                             bg: 'bg-cyan-500/[0.04]',
                             border: 'border-cyan-400/12',
                             sites: [
-                              { name: 'Capterra', note: 'especially effective for B2B software category visibility' },
-                              { name: 'AlternativeTo', note: 'comparison signals — links your brand to competitors' },
-                              { name: 'Crunchbase', note: 'entity validation for AI systems using business knowledge bases' },
-                              { name: 'Hacker News', note: 'Show HN posts and discussions get cited in technical queries' },
+                              {
+                                name: 'Capterra',
+                                note: 'especially effective for B2B software category visibility',
+                              },
+                              {
+                                name: 'AlternativeTo',
+                                note: 'comparison signals — links your brand to competitors',
+                              },
+                              {
+                                name: 'Crunchbase',
+                                note: 'entity validation for AI systems using business knowledge bases',
+                              },
+                              {
+                                name: 'Hacker News',
+                                note: 'Show HN posts and discussions get cited in technical queries',
+                              },
                             ],
                           },
                           {
@@ -3342,19 +3608,36 @@ export default function HelpCenter() {
                             bg: 'bg-white/[0.02]',
                             border: 'border-white/8',
                             sites: [
-                              { name: 'Reddit threads', note: 'community mentions in relevant subreddits are frequently retrieved' },
-                              { name: 'Stack Overflow / Stack Exchange', note: 'for dev tools and APIs' },
-                              { name: 'Trustpilot or industry review sites', note: 'trust validation for consumer brands' },
-                              { name: 'Wikipedia', note: 'the strongest entity signal of all — pursue only if the notability bar is met' },
+                              {
+                                name: 'Reddit threads',
+                                note: 'community mentions in relevant subreddits are frequently retrieved',
+                              },
+                              {
+                                name: 'Stack Overflow / Stack Exchange',
+                                note: 'for dev tools and APIs',
+                              },
+                              {
+                                name: 'Trustpilot or industry review sites',
+                                note: 'trust validation for consumer brands',
+                              },
+                              {
+                                name: 'Wikipedia',
+                                note: 'the strongest entity signal of all — pursue only if the notability bar is met',
+                              },
                             ],
                           },
                         ].map(({ tier, color, bg, border, sites }) => (
-                          <div key={tier} className={`rounded-xl border ${border} ${bg} p-4 space-y-2`}>
+                          <div
+                            key={tier}
+                            className={`rounded-xl border ${border} ${bg} p-4 space-y-2`}
+                          >
                             <p className={`text-xs font-semibold ${color}`}>{tier}</p>
                             <ul className="space-y-1.5 text-xs text-white/50">
                               {sites.map(({ name, note }) => (
                                 <li key={name} className="flex gap-2">
-                                  <span className="text-white/70 font-medium shrink-0 w-28">{name}</span>
+                                  <span className="text-white/70 font-medium shrink-0 w-28">
+                                    {name}
+                                  </span>
                                   <span>{note}</span>
                                 </li>
                               ))}
@@ -3369,8 +3652,12 @@ export default function HelpCenter() {
                     {/* Citation gap remediation workflow */}
                     <div className="space-y-4">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">2026</span>
-                        <h3 className="text-base font-semibold text-white">The Citation Gap Remediation Workflow</h3>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">
+                          2026
+                        </span>
+                        <h3 className="text-base font-semibold text-white">
+                          The Citation Gap Remediation Workflow
+                        </h3>
                       </div>
                       <p>
                         GEO without measurement is marketing. The practical workflow runs in cycles:
@@ -3409,7 +3696,9 @@ export default function HelpCenter() {
                           },
                         ].map(({ step, title, body }) => (
                           <div key={step} className="flex gap-3">
-                            <span className="w-6 h-6 rounded-full bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center text-[10px] text-cyan-300 font-bold shrink-0 mt-0.5">{step}</span>
+                            <span className="w-6 h-6 rounded-full bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center text-[10px] text-cyan-300 font-bold shrink-0 mt-0.5">
+                              {step}
+                            </span>
                             <div>
                               <p className="text-sm font-medium text-white/85">{title}</p>
                               <p className="text-xs text-white/50 mt-0.5">{body}</p>
@@ -3419,7 +3708,10 @@ export default function HelpCenter() {
                       </div>
                       <div className="rounded-xl bg-cyan-500/[0.06] border border-cyan-400/15 p-4 text-xs text-white/60">
                         <span className="text-cyan-300 font-medium">Realistic timelines: </span>
-                        Entity schema changes and third-party profile creation show results in 2&ndash;4 weeks. Category content pages take 4&ndash;8 weeks to gain traction. Citation test results that reflect new content typically take 3&ndash;6 weeks. GEO is a compounding investment, not a one-week fix.
+                        Entity schema changes and third-party profile creation show results in
+                        2&ndash;4 weeks. Category content pages take 4&ndash;8 weeks to gain
+                        traction. Citation test results that reflect new content typically take
+                        3&ndash;6 weeks. GEO is a compounding investment, not a one-week fix.
                       </div>
                     </div>
 
@@ -3427,9 +3719,13 @@ export default function HelpCenter() {
 
                     {/* Prompt Intelligence reconnaissance */}
                     <div className="rounded-xl bg-white/[0.03] border border-white/8 p-5 space-y-4">
-                      <h3 className="text-base font-semibold text-white">Prompt Intelligence as GEO research</h3>
+                      <h3 className="text-base font-semibold text-white">
+                        Prompt Intelligence as GEO research
+                      </h3>
                       <p className="text-sm text-white/60">
-                        Before building content, find out what queries AI systems are already answering in your category &mdash; and whether your brand appears in those answers. AiVIS Prompt Intelligence gives you this:
+                        Before building content, find out what queries AI systems are already
+                        answering in your category &mdash; and whether your brand appears in those
+                        answers. AiVIS Prompt Intelligence gives you this:
                       </p>
                       <div className="space-y-2 text-xs text-white/50">
                         {[
@@ -3446,7 +3742,9 @@ export default function HelpCenter() {
                         ))}
                       </div>
                       <p className="text-[11px] text-white/35">
-                        Use this data to prioritize your content calendar. The queries where competitors are being named but you are not are your highest-priority GEO targets.
+                        Use this data to prioritize your content calendar. The queries where
+                        competitors are being named but you are not are your highest-priority GEO
+                        targets.
                       </p>
                     </div>
                   </div>
@@ -3779,28 +4077,65 @@ export default function HelpCenter() {
                     {/* Audit-first workflow */}
                     <div className="space-y-4">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">2026</span>
-                        <h3 className="text-base font-semibold text-white">Run the Audit First, Not Last</h3>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">
+                          2026
+                        </span>
+                        <h3 className="text-base font-semibold text-white">
+                          Run the Audit First, Not Last
+                        </h3>
                       </div>
                       <p>
-                        Most people write content first and audit later. The better workflow is the reverse: audit first to find out what is missing, then write the content that fills the specific gaps the audit identified.
+                        Most people write content first and audit later. The better workflow is the
+                        reverse: audit first to find out what is missing, then write the content
+                        that fills the specific gaps the audit identified.
                       </p>
                       <p>
-                        This changes the economics. Instead of publishing 20 pages and hoping some help, you publish 5 pages that each target a confirmed, measured gap. The conversion rate from &ldquo;content created&rdquo; to &ldquo;visibility gained&rdquo; goes up by an order of magnitude.
+                        This changes the economics. Instead of publishing 20 pages and hoping some
+                        help, you publish 5 pages that each target a confirmed, measured gap. The
+                        conversion rate from &ldquo;content created&rdquo; to &ldquo;visibility
+                        gained&rdquo; goes up by an order of magnitude.
                       </p>
                       <div className="rounded-xl bg-white/[0.03] border border-white/8 p-4 space-y-3">
-                        <p className="text-xs font-semibold text-white/50 uppercase tracking-wider">The audit-first loop</p>
+                        <p className="text-xs font-semibold text-white/50 uppercase tracking-wider">
+                          The audit-first loop
+                        </p>
                         <div className="space-y-3">
                           {[
-                            { step: 'Audit', icon: '→', desc: 'Run an AiVIS audit on your URL. Takes 60 seconds.' },
-                            { step: 'Read the gap list', icon: '→', desc: 'Every gap is a specific query where your brand was absent from retrieval. These are your content targets.' },
-                            { step: 'Fix by gap type', icon: '→', desc: 'Entity gap → schema fix. Content gap → new page. Citation gap → comparison page or review profile. Authority gap → third-party evidence.' },
-                            { step: 'Publish and index', icon: '→', desc: 'Submit to Search Console. Add the new pages to your sitemap. Link to them from your main nav or hub page.' },
-                            { step: 'Re-audit in 3–4 weeks', icon: '→', desc: 'Measure the delta. Watch the specific gap categories that should have moved. A shrinking gap list is progress.' },
-                            { step: 'Run a citation test', icon: '✓', desc: 'Use Citation Testing to verify that AI platforms are now surfacing your brand for the specific queries you targeted.' },
+                            {
+                              step: 'Audit',
+                              icon: '→',
+                              desc: 'Run an AiVIS audit on your URL. Takes 60 seconds.',
+                            },
+                            {
+                              step: 'Read the gap list',
+                              icon: '→',
+                              desc: 'Every gap is a specific query where your brand was absent from retrieval. These are your content targets.',
+                            },
+                            {
+                              step: 'Fix by gap type',
+                              icon: '→',
+                              desc: 'Entity gap → schema fix. Content gap → new page. Citation gap → comparison page or review profile. Authority gap → third-party evidence.',
+                            },
+                            {
+                              step: 'Publish and index',
+                              icon: '→',
+                              desc: 'Submit to Search Console. Add the new pages to your sitemap. Link to them from your main nav or hub page.',
+                            },
+                            {
+                              step: 'Re-audit in 3–4 weeks',
+                              icon: '→',
+                              desc: 'Measure the delta. Watch the specific gap categories that should have moved. A shrinking gap list is progress.',
+                            },
+                            {
+                              step: 'Run a citation test',
+                              icon: '✓',
+                              desc: 'Use Citation Testing to verify that AI platforms are now surfacing your brand for the specific queries you targeted.',
+                            },
                           ].map(({ step, icon, desc }) => (
                             <div key={step} className="flex gap-3 items-start">
-                              <span className="text-cyan-400/40 font-mono text-xs shrink-0 mt-0.5 w-4">{icon}</span>
+                              <span className="text-cyan-400/40 font-mono text-xs shrink-0 mt-0.5 w-4">
+                                {icon}
+                              </span>
                               <div>
                                 <span className="text-white/80 text-xs font-medium">{step}: </span>
                                 <span className="text-white/45 text-xs">{desc}</span>
@@ -3816,11 +4151,16 @@ export default function HelpCenter() {
                     {/* Priority matrix */}
                     <div className="space-y-4">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">2026</span>
-                        <h3 className="text-base font-semibold text-white">The Fix Priority Matrix</h3>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">
+                          2026
+                        </span>
+                        <h3 className="text-base font-semibold text-white">
+                          The Fix Priority Matrix
+                        </h3>
                       </div>
                       <p>
-                        Not all gaps are equal. Here is how to prioritize when your audit returns more gaps than you can fix this week:
+                        Not all gaps are equal. Here is how to prioritize when your audit returns
+                        more gaps than you can fix this week:
                       </p>
                       <div className="space-y-3">
                         {[
@@ -3873,12 +4213,19 @@ export default function HelpCenter() {
                             ],
                           },
                         ].map(({ priority, color, bg, border, items }) => (
-                          <div key={priority} className={`rounded-xl border ${border} ${bg} p-4 space-y-2`}>
-                            <p className={`text-xs font-bold uppercase tracking-wider ${color}`}>{priority}</p>
+                          <div
+                            key={priority}
+                            className={`rounded-xl border ${border} ${bg} p-4 space-y-2`}
+                          >
+                            <p className={`text-xs font-bold uppercase tracking-wider ${color}`}>
+                              {priority}
+                            </p>
                             <ul className="space-y-1 text-xs text-white/50">
                               {items.map((item) => (
                                 <li key={item} className="flex items-start gap-2">
-                                  <span className={`mt-1.5 w-1 h-1 rounded-full shrink-0 ${color.replace('text-', 'bg-').replace('/300', '/50').replace('/50', '/40')}`} />
+                                  <span
+                                    className={`mt-1.5 w-1 h-1 rounded-full shrink-0 ${color.replace('text-', 'bg-').replace('/300', '/50').replace('/50', '/40')}`}
+                                  />
                                   {item}
                                 </li>
                               ))}
@@ -3893,24 +4240,69 @@ export default function HelpCenter() {
                     {/* The 48-hour quick win */}
                     <div className="space-y-4">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">2026</span>
-                        <h3 className="text-base font-semibold text-white">The 48-Hour Quick Win Protocol</h3>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400/60 bg-cyan-400/8 border border-cyan-400/15 px-2 py-0.5 rounded-full">
+                          2026
+                        </span>
+                        <h3 className="text-base font-semibold text-white">
+                          The 48-Hour Quick Win Protocol
+                        </h3>
                       </div>
                       <p>
-                        If you just ran your first audit and want the fastest possible improvement, here is the 48-hour sequence that moves the most metrics with the least effort:
+                        If you just ran your first audit and want the fastest possible improvement,
+                        here is the 48-hour sequence that moves the most metrics with the least
+                        effort:
                       </p>
                       <div className="space-y-2">
                         {[
-                          { time: 'Hour 1', action: 'Add entity schema to your homepage', impact: 'Entity Clarity score lifts immediately on next audit' },
-                          { time: 'Hour 2', action: 'Check robots.txt — allow GPTBot, PerplexityBot, ClaudeBot', impact: 'Crawler Accessibility score; AI citation eligibility restored' },
-                          { time: 'Hours 3–4', action: 'Rewrite your homepage opening paragraph with brand + category + primary function in the first 40 words', impact: 'Content Extraction and LLM Interpretability scores' },
-                          { time: 'Hours 5–8', action: 'Create or claim your G2 and Product Hunt profiles', impact: 'Third-party evidence; Citation & Authority score over 2–4 weeks' },
-                          { time: 'Hours 9–16', action: 'Build one comparison page targeting your most-competitive query gap', impact: 'Highest-priority citation gap closed; comparison queries start to resolve' },
-                          { time: 'Hours 17–24', action: 'Add FAQ schema to your homepage and top-traffic page', impact: 'AEO eligibility for Google AI Overviews and Perplexity extraction' },
-                          { time: 'Hours 25–48', action: 'Submit all updated pages to Google Search Console for re-indexing', impact: 'Accelerates pickup time for all changes above' },
+                          {
+                            time: 'Hour 1',
+                            action: 'Add entity schema to your homepage',
+                            impact: 'Entity Clarity score lifts immediately on next audit',
+                          },
+                          {
+                            time: 'Hour 2',
+                            action: 'Check robots.txt — allow GPTBot, PerplexityBot, ClaudeBot',
+                            impact: 'Crawler Accessibility score; AI citation eligibility restored',
+                          },
+                          {
+                            time: 'Hours 3–4',
+                            action:
+                              'Rewrite your homepage opening paragraph with brand + category + primary function in the first 40 words',
+                            impact: 'Content Extraction and LLM Interpretability scores',
+                          },
+                          {
+                            time: 'Hours 5–8',
+                            action: 'Create or claim your G2 and Product Hunt profiles',
+                            impact:
+                              'Third-party evidence; Citation & Authority score over 2–4 weeks',
+                          },
+                          {
+                            time: 'Hours 9–16',
+                            action:
+                              'Build one comparison page targeting your most-competitive query gap',
+                            impact:
+                              'Highest-priority citation gap closed; comparison queries start to resolve',
+                          },
+                          {
+                            time: 'Hours 17–24',
+                            action: 'Add FAQ schema to your homepage and top-traffic page',
+                            impact:
+                              'AEO eligibility for Google AI Overviews and Perplexity extraction',
+                          },
+                          {
+                            time: 'Hours 25–48',
+                            action:
+                              'Submit all updated pages to Google Search Console for re-indexing',
+                            impact: 'Accelerates pickup time for all changes above',
+                          },
                         ].map(({ time, action, impact }) => (
-                          <div key={time} className="flex gap-3 items-start rounded-lg bg-white/[0.02] border border-white/6 p-3">
-                            <span className="text-[10px] text-cyan-300/60 font-mono font-bold shrink-0 w-16 mt-0.5">{time}</span>
+                          <div
+                            key={time}
+                            className="flex gap-3 items-start rounded-lg bg-white/[0.02] border border-white/6 p-3"
+                          >
+                            <span className="text-[10px] text-cyan-300/60 font-mono font-bold shrink-0 w-16 mt-0.5">
+                              {time}
+                            </span>
                             <div className="flex-1 min-w-0">
                               <p className="text-xs text-white/80 font-medium">{action}</p>
                               <p className="text-[11px] text-white/40 mt-0.5">{impact}</p>
@@ -3919,7 +4311,9 @@ export default function HelpCenter() {
                         ))}
                       </div>
                       <p className="text-white/40 text-xs text-center">
-                        After 48 hours: re-run your AiVIS audit. Most of these changes will reflect in your score immediately (schema, robots.txt, content). Third-party evidence and new pages take 2–4 weeks to propagate.
+                        After 48 hours: re-run your AiVIS audit. Most of these changes will reflect
+                        in your score immediately (schema, robots.txt, content). Third-party
+                        evidence and new pages take 2–4 weeks to propagate.
                       </p>
                     </div>
 
@@ -3927,18 +4321,45 @@ export default function HelpCenter() {
 
                     {/* The full visibility stack */}
                     <div className="rounded-xl bg-white/[0.03] border border-white/8 p-5 space-y-4">
-                      <h3 className="text-base font-semibold text-white">The full 2026 visibility stack</h3>
+                      <h3 className="text-base font-semibold text-white">
+                        The full 2026 visibility stack
+                      </h3>
                       <p className="text-sm text-white/60">
-                        A site that does all of this is on the right side of every major AI and search retrieval system in 2026:
+                        A site that does all of this is on the right side of every major AI and
+                        search retrieval system in 2026:
                       </p>
                       <div className="space-y-2 text-xs">
                         {[
-                          { layer: 'Technical foundation', items: 'Fast, crawlable, mobile-ready. No broken pages. AI bots allowed in robots.txt.' },
-                          { layer: 'Entity clarity', items: 'Schema on every key page. Consistent naming. sameAs web in place. Machine-readable description on homepage.' },
-                          { layer: 'Content depth', items: 'Category pillar page. Comparison pages for top competitors. Use-case pages for key audiences. FAQ pages with schema.' },
-                          { layer: 'Answer readiness', items: '40-word answer rule on all key pages. FAQ schema on every page that answers a known question. HowTo schema for process pages.' },
-                          { layer: 'Third-party evidence', items: 'G2, Product Hunt, Capterra, GitHub, LinkedIn all active and consistent with on-site entity.' },
-                          { layer: 'Measurement loop', items: 'Monthly AiVIS audit. Quarterly citation test. Score trends tracked over time. Gap list shrinking each cycle.' },
+                          {
+                            layer: 'Technical foundation',
+                            items:
+                              'Fast, crawlable, mobile-ready. No broken pages. AI bots allowed in robots.txt.',
+                          },
+                          {
+                            layer: 'Entity clarity',
+                            items:
+                              'Schema on every key page. Consistent naming. sameAs web in place. Machine-readable description on homepage.',
+                          },
+                          {
+                            layer: 'Content depth',
+                            items:
+                              'Category pillar page. Comparison pages for top competitors. Use-case pages for key audiences. FAQ pages with schema.',
+                          },
+                          {
+                            layer: 'Answer readiness',
+                            items:
+                              '40-word answer rule on all key pages. FAQ schema on every page that answers a known question. HowTo schema for process pages.',
+                          },
+                          {
+                            layer: 'Third-party evidence',
+                            items:
+                              'G2, Product Hunt, Capterra, GitHub, LinkedIn all active and consistent with on-site entity.',
+                          },
+                          {
+                            layer: 'Measurement loop',
+                            items:
+                              'Monthly AiVIS audit. Quarterly citation test. Score trends tracked over time. Gap list shrinking each cycle.',
+                          },
                         ].map(({ layer, items }) => (
                           <div key={layer} className="flex gap-3 items-start">
                             <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400 shrink-0 mt-0.5" />
@@ -3979,27 +4400,48 @@ export default function HelpCenter() {
                   <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-[#1e2536] border-b border-white/8 rounded-t-2xl">
                     <div>
                       <h2 className="text-lg font-bold text-white">Entity Authority</h2>
-                      <p className="text-xs text-white/40 mt-0.5">How AI systems build their knowledge of your brand &mdash; and how to control it</p>
+                      <p className="text-xs text-white/40 mt-0.5">
+                        How AI systems build their knowledge of your brand &mdash; and how to
+                        control it
+                      </p>
                     </div>
-                    <button type="button" onClick={() => setOpenGuide(null)} className="p-2 rounded-lg hover:bg-white/10 transition-colors" aria-label="Close guide">
+                    <button
+                      type="button"
+                      onClick={() => setOpenGuide(null)}
+                      className="p-2 rounded-lg hover:bg-white/10 transition-colors"
+                      aria-label="Close guide"
+                    >
                       <X className="w-5 h-5 text-white/50" />
                     </button>
                   </div>
 
                   <div className="px-6 py-6 space-y-8 text-white/75 text-sm leading-relaxed max-h-[80vh] overflow-y-auto">
-
                     {/* Intro */}
                     <div className="space-y-3">
                       <p>
-                        Every AI system &mdash; ChatGPT, Perplexity, Claude, Gemini &mdash; maintains an internal knowledge graph. It is not a database you can submit to. It is built from training data, live retrieval, and cross-referenced signals across the public internet.
+                        Every AI system &mdash; ChatGPT, Perplexity, Claude, Gemini &mdash;
+                        maintains an internal knowledge graph. It is not a database you can submit
+                        to. It is built from training data, live retrieval, and cross-referenced
+                        signals across the public internet.
                       </p>
                       <p>
-                        Entity Authority is your brand&rsquo;s standing in that graph. A brand with high entity authority gets named, cited, and recommended without prompting. A brand with low entity authority gets skipped &mdash; even when it is the best answer.
+                        Entity Authority is your brand&rsquo;s standing in that graph. A brand with
+                        high entity authority gets named, cited, and recommended without prompting.
+                        A brand with low entity authority gets skipped &mdash; even when it is the
+                        best answer.
                       </p>
                       <div className="rounded-xl bg-cyan-500/[0.06] border border-cyan-400/15 p-4 space-y-1.5">
-                        <p className="text-white/80 text-sm font-medium">Domain Authority ranks your site.</p>
-                        <p className="text-cyan-300/80 text-sm font-semibold">Entity Authority ranks your brand in the mind of AI.</p>
-                        <p className="text-white/40 text-xs mt-1">They are related but not the same. A brand can have high DA and almost zero entity authority if AI systems cannot resolve who it is or what it does.</p>
+                        <p className="text-white/80 text-sm font-medium">
+                          Domain Authority ranks your site.
+                        </p>
+                        <p className="text-cyan-300/80 text-sm font-semibold">
+                          Entity Authority ranks your brand in the mind of AI.
+                        </p>
+                        <p className="text-white/40 text-xs mt-1">
+                          They are related but not the same. A brand can have high DA and almost
+                          zero entity authority if AI systems cannot resolve who it is or what it
+                          does.
+                        </p>
                       </div>
                     </div>
 
@@ -4007,9 +4449,14 @@ export default function HelpCenter() {
 
                     {/* How knowledge graphs work */}
                     <div className="space-y-4">
-                      <h3 className="text-base font-semibold text-white">How AI knowledge graphs work</h3>
+                      <h3 className="text-base font-semibold text-white">
+                        How AI knowledge graphs work
+                      </h3>
                       <p>
-                        AI models build entity representations from three sources: training data (what was on the internet at training time), live retrieval (what can be found now when the model searches), and cross-reference signals (whether multiple independent sources agree on who you are).
+                        AI models build entity representations from three sources: training data
+                        (what was on the internet at training time), live retrieval (what can be
+                        found now when the model searches), and cross-reference signals (whether
+                        multiple independent sources agree on who you are).
                       </p>
                       <div className="space-y-3">
                         {[
@@ -4029,12 +4476,20 @@ export default function HelpCenter() {
                             impact: 'Critical — breaks ties between competing entities',
                           },
                         ].map(({ src, desc, impact }) => (
-                          <div key={src} className="rounded-lg bg-white/[0.03] border border-white/8 p-4 space-y-1.5">
+                          <div
+                            key={src}
+                            className="rounded-lg bg-white/[0.03] border border-white/8 p-4 space-y-1.5"
+                          >
                             <div className="flex items-center justify-between">
                               <p className="text-sm font-medium text-white/85">{src}</p>
-                              <span className="text-[10px] text-cyan-300/50 font-mono">{impact}</span>
+                              <span className="text-[10px] text-cyan-300/50 font-mono">
+                                {impact}
+                              </span>
                             </div>
-                            <p className="text-xs text-white/50" dangerouslySetInnerHTML={{ __html: desc.replace(/&rsquo;/g, '’') }} />
+                            <p
+                              className="text-xs text-white/50"
+                              dangerouslySetInnerHTML={{ __html: desc.replace(/&rsquo;/g, '’') }}
+                            />
                           </div>
                         ))}
                       </div>
@@ -4044,25 +4499,61 @@ export default function HelpCenter() {
 
                     {/* Entity signals ranked */}
                     <div className="space-y-4">
-                      <h3 className="text-base font-semibold text-white">Entity authority signals, ranked by impact</h3>
+                      <h3 className="text-base font-semibold text-white">
+                        Entity authority signals, ranked by impact
+                      </h3>
                       <div className="space-y-3">
                         <GuideBlock number={1} heading="Wikipedia or Wikidata presence">
-                          The single strongest entity authority signal. Wikipedia is included in almost every AI training corpus. Wikidata is a structured knowledge base that many AI systems query directly. If your brand is notable enough, a Wikipedia article or Wikidata entry resolves entity ambiguity better than any other signal combined. Pursue this only when the notability bar is genuinely met &mdash; the bar is high, but the payoff is disproportionate.
+                          The single strongest entity authority signal. Wikipedia is included in
+                          almost every AI training corpus. Wikidata is a structured knowledge base
+                          that many AI systems query directly. If your brand is notable enough, a
+                          Wikipedia article or Wikidata entry resolves entity ambiguity better than
+                          any other signal combined. Pursue this only when the notability bar is
+                          genuinely met &mdash; the bar is high, but the payoff is disproportionate.
                         </GuideBlock>
                         <GuideBlock number={2} heading="Consistent entity schema with sameAs web">
-                          Schema markup on your homepage with <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">sameAs</code> links pointing to every verified external profile. Each sameAs link is an anchor point that helps models resolve your entity correctly. A brand with 8 sameAs links (LinkedIn, GitHub, G2, Crunchbase, Product Hunt, Twitter/X, Wikidata, industry directory) has 8 cross-references all pointing to the same canonical identity.
+                          Schema markup on your homepage with{' '}
+                          <code className="text-cyan-300/70 bg-white/5 px-1 rounded text-xs">
+                            sameAs
+                          </code>{' '}
+                          links pointing to every verified external profile. Each sameAs link is an
+                          anchor point that helps models resolve your entity correctly. A brand with
+                          8 sameAs links (LinkedIn, GitHub, G2, Crunchbase, Product Hunt, Twitter/X,
+                          Wikidata, industry directory) has 8 cross-references all pointing to the
+                          same canonical identity.
                         </GuideBlock>
-                        <GuideBlock number={3} heading="Named entity in multiple independent sources">
-                          When your brand name appears in the same factual context across independent sources (a G2 review saying &ldquo;Company X is a project management tool&rdquo; + a Capterra listing + a GitHub org page + a Product Hunt launch), models assign higher confidence to that entity characterization. Disagreement between sources (different descriptions, different categories) dilutes entity authority.
+                        <GuideBlock
+                          number={3}
+                          heading="Named entity in multiple independent sources"
+                        >
+                          When your brand name appears in the same factual context across
+                          independent sources (a G2 review saying &ldquo;Company X is a project
+                          management tool&rdquo; + a Capterra listing + a GitHub org page + a
+                          Product Hunt launch), models assign higher confidence to that entity
+                          characterization. Disagreement between sources (different descriptions,
+                          different categories) dilutes entity authority.
                         </GuideBlock>
                         <GuideBlock number={4} heading="Category-specific coverage depth">
-                          Models associate entities with topics based on what percentage of retrieved results about the brand also mention the target category. A brand that has 20 pages about project management &mdash; comparison pages, use-case pages, FAQ pages &mdash; is strongly associated with project management. A brand with one homepage that mentions it is stronger in entity recall for those queries.
+                          Models associate entities with topics based on what percentage of
+                          retrieved results about the brand also mention the target category. A
+                          brand that has 20 pages about project management &mdash; comparison pages,
+                          use-case pages, FAQ pages &mdash; is strongly associated with project
+                          management. A brand with one homepage that mentions it is stronger in
+                          entity recall for those queries.
                         </GuideBlock>
                         <GuideBlock number={5} heading="Author and expert entity linkage">
-                          Individual author entities linked to a brand amplify authority. When a recognized expert (even modest following, consistent niche output) publishes under your brand and has their own consistent online presence, the brand inherits some of that entity weight. This is why bylines, author schema, and author profiles matter beyond just E-E-A-T.
+                          Individual author entities linked to a brand amplify authority. When a
+                          recognized expert (even modest following, consistent niche output)
+                          publishes under your brand and has their own consistent online presence,
+                          the brand inherits some of that entity weight. This is why bylines, author
+                          schema, and author profiles matter beyond just E-E-A-T.
                         </GuideBlock>
                         <GuideBlock number={6} heading="Temporal consistency">
-                          An entity that has been consistently named and described the same way for 3+ years is treated as more reliable than an entity that changed its name, description, or category. Rebrands and pivots are expensive for entity authority &mdash; they split your history between two entity nodes in the model&rsquo;s graph.
+                          An entity that has been consistently named and described the same way for
+                          3+ years is treated as more reliable than an entity that changed its name,
+                          description, or category. Rebrands and pivots are expensive for entity
+                          authority &mdash; they split your history between two entity nodes in the
+                          model&rsquo;s graph.
                         </GuideBlock>
                       </div>
                     </div>
@@ -4071,22 +4562,66 @@ export default function HelpCenter() {
 
                     {/* Building from zero */}
                     <div className="space-y-4">
-                      <h3 className="text-base font-semibold text-white">Building entity authority from zero</h3>
+                      <h3 className="text-base font-semibold text-white">
+                        Building entity authority from zero
+                      </h3>
                       <p>
-                        New brands have no training-data presence. Every signal has to be built through the live retrieval and cross-reference layers. Here is the sequence that moves fastest:
+                        New brands have no training-data presence. Every signal has to be built
+                        through the live retrieval and cross-reference layers. Here is the sequence
+                        that moves fastest:
                       </p>
                       <div className="space-y-2">
                         {[
-                          { week: 'Week 1', action: 'Deploy entity schema on homepage', detail: 'SoftwareApplication or Organization with name, description, applicationCategory, url, and at least 3 sameAs links.' },
-                          { week: 'Week 1', action: 'Claim G2, Product Hunt, Capterra, LinkedIn', detail: 'Use the exact same brand name, category description, and tagline on every profile. Inconsistency fragments the entity.' },
-                          { week: 'Week 2', action: 'Publish your "known for" page', detail: 'A standalone page (or a strong About page) that states: what the brand is, what category it belongs to, who it is for, and what makes it different. Write it as a factual entry, not a sales pitch.' },
-                          { week: 'Week 2', action: 'Create a Crunchbase and GitHub org profile', detail: 'Even for non-VC-backed companies, Crunchbase is a trusted structured entity source. GitHub org pages are weighted heavily for developer-adjacent brands.' },
-                          { week: 'Weeks 3–6', action: 'Publish category content cluster', detail: 'Five to ten pages targeting the category-level queries your brand should rank for. This builds the topical co-occurrence signal that links your brand to the category.' },
-                          { week: 'Weeks 4–8', action: 'Earn or generate third-party mentions', detail: 'Press coverage, podcast mentions, forum discussions, community posts where your brand is named in context. Each independent mention is a cross-reference signal.' },
-                          { week: 'Month 3+', action: 'Pursue expert/author linkage', detail: 'Build author profiles for key team members. Publish bylined content. Each author entity that links back to your brand amplifies category authority.' },
+                          {
+                            week: 'Week 1',
+                            action: 'Deploy entity schema on homepage',
+                            detail:
+                              'SoftwareApplication or Organization with name, description, applicationCategory, url, and at least 3 sameAs links.',
+                          },
+                          {
+                            week: 'Week 1',
+                            action: 'Claim G2, Product Hunt, Capterra, LinkedIn',
+                            detail:
+                              'Use the exact same brand name, category description, and tagline on every profile. Inconsistency fragments the entity.',
+                          },
+                          {
+                            week: 'Week 2',
+                            action: 'Publish your "known for" page',
+                            detail:
+                              'A standalone page (or a strong About page) that states: what the brand is, what category it belongs to, who it is for, and what makes it different. Write it as a factual entry, not a sales pitch.',
+                          },
+                          {
+                            week: 'Week 2',
+                            action: 'Create a Crunchbase and GitHub org profile',
+                            detail:
+                              'Even for non-VC-backed companies, Crunchbase is a trusted structured entity source. GitHub org pages are weighted heavily for developer-adjacent brands.',
+                          },
+                          {
+                            week: 'Weeks 3–6',
+                            action: 'Publish category content cluster',
+                            detail:
+                              'Five to ten pages targeting the category-level queries your brand should rank for. This builds the topical co-occurrence signal that links your brand to the category.',
+                          },
+                          {
+                            week: 'Weeks 4–8',
+                            action: 'Earn or generate third-party mentions',
+                            detail:
+                              'Press coverage, podcast mentions, forum discussions, community posts where your brand is named in context. Each independent mention is a cross-reference signal.',
+                          },
+                          {
+                            week: 'Month 3+',
+                            action: 'Pursue expert/author linkage',
+                            detail:
+                              'Build author profiles for key team members. Publish bylined content. Each author entity that links back to your brand amplifies category authority.',
+                          },
                         ].map(({ week, action, detail }) => (
-                          <div key={action} className="flex gap-3 items-start rounded-lg bg-white/[0.02] border border-white/6 p-3">
-                            <span className="text-[10px] text-cyan-300/50 font-mono font-bold shrink-0 w-16 mt-0.5">{week}</span>
+                          <div
+                            key={action}
+                            className="flex gap-3 items-start rounded-lg bg-white/[0.02] border border-white/6 p-3"
+                          >
+                            <span className="text-[10px] text-cyan-300/50 font-mono font-bold shrink-0 w-16 mt-0.5">
+                              {week}
+                            </span>
                             <div>
                               <p className="text-xs text-white/80 font-medium">{action}</p>
                               <p className="text-[11px] text-white/40 mt-0.5">{detail}</p>
@@ -4100,17 +4635,40 @@ export default function HelpCenter() {
 
                     {/* Measuring entity authority */}
                     <div className="space-y-4">
-                      <h3 className="text-base font-semibold text-white">Measuring entity authority with AiVIS</h3>
+                      <h3 className="text-base font-semibold text-white">
+                        Measuring entity authority with AiVIS
+                      </h3>
                       <p>
-                        Entity authority is not a score you can look up. It is inferred from a cluster of measurable signals. AiVIS surfaces these through the audit:
+                        Entity authority is not a score you can look up. It is inferred from a
+                        cluster of measurable signals. AiVIS surfaces these through the audit:
                       </p>
                       <div className="space-y-2 text-sm">
                         {[
-                          { metric: 'Entity Clarity score', meaning: 'How cleanly AI systems can identify who you are from your on-page signals. Below 70 = entity ambiguity.' },
-                          { metric: 'Answer Presence score', meaning: 'Whether your brand is found when category-level queries are run. Rising score = growing entity-category association.' },
-                          { metric: 'Citation & Authority score', meaning: 'Third-party signal strength. Low score = weak corroboration layer; needs external evidence.' },
-                          { metric: 'Gap list — entity_clarity type', meaning: 'These gaps specifically flag where AI systems failed to identify your entity. Each one is a concrete entity authority problem.' },
-                          { metric: 'Citation test results', meaning: 'Ground truth: whether ChatGPT, Perplexity, Claude, and Gemini actually cite your brand for queries you should appear in.' },
+                          {
+                            metric: 'Entity Clarity score',
+                            meaning:
+                              'How cleanly AI systems can identify who you are from your on-page signals. Below 70 = entity ambiguity.',
+                          },
+                          {
+                            metric: 'Answer Presence score',
+                            meaning:
+                              'Whether your brand is found when category-level queries are run. Rising score = growing entity-category association.',
+                          },
+                          {
+                            metric: 'Citation & Authority score',
+                            meaning:
+                              'Third-party signal strength. Low score = weak corroboration layer; needs external evidence.',
+                          },
+                          {
+                            metric: 'Gap list — entity_clarity type',
+                            meaning:
+                              'These gaps specifically flag where AI systems failed to identify your entity. Each one is a concrete entity authority problem.',
+                          },
+                          {
+                            metric: 'Citation test results',
+                            meaning:
+                              'Ground truth: whether ChatGPT, Perplexity, Claude, and Gemini actually cite your brand for queries you should appear in.',
+                          },
                         ].map(({ metric, meaning }) => (
                           <div key={metric} className="flex gap-3 items-start">
                             <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400 shrink-0 mt-0.5" />
@@ -4122,7 +4680,9 @@ export default function HelpCenter() {
                         ))}
                       </div>
                       <p className="text-white/40 text-xs">
-                        Entity authority compound-builds over time. An audit today and an audit in 90 days after consistent entity-building work should show measurable delta in Entity Clarity, Answer Presence, and Citation & Authority simultaneously.
+                        Entity authority compound-builds over time. An audit today and an audit in
+                        90 days after consistent entity-building work should show measurable delta
+                        in Entity Clarity, Answer Presence, and Citation & Authority simultaneously.
                       </p>
                     </div>
 
@@ -4130,7 +4690,9 @@ export default function HelpCenter() {
 
                     {/* Mistakes */}
                     <div className="space-y-3">
-                      <h3 className="text-base font-semibold text-white">Entity authority killers</h3>
+                      <h3 className="text-base font-semibold text-white">
+                        Entity authority killers
+                      </h3>
                       <ul className="space-y-1.5 text-white/60">
                         {[
                           'Different brand names on different platforms — G2 says one thing, LinkedIn says another',
@@ -4178,31 +4740,52 @@ export default function HelpCenter() {
                   <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-[#1e2536] border-b border-white/8 rounded-t-2xl">
                     <div>
                       <h2 className="text-lg font-bold text-white">Competitive Intelligence</h2>
-                      <p className="text-xs text-white/40 mt-0.5">Turn competitor visibility data into your fastest improvement opportunities</p>
+                      <p className="text-xs text-white/40 mt-0.5">
+                        Turn competitor visibility data into your fastest improvement opportunities
+                      </p>
                     </div>
-                    <button type="button" onClick={() => setOpenGuide(null)} className="p-2 rounded-lg hover:bg-white/10 transition-colors" aria-label="Close guide">
+                    <button
+                      type="button"
+                      onClick={() => setOpenGuide(null)}
+                      className="p-2 rounded-lg hover:bg-white/10 transition-colors"
+                      aria-label="Close guide"
+                    >
                       <X className="w-5 h-5 text-white/50" />
                     </button>
                   </div>
 
                   <div className="px-6 py-6 space-y-8 text-white/75 text-sm leading-relaxed max-h-[80vh] overflow-y-auto">
-
                     {/* Intro */}
                     <div className="space-y-3">
                       <p>
-                        The fastest path to better AI visibility is rarely building from scratch. It is finding exactly where competitors are beating you &mdash; and in which queries &mdash; then systematically closing those gaps.
+                        The fastest path to better AI visibility is rarely building from scratch. It
+                        is finding exactly where competitors are beating you &mdash; and in which
+                        queries &mdash; then systematically closing those gaps.
                       </p>
                       <p>
-                        Competitor data does two things that your own audit cannot do alone: it shows you the ceiling (what is achievable in your category right now) and it reveals the specific gaps where you are losing to brands you directly compete with.
+                        Competitor data does two things that your own audit cannot do alone: it
+                        shows you the ceiling (what is achievable in your category right now) and it
+                        reveals the specific gaps where you are losing to brands you directly
+                        compete with.
                       </p>
                       <div className="rounded-xl bg-white/[0.03] border border-white/8 p-4 space-y-1.5">
                         <p className="text-white/60 text-sm">Your audit without competitor data:</p>
-                        <p className="text-white/85 text-sm font-medium">&ldquo;Your Entity Clarity score is 58.&rdquo;</p>
-                        <p className="text-white/40 text-xs mt-1">Useful, but you don&rsquo;t know if 58 is good or terrible in your category.</p>
+                        <p className="text-white/85 text-sm font-medium">
+                          &ldquo;Your Entity Clarity score is 58.&rdquo;
+                        </p>
+                        <p className="text-white/40 text-xs mt-1">
+                          Useful, but you don&rsquo;t know if 58 is good or terrible in your
+                          category.
+                        </p>
                         <hr className="border-white/8 my-2" />
                         <p className="text-white/60 text-sm">Your audit with competitor data:</p>
-                        <p className="text-cyan-300/80 text-sm font-semibold">&ldquo;Your Entity Clarity score is 58. Your top 3 competitors average 81. The gap is in schema deployment and sameAs coverage.&rdquo;</p>
-                        <p className="text-white/40 text-xs mt-1">Now you know the gap, the size of it, and where to start.</p>
+                        <p className="text-cyan-300/80 text-sm font-semibold">
+                          &ldquo;Your Entity Clarity score is 58. Your top 3 competitors average 81.
+                          The gap is in schema deployment and sameAs coverage.&rdquo;
+                        </p>
+                        <p className="text-white/40 text-xs mt-1">
+                          Now you know the gap, the size of it, and where to start.
+                        </p>
                       </div>
                     </div>
 
@@ -4210,16 +4793,29 @@ export default function HelpCenter() {
 
                     {/* The three types of competitive insight */}
                     <div className="space-y-4">
-                      <h3 className="text-base font-semibold text-white">Three types of competitive insight</h3>
+                      <h3 className="text-base font-semibold text-white">
+                        Three types of competitive insight
+                      </h3>
                       <div className="space-y-4">
                         <GuideBlock number={1} heading="Score gap analysis">
-                          Compare your 7-dimension scores against competitors&rsquo; scores. The dimensions where the gap is largest are your highest-leverage fix opportunities &mdash; not necessarily the ones where your absolute score is lowest, but the ones where competitors have figured something out that you have not.
+                          Compare your 7-dimension scores against competitors&rsquo; scores. The
+                          dimensions where the gap is largest are your highest-leverage fix
+                          opportunities &mdash; not necessarily the ones where your absolute score
+                          is lowest, but the ones where competitors have figured something out that
+                          you have not.
                         </GuideBlock>
                         <GuideBlock number={2} heading="Query presence comparison">
-                          Which queries is your competitor found for that you are not? These are your citation gaps relative to a specific competitor. A gap that only affects you (not the whole category) usually traces to a specific structural or content difference between your site and theirs.
+                          Which queries is your competitor found for that you are not? These are
+                          your citation gaps relative to a specific competitor. A gap that only
+                          affects you (not the whole category) usually traces to a specific
+                          structural or content difference between your site and theirs.
                         </GuideBlock>
                         <GuideBlock number={3} heading="Competitor citation sources">
-                          When a competitor appears in search results for a query you are missing from, which domains are citing them? Those domains are your target list for third-party evidence building. Getting on G2 will not help if the winning signal in your category comes from a specific niche forum or review site.
+                          When a competitor appears in search results for a query you are missing
+                          from, which domains are citing them? Those domains are your target list
+                          for third-party evidence building. Getting on G2 will not help if the
+                          winning signal in your category comes from a specific niche forum or
+                          review site.
                         </GuideBlock>
                       </div>
                     </div>
@@ -4228,43 +4824,56 @@ export default function HelpCenter() {
 
                     {/* The competitor audit workflow */}
                     <div className="space-y-4">
-                      <h3 className="text-base font-semibold text-white">The Competitor Audit Workflow</h3>
+                      <h3 className="text-base font-semibold text-white">
+                        The Competitor Audit Workflow
+                      </h3>
                       <p>Run this sequence when you add a new competitor to track in AiVIS:</p>
                       <div className="space-y-2">
                         {[
                           {
                             step: '1',
                             title: 'Audit your URL and one competitor URL back to back',
-                            detail: 'Run both audits within the same day so the retrieval conditions are comparable. Score differences that appear over different days can reflect retrieval variance, not real structural differences.',
+                            detail:
+                              'Run both audits within the same day so the retrieval conditions are comparable. Score differences that appear over different days can reflect retrieval variance, not real structural differences.',
                           },
                           {
                             step: '2',
                             title: 'Read the 7-dimension score comparison',
-                            detail: 'Focus on the dimensions where the competitor beats you by 15+ points. Small gaps (under 10 points) may be noise. Large gaps almost always have a specific traceable cause.',
+                            detail:
+                              'Focus on the dimensions where the competitor beats you by 15+ points. Small gaps (under 10 points) may be noise. Large gaps almost always have a specific traceable cause.',
                           },
                           {
                             step: '3',
-                            title: 'Read the competitor\'s gap list',
-                            detail: 'Your competitor\'s gap list shows where they are weak. If a gap shows up on both your audit and theirs, it is a category-level problem (nobody has solved it yet — opportunity). If it only shows on yours, it is a fixable you-specific problem.',
+                            title: "Read the competitor's gap list",
+                            detail:
+                              "Your competitor's gap list shows where they are weak. If a gap shows up on both your audit and theirs, it is a category-level problem (nobody has solved it yet — opportunity). If it only shows on yours, it is a fixable you-specific problem.",
                           },
                           {
                             step: '4',
                             title: 'Identify the dominant sources in their citation evidence',
-                            detail: 'When competitors appear in results you miss, the "dominant sources" field in their evidence shows which third-party sites are citing them. This is your target list for external evidence building.',
+                            detail:
+                              'When competitors appear in results you miss, the "dominant sources" field in their evidence shows which third-party sites are citing them. This is your target list for external evidence building.',
                           },
                           {
                             step: '5',
                             title: 'Build the comparison content',
-                            detail: 'Every competitor you track is also a comparison page opportunity. "Your Brand vs CompetitorName" pages are among the highest-converting content in any SaaS or software category — and they are heavily retrieved by AI systems answering comparison queries.',
+                            detail:
+                              'Every competitor you track is also a comparison page opportunity. "Your Brand vs CompetitorName" pages are among the highest-converting content in any SaaS or software category — and they are heavily retrieved by AI systems answering comparison queries.',
                           },
                           {
                             step: '6',
                             title: 'Re-audit both URLs after fixes',
-                            detail: 'Measure the delta on both sides. A competitor who is not improving while you are will show a closing gap. A competitor actively improving shows you the benchmark is moving.',
+                            detail:
+                              'Measure the delta on both sides. A competitor who is not improving while you are will show a closing gap. A competitor actively improving shows you the benchmark is moving.',
                           },
                         ].map(({ step, title, detail }) => (
-                          <div key={step} className="flex gap-3 items-start rounded-lg bg-white/[0.02] border border-white/6 p-3">
-                            <span className="w-6 h-6 rounded-full bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center text-[10px] text-cyan-300 font-bold shrink-0 mt-0.5">{step}</span>
+                          <div
+                            key={step}
+                            className="flex gap-3 items-start rounded-lg bg-white/[0.02] border border-white/6 p-3"
+                          >
+                            <span className="w-6 h-6 rounded-full bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center text-[10px] text-cyan-300 font-bold shrink-0 mt-0.5">
+                              {step}
+                            </span>
                             <div>
                               <p className="text-xs text-white/80 font-medium">{title}</p>
                               <p className="text-[11px] text-white/40 mt-0.5">{detail}</p>
@@ -4278,20 +4887,39 @@ export default function HelpCenter() {
 
                     {/* Comparison content strategy */}
                     <div className="space-y-4">
-                      <h3 className="text-base font-semibold text-white">Comparison content: the highest-ROI competitive play</h3>
+                      <h3 className="text-base font-semibold text-white">
+                        Comparison content: the highest-ROI competitive play
+                      </h3>
                       <p>
-                        Comparison queries (&ldquo;Brand A vs Brand B&rdquo;, &ldquo;best alternative to Brand X&rdquo;) are retrieved by AI systems at a disproportionately high rate. A buyer asking an AI &ldquo;what is the best Notion alternative&rdquo; is about to make a purchase decision. The brand that appears in that answer wins.
+                        Comparison queries (&ldquo;Brand A vs Brand B&rdquo;, &ldquo;best
+                        alternative to Brand X&rdquo;) are retrieved by AI systems at a
+                        disproportionately high rate. A buyer asking an AI &ldquo;what is the best
+                        Notion alternative&rdquo; is about to make a purchase decision. The brand
+                        that appears in that answer wins.
                       </p>
-                      <p>
-                        The formula for a comparison page that gets cited:
-                      </p>
+                      <p>The formula for a comparison page that gets cited:</p>
                       <div className="space-y-2 text-xs">
                         {[
-                          { element: 'Honest positioning', desc: 'State clearly what each product is better at. AI models down-weight pages that read as pure sales copy. Pages that acknowledge competitor strengths while stating your differentiation get cited more reliably.' },
-                          { element: 'Feature comparison table', desc: 'A structured table comparing specific, factual features. Tables are highly extractable by AI systems — they are formatted exactly as structured data without needing schema.' },
-                          { element: 'Use-case targeting', desc: 'Each comparison page should also name the use case: "Brand A vs Brand B for remote teams" or "Brand A vs Brand B for enterprise." This adds a third entity (the use case) that triggers retrieval when that audience searches.' },
-                          { element: 'FAQ section with schema', desc: 'Include a FAQ at the bottom answering: "Which is better for X?", "Is Brand A worth it vs Brand B?", "What does Brand A do that Brand B does not?" These match how comparison queries are phrased in AI prompts.' },
-                          { element: 'Competitor entity in schema', desc: 'On the comparison page, referencing the competitor entity in a structured way (mentioning their official URL, their category) helps AI systems correctly understand the comparison context.' },
+                          {
+                            element: 'Honest positioning',
+                            desc: 'State clearly what each product is better at. AI models down-weight pages that read as pure sales copy. Pages that acknowledge competitor strengths while stating your differentiation get cited more reliably.',
+                          },
+                          {
+                            element: 'Feature comparison table',
+                            desc: 'A structured table comparing specific, factual features. Tables are highly extractable by AI systems — they are formatted exactly as structured data without needing schema.',
+                          },
+                          {
+                            element: 'Use-case targeting',
+                            desc: 'Each comparison page should also name the use case: "Brand A vs Brand B for remote teams" or "Brand A vs Brand B for enterprise." This adds a third entity (the use case) that triggers retrieval when that audience searches.',
+                          },
+                          {
+                            element: 'FAQ section with schema',
+                            desc: 'Include a FAQ at the bottom answering: "Which is better for X?", "Is Brand A worth it vs Brand B?", "What does Brand A do that Brand B does not?" These match how comparison queries are phrased in AI prompts.',
+                          },
+                          {
+                            element: 'Competitor entity in schema',
+                            desc: 'On the comparison page, referencing the competitor entity in a structured way (mentioning their official URL, their category) helps AI systems correctly understand the comparison context.',
+                          },
                         ].map(({ element, desc }) => (
                           <div key={element} className="flex gap-3 items-start">
                             <span className="w-1.5 h-1.5 rounded-full bg-cyan-400/50 shrink-0 mt-1.5" />
@@ -4308,9 +4936,12 @@ export default function HelpCenter() {
 
                     {/* Selecting which competitors to track */}
                     <div className="space-y-4">
-                      <h3 className="text-base font-semibold text-white">Which competitors to track</h3>
+                      <h3 className="text-base font-semibold text-white">
+                        Which competitors to track
+                      </h3>
                       <p>
-                        Not all competitors are equally useful to track. The most valuable ones for AI visibility intelligence are:
+                        Not all competitors are equally useful to track. The most valuable ones for
+                        AI visibility intelligence are:
                       </p>
                       <div className="space-y-3">
                         {[
@@ -4331,7 +4962,10 @@ export default function HelpCenter() {
                             why: 'Run a citation test for your most important category query. Whoever appears in that answer is your most important competitor to audit &mdash; regardless of market share.',
                           },
                         ].map(({ type, why }) => (
-                          <div key={type} className="rounded-lg bg-white/[0.03] border border-white/8 p-3 space-y-1">
+                          <div
+                            key={type}
+                            className="rounded-lg bg-white/[0.03] border border-white/8 p-3 space-y-1"
+                          >
                             <p className="text-sm font-medium text-white/85">{type}</p>
                             <p className="text-xs text-white/45">{why}</p>
                           </div>
@@ -4343,16 +4977,36 @@ export default function HelpCenter() {
 
                     {/* Competitive monitoring cadence */}
                     <div className="rounded-xl bg-white/[0.03] border border-white/8 p-5 space-y-4">
-                      <h3 className="text-base font-semibold text-white">Competitive monitoring cadence</h3>
+                      <h3 className="text-base font-semibold text-white">
+                        Competitive monitoring cadence
+                      </h3>
                       <div className="space-y-2 text-xs text-white/55">
                         {[
-                          { cadence: 'Weekly', action: 'Check score trends for tracked competitors in AiVIS Analytics. A sudden score jump from a competitor usually means they made a significant on-site change — worth investigating.' },
-                          { cadence: 'Monthly', action: 'Re-audit your top 2–3 competitors and compare gap lists. New gaps appearing on their audit are category shifts. Gaps disappearing from theirs are moves you should study.' },
-                          { cadence: 'Quarterly', action: 'Run a full citation test for your top 5 category queries. See which competitors appear, in which positions, and on which platforms. This is the ground-truth competitive map.' },
-                          { cadence: 'On trigger', action: 'Audit any competitor immediately after they announce a major product update, rebrand, or funding round. These events often coincide with site changes that affect their AI visibility scores.' },
+                          {
+                            cadence: 'Weekly',
+                            action:
+                              'Check score trends for tracked competitors in AiVIS Analytics. A sudden score jump from a competitor usually means they made a significant on-site change — worth investigating.',
+                          },
+                          {
+                            cadence: 'Monthly',
+                            action:
+                              'Re-audit your top 2–3 competitors and compare gap lists. New gaps appearing on their audit are category shifts. Gaps disappearing from theirs are moves you should study.',
+                          },
+                          {
+                            cadence: 'Quarterly',
+                            action:
+                              'Run a full citation test for your top 5 category queries. See which competitors appear, in which positions, and on which platforms. This is the ground-truth competitive map.',
+                          },
+                          {
+                            cadence: 'On trigger',
+                            action:
+                              'Audit any competitor immediately after they announce a major product update, rebrand, or funding round. These events often coincide with site changes that affect their AI visibility scores.',
+                          },
                         ].map(({ cadence, action }) => (
                           <div key={cadence} className="flex gap-3 items-start">
-                            <span className="text-cyan-300/60 font-mono font-bold shrink-0 w-16">{cadence}</span>
+                            <span className="text-cyan-300/60 font-mono font-bold shrink-0 w-16">
+                              {cadence}
+                            </span>
                             <span>{action}</span>
                           </div>
                         ))}
@@ -4363,9 +5017,12 @@ export default function HelpCenter() {
 
                     {/* Closing */}
                     <div className="rounded-xl bg-cyan-500/[0.06] border border-cyan-400/15 p-5 space-y-2">
-                      <p className="text-white/80 text-sm font-medium">The competitive intelligence mindset shift:</p>
+                      <p className="text-white/80 text-sm font-medium">
+                        The competitive intelligence mindset shift:
+                      </p>
                       <p className="text-white/60 text-sm">
-                        Stop asking &ldquo;how do I improve my score?&rdquo; Start asking &ldquo;what specific things is [competitor] doing that I am not?&rdquo;
+                        Stop asking &ldquo;how do I improve my score?&rdquo; Start asking
+                        &ldquo;what specific things is [competitor] doing that I am not?&rdquo;
                       </p>
                       <p className="text-cyan-300/70 text-xs mt-2">
                         Your audit tells you your score. Their audit tells you the path.

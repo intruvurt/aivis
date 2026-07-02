@@ -13,7 +13,7 @@ import {
   selectAllCites,
   selectScoreConfidence,
 } from '../store/citeLedgerStore';
-import type { CiteEntry } from '@shared/types';
+import type { CiteEntry } from '@aivis/shared-types';
 import '../styles/CiteChain.css';
 
 interface CiteChainProps {

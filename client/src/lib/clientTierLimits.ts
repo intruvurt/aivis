@@ -1,12 +1,12 @@
-import type { CanonicalTier, TierLimits } from '@shared/types';
-import { PRICING, getTierLimitsForUser } from '@shared/types';
+import type { CanonicalTier, TierLimits } from '@aivis/shared-types';
+import { PRICING, getTierLimitsForUser } from '@aivis/shared-types';
 
 export type AiVisTier = CanonicalTier;
 export type AiVISTier = AiVisTier;
 
 /**
  * Enforcement fields surfaced from the canonical TIER_LIMITS contract in
- * @shared/types — never hardcoded here. getClientTierLimits() merges them
+ * @aivis/shared-types — never hardcoded here. getClientTierLimits() merges them
  * in from getTierLimitsForUser() so UI gating always matches enforcement.
  */
 type TierEnforcementView = Pick<

@@ -23,7 +23,7 @@ import type {
   HeatmapCell,
   HeatmapDelta,
   CitationEngine,
-} from '@shared/types';
+} from '@aivis/shared-types';
 import { apiFetch } from '../utils/api';
 
 // ─── Engine display config ────────────────────────────────────────────────────

@@ -1,38 +1,123 @@
-import React from "react";
-import { FileText, CheckCircle2, AlertTriangle, XCircle, ArrowRight, BookOpen, Target, Sparkles, Shield, PenTool } from "lucide-react";
-import type { AnalysisResponse } from "@shared/types";
+import React from 'react';
+import {
+  FileText,
+  CheckCircle2,
+  AlertTriangle,
+  XCircle,
+  ArrowRight,
+  BookOpen,
+  Target,
+  Sparkles,
+  Shield,
+  PenTool,
+} from 'lucide-react';
+import type { AnalysisResponse } from '@aivis/shared-types';
 
 interface WritingAuditPanelProps {
   result: AnalysisResponse;
 }
 
-const VERDICT_CONFIG: Record<string, { label: string; color: string; bg: string; border: string; description: string }> = {
-  keep: { label: "KEEP", color: "text-emerald-300", bg: "bg-emerald-500/10", border: "border-emerald-500/30", description: "Publish as-is. Content is strong." },
-  refresh: { label: "REFRESH", color: "text-amber-300", bg: "bg-amber-500/10", border: "border-amber-500/30", description: "Update specific sections, stats, or phrasing." },
-  rebuild: { label: "REBUILD", color: "text-orange-300", bg: "bg-orange-500/10", border: "border-orange-500/30", description: "Rewrite from scratch with a new approach." },
-  merge: { label: "MERGE", color: "text-blue-300", bg: "bg-blue-500/10", border: "border-blue-500/30", description: "Combine with another piece for better coverage." },
-  kill: { label: "KILL", color: "text-red-300", bg: "bg-red-500/10", border: "border-red-500/30", description: "Archive or delete. Not worth saving." },
+const VERDICT_CONFIG: Record<
+  string,
+  { label: string; color: string; bg: string; border: string; description: string }
+> = {
+  keep: {
+    label: 'KEEP',
+    color: 'text-emerald-300',
+    bg: 'bg-emerald-500/10',
+    border: 'border-emerald-500/30',
+    description: 'Publish as-is. Content is strong.',
+  },
+  refresh: {
+    label: 'REFRESH',
+    color: 'text-amber-300',
+    bg: 'bg-amber-500/10',
+    border: 'border-amber-500/30',
+    description: 'Update specific sections, stats, or phrasing.',
+  },
+  rebuild: {
+    label: 'REBUILD',
+    color: 'text-orange-300',
+    bg: 'bg-orange-500/10',
+    border: 'border-orange-500/30',
+    description: 'Rewrite from scratch with a new approach.',
+  },
+  merge: {
+    label: 'MERGE',
+    color: 'text-blue-300',
+    bg: 'bg-blue-500/10',
+    border: 'border-blue-500/30',
+    description: 'Combine with another piece for better coverage.',
+  },
+  kill: {
+    label: 'KILL',
+    color: 'text-red-300',
+    bg: 'bg-red-500/10',
+    border: 'border-red-500/30',
+    description: 'Archive or delete. Not worth saving.',
+  },
 };
 
 const FACT_STATUS_CONFIG: Record<string, { icon: React.ReactNode; color: string }> = {
-  verified: { icon: <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />, color: "text-emerald-300" },
-  unverified: { icon: <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />, color: "text-amber-300" },
-  disputed: { icon: <XCircle className="w-3.5 h-3.5 text-red-400" />, color: "text-red-300" },
-  missing_source: { icon: <AlertTriangle className="w-3.5 h-3.5 text-orange-400" />, color: "text-orange-300" },
+  verified: {
+    icon: <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />,
+    color: 'text-emerald-300',
+  },
+  unverified: {
+    icon: <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />,
+    color: 'text-amber-300',
+  },
+  disputed: { icon: <XCircle className="w-3.5 h-3.5 text-red-400" />, color: 'text-red-300' },
+  missing_source: {
+    icon: <AlertTriangle className="w-3.5 h-3.5 text-orange-400" />,
+    color: 'text-orange-300',
+  },
 };
 
-function ScoreGauge({ score, label, size = "md" }: { score: number; label: string; size?: "sm" | "md" }) {
-  const color = score >= 80 ? "text-emerald-400" : score >= 60 ? "text-amber-400" : score >= 40 ? "text-orange-400" : "text-red-400";
-  const bgColor = score >= 80 ? "bg-emerald-500/15" : score >= 60 ? "bg-amber-500/15" : score >= 40 ? "bg-orange-500/15" : "bg-red-500/15";
-  const borderColor = score >= 80 ? "border-emerald-500/25" : score >= 60 ? "border-amber-500/25" : score >= 40 ? "border-orange-500/25" : "border-red-500/25";
+function ScoreGauge({
+  score,
+  label,
+  size = 'md',
+}: {
+  score: number;
+  label: string;
+  size?: 'sm' | 'md';
+}) {
+  const color =
+    score >= 80
+      ? 'text-emerald-400'
+      : score >= 60
+        ? 'text-amber-400'
+        : score >= 40
+          ? 'text-orange-400'
+          : 'text-red-400';
+  const bgColor =
+    score >= 80
+      ? 'bg-emerald-500/15'
+      : score >= 60
+        ? 'bg-amber-500/15'
+        : score >= 40
+          ? 'bg-orange-500/15'
+          : 'bg-red-500/15';
+  const borderColor =
+    score >= 80
+      ? 'border-emerald-500/25'
+      : score >= 60
+        ? 'border-amber-500/25'
+        : score >= 40
+          ? 'border-orange-500/25'
+          : 'border-red-500/25';
   const barWidth = `${Math.min(100, Math.max(0, score))}%`;
 
-  if (size === "sm") {
+  if (size === 'sm') {
     return (
       <div className="flex items-center gap-2 min-w-0">
         <span className="text-[11px] text-white/55 shrink-0">{label}</span>
         <div className="flex-1 h-1.5 rounded-full bg-white/5 overflow-hidden">
-          <div className={`h-full rounded-full ${score >= 80 ? "bg-emerald-500/60" : score >= 60 ? "bg-amber-500/60" : score >= 40 ? "bg-orange-500/60" : "bg-red-500/60"}`} style={{ width: barWidth }} />
+          <div
+            className={`h-full rounded-full ${score >= 80 ? 'bg-emerald-500/60' : score >= 60 ? 'bg-amber-500/60' : score >= 40 ? 'bg-orange-500/60' : 'bg-red-500/60'}`}
+            style={{ width: barWidth }}
+          />
         </div>
         <span className={`text-[11px] font-mono font-medium ${color} shrink-0`}>{score}</span>
       </div>
@@ -46,27 +131,30 @@ function ScoreGauge({ score, label, size = "md" }: { score: number; label: strin
         <span className={`text-lg font-mono font-bold ${color}`}>{score}</span>
       </div>
       <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
-        <div className={`h-full rounded-full ${score >= 80 ? "bg-emerald-500/60" : score >= 60 ? "bg-amber-500/60" : score >= 40 ? "bg-orange-500/60" : "bg-red-500/60"}`} style={{ width: barWidth }} />
+        <div
+          className={`h-full rounded-full ${score >= 80 ? 'bg-emerald-500/60' : score >= 60 ? 'bg-amber-500/60' : score >= 40 ? 'bg-orange-500/60' : 'bg-red-500/60'}`}
+          style={{ width: barWidth }}
+        />
       </div>
     </div>
   );
 }
 
 const RUBRIC_LABELS: Record<string, { label: string; weight: string }> = {
-  content: { label: "Content Quality", weight: "25%" },
-  facts: { label: "Factual Integrity", weight: "20%" },
-  structure: { label: "Structure", weight: "15%" },
-  seo: { label: "SEO Surface", weight: "15%" },
-  aeo: { label: "AEO & Citation", weight: "15%" },
-  business: { label: "Business Value", weight: "10%" },
+  content: { label: 'Content Quality', weight: '25%' },
+  facts: { label: 'Factual Integrity', weight: '20%' },
+  structure: { label: 'Structure', weight: '15%' },
+  seo: { label: 'SEO Surface', weight: '15%' },
+  aeo: { label: 'AEO & Citation', weight: '15%' },
+  business: { label: 'Business Value', weight: '10%' },
 };
 
 const CONTENT_TYPE_LABELS: Record<string, string> = {
-  blog: "Blog Post",
-  article: "Article",
-  ebook: "E-Book / Long-form",
-  research: "Research / Whitepaper",
-  general: "General Content",
+  blog: 'Blog Post',
+  article: 'Article',
+  ebook: 'E-Book / Long-form',
+  research: 'Research / Whitepaper',
+  general: 'General Content',
 };
 
 const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
@@ -80,11 +168,11 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
   const rubricWeighted = wa.rubric_scores
     ? Math.round(
         wa.rubric_scores.content * 0.25 +
-        wa.rubric_scores.facts * 0.20 +
-        wa.rubric_scores.structure * 0.15 +
-        wa.rubric_scores.seo * 0.15 +
-        wa.rubric_scores.aeo * 0.15 +
-        wa.rubric_scores.business * 0.10
+          wa.rubric_scores.facts * 0.2 +
+          wa.rubric_scores.structure * 0.15 +
+          wa.rubric_scores.seo * 0.15 +
+          wa.rubric_scores.aeo * 0.15 +
+          wa.rubric_scores.business * 0.1
       )
     : null;
 
@@ -100,14 +188,18 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
               {CONTENT_TYPE_LABELS[wa.content_type] || wa.content_type}
             </span>
           </div>
-          <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${verdict.border} ${verdict.bg}`}>
-            <span className={`text-sm font-bold tracking-wider ${verdict.color}`}>{verdict.label}</span>
+          <div
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${verdict.border} ${verdict.bg}`}
+          >
+            <span className={`text-sm font-bold tracking-wider ${verdict.color}`}>
+              {verdict.label}
+            </span>
           </div>
         </div>
         <p className={`text-sm ${verdict.color} opacity-80`}>{verdict.description}</p>
 
         {/* Readability */}
-        {wa.readability_level && wa.readability_level !== "Unknown" && (
+        {wa.readability_level && wa.readability_level !== 'Unknown' && (
           <div className="mt-3 text-xs text-white/55">
             Readability: <span className="text-white/80 font-medium">{wa.readability_level}</span>
           </div>
@@ -124,8 +216,12 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
           {wa.seo_title && (
             <div className="rounded-lg border border-white/8 bg-charcoal/40 p-3">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[11px] uppercase tracking-wider text-white/45">Suggested SEO Title</span>
-                <span className={`text-xs font-mono font-medium ${wa.seo_title_score >= 70 ? "text-emerald-400" : wa.seo_title_score >= 50 ? "text-amber-400" : "text-red-400"}`}>
+                <span className="text-[11px] uppercase tracking-wider text-white/45">
+                  Suggested SEO Title
+                </span>
+                <span
+                  className={`text-xs font-mono font-medium ${wa.seo_title_score >= 70 ? 'text-emerald-400' : wa.seo_title_score >= 50 ? 'text-amber-400' : 'text-red-400'}`}
+                >
                   {wa.seo_title_score}/100
                 </span>
               </div>
@@ -135,8 +231,12 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
           {wa.hook && (
             <div className="rounded-lg border border-white/8 bg-charcoal/40 p-3">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[11px] uppercase tracking-wider text-white/45">Suggested Hook</span>
-                <span className={`text-xs font-mono font-medium ${wa.hook_score >= 70 ? "text-emerald-400" : wa.hook_score >= 50 ? "text-amber-400" : "text-red-400"}`}>
+                <span className="text-[11px] uppercase tracking-wider text-white/45">
+                  Suggested Hook
+                </span>
+                <span
+                  className={`text-xs font-mono font-medium ${wa.hook_score >= 70 ? 'text-emerald-400' : wa.hook_score >= 50 ? 'text-amber-400' : 'text-red-400'}`}
+                >
                   {wa.hook_score}/100
                 </span>
               </div>
@@ -155,7 +255,9 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
               7-Pass Rubric Breakdown
             </h4>
             {rubricWeighted !== null && (
-              <span className={`text-lg font-mono font-bold ${rubricWeighted >= 80 ? "text-emerald-400" : rubricWeighted >= 60 ? "text-amber-400" : rubricWeighted >= 40 ? "text-orange-400" : "text-red-400"}`}>
+              <span
+                className={`text-lg font-mono font-bold ${rubricWeighted >= 80 ? 'text-emerald-400' : rubricWeighted >= 60 ? 'text-amber-400' : rubricWeighted >= 40 ? 'text-orange-400' : 'text-red-400'}`}
+              >
                 {rubricWeighted}
               </span>
             )}
@@ -237,8 +339,12 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
                     <div className="min-w-0">
                       <p className="text-sm text-white/85">{item.claim}</p>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className={`text-[10px] uppercase font-medium ${cfg.color}`}>{item.status.replace("_", " ")}</span>
-                        {item.note && <span className="text-[11px] text-white/45">{item.note}</span>}
+                        <span className={`text-[10px] uppercase font-medium ${cfg.color}`}>
+                          {item.status.replace('_', ' ')}
+                        </span>
+                        {item.note && (
+                          <span className="text-[11px] text-white/45">{item.note}</span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -250,11 +356,14 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
       )}
 
       {/* Freshness + De-AI Findings */}
-      {((wa.freshness_findings && wa.freshness_findings.length > 0) || (wa.de_ai_findings && wa.de_ai_findings.length > 0)) && (
+      {((wa.freshness_findings && wa.freshness_findings.length > 0) ||
+        (wa.de_ai_findings && wa.de_ai_findings.length > 0)) && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {wa.freshness_findings && wa.freshness_findings.length > 0 && (
             <div className="card-charcoal/50 rounded-xl p-4 border border-white/10">
-              <h4 className="text-xs font-semibold text-white/65 uppercase tracking-wider mb-2">Freshness Findings</h4>
+              <h4 className="text-xs font-semibold text-white/65 uppercase tracking-wider mb-2">
+                Freshness Findings
+              </h4>
               <ul className="space-y-1.5">
                 {wa.freshness_findings.map((f, i) => (
                   <li key={i} className="text-sm text-white/75 flex items-start gap-2">
@@ -267,7 +376,9 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
           )}
           {wa.de_ai_findings && wa.de_ai_findings.length > 0 && (
             <div className="card-charcoal/50 rounded-xl p-4 border border-white/10">
-              <h4 className="text-xs font-semibold text-white/65 uppercase tracking-wider mb-2">De-AI Findings</h4>
+              <h4 className="text-xs font-semibold text-white/65 uppercase tracking-wider mb-2">
+                De-AI Findings
+              </h4>
               <ul className="space-y-1.5">
                 {wa.de_ai_findings.map((f, i) => (
                   <li key={i} className="text-sm text-white/75 flex items-start gap-2">
@@ -287,7 +398,10 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
           <h4 className="text-xs font-semibold text-white/65 uppercase tracking-wider mb-2">
             Chunking Issues ({wa.chunking_issues.length})
           </h4>
-          <p className="text-[11px] text-white/40 mb-2">Paragraphs or sections exceeding 150 words without a structural break, reducing AI extractability.</p>
+          <p className="text-[11px] text-white/40 mb-2">
+            Paragraphs or sections exceeding 150 words without a structural break, reducing AI
+            extractability.
+          </p>
           <ul className="space-y-1.5">
             {wa.chunking_issues.map((c, i) => (
               <li key={i} className="text-sm text-orange-300/80 flex items-start gap-2">
@@ -309,7 +423,9 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
             </h4>
             <div className="flex items-center gap-2">
               {wa.rewrite.no_emdash_passed && (
-                <span className="text-[10px] px-1.5 py-0.5 rounded border border-emerald-500/25 bg-emerald-500/10 text-emerald-300">No em-dashes</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded border border-emerald-500/25 bg-emerald-500/10 text-emerald-300">
+                  No em-dashes
+                </span>
               )}
             </div>
           </div>
@@ -317,11 +433,15 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
             {wa.rewrite.diff.map((d, i) => (
               <div key={i} className="rounded-lg border border-white/8 bg-charcoal/40 p-3">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-[10px] px-1.5 py-0.5 rounded border border-white/15 bg-white/5 text-white/50 uppercase">{d.type}</span>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded border border-white/15 bg-white/5 text-white/50 uppercase">
+                    {d.type}
+                  </span>
                   <span className="text-[11px] text-white/40">{d.reason}</span>
                 </div>
                 {d.original && (
-                  <div className="text-sm text-red-300/70 line-through mb-1 pl-2 border-l-2 border-red-500/20">{d.original}</div>
+                  <div className="text-sm text-red-300/70 line-through mb-1 pl-2 border-l-2 border-red-500/20">
+                    {d.original}
+                  </div>
                 )}
                 {d.revised && (
                   <div className="text-sm text-emerald-300/85 pl-2 border-l-2 border-emerald-500/30 flex items-start gap-1.5">
@@ -340,7 +460,7 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
                 onClick={() => setShowFullRewrite((v) => !v)}
                 className="text-xs text-cyan-400 hover:text-cyan-300 transition-colors"
               >
-                {showFullRewrite ? "Hide full rewrite" : "Show full rewrite"}
+                {showFullRewrite ? 'Hide full rewrite' : 'Show full rewrite'}
               </button>
               {showFullRewrite && (
                 <div className="mt-2 rounded-lg border border-white/10 bg-charcoal/60 p-4 text-sm text-white/80 leading-relaxed whitespace-pre-wrap max-h-[400px] overflow-y-auto">

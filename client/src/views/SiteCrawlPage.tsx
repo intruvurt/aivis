@@ -1,15 +1,20 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
-import { meetsMinimumTier, uiTierFromCanonical } from '@shared/types';
+import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
 import { getClientTierLimits } from '../lib/clientTierLimits';
-import type { CanonicalTier } from '@shared/types';
+import type { CanonicalTier } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useCrawlProgress } from '../hooks/useCrawlProgress';
 import UpgradeWall from '../components/UpgradeWall';
 import FeatureInstruction from '../components/FeatureInstruction';
 import { startSiteCrawlJob, getSiteCrawlHealthReport } from '../api';
-import type { SiteHealthReport, SiteHealthIssue, SiteHealthPageDetail, SiteHealthIssueType } from '../api';
+import type {
+  SiteHealthReport,
+  SiteHealthIssue,
+  SiteHealthPageDetail,
+  SiteHealthIssueType,
+} from '../api';
 import {
   Globe,
   ChevronDown,
@@ -42,11 +47,20 @@ const ISSUE_LABELS: Record<SiteHealthIssueType, string> = {
 
 function SeverityIcon({ severity }: { severity: string }) {
   if (severity === 'critical') return <XCircle className="h-3.5 w-3.5 text-red-400 shrink-0" />;
-  if (severity === 'warning') return <AlertTriangle className="h-3.5 w-3.5 text-amber-400 shrink-0" />;
+  if (severity === 'warning')
+    return <AlertTriangle className="h-3.5 w-3.5 text-amber-400 shrink-0" />;
   return <Info className="h-3.5 w-3.5 text-white/40 shrink-0" />;
 }
 
-function StatCard({ label, value, accent }: { label: string; value: string | number; accent?: string }) {
+function StatCard({
+  label,
+  value,
+  accent,
+}: {
+  label: string;
+  value: string | number;
+  accent?: string;
+}) {
   return (
     <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-3 text-center">
       <p className={`text-lg font-semibold ${accent || 'text-white'}`}>{value}</p>
@@ -61,11 +75,7 @@ function HealthPageRow({ page }: { page: SiteHealthPageDetail }) {
   const [open, setOpen] = useState(false);
   const statusCode = page.http_status_code ?? 0;
   const statusColor =
-    statusCode === 200
-      ? 'text-emerald-400'
-      : statusCode >= 400
-        ? 'text-red-400'
-        : 'text-amber-400';
+    statusCode === 200 ? 'text-emerald-400' : statusCode >= 400 ? 'text-red-400' : 'text-amber-400';
 
   return (
     <div className="border border-white/[0.06] rounded-lg bg-white/[0.02]">
@@ -84,10 +94,14 @@ function HealthPageRow({ page }: { page: SiteHealthPageDetail }) {
         </div>
         <span className={`text-xs font-mono shrink-0 ${statusColor}`}>{statusCode || '—'}</span>
         {page.issues.length > 0 && (
-          <span className="text-[10px] text-red-400 shrink-0">{page.issues.length} issue{page.issues.length !== 1 ? 's' : ''}</span>
+          <span className="text-[10px] text-red-400 shrink-0">
+            {page.issues.length} issue{page.issues.length !== 1 ? 's' : ''}
+          </span>
         )}
         {page.visibility_score != null && (
-          <span className="text-[11px] ui-accent-text-strong shrink-0">{page.visibility_score}</span>
+          <span className="text-[11px] ui-accent-text-strong shrink-0">
+            {page.visibility_score}
+          </span>
         )}
       </button>
 
@@ -178,9 +192,7 @@ function HealthReportView({ report, onBack }: { report: SiteHealthReport; onBack
           {warningIssues.length > 0 && (
             <span className="text-amber-400">{warningIssues.length} warnings</span>
           )}
-          {infoIssues.length > 0 && (
-            <span className="text-white/40">{infoIssues.length} info</span>
-          )}
+          {infoIssues.length > 0 && <span className="text-white/40">{infoIssues.length} info</span>}
         </div>
       )}
 
@@ -196,7 +208,9 @@ function HealthReportView({ report, onBack }: { report: SiteHealthReport; onBack
                 : 'text-white/40 hover:text-white/70'
             }`}
           >
-            {tab === 'issues' ? `Issues (${report.issues.length})` : `Pages (${report.pages.length})`}
+            {tab === 'issues'
+              ? `Issues (${report.issues.length})`
+              : `Pages (${report.pages.length})`}
           </button>
         ))}
       </div>
@@ -262,7 +276,9 @@ function CrawlProgress({ jobId, onDone }: { jobId: string; onDone: () => void })
           <div className="flex items-center justify-between text-[11px] text-white/40">
             <span>
               {progress.completed}/{progress.total} pages
-              {progress.failed > 0 && <span className="text-red-400 ml-2">{progress.failed} failed</span>}
+              {progress.failed > 0 && (
+                <span className="text-red-400 ml-2">{progress.failed} failed</span>
+              )}
             </span>
             <span>
               {progress.percent}%
@@ -271,7 +287,8 @@ function CrawlProgress({ jobId, onDone }: { jobId: string; onDone: () => void })
           </div>
           {progress.avg_score != null && (
             <p className="text-[11px] text-white/40">
-              Avg AI visibility score: <span className="ui-accent-text-strong">{progress.avg_score}</span>
+              Avg AI visibility score:{' '}
+              <span className="ui-accent-text-strong">{progress.avg_score}</span>
             </p>
           )}
         </>
@@ -416,7 +433,8 @@ export default function SiteCrawlPage() {
 
                 <div>
                   <label htmlFor="crawl-max-pages" className="block text-xs text-white/50 mb-1">
-                    Max Pages <span className="text-white/30">(tier limit: {limits.pagesPerScan})</span>
+                    Max Pages{' '}
+                    <span className="text-white/30">(tier limit: {limits.pagesPerScan})</span>
                   </label>
                   <input
                     id="crawl-max-pages"
@@ -455,9 +473,7 @@ export default function SiteCrawlPage() {
           )}
 
           {/* ── In-progress ─── */}
-          {crawling && jobId && (
-            <CrawlProgress jobId={jobId} onDone={handleCrawlDone} />
-          )}
+          {crawling && jobId && <CrawlProgress jobId={jobId} onDone={handleCrawlDone} />}
 
           {/* ── Report loading ─── */}
           {reportLoading && (

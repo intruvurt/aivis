@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import PublicPageFrame from '../../components/PublicPageFrame';
-import { BRAG_ACRONYM } from '@shared/types';
+import { BRAG_ACRONYM } from '@aivis/shared-types';
 import { buildWebPageSchema, buildBreadcrumbSchema } from '../../lib/seoSchema';
 
 export default function CiteLedgerPage() {

@@ -24,9 +24,7 @@ import ScanStageTimeline, {
 import StageDeepView from '../components/cognition/StageDeepView';
 import { NistRmfProfileCard } from '../components/NistRmfProfileCard';
 import CytoscapeGraph from '../components/cognition/CytoscapeGraph';
-import {
-  buildCognitionData,
-} from '../components/cognition/buildCognitionData';
+import { buildCognitionData } from '../components/cognition/buildCognitionData';
 import { buildReplayData, buildScanReplayNodes } from '../components/cognition/buildReplayData';
 import { graphEventBus } from '../lib/graphEventBus';
 import {
@@ -37,7 +35,7 @@ import {
 } from '../lib/replayEngine';
 import { useReplayStore } from '../stores/replayStore';
 import type { CognitionData, CognitionNode, CognitionEdge } from '../components/cognition/types';
-import type { AnalysisResponse, ScanEvent } from '@shared/types';
+import type { AnalysisResponse, ScanEvent } from '@aivis/shared-types';
 import { hasValidAnalysisResult } from '../utils/analysisResult';
 import '../styles/forensic-grid.css';
 import '../styles/cognition-replay.css';
@@ -494,7 +492,12 @@ function buildTimelineCognitionData(
     return {
       id: `timeline-commit-${entry.seq}`,
       stepIndex: idx,
-      type: eventType === 'PIPELINE_STAGE' ? 'scan' : eventType === 'ENTITY_EXTRACTED' ? 'add' : 'extract',
+      type:
+        eventType === 'PIPELINE_STAGE'
+          ? 'scan'
+          : eventType === 'ENTITY_EXTRACTED'
+            ? 'add'
+            : 'extract',
       label,
       agent: 'timeline-stream',
       confidence: 0.6,
@@ -507,7 +510,10 @@ function buildTimelineCognitionData(
     edges,
     commits,
     url: activeUrl,
-    score: Math.max(0, Math.min(100, telemetry.entities * 5 + telemetry.cites * 3 + telemetry.stages * 2)),
+    score: Math.max(
+      0,
+      Math.min(100, telemetry.entities * 5 + telemetry.cites * 3 + telemetry.stages * 2)
+    ),
     analyzedAt: new Date().toISOString(),
   };
 }
@@ -730,7 +736,8 @@ function IdleScreen({ onSubmit, error, showBack }: IdleProps) {
 
         {/* Score hint */}
         <p className="text-[10px] font-mono text-white/30 text-center">
-          schema · content · trust · citations · authority · technical · entity · 7 weighted dimensions · scored out of 100
+          schema · content · trust · citations · authority · technical · entity · 7 weighted
+          dimensions · scored out of 100
         </p>
         <p className="text-[9px] font-mono text-white/18 text-center -mt-5">
           NIST RMF profiling · forensic evidence ledger
@@ -1006,7 +1013,16 @@ function CognitionOverlay({
     if (replayMode === 'LIVE') {
       useReplayStore.getState().setCursorSeq(lastSeqOrZero(nodes));
     }
-  }, [scanning, normalizedScanStep, result, loadCommits, replayMode, timelineEvents, liveTimeline, scannedUrl]);
+  }, [
+    scanning,
+    normalizedScanStep,
+    result,
+    loadCommits,
+    replayMode,
+    timelineEvents,
+    liveTimeline,
+    scannedUrl,
+  ]);
 
   // ── Complete phase: populate engine + store with real analysis data ────────
   useEffect(() => {
@@ -1491,8 +1507,8 @@ function CognitionOverlay({
         fallback={
           <div className="absolute inset-0 z-10 grid place-items-center bg-slate-950/55 px-6 text-center">
             <p className="max-w-xl text-sm text-slate-200/90">
-              Live crawl visualization is temporarily unavailable. The scan form and audit results are
-              still available.
+              Live crawl visualization is temporarily unavailable. The scan form and audit results
+              are still available.
             </p>
           </div>
         }
@@ -1573,24 +1589,97 @@ function CognitionOverlay({
             <div className="mt-0.5 text-[10px] text-cyan-100/70">Host: {scannedHost}</div>
           )}
           <div className="mt-0.5 text-[10px] text-cyan-100/70">
-            This page appears to be: {(result as unknown as { page_signals?: { title?: string } } | null)?.page_signals?.title || 'still collecting enough crawl evidence to identify the page'}
+            This page appears to be:{' '}
+            {(result as unknown as { page_signals?: { title?: string } } | null)?.page_signals
+              ?.title || 'still collecting enough crawl evidence to identify the page'}
           </div>
           <div className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-cyan-100/85">
             <div>HTTP: {formatMetric((result as any)?.technical_signals?.status_code)}</div>
-            <div>Fetch: {formatMetric((result as any)?.technical_signals?.response_time_ms)} ms</div>
-            <div>HTML: {formatBytes(liveTimeline.telemetry.htmlBytes ?? (result as any)?.htmlBytes ?? (result as any)?.html_size)}</div>
-            <div>DOM: {formatMetric(liveTimeline.telemetry.domNodes ?? (result as any)?.domNodes ?? (result as any)?.dom_node_count)}</div>
-            <div>Words: {formatMetric((result as any)?.page_signals?.word_count ?? (result as any)?.content_analysis?.word_count)}</div>
-            <div>Chunks: {formatMetric(liveTimeline.telemetry.acceptedChunks > 0 ? liveTimeline.telemetry.acceptedChunks : (Array.isArray((result as any)?.visibility_candidates) ? (result as any).visibility_candidates.length : null))}/{formatMetric(liveTimeline.telemetry.candidateChunks > 0 ? liveTimeline.telemetry.candidateChunks : (liveTimeline.telemetry.chunkCount > 0 ? liveTimeline.telemetry.chunkCount : (Array.isArray((result as any)?.citable_blocks) ? (result as any).citable_blocks.length : null)))}</div>
-            <div>H1/H2/H3: {formatMetric((result as any)?.content_analysis?.headings?.h1 ?? ((result as any)?.page_signals?.h1 ? 1 : undefined))}/{formatMetric((result as any)?.content_analysis?.headings?.h2 ?? (result as any)?.page_signals?.h2_count)}/{formatMetric((result as any)?.content_analysis?.headings?.h3)}</div>
+            <div>
+              Fetch: {formatMetric((result as any)?.technical_signals?.response_time_ms)} ms
+            </div>
+            <div>
+              HTML:{' '}
+              {formatBytes(
+                liveTimeline.telemetry.htmlBytes ??
+                  (result as any)?.htmlBytes ??
+                  (result as any)?.html_size
+              )}
+            </div>
+            <div>
+              DOM:{' '}
+              {formatMetric(
+                liveTimeline.telemetry.domNodes ??
+                  (result as any)?.domNodes ??
+                  (result as any)?.dom_node_count
+              )}
+            </div>
+            <div>
+              Words:{' '}
+              {formatMetric(
+                (result as any)?.page_signals?.word_count ??
+                  (result as any)?.content_analysis?.word_count
+              )}
+            </div>
+            <div>
+              Chunks:{' '}
+              {formatMetric(
+                liveTimeline.telemetry.acceptedChunks > 0
+                  ? liveTimeline.telemetry.acceptedChunks
+                  : Array.isArray((result as any)?.visibility_candidates)
+                    ? (result as any).visibility_candidates.length
+                    : null
+              )}
+              /
+              {formatMetric(
+                liveTimeline.telemetry.candidateChunks > 0
+                  ? liveTimeline.telemetry.candidateChunks
+                  : liveTimeline.telemetry.chunkCount > 0
+                    ? liveTimeline.telemetry.chunkCount
+                    : Array.isArray((result as any)?.citable_blocks)
+                      ? (result as any).citable_blocks.length
+                      : null
+              )}
+            </div>
+            <div>
+              H1/H2/H3:{' '}
+              {formatMetric(
+                (result as any)?.content_analysis?.headings?.h1 ??
+                  ((result as any)?.page_signals?.h1 ? 1 : undefined)
+              )}
+              /
+              {formatMetric(
+                (result as any)?.content_analysis?.headings?.h2 ??
+                  (result as any)?.page_signals?.h2_count
+              )}
+              /{formatMetric((result as any)?.content_analysis?.headings?.h3)}
+            </div>
             <div>Images: {formatMetric((result as any)?.technical_signals?.image_count)}</div>
             <div>Scripts: {formatMetric((result as any)?.script_count)}</div>
-            <div>Internal links: {formatMetric((result as any)?.links?.internal ?? (result as any)?.internal_links)}</div>
-            <div>External links: {formatMetric((result as any)?.links?.external ?? (result as any)?.external_links)}</div>
+            <div>
+              Internal links:{' '}
+              {formatMetric((result as any)?.links?.internal ?? (result as any)?.internal_links)}
+            </div>
+            <div>
+              External links:{' '}
+              {formatMetric((result as any)?.links?.external ?? (result as any)?.external_links)}
+            </div>
             <div>Schema blocks: {formatMetric((result as any)?.schema_markup?.json_ld_count)}</div>
-            <div>Canonical: {(result as any)?.canonical || (result as any)?.canonical_url || 'not detected'}</div>
-            <div>OG/Twitter: {((result as any)?.rich_results?.signals?.has_open_graph ? 'OG' : 'no OG')} · {((result as any)?.rich_results?.signals?.has_twitter_cards ? 'Twitter' : 'no Twitter')}</div>
-            <div>Robots: {Array.isArray((result as any)?.headers?.robots) ? (result as any).headers.robots.join(', ') : 'unavailable'}</div>
+            <div>
+              Canonical:{' '}
+              {(result as any)?.canonical || (result as any)?.canonical_url || 'not detected'}
+            </div>
+            <div>
+              OG/Twitter: {(result as any)?.rich_results?.signals?.has_open_graph ? 'OG' : 'no OG'}{' '}
+              ·{' '}
+              {(result as any)?.rich_results?.signals?.has_twitter_cards ? 'Twitter' : 'no Twitter'}
+            </div>
+            <div>
+              Robots:{' '}
+              {Array.isArray((result as any)?.headers?.robots)
+                ? (result as any).headers.robots.join(', ')
+                : 'unavailable'}
+            </div>
           </div>
           <div className="mt-0.5 text-[9px] leading-relaxed text-cyan-100/55">
             accepted = passed reliability gate
@@ -1601,7 +1690,10 @@ function CognitionOverlay({
             stage {liveTimeline.telemetry.lastStage?.replace(/_/g, ' ') || normalizedScanStep}
           </div>
           <div className="mt-0.5 text-[10px] text-cyan-100/75">
-            cites {liveTimeline.telemetry.cites > 0 ? liveTimeline.telemetry.cites : 'collecting'} · entities {liveTimeline.telemetry.entities > 0 ? liveTimeline.telemetry.entities : 'collecting'} · events {timelineEvents.length > 0 ? timelineEvents.length : 'collecting'}
+            cites {liveTimeline.telemetry.cites > 0 ? liveTimeline.telemetry.cites : 'collecting'} ·
+            entities{' '}
+            {liveTimeline.telemetry.entities > 0 ? liveTimeline.telemetry.entities : 'collecting'} ·
+            events {timelineEvents.length > 0 ? timelineEvents.length : 'collecting'}
           </div>
           <div className="mt-1 text-[10px] text-cyan-100/75 font-mono min-h-[16px]">
             {activeFlash}
@@ -1873,7 +1965,9 @@ function CognitionOverlay({
                 <div className="mt-0.5 text-white/55">{item.detail}</div>
                 <div className="mt-0.5 text-[10px] text-white/40">
                   {item.priority ? `priority ${item.priority}` : 'priority n/a'}
-                  {(item as { difficulty?: string }).difficulty ? ` · difficulty ${(item as { difficulty?: string }).difficulty}` : ''}
+                  {(item as { difficulty?: string }).difficulty
+                    ? ` · difficulty ${(item as { difficulty?: string }).difficulty}`
+                    : ''}
                   {item.evidenceBound ? ' · evidence bound' : ' · evidence binding missing'}
                 </div>
               </li>
@@ -2170,16 +2264,19 @@ export default function AnalyzeCognitionView({
     scores?: { baseline?: number };
     cognition?: unknown[];
   } | null;
-  const hasResult = !!legacyShape?.data?.length ||
-                    !!legacyShape?.scores ||
-                    !!legacyShape?.cognition?.length ||
-                    false;
+  const hasResult =
+    !!legacyShape?.data?.length ||
+    !!legacyShape?.scores ||
+    !!legacyShape?.cognition?.length ||
+    false;
 
-  const safeData = result ?? ({
-    data: [],
-    scores: { baseline: 0 },
-    cognition: [],
-  } as unknown as NonNullable<typeof result>);
+  const safeData =
+    result ??
+    ({
+      data: [],
+      scores: { baseline: 0 },
+      cognition: [],
+    } as unknown as NonNullable<typeof result>);
   const showOverlay = !dismissed && (loading || hasResult);
   const showIdle = !showOverlay;
 

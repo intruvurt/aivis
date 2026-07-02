@@ -23,7 +23,7 @@ import {
   FileText,
   Users,
 } from 'lucide-react';
-import { meetsMinimumTier } from '@shared/types';
+import { meetsMinimumTier } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta';
 import UpgradeWall from '../components/UpgradeWall';
 import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
@@ -36,7 +36,7 @@ import type {
   MentionKPIData,
   CanonicalFact,
   FactCategory,
-} from '@shared/types';
+} from '@aivis/shared-types';
 import PageQASection from '../components/PageQASection';
 import { secureRandomToken } from '../lib/secureRandom';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';

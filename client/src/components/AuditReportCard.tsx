@@ -29,9 +29,9 @@ import type {
   CategoryGrade,
   ContentHighlight,
   AuditVersion,
-} from '@shared/types';
-import { getAnalysisExecutionClass } from '@shared/types';
-import { SCRAPE_METHOD_LABELS, SCRAPE_PIPELINE_ORDER } from '@shared/types';
+} from '@aivis/shared-types';
+import { getAnalysisExecutionClass } from '@aivis/shared-types';
+import { SCRAPE_METHOD_LABELS, SCRAPE_PIPELINE_ORDER } from '@aivis/shared-types';
 
 // ─── BRAG scrape method badge ───────────────────────────────────────────────
 
@@ -647,11 +647,17 @@ const AuditReportCard: React.FC<AuditReportCardProps> = ({
                 {(result as any).score_composition?.blend_applied && (
                   <div className="flex flex-wrap items-center gap-2 mt-2">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/12 text-xs text-white/65">
-                      Technical readiness: <span className="font-mono font-semibold text-white/85 ml-1">{(result as any).score_composition.on_page_score}/100</span>
+                      Technical readiness:{' '}
+                      <span className="font-mono font-semibold text-white/85 ml-1">
+                        {(result as any).score_composition.on_page_score}/100
+                      </span>
                     </span>
                     <span className="text-white/30 text-xs">+</span>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/12 text-xs text-white/65">
-                      Citation reality: <span className="font-mono font-semibold text-white/85 ml-1">{(result as any).score_composition.off_page_score}/100</span>
+                      Citation reality:{' '}
+                      <span className="font-mono font-semibold text-white/85 ml-1">
+                        {(result as any).score_composition.off_page_score}/100
+                      </span>
                     </span>
                     <span className="text-white/30 text-xs">=</span>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300 font-medium">

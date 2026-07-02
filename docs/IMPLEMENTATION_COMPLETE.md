@@ -258,7 +258,7 @@ recordEvidenceLedger(params: {
 
 ### 7. Tier System & Access Control
 
-**Location:** `/@shared/types` lines 1-200
+**Location:** `/@aivis/shared-types` lines 1-200
 
 **Canonical Tiers:**
 
@@ -512,7 +512,7 @@ curl http://localhost:3001/api/audits/:auditId \
 - ✅ `/server/src/middleware/incrementUsage.ts` - usage metering
 - ✅ `/python/app.py` - FastAPI service
 - ✅ `/python/evidence_ledger.py` - cryptographic integrity
-- ✅ `/@shared/types` - tier system definitions
+- ✅ `/@aivis/shared-types` - tier system definitions
 - ✅ `/shared/types/auditOutput.ts` - result types
 
 ---

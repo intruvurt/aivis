@@ -2,7 +2,7 @@ import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { meetsMinimumTier, TIER_LIMITS, type CanonicalTier } from '@shared/types';
+import { meetsMinimumTier, TIER_LIMITS, type CanonicalTier } from '@aivis/shared-types';
 import UpgradeWall from '../components/UpgradeWall';
 import FeatureInstruction from '../components/FeatureInstruction';
 import { API_URL } from '../config';

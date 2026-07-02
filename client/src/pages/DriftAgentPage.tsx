@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { Radar } from 'lucide-react';
 import PublicPageFrame from '../components/PublicPageFrame';
 import { FOUNDER_SAME_AS, ORGANIZATION_SAME_AS } from '../lib/seoSchema';
-import { PRICING } from '@shared/types';
+import { PRICING } from '@aivis/shared-types';
 import { getClientTierLimits } from '../lib/clientTierLimits';
 
 type CheckStatus = 'pass' | 'fail';
@@ -109,7 +109,7 @@ export default function DriftAgentPage() {
         status: tierGatingOk ? 'pass' : 'fail',
         detail: tierGatingOk
           ? 'Observer remains rate-limited (not fully locked), and Agency has higher API capacity than Signal.'
-          : 'Tier progression check failed. Verify observer/signal/agency limits in @shared/types.',
+          : 'Tier progression check failed. Verify observer/signal/agency limits in @aivis/shared-types.',
       });
 
       const hasAgencyPricing = PRICING.agency.billing.monthly > 0;

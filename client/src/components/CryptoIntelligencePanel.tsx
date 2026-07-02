@@ -1,5 +1,5 @@
 // client/src/components/CryptoIntelligencePanel.tsx
-import React, { useState } from "react";
+import React, { useState } from 'react';
 import {
   AlertTriangle,
   Bitcoin,
@@ -13,8 +13,8 @@ import {
   TrendingUp,
   Wallet,
   Zap,
-} from "lucide-react";
-import type { CryptoIntelligence } from "@shared/types";
+} from 'lucide-react';
+import type { CryptoIntelligence } from '@aivis/shared-types';
 
 interface CryptoIntelligencePanelProps {
   data: CryptoIntelligence;
@@ -23,28 +23,26 @@ interface CryptoIntelligencePanelProps {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function sentimentColor(s: string) {
-  if (s === "positive") return "text-white/80";
-  if (s === "negative") return "text-white/80";
-  return "text-white/55";
+  if (s === 'positive') return 'text-white/80';
+  if (s === 'negative') return 'text-white/80';
+  return 'text-white/55';
 }
 
 function sentimentLabel(s: string) {
-  if (s === "positive") return " Positive";
-  if (s === "negative") return " Negative";
-  return " Neutral";
+  if (s === 'positive') return ' Positive';
+  if (s === 'negative') return ' Negative';
+  return ' Neutral';
 }
 
 function chainIcon(chain: string) {
-  if (chain === "ethereum") return "Ξ";
-  if (chain === "solana")   return "◎";
-  return "₿";
+  if (chain === 'ethereum') return 'Ξ';
+  if (chain === 'solana') return '◎';
+  return '₿';
 }
 
 function explorerUrl(address: string, chain: string) {
-  if (chain === "ethereum")
-    return `https://etherscan.io/address/${address}`;
-  if (chain === "solana")
-    return `https://solscan.io/account/${address}`;
+  if (chain === 'ethereum') return `https://etherscan.io/address/${address}`;
+  if (chain === 'solana') return `https://solscan.io/account/${address}`;
   return `https://www.blockchain.com/explorer/addresses/btc/${address}`;
 }
 
@@ -65,23 +63,22 @@ function FeedbackNote() {
       <MessageSquare className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
       <span>
         This feature is experimental and may see <strong>frequent updates</strong>. Your feedback is
-        welcome - results may vary, especially for on-chain enrichment, which depends on API availability.
+        welcome - results may vary, especially for on-chain enrichment, which depends on API
+        availability.
       </span>
     </div>
   );
 }
 
-function OnchainCard({ item }: { item: NonNullable<CryptoIntelligence["onchain_data"]>[number] }) {
+function OnchainCard({ item }: { item: NonNullable<CryptoIntelligence['onchain_data']>[number] }) {
   const short = `${item.address.slice(0, 8)}…${item.address.slice(-6)}`;
-  const url   = explorerUrl(item.address, item.chain);
+  const url = explorerUrl(item.address, item.chain);
 
   return (
     <div className="bg-charcoal-deep rounded-lg p-4 border border-white/10">
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <span className="text-lg font-mono font-bold text-white/80">
-            {chainIcon(item.chain)}
-          </span>
+          <span className="text-lg font-mono font-bold text-white/80">{chainIcon(item.chain)}</span>
           <code className="text-xs font-mono text-white/75 bg-charcoal-deep px-2 py-0.5 rounded">
             {short}
           </code>
@@ -109,25 +106,27 @@ function OnchainCard({ item }: { item: NonNullable<CryptoIntelligence["onchain_d
             <span className="text-white/85 font-mono">{item.balance}</span>
           </>
         )}
-        {typeof item.txCount === "number" && (
+        {typeof item.txCount === 'number' && (
           <>
             <span className="text-white/60">Transactions</span>
             <span className="text-white/85 font-mono">
               {item.txCount.toLocaleString()}
-              {item.txCount >= 1000 ? "+" : ""}
+              {item.txCount >= 1000 ? '+' : ''}
             </span>
           </>
         )}
         {item.tokenName && (
           <>
             <span className="text-white/60">Token</span>
-            <span className="text-white/85">{item.tokenName} ({item.tokenSymbol})</span>
+            <span className="text-white/85">
+              {item.tokenName} ({item.tokenSymbol})
+            </span>
           </>
         )}
         {item.tags && item.tags.length > 0 && (
           <>
             <span className="text-white/60">Tags</span>
-            <span className="text-white/80">{item.tags.join(", ")}</span>
+            <span className="text-white/80">{item.tags.join(', ')}</span>
           </>
         )}
         {item.error && (
@@ -147,8 +146,9 @@ const CryptoIntelligencePanel: React.FC<CryptoIntelligencePanelProps> = ({ data 
   const [expanded, setExpanded] = useState(false);
 
   // Always render - even if no signals, show the "not detected" summary
-  const hasCrypto  = data.has_crypto_signals;
-  const hasOnchain = data.onchain_enriched && Array.isArray(data.onchain_data) && data.onchain_data.length > 0;
+  const hasCrypto = data.has_crypto_signals;
+  const hasOnchain =
+    data.onchain_enriched && Array.isArray(data.onchain_data) && data.onchain_data.length > 0;
 
   return (
     <div className="card-charcoal/50 rounded-xl p-6">
@@ -171,14 +171,14 @@ const CryptoIntelligencePanel: React.FC<CryptoIntelligencePanelProps> = ({ data 
       {/* Summary banner */}
       <div
         className={`rounded-lg p-4 border mb-4 ${
-          hasCrypto
-            ? "bg-charcoal border-white/10"
-            : "bg-charcoal border-white/10"
+          hasCrypto ? 'bg-charcoal border-white/10' : 'bg-charcoal border-white/10'
         }`}
       >
         <div className="flex items-start gap-2">
-          <Info className={`w-4 h-4 flex-shrink-0 mt-0.5 ${hasCrypto ? "text-white/80" : "text-white/60"}`} />
-          <p className={`text-sm leading-relaxed ${hasCrypto ? "text-white/80" : "text-white/55"}`}>
+          <Info
+            className={`w-4 h-4 flex-shrink-0 mt-0.5 ${hasCrypto ? 'text-white/80' : 'text-white/60'}`}
+          />
+          <p className={`text-sm leading-relaxed ${hasCrypto ? 'text-white/80' : 'text-white/55'}`}>
             {data.summary}
           </p>
         </div>
@@ -207,8 +207,8 @@ const CryptoIntelligencePanel: React.FC<CryptoIntelligencePanelProps> = ({ data 
               </div>
               <span className="text-sm font-semibold text-white">
                 {(data.chain_networks || []).length > 0
-                  ? (data.chain_networks || []).join(", ")
-                  : "N/A"}
+                  ? (data.chain_networks || []).join(', ')
+                  : 'N/A'}
               </span>
             </div>
 
@@ -231,10 +231,10 @@ const CryptoIntelligencePanel: React.FC<CryptoIntelligencePanelProps> = ({ data 
               </div>
               <span
                 className={`text-sm font-semibold ${
-                  hasOnchain ? "text-white/80" : "text-white/60"
+                  hasOnchain ? 'text-white/80' : 'text-white/60'
                 }`}
               >
-                {hasOnchain ? "Enriched" : "Not fetched"}
+                {hasOnchain ? 'Enriched' : 'Not fetched'}
               </span>
             </div>
           </div>
@@ -288,7 +288,7 @@ const CryptoIntelligencePanel: React.FC<CryptoIntelligencePanelProps> = ({ data 
             ) : (
               <>
                 <ChevronDown className="w-3.5 h-3.5" />
-                Show {hasOnchain ? "on-chain data & " : ""}keywords &amp; addresses
+                Show {hasOnchain ? 'on-chain data & ' : ''}keywords &amp; addresses
               </>
             )}
           </button>
@@ -317,7 +317,10 @@ const CryptoIntelligencePanel: React.FC<CryptoIntelligencePanelProps> = ({ data 
                   </h4>
                   <div className="space-y-1">
                     {data.wallet_addresses.map((addr, i) => (
-                      <div key={i} className="flex items-center gap-2 text-xs font-mono text-white/75 bg-charcoal px-3 py-1.5 rounded border border-white/10">
+                      <div
+                        key={i}
+                        className="flex items-center gap-2 text-xs font-mono text-white/75 bg-charcoal px-3 py-1.5 rounded border border-white/10"
+                      >
                         <span className="text-white/60 select-none">{i + 1}.</span>
                         <span className="truncate">{addr}</span>
                       </div>

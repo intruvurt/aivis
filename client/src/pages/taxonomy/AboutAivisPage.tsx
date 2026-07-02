@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Fingerprint, ArrowRight, BookOpen, Shield, Database } from 'lucide-react';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import PublicPageFrame from '../../components/PublicPageFrame';
-import { BRAG_ACRONYM, BRAG_EXPANSION, BRAG_TRAIL_LABEL } from '@shared/types';
+import { BRAG_ACRONYM, BRAG_EXPANSION, BRAG_TRAIL_LABEL } from '@aivis/shared-types';
 import {
   buildWebPageSchema,
   buildBreadcrumbSchema,
@@ -41,9 +41,9 @@ export default function AboutAivisPage() {
       <section className="mb-12">
         <h2 className="text-2xl font-bold text-white mb-4">What AiVIS Cite Ledger Is</h2>
         <p className="text-slate-300 leading-relaxed text-lg">
-          AiVIS Cite Ledger is a deterministic citation visibility engine. It measures whether answer systems
-          can parse, trust, and cite a page, then links each conclusion to proof. The core invariant
-          is simple: no evidence, no claim.
+          AiVIS Cite Ledger is a deterministic citation visibility engine. It measures whether
+          answer systems can parse, trust, and cite a page, then links each conclusion to proof. The
+          core invariant is simple: no evidence, no claim.
         </p>
       </section>
 
@@ -174,4 +174,3 @@ export default function AboutAivisPage() {
     </PublicPageFrame>
   );
 }
-

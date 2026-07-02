@@ -9,8 +9,18 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, Loader2, Lock, RotateCcw, Download, Share2, FileText, Code2 } from 'lucide-react';
-import type { AnalysisResponse, AuditResult } from '@shared/types';
+import {
+  AlertCircle,
+  ArrowLeft,
+  Loader2,
+  Lock,
+  RotateCcw,
+  Download,
+  Share2,
+  FileText,
+  Code2,
+} from 'lucide-react';
+import type { AnalysisResponse, AuditResult } from '@aivis/shared-types';
 
 import { API_URL } from '../config';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -399,7 +409,9 @@ export default function AuditResultPage() {
             {viewMode === 'technical' && !isPaid && (
               <div className="mb-8 rounded-xl border border-amber-400/25 bg-gradient-to-br from-amber-500/[0.08] to-orange-500/[0.04] p-6 text-center">
                 <Lock className="mx-auto mb-3 h-8 w-8 text-amber-400/80" />
-                <p className="text-base font-semibold text-white">Technical breakdown is an Alignment feature</p>
+                <p className="text-base font-semibold text-white">
+                  Technical breakdown is an Alignment feature
+                </p>
                 <p className="mt-1.5 text-sm text-white/60">
                   Get full provenance chains, JavaScript detection details, claim conflict panels,
                   and specific fix implementations.
@@ -445,14 +457,15 @@ export default function AuditResultPage() {
                     <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
                       <p className="uppercase tracking-wide text-slate-400">Processing</p>
                       <p className="mt-1 text-slate-200">
-                        Extraction graph and interpretation pass with evidence-linked issue modeling.
+                        Extraction graph and interpretation pass with evidence-linked issue
+                        modeling.
                       </p>
                     </div>
                     <div className="rounded-lg border border-white/10 bg-slate-900/45 p-3">
                       <p className="uppercase tracking-wide text-slate-400">Output</p>
                       <p className="mt-1 text-slate-200">
-                        Citation probability profile, competitor displacement map, and deterministic fix
-                        path.
+                        Citation probability profile, competitor displacement map, and deterministic
+                        fix path.
                       </p>
                     </div>
                   </div>
@@ -470,13 +483,14 @@ export default function AuditResultPage() {
                           {javascriptDetection.js_risk_score}/100
                         </p>
                         <p className="mt-1 max-w-2xl text-xs text-cyan-100/75">
-                          This score is not a quality grade. It measures one thing only: how likely AI
-                          crawlers are to miss your real content because it depends on JavaScript
+                          This score is not a quality grade. It measures one thing only: how likely
+                          AI crawlers are to miss your real content because it depends on JavaScript
                           execution.
                         </p>
                       </div>
                       <div className="rounded-lg border border-white/15 bg-slate-900/45 px-3 py-2 text-xs text-slate-200">
-                        Crawl loss: {javascriptDetection.crawl_simulation_js.lost_content_percentage}%
+                        Crawl loss:{' '}
+                        {javascriptDetection.crawl_simulation_js.lost_content_percentage}%
                       </div>
                     </div>
 
@@ -484,8 +498,9 @@ export default function AuditResultPage() {
                       <p className="font-semibold text-slate-100">Why this is on every audit</p>
                       <p className="mt-1 text-slate-300">
                         Every audit can look good on surface SEO but still fail AI retrieval if key
-                        answers load too late. We include this check every time so scores are comparable
-                        across scans and so invisible rendering blockers are caught early.
+                        answers load too late. We include this check every time so scores are
+                        comparable across scans and so invisible rendering blockers are caught
+                        early.
                       </p>
                     </div>
 
@@ -509,7 +524,7 @@ export default function AuditResultPage() {
                 {/* Claim conflict panel */}
                 {'visibility_score' in audit.result && (
                   <GraphConflictPanel
-                    result={audit.result as import('@shared/types').AnalysisResponse}
+                    result={audit.result as import('@aivis/shared-types').AnalysisResponse}
                     className="mb-8"
                   />
                 )}
@@ -653,4 +668,3 @@ export default function AuditResultPage() {
     </div>
   );
 }
-

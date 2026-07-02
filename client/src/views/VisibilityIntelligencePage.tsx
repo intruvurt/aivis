@@ -17,7 +17,7 @@ import { useAuthStore } from '../stores/authStore';
 import { useEffectiveTheme } from '../stores/settingsStore';
 import { API_URL } from '../config';
 import apiFetch from '../utils/api';
-import { meetsMinimumTier, uiTierFromCanonical } from '@shared/types';
+import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { buildWebPageSchema } from '../lib/seoSchema';
 import {

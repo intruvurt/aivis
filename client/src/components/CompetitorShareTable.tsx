@@ -7,7 +7,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { apiFetch } from '../utils/api';
 import { API_URL } from '../config';
-import type { CitationCompetitorShareEntry } from '@shared/types';
+import type { CitationCompetitorShareEntry } from '@aivis/shared-types';
 
 interface Props {
   url: string;

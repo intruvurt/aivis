@@ -18,14 +18,10 @@ import {
   Zap,
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
-import { meetsMinimumTier } from '@shared/types';
+import { meetsMinimumTier } from '@aivis/shared-types';
 import UpgradeWall from '../components/UpgradeWall';
 import apiFetch from '../utils/api';
-import type {
-  PublicBenchmarkPayload,
-  FixOutcomeStudy,
-  IQAStat,
-} from '@shared/types';
+import type { PublicBenchmarkPayload, FixOutcomeStudy, IQAStat } from '@aivis/shared-types';
 
 // ─── IQA stat tooltip ─────────────────────────────────────────────────────────
 
@@ -44,11 +40,21 @@ function IQABadge({ stat, label }: { stat: IQAStat; label?: string }) {
       {open && (
         <div className="absolute bottom-full left-0 z-50 mb-2 w-72 rounded-xl border border-white/10 bg-[#0d1321] p-3 text-xs shadow-xl">
           <p className="font-semibold text-white/80 mb-1">Data quality (OMB M-19-15)</p>
-          <p className="text-white/55 leading-relaxed"><strong className="text-white/70">n =</strong> {stat.n.toLocaleString()} samples</p>
-          <p className="text-white/55 leading-relaxed mt-0.5"><strong className="text-white/70">Date range:</strong> {stat.date_range.from.slice(0,10)} – {stat.date_range.to.slice(0,10)}</p>
-          <p className="text-white/55 leading-relaxed mt-0.5"><strong className="text-white/70">Methodology:</strong> {stat.methodology}</p>
+          <p className="text-white/55 leading-relaxed">
+            <strong className="text-white/70">n =</strong> {stat.n.toLocaleString()} samples
+          </p>
+          <p className="text-white/55 leading-relaxed mt-0.5">
+            <strong className="text-white/70">Date range:</strong>{' '}
+            {stat.date_range.from.slice(0, 10)} – {stat.date_range.to.slice(0, 10)}
+          </p>
+          <p className="text-white/55 leading-relaxed mt-0.5">
+            <strong className="text-white/70">Methodology:</strong> {stat.methodology}
+          </p>
           {stat.confidence !== undefined && (
-            <p className="text-white/55 leading-relaxed mt-0.5"><strong className="text-white/70">Confidence:</strong> {Math.round(stat.confidence * 100)}%</p>
+            <p className="text-white/55 leading-relaxed mt-0.5">
+              <strong className="text-white/70">Confidence:</strong>{' '}
+              {Math.round(stat.confidence * 100)}%
+            </p>
           )}
         </div>
       )}
@@ -58,15 +64,7 @@ function IQABadge({ stat, label }: { stat: IQAStat; label?: string }) {
 
 // ─── Distribution bar ─────────────────────────────────────────────────────────
 
-function DistBar({
-  before,
-  after,
-  label,
-}: {
-  before: number;
-  after: number;
-  label: string;
-}) {
+function DistBar({ before, after, label }: { before: number; after: number; label: string }) {
   const total = Math.max(before + after, 1);
   const beforePct = Math.round((before / total) * 100);
   const afterPct = Math.round((after / total) * 100);
@@ -74,13 +72,21 @@ function DistBar({
     <div className="space-y-1">
       <p className="text-xs text-white/50">{label}</p>
       <div className="flex items-center gap-2">
-        <span className="w-14 text-right text-xs tabular-nums text-white/40">{before.toLocaleString()}</span>
+        <span className="w-14 text-right text-xs tabular-nums text-white/40">
+          {before.toLocaleString()}
+        </span>
         <div className="flex-1 relative h-4 rounded overflow-hidden bg-white/5">
-          <div className="absolute inset-y-0 left-0 bg-red-500/40 transition-all" style={{ width: `${beforePct}%` }} />
+          <div
+            className="absolute inset-y-0 left-0 bg-red-500/40 transition-all"
+            style={{ width: `${beforePct}%` }}
+          />
         </div>
         <span className="text-[10px] text-white/30">→</span>
         <div className="flex-1 relative h-4 rounded overflow-hidden bg-white/5">
-          <div className="absolute inset-y-0 left-0 bg-emerald-500/40 transition-all" style={{ width: `${afterPct}%` }} />
+          <div
+            className="absolute inset-y-0 left-0 bg-emerald-500/40 transition-all"
+            style={{ width: `${afterPct}%` }}
+          />
         </div>
         <span className="w-14 text-xs tabular-nums text-white/40">{after.toLocaleString()}</span>
       </div>
@@ -91,13 +97,20 @@ function DistBar({
 // ─── Fix outcome study panel ──────────────────────────────────────────────────
 
 function FixOutcomePanel({ study }: { study: FixOutcomeStudy }) {
-  const { pct_positive_delta, avg_improvement_points, pct_15plus_improvement, median_days_to_result } = study;
+  const {
+    pct_positive_delta,
+    avg_improvement_points,
+    pct_15plus_improvement,
+    median_days_to_result,
+  } = study;
 
   return (
     <section className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-5 space-y-5">
       <div className="flex items-start justify-between">
         <div>
-          <h2 className="text-base font-bold text-white">Real user outcomes — ScoreFix before/after</h2>
+          <h2 className="text-base font-bold text-white">
+            Real user outcomes — ScoreFix before/after
+          </h2>
           <p className="mt-1 text-xs text-white/50">
             {study.sample_n.toLocaleString()} completed ScoreFix jobs with verified rescans.{' '}
             <a
@@ -138,17 +151,25 @@ function FixOutcomePanel({ study }: { study: FixOutcomeStudy }) {
 
       {/* Before / after distribution */}
       <div className="space-y-2">
-        <p className="text-xs font-semibold text-white/60 uppercase tracking-wider">Score distribution: before → after</p>
+        <p className="text-xs font-semibold text-white/60 uppercase tracking-wider">
+          Score distribution: before → after
+        </p>
         <div className="flex gap-4 text-[10px] text-white/30 mb-1">
-          <span className="flex items-center gap-1"><span className="h-2 w-6 rounded bg-red-500/40 inline-block" /> Before</span>
-          <span className="flex items-center gap-1"><span className="h-2 w-6 rounded bg-emerald-500/40 inline-block" /> After</span>
+          <span className="flex items-center gap-1">
+            <span className="h-2 w-6 rounded bg-red-500/40 inline-block" /> Before
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="h-2 w-6 rounded bg-emerald-500/40 inline-block" /> After
+          </span>
         </div>
-        {([
-          ['0–29 (Critical)', '0-29'],
-          ['30–49 (Weak)', '30-49'],
-          ['50–69 (Fair)', '50-69'],
-          ['70+ (Good)', '70+'],
-        ] as const).map(([label, key]) => (
+        {(
+          [
+            ['0–29 (Critical)', '0-29'],
+            ['30–49 (Weak)', '30-49'],
+            ['50–69 (Fair)', '50-69'],
+            ['70+ (Good)', '70+'],
+          ] as const
+        ).map(([label, key]) => (
           <DistBar
             key={key}
             label={label}
@@ -161,22 +182,32 @@ function FixOutcomePanel({ study }: { study: FixOutcomeStudy }) {
       {/* Anonymised examples */}
       {study.examples.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-white/60 uppercase tracking-wider">Top improvements (anonymised domains)</p>
+          <p className="text-xs font-semibold text-white/60 uppercase tracking-wider">
+            Top improvements (anonymised domains)
+          </p>
           <div className="divide-y divide-white/5 rounded-xl border border-white/10 overflow-hidden">
             {study.examples.map((ex, i) => (
-              <div key={i} className="flex items-center justify-between px-4 py-2.5 text-sm bg-white/[0.02]">
+              <div
+                key={i}
+                className="flex items-center justify-between px-4 py-2.5 text-sm bg-white/[0.02]"
+              >
                 <span className="font-mono text-xs text-white/60">{ex.domain}</span>
                 <div className="flex items-center gap-3 text-xs tabular-nums">
                   <span className="text-white/40">{ex.score_before}</span>
                   <ArrowRight className="h-3 w-3 text-white/25" />
                   <span className="font-semibold text-emerald-300">{ex.score_after}</span>
-                  <span className="rounded px-1.5 py-0.5 bg-emerald-500/15 text-emerald-300 font-bold">+{ex.delta}</span>
+                  <span className="rounded px-1.5 py-0.5 bg-emerald-500/15 text-emerald-300 font-bold">
+                    +{ex.delta}
+                  </span>
                   <span className="text-white/30">{ex.days_to_result}d</span>
                 </div>
               </div>
             ))}
           </div>
-          <p className="text-[10px] text-white/25">Domains anonymised. Jobs selected by highest score_delta, rescan_completed_at IS NOT NULL.</p>
+          <p className="text-[10px] text-white/25">
+            Domains anonymised. Jobs selected by highest score_delta, rescan_completed_at IS NOT
+            NULL.
+          </p>
         </div>
       )}
     </section>
@@ -223,7 +254,9 @@ export default function BenchmarksPage() {
       }
     };
     void run();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   return (
@@ -235,8 +268,8 @@ export default function BenchmarksPage() {
             Platform Benchmarks
           </h1>
           <p className="mt-1 text-sm text-white/50">
-            Real aggregate data from {benchmarks?.total_audits.toLocaleString() ?? '—'} platform audits.
-            All stats IQA-labelled with sample size and methodology.
+            Real aggregate data from {benchmarks?.total_audits.toLocaleString() ?? '—'} platform
+            audits. All stats IQA-labelled with sample size and methodology.
           </p>
         </div>
         <button
@@ -259,13 +292,32 @@ export default function BenchmarksPage() {
       {!loading && benchmarks && (
         <section className="grid gap-4 sm:grid-cols-4">
           {[
-            { label: 'Total audits', value: benchmarks.total_audits.toLocaleString(), icon: <Globe className="h-4 w-4" /> },
-            { label: 'Median score',  value: `${benchmarks.median_score}/100`,          icon: <BarChart3 className="h-4 w-4" /> },
-            { label: 'Avg score',     value: `${benchmarks.avg_score}/100`,              icon: <TrendingUp className="h-4 w-4" /> },
-            { label: 'Score 70+',     value: `${benchmarks.distribution['70+'].toLocaleString()}`, icon: <CheckCircle2 className="h-4 w-4" /> },
+            {
+              label: 'Total audits',
+              value: benchmarks.total_audits.toLocaleString(),
+              icon: <Globe className="h-4 w-4" />,
+            },
+            {
+              label: 'Median score',
+              value: `${benchmarks.median_score}/100`,
+              icon: <BarChart3 className="h-4 w-4" />,
+            },
+            {
+              label: 'Avg score',
+              value: `${benchmarks.avg_score}/100`,
+              icon: <TrendingUp className="h-4 w-4" />,
+            },
+            {
+              label: 'Score 70+',
+              value: `${benchmarks.distribution['70+'].toLocaleString()}`,
+              icon: <CheckCircle2 className="h-4 w-4" />,
+            },
           ].map(({ label, value, icon }) => (
             <div key={label} className="rounded-xl border border-white/10 bg-[#0d1321] p-4">
-              <div className="flex items-center gap-2 text-white/40 mb-1">{icon}<span className="text-[10px] uppercase tracking-wider">{label}</span></div>
+              <div className="flex items-center gap-2 text-white/40 mb-1">
+                {icon}
+                <span className="text-[10px] uppercase tracking-wider">{label}</span>
+              </div>
               <p className="text-2xl font-extrabold text-white tabular-nums">{value}</p>
             </div>
           ))}
@@ -275,23 +327,37 @@ export default function BenchmarksPage() {
       {/* Score distribution */}
       {!loading && benchmarks && (
         <section className="rounded-2xl border border-white/10 bg-[#0d1321] p-5">
-          <h2 className="text-sm font-semibold text-white mb-4">Score distribution across all platform audits</h2>
+          <h2 className="text-sm font-semibold text-white mb-4">
+            Score distribution across all platform audits
+          </h2>
           <div className="grid grid-cols-4 gap-3">
-            {([
-              ['0–29', '0-29', '#ff6b6b'],
-              ['30–49', '30-49', '#ff9b6b'],
-              ['50–69', '50-69', '#f4b860'],
-              ['70+',   '70+',   '#22ff6e'],
-            ] as const).map(([label, key, color]) => {
+            {(
+              [
+                ['0–29', '0-29', '#ff6b6b'],
+                ['30–49', '30-49', '#ff9b6b'],
+                ['50–69', '50-69', '#f4b860'],
+                ['70+', '70+', '#22ff6e'],
+              ] as const
+            ).map(([label, key, color]) => {
               const count = benchmarks.distribution[key] ?? 0;
-              const pct = benchmarks.total_audits > 0
-                ? Math.round((count / benchmarks.total_audits) * 100)
-                : 0;
+              const pct =
+                benchmarks.total_audits > 0
+                  ? Math.round((count / benchmarks.total_audits) * 100)
+                  : 0;
               return (
-                <div key={key} className="rounded-xl border border-white/8 bg-white/[0.02] p-3 text-center">
-                  <p className="text-xs font-medium" style={{ color }}>{label}</p>
-                  <p className="text-2xl font-extrabold tabular-nums mt-1" style={{ color }}>{pct}%</p>
-                  <p className="text-[10px] text-white/35 mt-0.5">{count.toLocaleString()} audits</p>
+                <div
+                  key={key}
+                  className="rounded-xl border border-white/8 bg-white/[0.02] p-3 text-center"
+                >
+                  <p className="text-xs font-medium" style={{ color }}>
+                    {label}
+                  </p>
+                  <p className="text-2xl font-extrabold tabular-nums mt-1" style={{ color }}>
+                    {pct}%
+                  </p>
+                  <p className="text-[10px] text-white/35 mt-0.5">
+                    {count.toLocaleString()} audits
+                  </p>
                 </div>
               );
             })}
@@ -312,12 +378,17 @@ export default function BenchmarksPage() {
                     className="h-full rounded-full"
                     style={{
                       width: `${c.avg_score}%`,
-                      backgroundColor: c.avg_score < 50 ? '#ff9b6b' : c.avg_score < 70 ? '#f4b860' : '#22ff6e',
+                      backgroundColor:
+                        c.avg_score < 50 ? '#ff9b6b' : c.avg_score < 70 ? '#f4b860' : '#22ff6e',
                     }}
                   />
                 </div>
-                <span className="w-10 shrink-0 text-right text-xs tabular-nums text-white/55">{c.avg_score}</span>
-                <span className="text-[10px] text-white/25 shrink-0">n={c.sample_count.toLocaleString()}</span>
+                <span className="w-10 shrink-0 text-right text-xs tabular-nums text-white/55">
+                  {c.avg_score}
+                </span>
+                <span className="text-[10px] text-white/25 shrink-0">
+                  n={c.sample_count.toLocaleString()}
+                </span>
               </div>
             ))}
           </div>
@@ -327,11 +398,16 @@ export default function BenchmarksPage() {
       {/* Real fix outcome study */}
       {fixStudy ? (
         <FixOutcomePanel study={fixStudy} />
-      ) : !loading && (
-        <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-center">
-          <Zap className="mx-auto h-6 w-6 text-white/20 mb-2" />
-          <p className="text-sm text-white/40">Before/after study data will appear here once enough ScoreFix jobs with verified rescans have accumulated.</p>
-        </section>
+      ) : (
+        !loading && (
+          <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-center">
+            <Zap className="mx-auto h-6 w-6 text-white/20 mb-2" />
+            <p className="text-sm text-white/40">
+              Before/after study data will appear here once enough ScoreFix jobs with verified
+              rescans have accumulated.
+            </p>
+          </section>
+        )
       )}
 
       {/* Gap vs benchmark */}
@@ -339,8 +415,9 @@ export default function BenchmarksPage() {
         <section className="rounded-2xl border border-white/10 bg-[#0d1321] p-5">
           <h2 className="text-sm font-semibold text-white mb-2">Your gap vs. platform benchmark</h2>
           <p className="text-xs text-white/50 mb-4">
-            Platform median: <strong className="text-white/80">{benchmarks.median_score}/100</strong>.
-            Run an audit on your URL to see your specific gap and prioritised fixes.
+            Platform median:{' '}
+            <strong className="text-white/80">{benchmarks.median_score}/100</strong>. Run an audit
+            on your URL to see your specific gap and prioritised fixes.
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -375,9 +452,12 @@ export default function BenchmarksPage() {
                     const listJson = await listRes.json();
                     if (!listRes.ok) throw new Error(listJson?.error || 'Failed to list cohorts');
                     const cohorts = listJson.cohorts || [];
-                    if (cohorts.length === 0) throw new Error('No cohorts yet. Save a cohort first.');
+                    if (cohorts.length === 0)
+                      throw new Error('No cohorts yet. Save a cohort first.');
                     const cohort = cohorts[0];
-                    const csvRes = await apiFetch(`/api/benchmarks/export?cohortId=${encodeURIComponent(cohort.id)}`);
+                    const csvRes = await apiFetch(
+                      `/api/benchmarks/export?cohortId=${encodeURIComponent(cohort.id)}`
+                    );
                     if (!csvRes.ok) throw new Error('Export failed');
                     const blob = await csvRes.blob();
                     const url = window.URL.createObjectURL(blob);
@@ -395,7 +475,14 @@ export default function BenchmarksPage() {
                   }
                 }}
               >
-                {exporting ? <><Loader2 className="h-3.5 w-3.5 animate-spin inline mr-1" />Exporting…</> : 'Export CSV'}
+                {exporting ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin inline mr-1" />
+                    Exporting…
+                  </>
+                ) : (
+                  'Export CSV'
+                )}
               </button>
             )}
           </div>

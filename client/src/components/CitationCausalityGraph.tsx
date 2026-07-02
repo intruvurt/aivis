@@ -27,7 +27,7 @@
  */
 
 import { useMemo, useRef, useEffect, useState } from 'react';
-import type { CausalityGraph, CausalityNode, CausalityEdge } from '@shared/types';
+import type { CausalityGraph, CausalityNode, CausalityEdge } from '@aivis/shared-types';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -177,9 +177,7 @@ export default function CitationCausalityGraph({ graph, citationProbability, gra
   const modelOutcomes = graph.nodes
     .filter((n) => n.type === 'OUTCOME' && n.model)
     .map((n) => ({ model: n.model!, cited: n.score >= 0.55 }));
-  const uniqueModels = Array.from(
-    new Map(modelOutcomes.map((m) => [m.model, m])).values()
-  );
+  const uniqueModels = Array.from(new Map(modelOutcomes.map((m) => [m.model, m])).values());
 
   return (
     <div
@@ -271,12 +269,14 @@ export default function CitationCausalityGraph({ graph, citationProbability, gra
           ))}
 
           {/* Tier labels - fixed to match actual column structure */}
-          {([
-            { tier: 0, label: 'STRUCTURE' },
-            { tier: 1, label: 'ENTITY' },
-            { tier: 2, label: 'RETRIEVAL / TRUST' },
-            { tier: 3, label: 'OUTCOME' },
-          ] as const).map(({ tier, label }) => (
+          {(
+            [
+              { tier: 0, label: 'STRUCTURE' },
+              { tier: 1, label: 'ENTITY' },
+              { tier: 2, label: 'RETRIEVAL / TRUST' },
+              { tier: 3, label: 'OUTCOME' },
+            ] as const
+          ).map(({ tier, label }) => (
             <text
               key={label}
               x={TIER_X[tier]!}

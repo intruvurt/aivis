@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Recommendation } from '@shared/types';
+import type { Recommendation } from '@aivis/shared-types';
 import { TrendingUp, Zap, ArrowRight } from 'lucide-react';
 
 interface FixImpactSimulatorProps {
@@ -41,7 +41,7 @@ const FixImpactSimulator: React.FC<FixImpactSimulatorProps> = ({
   const projected = projectScore(currentScore, recommendations);
   const delta = projected - currentScore;
   const citationImprovement = estimateCitationImprovement(currentScore, projected);
-  const highCount = recommendations.filter(r => r.priority === 'high').length;
+  const highCount = recommendations.filter((r) => r.priority === 'high').length;
   const totalTime = recommendations.reduce((sum, r) => sum + (r.estimatedTimeMinutes || 30), 0);
   const timeLabel = totalTime >= 120 ? `${Math.round(totalTime / 60)}h` : `${totalTime}m`;
 
@@ -51,7 +51,9 @@ const FixImpactSimulator: React.FC<FixImpactSimulatorProps> = ({
     <div className="rounded-[22px] border border-emerald-500/20 bg-gradient-to-b from-emerald-500/[0.06] to-transparent p-4 mb-5">
       <div className="flex items-center gap-2 mb-3">
         <TrendingUp className="h-4 w-4 text-emerald-400" />
-        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-300/70">Fix Impact Projection</span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-300/70">
+          Fix Impact Projection
+        </span>
       </div>
 
       {/* Score trajectory */}
@@ -106,8 +108,7 @@ const FixImpactSimulator: React.FC<FixImpactSimulatorProps> = ({
           <Zap className="h-4 w-4" />
           {hasAlignment
             ? `Fix ${highCount} critical issues automatically`
-            : `Unlock auto-fix for ${highCount} critical issues`
-          }
+            : `Unlock auto-fix for ${highCount} critical issues`}
           <ArrowRight className="h-4 w-4" />
         </button>
       )}

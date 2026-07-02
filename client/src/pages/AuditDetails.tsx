@@ -16,7 +16,7 @@ import AppPageFrame from '../components/AppPageFrame';
 import ShareButtons from '../components/ShareButtons';
 import { auditService } from '../services/auditService';
 import { usePageMeta } from '../hooks/usePageMeta';
-import type { AnalysisResponse } from '@shared/types';
+import type { AnalysisResponse } from '@aivis/shared-types';
 import Spinner from '../components/Spinner';
 import { getScoreColor as scoreColor } from '../utils/scoreUtils';
 

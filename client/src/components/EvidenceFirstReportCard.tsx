@@ -42,8 +42,8 @@ import type {
   CategoryGrade,
   CanonicalTier,
   Recommendation,
-} from '@shared/types';
-import { meetsMinimumTier } from '@shared/types';
+} from '@aivis/shared-types';
+import { meetsMinimumTier } from '@aivis/shared-types';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPES
@@ -108,7 +108,12 @@ function evType(ev: AuditEvidenceRecord): string {
 
 /** Canonical extract accessor. */
 function evExtract(ev: AuditEvidenceRecord): string {
-  return (ev as unknown as { extract?: string }).extract ?? ev.interpretation ?? ev.extracted_signal ?? '';
+  return (
+    (ev as unknown as { extract?: string }).extract ??
+    ev.interpretation ??
+    ev.extracted_signal ??
+    ''
+  );
 }
 
 /** Canonical source accessor. */
@@ -127,8 +132,14 @@ function detectDriftSignals(result: AnalysisResponse | AuditResult): string[] {
   if ('thin_content_warning' in result && result.thin_content_warning) {
     signals.push(`Content concern: ${result.thin_content_warning}`);
   }
-  if ('analysis_integrity' in result && result.analysis_integrity?.mode && result.analysis_integrity.mode !== 'live') {
-    signals.push(`Analysis mode: ${result.analysis_integrity.mode} (not live — results may differ from a live crawl)`);
+  if (
+    'analysis_integrity' in result &&
+    result.analysis_integrity?.mode &&
+    result.analysis_integrity.mode !== 'live'
+  ) {
+    signals.push(
+      `Analysis mode: ${result.analysis_integrity.mode} (not live — results may differ from a live crawl)`
+    );
   }
   if ('analysis_integrity' in result && Array.isArray(result.analysis_integrity?.warnings)) {
     for (const w of result.analysis_integrity?.warnings ?? []) {
@@ -137,9 +148,13 @@ function detectDriftSignals(result: AnalysisResponse | AuditResult): string[] {
   }
   const avs = getAVS(result);
   if (avs && avs.confidence.label === 'low') {
-    signals.push(`Low confidence (${avs.confidence.score}%) — insufficient crawl depth or evidence agreement`);
+    signals.push(
+      `Low confidence (${avs.confidence.score}%) — insufficient crawl depth or evidence agreement`
+    );
   } else if (getScore(result) < LOW_VISIBILITY_THRESHOLD) {
-    signals.push(`Visibility score ${getScore(result)}/100 — entity is likely absent from AI citation systems`);
+    signals.push(
+      `Visibility score ${getScore(result)}/100 — entity is likely absent from AI citation systems`
+    );
   }
   return signals;
 }
@@ -153,7 +168,9 @@ function getSchemaCompliance(result: AnalysisResponse | AuditResult): SchemaComp
   const score = Math.max(0, Math.min(100, Math.round(Number(c.score))));
   if (!Number.isFinite(score)) return null;
   const grade = typeof c.grade === 'string' ? c.grade.toUpperCase() : 'N/A';
-  const notes = Array.isArray(c.notes) ? (c.notes as unknown[]).map(String).filter(Boolean).slice(0, 3) : [];
+  const notes = Array.isArray(c.notes)
+    ? (c.notes as unknown[]).map(String).filter(Boolean).slice(0, 3)
+    : [];
   return { score, grade, notes };
 }
 
@@ -185,17 +202,23 @@ function scoreLabel(s: number): string {
 // Covers AuditGrade = 'A' | 'B' | 'C' | 'D' | 'F' and unknown values (N/A fallback)
 function gradeColor(g: string): { border: string; bg: string; text: string } {
   const gr = (g ?? '').toUpperCase();
-  if (gr === 'A') return { border: 'border-emerald-400/30', bg: 'bg-emerald-400/10', text: 'text-emerald-300' };
-  if (gr === 'B') return { border: 'border-cyan-400/30', bg: 'bg-cyan-400/10', text: 'text-cyan-300' };
-  if (gr === 'C') return { border: 'border-amber-400/30', bg: 'bg-amber-400/10', text: 'text-amber-300' };
-  if (gr === 'D') return { border: 'border-orange-400/30', bg: 'bg-orange-400/10', text: 'text-orange-300' };
+  if (gr === 'A')
+    return { border: 'border-emerald-400/30', bg: 'bg-emerald-400/10', text: 'text-emerald-300' };
+  if (gr === 'B')
+    return { border: 'border-cyan-400/30', bg: 'bg-cyan-400/10', text: 'text-cyan-300' };
+  if (gr === 'C')
+    return { border: 'border-amber-400/30', bg: 'bg-amber-400/10', text: 'text-amber-300' };
+  if (gr === 'D')
+    return { border: 'border-orange-400/30', bg: 'bg-orange-400/10', text: 'text-orange-300' };
   // 'F' and any unknown (N/A) both get the failure style
   return { border: 'border-rose-400/30', bg: 'bg-rose-400/10', text: 'text-rose-400' };
 }
 
 function priorityBadge(p?: string): { label: string; classes: string } {
-  if (p === 'high') return { label: 'High', classes: 'bg-rose-500/20 text-rose-300 border-rose-500/40' };
-  if (p === 'medium') return { label: 'Medium', classes: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
+  if (p === 'high')
+    return { label: 'High', classes: 'bg-rose-500/20 text-rose-300 border-rose-500/40' };
+  if (p === 'medium')
+    return { label: 'Medium', classes: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
   return { label: 'Low', classes: 'bg-slate-500/20 text-slate-300 border-slate-500/40' };
 }
 
@@ -225,17 +248,50 @@ function DomainHero({ result }: { result: AnalysisResponse | AuditResult }) {
         {/* Score dial */}
         <div className="relative w-28 h-28 shrink-0">
           <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="9" />
             <circle
-              cx="50" cy="50" r="44" fill="none"
-              stroke="url(#heroGrad)" strokeWidth="9"
+              cx="50"
+              cy="50"
+              r="44"
+              fill="none"
+              stroke="rgba(255,255,255,0.05)"
+              strokeWidth="9"
+            />
+            <circle
+              cx="50"
+              cy="50"
+              r="44"
+              fill="none"
+              stroke="url(#heroGrad)"
+              strokeWidth="9"
               strokeDasharray={`${score * 2.765} 276.5`}
               strokeLinecap="round"
             />
             <defs>
               <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor={score >= 80 ? '#10b981' : score >= 65 ? '#06b6d4' : score >= 45 ? '#f59e0b' : '#ef4444'} />
-                <stop offset="100%" stopColor={score >= 80 ? '#06b6d4' : score >= 65 ? '#3b82f6' : score >= 45 ? '#f97316' : '#f97316'} />
+                <stop
+                  offset="0%"
+                  stopColor={
+                    score >= 80
+                      ? '#10b981'
+                      : score >= 65
+                        ? '#06b6d4'
+                        : score >= 45
+                          ? '#f59e0b'
+                          : '#ef4444'
+                  }
+                />
+                <stop
+                  offset="100%"
+                  stopColor={
+                    score >= 80
+                      ? '#06b6d4'
+                      : score >= 65
+                        ? '#3b82f6'
+                        : score >= 45
+                          ? '#f97316'
+                          : '#f97316'
+                  }
+                />
               </linearGradient>
             </defs>
           </svg>
@@ -247,12 +303,22 @@ function DomainHero({ result }: { result: AnalysisResponse | AuditResult }) {
 
         {/* Identity */}
         <div className="flex-1 min-w-0">
-          <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500 mb-1">AI Visibility Audit</p>
-          <h2 className="text-xl font-bold text-white truncate mb-1" title={domain}>{domain}</h2>
+          <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500 mb-1">
+            AI Visibility Audit
+          </p>
+          <h2 className="text-xl font-bold text-white truncate mb-1" title={domain}>
+            {domain}
+          </h2>
           <p className={`text-sm font-semibold ${scoreColor(score)} mb-2`}>{scoreLabel(score)}</p>
           <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
             <span>
-              {new Date(timestamp).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+              {new Date(timestamp).toLocaleDateString(undefined, {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
             </span>
             {avs && (
               <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/20 bg-cyan-400/8 px-2.5 py-0.5 text-[11px] text-cyan-300">
@@ -276,24 +342,42 @@ function CategoryGradesPanel({ result }: { result: AnalysisResponse | AuditResul
   const [expandedIdx, setExpandedIdx] = useState<number | null>(null);
 
   // Build display items from category_grades (preferred) or AVS pillars (fallback)
-  type GradeItem = { label: string; grade: string; score: number; summary: string; strengths: string[]; improvements: string[] };
+  type GradeItem = {
+    label: string;
+    grade: string;
+    score: number;
+    summary: string;
+    strengths: string[];
+    improvements: string[];
+  };
   const items: GradeItem[] = useMemo(() => {
-    if (grades.length > 0) return grades.map(g => ({
-      label: g.label ?? g.category ?? 'Category',
-      grade: g.grade ?? 'N/A',
-      score: Math.round(g.score ?? 0),
-      summary: g.summary ?? '',
-      strengths: Array.isArray(g.strengths) ? g.strengths : [],
-      improvements: Array.isArray(g.improvements) ? g.improvements : [],
-    }));
-    if (avs) return Object.values(avs.pillars).map(p => ({
-      label: p.label,
-      grade: p.score / p.maxPoints >= 0.8 ? 'A' : p.score / p.maxPoints >= 0.65 ? 'B' : p.score / p.maxPoints >= 0.5 ? 'C' : p.score / p.maxPoints >= 0.35 ? 'D' : 'F',
-      score: Math.round((p.score / Math.max(1, p.maxPoints)) * 100),
-      summary: p.summary,
-      strengths: [],
-      improvements: [],
-    }));
+    if (grades.length > 0)
+      return grades.map((g) => ({
+        label: g.label ?? g.category ?? 'Category',
+        grade: g.grade ?? 'N/A',
+        score: Math.round(g.score ?? 0),
+        summary: g.summary ?? '',
+        strengths: Array.isArray(g.strengths) ? g.strengths : [],
+        improvements: Array.isArray(g.improvements) ? g.improvements : [],
+      }));
+    if (avs)
+      return Object.values(avs.pillars).map((p) => ({
+        label: p.label,
+        grade:
+          p.score / p.maxPoints >= 0.8
+            ? 'A'
+            : p.score / p.maxPoints >= 0.65
+              ? 'B'
+              : p.score / p.maxPoints >= 0.5
+                ? 'C'
+                : p.score / p.maxPoints >= 0.35
+                  ? 'D'
+                  : 'F',
+        score: Math.round((p.score / Math.max(1, p.maxPoints)) * 100),
+        summary: p.summary,
+        strengths: [],
+        improvements: [],
+      }));
     return [];
   }, [grades, avs]);
 
@@ -301,20 +385,28 @@ function CategoryGradesPanel({ result }: { result: AnalysisResponse | AuditResul
 
   return (
     <div className="px-6 py-6 border-b border-white/8">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500 mb-4">Category Breakdown</p>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500 mb-4">
+        Category Breakdown
+      </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {items.map((item, idx) => {
           const gc = gradeColor(item.grade);
           const isOpen = expandedIdx === idx;
-          const hasDetail = item.summary || item.strengths.length > 0 || item.improvements.length > 0;
+          const hasDetail =
+            item.summary || item.strengths.length > 0 || item.improvements.length > 0;
           return (
-            <div key={`cg-${idx}`} className={`rounded-xl border ${gc.border} ${gc.bg} overflow-hidden`}>
+            <div
+              key={`cg-${idx}`}
+              className={`rounded-xl border ${gc.border} ${gc.bg} overflow-hidden`}
+            >
               <div
                 className={`flex items-center gap-3 px-4 py-3 ${hasDetail ? 'cursor-pointer' : ''}`}
                 onClick={() => hasDetail && setExpandedIdx(isOpen ? null : idx)}
               >
                 {/* Grade badge */}
-                <div className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center border ${gc.border} bg-slate-950/40`}>
+                <div
+                  className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center border ${gc.border} bg-slate-950/40`}
+                >
                   <span className={`text-base font-black ${gc.text}`}>{item.grade}</span>
                 </div>
 
@@ -333,7 +425,11 @@ function CategoryGradesPanel({ result }: { result: AnalysisResponse | AuditResul
                   <span className={`text-base font-bold ${gc.text}`}>{item.score}</span>
                   {hasDetail && (
                     <span className="text-slate-600">
-                      {isOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                      {isOpen ? (
+                        <ChevronUp className="w-3.5 h-3.5" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5" />
+                      )}
                     </span>
                   )}
                 </div>
@@ -346,7 +442,9 @@ function CategoryGradesPanel({ result }: { result: AnalysisResponse | AuditResul
                   )}
                   {item.strengths.length > 0 && (
                     <div>
-                      <p className="text-[10px] uppercase tracking-wide text-emerald-400/70 mb-1.5">What's working</p>
+                      <p className="text-[10px] uppercase tracking-wide text-emerald-400/70 mb-1.5">
+                        What's working
+                      </p>
                       <ul className="space-y-1">
                         {item.strengths.map((s, i) => (
                           <li key={i} className="flex gap-2 text-xs text-slate-300">
@@ -359,7 +457,9 @@ function CategoryGradesPanel({ result }: { result: AnalysisResponse | AuditResul
                   )}
                   {item.improvements.length > 0 && (
                     <div>
-                      <p className="text-[10px] uppercase tracking-wide text-amber-400/70 mb-1.5">Gaps to close</p>
+                      <p className="text-[10px] uppercase tracking-wide text-amber-400/70 mb-1.5">
+                        Gaps to close
+                      </p>
                       <ul className="space-y-1">
                         {item.improvements.map((s, i) => (
                           <li key={i} className="flex gap-2 text-xs text-slate-300">
@@ -389,16 +489,21 @@ function EvidenceCoverageRow({ result }: { result: AnalysisResponse | AuditResul
   const schemaCompliance = getSchemaCompliance(result);
   const [schemaOpen, setSchemaOpen] = useState(false);
 
-  const highConf = evidence.filter(e => evConf(e) >= 0.8).length;
-  const medConf = evidence.filter(e => evConf(e) >= 0.5 && evConf(e) < 0.8).length;
+  const highConf = evidence.filter((e) => evConf(e) >= 0.8).length;
+  const medConf = evidence.filter((e) => evConf(e) >= 0.5 && evConf(e) < 0.8).length;
 
   // Canonical source_type values — any absent type is an attribution gap.
   // We collect both source_type and legacy type alias to handle old and new records.
-  const presentSourceTypes = new Set(evidence.map(e => e.source_type));
-  const presentLegacyTypes = new Set(evidence.map(e => e.type).filter(Boolean));
+  const presentSourceTypes = new Set(evidence.map((e) => e.source_type));
+  const presentLegacyTypes = new Set(evidence.map((e) => e.type).filter(Boolean));
   const CANONICAL_SOURCE_TYPES: AuditEvidenceRecord['source_type'][] = [
-    'citation_engine', 'trust_layer', 'entity_graph',
-    'ai_provider', 'mention_tracker', 'serp_service', 'rule_engine',
+    'citation_engine',
+    'trust_layer',
+    'entity_graph',
+    'ai_provider',
+    'mention_tracker',
+    'serp_service',
+    'rule_engine',
   ];
   // Map to user-readable labels for display
   const SOURCE_TYPE_LABELS: Record<AuditEvidenceRecord['source_type'], string> = {
@@ -420,18 +525,19 @@ function EvidenceCoverageRow({ result }: { result: AnalysisResponse | AuditResul
     serp_service: ['serp'],
     rule_engine: ['rule'],
   };
-  const missingTypes = CANONICAL_SOURCE_TYPES.filter(st => {
+  const missingTypes = CANONICAL_SOURCE_TYPES.filter((st) => {
     if (presentSourceTypes.has(st)) return false;
     const aliases = LEGACY_TYPE_ALIASES[st] ?? [];
-    return !aliases.some(a => presentLegacyTypes.has(a));
+    return !aliases.some((a) => presentLegacyTypes.has(a));
   });
 
   const sc = schemaCompliance;
-  const scTone = !sc || sc.score < 45
-    ? 'border-rose-400/25 from-rose-500/8 to-rose-600/4 text-rose-300'
-    : sc.score < 70
-      ? 'border-amber-400/25 from-amber-500/8 to-amber-600/4 text-amber-300'
-      : 'border-emerald-400/25 from-emerald-500/8 to-emerald-600/4 text-emerald-300';
+  const scTone =
+    !sc || sc.score < 45
+      ? 'border-rose-400/25 from-rose-500/8 to-rose-600/4 text-rose-300'
+      : sc.score < 70
+        ? 'border-amber-400/25 from-amber-500/8 to-amber-600/4 text-amber-300'
+        : 'border-emerald-400/25 from-emerald-500/8 to-emerald-600/4 text-emerald-300';
 
   return (
     <div className="px-6 py-5 grid grid-cols-2 lg:grid-cols-4 gap-3 border-b border-white/8">
@@ -443,8 +549,16 @@ function EvidenceCoverageRow({ result }: { result: AnalysisResponse | AuditResul
         </div>
         <p className="text-3xl font-black text-emerald-300">{evidence.length}</p>
         <div className="mt-2 flex gap-1.5 flex-wrap">
-          {highConf > 0 && <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300">High ×{highConf}</span>}
-          {medConf > 0 && <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/20 text-amber-300">Med ×{medConf}</span>}
+          {highConf > 0 && (
+            <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300">
+              High ×{highConf}
+            </span>
+          )}
+          {medConf > 0 && (
+            <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/20 text-amber-300">
+              Med ×{medConf}
+            </span>
+          )}
         </div>
       </div>
 
@@ -457,7 +571,7 @@ function EvidenceCoverageRow({ result }: { result: AnalysisResponse | AuditResul
         <p className="text-3xl font-black text-amber-300">{missingTypes.length}</p>
         {missingTypes.length > 0 && (
           <p className="mt-2 text-[10px] text-slate-500 leading-relaxed">
-            Missing: {missingTypes.map(t => SOURCE_TYPE_LABELS[t]).join(', ')}
+            Missing: {missingTypes.map((t) => SOURCE_TYPE_LABELS[t]).join(', ')}
           </p>
         )}
       </div>
@@ -473,7 +587,9 @@ function EvidenceCoverageRow({ result }: { result: AnalysisResponse | AuditResul
             </div>
             <p className="text-3xl font-black text-rose-300">{signals.length}</p>
             <p className="mt-2 text-[10px] text-slate-500">
-              {signals.length === 0 ? 'No consistency issues' : `${signals.length} issue${signals.length > 1 ? 's' : ''} detected`}
+              {signals.length === 0
+                ? 'No consistency issues'
+                : `${signals.length} issue${signals.length > 1 ? 's' : ''} detected`}
             </p>
           </div>
         );
@@ -487,30 +603,48 @@ function EvidenceCoverageRow({ result }: { result: AnalysisResponse | AuditResul
             <p className="text-[10px] uppercase tracking-wide text-slate-500">Schema Score</p>
           </div>
           {sc && sc.notes.length > 0 && (
-            <div className="relative" onMouseEnter={() => setSchemaOpen(true)} onMouseLeave={() => setSchemaOpen(false)}>
+            <div
+              className="relative"
+              onMouseEnter={() => setSchemaOpen(true)}
+              onMouseLeave={() => setSchemaOpen(false)}
+            >
               <button
                 type="button"
-                onClick={() => setSchemaOpen(o => !o)}
+                onClick={() => setSchemaOpen((o) => !o)}
                 className="w-5 h-5 flex items-center justify-center rounded-full border border-white/15 text-slate-400 hover:text-white"
               >
                 <Info className="w-3 h-3" />
               </button>
               {schemaOpen && (
                 <div className="absolute right-0 top-6 z-30 w-64 rounded-lg border border-slate-700 bg-slate-950/95 p-3 shadow-2xl text-xs text-slate-200">
-                  <p className="text-[10px] uppercase tracking-wide text-slate-500 mb-2">Schema Notes</p>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-500 mb-2">
+                    Schema Notes
+                  </p>
                   <ul className="space-y-1.5">
-                    {sc.notes.map((n, i) => <li key={i} className="leading-relaxed">{n}</li>)}
+                    {sc.notes.map((n, i) => (
+                      <li key={i} className="leading-relaxed">
+                        {n}
+                      </li>
+                    ))}
                   </ul>
                 </div>
               )}
             </div>
           )}
         </div>
-        <p className={`text-3xl font-black ${sc ? '' : 'text-slate-500'}`}>{sc ? sc.score : '--'}</p>
+        <p className={`text-3xl font-black ${sc ? '' : 'text-slate-500'}`}>
+          {sc ? sc.score : '--'}
+        </p>
         {sc ? (
           <div className="mt-2 flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-full text-[10px] bg-slate-950/40 border border-white/10">{sc.grade}</span>
-            <span className="text-[10px] text-slate-500">{sc.notes.length > 0 ? `${sc.notes.length} fix cue${sc.notes.length > 1 ? 's' : ''}` : 'No major gaps'}</span>
+            <span className="px-2 py-0.5 rounded-full text-[10px] bg-slate-950/40 border border-white/10">
+              {sc.grade}
+            </span>
+            <span className="text-[10px] text-slate-500">
+              {sc.notes.length > 0
+                ? `${sc.notes.length} fix cue${sc.notes.length > 1 ? 's' : ''}`
+                : 'No major gaps'}
+            </span>
           </div>
         ) : (
           <p className="mt-2 text-[10px] text-slate-500">Not available</p>
@@ -530,7 +664,11 @@ function CopyButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={async () => {
-        try { await navigator.clipboard.writeText(text); } catch { /* noop */ }
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          /* noop */
+        }
         setCopied(true);
         setTimeout(() => setCopied(false), 1800);
       }}
@@ -559,25 +697,33 @@ function RecommendationsPanel({
 
   // Sort high → medium → low (canonical RecommendationPriority values)
   const PRIORITY_ORDER: Record<string, number> = { high: 0, medium: 1, low: 2 };
-  const sorted = [...recs].sort((a, b) => (PRIORITY_ORDER[a.priority] ?? 9) - (PRIORITY_ORDER[b.priority] ?? 9));
+  const sorted = [...recs].sort(
+    (a, b) => (PRIORITY_ORDER[a.priority] ?? 9) - (PRIORITY_ORDER[b.priority] ?? 9)
+  );
   const displayed = showAll ? sorted : sorted.slice(0, 5);
 
   return (
     <div className="px-6 py-6 border-b border-white/8">
       <div className="flex items-center justify-between mb-5">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Action Plan</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+            Action Plan
+          </p>
           <p className="text-sm font-semibold text-white mt-0.5">
             {recs.length} Recommendation{recs.length !== 1 ? 's' : ''} — Evidence-Backed
           </p>
         </div>
         {recs.length > 5 && (
           <button
-            onClick={() => setShowAll(s => !s)}
+            onClick={() => setShowAll((s) => !s)}
             className="text-xs text-cyan-400 hover:text-cyan-300 transition-colors flex items-center gap-1"
           >
             {showAll ? 'Show fewer' : `Show all ${recs.length}`}
-            {showAll ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            {showAll ? (
+              <ChevronUp className="w-3.5 h-3.5" />
+            ) : (
+              <ChevronDown className="w-3.5 h-3.5" />
+            )}
           </button>
         )}
       </div>
@@ -587,10 +733,16 @@ function RecommendationsPanel({
           const key = rec.id ?? `rec-${idx}`;
           const isOpen = expandedId === key;
           const badge = priorityBadge(rec.priority);
-          const linkedEvidence = (rec.evidence_ids ?? []).slice(0, 2).map(id => evidenceMap.get(id)).filter(Boolean) as AuditEvidenceRecord[];
+          const linkedEvidence = (rec.evidence_ids ?? [])
+            .slice(0, 2)
+            .map((id) => evidenceMap.get(id))
+            .filter(Boolean) as AuditEvidenceRecord[];
 
           return (
-            <div key={key} className="rounded-xl border border-white/8 bg-slate-900/40 overflow-hidden hover:border-white/15 transition-colors">
+            <div
+              key={key}
+              className="rounded-xl border border-white/8 bg-slate-900/40 overflow-hidden hover:border-white/15 transition-colors"
+            >
               {/* Header row */}
               <div
                 className="flex items-start gap-3 px-4 py-4 cursor-pointer"
@@ -609,26 +761,39 @@ function RecommendationsPanel({
 
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${badge.classes}`}>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${badge.classes}`}
+                    >
                       {badge.label}
                     </span>
-                    <span className="text-[10px] text-slate-600 uppercase tracking-wide">{rec.category}</span>
+                    <span className="text-[10px] text-slate-600 uppercase tracking-wide">
+                      {rec.category}
+                    </span>
                     {rec.estimatedVisibilityLoss && (
-                      <span className="text-[10px] text-rose-400/80">−{rec.estimatedVisibilityLoss} visibility</span>
+                      <span className="text-[10px] text-rose-400/80">
+                        −{rec.estimatedVisibilityLoss} visibility
+                      </span>
                     )}
                     {rec.estimated_score_improvement && (
-                      <span className="text-[10px] text-emerald-400/80">+{rec.estimated_score_improvement} pts if fixed</span>
+                      <span className="text-[10px] text-emerald-400/80">
+                        +{rec.estimated_score_improvement} pts if fixed
+                      </span>
                     )}
                   </div>
                   <p className="text-sm font-semibold text-white leading-snug">{rec.title}</p>
-                  <p className="text-xs text-slate-400 mt-1 leading-relaxed line-clamp-2">{rec.description}</p>
+                  <p className="text-xs text-slate-400 mt-1 leading-relaxed line-clamp-2">
+                    {rec.description}
+                  </p>
 
                   {/* Linked evidence chips */}
                   {linkedEvidence.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       <span className="text-[10px] text-slate-600 mr-1">Evidence:</span>
                       {linkedEvidence.map((ev, ei) => (
-                        <span key={ei} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 text-[10px] text-slate-400 border border-slate-700/50">
+                        <span
+                          key={ei}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 text-[10px] text-slate-400 border border-slate-700/50"
+                        >
                           <span className="font-mono text-slate-500">{evType(ev)}</span>
                           <span>{Math.round(evConf(ev) * 100)}%</span>
                         </span>
@@ -648,12 +813,19 @@ function RecommendationsPanel({
                   {/* Impact + difficulty */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="rounded-lg bg-slate-950/60 border border-white/6 p-3">
-                      <p className="text-[10px] uppercase tracking-wide text-slate-500 mb-1">Expected Impact</p>
+                      <p className="text-[10px] uppercase tracking-wide text-slate-500 mb-1">
+                        Expected Impact
+                      </p>
                       <p className="text-xs text-slate-200 leading-relaxed">{rec.impact}</p>
                     </div>
                     <div className="rounded-lg bg-slate-950/60 border border-white/6 p-3">
-                      <p className="text-[10px] uppercase tracking-wide text-slate-500 mb-1">Effort</p>
-                      <p className="text-xs text-slate-200 leading-relaxed capitalize">{rec.difficulty || 'Unknown'}{rec.estimatedTimeMinutes ? ` · ~${rec.estimatedTimeMinutes} min` : ''}</p>
+                      <p className="text-[10px] uppercase tracking-wide text-slate-500 mb-1">
+                        Effort
+                      </p>
+                      <p className="text-xs text-slate-200 leading-relaxed capitalize">
+                        {rec.difficulty || 'Unknown'}
+                        {rec.estimatedTimeMinutes ? ` · ~${rec.estimatedTimeMinutes} min` : ''}
+                      </p>
                     </div>
                   </div>
 
@@ -661,14 +833,18 @@ function RecommendationsPanel({
                   {rec.consequenceStatement && (
                     <div className="flex gap-2 rounded-lg border border-rose-400/15 bg-rose-500/5 px-3 py-2.5">
                       <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
-                      <p className="text-xs text-rose-200/80 leading-relaxed">{rec.consequenceStatement}</p>
+                      <p className="text-xs text-rose-200/80 leading-relaxed">
+                        {rec.consequenceStatement}
+                      </p>
                     </div>
                   )}
 
                   {/* Implementation guide */}
                   {rec.implementation && (
                     <div>
-                      <p className="text-[10px] uppercase tracking-wide text-slate-500 mb-1.5">How to Fix</p>
+                      <p className="text-[10px] uppercase tracking-wide text-slate-500 mb-1.5">
+                        How to Fix
+                      </p>
                       <p className="text-xs text-slate-300 leading-relaxed">{rec.implementation}</p>
                     </div>
                   )}
@@ -677,7 +853,9 @@ function RecommendationsPanel({
                   {rec.suggested_content && (
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <p className="text-[10px] uppercase tracking-wide text-emerald-400/80">Copy-Paste Fix</p>
+                        <p className="text-[10px] uppercase tracking-wide text-emerald-400/80">
+                          Copy-Paste Fix
+                        </p>
                         <CopyButton text={rec.suggested_content} />
                       </div>
                       <pre className="rounded-lg bg-slate-950/80 border border-white/8 p-3 text-[11px] text-emerald-300/90 font-mono overflow-x-auto whitespace-pre-wrap leading-relaxed">
@@ -689,16 +867,33 @@ function RecommendationsPanel({
                   {/* Full linked evidence */}
                   {linkedEvidence.length > 0 && (
                     <div>
-                      <p className="text-[10px] uppercase tracking-wide text-slate-500 mb-2">Supporting Evidence</p>
+                      <p className="text-[10px] uppercase tracking-wide text-slate-500 mb-2">
+                        Supporting Evidence
+                      </p>
                       <div className="space-y-2">
                         {linkedEvidence.map((ev, ei) => (
-                          <div key={ei} className="rounded-lg bg-slate-950/60 border border-white/6 p-3">
+                          <div
+                            key={ei}
+                            className="rounded-lg bg-slate-950/60 border border-white/6 p-3"
+                          >
                             <div className="flex items-center gap-2 mb-1">
-                              <span className="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-slate-400">{evType(ev)}</span>
-                              <span className="text-[10px] text-slate-500">{Math.round(evConf(ev) * 100)}% confidence</span>
+                              <span className="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-slate-400">
+                                {evType(ev)}
+                              </span>
+                              <span className="text-[10px] text-slate-500">
+                                {Math.round(evConf(ev) * 100)}% confidence
+                              </span>
                             </div>
-                            {evExtract(ev) && <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed">{evExtract(ev)}</p>}
-                            {evSource(ev) && <p className="text-[10px] text-slate-600 mt-1 truncate font-mono">{evSource(ev)}</p>}
+                            {evExtract(ev) && (
+                              <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed">
+                                {evExtract(ev)}
+                              </p>
+                            )}
+                            {evSource(ev) && (
+                              <p className="text-[10px] text-slate-600 mt-1 truncate font-mono">
+                                {evSource(ev)}
+                              </p>
+                            )}
                           </div>
                         ))}
                       </div>
@@ -709,8 +904,13 @@ function RecommendationsPanel({
                   {!isPaid && (
                     <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-slate-900/60 px-3 py-2.5">
                       <Lock className="w-3.5 h-3.5 text-slate-500" />
-                      <p className="text-xs text-slate-400 flex-1">Full remediation detail + one-click fix available on Alignment plan</p>
-                      <Link to="/pricing" className="shrink-0 rounded-md bg-[#22ff6e]/15 px-3 py-1 text-[11px] font-bold text-[#22ff6e] hover:bg-[#22ff6e]/25 transition-colors">
+                      <p className="text-xs text-slate-400 flex-1">
+                        Full remediation detail + one-click fix available on Alignment plan
+                      </p>
+                      <Link
+                        to="/pricing"
+                        className="shrink-0 rounded-md bg-[#22ff6e]/15 px-3 py-1 text-[11px] font-bold text-[#22ff6e] hover:bg-[#22ff6e]/25 transition-colors"
+                      >
                         Upgrade
                       </Link>
                     </div>
@@ -752,8 +952,12 @@ function EvidencePreview({
   if (evidence.length === 0) {
     return (
       <div className="px-6 py-6 border-b border-white/8">
-        <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500 mb-3">Evidence Records</p>
-        <p className="text-sm text-slate-500 italic">No evidence records available for this audit</p>
+        <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500 mb-3">
+          Evidence Records
+        </p>
+        <p className="text-sm text-slate-500 italic">
+          No evidence records available for this audit
+        </p>
       </div>
     );
   }
@@ -761,20 +965,26 @@ function EvidencePreview({
   return (
     <div className="px-6 py-6 border-b border-white/8">
       <div className="flex items-center justify-between mb-4">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Evidence Records</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+          Evidence Records
+        </p>
         <span className="text-[10px] text-slate-600">{evidence.length} total</span>
       </div>
 
       <div className="space-y-2.5">
         {displayed.map((ev, idx) => {
           const conf = Math.round(evConf(ev) * 100);
-          const confColor = conf >= 80 ? 'text-emerald-300' : conf >= 50 ? 'text-amber-300' : 'text-rose-300';
+          const confColor =
+            conf >= 80 ? 'text-emerald-300' : conf >= 50 ? 'text-amber-300' : 'text-rose-300';
           const linkedRecs = ev.id ? (recsByEvidenceId.get(ev.id) ?? []) : [];
           const src = evSource(ev);
           const extract = evExtract(ev);
 
           return (
-            <div key={`ev-${idx}`} className="rounded-xl border border-white/8 bg-slate-900/30 hover:border-white/15 transition-colors overflow-hidden">
+            <div
+              key={`ev-${idx}`}
+              className="rounded-xl border border-white/8 bg-slate-900/30 hover:border-white/15 transition-colors overflow-hidden"
+            >
               <div className="flex items-start gap-3 px-4 py-3">
                 {/* Type badge */}
                 <span className="shrink-0 mt-0.5 px-2 py-1 rounded-md bg-slate-800 text-[10px] font-mono text-slate-400 border border-slate-700/50">
@@ -782,7 +992,9 @@ function EvidencePreview({
                 </span>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className={`text-[10px] font-semibold ${confColor}`}>{conf}% confidence</span>
+                    <span className={`text-[10px] font-semibold ${confColor}`}>
+                      {conf}% confidence
+                    </span>
                     {src && (
                       <span className="text-[10px] text-slate-600 truncate font-mono">{src}</span>
                     )}
@@ -797,7 +1009,10 @@ function EvidencePreview({
                       <ArrowRight className="w-3 h-3 text-cyan-500/70" />
                       <span className="text-[10px] text-slate-600">Informs:</span>
                       {linkedRecs.slice(0, 2).map((r, ri) => (
-                        <span key={ri} className="text-[10px] text-cyan-400/80 border border-cyan-400/20 bg-cyan-400/5 rounded px-1.5 py-0.5 truncate max-w-[160px]">
+                        <span
+                          key={ri}
+                          className="text-[10px] text-cyan-400/80 border border-cyan-400/20 bg-cyan-400/5 rounded px-1.5 py-0.5 truncate max-w-[160px]"
+                        >
                           {r.title}
                         </span>
                       ))}
@@ -812,12 +1027,18 @@ function EvidencePreview({
 
       {evidence.length > 4 && (
         <button
-          onClick={() => setExpanded(e => !e)}
+          onClick={() => setExpanded((e) => !e)}
           className="mt-3 w-full rounded-xl border border-white/8 bg-slate-900/30 hover:border-white/15 px-4 py-2.5 text-xs text-slate-400 hover:text-white transition-colors flex items-center justify-center gap-2"
         >
-          {expanded
-            ? <><ChevronUp className="w-3.5 h-3.5" /> Collapse</>
-            : <><ChevronDown className="w-3.5 h-3.5" /> View all {evidence.length} evidence records</>}
+          {expanded ? (
+            <>
+              <ChevronUp className="w-3.5 h-3.5" /> Collapse
+            </>
+          ) : (
+            <>
+              <ChevronDown className="w-3.5 h-3.5" /> View all {evidence.length} evidence records
+            </>
+          )}
         </button>
       )}
     </div>
@@ -836,7 +1057,9 @@ function AttributionHealth({ result }: { result: AnalysisResponse | AuditResult 
         <TrendingUp className="w-4 h-4 text-emerald-400 shrink-0" />
         <div>
           <p className="text-sm font-semibold text-emerald-300">No drift signals detected</p>
-          <p className="text-xs text-slate-500 mt-0.5">Content is consistent and structurally ready for AI citation.</p>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Content is consistent and structurally ready for AI citation.
+          </p>
         </div>
       </div>
     );
@@ -846,11 +1069,16 @@ function AttributionHealth({ result }: { result: AnalysisResponse | AuditResult 
     <div className="px-6 py-5 border-b border-white/8">
       <div className="flex items-center gap-2 mb-3">
         <AlertCircle className="w-4 h-4 text-amber-400" />
-        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Attribution Health</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+          Attribution Health
+        </p>
       </div>
       <div className="space-y-2">
         {signals.map((s, i) => (
-          <div key={i} className="flex gap-3 rounded-lg border border-amber-400/15 bg-amber-500/5 px-3 py-2.5">
+          <div
+            key={i}
+            className="flex gap-3 rounded-lg border border-amber-400/15 bg-amber-500/5 px-3 py-2.5"
+          >
             <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
             <p className="text-xs text-amber-200/80 leading-relaxed">{s}</p>
           </div>
@@ -872,20 +1100,28 @@ function ConfidenceBreakdown({ result }: { result: AnalysisResponse | AuditResul
 
   return (
     <div className="px-6 py-6 border-b border-white/8">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500 mb-4">Score Rationale</p>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500 mb-4">
+        Score Rationale
+      </p>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Top deductions */}
         {topReasons.length > 0 && (
           <div className="rounded-xl border border-white/8 bg-slate-900/30 p-4">
-            <p className="text-[10px] uppercase tracking-wide text-slate-500 mb-3">Top Score Deductions</p>
+            <p className="text-[10px] uppercase tracking-wide text-slate-500 mb-3">
+              Top Score Deductions
+            </p>
             <div className="space-y-2.5">
               {topReasons.map((r, i) => (
                 <div key={i} className="rounded-lg border border-rose-400/10 bg-rose-500/5 p-3">
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-sm font-semibold text-white leading-snug">{r.issue}</p>
-                    <span className="text-xs font-bold text-rose-300 shrink-0">−{r.impact.toFixed(1)}</span>
+                    <span className="text-xs font-bold text-rose-300 shrink-0">
+                      −{r.impact.toFixed(1)}
+                    </span>
                   </div>
-                  <p className="text-[10px] uppercase tracking-wide text-slate-600 mt-0.5 mb-1">{r.pillar}</p>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-600 mt-0.5 mb-1">
+                    {r.pillar}
+                  </p>
                   <p className="text-xs text-slate-400 leading-relaxed">{r.rationale}</p>
                 </div>
               ))}
@@ -895,7 +1131,9 @@ function ConfidenceBreakdown({ result }: { result: AnalysisResponse | AuditResul
 
         {/* Confidence basis */}
         <div className="rounded-xl border border-white/8 bg-slate-900/30 p-4">
-          <p className="text-[10px] uppercase tracking-wide text-slate-500 mb-3">Confidence Basis</p>
+          <p className="text-[10px] uppercase tracking-wide text-slate-500 mb-3">
+            Confidence Basis
+          </p>
           <div className="space-y-3">
             {[
               { label: 'Data Completeness', value: avs.confidence.components.dataCompleteness },
@@ -908,7 +1146,10 @@ function ConfidenceBreakdown({ result }: { result: AnalysisResponse | AuditResul
                   <span className={`font-semibold ${scoreColor(value)}`}>{value}%</span>
                 </div>
                 <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                  <div className={`h-full rounded-full bg-gradient-to-r ${scoreBg(value)}`} style={{ width: `${value}%` }} />
+                  <div
+                    className={`h-full rounded-full bg-gradient-to-r ${scoreBg(value)}`}
+                    style={{ width: `${value}%` }}
+                  />
                 </div>
               </div>
             ))}
@@ -986,11 +1227,13 @@ export function EvidenceFirstReportCard({
     const recs = getRecommendations(result);
 
     const eMap = new Map<string, AuditEvidenceRecord>();
-    evidence.forEach(ev => { if (ev.id) eMap.set(ev.id, ev); });
+    evidence.forEach((ev) => {
+      if (ev.id) eMap.set(ev.id, ev);
+    });
 
     const rByE = new Map<string, Recommendation[]>();
-    recs.forEach(rec => {
-      (rec.evidence_ids ?? []).forEach(eid => {
+    recs.forEach((rec) => {
+      (rec.evidence_ids ?? []).forEach((eid) => {
         if (!rByE.has(eid)) rByE.set(eid, []);
         rByE.get(eid)!.push(rec);
       });
@@ -1000,7 +1243,9 @@ export function EvidenceFirstReportCard({
   }, [result]);
 
   return (
-    <div className={`rounded-2xl border border-white/8 overflow-hidden bg-slate-950/60 backdrop-blur shadow-2xl ${className}`}>
+    <div
+      className={`rounded-2xl border border-white/8 overflow-hidden bg-slate-950/60 backdrop-blur shadow-2xl ${className}`}
+    >
       {/* 1. Hero */}
       {!hideHero && <DomainHero result={result} />}
 
@@ -1028,7 +1273,9 @@ export function EvidenceFirstReportCard({
               <div className="h-3 w-2/3 rounded bg-white/8" />
             </div>
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-950/60 backdrop-blur-sm">
-              <p className="text-xs font-semibold text-white/70">Evidence records — Alignment tier</p>
+              <p className="text-xs font-semibold text-white/70">
+                Evidence records — Alignment tier
+              </p>
               <Link
                 to="/pricing"
                 className="rounded-lg bg-[#22ff6e] px-4 py-1.5 text-xs font-bold text-black hover:bg-[#1ae060] transition-colors"
@@ -1045,7 +1292,11 @@ export function EvidenceFirstReportCard({
 
       {/* 8. Actions */}
       {!hideActions && (
-        <ActionBar onReanalyze={onReanalyze} onViewEvidence={onViewEvidence} onCompare={onCompare} />
+        <ActionBar
+          onReanalyze={onReanalyze}
+          onViewEvidence={onViewEvidence}
+          onCompare={onCompare}
+        />
       )}
     </div>
   );

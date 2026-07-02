@@ -31,7 +31,7 @@ import {
 import toast from 'react-hot-toast';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useAuthStore } from '../stores/authStore';
-import { meetsMinimumTier, type CanonicalTier } from '@shared/types';
+import { meetsMinimumTier, type CanonicalTier } from '@aivis/shared-types';
 import UpgradeWall from '../components/UpgradeWall';
 import FeatureInstruction from '../components/FeatureInstruction';
 import apiFetch from '../utils/api';
@@ -389,26 +389,29 @@ export default function McpConsolePage() {
     fetchCreditBalance();
   }, [fetchCreditBalance]);
 
-  const handlePurchaseCredits = useCallback(async (plan: 'starter' | 'builder' | 'pro' = 'starter') => {
-    setCheckoutLoading(true);
-    try {
-      const res = await apiFetch(`${API_URL}/api/agent/credits/checkout`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan }),
-      });
-      const data = await res.json();
-      if (res.ok && data.checkout_url) {
-        window.location.href = data.checkout_url;
-      } else {
-        toast.error(data.error || 'Failed to start checkout');
+  const handlePurchaseCredits = useCallback(
+    async (plan: 'starter' | 'builder' | 'pro' = 'starter') => {
+      setCheckoutLoading(true);
+      try {
+        const res = await apiFetch(`${API_URL}/api/agent/credits/checkout`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ plan }),
+        });
+        const data = await res.json();
+        if (res.ok && data.checkout_url) {
+          window.location.href = data.checkout_url;
+        } else {
+          toast.error(data.error || 'Failed to start checkout');
+        }
+      } catch {
+        toast.error('Could not connect to checkout');
+      } finally {
+        setCheckoutLoading(false);
       }
-    } catch {
-      toast.error('Could not connect to checkout');
-    } finally {
-      setCheckoutLoading(false);
-    }
-  }, []);
+    },
+    []
+  );
 
   /* ── Try a tool ─────────────────────────────────── */
   const pollRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -560,7 +563,8 @@ export default function McpConsolePage() {
     const toolsByName = Object.fromEntries(tools.map((t) => [t.name, t]));
     for (const [key, cat] of Object.entries(TOOL_CATEGORIES)) {
       const items = cat.tools.map((n) => toolsByName[n]).filter(Boolean);
-      if (items.length > 0) groups.push({ key, label: cat.label, summary: cat.summary, icon: cat.icon, items });
+      if (items.length > 0)
+        groups.push({ key, label: cat.label, summary: cat.summary, icon: cat.icon, items });
     }
     // catch any tools not in a known category
     const known = new Set(Object.values(TOOL_CATEGORIES).flatMap((c) => c.tools));
@@ -800,7 +804,9 @@ export default function McpConsolePage() {
                 {creditLoading ? (
                   <div className="text-lg font-bold text-white/30">—</div>
                 ) : creditBalance !== null ? (
-                  <div className="text-2xl font-bold text-cyan-300 tabular-nums">{creditBalance.toLocaleString()}</div>
+                  <div className="text-2xl font-bold text-cyan-300 tabular-nums">
+                    {creditBalance.toLocaleString()}
+                  </div>
                 ) : (
                   <div className="text-lg font-bold text-white/30">—</div>
                 )}
@@ -811,7 +817,11 @@ export default function McpConsolePage() {
                 disabled={checkoutLoading}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 px-3 py-2 text-xs font-medium text-cyan-300 hover:bg-cyan-500/20 transition disabled:opacity-40"
               >
-                {checkoutLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Zap className="h-3.5 w-3.5" />}
+                {checkoutLoading ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Zap className="h-3.5 w-3.5" />
+                )}
                 Top Up
               </button>
               <button
@@ -825,11 +835,11 @@ export default function McpConsolePage() {
           </div>
           {/* Credit plan quick-select */}
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
-            {([
+            {[
               { plan: 'starter' as const, label: 'Starter', credits: '500 cr', usd: '$29/mo' },
               { plan: 'builder' as const, label: 'Builder', credits: '2,000 cr', usd: '$79/mo' },
               { plan: 'pro' as const, label: 'Pro', credits: '8,000 cr', usd: '$199/mo' },
-            ]).map(({ plan, label, credits, usd }) => (
+            ].map(({ plan, label, credits, usd }) => (
               <button
                 key={plan}
                 onClick={() => handlePurchaseCredits(plan)}

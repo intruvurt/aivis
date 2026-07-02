@@ -7,13 +7,13 @@
  *
  * Silently no-ops on non-agency tiers (no network request is made).
  */
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { API_URL } from "../config";
-import { useAuthStore } from "../stores/authStore";
-import { meetsMinimumTier } from "@shared/types";
-import type { CanonicalTier } from "@shared/types";
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { API_URL } from '../config';
+import { useAuthStore } from '../stores/authStore';
+import { meetsMinimumTier } from '@aivis/shared-types';
+import type { CanonicalTier } from '@aivis/shared-types';
 
-const API = API_URL.replace(/\/+$/, "");
+const API = API_URL.replace(/\/+$/, '');
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -45,16 +45,19 @@ const BrandingContext = createContext<BrandingContextValue>({
 // ── CSS injection helpers ─────────────────────────────────────────────────────
 
 const BRAND_VAR_DEFAULTS = {
-  "--brand-primary": "#6366f1",
-  "--brand-accent": "#8b5cf6",
-  "--brand-name": "AiVIS Cite Ledger",
+  '--brand-primary': '#6366f1',
+  '--brand-accent': '#8b5cf6',
+  '--brand-name': 'AiVIS Cite Ledger',
 };
 
 function injectBrandVars(b: BrandingConfig | null) {
   const root = document.documentElement;
-  root.style.setProperty("--brand-primary", b?.primary_color || BRAND_VAR_DEFAULTS["--brand-primary"]);
-  root.style.setProperty("--brand-accent", b?.accent_color || BRAND_VAR_DEFAULTS["--brand-accent"]);
-  root.style.setProperty("--brand-name", b?.company_name || BRAND_VAR_DEFAULTS["--brand-name"]);
+  root.style.setProperty(
+    '--brand-primary',
+    b?.primary_color || BRAND_VAR_DEFAULTS['--brand-primary']
+  );
+  root.style.setProperty('--brand-accent', b?.accent_color || BRAND_VAR_DEFAULTS['--brand-accent']);
+  root.style.setProperty('--brand-name', b?.company_name || BRAND_VAR_DEFAULTS['--brand-name']);
 }
 
 function clearBrandVars() {
@@ -67,13 +70,13 @@ function clearBrandVars() {
 export function BrandingProvider({ children }: { children: React.ReactNode }) {
   const user = useAuthStore((s) => s.user);
   const token = useAuthStore((s) => s.token);
-  const tier = (user?.tier ?? "observer") as CanonicalTier;
+  const tier = (user?.tier ?? 'observer') as CanonicalTier;
 
   const [branding, setBranding] = useState<BrandingConfig | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   async function load() {
-    if (!meetsMinimumTier(tier, "signal") || !token) {
+    if (!meetsMinimumTier(tier, 'signal') || !token) {
       clearBrandVars();
       return;
     }
@@ -120,4 +123,3 @@ export function BrandingProvider({ children }: { children: React.ReactNode }) {
 export function useBranding() {
   return useContext(BrandingContext);
 }
-

@@ -1,6 +1,20 @@
 import React, { useState } from 'react';
-import { BRAG_TRAIL_LABEL, Recommendation } from '@shared/types';
-import { AlertCircle, CheckCircle2, Zap, ArrowRight, Code, Database, ChevronDown, ChevronUp, Clipboard, Check as CheckIcon, Clock, AlertTriangle, Lock } from 'lucide-react';
+import { BRAG_TRAIL_LABEL, Recommendation } from '@aivis/shared-types';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Zap,
+  ArrowRight,
+  Code,
+  Database,
+  ChevronDown,
+  ChevronUp,
+  Clipboard,
+  Check as CheckIcon,
+  Clock,
+  AlertTriangle,
+  Lock,
+} from 'lucide-react';
 import { Card } from './ui/Card';
 import { Link } from 'react-router-dom';
 
@@ -9,21 +23,21 @@ import { Link } from 'react-router-dom';
 // When an AI recommendation cites evidence_ids, these labels tell the user
 // exactly which scraped page property justified the finding.
 const EV_LABELS: Record<string, string> = {
-  ev_title:      'Page Title',
-  ev_meta_desc:  'Meta Description',
-  ev_meta_kw:    'Meta Keywords',
-  ev_og_title:   'OG Title',
-  ev_og_desc:    'OG Description',
-  ev_h1:         'H1 Tag',
-  ev_h2:         'H2 Tags',
-  ev_h3:         'H3 Tags',
+  ev_title: 'Page Title',
+  ev_meta_desc: 'Meta Description',
+  ev_meta_kw: 'Meta Keywords',
+  ev_og_title: 'OG Title',
+  ev_og_desc: 'OG Description',
+  ev_h1: 'H1 Tag',
+  ev_h2: 'H2 Tags',
+  ev_h3: 'H3 Tags',
   ev_word_count: 'Word Count',
-  ev_links_int:  'Internal Links',
-  ev_links_ext:  'External Links',
-  ev_images:     'Images',
-  ev_https:      'HTTPS',
-  ev_schema:     'Schema / JSON-LD',
-  ev_body:       'Body Content',
+  ev_links_int: 'Internal Links',
+  ev_links_ext: 'External Links',
+  ev_images: 'Images',
+  ev_https: 'HTTPS',
+  ev_schema: 'Schema / JSON-LD',
+  ev_body: 'Body Content',
 };
 
 function EvidenceBadge({ id }: { id: string }) {
@@ -199,16 +213,21 @@ function FixGuidePanel({ category }: { category?: string }) {
   if (!guide) return null;
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(guide.snippet).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }).catch(() => {});
+    navigator.clipboard
+      .writeText(guide.snippet)
+      .then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      })
+      .catch(() => {});
   };
 
   return (
     <div className="mt-3 rounded-xl border border-cyan-400/20 bg-cyan-950/30 overflow-hidden">
       <div className="flex items-center justify-between px-4 py-2 border-b border-cyan-400/15">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-cyan-300/80">Quick Fix Guide: {guide.label}</span>
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-cyan-300/80">
+          Quick Fix Guide: {guide.label}
+        </span>
         <button
           onClick={handleCopy}
           className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium text-cyan-200/70 hover:text-cyan-200 hover:bg-cyan-500/15 transition-colors"
@@ -218,7 +237,9 @@ function FixGuidePanel({ category }: { category?: string }) {
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
-      <pre className="p-4 text-xs font-mono text-white/75 overflow-x-auto whitespace-pre-wrap leading-relaxed">{guide.snippet}</pre>
+      <pre className="p-4 text-xs font-mono text-white/75 overflow-x-auto whitespace-pre-wrap leading-relaxed">
+        {guide.snippet}
+      </pre>
     </div>
   );
 }
@@ -241,50 +262,69 @@ function getVerificationLabel(status?: Recommendation['verification_status']) {
   return `${BRAG_TRAIL_LABEL}: unverified`;
 }
 
-export const RecommendationList: React.FC<RecommendationListProps> = ({ recommendations, tier = 'observer' }) => {
+export const RecommendationList: React.FC<RecommendationListProps> = ({
+  recommendations,
+  tier = 'observer',
+}) => {
   const [expandedEvidence, setExpandedEvidence] = useState<Set<number>>(new Set());
   const isPaid = tier !== 'observer' && tier !== 'free';
 
   const toggleEvidence = (idx: number) => {
-    setExpandedEvidence(prev => {
+    setExpandedEvidence((prev) => {
       const next = new Set(prev);
-      if (next.has(idx)) next.delete(idx); else next.add(idx);
+      if (next.has(idx)) next.delete(idx);
+      else next.add(idx);
       return next;
     });
   };
 
   const getIcon = (priority: string) => {
     switch (priority) {
-      case 'high': return <AlertCircle className="w-6 h-6 text-red-400" />;
-      case 'medium': return <Zap className="w-6 h-6 text-amber-400" />;
-      case 'low': return <CheckCircle2 className="w-6 h-6 text-emerald-400" />;
-      default: return <AlertCircle className="w-6 h-6" />;
+      case 'high':
+        return <AlertCircle className="w-6 h-6 text-red-400" />;
+      case 'medium':
+        return <Zap className="w-6 h-6 text-amber-400" />;
+      case 'low':
+        return <CheckCircle2 className="w-6 h-6 text-emerald-400" />;
+      default:
+        return <AlertCircle className="w-6 h-6" />;
     }
   };
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
-      case 'high': return 'bg-red-900/50 text-red-300 border-red-500/40';
-      case 'medium': return 'bg-amber-900/50 text-amber-300 border-amber-500/40';
-      case 'low': return 'bg-emerald-900/50 text-emerald-300 border-emerald-500/40';
-      default: return 'bg-charcoal text-white/55 border-white/10';
+      case 'high':
+        return 'bg-red-900/50 text-red-300 border-red-500/40';
+      case 'medium':
+        return 'bg-amber-900/50 text-amber-300 border-amber-500/40';
+      case 'low':
+        return 'bg-emerald-900/50 text-emerald-300 border-emerald-500/40';
+      default:
+        return 'bg-charcoal text-white/55 border-white/10';
     }
   };
 
   const getPriorityBorder = (priority: string) => {
     switch (priority) {
-      case 'high': return 'border-red-500/50';
-      case 'medium': return 'border-amber-500/50';
-      case 'low': return 'border-emerald-500/50';
-      default: return 'border-white/10';
+      case 'high':
+        return 'border-red-500/50';
+      case 'medium':
+        return 'border-amber-500/50';
+      case 'low':
+        return 'border-emerald-500/50';
+      default:
+        return 'border-white/10';
     }
   };
 
   const getDifficultyDisplay = (d: string) => {
     switch (d) {
-      case 'easy': return { label: 'Easy', color: 'text-emerald-300', dot: 'bg-emerald-400' };
-      case 'hard': return { label: 'Hard', color: 'text-rose-300', dot: 'bg-rose-400' };
-      default: return { label: 'Medium', color: 'text-amber-300', dot: 'bg-amber-400' };
+      case 'easy':
+        return { label: 'Easy', color: 'text-emerald-300', dot: 'bg-emerald-400' };
+      case 'hard':
+        return { label: 'Hard', color: 'text-rose-300', dot: 'bg-rose-400' };
+      default:
+        return { label: 'Medium', color: 'text-amber-300', dot: 'bg-amber-400' };
     }
   };
 
@@ -304,10 +344,12 @@ export const RecommendationList: React.FC<RecommendationListProps> = ({ recommen
         const timeLabel = getTimeLabel(rec.estimatedTimeMinutes);
 
         return (
-          <Card key={idx} className={`border-l-4 ${getPriorityBorder(rec.priority)} overflow-hidden hover:shadow-md transition-shadow`}>
+          <Card
+            key={idx}
+            className={`border-l-4 ${getPriorityBorder(rec.priority)} overflow-hidden hover:shadow-md transition-shadow`}
+          >
             <div className="p-5 sm:p-6">
               <div className="flex flex-col md:flex-row md:items-start gap-5">
-
                 <div className="p-3 rounded-xl shrink-0 self-start bg-charcoal">
                   {getIcon(rec.priority)}
                 </div>
@@ -315,7 +357,9 @@ export const RecommendationList: React.FC<RecommendationListProps> = ({ recommen
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
                     <h3 className="font-bold text-lg text-white leading-tight">{rec.title}</h3>
-                    <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide w-fit border ${getPriorityColor(rec.priority)}`}>
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide w-fit border ${getPriorityColor(rec.priority)}`}
+                    >
                       {rec.priority} Priority
                     </span>
                   </div>
@@ -324,7 +368,9 @@ export const RecommendationList: React.FC<RecommendationListProps> = ({ recommen
                   {rec.consequenceStatement && (
                     <div className="mb-3 flex items-start gap-2 px-3 py-2.5 rounded-xl border border-rose-400/15 bg-rose-500/[0.06]">
                       <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-                      <p className="text-sm text-rose-200/80 leading-relaxed">{rec.consequenceStatement}</p>
+                      <p className="text-sm text-rose-200/80 leading-relaxed">
+                        {rec.consequenceStatement}
+                      </p>
                     </div>
                   )}
 
@@ -333,12 +379,12 @@ export const RecommendationList: React.FC<RecommendationListProps> = ({ recommen
                   {/* ─── Impact / Difficulty / Time / Visibility Loss (compact row) ─── */}
                   <div className="flex flex-wrap gap-3 text-sm mt-4 mb-5">
                     <div className="flex items-center gap-2 px-3 py-1.5 card-charcoal/30 rounded-xl text-white/80 font-medium">
-                       <ArrowRight className="w-4 h-4" />
-                       Impact: {rec.impact}
+                      <ArrowRight className="w-4 h-4" />
+                      Impact: {rec.impact}
                     </div>
                     <div className="flex items-center gap-2 px-3 py-1.5 bg-charcoal border border-white/10 rounded-xl text-white/75 font-medium">
-                       <span className={`w-2 h-2 rounded-full ${diff.dot}`}></span>
-                       <span className={diff.color}>{diff.label}</span>
+                      <span className={`w-2 h-2 rounded-full ${diff.dot}`}></span>
+                      <span className={diff.color}>{diff.label}</span>
                     </div>
                     {timeLabel && (
                       <div className="flex items-center gap-1.5 px-3 py-1.5 bg-charcoal border border-white/10 rounded-xl text-white/70 font-medium">
@@ -352,7 +398,9 @@ export const RecommendationList: React.FC<RecommendationListProps> = ({ recommen
                         {rec.estimatedVisibilityLoss} visibility at risk
                       </div>
                     )}
-                    <div className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold ${getVerificationTone(rec.verification_status)}`}>
+                    <div
+                      className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold ${getVerificationTone(rec.verification_status)}`}
+                    >
                       {getVerificationLabel(rec.verification_status)}
                       <span className="opacity-80">
                         ({rec.verified_evidence_count || 0}/{rec.total_evidence_refs || 0})
@@ -369,8 +417,14 @@ export const RecommendationList: React.FC<RecommendationListProps> = ({ recommen
                         className="flex items-center gap-2 text-xs text-white/50 hover:text-white/70 transition-colors"
                       >
                         <Database className="w-3 h-3" />
-                        <span className="font-medium uppercase tracking-wide">Evidence trail ({rec.evidence_ids.length})</span>
-                        {expandedEvidence.has(idx) ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                        <span className="font-medium uppercase tracking-wide">
+                          Evidence trail ({rec.evidence_ids.length})
+                        </span>
+                        {expandedEvidence.has(idx) ? (
+                          <ChevronUp className="w-3 h-3" />
+                        ) : (
+                          <ChevronDown className="w-3 h-3" />
+                        )}
                       </button>
                       {expandedEvidence.has(idx) && (
                         <div className="flex flex-wrap items-center gap-2 mt-2 px-3 py-2 rounded-xl bg-charcoal-deep border border-white/12">
@@ -391,17 +445,19 @@ export const RecommendationList: React.FC<RecommendationListProps> = ({ recommen
                   <div className="relative bg-[#323a4c] rounded-xl overflow-hidden ring-1 ring-white/40/5">
                     <div className="flex items-center gap-2 px-4 py-2 bg-charcoal-light border-b border-white/10">
                       <Code className="w-4 h-4 text-white/55" />
-                      <span className="text-xs font-semibold text-white/55 uppercase tracking-wider">Implementation</span>
+                      <span className="text-xs font-semibold text-white/55 uppercase tracking-wider">
+                        Implementation
+                      </span>
                     </div>
                     <div className={`p-4 overflow-x-auto ${!isPaid ? 'blur-sm select-none' : ''}`}>
-                      <code className="text-sm font-mono text-white/80">
-                        {rec.implementation}
-                      </code>
+                      <code className="text-sm font-mono text-white/80">{rec.implementation}</code>
                     </div>
                     {!isPaid && (
                       <div className="absolute inset-0 top-10 flex flex-col items-center justify-center bg-charcoal/60 backdrop-blur-[2px]">
                         <Lock className="w-5 h-5 text-white/40 mb-2" />
-                        <p className="text-sm text-white/60 font-medium mb-2">Implementation code locked</p>
+                        <p className="text-sm text-white/60 font-medium mb-2">
+                          Implementation code locked
+                        </p>
                         <Link
                           to="/pricing"
                           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-400 to-violet-500 text-xs font-semibold text-slate-950 hover:scale-[1.02] transition-transform"

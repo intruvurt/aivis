@@ -22,7 +22,7 @@ import {
   ShieldAlert,
   RefreshCw,
 } from 'lucide-react';
-import type { AnalysisResponse } from '@shared/types';
+import type { AnalysisResponse } from '@aivis/shared-types';
 import { getGraphConflicts, getGraphSubjectResolution } from '../api';
 import type { GraphConflict, GraphSubjectResolution } from '../api';
 

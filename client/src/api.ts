@@ -7,7 +7,7 @@ import type {
   ServerHeadersCheckResult,
   QueryPack,
   SimulationRunResult,
-} from "@shared/types";
+} from "@aivis/shared-types";
 
 type ApiError = Error & { status?: number; code?: string };
 

@@ -56,7 +56,7 @@ import {
   Lightbulb,
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
-import { meetsMinimumTier } from '@shared/types';
+import { meetsMinimumTier } from '@aivis/shared-types';
 import { API_URL } from '../config';
 import apiFetch from '../utils/api';
 import UpgradeWall from '../components/UpgradeWall';

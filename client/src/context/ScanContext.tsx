@@ -35,7 +35,7 @@ import type {
   PipelineScanStage,
   ScanEvent,
   CausalityGraph,
-} from '@shared/types';
+} from '@aivis/shared-types';
 import { useDebugStore } from '../stores/debugStore';
 
 const PIPELINE_STAGE_MAP: Record<PipelineScanStage, ScanStage | null> = {

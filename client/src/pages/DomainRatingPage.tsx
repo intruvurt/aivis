@@ -11,7 +11,7 @@ import {
 import { usePageMeta } from '../hooks/usePageMeta';
 import FeatureInstruction, { InfoTip } from '../components/FeatureInstruction';
 import { authorityCheck } from '../api';
-import type { AuthorityCheckResponse, AuthorityPlatform, ContentNature } from '@shared/types';
+import type { AuthorityCheckResponse, AuthorityPlatform, ContentNature } from '@aivis/shared-types';
 import PageQASection from '../components/PageQASection';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
 import Spinner from '../components/Spinner';

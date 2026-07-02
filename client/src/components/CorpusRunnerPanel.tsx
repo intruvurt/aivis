@@ -26,7 +26,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import apiFetch from '../utils/api';
-import { meetsMinimumTier, type CanonicalTier, type LegacyTier } from '@shared/types';
+import { meetsMinimumTier, type CanonicalTier, type LegacyTier } from '@aivis/shared-types';
 import UpgradeWall from './UpgradeWall';
 import {
   CORPUS_BUCKET_META,
@@ -66,12 +66,21 @@ const QUERY_LIMITS: { value: number; label: string; tier: CanonicalTier }[] = [
 ];
 
 const ALL_BUCKETS: IntentBucket[] = [
-  'problem', 'outcome', 'comparison', 'category', 'decision', 'pain',
+  'problem',
+  'outcome',
+  'comparison',
+  'category',
+  'decision',
+  'pain',
 ];
 
 const DEFAULT_BUCKETS: IntentBucket[] = ['outcome', 'decision', 'pain'];
 
-function BucketChip({ meta, selected, onToggle }: {
+function BucketChip({
+  meta,
+  selected,
+  onToggle,
+}: {
   meta: CorpusBucketMeta;
   selected: boolean;
   onToggle: () => void;
@@ -111,9 +120,11 @@ function BucketChip({ meta, selected, onToggle }: {
 
 function MentionIcon({ mentioned }: { mentioned: boolean | null }) {
   if (mentioned === null) return <Minus className="h-3.5 w-3.5 text-white/20" />;
-  return mentioned
-    ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-    : <XCircle className="h-3.5 w-3.5 text-white/25" />;
+  return mentioned ? (
+    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+  ) : (
+    <XCircle className="h-3.5 w-3.5 text-white/25" />
+  );
 }
 
 function WeightedScore({ rows }: { rows: QueryRow[] }) {
@@ -172,7 +183,12 @@ export default function CorpusRunnerPanel({ defaultEntity = '', userTier }: Prop
     if (defaultEntity && !entity) setEntity(defaultEntity);
   }, [defaultEntity]);
 
-  useEffect(() => () => { if (pollRef.current) clearInterval(pollRef.current); }, []);
+  useEffect(
+    () => () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+    },
+    []
+  );
 
   const toggleBucket = useCallback((id: IntentBucket) => {
     setSelectedBuckets((prev) => {
@@ -236,10 +252,7 @@ export default function CorpusRunnerPanel({ defaultEntity = '', userTier }: Prop
 
           if (test.status === 'completed') {
             if (pollRef.current) clearInterval(pollRef.current);
-            const built = buildQueryRows(
-              test.queries ?? initialQueries,
-              test.results ?? []
-            );
+            const built = buildQueryRows(test.queries ?? initialQueries, test.results ?? []);
             setRows(built);
             setStatus('done');
           } else if (test.status === 'failed') {
@@ -320,19 +333,18 @@ export default function CorpusRunnerPanel({ defaultEntity = '', userTier }: Prop
     );
   }
 
-  const maxLimit = meetsMinimumTier(userTier, 'signal') ? 50
-    : meetsMinimumTier(userTier, 'alignment') ? 25
-    : 10;
+  const maxLimit = meetsMinimumTier(userTier, 'signal')
+    ? 50
+    : meetsMinimumTier(userTier, 'alignment')
+      ? 25
+      : 10;
 
-  const visibleRows = bucketFilter === 'all'
-    ? rows
-    : rows.filter((r) => r.bucket === bucketFilter);
+  const visibleRows = bucketFilter === 'all' ? rows : rows.filter((r) => r.bucket === bucketFilter);
 
   const isRunning = status === 'starting' || status === 'polling';
 
   return (
     <div className="space-y-6">
-
       {/* ── Header ── */}
       <div>
         <div className="flex items-center gap-2">
@@ -343,14 +355,13 @@ export default function CorpusRunnerPanel({ defaultEntity = '', userTier }: Prop
           </span>
         </div>
         <p className="mt-1 text-sm text-white/45">
-          Test your brand against real-world intent queries across ChatGPT, Perplexity,
-          Claude, and Google AI. Decision queries score 3× — these are the ones that drive revenue.
+          Test your brand against real-world intent queries across ChatGPT, Perplexity, Claude, and
+          Google AI. Decision queries score 3× — these are the ones that drive revenue.
         </p>
       </div>
 
       {/* ── Config card ── */}
       <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-4">
-
         {/* Entity input */}
         <div>
           <label className="mb-1.5 block text-xs font-medium text-white/60">
@@ -425,8 +436,8 @@ export default function CorpusRunnerPanel({ defaultEntity = '', userTier }: Prop
                     queryLimit === opt.value
                       ? 'border-[#c8a96e]/60 bg-[#c8a96e]/15 text-[#c8a96e]'
                       : unlocked
-                      ? 'border-white/10 text-white/50 hover:border-white/20 hover:text-white/70'
-                      : 'cursor-not-allowed border-white/5 text-white/20'
+                        ? 'border-white/10 text-white/50 hover:border-white/20 hover:text-white/70'
+                        : 'cursor-not-allowed border-white/5 text-white/20'
                   }`}
                 >
                   {opt.label}
@@ -485,7 +496,6 @@ export default function CorpusRunnerPanel({ defaultEntity = '', userTier }: Prop
       {/* ── Results ── */}
       {status === 'done' && rows.length > 0 && (
         <div className="space-y-4">
-
           {/* Weighted score */}
           <WeightedScore rows={rows} />
 
@@ -520,16 +530,16 @@ export default function CorpusRunnerPanel({ defaultEntity = '', userTier }: Prop
                   }`}
                   style={
                     bucketFilter === meta.id
-                      ? { borderColor: meta.color + '50', color: meta.color, backgroundColor: meta.color + '15' }
+                      ? {
+                          borderColor: meta.color + '50',
+                          color: meta.color,
+                          backgroundColor: meta.color + '15',
+                        }
                       : undefined
                   }
                 >
                   {meta.label} ({count})
-                  {hits > 0 && (
-                    <span className="ml-1 text-emerald-400">
-                      {hits}✓
-                    </span>
-                  )}
+                  {hits > 0 && <span className="ml-1 text-emerald-400">{hits}✓</span>}
                 </button>
               );
             })}
@@ -541,13 +551,20 @@ export default function CorpusRunnerPanel({ defaultEntity = '', userTier }: Prop
               <thead>
                 <tr className="border-b border-white/10 bg-white/[0.02]">
                   <th className="px-4 py-2.5 text-left text-xs font-medium text-white/40">Query</th>
-                  <th className="px-3 py-2.5 text-center text-xs font-medium text-white/40 w-20">Bucket</th>
+                  <th className="px-3 py-2.5 text-center text-xs font-medium text-white/40 w-20">
+                    Bucket
+                  </th>
                   {PLATFORMS.map((p) => (
-                    <th key={p} className="px-3 py-2.5 text-center text-xs font-medium text-white/40 w-24">
+                    <th
+                      key={p}
+                      className="px-3 py-2.5 text-center text-xs font-medium text-white/40 w-24"
+                    >
                       {PLATFORM_LABELS[p]}
                     </th>
                   ))}
-                  <th className="px-3 py-2.5 text-center text-xs font-medium text-white/40 w-16">Wt.</th>
+                  <th className="px-3 py-2.5 text-center text-xs font-medium text-white/40 w-16">
+                    Wt.
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -573,13 +590,16 @@ export default function CorpusRunnerPanel({ defaultEntity = '', userTier }: Prop
                                 onClick={() => setExpandedRow(isExpanded ? null : row.query)}
                                 className="mt-0.5 text-white/30 hover:text-white/60 transition-colors shrink-0"
                               >
-                                {isExpanded
-                                  ? <ChevronDown className="h-3.5 w-3.5" />
-                                  : <ChevronRight className="h-3.5 w-3.5" />
-                                }
+                                {isExpanded ? (
+                                  <ChevronDown className="h-3.5 w-3.5" />
+                                ) : (
+                                  <ChevronRight className="h-3.5 w-3.5" />
+                                )}
                               </button>
                             )}
-                            <span className={`text-xs leading-snug ${mentionCount > 0 ? 'text-white/80' : 'text-white/40'}`}>
+                            <span
+                              className={`text-xs leading-snug ${mentionCount > 0 ? 'text-white/80' : 'text-white/40'}`}
+                            >
                               {row.query}
                             </span>
                           </div>
@@ -588,7 +608,10 @@ export default function CorpusRunnerPanel({ defaultEntity = '', userTier }: Prop
                         <td className="px-3 py-2.5 text-center">
                           <span
                             className="inline-block rounded px-1.5 py-0.5 text-[10px] font-medium"
-                            style={{ color: bucketMeta.color, backgroundColor: bucketMeta.color + '15' }}
+                            style={{
+                              color: bucketMeta.color,
+                              backgroundColor: bucketMeta.color + '15',
+                            }}
                           >
                             {bucketMeta.label.split('-')[0].trim()}
                           </span>
@@ -599,12 +622,13 @@ export default function CorpusRunnerPanel({ defaultEntity = '', userTier }: Prop
                           return (
                             <td key={platform} className="px-3 py-2.5 text-center">
                               <div className="flex items-center justify-center">
-                                {r === null
-                                  ? <Minus className="h-3.5 w-3.5 text-white/15" />
-                                  : r.mentioned
-                                  ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                                  : <XCircle className="h-3.5 w-3.5 text-white/20" />
-                                }
+                                {r === null ? (
+                                  <Minus className="h-3.5 w-3.5 text-white/15" />
+                                ) : r.mentioned ? (
+                                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                                ) : (
+                                  <XCircle className="h-3.5 w-3.5 text-white/20" />
+                                )}
                               </div>
                             </td>
                           );
@@ -613,7 +637,14 @@ export default function CorpusRunnerPanel({ defaultEntity = '', userTier }: Prop
                         <td className="px-3 py-2.5 text-center">
                           <span
                             className="text-[11px] font-bold"
-                            style={{ color: row.weight === 3 ? '#f87171' : row.weight === 2 ? '#fb923c' : '#ffffff40' }}
+                            style={{
+                              color:
+                                row.weight === 3
+                                  ? '#f87171'
+                                  : row.weight === 2
+                                    ? '#fb923c'
+                                    : '#ffffff40',
+                            }}
                           >
                             {row.weight}×
                           </span>

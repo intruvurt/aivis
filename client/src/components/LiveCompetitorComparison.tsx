@@ -2,11 +2,15 @@ import React, { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, X, Loader2, Trophy, ArrowRight } from 'lucide-react';
 import apiFetch from '../utils/api';
-import type { LiveComparisonResult } from '@shared/types';
+import type { LiveComparisonResult } from '@aivis/shared-types';
 
 const MAX_COMPETITORS = 3;
 
-export default function LiveCompetitorComparison({ defaultYourUrl = '' }: { defaultYourUrl?: string }) {
+export default function LiveCompetitorComparison({
+  defaultYourUrl = '',
+}: {
+  defaultYourUrl?: string;
+}) {
   const navigate = useNavigate();
   const [yourUrl, setYourUrl] = useState(defaultYourUrl);
   const [competitors, setCompetitors] = useState<string[]>(['']);
@@ -55,7 +59,8 @@ export default function LiveCompetitorComparison({ defaultYourUrl = '' }: { defa
     <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-5">
       <h2 className="text-base font-semibold text-white/90">Compare AI Visibility, live</h2>
       <p className="mt-1 text-sm text-white/55">
-        See how your website performs against competitors in AI answers. We scan each site right now, no setup.
+        See how your website performs against competitors in AI answers. We scan each site right
+        now, no setup.
       </p>
 
       {/* Inputs */}
@@ -73,7 +78,9 @@ export default function LiveCompetitorComparison({ defaultYourUrl = '' }: { defa
 
         {competitors.map((c, i) => (
           <div key={i}>
-            <label className="text-xs uppercase tracking-wide text-white/50">Competitor {i + 1}</label>
+            <label className="text-xs uppercase tracking-wide text-white/50">
+              Competitor {i + 1}
+            </label>
             <div className="mt-1 flex gap-2">
               <input
                 type="url"
@@ -109,7 +116,11 @@ export default function LiveCompetitorComparison({ defaultYourUrl = '' }: { defa
             disabled={loading || !yourUrl.trim()}
             className="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-black transition hover:bg-orange-400 disabled:opacity-50"
           >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
+            {loading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <ArrowRight className="h-4 w-4" />
+            )}
             {loading ? 'Scanning…' : 'Run Comparison'}
           </button>
         </div>
@@ -125,7 +136,10 @@ export default function LiveCompetitorComparison({ defaultYourUrl = '' }: { defa
                 <tr className="text-left text-white/55">
                   <th className="py-2 pr-3 font-medium">Feature</th>
                   {headers.map((s, i) => (
-                    <th key={s.url} className={`py-2 px-3 font-medium ${i === 0 ? 'text-orange-300' : 'text-white/75'}`}>
+                    <th
+                      key={s.url}
+                      className={`py-2 px-3 font-medium ${i === 0 ? 'text-orange-300' : 'text-white/75'}`}
+                    >
                       {s.host}
                       {i === 0 ? ' (you)' : ''}
                       {!s.ok && <span className="ml-1 text-rose-400">!</span>}

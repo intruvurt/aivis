@@ -81,7 +81,7 @@ USAGE LOGGING:
 └─────────────────────────────────────────────────────────────┘
 ```
 
-**Tier System** (canonical in `@shared/types`):
+**Tier System** (canonical in `@aivis/shared-types`):
 
 ```
 observer     → 3 scans/mo  → free models only (OpenRouter)

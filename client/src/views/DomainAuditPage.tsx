@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Globe, Loader2, ArrowRight, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { apiFetch } from '../utils/api';
-import type { DomainAuditRun, DomainAuditSummary } from '@shared/types';
+import type { DomainAuditRun, DomainAuditSummary } from '@aivis/shared-types';
 
 const POLL_MS = 2500;
 
@@ -12,7 +12,11 @@ function scoreColor(score: number): string {
 }
 
 function statusDot(status: 'ready' | 'partial' | 'weak'): string {
-  return status === 'ready' ? 'bg-emerald-400' : status === 'partial' ? 'bg-amber-400' : 'bg-rose-400';
+  return status === 'ready'
+    ? 'bg-emerald-400'
+    : status === 'partial'
+      ? 'bg-amber-400'
+      : 'bg-rose-400';
 }
 
 export default function DomainAuditPage() {
@@ -46,7 +50,7 @@ export default function DomainAuditPage() {
       }
       pollRef.current = setTimeout(() => poll(runId), POLL_MS);
     },
-    [stopPolling],
+    [stopPolling]
   );
 
   useEffect(() => () => stopPolling(), [stopPolling]);
@@ -94,7 +98,9 @@ export default function DomainAuditPage() {
 
       {/* Input */}
       <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-5">
-        <label className="text-xs uppercase tracking-wide text-white/50">Enter your homepage URL</label>
+        <label className="text-xs uppercase tracking-wide text-white/50">
+          Enter your homepage URL
+        </label>
         <div className="mt-2 flex flex-col gap-2 sm:flex-row">
           <input
             value={url}
@@ -108,12 +114,17 @@ export default function DomainAuditPage() {
             disabled={starting || !!isRunning || !url.trim()}
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-black transition hover:bg-orange-400 disabled:opacity-50"
           >
-            {starting || isRunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
+            {starting || isRunning ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <ArrowRight className="h-4 w-4" />
+            )}
             {isRunning ? 'Scanning…' : 'Run Full Audit'}
           </button>
         </div>
         <p className="mt-2 text-xs text-white/45">
-          We'll find your pages, check each one the way AI answer engines do, and show you exactly what to fix first.
+          We'll find your pages, check each one the way AI answer engines do, and show you exactly
+          what to fix first.
         </p>
         {error && <p className="mt-3 text-sm text-rose-400">{error}</p>}
       </div>
@@ -132,7 +143,9 @@ export default function DomainAuditPage() {
             <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/10">
               <div
                 className="h-full bg-orange-400 transition-all"
-                style={{ width: `${Math.round((run!.scannedCount / Math.max(1, run!.discoveredCount)) * 100)}%` }}
+                style={{
+                  width: `${Math.round((run!.scannedCount / Math.max(1, run!.discoveredCount)) * 100)}%`,
+                }}
               />
             </div>
           )}
@@ -152,12 +165,21 @@ export default function DomainAuditPage() {
           <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-5">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-xs uppercase tracking-wide text-white/50">Site citation readiness</p>
-                <p className={`text-4xl font-bold ${scoreColor(summary.siteScore)}`}>{summary.siteScore}<span className="text-lg text-white/40">/100</span></p>
+                <p className="text-xs uppercase tracking-wide text-white/50">
+                  Site citation readiness
+                </p>
+                <p className={`text-4xl font-bold ${scoreColor(summary.siteScore)}`}>
+                  {summary.siteScore}
+                  <span className="text-lg text-white/40">/100</span>
+                </p>
               </div>
               <div className="text-right">
                 <p className="text-xs uppercase tracking-wide text-white/50">Entity resolution</p>
-                <p className={`text-2xl font-semibold ${scoreColor(summary.entityResolutionScore)}`}>{summary.entityResolutionScore}/100</p>
+                <p
+                  className={`text-2xl font-semibold ${scoreColor(summary.entityResolutionScore)}`}
+                >
+                  {summary.entityResolutionScore}/100
+                </p>
               </div>
             </div>
             <p className="mt-4 text-sm leading-relaxed text-white/75">{summary.executiveSummary}</p>
@@ -166,12 +188,20 @@ export default function DomainAuditPage() {
           {/* Heatmap */}
           <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-5">
             <p className="text-sm font-semibold text-white/90">Citation readiness heatmap</p>
-            <p className="mb-3 text-xs text-white/50">Green pages are citation-ready. Red pages are invisible to AI, start there.</p>
+            <p className="mb-3 text-xs text-white/50">
+              Green pages are citation-ready. Red pages are invisible to AI, start there.
+            </p>
             <div className="space-y-1.5">
               {summary.heatmap.map((h) => (
-                <div key={h.url} className="flex items-center gap-3 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm">
+                <div
+                  key={h.url}
+                  className="flex items-center gap-3 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm"
+                >
                   <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${statusDot(h.status)}`} />
-                  <span className="flex-1 truncate text-white/75">{h.url}{h.isHomepage ? ' (home)' : ''}</span>
+                  <span className="flex-1 truncate text-white/75">
+                    {h.url}
+                    {h.isHomepage ? ' (home)' : ''}
+                  </span>
                   <span className={`font-semibold ${scoreColor(h.score)}`}>{h.score}</span>
                 </div>
               ))}
@@ -256,12 +286,20 @@ export default function DomainAuditPage() {
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {summary.externalMentions.platforms.map((pl) => (
-                  <div key={pl.platform} className="flex items-center justify-between rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm">
+                  <div
+                    key={pl.platform}
+                    className="flex items-center justify-between rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm"
+                  >
                     <span className="text-white/75">{pl.platform}</span>
                     <span className={pl.found ? 'text-emerald-400' : 'text-white/40'}>
                       {pl.found ? `${pl.count} found` : pl.note || 'none found'}
                       {pl.topUrl && (
-                        <a href={pl.topUrl} target="_blank" rel="noopener noreferrer" className="ml-2 underline decoration-white/20 hover:text-white">
+                        <a
+                          href={pl.topUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ml-2 underline decoration-white/20 hover:text-white"
+                        >
                           view
                         </a>
                       )}
@@ -295,7 +333,9 @@ export default function DomainAuditPage() {
             <button
               onClick={async () => {
                 try {
-                  const r = await apiFetch(`/api/domain-audit/${encodeURIComponent(run.id)}/report.html`);
+                  const r = await apiFetch(
+                    `/api/domain-audit/${encodeURIComponent(run.id)}/report.html`
+                  );
                   const html = await r.text();
                   const blob = new Blob([html], { type: 'text/html' });
                   const a = document.createElement('a');

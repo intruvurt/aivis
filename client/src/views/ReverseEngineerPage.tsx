@@ -42,7 +42,7 @@ import toast from 'react-hot-toast';
 import { API_URL } from '../config';
 import UpgradeWall from '../components/UpgradeWall';
 import FeatureInstruction from '../components/FeatureInstruction';
-import { meetsMinimumTier, uiTierFromCanonical } from '@shared/types';
+import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { AnswerDecompilerIcon, ContentBlueprintIcon, AuditEngineIcon } from '../components/icons';
 import PageQASection from '../components/PageQASection';

@@ -17,7 +17,7 @@
 - ✅ Removed legacy tiers (pro, business)
 - ✅ Added deterministic metadata hashing for CITE LEDGER compatibility
 - ✅ Simplified tier lookup functions
-- ✅ All prices derived from `PRICING` contract in `@shared/types`
+- ✅ All prices derived from `PRICING` contract in `@aivis/shared-types`
 - ✅ Canonical tier system (observer, starter, alignment, signal, scorefix)
 
 **Core exports:**
@@ -137,7 +137,7 @@ const ALLOWED_TIERS = ["observer", "starter", "alignment", "signal"] as const;
 
 ### ✅ Shared Types Alignment
 
-**File:** `/@shared/types`
+**File:** `/@aivis/shared-types`
 
 **Already integrated:**
 
@@ -245,7 +245,7 @@ observer: {
 ```
 ✅ server/src/controllers/paymentController.ts (works as-is)
 ✅ server/src/routes/paymentRoutes.ts (works as-is)
-✅ @shared/types (PRICING already correct)
+✅ @aivis/shared-types (PRICING already correct)
 ✅ client/src/views/PricingPage.tsx (fetches API)
 ```
 

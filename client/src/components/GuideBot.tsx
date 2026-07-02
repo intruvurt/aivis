@@ -58,8 +58,8 @@ import renderMarkdown from '../utils/renderMarkdown';
 import { useGuideBotChat } from '../hooks/useGuideBotChat';
 import { useSupportTickets } from '../hooks/useSupportTickets';
 import { useAgentTasks, taskLabel, statusMeta } from '../hooks/useAgentTasks';
-import { SUPPORT_TICKET_CATEGORIES } from '@shared/types';
-import type { SupportTicketCategory, SupportTicketPriority } from '@shared/types';
+import { SUPPORT_TICKET_CATEGORIES } from '@aivis/shared-types';
+import type { SupportTicketCategory, SupportTicketPriority } from '@aivis/shared-types';
 
 /* ────────────────────────────────────────────────────────────────────────────
  * GuideBot Component

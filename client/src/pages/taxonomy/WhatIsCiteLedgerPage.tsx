@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Database, ArrowRight, Shield, Hash, Lock, FileCheck, Layers } from 'lucide-react';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import PublicPageFrame from '../../components/PublicPageFrame';
-import { BRAG_ACRONYM } from '@shared/types';
+import { BRAG_ACRONYM } from '@aivis/shared-types';
 import {
   BASE_URL,
   buildWebPageSchema,

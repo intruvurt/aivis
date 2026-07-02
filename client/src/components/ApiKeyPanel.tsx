@@ -1,9 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { Copy, Eye, EyeOff, KeyRound, Plus, Trash2, ToggleLeft, ToggleRight, User } from 'lucide-react';
+import {
+  Copy,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Plus,
+  Trash2,
+  ToggleLeft,
+  ToggleRight,
+  User,
+} from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import { apiFetch } from '../utils/api';
-import { getTierLimitsForUser } from '@shared/types';
-import type { CanonicalTier } from '@shared/types';
+import { getTierLimitsForUser } from '@aivis/shared-types';
+import type { CanonicalTier } from '@aivis/shared-types';
 
 interface ApiKey {
   id: string;
@@ -64,11 +74,19 @@ export default function ApiKeyPanel() {
     let cancelled = false;
     setLoading(true);
     apiFetch('/api/features/api-keys')
-      .then(r => r.json())
-      .then(d => { if (!cancelled) setKeys(Array.isArray(d?.data) ? d.data : []); })
-      .catch(() => { if (!cancelled) setKeys([]); })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
+      .then((r) => r.json())
+      .then((d) => {
+        if (!cancelled) setKeys(Array.isArray(d?.data) ? d.data : []);
+      })
+      .catch(() => {
+        if (!cancelled) setKeys([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [canUseApi, user?.id]);
 
   const handleCreate = async () => {
@@ -79,12 +97,18 @@ export default function ApiKeyPanel() {
       const res = await apiFetch('/api/features/api-keys', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: newKeyName.trim(), scopes: ['read:audits', 'read:analytics'] }),
+        body: JSON.stringify({
+          name: newKeyName.trim(),
+          scopes: ['read:audits', 'read:analytics'],
+        }),
       });
       const d = await res.json();
-      if (!res.ok) { setError(d?.error || d?.message || 'Failed to create key'); return; }
+      if (!res.ok) {
+        setError(d?.error || d?.message || 'Failed to create key');
+        return;
+      }
       const created: ApiKey & { plaintext_key?: string } = d.data;
-      setKeys(prev => [created, ...prev]);
+      setKeys((prev) => [created, ...prev]);
       setNewPlaintext(created.plaintext_key ?? null);
       setPlaintextVisible(true);
       setPlaintextCopied(false);
@@ -99,9 +123,11 @@ export default function ApiKeyPanel() {
 
   const handleRevoke = async (id: string) => {
     if (!window.confirm('Revoke this key? Any integrations using it will stop working.')) return;
-    const res = await apiFetch(`/api/features/api-keys/${id}`, { method: 'DELETE' }).catch(() => null);
+    const res = await apiFetch(`/api/features/api-keys/${id}`, { method: 'DELETE' }).catch(
+      () => null
+    );
     if (!res?.ok) return;
-    setKeys(prev => prev.filter(k => k.id !== id));
+    setKeys((prev) => prev.filter((k) => k.id !== id));
     if (newPlaintext) setNewPlaintext(null);
   };
 
@@ -112,7 +138,7 @@ export default function ApiKeyPanel() {
       body: JSON.stringify({ enabled }),
     }).catch(() => null);
     if (!res?.ok) return;
-    setKeys(prev => prev.map(k => k.id === id ? { ...k, enabled } : k));
+    setKeys((prev) => prev.map((k) => (k.id === id ? { ...k, enabled } : k)));
   };
 
   const copyPlaintext = async () => {
@@ -144,7 +170,9 @@ export default function ApiKeyPanel() {
         <div className="rounded-xl border border-white/10 bg-charcoal-light/30 px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <User className="h-3.5 w-3.5 text-white/40 shrink-0" />
-            <span className="text-[10px] uppercase tracking-wide text-white/40 shrink-0">User ID</span>
+            <span className="text-[10px] uppercase tracking-wide text-white/40 shrink-0">
+              User ID
+            </span>
             <code className="font-mono text-xs text-white/50 truncate">{user.id}</code>
           </div>
           <CopyButton value={user.id} label="user ID" />
@@ -155,7 +183,9 @@ export default function ApiKeyPanel() {
       {!canUseApi && (
         <div className="rounded-xl border border-amber-300/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-200/80">
           API key access requires Alignment plan or higher.{' '}
-          <a href="/pricing" className="underline text-amber-200 hover:text-white">Upgrade →</a>
+          <a href="/pricing" className="underline text-amber-200 hover:text-white">
+            Upgrade →
+          </a>
         </div>
       )}
 
@@ -170,7 +200,7 @@ export default function ApiKeyPanel() {
               {plaintextVisible ? newPlaintext : '•'.repeat(Math.min(newPlaintext.length, 48))}
             </code>
             <button
-              onClick={() => setPlaintextVisible(v => !v)}
+              onClick={() => setPlaintextVisible((v) => !v)}
               className="p-2 rounded-lg border border-white/12 hover:bg-charcoal-light text-white/50 hover:text-white transition"
               title={plaintextVisible ? 'Hide' : 'Show'}
             >
@@ -207,8 +237,8 @@ export default function ApiKeyPanel() {
           <input
             type="text"
             value={newKeyName}
-            onChange={e => setNewKeyName(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && handleCreate()}
+            onChange={(e) => setNewKeyName(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
             placeholder="Key name"
             maxLength={80}
             autoFocus
@@ -224,7 +254,10 @@ export default function ApiKeyPanel() {
               {creating ? 'Creating…' : 'Create Key'}
             </button>
             <button
-              onClick={() => { setShowCreateForm(false); setError(null); }}
+              onClick={() => {
+                setShowCreateForm(false);
+                setError(null);
+              }}
               className="px-4 py-2 rounded-lg border border-white/12 text-white/50 text-sm hover:text-white transition"
             >
               Cancel
@@ -239,9 +272,11 @@ export default function ApiKeyPanel() {
           {loading ? (
             <p className="text-xs text-white/40 py-2">Loading keys…</p>
           ) : keys.length === 0 ? (
-            <p className="text-xs text-white/40 py-2">No API keys yet. Create one to get started.</p>
+            <p className="text-xs text-white/40 py-2">
+              No API keys yet. Create one to get started.
+            </p>
           ) : (
-            keys.map(key => (
+            keys.map((key) => (
               <div
                 key={key.id}
                 className={`rounded-xl border px-4 py-3 flex items-center gap-3 transition ${
@@ -274,10 +309,11 @@ export default function ApiKeyPanel() {
                     title={key.enabled ? 'Disable key' : 'Enable key'}
                     className="p-1.5 rounded-lg hover:bg-charcoal-light text-white/40 hover:text-white transition"
                   >
-                    {key.enabled
-                      ? <ToggleRight className="h-4 w-4 text-emerald-400" />
-                      : <ToggleLeft className="h-4 w-4" />
-                    }
+                    {key.enabled ? (
+                      <ToggleRight className="h-4 w-4 text-emerald-400" />
+                    ) : (
+                      <ToggleLeft className="h-4 w-4" />
+                    )}
                   </button>
                   <button
                     onClick={() => handleRevoke(key.id)}

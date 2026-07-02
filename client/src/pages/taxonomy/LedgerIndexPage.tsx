@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Database, ArrowRight, Shield, FileSearch, TrendingDown, Terminal } from 'lucide-react';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import PublicPageFrame from '../../components/PublicPageFrame';
-import { BRAG_ACRONYM } from '@shared/types';
+import { BRAG_ACRONYM } from '@aivis/shared-types';
 import { buildWebPageSchema, buildBreadcrumbSchema } from '../../lib/seoSchema';
 
 export default function LedgerIndexPage() {
@@ -156,4 +156,3 @@ export default function LedgerIndexPage() {
     </PublicPageFrame>
   );
 }
-

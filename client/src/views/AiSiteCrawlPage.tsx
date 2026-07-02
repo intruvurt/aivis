@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { TIER_LIMITS } from '@shared/types';
+import { TIER_LIMITS } from '@aivis/shared-types';
 import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste';
 import { usePageMeta } from '../hooks/usePageMeta';
 import FeatureInstruction from '../components/FeatureInstruction';

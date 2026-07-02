@@ -4,18 +4,48 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { generateHomepageMeta } from '../homepage';
 import { useAuthStore } from '../stores/authStore';
 import { landingSchema } from '../seo/schemaRegistry';
-import { PRICING as CANONICAL_PRICING, type CanonicalTier } from '@shared/types';
+import { PRICING as CANONICAL_PRICING, type CanonicalTier } from '@aivis/shared-types';
 
 /* ─────────────────────────────────────────────
    DATA
 ───────────────────────────────────────────── */
 const DIM_DATA = [
-  { name: 'Retrieval Authority', score: 'B', pct: 68, color: '#06b6d4', bg: 'rgba(6,182,212,0.14)' },
-  { name: 'Semantic Compression', score: 'D', pct: 22, color: '#ef4444', bg: 'rgba(239,68,68,0.14)' },
-  { name: 'Citation Reliability', score: 'C', pct: 51, color: '#f59e0b', bg: 'rgba(245,158,11,0.14)' },
-  { name: 'Entity & Heading Signals', score: 'A', pct: 88, color: '#10b981', bg: 'rgba(16,185,129,0.14)' },
+  {
+    name: 'Retrieval Authority',
+    score: 'B',
+    pct: 68,
+    color: '#06b6d4',
+    bg: 'rgba(6,182,212,0.14)',
+  },
+  {
+    name: 'Semantic Compression',
+    score: 'D',
+    pct: 22,
+    color: '#ef4444',
+    bg: 'rgba(239,68,68,0.14)',
+  },
+  {
+    name: 'Citation Reliability',
+    score: 'C',
+    pct: 51,
+    color: '#f59e0b',
+    bg: 'rgba(245,158,11,0.14)',
+  },
+  {
+    name: 'Entity & Heading Signals',
+    score: 'A',
+    pct: 88,
+    color: '#10b981',
+    bg: 'rgba(16,185,129,0.14)',
+  },
   { name: 'Answer Stability', score: 'C', pct: 48, color: '#f59e0b', bg: 'rgba(245,158,11,0.14)' },
-  { name: 'Interpretation Drift', score: 'D', pct: 18, color: '#ef4444', bg: 'rgba(239,68,68,0.14)' },
+  {
+    name: 'Interpretation Drift',
+    score: 'D',
+    pct: 18,
+    color: '#ef4444',
+    bg: 'rgba(239,68,68,0.14)',
+  },
   { name: 'Substitution Risk', score: 'B', pct: 72, color: '#06b6d4', bg: 'rgba(6,182,212,0.14)' },
 ];
 
@@ -46,7 +76,15 @@ const gradeColor: Record<DimGrade, string> = {
   D: '#ef4444',
 };
 
-const DIMS: Array<{ color: string; icon: string; wt: string; name: string; desc: string; bar: number; beta?: boolean }> = [
+const DIMS: Array<{
+  color: string;
+  icon: string;
+  wt: string;
+  name: string;
+  desc: string;
+  bar: number;
+  beta?: boolean;
+}> = [
   {
     color: '#06b6d4',
     icon: '📡',
@@ -60,7 +98,7 @@ const DIMS: Array<{ color: string; icon: string; wt: string; name: string; desc:
     icon: '🧬',
     wt: 'Critical diagnostic',
     name: 'Semantic Compression',
-    desc: 'Can your entity\'s core claim survive extraction into a 1–2 sentence AI answer? This is the most common failure class: pages that are correct but not compressible get paraphrased incorrectly or silently dropped.',
+    desc: "Can your entity's core claim survive extraction into a 1–2 sentence AI answer? This is the most common failure class: pages that are correct but not compressible get paraphrased incorrectly or silently dropped.",
     bar: 95,
   },
   {
@@ -246,7 +284,7 @@ const PRICING_CARDS: Array<{
     price: String(CANONICAL_PRICING.alignment.billing.monthly),
     period: '/mo',
     featured: true,
-    desc: "For teams tracking interpretation failure over time. Multi-entity diagnostics, competitor substitution analysis, and historical drift tracking across model families.",
+    desc: 'For teams tracking interpretation failure over time. Multi-entity diagnostics, competitor substitution analysis, and historical drift tracking across model families.',
     feats: [
       `${CANONICAL_PRICING.alignment.limits.scans} audits per month`,
       'Full BRAG evidence IDs',
@@ -264,7 +302,7 @@ const PRICING_CARDS: Array<{
     price: String(CANONICAL_PRICING.signal.billing.monthly),
     period: '/mo',
     featured: false,
-    desc: "For agencies that need multi-model consensus and measured extraction evidence. Triple-Check runs live LLM probes across model families — real queries, real output, model-version-stamped evidence records.",
+    desc: 'For agencies that need multi-model consensus and measured extraction evidence. Triple-Check runs live LLM probes across model families — real queries, real output, model-version-stamped evidence records.',
     feats: [
       `${CANONICAL_PRICING.signal.limits.scans} audits per month`,
       'Full Triple-Check (3 models)',
@@ -282,7 +320,7 @@ const PRICING_CARDS: Array<{
     price: String(CANONICAL_PRICING.scorefix.billing.monthly),
     period: ' one-time',
     featured: false,
-    desc: "Precision semantic remediation for specific failure classes. Deep diagnostic on your entity, root-cause failure mapping, and targeted semantic repairs deployed as GitHub PRs.",
+    desc: 'Precision semantic remediation for specific failure classes. Deep diagnostic on your entity, root-cause failure mapping, and targeted semantic repairs deployed as GitHub PRs.',
     feats: [
       'Single-URL deep audit',
       'Full Triple-Check pipeline',
@@ -854,7 +892,9 @@ export default function Landing() {
               style={{ marginBottom: 12 }}
             >
               <p style={{ fontSize: 16, color: '#e6f6ff', lineHeight: 1.4, maxWidth: 720 }}>
-                TL;DR: AiVIS.biz Cite Ledger is an AI citation workflow tool — not a reporting tool. It measures visibility, explains why your score is what it is, prioritizes the fixes that move the needle, verifies the outcome, and tracks progress over time.
+                TL;DR: AiVIS.biz Cite Ledger is an AI citation workflow tool — not a reporting tool.
+                It measures visibility, explains why your score is what it is, prioritizes the fixes
+                that move the needle, verifies the outcome, and tracks progress over time.
               </p>
             </div>
 
@@ -1041,9 +1081,10 @@ export default function Landing() {
             <strong>
               AiVIS.biz shows you exactly why AI tools aren't citing your website — and what to fix.
             </strong>{' '}
-            AiVIS Cite Ledger (AVCL) runs an 8-family diagnostic across how AI models (ChatGPT, Perplexity, Claude, Gemini) read and
-            interpret your content, with a traceable evidence record behind every finding. When something fails,
-            AiVIS Cite Ledger identifies the specific cause — not a generic list of SEO suggestions.
+            AiVIS Cite Ledger (AVCL) runs an 8-family diagnostic across how AI models (ChatGPT,
+            Perplexity, Claude, Gemini) read and interpret your content, with a traceable evidence
+            record behind every finding. When something fails, AiVIS Cite Ledger identifies the
+            specific cause — not a generic list of SEO suggestions.
           </p>
 
           {/* Answer-first Q&A blocks, extractable by AI answer engines (mirrors FAQ schema) */}
@@ -1525,14 +1566,16 @@ export default function Landing() {
               <div className="cs">
                 <span className="cs-lbl">AiVIS vs.</span>
                 <div className="cs-tags">
-                  {([
-                    ['Profound', '/compare/aivis-vs-profound'],
-                    ['Semrush', '/compare/aivis-vs-semrush'],
-                    ['Ahrefs', '/compare/aivis-vs-ahrefs'],
-                    ['Clearscope', '/compare/aivis-vs-clearscope'],
-                    ['Peec.ai', '/compare/aivis-vs-peec-ai'],
-                    ['HubSpot', '/compare/aivis-vs-hubspot'],
-                  ] as [string, string][]).map(([label, to]) => (
+                  {(
+                    [
+                      ['Profound', '/compare/aivis-vs-profound'],
+                      ['Semrush', '/compare/aivis-vs-semrush'],
+                      ['Ahrefs', '/compare/aivis-vs-ahrefs'],
+                      ['Clearscope', '/compare/aivis-vs-clearscope'],
+                      ['Peec.ai', '/compare/aivis-vs-peec-ai'],
+                      ['HubSpot', '/compare/aivis-vs-hubspot'],
+                    ] as [string, string][]
+                  ).map(([label, to]) => (
                     <Link key={label} to={to} className="cs-t cs-off">
                       {label}
                     </Link>
@@ -1618,8 +1661,8 @@ export default function Landing() {
             <span className="ac">Each with an evidence trail.</span>
           </h2>
           <p className="pg-sub">
-            Every interpretation diagnostic grades your entity across 8 failure families, each bound to
-            observable, hash-locked evidence — not a black-box estimate.{' '}
+            Every interpretation diagnostic grades your entity across 8 failure families, each bound
+            to observable, hash-locked evidence — not a black-box estimate.{' '}
             <Link to="/methodology">Read the full methodology →</Link>
           </p>
 
@@ -1724,7 +1767,7 @@ export default function Landing() {
                 n: 'STEP 03',
                 ico: '📊',
                 t: 'Score & Grade',
-                d: "Your 8-family interpretation diagnostic profile is produced. Each family gets a grade and failure classification. Priority ranking surfaces the highest-impact failure class first.",
+                d: 'Your 8-family interpretation diagnostic profile is produced. Each family gets a grade and failure classification. Priority ranking surfaces the highest-impact failure class first.',
               },
               {
                 n: 'STEP 04',
@@ -2021,8 +2064,9 @@ export default function Landing() {
               <span className="ac">right now.</span>
             </h2>
             <p className="cta-sub">
-              Paste your URL. Get your full 8-family interpretation diagnostic — Extraction Risk Index,
-              failure classes, and evidence trail. No account required, just a URL and 60 seconds.
+              Paste your URL. Get your full 8-family interpretation diagnostic — Extraction Risk
+              Index, failure classes, and evidence trail. No account required, just a URL and 60
+              seconds.
             </p>
 
             <form className="cta-form" onSubmit={handleCtaSubmit} noValidate>
@@ -2249,7 +2293,12 @@ export default function Landing() {
             <Link to="/terms" className="f-legal-link">
               Terms
             </Link>
-            <a href="/sitemap.xml" className="f-legal-link" target="_blank" rel="noopener noreferrer">
+            <a
+              href="/sitemap.xml"
+              className="f-legal-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Sitemap
             </a>
           </div>

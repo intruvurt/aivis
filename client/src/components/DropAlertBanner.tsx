@@ -7,7 +7,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { apiFetch } from '../utils/api';
 import { API_URL } from '../config';
-import type { CitationDropAlert } from '@shared/types';
+import type { CitationDropAlert } from '@aivis/shared-types';
 
 interface Props {
   url?: string; // if omitted, shows all alerts for the user

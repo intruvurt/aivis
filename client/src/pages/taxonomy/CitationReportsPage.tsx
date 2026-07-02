@@ -1,55 +1,55 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { FileSearch, ArrowRight, Database, TrendingDown, Terminal } from "lucide-react";
-import { usePageMeta } from "../../hooks/usePageMeta";
-import PublicPageFrame from "../../components/PublicPageFrame";
-import { BRAG_ACRONYM, BRAG_TRAIL_LABEL } from "@shared/types";
-import { buildWebPageSchema, buildBreadcrumbSchema } from "../../lib/seoSchema";
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { FileSearch, ArrowRight, Database, TrendingDown, Terminal } from 'lucide-react';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import PublicPageFrame from '../../components/PublicPageFrame';
+import { BRAG_ACRONYM, BRAG_TRAIL_LABEL } from '@aivis/shared-types';
+import { buildWebPageSchema, buildBreadcrumbSchema } from '../../lib/seoSchema';
 
 export default function CitationReportsPage() {
   usePageMeta({
-    title: "Citation Reports, Where AiVIS Cite Ledger Is Cited, Missing, or Merged",
+    title: 'Citation Reports, Where AiVIS Cite Ledger Is Cited, Missing, or Merged',
     description:
-      "Citation Reports group Cite Ledger outputs by outcome: correctly cited, missing citations, and entity merges. Each report entry traces to a BRAG Evidence Trail.",
-    path: "/evidence/citation-reports",
+      'Citation Reports group Cite Ledger outputs by outcome: correctly cited, missing citations, and entity merges. Each report entry traces to a BRAG Evidence Trail.',
+    path: '/evidence/citation-reports',
     structuredData: [
       buildWebPageSchema({
-        name: "Citation Reports, Where AiVIS Cite Ledger Is Cited, Missing, or Merged",
+        name: 'Citation Reports, Where AiVIS Cite Ledger Is Cited, Missing, or Merged',
         description:
-          "Citation Reports group Cite Ledger outputs by outcome: correctly cited, missing, and merged.",
-        path: "/evidence/citation-reports",
+          'Citation Reports group Cite Ledger outputs by outcome: correctly cited, missing, and merged.',
+        path: '/evidence/citation-reports',
       }),
       buildBreadcrumbSchema([
-        { name: "Home", path: "/" },
-        { name: "About AiVIS Cite Ledger", path: "/about-aivis" },
-        { name: "Evidence", path: "/evidence/ledger-index" },
-        { name: "Citation Reports", path: "/evidence/citation-reports" },
+        { name: 'Home', path: '/' },
+        { name: 'About AiVIS Cite Ledger', path: '/about-aivis' },
+        { name: 'Evidence', path: '/evidence/ledger-index' },
+        { name: 'Citation Reports', path: '/evidence/citation-reports' },
       ]),
     ],
   });
 
   const categories = [
     {
-      title: "Correctly Cited",
-      color: "text-green-400",
-      borderColor: "border-green-500/20",
-      bgColor: "bg-green-500/[0.03]",
+      title: 'Correctly Cited',
+      color: 'text-green-400',
+      borderColor: 'border-green-500/20',
+      bgColor: 'bg-green-500/[0.03]',
       description:
-        "The source was referenced with an accurate URL, correct entity name, and contextually appropriate snippet. The citation traces to a verified Cite Ledger entry with a passing BRAG gate status.",
+        'The source was referenced with an accurate URL, correct entity name, and contextually appropriate snippet. The citation traces to a verified Cite Ledger entry with a passing BRAG gate status.',
     },
     {
-      title: "Missing Citation",
-      color: "text-red-400",
-      borderColor: "border-red-500/20",
-      bgColor: "bg-red-500/[0.03]",
+      title: 'Missing Citation',
+      color: 'text-red-400',
+      borderColor: 'border-red-500/20',
+      bgColor: 'bg-red-500/[0.03]',
       description:
-        "The AI system consumed the source content but did not attribute it. The evidence exists in the Cite Ledger (the page was scraped and findings were recorded), but the AI output omitted the reference.",
+        'The AI system consumed the source content but did not attribute it. The evidence exists in the Cite Ledger (the page was scraped and findings were recorded), but the AI output omitted the reference.',
     },
     {
-      title: "Entity Merge",
-      color: "text-orange-400",
-      borderColor: "border-orange-500/20",
-      bgColor: "bg-orange-500/[0.03]",
+      title: 'Entity Merge',
+      color: 'text-orange-400',
+      borderColor: 'border-orange-500/20',
+      bgColor: 'bg-orange-500/[0.03]',
       description:
         "The AI system conflated AiVIS Cite Ledger with a different entity, typically a generic 'AI visibility' concept or another tool. The citation exists but resolves to the wrong entity node. The Cite Ledger records the mismatch via entity resolution drift scoring.",
     },
@@ -66,8 +66,8 @@ export default function CitationReportsPage() {
       <section className="mb-10">
         <p className="text-slate-300 leading-relaxed">
           Citation Reports aggregate Cite Ledger entries into three outcome categories. Every report
-          entry traces to a {BRAG_ACRONYM} ID in the {BRAG_TRAIL_LABEL}. Reports are generated
-          after the audit pipeline completes and the BRAG gate has rendered its verdict.
+          entry traces to a {BRAG_ACRONYM} ID in the {BRAG_TRAIL_LABEL}. Reports are generated after
+          the audit pipeline completes and the BRAG gate has rendered its verdict.
         </p>
       </section>
 
@@ -98,7 +98,8 @@ export default function CitationReportsPage() {
           </li>
           <li className="flex gap-3">
             <span className="text-cyan-400 font-mono">3.</span>
-            AI responses are compared against Cite Ledger entries by matching evidence keys and entity names.
+            AI responses are compared against Cite Ledger entries by matching evidence keys and
+            entity names.
           </li>
           <li className="flex gap-3">
             <span className="text-cyan-400 font-mono">4.</span>
@@ -113,23 +114,37 @@ export default function CitationReportsPage() {
 
       {/* ─── Cross-layer navigation ──────────────────────────────── */}
       <nav className="grid sm:grid-cols-3 gap-4" aria-label="Evidence layer pages">
-        <Link to="/evidence/ledger-index" className="p-4 rounded-lg border border-white/10 hover:border-cyan-500/30 transition-colors group">
+        <Link
+          to="/evidence/ledger-index"
+          className="p-4 rounded-lg border border-white/10 hover:border-cyan-500/30 transition-colors group"
+        >
           <Database className="w-4 h-4 text-cyan-400 mb-2" />
-          <div className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors">Ledger Index</div>
+          <div className="text-sm font-semibold text-white group-hover:text-cyan-300 transition-colors">
+            Ledger Index
+          </div>
           <div className="text-xs text-slate-500 mt-1">All entry types</div>
         </Link>
-        <Link to="/evidence/drift-analysis" className="p-4 rounded-lg border border-white/10 hover:border-orange-500/30 transition-colors group">
+        <Link
+          to="/evidence/drift-analysis"
+          className="p-4 rounded-lg border border-white/10 hover:border-orange-500/30 transition-colors group"
+        >
           <TrendingDown className="w-4 h-4 text-orange-400 mb-2" />
-          <div className="text-sm font-semibold text-white group-hover:text-orange-300 transition-colors">Drift Analysis</div>
+          <div className="text-sm font-semibold text-white group-hover:text-orange-300 transition-colors">
+            Drift Analysis
+          </div>
           <div className="text-xs text-slate-500 mt-1">Attribution stability</div>
         </Link>
-        <Link to="/evidence/query-results-log" className="p-4 rounded-lg border border-white/10 hover:border-green-500/30 transition-colors group">
+        <Link
+          to="/evidence/query-results-log"
+          className="p-4 rounded-lg border border-white/10 hover:border-green-500/30 transition-colors group"
+        >
           <Terminal className="w-4 h-4 text-green-400 mb-2" />
-          <div className="text-sm font-semibold text-white group-hover:text-green-300 transition-colors">Query Results Log</div>
+          <div className="text-sm font-semibold text-white group-hover:text-green-300 transition-colors">
+            Query Results Log
+          </div>
           <div className="text-xs text-slate-500 mt-1">Raw SERP traces</div>
         </Link>
       </nav>
     </PublicPageFrame>
   );
 }
-

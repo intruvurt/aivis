@@ -16,7 +16,7 @@ import {
   type AnalysisResponse,
   uiTierFromCanonical,
   type CanonicalTier,
-} from '@shared/types';
+} from '@aivis/shared-types';
 import { useAuthStore } from '../stores/authStore';
 import { getClientTierLimits } from '../lib/clientTierLimits';
 import { API_URL } from '../config';
@@ -988,7 +988,9 @@ const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({ result }) => {
     try {
       const base = (API_URL || '').replace(/\/+$/, '');
       const canUseBrandedExport = Boolean(
-        branding && getClientTierLimits((user?.tier as CanonicalTier) || 'observer').remediation !== 'none' && token
+        branding &&
+        getClientTierLimits((user?.tier as CanonicalTier) || 'observer').remediation !== 'none' &&
+        token
       );
       let approvedBranding = branding;
 

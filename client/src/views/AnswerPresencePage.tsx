@@ -24,7 +24,7 @@ import {
   ChevronUp,
   ChevronDown,
 } from 'lucide-react';
-import { meetsMinimumTier } from '@shared/types';
+import { meetsMinimumTier } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta';
 import UpgradeWall from '../components/UpgradeWall';
 import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
@@ -798,11 +798,14 @@ export default function AnswerPresencePage() {
 
         {/* Corpus Probe mode */}
         {mode === 'corpus' && (
-          <React.Suspense fallback={
-            <div className="flex items-center gap-2 text-sm text-white/40 py-12 justify-center">
-              <Loader2 className="h-4 w-4 animate-spin" />Loading corpus runner…
-            </div>
-          }>
+          <React.Suspense
+            fallback={
+              <div className="flex items-center gap-2 text-sm text-white/40 py-12 justify-center">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Loading corpus runner…
+              </div>
+            }
+          >
             <CorpusRunnerPanel
               defaultEntity={urlInput || latestResult?.url || ''}
               userTier={userTier}
@@ -811,321 +814,328 @@ export default function AnswerPresencePage() {
         )}
 
         {/* Existence Map mode */}
-        {mode === 'existence' && <>
-
-        {/* URL input form */}
-        <form onSubmit={handleUrlSubmit} className="mb-10">
-          <div className="flex gap-3">
-            <div className="flex-1 relative">
-              <Globe
-                className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${isLightTheme ? 'text-slate-400' : 'text-white/30'}`}
-              />
-              <input
-                type="text"
-                value={urlInput}
-                onChange={(e) => setUrlInput(e.target.value)}
-                placeholder="Enter URL to generate Gap -> Evidence -> Fix citation diagnostics..."
-                className={inputClass}
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={!urlInput.trim() || status === 'running'}
-              className="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-[color:var(--accent-primary)] text-white font-semibold hover:from-cyan-500 hover:to-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2"
-            >
-              {status === 'running' ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Eye className="w-4 h-4" />
-              )}
-              {status === 'running' ? 'Running audit...' : 'Run audit'}
-            </button>
-          </div>
-        </form>
-
-        {status === 'running' && (
-          <div className={`${sectionCardClass} p-5 mb-10`}>
-            <div className="space-y-2">
-              {PHASES.map((phaseItem, index) => {
-                const done = index < phase;
-                const active = index === phase;
-                return (
-                  <div
-                    key={phaseItem.label}
-                    className={`flex items-center gap-3 py-1 ${index > phase ? 'opacity-45' : 'opacity-100'}`}
+        {
+          mode === 'existence' && (
+            <>
+              {/* URL input form */}
+              <form onSubmit={handleUrlSubmit} className="mb-10">
+                <div className="flex gap-3">
+                  <div className="flex-1 relative">
+                    <Globe
+                      className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${isLightTheme ? 'text-slate-400' : 'text-white/30'}`}
+                    />
+                    <input
+                      type="text"
+                      value={urlInput}
+                      onChange={(e) => setUrlInput(e.target.value)}
+                      placeholder="Enter URL to generate Gap -> Evidence -> Fix citation diagnostics..."
+                      className={inputClass}
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={!urlInput.trim() || status === 'running'}
+                    className="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-[color:var(--accent-primary)] text-white font-semibold hover:from-cyan-500 hover:to-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2"
                   >
-                    {active ? (
-                      <Loader2 className="w-4 h-4 animate-spin text-cyan-300" />
-                    ) : done ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+                    {status === 'running' ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
                     ) : (
-                      <phaseItem.icon className="w-4 h-4 text-white/35" />
+                      <Eye className="w-4 h-4" />
                     )}
-                    <span
-                      className={`text-sm ${done ? 'text-white/75' : active ? 'text-white' : 'text-white/45'}`}
-                    >
-                      {phaseItem.label}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {status === 'error' && error && (
-          <div className="mb-10 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
-            <AlertTriangle className="w-4 h-4 inline mr-2" />
-            {error}
-          </div>
-        )}
-
-        {status === 'done' && report && (
-          <div className="mb-10 space-y-4">
-            <div className="grid gap-4 md:grid-cols-[1fr,120px]">
-              <div className={`${sectionCardClass} p-4`}>
-                <p className="text-[11px] uppercase tracking-[0.1em] text-white/40 mb-2">
-                  Citation state
-                </p>
-                <div className="flex items-center gap-2 mb-2">
-                  <span
-                    className={`px-2.5 py-1 rounded-md text-xs font-semibold ${STATE_CONFIG[report.citationState].bg} ${STATE_CONFIG[report.citationState].color}`}
-                  >
-                    {STATE_CONFIG[report.citationState].label}
-                  </span>
-                  <span className="text-xs text-white/45">{report.domain}</span>
+                    {status === 'running' ? 'Running audit...' : 'Run audit'}
+                  </button>
                 </div>
-                <p className={`text-sm leading-relaxed ${bodyTextClass}`}>
-                  {report.citationStateReason}
-                </p>
-              </div>
+              </form>
 
-              <div className={`${sectionCardClass} p-4 text-center`}>
-                <p className="text-[11px] uppercase tracking-[0.1em] text-white/40">Score</p>
-                <p
-                  className={`text-4xl font-mono font-semibold ${scoreColor(report.compositeScore)}`}
-                >
-                  {report.compositeScore}
-                </p>
-                <p className="text-xs text-white/45">/100</p>
-              </div>
-            </div>
-
-            <div className={`${sectionCardClass} p-4`}>
-              <p className="text-[11px] uppercase tracking-[0.1em] text-white/40 mb-3">
-                Dimensions
-              </p>
-              <p className="text-xs text-white/50 mb-3">
-                This is the Answer Presence subscore (6 citation-state dimensions). The canonical
-                platform readiness score remains the CITE LEDGER model across ten scoring families (avs-v3)
-                on Methodology.
-              </p>
-              <div className="space-y-3">
-                {report.dimensions.map((dimension) => (
-                  <div key={dimension.name}>
-                    <div className="flex items-center justify-between text-sm mb-1">
-                      <span className={pageTitleClass}>{dimension.name}</span>
-                      <span className={`font-mono ${scoreColor(dimension.score)}`}>
-                        {dimension.score}
-                      </span>
-                    </div>
-                    <div className="h-1.5 rounded bg-white/10 overflow-hidden">
-                      <div
-                        className={`h-full ${dimension.score >= 75 ? 'bg-emerald-400' : dimension.score >= 50 ? 'bg-amber-400' : 'bg-rose-400'}`}
-                        style={{ width: `${dimension.score}%` }}
-                      />
-                    </div>
-                    <p className="text-xs text-white/45 mt-1">{dimension.gap}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1 border-b border-white/10">
-              {[
-                { id: 'overview' as const, label: 'External footprint' },
-                { id: 'findings' as const, label: `Findings (${report.findings.length})` },
-                {
-                  id: 'fixes' as const,
-                  label: `Prioritized fixes (${report.prioritizedFixes.length})`,
-                },
-              ].map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setTab(item.id)}
-                  className={`px-3 py-2 text-sm border-b-2 ${tab === item.id ? 'border-cyan-300 text-cyan-200' : 'border-transparent text-white/55'}`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-
-            {tab === 'overview' && (
-              <div className={`${sectionCardClass} p-4 space-y-3`}>
-                <div className="grid sm:grid-cols-3 gap-3">
-                  <div className="rounded-lg border border-white/10 bg-charcoal p-3">
-                    <p className="text-[10px] uppercase tracking-[0.1em] text-white/45">
-                      Estimated mentions
-                    </p>
-                    <p className="text-2xl font-mono text-white">
-                      {report.externalFootprint.estimatedMentions}
-                    </p>
-                  </div>
-                  <div className="rounded-lg border border-white/10 bg-charcoal p-3">
-                    <p className="text-[10px] uppercase tracking-[0.1em] text-white/45">
-                      Footprint level
-                    </p>
-                    <p className="text-sm font-mono uppercase text-white/80">
-                      {report.externalFootprint.level}
-                    </p>
-                  </div>
-                  <div className="rounded-lg border border-white/10 bg-charcoal p-3">
-                    <p className="text-[10px] uppercase tracking-[0.1em] text-white/45">
-                      Disambiguation risk
-                    </p>
-                    <p className="text-sm font-mono uppercase text-white/80">
-                      {report.disambiguationRisk.risk}
-                    </p>
-                  </div>
-                </div>
-                {report.externalFootprint.confirmedSources.length > 0 && (
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.1em] text-white/40 mb-1">
-                      Confirmed sources
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {report.externalFootprint.confirmedSources.map((source) => (
-                        <span
-                          key={source}
-                          className="px-2 py-1 rounded bg-charcoal text-xs text-white/75 border border-white/10"
+              {status === 'running' && (
+                <div className={`${sectionCardClass} p-5 mb-10`}>
+                  <div className="space-y-2">
+                    {PHASES.map((phaseItem, index) => {
+                      const done = index < phase;
+                      const active = index === phase;
+                      return (
+                        <div
+                          key={phaseItem.label}
+                          className={`flex items-center gap-3 py-1 ${index > phase ? 'opacity-45' : 'opacity-100'}`}
                         >
-                          {source}
-                        </span>
-                      ))}
-                    </div>
+                          {active ? (
+                            <Loader2 className="w-4 h-4 animate-spin text-cyan-300" />
+                          ) : done ? (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+                          ) : (
+                            <phaseItem.icon className="w-4 h-4 text-white/35" />
+                          )}
+                          <span
+                            className={`text-sm ${done ? 'text-white/75' : active ? 'text-white' : 'text-white/45'}`}
+                          >
+                            {phaseItem.label}
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
-                )}
-                {report.externalFootprint.gaps.length > 0 && (
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.1em] text-white/40 mb-1">
-                      Gaps
-                    </p>
-                    <ul className="space-y-1">
-                      {report.externalFootprint.gaps.slice(0, 6).map((gap) => (
-                        <li key={gap} className="text-sm text-white/70">
-                          {gap}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            )}
+                </div>
+              )}
 
-            {tab === 'findings' && (
-              <div className="space-y-2">
-                {report.findings.map((finding, index) => {
-                  const open = expandedFinding === index;
-                  return (
-                    <div key={finding.id} className={`${sectionCardClass} overflow-hidden`}>
-                      <button
-                        type="button"
-                        onClick={() => setExpandedFinding(open ? null : index)}
-                        className="w-full px-4 py-3 flex items-center gap-3 text-left"
+              {status === 'error' && error && (
+                <div className="mb-10 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+                  <AlertTriangle className="w-4 h-4 inline mr-2" />
+                  {error}
+                </div>
+              )}
+
+              {status === 'done' && report && (
+                <div className="mb-10 space-y-4">
+                  <div className="grid gap-4 md:grid-cols-[1fr,120px]">
+                    <div className={`${sectionCardClass} p-4`}>
+                      <p className="text-[11px] uppercase tracking-[0.1em] text-white/40 mb-2">
+                        Citation state
+                      </p>
+                      <div className="flex items-center gap-2 mb-2">
+                        <span
+                          className={`px-2.5 py-1 rounded-md text-xs font-semibold ${STATE_CONFIG[report.citationState].bg} ${STATE_CONFIG[report.citationState].color}`}
+                        >
+                          {STATE_CONFIG[report.citationState].label}
+                        </span>
+                        <span className="text-xs text-white/45">{report.domain}</span>
+                      </div>
+                      <p className={`text-sm leading-relaxed ${bodyTextClass}`}>
+                        {report.citationStateReason}
+                      </p>
+                    </div>
+
+                    <div className={`${sectionCardClass} p-4 text-center`}>
+                      <p className="text-[11px] uppercase tracking-[0.1em] text-white/40">Score</p>
+                      <p
+                        className={`text-4xl font-mono font-semibold ${scoreColor(report.compositeScore)}`}
                       >
-                        <span
-                          className={`text-[10px] uppercase px-2 py-0.5 rounded ${finding.severity === 'critical' ? 'bg-rose-500/20 text-rose-300' : finding.severity === 'warning' ? 'bg-amber-500/20 text-amber-300' : 'bg-sky-500/20 text-sky-300'}`}
-                        >
-                          {finding.severity}
-                        </span>
-                        <span className="text-xs font-mono text-white/40">{finding.id}</span>
-                        <span className="text-sm text-white/80 flex-1">{finding.observation}</span>
-                        {open ? (
-                          <ChevronUp className="w-4 h-4 text-white/50" />
-                        ) : (
-                          <ChevronDown className="w-4 h-4 text-white/50" />
-                        )}
+                        {report.compositeScore}
+                      </p>
+                      <p className="text-xs text-white/45">/100</p>
+                    </div>
+                  </div>
+
+                  <div className={`${sectionCardClass} p-4`}>
+                    <p className="text-[11px] uppercase tracking-[0.1em] text-white/40 mb-3">
+                      Dimensions
+                    </p>
+                    <p className="text-xs text-white/50 mb-3">
+                      This is the Answer Presence subscore (6 citation-state dimensions). The
+                      canonical platform readiness score remains the CITE LEDGER model across ten
+                      scoring families (avs-v3) on Methodology.
+                    </p>
+                    <div className="space-y-3">
+                      {report.dimensions.map((dimension) => (
+                        <div key={dimension.name}>
+                          <div className="flex items-center justify-between text-sm mb-1">
+                            <span className={pageTitleClass}>{dimension.name}</span>
+                            <span className={`font-mono ${scoreColor(dimension.score)}`}>
+                              {dimension.score}
+                            </span>
+                          </div>
+                          <div className="h-1.5 rounded bg-white/10 overflow-hidden">
+                            <div
+                              className={`h-full ${dimension.score >= 75 ? 'bg-emerald-400' : dimension.score >= 50 ? 'bg-amber-400' : 'bg-rose-400'}`}
+                              style={{ width: `${dimension.score}%` }}
+                            />
+                          </div>
+                          <p className="text-xs text-white/45 mt-1">{dimension.gap}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1 border-b border-white/10">
+                    {[
+                      { id: 'overview' as const, label: 'External footprint' },
+                      { id: 'findings' as const, label: `Findings (${report.findings.length})` },
+                      {
+                        id: 'fixes' as const,
+                        label: `Prioritized fixes (${report.prioritizedFixes.length})`,
+                      },
+                    ].map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setTab(item.id)}
+                        className={`px-3 py-2 text-sm border-b-2 ${tab === item.id ? 'border-cyan-300 text-cyan-200' : 'border-transparent text-white/55'}`}
+                      >
+                        {item.label}
                       </button>
-                      {open && (
-                        <div className="border-t border-white/10 px-4 py-3 space-y-2">
-                          <p className="text-xs text-white/50">
-                            <strong>Evidence:</strong> {finding.evidence}
+                    ))}
+                  </div>
+
+                  {tab === 'overview' && (
+                    <div className={`${sectionCardClass} p-4 space-y-3`}>
+                      <div className="grid sm:grid-cols-3 gap-3">
+                        <div className="rounded-lg border border-white/10 bg-charcoal p-3">
+                          <p className="text-[10px] uppercase tracking-[0.1em] text-white/45">
+                            Estimated mentions
                           </p>
-                          <p className="text-xs text-white/50">
-                            <strong>Impact:</strong> {finding.impact}
+                          <p className="text-2xl font-mono text-white">
+                            {report.externalFootprint.estimatedMentions}
                           </p>
-                          <p className="text-xs text-white/50">
-                            <strong>Fix:</strong> {finding.fix}
+                        </div>
+                        <div className="rounded-lg border border-white/10 bg-charcoal p-3">
+                          <p className="text-[10px] uppercase tracking-[0.1em] text-white/45">
+                            Footprint level
                           </p>
+                          <p className="text-sm font-mono uppercase text-white/80">
+                            {report.externalFootprint.level}
+                          </p>
+                        </div>
+                        <div className="rounded-lg border border-white/10 bg-charcoal p-3">
+                          <p className="text-[10px] uppercase tracking-[0.1em] text-white/45">
+                            Disambiguation risk
+                          </p>
+                          <p className="text-sm font-mono uppercase text-white/80">
+                            {report.disambiguationRisk.risk}
+                          </p>
+                        </div>
+                      </div>
+                      {report.externalFootprint.confirmedSources.length > 0 && (
+                        <div>
+                          <p className="text-[11px] uppercase tracking-[0.1em] text-white/40 mb-1">
+                            Confirmed sources
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {report.externalFootprint.confirmedSources.map((source) => (
+                              <span
+                                key={source}
+                                className="px-2 py-1 rounded bg-charcoal text-xs text-white/75 border border-white/10"
+                              >
+                                {source}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      {report.externalFootprint.gaps.length > 0 && (
+                        <div>
+                          <p className="text-[11px] uppercase tracking-[0.1em] text-white/40 mb-1">
+                            Gaps
+                          </p>
+                          <ul className="space-y-1">
+                            {report.externalFootprint.gaps.slice(0, 6).map((gap) => (
+                              <li key={gap} className="text-sm text-white/70">
+                                {gap}
+                              </li>
+                            ))}
+                          </ul>
                         </div>
                       )}
                     </div>
-                  );
-                })}
-              </div>
-            )}
+                  )}
 
-            {tab === 'fixes' && (
-              <div className="space-y-2">
-                {report.prioritizedFixes.map((fix) => (
-                  <div
-                    key={`${fix.rank}-${fix.action}`}
-                    className={`${sectionCardClass} p-4 flex gap-3`}
-                  >
-                    <div className="w-7 h-7 rounded-full bg-charcoal border border-white/10 text-xs font-mono text-white/70 flex items-center justify-center">
-                      {fix.rank}
+                  {tab === 'findings' && (
+                    <div className="space-y-2">
+                      {report.findings.map((finding, index) => {
+                        const open = expandedFinding === index;
+                        return (
+                          <div key={finding.id} className={`${sectionCardClass} overflow-hidden`}>
+                            <button
+                              type="button"
+                              onClick={() => setExpandedFinding(open ? null : index)}
+                              className="w-full px-4 py-3 flex items-center gap-3 text-left"
+                            >
+                              <span
+                                className={`text-[10px] uppercase px-2 py-0.5 rounded ${finding.severity === 'critical' ? 'bg-rose-500/20 text-rose-300' : finding.severity === 'warning' ? 'bg-amber-500/20 text-amber-300' : 'bg-sky-500/20 text-sky-300'}`}
+                              >
+                                {finding.severity}
+                              </span>
+                              <span className="text-xs font-mono text-white/40">{finding.id}</span>
+                              <span className="text-sm text-white/80 flex-1">
+                                {finding.observation}
+                              </span>
+                              {open ? (
+                                <ChevronUp className="w-4 h-4 text-white/50" />
+                              ) : (
+                                <ChevronDown className="w-4 h-4 text-white/50" />
+                              )}
+                            </button>
+                            {open && (
+                              <div className="border-t border-white/10 px-4 py-3 space-y-2">
+                                <p className="text-xs text-white/50">
+                                  <strong>Evidence:</strong> {finding.evidence}
+                                </p>
+                                <p className="text-xs text-white/50">
+                                  <strong>Impact:</strong> {finding.impact}
+                                </p>
+                                <p className="text-xs text-white/50">
+                                  <strong>Fix:</strong> {finding.fix}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
-                    <div className="flex-1">
-                      <p className="text-sm text-white/85 mb-1">{fix.action}</p>
-                      <p className="text-xs text-white/45">
-                        {fix.dimension} · +{fix.estimatedScoreLift} pts · effort {fix.effort}
-                      </p>
+                  )}
+
+                  {tab === 'fixes' && (
+                    <div className="space-y-2">
+                      {report.prioritizedFixes.map((fix) => (
+                        <div
+                          key={`${fix.rank}-${fix.action}`}
+                          className={`${sectionCardClass} p-4 flex gap-3`}
+                        >
+                          <div className="w-7 h-7 rounded-full bg-charcoal border border-white/10 text-xs font-mono text-white/70 flex items-center justify-center">
+                            {fix.rank}
+                          </div>
+                          <div className="flex-1">
+                            <p className="text-sm text-white/85 mb-1">{fix.action}</p>
+                            <p className="text-xs text-white/45">
+                              {fix.dimension} · +{fix.estimatedScoreLift} pts · effort {fix.effort}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {status === 'idle' && (
-          <div className="text-center py-16">
-            <Globe className="w-12 h-12 text-cyan-400/40 mx-auto mb-4" />
-            <h3
-              className={`text-lg font-semibold mb-2 ${isLightTheme ? 'text-slate-700' : 'text-white/70'}`}
-            >
-              Enter a URL to scan answer presence
-            </h3>
-            <p
-              className={`text-sm max-w-md mx-auto ${isLightTheme ? 'text-slate-500' : 'text-white/40'}`}
-            >
-              The Answer Presence Engine runs your URL through AI platforms and web search engines
-              to classify citation-state and return evidence-linked corrective actions.
-            </p>
-          </div>
-        )}
-
-        {/* How it works */}
-        <div className="mt-12">
-          <h2 className={`text-xl font-bold mb-6 flex items-center gap-2 ${pageTitleClass}`}>
-            <Layers3 className="w-5 h-5 text-cyan-400" />
-            Gap → Evidence → Fix execution
-          </h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {WORKFLOW_STEPS.map((step) => (
-              <div key={step.step} className={`${sectionCardClass} p-5`}>
-                <div className="w-8 h-8 rounded-full bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300 text-sm font-bold mb-3">
-                  {step.step}
+                  )}
                 </div>
-                <h3 className={`font-semibold text-sm mb-1 ${pageTitleClass}`}>{step.label}</h3>
-                <p className={`text-xs leading-relaxed ${mutedTextClass}`}>{step.detail}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+              )}
 
-        </> /* end mode === 'existence' */}
+              {status === 'idle' && (
+                <div className="text-center py-16">
+                  <Globe className="w-12 h-12 text-cyan-400/40 mx-auto mb-4" />
+                  <h3
+                    className={`text-lg font-semibold mb-2 ${isLightTheme ? 'text-slate-700' : 'text-white/70'}`}
+                  >
+                    Enter a URL to scan answer presence
+                  </h3>
+                  <p
+                    className={`text-sm max-w-md mx-auto ${isLightTheme ? 'text-slate-500' : 'text-white/40'}`}
+                  >
+                    The Answer Presence Engine runs your URL through AI platforms and web search
+                    engines to classify citation-state and return evidence-linked corrective
+                    actions.
+                  </p>
+                </div>
+              )}
+
+              {/* How it works */}
+              <div className="mt-12">
+                <h2 className={`text-xl font-bold mb-6 flex items-center gap-2 ${pageTitleClass}`}>
+                  <Layers3 className="w-5 h-5 text-cyan-400" />
+                  Gap → Evidence → Fix execution
+                </h2>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {WORKFLOW_STEPS.map((step) => (
+                    <div key={step.step} className={`${sectionCardClass} p-5`}>
+                      <div className="w-8 h-8 rounded-full bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300 text-sm font-bold mb-3">
+                        {step.step}
+                      </div>
+                      <h3 className={`font-semibold text-sm mb-1 ${pageTitleClass}`}>
+                        {step.label}
+                      </h3>
+                      <p className={`text-xs leading-relaxed ${mutedTextClass}`}>{step.detail}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          ) /* end mode === 'existence' */
+        }
 
         {/* Cross-links */}
         <div className="mt-10">
@@ -1163,4 +1173,3 @@ export default function AnswerPresencePage() {
     </div>
   );
 }
-

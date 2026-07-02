@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAnalysisStore } from '../stores/analysisStore';
 import { useAuthStore } from '../stores/authStore';
-import type { KeywordIntelligence } from '@shared/types';
+import type { KeywordIntelligence } from '@aivis/shared-types';
 import {
   ArrowLeft,
   Search,

@@ -7,7 +7,7 @@ import type {
   LlmTrackerRow,
   LlmTrackerSurface,
   TrackerSentiment,
-} from '@shared/types';
+} from '@aivis/shared-types';
 
 const ENGINE_LABEL: Record<CitationEngine, string> = {
   chatgpt: 'ChatGPT',
@@ -42,8 +42,10 @@ function VisibilityBar({ value }: { value: number }) {
 }
 
 function MovementIcon({ movement }: { movement: LlmTrackerRow['movement'] }) {
-  if (movement === 'gained') return <TrendingUp className="h-3.5 w-3.5 text-emerald-400" aria-label="gained" />;
-  if (movement === 'lost') return <TrendingDown className="h-3.5 w-3.5 text-rose-400" aria-label="lost" />;
+  if (movement === 'gained')
+    return <TrendingUp className="h-3.5 w-3.5 text-emerald-400" aria-label="gained" />;
+  if (movement === 'lost')
+    return <TrendingDown className="h-3.5 w-3.5 text-rose-400" aria-label="lost" />;
   return <Minus className="h-3.5 w-3.5 text-white/30" aria-label="stable" />;
 }
 

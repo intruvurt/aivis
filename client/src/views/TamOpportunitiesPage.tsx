@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useAuthStore } from '../stores/authStore';
-import { meetsMinimumTier, type CanonicalTier } from '@shared/types';
+import { meetsMinimumTier, type CanonicalTier } from '@aivis/shared-types';
 import UpgradeWall from '../components/UpgradeWall';
 import apiFetch from '../utils/api';
 import { emitGrowthBrainEvent } from '../services/growthBrainService';

@@ -1,7 +1,7 @@
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { PRICING } from '@shared/types';
+import { PRICING } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema';
 import PublicPageFrame from '../components/PublicPageFrame';
@@ -327,9 +327,9 @@ export default function DisclosuresPage() {
               6. Citation Testing Disclosures
             </h2>
             <p>
-              Citation testing (Alignment tier and above) sends queries to live AI models to determine whether
-              they reference your site in their responses. Each test captures a point-in-time
-              snapshot.
+              Citation testing (Alignment tier and above) sends queries to live AI models to
+              determine whether they reference your site in their responses. Each test captures a
+              point-in-time snapshot.
             </p>
             <ul className="list-disc list-inside space-y-1 ml-2 mt-2">
               <li>

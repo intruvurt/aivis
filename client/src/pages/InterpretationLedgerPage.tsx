@@ -20,7 +20,13 @@ import { DiagnosticGraph } from '../components/scan/DiagnosticGraph';
 import { DiagnosticRadar } from '../components/scan/DiagnosticRadar';
 import { auditService } from '../services/auditService';
 import Spinner from '../components/Spinner';
-import type { InterpretationModel, RadarAxisScore, EntityRef, CausalityGraph, GroundedFinding } from '@shared/types';
+import type {
+  InterpretationModel,
+  RadarAxisScore,
+  EntityRef,
+  CausalityGraph,
+  GroundedFinding,
+} from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta';
 
 type Tab = 'profile' | 'graph' | 'evidence';
@@ -39,35 +45,34 @@ function extractFromAuditRow(raw: Record<string, any>): {
   const merged = { ...raw, ...inner };
 
   return {
-    model:            merged.interpretation_model ?? null,
-    url:              merged.url ?? '',
-    auditId:          merged.audit_id ?? merged.id ?? '',
-    entities:         (merged.entities ?? []) as EntityRef[],
-    causality:        merged.causality_graph as CausalityGraph | undefined,
+    model: merged.interpretation_model ?? null,
+    url: merged.url ?? '',
+    auditId: merged.audit_id ?? merged.id ?? '',
+    entities: (merged.entities ?? []) as EntityRef[],
+    causality: merged.causality_graph as CausalityGraph | undefined,
     groundedFindings: (merged.grounded_findings ?? []) as GroundedFinding[],
-    visibilityScore:  Number(merged.visibility_score ?? merged.score ?? 0),
+    visibilityScore: Number(merged.visibility_score ?? merged.score ?? 0),
   };
 }
 
 export default function InterpretationLedgerPage() {
   const { auditId } = useParams<{ auditId: string }>();
-  const location    = useLocation();
-  const navigate    = useNavigate();
+  const location = useLocation();
+  const navigate = useNavigate();
 
   // If navigated from ResultView with result in state, use it directly
   const stateResult = (location.state as any)?.result ?? null;
 
-  const [data, setData] = useState(() =>
-    stateResult ? extractFromAuditRow(stateResult) : null,
-  );
-  const [loading, setLoading]  = useState(!data);
-  const [error, setError]      = useState<string | null>(null);
+  const [data, setData] = useState(() => (stateResult ? extractFromAuditRow(stateResult) : null));
+  const [loading, setLoading] = useState(!data);
+  const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>('profile');
 
   usePageMeta({
-    title:       'Interpretation Ledger · AiVIS Cite Ledger',
-    description: 'Machine-readability diagnostics and immutable evidence record of how LLMs interpret your entity.',
-    path:        `/app/interpretation-ledger/${auditId ?? ''}`,
+    title: 'Interpretation Ledger · AiVIS Cite Ledger',
+    description:
+      'Machine-readability diagnostics and immutable evidence record of how LLMs interpret your entity.',
+    path: `/app/interpretation-ledger/${auditId ?? ''}`,
   });
 
   useEffect(() => {
@@ -104,7 +109,15 @@ export default function InterpretationLedgerPage() {
     );
   }
 
-  const { model, url, auditId: resolvedAuditId, entities, causality, groundedFindings, visibilityScore } = data;
+  const {
+    model,
+    url,
+    auditId: resolvedAuditId,
+    entities,
+    causality,
+    groundedFindings,
+    visibilityScore,
+  } = data;
 
   // When InterpretationModel is absent (old audit pre-engine), show a clear notice
   // rather than silently showing wrong data.
@@ -159,10 +172,10 @@ export default function InterpretationLedgerPage() {
           {(
             [
               { id: 'profile', label: 'Diagnostic Profile' },
-              { id: 'graph',   label: 'Entity Graph' },
+              { id: 'graph', label: 'Entity Graph' },
               { id: 'evidence', label: 'Evidence Trail' },
             ] as { id: Tab; label: string }[]
-          ).map(tab => (
+          ).map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
@@ -181,7 +194,6 @@ export default function InterpretationLedgerPage() {
       {/* Content */}
       <div className="max-w-7xl mx-auto px-6 py-8">
         <AnimatePresence mode="wait">
-
           {/* ── Diagnostic Profile ── */}
           {activeTab === 'profile' && (
             <motion.div
@@ -199,8 +211,8 @@ export default function InterpretationLedgerPage() {
                     Interpretation model not available
                   </p>
                   <p className="text-[10px] text-white/25 text-center max-w-xs">
-                    This audit was run before the interpretation engine was deployed.
-                    Re-run the scan to generate a full 8-family diagnostic.
+                    This audit was run before the interpretation engine was deployed. Re-run the
+                    scan to generate a full 8-family diagnostic.
                   </p>
                   <div className="text-[10px] text-white/30 font-mono">
                     Overall visibility score: {visibilityScore}/100
@@ -233,17 +245,21 @@ export default function InterpretationLedgerPage() {
                             className="text-[9px] font-black px-1.5 py-0.5 rounded flex-shrink-0"
                             style={{
                               background: a.failureClass ? '#ef444420' : '#22ff6e15',
-                              color:      a.failureClass ? '#f87171'   : '#22ff6e',
-                              border:     `1px solid ${a.failureClass ? '#ef444440' : '#22ff6e30'}`,
+                              color: a.failureClass ? '#f87171' : '#22ff6e',
+                              border: `1px solid ${a.failureClass ? '#ef444440' : '#22ff6e30'}`,
                             }}
                           >
                             {a.failureClass ? a.grade : 'PASS'}
                           </span>
                         </div>
                         {a.failureClass && (
-                          <p className="text-[10px] font-mono text-red-300/60 mb-1.5">{a.failureClass}</p>
+                          <p className="text-[10px] font-mono text-red-300/60 mb-1.5">
+                            {a.failureClass}
+                          </p>
                         )}
-                        <p className="text-[11px] text-white/40 leading-relaxed">{a.evidenceSummary}</p>
+                        <p className="text-[11px] text-white/40 leading-relaxed">
+                          {a.evidenceSummary}
+                        </p>
                         {/* Evidence anchors */}
                         {a.evidence.length > 0 && (
                           <div className="flex flex-wrap gap-1 mt-2">
@@ -293,13 +309,24 @@ export default function InterpretationLedgerPage() {
 
               {entities.length > 0 && (
                 <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {(['source', 'signal', 'fact', 'relationship'] as const).map(t => {
-                    const count = entities.filter(e => e.type === t).length;
+                  {(['source', 'signal', 'fact', 'relationship'] as const).map((t) => {
+                    const count = entities.filter((e) => e.type === t).length;
                     return (
-                      <div key={t} className="flex items-center gap-2 text-[10px] text-white/40 bg-white/3 border border-white/8 rounded-lg px-3 py-2">
-                        <span className="w-2 h-2 rounded-full flex-shrink-0" style={{
-                          background: { source: '#22ff6e', signal: '#ffb830', fact: '#60a5fa', relationship: '#a78bfa' }[t],
-                        }} />
+                      <div
+                        key={t}
+                        className="flex items-center gap-2 text-[10px] text-white/40 bg-white/3 border border-white/8 rounded-lg px-3 py-2"
+                      >
+                        <span
+                          className="w-2 h-2 rounded-full flex-shrink-0"
+                          style={{
+                            background: {
+                              source: '#22ff6e',
+                              signal: '#ffb830',
+                              fact: '#60a5fa',
+                              relationship: '#a78bfa',
+                            }[t],
+                          }}
+                        />
                         <span className="capitalize">{t}</span>
                         <span className="ml-auto font-mono">{count}</span>
                       </div>
@@ -328,27 +355,37 @@ export default function InterpretationLedgerPage() {
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.04 }}
                     className={`p-4 rounded-lg border ${
-                      gf.status === 'present' ? 'border-[#22ff6e]/20 bg-[#22ff6e]/4'
-                      : gf.status === 'partial' ? 'border-amber-500/20 bg-amber-500/4'
-                      : 'border-red-500/20 bg-red-500/4'
+                      gf.status === 'present'
+                        ? 'border-[#22ff6e]/20 bg-[#22ff6e]/4'
+                        : gf.status === 'partial'
+                          ? 'border-amber-500/20 bg-amber-500/4'
+                          : 'border-red-500/20 bg-red-500/4'
                     }`}
                   >
                     <div className="flex items-start gap-3">
-                      <span className={`mt-0.5 w-2 h-2 rounded-full flex-shrink-0 ${
-                        gf.status === 'present' ? 'bg-[#22ff6e]'
-                        : gf.status === 'partial' ? 'bg-amber-400'
-                        : 'bg-red-400'
-                      }`} />
+                      <span
+                        className={`mt-0.5 w-2 h-2 rounded-full flex-shrink-0 ${
+                          gf.status === 'present'
+                            ? 'bg-[#22ff6e]'
+                            : gf.status === 'partial'
+                              ? 'bg-amber-400'
+                              : 'bg-red-400'
+                        }`}
+                      />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 mb-1">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-white/50">
                             {gf.dimensionLabel ?? gf.dimension}
                           </span>
-                          <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded uppercase ${
-                            gf.status === 'present' ? 'text-[#22ff6e] bg-[#22ff6e]/10'
-                            : gf.status === 'partial' ? 'text-amber-300 bg-amber-500/10'
-                            : 'text-red-300 bg-red-500/10'
-                          }`}>
+                          <span
+                            className={`text-[9px] font-mono px-1.5 py-0.5 rounded uppercase ${
+                              gf.status === 'present'
+                                ? 'text-[#22ff6e] bg-[#22ff6e]/10'
+                                : gf.status === 'partial'
+                                  ? 'text-amber-300 bg-amber-500/10'
+                                  : 'text-red-300 bg-red-500/10'
+                            }`}
+                          >
                             {gf.status}
                           </span>
                           {typeof gf.weight === 'number' && (
@@ -361,7 +398,10 @@ export default function InterpretationLedgerPage() {
                         {Array.isArray(gf.evidenceKeys) && gf.evidenceKeys.length > 0 && (
                           <div className="flex flex-wrap gap-1 mt-2">
                             {gf.evidenceKeys.map((k: string) => (
-                              <span key={k} className="text-[9px] font-mono text-white/25 bg-white/4 px-1.5 py-0.5 rounded border border-white/8">
+                              <span
+                                key={k}
+                                className="text-[9px] font-mono text-white/25 bg-white/4 px-1.5 py-0.5 rounded border border-white/8"
+                              >
                                 {k}
                               </span>
                             ))}
@@ -384,7 +424,6 @@ export default function InterpretationLedgerPage() {
               )}
             </motion.div>
           )}
-
         </AnimatePresence>
       </div>
     </AppPageFrame>

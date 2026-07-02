@@ -27,7 +27,7 @@ import useFeatureStatus from '../hooks/useFeatureStatus';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { useCountUp } from '../hooks/useCountUp';
 import { apiFetch } from '../utils/api';
-import { uiTierFromCanonical } from '@shared/types';
+import { uiTierFromCanonical } from '@aivis/shared-types';
 import { getClientTierLimits } from '../lib/clientTierLimits';
 import { usePageMeta } from '../hooks/usePageMeta';
 import PageQASection from '../components/PageQASection';
@@ -175,7 +175,12 @@ function extractShareSlugFromPath(pathOrUrl: string): string {
   }
 }
 
-function buildVanityShareUrl(origin: string, slug: string, _track?: string, _period?: string): string {
+function buildVanityShareUrl(
+  origin: string,
+  slug: string,
+  _track?: string,
+  _period?: string
+): string {
   const safeOrigin = origin.replace(/\/$/, '');
   const safeSlug = encodeURIComponent(slug);
   return `${safeOrigin}/reports/public/${safeSlug}`;
@@ -357,7 +362,7 @@ export default function Dashboard() {
   const latestAnalysisResult = useAnalysisStore((s) => s.result);
   const categoryGrades = useMemo(
     () => (latestAnalysisResult ? deriveCategoryGrades(latestAnalysisResult) : []),
-    [latestAnalysisResult],
+    [latestAnalysisResult]
   );
 
   const recentScans = useMemo(() => sortedAudits.slice(0, 8), [sortedAudits]);
@@ -462,9 +467,7 @@ export default function Dashboard() {
         />
 
         {/* ── First-run empty state — no audits at all ─────────────────── */}
-        {!loading && audits.length === 0 && (
-          <EmptyStateDashboard className="mb-6" />
-        )}
+        {!loading && audits.length === 0 && <EmptyStateDashboard className="mb-6" />}
 
         {/* ── Tab bar ─────────────────────────────────────────────────── */}
         <div className="inline-flex rounded-2xl border border-slate-700 bg-slate-950 p-1">
@@ -523,56 +526,65 @@ export default function Dashboard() {
         )}
 
         {primaryAudit && typeof primaryAudit.overallScore === 'number' && (
-            <section className="reveal rounded-3xl border ui-accent-border-soft ui-accent-bg-soft p-5 sm:p-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] ui-accent-text-soft mb-4">
-                Latest verdict{' '}
-                <InfoTip text="Your most recent CITE LEDGER score across ten weighted scoring families. Hard-blocker caps flag critical gaps that prevent AI citation." />
-              </p>
+          <section className="reveal rounded-3xl border ui-accent-border-soft ui-accent-bg-soft p-5 sm:p-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] ui-accent-text-soft mb-4">
+              Latest verdict{' '}
+              <InfoTip text="Your most recent CITE LEDGER score across ten weighted scoring families. Hard-blocker caps flag critical gaps that prevent AI citation." />
+            </p>
 
-              <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-                {/* Score ring */}
-                <ScoreRing
-                  score={primaryAudit.overallScore}
-                  size={128}
-                  sublabel={primaryAudit.url ? new URL(primaryAudit.url.startsWith('http') ? primaryAudit.url : `https://${primaryAudit.url}`).hostname : undefined}
-                  className="shrink-0 self-center sm:self-start"
-                />
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+              {/* Score ring */}
+              <ScoreRing
+                score={primaryAudit.overallScore}
+                size={128}
+                sublabel={
+                  primaryAudit.url
+                    ? new URL(
+                        primaryAudit.url.startsWith('http')
+                          ? primaryAudit.url
+                          : `https://${primaryAudit.url}`
+                      ).hostname
+                    : undefined
+                }
+                className="shrink-0 self-center sm:self-start"
+              />
 
-                {/* Category breakdown or verdict text */}
-                <div className="flex-1 min-w-0">
-                  {categoryGrades.length > 0 ? (
-                    <CategoryBreakdown grades={categoryGrades} showLift />
-                  ) : (
-                    <>
-                      <p className="text-sm font-semibold text-white/80 mb-1">{primaryVerdict}</p>
-                      <p className="text-sm text-white/50">
-                        Focus on the highest-weight dimension gaps first. Re-scan after fixes to prove the score lift with evidence.
-                      </p>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="flex flex-wrap gap-3 mt-5 pt-4 border-t border-white/6">
-                {primaryAudit._id && (
-                  <Link
-                    to={`/app/audits/${primaryAudit._id}`}
-                    className="inline-flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800"
-                  >
-                    Open latest report
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
+              {/* Category breakdown or verdict text */}
+              <div className="flex-1 min-w-0">
+                {categoryGrades.length > 0 ? (
+                  <CategoryBreakdown grades={categoryGrades} showLift />
+                ) : (
+                  <>
+                    <p className="text-sm font-semibold text-white/80 mb-1">{primaryVerdict}</p>
+                    <p className="text-sm text-white/50">
+                      Focus on the highest-weight dimension gaps first. Re-scan after fixes to prove
+                      the score lift with evidence.
+                    </p>
+                  </>
                 )}
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="flex flex-wrap gap-3 mt-5 pt-4 border-t border-white/6">
+              {primaryAudit._id && (
                 <Link
-                  to="/app/score-fix"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-orange-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-orange-300"
+                  to={`/app/audits/${primaryAudit._id}`}
+                  className="inline-flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800"
                 >
-                  Fix these now
+                  Open latest report
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-              </div>
-            </section>
+              )}
+              <Link
+                to="/app/score-fix"
+                className="inline-flex items-center gap-2 rounded-2xl bg-orange-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-orange-300"
+              >
+                Fix these now
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </section>
         )}
 
         {/* ── AEO context panel ────────────────────────────────────────── */}

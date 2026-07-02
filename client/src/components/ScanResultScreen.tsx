@@ -50,7 +50,7 @@ import {
   Copy,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import type { AnalysisResponse } from '@shared/types';
+import type { AnalysisResponse } from '@aivis/shared-types';
 import { getScoreBand } from '../utils/scoreUtils';
 import ContentForensicsPanel from './ContentForensicsPanel';
 import CitationEngineTrendChart from './CitationEngineTrendChart';
@@ -83,20 +83,33 @@ interface Props {
 // ─── Utilities ────────────────────────────────────────────────────────────────
 
 function getDomain(url: string): string {
-  try { return new URL(url.startsWith('http') ? url : `https://${url}`).hostname.replace(/^www\./, ''); }
-  catch { return url; }
+  try {
+    return new URL(url.startsWith('http') ? url : `https://${url}`).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
 }
 
 function fmtTimestamp(iso?: string | null): string {
   if (!iso) return '—';
-  try { return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)); }
-  catch { return iso; }
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(iso));
+  } catch {
+    return iso;
+  }
 }
 
 /** Deterministic short hash for observed-row display ids (not a ledger pointer). */
 function obsHash(s: string): string {
   let h = 0;
-  for (let i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+  for (let i = 0; i < s.length; i++) {
+    h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  }
   return Math.abs(h).toString(16).padStart(8, '0').slice(0, 8);
 }
 
@@ -110,7 +123,12 @@ const ENGINE_LABELS: Record<string, string> = {
 };
 
 const TIER_RANK: Record<Tier, number> = {
-  observer: 0, starter: 1, alignment: 2, signal: 3, agency: 4, scorefix: 5,
+  observer: 0,
+  starter: 1,
+  alignment: 2,
+  signal: 3,
+  agency: 4,
+  scorefix: 5,
 };
 
 function tierHasAccess(userTier: Tier, required: Tier): boolean {
@@ -126,8 +144,16 @@ function ScoreRing({ score }: { score: number }) {
     <div className="relative flex items-center justify-center w-36 h-36">
       <svg viewBox="0 0 120 120" className="absolute inset-0 w-full h-full -rotate-90">
         <circle cx="60" cy="60" r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="8" />
-        <circle cx="60" cy="60" r={r} fill="none" stroke={color} strokeWidth="8"
-          strokeDasharray={`${circ * pct} ${circ}`} strokeLinecap="round" />
+        <circle
+          cx="60"
+          cy="60"
+          r={r}
+          fill="none"
+          stroke={color}
+          strokeWidth="8"
+          strokeDasharray={`${circ * pct} ${circ}`}
+          strokeLinecap="round"
+        />
       </svg>
       <div className="relative text-center">
         <p className="text-4xl font-bold text-white leading-none">{score}</p>
@@ -176,23 +202,37 @@ function SectionHead({
 
 function GradeLetter({ grade }: { grade: string }) {
   const color =
-    grade === 'A' ? 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10'
-    : grade === 'B' ? 'text-cyan-300 border-cyan-500/30 bg-cyan-500/10'
-    : grade === 'C' ? 'text-amber-300 border-amber-500/30 bg-amber-500/10'
-    : grade === 'D' ? 'text-orange-300 border-orange-500/30 bg-orange-500/10'
-    : 'text-red-300 border-red-500/30 bg-red-500/10';
+    grade === 'A'
+      ? 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10'
+      : grade === 'B'
+        ? 'text-cyan-300 border-cyan-500/30 bg-cyan-500/10'
+        : grade === 'C'
+          ? 'text-amber-300 border-amber-500/30 bg-amber-500/10'
+          : grade === 'D'
+            ? 'text-orange-300 border-orange-500/30 bg-orange-500/10'
+            : 'text-red-300 border-red-500/30 bg-red-500/10';
   return (
-    <span className={`inline-flex items-center justify-center w-8 h-8 rounded-lg border font-bold text-sm ${color}`}>
+    <span
+      className={`inline-flex items-center justify-center w-8 h-8 rounded-lg border font-bold text-sm ${color}`}
+    >
       {grade}
     </span>
   );
 }
 
-function StatTile({ label, value, suffix, tone = 'default' }: {
-  label: string; value: string | number; suffix?: string;
+function StatTile({
+  label,
+  value,
+  suffix,
+  tone = 'default',
+}: {
+  label: string;
+  value: string | number;
+  suffix?: string;
   tone?: 'default' | 'good' | 'bad';
 }) {
-  const valColor = tone === 'good' ? 'text-emerald-300' : tone === 'bad' ? 'text-red-300' : 'text-white';
+  const valColor =
+    tone === 'good' ? 'text-emerald-300' : tone === 'bad' ? 'text-red-300' : 'text-white';
   return (
     <div className="rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
       <p className="text-[10px] uppercase tracking-widest text-white/40">{label}</p>
@@ -237,7 +277,8 @@ function TierGate({
         href="/pricing"
         className="flex items-center gap-1.5 shrink-0 rounded-xl bg-amber-500 hover:bg-amber-400 text-black px-4 py-2 text-xs font-bold transition-colors"
       >
-        {t('tierGate.unlock', 'Unlock')}{price ? ` · ${price}` : ''} <ArrowRight className="h-3.5 w-3.5" />
+        {t('tierGate.unlock', 'Unlock')}
+        {price ? ` · ${price}` : ''} <ArrowRight className="h-3.5 w-3.5" />
       </a>
     </div>
   );
@@ -300,23 +341,28 @@ function ImpactSummary({
           {citationRate !== null && gap !== null && gap >= 20 ? (
             <>
               Extraction Risk Index: <span className="text-white font-semibold">{score}/100</span>.
-              Observed citation rate across tested queries: <span className="text-red-400 font-semibold">{citationRate}%</span>.
-              That <span className="text-amber-300 font-semibold">{gap}-point gap</span> indicates a Retrieval Authority failure —
-              AI models parse your structure but resolve to competitors with stronger entity signals.
+              Observed citation rate across tested queries:{' '}
+              <span className="text-red-400 font-semibold">{citationRate}%</span>. That{' '}
+              <span className="text-amber-300 font-semibold">{gap}-point gap</span> indicates a
+              Retrieval Authority failure — AI models parse your structure but resolve to
+              competitors with stronger entity signals.
               {topCompetitorDomain && (
                 <> {topCompetitorDomain} is being substituted in your place.</>
               )}
             </>
           ) : citationRate !== null ? (
             <>
-              Extraction Risk Index (<span className="text-white font-semibold">{score}/100</span>) aligns with
-              observed citation rate (<span className="text-emerald-400 font-semibold">{citationRate}%</span>).
-              Priority: expand Answer Stability and Citation Reliability across query types and model families.
+              Extraction Risk Index (<span className="text-white font-semibold">{score}/100</span>)
+              aligns with observed citation rate (
+              <span className="text-emerald-400 font-semibold">{citationRate}%</span>). Priority:
+              expand Answer Stability and Citation Reliability across query types and model
+              families.
             </>
           ) : (
             <>
               Extraction Risk Index: <span className="text-white font-semibold">{score}/100</span>.
-              Run a live citation probe to measure actual model citation rates and surface Substitution Risk evidence.
+              Run a live citation probe to measure actual model citation rates and surface
+              Substitution Risk evidence.
             </>
           )}
         </p>
@@ -325,37 +371,51 @@ function ImpactSummary({
       <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/6">
         {/* Left: Actions */}
         <div className="p-6 space-y-3">
-          <p className="text-[10px] uppercase tracking-widest text-white/30 mb-4">Semantic remediation targets</p>
+          <p className="text-[10px] uppercase tracking-widest text-white/30 mb-4">
+            Semantic remediation targets
+          </p>
           {hardBlockers && hardBlockers.length > 0 && (
             <div className="rounded-xl border border-red-500/25 bg-red-500/[0.06] px-4 py-3">
               <div className="flex items-center gap-2 mb-1">
                 <XCircle className="h-3.5 w-3.5 text-red-400 shrink-0" />
-                <span className="text-[10px] font-bold uppercase tracking-widest text-red-400/80">Hard blockers</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-red-400/80">
+                  Hard blockers
+                </span>
               </div>
               {hardBlockers.slice(0, 2).map((b, i) => (
-                <p key={i} className="text-xs text-red-300/70 leading-relaxed mt-1">{b}</p>
+                <p key={i} className="text-xs text-red-300/70 leading-relaxed mt-1">
+                  {b}
+                </p>
               ))}
             </div>
           )}
           {immediateActions.map((rec, i) => (
             <div key={i} className="flex items-start gap-3">
-              <span className="w-5 h-5 rounded-full border border-white/20 flex items-center justify-center text-[10px] text-white/50 shrink-0 mt-0.5">{i + 1}</span>
+              <span className="w-5 h-5 rounded-full border border-white/20 flex items-center justify-center text-[10px] text-white/50 shrink-0 mt-0.5">
+                {i + 1}
+              </span>
               <div>
                 <p className="text-sm font-medium text-white/80">{rec.title}</p>
                 {rec.estimated_score_improvement && (
-                  <span className="text-[10px] text-emerald-400/70">+{rec.estimated_score_improvement} pts risk reduction</span>
+                  <span className="text-[10px] text-emerald-400/70">
+                    +{rec.estimated_score_improvement} pts risk reduction
+                  </span>
                 )}
               </div>
             </div>
           ))}
           {immediateActions.length === 0 && (
-            <p className="text-sm text-white/40">Run a full audit to generate prioritized actions.</p>
+            <p className="text-sm text-white/40">
+              Run a full audit to generate prioritized actions.
+            </p>
           )}
         </div>
 
         {/* Right: Metrics */}
         <div className="p-6 flex flex-col justify-between">
-          <p className="text-[10px] uppercase tracking-widest text-white/30 mb-4">Evidence-backed projections</p>
+          <p className="text-[10px] uppercase tracking-widest text-white/30 mb-4">
+            Evidence-backed projections
+          </p>
           <div className="space-y-4">
             {apQueriesTested !== undefined && (
               <div className="flex justify-between items-center">
@@ -366,7 +426,9 @@ function ImpactSummary({
             {apMentionsFound !== undefined && apQueriesTested !== undefined && (
               <div className="flex justify-between items-center">
                 <span className="text-xs text-white/45">You appeared in</span>
-                <span className={`text-sm font-mono font-bold ${apMentionsFound === 0 ? 'text-red-400' : 'text-white'}`}>
+                <span
+                  className={`text-sm font-mono font-bold ${apMentionsFound === 0 ? 'text-red-400' : 'text-white'}`}
+                >
                   {apMentionsFound} / {apQueriesTested}
                 </span>
               </div>
@@ -375,7 +437,9 @@ function ImpactSummary({
               <div className="flex justify-between items-center border-t border-white/6 pt-4">
                 <span className="text-xs text-white/45">Projected index (post-remediation)</span>
                 <div className="text-right">
-                  <span className="text-sm font-mono font-bold text-emerald-400">{projectedScore}/100</span>
+                  <span className="text-sm font-mono font-bold text-emerald-400">
+                    {projectedScore}/100
+                  </span>
                   <span className="text-[10px] text-emerald-400/50 ml-1.5">+{totalImpact} pts</span>
                 </div>
               </div>
@@ -402,8 +466,16 @@ function EvidenceCards({
   userTier,
   platformBasis,
 }: {
-  evidence: AnalysisResponse['answer_presence'] extends infer A ? A extends { evidence: infer E } ? E : never : never;
-  gaps: AnalysisResponse['answer_presence'] extends infer A ? A extends { gaps: infer G } ? G : never : never;
+  evidence: AnalysisResponse['answer_presence'] extends infer A
+    ? A extends { evidence: infer E }
+      ? E
+      : never
+    : never;
+  gaps: AnalysisResponse['answer_presence'] extends infer A
+    ? A extends { gaps: infer G }
+      ? G
+      : never
+    : never;
   tier: Tier;
   userTier: Tier;
   platformBasis?: string;
@@ -414,7 +486,7 @@ function EvidenceCards({
   const cited = (evidence ?? []).filter((e: { mentioned: boolean }) => e.mentioned);
   const notCited = (evidence ?? []).filter((e: { mentioned: boolean }) => !e.mentioned);
   const visibleCited = expandedCited ? cited : cited.slice(0, 3);
-  const visibleGaps = expandedGaps ? gaps ?? [] : (gaps ?? []).slice(0, 3);
+  const visibleGaps = expandedGaps ? (gaps ?? []) : (gaps ?? []).slice(0, 3);
   const hasLiveData = tierHasAccess(userTier, 'alignment');
 
   return (
@@ -425,45 +497,68 @@ function EvidenceCards({
           <div className="flex items-center justify-between px-4 sm:px-8 py-5 border-b border-emerald-500/10">
             <div className="flex items-center gap-3">
               <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              <h3 className="text-sm font-semibold text-white">{cited.length} Web Search Mentions</h3>
+              <h3 className="text-sm font-semibold text-white">
+                {cited.length} Web Search Mentions
+              </h3>
               <ProvenanceBadge source="observed" compact />
             </div>
-            <span className="text-[10px] text-emerald-400/60 font-mono uppercase tracking-widest">evidence-backed</span>
+            <span className="text-[10px] text-emerald-400/60 font-mono uppercase tracking-widest">
+              evidence-backed
+            </span>
           </div>
           <div className="divide-y divide-emerald-500/8">
-            {visibleCited.map((ev: {
-              query: string; snippet?: string; citation_strength: number; search_identifier?: string;
-              source: string; position?: number; competitor_sources?: string[]; mentioned: boolean;
-            }, i: number) => (
-              <div key={i} className="px-4 sm:px-8 py-5">
-                <div className="flex flex-col sm:flex-row sm:items-start gap-3">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-[9px] uppercase tracking-widest text-emerald-500/60 font-bold">Query</span>
-                      {ev.position && (
-                        <span className="text-[9px] text-white/35 font-mono">Position #{ev.position}</span>
+            {visibleCited.map(
+              (
+                ev: {
+                  query: string;
+                  snippet?: string;
+                  citation_strength: number;
+                  search_identifier?: string;
+                  source: string;
+                  position?: number;
+                  competitor_sources?: string[];
+                  mentioned: boolean;
+                },
+                i: number
+              ) => (
+                <div key={i} className="px-4 sm:px-8 py-5">
+                  <div className="flex flex-col sm:flex-row sm:items-start gap-3">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[9px] uppercase tracking-widest text-emerald-500/60 font-bold">
+                          Query
+                        </span>
+                        {ev.position && (
+                          <span className="text-[9px] text-white/35 font-mono">
+                            Position #{ev.position}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-sm font-medium text-white/85 mb-2">
+                        &ldquo;{ev.query}&rdquo;
+                      </p>
+                      {ev.snippet && (
+                        <p className="text-xs text-white/50 leading-relaxed border-l-2 border-emerald-500/30 pl-3">
+                          &ldquo;{ev.snippet.slice(0, 200)}
+                          {ev.snippet.length > 200 ? '…' : ''}&rdquo;
+                        </p>
                       )}
                     </div>
-                    <p className="text-sm font-medium text-white/85 mb-2">&ldquo;{ev.query}&rdquo;</p>
-                    {ev.snippet && (
-                      <p className="text-xs text-white/50 leading-relaxed border-l-2 border-emerald-500/30 pl-3">
-                        &ldquo;{ev.snippet.slice(0, 200)}{ev.snippet.length > 200 ? '…' : ''}&rdquo;
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex flex-col gap-1.5 text-right shrink-0">
-                    <span className="text-[10px] text-white/35 font-mono">
-                      {ev.search_identifier ?? ev.source}
-                    </span>
-                    <div className="flex items-center gap-1.5 justify-end">
-                      <span className="text-[10px] text-emerald-400/70">
-                        rank #{ev.position ?? '—'} · {Math.round(ev.citation_strength * 100)}% signal
+                    <div className="flex flex-col gap-1.5 text-right shrink-0">
+                      <span className="text-[10px] text-white/35 font-mono">
+                        {ev.search_identifier ?? ev.source}
                       </span>
+                      <div className="flex items-center gap-1.5 justify-end">
+                        <span className="text-[10px] text-emerald-400/70">
+                          rank #{ev.position ?? '—'} · {Math.round(ev.citation_strength * 100)}%
+                          signal
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              )
+            )}
           </div>
           {cited.length > 3 && (
             <button
@@ -484,45 +579,68 @@ function EvidenceCards({
             <div className="flex items-center gap-3">
               <XCircle className="h-4 w-4 text-red-400" />
               <h3 className="text-sm font-semibold text-white">
-                {gaps.length} {platformBasis === 'measured' ? 'Citation' : 'Search Visibility'} {gaps.length === 1 ? 'Gap' : 'Gaps'}
+                {gaps.length} {platformBasis === 'measured' ? 'Citation' : 'Search Visibility'}{' '}
+                {gaps.length === 1 ? 'Gap' : 'Gaps'}
               </h3>
             </div>
-            <span className="text-[10px] text-red-400/60 font-mono uppercase tracking-widest">requires action</span>
+            <span className="text-[10px] text-red-400/60 font-mono uppercase tracking-widest">
+              requires action
+            </span>
           </div>
           <div className="divide-y divide-red-500/8">
-            {visibleGaps.map((gap: {
-              type: string; description: string; query?: string; dominant_sources?: string[]; action: string;
-            }, i: number) => (
-              <div key={i} className="px-4 sm:px-8 py-5">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-[9px] uppercase tracking-widest text-red-500/60 font-bold">
-                    {gap.type === 'entity_clarity' ? 'Entity Visibility'
-                      : gap.type === 'citation' ? 'Citation Gap'
-                      : gap.type === 'authority' ? 'Authority Gap'
-                      : gap.type === 'content' ? 'Content Gap'
-                      : gap.type.replace(/_/g, ' ')}
-                  </span>
-                </div>
-                {gap.query && (
-                  <p className="text-sm font-medium text-white/75 mb-2">&ldquo;{gap.query}&rdquo;</p>
-                )}
-                <p className="text-xs text-white/50 leading-relaxed mb-3">{gap.description}</p>
-                {gap.dominant_sources && gap.dominant_sources.length > 0 && (
-                  <div className="flex flex-wrap gap-1 mb-3">
-                    <span className="text-[10px] text-white/30 mr-1">Competitors cited instead:</span>
-                    {gap.dominant_sources.slice(0, 3).map((src) => (
-                      <span key={src} className="px-2 py-0.5 rounded-full border border-red-500/20 bg-red-500/[0.04] text-[10px] text-red-300/60">
-                        {src}
-                      </span>
-                    ))}
+            {visibleGaps.map(
+              (
+                gap: {
+                  type: string;
+                  description: string;
+                  query?: string;
+                  dominant_sources?: string[];
+                  action: string;
+                },
+                i: number
+              ) => (
+                <div key={i} className="px-4 sm:px-8 py-5">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-[9px] uppercase tracking-widest text-red-500/60 font-bold">
+                      {gap.type === 'entity_clarity'
+                        ? 'Entity Visibility'
+                        : gap.type === 'citation'
+                          ? 'Citation Gap'
+                          : gap.type === 'authority'
+                            ? 'Authority Gap'
+                            : gap.type === 'content'
+                              ? 'Content Gap'
+                              : gap.type.replace(/_/g, ' ')}
+                    </span>
                   </div>
-                )}
-                <div className="flex items-start gap-2 rounded-lg border border-emerald-500/15 bg-emerald-950/15 px-3 py-2">
-                  <ArrowRight className="h-3.5 w-3.5 text-emerald-400/70 shrink-0 mt-px" />
-                  <p className="text-xs text-emerald-300/75 leading-relaxed">{gap.action}</p>
+                  {gap.query && (
+                    <p className="text-sm font-medium text-white/75 mb-2">
+                      &ldquo;{gap.query}&rdquo;
+                    </p>
+                  )}
+                  <p className="text-xs text-white/50 leading-relaxed mb-3">{gap.description}</p>
+                  {gap.dominant_sources && gap.dominant_sources.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mb-3">
+                      <span className="text-[10px] text-white/30 mr-1">
+                        Competitors cited instead:
+                      </span>
+                      {gap.dominant_sources.slice(0, 3).map((src) => (
+                        <span
+                          key={src}
+                          className="px-2 py-0.5 rounded-full border border-red-500/20 bg-red-500/[0.04] text-[10px] text-red-300/60"
+                        >
+                          {src}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex items-start gap-2 rounded-lg border border-emerald-500/15 bg-emerald-950/15 px-3 py-2">
+                    <ArrowRight className="h-3.5 w-3.5 text-emerald-400/70 shrink-0 mt-px" />
+                    <p className="text-xs text-emerald-300/75 leading-relaxed">{gap.action}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            )}
           </div>
           {(gaps?.length ?? 0) > 3 && (
             <button
@@ -539,9 +657,11 @@ function EvidenceCards({
               <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] px-4 py-3">
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-xs text-amber-300/75 leading-relaxed">
-                    <span className="font-semibold text-amber-300/90">AI model columns require Alignment.</span>{' '}
-                    Live per-model citation rates (ChatGPT, Perplexity, Claude, Gemini) unlock when you upgrade.
-                    Web search presence above is real.
+                    <span className="font-semibold text-amber-300/90">
+                      AI model columns require Alignment.
+                    </span>{' '}
+                    Live per-model citation rates (ChatGPT, Perplexity, Claude, Gemini) unlock when
+                    you upgrade. Web search presence above is real.
                   </p>
                   <a
                     href="/pricing?tier=alignment&confirm=1"
@@ -656,16 +776,32 @@ function PhasedRoadmap({
     const low = recs.filter((r) => r.priority === 'low');
     const total = recs.length || 1;
     return [
-      { label: 'Phase 1: Immediate (1–3 days)', color: 'red', items: high, impactPct: Math.round((high.length / total) * 100) },
-      { label: 'Phase 2: Short-term (1 week)', color: 'amber', items: medium, impactPct: Math.round((medium.length / total) * 100) },
-      { label: 'Phase 3: Medium-term (2–4 weeks)', color: 'slate', items: low, impactPct: Math.round((low.length / total) * 100) },
+      {
+        label: 'Phase 1: Immediate (1–3 days)',
+        color: 'red',
+        items: high,
+        impactPct: Math.round((high.length / total) * 100),
+      },
+      {
+        label: 'Phase 2: Short-term (1 week)',
+        color: 'amber',
+        items: medium,
+        impactPct: Math.round((medium.length / total) * 100),
+      },
+      {
+        label: 'Phase 3: Medium-term (2–4 weeks)',
+        color: 'slate',
+        items: low,
+        impactPct: Math.round((low.length / total) * 100),
+      },
     ].filter((p) => p.items.length > 0);
   }, [recommendations]);
 
   const toggle = (key: string) => {
     setExpandedIdx((prev) => {
       const next = new Set(prev);
-      if (next.has(key)) next.delete(key); else next.add(key);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
       return next;
     });
   };
@@ -679,23 +815,32 @@ function PhasedRoadmap({
   };
 
   return (
-    <div id="roadmap" className="rounded-3xl border border-white/10 bg-white/[0.015] overflow-hidden">
+    <div
+      id="roadmap"
+      className="rounded-3xl border border-white/10 bg-white/[0.015] overflow-hidden"
+    >
       <div className="px-4 sm:px-8 pt-7 pb-5 border-b border-white/6">
         <div className="flex items-center gap-3 mb-1">
           <Layers className="h-4 w-4 text-white/40" />
           <h2 className="text-base font-semibold text-white">Remediation Roadmap</h2>
           <ProvenanceBadge source="structural" />
         </div>
-        <p className="text-xs text-white/35">Ordered by impact. Each fix is tied to evidence found on your page.</p>
+        <p className="text-xs text-white/35">
+          Ordered by impact. Each fix is tied to evidence found on your page.
+        </p>
       </div>
 
       <div className="p-4 sm:p-8 space-y-8">
         {phases.map((phase) => {
-          const barColor = phase.color === 'red' ? '#ef4444' : phase.color === 'amber' ? '#f59e0b' : '#64748b';
+          const barColor =
+            phase.color === 'red' ? '#ef4444' : phase.color === 'amber' ? '#f59e0b' : '#64748b';
           return (
             <div key={phase.label}>
               <div className="flex items-center gap-3 mb-3">
-                <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: barColor }}>
+                <span
+                  className="text-[11px] font-bold uppercase tracking-widest"
+                  style={{ color: barColor }}
+                >
                   {phase.label}
                 </span>
                 <div className="flex-1 h-px bg-white/6" />
@@ -706,14 +851,23 @@ function PhasedRoadmap({
                   const key = `${phase.color}-${i}`;
                   const open = expandedIdx.has(key);
                   return (
-                    <div key={key} className="rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden">
+                    <div
+                      key={key}
+                      className="rounded-2xl border border-white/10 bg-white/[0.02] overflow-hidden"
+                    >
                       <button
                         type="button"
                         onClick={() => toggle(key)}
                         className="w-full flex items-center gap-3 px-5 py-4 text-left hover:bg-white/[0.02] transition-colors"
                       >
-                        {open ? <ChevronDown className="h-4 w-4 text-white/40 shrink-0" /> : <ChevronRight className="h-4 w-4 text-white/40 shrink-0" />}
-                        <span className="text-sm font-medium text-white/85 flex-1 min-w-0 truncate">{rec.title}</span>
+                        {open ? (
+                          <ChevronDown className="h-4 w-4 text-white/40 shrink-0" />
+                        ) : (
+                          <ChevronRight className="h-4 w-4 text-white/40 shrink-0" />
+                        )}
+                        <span className="text-sm font-medium text-white/85 flex-1 min-w-0 truncate">
+                          {rec.title}
+                        </span>
                         {rec.verification_status === 'verified' && (
                           <span className="flex items-center gap-1 text-[10px] text-emerald-300/80 shrink-0">
                             <CheckCircle2 className="h-3 w-3" /> verified
@@ -725,7 +879,9 @@ function PhasedRoadmap({
                           </span>
                         )}
                         {rec.impact && (
-                          <span className="text-[10px] font-mono text-white/35 shrink-0 hidden sm:inline">{rec.impact}</span>
+                          <span className="text-[10px] font-mono text-white/35 shrink-0 hidden sm:inline">
+                            {rec.impact}
+                          </span>
                         )}
                       </button>
                       {open && (
@@ -733,23 +889,31 @@ function PhasedRoadmap({
                           <p className="text-sm text-white/65 leading-relaxed">{rec.description}</p>
                           {rec.implementation && (
                             <p className="text-xs text-white/45 leading-relaxed">
-                              <span className="uppercase tracking-wider text-[9px] text-white/25 mr-1.5">How</span>
+                              <span className="uppercase tracking-wider text-[9px] text-white/25 mr-1.5">
+                                How
+                              </span>
                               {rec.implementation}
                             </p>
                           )}
                           {rec.suggested_content && (
                             <div className="rounded-xl border border-white/10 bg-[#0d1014] p-3.5">
                               <div className="flex items-center justify-between mb-2">
-                                <p className="text-[9px] uppercase tracking-widest text-white/35">Copy-paste fix</p>
+                                <p className="text-[9px] uppercase tracking-widest text-white/35">
+                                  Copy-paste fix
+                                </p>
                                 <button
                                   type="button"
                                   onClick={() => copyFix(rec.suggested_content!, key)}
                                   className="flex items-center gap-1 text-[10px] text-white/50 hover:text-white transition-colors"
                                 >
                                   {proofCopied === key ? (
-                                    <><Check className="h-3 w-3 text-emerald-400" /> Copied</>
+                                    <>
+                                      <Check className="h-3 w-3 text-emerald-400" /> Copied
+                                    </>
                                   ) : (
-                                    <><ClipboardPaste className="h-3 w-3" /> Copy</>
+                                    <>
+                                      <ClipboardPaste className="h-3 w-3" /> Copy
+                                    </>
                                   )}
                                 </button>
                               </div>
@@ -759,7 +923,9 @@ function PhasedRoadmap({
                             </div>
                           )}
                           {rec.brag_id && (
-                            <span className="text-[10px] font-mono text-white/25">BRAG {rec.brag_id.slice(0, 14)}…</span>
+                            <span className="text-[10px] font-mono text-white/25">
+                              BRAG {rec.brag_id.slice(0, 14)}…
+                            </span>
                           )}
                         </div>
                       )}
@@ -771,7 +937,9 @@ function PhasedRoadmap({
           );
         })}
         {(!recommendations || recommendations.length === 0) && (
-          <p className="text-sm text-white/40 text-center py-8">No recommendations generated yet. Run a full audit to populate this section.</p>
+          <p className="text-sm text-white/40 text-center py-8">
+            No recommendations generated yet. Run a full audit to populate this section.
+          </p>
         )}
       </div>
     </div>
@@ -791,9 +959,11 @@ function seoScoreColor(score: number): string {
 }
 
 function statusDot(ok: boolean) {
-  return ok
-    ? <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
-    : <span className="inline-block w-2 h-2 rounded-full bg-red-400 shrink-0" />;
+  return ok ? (
+    <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+  ) : (
+    <span className="inline-block w-2 h-2 rounded-full bg-red-400 shrink-0" />
+  );
 }
 
 function TechnicalSEOPanel({ gf }: { gf: GF }) {
@@ -817,28 +987,37 @@ function TechnicalSEOPanel({ gf }: { gf: GF }) {
           <ProvenanceBadge source="observed" />
         </div>
         <p className="text-xs text-white/35">
-          Live technical health from Geekflare — Lighthouse, load time, TLS, security, and backlink authority.
+          Live technical health from Geekflare — Lighthouse, load time, TLS, security, and backlink
+          authority.
         </p>
       </div>
 
       <div className="divide-y divide-white/6">
-
         {/* Lighthouse scores */}
         {lh && (
           <div className="px-4 sm:px-8 py-5">
-            <p className="text-xs font-semibold text-white/50 uppercase tracking-wider mb-4">Lighthouse</p>
+            <p className="text-xs font-semibold text-white/50 uppercase tracking-wider mb-4">
+              Lighthouse
+            </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {([
-                ['Performance', lh.performance],
-                ['SEO', lh.seo],
-                ['Accessibility', lh.accessibility],
-                ['Best Practices', lh.best_practices],
-              ] as [string, number | undefined][]).map(([label, val]) => {
+              {(
+                [
+                  ['Performance', lh.performance],
+                  ['SEO', lh.seo],
+                  ['Accessibility', lh.accessibility],
+                  ['Best Practices', lh.best_practices],
+                ] as [string, number | undefined][]
+              ).map(([label, val]) => {
                 if (val === undefined) return null;
                 const color = seoScoreColor(val);
                 return (
-                  <div key={label} className="flex flex-col items-center p-3 rounded-2xl border border-white/6 bg-white/[0.02]">
-                    <span className="text-2xl font-black font-mono leading-none" style={{ color }}>{val}</span>
+                  <div
+                    key={label}
+                    className="flex flex-col items-center p-3 rounded-2xl border border-white/6 bg-white/[0.02]"
+                  >
+                    <span className="text-2xl font-black font-mono leading-none" style={{ color }}>
+                      {val}
+                    </span>
                     <span className="text-[10px] text-white/35 mt-1 text-center">{label}</span>
                   </div>
                 );
@@ -870,7 +1049,9 @@ function TechnicalSEOPanel({ gf }: { gf: GF }) {
         {/* Load time + TLS row */}
         {(lt || tls) && (
           <div className="px-4 sm:px-8 py-5">
-            <p className="text-xs font-semibold text-white/50 uppercase tracking-wider mb-4">Network &amp; Security</p>
+            <p className="text-xs font-semibold text-white/50 uppercase tracking-wider mb-4">
+              Network &amp; Security
+            </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {lt && (
                 <div className="flex flex-col gap-1.5">
@@ -878,7 +1059,9 @@ function TechnicalSEOPanel({ gf }: { gf: GF }) {
                     <Clock className="h-3.5 w-3.5 text-white/30" />
                     <span className="text-xs text-white/60 font-medium">Load time</span>
                   </div>
-                  <span className={`text-lg font-black font-mono ${(lt.ttfb_ms ?? 9999) > 2000 ? 'text-red-400' : (lt.ttfb_ms ?? 9999) > 800 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                  <span
+                    className={`text-lg font-black font-mono ${(lt.ttfb_ms ?? 9999) > 2000 ? 'text-red-400' : (lt.ttfb_ms ?? 9999) > 800 ? 'text-amber-400' : 'text-emerald-400'}`}
+                  >
                     {lt.ttfb_ms}ms TTFB
                   </span>
                   {lt.http_status && (
@@ -894,12 +1077,16 @@ function TechnicalSEOPanel({ gf }: { gf: GF }) {
                   </div>
                   <div className="flex items-center gap-2">
                     {statusDot(!!tls.valid)}
-                    <span className={`text-sm font-semibold ${tls.valid ? 'text-emerald-400' : 'text-red-400'}`}>
+                    <span
+                      className={`text-sm font-semibold ${tls.valid ? 'text-emerald-400' : 'text-red-400'}`}
+                    >
                       {tls.valid ? 'Valid' : 'Invalid'}
                     </span>
                   </div>
                   {tls.days_remaining !== undefined && (
-                    <span className="text-[10px] text-white/30">{tls.protocol} · {tls.days_remaining}d remaining</span>
+                    <span className="text-[10px] text-white/30">
+                      {tls.protocol} · {tls.days_remaining}d remaining
+                    </span>
                   )}
                 </div>
               )}
@@ -914,18 +1101,29 @@ function TechnicalSEOPanel({ gf }: { gf: GF }) {
               <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-2">
                   <Shield className="h-3.5 w-3.5 text-white/30" />
-                  <span className="text-xs text-white/60 font-medium">Mixed content (HTTP on HTTPS)</span>
+                  <span className="text-xs text-white/60 font-medium">
+                    Mixed content (HTTP on HTTPS)
+                  </span>
                 </div>
                 <div className="flex items-center gap-2 mt-1">
                   {statusDot(!mc.has_mixed_content)}
-                  <span className={`text-sm font-semibold ${mc.has_mixed_content ? 'text-red-400' : 'text-emerald-400'}`}>
-                    {mc.has_mixed_content ? `${mc.insecure_count} insecure resource${mc.insecure_count !== 1 ? 's' : ''}` : 'Clean — all resources HTTPS'}
+                  <span
+                    className={`text-sm font-semibold ${mc.has_mixed_content ? 'text-red-400' : 'text-emerald-400'}`}
+                  >
+                    {mc.has_mixed_content
+                      ? `${mc.insecure_count} insecure resource${mc.insecure_count !== 1 ? 's' : ''}`
+                      : 'Clean — all resources HTTPS'}
                   </span>
                 </div>
                 {mc.has_mixed_content && mc.insecure_urls && mc.insecure_urls.length > 0 && (
                   <div className="mt-2 flex flex-col gap-1">
                     {mc.insecure_urls.slice(0, 3).map((u, i) => (
-                      <span key={i} className="text-[10px] text-red-400/60 font-mono truncate max-w-xs">{u}</span>
+                      <span
+                        key={i}
+                        className="text-[10px] text-red-400/60 font-mono truncate max-w-xs"
+                      >
+                        {u}
+                      </span>
                     ))}
                   </div>
                 )}
@@ -943,7 +1141,9 @@ function TechnicalSEOPanel({ gf }: { gf: GF }) {
             </div>
             <div className="flex items-center gap-2">
               {statusDot((bl.broken_count ?? 0) === 0)}
-              <span className={`text-sm font-semibold ${(bl.broken_count ?? 0) > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
+              <span
+                className={`text-sm font-semibold ${(bl.broken_count ?? 0) > 0 ? 'text-red-400' : 'text-emerald-400'}`}
+              >
                 {bl.broken_count === 0
                   ? `No broken links (${bl.total_checked} checked)`
                   : `${bl.broken_count} broken out of ${bl.total_checked} checked`}
@@ -955,13 +1155,17 @@ function TechnicalSEOPanel({ gf }: { gf: GF }) {
         {/* Backlink authority */}
         {bk && (
           <div className="px-4 sm:px-8 py-5">
-            <p className="text-xs font-semibold text-white/50 uppercase tracking-wider mb-4">Backlink Authority</p>
+            <p className="text-xs font-semibold text-white/50 uppercase tracking-wider mb-4">
+              Backlink Authority
+            </p>
             <div className="flex flex-wrap gap-4 items-start">
               <div className="flex flex-col">
                 <span className="text-2xl font-black font-mono text-white/90">
                   {(bk.referring_domains ?? 0).toLocaleString()}
                 </span>
-                <span className="text-[10px] text-white/35 mt-0.5">referring domains{bk.is_estimate ? ' (estimate)' : ''}</span>
+                <span className="text-[10px] text-white/35 mt-0.5">
+                  referring domains{bk.is_estimate ? ' (estimate)' : ''}
+                </span>
               </div>
               {bk.total_backlinks !== undefined && (
                 <div className="flex flex-col">
@@ -973,7 +1177,10 @@ function TechnicalSEOPanel({ gf }: { gf: GF }) {
               )}
               {bk.domain_rank !== undefined && (
                 <div className="flex flex-col">
-                  <span className="text-2xl font-black font-mono" style={{ color: seoScoreColor(bk.domain_rank) }}>
+                  <span
+                    className="text-2xl font-black font-mono"
+                    style={{ color: seoScoreColor(bk.domain_rank) }}
+                  >
                     {bk.domain_rank}
                   </span>
                   <span className="text-[10px] text-white/35 mt-0.5">domain rank</span>
@@ -995,7 +1202,10 @@ function TechnicalSEOPanel({ gf }: { gf: GF }) {
                 <p className="text-[10px] text-white/30 mb-1.5">Sample referring domains</p>
                 <div className="flex flex-wrap gap-1.5">
                   {bk.sample_domains.slice(0, 8).map((d, i) => (
-                    <span key={i} className="text-[10px] text-white/50 bg-white/[0.04] border border-white/6 px-2 py-0.5 rounded-md flex items-center gap-1">
+                    <span
+                      key={i}
+                      className="text-[10px] text-white/50 bg-white/[0.04] border border-white/6 px-2 py-0.5 rounded-md flex items-center gap-1"
+                    >
                       <Link2 className="h-2.5 w-2.5 text-white/25" />
                       {d}
                     </span>
@@ -1010,7 +1220,6 @@ function TechnicalSEOPanel({ gf }: { gf: GF }) {
             )}
           </div>
         )}
-
       </div>
     </div>
   );
@@ -1030,10 +1239,26 @@ function ModelBreakdown({
   tier: Tier;
 }) {
   const MODEL_META: Record<string, { label: string; share: string; desc: string }> = {
-    chatgpt: { label: 'ChatGPT', share: 'High query volume', desc: 'General-purpose, high query volume. Best on "best tools" and "comparison" queries.' },
-    perplexity: { label: 'Perplexity', share: 'Citation-heavy', desc: 'Favors cited sources with strong backlink profiles.' },
-    claude: { label: 'Claude', share: 'Technical focus', desc: 'Technical deep-dives. Prioritizes clean schema and structured content.' },
-    google_ai: { label: 'Gemini', share: 'Google-native', desc: 'Favors Google properties and academic sources.' },
+    chatgpt: {
+      label: 'ChatGPT',
+      share: 'High query volume',
+      desc: 'General-purpose, high query volume. Best on "best tools" and "comparison" queries.',
+    },
+    perplexity: {
+      label: 'Perplexity',
+      share: 'Citation-heavy',
+      desc: 'Favors cited sources with strong backlink profiles.',
+    },
+    claude: {
+      label: 'Claude',
+      share: 'Technical focus',
+      desc: 'Technical deep-dives. Prioritizes clean schema and structured content.',
+    },
+    google_ai: {
+      label: 'Gemini',
+      share: 'Google-native',
+      desc: 'Favors Google properties and academic sources.',
+    },
   };
 
   const hasScores = platformScores && Object.keys(platformScores).length > 0;
@@ -1064,7 +1289,9 @@ function ModelBreakdown({
           if (!meta) return null;
           const pct = Math.max(0, Math.min(100, Number(score)));
           const barColor = pct >= 60 ? '#22d3ee' : pct >= 35 ? '#f59e0b' : '#ef4444';
-          const trend = modelScores?.find((m) => m.model_id === key || m.model_label?.toLowerCase().includes(key));
+          const trend = modelScores?.find(
+            (m) => m.model_id === key || m.model_label?.toLowerCase().includes(key)
+          );
 
           return (
             <div key={key} className="px-4 sm:px-8 py-5">
@@ -1074,7 +1301,12 @@ function ModelBreakdown({
                   <p className="text-[10px] text-white/35">{meta.share}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl font-black font-mono leading-none" style={{ color: barColor }}>{pct}</p>
+                  <p
+                    className="text-2xl font-black font-mono leading-none"
+                    style={{ color: barColor }}
+                  >
+                    {pct}
+                  </p>
                   <p className="text-[10px] text-white/30 mt-0.5">/ 100</p>
                 </div>
               </div>
@@ -1118,7 +1350,10 @@ function HistoricalTrend({ url }: { url: string }) {
           <h2 className="text-base font-semibold text-white">Historical Citation Trend</h2>
           <ProvenanceBadge source="observed" />
         </div>
-        <p className="text-xs text-white/35">Per-engine citation mention rate over time. Renders when prior citation tests exist for this domain.</p>
+        <p className="text-xs text-white/35">
+          Per-engine citation mention rate over time. Renders when prior citation tests exist for
+          this domain.
+        </p>
       </div>
       <div className="p-6">
         <CitationEngineTrendChart url={url} />
@@ -1151,7 +1386,9 @@ export default function ScanResultScreen({
   const [proofCopiedKey, setProofCopiedKey] = useState<string | null>(null);
   const [ahaVisibleCount, setAhaVisibleCount] = useState(1);
   const [expandedRecs, setExpandedRecs] = useState<Set<number>>(new Set());
-  const [activeTab, setActiveTab] = useState<'summary' | 'citations' | 'evidence' | 'remediation'>('summary');
+  const [activeTab, setActiveTab] = useState<'summary' | 'citations' | 'evidence' | 'remediation'>(
+    'summary'
+  );
 
   const isLive = !result.cached;
   const ts = fmtTimestamp(result.analyzed_at);
@@ -1171,9 +1408,7 @@ export default function ScanResultScreen({
   }, [shareCopied]);
 
   const buildShareUrl = () =>
-    shareSlug
-      ? `${window.location.origin}/audits/${shareSlug}`
-      : window.location.href;
+    shareSlug ? `${window.location.origin}/audits/${shareSlug}` : window.location.href;
 
   const handleShare = () => {
     const url = buildShareUrl();
@@ -1186,23 +1421,29 @@ export default function ScanResultScreen({
   };
 
   const handleShareCopy = () => {
-    navigator.clipboard.writeText(shareDialogMsg).then(() => {
-      setShareCopied(true);
-      setShareDialogOpen(false);
-      toast.success('Copied to clipboard');
-    }).catch(() => {
-      toast.error('Failed to copy');
-    });
+    navigator.clipboard
+      .writeText(shareDialogMsg)
+      .then(() => {
+        setShareCopied(true);
+        setShareDialogOpen(false);
+        toast.success('Copied to clipboard');
+      })
+      .catch(() => {
+        toast.error('Failed to copy');
+      });
   };
 
   const handleShareUrlOnly = () => {
-    navigator.clipboard.writeText(shareDialogUrl).then(() => {
-      setShareCopied(true);
-      setShareDialogOpen(false);
-      toast.success('Link copied');
-    }).catch(() => {
-      toast.error('Failed to copy');
-    });
+    navigator.clipboard
+      .writeText(shareDialogUrl)
+      .then(() => {
+        setShareCopied(true);
+        setShareDialogOpen(false);
+        toast.success('Link copied');
+      })
+      .catch(() => {
+        toast.error('Failed to copy');
+      });
   };
 
   // ── Prompt-intelligence rows from OBSERVED web-search evidence.
@@ -1221,7 +1462,9 @@ export default function ScanResultScreen({
         query: ev.query,
         intent: classifyQueryIntent(ev.query),
         citation_presence: ev.mentioned
-          ? (ev.citation_strength >= 0.6 ? 'cited' : 'partial')
+          ? ev.citation_strength >= 0.6
+            ? 'cited'
+            : 'partial'
           : 'not_cited',
         models,
         evidence_id: `obs-${ev.search_identifier ?? ev.source}-${String(i + 1).padStart(2, '0')}-${obsHash(ev.query)}`,
@@ -1237,7 +1480,8 @@ export default function ScanResultScreen({
   // ── Readiness vs observed-citation gap (the 77-vs-2 explainer).
   // Prefer structural_score (page-only, authority excluded) over technical_readiness_score
   // which may include authority/ecosystem families.
-  const structuralScore = result.structural_score ?? result.technical_readiness_score ?? result.visibility_score ?? 0;
+  const structuralScore =
+    result.structural_score ?? result.technical_readiness_score ?? result.visibility_score ?? 0;
   const observedCitation = ap ? Math.round(ap.citation_coverage_score) : null;
   const scoreGap = observedCitation !== null ? structuralScore - observedCitation : null;
 
@@ -1246,23 +1490,34 @@ export default function ScanResultScreen({
   // never the visibility score as a stand-in.
   const ahaTriggers = useMemo(() => {
     const triggers: Array<{
-      key: string; title: string; value: string; helper?: string;
-      atSecond?: string; tone?: 'default' | 'warning'; proofQuery?: string;
+      key: string;
+      title: string;
+      value: string;
+      helper?: string;
+      atSecond?: string;
+      tone?: 'default' | 'warning';
+      proofQuery?: string;
     }> = [];
 
-    const realCitationSignal = result.citation_rate ?? (ap ? Math.round(ap.citation_coverage_score) : null);
+    const realCitationSignal =
+      result.citation_rate ?? (ap ? Math.round(ap.citation_coverage_score) : null);
     if (realCitationSignal !== null && realCitationSignal <= 20) {
-      const proof = promptRows.find(
-        (r) => r.citation_presence === 'not_cited'
-          && (r.intent === 'buyer_intent' || r.intent === 'comparison' || r.intent === 'category_leader'),
-      ) ?? promptRows.find((r) => r.citation_presence === 'not_cited');
+      const proof =
+        promptRows.find(
+          (r) =>
+            r.citation_presence === 'not_cited' &&
+            (r.intent === 'buyer_intent' ||
+              r.intent === 'comparison' ||
+              r.intent === 'category_leader')
+        ) ?? promptRows.find((r) => r.citation_presence === 'not_cited');
       triggers.push({
         key: 'low_citation',
         title: 'You are missing from the answers that matter',
         value: `${realCitationSignal}/100 citation coverage`,
-        helper: result.citation_rate !== undefined
-          ? 'Measured across live AI-model citation tests for this domain.'
-          : `Observed across ${ap?.queries_tested ?? 0} live web searches: your brand appeared in ${ap?.mentions_found ?? 0} of them.`,
+        helper:
+          result.citation_rate !== undefined
+            ? 'Measured across live AI-model citation tests for this domain.'
+            : `Observed across ${ap?.queries_tested ?? 0} live web searches: your brand appeared in ${ap?.mentions_found ?? 0} of them.`,
         atSecond: 'Critical',
         tone: 'warning',
         proofQuery: proof?.query,
@@ -1284,7 +1539,8 @@ export default function ScanResultScreen({
         key: 'strong',
         title: 'Strong AI visibility foundation',
         value: `${result.visibility_score}/100`,
-        helper: 'Core structural signals are healthy. Remaining citation gaps are usually content depth or external authority.',
+        helper:
+          'Core structural signals are healthy. Remaining citation gaps are usually content depth or external authority.',
         proofQuery: proof?.query,
       });
     }
@@ -1304,17 +1560,21 @@ export default function ScanResultScreen({
   }, [result, ap, promptRows]);
 
   const handleProofCopy = (key: string, query: string) => {
-    navigator.clipboard.writeText(query).then(() => {
-      setProofCopiedKey(key);
-      toast.success('Query copied — paste it into ChatGPT or Perplexity to verify');
-      setTimeout(() => setProofCopiedKey((k) => (k === key ? null : k)), 2200);
-    }).catch(() => toast.error('Failed to copy'));
+    navigator.clipboard
+      .writeText(query)
+      .then(() => {
+        setProofCopiedKey(key);
+        toast.success('Query copied — paste it into ChatGPT or Perplexity to verify');
+        setTimeout(() => setProofCopiedKey((k) => (k === key ? null : k)), 2200);
+      })
+      .catch(() => toast.error('Failed to copy'));
   };
 
   const toggleRec = (idx: number) => {
     setExpandedRecs((prev) => {
       const next = new Set(prev);
-      if (next.has(idx)) next.delete(idx); else next.add(idx);
+      if (next.has(idx)) next.delete(idx);
+      else next.add(idx);
       return next;
     });
   };
@@ -1322,7 +1582,7 @@ export default function ScanResultScreen({
   const sortedRecs = useMemo(() => {
     const order: Record<string, number> = { high: 0, medium: 1, low: 2 };
     return [...(result.recommendations ?? [])].sort(
-      (a, b) => (order[a.priority] ?? 3) - (order[b.priority] ?? 3),
+      (a, b) => (order[a.priority] ?? 3) - (order[b.priority] ?? 3)
     );
   }, [result.recommendations]);
 
@@ -1339,7 +1599,6 @@ export default function ScanResultScreen({
 
   return (
     <div className="min-h-screen bg-[#0f1118] pb-28">
-
       {/* Share Dialog */}
       <AnimatePresence>
         {shareDialogOpen && (
@@ -1357,36 +1616,44 @@ export default function ScanResultScreen({
               exit={{ scale: 0.96, opacity: 0 }}
               transition={{ duration: 0.15 }}
               className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#141720] shadow-2xl"
-              onClick={e => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between px-6 pt-5 pb-3 border-b border-white/8">
                 <div className="flex items-center gap-2">
                   <Share2 className="h-4 w-4 text-[#c8a96e]" />
                   <span className="text-sm font-semibold text-white/90">Share audit report</span>
                 </div>
-                <button type="button" onClick={() => setShareDialogOpen(false)} className="text-white/30 hover:text-white/70 transition-colors">
+                <button
+                  type="button"
+                  onClick={() => setShareDialogOpen(false)}
+                  className="text-white/30 hover:text-white/70 transition-colors"
+                >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               <div className="px-6 py-4 space-y-4">
                 <div>
-                  <label className="block text-[11px] uppercase tracking-widest text-white/30 mb-2 font-mono">Message</label>
+                  <label className="block text-[11px] uppercase tracking-widest text-white/30 mb-2 font-mono">
+                    Message
+                  </label>
                   <textarea
                     className="w-full rounded-xl border border-white/10 bg-white/[0.04] text-white/80 text-sm px-4 py-3 font-mono resize-none focus:outline-none focus:border-[#c8a96e]/40 transition-colors"
                     rows={5}
                     value={shareDialogMsg}
-                    onChange={e => setShareDialogMsg(e.target.value)}
+                    onChange={(e) => setShareDialogMsg(e.target.value)}
                     placeholder="Customize your message..."
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] uppercase tracking-widest text-white/30 mb-2 font-mono">Link</label>
+                  <label className="block text-[11px] uppercase tracking-widest text-white/30 mb-2 font-mono">
+                    Link
+                  </label>
                   <input
                     type="text"
                     className="w-full rounded-xl border border-white/10 bg-white/[0.04] text-[#c8a96e]/80 text-xs px-4 py-2.5 font-mono focus:outline-none focus:border-[#c8a96e]/40 transition-colors"
                     value={shareDialogUrl}
-                    onChange={e => setShareDialogUrl(e.target.value)}
+                    onChange={(e) => setShareDialogUrl(e.target.value)}
                   />
                 </div>
               </div>
@@ -1416,7 +1683,9 @@ export default function ScanResultScreen({
       <div className="sticky top-0 z-50 border-b border-[#c8a96e]/20 bg-[#0f1118]/97 backdrop-blur-2xl">
         <div className="max-w-screen-2xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <span className="text-[10px] uppercase tracking-[3px] text-[#c8a96e]/60 font-mono hidden sm:block">ACI TERMINAL</span>
+            <span className="text-[10px] uppercase tracking-[3px] text-[#c8a96e]/60 font-mono hidden sm:block">
+              ACI TERMINAL
+            </span>
             <span className="text-[#c8a96e]/25 hidden sm:block">·</span>
             <a
               href={result.url}
@@ -1450,8 +1719,12 @@ export default function ScanResultScreen({
                 </a>
               ))}
             </div>
-            <div className={`flex items-center gap-1.5 ${isLive ? 'text-emerald-400' : 'text-white/40'}`}>
-              <div className={`w-2 h-2 rounded-full ${isLive ? 'bg-emerald-400 animate-pulse' : 'bg-white/30'}`} />
+            <div
+              className={`flex items-center gap-1.5 ${isLive ? 'text-emerald-400' : 'text-white/40'}`}
+            >
+              <div
+                className={`w-2 h-2 rounded-full ${isLive ? 'bg-emerald-400 animate-pulse' : 'bg-white/30'}`}
+              />
               {isLive ? 'LIVE SCAN' : 'CACHED'}
             </div>
             <span className="font-mono text-white/40">{ts}</span>
@@ -1461,939 +1734,1246 @@ export default function ScanResultScreen({
         {/* Tab bar — horizontally scrollable on mobile */}
         <div className="border-t border-white/[0.05] overflow-x-auto scrollbar-none">
           <div className="flex min-w-max px-4 sm:px-6 max-w-screen-2xl mx-auto">
-          {TABS.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => {
-                setActiveTab(tab.id);
-                if (tab.id === 'evidence') {
-                  void emitGrowthBrainEvent({ eventType: 'finding_viewed', source: 'evidence_tab', dedupeSessionKey: `evidence_tab_${result.request_id ?? result.timeline_scan_id ?? result.url}` });
-                }
-              }}
-              className={`relative px-4 sm:px-6 py-3.5 text-[10px] font-bold tracking-[2px] whitespace-nowrap transition-colors ${
-                activeTab === tab.id
-                  ? 'text-[#c8a96e]'
-                  : 'text-white/30 hover:text-white/60'
-              }`}
-            >
-              {tab.label}
-              {activeTab === tab.id && (
-                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#c8a96e]" />
-              )}
-            </button>
-          ))}
+            {TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  if (tab.id === 'evidence') {
+                    void emitGrowthBrainEvent({
+                      eventType: 'finding_viewed',
+                      source: 'evidence_tab',
+                      dedupeSessionKey: `evidence_tab_${result.request_id ?? result.timeline_scan_id ?? result.url}`,
+                    });
+                  }
+                }}
+                className={`relative px-4 sm:px-6 py-3.5 text-[10px] font-bold tracking-[2px] whitespace-nowrap transition-colors ${
+                  activeTab === tab.id ? 'text-[#c8a96e]' : 'text-white/30 hover:text-white/60'
+                }`}
+              >
+                {tab.label}
+                {activeTab === tab.id && (
+                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#c8a96e]" />
+                )}
+              </button>
+            ))}
           </div>
         </div>
       </div>
 
       <div className="max-w-screen-2xl mx-auto px-6 pt-8">
         <AnimatePresence mode="wait">
-
-        {/* ─── EXECUTIVE SUMMARY ─────────────────────────────────────────────── */}
-        {activeTab === 'summary' && (
-        <motion.div key="summary" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-8 pb-4">
-        {/* Hero Score — Bloomberg-terminal editorial layout */}
-        <motion.div
-          className="relative rounded-3xl border border-white/10 overflow-hidden"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          style={{
-            background: 'linear-gradient(135deg, #0d0f13 0%, #0a0c0f 55%, rgba(0,212,180,0.025) 100%)',
-          }}
-        >
-          {/* Terminal grid overlay */}
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              backgroundImage:
-                'linear-gradient(rgba(255,255,255,0.016) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.016) 1px, transparent 1px)',
-              backgroundSize: '60px 60px',
-            }}
-          />
-
-          <div className="relative grid grid-cols-1 lg:grid-cols-[5fr_7fr]">
-            {/* Left: Score panel */}
-            <div className="flex flex-col gap-4 p-8 lg:p-10 lg:border-r border-white/8">
-              <div className="flex items-center gap-2">
-                <span className="text-[9px] uppercase tracking-widest text-white/25 font-mono">
-                  {t('scanResults.citationReadiness', 'Extraction Risk Index')}
-                </span>
-                <ProvenanceBadge
-                  source={result.score_composition?.blend_applied ? 'measured' : 'structural'}
-                  compact
+          {/* ─── EXECUTIVE SUMMARY ─────────────────────────────────────────────── */}
+          {activeTab === 'summary' && (
+            <motion.div
+              key="summary"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="space-y-8 pb-4"
+            >
+              {/* Hero Score — Bloomberg-terminal editorial layout */}
+              <motion.div
+                className="relative rounded-3xl border border-white/10 overflow-hidden"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                style={{
+                  background:
+                    'linear-gradient(135deg, #0d0f13 0%, #0a0c0f 55%, rgba(0,212,180,0.025) 100%)',
+                }}
+              >
+                {/* Terminal grid overlay */}
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(rgba(255,255,255,0.016) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.016) 1px, transparent 1px)',
+                    backgroundSize: '60px 60px',
+                  }}
                 />
-              </div>
 
-              <div className="flex items-end gap-3">
-                <p
-                  className="font-black tracking-tighter leading-none text-white"
-                  style={{ fontSize: 'clamp(56px, 8vw, 88px)', fontVariantNumeric: 'tabular-nums' }}
-                >
-                  {score}
-                </p>
-                <div className="pb-2">
-                  <p className="text-[11px] text-white/20 font-mono">/ 100</p>
-                </div>
-              </div>
-
-              <p className="text-lg font-semibold text-white/75">{band.label}</p>
-
-              {scoreGap !== null && scoreGap >= 20 && (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-amber-500/20 bg-amber-500/8 w-fit">
-                  <TrendingUp className="h-3 w-3 text-amber-400 shrink-0" />
-                  <span className="text-[11px] text-amber-300/90 font-medium">
-                    {scoreGap}-pt gap vs observed coverage
-                  </span>
-                </div>
-              )}
-
-              <div className="flex flex-wrap items-center gap-3 text-[10px] text-white/25 font-mono border-t border-white/6 pt-4 mt-auto">
-                <span className={`flex items-center gap-1.5 ${isLive ? 'text-emerald-400/80' : ''}`}>
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${isLive ? 'bg-emerald-400 animate-pulse' : 'bg-white/20'}`}
-                  />
-                  {isLive ? t('scanResults.liveScore', 'LIVE SCAN') : t('scanResults.cached', 'CACHED')}
-                </span>
-                <span className="text-white/15">·</span>
-                <span>{ts}</span>
-                {auditId && (
-                  <>
-                    <span className="text-white/15">·</span>
-                    <span>#{auditId.slice(0, 8)}</span>
-                    <span className="text-white/15">·</span>
-                    <a
-                      href={`/app/graph/${auditId}`}
-                      className="inline-flex items-center gap-1 text-violet-400/70 hover:text-violet-300 font-mono"
-                      title="Evidence Graph — LangGraph pipeline trace"
-                    >
-                      <Activity className="h-2.5 w-2.5" />
-                      evidence graph
-                    </a>
-                    <span className="text-white/15">·</span>
-                    <a
-                      href={`/app/interpretation-ledger/${auditId}`}
-                      className="inline-flex items-center gap-1 text-[#22ff6e]/60 hover:text-[#22ff6e] font-mono"
-                      title="Interpretation Ledger — 8-family failure profile"
-                    >
-                      <Layers className="h-2.5 w-2.5" />
-                      interpretation ledger
-                    </a>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {/* Right: Platform intelligence + gate */}
-            <div className="flex flex-col gap-5 p-8 lg:p-10">
-              {Object.keys(engines).length > 0 ? (
-                <div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <Terminal className="h-3 w-3 text-white/25" />
-                    <p className="text-[10px] uppercase tracking-widest text-white/30 font-mono">
-                      {engineBasis.source === 'measured'
-                        ? 'LIVE PROBE RESULT · PER MODEL'
-                        : 'READINESS ESTIMATE · NOT MEASURED'}
-                    </p>
-                    <ProvenanceBadge source={engineBasis.source} compact />
-                  </div>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                    {Object.entries(engines).map(([key, val]) => (
-                      <EngineChip key={key} name={ENGINE_LABELS[key] ?? key} score={val} />
-                    ))}
-                  </div>
-                  {engineBasis.source === 'unmeasured' && (
-                    <p className="text-[11px] text-white/30 mt-3 leading-relaxed">
-                      Readiness estimates derived from your page signals — not live model probes.{' '}
-                      <a
-                        href="/pricing?tier=starter&confirm=1"
-                        className="font-semibold text-cyan-300/80 hover:text-cyan-200 transition-colors"
-                      >
-                        Upgrade to Starter
-                      </a>{' '}
-                      to trigger real citation measurement.
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <div className="flex items-start gap-3 rounded-2xl border border-white/8 bg-white/[0.02] p-5">
-                  <Cpu className="h-4 w-4 text-white/25 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-medium text-white/65">No platform data yet</p>
-                    <p className="text-xs text-white/35 mt-1">
-                      Run a full audit to generate per-model citation estimates.
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              <TierGate
-                requiredTier="alignment"
-                userTier={tier}
-                feature={t('tierGate.liveAiTesting', 'Live model probe — real citation measurement')}
-                description={t('tierGate.liveAiTestingDesc', 'Send real queries to Perplexity, ChatGPT, Gemini, and Claude. Check whether your brand appears in their actual responses — not inferred from your page, measured from the model output.')}
-                price="$49/mo"
-              />
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Evidence provenance + relevance decay panel */}
-        {result.evidence_metrics && (
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.05 }}
-            className="rounded-3xl border border-white/10 overflow-hidden"
-          >
-            <div className="px-4 sm:px-8 py-4 border-b border-white/6 bg-white/[0.01] flex items-center gap-3">
-              <ShieldCheck className="h-4 w-4 text-white/35 shrink-0" />
-              <div>
-                <p className="text-sm font-semibold text-white/85">Evidence Provenance &amp; Relevance Decay</p>
-                <p className="text-xs text-white/35 mt-0.5">
-                  Traceability quality of citation evidence — how defensible the data is, and how quickly it becomes stale.
-                </p>
-              </div>
-              {result.evidence_metrics.weaklyGrounded && (
-                <span className="ml-auto text-[10px] font-bold tracking-widest px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/20">
-                  WEAKLY GROUNDED
-                </span>
-              )}
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-white/6">
-              {([
-                {
-                  label: 'Provenance Score',
-                  value: `${Math.round(result.evidence_metrics.provenanceScore * 100)}`,
-                  unit: '/100',
-                  sub: 'Coverage · span · chain · diversity',
-                  warn: result.evidence_metrics.weaklyGrounded,
-                },
-                {
-                  label: 'Source Coverage',
-                  value: `${Math.round(result.evidence_metrics.sourceCoverage * 100)}%`,
-                  unit: '',
-                  sub: result.evidence_metrics.citationGapRisk ? 'Below 80% — citation gaps likely' : 'Claims with traceable source',
-                  warn: result.evidence_metrics.citationGapRisk,
-                },
-                {
-                  label: 'Relevance Score',
-                  value: `${Math.round(result.evidence_metrics.relevanceScore * 100)}`,
-                  unit: '/100',
-                  sub: `Decays at λ=${result.evidence_metrics.relevanceDecayRate.toFixed(4)}/day`,
-                  warn: result.evidence_metrics.relevanceScore < 0.5,
-                },
-                {
-                  label: 'Half-Life',
-                  value: `${result.evidence_metrics.halfLifeDays}`,
-                  unit: 'd',
-                  sub: result.evidence_metrics.refreshFrequently ? 'Under 30 days — refresh often' : 'Days to 50% relevance',
-                  warn: result.evidence_metrics.refreshFrequently,
-                },
-              ] as const).map((cell) => (
-                <div key={cell.label} className="px-6 py-5">
-                  <p className="text-[10px] uppercase tracking-widest text-white/30 font-mono mb-1">{cell.label}</p>
-                  <p className={`text-2xl font-bold font-mono ${cell.warn ? 'text-amber-400' : 'text-white/90'}`}>
-                    {cell.value}<span className="text-sm text-white/40">{cell.unit}</span>
-                  </p>
-                  <p className="text-[11px] text-white/35 mt-1 leading-snug">{cell.sub}</p>
-                </div>
-              ))}
-            </div>
-            {(result.evidence_metrics.hallucRisk || result.evidence_metrics.chainCompleteness < 0.5) && (
-              <div className="px-4 sm:px-8 py-3 border-t border-white/6 bg-amber-950/10 flex items-center gap-2">
-                <AlertTriangle className="h-3.5 w-3.5 text-amber-500/70 shrink-0" />
-                <p className="text-[11px] text-amber-400/70">
-                  {result.evidence_metrics.hallucRisk
-                    ? `Span precision ${Math.round(result.evidence_metrics.spanPrecision * 100)}% — extractions may be over-broad or hallucinated. `
-                    : ''}
-                  {result.evidence_metrics.chainCompleteness < 0.5
-                    ? `Chain completeness ${Math.round(result.evidence_metrics.chainCompleteness * 100)}% — missing DOM selectors on ${Math.round((1 - result.evidence_metrics.chainCompleteness) * 100)}% of evidence items.`
-                    : ''}
-                </p>
-              </div>
-            )}
-          </motion.div>
-        )}
-
-        {/* Readiness vs Observed gap — magazine 3-column layout */}
-        {observedCitation !== null && (
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.1 }}
-            className={`rounded-3xl border overflow-hidden ${
-              scoreGap !== null && scoreGap >= 25
-                ? 'border-amber-500/20'
-                : 'border-white/10'
-            }`}
-          >
-            {/* Header strip */}
-            <div className={`px-4 sm:px-8 py-4 border-b flex items-center gap-3 ${
-              scoreGap !== null && scoreGap >= 25
-                ? 'border-amber-500/15 bg-amber-950/15'
-                : 'border-white/6 bg-white/[0.01]'
-            }`}>
-              <Activity className="h-4 w-4 text-white/35 shrink-0" />
-              <div>
-                <p className="text-sm font-semibold text-white/85">{t('scanResults.gapExplainerTitle', 'Why two different numbers?')}</p>
-                <p className="text-xs text-white/35 mt-0.5">
-                  {t('scanResults.gapExplainerSub', 'Readiness is measured from your code. Coverage is measured from real searches. The gap is the diagnosis.')}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/6">
-              {/* Readiness score */}
-              <div className="p-6">
-                <div className="flex items-center gap-2 mb-3">
-                  <p className="text-[10px] uppercase tracking-widest text-white/35">
-                    {t('scanResults.siteReadiness', 'Site readiness')}
-                  </p>
-                  <ProvenanceBadge source="structural" compact />
-                </div>
-                <p className="text-5xl font-black font-mono text-white tracking-tighter">
-                  {structuralScore}
-                </p>
-                <p className="text-xs text-white/40 mt-2 leading-relaxed">
-                  {t('scanResults.siteReadinessSub', 'From your page\'s own code: schema, headings, meta tags, crawl rules.')}
-                </p>
-              </div>
-
-              {/* Observed citation coverage */}
-              <div className="p-6">
-                <div className="flex items-center gap-2 mb-3">
-                  <p className="text-[10px] uppercase tracking-widest text-white/35">
-                    {t('scanResults.citationCoverage', 'Citation coverage')}
-                  </p>
-                  <ProvenanceBadge source="observed" compact />
-                </div>
-                <p
-                  className={`text-5xl font-black font-mono tracking-tighter ${
-                    observedCitation <= 25 ? 'text-red-400' : 'text-white'
-                  }`}
-                >
-                  {observedCitation}
-                </p>
-                <p className="text-xs text-white/40 mt-2 leading-relaxed">
-                  {t('scanResults.citationCoverageSub', 'How often you appeared in {{count}} live searches during this audit.', { count: ap?.queries_tested ?? 0 })}
-                </p>
-              </div>
-
-              {/* Narrative */}
-              <div className="p-6 flex items-center">
-                {scoreGap !== null && scoreGap >= 25 ? (
-                  <div>
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-3xl font-black font-mono text-amber-400">
-                        +{scoreGap}
+                <div className="relative grid grid-cols-1 lg:grid-cols-[5fr_7fr]">
+                  {/* Left: Score panel */}
+                  <div className="flex flex-col gap-4 p-8 lg:p-10 lg:border-r border-white/8">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[9px] uppercase tracking-widest text-white/25 font-mono">
+                        {t('scanResults.citationReadiness', 'Extraction Risk Index')}
                       </span>
-                      <span className="text-[10px] uppercase tracking-widest text-amber-400/60">
-                        gap
-                      </span>
+                      <ProvenanceBadge
+                        source={result.score_composition?.blend_applied ? 'measured' : 'structural'}
+                        compact
+                      />
                     </div>
-                    <p className="text-sm text-white/65 leading-relaxed">
-                      {result.citation_gap?.summary ?? t('scanResults.scoreGapNarrative', 'Your page is structurally ready but not being cited. The gap is almost always authority — the number of credible external sources that cite you — not your code.')}
-                    </p>
-                  </div>
-                ) : (
-                  <p className="text-sm text-white/55 leading-relaxed">
-                    Readiness and observed presence are roughly aligned. Improvements to either
-                    side compound over time.
-                  </p>
-                )}
-              </div>
-            </div>
 
-            {/* Gap cause attribution — only when there are diagnosed causes and a real gap */}
-            {scoreGap !== null && scoreGap >= 15 && result.citation_gap?.causes && result.citation_gap.causes.length > 0 && (
-              <div className="border-t border-white/6 px-4 sm:px-8 py-5">
-                <p className="text-[10px] uppercase tracking-widest text-white/30 mb-3">Gap causes</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {result.citation_gap.causes.filter(c => c.code !== 'insufficient_data').map(cause => (
-                    <div key={cause.code} className="bg-white/[0.03] rounded-xl p-4 border border-white/[0.06]">
-                      <div className="flex items-start justify-between gap-2 mb-1.5">
-                        <p className="text-xs font-semibold text-white/80">{cause.label}</p>
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono shrink-0 ${
-                          cause.confidence >= 0.8 ? 'bg-red-900/40 text-red-300' :
-                          cause.confidence >= 0.6 ? 'bg-amber-900/40 text-amber-300' :
-                          'bg-white/10 text-white/40'
-                        }`}>
-                          {Math.round(cause.confidence * 100)}%
+                    <div className="flex items-end gap-3">
+                      <p
+                        className="font-black tracking-tighter leading-none text-white"
+                        style={{
+                          fontSize: 'clamp(56px, 8vw, 88px)',
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
+                        {score}
+                      </p>
+                      <div className="pb-2">
+                        <p className="text-[11px] text-white/20 font-mono">/ 100</p>
+                      </div>
+                    </div>
+
+                    <p className="text-lg font-semibold text-white/75">{band.label}</p>
+
+                    {scoreGap !== null && scoreGap >= 20 && (
+                      <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-amber-500/20 bg-amber-500/8 w-fit">
+                        <TrendingUp className="h-3 w-3 text-amber-400 shrink-0" />
+                        <span className="text-[11px] text-amber-300/90 font-medium">
+                          {scoreGap}-pt gap vs observed coverage
                         </span>
                       </div>
-                      <p className="text-[11px] text-white/40 leading-relaxed mb-2">{cause.description}</p>
-                      <p className="text-[11px] text-emerald-400/70 leading-relaxed">
-                        <span className="font-semibold text-emerald-400/90">Fix: </span>{cause.remediation}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </motion.div>
-        )}
+                    )}
 
-        {/* Impact Summary — "Why this matters" conversion hook */}
-        <ImpactSummary
-          score={score}
-          observedCitation={observedCitation}
-          recommendations={result.recommendations ?? []}
-          hardBlockers={result.hard_blockers}
-          apMentionsFound={ap?.mentions_found}
-          apQueriesTested={ap?.queries_tested}
-          topCompetitorDomain={ap?.gaps?.[0]?.dominant_sources?.[0]}
-        />
-
-        {/* Aha Triggers */}
-        {ahaTriggers.length > 0 && (
-          <motion.div
-            className="grid grid-cols-1 lg:grid-cols-2 gap-6"
-            variants={containerVariants}
-            initial="hidden"
-            animate="show"
-          >
-            {ahaTriggers.slice(0, ahaVisibleCount).map((card) => (
-              <motion.div
-                key={card.key}
-                variants={cardVariants}
-                className={`rounded-3xl border p-8 transition-all hover:-translate-y-1 group ${
-                  card.tone === 'warning'
-                    ? 'border-amber-500/30 bg-gradient-to-br from-amber-950/30 to-transparent'
-                    : 'border-white/10 bg-white/[0.015]'
-                }`}
-              >
-                <div className="flex justify-between items-start mb-6">
-                  <p className="text-sm font-semibold tracking-tight text-white/90">{card.title}</p>
-                  <span className="text-xs font-mono text-white/40">{card.atSecond}</span>
-                </div>
-                <p className="text-2xl leading-tight font-medium text-white mb-4">{card.value}</p>
-                {card.helper && (
-                  <p className="text-sm text-white/60 leading-relaxed">{card.helper}</p>
-                )}
-                {card.proofQuery && (
-                  <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
-                    <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1.5">
-                      Verify this yourself
-                    </p>
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-sm text-white/80 font-mono truncate">
-                        &ldquo;{card.proofQuery}&rdquo;
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => handleProofCopy(card.key, card.proofQuery!)}
-                        className="flex items-center gap-1.5 shrink-0 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] text-white/70 hover:bg-white/10 hover:text-white transition-colors"
-                        data-testid="proof-query-copy"
+                    <div className="flex flex-wrap items-center gap-3 text-[10px] text-white/25 font-mono border-t border-white/6 pt-4 mt-auto">
+                      <span
+                        className={`flex items-center gap-1.5 ${isLive ? 'text-emerald-400/80' : ''}`}
                       >
-                        {proofCopiedKey === card.key ? (
-                          <>
-                            <Check className="h-3.5 w-3.5 text-emerald-400" /> Copied
-                          </>
-                        ) : (
-                          <>
-                            <ClipboardPaste className="h-3.5 w-3.5" /> Copy &amp; test in ChatGPT
-                          </>
-                        )}
-                      </button>
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${isLive ? 'bg-emerald-400 animate-pulse' : 'bg-white/20'}`}
+                        />
+                        {isLive
+                          ? t('scanResults.liveScore', 'LIVE SCAN')
+                          : t('scanResults.cached', 'CACHED')}
+                      </span>
+                      <span className="text-white/15">·</span>
+                      <span>{ts}</span>
+                      {auditId && (
+                        <>
+                          <span className="text-white/15">·</span>
+                          <span>#{auditId.slice(0, 8)}</span>
+                          <span className="text-white/15">·</span>
+                          <a
+                            href={`/app/graph/${auditId}`}
+                            className="inline-flex items-center gap-1 text-violet-400/70 hover:text-violet-300 font-mono"
+                            title="Evidence Graph — LangGraph pipeline trace"
+                          >
+                            <Activity className="h-2.5 w-2.5" />
+                            evidence graph
+                          </a>
+                          <span className="text-white/15">·</span>
+                          <a
+                            href={`/app/interpretation-ledger/${auditId}`}
+                            className="inline-flex items-center gap-1 text-[#22ff6e]/60 hover:text-[#22ff6e] font-mono"
+                            title="Interpretation Ledger — 8-family failure profile"
+                          >
+                            <Layers className="h-2.5 w-2.5" />
+                            interpretation ledger
+                          </a>
+                        </>
+                      )}
                     </div>
                   </div>
-                )}
-              </motion.div>
-            ))}
-            {ahaVisibleCount < ahaTriggers.length && (
-              <button
-                type="button"
-                onClick={() => setAhaVisibleCount(ahaTriggers.length)}
-                className="rounded-3xl border border-dashed border-white/15 bg-white/[0.01] p-8 text-sm text-white/50 hover:text-white/80 hover:border-white/30 transition-all text-left"
-              >
-                Show {ahaTriggers.length - ahaVisibleCount} more insight
-                {ahaTriggers.length - ahaVisibleCount > 1 ? 's' : ''} →
-              </button>
-            )}
-          </motion.div>
-        )}
 
-        {/* Executive Summary */}
-        {(summaryText || (result.key_takeaways && result.key_takeaways.length > 0)) && (
-          <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
-            <SectionHead
-              icon={BookOpen}
-              title={t('scanResults.whatWeFound', 'What we found')}
-              sub={t('scanResults.whatWeFoundSub', 'Plain-language summary of what this audit discovered.')}
-            />
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-2 space-y-4">
-                {summaryText && (
-                  <p className="text-sm text-white/75 leading-relaxed">{summaryText}</p>
-                )}
-                {summaryFindings.length > 0 && (
-                  <div className="space-y-3 pt-2">
-                    {summaryFindings.map((f, i) => (
-                      <div key={i} className="rounded-xl border border-white/8 bg-white/[0.02] p-4">
-                        <p className="text-sm font-medium text-white/85">{f.title}</p>
-                        <p className="text-xs text-white/55 mt-1 leading-relaxed">{f.explanation}</p>
-                        {f.fix && (
-                          <p className="text-xs text-emerald-300/80 mt-2 leading-relaxed">
-                            <span className="uppercase tracking-wider text-[9px] text-emerald-400/60 mr-1.5">Fix</span>
-                            {f.fix}
+                  {/* Right: Platform intelligence + gate */}
+                  <div className="flex flex-col gap-5 p-8 lg:p-10">
+                    {Object.keys(engines).length > 0 ? (
+                      <div>
+                        <div className="flex items-center gap-2 mb-3">
+                          <Terminal className="h-3 w-3 text-white/25" />
+                          <p className="text-[10px] uppercase tracking-widest text-white/30 font-mono">
+                            {engineBasis.source === 'measured'
+                              ? 'LIVE PROBE RESULT · PER MODEL'
+                              : 'READINESS ESTIMATE · NOT MEASURED'}
+                          </p>
+                          <ProvenanceBadge source={engineBasis.source} compact />
+                        </div>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                          {Object.entries(engines).map(([key, val]) => (
+                            <EngineChip key={key} name={ENGINE_LABELS[key] ?? key} score={val} />
+                          ))}
+                        </div>
+                        {engineBasis.source === 'unmeasured' && (
+                          <p className="text-[11px] text-white/30 mt-3 leading-relaxed">
+                            Readiness estimates derived from your page signals — not live model
+                            probes.{' '}
+                            <a
+                              href="/pricing?tier=starter&confirm=1"
+                              className="font-semibold text-cyan-300/80 hover:text-cyan-200 transition-colors"
+                            >
+                              Upgrade to Starter
+                            </a>{' '}
+                            to trigger real citation measurement.
                           </p>
                         )}
                       </div>
+                    ) : (
+                      <div className="flex items-start gap-3 rounded-2xl border border-white/8 bg-white/[0.02] p-5">
+                        <Cpu className="h-4 w-4 text-white/25 shrink-0 mt-0.5" />
+                        <div>
+                          <p className="text-sm font-medium text-white/65">No platform data yet</p>
+                          <p className="text-xs text-white/35 mt-1">
+                            Run a full audit to generate per-model citation estimates.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    <TierGate
+                      requiredTier="alignment"
+                      userTier={tier}
+                      feature={t(
+                        'tierGate.liveAiTesting',
+                        'Live model probe — real citation measurement'
+                      )}
+                      description={t(
+                        'tierGate.liveAiTestingDesc',
+                        'Send real queries to Perplexity, ChatGPT, Gemini, and Claude. Check whether your brand appears in their actual responses — not inferred from your page, measured from the model output.'
+                      )}
+                      price="$49/mo"
+                    />
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Evidence provenance + relevance decay panel */}
+              {result.evidence_metrics && (
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.05 }}
+                  className="rounded-3xl border border-white/10 overflow-hidden"
+                >
+                  <div className="px-4 sm:px-8 py-4 border-b border-white/6 bg-white/[0.01] flex items-center gap-3">
+                    <ShieldCheck className="h-4 w-4 text-white/35 shrink-0" />
+                    <div>
+                      <p className="text-sm font-semibold text-white/85">
+                        Evidence Provenance &amp; Relevance Decay
+                      </p>
+                      <p className="text-xs text-white/35 mt-0.5">
+                        Traceability quality of citation evidence — how defensible the data is, and
+                        how quickly it becomes stale.
+                      </p>
+                    </div>
+                    {result.evidence_metrics.weaklyGrounded && (
+                      <span className="ml-auto text-[10px] font-bold tracking-widest px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/20">
+                        WEAKLY GROUNDED
+                      </span>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-white/6">
+                    {(
+                      [
+                        {
+                          label: 'Provenance Score',
+                          value: `${Math.round(result.evidence_metrics.provenanceScore * 100)}`,
+                          unit: '/100',
+                          sub: 'Coverage · span · chain · diversity',
+                          warn: result.evidence_metrics.weaklyGrounded,
+                        },
+                        {
+                          label: 'Source Coverage',
+                          value: `${Math.round(result.evidence_metrics.sourceCoverage * 100)}%`,
+                          unit: '',
+                          sub: result.evidence_metrics.citationGapRisk
+                            ? 'Below 80% — citation gaps likely'
+                            : 'Claims with traceable source',
+                          warn: result.evidence_metrics.citationGapRisk,
+                        },
+                        {
+                          label: 'Relevance Score',
+                          value: `${Math.round(result.evidence_metrics.relevanceScore * 100)}`,
+                          unit: '/100',
+                          sub: `Decays at λ=${result.evidence_metrics.relevanceDecayRate.toFixed(4)}/day`,
+                          warn: result.evidence_metrics.relevanceScore < 0.5,
+                        },
+                        {
+                          label: 'Half-Life',
+                          value: `${result.evidence_metrics.halfLifeDays}`,
+                          unit: 'd',
+                          sub: result.evidence_metrics.refreshFrequently
+                            ? 'Under 30 days — refresh often'
+                            : 'Days to 50% relevance',
+                          warn: result.evidence_metrics.refreshFrequently,
+                        },
+                      ] as const
+                    ).map((cell) => (
+                      <div key={cell.label} className="px-6 py-5">
+                        <p className="text-[10px] uppercase tracking-widest text-white/30 font-mono mb-1">
+                          {cell.label}
+                        </p>
+                        <p
+                          className={`text-2xl font-bold font-mono ${cell.warn ? 'text-amber-400' : 'text-white/90'}`}
+                        >
+                          {cell.value}
+                          <span className="text-sm text-white/40">{cell.unit}</span>
+                        </p>
+                        <p className="text-[11px] text-white/35 mt-1 leading-snug">{cell.sub}</p>
+                      </div>
                     ))}
                   </div>
-                )}
-                {summaryClosing && (
-                  <p className="text-sm text-white/55 leading-relaxed pt-1">{summaryClosing}</p>
-                )}
-              </div>
-              {result.key_takeaways && result.key_takeaways.length > 0 && (
-                <div className="border-l border-white/8 pl-6">
-                  <p className="text-[10px] uppercase tracking-widest text-white/40 mb-3">{t('scanResults.keyTakeaways', 'Key takeaways')}</p>
-                  <ul className="space-y-2.5">
-                    {result.key_takeaways.map((takeaway, i) => (
-                      <li key={i} className="flex items-start gap-2 text-sm text-white/70 leading-relaxed">
-                        <span className="text-white/30 mt-0.5 shrink-0">—</span>
-                        {takeaway}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                  {(result.evidence_metrics.hallucRisk ||
+                    result.evidence_metrics.chainCompleteness < 0.5) && (
+                    <div className="px-4 sm:px-8 py-3 border-t border-white/6 bg-amber-950/10 flex items-center gap-2">
+                      <AlertTriangle className="h-3.5 w-3.5 text-amber-500/70 shrink-0" />
+                      <p className="text-[11px] text-amber-400/70">
+                        {result.evidence_metrics.hallucRisk
+                          ? `Span precision ${Math.round(result.evidence_metrics.spanPrecision * 100)}% — extractions may be over-broad or hallucinated. `
+                          : ''}
+                        {result.evidence_metrics.chainCompleteness < 0.5
+                          ? `Chain completeness ${Math.round(result.evidence_metrics.chainCompleteness * 100)}% — missing DOM selectors on ${Math.round((1 - result.evidence_metrics.chainCompleteness) * 100)}% of evidence items.`
+                          : ''}
+                      </p>
+                    </div>
+                  )}
+                </motion.div>
               )}
-            </div>
-          </div>
-        )}
 
-        {/* Dimension grid */}
-        {result.category_grades && result.category_grades.length > 0 && (
-          <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
-            <SectionHead
-              icon={Shield}
-              title={t('scanResults.dimensionsTitle', 'Diagnostic family breakdown')}
-              sub={t('scanResults.dimensionsSub', 'Each diagnostic family is graded from observed page signals — deterministic, hash-locked, same entity same result.')}
-              badge={<ProvenanceBadge source="structural" />}
-            />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {result.category_grades.map((g, i) => (
-                <div key={i} className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 flex items-start gap-3">
-                  <GradeLetter grade={String(g.grade)} />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium text-white/80 leading-snug">{g.label}</p>
-                    <p className="text-lg font-mono font-bold text-white mt-0.5">{g.score}</p>
-                    {g.summary && (
-                      <p className="text-[11px] text-white/45 mt-1 leading-relaxed">{g.summary}</p>
+              {/* Readiness vs Observed gap — magazine 3-column layout */}
+              {observedCitation !== null && (
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, delay: 0.1 }}
+                  className={`rounded-3xl border overflow-hidden ${
+                    scoreGap !== null && scoreGap >= 25 ? 'border-amber-500/20' : 'border-white/10'
+                  }`}
+                >
+                  {/* Header strip */}
+                  <div
+                    className={`px-4 sm:px-8 py-4 border-b flex items-center gap-3 ${
+                      scoreGap !== null && scoreGap >= 25
+                        ? 'border-amber-500/15 bg-amber-950/15'
+                        : 'border-white/6 bg-white/[0.01]'
+                    }`}
+                  >
+                    <Activity className="h-4 w-4 text-white/35 shrink-0" />
+                    <div>
+                      <p className="text-sm font-semibold text-white/85">
+                        {t('scanResults.gapExplainerTitle', 'Why two different numbers?')}
+                      </p>
+                      <p className="text-xs text-white/35 mt-0.5">
+                        {t(
+                          'scanResults.gapExplainerSub',
+                          'Readiness is measured from your code. Coverage is measured from real searches. The gap is the diagnosis.'
+                        )}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/6">
+                    {/* Readiness score */}
+                    <div className="p-6">
+                      <div className="flex items-center gap-2 mb-3">
+                        <p className="text-[10px] uppercase tracking-widest text-white/35">
+                          {t('scanResults.siteReadiness', 'Site readiness')}
+                        </p>
+                        <ProvenanceBadge source="structural" compact />
+                      </div>
+                      <p className="text-5xl font-black font-mono text-white tracking-tighter">
+                        {structuralScore}
+                      </p>
+                      <p className="text-xs text-white/40 mt-2 leading-relaxed">
+                        {t(
+                          'scanResults.siteReadinessSub',
+                          "From your page's own code: schema, headings, meta tags, crawl rules."
+                        )}
+                      </p>
+                    </div>
+
+                    {/* Observed citation coverage */}
+                    <div className="p-6">
+                      <div className="flex items-center gap-2 mb-3">
+                        <p className="text-[10px] uppercase tracking-widest text-white/35">
+                          {t('scanResults.citationCoverage', 'Citation coverage')}
+                        </p>
+                        <ProvenanceBadge source="observed" compact />
+                      </div>
+                      <p
+                        className={`text-5xl font-black font-mono tracking-tighter ${
+                          observedCitation <= 25 ? 'text-red-400' : 'text-white'
+                        }`}
+                      >
+                        {observedCitation}
+                      </p>
+                      <p className="text-xs text-white/40 mt-2 leading-relaxed">
+                        {t(
+                          'scanResults.citationCoverageSub',
+                          'How often you appeared in {{count}} live searches during this audit.',
+                          { count: ap?.queries_tested ?? 0 }
+                        )}
+                      </p>
+                    </div>
+
+                    {/* Narrative */}
+                    <div className="p-6 flex items-center">
+                      {scoreGap !== null && scoreGap >= 25 ? (
+                        <div>
+                          <div className="flex items-center gap-2 mb-2">
+                            <span className="text-3xl font-black font-mono text-amber-400">
+                              +{scoreGap}
+                            </span>
+                            <span className="text-[10px] uppercase tracking-widest text-amber-400/60">
+                              gap
+                            </span>
+                          </div>
+                          <p className="text-sm text-white/65 leading-relaxed">
+                            {result.citation_gap?.summary ??
+                              t(
+                                'scanResults.scoreGapNarrative',
+                                'Your page is structurally ready but not being cited. The gap is almost always authority — the number of credible external sources that cite you — not your code.'
+                              )}
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="text-sm text-white/55 leading-relaxed">
+                          Readiness and observed presence are roughly aligned. Improvements to
+                          either side compound over time.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Gap cause attribution — only when there are diagnosed causes and a real gap */}
+                  {scoreGap !== null &&
+                    scoreGap >= 15 &&
+                    result.citation_gap?.causes &&
+                    result.citation_gap.causes.length > 0 && (
+                      <div className="border-t border-white/6 px-4 sm:px-8 py-5">
+                        <p className="text-[10px] uppercase tracking-widest text-white/30 mb-3">
+                          Gap causes
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {result.citation_gap.causes
+                            .filter((c) => c.code !== 'insufficient_data')
+                            .map((cause) => (
+                              <div
+                                key={cause.code}
+                                className="bg-white/[0.03] rounded-xl p-4 border border-white/[0.06]"
+                              >
+                                <div className="flex items-start justify-between gap-2 mb-1.5">
+                                  <p className="text-xs font-semibold text-white/80">
+                                    {cause.label}
+                                  </p>
+                                  <span
+                                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono shrink-0 ${
+                                      cause.confidence >= 0.8
+                                        ? 'bg-red-900/40 text-red-300'
+                                        : cause.confidence >= 0.6
+                                          ? 'bg-amber-900/40 text-amber-300'
+                                          : 'bg-white/10 text-white/40'
+                                    }`}
+                                  >
+                                    {Math.round(cause.confidence * 100)}%
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-white/40 leading-relaxed mb-2">
+                                  {cause.description}
+                                </p>
+                                <p className="text-[11px] text-emerald-400/70 leading-relaxed">
+                                  <span className="font-semibold text-emerald-400/90">Fix: </span>
+                                  {cause.remediation}
+                                </p>
+                              </div>
+                            ))}
+                        </div>
+                      </div>
+                    )}
+                </motion.div>
+              )}
+
+              {/* Impact Summary — "Why this matters" conversion hook */}
+              <ImpactSummary
+                score={score}
+                observedCitation={observedCitation}
+                recommendations={result.recommendations ?? []}
+                hardBlockers={result.hard_blockers}
+                apMentionsFound={ap?.mentions_found}
+                apQueriesTested={ap?.queries_tested}
+                topCompetitorDomain={ap?.gaps?.[0]?.dominant_sources?.[0]}
+              />
+
+              {/* Aha Triggers */}
+              {ahaTriggers.length > 0 && (
+                <motion.div
+                  className="grid grid-cols-1 lg:grid-cols-2 gap-6"
+                  variants={containerVariants}
+                  initial="hidden"
+                  animate="show"
+                >
+                  {ahaTriggers.slice(0, ahaVisibleCount).map((card) => (
+                    <motion.div
+                      key={card.key}
+                      variants={cardVariants}
+                      className={`rounded-3xl border p-8 transition-all hover:-translate-y-1 group ${
+                        card.tone === 'warning'
+                          ? 'border-amber-500/30 bg-gradient-to-br from-amber-950/30 to-transparent'
+                          : 'border-white/10 bg-white/[0.015]'
+                      }`}
+                    >
+                      <div className="flex justify-between items-start mb-6">
+                        <p className="text-sm font-semibold tracking-tight text-white/90">
+                          {card.title}
+                        </p>
+                        <span className="text-xs font-mono text-white/40">{card.atSecond}</span>
+                      </div>
+                      <p className="text-2xl leading-tight font-medium text-white mb-4">
+                        {card.value}
+                      </p>
+                      {card.helper && (
+                        <p className="text-sm text-white/60 leading-relaxed">{card.helper}</p>
+                      )}
+                      {card.proofQuery && (
+                        <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
+                          <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1.5">
+                            Verify this yourself
+                          </p>
+                          <div className="flex items-center justify-between gap-3">
+                            <p className="text-sm text-white/80 font-mono truncate">
+                              &ldquo;{card.proofQuery}&rdquo;
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => handleProofCopy(card.key, card.proofQuery!)}
+                              className="flex items-center gap-1.5 shrink-0 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] text-white/70 hover:bg-white/10 hover:text-white transition-colors"
+                              data-testid="proof-query-copy"
+                            >
+                              {proofCopiedKey === card.key ? (
+                                <>
+                                  <Check className="h-3.5 w-3.5 text-emerald-400" /> Copied
+                                </>
+                              ) : (
+                                <>
+                                  <ClipboardPaste className="h-3.5 w-3.5" /> Copy &amp; test in
+                                  ChatGPT
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </motion.div>
+                  ))}
+                  {ahaVisibleCount < ahaTriggers.length && (
+                    <button
+                      type="button"
+                      onClick={() => setAhaVisibleCount(ahaTriggers.length)}
+                      className="rounded-3xl border border-dashed border-white/15 bg-white/[0.01] p-8 text-sm text-white/50 hover:text-white/80 hover:border-white/30 transition-all text-left"
+                    >
+                      Show {ahaTriggers.length - ahaVisibleCount} more insight
+                      {ahaTriggers.length - ahaVisibleCount > 1 ? 's' : ''} →
+                    </button>
+                  )}
+                </motion.div>
+              )}
+
+              {/* Executive Summary */}
+              {(summaryText || (result.key_takeaways && result.key_takeaways.length > 0)) && (
+                <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
+                  <SectionHead
+                    icon={BookOpen}
+                    title={t('scanResults.whatWeFound', 'What we found')}
+                    sub={t(
+                      'scanResults.whatWeFoundSub',
+                      'Plain-language summary of what this audit discovered.'
+                    )}
+                  />
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div className="lg:col-span-2 space-y-4">
+                      {summaryText && (
+                        <p className="text-sm text-white/75 leading-relaxed">{summaryText}</p>
+                      )}
+                      {summaryFindings.length > 0 && (
+                        <div className="space-y-3 pt-2">
+                          {summaryFindings.map((f, i) => (
+                            <div
+                              key={i}
+                              className="rounded-xl border border-white/8 bg-white/[0.02] p-4"
+                            >
+                              <p className="text-sm font-medium text-white/85">{f.title}</p>
+                              <p className="text-xs text-white/55 mt-1 leading-relaxed">
+                                {f.explanation}
+                              </p>
+                              {f.fix && (
+                                <p className="text-xs text-emerald-300/80 mt-2 leading-relaxed">
+                                  <span className="uppercase tracking-wider text-[9px] text-emerald-400/60 mr-1.5">
+                                    Fix
+                                  </span>
+                                  {f.fix}
+                                </p>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {summaryClosing && (
+                        <p className="text-sm text-white/55 leading-relaxed pt-1">
+                          {summaryClosing}
+                        </p>
+                      )}
+                    </div>
+                    {result.key_takeaways && result.key_takeaways.length > 0 && (
+                      <div className="border-l border-white/8 pl-6">
+                        <p className="text-[10px] uppercase tracking-widest text-white/40 mb-3">
+                          {t('scanResults.keyTakeaways', 'Key takeaways')}
+                        </p>
+                        <ul className="space-y-2.5">
+                          {result.key_takeaways.map((takeaway, i) => (
+                            <li
+                              key={i}
+                              className="flex items-start gap-2 text-sm text-white/70 leading-relaxed"
+                            >
+                              <span className="text-white/30 mt-0.5 shrink-0">—</span>
+                              {takeaway}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     )}
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
+              )}
 
-        {/* Recommended next step — own-product conversion surface (verified claims only) */}
-        <RecommendedNextStep tier={tier} ap={ap} />
-
-        </motion.div>
-        )}
-
-        {/* ─── CITATION REALITY ──────────────────────────────────────────────── */}
-        {activeTab === 'citations' && (
-        <motion.div key="citations" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-8 pb-4">
-
-        {/* Web search presence (OBSERVED) */}
-        {ap && (
-          <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
-            <SectionHead
-              icon={Eye}
-              title={t('scanResults.webSearchPresence', 'Search Visibility Check')}
-              sub={t('scanResults.webSearchPresenceSub', 'We ran {{count}} real web searches and checked whether this brand appeared in the results. These are web search results — not AI model answers.', { count: ap.queries_tested })}
-              badge={<ProvenanceBadge source="observed" />}
-            />
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-              <StatTile label={t('scanResults.queriesTestd', 'Searches run')} value={ap.queries_tested} />
-              <StatTile
-                label={t('scanResults.mentionsFound', 'Brand appeared in')}
-                value={ap.mentions_found}
-                suffix={`of ${ap.queries_tested}`}
-                tone={ap.mentions_found === 0 ? 'bad' : ap.mentions_found >= ap.queries_tested / 2 ? 'good' : 'default'}
-              />
-              <StatTile
-                label={t('scanResults.citationCoverageScore', 'Audit completeness')}
-                value={Math.round(ap.citation_coverage_score)}
-                suffix="/100"
-                tone={ap.citation_coverage_score <= 25 ? 'bad' : ap.citation_coverage_score >= 60 ? 'good' : 'default'}
-              />
-              <StatTile
-                label={t('scanResults.shareOfVoice', 'Share of voice')}
-                value={Math.round(ap.synthesis_inclusion?.ai_share_of_voice ?? 0)}
-                suffix="%"
-              />
-            </div>
-            {ap.citation_coverage_score >= 80 && ap.mentions_found === 0 && (
-              <p className="text-[11px] text-white/40 leading-relaxed mb-4 px-1">
-                {t('scanResults.coverageVsVisibilityNote', 'Audit completeness is high — your page has enough structure to analyze. But the brand did not appear in the searches we ran, which means it has low search visibility for these queries.')}
-              </p>
-            )}
-
-            {/* Three-layer breakdown */}
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">Your site</p>
-                <p className="text-2xl font-bold" style={{ color: (ap?.web_presence_score ?? 0) > 50 ? '#22ff6e' : (ap?.web_presence_score ?? 0) > 0 ? '#ffb830' : '#ff5757' }}>
-                  {ap?.web_presence_score ?? '—'}
-                </p>
-                <p className="text-xs text-white/40 mt-1">Direct domain visibility in results</p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">Third-party mentions</p>
-                <p className="text-2xl font-bold" style={{ color: (ap?.third_party_score ?? 0) > 50 ? '#22ff6e' : (ap?.third_party_score ?? 0) > 0 ? '#ffb830' : '#ff5757' }}>
-                  {ap?.third_party_score ?? '—'}
-                </p>
-                <p className="text-xs text-white/40 mt-1">External sites referencing this brand</p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-                <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">AI citations</p>
-                {ap?.model_presence_score != null ? (
-                  <>
-                    <p className="text-2xl font-bold" style={{ color: ap.model_presence_score > 50 ? '#22ff6e' : ap.model_presence_score > 0 ? '#ffb830' : '#ff5757' }}>
-                      {ap.model_presence_score}
-                    </p>
-                    <p className="text-xs text-white/40 mt-1">Rate AI models cited this brand</p>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-2xl font-bold text-white/20">—</p>
-                    <p className="text-xs text-white/30 mt-1">Requires Alignment to measure</p>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {/* QTE: Audit Confidence Panel */}
-            {ap?.audit_confidence && (() => {
-              const ac = ap.audit_confidence;
-              const bandColor = ac.score >= 80 ? '#22ff6e' : ac.score >= 60 ? '#ffb830' : '#ff5757';
-              const totalQueries = ac.total_query_count ?? (ac.trusted_query_count + ac.rejected_query_count);
-              return (
-                <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <p className="text-[10px] uppercase tracking-widest text-white/40">Audit Confidence</p>
-                    <span className="text-sm font-bold" style={{ color: bandColor }}>{ac.score}/100</span>
-                  </div>
-                  <p className="text-xs text-white/60 mb-3 leading-relaxed">{ac.human_readable}</p>
-                  <div className="grid grid-cols-3 gap-2 mb-3">
-                    <div className="text-center">
-                      <p className="text-lg font-bold" style={{ color: ac.qqs_average >= 70 ? '#22ff6e' : ac.qqs_average >= 50 ? '#ffb830' : '#ff5757' }}>{ac.qqs_average}</p>
-                      <p className="text-[9px] text-white/30 uppercase tracking-wider mt-0.5">Query Quality</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-lg font-bold" style={{ color: ac.ccs >= 80 ? '#22ff6e' : ac.ccs >= 60 ? '#ffb830' : '#ff5757' }}>{ac.ccs}</p>
-                      <p className="text-[9px] text-white/30 uppercase tracking-wider mt-0.5">Coverage</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-lg font-bold" style={{ color: ac.sis_average >= 70 ? '#22ff6e' : ac.sis_average >= 40 ? '#ffb830' : '#ff5757' }}>{ac.sis_average}</p>
-                      <p className="text-[9px] text-white/30 uppercase tracking-wider mt-0.5">Signal Integrity</p>
-                    </div>
-                  </div>
-                  {ac.rejected_query_count > 0 && (
-                    <p className="text-[10px] text-white/30 mb-2">
-                      {ac.trusted_query_count} of {totalQueries} queries qualified — {ac.rejected_query_count} excluded as too broad
-                    </p>
-                  )}
-                  {ac.warnings.map((w, i) => (
-                    <div key={i} className="flex items-start gap-1.5 mt-1.5">
-                      <span className="text-amber-400 text-xs shrink-0">⚠</span>
-                      <p className="text-[10px] text-white/40 leading-relaxed">{w}</p>
-                    </div>
-                  ))}
-                </div>
-              );
-            })()}
-
-            {/* Debug flags: false zero / entity collision / model under-retrieval */}
-            {(ap?.false_zero || ap?.entity_collision || ap?.model_under_retrieval) && (
-              <div className="mt-3 space-y-2">
-                {ap?.false_zero && (
-                  <div className="flex items-start gap-2 rounded-lg border border-amber-400/20 bg-amber-400/[0.05] px-3 py-2.5">
-                    <span className="text-amber-400 shrink-0 text-sm">⚠</span>
-                    <div>
-                      <p className="text-xs font-semibold text-amber-300">False Zero Detected</p>
-                      <p className="text-xs text-amber-200/60 mt-0.5">Brand matches were found but scored 0 — classification or weighting issue, not true absence.</p>
-                    </div>
-                  </div>
-                )}
-                {ap?.model_under_retrieval && (
-                  <div className="flex items-start gap-2 rounded-lg border border-sky-400/20 bg-sky-400/[0.05] px-3 py-2.5">
-                    <span className="text-sky-400 shrink-0 text-sm">⚠</span>
-                    <div>
-                      <p className="text-xs font-semibold text-sky-300">Model Under-Retrieval</p>
-                      <p className="text-xs text-sky-200/60 mt-0.5">AI models returned no citations but your brand exists in web results — models are not yet indexing you.</p>
-                    </div>
-                  </div>
-                )}
-                {ap?.entity_collision && (
-                  <div className="flex items-start gap-2 rounded-lg border border-red-400/20 bg-red-400/[0.05] px-3 py-2.5">
-                    <span className="text-red-400 shrink-0 text-sm">⚠</span>
-                    <div>
-                      <p className="text-xs font-semibold text-red-300">Entity Collision</p>
-                      <p className="text-xs text-red-200/60 mt-0.5">Competitor results dominate search — your brand is being displaced. Disambiguation and entity clarity work needed.</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Queries debug panel with per-query trace */}
-            {ap?.queries_debug && ap.queries_debug.length > 0 && (
-              <details className="mt-4 rounded-lg border border-white/8 bg-white/[0.015]">
-                <summary className="px-4 py-2.5 text-xs font-semibold text-white/50 cursor-pointer hover:text-white/70 select-none">
-                  {ap.queries_tested === 0 ? 'No results — see which searches were run' : `See all ${ap.queries_debug.length} searches run in this audit`}
-                </summary>
-                <div className="px-4 pb-3 space-y-1.5">
-                  {ap.queries_debug.map((q, i) => {
-                    const trace = ap.debug_trace?.[i];
-                    const conf = trace?.topConfidence;
-                    const confColor = conf === 'exact' ? '#22ff6e' : conf === 'high' ? '#88ff99' : conf === 'partial' ? '#ffb830' : conf === 'false_positive' ? '#ff5757' : 'inherit';
-                    return (
-                      <div key={i} className="flex items-center gap-2 text-xs text-white/50">
-                        <span className="shrink-0 rounded px-1 py-0.5 text-[10px] font-mono bg-white/5 text-white/40">{q.intent}</span>
-                        <span className="font-mono truncate">{q.text}</span>
-                        {conf && <span className="shrink-0 text-[10px] font-semibold" style={{ color: confColor }}>{conf}</span>}
-                        {trace && <span className="shrink-0 text-[10px] text-white/25">{trace.matchedCount}/{trace.rawResultCount}</span>}
-                      </div>
-                    );
-                  })}
-                </div>
-              </details>
-            )}
-
-            {ap.gaps && ap.gaps.length > 0 && (() => {
-              // Deduplicate gaps by type — show one card per gap type, keep the first occurrence
-              const seenTypes = new Set<string>();
-              const deduped = ap.gaps.filter(g => {
-                if (seenTypes.has(g.type)) return false;
-                seenTypes.add(g.type);
-                return true;
-              });
-              const gapLabel = (type: string) =>
-                type === 'entity_clarity' ? 'Entity identity is incomplete'
-                : type === 'citation'     ? 'Missing from search results'
-                : type === 'authority'    ? 'Low third-party authority'
-                : 'Content gap detected';
-              return (
-                <div className="mt-2">
-                  <p className="text-[10px] uppercase tracking-widest text-white/40 mb-3">
-                    {t('scanResults.gapsFoundTitle', 'What to fix')}
-                  </p>
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                    {deduped.map((gap, i) => (
-                      <div key={i} className="rounded-2xl border border-red-500/15 bg-red-500/[0.03] p-4">
-                        <div className="flex items-center gap-2 mb-2">
-                          <AlertTriangle className="h-3.5 w-3.5 text-red-400/70 shrink-0" />
-                          <span className="text-[11px] font-semibold text-red-300/80">
-                            {gapLabel(gap.type)}
-                          </span>
-                        </div>
-                        <p className="text-sm text-white/75 leading-relaxed">{gap.description}</p>
-                        {gap.dominant_sources && gap.dominant_sources.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-2.5">
-                            <span className="text-[10px] text-white/30 mr-1">Currently winning:</span>
-                            {gap.dominant_sources.map((src) => (
-                              <span key={src} className="px-2 py-0.5 rounded-full border border-white/10 bg-white/[0.04] text-[10px] text-white/55">
-                                {src}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                        <p className="text-xs text-emerald-300/85 mt-3 leading-relaxed border-t border-white/6 pt-2.5">
-                          <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-500/60 mr-1.5">Fix this first:</span>
-                          {gap.action}
-                        </p>
-                        {gap.query && (
-                          <p className="text-[10px] font-mono text-white/25 mt-1.5">
-                            Found via: &ldquo;{gap.query}&rdquo;
+              {/* Dimension grid */}
+              {result.category_grades && result.category_grades.length > 0 && (
+                <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
+                  <SectionHead
+                    icon={Shield}
+                    title={t('scanResults.dimensionsTitle', 'Diagnostic family breakdown')}
+                    sub={t(
+                      'scanResults.dimensionsSub',
+                      'Each diagnostic family is graded from observed page signals — deterministic, hash-locked, same entity same result.'
+                    )}
+                    badge={<ProvenanceBadge source="structural" />}
+                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    {result.category_grades.map((g, i) => (
+                      <div
+                        key={i}
+                        className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 flex items-start gap-3"
+                      >
+                        <GradeLetter grade={String(g.grade)} />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-medium text-white/80 leading-snug">
+                            {g.label}
                           </p>
-                        )}
+                          <p className="text-lg font-mono font-bold text-white mt-0.5">{g.score}</p>
+                          {g.summary && (
+                            <p className="text-[11px] text-white/45 mt-1 leading-relaxed">
+                              {g.summary}
+                            </p>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
                 </div>
-              );
-            })()}
-          </div>
-        )}
+              )}
 
-        {/* Evidence Cards — cited and not-cited evidence from answer_presence */}
-        {ap && (ap.evidence.length > 0 || ap.gaps.length > 0) && (
-          <EvidenceCards
-            evidence={ap.evidence}
-            gaps={ap.gaps}
-            tier={tier}
-            userTier={tier}
-            platformBasis={result.ai_platform_basis}
-          />
-        )}
+              {/* Recommended next step — own-product conversion surface (verified claims only) */}
+              <RecommendedNextStep tier={tier} ap={ap} />
+            </motion.div>
+          )}
 
-        {/* Query Intelligence — evidence-first with live model testing gate */}
-        {promptRows.length > 0 && (
-          <div className="rounded-3xl border border-white/10 bg-[#0a0c0f] overflow-hidden">
-            {/* Section header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-4 sm:px-8 pt-7 pb-5 border-b border-white/6">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center justify-center w-8 h-8 rounded-lg border border-white/10 bg-white/[0.04]">
-                  <Terminal className="h-4 w-4 text-white/55" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-base font-semibold tracking-tight text-white">
-                      {t('scanResults.queryIntelligenceTitle', 'Queries tested in this audit')}
-                    </h2>
-                    <ProvenanceBadge source="observed" />
+          {/* ─── CITATION REALITY ──────────────────────────────────────────────── */}
+          {activeTab === 'citations' && (
+            <motion.div
+              key="citations"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="space-y-8 pb-4"
+            >
+              {/* Web search presence (OBSERVED) */}
+              {ap && (
+                <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
+                  <SectionHead
+                    icon={Eye}
+                    title={t('scanResults.webSearchPresence', 'Search Visibility Check')}
+                    sub={t(
+                      'scanResults.webSearchPresenceSub',
+                      'We ran {{count}} real web searches and checked whether this brand appeared in the results. These are web search results — not AI model answers.',
+                      { count: ap.queries_tested }
+                    )}
+                    badge={<ProvenanceBadge source="observed" />}
+                  />
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+                    <StatTile
+                      label={t('scanResults.queriesTestd', 'Searches run')}
+                      value={ap.queries_tested}
+                    />
+                    <StatTile
+                      label={t('scanResults.mentionsFound', 'Brand appeared in')}
+                      value={ap.mentions_found}
+                      suffix={`of ${ap.queries_tested}`}
+                      tone={
+                        ap.mentions_found === 0
+                          ? 'bad'
+                          : ap.mentions_found >= ap.queries_tested / 2
+                            ? 'good'
+                            : 'default'
+                      }
+                    />
+                    <StatTile
+                      label={t('scanResults.citationCoverageScore', 'Audit completeness')}
+                      value={Math.round(ap.citation_coverage_score)}
+                      suffix="/100"
+                      tone={
+                        ap.citation_coverage_score <= 25
+                          ? 'bad'
+                          : ap.citation_coverage_score >= 60
+                            ? 'good'
+                            : 'default'
+                      }
+                    />
+                    <StatTile
+                      label={t('scanResults.shareOfVoice', 'Share of voice')}
+                      value={Math.round(ap.synthesis_inclusion?.ai_share_of_voice ?? 0)}
+                      suffix="%"
+                    />
                   </div>
+                  {ap.citation_coverage_score >= 80 && ap.mentions_found === 0 && (
+                    <p className="text-[11px] text-white/40 leading-relaxed mb-4 px-1">
+                      {t(
+                        'scanResults.coverageVsVisibilityNote',
+                        'Audit completeness is high — your page has enough structure to analyze. But the brand did not appear in the searches we ran, which means it has low search visibility for these queries.'
+                      )}
+                    </p>
+                  )}
+
+                  {/* Three-layer breakdown */}
+                  <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+                      <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">
+                        Your site
+                      </p>
+                      <p
+                        className="text-2xl font-bold"
+                        style={{
+                          color:
+                            (ap?.web_presence_score ?? 0) > 50
+                              ? '#22ff6e'
+                              : (ap?.web_presence_score ?? 0) > 0
+                                ? '#ffb830'
+                                : '#ff5757',
+                        }}
+                      >
+                        {ap?.web_presence_score ?? '—'}
+                      </p>
+                      <p className="text-xs text-white/40 mt-1">
+                        Direct domain visibility in results
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+                      <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">
+                        Third-party mentions
+                      </p>
+                      <p
+                        className="text-2xl font-bold"
+                        style={{
+                          color:
+                            (ap?.third_party_score ?? 0) > 50
+                              ? '#22ff6e'
+                              : (ap?.third_party_score ?? 0) > 0
+                                ? '#ffb830'
+                                : '#ff5757',
+                        }}
+                      >
+                        {ap?.third_party_score ?? '—'}
+                      </p>
+                      <p className="text-xs text-white/40 mt-1">
+                        External sites referencing this brand
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+                      <p className="text-[10px] uppercase tracking-widest text-white/40 mb-1">
+                        AI citations
+                      </p>
+                      {ap?.model_presence_score != null ? (
+                        <>
+                          <p
+                            className="text-2xl font-bold"
+                            style={{
+                              color:
+                                ap.model_presence_score > 50
+                                  ? '#22ff6e'
+                                  : ap.model_presence_score > 0
+                                    ? '#ffb830'
+                                    : '#ff5757',
+                            }}
+                          >
+                            {ap.model_presence_score}
+                          </p>
+                          <p className="text-xs text-white/40 mt-1">
+                            Rate AI models cited this brand
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <p className="text-2xl font-bold text-white/20">—</p>
+                          <p className="text-xs text-white/30 mt-1">
+                            Requires Alignment to measure
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* QTE: Audit Confidence Panel */}
+                  {ap?.audit_confidence &&
+                    (() => {
+                      const ac = ap.audit_confidence;
+                      const bandColor =
+                        ac.score >= 80 ? '#22ff6e' : ac.score >= 60 ? '#ffb830' : '#ff5757';
+                      const totalQueries =
+                        ac.total_query_count ?? ac.trusted_query_count + ac.rejected_query_count;
+                      return (
+                        <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+                          <div className="flex items-center justify-between mb-3">
+                            <p className="text-[10px] uppercase tracking-widest text-white/40">
+                              Audit Confidence
+                            </p>
+                            <span className="text-sm font-bold" style={{ color: bandColor }}>
+                              {ac.score}/100
+                            </span>
+                          </div>
+                          <p className="text-xs text-white/60 mb-3 leading-relaxed">
+                            {ac.human_readable}
+                          </p>
+                          <div className="grid grid-cols-3 gap-2 mb-3">
+                            <div className="text-center">
+                              <p
+                                className="text-lg font-bold"
+                                style={{
+                                  color:
+                                    ac.qqs_average >= 70
+                                      ? '#22ff6e'
+                                      : ac.qqs_average >= 50
+                                        ? '#ffb830'
+                                        : '#ff5757',
+                                }}
+                              >
+                                {ac.qqs_average}
+                              </p>
+                              <p className="text-[9px] text-white/30 uppercase tracking-wider mt-0.5">
+                                Query Quality
+                              </p>
+                            </div>
+                            <div className="text-center">
+                              <p
+                                className="text-lg font-bold"
+                                style={{
+                                  color:
+                                    ac.ccs >= 80 ? '#22ff6e' : ac.ccs >= 60 ? '#ffb830' : '#ff5757',
+                                }}
+                              >
+                                {ac.ccs}
+                              </p>
+                              <p className="text-[9px] text-white/30 uppercase tracking-wider mt-0.5">
+                                Coverage
+                              </p>
+                            </div>
+                            <div className="text-center">
+                              <p
+                                className="text-lg font-bold"
+                                style={{
+                                  color:
+                                    ac.sis_average >= 70
+                                      ? '#22ff6e'
+                                      : ac.sis_average >= 40
+                                        ? '#ffb830'
+                                        : '#ff5757',
+                                }}
+                              >
+                                {ac.sis_average}
+                              </p>
+                              <p className="text-[9px] text-white/30 uppercase tracking-wider mt-0.5">
+                                Signal Integrity
+                              </p>
+                            </div>
+                          </div>
+                          {ac.rejected_query_count > 0 && (
+                            <p className="text-[10px] text-white/30 mb-2">
+                              {ac.trusted_query_count} of {totalQueries} queries qualified —{' '}
+                              {ac.rejected_query_count} excluded as too broad
+                            </p>
+                          )}
+                          {ac.warnings.map((w, i) => (
+                            <div key={i} className="flex items-start gap-1.5 mt-1.5">
+                              <span className="text-amber-400 text-xs shrink-0">⚠</span>
+                              <p className="text-[10px] text-white/40 leading-relaxed">{w}</p>
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })()}
+
+                  {/* Debug flags: false zero / entity collision / model under-retrieval */}
+                  {(ap?.false_zero || ap?.entity_collision || ap?.model_under_retrieval) && (
+                    <div className="mt-3 space-y-2">
+                      {ap?.false_zero && (
+                        <div className="flex items-start gap-2 rounded-lg border border-amber-400/20 bg-amber-400/[0.05] px-3 py-2.5">
+                          <span className="text-amber-400 shrink-0 text-sm">⚠</span>
+                          <div>
+                            <p className="text-xs font-semibold text-amber-300">
+                              False Zero Detected
+                            </p>
+                            <p className="text-xs text-amber-200/60 mt-0.5">
+                              Brand matches were found but scored 0 — classification or weighting
+                              issue, not true absence.
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                      {ap?.model_under_retrieval && (
+                        <div className="flex items-start gap-2 rounded-lg border border-sky-400/20 bg-sky-400/[0.05] px-3 py-2.5">
+                          <span className="text-sky-400 shrink-0 text-sm">⚠</span>
+                          <div>
+                            <p className="text-xs font-semibold text-sky-300">
+                              Model Under-Retrieval
+                            </p>
+                            <p className="text-xs text-sky-200/60 mt-0.5">
+                              AI models returned no citations but your brand exists in web results —
+                              models are not yet indexing you.
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                      {ap?.entity_collision && (
+                        <div className="flex items-start gap-2 rounded-lg border border-red-400/20 bg-red-400/[0.05] px-3 py-2.5">
+                          <span className="text-red-400 shrink-0 text-sm">⚠</span>
+                          <div>
+                            <p className="text-xs font-semibold text-red-300">Entity Collision</p>
+                            <p className="text-xs text-red-200/60 mt-0.5">
+                              Competitor results dominate search — your brand is being displaced.
+                              Disambiguation and entity clarity work needed.
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Queries debug panel with per-query trace */}
+                  {ap?.queries_debug && ap.queries_debug.length > 0 && (
+                    <details className="mt-4 rounded-lg border border-white/8 bg-white/[0.015]">
+                      <summary className="px-4 py-2.5 text-xs font-semibold text-white/50 cursor-pointer hover:text-white/70 select-none">
+                        {ap.queries_tested === 0
+                          ? 'No results — see which searches were run'
+                          : `See all ${ap.queries_debug.length} searches run in this audit`}
+                      </summary>
+                      <div className="px-4 pb-3 space-y-1.5">
+                        {ap.queries_debug.map((q, i) => {
+                          const trace = ap.debug_trace?.[i];
+                          const conf = trace?.topConfidence;
+                          const confColor =
+                            conf === 'exact'
+                              ? '#22ff6e'
+                              : conf === 'high'
+                                ? '#88ff99'
+                                : conf === 'partial'
+                                  ? '#ffb830'
+                                  : conf === 'false_positive'
+                                    ? '#ff5757'
+                                    : 'inherit';
+                          return (
+                            <div key={i} className="flex items-center gap-2 text-xs text-white/50">
+                              <span className="shrink-0 rounded px-1 py-0.5 text-[10px] font-mono bg-white/5 text-white/40">
+                                {q.intent}
+                              </span>
+                              <span className="font-mono truncate">{q.text}</span>
+                              {conf && (
+                                <span
+                                  className="shrink-0 text-[10px] font-semibold"
+                                  style={{ color: confColor }}
+                                >
+                                  {conf}
+                                </span>
+                              )}
+                              {trace && (
+                                <span className="shrink-0 text-[10px] text-white/25">
+                                  {trace.matchedCount}/{trace.rawResultCount}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </details>
+                  )}
+
+                  {ap.gaps &&
+                    ap.gaps.length > 0 &&
+                    (() => {
+                      // Deduplicate gaps by type — show one card per gap type, keep the first occurrence
+                      const seenTypes = new Set<string>();
+                      const deduped = ap.gaps.filter((g) => {
+                        if (seenTypes.has(g.type)) return false;
+                        seenTypes.add(g.type);
+                        return true;
+                      });
+                      const gapLabel = (type: string) =>
+                        type === 'entity_clarity'
+                          ? 'Entity identity is incomplete'
+                          : type === 'citation'
+                            ? 'Missing from search results'
+                            : type === 'authority'
+                              ? 'Low third-party authority'
+                              : 'Content gap detected';
+                      return (
+                        <div className="mt-2">
+                          <p className="text-[10px] uppercase tracking-widest text-white/40 mb-3">
+                            {t('scanResults.gapsFoundTitle', 'What to fix')}
+                          </p>
+                          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                            {deduped.map((gap, i) => (
+                              <div
+                                key={i}
+                                className="rounded-2xl border border-red-500/15 bg-red-500/[0.03] p-4"
+                              >
+                                <div className="flex items-center gap-2 mb-2">
+                                  <AlertTriangle className="h-3.5 w-3.5 text-red-400/70 shrink-0" />
+                                  <span className="text-[11px] font-semibold text-red-300/80">
+                                    {gapLabel(gap.type)}
+                                  </span>
+                                </div>
+                                <p className="text-sm text-white/75 leading-relaxed">
+                                  {gap.description}
+                                </p>
+                                {gap.dominant_sources && gap.dominant_sources.length > 0 && (
+                                  <div className="flex flex-wrap gap-1 mt-2.5">
+                                    <span className="text-[10px] text-white/30 mr-1">
+                                      Currently winning:
+                                    </span>
+                                    {gap.dominant_sources.map((src) => (
+                                      <span
+                                        key={src}
+                                        className="px-2 py-0.5 rounded-full border border-white/10 bg-white/[0.04] text-[10px] text-white/55"
+                                      >
+                                        {src}
+                                      </span>
+                                    ))}
+                                  </div>
+                                )}
+                                <p className="text-xs text-emerald-300/85 mt-3 leading-relaxed border-t border-white/6 pt-2.5">
+                                  <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-500/60 mr-1.5">
+                                    Fix this first:
+                                  </span>
+                                  {gap.action}
+                                </p>
+                                {gap.query && (
+                                  <p className="text-[10px] font-mono text-white/25 mt-1.5">
+                                    Found via: &ldquo;{gap.query}&rdquo;
+                                  </p>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })()}
+                </div>
+              )}
+
+              {/* Evidence Cards — cited and not-cited evidence from answer_presence */}
+              {ap && (ap.evidence.length > 0 || ap.gaps.length > 0) && (
+                <EvidenceCards
+                  evidence={ap.evidence}
+                  gaps={ap.gaps}
+                  tier={tier}
+                  userTier={tier}
+                  platformBasis={result.ai_platform_basis}
+                />
+              )}
+
+              {/* Query Intelligence — evidence-first with live model testing gate */}
+              {promptRows.length > 0 && (
+                <div className="rounded-3xl border border-white/10 bg-[#0a0c0f] overflow-hidden">
+                  {/* Section header */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-4 sm:px-8 pt-7 pb-5 border-b border-white/6">
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center justify-center w-8 h-8 rounded-lg border border-white/10 bg-white/[0.04]">
+                        <Terminal className="h-4 w-4 text-white/55" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h2 className="text-base font-semibold tracking-tight text-white">
+                            {t(
+                              'scanResults.queryIntelligenceTitle',
+                              'Queries tested in this audit'
+                            )}
+                          </h2>
+                          <ProvenanceBadge source="observed" />
+                        </div>
+                        <p className="text-xs text-white/35 mt-0.5">
+                          {t(
+                            'scanResults.queryIntelligenceSub',
+                            '{{count}} real searches run · expand any row to see what appeared',
+                            { count: promptRows.length }
+                          )}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Live model testing gate chip */}
+                    {!tierHasAccess(tier, 'alignment') && (
+                      <div className="flex items-center gap-3 px-3.5 py-2 rounded-xl border border-amber-500/20 bg-amber-500/[0.04]">
+                        <Cpu className="h-3.5 w-3.5 text-amber-400/70 shrink-0" />
+                        <div>
+                          <p className="text-[10px] text-amber-300/85 font-semibold leading-tight">
+                            {t('scanResults.liveModelTestingLocked', 'AI model testing · locked')}
+                          </p>
+                          <p className="text-[10px] text-amber-200/40 mt-0.5">
+                            {t(
+                              'scanResults.liveModelTestingLockedDesc',
+                              'Alignment plan · ChatGPT / Perplexity / Claude / Gemini'
+                            )}
+                          </p>
+                        </div>
+                        <a
+                          href="/pricing"
+                          className="shrink-0 text-[10px] font-bold text-amber-400 hover:text-amber-300 transition-colors ml-1"
+                        >
+                          Unlock →
+                        </a>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Evidence source banner */}
+                  <div className="flex items-start gap-3 px-4 sm:px-8 py-3.5 border-b border-white/6 bg-white/[0.008]">
+                    <Eye className="h-3.5 w-3.5 text-white/25 shrink-0 mt-px" />
+                    <p className="text-[11px] text-white/40 leading-relaxed">
+                      Each row below shows whether this brand appeared in a real web search. The GPT
+                      / Perplexity / Claude / Gemini columns show{' '}
+                      {tierHasAccess(tier, 'alignment') ? (
+                        'live citation rates from actual AI model probes run for this domain.'
+                      ) : (
+                        <>
+                          whether an AI model cited this brand — available on the{' '}
+                          <a
+                            href="/pricing"
+                            className="text-amber-400/70 hover:text-amber-300 font-medium underline underline-offset-2"
+                          >
+                            Alignment plan
+                          </a>
+                          . We never fill these with guesses.
+                        </>
+                      )}
+                    </p>
+                  </div>
+
+                  <div className="p-4 sm:p-8 pt-5">
+                    <PromptIntelligenceTable
+                      rows={promptRows}
+                      domain={getDomain(result.url ?? '')}
+                      userTier={tier}
+                    />
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          )}
+
+          {/* ─── EVIDENCE WALL ─────────────────────────────────────────────────── */}
+          {activeTab === 'evidence' && (
+            <motion.div
+              key="evidence"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="space-y-8 pb-4"
+            >
+              {/* Content Forensics */}
+              {result.content_forensics && (
+                <ContentForensicsPanel report={result.content_forensics} />
+              )}
+
+              {/* Score Decay & Forecast */}
+              {result.url && (
+                <div className="rounded-3xl border border-white/10 bg-white/[0.015] overflow-hidden">
+                  <div className="px-4 sm:px-8 pt-7 pb-5 border-b border-white/6">
+                    <div className="flex items-center gap-3 mb-1">
+                      <Activity className="h-4 w-4 text-white/40" />
+                      <h2 className="text-base font-semibold text-white">
+                        Score Decay &amp; Forecast
+                      </h2>
+                      <ProvenanceBadge source="observed" />
+                    </div>
+                    <p className="text-xs text-white/35">
+                      Extraction Risk Index trend from past diagnostics with 30-day linear forecast.
+                      Renders when ≥2 audit snapshots exist for this URL.
+                    </p>
+                  </div>
+                  <div className="p-6">
+                    <ScoreDecayChart url={result.url} />
+                  </div>
+                </div>
+              )}
+
+              {/* Historical Citation Trend */}
+              {result.url && <HistoricalTrend url={result.url} />}
+
+              {/* Model-by-Model Breakdown */}
+              <ModelBreakdown
+                platformScores={result.ai_platform_scores}
+                platformBasis={result.ai_platform_basis}
+                modelScores={result.ai_model_scores}
+                tier={tier}
+              />
+            </motion.div>
+          )}
+
+          {/* ─── REMEDIATION ROADMAP ───────────────────────────────────────────── */}
+          {activeTab === 'remediation' && (
+            <motion.div
+              key="remediation"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="space-y-8 pb-4"
+            >
+              <PhasedRoadmap
+                recommendations={result.recommendations ?? []}
+                tier={tier}
+                userTier={tier}
+              />
+
+              {result.geekflare && <TechnicalSEOPanel gf={result.geekflare} />}
+
+              {/* Referral CTA */}
+              <div className="rounded-3xl border border-white/8 bg-white/[0.01] px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div className="flex items-center justify-center w-9 h-9 rounded-xl border border-white/10 bg-white/[0.04] shrink-0">
+                  <Globe className="h-4 w-4 text-white/35" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-white/75">
+                    {t('referral.shareTitle', 'Share your audit · earn free months')}
+                  </p>
                   <p className="text-xs text-white/35 mt-0.5">
-                    {t('scanResults.queryIntelligenceSub', '{{count}} real searches run · expand any row to see what appeared', { count: promptRows.length })}
+                    {t(
+                      'referral.shareDesc',
+                      'When someone subscribes using your link, you get a month free. No minimum.'
+                    )}
                   </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="flex items-center gap-2 shrink-0 rounded-xl border border-white/12 bg-white/[0.04] hover:bg-white/[0.08] text-white/60 hover:text-white/90 px-4 py-2 text-xs font-semibold transition-colors"
+                >
+                  {shareCopied ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-400" />{' '}
+                      {t('referral.linkCopied', 'Link copied')}
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="h-3.5 w-3.5" /> {t('referral.copyLink', 'Copy audit link')}
+                    </>
+                  )}
+                </button>
               </div>
-
-              {/* Live model testing gate chip */}
-              {!tierHasAccess(tier, 'alignment') && (
-                <div className="flex items-center gap-3 px-3.5 py-2 rounded-xl border border-amber-500/20 bg-amber-500/[0.04]">
-                  <Cpu className="h-3.5 w-3.5 text-amber-400/70 shrink-0" />
-                  <div>
-                    <p className="text-[10px] text-amber-300/85 font-semibold leading-tight">
-                      {t('scanResults.liveModelTestingLocked', 'AI model testing · locked')}
-                    </p>
-                    <p className="text-[10px] text-amber-200/40 mt-0.5">
-                      {t('scanResults.liveModelTestingLockedDesc', 'Alignment plan · ChatGPT / Perplexity / Claude / Gemini')}
-                    </p>
-                  </div>
-                  <a
-                    href="/pricing"
-                    className="shrink-0 text-[10px] font-bold text-amber-400 hover:text-amber-300 transition-colors ml-1"
-                  >
-                    Unlock →
-                  </a>
-                </div>
-              )}
-            </div>
-
-            {/* Evidence source banner */}
-            <div className="flex items-start gap-3 px-4 sm:px-8 py-3.5 border-b border-white/6 bg-white/[0.008]">
-              <Eye className="h-3.5 w-3.5 text-white/25 shrink-0 mt-px" />
-              <p className="text-[11px] text-white/40 leading-relaxed">
-                Each row below shows whether this brand appeared in a real web search.{' '}
-                The GPT / Perplexity / Claude / Gemini columns show{' '}
-                {tierHasAccess(tier, 'alignment') ? (
-                  'live citation rates from actual AI model probes run for this domain.'
-                ) : (
-                  <>
-                    whether an AI model cited this brand — available on the{' '}
-                    <a href="/pricing" className="text-amber-400/70 hover:text-amber-300 font-medium underline underline-offset-2">
-                      Alignment plan
-                    </a>
-                    . We never fill these with guesses.
-                  </>
-                )}
-              </p>
-            </div>
-
-            <div className="p-4 sm:p-8 pt-5">
-              <PromptIntelligenceTable rows={promptRows} domain={getDomain(result.url ?? '')} userTier={tier} />
-            </div>
-          </div>
-        )}
-
-        </motion.div>
-        )}
-
-        {/* ─── EVIDENCE WALL ─────────────────────────────────────────────────── */}
-        {activeTab === 'evidence' && (
-        <motion.div key="evidence" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-8 pb-4">
-
-          {/* Content Forensics */}
-          {result.content_forensics && (
-            <ContentForensicsPanel report={result.content_forensics} />
+            </motion.div>
           )}
-
-          {/* Score Decay & Forecast */}
-          {result.url && (
-            <div className="rounded-3xl border border-white/10 bg-white/[0.015] overflow-hidden">
-              <div className="px-4 sm:px-8 pt-7 pb-5 border-b border-white/6">
-                <div className="flex items-center gap-3 mb-1">
-                  <Activity className="h-4 w-4 text-white/40" />
-                  <h2 className="text-base font-semibold text-white">Score Decay &amp; Forecast</h2>
-                  <ProvenanceBadge source="observed" />
-                </div>
-                <p className="text-xs text-white/35">
-                  Extraction Risk Index trend from past diagnostics with 30-day linear forecast.
-                  Renders when ≥2 audit snapshots exist for this URL.
-                </p>
-              </div>
-              <div className="p-6">
-                <ScoreDecayChart url={result.url} />
-              </div>
-            </div>
-          )}
-
-          {/* Historical Citation Trend */}
-          {result.url && <HistoricalTrend url={result.url} />}
-
-          {/* Model-by-Model Breakdown */}
-          <ModelBreakdown
-            platformScores={result.ai_platform_scores}
-            platformBasis={result.ai_platform_basis}
-            modelScores={result.ai_model_scores}
-            tier={tier}
-          />
-
-        </motion.div>
-        )}
-
-        {/* ─── REMEDIATION ROADMAP ───────────────────────────────────────────── */}
-        {activeTab === 'remediation' && (
-        <motion.div key="remediation" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-8 pb-4">
-
-          <PhasedRoadmap
-            recommendations={result.recommendations ?? []}
-            tier={tier}
-            userTier={tier}
-          />
-
-          {result.geekflare && (
-            <TechnicalSEOPanel gf={result.geekflare} />
-          )}
-
-          {/* Referral CTA */}
-          <div className="rounded-3xl border border-white/8 bg-white/[0.01] px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-            <div className="flex items-center justify-center w-9 h-9 rounded-xl border border-white/10 bg-white/[0.04] shrink-0">
-              <Globe className="h-4 w-4 text-white/35" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-white/75">
-                {t('referral.shareTitle', 'Share your audit · earn free months')}
-              </p>
-              <p className="text-xs text-white/35 mt-0.5">
-                {t('referral.shareDesc', 'When someone subscribes using your link, you get a month free. No minimum.')}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={handleShare}
-              className="flex items-center gap-2 shrink-0 rounded-xl border border-white/12 bg-white/[0.04] hover:bg-white/[0.08] text-white/60 hover:text-white/90 px-4 py-2 text-xs font-semibold transition-colors"
-            >
-              {shareCopied ? (
-                <><Check className="h-3.5 w-3.5 text-emerald-400" /> {t('referral.linkCopied', 'Link copied')}</>
-              ) : (
-                <><Share2 className="h-3.5 w-3.5" /> {t('referral.copyLink', 'Copy audit link')}</>
-              )}
-            </button>
-          </div>
-
-        </motion.div>
-        )}
-
         </AnimatePresence>
       </div>
 
@@ -2402,22 +2982,22 @@ export default function ScanResultScreen({
         <div className="max-w-screen-2xl mx-auto flex flex-col sm:flex-row gap-2 sm:gap-3 sm:justify-between sm:items-center">
           {/* Tab pills — scrollable row on mobile */}
           <div className="overflow-x-auto scrollbar-none">
-          <div className="flex gap-1 min-w-max">
-            {TABS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`shrink-0 px-2.5 sm:px-3 py-1.5 rounded-lg text-[8px] sm:text-[9px] font-bold tracking-widest transition-colors ${
-                  activeTab === tab.id
-                    ? 'bg-[#c8a96e]/15 text-[#c8a96e]'
-                    : 'text-white/25 hover:text-white/50'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+            <div className="flex gap-1 min-w-max">
+              {TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`shrink-0 px-2.5 sm:px-3 py-1.5 rounded-lg text-[8px] sm:text-[9px] font-bold tracking-widest transition-colors ${
+                    activeTab === tab.id
+                      ? 'bg-[#c8a96e]/15 text-[#c8a96e]'
+                      : 'text-white/25 hover:text-white/50'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="flex gap-2 sm:gap-3">
             <motion.button
@@ -2436,9 +3016,13 @@ export default function ScanResultScreen({
               className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] text-white/70 px-4 sm:px-5 py-2.5 text-sm font-semibold hover:bg-white/[0.08] transition-all"
             >
               {shareCopied ? (
-                <><Check className="h-4 w-4 text-emerald-400" /> {t('common.copied', 'Copied!')}</>
+                <>
+                  <Check className="h-4 w-4 text-emerald-400" /> {t('common.copied', 'Copied!')}
+                </>
               ) : (
-                <><Share2 className="h-4 w-4" /> {t('referral.copyLink', 'Share')}</>
+                <>
+                  <Share2 className="h-4 w-4" /> {t('referral.copyLink', 'Share')}
+                </>
               )}
             </motion.button>
           </div>

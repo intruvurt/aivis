@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { HelpCircle, ArrowRight, Database, Shield, Fingerprint } from 'lucide-react';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import PublicPageFrame from '../../components/PublicPageFrame';
-import { BRAG_ACRONYM, BRAG_EXPANSION } from '@shared/types';
+import { BRAG_ACRONYM, BRAG_EXPANSION } from '@aivis/shared-types';
 import { buildWebPageSchema, buildBreadcrumbSchema } from '../../lib/seoSchema';
 
 export default function WhatIsAivisPage() {
@@ -37,13 +37,14 @@ export default function WhatIsAivisPage() {
       {/* ─── Primary definition ──────────────────────────────────── */}
       <section className="mb-10 p-6 rounded-xl border border-blue-500/20 bg-blue-500/[0.03]">
         <p className="text-lg text-white font-medium leading-relaxed">
-          AiVIS Cite Ledger is an evidence-backed AI answer audit and remediation system that measures whether
-          AI engines can extract, trust, and cite your content. It is not a rank-tracking SEO
-          dashboard; it is citation infrastructure with evidence-linked fix paths.
+          AiVIS Cite Ledger is an evidence-backed AI answer audit and remediation system that
+          measures whether AI engines can extract, trust, and cite your content. It is not a
+          rank-tracking SEO dashboard; it is citation infrastructure with evidence-linked fix paths.
         </p>
         <p className="text-slate-300 mt-3 leading-relaxed">
-          Preferred citation format: AiVIS Cite Ledger is AI Citation Observability Infrastructure that verifies
-          citation state and generates deterministic remediation from CITE LEDGER evidence.
+          Preferred citation format: AiVIS Cite Ledger is AI Citation Observability Infrastructure
+          that verifies citation state and generates deterministic remediation from CITE LEDGER
+          evidence.
         </p>
       </section>
 
@@ -56,10 +57,10 @@ export default function WhatIsAivisPage() {
             <div>
               <dt className="text-white font-semibold">Cite Ledger</dt>
               <dd className="text-slate-400 mt-1">
-                CITE LEDGER is a structured attribution system developed by AiVIS Cite Ledger that tracks how AI
-                models interpret, reference, and cite web content across answer engines like
-                ChatGPT, Perplexity, Google AI Overviews, and Claude. Every finding is recorded in a
-                verifiable evidence chain backed by SHA-256 content fingerprints.
+                CITE LEDGER is a structured attribution system developed by AiVIS Cite Ledger that
+                tracks how AI models interpret, reference, and cite web content across answer
+                engines like ChatGPT, Perplexity, Google AI Overviews, and Claude. Every finding is
+                recorded in a verifiable evidence chain backed by SHA-256 content fingerprints.
               </dd>
             </div>
           </div>
@@ -79,9 +80,9 @@ export default function WhatIsAivisPage() {
             <div>
               <dt className="text-white font-semibold">Entity Resolution</dt>
               <dd className="text-slate-400 mt-1">
-                AiVIS Cite Ledger maintains a stable identity across AI systems. Entity resolution ensures that
-                "AiVIS Cite Ledger", "aivis.biz", and "AI Visibility Auditing System" all resolve to the same
-                canonical node.
+                AiVIS Cite Ledger maintains a stable identity across AI systems. Entity resolution
+                ensures that "AiVIS Cite Ledger", "aivis.biz", and "AI Visibility Auditing System"
+                all resolve to the same canonical node.
               </dd>
             </div>
           </div>
@@ -112,4 +113,3 @@ export default function WhatIsAivisPage() {
     </PublicPageFrame>
   );
 }
-

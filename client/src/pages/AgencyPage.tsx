@@ -29,8 +29,8 @@ import {
 } from 'lucide-react';
 import { API_URL } from '../config';
 import { useAuthStore } from '../stores/authStore';
-import { meetsMinimumTier } from '@shared/types';
-import type { CanonicalTier } from '@shared/types';
+import { meetsMinimumTier } from '@aivis/shared-types';
+import type { CanonicalTier } from '@aivis/shared-types';
 
 const API = API_URL.replace(/\/+$/, '');
 

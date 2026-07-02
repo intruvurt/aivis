@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '@shared/types';
+import { TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '@aivis/shared-types';
 import { TIER_PAGES_CONFIG } from './sitemapExpansions';
 
 const TIER_SLUGS: CanonicalTier[] = ['observer', 'starter', 'alignment', 'signal', 'scorefix'];

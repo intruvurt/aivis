@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 import PublicPageFrame from '../components/PublicPageFrame';
-import { BRAG_ACRONYM, BRAG_EXPANSION, BRAG_TRAIL_LABEL } from '@shared/types';
+import { BRAG_ACRONYM, BRAG_EXPANSION, BRAG_TRAIL_LABEL } from '@aivis/shared-types';
 import {
   buildWebPageSchema,
   buildBreadcrumbSchema,
@@ -594,7 +594,8 @@ export default function MethodologyPage() {
 
   usePageMeta({
     title: copy.pageTitle,
-    description: 'See how AiVIS scores your site, ten families, real page evidence, no guesswork. Every finding links to something you can verify and fix.',
+    description:
+      'See how AiVIS scores your site, ten families, real page evidence, no guesswork. Every finding links to something you can verify and fix.',
     path: '/methodology',
     ogTitle: 'AiVIS Cite Ledger Methodology, CITE LEDGER & BRAG Evidence Protocol',
     ogDescription: `Complete scoring framework: CITE LEDGER pipeline, ${BRAG_PROTOCOL_LABEL}, ten weighted scoring families, triple-check consensus, and methodology FAQ.`,
@@ -1141,8 +1142,8 @@ export default function MethodologyPage() {
               <strong className="text-white">deterministic filter</strong>, not a generator. Its job
               is to say "no" to any scraped evidence that does not perfectly align with the
               structure required for a valid citation. By the time data reaches the user, it is not
-              just scraped information, it is a verified asset backed by the history of the
-              system's audits and fixes.
+              just scraped information, it is a verified asset backed by the history of the system's
+              audits and fixes.
             </p>
           </div>
         </section>

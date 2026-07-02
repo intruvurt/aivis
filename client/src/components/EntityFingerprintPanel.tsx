@@ -21,7 +21,7 @@ import {
   BookOpen,
   KeyRound,
 } from 'lucide-react';
-import type { EntityFingerprint, BlocklistEntry, CollisionCluster } from '@shared/types';
+import type { EntityFingerprint, BlocklistEntry, CollisionCluster } from '@aivis/shared-types';
 
 type KgKeyStatusResponse = {
   success: boolean;
@@ -785,8 +785,7 @@ export default function EntityFingerprintPanel() {
               </p>
               <p className="mt-1 text-xs text-white/70">
                 Stronger entity enrichment changes how Google AI Overviews, ChatGPT retrieval,
-                Perplexity, Gemini, Claude web grounding, and Bing Copilot interpret your
-                existence.
+                Perplexity, Gemini, Claude web grounding, and Bing Copilot interpret your existence.
               </p>
               <p className="mt-2 text-[11px] text-white/45">
                 The citation advantage comes from deterministic identity, repeated semantic
@@ -813,7 +812,8 @@ export default function EntityFingerprintPanel() {
               <p>LLM Retrieval + AI Search Inclusion</p>
             </div>
             <p className="mt-3 text-[11px] text-white/45">
-              This belongs in the AiVIS Cite Ledger ingestion and enrichment layer, not as a frontend gimmick.
+              This belongs in the AiVIS Cite Ledger ingestion and enrichment layer, not as a
+              frontend gimmick.
             </p>
           </div>
 
@@ -823,8 +823,9 @@ export default function EntityFingerprintPanel() {
                 Resolution stack
               </p>
               <p className="mt-1 text-xs text-white/70">
-                Example lookup flow for a raw entity like <span className="font-mono">AiVIS Cite Ledger</span>
-               , <span className="font-mono">SoftwareApplication</span>,
+                Example lookup flow for a raw entity like{' '}
+                <span className="font-mono">AiVIS Cite Ledger</span>,{' '}
+                <span className="font-mono">SoftwareApplication</span>,
                 <span className="font-mono"> https://aivis.biz</span>:
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -907,7 +908,7 @@ export default function EntityFingerprintPanel() {
               Machine-readable evidence example
             </p>
             <pre className="mt-2 overflow-x-auto rounded-lg border border-white/8 bg-[#05070b] p-3 text-[11px] leading-5 text-white/72">
-{`{
+              {`{
   "claim": "Page visibility improved 38%",
   "evidence": [
     "crawl snapshot",
@@ -920,8 +921,8 @@ export default function EntityFingerprintPanel() {
             </pre>
             <p className="mt-2 text-[11px] text-white/45">
               Retrieval systems trust verifiable structure. Evidence-linked publishing and repeated
-              co-occurrence across blogs, docs, APIs, changelogs, discussions, and datasets are
-              what build semantic reinforcement over time.
+              co-occurrence across blogs, docs, APIs, changelogs, discussions, and datasets are what
+              build semantic reinforcement over time.
             </p>
           </div>
         </div>
@@ -1026,8 +1027,8 @@ export default function EntityFingerprintPanel() {
                 <h4 className="text-sm font-medium text-amber-100">Important constraint</h4>
                 <p className="mt-1 text-xs leading-6 text-amber-50/80">
                   A Google Knowledge Graph API key improves entity lookup and collision detection.
-                  It does not directly edit, remove, or create a Google knowledge panel, and it
-                  does not guarantee citations by itself.
+                  It does not directly edit, remove, or create a Google knowledge panel, and it does
+                  not guarantee citations by itself.
                 </p>
               </div>
             </div>
@@ -1037,7 +1038,8 @@ export default function EntityFingerprintPanel() {
             <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
               <h4 className="text-sm font-medium text-white">1. Workspace key</h4>
               <div className="rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-xs text-white/70">
-                Status: {kgKeyConfigured ? `configured (${kgKeyHint || 'saved'})` : 'not configured'}
+                Status:{' '}
+                {kgKeyConfigured ? `configured (${kgKeyHint || 'saved'})` : 'not configured'}
               </div>
               <input
                 type="password"
@@ -1057,7 +1059,11 @@ export default function EntityFingerprintPanel() {
                   disabled={kgSaving || kgApiKeyInput.trim().length < 20}
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-cyan-500/20 border border-cyan-400/30 px-3 py-2 text-xs text-cyan-100 hover:bg-cyan-500/30 transition-colors disabled:opacity-50"
                 >
-                  {kgSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <KeyRound className="h-3.5 w-3.5" />}
+                  {kgSaving ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <KeyRound className="h-3.5 w-3.5" />
+                  )}
                   Save key
                 </button>
                 <button
@@ -1066,13 +1072,17 @@ export default function EntityFingerprintPanel() {
                   disabled={kgDeleting || !kgKeyConfigured}
                   className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.05] px-3 py-2 text-xs text-white/70 hover:text-white hover:bg-white/[0.08] transition-colors disabled:opacity-50"
                 >
-                  {kgDeleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                  {kgDeleting ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-3.5 w-3.5" />
+                  )}
                   Remove key
                 </button>
               </div>
               <p className="text-[11px] leading-5 text-white/45">
-                AiVIS Cite Ledger will use your saved workspace key when present. Operator environments may
-                also provide a server-side key for internal diagnostics.
+                AiVIS Cite Ledger will use your saved workspace key when present. Operator
+                environments may also provide a server-side key for internal diagnostics.
               </p>
             </div>
 
@@ -1099,8 +1109,8 @@ export default function EntityFingerprintPanel() {
                 </div>
               </div>
               <p className="text-[11px] leading-5 text-white/45">
-                The brief is built against your saved entity fingerprint so the lookup can be
-                judged against the domain you actually control.
+                The brief is built against your saved entity fingerprint so the lookup can be judged
+                against the domain you actually control.
               </p>
             </div>
           </section>
@@ -1137,7 +1147,11 @@ export default function EntityFingerprintPanel() {
                   disabled={kgBriefLoading}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-cyan-400/30 bg-cyan-500/15 px-3 py-2 text-xs font-medium text-cyan-100 hover:bg-cyan-500/25 transition-colors disabled:opacity-50"
                 >
-                  {kgBriefLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
+                  {kgBriefLoading ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Search className="h-3.5 w-3.5" />
+                  )}
                   Generate brief
                 </button>
               </div>
@@ -1211,19 +1225,27 @@ export default function EntityFingerprintPanel() {
                       <div className="text-white/90">{kgBrief.entity_match.name}</div>
                       <div>{kgBrief.entity_match.kg_id}</div>
                       <div>{kgBrief.entity_match.url || 'No official URL returned'}</div>
-                      <div>{kgBrief.entity_match.types.join(', ') || 'No schema types returned'}</div>
+                      <div>
+                        {kgBrief.entity_match.types.join(', ') || 'No schema types returned'}
+                      </div>
                     </div>
                   ) : (
-                    <div className="mt-2 text-xs text-amber-200/80">No direct Google KG entity resolved.</div>
+                    <div className="mt-2 text-xs text-amber-200/80">
+                      No direct Google KG entity resolved.
+                    </div>
                   )}
                 </div>
                 <div className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
                   <div className="text-xs font-medium text-white/85">Candidate pressure</div>
                   <div className="mt-2 text-xs text-white/65">
-                    {kgBrief.candidates.length} KG candidate{kgBrief.candidates.length === 1 ? '' : 's'} returned for this name.
+                    {kgBrief.candidates.length} KG candidate
+                    {kgBrief.candidates.length === 1 ? '' : 's'} returned for this name.
                   </div>
                   {kgBrief.candidates.slice(0, 3).map((candidate) => (
-                    <div key={candidate.kg_id} className="mt-2 rounded-md border border-white/10 bg-black/20 px-2 py-2 text-[11px] text-white/60">
+                    <div
+                      key={candidate.kg_id}
+                      className="mt-2 rounded-md border border-white/10 bg-black/20 px-2 py-2 text-[11px] text-white/60"
+                    >
                       <div className="text-white/85">{candidate.name}</div>
                       <div>{candidate.url || 'No URL'}</div>
                     </div>
@@ -1233,18 +1255,32 @@ export default function EntityFingerprintPanel() {
 
               <div className="grid gap-4 lg:grid-cols-2">
                 <div>
-                  <h5 className="text-xs font-medium uppercase tracking-wide text-white/55">Evidence actions</h5>
+                  <h5 className="text-xs font-medium uppercase tracking-wide text-white/55">
+                    Evidence actions
+                  </h5>
                   <div className="mt-2 space-y-2">
                     {kgBrief.plan.evidenceActions.map((item) => (
-                      <div key={item} className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/70">{item}</div>
+                      <div
+                        key={item}
+                        className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/70"
+                      >
+                        {item}
+                      </div>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <h5 className="text-xs font-medium uppercase tracking-wide text-white/55">Off-site actions</h5>
+                  <h5 className="text-xs font-medium uppercase tracking-wide text-white/55">
+                    Off-site actions
+                  </h5>
                   <div className="mt-2 space-y-2">
                     {kgBrief.plan.offsiteActions.map((item) => (
-                      <div key={item} className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/70">{item}</div>
+                      <div
+                        key={item}
+                        className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/70"
+                      >
+                        {item}
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -1252,20 +1288,38 @@ export default function EntityFingerprintPanel() {
 
               <div className="grid gap-4 lg:grid-cols-2">
                 <div>
-                  <h5 className="text-xs font-medium uppercase tracking-wide text-white/55">Submission notes</h5>
+                  <h5 className="text-xs font-medium uppercase tracking-wide text-white/55">
+                    Submission notes
+                  </h5>
                   <div className="mt-2 space-y-2">
                     {kgBrief.plan.submissionNotes.map((item) => (
-                      <div key={item} className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/70">{item}</div>
+                      <div
+                        key={item}
+                        className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/70"
+                      >
+                        {item}
+                      </div>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <h5 className="text-xs font-medium uppercase tracking-wide text-white/55">Risk flags</h5>
+                  <h5 className="text-xs font-medium uppercase tracking-wide text-white/55">
+                    Risk flags
+                  </h5>
                   <div className="mt-2 space-y-2">
-                    {kgBrief.plan.riskFlags.length > 0 ? kgBrief.plan.riskFlags.map((item) => (
-                      <div key={item} className="rounded-lg border border-amber-400/20 bg-amber-500/10 px-3 py-2 text-xs text-amber-100/85">{item}</div>
-                    )) : (
-                      <div className="rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-100/85">No immediate KG conflict flags were returned for this brief.</div>
+                    {kgBrief.plan.riskFlags.length > 0 ? (
+                      kgBrief.plan.riskFlags.map((item) => (
+                        <div
+                          key={item}
+                          className="rounded-lg border border-amber-400/20 bg-amber-500/10 px-3 py-2 text-xs text-amber-100/85"
+                        >
+                          {item}
+                        </div>
+                      ))
+                    ) : (
+                      <div className="rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-100/85">
+                        No immediate KG conflict flags were returned for this brief.
+                      </div>
                     )}
                   </div>
                 </div>
@@ -1403,7 +1457,7 @@ export default function EntityFingerprintPanel() {
                       )}
                       {entry.reason && (
                         <span className="text-[10px] text-white/25 truncate hidden sm:block">
-                         , {entry.reason}
+                          , {entry.reason}
                         </span>
                       )}
                     </div>
@@ -1424,4 +1478,3 @@ export default function EntityFingerprintPanel() {
     </div>
   );
 }
-

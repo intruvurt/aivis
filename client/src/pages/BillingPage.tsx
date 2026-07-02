@@ -20,7 +20,11 @@ import { API_URL } from '../config';
 import { useAuthStore } from '../stores/authStore';
 import { usePageMeta } from '../hooks/usePageMeta';
 import useFeatureStatus from '../hooks/useFeatureStatus';
-import { CANONICAL_TIER_PRICING, type CanonicalTier, type TierBillingModel } from '@shared/types';
+import {
+  CANONICAL_TIER_PRICING,
+  type CanonicalTier,
+  type TierBillingModel,
+} from '@aivis/shared-types';
 
 interface ScanPack {
   key: string;
@@ -275,18 +279,15 @@ export default function BillingPage() {
       setError(null);
 
       try {
-        const res = await fetchWithFallback(
-          ['/api/payment/subscription'],
-          {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-              ...authHeaders,
-            },
-            // Keep cookies for same-origin setups, harmless otherwise.
-            credentials: 'include',
-          }
-        );
+        const res = await fetchWithFallback(['/api/payment/subscription'], {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            ...authHeaders,
+          },
+          // Keep cookies for same-origin setups, harmless otherwise.
+          credentials: 'include',
+        });
 
         if (!res) {
           throw new Error('Failed to fetch subscription (network)');
@@ -462,18 +463,15 @@ export default function BillingPage() {
     setError(null);
 
     try {
-      const res = await fetchWithFallback(
-        ['/api/payment/scan-pack/checkout'],
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...authHeaders,
-          },
-          credentials: 'include',
-          body: JSON.stringify({ packKey }),
-        }
-      );
+      const res = await fetchWithFallback(['/api/payment/scan-pack/checkout'], {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...authHeaders,
+        },
+        credentials: 'include',
+        body: JSON.stringify({ packKey }),
+      });
 
       if (!res) {
         throw new Error('Failed to create audit credit checkout session (network)');
@@ -1461,11 +1459,11 @@ export default function BillingPage() {
 
           <div className="mt-4 rounded-xl border border-white/8 bg-white/[0.02] p-3">
             <p className="text-[11px] text-white/55 leading-relaxed">
-              <strong className="text-white/70">Bottom line:</strong> To match what AiVIS Cite Ledger Signal
-              offers at $149/mo, you'd need multiple subscriptions totaling $300–$500+/mo - and you
-              still wouldn't get MCP protocol access, reverse-engineering tools, brand mention
-              tracking, niche discovery, or automated PR generation. Most platforms don't even offer
-              multi-model validation or citation testing.
+              <strong className="text-white/70">Bottom line:</strong> To match what AiVIS Cite
+              Ledger Signal offers at $149/mo, you'd need multiple subscriptions totaling
+              $300–$500+/mo - and you still wouldn't get MCP protocol access, reverse-engineering
+              tools, brand mention tracking, niche discovery, or automated PR generation. Most
+              platforms don't even offer multi-model validation or citation testing.
             </p>
           </div>
 
@@ -1501,8 +1499,8 @@ export default function BillingPage() {
             Secure Payment Connection
           </h2>
           <p className="text-xs text-white/50 mb-3">
-            Your billing is handled entirely through Stripe - AiVIS Cite Ledger never sees or stores your
-            card details.
+            Your billing is handled entirely through Stripe - AiVIS Cite Ledger never sees or stores
+            your card details.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1527,7 +1525,9 @@ export default function BillingPage() {
             <div className="flex items-start gap-2.5 rounded-xl border border-white/8 bg-white/[0.02] p-3">
               <ShieldCheck className="w-4 h-4 text-emerald-400/80 mt-0.5 flex-shrink-0" />
               <div>
-                <p className="text-xs font-medium text-white/80">No card storage on AiVIS Cite Ledger</p>
+                <p className="text-xs font-medium text-white/80">
+                  No card storage on AiVIS Cite Ledger
+                </p>
                 <p className="text-[10px] text-white/45">
                   Payment methods managed exclusively through Stripe portal
                 </p>
@@ -1548,4 +1548,3 @@ export default function BillingPage() {
     </AppPageFrame>
   );
 }
-

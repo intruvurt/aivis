@@ -27,8 +27,8 @@ import {
   getTierPositioning,
   getTierAudience,
   uiTierFromCanonical,
-} from '@shared/types';
-import type { CanonicalTier } from '@shared/types';
+} from '@aivis/shared-types';
+import type { CanonicalTier } from '@aivis/shared-types';
 import { getClientTierLimits } from '../lib/clientTierLimits';
 import LiveActivityPanel from '../components/LiveActivityPanel';
 import BrandCompletenessCard from '../components/BrandCompletenessCard';

@@ -6,10 +6,8 @@
  * in interpretationEngine.ts and stored in audit JSONB.
  */
 import { motion } from 'framer-motion';
-import {
-  Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer,
-} from 'recharts';
-import type { RadarAxisScore } from '@shared/types';
+import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer } from 'recharts';
+import type { RadarAxisScore } from '@aivis/shared-types';
 
 // Re-export for consumers that need the type
 export type { RadarAxisScore };
@@ -31,8 +29,8 @@ interface Props {
 }
 
 export function DiagnosticRadar({ axes }: Props) {
-  const radarData = axes.map(a => ({ subject: a.shortLabel, score: a.value }));
-  const criticalAxes = axes.filter(a => a.grade === 'F' || a.grade === 'D');
+  const radarData = axes.map((a) => ({ subject: a.shortLabel, score: a.value }));
+  const criticalAxes = axes.filter((a) => a.grade === 'F' || a.grade === 'D');
   const overallScore = axes.length
     ? Math.round(axes.reduce((s, a) => s + a.value, 0) / axes.length)
     : 0;
@@ -44,14 +42,25 @@ export function DiagnosticRadar({ axes }: Props) {
       <div className="flex items-start gap-6">
         <div className="relative w-32 h-32 flex-shrink-0">
           <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
-            <circle cx="60" cy="60" r="52" stroke="currentColor" strokeWidth="2" fill="transparent" className="text-white/8" />
+            <circle
+              cx="60"
+              cy="60"
+              r="52"
+              stroke="currentColor"
+              strokeWidth="2"
+              fill="transparent"
+              className="text-white/8"
+            />
             <motion.circle
-              cx="60" cy="60" r="52"
+              cx="60"
+              cy="60"
+              r="52"
               stroke={gradeColor(overallGrade)}
-              strokeWidth="6" fill="transparent"
+              strokeWidth="6"
+              fill="transparent"
               strokeDasharray="326.7"
               initial={{ strokeDashoffset: 326.7 }}
-              animate={{ strokeDashoffset: 326.7 - (326.7 * overallScore / 100) }}
+              animate={{ strokeDashoffset: 326.7 - (326.7 * overallScore) / 100 }}
               transition={{ duration: 1.4, ease: 'easeOut' }}
             />
           </svg>
@@ -76,7 +85,7 @@ export function DiagnosticRadar({ axes }: Props) {
           </p>
           {criticalAxes.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
-              {criticalAxes.map(a => (
+              {criticalAxes.map((a) => (
                 <span
                   key={a.key}
                   className="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-red-500/10 border border-red-500/25 text-red-300"
@@ -98,8 +107,18 @@ export function DiagnosticRadar({ axes }: Props) {
         <ResponsiveContainer width="100%" height="100%">
           <RadarChart data={radarData}>
             <PolarGrid stroke="rgba(255,255,255,0.06)" />
-            <PolarAngleAxis dataKey="subject" tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 9 }} />
-            <Radar name="Score" dataKey="score" stroke="#22ff6e" fill="#22ff6e" fillOpacity={0.12} strokeWidth={1.5} />
+            <PolarAngleAxis
+              dataKey="subject"
+              tick={{ fill: 'rgba(255,255,255,0.35)', fontSize: 9 }}
+            />
+            <Radar
+              name="Score"
+              dataKey="score"
+              stroke="#22ff6e"
+              fill="#22ff6e"
+              fillOpacity={0.12}
+              strokeWidth={1.5}
+            />
           </RadarChart>
         </ResponsiveContainer>
       </div>
@@ -127,7 +146,9 @@ export function DiagnosticRadar({ axes }: Props) {
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between mb-0.5">
                 <span className="text-[11px] text-white/70 truncate">{a.label}</span>
-                <span className="text-[10px] font-mono text-white/40 ml-2 flex-shrink-0">{a.value}</span>
+                <span className="text-[10px] font-mono text-white/40 ml-2 flex-shrink-0">
+                  {a.value}
+                </span>
               </div>
               <div className="h-1 bg-white/5 rounded-full overflow-hidden">
                 <motion.div

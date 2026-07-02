@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { ContentForensicsReport, ForensicRecord, ForensicVerdict } from '@shared/types';
+import type { ContentForensicsReport, ForensicRecord, ForensicVerdict } from '@aivis/shared-types';
 
 /**
  * ContentForensicsPanel — surfaces the deterministic deep-read of the page's
@@ -119,23 +119,27 @@ export default function ContentForensicsPanel({ report }: { report: ContentForen
           <p className="text-[10px] uppercase tracking-[0.18em] text-white/45 mb-1">
             Proof: Content Forensics
           </p>
-          <p className="text-sm font-semibold text-white/85">
-            Deep Read of the Actual Page Copy
-          </p>
+          <p className="text-sm font-semibold text-white/85">Deep Read of the Actual Page Copy</p>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           {report.summary.clear > 0 && (
-            <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${VERDICT_STYLES.clear.chip}`}>
+            <span
+              className={`text-[10px] font-bold px-2 py-0.5 rounded ${VERDICT_STYLES.clear.chip}`}
+            >
               {report.summary.clear} clear
             </span>
           )}
           {report.summary.caution > 0 && (
-            <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${VERDICT_STYLES.caution.chip}`}>
+            <span
+              className={`text-[10px] font-bold px-2 py-0.5 rounded ${VERDICT_STYLES.caution.chip}`}
+            >
               {report.summary.caution} caution
             </span>
           )}
           {report.summary.flag > 0 && (
-            <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${VERDICT_STYLES.flag.chip}`}>
+            <span
+              className={`text-[10px] font-bold px-2 py-0.5 rounded ${VERDICT_STYLES.flag.chip}`}
+            >
               {report.summary.flag} flagged
             </span>
           )}
@@ -143,8 +147,8 @@ export default function ContentForensicsPanel({ report }: { report: ContentForen
       </div>
 
       <p className="text-xs text-white/60 mb-3">
-        Six replayable reads of what this page actually says — depth, readability, whether the
-        copy delivers its own meta-description promise, repeated lines, term stuffing, and naming
+        Six replayable reads of what this page actually says — depth, readability, whether the copy
+        delivers its own meta-description promise, repeated lines, term stuffing, and naming
         consistency. Each record carries its thresholds, measurements, and the hash of the exact
         text analyzed, so any finding can be independently reproduced.
       </p>

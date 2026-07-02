@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Activity, ArrowRight, Eye, Loader2, Network, Plus, Trash2, Zap } from 'lucide-react';
 import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer } from 'recharts';
-import { meetsMinimumTier, type SimulationRunResult } from '@shared/types';
+import { meetsMinimumTier, type SimulationRunResult } from '@aivis/shared-types';
 
 import UpgradeWall from '../components/UpgradeWall';
 import ForgeGraphView from '../components/forge/ForgeGraphView';
@@ -503,4 +503,3 @@ export default function CrossPageVisibilityForgePage() {
     </div>
   );
 }
-

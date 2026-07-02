@@ -10,7 +10,7 @@
  *   - Anchor text for pillar: "AiVIS Cite Ledger AI visibility audit methodology"
  */
 
-import { PRICING, TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '@shared/types';
+import { PRICING, TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '@aivis/shared-types';
 
 export const BASE_URL = 'https://aivis.biz';
 export const LAST_MOD = '2026-04-28';

@@ -20,7 +20,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../stores/authStore';
 import { useWorkspaceStore } from '../stores/workspaceStore';
 import { useAnalysisStore } from '../stores/analysisStore';
-import { uiTierFromCanonical } from '@shared/types';
+import { uiTierFromCanonical } from '@aivis/shared-types';
 import { getClientTierLimits } from '../lib/clientTierLimits';
 import useNotifications from '../hooks/useNotifications';
 import { getDisplayAvatarUrl, getDisplayName, getIdentityInitials } from '../utils/userIdentity';

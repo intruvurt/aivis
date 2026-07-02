@@ -8,7 +8,7 @@ import React, { useEffect, useState } from 'react';
 import { API_URL } from '../config';
 import { buildBearerHeader } from '../utils/authToken';
 import { useAuthStore } from '../stores/authStore';
-import type { AnalysisResponse } from '@shared/types';
+import type { AnalysisResponse } from '@aivis/shared-types';
 
 interface AutoScoreFixWidgetProps {
   auditResult: Pick<AnalysisResponse, 'url' | 'visibility_score' | 'audit_id'>;
@@ -149,4 +149,3 @@ export const AutoScoreFixWidget: React.FC<AutoScoreFixWidgetProps> = ({ auditRes
 };
 
 export default AutoScoreFixWidget;
-

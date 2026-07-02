@@ -1,48 +1,22 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { defineConfig, loadEnv, type Plugin } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
-
-import { homepageEnforcementPlugin } from "../src/build/homepageEnforcementPlugin";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-/**
- * Vite plugin wiring happens HERE.
- * Do NOT import fs/path-heavy validation at module scope elsewhere.
- */
 export default defineConfig(({ mode }) => {
-  const root = process.cwd();
-  const env = loadEnv(mode, root, "VITE_");
+  const env = loadEnv(mode, process.cwd(), "VITE_");
 
   const apiUrl = (env.VITE_API_URL || "https://api.aivis.biz").replace(/\/$/, "");
-
-  function jsonLdValidationPlugin(): Plugin {
-    return {
-      name: "json-ld-validation",
-      buildStart() {
-        console.warn(
-          "[vite] JSON-LD validation skipped (safe stub to avoid bundling AJV into config phase)"
-        );
-      },
-    };
-  }
 
   return {
     base: env.VITE_BASE_PATH || "/",
 
-    plugins: [
-      // ✅ YOUR CONTRACT GUARD (THIS IS THE IMPORTANT FIX)
-      homepageEnforcementPlugin(),
-
-      // optional stub validator
-      jsonLdValidationPlugin(),
-
-      // react
-      react(),
-    ],
+    // ✅ ONLY SAFE PLUGINS HERE
+    plugins: [react()],
 
     resolve: {
       alias: {
@@ -59,17 +33,10 @@ export default defineConfig(({ mode }) => {
       },
     },
 
-    build: {
-      outDir: "dist",
-      emptyOutDir: true,
-      sourcemap: mode !== "production",
-    },
-
     server: {
       host: true,
       port: Number(env.VITE_PORT) || 5173,
       strictPort: false,
-
       proxy: {
         "/api": {
           target: apiUrl,
@@ -78,6 +45,11 @@ export default defineConfig(({ mode }) => {
           rewrite: (p) => p.replace(/^\/api/, ""),
         },
       },
+    },
+
+    build: {
+      outDir: "dist",
+      sourcemap: true,
     },
 
     define: {

@@ -1,25 +1,48 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
+import { homepageEnforcementPlugin } from "./src/build/homepageEnforcementPlugin";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+/**
+ * Vite plugin wiring happens HERE.
+ * Do NOT import fs/path-heavy validation at module scope elsewhere.
+ */
 export default defineConfig(({ mode }) => {
-  // In Render, this is already /opt/render/project/src/client when you run in the client folder.
-  // Keep it explicit anyway.
   const root = process.cwd();
   const env = loadEnv(mode, root, "VITE_");
 
   const apiUrl = (env.VITE_API_URL || "https://api.aivis.biz").replace(/\/$/, "");
 
+  function jsonLdValidationPlugin(): Plugin {
+    return {
+      name: "json-ld-validation",
+      buildStart() {
+        console.warn(
+          "[vite] JSON-LD validation skipped (safe stub to avoid bundling AJV into config phase)"
+        );
+      },
+    };
+  }
+
   return {
-    // IMPORTANT: if you serve at the domain root (https://aivis.biz), keep "/"
-    // If you serve under a subpath (https://domain.com/aivis/), set base: "/aivis/"
     base: env.VITE_BASE_PATH || "/",
 
-    plugins: [react()],
+    plugins: [
+      // ✅ YOUR CONTRACT GUARD (THIS IS THE IMPORTANT FIX)
+      homepageEnforcementPlugin(),
+
+      // optional stub validator
+      jsonLdValidationPlugin(),
+
+      // react
+      react(),
+    ],
 
     resolve: {
       alias: {
@@ -38,7 +61,8 @@ export default defineConfig(({ mode }) => {
 
     build: {
       outDir: "dist",
-      sourcemap: true, // helps you actually see production errors
+      emptyOutDir: true,
+      sourcemap: mode !== "production",
     },
 
     server: {
@@ -46,7 +70,6 @@ export default defineConfig(({ mode }) => {
       port: Number(env.VITE_PORT) || 5173,
       strictPort: false,
 
-      // DEV ONLY. This never exists in production.
       proxy: {
         "/api": {
           target: apiUrl,
@@ -57,7 +80,6 @@ export default defineConfig(({ mode }) => {
       },
     },
 
-    // Optional: makes it harder to "silently fail"
     define: {
       __APP_ENV__: JSON.stringify(mode),
     },

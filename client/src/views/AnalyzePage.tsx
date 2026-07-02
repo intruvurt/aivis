@@ -344,7 +344,7 @@ const AUDIT_EXPECTATIONS: AuditExpectation[] = [
   },
 ];
 
-const QUICK_EXAMPLES = ['linear.app', 'vercel.com', 'stripe.com', 'supabase.com'];
+const QUICK_EXAMPLES = ['notion.so', 'openai.com', 'stripe.com', 'hubspot.com'];
 
 const TOOL_LAUNCHERS: ToolLauncher[] = [
   {

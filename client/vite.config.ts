@@ -73,12 +73,10 @@ export default defineConfig(({ mode }) => ({
       "@hooks": path.resolve(__dirname, "./src/hooks"),
       "@utils": path.resolve(__dirname, "./src/utils"),
       "@stores": path.resolve(__dirname, "./src/stores"),
+      "@types": path.resolve(__dirname, "./shared/types"),
 
-      // ✅ FIXED: shared module root
+      // ✅ FIXED shared alias (this is the important one)
       "@shared": path.resolve(__dirname, "../shared"),
-
-      // ✅ OPTIONAL but recommended (if you want explicit types import)
-      "@shared/types": path.resolve(__dirname, "../shared/types"),
     },
   },
   preserveSymlinks: false,

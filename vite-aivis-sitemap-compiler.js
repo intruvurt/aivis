@@ -10,7 +10,7 @@ import path from "path";
  * @property {string} [outDir] - Output directory
  */
 
-/** @type {import('./types').RetrievalSpine} */
+/** @type {import('@aivis/shared-types').RetrievalSpine} */
 const RETRIEVAL_SPINE = {
   core: "AI search visibility, entity resolution and citation behavior in generative answer engines",
   concepts: [

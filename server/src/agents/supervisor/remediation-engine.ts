@@ -25,7 +25,7 @@ import type {
   RemediationStatus,
   SupervisorClaim,
   EvidenceValidationResult,
-} from './types.js';
+} from './types';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Bootstrap

@@ -10,7 +10,7 @@
  * - Every recommendation ties to observed gaps
  */
 
-import type { PageSpec, CompiledPage, EntityNode, EntityGap } from './types.js';
+import type { PageSpec, CompiledPage, EntityNode, EntityGap } from './types';
 
 interface DiagnosticPageContext {
     entityName: string;

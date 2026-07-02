@@ -1,4 +1,4 @@
-import type { CompiledPage, PageSpec } from './types.js';
+import type { CompiledPage, PageSpec } from './types';
 
 function trimSlash(path: string): string {
   return path.replace(/\/+$/, '') || '/';

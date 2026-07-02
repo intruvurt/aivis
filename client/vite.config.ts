@@ -62,7 +62,23 @@ export default defineConfig(({ mode }) => ({
     port: 4173,
     strictPort: true,
   },
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "./src"),
+      "@components": path.resolve(__dirname, "./src/components"),
+      "@context": path.resolve(__dirname, "./src/context"),
+      "@constants": path.resolve(__dirname, "./src/constants"),
+      "@views": path.resolve(__dirname, "./src/views"),
+      "@pages": path.resolve(__dirname, "./src/pages"),
+      "@hooks": path.resolve(__dirname, "./src/hooks"),
+      "@utils": path.resolve(__dirname, "./src/utils"),
+      "@stores": path.resolve(__dirname, "./src/stores"),
+      "@types": path.resolve(__dirname, "./src/types"),
 
+      // ✅ ADD THIS
+      "@shared": path.resolve(__dirname, "../shared/src"),
+    },
+  },
   preserveSymlinks: false,
 
   build: {

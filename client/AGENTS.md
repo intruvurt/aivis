@@ -425,9 +425,6 @@ Inside `client/.env`
 
 - `VITE_API_URL` - backend base URL
 - `VITE_SENTRY_DSN` - frontend error reporting
-- `VITE_SUPABASE_URL` - Supabase project URL (used by `client/src/utils/supabase.ts` SDK helper)
-- `VITE_SUPABASE_ANON_KEY` - Supabase anon/public key (preferred naming; legacy `VITE_SUPABASE_PUBLISHABLE_KEY` also accepted)
-
 ---
 
 ## Database model
@@ -483,6 +480,8 @@ Citation testing verifies brand presence across 3 free web search engines (no AP
 | DuckDuckGo HTML    | `ddg_web`     | cyan     |
 | Bing HTML          | `bing_web`    | blue     |
 | DDG Instant Answer | `ddg_instant` | emerald  |
+
+real model citation checks by tier - answerPresence
 
 All 3 results are rendered per query in `CitationTracker.tsx` via `WebSearchCard`.
 Summary stats include `web_search_found_rate`, `bing_found_rate`, `ddg_found_rate` and corresponding average positions.

@@ -15,7 +15,7 @@
  */
 
 import { StrategyAgent } from '../StrategyAgent.js';
-import type { AgentContext, AgentResult, AgentFinding, AgentRecommendation } from '@shared/types.js';
+import type { AgentContext, AgentResult, AgentFinding, AgentRecommendation } from '@aivis/shared-types';
 
 const PROMOTIONAL_PATTERNS = [
     /\b(world.class|industry.leading|cutting.edge|state.of.the.art|revolutionary|game.changing|award.winning|best.in.class|trusted by|loved by)\b/gi,

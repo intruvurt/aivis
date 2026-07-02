@@ -18,7 +18,7 @@ import type {
     AgentRecommendation,
     AgentFinding,
     AgentForecast,
-} from '@shared/types.js';
+} from '@aivis/shared-types';
 
 export abstract class StrategyAgent {
     /** Unique stable identifier used in API routes and dependency declarations */

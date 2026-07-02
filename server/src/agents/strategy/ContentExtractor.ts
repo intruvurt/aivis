@@ -17,7 +17,7 @@ import { createHash } from 'crypto';
 import type {
     ContentModel, PageModel, ExtractionModel, StructureModel,
     SchemaGraph, LinkGraph, MediaGraph, SignalGraph, EntitySnapshot,
-} from '@shared/types.js';
+} from '@aivis/shared-types';
 
 // ─── Text helpers ──────────────────────────────────────────────────────────────
 

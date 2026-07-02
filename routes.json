@@ -86,7 +86,7 @@
   {
     "path": "/entity-resolution-audit-for-*",
     "type": "blog",
-    "priority": 0.6,
+    "priority": 0.7,
     "changeFreq": "quarterly",
     "schema_note": "BlogPosting - dimension-specific analysis"
   },
@@ -114,14 +114,14 @@
   {
     "path": "/structured-data-audit-for-*",
     "type": "blog",
-    "priority": 0.6,
+    "priority": 0.8,
     "changeFreq": "quarterly",
     "schema_note": "BlogPosting - dimension-specific analysis"
   },
   {
     "path": "/distributed-signals-audit-for-*",
     "type": "blog",
-    "priority": 0.6,
+    "priority": 0.7,
     "changeFreq": "quarterly",
     "schema_note": "BlogPosting - dimension-specific analysis"
   },
@@ -135,7 +135,7 @@
   {
     "path": "/trust-vectors-audit-for-*",
     "type": "blog",
-    "priority": 0.6,
+    "priority": 0.8,
     "changeFreq": "quarterly",
     "schema_note": "BlogPosting - dimension-specific analysis"
   },

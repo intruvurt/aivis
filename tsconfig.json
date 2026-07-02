@@ -1,19 +1,22 @@
 {
   "compilerOptions": {
-    "forceConsistentCasingInFileNames": true,
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+
     "strict": true,
     "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+
     "baseUrl": ".",
     "paths": {
       "@aivis/shared-types": ["shared/types/index.ts"],
-      "@aivis/shared-types/*": ["shared/types/*"],
-
-      // Optional: keep this if you still use it in some places
-      "@shared/*": ["shared/*"]
+      "@aivis/shared-types/*": ["shared/types/*"]
     }
   },
 
-  // Use Project References (recommended for monorepos)
   "references": [{ "path": "./client" }, { "path": "./server" }],
 
   "include": []

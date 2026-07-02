@@ -1,4 +1,4 @@
-import type { CanonicalTier } from '@shared/types.js';
+import type { CanonicalTier } from '@aivis/shared-types';
 
 export const SYSTEM_CONFIG = {
     mode: process.env.NODE_ENV === 'production' ? 'production' : 'development',

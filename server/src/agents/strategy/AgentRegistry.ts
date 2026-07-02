@@ -8,8 +8,8 @@
  *   AgentRegistry.runSelected(['schema', 'answerability'], context);
  */
 
-import type { AgentContext, AgentResult, FullAnalysisResult, AgentRecommendation, AgentForecast, CanonicalTier } from '@shared/types.js';
-import { meetsMinimumTier, TIER_HIERARCHY } from '@shared/types.js';
+import type { AgentContext, AgentResult, FullAnalysisResult, AgentRecommendation, AgentForecast, CanonicalTier } from '@aivis/shared-types';
+import { meetsMinimumTier, TIER_HIERARCHY } from '@aivis/shared-types';
 import { StrategyAgent } from './StrategyAgent.js';
 
 const registry = new Map<string, StrategyAgent>();

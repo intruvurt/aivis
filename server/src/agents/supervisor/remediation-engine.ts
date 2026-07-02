@@ -25,7 +25,7 @@ import type {
   RemediationStatus,
   SupervisorClaim,
   EvidenceValidationResult,
-} from './types';
+} from '@aivis/shared-types';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Bootstrap

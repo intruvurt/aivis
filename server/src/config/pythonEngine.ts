@@ -7,16 +7,20 @@ export type PythonEngineConfig = {
 
 const DEFAULT_BASE_URL = 'http://127.0.0.1:3002';
 
-// Emit a single startup warning if we fall back to loopback in production.
-// On Railway, PYTHON_SERVICE_URL must point to the internal service hostname
-// (e.g. http://python.railway.internal:3002) — loopback will always fail.
-if (
-  !process.env.PYTHON_SERVICE_URL &&
-  (process.env.NODE_ENV === 'production' || process.env.RAILWAY_ENVIRONMENT)
-) {
+/**
+ * Returns true if running in production (including Railway).
+ */
+function isProduction(): boolean {
+  return process.env.NODE_ENV === 'production' || !!process.env.RAILWAY_ENVIRONMENT;
+}
+
+// Emit a startup warning if falling back to localhost in production environments.
+// On Railway, PYTHON_SERVICE_URL must be set to the internal service hostname.
+if (!process.env.PYTHON_SERVICE_URL && isProduction()) {
   console.warn(
-    '[PythonEngine] PYTHON_SERVICE_URL is not set. Falling back to 127.0.0.1:3002 — ' +
-    'this will fail on Railway. Set PYTHON_SERVICE_URL to the internal service URL ' +
+    '[PythonEngine] PYTHON_SERVICE_URL is not set. ' +
+    'Falling back to 127.0.0.1:3002 — this will fail on Railway. ' +
+    'Set PYTHON_SERVICE_URL to the internal service URL ' +
     '(e.g. http://python.railway.internal:3002). ' +
     'Graph ingestion and BRAG validation will degrade until this is corrected.',
   );
@@ -41,7 +45,9 @@ function tryParseUrl(value: string): URL | null {
 }
 
 export function getPythonEngineConfig(overrides?: Partial<PythonEngineConfig>): PythonEngineConfig {
-  const baseUrl = normalizeUrl(String(overrides?.baseUrl || process.env.PYTHON_SERVICE_URL || DEFAULT_BASE_URL));
+  const baseUrl = normalizeUrl(
+    String(overrides?.baseUrl || process.env.PYTHON_SERVICE_URL || DEFAULT_BASE_URL),
+  );
 
   return {
     baseUrl,
@@ -59,32 +65,35 @@ export function buildPythonEndpoint(pathname: string, config?: PythonEngineConfi
 
 /**
  * Build fallback candidates for Python service URL resolution.
- * This helps recover from mispointed values such as /api/python on the Node API host.
+ * Helps recover from common misconfigurations.
  */
 export function getPythonBaseUrlCandidates(overrides?: Partial<PythonEngineConfig>): string[] {
   const cfg = getPythonEngineConfig(overrides);
   const candidates: string[] = [];
 
+  // Primary configured URL
   pushCandidate(candidates, cfg.baseUrl);
 
+  // Try to recover from common misconfigurations (e.g. /api/python)
   const parsedBase = tryParseUrl(cfg.baseUrl);
   if (parsedBase) {
     const origin = parsedBase.origin;
     const path = parsedBase.pathname.replace(/\/+$/, '');
 
-    // If configured as .../api/python, also try same host root and /python.
     if (path.endsWith('/api/python')) {
       pushCandidate(candidates, origin);
       pushCandidate(candidates, `${origin}/python`);
     }
   }
 
-  // Optional explicit fallback URL (e.g., internal service hostname).
+  // Explicit fallback from environment (useful in production)
   pushCandidate(candidates, String(process.env.PYTHON_SERVICE_FALLBACK_URL || ''));
 
-  // Local sidecar/service fallbacks.
-  pushCandidate(candidates, 'http://127.0.0.1:3002');
-  pushCandidate(candidates, 'http://localhost:3002');
+  // Only add localhost fallbacks in development
+  if (!isProduction()) {
+    pushCandidate(candidates, 'http://127.0.0.1:3002');
+    pushCandidate(candidates, 'http://localhost:3002');
+  }
 
   return candidates;
 }

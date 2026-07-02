@@ -1,16 +1,16 @@
 {
   "compilerOptions": {
-    "target": "ES2024",
+    "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "bundler",
-
+    "composite": true,
     "baseUrl": ".",
 
     "jsx": "react-jsx",
     "useDefineForClassFields": false,
     "experimentalDecorators": true,
 
-    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
 
     "skipLibCheck": true,
     "isolatedModules": true,

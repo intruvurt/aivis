@@ -13,7 +13,7 @@
  */
 
 import { getPool } from '../../services/postgresql.js';
-import type { ScoreSnapshot, ConsistencyReport } from './types';
+import type { ScoreSnapshot, ConsistencyReport } from '@aivis/shared-types';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Bootstrap

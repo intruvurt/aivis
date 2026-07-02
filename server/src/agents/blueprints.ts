@@ -1,4 +1,4 @@
-import type { CanonicalTier } from '@shared/types.js';
+import type { CanonicalTier } from '@aivis/shared-types';
 
 export type AgentBlueprintKey = 'competitor-monitor' | 'citation-guardian' | 'brand-sentinel';
 

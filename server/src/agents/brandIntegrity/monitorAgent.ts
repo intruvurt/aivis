@@ -31,7 +31,7 @@ import type {
   BrandConfig,
   BrandThreat,
   IntegrityReport,
-} from '@shared/types.js';
+} from '@aivis/shared-types';
 
 export class BrandIntegrityMonitorAgent {
   async runCycle(userId: string, brandConfig: BrandConfig): Promise<IntegrityReport> {

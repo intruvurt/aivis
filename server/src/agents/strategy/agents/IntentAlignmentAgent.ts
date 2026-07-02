@@ -13,7 +13,7 @@
  */
 
 import { StrategyAgent } from '../StrategyAgent.js';
-import type { AgentContext, AgentResult, AgentFinding, AgentRecommendation } from '@shared/types.js';
+import type { AgentContext, AgentResult, AgentFinding, AgentRecommendation } from '@aivis/shared-types';
 
 type PageIntentType = 'informational' | 'commercial' | 'navigational' | 'transactional' | 'mixed';
 type QueryIntentType = 'informational' | 'commercial' | 'transactional' | 'navigational';

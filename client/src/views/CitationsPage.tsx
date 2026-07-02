@@ -164,32 +164,6 @@ const AGENCY_FEATURES = [
   },
 ];
 
-const DEMO_DIMENSIONS = [
-  { name: 'Schema & Structured Data', score: 92, icon: '📊', tone: 'text-teal-400' },
-  { name: 'AI Readability', score: 95, icon: '📝', tone: 'text-teal-400' },
-  { name: 'Technical Trust', score: 88, icon: '🔒', tone: 'text-teal-400' },
-  { name: 'Content Depth', score: 71, icon: '📏', tone: 'text-amber-400' },
-  { name: 'Meta & Open Graph', score: 81, icon: '🏷️', tone: 'text-teal-400' },
-];
-
-const DEMO_EVIDENCE = [
-  {
-    id: 'EVID-001',
-    title: 'Schema detected',
-    desc: 'Article + Author + DatePublished + Speakable markup found.',
-  },
-  {
-    id: 'EVID-003',
-    title: 'Direct answer blocks',
-    desc: 'Clear H2/H3 structure with concise, extractable claims.',
-  },
-  {
-    id: 'EVID-007',
-    title: 'llms.txt present',
-    desc: 'Crawler instructions optimized for AI agents.',
-  },
-];
-
 const QUERY_STOP_WORDS = new Set([
   'a',
   'an',
@@ -412,8 +386,8 @@ export default function CitationsPage() {
   );
 
   const runDemoAudit = useCallback(() => {
-    const fallback = 'https://aivis.biz/citation-tracker';
-    const normalized = normalizePublicUrlInput(urlInput.trim()) || fallback;
+    const normalized = normalizePublicUrlInput(urlInput.trim());
+    if (!normalized) return;
     setUrlInput(normalized);
     setActiveUrl(normalized);
     setDemoAuditRunning(true);
@@ -540,18 +514,10 @@ export default function CitationsPage() {
           </div>
 
           <div className="mt-10 rounded-3xl border border-white/10 bg-charcoal p-6 lg:p-10">
-            <div className="flex flex-col gap-10 lg:flex-row">
-              <div className="flex w-full flex-col items-center lg:w-80">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setDemoMessage(
-                      'Overall citation readiness 87/100 (B+): strong structure and readability, with content-depth headroom.'
-                    )
-                  }
-                  className="relative inline-flex items-center justify-center"
-                >
-                  <svg className="h-48 w-48" viewBox="0 0 120 120" aria-hidden>
+            {latestResult ? (
+              <div className="flex flex-col gap-6 items-center sm:flex-row sm:items-start">
+                <div className="relative inline-flex items-center justify-center shrink-0">
+                  <svg className="h-40 w-40" viewBox="0 0 120 120" aria-hidden>
                     <circle cx="60" cy="60" r="52" fill="none" stroke="#1F2E4A" strokeWidth="16" />
                     <circle
                       cx="60"
@@ -561,107 +527,56 @@ export default function CitationsPage() {
                       stroke="#00E6C3"
                       strokeWidth="16"
                       strokeDasharray="327"
-                      strokeDashoffset="43"
+                      strokeDashoffset={327 * (1 - Math.max(0, Math.min(100, latestResult.visibility_score ?? 0)) / 100)}
                       strokeLinecap="round"
                       transform="rotate(-90 60 60)"
                     />
                   </svg>
                   <div className="absolute text-center">
-                    <div className="text-5xl font-bold text-teal-300">87</div>
+                    <div className="text-4xl font-bold text-teal-300">{latestResult.visibility_score ?? '--'}</div>
                     <div className="text-xs text-slate-400">/100</div>
-                    <div className="mt-2 rounded-2xl bg-emerald-500/20 px-4 py-1 text-[11px] font-medium text-emerald-300">
-                      B+ • Citation Ready
-                    </div>
                   </div>
-                </button>
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <h3 className="mb-5 text-lg font-semibold text-white">Dimension Breakdown</h3>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {DEMO_DIMENSIONS.map((item) => (
-                    <button
-                      key={item.name}
-                      type="button"
-                      onClick={() =>
-                        setDemoMessage(
-                          `${item.name}: ${item.score}% - open Citation Engine below for full evidence and fix path.`
-                        )
-                      }
-                      className="rounded-2xl border border-white/10 bg-charcoal-deep p-4 text-left transition hover:-translate-y-0.5"
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm text-white/70 mb-1">Latest audit for</p>
+                  <p className="text-sm font-medium text-white/90 truncate">{latestResult.url}</p>
+                  <p className="mt-3 text-xs text-slate-400">
+                    Score shown is from your most recent audit. Run the Citation Engine below for a live test and per-platform evidence.
+                  </p>
+                  <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+                    <Link
+                      to="/app/scan"
+                      className="inline-flex items-center gap-2 rounded-xl bg-teal-500 px-4 py-2 text-sm font-semibold text-black hover:bg-teal-400 transition"
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-2 text-sm text-white/85">
-                          <span className="text-xl" aria-hidden>
-                            {item.icon}
-                          </span>
-                          <span>{item.name}</span>
-                        </div>
-                        <span className={`font-mono text-sm font-bold ${item.tone}`}>
-                          {item.score}%
-                        </span>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-
-                <div className="mt-9">
-                  <h3 className="mb-3 flex items-center gap-2 text-lg font-semibold text-white">
-                    <BarChart3 className="h-4 w-4" /> Competitor Comparison
-                  </h3>
-                  <div className="overflow-x-auto rounded-2xl border border-white/10">
-                    <table className="min-w-full text-left text-sm text-slate-300">
-                      <thead>
-                        <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-slate-400">
-                          <th className="px-4 py-3">Site</th>
-                          <th className="px-4 py-3 text-center">Score</th>
-                          <th className="px-4 py-3 text-center">Delta</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr className="border-b border-white/10">
-                          <td className="px-4 py-3 font-medium text-white/90">your-site.com</td>
-                          <td className="px-4 py-3 text-center font-mono font-bold text-teal-300">
-                            87
-                          </td>
-                          <td className="px-4 py-3 text-center text-emerald-300">+18</td>
-                        </tr>
-                        <tr className="border-b border-white/10">
-                          <td className="px-4 py-3 font-medium">competitor-a.com</td>
-                          <td className="px-4 py-3 text-center font-mono">64</td>
-                          <td className="px-4 py-3 text-center text-rose-300">-9</td>
-                        </tr>
-                        <tr>
-                          <td className="px-4 py-3 font-medium">competitor-b.com</td>
-                          <td className="px-4 py-3 text-center font-mono">71</td>
-                          <td className="px-4 py-3 text-center text-amber-300">+3</td>
-                        </tr>
-                      </tbody>
-                    </table>
+                      <Zap className="h-4 w-4" />
+                      Run new audit
+                    </Link>
+                    <Link
+                      to="/app/competitors"
+                      className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/80 hover:bg-white/10 transition"
+                    >
+                      <Users className="h-4 w-4" />
+                      Set up competitor tracking
+                    </Link>
                   </div>
                 </div>
               </div>
-            </div>
-
-            <div className="mt-9 border-t border-white/10 pt-7">
-              <h3 className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-teal-300">
-                <Fingerprint className="h-3.5 w-3.5" /> BRAG evidence linked
-              </h3>
-              <div className="grid gap-3 md:grid-cols-2">
-                {DEMO_EVIDENCE.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setDemoMessage(`${item.id}: ${item.desc}`)}
-                    className="rounded-2xl border border-teal-500/30 bg-charcoal-deep p-4 text-left transition hover:-translate-y-0.5"
-                  >
-                    <div className="text-[11px] font-mono text-teal-300/90">{item.id}</div>
-                    <div className="mt-1 text-sm font-semibold text-white/90">{item.title}</div>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-400">{item.desc}</p>
-                  </button>
-                ))}
+            ) : (
+              <div className="text-center py-6">
+                <Globe className="h-10 w-10 text-white/25 mx-auto mb-3" />
+                <h3 className="text-base font-semibold text-white">No audit data yet</h3>
+                <p className="mt-2 max-w-sm mx-auto text-sm text-white/50">
+                  Run your first audit to see your citation readiness score, dimension breakdown, and evidence here.
+                </p>
+                <Link
+                  to="/app/scan"
+                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-teal-500 px-5 py-2.5 text-sm font-semibold text-black hover:bg-teal-400 transition"
+                >
+                  <Zap className="h-4 w-4" />
+                  Run your first audit
+                </Link>
               </div>
-            </div>
+            )}
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">

@@ -34,32 +34,7 @@ type Agent = {
   active: boolean;
 };
 
-const initialTicks: Tick[] = [
-  {
-    id: 1,
-    query: 'best ai citation monitoring tools',
-    status: 'CITED',
-    score: 91,
-    model: 'GPT-5.5',
-    latency: 441,
-  },
-  {
-    id: 2,
-    query: 'how ai answers choose sources',
-    status: 'PARAPHRASED',
-    score: 68,
-    model: 'Claude',
-    latency: 512,
-  },
-  {
-    id: 3,
-    query: 'entity optimization for llms',
-    status: 'IGNORED',
-    score: 39,
-    model: 'Gemini',
-    latency: 621,
-  },
-];
+const initialTicks: Tick[] = [];
 
 const agents: Agent[] = [
   { id: 1, name: 'CrawlAgent', group: 'Ingest', health: 97, active: true },
@@ -132,11 +107,11 @@ export default function AiVISTerminalPage() {
   }, []);
 
   const stats = useMemo(() => {
+    if (ticks.length === 0) return { citeRate: 0, ignoredRate: 0 };
     const cited = ticks.filter((tick) => tick.status === 'CITED').length;
     const ignored = ticks.filter((tick) => tick.status === 'IGNORED').length;
 
     return {
-      visibility: 84,
       citeRate: Math.round((cited / ticks.length) * 100),
       ignoredRate: Math.round((ignored / ticks.length) * 100),
     };
@@ -188,12 +163,12 @@ export default function AiVISTerminalPage() {
             <div className="text-sm text-white/50 mb-2">Global Visibility</div>
 
             <div className="text-4xl font-bold tracking-tight">
-              {stats.visibility}
-              <span className="text-cyan-400">%</span>
+              {stats.citeRate > 0 ? stats.citeRate : '--'}
+              {stats.citeRate > 0 && <span className="text-cyan-400">%</span>}
             </div>
 
             <div className="mt-4 text-xs text-white/50">
-              Retrieval trust rising across semantic clusters.
+              {stats.citeRate > 0 ? 'Derived from live simulation ticks above.' : 'Run a scan to populate visibility data.'}
             </div>
             <div className="mt-2 text-xs text-white/40">Ignored rate: {stats.ignoredRate}%</div>
           </div>

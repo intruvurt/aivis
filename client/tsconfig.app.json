@@ -6,52 +6,25 @@
     "jsx": "react-jsx",
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
 
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
-
-    "strict": false,
+    "strict": true,
     "skipLibCheck": true,
     "noEmit": true,
     "isolatedModules": true,
-
-    "resolveJsonModule": true,
-    "allowImportingTsExtensions": true,
     "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
 
     "baseUrl": ".",
+
     "paths": {
-      "@/*": ["./src/*"],
-      "@shared/*": ["@shared/types"]
+      "@/*": ["src/*"],
+
+      // ✅ Correct and consistent alias
+      "@aivis/shared-types": ["../shared/types/index.ts"],
+      "@aivis/shared-types/*": ["../shared/types/*"]
     }
   },
-  "include": ["src", "../shared", "@shared/types"],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "src/context/AuthContext.tsx",
-    "src/context/DarkModeContext.tsx",
-    "src/components/AnalyticalDashboard.tsx",
-    "src/components/AnalyticsBridge.tsx",
-    "src/components/AuditForm.tsx",
-    "src/components/AuditReport.tsx",
-    "src/components/Landing.tsx",
-    "src/pages/Admin.tsx",
-    "src/pages/NotFound.tsx",
-    "src/pages/BillingPage.tsx",
-    "src/pages/SettingsPage.tsx",
-    "src/pages/TermsPage.tsx",
-    "src/pages/VerifyEmailPage.tsx",
-    "src/pages/WhyAIVisibility.tsx",
-    "src/pages/Dashboard.tsx",
-    "src/pages/Landing.tsx",
-    "src/pages/Login.tsx",
-    "src/pages/Profile.tsx",
-    "src/pages/FAQ.tsx",
-    "src/pages/PrivacyPage.tsx",
-    "src/pages/PaymentSuccessPage.tsx",
-    "src/pages/PaymentCanceledPage.tsx",
-    "src/pages/ResetPassword.tsx",
-    "src/utils/e2e.test.ts",
-    "src/utils/validation.test.ts"
-  ]
+
+  "include": ["src/**/*", "vite.config.ts"],
+
+  "exclude": ["node_modules", "dist"]
 }

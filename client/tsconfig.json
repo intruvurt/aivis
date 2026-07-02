@@ -23,37 +23,17 @@
     "paths": {
       "@/*": ["src/*"],
 
-      // Shared types (single source of truth)
+      // ✅ Clean shared module aliases
       "@aivis/shared-types": ["../shared/types/index.ts"],
       "@aivis/shared-types/*": ["../shared/types/*"]
+
+      // Add more later when needed:
+      // "@aivis/billing": ["../shared/billing/index.ts"],
+      // "@aivis/billing/*": ["../shared/billing/*"]
     }
   },
 
-  "include": [
-    "src/**/*",
-    "app/**/*",
-    "views/**/*",
-    "components/**/*",
-    "lib/**/*",
-    "utils/**/*",
-    "services/**/*",
-    "middleware/**/*",
-    "routes/**/*",
-    "api/**/*",
-    "shared/types/**/*",
-    "shared/types/index.ts",
-    "vite.config.ts",
-    "vite-env.d.ts"
-  ],
+  "include": ["src/**/*", "vite.config.ts", "vite-env.d.ts"],
 
-  "exclude": [
-    ".cleanup-backup",
-    ".migration-backup",
-    "client",
-    "dist",
-    "node_modules",
-    "server",
-    "server/node_modules",
-    "src/utils/e2e.test.ts"
-  ]
+  "exclude": ["node_modules", "dist", ".cleanup-backup", ".migration-backup"]
 }

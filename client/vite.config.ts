@@ -26,15 +26,11 @@ function jsonLdValidationPlugin() {
 
 export default defineConfig(({ mode }) => ({
   plugins: [
-    // ✅ FIXED: homepageEnforcementPlugin may call tier logic at import time.
-    // If crash persists, move tierEntitlements() calls inside configResolved() or buildStart()
     homepageEnforcementPlugin(),
-
     jsonLdValidationPlugin(),
     queryRouteValidationPlugin(),
     react(),
 
-    // Gzip
     viteCompression({
       algorithm: "gzip",
       ext: ".gz",
@@ -42,7 +38,6 @@ export default defineConfig(({ mode }) => ({
       threshold: 1024,
     }),
 
-    // Brotli
     viteCompression({
       algorithm: "brotliCompress",
       ext: ".br",
@@ -73,6 +68,8 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+
+      // Internal app aliases
       "@components": path.resolve(__dirname, "./src/components"),
       "@context": path.resolve(__dirname, "./src/context"),
       "@constants": path.resolve(__dirname, "./src/constants"),
@@ -83,10 +80,9 @@ export default defineConfig(({ mode }) => ({
       "@stores": path.resolve(__dirname, "./src/stores"),
       "@types": path.resolve(__dirname, "./src/types"),
 
-      // ✅ FIXED: Point to DIRECTORY, not index.ts file.
-      // This prevents early module evaluation issues with tier maps.
-      "@shared": path.resolve(__dirname, "../shared/types"),
-      "@shared/*": path.resolve(__dirname, "../shared/types/*"),
+      // ✅ Shared modules (recommended canonical alias)
+      "@aivis/shared-types": path.resolve(__dirname, "../shared/types"),
+      "@aivis/shared-types/*": path.resolve(__dirname, "../shared/types/*"),
     },
   },
 

@@ -1,14 +1,20 @@
 {
   "compilerOptions": {
     "forceConsistentCasingInFileNames": true,
-    "strict": true
+    "strict": true,
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@aivis/shared-types": ["shared/types/index.ts"],
+      "@aivis/shared-types/*": ["shared/types/*"],
+
+      // Optional: keep this if you still use it in some places
+      "@shared/*": ["shared/*"]
+    }
   },
-  "include": [
-    "server/src/**/*.ts",
-    "client/src/**/*.ts",
-    "client/src/**/*.tsx",
-    "shared/**/*.ts",
-    "scripts/**/*.ts",
-    "tools/**/*.ts"
-  ]
+
+  // Use Project References (recommended for monorepos)
+  "references": [{ "path": "./client" }, { "path": "./server" }],
+
+  "include": []
 }

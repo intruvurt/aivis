@@ -5,14 +5,13 @@
  * It processes generated HTML pages and injects entity graph schema.
  *
  * Usage:
- *   npm run build:static      # Build static pages with schema
+ *   npm run build:static
  *   vite build --config vite.config.static.js
  *
- * Output: /public/ directory with 1063+ HTML files, each with:
- *   - Route-aware JSON-LD schema (in </head>)
+ * Output: dist/static/ directory
+ *   - All static HTML pages with route-aware JSON-LD schema injected in </head>
  *   - Meta tags (canonical, og:*, description)
- *   - CITE LEDGER block (in body)
- *   - Retrieval spine (consistent across all pages)
+ *   - Consistent Retrieval Spine across all pages
  */
 
 import { defineConfig } from "vite";
@@ -25,23 +24,31 @@ const __dirname = path.dirname(__filename);
 
 export default defineConfig(({ mode }) => ({
   plugins: [
-    // Entity graph compiler - injects schema into every page
     AIVISSitemapCompiler({
       url: "https://aivis.biz",
-      org: "AiVIS Cite Ledger - Cite Ledger",
-      routesPath: "./routes.json",
+      org: "AiVIS Cite Ledger",
+      routesPath: path.resolve(__dirname, "routes.json"),
+      publicDir: "public",
+      outDir: "dist/static",
     }),
   ],
 
-  root: "./",
+  root: ".",
   publicDir: "public",
 
-  build: {
-    // Build generated pages
-    outDir: "dist",
-    emptyOutDir: true,
+  resolve: {
+    alias: {
+      "@aivis/shared-types": path.resolve(__dirname, "shared/types"),
+    },
+  },
 
-    // Static framework-agnostic output
+  build: {
+    outDir: "dist/static",
+    emptyOutDir: true,
+    minify: "terser",
+    sourcemap: mode !== "production",
+    reportCompressedSize: true,
+
     rollupOptions: {
       input: {
         main: path.resolve(__dirname, "index.html"),
@@ -52,33 +59,15 @@ export default defineConfig(({ mode }) => ({
         assetFileNames: "[name].[ext]",
       },
     },
-
-    // Minification + compression
-    minify: "terser",
-    terserOptions: {
-      compress: true,
-      mangle: true,
-    },
-
-    // Source maps for debugging
-    sourcemap: mode !== "production",
-
-    // Report compression
-    reportCompressedSize: true,
   },
 
-  // Server for local testing
   server: {
     host: true,
     port: 5173,
-    strictPort: false,
-    open: false,
   },
 
   preview: {
     host: true,
     port: 4173,
-    strictPort: false,
   },
 }));
-

@@ -1,12 +1,22 @@
 {
   "compilerOptions": {
-    "target": "es2022",
+    "target": "ES2024",
     "module": "ESNext",
     "moduleResolution": "Bundler",
+
     "noEmit": true,
-    "types": ["node"],
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+
+    "types": ["node"],
+    "baseUrl": ".",
+
+    // Add this if you ever need to import types from shared inside vite.config.ts
+    "paths": {
+      "@aivis/shared-types": ["../shared/types/index.ts"],
+      "@aivis/shared-types/*": ["../shared/types/*"]
+    }
   },
+
   "include": ["vite.config.ts"]
 }

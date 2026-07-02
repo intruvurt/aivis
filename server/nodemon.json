@@ -1,9 +1,18 @@
 {
-  "watch": ["src/**/*.ts", "../shared/**/*.ts"],
+  "watch": ["src/**/*.ts", "../shared/**/*.ts", "../shared/**/*.json"],
   "ext": "ts,json,env",
-  "ignore": ["node_modules", "dist", "src/**/*.test.ts", "src/**/*.spec.ts"],
+  "ignore": [
+    "node_modules",
+    "dist",
+    "src/**/*.test.ts",
+    "src/**/*.spec.ts",
+    "src/**/*.d.ts"
+  ],
   "exec": "tsx src/server.ts",
   "env": {
-    "NODE_ENV": "production"
-  }
+    "NODE_ENV": "development"
+  },
+  "delay": "500",
+  "verbose": true,
+  "legacyWatch": true
 }

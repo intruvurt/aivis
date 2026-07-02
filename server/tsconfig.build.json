@@ -1,12 +1,19 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "lib": ["ES2022", "DOM"],
-    "rootDir": "..",
-    "strict": true,
-    "noImplicitAny": false,
+    "lib": ["ES2024", "DOM"],
+    "rootDir": "src",
+    "outDir": "dist",
     "declaration": true,
-    "rewriteRelativeImportExtensions": true
+    "declarationMap": true,
+    "sourceMap": true,
+
+    "strict": true,
+    "noImplicitAny": true, // ← Fixed contradiction
+    "forceConsistentCasingInFileNames": true
+
+    // Only enable if you're doing ESM + .ts imports
+    // "rewriteRelativeImportExtensions": true
   },
   "include": [
     "src/**/*.ts",
@@ -15,41 +22,16 @@
     "workers/**/*.d.ts",
     "../shared/**/*.ts",
     "../shared/**/*.d.ts",
-    "tools/**/*.ts",
-    "tools/**/*.d.ts",
-    "src/tests/**/*.ts",
-    "python/**/*.py"
+    "tools/**/*.ts"
   ],
   "exclude": [
     "node_modules",
     "dist",
-    "src/tests/**/*",
-    "src/**/*.test.ts",
-    "src/**/*.spec.ts",
-     "src/vite.config.ts",  
-      "src/vitest.config.ts", 
-      "src/vitest.setup.ts",
-      "src/tailwind.config.ts",
-    "src/**/*.spec.ts",
+    "**/*.test.ts",
+    "**/*.spec.ts",
     "src/vite.config.ts",
     "src/vitest.config.ts",
     "src/vitest.setup.ts",
-    "src/tailwind.config.ts",
-    "src/controllers/aiController.ts",
-    "src/controllers/auditController.ts",
-    "src/controllers/brandController.ts",
-    "src/controllers/statusController.ts",
-    "src/controllers/statusUpdateController.ts",
-    "src/routes/aiRoutes.ts",
-    "src/routes/auditRoutes.ts",
-    "src/routes/brand.ts",
-    "src/routes/exportRoutes.ts",
-    "src/routes/status.ts",
-    "src/routes/statusUpdates.ts",
-    "src/services/AUDIT_VALIDATOR_INTEGRATION_GUIDE.ts",
-    "src/models/Audit.tsx",
-    "src/models/Brand.tsx",
-    "src/models/Website.tsx",
-    "src/config/oauth.ts"
+    "src/tailwind.config.ts"
   ]
 }

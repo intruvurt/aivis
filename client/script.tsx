@@ -1,63 +1,91 @@
-// HeroSection component with parallax header and animated feature cards
-import React from "react";
-import React, { useEffect, useRef, useState } from "react";
-import { Sparkles } from "lucide-react";
+import React, { useEffect, useRef, useState } from 'react';
+import { Sparkles } from 'lucide-react';
+
+interface Feature {
+  title: string;
+  desc: string;
+}
+
+const features: Feature[] = [
+  {
+    title: 'audit like a model',
+    desc: 'titles, headings, schema, content clarity, performance signals',
+  },
+  {
+    title: 'turn gaps into proof',
+    desc: 'concrete fixes and evidence outputs you can publish immediately',
+  },
+  {
+    title: 'export ai-readable packs',
+    desc: 'json-ld and brag-ready bundles that travel with your brand',
+  },
+];
 
 export const HeroSection: React.FC = () => {
-  const headerRef = useRef<HTMLDivElement | null>(null);
-  const featureCardsRef = useRef<Array<HTMLDivElement | null>>([]);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const featureCardsRef = useRef<(HTMLDivElement | null)[]>([]);
   const rafRef = useRef<number | null>(null);
 
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState('');
   const [showMessage, setShowMessage] = useState(false);
-  const [buttonText, setButtonText] = useState("Get Started");
+  const [buttonText, setButtonText] = useState('Get Started');
 
-  // Parallax effect for header (RAF throttled)
+  // Parallax effect (RAF throttled)
   useEffect(() => {
     const onScroll = () => {
       if (rafRef.current) return;
-      rafRef.current = window.requestAnimationFrame(() => {
+
+      rafRef.current = requestAnimationFrame(() => {
         rafRef.current = null;
+
         if (!headerRef.current) return;
+
         const scrolled = window.scrollY;
-        const maxTranslate = 64;
-        const translateY = Math.min(scrolled * 0.25, maxTranslate);
+        const translateY = Math.min(scrolled * 0.25, 64);
+
         headerRef.current.style.transform = `translate3d(0, ${translateY}px, 0)`;
       });
     };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+      window.removeEventListener('scroll', onScroll);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
-  const handleGetStarted = () => {
-    setMessage("Welcome aboard. Your signal starts now.");
-    setShowMessage(true);
-    setButtonText("Let’s Go");
-
+  const triggerFeaturePulse = () => {
     featureCardsRef.current.forEach((card) => {
       if (!card) return;
-      // Tailwind animation class (defined in CSS)
-      card.classList.remove("animate-feature-pulse");
-      // force reflow so animation retriggers
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-      card.offsetHeight;
-      card.classList.add("animate-feature-pulse");
-      setTimeout(() => card.classList.remove("animate-feature-pulse"), 550);
+
+      card.classList.remove('animate-feature-pulse');
+      // Force reflow to restart animation
+      void card.offsetHeight;
+      card.classList.add('animate-feature-pulse');
+
+      setTimeout(() => {
+        card.classList.remove('animate-feature-pulse');
+      }, 550);
     });
+  };
 
-    window.setTimeout(() => setButtonText("Get Started"), 2500);
+  const handleGetStarted = () => {
+    setMessage('Welcome aboard. Your signal starts now.');
+    setShowMessage(true);
+    setButtonText('Let’s Go');
 
-    // Smooth jump to Features section
-    const el = document.getElementById("features");
-    if (el) {
-      const y = el.getBoundingClientRect().top + window.scrollY - 96;
-      window.scrollTo({ top: y, behavior: "smooth" });
+    triggerFeaturePulse();
+
+    // Reset button text
+    setTimeout(() => setButtonText('Get Started'), 2500);
+
+    // Smooth scroll to features
+    const featuresEl = document.getElementById('features');
+    if (featuresEl) {
+      const y = featuresEl.getBoundingClientRect().top + window.scrollY - 96;
+      window.scrollTo({ top: y, behavior: 'smooth' });
     }
   };
 
@@ -80,14 +108,13 @@ export const HeroSection: React.FC = () => {
           </h1>
 
           <p className="mt-5 max-w-2xl text-base md:text-lg text-slate-600 leading-relaxed">
-            You don’t need louder or more cluttered pages.
-            You need pages that machines can easily quote and explain.
-            Audit your site, surface the gaps, export proof in a format AI systems can clearly read, cite and attribute repeatedly.
+            You don’t need louder or more cluttered pages. You need pages that machines can easily
+            quote and explain. Audit your site, surface the gaps, export proof in a format AI
+            systems can clearly read, cite and attribute repeatedly.
           </p>
 
           <div className="mt-7 flex flex-col sm:flex-row gap-3 sm:items-center">
             <button
-              type="button"
               onClick={handleGetStarted}
               className="inline-flex items-center justify-center rounded-full bg-slate-900 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-600 hover:shadow-lg hover:shadow-indigo-500/25 transition-all"
             >
@@ -95,12 +122,11 @@ export const HeroSection: React.FC = () => {
             </button>
 
             <button
-              type="button"
               onClick={() => {
-                const el = document.getElementById("how-it-works");
+                const el = document.getElementById('how-it-works');
                 if (!el) return;
                 const y = el.getBoundingClientRect().top + window.scrollY - 96;
-                window.scrollTo({ top: y, behavior: "smooth" });
+                window.scrollTo({ top: y, behavior: 'smooth' });
               }}
               className="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white/60 backdrop-blur px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-white transition-colors"
             >
@@ -108,75 +134,119 @@ export const HeroSection: React.FC = () => {
             </button>
           </div>
 
-          {/* Message */}
+          {/* Success Message */}
           <div
-            className={`mt-5 text-sm font-medium ${
-              showMessage ? "text-emerald-700" : "text-transparent select-none"
+            className={`mt-5 text-sm font-medium transition-opacity ${
+              showMessage
+                ? 'text-emerald-700 opacity-100'
+                : 'text-transparent select-none opacity-0'
             }`}
             aria-live="polite"
           >
-            {showMessage ? message : "placeholder"}
+            {message}
           </div>
         </div>
       </section>
 
-      {/* FEATURES ANCHOR */}
+      {/* FEATURES */}
       <section id="features" className="scroll-mt-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {[
-              {
-                title: "audit like a model",
-                desc: "titles, headings, schema, content clarity, performance signals",
-              },
-              {
-                title: "turn gaps into proof",
-                desc: "concrete fixes and evidence outputs you can publish immediately",
-              },
-              {
-                title: "export ai-readable packs",
-                desc: "json-ld and brag-ready bundles that travel with your brand",
-              },
-            ].map((f, i) => (
+            {features.map((feature, index) => (
               <div
-                key={f.title}
+                key={feature.title}
                 ref={(el) => {
-                  featureCardsRef.current[i] = el;
+                  featureCardsRef.current[index] = el;
                 }}
                 className="rounded-2xl border border-slate-200/60 bg-white/60 backdrop-blur p-5 shadow-sm transition-transform"
               >
-                <div className="text-sm font-semibold text-slate-900">{f.title}</div>
-                <div className="mt-2 text-sm text-slate-600 leading-relaxed">{f.desc}</div>
+                <div className="text-sm font-semibold text-slate-900">{feature.title}</div>
+                <div className="mt-2 text-sm text-slate-600 leading-relaxed">{feature.desc}</div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* HOW IT WORKS ANCHOR */}
+      {/* HOW IT WORKS */}
       <section id="how-it-works" className="scroll-mt-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
           <div className="rounded-2xl border border-slate-200/60 bg-white/60 backdrop-blur p-6">
-            <div className="text-sm font-semibold text-slate-900">how it works</div>
+            <div className="text-sm font-semibold text-slate-900">How it works</div>
             <ol className="mt-3 space-y-2 text-sm text-slate-600 leading-relaxed list-decimal list-inside">
-              <li>Submit a URL(yourwebsite.com) or upload pre-deployed code files or long-form content pages in any coding language or document file extension - '[.html, .js, .ts, .txt, .md, .doc, .JSON]'</li>
-              <li>The multi-layered platform extracts machine-readable signals analyzes them and scores visibility.</li>
-              <li>If code-level or on-page fixes are recommended. You get real fixes, quick wins, and evidence you can ship yourself or share with your team or a Github Pull Request with the updated code.</li>
+              <li>Submit a URL or upload files (.html, .js, .ts, .txt, .md, .doc, .json)</li>
+              <li>
+                The platform extracts machine-readable signals, analyzes them, and scores
+                visibility.
+              </li>
+              <li>
+                Get real fixes, quick wins, and evidence you can ship (or generate a GitHub PR).
+              </li>
             </ol>
           </div>
         </div>
       </section>
 
-      {/* PRICING ANCHOR */}
+      {/* PRICING TEASER */}
       <section id="pricing" className="scroll-mt-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-          <div className="rounded-2xl border border-slate-200/60 bg-white/60 backdrop-blur p-6">
-            <div className="text-sm font-semibold text-slate-900">Pricing</div>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-              Wire this to your tiers. if you want, i’ll plug in the paid fast-lane auth,
-              verified badge, referral boosts, and agency portals so pricing isn’t just a page,
-              it becomes a lever.
-            </p>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+          <div className="rounded-3xl border border-slate-200/60 bg-white/70 backdrop-blur-xl p-8 md:p-10">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+              <div>
+                <div className="text-sm font-semibold tracking-widest text-indigo-600 uppercase">
+                  Simple, usage-based pricing
+                </div>
+                <h3 className="mt-2 text-2xl md:text-3xl font-semibold text-slate-900 tracking-tight">
+                  Start free. Scale when you need to.
+                </h3>
+                <p className="mt-3 max-w-md text-slate-600">
+                  From quick audits to full agency workflows. Every tier includes BRAG-validated
+                  reports and AI-readable exports.
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3">
+                <button
+                  onClick={() => {
+                    // You can wire this to open pricing modal or navigate to /pricing
+                    const el = document.getElementById('pricing-full');
+                    if (el) {
+                      const y = el.getBoundingClientRect().top + window.scrollY - 80;
+                      window.scrollTo({ top: y, behavior: 'smooth' });
+                    }
+                  }}
+                  className="inline-flex items-center justify-center rounded-full bg-slate-900 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-600 transition-all"
+                >
+                  View full pricing
+                </button>
+
+                <button
+                  onClick={handleGetStarted}
+                  className="inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                >
+                  Start free trial
+                </button>
+              </div>
+            </div>
+
+            {/* Tier Teaser */}
+            <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[
+                { tier: 'Observer', price: 'Free', desc: '3 audits/mo' },
+                { tier: 'Starter', price: '$15', desc: '50 audits/mo' },
+                { tier: 'Signal', price: '$49', desc: 'Unlimited + exports' },
+                { tier: 'Agency', price: 'Custom', desc: 'Team + white-label' },
+              ].map((plan) => (
+                <div
+                  key={plan.tier}
+                  className="rounded-2xl border border-slate-200/70 bg-white/80 p-4 text-center"
+                >
+                  <div className="text-sm font-semibold text-slate-900">{plan.tier}</div>
+                  <div className="mt-1 text-xl font-semibold text-slate-900">{plan.price}</div>
+                  <div className="text-xs text-slate-500 mt-0.5">{plan.desc}</div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

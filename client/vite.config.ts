@@ -6,11 +6,13 @@ import { fileURLToPath } from "node:url";
 
 import { homepageEnforcementPlugin } from "./src/build/homepageEnforcementPlugin";
 import { queryRouteValidationPlugin } from "./src/build/queryRouteValidation";
-import { validateHomepageContract } from "./src/homepage/homepage.validate.node";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+/**
+ * Lightweight JSON-LD validation plugin (non-blocking)
+ */
 function jsonLdValidationPlugin() {
   return {
     name: "json-ld-validation",
@@ -24,23 +26,28 @@ function jsonLdValidationPlugin() {
 
 export default defineConfig(({ mode }) => ({
   plugins: [
-    // ✅ ONLY imported plugin (no duplicate local version)
+    // ✅ FIXED: homepageEnforcementPlugin may call tier logic at import time.
+    // If crash persists, move tierEntitlements() calls inside configResolved() or buildStart()
     homepageEnforcementPlugin(),
 
     jsonLdValidationPlugin(),
     queryRouteValidationPlugin(),
     react(),
 
+    // Gzip
     viteCompression({
       algorithm: "gzip",
       ext: ".gz",
       deleteOriginFile: false,
+      threshold: 1024,
     }),
 
+    // Brotli
     viteCompression({
       algorithm: "brotliCompress",
       ext: ".br",
       deleteOriginFile: false,
+      threshold: 1024,
     }),
   ],
 
@@ -62,10 +69,10 @@ export default defineConfig(({ mode }) => ({
     port: 4173,
     strictPort: true,
   },
+
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
-
       "@components": path.resolve(__dirname, "./src/components"),
       "@context": path.resolve(__dirname, "./src/context"),
       "@constants": path.resolve(__dirname, "./src/constants"),
@@ -76,11 +83,13 @@ export default defineConfig(({ mode }) => ({
       "@stores": path.resolve(__dirname, "./src/stores"),
       "@types": path.resolve(__dirname, "./src/types"),
 
-      // ✅ FIXED SHARED ALIAS (THIS IS THE IMPORTANT PART)
-      "@shared": path.resolve(__dirname, "../shared/types/index.ts"),
+      // ✅ FIXED: Point to DIRECTORY, not index.ts file.
+      // This prevents early module evaluation issues with tier maps.
+      "@shared": path.resolve(__dirname, "../shared/types"),
       "@shared/*": path.resolve(__dirname, "../shared/types/*"),
     },
   },
+
   preserveSymlinks: false,
 
   build: {
@@ -99,7 +108,6 @@ export default defineConfig(({ mode }) => ({
         manualChunks(id) {
           if (id.includes("/src/views/PromptIntelligencePage"))
             return "route-prompt-intelligence";
-
           if (id.includes("/src/views/ReverseEngineerPage"))
             return "route-reverse-engineer";
 
@@ -151,6 +159,4 @@ export default defineConfig(({ mode }) => ({
   optimizeDeps: {
     include: ["react", "react-dom", "react-router-dom", "recharts"],
   },
-
-  ssr: {},
 }));

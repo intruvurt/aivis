@@ -1,6 +1,6 @@
 # AiVIS Cite Ledger, AI Visibility Audit | Evidence-Backed Findings
 # https://aivis.biz
-# Auto-generated 2026-06-26, 421 public routes
+# Auto-generated 2026-07-02, 434 public routes
 
 User-agent: *
 # Content usage preferences (https://contentsignals.org/):
@@ -46,6 +46,7 @@ Allow: /compare
 Allow: /competitive-landscape
 Allow: /competitors
 Allow: /compliance
+Allow: /contact
 Allow: /content-extractability
 Allow: /conversational-query-playbook-2026
 Allow: /dashboard/scans/new
@@ -110,6 +111,7 @@ Allow: /problems
 Allow: /prompt-intelligence
 Allow: /query
 Allow: /r
+Allow: /rag-internals
 Allow: /referrals
 Allow: /reports
 Allow: /research/ai-citation-patterns-2026
@@ -141,6 +143,7 @@ Allow: /trust-vectors-audit
 Allow: /verify-license
 Allow: /visibility-ledger
 Allow: /voice-search-ai-answer-optimization-2026
+Allow: /webmcp-policy
 Allow: /what-is-aeo
 Allow: /what-is-ai-parsability
 Allow: /what-is-ai-visibility
@@ -273,6 +276,7 @@ Allow: /blog/technology/how-aivis-works-under-the-hood-full-technical-breakdown
 Allow: /blog/technology/how-llms-harvest-knowledge-from-the-web-discovery-entities-citations
 Allow: /blog/technology/how-llms-parse-your-content-technical-breakdown
 Allow: /blog/technology/how-mcp-audit-workflows-change-everything-for-dev-teams
+Allow: /blog/technology/rag-internals-how-llms-retrieve-and-cite-web-pages
 Allow: /blog/technology/score-fix-autopr-how-ai-opens-pull-requests-to-fix-your-visibility
 Allow: /blog/technology/ssfr-evidence-framework-the-scoring-engine-behind-aivis
 Allow: /blog/technology/the-visibility-ledger-every-ai-answer-is-a-data-point
@@ -291,21 +295,28 @@ Allow: /compare
 Allow: /compare/ai-visibility-platform-benchmark-2026
 Allow: /compare/aivis-vs-ahrefs
 Allow: /compare/aivis-vs-alli-ai
+Allow: /compare/aivis-vs-analyze-ai
+Allow: /compare/aivis-vs-athenahq
 Allow: /compare/aivis-vs-botify
 Allow: /compare/aivis-vs-brightedge
 Allow: /compare/aivis-vs-chatgpt-search
 Allow: /compare/aivis-vs-clearscope
 Allow: /compare/aivis-vs-conductor
+Allow: /compare/aivis-vs-elmo
 Allow: /compare/aivis-vs-frase
+Allow: /compare/aivis-vs-hubspot
 Allow: /compare/aivis-vs-lumar
 Allow: /compare/aivis-vs-mangools
 Allow: /compare/aivis-vs-marketmuse
 Allow: /compare/aivis-vs-moz
+Allow: /compare/aivis-vs-omnia
 Allow: /compare/aivis-vs-otterly
+Allow: /compare/aivis-vs-peec-ai
 Allow: /compare/aivis-vs-perplexity-pages
 Allow: /compare/aivis-vs-profound
 Allow: /compare/aivis-vs-rankscale
 Allow: /compare/aivis-vs-reaudit
+Allow: /compare/aivis-vs-saashub
 Allow: /compare/aivis-vs-screaming-frog
 Allow: /compare/aivis-vs-se-ranking
 Allow: /compare/aivis-vs-searchmetrics
@@ -313,8 +324,10 @@ Allow: /compare/aivis-vs-semrush
 Allow: /compare/aivis-vs-seo-powersuite
 Allow: /compare/aivis-vs-serpstat
 Allow: /compare/aivis-vs-sitebulb
+Allow: /compare/aivis-vs-spyfu
 Allow: /compare/aivis-vs-surfer
 Allow: /compare/aivis-vs-ubersuggest
+Allow: /compare/aivis-vs-xseek
 Allow: /compare/methodology-benchmark-2026
 
 # ── Platform pages ──

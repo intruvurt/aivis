@@ -65,7 +65,7 @@ npm.cmd run build
 
 ### 1) Shared types are the source of truth
 
-`shared/types.ts` is the canonical contract for:
+`@shared/types` is the canonical contract for:
 
 - `CanonicalTier`
 - `TierLimits`
@@ -74,7 +74,7 @@ npm.cmd run build
 - tier comparison helpers such as `meetsMinimumTier`
 - canonical-to-UI tier mapping via `uiTierFromCanonical`
 
-If you change tier names, scan allowances, limits, access rules, or compatibility aliases, update `shared/types.ts` first.
+If you change tier names, scan allowances, limits, access rules, or compatibility aliases, update `@shared/types` first.
 
 Do not hardcode tier logic independently in client and server.
 
@@ -606,7 +606,7 @@ Never leave stale overlay state or leaked timers.
 
 When editing this codebase:
 
-1. Check `shared/types.ts` first for tier or contract changes.
+1. Check `@shared/types` first for tier or contract changes.
 2. Preserve canonical tier names.
 3. Preserve middleware ordering on protected analysis routes.
 4. Keep provider selection server-side.

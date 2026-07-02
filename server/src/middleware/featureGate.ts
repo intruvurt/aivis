@@ -316,7 +316,7 @@ export function enforceFeatureGate(requiredTier: CanonicalTier) {
 
     const userTier: CanonicalTier = req.user.tier;
 
-    // Delegate to shared/types.ts TIER_HIERARCHY, canonical, all tiers covered
+    // Delegate to @shared/types TIER_HIERARCHY, canonical, all tiers covered
     if (!meetsMinimumTier(userTier, requiredTier)) {
       return res.status(403).json({
         error: 'Feature not available for your plan',

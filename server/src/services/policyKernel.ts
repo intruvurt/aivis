@@ -6,7 +6,7 @@
  * citationVerification controller) delegate the decision here so drift
  * between enforcement points is structurally impossible.
  *
- * Reads exclusively from TIER_LIMITS (shared/types.ts) — the canonical
+ * Reads exclusively from TIER_LIMITS (@shared/types) — the canonical
  * source of truth for all tier entitlements.
  */
 
@@ -184,27 +184,27 @@ export type PolicyAction =
   | 'scorefix.continuous';
 
 const ACTION_MINIMUM_TIER: Readonly<Record<PolicyAction, CanonicalTier>> = {
-  'audit.run':                 'observer',
-  'audit.force_refresh':       'alignment',
-  'competitor.compare':        'alignment',
-  'citation.test':             'alignment',
-  'citation.verify.level_1':   'alignment',
-  'citation.verify.level_2':   'alignment',
-  'citation.verify.level_3':   'alignment',
-  'citation.verify.level_4':   'alignment',
-  'report.export':             'starter',
-  'report.history':            'alignment',
-  'report.share':              'starter',
-  'api.access':                'alignment', // matches TIER_LIMITS: alignment has hasApiAccess:true + maxApiRequestsPerMonth:500
-  'mcp.tool':                  'alignment',
-  'pr.create':                 'alignment',
-  'pr.autofix':                'agency',
-  'schema.patch':              'agency',
-  'simulation.triple_check':   'signal',
-  'simulation.multi_model':    'signal',
-  'agency.dashboard':          'agency',
-  'scorefix.batch':            'scorefix',
-  'scorefix.continuous':       'scorefix',
+  'audit.run': 'observer',
+  'audit.force_refresh': 'alignment',
+  'competitor.compare': 'alignment',
+  'citation.test': 'alignment',
+  'citation.verify.level_1': 'alignment',
+  'citation.verify.level_2': 'alignment',
+  'citation.verify.level_3': 'alignment',
+  'citation.verify.level_4': 'alignment',
+  'report.export': 'starter',
+  'report.history': 'alignment',
+  'report.share': 'starter',
+  'api.access': 'alignment', // matches TIER_LIMITS: alignment has hasApiAccess:true + maxApiRequestsPerMonth:500
+  'mcp.tool': 'alignment',
+  'pr.create': 'alignment',
+  'pr.autofix': 'agency',
+  'schema.patch': 'agency',
+  'simulation.triple_check': 'signal',
+  'simulation.multi_model': 'signal',
+  'agency.dashboard': 'agency',
+  'scorefix.batch': 'scorefix',
+  'scorefix.continuous': 'scorefix',
 };
 
 /**
@@ -238,12 +238,12 @@ export function canDo(
 export type QueuePriority = 1 | 2 | 3 | 4;
 
 const TIER_QUEUE_PRIORITY: Readonly<Record<CanonicalTier, QueuePriority>> = {
-  scorefix:  1, // highest — paid one-time commitment
-  agency:    1,
-  signal:    2,
+  scorefix: 1, // highest — paid one-time commitment
+  agency: 1,
+  signal: 2,
   alignment: 3,
-  starter:   3,
-  observer:  4, // lowest — free tier
+  starter: 3,
+  observer: 4, // lowest — free tier
 };
 
 /**

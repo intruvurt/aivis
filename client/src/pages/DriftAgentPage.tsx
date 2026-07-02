@@ -109,7 +109,7 @@ export default function DriftAgentPage() {
         status: tierGatingOk ? 'pass' : 'fail',
         detail: tierGatingOk
           ? 'Observer remains rate-limited (not fully locked), and Agency has higher API capacity than Signal.'
-          : 'Tier progression check failed. Verify observer/signal/agency limits in shared/types.ts.',
+          : 'Tier progression check failed. Verify observer/signal/agency limits in @shared/types.',
       });
 
       const hasAgencyPricing = PRICING.agency.billing.monthly > 0;

@@ -21,9 +21,9 @@ const router = Router();
 const CITATION_ENGINES = ['chatgpt', 'perplexity', 'claude', 'google_ai'] as const;
 
 function trendDirection(delta: number): 'up' | 'down' | 'flat' {
-  if (delta > 0.5) return 'up';
-  if (delta < -0.5) return 'down';
-  return 'flat';
+    if (delta > 0.5) return 'up';
+    if (delta < -0.5) return 'down';
+    return 'flat';
 }
 
 type CorrelationPoint = {
@@ -62,14 +62,28 @@ function isAivisDomain(host: string): boolean {
 }
 
 function normalizePageKey(value: string): string {
-    const raw = String(value || '').trim();
+
+    const raw = value.trim();
+
     if (!raw) return '';
+
     try {
+
         const parsed = new URL(raw);
-        return `${parsed.hostname.toLowerCase()}${parsed.pathname || '/'}`.replace(/\/+$/, '') || '/';
+
+        const path =
+            parsed.pathname === '/'
+                ? '/'
+                : parsed.pathname.replace(/\/+$/, '');
+
+        return `${parsed.hostname.toLowerCase()}${path}`;
+
     } catch {
+
         return raw.toLowerCase();
+
     }
+
 }
 
 function rank(values: number[]): number[] {
@@ -325,36 +339,66 @@ function summarizeCorrelation(points: CorrelationPoint[]) {
     };
 }
 
-function mapAuditRowToPoint(row: Record<string, unknown>): CorrelationPoint | null {
-    const url = String(row.url || '');
-    const createdRaw = String(row.created_at || '');
+function mapAuditRowToPoint(
+    row: Record<string, unknown>
+): CorrelationPoint | null {
+    const url = String(row.url ?? '');
+    const createdRaw = String(row.created_at ?? '');
     const createdAt = new Date(createdRaw);
-    if (!url || Number.isNaN(createdAt.getTime())) return null;
+
+    if (!url || Number.isNaN(createdAt.getTime())) {
+        return null;
+    }
 
     let result: Record<string, unknown> = {};
-    if (row.result && typeof row.result === 'object') {
-        result = row.result as Record<string, unknown>;
+
+    if (
+        row.result &&
+        typeof row.result === 'object' &&
+        !Array.isArray(row.result)
+    ) {
+        result = { ...(row.result as Record<string, unknown>) };
     } else if (typeof row.result === 'string') {
         try {
             const parsed = JSON.parse(row.result);
-            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+
+            if (
+                parsed &&
+                typeof parsed === 'object' &&
+                !Array.isArray(parsed)
+            ) {
                 result = parsed as Record<string, unknown>;
             }
         } catch {
             result = {};
         }
     }
-    const normalized = normalizeAuditResult(result);
-    const visibilityScore = Number.isFinite(toFiniteNumber(row.visibility_score, NaN))
-        ? toFiniteNumber(row.visibility_score, NaN)
-        : normalized.visibilityScore ?? NaN;
-    if (!Number.isFinite(visibilityScore)) return null;
 
-    const compliance = computeGoogleSchemaComplianceFromResult(result);
-    const signals = extractCorrelationSignals(result);
+    const normalized = normalizeAuditResult(result);
+
+    const rawVisibility = toFiniteNumber(
+        row.visibility_score,
+        Number.NaN
+    );
+
+    const visibilityScore = Number.isFinite(rawVisibility)
+        ? rawVisibility
+        : normalized.visibilityScore ?? Number.NaN;
+
+    if (!Number.isFinite(visibilityScore)) {
+        return null;
+    }
+
+    const compliance =
+        computeGoogleSchemaComplianceFromResult(result);
+
+    const signals =
+        extractCorrelationSignals(result);
 
     return {
-        pageKey: normalizePageKey(String(row.page_key || url)),
+        pageKey: normalizePageKey(
+            String(row.page_key ?? url)
+        ),
         url,
         host: normalizeHost(url),
         visibilityScore,
@@ -369,13 +413,48 @@ function mapAuditRowToPoint(row: Record<string, unknown>): CorrelationPoint | nu
         },
     };
 }
-
 function getPostHogApiKey(): string {
     return process.env.POSTHOG_API_KEY || process.env.POSTHOG_KEY || '';
 }
 
 function getPostHogApiEndpoint(): string {
     return process.env.POSTHOG_API_ENDPOINT || 'https://app.posthog.com';
+}
+
+function requireAdminEmail(req: Request, res: Response) {
+
+    const email =
+        String((req as any).user?.email || '')
+            .toLowerCase()
+            .trim();
+
+
+    const admins =
+        process.env.ELEVATED_TIER_ALLOWLIST_EMAILS
+            ?.split(',')
+            .map(x => x.trim().toLowerCase())
+            .filter(Boolean) ?? [];
+
+
+    if (!admins.length) {
+
+        return true;
+
+    }
+
+
+    if (!admins.includes(email)) {
+
+        res.status(403).json({
+            success: false,
+            error: 'Admin access required'
+        });
+
+        return false;
+    }
+
+
+    return true;
 }
 
 function parseDays(input: unknown, fallback: number): number {
@@ -390,21 +469,41 @@ function getAuthHeader(): Record<string, string> {
 }
 
 // PostHog instance
-let posthogClient: any;
-(async () => {
+let posthogClient: any = null;
+
+async function initPostHog() {
     try {
-        const moduleRef = await import('posthog-node');
-        const PostHogCtor = (moduleRef as any).PostHog || (moduleRef as any).default;
         const apiKey = getPostHogApiKey();
-        if (PostHogCtor && apiKey) {
-            posthogClient = new PostHogCtor(apiKey, {
-                apiHost: getPostHogApiEndpoint(),
-            });
+
+        if (!apiKey) {
+            console.warn('[Analytics] Missing POSTHOG_API_KEY');
+            return;
         }
-    } catch (err) {
-        console.warn('[Analytics] PostHog client not available');
+
+        const moduleRef = await import('posthog-node');
+
+        const PostHogCtor =
+            (moduleRef as any).PostHog ??
+            (moduleRef as any).default;
+
+        if (!PostHogCtor) {
+            throw new Error('PostHog constructor unavailable');
+        }
+
+        posthogClient = new PostHogCtor(apiKey, {
+            apiHost: getPostHogApiEndpoint(),
+        });
+
+        console.log('[Analytics] PostHog initialized');
+    } catch (error) {
+        console.error(
+            '[Analytics] PostHog init failed:',
+            error
+        );
     }
-})();
+}
+
+await initPostHog();
 
 /**
  * GET /api/analytics/health
@@ -430,6 +529,7 @@ router.get('/health', async (req: Request, res: Response) => {
  * Count events over a time range
  */
 router.get('/events/count', authRequired, async (req: Request, res: Response) => {
+    if (!requireAdminEmail(req, res)) return;
     try {
         const { event, days = 7 } = req.query;
 
@@ -492,6 +592,7 @@ router.get('/events/count', authRequired, async (req: Request, res: Response) =>
  * Get unique visitor count and trends
  */
 router.get('/visitors', authRequired, async (req: Request, res: Response) => {
+    if (!requireAdminEmail(req, res)) return;
     try {
         const { days = 7 } = req.query;
 
@@ -516,9 +617,24 @@ router.get('/visitors', authRequired, async (req: Request, res: Response) => {
 
         // Query for page view events to count unique visitors
         const response = await fetch(
-            `${getPostHogApiEndpoint()}/api/projects/${projectId}/events/?event=$pageview&after=${startDate.toISOString()}&limit=1`,
+            `${getPostHogApiEndpoint()}/api/projects/${projectId}/query/`,
             {
-                headers: getAuthHeader(),
+                method: 'POST',
+                headers: {
+                    ...getAuthHeader(),
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    query: {
+                        kind: "HogQLQuery",
+                        query: `
+      SELECT count(DISTINCT distinct_id)
+      FROM events
+      WHERE event='$pageview'
+      AND timestamp >= now() - interval ${daysCount} day
+    `
+                    }
+                })
             }
         );
 
@@ -547,6 +663,7 @@ router.get('/visitors', authRequired, async (req: Request, res: Response) => {
  * Get engagement metrics
  */
 router.get('/engagement', authRequired, async (req: Request, res: Response) => {
+    if (!requireAdminEmail(req, res)) return;
     try {
         const { days = 7 } = req.query;
 
@@ -616,6 +733,7 @@ router.get('/engagement', authRequired, async (req: Request, res: Response) => {
  * Get user retention metrics
  */
 router.get('/retention', authRequired, async (req: Request, res: Response) => {
+    if (!requireAdminEmail(req, res)) return;
     try {
         const { days = 30 } = req.query;
 
@@ -675,6 +793,7 @@ router.get('/retention', authRequired, async (req: Request, res: Response) => {
  * Get core product metrics dashboard
  */
 router.get('/product-metrics', authRequired, async (req: Request, res: Response) => {
+    if (!requireAdminEmail(req, res)) return;
     try {
         const { days = 30 } = req.query;
 
@@ -752,16 +871,16 @@ router.get('/product-metrics', authRequired, async (req: Request, res: Response)
  * Custom analytics query endpoint
  */
 router.post('/query', authRequired, async (req: Request, res: Response) => {
+    if (!requireAdminEmail(req, res)) return;
     try {
         const { query } = req.body;
 
-        if (!query) {
+        if (typeof query !== 'string' || query.length > 5000) {
             return res.status(400).json({
                 success: false,
-                error: 'query parameter is required',
+                error: 'Invalid query'
             });
         }
-
         if (!posthogClient) {
             return res.status(503).json({
                 success: false,
@@ -1058,15 +1177,30 @@ router.get('/score-trends', authRequired, async (req: Request, res: Response) =>
         // Simple 30-day linear forecast
         const forecast30d = Math.max(0, Math.min(100, Math.round(latest.score - decayRatePerDay * 30)));
 
-        // Category-level trends
-        const categoryKeys = [
-            ...new Set(mapped.flatMap((r) => Object.keys(r.category_scores))),
+        const categoryKeys: string[] = [
+            ...new Set<string>(
+                mapped.flatMap((r) =>
+                    Object.keys(
+                        (r.category_scores ?? {}) as Record<string, number>
+                    )
+                )
+            ),
         ];
-        const categoryTrends: Record<string, { first: number; latest: number; delta: number }> = {};
+
+        const categoryTrends: Record<
+            string,
+            { first: number; latest: number; delta: number }
+        > = {};
+
         for (const k of categoryKeys) {
             const firstVal = first.category_scores[k] ?? 0;
             const latestVal = latest.category_scores[k] ?? 0;
-            categoryTrends[k] = { first: firstVal, latest: latestVal, delta: latestVal - firstVal };
+
+            categoryTrends[k] = {
+                first: firstVal,
+                latest: latestVal,
+                delta: latestVal - firstVal,
+            };
         }
 
         return res.status(200).json({

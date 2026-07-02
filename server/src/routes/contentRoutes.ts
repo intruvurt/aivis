@@ -1037,6 +1037,80 @@ router.post(
 );
 
 /**
+ * POST /api/content/humanize
+ * Run the two-pass humanizer (mechanical + AI semantic) on arbitrary text.
+ * Alignment+ tier. Body: { text: string, tone?: string, mechanicalOnly?: boolean }
+ */
+router.post(
+  '/humanize',
+  authRequired,
+  requireTier('alignment'),
+  async (req: Request, res: Response) => {
+    try {
+      const raw = typeof req.body?.text === 'string' ? req.body.text : '';
+      const text = raw.slice(0, MAX_INPUT_CHARS * 4); // 24K chars max
+      if (text.trim().length < 20) {
+        return res.status(400).json({ success: false, error: 'text must be at least 20 characters' });
+      }
+
+      const toneRaw = req.body?.tone;
+      const tone = ['technical', 'casual', 'professional', 'narrative'].includes(toneRaw)
+        ? toneRaw as 'technical' | 'casual' | 'professional' | 'narrative'
+        : 'professional';
+      const mechanicalOnly = req.body?.mechanicalOnly === true;
+
+      const { humanizeContent, auditAiPatterns } = await import('../services/contentHumanizer.js');
+
+      // Audit BEFORE so the caller can see what was fixed
+      const before = auditAiPatterns(text);
+      const result = await humanizeContent(text, { tone, mechanicalOnly, timeoutMs: 40_000 });
+      const after = auditAiPatterns(result.text);
+
+      return res.json({
+        success: true,
+        text: result.text,
+        mechanicalOnly,
+        semanticRewritten: result.semanticRewritten,
+        changes: result.mechanicalChanges,
+        audit: {
+          before: { score: before.score, flags: before.flags },
+          after: { score: after.score, flags: after.flags },
+          improvement: after.score - before.score,
+        },
+        ...(result.error ? { warning: result.error } : {}),
+      });
+    } catch (err: any) {
+      console.error('[ContentRoutes] humanize failed:', err?.message || err);
+      return res.status(500).json({ success: false, error: 'Humanization failed' });
+    }
+  },
+);
+
+/**
+ * POST /api/content/audit-ai-patterns
+ * Audit text for AI writing patterns without rewriting. Returns score and flags.
+ * Alignment+ tier. Body: { text: string }
+ */
+router.post(
+  '/audit-ai-patterns',
+  authRequired,
+  requireTier('alignment'),
+  async (req: Request, res: Response) => {
+    try {
+      const text = typeof req.body?.text === 'string' ? req.body.text.slice(0, MAX_INPUT_CHARS * 4) : '';
+      if (text.trim().length < 10) {
+        return res.status(400).json({ success: false, error: 'text must be at least 10 characters' });
+      }
+      const { auditAiPatterns } = await import('../services/contentHumanizer.js');
+      const result = auditAiPatterns(text);
+      return res.json({ success: true, ...result });
+    } catch (err: any) {
+      return res.status(500).json({ success: false, error: 'Audit failed' });
+    }
+  },
+);
+
+/**
  * POST /api/content/generate-blog-post
  * AI blog generation. Signal+ tier, usage-metered.
  * Body: { topic: string, url?: string, style?: string, length?: string }

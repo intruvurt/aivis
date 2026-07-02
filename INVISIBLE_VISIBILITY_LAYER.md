@@ -206,7 +206,7 @@ if (result.spa_visibility_report) {
 - **Service**: `server/src/services/spaVisibilityInstrumentation.ts`
 - **Integration**: `server/src/services/answerPresenceService.ts`
 - **API Hook**: `server/src/server.ts` (answer-presence background task)
-- **Type Definition**: `shared/types.ts` (spa_visibility_report field)
+- **Type Definition**: `shared/types/index.ts` (spa_visibility_report field)
 
 ---
 

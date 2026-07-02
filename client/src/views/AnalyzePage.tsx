@@ -33,6 +33,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { PLATFORM_NARRATIVE } from '../constants/platformNarrative';
 import PlatformShiftBanner from '../components/PlatformShiftBanner';
 import FeatureInstruction from '../components/FeatureInstruction';
+import AeoContextPanel from '../components/AeoContextPanel';
 import ConversionCTA from '../components/ConversionCTA';
 import LiveAuditProgress from '../components/LiveAuditProgress';
 import { isLikelyPublicUrl, normalizePublicUrlInput } from '../utils/targetKey';
@@ -323,23 +324,23 @@ const DEMO_BASELINE_STORAGE_KEY = 'aivis.demo.beforeBaseline.v1';
 const AUDIT_EXPECTATIONS: AuditExpectation[] = [
   {
     icon: AuditEngineIcon,
-    label: 'Evidence-backed scoring',
-    detail: 'See how the page holds up on visibility, trust, structure, and extraction clarity.',
+    label: 'CITE LEDGER Score',
+    detail: 'A 0–100 composite across 10 weighted AEO families — Schema, Entity, Authority, Content, Technical, and more.',
   },
   {
     icon: AnswerDecompilerIcon,
-    label: 'Issue-level findings',
-    detail: 'Get specific blockers instead of vague recommendations.',
+    label: 'Blocker-level findings',
+    detail: 'Hard blockers cap your score and suppress AI citations. The audit surfaces exactly which ones apply and why.',
   },
   {
     icon: ScoreFixIcon,
-    label: 'Action-ready fixes',
-    detail: 'Turn the audit into implementation priorities, not just observation.',
+    label: 'Prioritized fix roadmap',
+    detail: 'Each finding maps to a concrete AEO fix — content block, schema type, or technical change — ordered by score impact.',
   },
   {
     icon: AiVisibilityIcon,
-    label: 'AI visibility focus',
-    detail: 'Built for answer engines, AI overviews, summarization, and citation readiness.',
+    label: 'Pre-citation readiness',
+    detail: 'AEO (Answer Engine Optimization) readiness score calibrated against ChatGPT, Perplexity, Claude, and Google AI Overviews.',
   },
 ];
 
@@ -347,33 +348,32 @@ const QUICK_EXAMPLES = ['notion.so', 'openai.com', 'stripe.com', 'hubspot.com'];
 
 const TOOL_LAUNCHERS: ToolLauncher[] = [
   {
-    title: 'Reports',
-    description: 'Open completed audits, evidence, and score history tied to real runs.',
+    title: 'Audit Reports',
+    description: 'Full CITE LEDGER evidence chain, score history, and BRAG-stamped findings per run.',
     to: '/app/reports',
     icon: Workflow,
   },
   {
     title: 'Score Fix',
-    description: 'Turn blockers into clear fix steps your team can implement.',
+    description: 'Prioritized AEO fix roadmap — each blocker mapped to the exact content, schema, or technical change needed.',
     to: '/app/score-fix',
     icon: Wand2,
   },
   {
     title: 'Reverse Engineer',
-    description: 'Inspect how answer engines reinterpret your page and where meaning drifts.',
+    description: 'See how AI answer engines parse and reinterpret your page — surface meaning drift and extraction gaps.',
     to: '/app/reverse-engineer',
     icon: Info,
   },
   {
     title: 'Site Crawl',
-    description: 'Scan page-level extractability issues across the wider site, not just one URL.',
+    description: 'AEO extractability scan across your full site — catch citation blockers that single-URL audits miss.',
     to: '/app/site-crawl',
     icon: Globe,
   },
   {
-    title: 'AI Visibility Site Crawl',
-    description:
-      'Multi-page AI citation readiness analysis with NIST AI RMF trust profiles and nav graph.',
+    title: 'AI Visibility Crawl',
+    description: 'Multi-page AEO readiness analysis with NIST AI RMF trust profiles, entity graph, and cross-page citation signals.',
     to: '/app/ai-site-crawl',
     icon: Globe,
   },
@@ -2637,8 +2637,8 @@ function _LegacyRender_UNUSED(props: {
               </h2>
             </div>
             <p className="mt-2 text-sm leading-7 text-[color:var(--text-muted)]">
-              Enter your brand or website. You will see what AI thinks, where you are missing, and
-              the fastest fix to deploy.
+              Enter any URL — your homepage, docs page, pricing, or a competitor. You will see your
+              AEO readiness score, exact citation blockers, and the highest-impact fixes to deploy first.
             </p>
 
             <div className="mt-5 space-y-4">
@@ -2657,7 +2657,7 @@ function _LegacyRender_UNUSED(props: {
                     onChange={(e) => setUrl(e.target.value)}
                     onKeyDown={handleKeyPress}
                     enterKeyHint="go"
-                    placeholder="Enter your brand or website"
+                    placeholder="yoursite.com, docs page, pricing, or competitor URL"
                     disabled={loading}
                     style={{
                       WebkitTextFillColor: '#ffffff',
@@ -3012,6 +3012,14 @@ function _LegacyRender_UNUSED(props: {
                   </Link>
                 ))}
               </div>
+
+              {/* AEO context: tech/saas framing shown below tool launchers */}
+              <AeoContextPanel
+                variant="tech-saas"
+                collapsed
+                dismissible
+                className="mt-4"
+              />
             </div>
           </div>
         </div>

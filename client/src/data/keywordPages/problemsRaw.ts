@@ -1041,7 +1041,7 @@ export const problemRawPages: KeywordPage[] = [
             {
                 question: "How do I know if ChatGPT currently recommends my competitor instead of me?",
                 answer:
-                    "AiVIS Cite Ledger citation testing (Signal tier) queries AI models for your primary use cases and reports which brands appear, in what position, and compared to your domain.",
+                    "AiVIS Cite Ledger citation testing (Alignment tier and above) queries AI models for your primary use cases and reports which brands appear, in what position, and compared to your domain.",
             },
         ],
         internalLinks: [

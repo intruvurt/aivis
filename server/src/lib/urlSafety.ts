@@ -16,6 +16,12 @@ function isPrivateOrLocalHost(hostname: string): boolean {
   if (/^169\.254\./.test(host)) return true;
   if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(host)) return true;
 
+  // IPv4-mapped IPv6 e.g. ::ffff:169.254.169.254
+  if (host.startsWith('::ffff:')) {
+    const mapped = host.slice(7);
+    if (net.isIP(mapped)) return isPrivateOrLocalHost(mapped);
+  }
+
   if (/^[0-9a-f:]+$/i.test(host)) {
     if (host.startsWith('fe80:')) return true;
     if (host.startsWith('fc') || host.startsWith('fd')) return true;

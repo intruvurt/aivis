@@ -44,7 +44,7 @@ import { runCitationEvolutionEngine } from '../services/citationEvolutionEngine.
 import { getLatestCloudflareSignal, deriveAiTrustScore, listCloudflareSignalHistory } from '../services/cloudflareMetricsService.js';
 import { fetchGeekflareEnrichment, isGeekflareAvailable } from '../services/geekflareService.js';
 import { fetchBrowserWorkerCitableSignals } from '../services/browserWorkerClient.js';
-import { uiTierFromCanonical } from '@shared/types.js';
+import { uiTierFromCanonical, TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '@shared/types.js';
 
 /** Safe JSON.parse with fallback, prevents one corrupted record from crashing entire response */
 function safeParseJson<T>(raw: string | null | undefined, fallback: T): T {
@@ -91,24 +91,14 @@ function getServerApiKey(): string | null {
   return process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || null;
 }
 
-const CITATION_QUERY_LIMITS: Record<string, number> = {
-  observer: 10,
-  starter: 10,
-  alignment: 50,
-  signal: 200,
-  agency: 200,
-  scorefix: 400,
-};
-
-/** Max citation tests per calendar month by tier (0 = no access) */
-const CITATION_TEST_MONTHLY_LIMITS: Record<string, number> = {
-  observer: 0,
-  starter: 5,
-  alignment: 50,
-  signal: 250,
-  agency: 1000,
-  scorefix: 250,
-};
+function getCitationLimits(tier: string): { maxQueries: number; monthlyTestLimit: number } {
+  const canonical = uiTierFromCanonical(tier as any);
+  const limits = TIER_LIMITS[canonical] ?? TIER_LIMITS.observer;
+  return {
+    maxQueries: limits.maxCitationQueries,
+    monthlyTestLimit: limits.maxCitationTestsPerMonth,
+  };
+}
 
 const ALL_CITATION_PLATFORMS = ['chatgpt', 'perplexity', 'claude', 'google_ai'] as const;
 type CitationPlatformKey = (typeof ALL_CITATION_PLATFORMS)[number];
@@ -207,11 +197,14 @@ async function fetchPageBrandSignals(targetUrl: string): Promise<PageBrandSignal
           if (item['@type'] === 'WebSite' && !schemaOrgName) schemaOrgName = item.name.trim();
         }
         if (schemaOrgName) break;
-      } catch { }
+      } catch (e: any) {
+        console.warn('[PageBrand] JSON-LD block parse failed:', e?.message);
+      }
     }
 
     return { title, ogSiteName, schemaOrgName };
-  } catch {
+  } catch (e: any) {
+    console.warn('[PageBrand] extractPageBrand failed:', e?.message);
     return empty;
   }
 }
@@ -1798,8 +1791,7 @@ export async function startCitationTest(req: Request, res: Response) {
 
     const user = (req as any).user;
     const tier: string = user.tier || 'observer';
-    const maxQueries = CITATION_QUERY_LIMITS[tier] || CITATION_QUERY_LIMITS.observer;
-    const monthlyTestLimit = CITATION_TEST_MONTHLY_LIMITS[tier] ?? 0;
+    const { maxQueries, monthlyTestLimit } = getCitationLimits(tier);
 
     // Enforce monthly test cap for limited tiers
     if (monthlyTestLimit > 0) {
@@ -2708,7 +2700,7 @@ export async function executeQueryPack(req: Request, res: Response) {
 
     // Start citation test with pack queries
     const user = (req as any).user;
-    const maxQueries = CITATION_QUERY_LIMITS[user.tier] || CITATION_QUERY_LIMITS.observer;
+    const { maxQueries } = getCitationLimits(user.tier || 'observer');
     const normalizedQueries = normalizeQueries(queries, maxQueries);
 
     if (!normalizedQueries.length) {
@@ -3388,10 +3380,11 @@ export async function getCitationIntelligenceOverviewHandler(req: Request, res: 
     const cloudflareHistory = await listCloudflareSignalHistory(url, null, 6).catch(() => []);
 
     const normalizedUserTier = uiTierFromCanonical(String((user as any)?.tier || 'observer') as any);
-    const allowGeekflareSignalLayer = normalizedUserTier === 'observer' || normalizedUserTier === 'starter';
+    // DataForSEO backlinks are a paid API — gate to starter+ only
+    const paidBacklinks = meetsMinimumTier(normalizedUserTier as CanonicalTier, 'starter');
 
-    const geekflare = allowGeekflareSignalLayer && isGeekflareAvailable()
-      ? await fetchGeekflareEnrichment(url).catch(() => ({}))
+    const geekflare = isGeekflareAvailable()
+      ? await fetchGeekflareEnrichment(url, { paidBacklinks }).catch(() => ({}))
       : {};
 
     const identity = await resolveCitationIdentity(user.id, url, workspaceId);
@@ -3716,7 +3709,7 @@ export async function runCitationRankScoreHandler(req: Request, res: Response) {
 
   const tier = (user.tier || 'observer') as string;
   const rankTier: 'alignment' | 'signal' =
-    tier === 'signal' || tier === 'agency' || tier === 'scorefix' ? 'signal' : 'alignment';
+    meetsMinimumTier(tier as CanonicalTier, 'signal') ? 'signal' : 'alignment';
 
   try {
     const result = await computeCitationRankScore(
@@ -3837,7 +3830,7 @@ export async function runExistenceMap(req: Request, res: Response) {
     return res.status(503).json({ error: 'AI provider not configured', code: 'NO_API_KEY' });
   }
 
-  const cap = user.tier === 'signal' ? 25 : 15;
+  const cap = TIER_LIMITS[uiTierFromCanonical(user.tier as CanonicalTier)].maxCitationQueries ?? 15;
   const resolvedCount = Math.min(
     Math.max(parseInt(String(queryCount ?? cap), 10) || cap, 4),
     cap,

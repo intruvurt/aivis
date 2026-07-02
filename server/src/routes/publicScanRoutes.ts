@@ -24,8 +24,10 @@ import { sendPublicScanReportEmail } from '../services/emailService.js';
 const router = Router();
 
 function clientIp(req: Request): string {
-  const xff = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-  return xff || req.ip || req.socket?.remoteAddress || '';
+  // req.ip is set by Express trust proxy using the rightmost non-trusted entry in
+  // X-Forwarded-For, which Railway injects. Prefer it over the raw header so a
+  // caller can't spoof their IP by prepending values to XFF.
+  return req.ip || req.socket?.remoteAddress || '';
 }
 
 function normalizeUrl(raw: string): string | null {

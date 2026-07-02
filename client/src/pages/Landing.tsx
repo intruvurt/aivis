@@ -122,7 +122,7 @@ const BRAG = [
   {
     char: 'R',
     word: 'Retrieval',
-    desc: 'The audit focuses entirely on citation readiness—the specific signals that determine whether an AI model includes your content in its generated answer. Not traditional search ranking. Not "brandability." On paid tiers, real queries are sent to Perplexity, ChatGPT, Gemini, and Claude to check actual model output. Free audits measure structural readiness: the on-page signals that predict citation.',
+    desc: 'The audit focuses entirely on citation readiness—the specific signals that determine whether an AI model includes your content in its generated answer. Not traditional search ranking. Not "brandability." On Alignment tier and above, real queries are sent to Perplexity, ChatGPT, Gemini, and Claude to check actual model output. Starter and free audits measure structural readiness: the on-page signals that predict citation.',
   },
   {
     char: 'A',
@@ -582,7 +582,8 @@ export default function Landing() {
     .cs-tags{display:flex;flex-wrap:wrap;gap:6px;flex:1}
     .cs-t{font-family:var(--fm);font-size:10.5px;padding:3px 9px;border-radius:100px;border:1px solid}
     .cs-on{border-color:rgba(6,182,212,.3);color:var(--cyan);background:var(--cyan-dim)}
-    .cs-off{border-color:var(--border);color:var(--text-dim)}
+    .cs-off{border-color:var(--border);color:var(--text-dim);text-decoration:none;cursor:pointer}
+    .cs-off:hover{border-color:rgba(6,182,212,.3);color:var(--cyan)}
     .cs-cta{font-family:var(--fd);font-size:12px;font-weight:700;color:var(--cyan);white-space:nowrap;flex-shrink:0;text-decoration:none}
     .cs-cta:hover{text-decoration:underline}
 
@@ -758,7 +759,7 @@ export default function Landing() {
         <div className="pg-nav-inner">
           <Link to="/" className="pg-logo" aria-label="AiVIS Cite Ledger home">
             <img
-              src="/aivis-logo.png"
+              src="/aivis-logo.webp"
               alt=""
               className="pg-logo-img"
               width={30}
@@ -842,7 +843,7 @@ export default function Landing() {
           <div>
             <div className="hero-badge">
               <span className="hero-badge-dot" aria-hidden="true" />
-              Semantic Evidence Layer · LLM Extraction Diagnostics
+              Measure · Explain · Fix · Verify · Track · Benchmark
             </div>
 
             {/* TL;DR summary block, short, answer-first summary for AI/snippet extraction */}
@@ -853,18 +854,16 @@ export default function Landing() {
               style={{ marginBottom: 12 }}
             >
               <p style={{ fontSize: 16, color: '#e6f6ff', lineHeight: 1.4, maxWidth: 720 }}>
-                TL;DR: AiVIS provides machine readability diagnostics and immutable evidence records
-                of how LLMs interpret your entity — then deploys targeted semantic repairs when
-                extraction fails.
+                TL;DR: AiVIS.biz Cite Ledger is an AI citation workflow tool — not a reporting tool. It measures visibility, explains why your score is what it is, prioritizes the fixes that move the needle, verifies the outcome, and tracks progress over time.
               </p>
             </div>
 
             <h1 className="pg-h1">
-              Diagnose exactly how LLMs
+              Measure AI visibility.
               <br />
-              interpret, misread, and cite
+              Explain why. Fix it.
               <br />
-              <span className="ac-cyan ubar">your entity — with evidence.</span>
+              <span className="ac-cyan ubar">Verify it worked.</span>
             </h1>
 
             <form
@@ -1526,11 +1525,17 @@ export default function Landing() {
               <div className="cs">
                 <span className="cs-lbl">AiVIS vs.</span>
                 <div className="cs-tags">
-                  <span className="cs-t cs-on">CITE LEDGER</span>
-                  {['Semrush', 'Ahrefs', 'Clearscope'].map((t) => (
-                    <span key={t} className="cs-t cs-off">
-                      {t}
-                    </span>
+                  {([
+                    ['Profound', '/compare/aivis-vs-profound'],
+                    ['Semrush', '/compare/aivis-vs-semrush'],
+                    ['Ahrefs', '/compare/aivis-vs-ahrefs'],
+                    ['Clearscope', '/compare/aivis-vs-clearscope'],
+                    ['Peec.ai', '/compare/aivis-vs-peec-ai'],
+                    ['HubSpot', '/compare/aivis-vs-hubspot'],
+                  ] as [string, string][]).map(([label, to]) => (
+                    <Link key={label} to={to} className="cs-t cs-off">
+                      {label}
+                    </Link>
                   ))}
                 </div>
                 <Link to="/compare" className="cs-cta">
@@ -2052,7 +2057,7 @@ export default function Landing() {
           <div>
             <Link to="/" className="f-brand-logo">
               <img
-                src="/aivis-logo.png"
+                src="/aivis-logo.webp"
                 alt="AiVIS"
                 className="f-brand-img"
                 width={26}

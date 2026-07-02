@@ -26,7 +26,7 @@ import type {
   HallucinationKind,
   SeverityLevel,
   CrawledData,
-} from './types.js';
+} from './types';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Bootstrap
@@ -86,15 +86,21 @@ function detectScoreInflation(
 function detectFabricatedCitation(
   claim: SupervisorClaim,
   crawledData: CrawledData,
+  validationResults: EvidenceValidationResult[],
 ): { isHallucination: boolean; kind: HallucinationKind; conflicting: string } | null {
   if (claim.claimType !== 'citation') return null;
 
-  // Extract mentioned sources (simple heuristic)
   const knownSources = new Set(crawledData.citations.map((c) => c.url.toLowerCase()));
   const mentionedUrls = claim.claimText.match(/https?:\/\/[^\s)>"']+/gi) ?? [];
 
   for (const url of mentionedUrls) {
-    const isKnown = [...knownSources].some((src) => src.includes(new URL(url).hostname));
+    let hostname: string;
+    try {
+      hostname = new URL(url).hostname;
+    } catch {
+      continue; // skip malformed URLs extracted from claim text
+    }
+    const isKnown = [...knownSources].some((src) => src.includes(hostname));
     if (!isKnown) {
       return {
         isHallucination: true,
@@ -104,8 +110,8 @@ function detectFabricatedCitation(
     }
   }
 
-  // If the claim talks about a citation but evidence confidence is near zero
-  if (!validationResultForClaim(claim.id, []) && claim.claimText.toLowerCase().includes('cited')) {
+  // If the claim talks about a citation but no validation result corroborates it
+  if (!validationResultForClaim(claim.id, validationResults) && claim.claimText.toLowerCase().includes('cited')) {
     return {
       isHallucination: true,
       kind: 'fabricated_citation',
@@ -127,26 +133,27 @@ function validationResultForClaim(
 function detectEntityConfusion(
   claim: SupervisorClaim,
   crawledData: CrawledData,
+  validationResults: EvidenceValidationResult[],
 ): { isHallucination: boolean; kind: HallucinationKind; conflicting: string } | null {
   if (claim.claimType !== 'entity_presence' && claim.claimType !== 'comparative') return null;
 
-  const knownEntities = new Set(
-    crawledData.entities.map((e) => e.toLowerCase()),
-  );
+  const knownEntities = new Set(crawledData.entities.map((e) => e.toLowerCase()));
   if (knownEntities.size === 0) return null;
 
-  // Check if claim references entities that don't appear in the crawled entity graph
+  // Extract word-like tokens from the claim text and find ones absent from the crawled entity graph.
+  // (Inverted from the original: we want entities the CLAIM introduces that aren't in the crawl,
+  // not crawled entities that the claim doesn't mention.)
   const claimLower = claim.claimText.toLowerCase();
-  const unknownRefs = [...knownEntities].filter(
-    (entity) => entity.length > 4 && !claimLower.includes(entity),
+  const claimTokens = claimLower.match(/[a-z]{5,}/g) ?? [];
+  const unknownRefs = claimTokens.filter(
+    (token) => token.length > 4 && !knownEntities.has(token),
   );
 
-  // If the claim introduces entities not from the crawl, it may be hallucinating
-  if (unknownRefs.length > 0 && !validationResultForClaim(claim.id, [])) {
+  if (unknownRefs.length > 2 && !validationResultForClaim(claim.id, validationResults)) {
     return {
       isHallucination: true,
       kind: 'entity_confusion',
-      conflicting: `Claim references entities not found in crawled page: [${unknownRefs.slice(0, 3).join(', ')}]`,
+      conflicting: `Claim introduces entities not found in crawled page: [${[...new Set(unknownRefs)].slice(0, 3).join(', ')}]`,
     };
   }
 
@@ -219,8 +226,8 @@ export function detectHallucinations(
 
     const detectors = [
       detectScoreInflation(claim, validation),
-      detectFabricatedCitation(claim, crawledData),
-      detectEntityConfusion(claim, crawledData),
+      detectFabricatedCitation(claim, crawledData, validationResults),
+      detectEntityConfusion(claim, crawledData, validationResults),
       detectTemporalFabrication(claim, validation),
       detectUnsupportedClaim(claim, validation, hallucinationThreshold),
     ];

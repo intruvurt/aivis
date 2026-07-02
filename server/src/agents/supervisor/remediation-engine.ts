@@ -25,7 +25,7 @@ import type {
   RemediationStatus,
   SupervisorClaim,
   EvidenceValidationResult,
-} from './types.js';
+} from './types';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Bootstrap
@@ -217,7 +217,10 @@ export async function applyRemediations(opts: {
           case 'rescore': {
             const evidenceCeiling = (validation?.confidenceAdjusted ?? 0) * 100;
             corrected = rescoreInOutput(output, claim.claimText, evidenceCeiling);
-            correctedScores['visibility_score'] = Math.round(evidenceCeiling);
+            // Derive score key from claim text (e.g. "citation_score", "visibility_score")
+            const scoreKeyMatch = claim.claimText.match(/\b(\w+_score)\b/);
+            const scoreKey = scoreKeyMatch ? scoreKeyMatch[1] : 'visibility_score';
+            correctedScores[scoreKey] = Math.round(evidenceCeiling);
             action.correctedValue = evidenceCeiling;
             break;
           }

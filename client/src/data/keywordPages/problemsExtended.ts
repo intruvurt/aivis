@@ -217,7 +217,7 @@ export const problemExtendedPages: KeywordPage[] = [
             {
                 question: "Can I test if Perplexity would cite my content?",
                 answer:
-                    "AiVIS Cite Ledger citation testing (Signal tier) evaluates whether your brand appears in AI answers and reports mention presence, position, and overlap with competitors.",
+                    "AiVIS Cite Ledger citation testing (Alignment tier and above) evaluates whether your brand appears in AI answers and reports mention presence, position, and overlap with competitors.",
             },
         ],
         internalLinks: [
@@ -1005,7 +1005,7 @@ export const problemExtendedPages: KeywordPage[] = [
                 heading: "Measuring improvement",
                 content: [
                     "Run an AiVIS Cite Ledger audit before and after changes. The stored baseline enables precise delta tracking, you can see exactly which fixes improved which dimensions and by how much.",
-                    "Signal tier adds citation testing: direct measurement of whether your brand appears in AI answers across ChatGPT, Perplexity, Gemini, and other models.",
+                    "Alignment tier and above adds citation testing: direct measurement of whether your brand appears in AI answers across ChatGPT, Perplexity, Gemini, and other models.",
                 ],
             },
         ],

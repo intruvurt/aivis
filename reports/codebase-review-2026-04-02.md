@@ -11,7 +11,7 @@ This review covers the full monorepo surface (`client/`, `server/`, `shared/`) u
 
 ## Executive summary
 
-- **Architecture direction is solid**: shared canonical tier contracts are centralized in `shared/types.ts`, and server middleware includes meaningful security controls (Helmet, CSP nonce, input schemas, URL SSRF guard).
+- **Architecture direction is solid**: shared canonical tier contracts are centralized in `@shared/types`, and server middleware includes meaningful security controls (Helmet, CSP nonce, input schemas, URL SSRF guard).
 - **Current delivery risk is high** due to lint debt: lint currently fails with **741 issues in client** and **1635 issues in server**, including **296 total errors** that block "clean CI" expectations.
 - **Type safety is incomplete at scale**: `typecheck` passes, but lint identifies widespread `any` usage and undefined browser/runtime globals, indicating correctness and runtime-hardening gaps.
 - **Monolithic hotspots** (4k–10k line files) are creating maintenance and regression risk; high-complexity files align with many lint findings.
@@ -20,7 +20,7 @@ This review covers the full monorepo surface (`client/`, `server/`, `shared/`) u
 
 ### 1) Shared contracts and tier governance are in the right place
 
-The canonical tier model, alias mapping, and entitlement helpers are consolidated in `shared/types.ts`, matching the repo rule that shared contract behavior must be centralized first.
+The canonical tier model, alias mapping, and entitlement helpers are consolidated in `@shared/types`, matching the repo rule that shared contract behavior must be centralized first.
 
 **Impact:** strong cross-layer consistency foundation.
 
@@ -71,7 +71,7 @@ Measured TS/TSX size:
 - Largest files include:
   - `server/src/server.ts` (~10,437 lines)
   - `client/src/views/Dashboard.tsx` (~4,145 lines)
-  - `shared/types.ts` (~2,981 lines)
+  - `@shared/types` (~2,981 lines)
   - `server/src/controllers/citations.controllers.ts` (~2,649 lines)
 
 **Impact:** large-file concentration makes refactoring, review quality, and defect isolation harder.

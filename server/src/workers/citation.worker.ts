@@ -2,6 +2,7 @@ import '../config/bootstrapEnv.js'; // loads dotenv + normalizes env aliases (mu
 import { pathToFileURL } from 'url';
 import { bootstrapScheduler } from '../services/citationScheduler.js';
 import { startCitationRevalidationLoop } from '../services/citationRevalidationService.js';
+import { startCitationVerificationWorker, stopCitationVerificationWorker } from './citationVerificationWorker.js';
 
 const isMainModule = (() => {
     const entry = process.argv[1];
@@ -9,10 +10,16 @@ const isMainModule = (() => {
 })();
 
 if (isMainModule) {
-    console.log('[citation-worker] starting citation scheduler + revalidation loop');
+    console.log('[citation-worker] starting citation scheduler + revalidation loop + verification worker');
     void bootstrapScheduler();
     startCitationRevalidationLoop();
+    startCitationVerificationWorker();
 
-    process.on('SIGINT', () => { console.log('[citation-worker] SIGINT, exiting'); process.exit(0); });
-    process.on('SIGTERM', () => { console.log('[citation-worker] SIGTERM, exiting'); process.exit(0); });
+    const shutdown = async (signal: string) => {
+        console.log(`[citation-worker] ${signal} — draining verification worker...`);
+        await stopCitationVerificationWorker(30_000);
+        process.exit(0);
+    };
+    process.on('SIGINT', () => shutdown('SIGINT'));
+    process.on('SIGTERM', () => shutdown('SIGTERM'));
 }

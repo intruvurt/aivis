@@ -54,6 +54,9 @@ const LlmTrackerPage = React.lazy(() => import('./views/LlmTrackerPage'));
 const SemanticQueryLibraryPage = React.lazy(() => import('./views/SemanticQueryLibraryPage'));
 const BrandIntegrityPage = React.lazy(() => import('./views/BrandIntegrityPage'));
 const ScoreFixPage = React.lazy(() => import('./views/ScoreFixPage'));
+const PlaybookPage = React.lazy(() => import('./views/PlaybookPage'));
+const AgentToolsDashboard = React.lazy(() => import('./views/AgentToolsDashboard'));
+const AnswerSdkPage = React.lazy(() => import('./views/AnswerSdkPage'));
 const SiteCrawlPage = React.lazy(() => import('./views/SiteCrawlPage'));
 const AiSiteCrawlPage = React.lazy(() => import('./views/AiSiteCrawlPage'));
 const PipelinePage = React.lazy(() => import('./views/PipelinePage'));
@@ -69,6 +72,8 @@ const SEOAuditPage = React.lazy(() => import('./views/SEOAuditPage'));
 const CrossPageVisibilityForgePage = React.lazy(
   () => import('./views/CrossPageVisibilityForgePage')
 );
+const BenchmarksLivePage = React.lazy(() => import('./views/BenchmarksPage'));
+const CohortsPage = React.lazy(() => import('./views/CohortsPage'));
 
 const NotFound = React.lazy(() => import('./pages/NotFound'));
 const Profile = React.lazy(() => import('./pages/Profile'));
@@ -81,6 +86,7 @@ const FAQ = React.lazy(() => import('./pages/FAQ'));
 const KidsDictionary = React.lazy(() => import('./pages/KidsDictionary'));
 const PrivacyPage = React.lazy(() => import('./pages/PrivacyPage'));
 const TermsPage = React.lazy(() => import('./pages/TermsPage'));
+const WebMcpPolicyPage = React.lazy(() => import('./pages/WebMcpPolicyPage'));
 const DisclosuresPage = React.lazy(() => import('./pages/DisclosuresPage'));
 const VerifyEmailPage = React.lazy(() => import('./pages/VerifyEmailPage'));
 const VerifyLicensePage = React.lazy(() => import('./pages/VerifyLicensePage'));
@@ -112,6 +118,17 @@ const CompareProfoundPage = React.lazy(() => import('./pages/CompareProfoundPage
 const CompareSemrushPage = React.lazy(() => import('./pages/CompareSemrushPage'));
 const CompareAhrefsPage = React.lazy(() => import('./pages/CompareAhrefsPage'));
 const CompareRankScalePage = React.lazy(() => import('./pages/CompareRankScalePage'));
+const CompareClearscopePage = React.lazy(() => import('./pages/CompareClearscopePage'));
+const ComparePeecAiPage = React.lazy(() => import('./pages/ComparePeecAiPage'));
+const CompareHubSpotPage = React.lazy(() => import('./pages/CompareHubSpotPage'));
+const CompareSaasHubPage = React.lazy(() => import('./pages/CompareSaasHubPage'));
+const CompareOmniaPage = React.lazy(() => import('./pages/CompareOmniaPage'));
+const CompareAthenaHQPage = React.lazy(() => import('./pages/CompareAthenaHQPage'));
+const CompareAnalyzeAiPage = React.lazy(() => import('./pages/CompareAnalyzeAiPage'));
+const CompareXSeekPage = React.lazy(() => import('./pages/CompareXSeekPage'));
+const CompareElmoPage = React.lazy(() => import('./pages/CompareElmoPage'));
+const CompareMarketMusePage = React.lazy(() => import('./pages/CompareMarketMusePage'));
+const CompareSpyFuPage = React.lazy(() => import('./pages/CompareSpyFuPage'));
 const AiVisibilityPlatformBenchmark2026Page = React.lazy(
   () => import('./pages/AiVisibilityPlatformBenchmark2026Page')
 );
@@ -131,6 +148,8 @@ const Admin = React.lazy(() => import('./pages/Admin'));
 const TeamPage = React.lazy(() => import('./pages/TeamPage'));
 const ResetPassword = React.lazy(() => import('./pages/ResetPassword'));
 const HelpCenter = React.lazy(() => import('./pages/HelpCenter'));
+const ContactPage = React.lazy(() => import('./pages/ContactPage'));
+const RagInternalsPage = React.lazy(() => import('./pages/RagInternalsPage'));
 const AgentCrewPage = React.lazy(() => import('./pages/AgentCrewPage'));
 const AiVISTerminalPage = React.lazy(() => import('./views/AiVISTerminalPage'));
 const SampleReport = React.lazy(() => import('./pages/SampleReport'));
@@ -142,6 +161,8 @@ const BlogsPage = React.lazy(() => import('./pages/BlogsPage'));
 const BlogPostPage = React.lazy(() => import('./pages/BlogPostPage'));
 const AuditDetails = React.lazy(() => import('./pages/AuditDetails'));
 const AEOPlaybook2026 = React.lazy(() => import('./pages/AEOPlaybook2026'));
+const AeoGuidePage = React.lazy(() => import('./pages/AeoGuidePage'));
+const AeoSaasPlaybookPage = React.lazy(() => import('./pages/AeoSaasPlaybookPage'));
 const GeoAIRanking2026 = React.lazy(() => import('./pages/GeoAIRanking2026'));
 const AICitationStandards2026 = React.lazy(() => import('./pages/AICitationStandards2026'));
 const ConversationalQueryPlaybook2026 = React.lazy(
@@ -280,8 +301,9 @@ function AdminGuardedRoute() {
 
 function TrailingSlashRedirect() {
   const { pathname, search, hash } = useLocation();
-  if (pathname !== '/' && pathname.endsWith('/')) {
-    return <Navigate to={`${pathname.replace(/\/+$/, '')}${search}${hash}`} replace />;
+  const normalized = pathname === '/' ? '/' : `/${pathname.replace(/^\/|\/+$/g, '')}`;
+  if (pathname !== normalized) {
+    return <Navigate to={`${normalized}${search}${hash}`} replace />;
   }
   return null;
 }
@@ -447,7 +469,6 @@ export default function App() {
             <Route path="/white-paper" element={<WhitePaperPage />} />
           </Route>
 
-
           {/* ═══ Public Marketing Shell ═══ */}
           <Route element={<PublicLayout />}>
             <Route path="/" element={<Landing />} />
@@ -475,10 +496,13 @@ export default function App() {
             <Route path="/api-docs" element={<ApiDocsPage />} />
             <Route path="/docs" element={<Navigate to="/api-docs" replace />} />
             <Route path="/help" element={<HelpCenter />} />
-            <Route path="/support" element={<Navigate to="/help" replace />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/rag-internals" element={<RagInternalsPage />} />
+            <Route path="/support" element={<Navigate to="/contact" replace />} />
             <Route path="/drift-agent" element={<DriftAgentPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
+            <Route path="/webmcp-policy" element={<WebMcpPolicyPage />} />
             <Route path="/compliance" element={<CompliancePage />} />
             <Route path="/disclosures" element={<DisclosuresPage />} />
             <Route path="/trust" element={<TrustPage />} />
@@ -676,11 +700,25 @@ export default function App() {
             <Route path="/compare/aivis-vs-semrush" element={<CompareSemrushPage />} />
             <Route path="/compare/aivis-vs-ahrefs" element={<CompareAhrefsPage />} />
             <Route path="/compare/aivis-vs-rankscale" element={<CompareRankScalePage />} />
+            <Route path="/compare/aivis-vs-clearscope" element={<CompareClearscopePage />} />
+            <Route path="/compare/aivis-vs-peec-ai" element={<ComparePeecAiPage />} />
+            <Route path="/compare/aivis-vs-hubspot" element={<CompareHubSpotPage />} />
+            <Route path="/compare/aivis-vs-saashub" element={<CompareSaasHubPage />} />
+            <Route path="/compare/aivis-vs-omnia" element={<CompareOmniaPage />} />
+            <Route path="/compare/aivis-vs-athenahq" element={<CompareAthenaHQPage />} />
+            <Route path="/compare/aivis-vs-analyze-ai" element={<CompareAnalyzeAiPage />} />
+            <Route path="/compare/aivis-vs-xseek" element={<CompareXSeekPage />} />
+            <Route path="/compare/aivis-vs-elmo" element={<CompareElmoPage />} />
+            <Route path="/compare/aivis-vs-marketmuse" element={<CompareMarketMusePage />} />
+            <Route path="/compare/aivis-vs-spyfu" element={<CompareSpyFuPage />} />
             <Route
               path="/compare/ai-visibility-platform-benchmark-2026"
               element={<AiVisibilityPlatformBenchmark2026Page />}
             />
-            <Route path="/compare/methodology-benchmark-2026" element={<MethodologyBenchmark2026Page />} />
+            <Route
+              path="/compare/methodology-benchmark-2026"
+              element={<MethodologyBenchmark2026Page />}
+            />
             <Route path="/competitive-landscape" element={<CompetitiveLandscapePage />} />
             <Route
               path="/research/ai-citation-patterns-2026"
@@ -712,6 +750,8 @@ export default function App() {
             <Route path="/media-kit" element={<MediaKitPage />} />
             <Route path="/branding/linked-data" element={<BrandingLinkedDataPage />} />
             <Route path="/aeo-playbook-2026" element={<AEOPlaybook2026 />} />
+            <Route path="/aeo" element={<AeoGuidePage />} />
+            <Route path="/aeo-saas" element={<AeoSaasPlaybookPage />} />
             <Route path="/geo-ai-ranking-2026" element={<GeoAIRanking2026 />} />
             <Route
               path="/ai-citation-standards-2026-cite-ledger-optimization"
@@ -874,9 +914,14 @@ export default function App() {
             <Route path="docs" element={<Navigate to="/api-docs" replace />} />
             <Route path="integrations" element={<IntegrationsHubPage />} />
             <Route path="help" element={<HelpCenter />} />
+            <Route path="playbook" element={<PlaybookPage />} />
+            <Route path="agent-tools" element={<AgentToolsDashboard />} />
+            <Route path="answer-sdk" element={<AnswerSdkPage />} />
             <Route path="agent-crew" element={<AgentCrewPage />} />
             <Route path="ai-terminal" element={<AiVISTerminalPage />} />
-            <Route path="debugger" element={<DebuggerPage />} />{' '}
+            <Route path="debugger" element={<DebuggerPage />} />
+            <Route path="benchmarks-live" element={<BenchmarksLivePage />} />
+            <Route path="cohorts" element={<CohortsPage />} />{' '}
             {/* In-shell 404: unknown /app/* paths keep the workspace sidebar shell
                 instead of flipping the user out to the public layout. */}
             <Route path="*" element={<NotFound />} />

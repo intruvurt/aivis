@@ -209,7 +209,7 @@ const ComprehensiveAnalysis: React.FC<ComprehensiveAnalysisProps> = ({ result, t
   const upgradeSuggestions = [
     { id: "reverse-engineer", title: "Reverse Engineer Tool", description: "Use decompile + model diff to rebuild stronger section structure.", requirement: "alignment" as const, to: "/app/reverse-engineer", show: contentWordCount < 800 || recommendationCount >= 4 },
     { id: "competitors", title: "Competitor Gap Tracking", description: "Compare your score against direct competitors.", requirement: "alignment" as const, to: "/app/competitors", show: result.visibility_score < 70 || schemaCount === 0 },
-    { id: "citations", title: "Citation Testing", description: "Run query-level citation tests to verify AI mentions.", requirement: "signal" as const, to: "/app/citations", show: !hasHttps || !hasCanonical || result.visibility_score < 80 },
+    { id: "citations", title: "Citation Testing", description: "Run query-level citation tests to verify AI mentions.", requirement: "alignment" as const, to: "/app/citations", show: !hasHttps || !hasCanonical || result.visibility_score < 80 },
   ].filter((item) => {
     if (item.requirement === "alignment") return item.show && !hasAlignment;
     return item.show && !hasSignal;

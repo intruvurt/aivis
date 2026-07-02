@@ -1,35 +1,34 @@
 {
   "compilerOptions": {
-    "target": "ES2022",
-    "experimentalDecorators": true,
-    "useDefineForClassFields": false,
+    "target": "ES2024",
     "module": "ESNext",
-    "lib": [
-      "ES2022.Array",
-      "DOM",
-      "DOM.Iterable"
-    ],
-    "skipLibCheck": true,
-    "types": [
-      "node",
-      "vite/client"
-    ],
     "moduleResolution": "bundler",
+
+    "baseUrl": ".",
+
+    "jsx": "react-jsx",
+    "useDefineForClassFields": false,
+    "experimentalDecorators": true,
+
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+
+    "skipLibCheck": true,
     "isolatedModules": true,
     "moduleDetection": "force",
     "allowJs": true,
-    "jsx": "react-jsx",
+    "noEmit": true,
+
+    "types": ["node", "vite/client"],
+
     "paths": {
-      "@/*": [
-        "./*"
-      ],
-      "@shared/*": [
-        "../shared/*"
-      ]
-    },
-    "allowImportingTsExtensions": true,
-    "noEmit": true
+      "@/*": ["src/*"],
+
+      // Shared types (single source of truth)
+      "@aivis/shared-types": ["../shared/types/index.ts"],
+      "@aivis/shared-types/*": ["../shared/types/*"]
+    }
   },
+
   "include": [
     "src/**/*",
     "app/**/*",
@@ -41,15 +40,15 @@
     "middleware/**/*",
     "routes/**/*",
     "api/**/*",
-    "types/**/*",
-    "types.ts",
+    "shared/types/**/*",
+    "shared/types/index.ts",
     "vite.config.ts",
     "vite-env.d.ts"
   ],
+
   "exclude": [
     ".cleanup-backup",
     ".migration-backup",
-    "app/components",
     "client",
     "dist",
     "node_modules",

@@ -1,3 +1,5 @@
+import { clamp } from '../utils/math.js';
+
 type UnknownRecord = Record<string, unknown>;
 
 export type NormalizedCategoryGrade = {
@@ -24,10 +26,6 @@ function toFinite(value: unknown, fallback: number | null = null): number | null
   const n = Number(value);
   if (!Number.isFinite(n)) return fallback;
   return n;
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
 }
 
 function extractVisibilityScore(result: UnknownRecord): { value: number | null; legacy: boolean } {

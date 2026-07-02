@@ -461,12 +461,13 @@ export async function buildOutreachPreview(domain: string, reportUrl: string): P
   return `We ran your site (${host}) through an AI visibility check.\n\nAI can read your site, but it is not choosing it consistently in answers.\n\nHere is your report:\n${reportUrl}\n\nIf you want, we can also send the top 3 fixes we’d apply first.`;
 }
 
-export async function getDailyGrowthDigest(limit = 10): Promise<{
+export async function getDailyGrowthDigest(userId: string, limit = 10): Promise<{
   biggestDrops: any[];
   biggestWins: any[];
 }> {
   const safeLimit = Math.max(1, Math.min(50, Number(limit) || 10));
 
+  // TENANT-SCOPED: filter by user_id so this never leaks cross-tenant audit data
   const drops = await getPool().query(
     `WITH ranked AS (
        SELECT
@@ -476,7 +477,8 @@ export async function getDailyGrowthDigest(limit = 10): Promise<{
          created_at,
          ROW_NUMBER() OVER (PARTITION BY user_id, url ORDER BY created_at DESC) AS rn
        FROM audits
-       WHERE status = 'completed'
+       WHERE user_id = $2
+         AND status = 'completed'
          AND created_at >= NOW() - INTERVAL '7 days'
      )
      SELECT l.url,
@@ -488,9 +490,10 @@ export async function getDailyGrowthDigest(limit = 10): Promise<{
      WHERE l.rn = 1
      ORDER BY delta DESC
      LIMIT $1`,
-    [safeLimit]
+    [safeLimit, userId]
   );
 
+  // TENANT-SCOPED: filter by user_id so this never leaks cross-tenant audit data
   const wins = await getPool().query(
     `WITH ranked AS (
        SELECT
@@ -500,7 +503,8 @@ export async function getDailyGrowthDigest(limit = 10): Promise<{
          created_at,
          ROW_NUMBER() OVER (PARTITION BY user_id, url ORDER BY created_at DESC) AS rn
        FROM audits
-       WHERE status = 'completed'
+       WHERE user_id = $2
+         AND status = 'completed'
          AND created_at >= NOW() - INTERVAL '7 days'
      )
      SELECT l.url,
@@ -512,7 +516,7 @@ export async function getDailyGrowthDigest(limit = 10): Promise<{
      WHERE l.rn = 1
      ORDER BY delta DESC
      LIMIT $1`,
-    [safeLimit]
+    [safeLimit, userId]
   );
 
   return {

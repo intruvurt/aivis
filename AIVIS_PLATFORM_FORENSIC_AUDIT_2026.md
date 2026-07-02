@@ -124,7 +124,7 @@ router.post("/analyze", authRequired, analyzeWebsite);
 
 ### Layer 2: Tier Enforcement & Usage Gates
 
-**File**: `shared/types.ts` (TIER_LIMITS canonical source of truth)
+**File**: `@shared/types` (TIER_LIMITS canonical source of truth)
 
 **Tiers defined** (real, enforced):
 
@@ -185,7 +185,7 @@ scorefix: 250 scans/mo, 220 pages, 10 competitors
 
 1. **Checkout creation** (real):
    - Stripe Session ID generated
-   - Links to `PRICING` contract in shared/types.ts
+   - Links to `PRICING` contract in @shared/types
    - Prices: observer ($0), starter ($15/mo), alignment ($49/mo), signal ($149/mo), agency ($999/mo), scorefix ($299/add-on)
 
 2. **Webhook handling** (FRAGILE):
@@ -1366,4 +1366,3 @@ Fix the critical bugs (webhook, ScoreFix, consensus), unlock the Alignment featu
 **Don't add more features. Finish the ones you promised.**
 
 **Your honest ARR projection**: $25k–$100k in 6 months (if you fix everything), $500k–$2M in 18 months (if you add code review).
-

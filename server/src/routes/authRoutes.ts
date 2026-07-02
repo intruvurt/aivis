@@ -76,9 +76,10 @@ function getStateSecret(): string {
     ''
   ).trim();
   if (!secret) {
-    console.error(
-      '[Auth] OAuth state secret missing (JWT_SECRET/SESSION_SECRET). Falling back to dev-only secret; set JWT_SECRET in production.'
-    );
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('[Auth] JWT_SECRET / SESSION_SECRET must be set in production. Refusing to start OAuth flow with insecure fallback.');
+    }
+    console.warn('[Auth] OAuth state secret missing — using dev-only fallback. Set JWT_SECRET before deploying.');
     return 'aivis-oauth-state-dev-only';
   }
   return secret;
@@ -622,8 +623,8 @@ router.put('/change-password', authRequired, async (req: any, res) => {
     if (!currentPassword || !newPassword) {
       return res.status(400).json({ error: 'Current and new password are required' });
     }
-    if (typeof newPassword !== 'string' || newPassword.length < 6) {
-      return res.status(400).json({ error: 'New password must be at least 6 characters' });
+    if (typeof newPassword !== 'string' || newPassword.length < 8) {
+      return res.status(400).json({ error: 'New password must be at least 8 characters' });
     }
     const pool = (await import('../services/postgresql.js')).getPool();
     const userRow = await pool.query('SELECT password_hash FROM users WHERE id = $1', [userId]);

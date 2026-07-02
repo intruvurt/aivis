@@ -23,6 +23,8 @@ services:
       DATABASE_URL: ${DATABASE_URL?DATABASE_URL is required}
       REDIS_URL: ${REDIS_URL?REDIS_URL is required}
       JWT_SECRET: ${JWT_SECRET?JWT_SECRET is required}
+      DATAFORSEO_LOGIN: ${DATAFORSEO_LOGIN:-}
+      DATAFORSEO_PASSWORD: ${DATAFORSEO_PASSWORD:-}
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:3000/api/health"]
       interval: 30s
@@ -99,6 +101,8 @@ services:
       CF_ACCOUNT_ID: ${CF_ACCOUNT_ID:-}
       CF_API_TOKEN: ${CF_API_TOKEN:-}
       SERP_API_KEY: ${SERP_API_KEY:-}
+      DATAFORSEO_LOGIN: ${DATAFORSEO_LOGIN:-}
+      DATAFORSEO_PASSWORD: ${DATAFORSEO_PASSWORD:-}
 
   worker_entity:
     build:
@@ -112,7 +116,7 @@ services:
     environment:
       NODE_ENV: production
       REDIS_URL: redis://redis:6379
-      GOOGLE_KG_API_KEY: ${GOOGLE_KG_API_KEY:-}
+      GOOGLE_KG_KEY: ${GOOGLE_KG_KEY:-}
 
   worker_gap:
     build:

@@ -51,6 +51,8 @@ function requireOrgId(req: Request, res: Response): string | null {
 
 router.post('/audit', tieredRateLimit('analyze'), async (req: Request, res: Response) => {
   const userId = getUserId(req);
+  const orgId = requireOrgId(req, res);
+  if (!orgId) return;
   const projectId = String(req.body?.project_id || '').trim();
   const url = String(req.body?.url || '').trim();
 
@@ -62,9 +64,10 @@ router.post('/audit', tieredRateLimit('analyze'), async (req: Request, res: Resp
   // If project_id provided, look up domain
   if (projectId && !targetUrl) {
     const pool = getPool();
+    // TENANT-SCOPED: AND org_id = $2 prevents IDOR — can only look up projects owned by the caller's org
     const { rows } = await pool.query(
-      `SELECT domain FROM v1_projects WHERE id = $1`,
-      [projectId]
+      `SELECT domain FROM v1_projects WHERE id = $1 AND org_id = $2`,
+      [projectId, orgId]
     );
     if (!rows.length) return res.status(404).json({ error: 'Project not found' });
     targetUrl = rows[0].domain;

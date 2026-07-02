@@ -201,7 +201,7 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong className="text-white">Citation test results</strong> - queries, model
-                responses, and citation verdicts from live AI citation tests (Signal tier).
+                responses, and citation verdicts from live AI citation tests (Alignment tier and above).
               </li>
               <li>
                 <strong className="text-white">Brand mention results</strong> - publicly available
@@ -364,6 +364,18 @@ export default function PrivacyPage() {
               signals to direct-provider or self-hosted model runtimes when the platform owner
               enables those paths. Provider credentials remain server-side and are never exposed to
               the client browser.
+            </p>
+            <p className="mt-2">
+              <strong className="text-white">AI model training opt-out:</strong> AiVIS Cite Ledger
+              routes all AI inference through data-processing agreements (DPAs) that prohibit use of
+              submitted content for model training. When using OpenRouter, requests are sent with
+              provider headers that opt out of training. When using Anthropic Claude directly, the
+              API terms prohibit training on API-submitted content by default. We do not use your
+              submitted URLs, page content, or audit results to train or fine-tune any AI model. If
+              you have questions about a specific provider's data use, contact{' '}
+              <a href="mailto:privacy@aivis.biz" className="underline text-white/80 hover:text-white">
+                privacy@aivis.biz
+              </a>.
             </p>
           </section>
 

@@ -104,23 +104,53 @@ export const extractContent = (html: string, url: string) => {
       }));
     }
 
-    // Extract JSON-LD
+    // Extract JSON-LD — flatten @graph containers and deduplicate by @id
+    const seenIds = new Set<string>();
+    function pushEntity(node: JsonLdRecord) {
+      const id = typeof node['@id'] === 'string' ? node['@id'] : null;
+      if (id) {
+        if (seenIds.has(id)) return;
+        seenIds.add(id);
+      }
+      extractedData.jsonLd.push(node);
+    }
+    function ingestJsonLdValue(parsed: unknown) {
+      if (Array.isArray(parsed)) {
+        parsed.forEach(ingestJsonLdValue);
+      } else if (parsed && typeof parsed === 'object') {
+        const obj = parsed as JsonLdRecord;
+        if (Array.isArray(obj['@graph'])) {
+          (obj['@graph'] as unknown[]).forEach(ingestJsonLdValue);
+        } else {
+          pushEntity(obj);
+        }
+      }
+    }
+
     $('script[type="application/ld+json"]').each((_i, elem) => {
+      const raw = ($(elem).html() || '').trim();
+      if (!raw) return;
       try {
-        const raw = $(elem).html() || "{}";
-        const jsonLd = JSON.parse(raw) as JsonLdRecord;
-        extractedData.jsonLd.push(jsonLd);
+        ingestJsonLdValue(JSON.parse(raw));
       } catch {
-        // Invalid JSON-LD, skip
+        // Malformed — try extracting the outermost JSON object
+        const objMatch = raw.match(/(\{[\s\S]*\})/);
+        if (objMatch) {
+          try { ingestJsonLdValue(JSON.parse(objMatch[1])); } catch { /* skip */ }
+        }
       }
     });
 
     if (extractedData.jsonLd.length > 0) {
+      const typeList = extractedData.jsonLd
+        .map((ld) => String(ld['@type'] || ''))
+        .filter(Boolean)
+        .join(', ') || 'unknown';
       evidence.push(buildEvidence({
-        proof: `${extractedData.jsonLd.length} JSON-LD block(s) found`,
+        proof: `${extractedData.jsonLd.length} JSON-LD entity/entities found`,
         source: url,
         verifiedBy: "JSON Parser",
-        description: `Schema types: ${extractedData.jsonLd.map((ld) => String(ld["@type"] || "Unknown")).join(", ")}`
+        description: `Schema types: ${typeList}`
       }));
     } else {
       evidence.push(buildEvidence({

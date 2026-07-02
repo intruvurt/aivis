@@ -21,7 +21,7 @@
     "server/**/*.ts",
     "shared/**/*.ts",
     "tools/**/*.ts",
-    "shared/types.ts",
+    "@shared/types",
     "server/src/lib/utils/evidenceUtils.ts",
     "api/**/*.ts",
     "client/eslint.config.ts",

@@ -285,7 +285,7 @@ signal
 agency
 scorefix (one-time remediation)
 
-All access control must derive from `shared/types.ts`.
+All access control must derive from `@shared/types`.
 
 No UI or API may define ad-hoc plan names.
 
@@ -348,7 +348,7 @@ The dataset pipeline now tracks **distribution + traceability**, not just storag
 | Table                | Purpose                                                               |
 | -------------------- | --------------------------------------------------------------------- |
 | `dataset_visibility` | One row per visibility observation event; linked to `dataset_entries` |
-| `dataset_citations`  | Deterministic citation records; `citation_hash` UNIQUE, idempotent   |
+| `dataset_citations`  | Deterministic citation records; `citation_hash` UNIQUE, idempotent    |
 
 ### New columns on `dataset_entries` (migration 025)
 
@@ -394,4 +394,3 @@ All exported from `server/src/services/datasetPipeline.ts`:
 - `AIVIS_API_URL` + `AIVIS_SERVICE_KEY` env vars for direct server integration
 
 See `browser-worker/AGENTS.md` for full event schema and env var reference.
-

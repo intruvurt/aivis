@@ -4,5 +4,8 @@
   "scripts": {
     "start": "npm --prefix .. run start:prod",
     "start:prod": "npm --prefix .. run start:prod"
+  },
+  "dependencies": {
+    "@x402/evm": "^2.16.0"
   }
 }

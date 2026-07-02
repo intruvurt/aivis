@@ -1407,3 +1407,202 @@ export async function runLiveCompetitorComparison(req: Request, res: Response) {
     return res.status(500).json({ error: 'Failed to run comparison' });
   }
 }
+
+// ─── Change Events ────────────────────────────────────────────────────────────
+
+export async function listChangeEvents(req: Request, res: Response) {
+  try {
+    const userId = (req as any).user?.id;
+    const workspaceId = (req as any).workspace?.id || null;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+    const limit = Math.min(Number(req.query['limit'] ?? 50), 100);
+    const status = String(req.query['status'] ?? 'pending');
+    const signalType = req.query['signal_type'] ? String(req.query['signal_type']) : null;
+
+    let sql = `
+      SELECT cce.*, ct.nickname, ct.competitor_url
+      FROM competitor_change_events cce
+      JOIN competitor_tracking ct ON ct.id = cce.competitor_id
+      WHERE cce.user_id = $1
+        AND cce.workspace_id IS NOT DISTINCT FROM $2
+    `;
+    const params: unknown[] = [userId, workspaceId];
+
+    if (status !== 'all') {
+      params.push(status);
+      sql += ` AND cce.reviewer_status = $${params.length}`;
+    }
+    if (signalType) {
+      params.push(signalType);
+      sql += ` AND cce.signal_type = $${params.length}`;
+    }
+
+    sql += ` ORDER BY cce.detected_at DESC LIMIT $${params.length + 1}`;
+    params.push(limit);
+
+    const pool = getPool();
+    const { rows } = await pool.query(sql, params);
+    return res.json({ events: rows });
+  } catch (err: any) {
+    console.error('[Competitors] listChangeEvents error:', err?.message);
+    return res.status(500).json({ error: 'Failed to load change events' });
+  }
+}
+
+export async function reviewChangeEvent(req: Request, res: Response) {
+  try {
+    const userId = (req as any).user?.id;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+    const { id } = req.params as { id: string };
+    const status = String(req.body?.status ?? 'reviewed');
+    const allowed = new Set(['reviewed', 'snoozed', 'dismissed']);
+    if (!allowed.has(status)) return res.status(400).json({ error: 'Invalid status' });
+
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `UPDATE competitor_change_events
+       SET reviewer_status = $1, reviewed_by = $2
+       WHERE id = $3 AND user_id = $4
+       RETURNING id`,
+      [status, userId, id, userId],
+    );
+    if (rows.length === 0) return res.status(404).json({ error: 'Event not found' });
+    return res.json({ ok: true });
+  } catch (err: any) {
+    console.error('[Competitors] reviewChangeEvent error:', err?.message);
+    return res.status(500).json({ error: 'Failed to update event' });
+  }
+}
+
+export async function getChangeEventStats(req: Request, res: Response) {
+  try {
+    const userId = (req as any).user?.id;
+    const workspaceId = (req as any).workspace?.id || null;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+    const pool = getPool();
+    const [eventsRes, trackedRes] = await Promise.all([
+      pool.query(
+        `SELECT
+           COUNT(*) FILTER (WHERE reviewer_status = 'pending') AS pending_count,
+           COUNT(*) FILTER (WHERE materiality = 'high' AND reviewer_status = 'pending') AS high_priority_count,
+           COUNT(*) FILTER (WHERE detected_at >= NOW() - INTERVAL '24 hours') AS today_count,
+           MAX(detected_at) AS last_detected_at
+         FROM competitor_change_events
+         WHERE user_id = $1 AND workspace_id IS NOT DISTINCT FROM $2`,
+        [userId, workspaceId],
+      ),
+      pool.query(
+        `SELECT COUNT(*) AS total,
+                COUNT(*) FILTER (WHERE monitoring_enabled = TRUE) AS monitoring_active,
+                MIN(next_monitor_at) AS next_scan_at
+         FROM competitor_tracking
+         WHERE user_id = $1 AND workspace_id IS NOT DISTINCT FROM $2`,
+        [userId, workspaceId],
+      ),
+    ]);
+
+    const ev = eventsRes.rows[0] ?? {};
+    const tr = trackedRes.rows[0] ?? {};
+
+    return res.json({
+      tracked_count: Number(tr.total ?? 0),
+      monitoring_active: Number(tr.monitoring_active ?? 0),
+      next_scan_at: tr.next_scan_at ?? null,
+      pending_count: Number(ev.pending_count ?? 0),
+      high_priority_count: Number(ev.high_priority_count ?? 0),
+      today_count: Number(ev.today_count ?? 0),
+      last_detected_at: ev.last_detected_at ?? null,
+    });
+  } catch (err: any) {
+    console.error('[Competitors] getChangeEventStats error:', err?.message);
+    return res.status(500).json({ error: 'Failed to load stats' });
+  }
+}
+
+// ─── Alert Rules ──────────────────────────────────────────────────────────────
+
+export async function getAlertRules(req: Request, res: Response) {
+  try {
+    const userId = (req as any).user?.id;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT * FROM competitor_alert_rules WHERE user_id = $1 LIMIT 1`,
+      [userId],
+    );
+
+    if (rows.length === 0) {
+      return res.json({
+        signal_types: ['pricing', 'feature', 'company'],
+        materiality_threshold: 'medium',
+        email_enabled: true,
+        slack_enabled: false,
+        slack_webhook_url: null,
+        quiet_hours_start: null,
+        quiet_hours_end: null,
+      });
+    }
+    return res.json(rows[0]);
+  } catch (err: any) {
+    return res.status(500).json({ error: 'Failed to load alert rules' });
+  }
+}
+
+export async function upsertAlertRules(req: Request, res: Response) {
+  try {
+    const userId = (req as any).user?.id;
+    const workspaceId = (req as any).workspace?.id || null;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+    const {
+      signal_types,
+      materiality_threshold,
+      email_enabled,
+      slack_enabled,
+      slack_webhook_url,
+      quiet_hours_start,
+      quiet_hours_end,
+    } = req.body as Record<string, unknown>;
+
+    const validSignals = new Set(['pricing', 'feature', 'messaging', 'company', 'content', 'hiring', 'social']);
+    const safeSignals = Array.isArray(signal_types)
+      ? signal_types.filter((s) => validSignals.has(String(s)))
+      : ['pricing', 'feature', 'company'];
+    const validMat = new Set(['high', 'medium', 'all']);
+    const safeMat = validMat.has(String(materiality_threshold)) ? String(materiality_threshold) : 'medium';
+
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `INSERT INTO competitor_alert_rules
+         (user_id, workspace_id, signal_types, materiality_threshold, email_enabled,
+          slack_enabled, slack_webhook_url, quiet_hours_start, quiet_hours_end)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+       ON CONFLICT (user_id) DO UPDATE SET
+         signal_types          = EXCLUDED.signal_types,
+         materiality_threshold = EXCLUDED.materiality_threshold,
+         email_enabled         = EXCLUDED.email_enabled,
+         slack_enabled         = EXCLUDED.slack_enabled,
+         slack_webhook_url     = EXCLUDED.slack_webhook_url,
+         quiet_hours_start     = EXCLUDED.quiet_hours_start,
+         quiet_hours_end       = EXCLUDED.quiet_hours_end,
+         updated_at            = NOW()
+       RETURNING *`,
+      [
+        userId, workspaceId, safeSignals, safeMat,
+        Boolean(email_enabled ?? true),
+        Boolean(slack_enabled ?? false),
+        slack_webhook_url ? String(slack_webhook_url).slice(0, 512) : null,
+        quiet_hours_start != null ? Number(quiet_hours_start) : null,
+        quiet_hours_end != null ? Number(quiet_hours_end) : null,
+      ],
+    );
+    return res.json(rows[0]);
+  } catch (err: any) {
+    console.error('[Competitors] upsertAlertRules error:', err?.message);
+    return res.status(500).json({ error: 'Failed to save alert rules' });
+  }
+}

@@ -45,7 +45,7 @@ const router = Router();
 
 // ── WebMCP quota controls ───────────────────────────────────────────────────
 
-type WebMcpAction = 'audit' | 'pr_creation' | 'issue_read' | 'issue_comment';
+type WebMcpAction = 'audit' | 'pr_creation' | 'issue_read' | 'issue_comment' | 'competitor_analysis' | 'citation_test';
 
 type TierQuota = { daily: number; monthly: number };
 
@@ -82,6 +82,22 @@ const WEBMCP_AGENT_QUOTAS: Record<WebMcpAction, Record<CanonicalTier, TierQuota>
     agency: { daily: 50, monthly: 1500 },
     scorefix: { daily: 20, monthly: 600 },
   },
+  competitor_analysis: {
+    observer: { daily: 0, monthly: 0 },
+    starter: { daily: 5, monthly: 50 },
+    alignment: { daily: 15, monthly: 200 },
+    signal: { daily: 50, monthly: 600 },
+    agency: { daily: 100, monthly: 2000 },
+    scorefix: { daily: 50, monthly: 600 },
+  },
+  citation_test: {
+    observer: { daily: 0, monthly: 0 },
+    starter: { daily: 3, monthly: 30 },
+    alignment: { daily: 10, monthly: 150 },
+    signal: { daily: 30, monthly: 400 },
+    agency: { daily: 60, monthly: 1200 },
+    scorefix: { daily: 30, monthly: 400 },
+  },
 };
 
 const WEBMCP_HUMAN_QUOTAS: Record<WebMcpAction, Record<CanonicalTier, TierQuota>> = {
@@ -117,6 +133,22 @@ const WEBMCP_HUMAN_QUOTAS: Record<WebMcpAction, Record<CanonicalTier, TierQuota>
     agency: { daily: 80, monthly: 2400 },
     scorefix: { daily: 40, monthly: 1200 },
   },
+  competitor_analysis: {
+    observer: { daily: 0, monthly: 0 },
+    starter: { daily: 5, monthly: 20 },
+    alignment: { daily: 20, monthly: 100 },
+    signal: { daily: 50, monthly: 300 },
+    agency: { daily: 200, monthly: 2000 },
+    scorefix: { daily: 50, monthly: 300 },
+  },
+  citation_test: {
+    observer: { daily: 0, monthly: 0 },
+    starter: { daily: 3, monthly: 15 },
+    alignment: { daily: 15, monthly: 80 },
+    signal: { daily: 40, monthly: 200 },
+    agency: { daily: 120, monthly: 1500 },
+    scorefix: { daily: 40, monthly: 200 },
+  },
 };
 
 const WEBMCP_COST_SPIKE_THRESHOLDS: Record<WebMcpAction, number> = {
@@ -124,6 +156,8 @@ const WEBMCP_COST_SPIKE_THRESHOLDS: Record<WebMcpAction, number> = {
   pr_creation: Number(process.env.WEBMCP_AGENT_COST_SPIKE_PRS_PER_DAY || 120),
   issue_read: Number(process.env.WEBMCP_AGENT_COST_SPIKE_ISSUE_READS_PER_DAY || 10000),
   issue_comment: Number(process.env.WEBMCP_AGENT_COST_SPIKE_ISSUE_COMMENTS_PER_DAY || 800),
+  competitor_analysis: 0,
+  citation_test: 0,
 };
 
 const AGENT_DETECT_RE = /(bot|agent|automation|headless|playwright|puppeteer|webmcp|mcp-client|cursor|claude)/i;
@@ -1174,9 +1208,10 @@ const executors: Record<string, ToolExecutor> = {
     const compParams: any[] = [userId];
 
     if (params.competitor_urls?.length) {
-      const placeholders = params.competitor_urls.map((_: any, i: number) => `$${i + 2}`).join(', ');
+      const safeUrls = (params.competitor_urls as string[]).slice(0, 20);
+      const placeholders = safeUrls.map((_: any, i: number) => `$${i + 2}`).join(', ');
       compQuery += ` AND ct.competitor_url IN (${placeholders})`;
-      compParams.push(...params.competitor_urls);
+      compParams.push(...safeUrls);
     }
 
     const { rows: competitors } = await pool.query(compQuery, compParams);
@@ -1826,6 +1861,129 @@ router.post('/github/issues/comment', webMcpAuth, async (req: Request, res: Resp
   }
 });
 
+router.post('/competitor-analysis', webMcpAuth, async (req: Request, res: Response) => {
+  try {
+    const userId = String((req as any).mcpUserId || '');
+    const workspaceId = String((req as any).mcpWorkspaceId || '');
+    const tier = ((req as any).mcpTier || 'observer') as CanonicalTier;
+    const detection = detectAgentRequest(req);
+
+    if (!meetsMinimumTier(tier, 'starter')) {
+      return res.status(403).json({
+        error: 'Competitor analysis requires Starter tier or higher.',
+        code: 'TIER_INSUFFICIENT',
+      });
+    }
+
+    const primaryUrl = String(req.body?.targetUrl || req.body?.primary_url || '').trim();
+    if (!primaryUrl) {
+      return res.status(400).json({ error: 'targetUrl is required' });
+    }
+
+    const competitorUrls: string[] | undefined = Array.isArray(req.body?.competitors)
+      ? req.body.competitors.map((c: any) => String(c).trim()).filter(Boolean)
+      : undefined;
+
+    const quota = await enforceWebMcpQuota(userId, tier, 'competitor_analysis', detection);
+    if (!quota.ok) {
+      return res.status(quota.status).json({
+        error: quota.message,
+        code: quota.code,
+        quota: {
+          is_agent: quota.isAgent,
+          daily: { used: quota.dailyUsed, limit: quota.dailyLimit },
+          monthly: { used: quota.monthlyUsed, limit: quota.monthlyLimit },
+        },
+      });
+    }
+
+    const result = await executors.compare_competitors(
+      { primary_url: primaryUrl, competitor_urls: competitorUrls },
+      userId,
+      workspaceId,
+      tier,
+    );
+
+    return res.json({
+      success: true,
+      ...result,
+      detection: { is_agent: detection.isAgent, reasons: detection.reasons },
+      quota: {
+        daily: { used: quota.dailyUsed, limit: quota.dailyLimit },
+        monthly: { used: quota.monthlyUsed, limit: quota.monthlyLimit },
+      },
+    });
+  } catch (err: any) {
+    const msg = err?.message || '';
+    if (msg.includes('No audit found')) {
+      return res.status(404).json({ error: msg, code: 'NO_AUDIT_FOR_URL' });
+    }
+    console.error('[webmcp] /competitor-analysis failed:', msg);
+    return res.status(500).json({ error: 'Competitor analysis failed' });
+  }
+});
+
+router.post('/citation-test', webMcpAuth, async (req: Request, res: Response) => {
+  try {
+    const userId = String((req as any).mcpUserId || '');
+    const workspaceId = String((req as any).mcpWorkspaceId || '');
+    const tier = ((req as any).mcpTier || 'observer') as CanonicalTier;
+    const detection = detectAgentRequest(req);
+
+    if (!meetsMinimumTier(tier, 'starter')) {
+      return res.status(403).json({
+        error: 'Citation testing requires Starter tier or higher.',
+        code: 'TIER_INSUFFICIENT',
+      });
+    }
+
+    const brandName = String(req.body?.brandName || '').trim();
+    if (!brandName) {
+      return res.status(400).json({ error: 'brandName is required' });
+    }
+
+    const queries: string[] = Array.isArray(req.body?.queries)
+      ? req.body.queries.map((q: any) => String(q).trim()).filter(Boolean)
+      : [];
+
+    const quota = await enforceWebMcpQuota(userId, tier, 'citation_test', detection);
+    if (!quota.ok) {
+      return res.status(quota.status).json({
+        error: quota.message,
+        code: quota.code,
+        quota: {
+          is_agent: quota.isAgent,
+          daily: { used: quota.dailyUsed, limit: quota.dailyLimit },
+          monthly: { used: quota.monthlyUsed, limit: quota.monthlyLimit },
+        },
+      });
+    }
+
+    // Derive a URL from brandName for the executor (it expects a URL)
+    const brandUrl = brandName.startsWith('http') ? brandName : `https://${brandName}`;
+    const result = await executors.run_citation_test(
+      { url: brandUrl, queries },
+      userId,
+      workspaceId,
+      tier,
+    );
+
+    return res.json({
+      success: true,
+      brand_name: brandName,
+      ...result,
+      detection: { is_agent: detection.isAgent, reasons: detection.reasons },
+      quota: {
+        daily: { used: quota.dailyUsed, limit: quota.dailyLimit },
+        monthly: { used: quota.monthlyUsed, limit: quota.monthlyLimit },
+      },
+    });
+  } catch (err: any) {
+    console.error('[webmcp] /citation-test failed:', err?.message || err);
+    return res.status(500).json({ error: 'Citation test failed' });
+  }
+});
+
 router.post('/connect-github', webMcpAuth, async (req: Request, res: Response) => {
   const redirect = String(req.body?.redirect || '/app').trim() || '/app';
   return res.json({
@@ -1833,6 +1991,106 @@ router.post('/connect-github', webMcpAuth, async (req: Request, res: Response) =
     authorization_url: `/api/auth/github/connect?redirect=${encodeURIComponent(redirect)}`,
     message: 'Open authorization_url in browser to complete GitHub OAuth consent.',
   });
+});
+
+// Read-only billing status — safe for agent consumption
+router.get('/billing-status', webMcpAuth, async (req: Request, res: Response) => {
+  try {
+    await ensureWebMcpUsageTable();
+
+    const userId = String((req as any).mcpUserId || '');
+    const tier = ((req as any).mcpTier || 'observer') as CanonicalTier;
+    const detection = detectAgentRequest(req);
+
+    const pool = getPool();
+    const { rows: usageRows } = await pool.query(
+      `SELECT COALESCE(SUM(requests), 0) AS used_this_month
+       FROM usage_daily
+       WHERE user_id = $1
+         AND date >= date_trunc('month', CURRENT_DATE)`,
+      [userId],
+    );
+    const monthlyUsed = Number(usageRows[0]?.used_this_month || 0);
+
+    const { rows: agentRows } = await pool.query(
+      `SELECT action, SUM(agent_requests) AS agent_used, SUM(human_requests) AS human_used
+       FROM webmcp_usage_daily
+       WHERE user_id = $1 AND date >= date_trunc('month', CURRENT_DATE)
+       GROUP BY action`,
+      [userId],
+    );
+
+    const agentBreakdown: Record<string, { agent: number; human: number }> = {};
+    for (const row of agentRows) {
+      agentBreakdown[row.action] = {
+        agent: Number(row.agent_used || 0),
+        human: Number(row.human_used || 0),
+      };
+    }
+
+    const TIER_MONTHLY_AUDIT_LIMITS: Record<string, number> = {
+      observer: 3, starter: 15, alignment: 60, signal: 200, agency: 1500, scorefix: 250,
+    };
+    const monthlyLimit = TIER_MONTHLY_AUDIT_LIMITS[tier] ?? 0;
+
+    return res.json({
+      success: true,
+      tier,
+      plan_display: tier.charAt(0).toUpperCase() + tier.slice(1),
+      audits: {
+        used_this_month: monthlyUsed,
+        limit_this_month: monthlyLimit,
+        remaining: Math.max(0, monthlyLimit - monthlyUsed),
+        pct_used: monthlyLimit > 0 ? Math.round((monthlyUsed / monthlyLimit) * 100) : 0,
+      },
+      agent_usage_this_month: agentBreakdown,
+      upgrade_url: 'https://aivis.biz/pricing',
+      detection: { is_agent: detection.isAgent, reasons: detection.reasons },
+    });
+  } catch (err: any) {
+    console.error('[webmcp] /billing-status failed:', err?.message || err);
+    return res.status(500).json({ error: 'Failed to retrieve billing status' });
+  }
+});
+
+// Initiate a Stripe checkout session — returns URL for user to complete in browser
+// Agents MUST surface this URL to the user; they must NOT complete payment autonomously.
+router.post('/request-checkout', webMcpAuth, async (req: Request, res: Response) => {
+  try {
+    const userId = String((req as any).mcpUserId || '');
+    const detection = detectAgentRequest(req);
+
+    const plan = String(req.body?.plan || '').trim();
+    const validPlans = ['starter', 'alignment', 'signal', 'agency'];
+    if (!plan || !validPlans.includes(plan)) {
+      return res.status(400).json({
+        error: `plan is required and must be one of: ${validPlans.join(', ')}`,
+      });
+    }
+
+    // Delegate to existing Stripe checkout endpoint via internal call
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT email FROM users WHERE id = $1 LIMIT 1`,
+      [userId],
+    );
+    const email = rows[0]?.email || '';
+
+    // Return a redirect URL — the user must complete payment themselves
+    const checkoutUrl = `https://aivis.biz/pricing?plan=${encodeURIComponent(plan)}&prefill=${encodeURIComponent(email)}&source=agent`;
+
+    return res.json({
+      success: true,
+      message: 'Surface checkout_url to the user. Payment must be completed by the user in their browser — agents cannot complete this step.',
+      checkout_url: checkoutUrl,
+      plan,
+      user_action_required: true,
+      detection: { is_agent: detection.isAgent, reasons: detection.reasons },
+    });
+  } catch (err: any) {
+    console.error('[webmcp] /request-checkout failed:', err?.message || err);
+    return res.status(500).json({ error: 'Failed to create checkout session' });
+  }
 });
 
 // List tools (filtered by tier)

@@ -1,6 +1,6 @@
 import { getPool } from './postgresql.js';
 import { normalizeAuditResult } from './auditResultNormalization.js';
-// Canonical definitions live in shared/types.ts so the client can import them
+// Canonical definitions live in @shared/types so the client can import them
 // without dragging the server's import graph into its TypeScript program.
 // Re-exported here for backwards compatibility with existing server imports.
 import type {

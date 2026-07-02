@@ -1,4 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { EmptyStateDashboard, EmptyStateScanHistory } from '../components/EmptyState';
+import AeoContextPanel from '../components/AeoContextPanel';
+import ScoreRing from '../components/ScoreRing';
+import CategoryBreakdown, { deriveCategoryGrades } from '../components/CategoryBreakdown';
+import { useAnalysisStore } from '../stores/analysisStore';
 import { Link } from 'react-router-dom';
 import {
   Activity,
@@ -349,6 +354,11 @@ export default function Dashboard() {
   const [tab, setTab] = useState<'overview' | 'activity'>('overview');
   const scrollRef = useScrollReveal<HTMLDivElement>();
   const animatedScore = useCountUp(primaryAudit?.overallScore ?? 0, 850);
+  const latestAnalysisResult = useAnalysisStore((s) => s.result);
+  const categoryGrades = useMemo(
+    () => (latestAnalysisResult ? deriveCategoryGrades(latestAnalysisResult) : []),
+    [latestAnalysisResult],
+  );
 
   const recentScans = useMemo(() => sortedAudits.slice(0, 8), [sortedAudits]);
 
@@ -451,6 +461,11 @@ export default function Dashboard() {
           defaultCollapsed
         />
 
+        {/* ── First-run empty state — no audits at all ─────────────────── */}
+        {!loading && audits.length === 0 && (
+          <EmptyStateDashboard className="mb-6" />
+        )}
+
         {/* ── Tab bar ─────────────────────────────────────────────────── */}
         <div className="inline-flex rounded-2xl border border-slate-700 bg-slate-950 p-1">
           <button
@@ -508,25 +523,38 @@ export default function Dashboard() {
         )}
 
         {primaryAudit && typeof primaryAudit.overallScore === 'number' && (
-          <section className="reveal rounded-3xl border ui-accent-border-soft ui-accent-bg-soft p-5 sm:p-6">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] ui-accent-text-soft">
-                  Latest verdict{' '}
-                  <InfoTip text="Your most recent AI visibility score across ten weighted scoring families. Hard-blocker caps flag critical gaps that prevent citation." />
-                </p>
-                <div className="mt-3 flex items-end gap-4">
-                  <div className="text-5xl font-semibold tracking-tight text-white animate-score-pop">
-                    {animatedScore}
-                  </div>
-                  <div className="pb-1 text-sm ui-accent-text-faint">{primaryVerdict}</div>
+            <section className="reveal rounded-3xl border ui-accent-border-soft ui-accent-bg-soft p-5 sm:p-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] ui-accent-text-soft mb-4">
+                Latest verdict{' '}
+                <InfoTip text="Your most recent CITE LEDGER score across ten weighted scoring families. Hard-blocker caps flag critical gaps that prevent AI citation." />
+              </p>
+
+              <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+                {/* Score ring */}
+                <ScoreRing
+                  score={primaryAudit.overallScore}
+                  size={128}
+                  sublabel={primaryAudit.url ? new URL(primaryAudit.url.startsWith('http') ? primaryAudit.url : `https://${primaryAudit.url}`).hostname : undefined}
+                  className="shrink-0 self-center sm:self-start"
+                />
+
+                {/* Category breakdown or verdict text */}
+                <div className="flex-1 min-w-0">
+                  {categoryGrades.length > 0 ? (
+                    <CategoryBreakdown grades={categoryGrades} showLift />
+                  ) : (
+                    <>
+                      <p className="text-sm font-semibold text-white/80 mb-1">{primaryVerdict}</p>
+                      <p className="text-sm text-white/50">
+                        Focus on the highest-weight dimension gaps first. Re-scan after fixes to prove the score lift with evidence.
+                      </p>
+                    </>
+                  )}
                 </div>
-                <p className="mt-3 text-sm text-white/70">
-                  Focus on the highest-weight dimension gaps first. Re-scan after fixes to prove the
-                  score lift with evidence.
-                </p>
               </div>
-              <div className="flex flex-wrap gap-3">
+
+              {/* Actions */}
+              <div className="flex flex-wrap gap-3 mt-5 pt-4 border-t border-white/6">
                 {primaryAudit._id && (
                   <Link
                     to={`/app/audits/${primaryAudit._id}`}
@@ -544,9 +572,16 @@ export default function Dashboard() {
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
-            </div>
-          </section>
+            </section>
         )}
+
+        {/* ── AEO context panel ────────────────────────────────────────── */}
+        <AeoContextPanel
+          score={primaryAudit?.overallScore}
+          collapsed
+          dismissible
+          className="reveal"
+        />
 
         {/* ── Next fix (overview tab) ──────────────────────────────────── */}
         {tab === 'overview' && priorityPages.length > 0 && (
@@ -721,11 +756,7 @@ export default function Dashboard() {
                 <Spinner className="h-5 w-5" />
               </div>
             ) : audits.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-slate-700 bg-slate-900 px-6 py-12 text-center text-sm text-white/58">
-                {canLoadHistory
-                  ? 'No audits yet. Run your first audit to create a baseline for citation readiness, entity clarity, and source confidence.'
-                  : 'Run your first audit to see what AI can verify now. Alignment adds retained report history, evidence trails, and rescan comparison.'}
-              </div>
+              <EmptyStateScanHistory className="mt-2" />
             ) : (
               <div className="mt-6 overflow-hidden rounded-3xl border border-white/10">
                 <table className="min-w-full divide-y divide-white/10 text-left text-sm">

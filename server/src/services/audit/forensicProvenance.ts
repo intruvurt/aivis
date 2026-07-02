@@ -58,7 +58,7 @@ export function computeForensicStatus(bundle: ForensicBundle): {
 
 /**
  * AnalysisResponse.score_source values that denote a SYNTHETIC (non-captured)
- * result. Keep in sync with the score_source union in shared/types.ts.
+ * result. Keep in sync with the score_source union in @shared/types.
  */
 const SYNTHETIC_SCORE_SOURCES = new Set([
   'preview',

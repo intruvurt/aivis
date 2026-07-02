@@ -270,7 +270,7 @@ export async function verifyWorkerConfiguration(
     geekflare_metrics: ['GEEKFLARE_API_KEY', 'GF_API_KEY'],
     serp_api: ['SERP_API_KEY', 'SERPAPI_KEY'],
     exa_search: ['EXA_API_KEY'],
-    knowledge_graph: ['GOOGLE_KG_API_KEY'], // optional
+    knowledge_graph: ['GOOGLE_KG_KEY'], // optional
     dataforseo_backlinks: ['DATAFORSEO_LOGIN', 'DATAFORSEO_PASSWORD'],
     web_search_you: ['SEARCH_API_KEY'],
     web_search_bing: [], // free, no key

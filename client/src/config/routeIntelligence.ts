@@ -31,9 +31,12 @@ export interface NavItem {
     | "Award"
     | "FileSearch"
     | "BookOpen"
+    | "Map"
     | "Languages"
     | "Database"
-    | "Activity";
+    | "Activity"
+    | "Bot"
+    | "Package";
     tooltipKey?: string;
     minTier?: NavTier;
 }
@@ -57,9 +60,12 @@ export const APP_NAV_GROUPS: NavGroup[] = [
             { to: "/app/home", labelKey: "sidebar.dashboard", iconName: "LayoutDashboard", tooltipKey: "sidebar.tip.dashboard" },
             { to: "/app/scan", labelKey: "sidebar.newAudit", iconName: "Search", tooltipKey: "sidebar.tip.newAudit" },
             { to: "/app/reports", labelKey: "sidebar.auditHistory", iconName: "FileText", tooltipKey: "sidebar.tip.auditHistory" },
+            { to: "/app/benchmarks", labelKey: "sidebar.benchmarks", iconName: "Award", tooltipKey: "sidebar.tip.benchmarks" },
             { to: "/app/competitors", labelKey: "sidebar.competitors", iconName: "Users", tooltipKey: "sidebar.tip.competitors", minTier: "alignment" },
+            { to: "/app/citations", labelKey: "sidebar.citations", iconName: "Target", tooltipKey: "sidebar.tip.citations", minTier: "alignment" },
             { to: "/app/evidence", labelKey: "sidebar.evidenceRegistry", iconName: "Database", tooltipKey: "sidebar.tip.evidenceRegistry", minTier: "alignment" },
             { to: "/app/seo-audit", labelKey: "sidebar.seoInsights", iconName: "FileSearch", tooltipKey: "sidebar.tip.seoInsights", minTier: "alignment" },
+            { to: "/app/ai-site-crawl", labelKey: "sidebar.aiSiteCrawl", iconName: "Globe", tooltipKey: "sidebar.tip.aiSiteCrawl", minTier: "alignment" },
             { to: "/app/drift-agent", labelKey: "sidebar.driftSignals", iconName: "Activity", tooltipKey: "sidebar.tip.driftSignals", minTier: "alignment" },
         ],
     },
@@ -70,11 +76,16 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         iconClass: "text-[#60a5fa]",
         iconBg: "bg-[#60a5fa]/10",
         items: [
+            { to: "/app/answer-presence", labelKey: "sidebar.answerPresence", iconName: "Eye", tooltipKey: "sidebar.tip.answerPresence", minTier: "alignment" },
+            { to: "/app/prompt-intelligence", labelKey: "sidebar.promptIntelligence", iconName: "Brain", tooltipKey: "sidebar.tip.promptIntelligence", minTier: "alignment" },
+            { to: "/app/keywords", labelKey: "sidebar.keywords", iconName: "Map", tooltipKey: "sidebar.tip.keywords", minTier: "alignment" },
+            { to: "/app/llm-tracker", labelKey: "sidebar.llmTracker", iconName: "Activity", tooltipKey: "sidebar.tip.llmTracker", minTier: "alignment" },
             { to: "/app/tam", labelKey: "sidebar.tamOpportunities", iconName: "TrendingUp", tooltipKey: "sidebar.tip.tamOpportunities", minTier: "alignment" },
             { to: "/app/gsc", labelKey: "sidebar.gscConsole", iconName: "BarChart3", tooltipKey: "sidebar.tip.gscConsole", minTier: "alignment" },
             { to: "/app/niche-discovery", labelKey: "sidebar.nicheDiscovery", iconName: "Globe", tooltipKey: "sidebar.tip.nicheDiscovery", minTier: "alignment" },
             { to: "/app/brand-integrity", labelKey: "sidebar.brandIntegrity", iconName: "Shield", tooltipKey: "sidebar.tip.brandIntegrity", minTier: "alignment" },
             { to: "/app/reverse-engineer", labelKey: "sidebar.reverseEngineer", iconName: "ArrowLeftRight", tooltipKey: "sidebar.tip.reverseEngineer", minTier: "alignment" },
+            { to: "/app/semantic-queries", labelKey: "sidebar.semanticQueries", iconName: "FlaskConical", tooltipKey: "sidebar.tip.semanticQueries", minTier: "alignment" },
         ],
     },
     // ── 3. OPTIMIZATION: fix visibility problems ───────────────────────────
@@ -87,6 +98,8 @@ export const APP_NAV_GROUPS: NavGroup[] = [
             { to: "/app/score-fix", labelKey: "sidebar.scorefix", iconName: "Zap", tooltipKey: "sidebar.tip.scorefix", minTier: "starter" },
             { to: "/app/aloe/gaps", labelKey: "sidebar.gapIntelligence", iconName: "Brain", tooltipKey: "sidebar.tip.gapIntelligence", minTier: "alignment" },
             { to: "/app/aloe/auto-optimize", labelKey: "sidebar.autoOptimize", iconName: "Cpu", tooltipKey: "sidebar.tip.autoOptimize", minTier: "signal" },
+            { to: "/app/aloe/pages", labelKey: "sidebar.aloePages", iconName: "FileText", tooltipKey: "sidebar.tip.aloePages", minTier: "alignment" },
+            { to: "/app/aloe/edge", labelKey: "sidebar.aloeEdge", iconName: "Zap", tooltipKey: "sidebar.tip.aloeEdge", minTier: "signal" },
             { to: "/app/analytics", labelKey: "sidebar.analytics", iconName: "BarChart3", tooltipKey: "sidebar.tip.analytics" },
         ],
     },
@@ -97,9 +110,12 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         iconClass: "text-[#ffb830]",
         iconBg: "bg-[#ffb830]/10",
         items: [
+            { to: "/app/pipeline", labelKey: "sidebar.pipeline", iconName: "Wrench", tooltipKey: "sidebar.tip.pipeline", minTier: "signal" },
+            { to: "/app/dataset", labelKey: "sidebar.dataset", iconName: "Database", tooltipKey: "sidebar.tip.dataset", minTier: "signal" },
+            { to: "/app/ai-terminal", labelKey: "sidebar.aiTerminal", iconName: "Cpu", tooltipKey: "sidebar.tip.aiTerminal", minTier: "signal" },
             { to: "/app/agent-crew", labelKey: "sidebar.agentCrew", iconName: "Users", tooltipKey: "sidebar.tip.agentCrew", minTier: "signal" },
-            { to: "/app/mcp", labelKey: "sidebar.mcpConsole", iconName: "Network", tooltipKey: "sidebar.tip.mcpConsole", minTier: "alignment" },
             { to: "/app/forensic-workbench", labelKey: "sidebar.forensicWorkbench", iconName: "Layers", tooltipKey: "sidebar.tip.forensicWorkbench", minTier: "alignment" },
+            { to: "/app/mcp", labelKey: "sidebar.mcpConsole", iconName: "Network", tooltipKey: "sidebar.tip.mcpConsole", minTier: "alignment" },
         ],
     },
     // ── 5. WORKSPACE: team, billing, integrations, account ────────────────
@@ -114,10 +130,16 @@ export const APP_NAV_GROUPS: NavGroup[] = [
             { to: "/app/team", labelKey: "sidebar.team", iconName: "Users", tooltipKey: "sidebar.tip.team" },
             { to: "/app/settings", labelKey: "sidebar.settings", iconName: "Settings", tooltipKey: "sidebar.tip.settings" },
             { to: "/app/integrations", labelKey: "sidebar.integrations", iconName: "Network", tooltipKey: "sidebar.tip.integrations", minTier: "alignment" },
+            { to: "/app/workflow", labelKey: "sidebar.workflow", iconName: "Layers", tooltipKey: "sidebar.tip.workflow" },
+            { to: "/app/badge", labelKey: "sidebar.badge", iconName: "Award", tooltipKey: "sidebar.tip.badge" },
+            { to: "/app/domain-rating", labelKey: "sidebar.domainRating", iconName: "TrendingUp", tooltipKey: "sidebar.tip.domainRating", minTier: "alignment" },
             { to: "/app/agency", labelKey: "sidebar.agency", iconName: "Users", tooltipKey: "sidebar.tip.agency", minTier: "agency" },
             { to: "/app/compliance-dashboard", labelKey: "sidebar.compliance", iconName: "Shield", tooltipKey: "sidebar.tip.compliance", minTier: "agency" },
             { to: "/app/api-docs", labelKey: "sidebar.apiDocs", iconName: "Code2", tooltipKey: "sidebar.tip.apiDocs", minTier: "signal" },
             { to: "/app/help", labelKey: "sidebar.help", iconName: "HelpCircle", tooltipKey: "sidebar.tip.help" },
+            { to: "/app/playbook", labelKey: "sidebar.playbook", iconName: "BookOpen", tooltipKey: "sidebar.tip.playbook" },
+            { to: "/app/agent-tools", labelKey: "sidebar.agentTools", iconName: "Bot", tooltipKey: "sidebar.tip.agentTools" },
+            { to: "/app/answer-sdk", labelKey: "sidebar.answerSdk", iconName: "Package", tooltipKey: "sidebar.tip.answerSdk" },
         ],
     },
 ];
@@ -1037,6 +1059,58 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
             nextStep: "Use this as the source of truth for implementation tickets and re-audit criteria.",
             primaryActionPath: "/app/reports",
             primaryActionLabel: "Back to Reports",
+        },
+    },
+    {
+        match: "exact",
+        path: "/app/playbook",
+        guide: {
+            title: "AEO Playbook",
+            section: "Resources",
+            summary: "The full workflow lifecycle for AI citation growth: measure, explain, fix, verify, track, and benchmark — with the 90-day Tech & SaaS glidepath.",
+            nextStep: "Start with your docs and pricing pages — highest citation leverage for Tech & SaaS.",
+            instructions: [
+                "Run CITE LEDGER audits on docs and pricing pages first.",
+                "Follow the fix prioritization list from highest lift to lowest.",
+                "Re-audit every 2 weeks and track score history.",
+            ],
+            primaryActionPath: "/app/scan",
+            primaryActionLabel: "Run Audit",
+        },
+    },
+    {
+        match: "exact",
+        path: "/app/agent-tools",
+        guide: {
+            title: "Agent Tools",
+            section: "Resources",
+            summary: "Manage browser AI agent access to your AiVIS.biz Cite Ledger workspace via WebMCP — connected tools, session consent controls, and discovery endpoints.",
+            nextStep: "Try the Competitor Analysis or Citation Test tools to verify agent connectivity.",
+            instructions: [
+                "Browser AI agents discover tools automatically via /.well-known/webmcp.json.",
+                "Use 'Try' buttons to test each tool with sample params and inspect the response.",
+                "Click 'Revoke All Session Consents' to reset agent permissions without signing out.",
+            ],
+            primaryActionPath: "/app/scan",
+            primaryActionLabel: "Run Audit",
+        },
+    },
+    {
+        match: "exact",
+        path: "/app/answer-sdk",
+        guide: {
+            title: "Answer Inclusion SDK",
+            section: "Resources",
+            summary: "Generate AI-optimised entity manifests (llms.txt, entity.json, schema.json) and get a citation readiness score across 5 dimensions via the AiVIS Answer Inclusion Protocol.",
+            nextStep: "Fill in your product name, description, and documentation URL — those three fields drive 70% of the readiness score.",
+            instructions: [
+                "Fill the form and click 'Generate Manifest' to get your readiness score.",
+                "Publish generated assets at your domain root (llms.txt, /.ai/entity.json).",
+                "Run `npx @aivis/cli check --url https://yoursite.com` after publishing to verify.",
+                "Then run a full CITE LEDGER audit from /app/scan for evidence-backed findings.",
+            ],
+            primaryActionPath: "/app/scan",
+            primaryActionLabel: "Run Audit",
         },
     },
     {

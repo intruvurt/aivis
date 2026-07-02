@@ -14,7 +14,7 @@
 import { v4 as uuidv4 } from 'uuid';
 import { getPool } from '../services/postgresql.js';
 import { perplexityProbeService } from './perplexityProbeService.js';
-import { ProbeResult, TelemetryEvent, EntityNode, GraphEdge } from './types.js';
+import { ProbeResult, TelemetryEvent, EntityNode, GraphEdge } from './types';
 import { createHash } from 'crypto';
 
 // Winston logger integration (assuming winston is imported in your app)

@@ -4,6 +4,7 @@
 // No external dependency required (replaces react-helmet for our needs).
 
 import { useEffect } from 'react';
+import { buildCanonicalUrl } from '../lib/canonical';
 
 interface PageMeta {
   /** Page title text (page-specific subject) */
@@ -415,9 +416,8 @@ export function usePageMeta({
       setMeta('robots', 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1');
     }
 
-    // Canonical URL, strip trailing slashes for consistency (Google treats /path and /path/ as distinct URLs)
-    const normalizedPath = path && path !== '/' ? path.replace(/\/+$/, '') : path;
-    const canonicalUrl = !normalizedPath || normalizedPath === '/' ? BASE_URL : `${BASE_URL}${normalizedPath}`;
+    // Canonical URL uses the same public page form as the prerender output.
+    const canonicalUrl = buildCanonicalUrl(path);
     setCanonical(canonicalUrl);
 
     // Open Graph

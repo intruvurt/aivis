@@ -2103,17 +2103,16 @@ All AiVIS Cite Ledger tiers preserve the core evidence trail:
 
 ## Building Trust in AI Diagnostics
 
-The AI visibility space is young. Most tools launched in 2025 or 2026. Trust is earned by transparency, not marketing claims. When an audit platform shows you exactly which signals it found, which ones it verified, and how each recommendation connects to structural proof, that is a platform you can build decisions on.
+The AI visibility and citation space is still emerging. Many dedicated tools and platforms entered the market in 2025 and 2026 as organizations began prioritizing how their content appears in AI-generated answers.
+In this environment, trust is best established through transparency and verifiable methodology rather than marketing claims. Platforms that clearly document the specific signals they evaluate, show what was verified, and link every recommendation to observable, structural evidence enable more confident and defensible decisions.
 
 AiVIS Cite Ledger publishes its <a href="/methodology">scoring methodology</a>, its <a href="/signals/json-ld">signal definitions</a>, and its <a href="/blogs/how-aivis-works-under-the-hood-full-technical-breakdown">technical architecture</a>. The evidence trail is not a feature add-on. It is the foundation.
 
 Read about <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">the Starter tier</a> that makes evidence-backed audits accessible from $15/month, or <a href="/blogs/choosing-the-right-ai-visibility-plan-observer-vs-starter-vs-alignment">compare all plans</a> to find the right fit.`,
     keyPoints: [
-      'Black-box audits produce opinions. Evidence-backed audits produce diagnostics traceable to structural signals.',
-      'BRAG links every recommendation to specific evidence IDs, verified counts, and an evidence benchmark score while marking unsupported claims unknown.',
-      'The evidence manifest provides a complete record of all evidence items, their categories, and the recommendations they support.',
-      'Evidence counts help triage fixes: recommendations backed by multiple verified signals across dimensions are higher priority.',
-      'All AiVIS Cite Ledger tiers preserve core evidence (IDs, counts, benchmark). Paid tiers add the full manifest and deep artifacts.',
+      'AiVIS Cite Ledger performs evidence-backed audits rather than black-box assessments. Every recommendation is linked to specific evidence IDs, verified signal counts, and an evidence benchmark score. Claims that cannot be supported by available evidence are marked as unknown.',
+      'The evidence manifest provides a structured record of all evidence items, their categories, and the recommendations they support. Recommendations backed by multiple verified signals across different dimensions receive higher priority for remediation.',
+      'All subscription tiers include core evidence data — including evidence IDs, verified counts, and benchmark scores. Higher tiers provide access to the complete evidence manifest and additional diagnostic artifacts.',
     ],
     relatedPostSlugs: [
       'the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you',
@@ -2139,11 +2138,11 @@ Read about <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15"
     tags: ['Strategy', 'Visibility', 'Foundational'],
     keywords: ['AiVIS Cite Ledger plans comparison', 'Observer vs Starter', 'Starter vs Alignment', 'AI visibility pricing', 'which AiVIS Cite Ledger plan', 'AiVIS Cite Ledger tier comparison'],
     author: {
-      name: 'R. Mason',
+      name: 'Ryan Mason',
       title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Answer Engine Optimization', 'Product Strategy', 'AI Discoverability'],
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
-      experience: '8+ years in SEO, AI ranking strategy',
+      experience: '8+ years in Web development, IT, SEO, Content or Blog creation, AI answer inclusion strategy',
     },
     content: `## The 5-Tier Model
 
@@ -2237,7 +2236,7 @@ Signal is for organisations that need the highest audit accuracy and citation ve
 - 500 stored audits
 - Priority support
 
-**Best for:** Enterprises, large agencies, and any organisation where audit accuracy directly impacts business decisions.
+**Best for:** Anyone using their website to interact or attract customers. Non-Enterprise Companies, large agencies, and any organization where audit accuracy directly impacts business decisions.
 
 ## Score Fix, Automated Remediation
 
@@ -2754,7 +2753,7 @@ Common issues found across audits:
 - Incomplete JSON-LD blocks with required fields missing
 - Generic schema that provides no entity clarity
 - FAQPage schema containing vague or empty answers
-- No declared relationships between organisation, product, and article entities
+- No declared relationships between organization, product, and article entities
 
 In many cases schema existed on the page but contributed no usable meaning to AI extraction. For AI systems, weak schema produces low entity-confidence, incomplete extraction, and no attribution.
 
@@ -2800,7 +2799,7 @@ Pages that scored 65 or above on AI visibility and showed consistent citation ra
 - A single unambiguous H1 mapped to the page's primary topic
 - Direct, factual answers placed immediately under each H2 and H3 heading
 - FAQ blocks with complete, self-contained question-answer pairs that required no context from the rest of the page
-- Valid JSON-LD using FAQPage, Article, and Organisation types with all required properties populated
+- Valid JSON-LD using FAQPage, Article, and organization types with all required properties populated
 - Consistent entity references, same business name, same domain, same schema identity throughout the page
 
 These pages give AI models less ambiguity work. Less ambiguity means higher attribution confidence. Higher attribution confidence means more citations.
@@ -2811,7 +2810,7 @@ Six changes produce the highest measurable improvement based on audited data.
 
 - **Add meaningful structure**: Each H2 and H3 section must answer one clear question. If a section cannot be summarised in a single extractable answer, the AI will not extract it as a discrete citation-worthy claim.
 - **Fix heading hierarchy**: Never skip heading levels. H1 → H2 → H3 is the extraction skeleton. Jumping from H1 to H4 without intermediate levels breaks AI parsing of content relationships.
-- **Implement specific schema**: FAQPage, Article, and Organisation with all required properties. Incomplete schema is treated as low-confidence by AI extraction pipelines and is sometimes worse than no schema.
+- **Implement specific schema**: FAQPage, Article, and organization with all required properties. Incomplete schema is treated as low-confidence by AI extraction pipelines and is sometimes worse than no schema.
 - **Add real FAQ blocks**: Questions your audience actually asks. Answers that stand alone independently of surrounding context. Each Q&A pair should be importable directly into an AI answer without editing.
 - **Remove entity ambiguity**: Use the same business name, domain reference, and declared identity across all schema, headings, and body content. Conflicting entity names across sections are a hard extraction failure.
 - **Test with actual queries**: Write down the queries you want to appear for. Check whether your page answers them within the first two sentences of the relevant section. If an AI reader needs to parse three paragraphs before reaching the answer, restructure those paragraphs.
@@ -2852,7 +2851,7 @@ Not directly. Backlinks are a link-graph signal used by search engine ranking al
 
 How long does it take to improve AI visibility after fixing schema?
 
-Schema fixes, adding Organisation, FAQPage, and Article JSON-LD with correct properties, can be deployed in a single release and show measurable score improvement in your next AiVIS Cite Ledger audit immediately after. Content restructuring (heading fixes, FAQ section additions) typically takes one to two editing sessions per page depending on existing content depth.
+Schema fixes, adding organization, FAQPage, and Article JSON-LD with correct properties, can be deployed in a single release and show measurable score improvement in your next AiVIS Cite Ledger audit immediately after. Content restructuring (heading fixes, FAQ section additions) typically takes one to two editing sessions per page depending on existing content depth.
 
 Run a free AiVIS Cite Ledger audit at [aivis.biz](https://aivis.biz) to receive an evidence-backed score showing exactly which structural signals are failing on your site, with fixes generated specifically for your page content.`,
   },
@@ -2972,7 +2971,7 @@ A citation monitoring workflow that actually produces useful data has four compo
 
 Across scans, the structural factors with the strongest correlation to citation rank improvement are:
 
-- **Schema completeness**, Organisation, Product, and Article JSON-LD with correct \`name\`, \`url\`, and \`description\` properties. Models use schema to resolve entity identity.
+- **Schema completeness**, organization, Product, and Article JSON-LD with correct \`name\`, \`url\`, and \`description\` properties. Models use schema to resolve entity identity.
 - **FAQ and Q&A structure**, content organised as direct question → direct answer. This format maps cleanly to how AI models construct their own responses.
 - **Third-party mentions on authoritative sources**, citations from Wikipedia, Hacker News, Reddit (quality threads), and Stack Overflow each carry credibility weight that influences model confidence in citing a brand.
 - **Entity consistency**, the brand name appearing in exactly the same form across homepage, About page, knowledge graph entries, and external citations. Inconsistent naming causes entity resolution failures.
@@ -3276,7 +3275,7 @@ The tool integrates naturally into AI agent workflows that perform site audits, 
 3. **Get brand mention credibility**: POST to \`/api/mentions/juice\` → get MentionJuiceScore
 4. **Cross-reference**: compare structural score, citation rank, and mention juice to identify the highest-leverage intervention
 
-When all three scores are low, the priority is structural, schema, entity clarity, content organisation. When structural is strong but citation rank is low, the gap is external signal, community presence, third-party mentions, knowledge graph entries. When citation rank is strong but mention juice is low, the risk is quality decay, bulk mentions accumulating from low-credibility sources that dilute the weighted score over time.
+When all three scores are low, the priority is structural, schema, entity clarity, content organization. When structural is strong but citation rank is low, the gap is external signal, community presence, third-party mentions, knowledge graph entries. When citation rank is strong but mention juice is low, the risk is quality decay, bulk mentions accumulating from low-credibility sources that dilute the weighted score over time.
 
 ## Querying the stored history
 

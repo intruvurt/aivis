@@ -13,7 +13,7 @@
  *   4. Deterministic evidence IDs at extraction time
  */
 
-import { createHash, randomUUID } from 'crypto';
+import { createHash, randomBytes, randomUUID } from 'crypto';
 import { getPool } from './postgresql.js';
 import { resolveEntity, recordDriftScore, upsertEntityVariant } from './entityService.js';
 import {
@@ -68,7 +68,7 @@ async function getCiteLedgerColumns(): Promise<Set<string>> {
       WHERE table_schema = 'public' AND table_name = 'cite_ledger'`,
   );
 
-  const columns = new Set(rows.map((r) => String(r.column_name || '').trim()));
+  const columns = new Set<string>(rows.map((r) => String(r.column_name || '').trim()));
   cachedCiteLedgerColumns = {
     expiresAtMs: now + CITE_LEDGER_SCHEMA_CACHE_TTL_MS,
     columns,
@@ -90,7 +90,7 @@ async function getCanonicalCitationLedgerColumns(): Promise<Set<string>> {
       WHERE table_schema = 'public' AND table_name = 'citation_ledger'`,
   );
 
-  const columns = new Set(rows.map((r) => String(r.column_name || '').trim()));
+  const columns = new Set<string>(rows.map((r) => String(r.column_name || '').trim()));
   cachedCanonicalCitationLedgerColumns = {
     expiresAtMs: now + CITE_LEDGER_SCHEMA_CACHE_TTL_MS,
     columns,
@@ -681,7 +681,7 @@ function cryptoRandom(): string {
   try {
     return randomUUID();
   } catch {
-    return `r-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    return `r-${Date.now().toString(36)}-${randomBytes(4).toString('hex')}`;
   }
 }
 

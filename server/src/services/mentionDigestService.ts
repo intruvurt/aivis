@@ -142,7 +142,7 @@ export async function runMentionDigestCycle(
       `SELECT 1 FROM mention_digest_dispatches WHERE user_id = $1 AND digest_week_key = $2 LIMIT 1`,
       [userId, digestWeekKey],
     );
-    if (alreadySent.rowCount > 0) {
+    if ((alreadySent.rowCount ?? 0) > 0) {
       skipped += 1;
       continue;
     }

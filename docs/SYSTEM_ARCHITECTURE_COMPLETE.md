@@ -81,7 +81,7 @@ USAGE LOGGING:
 └─────────────────────────────────────────────────────────────┘
 ```
 
-**Tier System** (canonical in `shared/types.ts`):
+**Tier System** (canonical in `@shared/types`):
 
 ```
 observer     → 3 scans/mo  → free models only (OpenRouter)
@@ -290,7 +290,8 @@ export function WhatIsEntityResolutionPage() {
   // Inject per-route metadata
   usePageMeta({
     title: "What Is Entity Resolution | AiVIS Cite Ledger",
-    description: "How AiVIS Cite Ledger identifies and links entities across queries...",
+    description:
+      "How AiVIS Cite Ledger identifies and links entities across queries...",
     path: "/what-is-entity-resolution",
     structuredData: {
       "@type": "WebPage",
@@ -663,7 +664,7 @@ GET  /api/pricing
 
 ## Part 8: How AiVIS Cite Ledger Wins
 
-| Competitor      | Their Model                 | AiVIS Cite Ledger Model                    | Advantage    |
+| Competitor      | Their Model                 | AiVIS Cite Ledger Model        | Advantage    |
 | --------------- | --------------------------- | ------------------------------ | ------------ |
 | Semrush         | "Trust our black-box score" | Every cite is provable         | Transparency |
 | Ahrefs          | "Domain rating is..."       | CITE LEDGER shows why          | Auditability |
@@ -680,4 +681,3 @@ AiVIS Cite Ledger is not a dashboard. It is a **deterministic evidence engine** 
 Every part of the system flows toward one goal: **Make the invisible visible, and make the visible verifiable.**
 
 The CITE LEDGER is the beating heart. Everything else,schema injection, meta tags, scoring algorithms, API routes,exists to serve the ledger's mission.
-

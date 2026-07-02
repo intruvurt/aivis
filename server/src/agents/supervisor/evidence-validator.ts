@@ -19,7 +19,7 @@ import type {
   EvidenceValidationResult,
   CrawledData,
   ClaimType,
-} from './types.js';
+} from './types';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Claim Extractor, pull falsifiable claims from raw LLM text

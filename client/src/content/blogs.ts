@@ -3439,7 +3439,7 @@ Not every tier unlocks every surface.
 
 Observer (free) has no API access. The free tier is dashboard only.
 
-Alignment ($49/mo) unlocks WebMCP tools for core analysis (Phases 1 and 2) and API key generation. This is where programmatic access starts. You can connect AI agents and trigger audits through WebMCP. REST API endpoints are not available at this tier.
+Alignment ($49/mo) unlocks WebMCP tools for core analysis (Phases 1 and 2), API key generation, and REST API access (500 requests/month). This is where programmatic access starts. You can connect AI agents, trigger audits through WebMCP, and call REST endpoints directly.
 
 Signal ($149/mo) unlocks everything. Full WebMCP toolset including citation testing and remediation. Full REST API access. This is the tier for teams running automated monitoring pipelines and AI agent integrations simultaneously.
 

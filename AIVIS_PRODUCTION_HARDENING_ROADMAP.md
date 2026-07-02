@@ -1683,7 +1683,7 @@ describe('ScoreFix Loop', () => {
 ### 2.4 Schema Updates
 
 ```typescript
-// shared/types.ts
+// @shared/types
 export const TIER_LIMITS = {
   // ...
   scorefix: {
@@ -1703,7 +1703,7 @@ export const TIER_LIMITS = {
 | Loop Service      | Implementation | 4 created | 029        | 3 cases |
 | Drift Detection   | Implementation | 1 created | None       | 2 cases |
 | GitHub PR Submit  | Implementation | 2 created | None       | 2 cases |
-| Atomic Monitoring | Integrated     |,         |,          |,       |
+| Atomic Monitoring | Integrated     | ,         | ,          | ,       |
 
 **Total Implementation Time**: 100 hours (2.5 weeks)  
 **Revenue Unlock**: $300/mo × N customers  
@@ -1867,4 +1867,3 @@ This roadmap transforms AiVIS Cite Ledger from "interesting concept with incompl
 Every phase unblocks revenue.  
 Every feature hardens production.  
 Zero technical debt accumulation.
-

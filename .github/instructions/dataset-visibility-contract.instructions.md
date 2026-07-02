@@ -5,7 +5,7 @@ applyTo: >
   server/src/routes/datasetRoutes.ts,
   server/src/workers/datasetVisibilityWorker.ts,
   server/src/infra/queues/datasetVisibilityQueue.ts,
-  shared/types.ts
+  @shared/types
 ---
 
 # Dataset Visibility Contract, Enforcement Rules

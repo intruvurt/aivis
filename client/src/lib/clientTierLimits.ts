@@ -6,7 +6,7 @@ export type AiVISTier = AiVisTier;
 
 /**
  * Enforcement fields surfaced from the canonical TIER_LIMITS contract in
- * shared/types.ts — never hardcoded here. getClientTierLimits() merges them
+ * @shared/types — never hardcoded here. getClientTierLimits() merges them
  * in from getTierLimitsForUser() so UI gating always matches enforcement.
  */
 type TierEnforcementView = Pick<

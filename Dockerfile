@@ -10,7 +10,7 @@ COPY server/package.json server/package.json
 COPY server/package-lock.json server/package-lock.json
 COPY client/package.json client/package.json
 COPY client/package-lock.json client/package-lock.json
-COPY shared/ shared/
+COPY @shared/types
 
 RUN CYPRESS_INSTALL_BINARY=0 npm --prefix server ci \
     && CYPRESS_INSTALL_BINARY=0 npm --prefix client ci

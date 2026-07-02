@@ -76,7 +76,7 @@ export default defineConfig(({ mode }) => ({
       "@types": path.resolve(__dirname, "./src/types"),
 
       // ✅ ADD THIS
-      "@shared": path.resolve(__dirname, "../shared/src"),
+      "@shared": path.resolve(__dirname, "@shared/types"),
     },
   },
   preserveSymlinks: false,

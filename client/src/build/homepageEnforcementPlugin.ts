@@ -9,144 +9,121 @@ import {
     TWITTER,
 } from "../homepage/homepage.contract";
 
-import { validateHomepageContract as validatePure } from "../homepage/homepage.validate";
+import {
+    validateHomepageContract as validateHomepageContractPure,
+} from "../homepage/homepage.validate";
 
-/**
- * Reads index.html from project root safely (Node-only)
- */
-function loadIndexHtml(): string {
+function readMetaTag(html: string, attrName: string, attrValue: string): string | null {
+    const regex = new RegExp(
+        `<meta[^>]*${attrName}=["']${attrValue}["'][^>]*content=["']([^"']*)["'][^>]*>`,
+        "i"
+    );
+    const match = html.match(regex);
+    return match ? match[1] : null;
+}
+
+function readLinkHref(html: string, relValue: string): string | null {
+    const regex = new RegExp(
+        `<link[^>]*rel=["']${relValue}["'][^>]*href=["']([^"']*)["'][^>]*>`,
+        "i"
+    );
+    const match = html.match(regex);
+    return match ? match[1] : null;
+}
+
+function normalizeUrl(url: string | null): string | null {
+    return url ? url.replace(/\/$/, "") : null;
+}
+
+function validateHomepageStaticShell(): any[] {
+    const errors: any[] = [];
+
+    // IMPORTANT: resolve ONLY inside function (no module scope execution)
     const currentDir = path.dirname(fileURLToPath(import.meta.url));
-
-    // climb from /src/build -> project root
-    const indexPath = path.resolve(currentDir, "../../../index.html");
+    const indexPath = path.resolve(currentDir, "../../index.html");
 
     if (!fs.existsSync(indexPath)) {
-        throw new Error(`[Homepage Plugin] index.html not found at ${indexPath}`);
+        errors.push({
+            code: "INDEX_HTML_MISSING",
+            message: `Homepage static shell not found at ${indexPath}`,
+        });
+        return errors;
     }
 
-    return fs.readFileSync(indexPath, "utf8");
-}
+    const html = fs.readFileSync(indexPath, "utf8");
 
-/**
- * Extract meta tag safely
- */
-function readMeta(html: string, attr: string, value: string): string | null {
-    const regex = new RegExp(
-        `<meta[^>]*${attr}=["']${value}["'][^>]*content=["']([^"']*)["'][^>]*>`,
-        "i"
-    );
+    const metaTitle = html.match(/<title>([^<]*)<\/title>/i)?.[1] || null;
+    const metaDescription = readMetaTag(html, "name", "description");
+    const canonicalHref = readLinkHref(html, "canonical");
 
-    return html.match(regex)?.[1] ?? null;
-}
+    const ogTitle = readMetaTag(html, "property", "og:title");
+    const ogDescription = readMetaTag(html, "property", "og:description");
+    const ogUrl = readMetaTag(html, "property", "og:url");
 
-/**
- * Extract link href safely
- */
-function readLink(html: string, rel: string): string | null {
-    const regex = new RegExp(
-        `<link[^>]*rel=["']${rel}["'][^>]*href=["']([^"']*)["'][^>]*>`,
-        "i"
-    );
+    const twitterTitle = readMetaTag(html, "name", "twitter:title");
+    const twitterDescription = readMetaTag(html, "name", "twitter:description");
+    const twitterImage = readMetaTag(html, "name", "twitter:image");
 
-    return html.match(regex)?.[1] ?? null;
-}
-
-/**
- * Normalize URL (safe compare)
- */
-function normalize(url: string | null): string | null {
-    if (!url) return null;
-    return url.replace(/\/$/, "");
-}
-
-/**
- * Full static shell validation (build-time only)
- */
-function validateStaticShell(): string[] {
-    const errors: string[] = [];
-
-    const html = loadIndexHtml();
-
-    const title = html.match(/<title>([^<]*)<\/title>/i)?.[1];
-    const desc = readMeta(html, "name", "description");
-    const canonical = readLink(html, "canonical");
-
-    const ogTitle = readMeta(html, "property", "og:title");
-    const ogDesc = readMeta(html, "property", "og:description");
-    const ogUrl = readMeta(html, "property", "og:url");
-
-    const twTitle = readMeta(html, "name", "twitter:title");
-    const twDesc = readMeta(html, "name", "twitter:description");
-    const twImg = readMeta(html, "name", "twitter:image");
-
-    if (title && title !== META.title) {
-        errors.push(`TITLE_DRIFT: ${title}`);
+    if (metaTitle && metaTitle !== META.title) {
+        errors.push({ code: "INDEX_TITLE_DRIFT", message: "Title drift detected" });
     }
 
-    if (desc && desc !== META.description) {
-        errors.push(`DESCRIPTION_DRIFT`);
+    if (metaDescription && metaDescription !== META.description) {
+        errors.push({ code: "INDEX_DESCRIPTION_DRIFT", message: "Description drift detected" });
     }
 
-    if (normalize(canonical) !== normalize(META.canonical)) {
-        errors.push(`CANONICAL_DRIFT`);
+    if (
+        canonicalHref &&
+        normalizeUrl(canonicalHref) !== normalizeUrl(META.canonical)
+    ) {
+        errors.push({ code: "INDEX_CANONICAL_DRIFT", message: "Canonical drift detected" });
     }
 
     if (ogTitle && ogTitle !== OG.title) {
-        errors.push(`OG_TITLE_DRIFT`);
+        errors.push({ code: "INDEX_OG_TITLE_DRIFT", message: "OG title drift detected" });
     }
 
-    if (ogDesc && ogDesc !== OG.description) {
-        errors.push(`OG_DESCRIPTION_DRIFT`);
+    if (ogDescription && ogDescription !== OG.description) {
+        errors.push({ code: "INDEX_OG_DESCRIPTION_DRIFT", message: "OG description drift detected" });
     }
 
-    if (normalize(ogUrl) !== normalize(OG.url)) {
-        errors.push(`OG_URL_DRIFT`);
+    if (ogUrl && normalizeUrl(ogUrl) !== normalizeUrl(OG.url)) {
+        errors.push({ code: "INDEX_OG_URL_DRIFT", message: "OG URL drift detected" });
     }
 
-    if (twTitle && twTitle !== TWITTER.title) {
-        errors.push(`TWITTER_TITLE_DRIFT`);
+    if (twitterTitle && twitterTitle !== TWITTER.title) {
+        errors.push({ code: "INDEX_TWITTER_TITLE_DRIFT", message: "Twitter title drift detected" });
     }
 
-    if (twDesc && twDesc !== TWITTER.description) {
-        errors.push(`TWITTER_DESCRIPTION_DRIFT`);
+    if (twitterDescription && twitterDescription !== TWITTER.description) {
+        errors.push({ code: "INDEX_TWITTER_DESCRIPTION_DRIFT", message: "Twitter description drift detected" });
     }
 
-    if (twImg && twImg !== TWITTER.image) {
-        errors.push(`TWITTER_IMAGE_DRIFT`);
+    if (twitterImage && twitterImage !== TWITTER.image) {
+        errors.push({ code: "INDEX_TWITTER_IMAGE_DRIFT", message: "Twitter image drift detected" });
     }
 
     return errors;
 }
 
-/**
- * MAIN VITE PLUGIN
- */
 export function homepageEnforcementPlugin(): Plugin {
     return {
         name: "homepage-enforcement",
-
         buildStart() {
-            // 1. contract validation (pure TS rules)
-            const contractErrors = validatePure();
+            const contractErrors = validateHomepageContractPure();
+            const shellErrors = validateHomepageStaticShell();
 
-            // 2. static shell validation (index.html)
-            const shellErrors = validateStaticShell();
+            const errors = [...contractErrors, ...shellErrors];
 
-            const allErrors = [...contractErrors, ...shellErrors];
-
-            if (allErrors.length > 0) {
-                const formatted = allErrors
-                    .map((e) => `  ✗ ${typeof e === "string" ? e : e.code ?? e}`)
+            if (errors.length > 0) {
+                const formatted = errors
+                    .map((e: any) => `  ✗ ${e.code}: ${e.message}`)
                     .join("\n");
 
                 throw new Error(
                     `\n[Homepage Enforcement Failed]\n${formatted}\n`
                 );
             }
-
-            console.log(
-                `[Homepage Enforcement] ✓ contract + static shell validated`
-            );
         },
     };
 }

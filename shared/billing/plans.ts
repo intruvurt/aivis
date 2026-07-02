@@ -1,15 +1,15 @@
-import { PRICING, type CanonicalTier } from '../types.js';
+import { PRICING, type CanonicalTier } from '../types';
 
 // ─── PLANS const — use instead of string literals everywhere ─────────────────
 // Import this and write PLANS.SIGNAL, not 'signal'. Prevents typos and makes
 // grep/refactor trivial. Value equals CanonicalTier — no runtime overhead.
 export const PLANS = {
-  OBSERVER:  'observer',
-  STARTER:   'starter',
+  OBSERVER: 'observer',
+  STARTER: 'starter',
   ALIGNMENT: 'alignment',
-  SIGNAL:    'signal',
-  AGENCY:    'agency',
-  SCOREFIX:  'scorefix',
+  SIGNAL: 'signal',
+  AGENCY: 'agency',
+  SCOREFIX: 'scorefix',
 } as const satisfies Record<string, CanonicalTier>;
 
 export type BillingInterval = 'monthly' | 'yearly' | 'one_time';

@@ -5,18 +5,18 @@
  * Used across server (audit generation) and client (display/export).
  */
 
-import type { CanonicalTier } from "../types.js";
+import type { CanonicalTier } from "../types";
 
 export interface AuditEvidenceRecord {
   evidence_id: string;
   type:
-    | "html"
-    | "schema"
-    | "serp"
-    | "mention"
-    | "directory"
-    | "social"
-    | "inference";
+  | "html"
+  | "schema"
+  | "serp"
+  | "mention"
+  | "directory"
+  | "social"
+  | "inference";
   source: string;
   extract: string;
   confidence: number; // 0.0-1.0
@@ -73,11 +73,11 @@ export interface AuditResult {
   // Composite Score
   overall_score: number; // 0.0-1.0
   visibility_category:
-    | "invisible"
-    | "minimal"
-    | "found"
-    | "recognized"
-    | "prominent";
+  | "invisible"
+  | "minimal"
+  | "found"
+  | "recognized"
+  | "prominent";
 
   // Critical Issues
   critical_findings: AuditFinding[];

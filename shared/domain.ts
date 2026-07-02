@@ -1,4 +1,4 @@
-import type { AnalysisResponse, EvidenceDrivenFixIssue } from "./types.js";
+import type { AnalysisResponse, EvidenceDrivenFixIssue } from "./types";
 
 export type AuditStatus = "queued" | "running" | "complete" | "failed";
 export type Severity = "low" | "medium" | "high";
@@ -85,4 +85,4 @@ export function toAuditReport(result: AnalysisResponse): AuditReport {
     competitorGaps,
     createdAt: result.analyzed_at,
   };
-}
+}

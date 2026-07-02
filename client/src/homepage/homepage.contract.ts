@@ -8,7 +8,7 @@
  * This file is the canonical artifact. The build will fail if anything drifts.
  */
 
-import { PRICING, BRAG_ACRONYM, BRAG_EXPANSION, META_TAG_CHAR_REQUIREMENTS } from '../../../shared/types';
+import { PRICING, BRAG_ACRONYM, BRAG_EXPANSION, META_TAG_CHAR_REQUIREMENTS } from '@shared/types';
 import { getLongTailKeywordString } from '../lib/longTailQueries';
 
 /* ── Brand identity ─────────────────────────────────────────────────────── */

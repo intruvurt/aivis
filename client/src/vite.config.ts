@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
-import { homepageEnforcementPlugin } from "./src/build/homepageEnforcementPlugin";
+import { homepageEnforcementPlugin } from "../src/build/homepageEnforcementPlugin";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

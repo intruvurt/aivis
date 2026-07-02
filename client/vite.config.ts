@@ -138,9 +138,6 @@ export default defineConfig(async ({ mode }) => ({
     include: ["react", "react-dom", "react-router-dom", "recharts"],
   },
   ssr: {
-    external: ['framer-motion', 'motion', 'motion-dom'],
-    resolve: {
-      conditions: ['browser', 'module', 'main'],
-    },
+   
   },
 }));

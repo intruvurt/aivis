@@ -277,9 +277,11 @@ export const getAuditById = async (req: Request, res: Response) => {
 export const updateAuditStatus = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+    const userId = (req as any).user?.id;
     const { status, overallScore, visibilityStatus, evidence, summary, aiProvider, processingTime, errorMessage } = req.body;
 
-    const audit = await Audit.findById(id);
+    // TENANT-SCOPED: find by id AND userId to prevent cross-tenant status mutations
+    const audit = await Audit.findOne({ _id: id, userId });
 
     if (!audit) {
       return res.status(404).json({

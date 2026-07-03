@@ -126,7 +126,7 @@ export default defineConfig(async ({ mode }) => {
 
       rollupOptions: {
         output: {
-          manualChunks(id) {
+          manualChunks(id: string) {
             if (id.includes("/src/views/PromptIntelligencePage"))
               return "route-prompt-intelligence";
             if (id.includes("/src/views/ReverseEngineerPage"))
@@ -142,8 +142,9 @@ export default defineConfig(async ({ mode }) => {
               id.includes("react-dom") ||
               id.includes("react-router") ||
               id.includes("scheduler")
-            )
+            ) {
               return "react-vendor";
+            }
 
             if (id.includes("framer-motion")) return "motion";
             if (id.includes("recharts")) return "recharts";

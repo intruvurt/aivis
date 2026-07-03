@@ -9,10 +9,12 @@
       "@aivis/shared-types": ["../shared/types/index.ts"],
       "@aivis/shared-types/*": ["../shared/types/*"],
       "@shared/types": ["../shared/types/index.ts"],
-      "@shared/types/*": ["../shared/types/*"]
+      "@shared/types/*": ["../shared/types/*"],
+      "@shared/types.js": ["../shared/types/index.ts"],
+      "@shared/types/*.js": ["../shared/types/*.ts"],
+      "@shared/*.js": ["../shared/*.ts"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.d.ts"],
-  "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.spec.ts"],
-  "references": [{ "path": "../shared" }]
+  "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.spec.ts"]
 }

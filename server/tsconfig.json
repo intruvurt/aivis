@@ -3,7 +3,6 @@
   "compilerOptions": {
     "composite": true,
     "noEmit": true,
-    "rootDir": ".",
     "outDir": "dist",
     "types": ["node"]
   },
@@ -16,5 +15,6 @@
     "dist",
     "**/*.test.ts",
     "**/*.spec.ts"
-  ]
+  ],
+  "references": [{ "path": "../shared" }]
 }

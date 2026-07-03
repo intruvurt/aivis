@@ -1,6 +1,6 @@
-import fs from "fs";
-import path from "path";
-
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 /**
  * @typedef {Object} AIVISCompilerConfig
  * @property {string} url - Base URL (e.g. https://aivis.biz)

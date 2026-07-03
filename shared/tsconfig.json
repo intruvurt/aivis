@@ -2,10 +2,19 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "composite": true,
-    "noEmit": true, // Recommended for now (shared is mostly types)
+    "noEmit": true,                    // Recommended for now (shared is mostly types)
     "rootDir": ".",
     "declaration": true
   },
-  "include": ["*.ts", "types/**/*.ts", "types/**/*.d.ts", "billing/**/*.ts"],
-  "exclude": ["node_modules", "dist", "**/*.test.ts"]
+  "include": [
+    "*.ts",
+    "types/**/*.ts",
+    "types/**/*.d.ts",
+    "billing/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.test.ts"
+  ]
 }

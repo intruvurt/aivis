@@ -3,7 +3,7 @@ import {
   DISCOVERY_CONFIG,
   type CrawlJobOptions,
   type DiscoveredUrl,
-} from @shared/types;
+} from '@shared/types.js';
 
 interface RobotsRules {
   disallowed: RegExp[];

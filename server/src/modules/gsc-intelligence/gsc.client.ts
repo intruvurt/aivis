@@ -1,4 +1,5 @@
 import type { GscMetricRow } from './gsc.types.js';
+import httpFetch from '../../lib/httpClient.js';
 
 const GSC_FETCH_TIMEOUT_MS = 15_000;
 
@@ -6,15 +7,12 @@ export class GscClient {
   constructor(private readonly accessToken: string) {}
 
   async listSites(): Promise<Array<{ siteUrl: string; permissionLevel: string }>> {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), GSC_FETCH_TIMEOUT_MS);
-    try {
-    const response = await fetch('https://www.googleapis.com/webmasters/v3/sites', {
+    const response = await httpFetch('https://www.googleapis.com/webmasters/v3/sites', {
       headers: {
         Authorization: `Bearer ${this.accessToken}`,
       },
-      signal: controller.signal,
-    });
+      timeoutMs: GSC_FETCH_TIMEOUT_MS,
+      attempts: 2,
 
     if (!response.ok) {
       const text = await response.text();
@@ -44,16 +42,12 @@ export class GscClient {
     dimensionFilterGroups?: unknown[];
   }): Promise<GscMetricRow[]> {
     const encodedSite = encodeURIComponent(args.siteUrl);
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), GSC_FETCH_TIMEOUT_MS);
-    try {
-    const response = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodedSite}/searchAnalytics/query`, {
+    const response = await httpFetch(`https://www.googleapis.com/webmasters/v3/sites/${encodedSite}/searchAnalytics/query`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${this.accessToken}`,
         'Content-Type': 'application/json',
       },
-      signal: controller.signal,
       body: JSON.stringify({
         startDate: args.startDate,
         endDate: args.endDate,
@@ -62,16 +56,8 @@ export class GscClient {
         startRow: args.startRow ?? 0,
         dimensionFilterGroups: args.dimensionFilterGroups ?? [],
       }),
-    });
-
-    if (!response.ok) {
-      const text = await response.text();
-      throw new Error(`GSC query failed (${response.status}): ${text}`);
-    }
-
-    const json = await response.json() as { rows?: Array<{ keys?: string[]; clicks?: number; impressions?: number; ctr?: number; position?: number }> };
-
-    return (json.rows || []).map((row) => ({
+      timeoutMs: GSC_FETCH_TIMEOUT_MS,
+      attempts: 2,
       keys: Array.isArray(row.keys) ? row.keys : [],
       clicks: Number(row.clicks || 0),
       impressions: Number(row.impressions || 0),

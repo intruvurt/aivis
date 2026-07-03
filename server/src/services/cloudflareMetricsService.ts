@@ -1,6 +1,7 @@
 import { getPool } from './postgresql.js';
 import { normalizeTrackedUrl } from '../utils/normalizeUrl.js';
 import { hashNormalizedUrl } from '../utils/urlHash.js';
+import httpFetch from '../lib/httpClient.js';
 
 const CF_API_BASE = 'https://api.cloudflare.com/client/v4';
 
@@ -129,7 +130,7 @@ async function fetchCloudflareRaw(url: string, lookbackMinutes = 60): Promise<Cl
     }
   `;
 
-  const resp = await fetch(`${CF_API_BASE}/graphql`, {
+  const resp = await httpFetch(`${CF_API_BASE}/graphql`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
@@ -143,6 +144,8 @@ async function fetchCloudflareRaw(url: string, lookbackMinutes = 60): Promise<Cl
         path,
       },
     }),
+    timeoutMs: 15_000,
+    attempts: 2,
   });
 
   if (!resp.ok) {

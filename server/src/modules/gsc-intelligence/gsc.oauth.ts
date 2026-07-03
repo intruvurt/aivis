@@ -1,5 +1,6 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import type { Request } from 'express';
+import httpFetch from '../../lib/httpClient.js';
 
 const GOOGLE_AUTH_ENDPOINT = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token';
@@ -117,14 +118,9 @@ export async function exchangeCodeForTokens(code: string, req?: Request): Promis
   const { clientId, clientSecret } = getOAuthConfig();
   const callbackUrl = getCallbackUrl(req);
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), OAUTH_FETCH_TIMEOUT_MS);
-  let response: Response;
-  try {
-  response = await fetch(GOOGLE_TOKEN_ENDPOINT, {
+  const response = await httpFetch(GOOGLE_TOKEN_ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    signal: controller.signal,
     body: new URLSearchParams({
       code,
       client_id: clientId,
@@ -132,11 +128,12 @@ export async function exchangeCodeForTokens(code: string, req?: Request): Promis
       redirect_uri: callbackUrl,
       grant_type: 'authorization_code',
     }),
+    timeoutMs: OAUTH_FETCH_TIMEOUT_MS,
+    attempts: 2,
   });
-  } finally { clearTimeout(timer); }
 
   if (!response.ok) {
-    const text = await response.text();
+    const text = await response.text().catch(() => '');
     throw new Error(`Failed to exchange Google OAuth code (${response.status}): ${text}`);
   }
 
@@ -162,25 +159,21 @@ export async function exchangeCodeForTokens(code: string, req?: Request): Promis
 
 export async function refreshGoogleAccessToken(refreshToken: string): Promise<{ accessToken: string; expiresAt: Date | null }> {
   const { clientId, clientSecret } = getOAuthConfig();
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), OAUTH_FETCH_TIMEOUT_MS);
-  let response: Response;
-  try {
-  response = await fetch(GOOGLE_TOKEN_ENDPOINT, {
+  const response = await httpFetch(GOOGLE_TOKEN_ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    signal: controller.signal,
     body: new URLSearchParams({
       refresh_token: refreshToken,
       client_id: clientId,
       client_secret: clientSecret,
       grant_type: 'refresh_token',
     }),
+    timeoutMs: OAUTH_FETCH_TIMEOUT_MS,
+    attempts: 2,
   });
-  } finally { clearTimeout(timer); }
 
   if (!response.ok) {
-    const text = await response.text();
+    const text = await response.text().catch(() => '');
     throw new Error(`Failed to refresh Google token (${response.status}): ${text}`);
   }
 
@@ -195,17 +188,13 @@ export async function refreshGoogleAccessToken(refreshToken: string): Promise<{ 
 }
 
 export async function getGoogleProfile(accessToken: string): Promise<{ email: string; sub: string; name?: string }> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), OAUTH_FETCH_TIMEOUT_MS);
-  let response: Response;
-  try {
-  response = await fetch(GOOGLE_USERINFO_ENDPOINT, {
+  const response = await httpFetch(GOOGLE_USERINFO_ENDPOINT, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
-    signal: controller.signal,
+    timeoutMs: OAUTH_FETCH_TIMEOUT_MS,
+    attempts: 2,
   });
-  } finally { clearTimeout(timer); }
 
   if (!response.ok) {
     const text = await response.text();

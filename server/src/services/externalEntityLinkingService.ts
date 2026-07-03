@@ -13,6 +13,7 @@
  */
 
 import { getPool } from './postgresql.js';
+import httpFetch from '../lib/httpClient.js';
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
@@ -97,9 +98,10 @@ const UA = 'AiVIS-Cite-Ledger/1.0 (https://aivis.biz; bot@aivis.biz)';
 
 async function fetchJson(url: string, source: string, timeoutMs = 8_000): Promise<unknown> {
     await rateWait(source);
-    const res = await fetch(url, {
+    const res = await httpFetch(url, {
         headers: { 'User-Agent': UA, Accept: 'application/json' },
-        signal: AbortSignal.timeout(timeoutMs),
+        timeoutMs,
+        attempts: 2,
     });
     if (res.status === 429) throw new Error(`${source}: rate limited (429)`);
     if (!res.ok) throw new Error(`${source}: HTTP ${res.status}`);
@@ -189,7 +191,11 @@ async function searchGitHub(name: string, entityType: string): Promise<ExternalE
     await rateWait('github');
     const slug = name.toLowerCase().replace(/[^a-z0-9-]/g, '-');
     // Try direct org lookup first (high confidence)
-    const orgRes = await fetch(`https://api.github.com/orgs/${slug}`, { headers, signal: AbortSignal.timeout(8_000) });
+    const orgRes = await httpFetch(`https://api.github.com/orgs/${slug}`, {
+        headers,
+        timeoutMs: 8_000,
+        attempts: 2,
+    });
     if (orgRes.ok) {
         const org = await orgRes.json() as any;
         return [{
@@ -207,9 +213,13 @@ async function searchGitHub(name: string, entityType: string): Promise<ExternalE
 
     // Fall back to user search
     await rateWait('github');
-    const searchRes = await fetch(
+    const searchRes = await httpFetch(
         `https://api.github.com/search/users?q=${encodeURIComponent(name)}+type:org&per_page=3`,
-        { headers, signal: AbortSignal.timeout(8_000) },
+        {
+            headers,
+            timeoutMs: 8_000,
+            attempts: 2,
+        },
     );
     if (searchRes.status === 429) throw new Error('github: rate limited on search (429)');
     if (!searchRes.ok) return [];

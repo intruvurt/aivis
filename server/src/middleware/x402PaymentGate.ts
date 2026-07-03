@@ -173,7 +173,7 @@ export async function verifyX402Payment(
     const facilitator = x402Config.facilitatorUrl || "https://x402.io/facilitator";
     const verifyUrl = `${facilitator}/verify`;
 
-    const response = await fetch(verifyUrl, {
+    const response = await httpFetch(verifyUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -181,6 +181,8 @@ export async function verifyX402Payment(
         endpoint: req.path,
         method: req.method,
       }),
+      timeoutMs: 10_000,
+      attempts: 2,
     });
 
     if (response.ok) {

@@ -1,3 +1,5 @@
+import httpFetch from '../lib/httpClient.js';
+
 const CF_API_BASE = 'https://api.cloudflare.com/client/v4';
 
 export type BrandProtectionSubmitParams = {
@@ -46,13 +48,15 @@ export async function submitBrandProtectionUrls(
   const token = getCloudflareToken();
   const urls = normalizeUrlList(params.urls || []);
 
-  const resp = await fetch(`${CF_API_BASE}/accounts/${accountId}/brand-protection/submit`, {
+  const resp = await httpFetch(`${CF_API_BASE}/accounts/${accountId}/brand-protection/submit`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ urls }),
+    timeoutMs: 15_000,
+    attempts: 2,
   });
 
   const json = (await resp.json().catch(() => ({}))) as any;

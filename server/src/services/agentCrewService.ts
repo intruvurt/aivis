@@ -14,6 +14,7 @@ import {
 } from './aiProviders.js';
 import { getCiteLedgerForRun } from './citeLedgerService.js';
 import { getDecryptedCredential, type SupportedPlatform } from './publishingCredentialService.js';
+import httpFetch from '../lib/httpClient.js';
 
 // ── Error types ───────────────────────────────────────────────────────────────
 export class CrewOwnershipError extends Error {
@@ -163,9 +164,10 @@ async function fetchRedditThreads(keywords: string[], minComments: number): Prom
   const url = `https://www.reddit.com/search.json?q=${query}&sort=relevance&limit=25&type=link`;
 
   try {
-    const resp = await fetch(url, {
+    const resp = await httpFetch(url, {
       headers: { 'User-Agent': 'AiVIS Cite Ledger-AgentCrew/1.0 (citation-discovery-bot)' },
-      signal: AbortSignal.timeout(12_000),
+      timeoutMs: 12_000,
+      attempts: 3,
     });
     if (!resp.ok) return results;
     const data = (await resp.json()) as {
@@ -537,7 +539,7 @@ async function dispatchToPlatform(
   // Contract: return the canonical published URL for the post.
   switch (platform) {
     case 'devto': {
-      const resp = await fetch('https://dev.to/api/articles', {
+      const resp = await httpFetch('https://dev.to/api/articles', {
         method: 'POST',
         headers: {
           'api-key': accessToken,
@@ -550,7 +552,8 @@ async function dispatchToPlatform(
             published: true,
           },
         }),
-        signal: AbortSignal.timeout(20_000),
+        timeoutMs: 20_000,
+        attempts: 3,
       });
       if (!resp.ok) {
         const errBody = await resp.text().catch(() => '');
@@ -563,9 +566,10 @@ async function dispatchToPlatform(
 
     case 'medium': {
       // Step 1: resolve user ID from the access token
-      const meResp = await fetch('https://api.medium.com/v1/me', {
+      const meResp = await httpFetch('https://api.medium.com/v1/me', {
         headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/json' },
-        signal: AbortSignal.timeout(10_000),
+        timeoutMs: 10_000,
+        attempts: 3,
       });
       if (!meResp.ok) {
         const errBody = await meResp.text().catch(() => '');
@@ -576,7 +580,7 @@ async function dispatchToPlatform(
       if (!userId) throw new Error('Medium /me returned no user ID');
 
       // Step 2: create the post
-      const postResp = await fetch(`https://api.medium.com/v1/users/${userId}/posts`, {
+      const postResp = await httpFetch(`https://api.medium.com/v1/users/${userId}/posts`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${accessToken}`,
@@ -589,7 +593,8 @@ async function dispatchToPlatform(
           contentFormat: 'markdown',
           publishStatus: 'public',
         }),
-        signal: AbortSignal.timeout(20_000),
+        timeoutMs: 20_000,
+        attempts: 3,
       });
       if (!postResp.ok) {
         const errBody = await postResp.text().catch(() => '');
@@ -603,12 +608,13 @@ async function dispatchToPlatform(
 
     case 'linkedin': {
       // Step 1: resolve the person URN
-      const meResp = await fetch('https://api.linkedin.com/v2/me', {
+      const meResp = await httpFetch('https://api.linkedin.com/v2/me', {
         headers: {
           Authorization: `Bearer ${accessToken}`,
           'X-Restli-Protocol-Version': '2.0.0',
         },
-        signal: AbortSignal.timeout(10_000),
+        timeoutMs: 10_000,
+        attempts: 3,
       });
       if (!meResp.ok) {
         const errBody = await meResp.text().catch(() => '');
@@ -621,7 +627,7 @@ async function dispatchToPlatform(
       // Step 2: create the UGC post (text post with article commentary)
       // LinkedIn text post max length: 3000 chars
       const postText = truncate(content, 3000);
-      const postResp = await fetch('https://api.linkedin.com/rest/posts', {
+      const postResp = await httpFetch('https://api.linkedin.com/rest/posts', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${accessToken}`,
@@ -642,7 +648,8 @@ async function dispatchToPlatform(
             'com.linkedin.ugc.MemberNetworkVisibility': 'PUBLIC',
           },
         }),
-        signal: AbortSignal.timeout(20_000),
+        timeoutMs: 20_000,
+        attempts: 3,
       });
       if (!postResp.ok) {
         const errBody = await postResp.text().catch(() => '');
@@ -656,14 +663,15 @@ async function dispatchToPlatform(
     case 'twitter': {
       // Twitter API v2, tweet text limit: 280 chars (free), 4000 (verified)
       const text = truncate(content.replace(/\n+/g, ' '), 280);
-      const postResp = await fetch('https://api.twitter.com/2/tweets', {
+      const postResp = await httpFetch('https://api.twitter.com/2/tweets', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ text }),
-        signal: AbortSignal.timeout(15_000),
+        timeoutMs: 15_000,
+        attempts: 3,
       });
       if (!postResp.ok) {
         const errBody = await postResp.text().catch(() => '');
@@ -691,7 +699,7 @@ async function dispatchToPlatform(
         spoiler: 'false',
         resubmit: 'true',
       });
-      const postResp = await fetch('https://oauth.reddit.com/api/submit', {
+      const postResp = await httpFetch('https://oauth.reddit.com/api/submit', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${accessToken}`,
@@ -699,7 +707,8 @@ async function dispatchToPlatform(
           'User-Agent': 'AiVIS Cite Ledger/1.0',
         },
         body: params.toString(),
-        signal: AbortSignal.timeout(20_000),
+        timeoutMs: 20_000,
+        attempts: 3,
       });
       if (!postResp.ok) {
         const errBody = await postResp.text().catch(() => '');
@@ -718,9 +727,10 @@ async function dispatchToPlatform(
     case 'bluesky': {
       // Bluesky AT Protocol, accessToken is a bsky session token (JWT from createSession)
       // The DID is embedded in the JWT or must be looked up. We use the session API.
-      const sessionResp = await fetch('https://bsky.social/xrpc/com.atproto.server.getSession', {
+      const sessionResp = await httpFetch('https://bsky.social/xrpc/com.atproto.server.getSession', {
         headers: { Authorization: `Bearer ${accessToken}` },
-        signal: AbortSignal.timeout(10_000),
+        timeoutMs: 10_000,
+        attempts: 3,
       });
       if (!sessionResp.ok) {
         const errBody = await sessionResp.text().catch(() => '');
@@ -731,7 +741,7 @@ async function dispatchToPlatform(
 
       // Bluesky post text limit: 300 grapheme clusters
       const postText = truncate(content.replace(/\n+/g, ' '), 300);
-      const createResp = await fetch('https://bsky.social/xrpc/com.atproto.repo.createRecord', {
+      const createResp = await httpFetch('https://bsky.social/xrpc/com.atproto.repo.createRecord', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${accessToken}`,
@@ -746,7 +756,8 @@ async function dispatchToPlatform(
             createdAt: new Date().toISOString(),
           },
         }),
-        signal: AbortSignal.timeout(15_000),
+        timeoutMs: 15_000,
+        attempts: 3,
       });
       if (!createResp.ok) {
         const errBody = await createResp.text().catch(() => '');

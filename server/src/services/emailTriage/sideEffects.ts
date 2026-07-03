@@ -46,14 +46,14 @@ function isValidSlackWebhook(url: string): boolean {
 async function postSlack(text: string): Promise<boolean> {
   if (!isValidSlackWebhook(OPS_SLACK_WEBHOOK_URL)) return false;
   try {
-      const res = await httpFetch(OPS_SLACK_WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text }),
-        timeoutMs: 5000,
-        attempts: 2,
-      });
-      return res.ok;
+    const res = await httpFetch(OPS_SLACK_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+      timeoutMs: 5000,
+      attempts: 2,
+    });
+    return res.ok;
   } catch (err) {
     console.warn('[email-triage] Slack post failed:', err instanceof Error ? err.message : String(err));
     return false;

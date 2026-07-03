@@ -2,6 +2,7 @@
 // Enriches AI-extracted keywords with real search suggestion data from Bing autocomplete.
 
 import { randomInt } from 'node:crypto';
+import httpFetch from '../lib/httpClient.js';
 
 const BROWSER_UAS = [
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -17,9 +18,10 @@ async function fetchBingSuggestions(query: string): Promise<string[]> {
   const timeout = setTimeout(() => controller.abort(), 8_000);
   try {
     const url = `https://www.bing.com/AS/Suggestions?qry=${encodeURIComponent(query)}&cvid=1&cp=1&mkt=en-us`;
-    const res = await fetch(url, {
+    const res = await httpFetch(url, {
       headers: { 'User-Agent': pickUA(), Accept: 'text/html' },
-      signal: controller.signal,
+      timeoutMs: 8_000,
+      attempts: 3,
     });
     if (!res.ok) return [];
     const html = await res.text();

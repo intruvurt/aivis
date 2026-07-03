@@ -53,6 +53,8 @@ export interface MentionOperatorConfig {
   afterDate?: string;
 }
 
+import httpFetch from '../lib/httpClient.js';
+
 const SOURCE_AUTHORITY_WEIGHT: Record<string, number> = {
   wikipedia: 1.0,
   reddit: 0.85,
@@ -103,22 +105,19 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const FETCH_TIMEOUT = 12_000;
 
 async function fetchWithTimeout(url: string, timeoutMs = FETCH_TIMEOUT): Promise<Response | null> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(url, {
+    const res = await httpFetch(url, {
       headers: {
         'User-Agent': UA,
         'Accept': 'text/html,application/json,application/xml,text/xml,*/*;q=0.8',
         'Accept-Language': 'en-US,en;q=0.9',
       },
-      signal: controller.signal,
+      timeoutMs,
+      attempts: 3,
     });
     return res;
   } catch {
     return null;
-  } finally {
-    clearTimeout(timer);
   }
 }
 
@@ -496,12 +495,11 @@ async function scanGitHub(brand: string): Promise<MentionRow[]> {
   const rows: MentionRow[] = [];
   // Search repositories, issues, and discussions
   const url = `https://api.github.com/search/repositories?q=${encodeURIComponent(brand)}&per_page=10&sort=updated&order=desc`;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT);
   try {
-    const res = await fetch(url, {
+    const res = await httpFetch(url, {
       headers: { 'User-Agent': 'AiVIS Cite Ledger-MentionTracker/1.0', Accept: 'application/vnd.github+json' },
-      signal: controller.signal,
+      timeoutMs: FETCH_TIMEOUT,
+      attempts: 3,
     });
     if (!res.ok) return rows;
     const data = await res.json() as any;
@@ -515,7 +513,6 @@ async function scanGitHub(brand: string): Promise<MentionRow[]> {
       });
     }
   } catch { /* skip */ }
-  finally { clearTimeout(timer); }
   return rows;
 }
 
@@ -879,13 +876,14 @@ async function scanGitHubDiscussions(brand: string): Promise<MentionRow[]> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT);
   try {
-    const res = await fetch(url, {
+    const res = await httpFetch(url, {
       headers: {
         'User-Agent': 'AiVIS Cite Ledger-MentionTracker/1.0',
         Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
       },
-      signal: controller.signal,
+      timeoutMs: FETCH_TIMEOUT,
+      attempts: 3,
     });
     if (!res.ok) return rows;
     const data = await res.json() as any;

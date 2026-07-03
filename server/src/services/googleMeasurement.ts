@@ -1,5 +1,7 @@
 type MeasurementParamValue = string | number | boolean;
 
+import httpFetch from '../lib/httpClient.js';
+
 type MeasurementParams = Record<string, MeasurementParamValue>;
 
 export type MeasurementEventInput = {
@@ -101,7 +103,7 @@ export async function sendMeasurementEvent(input: MeasurementEventInput): Promis
   const endpoint = `${MP_COLLECT_URL}?measurement_id=${encodeURIComponent(MEASUREMENT_ID)}&api_secret=${encodeURIComponent(API_SECRET)}`;
 
   try {
-    const response = await fetch(endpoint, {
+    const response = await httpFetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -114,6 +116,8 @@ export async function sendMeasurementEvent(input: MeasurementEventInput): Promis
           },
         ],
       }),
+      timeoutMs: 10_000,
+      attempts: 3,
     });
 
     if (!response.ok) {

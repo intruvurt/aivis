@@ -166,7 +166,7 @@ function escapeEmailHtml(value: unknown): string {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
+    .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
 
@@ -432,9 +432,8 @@ export async function sendTeamDigestEmail(args: {
             <td style="padding:40px;">
               <h1 style="margin:0 0 8px;font-size:22px;font-weight:700;color:#ffffff;">Weekly Team Digest — ${digest.workspaceName}</h1>
               <p style="margin:0 0 24px;color:#94a3b8;font-size:14px;">${digest.auditsRunLast7d} audit${digest.auditsRunLast7d === 1 ? '' : 's'} ran in the last 7 days.</p>
-              ${
-                digest.domains.length
-                  ? `<h2 style="margin:0 0 8px;font-size:15px;color:#22d3ee;">Score movement</h2>
+              ${digest.domains.length
+      ? `<h2 style="margin:0 0 8px;font-size:15px;color:#22d3ee;">Score movement</h2>
                      <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border:1px solid #1e293b;border-radius:8px;">
                        <tr>
                          <th align="left" style="padding:8px 12px;color:#64748b;font-size:11px;text-transform:uppercase;">Domain</th>
@@ -443,11 +442,10 @@ export async function sendTeamDigestEmail(args: {
                        </tr>
                        ${domainRows}
                      </table>`
-                  : ''
-              }
-              ${
-                digest.openAssignments.length
-                  ? `<h2 style="margin:0 0 8px;font-size:15px;color:#f59e0b;">Open citation watch items (${digest.openAssignments.length})</h2>
+      : ''
+    }
+              ${digest.openAssignments.length
+      ? `<h2 style="margin:0 0 8px;font-size:15px;color:#f59e0b;">Open citation watch items (${digest.openAssignments.length})</h2>
                      <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border:1px solid #1e293b;border-radius:8px;">
                        <tr>
                          <th align="left" style="padding:8px 12px;color:#64748b;font-size:11px;text-transform:uppercase;">Target</th>
@@ -456,8 +454,8 @@ export async function sendTeamDigestEmail(args: {
                        </tr>
                        ${assignmentRows}
                      </table>`
-                  : ''
-              }
+      : ''
+    }
               <table width="100%" cellpadding="0" cellspacing="0">
                 <tr>
                   <td align="center" style="padding:8px 0 0;">
@@ -1673,23 +1671,23 @@ export async function sendPublicScanReportEmail(args: {
 
   const grade =
     score >= 85 ? 'A' :
-    score >= 70 ? 'B' :
-    score >= 50 ? 'C' :
-    score >= 30 ? 'D' : 'F';
+      score >= 70 ? 'B' :
+        score >= 50 ? 'C' :
+          score >= 30 ? 'D' : 'F';
 
   const verdict =
     grade === 'A' ? 'citation-ready' :
-    grade === 'B' ? 'partially visible' :
-    grade === 'C' ? 'weakly visible' :
-    grade === 'D' ? 'rarely cited' :
-                    'invisible to AI';
+      grade === 'B' ? 'partially visible' :
+        grade === 'C' ? 'weakly visible' :
+          grade === 'D' ? 'rarely cited' :
+            'invisible to AI';
 
   const gradeColor =
     grade === 'A' ? '#22ff6e' :
-    grade === 'B' ? '#7dffaf' :
-    grade === 'C' ? '#f4b860' :
-    grade === 'D' ? '#ff9b6b' :
-                    '#ff6b6b';
+      grade === 'B' ? '#7dffaf' :
+        grade === 'C' ? '#f4b860' :
+          grade === 'D' ? '#ff9b6b' :
+            '#ff6b6b';
 
   const scoreFixCta = score < 70
     ? `<p style="margin:16px 0 0;">Your score is below 70. <a href="${FRONTEND_URL}/score-fix" style="color:#22d3ee;font-weight:700;">ScoreFix ($299)</a> generates the exact code changes and opens a pull request in your repo.</p>`
@@ -1710,10 +1708,10 @@ export async function sendPublicScanReportEmail(args: {
         <p style="margin:0 0 12px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.7);">What this score means</p>
         <p style="margin:0;font-size:13px;line-height:1.7;color:rgba(255,255,255,0.55);">
           ${score >= 75
-            ? 'Your site meets most of the structural conditions AI answer engines look for. Focus on schema completeness and topical depth to reach citation-ready status.'
-            : score >= 50
-            ? 'Your site has the basics in place but structural gaps are reducing your citation probability. The most common causes: missing JSON-LD schema, shallow content, or heading hierarchy issues.'
-            : 'Your site is missing the structural signals AI answer engines need to trust and cite a source. Without them, even good content gets skipped.'}
+      ? 'Your site meets most of the structural conditions AI answer engines look for. Focus on schema completeness and topical depth to reach citation-ready status.'
+      : score >= 50
+        ? 'Your site has the basics in place but structural gaps are reducing your citation probability. The most common causes: missing JSON-LD schema, shallow content, or heading hierarchy issues.'
+        : 'Your site is missing the structural signals AI answer engines need to trust and cite a source. Without them, even good content gets skipped.'}
         </p>
         ${scoreFixCta}
       </td></tr>
@@ -1736,10 +1734,10 @@ export async function sendPublicScanReportEmail(args: {
   const text = `CITE LEDGER SCORE: ${score}/100 (Grade ${grade} — ${verdict})
 ${url ? `URL: ${url}\n` : ''}
 ${score >= 75
-  ? 'Your site meets most citation-readiness conditions. Focus on schema completeness and topical depth.'
-  : score >= 50
-  ? 'Structural gaps are reducing your citation probability. Common causes: missing JSON-LD, shallow content, heading issues.'
-  : 'Your site is missing structural signals AI answer engines need. Scoring below 50 means most citations are going to competitors.'}
+      ? 'Your site meets most citation-readiness conditions. Focus on schema completeness and topical depth.'
+      : score >= 50
+        ? 'Structural gaps are reducing your citation probability. Common causes: missing JSON-LD, shallow content, heading issues.'
+        : 'Your site is missing structural signals AI answer engines need. Scoring below 50 means most citations are going to competitors.'}
 ${score < 70 ? `\nScoreFix ($299) generates the exact code fixes and opens a pull request: ${FRONTEND_URL}/score-fix` : ''}
 
 Create a free account to run more audits: ${FRONTEND_URL}/auth?mode=signup

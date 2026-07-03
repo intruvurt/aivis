@@ -45,15 +45,15 @@ export interface LinkingResult {
 // ─── Rate limiter ──────────────────────────────────────────────────────────────
 
 const MIN_INTERVAL_MS: Record<string, number> = {
-    wikidata:        1_000,   // ~60 req/min (anonymous)
-    wikipedia:         500,   // ~120 req/min
-    google_kg:       2_000,   // free quota is generous but play safe
-    github:          1_500,   // 60 req/hr unauthenticated → ~1 req/60s; use token for more
-    npm:               500,
-    pypi:              500,
-    opencorporates:  2_000,   // free tier is limited
-    ror:             1_000,
-    schema_org:      1_000,
+    wikidata: 1_000,   // ~60 req/min (anonymous)
+    wikipedia: 500,   // ~120 req/min
+    google_kg: 2_000,   // free quota is generous but play safe
+    github: 1_500,   // 60 req/hr unauthenticated → ~1 req/60s; use token for more
+    npm: 500,
+    pypi: 500,
+    opencorporates: 2_000,   // free tier is limited
+    ror: 1_000,
+    schema_org: 1_000,
 };
 const lastRequest = new Map<string, number>();
 
@@ -316,15 +316,15 @@ async function searchROR(name: string, entityType: string): Promise<ExternalEnti
 type SourceFn = (name: string, entityType: string) => Promise<ExternalEntityLink[]>;
 
 const SOURCE_FNS: Record<ExternalSource, SourceFn> = {
-    wikidata:        searchWikidata,
-    wikipedia:       searchWikipedia,
-    google_kg:       searchGoogleKG,
-    github:          searchGitHub,
-    npm:             searchNpm,
-    pypi:            searchPyPI,
-    opencorporates:  searchOpenCorporates,
-    ror:             searchROR,
-    schema_org:      async (_name: string, _entityType: string) => {
+    wikidata: searchWikidata,
+    wikipedia: searchWikipedia,
+    google_kg: searchGoogleKG,
+    github: searchGitHub,
+    npm: searchNpm,
+    pypi: searchPyPI,
+    opencorporates: searchOpenCorporates,
+    ror: searchROR,
+    schema_org: async (_name: string, _entityType: string) => {
         // schema_org links are populated from extracted JSON-LD (ContentExtractor),
         // not via search. Calling this source directly always returns empty.
         console.warn('[externalEntityLinking] schema_org source cannot be searched — supply links from JSON-LD extraction instead');

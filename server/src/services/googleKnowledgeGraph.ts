@@ -22,6 +22,8 @@ export interface KGRequestOptions {
   apiKey?: string | null;
 }
 
+import httpFetch from '../lib/httpClient.js';
+
 const KG_ENDPOINT = 'https://kgsearch.googleapis.com/v1/entities:search';
 const KG_TIMEOUT_MS = 6000;
 
@@ -57,13 +59,11 @@ export async function searchKnowledgeGraph(
     params.set('types', options.types.join(','));
   }
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), KG_TIMEOUT_MS);
-
   try {
-    const response = await fetch(`${KG_ENDPOINT}?${params.toString()}`, {
-      signal: controller.signal,
+    const response = await httpFetch(`${KG_ENDPOINT}?${params.toString()}`, {
       headers: { Accept: 'application/json' },
+      timeoutMs: KG_TIMEOUT_MS,
+      attempts: 3,
     });
 
     if (!response.ok) {

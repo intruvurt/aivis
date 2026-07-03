@@ -17,6 +17,7 @@
 
 import { getPool } from './postgresql.js';
 import { buildPythonEndpoint, getPythonEngineConfig } from '../config/pythonEngine.js';
+import httpFetch from '../lib/httpClient.js';
 import type { CiteLedgerSourceType, CiteLedgerSentiment } from '../lib/citeLedgerPipeline.js';
 
 const PYTHON_CONFIG = getPythonEngineConfig({ requestTimeoutMs: 60_000 });
@@ -139,7 +140,7 @@ async function callPythonIngest(
   if (PYTHON_CONFIG.internalKey) {
     ingestHeaders['Authorization'] = `Bearer ${PYTHON_CONFIG.internalKey}`;
   }
-  const resp = await fetch(buildPythonEndpoint('/ingest', PYTHON_CONFIG), {
+  const resp = await httpFetch(buildPythonEndpoint('/ingest', PYTHON_CONFIG), {
     method: 'POST',
     headers: ingestHeaders,
     body: JSON.stringify({
@@ -147,7 +148,8 @@ async function callPythonIngest(
       cite_rows: citeRows,
       internal_key: PYTHON_CONFIG.internalKey,
     }),
-    signal: AbortSignal.timeout(INGEST_TIMEOUT_MS),
+    timeoutMs: INGEST_TIMEOUT_MS,
+    attempts: 3,
   });
 
   if (!resp.ok) {

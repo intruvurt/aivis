@@ -14,8 +14,18 @@
 import { existsSync } from "fs";
 import { readFile } from "fs/promises";
 import path from "path";
+import httpFetch from '../lib/httpClient.js';
 
-const INDEXNOW_KEY = "e31a4b8c5d2f6709a0c3b7e8f9d1a4b5";
+// IndexNow key: prefer env var `INDEXNOW_KEY`. In production require it.
+const INDEXNOW_KEY: string = (() => {
+    const fromEnv = String(process.env.INDEXNOW_KEY || '').trim();
+    if (fromEnv) return fromEnv;
+    // Back-compat dev fallback for local development only. Do NOT rely on this in production.
+    if (process.env.NODE_ENV !== 'production') {
+        return 'e31a4b8c5d2f6709a0c3b7e8f9d1a4b5';
+    }
+    throw new Error('Missing required environment variable INDEXNOW_KEY');
+})();
 const SITE_URL = (process.env.FRONTEND_URL || "https://aivis.biz").replace(/\/+$/, "");
 const SITE_HOST = new URL(SITE_URL).hostname; // "aivis.biz"
 
@@ -73,11 +83,12 @@ async function submitBatch(
         urlList,
     });
 
-    const response = await fetch(endpoint, {
+    const response = await httpFetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json; charset=utf-8" },
         body,
-        signal: AbortSignal.timeout(15_000),
+        timeoutMs: 15_000,
+        attempts: 3,
     });
 
     // 200 = success,  202 = accepted (will process later), both are fine
@@ -156,9 +167,10 @@ export async function pingSitemap(): Promise<boolean> {
     let anySuccess = false;
     for (const endpoint of endpoints) {
         try {
-            const res = await fetch(endpoint, {
+            const res = await httpFetch(endpoint, {
                 method: "GET",
-                signal: AbortSignal.timeout(10_000),
+                timeoutMs: 10_000,
+                attempts: 2,
             });
             if (res.status < 400) anySuccess = true;
         } catch {

@@ -1,4 +1,5 @@
 import { createHash } from 'crypto';
+import httpFetch from '../lib/httpClient.js';
 
 export interface EmbeddingResult {
     embedding: number[];
@@ -43,7 +44,7 @@ function buildFallbackEmbedding(text: string, dimensions = 1536): number[] {
 }
 
 async function embedViaOpenAI(text: string): Promise<EmbeddingResult> {
-    const response = await fetch(`${OPENAI_BASE_URL}/embeddings`, {
+    const response = await httpFetch(`${OPENAI_BASE_URL}/embeddings`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -53,8 +54,9 @@ async function embedViaOpenAI(text: string): Promise<EmbeddingResult> {
             model: OPENAI_EMBEDDING_MODEL,
             input: text,
         }),
-        signal: AbortSignal.timeout(20_000),
-    });
+        timeoutMs: 20_000,
+        attempts: 2,
+    } as any);
 
     if (!response.ok) {
         const message = await response.text().catch(() => 'Failed to read error body');
@@ -76,7 +78,7 @@ async function embedViaOpenAI(text: string): Promise<EmbeddingResult> {
 }
 
 async function embedViaOpenRouter(text: string): Promise<EmbeddingResult> {
-    const response = await fetch(`${OPENROUTER_BASE_URL}/embeddings`, {
+    const response = await httpFetch(`${OPENROUTER_BASE_URL}/embeddings`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -90,8 +92,9 @@ async function embedViaOpenRouter(text: string): Promise<EmbeddingResult> {
             // Prefer Azure (ZDR-compliant); fall back to first-party OpenAI if Azure is unavailable.
             provider: { order: ['Azure', 'OpenAI'], allow_fallbacks: true },
         }),
-        signal: AbortSignal.timeout(20_000),
-    });
+        timeoutMs: 20_000,
+        attempts: 2,
+    } as any);
 
     if (!response.ok) {
         const message = await response.text().catch(() => 'Failed to read error body');

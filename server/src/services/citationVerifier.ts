@@ -27,6 +27,7 @@ import { getPool } from './postgresql.js';
 import { embedText } from './embeddingService.js';
 import { callAIProvider, PROVIDERS } from './aiProviders.js';
 import { scrapeWebsite } from './scraper.js';
+import httpFetch from '../lib/httpClient.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -103,7 +104,7 @@ function cosine(a: number[], b: number[]): number {
   if (a.length !== b.length || a.length === 0) return 0;
   let dot = 0, normA = 0, normB = 0;
   for (let i = 0; i < a.length; i++) {
-    dot   += a[i] * b[i];
+    dot += a[i] * b[i];
     normA += a[i] * a[i];
     normB += b[i] * b[i];
   }
@@ -126,22 +127,24 @@ function chunkText(text: string, chunkSize = 1600, overlap = 200): string[] {
 /** Lightweight bare HTTP fallback for existence check (avoids full Playwright budget). */
 async function httpExistenceCheck(url: string): Promise<{ ok: boolean; status: number }> {
   try {
-    const res = await fetch(url, {
+    const res = await httpFetch(url, {
       method: 'HEAD',
       redirect: 'follow',
-      signal: AbortSignal.timeout(8_000),
       headers: { 'User-Agent': 'AiVIS-CitationVerifier/1.0 (+https://aivis.biz)' },
-    });
+      timeoutMs: 8_000,
+      attempts: 2,
+    } as any);
     return { ok: res.status >= 200 && res.status < 400, status: res.status };
   } catch {
     // HEAD might be blocked; try GET
     try {
-      const res = await fetch(url, {
+      const res = await httpFetch(url, {
         method: 'GET',
         redirect: 'follow',
-        signal: AbortSignal.timeout(10_000),
         headers: { 'User-Agent': 'AiVIS-CitationVerifier/1.0 (+https://aivis.biz)' },
-      });
+        timeoutMs: 10_000,
+        attempts: 2,
+      } as any);
       return { ok: res.status >= 200 && res.status < 400, status: res.status };
     } catch {
       return { ok: false, status: 0 };
@@ -275,9 +278,9 @@ async function persistResult(result: CitationVerificationResult, input: Citation
         result.claim.slice(0, 2000),
         result.cited_url.slice(0, 2000),
         input.ledger_id ?? null,
-        input.audit_id  ?? null,
-        input.user_id   ?? null,
-        input.trace_id  ?? null,
+        input.audit_id ?? null,
+        input.user_id ?? null,
+        input.trace_id ?? null,
         result.exists,
         result.http_status,
         result.page_content_length,
@@ -365,10 +368,11 @@ export async function verifyCitation(input: CitationVerificationInput): Promise<
       console.warn('[CitationVerifier] Scrape failed, attempting bare HTTP fallback:', (err as Error)?.message);
       // Bare HTTP fallback — good enough for text-heavy pages
       try {
-        const res = await fetch(input.cited_url, {
-          signal: AbortSignal.timeout(12_000),
+        const res = await httpFetch(input.cited_url, {
           headers: { 'User-Agent': 'AiVIS-CitationVerifier/1.0 (+https://aivis.biz)' },
-        });
+          timeoutMs: 12_000,
+          attempts: 2,
+        } as any);
         const html = await res.text();
         // Strip tags for a rough text extraction
         pageText = html.replace(/<script[\s\S]*?<\/script>/gi, '')

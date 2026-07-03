@@ -3,6 +3,7 @@ import { createHash } from 'crypto';
 import { scrapeWebsite, prewarmBrowser } from '../services/scraper.js';
 import { runContentForensics } from '../services/contentForensics.js';
 import { getPool } from '../services/postgresql.js';
+import httpFetch from '../lib/httpClient.js';
 import { publishAuditCompleted } from '../services/agencyAutomationService.js';
 import { createUserNotification } from '../services/notificationService.js';
 import { autoSeedScheduledRescans } from '../services/scheduledRescanService.js';
@@ -467,14 +468,16 @@ async function fetchSitemapPaths(targetUrl: string): Promise<SitemapTraversalRes
       if (visited.has(sitemapUrl)) continue;
       visited.add(sitemapUrl);
 
-      const response = await fetch(sitemapUrl, {
+      const response = await httpFetch(sitemapUrl, {
         headers: {
           'user-agent': 'AiVIS Cite Ledger-AuditWorker/1.0',
           accept: 'application/xml,text/xml,text/plain,*/*',
         },
         redirect: 'follow',
-      });
-      if (!response.ok) continue;
+        timeoutMs: 8_000,
+        attempts: 2,
+      } as any);
+      if (!response || !response.ok) continue;
 
       const xml = await response.text();
       if (!xml) continue;
@@ -926,19 +929,17 @@ function toAbsoluteTarget(baseUrl: URL, path: string): string {
 }
 
 async function fetchFastHtml(target: string): Promise<string | null> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), FAST_FETCH_TIMEOUT_MS);
-
   try {
-    const response = await fetch(target, {
-      signal: controller.signal,
+    const response = await httpFetch(target, {
       headers: {
         'user-agent': 'AiVIS Cite Ledger-FastAudit/1.0',
         accept: 'text/html,application/xhtml+xml',
       },
       redirect: 'follow',
-    });
-    if (!response.ok) return null;
+      timeoutMs: FAST_FETCH_TIMEOUT_MS,
+      attempts: 2,
+    } as any);
+    if (!response || !response.ok) return null;
     const contentType = response.headers.get('content-type') || '';
     if (!/text\/html|application\/xhtml\+xml/i.test(contentType)) return null;
     const html = await response.text();
@@ -946,8 +947,6 @@ async function fetchFastHtml(target: string): Promise<string | null> {
     return html;
   } catch {
     return null;
-  } finally {
-    clearTimeout(timeout);
   }
 }
 
@@ -1430,17 +1429,17 @@ async function runSingleJobInner(
     const isSignalPlusTier = auditTier === 'signal' || auditTier === 'agency' || auditTier === 'scorefix';
     const screenshotPromise: Promise<string | null> = isSignalPlusTier && isGeekflareAvailable()
       ? fetchScreenshot(job.payload.url)
-          .then(async (shot) => {
-            if (!shot?.screenshot_url) return null;
-            const stored = await persistRemoteScreenshot({
-              jobId: job.id,
-              remoteUrl: shot.screenshot_url,
-              stage: 'before',
-              targetUrl: job.payload.url,
-            }).catch(() => null);
-            return stored?.url ?? null;
-          })
-          .catch(() => null)
+        .then(async (shot) => {
+          if (!shot?.screenshot_url) return null;
+          const stored = await persistRemoteScreenshot({
+            jobId: job.id,
+            remoteUrl: shot.screenshot_url,
+            stage: 'before',
+            targetUrl: job.payload.url,
+          }).catch(() => null);
+          return stored?.url ?? null;
+        })
+        .catch(() => null)
       : Promise.resolve(null);
 
     const scraped = await Promise.race([
@@ -2457,7 +2456,7 @@ async function runSingleJobInner(
       const _apResult = (finalResult as any).answer_presence;
       const _entityAliases: string[] | undefined =
         Array.isArray(_apResult?.identity_debug?.entity_graph?.aliases) &&
-        (_apResult.identity_debug.entity_graph.aliases as string[]).length > 0
+          (_apResult.identity_debug.entity_graph.aliases as string[]).length > 0
           ? (_apResult.identity_debug.entity_graph.aliases as string[])
           : undefined;
       void triggerLiveCitationMeasurement({

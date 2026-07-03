@@ -19,6 +19,7 @@
 
 import { randomUUID, createHmac } from "crypto";
 import { getPool, isDatabaseAvailable } from "../services/postgresql.js";
+import httpFetch from '../lib/httpClient.js';
 import { safeJsonParse } from "../lib/jsonUtils.js";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -261,23 +262,19 @@ async function deliverWebhook(
   };
   if (sig) headers["X-AiVIS Cite Ledger-Signature-256"] = sig;
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), WEBHOOK_TIMEOUT_MS);
-
   try {
-    const resp = await fetch(job.webhook_url, {
-      method: "POST",
+    const resp = await httpFetch(job.webhook_url, {
+      method: 'POST',
       headers,
       body,
-      signal: controller.signal,
-    });
+      timeoutMs: WEBHOOK_TIMEOUT_MS,
+      attempts: 2,
+    } as any);
     if (!resp.ok) {
-      throw new Error(
-        `Webhook responded with HTTP ${resp.status} ${resp.statusText}`,
-      );
+      throw new Error(`Webhook responded with HTTP ${resp.status} ${resp.statusText}`);
     }
   } finally {
-    clearTimeout(timeout);
+    // no-op
   }
 }
 

@@ -49,6 +49,8 @@ export type PlanEntitlements = {
   evidenceDeltaTracking: AccessLevel;
 };
 
+let entitlementsCache: Readonly<Record<Plan, PlanEntitlements>> | null = null;
+
 function tierEntitlements(tier: CanonicalTier): PlanEntitlements {
   const limits = TIER_LIMITS[tier];
   const isObserver = tier === "observer";
@@ -77,14 +79,26 @@ function tierEntitlements(tier: CanonicalTier): PlanEntitlements {
   };
 }
 
-export const ENTITLEMENTS: Readonly<Record<Plan, PlanEntitlements>> = {
-  observer: tierEntitlements("observer"),
-  starter: tierEntitlements("starter"),
-  alignment: tierEntitlements("alignment"),
-  signal: tierEntitlements("signal"),
-  agency: tierEntitlements("agency"),
-  scorefix: tierEntitlements("scorefix"),
-};
+export function getEntitlements(): Readonly<Record<Plan, PlanEntitlements>> {
+  if (entitlementsCache) return entitlementsCache;
+
+  entitlementsCache = {
+    observer: tierEntitlements("observer"),
+    starter: tierEntitlements("starter"),
+    alignment: tierEntitlements("alignment"),
+    signal: tierEntitlements("signal"),
+    agency: tierEntitlements("agency"),
+    scorefix: tierEntitlements("scorefix"),
+  };
+
+  return entitlementsCache;
+}
+
+export const ENTITLEMENTS: Readonly<Record<Plan, PlanEntitlements>> = new Proxy({} as Record<Plan, PlanEntitlements>, {
+  get(_target, prop: string) {
+    return getEntitlements()[prop as Plan];
+  },
+}) as Readonly<Record<Plan, PlanEntitlements>>;
 
 export function normalizePlan(plan: CanonicalTier | LegacyTier): Plan {
   return uiTierFromCanonical(plan);
@@ -92,5 +106,5 @@ export function normalizePlan(plan: CanonicalTier | LegacyTier): Plan {
 
 export function canAccess(feature: EntitlementKey, plan: CanonicalTier | LegacyTier): AccessLevel {
   const normalized = normalizePlan(plan);
-  return ENTITLEMENTS[normalized][feature];
+  return getEntitlements()[normalized][feature];
 }

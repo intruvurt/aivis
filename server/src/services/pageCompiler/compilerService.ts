@@ -11,7 +11,7 @@ import type {
     EntityGap,
     EntityNode,
     PageSpec,
-} from './types';
+} from './types.js';
 import { compileDiagnosticPages } from './diagnosticContentGenerator.js';
 import {
     normalizePageSpecs,

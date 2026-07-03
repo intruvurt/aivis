@@ -1,5 +1,5 @@
 import "express";
-import type { RuntimeContext } from '../services/tenantContext';
+import type { RuntimeContext } from '../services/tenantContext.js';
 
 declare global {
   namespace Express {
@@ -50,4 +50,4 @@ declare global {
   }
 }
 
-export {};
+export { };

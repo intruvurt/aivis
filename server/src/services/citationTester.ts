@@ -6,6 +6,7 @@ import type { AICitationResult, WebSearchPresenceResult } from '@shared/types.js
 import { modelShortName } from './citationRankingEngine.js';
 import { checkWebSearchPresence, checkBingSearchPresence, checkBraveSearchPresence, checkYahooSearchPresence, scrapeBingRaw } from './webSearch.js';
 import { checkWikipediaPresence } from './wikipediaSearch.js';
+import httpFetch from '../lib/httpClient.js';
 
 type ModelRole = 'primary' | 'fallback';
 type CitationPlatform = 'chatgpt' | 'perplexity' | 'claude' | 'google_ai';
@@ -683,7 +684,7 @@ async function callPerplexityDirect(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), DIRECT_API_TIMEOUT_MS);
   try {
-    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    const res = await httpFetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -697,8 +698,9 @@ async function callPerplexityDirect(
         temperature: 0.2,
         messages: [{ role: 'user', content: query }],
       }),
-      signal: controller.signal,
-    });
+      timeoutMs: DIRECT_API_TIMEOUT_MS,
+      attempts: 2,
+    } as any);
     if (!res.ok) {
       const body = await res.text().catch(() => '');
       throw new Error(`Perplexity/sonar ${res.status}: ${body.slice(0, 200)}`);
@@ -737,7 +739,7 @@ async function callOpenAIWebSearch(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), DIRECT_API_TIMEOUT_MS);
   try {
-    const res = await fetch('https://api.openai.com/v1/responses', {
+    const res = await httpFetch('https://api.openai.com/v1/responses', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -749,8 +751,9 @@ async function callOpenAIWebSearch(
         input: query,
         max_output_tokens: 600,
       }),
-      signal: controller.signal,
-    });
+      timeoutMs: DIRECT_API_TIMEOUT_MS,
+      attempts: 2,
+    } as any);
     if (!res.ok) {
       const body = await res.text().catch(() => '');
       throw new Error(`OpenAI Responses API ${res.status}: ${body.slice(0, 200)}`);
@@ -842,7 +845,7 @@ async function callAnthropicDirect(query: string, searchResults?: Array<{ url: s
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), DIRECT_API_TIMEOUT_MS);
   try {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const response = await httpFetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -856,8 +859,9 @@ async function callAnthropicDirect(query: string, searchResults?: Array<{ url: s
         system: CITATION_EVALUATOR_SYSTEM_PROMPT,
         messages: [{ role: 'user', content: prompt }],
       }),
-      signal: controller.signal,
-    });
+      timeoutMs: DIRECT_API_TIMEOUT_MS,
+      attempts: 2,
+    } as any);
     if (!response.ok) {
       const body = await response.text().catch(() => '');
       throw new Error(`Anthropic API ${response.status}: ${body.slice(0, 200)}`);

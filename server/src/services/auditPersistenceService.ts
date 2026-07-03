@@ -259,15 +259,28 @@ export async function persistAuditRecord(args: {
       const entityId = await resolveEntity(args.userId, domain);
 
       const categoryScores = (enrichedResult.category_scores || {}) as Record<string, number>;
-      await pool.query(
-        `INSERT INTO score_trends (entity_id, date, score_0_100, category_scores, trend_basis, created_at)
-         VALUES ($1, $2, $3, $4::jsonb, 'audit', $5)
-         ON CONFLICT (entity_id, date, trend_basis) DO UPDATE SET
-           score_0_100 = EXCLUDED.score_0_100,
-           category_scores = EXCLUDED.category_scores,
-           trend_basis = 'audit'`,
-        [entityId, createdAt.toISOString().split('T')[0], Math.round(args.visibilityScore), JSON.stringify(categoryScores), createdAt.toISOString()],
+      const trendDate = createdAt.toISOString().split('T')[0];
+      const trendScore = Math.round(args.visibilityScore);
+      const trendCategoryScores = JSON.stringify(categoryScores);
+
+      const trendUpdate = await pool.query(
+        `UPDATE score_trends
+         SET score_0_100 = $3,
+             category_scores = $4::jsonb,
+             trend_basis = 'audit'
+         WHERE entity_id = $1
+           AND date = $2
+           AND trend_basis = 'audit'`,
+        [entityId, trendDate, trendScore, trendCategoryScores],
       );
+
+      if ((trendUpdate.rowCount ?? 0) === 0) {
+        await pool.query(
+          `INSERT INTO score_trends (entity_id, date, score_0_100, category_scores, trend_basis, created_at)
+           VALUES ($1, $2, $3, $4::jsonb, 'audit', $5)`,
+          [entityId, trendDate, trendScore, trendCategoryScores, createdAt.toISOString()],
+        );
+      }
 
       // Phase 4: Generate and persist decay forecast for this entity
       const { forecastEntityScore, persistForecast, checkAndTriggerPreemptiveAudit } = await import(

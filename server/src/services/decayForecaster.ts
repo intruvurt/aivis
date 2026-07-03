@@ -179,10 +179,25 @@ export async function forecastEntityScore(
 export async function persistForecast(forecast: DecayForecast): Promise<void> {
   const pool = getPool();
 
-  await pool.query(
-    `INSERT INTO decay_forecasts (entity_id, forecast_date, predicted_score, confidence, decay_factors) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (entity_id, forecast_date) DO UPDATE SET predicted_score = EXCLUDED.predicted_score, confidence = EXCLUDED.confidence, decay_factors = EXCLUDED.decay_factors`,
-    [forecast.entity_id, forecast.forecast_date, forecast.predicted_score, forecast.confidence, JSON.stringify(forecast.decay_factors)],
+  const decayFactors = JSON.stringify(forecast.decay_factors);
+
+  const updateResult = await pool.query(
+    `UPDATE decay_forecasts
+     SET predicted_score = $3,
+         confidence = $4,
+         decay_factors = $5::jsonb
+     WHERE entity_id = $1
+       AND forecast_date = $2`,
+    [forecast.entity_id, forecast.forecast_date, forecast.predicted_score, forecast.confidence, decayFactors],
   );
+
+  if ((updateResult.rowCount ?? 0) === 0) {
+    await pool.query(
+      `INSERT INTO decay_forecasts (entity_id, forecast_date, predicted_score, confidence, decay_factors)
+       VALUES ($1, $2, $3, $4, $5::jsonb)`,
+      [forecast.entity_id, forecast.forecast_date, forecast.predicted_score, forecast.confidence, decayFactors],
+    );
+  }
 }
 
 /**

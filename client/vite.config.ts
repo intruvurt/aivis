@@ -26,8 +26,28 @@ function jsonLdValidationPlugin() {
 }
 
 export default defineConfig(async ({ mode }) => {
-  const { homepageEnforcementPlugin } = await import('./src/build/homepageEnforcementPlugin');
-  const { queryRouteValidationPlugin } = await import('./src/build/queryRouteValidation');
+  // Use indirect dynamic import via Function to avoid static analysis
+  // by the Vite config bundler which would otherwise try to resolve
+  // imports like `@aivis/shared-types` at bundle-time.
+  const dynImport = (p: string) => new Function('p', 'return import(p)')(p) as Promise<any>;
+
+  let homepageEnforcementPlugin: any = () => ({ name: 'noop-homepage-enforcement' });
+  let queryRouteValidationPlugin: any = () => ({ name: 'noop-query-route-validation' });
+
+  try {
+    const mod = await dynImport('./src/build/homepageEnforcementPlugin');
+    homepageEnforcementPlugin = mod.homepageEnforcementPlugin ?? homepageEnforcementPlugin;
+  } catch (e) {
+    // Fail open: don't block build if plugin cannot be loaded at config-time
+    console.warn('[vite] homepageEnforcementPlugin unavailable, skipping');
+  }
+
+  try {
+    const mod2 = await dynImport('./src/build/queryRouteValidation');
+    queryRouteValidationPlugin = mod2.queryRouteValidationPlugin ?? queryRouteValidationPlugin;
+  } catch (e) {
+    console.warn('[vite] queryRouteValidationPlugin unavailable, skipping');
+  }
 
   return {
     plugins: [

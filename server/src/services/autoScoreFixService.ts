@@ -24,7 +24,12 @@ import {
   type AgentExecutionProfile,
   type ExecutionRequest,
 } from './executionExchange.js';
-import { callAIProvider, SIGNAL_AI1, normalizeAiProvider } from './aiProviders.js';
+import {
+  callAIProvider,
+  SCOREFIX_CODE_GEN_CHAIN,
+  SIGNAL_AI1,
+  normalizeAiProvider,
+} from './aiProviders.js';
 import { renderPrompt } from './promptRegistry.js';
 import { isGitHubAppConfigured, getInstallationForUser, getInstallationForWorkspace, getInstallationToken, createPRViaApp } from './githubAppService.js';
 import { mapRuleResultsToIntents, getDeterministicIntents } from './fixIntentMapper.js';
@@ -177,6 +182,84 @@ export interface AutoScoreFixPlan {
   pr_body: string;
   /** Number of file changes generated without LLM (deterministic engine) */
   deterministic_patches_count?: number;
+  /** Model traceability for deterministic/explorable generation paths */
+  model_trace?: {
+    codegen_model: string;
+    attempted_models: string[];
+    cross_reference_models?: string[];
+    cross_reference_status?: 'not_run' | 'validated' | 'degraded';
+  };
+}
+
+const SCOREFIX_CODE_GEN_PRIMARY_CHAIN = [
+  ...SCOREFIX_CODE_GEN_CHAIN,
+  normalizeAiProvider(SIGNAL_AI1.model),
+];
+
+const SCOREFIX_CROSS_REFERENCE_MODELS = [
+  'anthropic/claude-sonnet-4.5',
+  'openai/gpt-5-codex',
+];
+
+function shouldRunScoreFixCrossReference(): boolean {
+  const raw = String(process.env.SCOREFIX_ENABLE_CROSS_REFERENCE ?? 'true').toLowerCase().trim();
+  return raw !== '0' && raw !== 'false' && raw !== 'off' && raw !== 'no';
+}
+
+function parseFixPlanPayload(raw: string): AutoScoreFixPlan {
+  try {
+    return JSON.parse(raw) as AutoScoreFixPlan;
+  } catch {
+    const match = raw.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('LLM did not return parseable JSON for fix plan');
+    return JSON.parse(match[0]) as AutoScoreFixPlan;
+  }
+}
+
+async function runScoreFixCrossReference(
+  input: AutoScoreFixJobInput,
+  plan: AutoScoreFixPlan,
+): Promise<{ models: string[]; status: 'validated' | 'degraded' }> {
+  const validators = SCOREFIX_CROSS_REFERENCE_MODELS.slice();
+  if (!validators.length) return { models: [], status: 'degraded' };
+
+  const prompt = [
+    'You are validating an evidence-backed code fix plan for traceability and safety.',
+    'Respond with compact JSON only: {"verdict":"accept|revise","issues":["..."],"notes":"..."}.',
+    'Reject if the plan invents files not implied by repo_tree, lacks evidence linkage, or has risky unstated assumptions.',
+    `TARGET_URL: ${input.targetUrl}`,
+    `REPO: ${input.repoOwner}/${input.repoName}@${input.repoBranch}`,
+    `PLAN_JSON: ${JSON.stringify(plan)}`,
+  ].join('\n\n');
+
+  let validated = false;
+  for (const validator of validators) {
+    try {
+      const raw = await callAIProvider({
+        providerInput: validator,
+        prompt,
+        apiKey: process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || '',
+        opts: {
+          max_tokens: 800,
+          temperature: 0.0,
+          responseFormat: 'json_object',
+          timeoutMs: 20_000,
+        },
+      });
+      const parsed = JSON.parse(raw) as { verdict?: string };
+      if (String(parsed?.verdict || '').toLowerCase() === 'accept') {
+        validated = true;
+        break;
+      }
+    } catch {
+      // Best-effort validator path; generation remains non-blocking.
+    }
+  }
+
+  return {
+    models: validators,
+    status: validated ? 'validated' : 'degraded',
+  };
 }
 
 type JobExecutionRow = {
@@ -402,31 +485,58 @@ export async function generateFixPlan(input: AutoScoreFixJobInput): Promise<Auto
     targetUrl: input.targetUrl,
   });
 
-  const raw = await callAIProvider({
-    providerInput: SIGNAL_AI1.model,
-    prompt: promptConfig.prompt,
-    apiKey: process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || '',
-    opts: {
-      systemPrompt: promptConfig.systemPrompt,
-      max_tokens: 4000,
-      temperature: 0.15,
-      responseFormat: 'json_object',
-      timeoutMs: 45_000,
-    },
-  });
+  let parsed: AutoScoreFixPlan | null = null;
+  const attemptedModels: string[] = [];
+  let selectedModel = '';
+  let lastError: unknown = null;
 
-  let parsed: AutoScoreFixPlan;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    // Attempt to extract JSON from prose output
-    const match = raw.match(/\{[\s\S]*\}/);
-    if (!match) throw new Error('LLM did not return parseable JSON for fix plan');
-    parsed = JSON.parse(match[0]);
+  for (const modelConfig of SCOREFIX_CODE_GEN_PRIMARY_CHAIN) {
+    const normalized = normalizeAiProvider(modelConfig);
+    attemptedModels.push(normalized.model);
+    try {
+      const raw = await callAIProvider({
+        providerInput: normalized,
+        prompt: promptConfig.prompt,
+        apiKey: process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || '',
+        opts: {
+          systemPrompt: promptConfig.systemPrompt,
+          max_tokens: 4000,
+          temperature: 0.15,
+          responseFormat: 'json_object',
+          timeoutMs: 45_000,
+        },
+      });
+
+      parsed = parseFixPlanPayload(raw);
+      selectedModel = normalized.model;
+      break;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  if (!parsed) {
+    const reason = lastError instanceof Error ? lastError.message : 'Unknown model chain error';
+    throw new Error(`ScoreFix code-gen chain failed: ${reason}`);
   }
 
   if (!parsed.file_changes || !Array.isArray(parsed.file_changes)) {
     throw new Error('Fix plan missing file_changes array');
+  }
+
+  parsed.model_trace = {
+    codegen_model: selectedModel || attemptedModels[0] || SIGNAL_AI1.model,
+    attempted_models: attemptedModels,
+    cross_reference_status: 'not_run',
+  };
+
+  if (shouldRunScoreFixCrossReference()) {
+    const validation = await runScoreFixCrossReference(input, parsed);
+    parsed.model_trace = {
+      ...parsed.model_trace,
+      cross_reference_models: validation.models,
+      cross_reference_status: validation.status,
+    };
   }
 
   return parsed;

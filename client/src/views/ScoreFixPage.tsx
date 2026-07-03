@@ -266,6 +266,13 @@ type ScoreFixStatus = {
     github_app_configured?: boolean;
     pr_worker_ready?: boolean;
   };
+  ai_generation?: {
+    codegen_chain?: string[];
+    active_codegen_model?: string | null;
+    includes_requested_model?: boolean;
+    cross_reference_enabled?: boolean;
+    cross_reference_models?: string[];
+  };
 };
 
 export default function ScoreFixPage() {
@@ -420,6 +427,10 @@ export default function ScoreFixPage() {
   }, [liveRecommendations, liveEvidenceById]);
 
   const scoreFixPipelineReady = Boolean(scoreFixStatus?.pipeline?.pr_worker_ready);
+  const activeCodeGenModel = String(scoreFixStatus?.ai_generation?.active_codegen_model || 'not-resolved');
+  const requestedModelIncluded = scoreFixStatus?.ai_generation?.includes_requested_model !== false;
+  const crossReferenceEnabled = scoreFixStatus?.ai_generation?.cross_reference_enabled !== false;
+  const crossReferenceModels = (scoreFixStatus?.ai_generation?.cross_reference_models || []).join(' • ');
   const scoreFixReadinessText = scoreFixPipelineReady
     ? 'Automation pipeline ready: queue worker and GitHub App are configured for PR execution.'
     : 'Automation pipeline not fully configured: remediation plans remain evidence-linked, but automatic PR execution requires Redis and GitHub App configuration.';
@@ -579,6 +590,15 @@ export default function ScoreFixPage() {
                 className={`mt-4 rounded-2xl border px-4 py-3 text-sm leading-6 ${scoreFixPipelineReady ? 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-faint' : 'ui-accent-border-soft ui-accent-bg-soft ui-accent-text-faint'}`}
               >
                 {scoreFixReadinessText}
+                <div className="mt-2 text-xs leading-5 text-slate-300/90">
+                  Code fix model: {activeCodeGenModel}
+                </div>
+                <div className="text-xs leading-5 text-slate-300/90">
+                  Cohere North Mini Code included: {requestedModelIncluded ? 'yes' : 'no'}
+                </div>
+                <div className="text-xs leading-5 text-slate-300/90">
+                  Cross-reference validators: {crossReferenceEnabled ? (crossReferenceModels || 'enabled') : 'disabled'}
+                </div>
               </div>
 
               {isAuthenticated && packCreditsBalance > 0 && (

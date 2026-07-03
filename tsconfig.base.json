@@ -9,8 +9,8 @@
     "forceConsistentCasingInFileNames": true,
     "baseUrl": ".",
     "paths": {
-      "@aivis/shared-types": ["shared/types/index.ts"],
-      "@aivis/shared-types/*": ["shared/types/*"]
+      "@aivis/shared-types": ["./shared/types/index.ts"],
+      "@aivis/shared-types/*": ["./shared/types/*"]
     }
   }
 }

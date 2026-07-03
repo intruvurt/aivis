@@ -2,6 +2,7 @@
 import express from 'express';
 import { body } from 'express-validator';
 import { createHmac, randomBytes, timingSafeEqual } from 'crypto';
+import httpFetch from '../lib/httpClient.js';
 import {
   register,
   login,
@@ -214,7 +215,7 @@ router.get('/google/callback', async (req, res) => {
     const clientSecret = String(process.env.GOOGLE_CLIENT_SECRET || '').trim();
     const callbackUrl = `${getApiBase(req)}/api/auth/google/callback`;
 
-    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+    const tokenRes = await httpFetch('https://oauth2.googleapis.com/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
@@ -223,7 +224,9 @@ router.get('/google/callback', async (req, res) => {
         client_secret: clientSecret,
         redirect_uri: callbackUrl,
         grant_type: 'authorization_code',
-      }),
+      }).toString(),
+      timeoutMs: 9000,
+      attempts: 2,
     });
 
     const tokenJson: any = await tokenRes.json().catch(() => ({}));
@@ -236,10 +239,12 @@ router.get('/google/callback', async (req, res) => {
       );
     }
 
-    const profileRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+    const profileRes = await httpFetch('https://www.googleapis.com/oauth2/v2/userinfo', {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
+      timeoutMs: 9000,
+      attempts: 2,
     });
     const profile: any = await profileRes.json().catch(() => ({}));
     const email = String(profile?.email || '').trim().toLowerCase();

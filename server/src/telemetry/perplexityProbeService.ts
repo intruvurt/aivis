@@ -16,7 +16,7 @@ import {
   ProbeResultSchema,
   ProbePresenceInput,
   ProbePersistenceInput,
-} from './types';
+} from './types.js';
 
 // Initialize OpenAI client (OpenRouter or direct Perplexity)
 const openai = new OpenAI({

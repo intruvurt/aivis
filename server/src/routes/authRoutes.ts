@@ -392,7 +392,7 @@ router.get('/github/callback', async (req, res) => {
     const clientSecret = String(process.env.GITHUB_CLIENT_SECRET || '').trim();
     const callbackUrl = `${getApiBase(req)}/api/auth/github/callback`;
 
-    const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
+    const tokenRes = await httpFetch('https://github.com/login/oauth/access_token', {
       method: 'POST',
       headers: {
         Accept: 'application/json',
@@ -403,7 +403,9 @@ router.get('/github/callback', async (req, res) => {
         client_secret: clientSecret,
         code,
         redirect_uri: callbackUrl,
-      }),
+      }).toString(),
+      timeoutMs: 9000,
+      attempts: 2,
     });
 
     const tokenJson: any = await tokenRes.json().catch(() => ({}));
@@ -435,21 +437,25 @@ router.get('/github/callback', async (req, res) => {
       return res.redirect(connected.toString());
     }
 
-    const profileRes = await fetch('https://api.github.com/user', {
+    const profileRes = await httpFetch('https://api.github.com/user', {
       headers: {
         Authorization: `Bearer ${accessToken}`,
         Accept: 'application/vnd.github+json',
         'User-Agent': 'AiVIS Cite Ledger-Auth',
       },
+      timeoutMs: 9000,
+      attempts: 2,
     });
     const profile: any = await profileRes.json().catch(() => ({}));
 
-    const emailsRes = await fetch('https://api.github.com/user/emails', {
+    const emailsRes = await httpFetch('https://api.github.com/user/emails', {
       headers: {
         Authorization: `Bearer ${accessToken}`,
         Accept: 'application/vnd.github+json',
         'User-Agent': 'AiVIS Cite Ledger-Auth',
       },
+      timeoutMs: 9000,
+      attempts: 2,
     });
     const emailsPayload: any[] = await emailsRes.json().catch(() => []);
     const primaryEmail = emailsPayload.find((item) => item?.primary && item?.verified)

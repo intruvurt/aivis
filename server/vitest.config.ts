@@ -8,6 +8,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@shared': path.resolve(__dirname, '../shared'),
+      '@aivis/shared-types': path.resolve(__dirname, '../shared/types/index.ts'),
+      '@aivis/shared-types/': path.resolve(__dirname, '../shared/types/'),
     },
   },
   test: {

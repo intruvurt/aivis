@@ -44,7 +44,7 @@ async function registerDelivery(provider: 'github' | 'deploy', deliveryId: strin
      ON CONFLICT DO NOTHING`,
     [provider, deliveryId],
   );
-  return result.rowCount > 0;
+  return (result.rowCount ?? 0) > 0;
 }
 
 function fallbackDeliveryId(parts: string[]): string {

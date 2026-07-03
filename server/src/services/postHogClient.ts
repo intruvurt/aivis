@@ -19,6 +19,7 @@ import type {
     AnalyticsClient,
 } from '../types/analyticsTypes.js';
 import { AnalyticsErrorCode } from '../types/analyticsTypes.js';
+import httpFetch from '../lib/httpClient.js';
 
 class PostHogAnalyticsError extends Error implements AnalyticsError {
     public code: AnalyticsErrorCode;
@@ -267,13 +268,15 @@ export class FeatureFlagService implements FeatureFlagClient {
         options: RequestInit = {}
     ): Promise<T> {
         try {
-            const response = await fetch(url, {
+            const response = await httpFetch(url, {
                 ...options,
                 headers: {
                     'Content-Type': 'application/json',
                     Authorization: `Bearer ${this.token}`,
                     ...(options.headers || {}),
                 },
+                timeoutMs: 12000,
+                attempts: 3,
             });
 
             if (!response.ok) {
@@ -495,13 +498,15 @@ export class AnalyticsService implements AnalyticsClient {
         options: RequestInit = {}
     ): Promise<T> {
         try {
-            const response = await fetch(url, {
+            const response = await httpFetch(url, {
                 ...options,
                 headers: {
                     'Content-Type': 'application/json',
                     Authorization: `Bearer ${this.token}`,
                     ...(options.headers || {}),
                 },
+                timeoutMs: 12000,
+                attempts: 3,
             });
 
             if (!response.ok) {

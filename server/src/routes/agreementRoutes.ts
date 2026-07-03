@@ -21,6 +21,7 @@ import { getPool } from '../services/postgresql.js';
 import {
   getPayPalAccessToken,
 } from '../services/paypalService.js';
+import httpFetch from '../lib/httpClient.js';
 import {
   getAgreementBySlug,
   signAgreement,
@@ -807,7 +808,7 @@ router.post('/:slug/invoices/:invoiceId/pay', async (req: Request, res: Response
 
     // Create PayPal order with custom amount
     const token = await getPayPalAccessToken();
-    const orderRes = await fetch(`${PAYPAL_BASE}/v2/checkout/orders`, {
+    const orderRes = await httpFetch(`${PAYPAL_BASE}/v2/checkout/orders`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -834,6 +835,8 @@ router.post('/:slug/invoices/:invoiceId/pay', async (req: Request, res: Response
           cancel_url: cancelUrl,
         },
       }),
+      timeoutMs: 15000,
+      attempts: 3,
     });
 
     if (!orderRes.ok) {
@@ -881,12 +884,14 @@ router.post('/:slug/invoices/:invoiceId/capture', async (req: Request, res: Resp
 
     // Capture the order
     const token = await getPayPalAccessToken();
-    const captureRes = await fetch(`${PAYPAL_BASE}/v2/checkout/orders/${encodeURIComponent(paypalOrderId)}/capture`, {
+    const captureRes = await httpFetch(`${PAYPAL_BASE}/v2/checkout/orders/${encodeURIComponent(paypalOrderId)}/capture`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
+      timeoutMs: 15000,
+      attempts: 3,
     });
 
     if (!captureRes.ok) {

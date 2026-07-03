@@ -6,6 +6,7 @@
 
 import { Router, type Request, type Response } from 'express';
 import rateLimit from 'express-rate-limit';
+import httpFetch from '../lib/httpClient.js';
 
 const router = Router();
 
@@ -103,7 +104,7 @@ router.post('/', contactLimiter, async (req: Request, res: Response) => {
       });
     }
 
-    const result = await fetch('https://api.resend.com/emails', {
+    const result = await httpFetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${RESEND_API_KEY}`,
@@ -117,6 +118,8 @@ router.post('/', contactLimiter, async (req: Request, res: Response) => {
         html: htmlBody,
         text: textBody,
       }),
+      timeoutMs: 10000,
+      attempts: 2,
     });
 
     if (!result.ok) {

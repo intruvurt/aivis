@@ -1,5 +1,6 @@
 import { getPool } from './postgresql.js';
 import { createUserNotification } from './notificationService.js';
+import httpFetch from '../lib/httpClient.js';
 
 type Severity = 'CRITICAL' | 'WARNING' | 'INFO';
 type TriggerType = 'SCORE_DRIFT' | 'CITATION_LOSS' | 'SCHEMA_INVALIDATION';
@@ -480,11 +481,12 @@ async function dispatchSlackAlert(settings: AlertDeliverySettings, alert: Forens
     `Estimated Citation Probability Impact: ${payload.citation_probability_delta_estimate}%`,
   ].join('\n');
 
-  const res = await fetch(settings.slack_webhook_url, {
+  const res = await httpFetch(settings.slack_webhook_url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ text }),
-    signal: AbortSignal.timeout(8000),
+    timeoutMs: 8000,
+    attempts: 2,
   });
 
   if (!res.ok) {
@@ -498,7 +500,7 @@ async function dispatchWebhookAlert(settings: AlertDeliverySettings, alert: Fore
     return;
   }
 
-  const res = await fetch(settings.webhook_url, {
+  const res = await httpFetch(settings.webhook_url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -508,7 +510,8 @@ async function dispatchWebhookAlert(settings: AlertDeliverySettings, alert: Fore
       alert,
       ts: new Date().toISOString(),
     }),
-    signal: AbortSignal.timeout(8000),
+    timeoutMs: 8000,
+    attempts: 2,
   });
 
   if (!res.ok) {
@@ -540,7 +543,7 @@ async function dispatchEmailAlert(settings: AlertDeliverySettings, alert: Forens
     `Estimated Citation Probability Impact: ${payload.citation_probability_delta_estimate}%`,
   ].join('\n');
 
-  const res = await fetch('https://api.resend.com/emails', {
+  const res = await httpFetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${apiKey}`,
@@ -553,7 +556,8 @@ async function dispatchEmailAlert(settings: AlertDeliverySettings, alert: Forens
       text,
       html: `<pre style="font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap">${text.replace(/</g, '&lt;')}</pre>`,
     }),
-    signal: AbortSignal.timeout(8000),
+    timeoutMs: 8000,
+    attempts: 3,
   });
 
   if (!res.ok) {

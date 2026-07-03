@@ -11,6 +11,7 @@ import { TIER_LIMITS, uiTierFromCanonical } from '@shared/types.js';
 import type { CanonicalTier, LegacyTier } from '@shared/types.js';
 import * as cheerio from 'cheerio';
 import { normalizePublicHttpUrl, isPrivateOrLocalHost } from '../lib/urlSafety.js';
+import httpFetch from '../lib/httpClient.js';
 import { getAllBenchmarks, getBenchmarkForCategory, compareToBenchmarks, recomputeBenchmarks } from '../services/industryBenchmarkService.js';
 import { resolveWidgetToken, createWidgetToken, listWidgetTokens, deleteWidgetToken } from '../services/widgetService.js';
 import { getTimeline } from '../services/visibilityTimeline.js';
@@ -234,10 +235,10 @@ function normalizeValidationUrl(input: string): string {
 }
 
 async function runPageValidation(targetUrl: string) {
-  const response = await fetch(targetUrl, {
+  const response = await httpFetch(targetUrl, {
     method: 'GET',
     redirect: 'follow',
-    signal: AbortSignal.timeout(15000),
+    timeoutMs: 15000,
     headers: {
       'User-Agent': 'AiVIS Cite Ledger-ExternalAPI/1.0 (+https://aivis.biz)',
       'Accept': 'text/html,application/xhtml+xml',

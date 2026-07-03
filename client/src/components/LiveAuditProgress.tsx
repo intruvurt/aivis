@@ -1,93 +1,19 @@
-/**
- * LiveAuditProgress, full-surface real-time SSE progress overlay.
- *
- * Rendered during an active audit (loading=true). Consumes the live
- * `progress` step/percent, the streamed `artifacts` snapshot, and the
- * `timelineEvents` that AnalyzePage already tracks, and turns them into a
- * legible, color-coded, animated scanning surface:
- *
- *   • Procedural canvas flow-field backdrop that reacts to progress.
- *   • Inline-SVG progress ring (the % + current stage).
- *   • Vertical pipeline stage rail (done / active / pending) with microcopy.
- *   • Live metric tiles populated from the streamed artifacts.
- *   • Per-engine readiness preview chips.
- *
- * Self-contained: no coupling to the cognition replay engine, so it is safe
- * to render as the primary scan surface without touching that subsystem.
- */
-
-import React, { useEffect, useMemo, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useMemo } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Globe,
-  FileSearch,
-  Boxes,
-  ShieldCheck,
-  ScanLine,
-  Sparkles,
-  Users,
+  ArrowRight,
   CheckCircle2,
-  Loader2,
-  X,
+  Compass,
+  Eye,
   Gauge,
-  FileText,
-  Network,
-  AlertTriangle,
+  Loader2,
   Minimize2,
+  Network,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  X,
 } from 'lucide-react';
-
-// ─── Stage model (mirrors AnalyzePage PIPELINE_STEPS) ──────────────────────────
-
-type StageKey =
-  | 'dns'
-  | 'crawl'
-  | 'extract'
-  | 'schema'
-  | 'technical'
-  | 'security'
-  | 'ai1'
-  | 'ai2'
-  | 'ai3'
-  | 'compile'
-  | 'finalize';
-
-const STAGES: Array<{ key: StageKey; label: string; sub: string; Icon: React.ElementType }> = [
-  { key: 'dns', label: 'Resolving domain', sub: 'Reachability + audit context', Icon: Globe },
-  { key: 'crawl', label: 'Reading the page', sub: 'Fetching rendered content', Icon: FileSearch },
-  { key: 'extract', label: 'Extracting signals', sub: 'Headings, meta, entities', Icon: ScanLine },
-  { key: 'schema', label: 'Validating schema', sub: 'JSON-LD + entity graph', Icon: Boxes },
-  { key: 'technical', label: 'Checking trust', sub: 'Canonicals, crawl access', Icon: Network },
-  { key: 'security', label: 'Scanning risk', sub: 'Exposure + integrity', Icon: ShieldCheck },
-  { key: 'ai1', label: 'AI analysis', sub: 'Primary citation scoring', Icon: Sparkles },
-  { key: 'ai2', label: 'Peer critique', sub: 'Cross-model agreement', Icon: Users },
-  { key: 'ai3', label: 'Verification gate', sub: 'Locking the verdict', Icon: ShieldCheck },
-  { key: 'compile', label: 'Compiling score', sub: 'Category grades', Icon: Gauge },
-  { key: 'finalize', label: 'Building fix plan', sub: 'Ranked remediation', Icon: CheckCircle2 },
-];
-
-const STAGE_ALIASES: Record<string, StageKey> = {
-  starting: 'dns',
-  initializing: 'dns',
-  processing: 'crawl',
-  fetch: 'crawl',
-  evidence: 'extract',
-  score: 'compile',
-  persist: 'finalize',
-  recommend: 'finalize',
-  report: 'finalize',
-};
-
-function resolveStageIndex(step: string): number {
-  const norm = String(step || '').toLowerCase().trim();
-  if (norm === 'complete') return STAGES.length;
-  const direct = STAGES.findIndex((s) => s.key === norm);
-  if (direct >= 0) return direct;
-  const alias = STAGE_ALIASES[norm];
-  if (alias) return STAGES.findIndex((s) => s.key === alias);
-  return 0;
-}
-
-// ─── Artifact shape (loose mirror of AnalyzePage ProgressState['artifacts']) ────
 
 export interface LiveArtifacts {
   title?: string;
@@ -109,239 +35,138 @@ interface Props {
   artifacts?: LiveArtifacts;
   activeUrl?: string;
   timelineCount?: number;
-  /** Live count of cite:add events streamed from the worker. */
   liveCiteCount?: number;
-  /** Live count of issue:add events streamed from the worker. */
   liveIssueCount?: number;
-  /** Progressive visibility score derived from streamed score:update frames (0-100), before the terminal result. */
   liveScore?: number | null;
   onCancel?: () => void;
-  /** Hide the full-screen overlay and keep the audit running in the background. */
   onMinimize?: () => void;
 }
 
-// ─── Color tokens ──────────────────────────────────────────────────────────────
+type Phase = {
+  key: string;
+  label: string;
+  plain: string;
+  icon: React.ElementType;
+};
 
-const ACCENT = '#22ff6e'; // primary green
-const ACCENT_WARM = '#f4b860'; // amber
-const TRACK = 'rgba(255,255,255,0.08)';
+const TOKENS = {
+  bg: '#0f1117',
+  panel: '#181c26',
+  border: 'rgba(148, 163, 184, 0.22)',
+  soft: 'rgba(148, 163, 184, 0.14)',
+  text: '#e5e7eb',
+  dim: 'rgba(229, 231, 235, 0.62)',
+  accentA: '#54c6eb',
+  accentB: '#ff8a5b',
+  done: '#59d18c',
+};
 
-function metricTone(ok: boolean | undefined): { color: string; bg: string; border: string } {
-  if (ok === true) return { color: '#7dffaf', bg: 'rgba(34,255,110,0.08)', border: 'rgba(34,255,110,0.22)' };
-  if (ok === false) return { color: '#ff9b9b', bg: 'rgba(255,86,86,0.07)', border: 'rgba(255,86,86,0.2)' };
-  return { color: 'rgba(255,255,255,0.55)', bg: 'rgba(255,255,255,0.03)', border: 'rgba(255,255,255,0.1)' };
+const PHASES: Phase[] = [
+  {
+    key: 'connect',
+    label: 'Connect',
+    plain: 'Checking your website and loading the page.',
+    icon: Compass,
+  },
+  {
+    key: 'understand',
+    label: 'Understand',
+    plain: 'Reading headings, metadata, and structured signals.',
+    icon: Eye,
+  },
+  {
+    key: 'verify',
+    label: 'Verify',
+    plain: 'Checking trust, crawl access, and consistency.',
+    icon: ShieldCheck,
+  },
+  {
+    key: 'test',
+    label: 'Test',
+    plain: 'Testing citation visibility patterns across AI surfaces.',
+    icon: Search,
+  },
+  {
+    key: 'report',
+    label: 'Report',
+    plain: 'Preparing your score and prioritized action plan.',
+    icon: Sparkles,
+  },
+];
+
+function normalizedStep(step: string): string {
+  return String(step || '')
+    .trim()
+    .toLowerCase();
 }
 
-// ─── Procedural canvas flow-field backdrop ─────────────────────────────────────
+function resolvePhase(step: string): { index: number; next?: Phase } {
+  const s = normalizedStep(step);
+  if (s === 'complete') return { index: PHASES.length - 1 };
 
-function FlowFieldBackdrop({ percent, active }: { percent: number; active: boolean }) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const percentRef = useRef(percent);
-  percentRef.current = percent;
+  if (['starting', 'initializing', 'dns', 'crawl', 'fetch'].includes(s)) {
+    return { index: 0, next: PHASES[1] };
+  }
+  if (['extract', 'schema', 'entity_resolving', 'entity_resolved'].includes(s)) {
+    return { index: 1, next: PHASES[2] };
+  }
+  if (['technical', 'security', 'edge_building', 'edge_generation'].includes(s)) {
+    return { index: 2, next: PHASES[3] };
+  }
+  if (['ai1', 'ai2', 'ai3', 'embedding', 'claim_writing'].includes(s)) {
+    return { index: 3, next: PHASES[4] };
+  }
+  if (['compile', 'finalize', 'scoring', 'ingestion_complete', 'processing'].includes(s)) {
+    return { index: 4 };
+  }
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-
-    let raf = 0;
-    let width = 0;
-    let height = 0;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-
-    const PARTICLES = prefersReduced ? 0 : 70;
-    const particles: Array<{ x: number; y: number; vx: number; vy: number; life: number }> = [];
-
-    const resize = () => {
-      width = canvas.clientWidth;
-      height = canvas.clientHeight;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    window.addEventListener('resize', resize);
-
-    const spawn = () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: 0,
-      vy: 0,
-      life: Math.random() * 200,
-    });
-    for (let i = 0; i < PARTICLES; i += 1) particles.push(spawn());
-
-    let t = 0;
-    const draw = () => {
-      t += 0.0016;
-      const p = percentRef.current / 100;
-      // fade trails, darker fade = longer streaks at high progress
-      ctx.fillStyle = `rgba(6,10,8,${0.12 + 0.05 * (1 - p)})`;
-      ctx.fillRect(0, 0, width, height);
-
-      for (const particle of particles) {
-        // flow field angle from a cheap noise-ish function
-        const angle =
-          Math.cos(particle.x * 0.0042 + t) * 1.6 +
-          Math.sin(particle.y * 0.0042 - t * 0.8) * 1.6 +
-          p * Math.PI;
-        const speed = 0.4 + p * 1.4;
-        particle.vx = Math.cos(angle) * speed;
-        particle.vy = Math.sin(angle) * speed;
-        const px = particle.x;
-        const py = particle.y;
-        particle.x += particle.vx;
-        particle.y += particle.vy;
-        particle.life -= 1;
-
-        if (
-          particle.life <= 0 ||
-          particle.x < 0 ||
-          particle.x > width ||
-          particle.y < 0 ||
-          particle.y > height
-        ) {
-          Object.assign(particle, spawn());
-          continue;
-        }
-
-        // green→amber gradient blend by progress
-        const g = Math.round(255 - p * 80);
-        ctx.strokeStyle = `rgba(${Math.round(60 + p * 160)},${g},${Math.round(110 - p * 30)},0.5)`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(particle.x, particle.y);
-        ctx.stroke();
-      }
-      raf = window.requestAnimationFrame(draw);
-    };
-
-    if (active && PARTICLES > 0) {
-      draw();
-    } else {
-      ctx.fillStyle = 'rgba(6,10,8,1)';
-      ctx.fillRect(0, 0, width, height);
-    }
-
-    return () => {
-      window.cancelAnimationFrame(raf);
-      window.removeEventListener('resize', resize);
-    };
-  }, [active]);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      className="pointer-events-none absolute inset-0 h-full w-full"
-      style={{ opacity: 0.55 }}
-      aria-hidden="true"
-    />
-  );
+  return { index: 0, next: PHASES[1] };
 }
 
-// ─── Progress ring ──────────────────────────────────────────────────────────────
+function hostFromUrl(activeUrl?: string): string {
+  if (!activeUrl) return 'your website';
+  try {
+    const target = activeUrl.startsWith('http') ? activeUrl : `https://${activeUrl}`;
+    return new URL(target).hostname.replace(/^www\./, '');
+  } catch {
+    return activeUrl;
+  }
+}
 
-function ProgressRing({ percent, label }: { percent: number; label: string }) {
-  const r = 70;
-  const circ = 2 * Math.PI * r;
-  const clamped = Math.max(0, Math.min(100, percent));
-  const offset = circ * (1 - clamped / 100);
-  const done = clamped >= 100;
-
+function CompactMetric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="relative inline-flex h-36 w-36 items-center justify-center sm:h-48 sm:w-48">
-      <svg viewBox="0 0 168 168" className="h-36 w-36 -rotate-90 overflow-visible sm:h-48 sm:w-48">
-        <defs>
-          <linearGradient id="ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={ACCENT} />
-            <stop offset="100%" stopColor={ACCENT_WARM} />
-          </linearGradient>
-          <filter id="ring-glow" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="4" result="b" />
-            <feMerge>
-              <feMergeNode in="b" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-        <circle cx="84" cy="84" r={r} strokeWidth="10" fill="none" stroke={TRACK} />
-        <circle
-          cx="84"
-          cy="84"
-          r={r}
-          strokeWidth="10"
-          fill="none"
-          strokeLinecap="round"
-          stroke="url(#ring-grad)"
-          filter="url(#ring-glow)"
-          style={{
-            strokeDasharray: circ,
-            strokeDashoffset: offset,
-            transition: 'stroke-dashoffset 0.6s cubic-bezier(0.4,0,0.2,1)',
-          }}
-        />
-      </svg>
-      <div className="absolute flex flex-col items-center leading-none">
-        <span className="text-4xl font-extrabold tabular-nums text-white">{Math.round(clamped)}</span>
-        <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40">
-          percent
-        </span>
-        <span
-          className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold"
-          style={{ color: done ? ACCENT : ACCENT_WARM }}
-        >
-          {done ? (
-            <CheckCircle2 className="h-3.5 w-3.5" />
-          ) : (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          )}
-          {label}
-        </span>
-      </div>
+    <div
+      className="rounded-xl border px-3 py-2"
+      style={{ borderColor: TOKENS.soft, background: 'rgba(15, 17, 23, 0.42)' }}
+    >
+      <p className="text-[10px] uppercase tracking-[0.14em]" style={{ color: TOKENS.dim }}>
+        {label}
+      </p>
+      <p className="mt-0.5 text-sm font-semibold" style={{ color: TOKENS.text }}>
+        {value}
+      </p>
     </div>
   );
 }
 
-// ─── Live metric tile ───────────────────────────────────────────────────────────
-
-function MetricTile({
-  icon: Icon,
-  label,
-  value,
-  ok,
-}: {
-  icon: React.ElementType;
-  label: string;
-  value: string;
-  ok?: boolean;
-}) {
-  const tone = metricTone(ok);
+function ProgressBar({ percent }: { percent: number }) {
+  const clamped = Math.max(0, Math.min(100, percent));
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex items-center gap-2.5 rounded-lg border px-3 py-2"
-      style={{ background: tone.bg, borderColor: tone.border }}
+    <div
+      className="h-2.5 w-full overflow-hidden rounded-full"
+      style={{ background: 'rgba(148,163,184,0.18)' }}
     >
-      <Icon className="h-4 w-4 shrink-0" style={{ color: tone.color }} />
-      <div className="min-w-0">
-        <p className="truncate text-[10px] uppercase tracking-wider text-white/40">{label}</p>
-        <p className="truncate text-sm font-semibold" style={{ color: tone.color }}>
-          {value}
-        </p>
-      </div>
-    </motion.div>
+      <motion.div
+        className="h-full rounded-full"
+        style={{
+          background: `linear-gradient(90deg, ${TOKENS.accentA}, ${TOKENS.accentB})`,
+          width: `${clamped}%`,
+        }}
+        transition={{ duration: 0.3, ease: 'easeOut' }}
+      />
+    </div>
   );
 }
-
-// ─── Main overlay ────────────────────────────────────────────────────────────────
 
 function LiveAuditProgress({
   step,
@@ -355,265 +180,196 @@ function LiveAuditProgress({
   onCancel,
   onMinimize,
 }: Props) {
-  const activeIndex = resolveStageIndex(step);
-  const stageLabel = STAGES[Math.min(activeIndex, STAGES.length - 1)]?.label ?? 'Working';
+  const siteHost = useMemo(() => hostFromUrl(activeUrl), [activeUrl]);
+  const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+  const phase = resolvePhase(step);
+  const current = PHASES[phase.index];
 
-  const host = useMemo(() => {
-    if (!activeUrl) return '';
-    try {
-      return new URL(activeUrl.startsWith('http') ? activeUrl : `https://${activeUrl}`).hostname.replace(
-        /^www\./,
-        ''
-      );
-    } catch {
-      return activeUrl;
-    }
-  }, [activeUrl]);
-
-  const schemaCount = artifacts?.structuredData?.itemCount ?? 0;
-  const evidenceCount = artifacts?.evidence?.count ?? 0;
-  const citationProb =
+  const evidenceCount = Number(artifacts?.evidence?.count || 0);
+  const citeCount = Number(liveCiteCount || evidenceCount || 0);
+  const issueCount = Number(liveIssueCount || 0);
+  const schemaCount = Number(artifacts?.structuredData?.itemCount || 0);
+  const citationProbability =
     typeof artifacts?.retrievalState?.citationProbability === 'number'
-      ? Math.round(artifacts.retrievalState.citationProbability * 100)
+      ? Math.round(Math.max(0, Math.min(1, artifacts.retrievalState.citationProbability)) * 100)
       : null;
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex flex-col overflow-hidden"
-      style={{ background: 'var(--shell-bg, #060a08)', color: 'var(--text, #fff)' }}
+      className="fixed inset-0 z-[120] overflow-y-auto"
+      style={{
+        background: `radial-gradient(circle at 16% 12%, rgba(84,198,235,0.15), transparent 30%), radial-gradient(circle at 86% 14%, rgba(255,138,91,0.14), transparent 28%), ${TOKENS.bg}`,
+      }}
       role="status"
       aria-live="polite"
       aria-label="Audit in progress"
     >
-      <FlowFieldBackdrop percent={percent} active />
-
-      {/* grain / scanline overlay (SVG-generated, no asset) */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage:
-            'repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 3px)',
-          opacity: 0.5,
-          mixBlendMode: 'overlay',
-        }}
-        aria-hidden="true"
-      />
-
-      <div className="absolute right-4 top-4 z-10 flex items-center gap-2">
-        {onMinimize && (
-          <button
-            type="button"
-            onClick={onMinimize}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#22ff6e]/25 bg-[#22ff6e]/10 px-3 py-1.5 text-xs font-medium text-[#7dffaf] backdrop-blur transition-colors hover:border-[#22ff6e]/45 hover:text-[#a8ffce]"
-            title="Keep auditing in the background and continue using AiVIS"
-          >
-            <Minimize2 className="h-3.5 w-3.5" />
-            Run in background
-          </button>
-        )}
-        {onCancel && (
-          <button
-            type="button"
-            onClick={onCancel}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/40 px-3 py-1.5 text-xs font-medium text-white/60 backdrop-blur transition-colors hover:border-white/30 hover:text-white/90"
-          >
-            <X className="h-3.5 w-3.5" />
-            Cancel
-          </button>
-        )}
-      </div>
-
-      {/* Outer = the scroll viewport; inner = min-h-full centers when it fits and
-          scrolls from the top when it doesn't. Using justify-center directly on a
-          scroll container clips the top of tall content on mobile (unreachable). */}
-      <div className="relative z-[1] w-full flex-1 overflow-y-auto overflow-x-hidden">
-        <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col items-center justify-center gap-6 px-4 py-8 sm:gap-8 sm:px-5 sm:py-10">
-        {/* Header */}
-        <div className="max-w-full text-center">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#22ff6e]/70">
-            AiVIS Cite Ledger · Live Audit
-          </p>
-          <h2 className="mt-2 text-base font-semibold text-white/90 sm:text-lg">
-            Auditing{' '}
-            <span className="break-all font-mono text-[#7dffaf]">{host || 'your page'}</span>
-          </h2>
-          <p className="mt-1 text-xs text-white/45">
-            Streaming evidence in real time, this usually takes 30–60 seconds.
-          </p>
-        </div>
-
-        <div className="grid w-full grid-cols-1 items-center gap-6 sm:gap-8 md:grid-cols-[auto_1fr]">
-          {/* Left: ring + live counters */}
-          <div className="flex flex-col items-center gap-5">
-            <ProgressRing percent={percent} label={stageLabel} />
-            {typeof liveScore === 'number' && (
-              <motion.div
-                layout
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="flex items-center gap-2 rounded-full border border-[#22ff6e]/30 bg-[#22ff6e]/10 px-4 py-1.5"
-              >
-                <Gauge className="h-4 w-4 text-[#7dffaf]" />
-                <span className="text-[11px] uppercase tracking-wider text-white/45">Building score</span>
-                <span className="text-lg font-extrabold tabular-nums text-[#7dffaf]">{liveScore}</span>
-                <span className="text-[11px] text-white/40">/100</span>
-              </motion.div>
-            )}
-            <div className="grid w-full max-w-[18rem] grid-cols-2 gap-2">
-              <MetricTile
-                icon={FileText}
-                label="Title"
-                value={artifacts?.title ? 'Found' : ','}
-                ok={artifacts?.title ? true : undefined}
-              />
-              <MetricTile
-                icon={ShieldCheck}
-                label="Robots"
-                value={artifacts?.robots?.present ? 'Present' : artifacts?.robots ? 'Missing' : ','}
-                ok={artifacts?.robots?.present}
-              />
-              <MetricTile
-                icon={Boxes}
-                label="Schemas"
-                value={schemaCount > 0 ? `${schemaCount}` : artifacts?.structuredData ? '0' : ','}
-                ok={schemaCount > 0 ? true : artifacts?.structuredData ? false : undefined}
-              />
-              <MetricTile
-                icon={Network}
-                label="Cites"
-                value={
-                  (liveCiteCount ?? 0) > 0
-                    ? `${liveCiteCount}`
-                    : evidenceCount > 0
-                      ? `${evidenceCount}`
-                      : ','
-                }
-                ok={(liveCiteCount ?? 0) > 0 || evidenceCount > 0 ? true : undefined}
-              />
+      <div className="mx-auto flex min-h-full w-full max-w-4xl items-center px-4 py-6 sm:px-6 sm:py-8">
+        <motion.section
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full rounded-2xl border p-4 shadow-2xl sm:p-5"
+          style={{ borderColor: TOKENS.border, background: TOKENS.panel, color: TOKENS.text }}
+        >
+          <header className="mb-4 flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.16em]" style={{ color: TOKENS.dim }}>
+                Live SSE Audit
+              </p>
+              <h2 className="mt-1 text-lg font-semibold">Checking {siteHost}</h2>
+              <p className="mt-1 text-sm" style={{ color: TOKENS.dim }}>
+                {current.plain}
+              </p>
             </div>
-            {(liveCiteCount || liveIssueCount) && (
-              <div className="flex items-center gap-3 text-[11px] text-white/55">
-                <span className="inline-flex items-center gap-1">
-                  <Network className="h-3 w-3 text-[#7dffaf]" />
-                  <span className="font-semibold text-[#7dffaf]">{liveCiteCount ?? 0}</span> cites
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <AlertTriangle className="h-3 w-3 text-[#f4b860]" />
-                  <span className="font-semibold text-[#f4b860]">{liveIssueCount ?? 0}</span> issues
-                </span>
+            <div className="flex items-center gap-2">
+              {onMinimize && (
+                <button
+                  type="button"
+                  onClick={onMinimize}
+                  className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs"
+                  style={{ borderColor: TOKENS.soft, color: TOKENS.dim }}
+                  title="Keep running in the background"
+                >
+                  <Minimize2 className="h-3.5 w-3.5" /> Background
+                </button>
+              )}
+              {onCancel && (
+                <button
+                  type="button"
+                  onClick={onCancel}
+                  className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs"
+                  style={{ borderColor: TOKENS.soft, color: TOKENS.dim }}
+                >
+                  <X className="h-3.5 w-3.5" /> Cancel
+                </button>
+              )}
+            </div>
+          </header>
+
+          <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
+            <div>
+              <div className="mb-2 flex items-center justify-between text-sm">
+                <span style={{ color: TOKENS.dim }}>Progress</span>
+                <span className="font-semibold tabular-nums">{clamped}%</span>
               </div>
-            )}
-            {citationProb !== null && (
-              <div className="flex items-center gap-2 text-xs text-white/55">
-                <Gauge className="h-3.5 w-3.5 text-[#f4b860]" />
-                Live citation probability:{' '}
-                <span className="font-semibold text-[#f4b860]">{citationProb}%</span>
-              </div>
-            )}
-            {typeof timelineCount === 'number' && timelineCount > 0 && (
-              <p className="text-[11px] text-white/35">{timelineCount} timeline events streamed</p>
-            )}
+              <ProgressBar percent={clamped} />
+            </div>
+            <div
+              className="inline-flex items-center gap-2 rounded-xl border px-3 py-2"
+              style={{ borderColor: TOKENS.soft }}
+            >
+              {clamped >= 100 ? (
+                <CheckCircle2 className="h-4 w-4" style={{ color: TOKENS.done }} />
+              ) : (
+                <Loader2 className="h-4 w-4 animate-spin" style={{ color: TOKENS.accentA }} />
+              )}
+              <span className="text-sm font-semibold">{current.label}</span>
+            </div>
           </div>
 
-          {/* Right: pipeline stage rail */}
-          <ol className="relative w-full space-y-1.5 rounded-2xl border border-white/10 bg-black/30 p-4 backdrop-blur-sm">
-            {STAGES.map((stage, i) => {
-              const state =
-                i < activeIndex ? 'done' : i === activeIndex ? 'active' : 'pending';
-              const Icon = stage.Icon;
-              return (
-                <li key={stage.key} className="flex items-center gap-3">
-                  <span
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors"
-                    style={{
-                      borderColor:
-                        state === 'done'
-                          ? 'rgba(34,255,110,0.4)'
-                          : state === 'active'
-                            ? 'rgba(244,184,96,0.5)'
-                            : 'rgba(255,255,255,0.1)',
-                      background:
-                        state === 'done'
-                          ? 'rgba(34,255,110,0.1)'
-                          : state === 'active'
-                            ? 'rgba(244,184,96,0.12)'
-                            : 'rgba(255,255,255,0.02)',
-                    }}
-                  >
-                    {state === 'done' ? (
-                      <CheckCircle2 className="h-4 w-4 text-[#22ff6e]" />
-                    ) : state === 'active' ? (
-                      <Icon className="h-4 w-4 animate-pulse text-[#f4b860]" />
-                    ) : (
-                      <Icon className="h-4 w-4 text-white/25" />
-                    )}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p
-                      className="text-sm font-medium transition-colors"
+          <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <CompactMetric
+              label="Signals"
+              value={schemaCount > 0 ? `${schemaCount} found` : 'Reading'}
+            />
+            <CompactMetric
+              label="Evidence"
+              value={citeCount > 0 ? `${citeCount} captured` : 'Collecting'}
+            />
+            <CompactMetric
+              label="Issues"
+              value={issueCount > 0 ? `${issueCount} flagged` : 'None yet'}
+            />
+            <CompactMetric
+              label="Live Score"
+              value={typeof liveScore === 'number' ? `${liveScore}/100` : 'Calculating'}
+            />
+          </div>
+
+          <div
+            className="rounded-xl border p-3"
+            style={{ borderColor: TOKENS.soft, background: 'rgba(10,12,18,0.45)' }}
+          >
+            <ol className="space-y-2">
+              {PHASES.map((item, index) => {
+                const isDone = index < phase.index || clamped >= 100;
+                const isActive = index === phase.index && clamped < 100;
+                const Icon = item.icon;
+                return (
+                  <li key={item.key} className="flex items-start gap-2.5">
+                    <span
+                      className="mt-0.5 inline-flex h-6 w-6 items-center justify-center rounded-md border"
                       style={{
-                        color:
-                          state === 'pending'
-                            ? 'rgba(255,255,255,0.4)'
-                            : state === 'active'
-                              ? '#ffe7c2'
-                              : 'rgba(255,255,255,0.8)',
+                        borderColor: isDone
+                          ? 'rgba(89,209,140,0.45)'
+                          : isActive
+                            ? 'rgba(84,198,235,0.5)'
+                            : TOKENS.soft,
+                        background: isDone
+                          ? 'rgba(89,209,140,0.14)'
+                          : isActive
+                            ? 'rgba(84,198,235,0.12)'
+                            : 'transparent',
                       }}
                     >
-                      {stage.label}
-                    </p>
-                    <p className="truncate text-[11px] text-white/35">{stage.sub}</p>
-                  </div>
-                  <AnimatePresence>
-                    {state === 'active' && (
-                      <motion.span
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="rounded-full border border-[#f4b860]/30 bg-[#f4b860]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#f4b860]"
+                      {isDone ? (
+                        <CheckCircle2 className="h-3.5 w-3.5" style={{ color: TOKENS.done }} />
+                      ) : (
+                        <Icon
+                          className="h-3.5 w-3.5"
+                          style={{ color: isActive ? TOKENS.accentA : TOKENS.dim }}
+                        />
+                      )}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className="text-sm font-medium"
+                        style={{ color: isDone || isActive ? TOKENS.text : TOKENS.dim }}
                       >
-                        Live
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+                        {item.label}
+                      </p>
+                      <p className="text-xs" style={{ color: TOKENS.dim }}>
+                        {item.plain}
+                      </p>
+                    </div>
+                    <AnimatePresence>
+                      {isActive && (
+                        <motion.span
+                          initial={{ opacity: 0, x: -4 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0 }}
+                          className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wide"
+                          style={{ borderColor: 'rgba(84,198,235,0.45)', color: TOKENS.accentA }}
+                        >
+                          Now <ArrowRight className="h-3 w-3" />
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
 
-        {/* Per-engine preview */}
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          {['ChatGPT', 'Perplexity', 'Google AI', 'Claude'].map((engine) => {
-            const reached = activeIndex >= resolveStageIndex('ai1');
-            return (
-              <span
-                key={engine}
-                className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors"
-                style={{
-                  borderColor: reached ? 'rgba(34,255,110,0.25)' : 'rgba(255,255,255,0.1)',
-                  background: reached ? 'rgba(34,255,110,0.06)' : 'rgba(255,255,255,0.02)',
-                  color: reached ? '#7dffaf' : 'rgba(255,255,255,0.4)',
-                }}
-              >
-                {reached ? (
-                  <Sparkles className="h-3 w-3" />
-                ) : (
-                  <Loader2 className="h-3 w-3 animate-spin opacity-50" />
-                )}
-                {engine}
+          <footer
+            className="mt-3 flex flex-wrap items-center gap-3 text-xs"
+            style={{ color: TOKENS.dim }}
+          >
+            {typeof timelineCount === 'number' && timelineCount > 0 && (
+              <span className="inline-flex items-center gap-1">
+                <Network className="h-3.5 w-3.5" style={{ color: TOKENS.accentA }} />{' '}
+                {timelineCount} live events
               </span>
-            );
-          })}
-        </div>
-
-        {percent < 5 && (
-          <p className="flex items-center gap-1.5 text-[11px] text-white/40">
-            <AlertTriangle className="h-3 w-3 text-[#f4b860]" />
-            Waiting for the audit worker to pick up the job…
-          </p>
-        )}
-        </div>
+            )}
+            {typeof citationProbability === 'number' && (
+              <span className="inline-flex items-center gap-1">
+                <Gauge className="h-3.5 w-3.5" style={{ color: TOKENS.accentB }} />{' '}
+                {citationProbability}% citation probability
+              </span>
+            )}
+            {clamped < 3 && <span>Waiting for the worker to begin processing.</span>}
+          </footer>
+        </motion.section>
       </div>
     </div>
   );

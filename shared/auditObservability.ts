@@ -28,6 +28,9 @@ export interface AuditEvent {
   details: Record<string, unknown>;
 }
 
+// Backward-compatible alias used by shared barrel exports.
+export type ObservabilityEvent = AuditEvent;
+
 export interface LedgerWriteEvent extends AuditEvent {
   eventType: 'ledger_write';
   details: {

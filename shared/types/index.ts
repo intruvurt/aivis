@@ -59,10 +59,10 @@ export * from "../entitlements";
 export * from "../entityTemplates";
 export * from "../extension";
 export * from "../queryTrustTypes";
-export { Evidence } from "./evidence";
-export { AuditFinding } from "./audit";
-export { ObservabilityEvent } from "../auditObservability";
-export { RedisClient as CacheRedisClient } from "../serviceAvailability";
+export type { Evidence } from "./evidence";
+export type { AuditFinding } from "./audit";
+export type { ObservabilityEvent } from "../auditObservability";
+export type { RedisClient as CacheRedisClient } from "../serviceAvailability";
 
 export const AIVIS_POSITIONING = {
   core_statement: 'AIVIS is the system of record for whether AI models can cite you , with immutable ledger evidence, not vanity analytics.',

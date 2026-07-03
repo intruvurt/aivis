@@ -108,6 +108,8 @@ export default defineConfig(async ({ mode }) => {
         // ✅ Shared modules (recommended canonical alias)
         "@aivis/shared-types": path.resolve(__dirname, "../shared/types"),
         "@aivis/shared-types/*": path.resolve(__dirname, "../shared/types/*"),
+        "@shared/types": path.resolve(__dirname, "../shared/types/index.ts"),
+        "@shared/types/*": path.resolve(__dirname, "../shared/types/*"),
       },
     },
 

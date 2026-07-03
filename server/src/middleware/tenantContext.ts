@@ -14,7 +14,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { buildRuntimeContext, ensureTenantUsageTable } from '../services/tenantContext.js';
 import { setTenantStore } from '../services/requestContext.js';
-import type { CanonicalTier } from '@shared/types.js';
+import type { CanonicalTier } from '@shared/types';
 
 // Bootstrap usage table once per process lifetime
 let _bootstrapped = false;

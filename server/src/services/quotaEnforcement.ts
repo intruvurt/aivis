@@ -1,7 +1,7 @@
 import { executeTransaction, getPool } from './postgresql.js';
 import { getAvailablePackCredits, consumePackCredits } from './scanPackCredits.js';
-import { TIER_LIMITS, uiTierFromCanonical } from '@shared/types.js';
-import type { CanonicalTier, LegacyTier } from '@shared/types.js';
+import { TIER_LIMITS, uiTierFromCanonical } from '@shared/types';
+import type { CanonicalTier, LegacyTier } from '@shared/types';
 
 export class QuotaEnforcementError extends Error {
   readonly code: string;
@@ -181,7 +181,7 @@ export async function enforceAuditQuotaOrThrow(args: {
     used: gate.currentUsage,
     limit: gate.limit,
     endpoint: args.actionLabel,
-  }).catch(() => {});
+  }).catch(() => { });
 
   throw new QuotaEnforcementError('Monthly audit quota exceeded', {
     code: 'USAGE_LIMIT_REACHED',

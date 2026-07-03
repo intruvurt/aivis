@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '@shared/types.js';
+import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '@shared/types';
 
 type FeatureName = 'export' | 'share' | 'competitor' | 'api' | 'webhook' | 'whiteLabel' | 'bulk' | 'rescan' | 'nicheDiscovery';
 

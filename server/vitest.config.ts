@@ -6,11 +6,16 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   resolve: {
-    alias: {
-      '@shared': path.resolve(__dirname, '../shared'),
-      '@aivis/shared-types': path.resolve(__dirname, '../shared/types/index.ts'),
-      '@aivis/shared-types/': path.resolve(__dirname, '../shared/types/'),
-    },
+    alias: [
+      { find: '@shared', replacement: path.resolve(__dirname, '../shared') },
+      { find: '@aivis/shared-types', replacement: path.resolve(__dirname, '../shared/types/index.ts') },
+      { find: '@aivis/shared-types/', replacement: path.resolve(__dirname, '../shared/types/') },
+      { find: '@shared/types', replacement: path.resolve(__dirname, '../shared/types/index.ts') },
+      { find: '@shared/types.js', replacement: path.resolve(__dirname, '../shared/types/index.ts') },
+      { find: /^@shared\/types\/(.*)\.js$/, replacement: path.resolve(__dirname, '../shared/types/$1.ts') },
+      { find: /^@shared\/types\/(.*)$/, replacement: path.resolve(__dirname, '../shared/types/$1') },
+      { find: /^@shared\/(.*)$/, replacement: path.resolve(__dirname, '../shared/$1') },
+    ],
   },
   test: {
     globals: true,

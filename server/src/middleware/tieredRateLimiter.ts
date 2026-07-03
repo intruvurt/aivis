@@ -10,7 +10,7 @@
  */
 
 import type { Request, Response, NextFunction } from 'express';
-import type { CanonicalTier } from '@shared/types.js';
+import type { CanonicalTier } from '@shared/types';
 import { getPool } from '../services/postgresql.js';
 
 // ─── Per-tier limits (requests per window) ────────────────────────────────────

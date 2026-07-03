@@ -8,7 +8,7 @@ import {
   entitlementErrorResponse,
   getWorkspaceEntitlements,
 } from '../services/entitlements.js';
-import { meetsMinimumTier, type CanonicalTier } from '@shared/types.js';
+import { meetsMinimumTier, type CanonicalTier } from '@shared/types';
 
 function workspaceIdFromRequest(req: Request): string | null {
   return String((req as any).workspace?.id || req.headers['x-workspace-id'] || '').trim() || null;

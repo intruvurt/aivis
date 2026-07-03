@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { getPool } from '../services/postgresql.js';
-import { TIER_LIMITS, PRICING, uiTierFromCanonical } from '@shared/types.js';
-import type { CanonicalTier, LegacyTier } from '@shared/types.js';
+import { TIER_LIMITS, PRICING, uiTierFromCanonical } from '@shared/types';
+import type { CanonicalTier, LegacyTier } from '@shared/types';
 import { getAvailablePackCredits } from '../services/scanPackCredits.js';
 import { logQuotaEvent } from '../services/quotaEnforcement.js';
 import { canConsumeAiTokens, nextTierUp } from '../services/policyKernel.js';

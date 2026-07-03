@@ -3,6 +3,7 @@
 // a last-resort fallback for non-presence checks only.
 
 import { randomInt } from 'node:crypto';
+import httpFetch from '../lib/httpClient.js';
 
 import type { WebSearchPresenceResult, WebSearchResultEntry } from '@shared/types.js';
 import type { SearchLocaleProfile } from './searchLocale.js';
@@ -196,7 +197,7 @@ export async function checkBingSearchPresence(
   try {
     const searchUrl = `https://www.bing.com/search?q=${encodeURIComponent(query)}&count=20&cc=${encodeURIComponent(localeProfile.region.toUpperCase())}&setlang=${encodeURIComponent(localeProfile.bingLanguage)}&mkt=${encodeURIComponent(localeProfile.bingMarket)}`;
 
-    const res = await fetch(searchUrl, {
+    const res = await httpFetch(searchUrl, {
       method: 'GET',
       headers: {
         'User-Agent': pickUserAgent(),
@@ -207,8 +208,9 @@ export async function checkBingSearchPresence(
         'Connection': 'keep-alive',
         'Upgrade-Insecure-Requests': '1',
       },
-      signal: controller.signal,
-    });
+      timeoutMs: 15000,
+      attempts: 2,
+    } as any);
 
     if (!res.ok) {
       console.warn(`[WebSearch] Bing returned ${res.status} for query="${query.slice(0, 60)}"`);
@@ -300,7 +302,7 @@ export async function scrapeBingRaw(
   const timeout = setTimeout(() => controller.abort(), 12_000);
   try {
     const searchUrl = `https://www.bing.com/search?q=${encodeURIComponent(query)}&count=20&setlang=en`;
-    const res = await fetch(searchUrl, {
+    const res = await httpFetch(searchUrl, {
       method: 'GET',
       headers: {
         'User-Agent': pickUserAgent(),
@@ -311,8 +313,9 @@ export async function scrapeBingRaw(
         'Connection': 'keep-alive',
         'Upgrade-Insecure-Requests': '1',
       },
-      signal: controller.signal,
-    });
+      timeoutMs: 12000,
+      attempts: 2,
+    } as any);
     if (!res.ok) return [];
     const html = await res.text();
     return parseBingHtmlResults(html).slice(0, maxResults);
@@ -379,7 +382,7 @@ async function searchDataForSEORaw(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20_000);
   try {
-    const res = await fetch('https://api.dataforseo.com/v3/serp/google/organic/live/advanced', {
+    const res = await httpFetch('https://api.dataforseo.com/v3/serp/google/organic/live/advanced', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -392,8 +395,9 @@ async function searchDataForSEORaw(
         depth: Math.min(maxResults, 100),
         se_domain: 'google.com',
       }]),
-      signal: controller.signal,
-    });
+      timeoutMs: 20000,
+      attempts: 3,
+    } as any);
     clearTimeout(timer);
     if (!res.ok) return [];
     const json = await res.json() as {

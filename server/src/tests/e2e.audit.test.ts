@@ -14,6 +14,8 @@
 import { describe, it, expect, beforeAll, afterAll } from '@jest/globals';
 import Redis from 'ioredis';
 import request from 'supertest';
+import { canScan, canVerifyCitationAtLevel } from '../services/policyKernel.js';
+import { TIER_LIMITS } from '@shared/types.js';
 
 // TODO: Import actual server instance when available
 // For now, assume server runs on localhost:3000
@@ -286,16 +288,39 @@ describe('E2E Audit Pipeline', () => {
 
   describe('Tier Gating: Different Tiers Behave Correctly', () => {
     it('observer tier should use limited workers', async () => {
-      // TODO: Create audit with observer tier
-      // Verify that high-cost workers (LLM) are not invoked
-      // This requires tier enforcement in pipeline
-      expect(true).toBe(true); // Placeholder
+      const observerScanLimit = TIER_LIMITS.observer.scansPerMonth;
+      const signalScanLimit = TIER_LIMITS.signal.scansPerMonth;
+
+      expect(observerScanLimit).toBeGreaterThan(0);
+      expect(signalScanLimit).toBeGreaterThan(observerScanLimit);
+
+      // Observer cannot run alignment-gated citation verification levels.
+      const observerCitationGate = canVerifyCitationAtLevel(4, { tier: 'observer' });
+      expect(observerCitationGate.allowed).toBe(false);
+      expect(observerCitationGate.code).toBe('FEATURE_LOCKED');
+
+      // Observer quota blocks once monthly limit is consumed.
+      const observerAtLimit = canScan({
+        tier: 'observer',
+        scansThisMonth: observerScanLimit,
+      });
+      expect(observerAtLimit.allowed).toBe(false);
+      expect(observerAtLimit.code).toBe('QUOTA_EXCEEDED');
     });
 
     it('signal tier should use all workers', async () => {
-      // TODO: Create audit with signal tier
-      // Verify all workers run
-      expect(true).toBe(true); // Placeholder
+      const signalScanLimit = TIER_LIMITS.signal.scansPerMonth;
+      const signalCanScan = canScan({
+        tier: 'signal',
+        scansThisMonth: Math.max(0, signalScanLimit - 1),
+      });
+      expect(signalCanScan.allowed).toBe(true);
+
+      const signalCitationGate = canVerifyCitationAtLevel(4, { tier: 'signal' });
+      expect(signalCitationGate.allowed).toBe(true);
+
+      // Signal supports higher AI budget than starter by contract.
+      expect(TIER_LIMITS.signal.dailyAiTokenLimit).toBeGreaterThan(TIER_LIMITS.starter.dailyAiTokenLimit);
     });
   });
 

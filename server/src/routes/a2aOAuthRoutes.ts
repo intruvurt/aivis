@@ -116,7 +116,7 @@ async function verifyAgentJwt(token: string): Promise<AgentJwtClaims> {
 // ── Identity assertion JWT signing (our own assertions) ──────────────────────
 const JWT_SECRET = process.env.JWT_SECRET || '';
 const ASSERTION_TTL_S = 24 * 60 * 60; // 24 h
-const ACCESS_TOKEN_TTL_MS  = 24 * 60 * 60 * 1000;       // 24 h
+const ACCESS_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;       // 24 h
 const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;  // 30 days
 
 function signIdentityAssertion(agentId: string, agentEmail: string, registrationId: string): string {
@@ -448,6 +448,7 @@ router.post('/agent/identity/claim', async (req: Request, res: Response) => {
   const body = req.body || {};
   const claimToken = body.claim_token as string | undefined;
   const userCode = body.user_code as string | undefined;
+  const requestedScopes = parseScopeParam(body.scope);
 
   if (!claimToken || !userCode) {
     return res.status(400).json({
@@ -495,8 +496,15 @@ router.post('/agent/identity/claim', async (req: Request, res: Response) => {
 
     // User verified! Issue access + refresh token pair
     const agentId = reg.agent_id || secureId('agent');
+    const resolvedScopes = resolveGrantedScopes(requestedScopes, FULL_SCOPES, FULL_SCOPES);
+    if (!resolvedScopes.ok) {
+      return res.status(400).json({
+        error: 'invalid_scope',
+        error_description: `Unsupported scope(s): ${resolvedScopes.invalid.join(', ')}`,
+      });
+    }
 
-    const tokenPair = await issueTokenPair(agentId, FULL_SCOPES, pool);
+    const tokenPair = await issueTokenPair(agentId, resolvedScopes.scopes, pool);
 
     // Create agent identity if not exists
     if (reg.user_email) {
@@ -519,7 +527,7 @@ router.post('/agent/identity/claim', async (req: Request, res: Response) => {
       refresh_token: tokenPair.refresh_token,
       token_type: 'Bearer',
       expires_in: tokenPair.expires_in,
-      scope: FULL_SCOPE_STR,
+      scope: resolvedScopes.scopes.join(' '),
       agent_id: agentId,
     });
   } catch (err: any) {
@@ -541,6 +549,7 @@ router.post('/agent/identity/claim', async (req: Request, res: Response) => {
 router.post('/oauth2/token', async (req: Request, res: Response) => {
   const body = req.body || {};
   const grantType = body.grant_type as string | undefined;
+  const requestedScopes = parseScopeParam(body.scope);
 
   if (!grantType) {
     return res.status(400).json({
@@ -573,7 +582,15 @@ router.post('/oauth2/token', async (req: Request, res: Response) => {
 
     const agentId = bearerClaims.agent_id || bearerClaims.sub;
     const pool = getPool();
-    const tokenPair = await issueTokenPair(agentId, FULL_SCOPES, pool).catch(() => null);
+    const resolvedScopes = resolveGrantedScopes(requestedScopes, FULL_SCOPES, DEFAULT_BEARER_SCOPES);
+    if (!resolvedScopes.ok) {
+      return res.status(400).json({
+        error: 'invalid_scope',
+        error_description: `Unsupported scope(s): ${resolvedScopes.invalid.join(', ')}`,
+      });
+    }
+
+    const tokenPair = await issueTokenPair(agentId, resolvedScopes.scopes, pool).catch(() => null);
     if (!tokenPair) {
       return res.status(500).json({ error: 'server_error', error_description: 'Token issuance failed' });
     }
@@ -583,7 +600,7 @@ router.post('/oauth2/token', async (req: Request, res: Response) => {
       refresh_token: tokenPair.refresh_token,
       token_type: 'Bearer',
       expires_in: tokenPair.expires_in,
-      scope: FULL_SCOPE_STR,
+      scope: resolvedScopes.scopes.join(' '),
       agent_id: agentId,
     });
   }
@@ -619,7 +636,15 @@ router.post('/oauth2/token', async (req: Request, res: Response) => {
         return res.status(400).json({ error: 'authorization_pending', error_description: 'User has not yet completed verification on auth.aivis.biz' });
       }
       const agentId = reg.agent_id || secureId('agent');
-      const tokenPair = await issueTokenPair(agentId, FULL_SCOPES, pool);
+      const resolvedScopes = resolveGrantedScopes(requestedScopes, FULL_SCOPES, DEFAULT_BEARER_SCOPES);
+      if (!resolvedScopes.ok) {
+        return res.status(400).json({
+          error: 'invalid_scope',
+          error_description: `Unsupported scope(s): ${resolvedScopes.invalid.join(', ')}`,
+        });
+      }
+
+      const tokenPair = await issueTokenPair(agentId, resolvedScopes.scopes, pool);
       await pool.query(
         `UPDATE agent_registrations SET verified_at = $1, agent_id = $2 WHERE claim_token = $3`,
         [now.toISOString(), agentId, claimToken],
@@ -629,7 +654,7 @@ router.post('/oauth2/token', async (req: Request, res: Response) => {
         refresh_token: tokenPair.refresh_token,
         token_type: 'Bearer',
         expires_in: tokenPair.expires_in,
-        scope: FULL_SCOPE_STR,
+        scope: resolvedScopes.scopes.join(' '),
         agent_id: agentId,
       });
     } catch (err: any) {
@@ -686,7 +711,16 @@ router.post('/oauth2/token', async (req: Request, res: Response) => {
     );
 
     // Issue fresh pair
-    const tokenPair = await issueTokenPair(row.agent_id, row.scopes, pool).catch(() => null);
+    const refreshAllowedScopes = Array.isArray(row.scopes) ? row.scopes : FULL_SCOPES;
+    const resolvedScopes = resolveGrantedScopes(requestedScopes, refreshAllowedScopes, refreshAllowedScopes);
+    if (!resolvedScopes.ok) {
+      return res.status(400).json({
+        error: 'invalid_scope',
+        error_description: `Unsupported scope(s): ${resolvedScopes.invalid.join(', ')}`,
+      });
+    }
+
+    const tokenPair = await issueTokenPair(row.agent_id, resolvedScopes.scopes, pool).catch(() => null);
     if (!tokenPair) {
       return res.status(500).json({ error: 'server_error', error_description: 'Token issuance failed' });
     }
@@ -696,7 +730,7 @@ router.post('/oauth2/token', async (req: Request, res: Response) => {
       refresh_token: tokenPair.refresh_token,
       token_type: 'Bearer',
       expires_in: tokenPair.expires_in,
-      scope: row.scopes.join(' '),
+      scope: resolvedScopes.scopes.join(' '),
       agent_id: row.agent_id,
     });
   }
@@ -822,7 +856,34 @@ function hashToken(token: string): string {
 }
 
 const FULL_SCOPES = ['audit:read', 'audit:write', 'evidence:read', 'entity:read', 'entity:write'];
-const FULL_SCOPE_STR = FULL_SCOPES.join(' ');
+const DEFAULT_BEARER_SCOPES = ['audit:read', 'evidence:read', 'entity:read'];
+
+function parseScopeParam(scopeParam: unknown): string[] | null {
+  if (scopeParam === undefined || scopeParam === null) return null;
+  const normalized = String(scopeParam).trim();
+  if (!normalized) return null;
+  return Array.from(new Set(normalized.split(/\s+/).filter(Boolean)));
+}
+
+function resolveGrantedScopes(
+  requestedScopes: string[] | null,
+  allowedScopes: string[],
+  defaultScopes: string[],
+):
+  | { ok: true; scopes: string[] }
+  | { ok: false; invalid: string[] } {
+  if (!requestedScopes || requestedScopes.length === 0) {
+    return { ok: true, scopes: defaultScopes };
+  }
+
+  const allowed = new Set(allowedScopes);
+  const invalid = requestedScopes.filter((scope) => !allowed.has(scope));
+  if (invalid.length > 0) {
+    return { ok: false, invalid };
+  }
+
+  return { ok: true, scopes: requestedScopes };
+}
 
 /**
  * Issue an access token + refresh token pair, persisting both to the DB.
@@ -834,10 +895,10 @@ async function issueTokenPair(
   scopes: string[],
   pool: import('pg').Pool,
 ): Promise<{ access_token: string; refresh_token: string; expires_in: number }> {
-  const accessToken   = generateSecureToken();
-  const refreshToken  = generateSecureToken();
-  const accessHash    = hashToken(accessToken);
-  const refreshHash   = hashToken(refreshToken);
+  const accessToken = generateSecureToken();
+  const refreshToken = generateSecureToken();
+  const accessHash = hashToken(accessToken);
+  const refreshHash = hashToken(refreshToken);
   const accessExpires = new Date(Date.now() + ACCESS_TOKEN_TTL_MS);
   const refreshExpires = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
 

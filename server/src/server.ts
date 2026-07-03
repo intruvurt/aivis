@@ -3964,7 +3964,12 @@ app.use("/api/llm-tracker", llmTrackerRoutes);
 app.use("/api/mentions", mentionRoutes);
 app.use("/api/entity", entityRoutes);
 app.use("/api/cite-ledger", citeLedgerRoutes);
-app.use("/api/v1", instantAuditRoutes);
+const ENABLE_DEPRECATED_INSTANT_AUDIT_V1 = ["1", "true", "yes", "on"].includes(
+  String(process.env.ENABLE_DEPRECATED_INSTANT_AUDIT_V1 || "").trim().toLowerCase(),
+);
+if (NODE_ENV !== "production" || ENABLE_DEPRECATED_INSTANT_AUDIT_V1) {
+  app.use("/api/v1", instantAuditRoutes);
+}
 app.use("/api/brand-integrity", brandIntegrityRoutes);
 app.use("/api/auto-score-fix", AutoScoreFixRoutes);
 app.use("/api/ccpr", CCPRRoutes);
@@ -24138,6 +24143,44 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   } else if (missingVars.length) {
     console.warn(
       `[Startup] WARNING: Missing env vars (non-fatal in ${NODE_ENV}): ${missingVars.join(", ")}`,
+    );
+  }
+
+  if (NODE_ENV === "production" && ENABLE_DEPRECATED_INSTANT_AUDIT_V1) {
+    console.error(
+      "[Startup] FATAL: ENABLE_DEPRECATED_INSTANT_AUDIT_V1 cannot be enabled in production. Deprecated v1 instant-audit routes return 410/501 and violate public route contracts.",
+    );
+    process.exit(1);
+  }
+
+  const startupRequiredTierRaw = String(process.env.STARTUP_REQUIRED_FEATURE_TIER || "observer").trim();
+  const startupRequiredTier = uiTierFromCanonical(startupRequiredTierRaw as CanonicalTier);
+  const missingTierDependencies: string[] = [];
+
+  if (meetsMinimumTier(startupRequiredTier, "starter")) {
+    if (!process.env.DATAFORSEO_LOGIN || !process.env.DATAFORSEO_PASSWORD) {
+      missingTierDependencies.push("DATAFORSEO_LOGIN+DATAFORSEO_PASSWORD (starter+ backlink authority)");
+    }
+  }
+  if (meetsMinimumTier(startupRequiredTier, "alignment")) {
+    if (!process.env.SERP_API_KEY) {
+      missingTierDependencies.push("SERP_API_KEY (alignment+ SERP intelligence)");
+    }
+    if (!process.env.GOOGLE_KG_KEY) {
+      missingTierDependencies.push("GOOGLE_KG_KEY (alignment+ entity linking)");
+    }
+  }
+
+  if (missingTierDependencies.length > 0) {
+    const dependencyText = missingTierDependencies.join(", ");
+    if (NODE_ENV === "production") {
+      console.error(
+        `[Startup] FATAL: Missing tier-required integration keys for STARTUP_REQUIRED_FEATURE_TIER=${startupRequiredTier}: ${dependencyText}`,
+      );
+      process.exit(1);
+    }
+    console.warn(
+      `[Startup] WARNING: Missing tier-required integration keys for STARTUP_REQUIRED_FEATURE_TIER=${startupRequiredTier}: ${dependencyText}`,
     );
   }
   const scoringEnvDiagnostics = (() => {

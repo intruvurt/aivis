@@ -19,17 +19,56 @@ function verifyDeploySignature(rawBody: string | Buffer, signature: string): boo
 }
 
 const router = Router();
+let webhookDeliveriesTableReady = false;
+
+async function ensureWebhookDeliveriesTable(): Promise<void> {
+  if (webhookDeliveriesTableReady) return;
+  const pool = getPool();
+  await pool.query(
+    `CREATE TABLE IF NOT EXISTS webhook_deliveries (
+      provider TEXT NOT NULL,
+      delivery_id TEXT NOT NULL,
+      received_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (provider, delivery_id)
+    )`,
+  );
+  webhookDeliveriesTableReady = true;
+}
+
+async function registerDelivery(provider: 'github' | 'deploy', deliveryId: string): Promise<boolean> {
+  await ensureWebhookDeliveriesTable();
+  const pool = getPool();
+  const result = await pool.query(
+    `INSERT INTO webhook_deliveries (provider, delivery_id)
+     VALUES ($1, $2)
+     ON CONFLICT DO NOTHING`,
+    [provider, deliveryId],
+  );
+  return result.rowCount > 0;
+}
+
+function fallbackDeliveryId(parts: string[]): string {
+  const payload = parts.join('|');
+  return createHmac('sha256', 'aivis-webhook-dedupe').update(payload).digest('hex');
+}
 
 // ── GitHub Webhooks ──────────────────────────────────────────────────────────
 
 router.post('/github', async (req: Request, res: Response) => {
   const signature = String(req.headers['x-hub-signature-256'] || '');
   const event = String(req.headers['x-github-event'] || '');
+  const deliveryHeader = String(req.headers['x-github-delivery'] || '').trim();
   const rawBody = (req as any).rawBody || JSON.stringify(req.body);
 
   // Verify signature
   if (!verifyWebhookSignature(rawBody, signature)) {
     return res.status(401).json({ error: 'Invalid webhook signature' });
+  }
+
+  const deliveryId = deliveryHeader || fallbackDeliveryId([event, String(rawBody)]);
+  const accepted = await registerDelivery('github', deliveryId).catch(() => true);
+  if (!accepted) {
+    return res.json({ received: true, duplicate: true });
   }
 
   const payload = req.body;
@@ -83,9 +122,16 @@ router.post('/github', async (req: Request, res: Response) => {
 router.post('/deploy', async (req: Request, res: Response) => {
   // Verify deploy webhook signature
   const sig = String(req.headers['x-deploy-signature'] || '');
+  const deliveryHeader = String(req.headers['x-deploy-delivery'] || req.headers['x-vercel-id'] || req.headers['x-request-id'] || '').trim();
   const rawBody = (req as any).rawBody || JSON.stringify(req.body);
   if (!verifyDeploySignature(rawBody, sig)) {
     return res.status(401).json({ error: 'Invalid deploy webhook signature' });
+  }
+
+  const deliveryId = deliveryHeader || fallbackDeliveryId([String(rawBody)]);
+  const accepted = await registerDelivery('deploy', deliveryId).catch(() => true);
+  if (!accepted) {
+    return res.json({ received: true, duplicate: true });
   }
 
   const domain = String(req.body?.domain || req.body?.url || '').trim();

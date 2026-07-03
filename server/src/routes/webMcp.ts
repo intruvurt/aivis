@@ -33,6 +33,7 @@ import {
   decryptVcsToken,
   type VcsProvider,
 } from '../services/autoScoreFixService.js';
+import { getScoreFixAiGenerationReadiness } from '../services/scoreFixReadiness.js';
 import {
   isGitHubAppConfigured,
   getInstallationForWorkspace,
@@ -2032,6 +2033,7 @@ router.get('/billing-status', webMcpAuth, async (req: Request, res: Response) =>
       observer: 3, starter: 15, alignment: 60, signal: 200, agency: 1500, scorefix: 250,
     };
     const monthlyLimit = TIER_MONTHLY_AUDIT_LIMITS[tier] ?? 0;
+    const aiGeneration = getScoreFixAiGenerationReadiness();
 
     return res.json({
       success: true,
@@ -2044,6 +2046,7 @@ router.get('/billing-status', webMcpAuth, async (req: Request, res: Response) =>
         pct_used: monthlyLimit > 0 ? Math.round((monthlyUsed / monthlyLimit) * 100) : 0,
       },
       agent_usage_this_month: agentBreakdown,
+      ai_generation: aiGeneration,
       upgrade_url: 'https://aivis.biz/pricing',
       detection: { is_agent: detection.isAgent, reasons: detection.reasons },
     });

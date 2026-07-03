@@ -43,7 +43,7 @@ import {
   rejectJob,
   cancelJob,
 } from '../services/autoScoreFixService.js';
-import { SCOREFIX_CODE_GEN_CHAIN } from '../services/aiProviders.js';
+import { getScoreFixAiGenerationReadiness } from '../services/scoreFixReadiness.js';
 
 const router = Router();
 const VALID_PROVIDERS: VcsProvider[] = ['github', 'gitlab', 'bitbucket'];
@@ -618,11 +618,7 @@ router.get('/status', async (req: Request, res: Response) => {
   const githubAppConfigured = isGitHubAppConfigured();
   const pipelineReady = !AUTO_SCORE_FIX_LOCKED && redisConfigured && githubAppConfigured;
   const screenshotCaptureEligible = isScreenshotCaptureEligible(userTier, availableCredits);
-  const codeGenChain = SCOREFIX_CODE_GEN_CHAIN.map((m) => m.model);
-  const crossReferenceEnabled = !['0', 'false', 'off', 'no'].includes(
-    String(process.env.SCOREFIX_ENABLE_CROSS_REFERENCE ?? 'true').toLowerCase().trim(),
-  );
-  const crossReferenceModels = ['anthropic/claude-sonnet-4.5', 'openai/gpt-5-codex'];
+  const aiGeneration = getScoreFixAiGenerationReadiness();
 
   return res.json({
     tier: userTier,
@@ -636,13 +632,7 @@ router.get('/status', async (req: Request, res: Response) => {
       github_app_configured: githubAppConfigured,
       pr_worker_ready: pipelineReady,
     },
-    ai_generation: {
-      codegen_chain: codeGenChain,
-      active_codegen_model: codeGenChain[0] || null,
-      includes_requested_model: codeGenChain.includes('cohere/north-mini-code:free'),
-      cross_reference_enabled: crossReferenceEnabled,
-      cross_reference_models: crossReferenceModels,
-    },
+    ai_generation: aiGeneration,
     screenshot_capture_eligible: screenshotCaptureEligible,
     screenshot_mode_default: 'auto',
     screenshot_mode_options: VALID_SCREENSHOT_MODES,

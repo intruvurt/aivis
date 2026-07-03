@@ -50,6 +50,7 @@ import {
   getMcpCreditSummary,
   getToolCreditCost,
 } from '../services/mcpBillingService.js';
+import { getScoreFixAiGenerationReadiness } from '../services/scoreFixReadiness.js';
 
 const router = Router();
 
@@ -1660,7 +1661,7 @@ router.post('/scan-url', async (req: Request, res: Response) => {
       tier: String(tier),
     });
     if (!creditGate.allowed) {
-      await cancelMcpQuotaSlot(reservationId).catch(() => {});
+      await cancelMcpQuotaSlot(reservationId).catch(() => { });
       return res.status(402).json({ ...creditGate.payload, isError: true });
     }
 
@@ -1682,12 +1683,12 @@ router.post('/scan-url', async (req: Request, res: Response) => {
     }
 
     // Commit quota slot now that the audit row is persisted
-    commitMcpQuotaSlot(reservationId).catch(() => {});
+    commitMcpQuotaSlot(reservationId).catch(() => { });
 
     // Fire off background processing
     processQueuedAudit(auditId, userId, workspaceId, normalized.url).catch((err) => {
       console.error(`[mcp] Background scan-url ${auditId} failed:`, err?.message);
-      cancelMcpQuotaSlot(reservationId).catch(() => {});
+      cancelMcpQuotaSlot(reservationId).catch(() => { });
     });
 
     return res.json(envOk({
@@ -2195,6 +2196,7 @@ router.get('/usage', async (req: Request, res: Response) => {
 
     const tier = (userRows[0]?.tier || 'observer') as CanonicalTier;
     const limits = TIER_LIMITS[uiTierFromCanonical(tier)];
+    const aiGeneration = getScoreFixAiGenerationReadiness();
 
     return res.json(envOk({
       tier,
@@ -2203,6 +2205,7 @@ router.get('/usage', async (req: Request, res: Response) => {
       scans_limit: limits?.scansPerMonth ?? 0,
       scans_remaining: Math.max(0, (limits?.scansPerMonth ?? 0) - used),
       has_api_access: limits?.hasApiAccess ?? false,
+      ai_generation: aiGeneration,
     }));
   } catch (err: any) {
     return res.status(500).json(envFail(err.message));

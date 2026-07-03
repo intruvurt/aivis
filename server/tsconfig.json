@@ -7,7 +7,9 @@
     "types": ["node"],
     "paths": {
       "@aivis/shared-types": ["../shared/types/index.ts"],
-      "@aivis/shared-types/*": ["../shared/types/*"]
+      "@aivis/shared-types/*": ["../shared/types/*"],
+      "@shared/types": ["../shared/types/index.ts"],
+      "@shared/types/*": ["../shared/types/*"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.d.ts"],

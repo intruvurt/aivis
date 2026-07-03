@@ -26,7 +26,9 @@
 
       // ✅ Clean shared module aliases
       "@aivis/shared-types": ["../shared/types/index.ts"],
-      "@aivis/shared-types/*": ["../shared/types/*"]
+      "@aivis/shared-types/*": ["../shared/types/*"],
+      "@shared/types": ["../shared/types/index.ts"],
+      "@shared/types/*": ["../shared/types/*"]
 
       // Add more later when needed:
       // "@aivis/billing": ["../shared/billing/index.ts"],

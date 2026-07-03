@@ -153,6 +153,30 @@ type DetectedAction = {
   description: string;
 };
 
+type ScoreFixLaunchIntent = {
+  source: 'chat';
+  openWizard: true;
+  targetAuditId?: string | null;
+};
+
+function detectScoreFixLaunchIntent(message: string): ScoreFixLaunchIntent | null {
+  const m = message.trim().toLowerCase();
+  if (!m) return null;
+
+  const wantsScoreFix =
+    /\b(score\s*fix|autofix|auto\s*score\s*fix|open\s+score\s*fix|run\s+score\s*fix|launch\s+score\s*fix)\b/i.test(
+      message,
+    ) ||
+    (/\bfix\b/i.test(message) && /\b(wizard|pull\s*request|pr|repo|github)\b/i.test(message));
+
+  if (!wantsScoreFix) return null;
+
+  return {
+    source: 'chat',
+    openWizard: true,
+  };
+}
+
 /** Ticket-specific intents handled inline (not via task queue). */
 type TicketIntent =
   | { kind: 'create'; subject: string }
@@ -1130,6 +1154,23 @@ export async function handleAssistantMessage(req: Request, res: Response) {
         code: 'ASSISTANT_LIMIT_REACHED',
         used: usage.used,
         limit: usage.limit,
+      });
+    }
+
+    // ── UI dispatcher intent: launch Score Fix wizard directly from BIX ──
+    const scoreFixIntent = detectScoreFixLaunchIntent(message);
+    if (scoreFixIntent) {
+      const targetUrl = '/app/score-fix?wizard=1&source=bix';
+      return res.json({
+        success: true,
+        reply: `Launching Score Fix wizard now. Connect your repo, review patch diffs, and approve PR creation in one flow.`,
+        action: {
+          type: 'open_scorefix_wizard',
+          target_url: targetUrl,
+          open_wizard: true,
+          ...(auditId ? { audit_id: auditId } : {}),
+        },
+        usage: { used: usage.used, limit: usage.limit },
       });
     }
 

@@ -39,6 +39,18 @@ export interface AssistantApiResponse {
   };
 }
 
+export interface AssistantActionPayload {
+  type: string;
+  task_id?: string;
+  task_type?: string;
+  description?: string;
+  required_tier?: string;
+  feature?: string;
+  target_url?: string;
+  open_wizard?: boolean;
+  audit_id?: string;
+}
+
 function normalizeAssistantReply(input: string): string {
   let text = (input || '').trim();
 
@@ -84,6 +96,7 @@ export function useGuideBotChat(currentPath: string, currentAuditId?: string | n
   const [error, setError] = useState<string | null>(null);
   const [usageInfo, setUsageInfo] = useState<UsageInfo | null>(null);
   const [isFallbackMode, setIsFallbackMode] = useState(false);
+  const [lastAction, setLastAction] = useState<AssistantActionPayload | null>(null);
 
   const sendMessage = useCallback(
     async (text: string): Promise<boolean> => {
@@ -103,6 +116,7 @@ export function useGuideBotChat(currentPath: string, currentAuditId?: string | n
       setMessages((prev) => [...prev, userMsg]);
       setIsLoading(true);
       setError(null);
+      setLastAction(null);
 
       try {
         const endpoints = [`${API_URL}/api/assistant`, `${API_URL}/assistant`];
@@ -178,6 +192,7 @@ export function useGuideBotChat(currentPath: string, currentAuditId?: string | n
         }
 
         setIsFallbackMode(!!data.fallback_mode);
+        setLastAction((data?.action as AssistantActionPayload) || null);
 
         const assistantMsg: ChatMessage = {
           id: `assistant-${new Date().getTime()}`,
@@ -208,8 +223,19 @@ export function useGuideBotChat(currentPath: string, currentAuditId?: string | n
     setError(null);
     setUsageInfo(null);
     setIsFallbackMode(false);
+    setLastAction(null);
   }, []);
 
-  return { messages, isLoading, error, usageInfo, isFallbackMode, sendMessage, clearChat, token };
+  return {
+    messages,
+    isLoading,
+    error,
+    usageInfo,
+    isFallbackMode,
+    sendMessage,
+    clearChat,
+    token,
+    lastAction,
+  };
 }
 

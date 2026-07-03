@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   CheckCircle2,
@@ -276,6 +276,8 @@ type ScoreFixStatus = {
 };
 
 export default function ScoreFixPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const token = useAuthStore((s) => s.token);
   const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -292,6 +294,7 @@ export default function ScoreFixPage() {
   const [liveVisibilityScore, setLiveVisibilityScore] = useState(0);
   const [scoreFixStatus, setScoreFixStatus] = useState<ScoreFixStatus | null>(null);
   const [onboardingStep, setLocalOnboardingStep] = useState(() => getOnboardingStep());
+  const [wizardModalOpen, setWizardModalOpen] = useState(false);
 
   usePageMeta({
     title: PAGE_TITLE,
@@ -299,6 +302,18 @@ export default function ScoreFixPage() {
     path: '/score-fix',
     structuredData: scoreFixJsonLd,
   });
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const source = (params.get('source') || '').toLowerCase();
+    const shouldOpenWizard =
+      params.get('wizard') === '1' ||
+      source === 'bix' ||
+      params.has('report') ||
+      params.has('alert') ||
+      params.has('audit');
+    setWizardModalOpen(shouldOpenWizard);
+  }, [location.search]);
 
   useEffect(() => {
     void emitGrowthBrainEvent({
@@ -445,6 +460,34 @@ export default function ScoreFixPage() {
     setLocalOnboardingStep('done');
   };
 
+  const closeWizardModal = () => {
+    setWizardModalOpen(false);
+    const params = new URLSearchParams(location.search);
+    params.delete('wizard');
+    const nextSearch = params.toString();
+    navigate(
+      {
+        pathname: location.pathname,
+        search: nextSearch ? `?${nextSearch}` : '',
+      },
+      { replace: true }
+    );
+  };
+
+  const openWizardModal = () => {
+    setWizardModalOpen(true);
+    const params = new URLSearchParams(location.search);
+    params.set('wizard', '1');
+    const nextSearch = params.toString();
+    navigate(
+      {
+        pathname: location.pathname,
+        search: nextSearch ? `?${nextSearch}` : '',
+      },
+      { replace: true }
+    );
+  };
+
   return (
     <>
       <script
@@ -495,29 +538,46 @@ export default function ScoreFixPage() {
         <section className="rounded-[24px] border border-white/10 bg-white/5 p-4 shadow-2xl sm:p-6">
           {canExecuteFixes ? (
             liveTargetUrl ? (
-              <ScoreFixWizard
-                token={token || ''}
-                auditSnapshot={{
-                  audit_id: liveAuditId,
-                  target_url: liveTargetUrl,
-                  visibility_score: liveVisibilityScore,
-                  recommendations: liveRecommendations
-                    .filter((r): r is typeof r & { title: string } => typeof r.title === 'string')
-                    .map((r) => ({
-                      title: r.title,
-                      description: r.description ?? '',
-                      priority: r.priority ?? 'medium',
-                      category: r.category,
-                      implementation: r.implementation,
-                      evidence_ids: r.evidence_ids,
-                    })),
-                  evidence_ledger: liveEvidenceById,
-                }}
-                packCreditsBalance={packCreditsBalance}
-                creditCost={10}
-                screenshotCaptureEligible={scoreFixStatus?.screenshot_capture_eligible !== false}
-                defaultScreenshotMode={scoreFixStatus?.screenshot_mode_default || 'auto'}
-              />
+              <>
+                <div className="mb-4 flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+                  <p className="text-xs text-white/70">
+                    Open the Score Fix wizard to connect GitHub, generate fixes, and ship PRs.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={openWizardModal}
+                    className="rounded-lg border border-cyan-400/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/20"
+                  >
+                    Open Wizard
+                  </button>
+                </div>
+
+                {!wizardModalOpen && (
+                  <ScoreFixWizard
+                    token={token || ''}
+                    auditSnapshot={{
+                      audit_id: liveAuditId,
+                      target_url: liveTargetUrl,
+                      visibility_score: liveVisibilityScore,
+                      recommendations: liveRecommendations
+                        .filter((r): r is typeof r & { title: string } => typeof r.title === 'string')
+                        .map((r) => ({
+                          title: r.title,
+                          description: r.description ?? '',
+                          priority: r.priority ?? 'medium',
+                          category: r.category,
+                          implementation: r.implementation,
+                          evidence_ids: r.evidence_ids,
+                        })),
+                      evidence_ledger: liveEvidenceById,
+                    }}
+                    packCreditsBalance={packCreditsBalance}
+                    creditCost={10}
+                    screenshotCaptureEligible={scoreFixStatus?.screenshot_capture_eligible !== false}
+                    defaultScreenshotMode={scoreFixStatus?.screenshot_mode_default || 'auto'}
+                  />
+                )}
+              </>
             ) : liveEvidenceState === 'loading' ? (
               <div className="flex items-center justify-center gap-2 py-20 text-white/40">
                 <span>Loading your latest audit…</span>
@@ -1129,6 +1189,43 @@ export default function ScoreFixPage() {
           Last updated: March 2026 · Evidence-validated fixes for agency white-label delivery.
         </footer>
       </div>
+
+      {canExecuteFixes && liveTargetUrl && wizardModalOpen && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6">
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            onClick={closeWizardModal}
+            aria-label="Close Score Fix wizard modal"
+          />
+          <div className="relative z-[71] w-full max-w-5xl max-h-[92vh] overflow-y-auto">
+            <ScoreFixWizard
+              token={token || ''}
+              onClose={closeWizardModal}
+              auditSnapshot={{
+                audit_id: liveAuditId,
+                target_url: liveTargetUrl,
+                visibility_score: liveVisibilityScore,
+                recommendations: liveRecommendations
+                  .filter((r): r is typeof r & { title: string } => typeof r.title === 'string')
+                  .map((r) => ({
+                    title: r.title,
+                    description: r.description ?? '',
+                    priority: r.priority ?? 'medium',
+                    category: r.category,
+                    implementation: r.implementation,
+                    evidence_ids: r.evidence_ids,
+                  })),
+                evidence_ledger: liveEvidenceById,
+              }}
+              packCreditsBalance={packCreditsBalance}
+              creditCost={10}
+              screenshotCaptureEligible={scoreFixStatus?.screenshot_capture_eligible !== false}
+              defaultScreenshotMode={scoreFixStatus?.screenshot_mode_default || 'auto'}
+            />
+          </div>
+        </div>
+      )}
     </>
   );
 }

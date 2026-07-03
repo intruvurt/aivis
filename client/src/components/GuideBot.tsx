@@ -23,7 +23,7 @@ declare global {
   }
 }
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useMotionValue } from 'framer-motion';
 import {
   MessageCircle,
@@ -65,6 +65,7 @@ import type { SupportTicketCategory, SupportTicketPriority } from '@aivis/shared
  * GuideBot Component
  * ──────────────────────────────────────────────────────────────────────────── */
 export default function GuideBot() {
+  const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const currentAuditId = React.useMemo(() => {
     const params = new URLSearchParams(search);
@@ -127,8 +128,17 @@ export default function GuideBot() {
   const [tkDescription, setTkDescription] = useState('');
   const [tkSuccess, setTkSuccess] = useState<string | null>(null);
 
-  const { messages, isLoading, error, usageInfo, isFallbackMode, sendMessage, clearChat, token } =
-    useGuideBotChat(pathname, currentAuditId);
+  const {
+    messages,
+    isLoading,
+    error,
+    usageInfo,
+    isFallbackMode,
+    sendMessage,
+    clearChat,
+    token,
+    lastAction,
+  } = useGuideBotChat(pathname, currentAuditId);
   const {
     createTicket,
     isLoading: tkLoading,
@@ -138,6 +148,7 @@ export default function GuideBot() {
   const { tasks, isLoading: tasksLoading, cancelTask } = useAgentTasks(isOpen && showTasks);
 
   const [suggestions, setSuggestions] = useState<string[]>(() => getSuggestions(pathname));
+  const [bixNotice, setBixNotice] = useState<string | null>(null);
   const relatedPages = RELATED_PAGES[pathname] || [];
   const greeting = getGreeting(pathname);
 
@@ -260,6 +271,65 @@ export default function GuideBot() {
   // Clear unread badge when opened
   useEffect(() => {
     if (isOpen) setHasUnread(false);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!lastAction?.type) return;
+
+    if (lastAction.type === 'open_scorefix_wizard') {
+      const targetUrl =
+        typeof lastAction.target_url === 'string' && lastAction.target_url
+          ? lastAction.target_url
+          : '/app/score-fix?wizard=1&source=bix';
+      navigate(targetUrl);
+      setBixNotice('Score Fix wizard launched. Connect your repository and approve the PR flow.');
+      setHasUnread(false);
+      return;
+    }
+
+    if (lastAction.type === 'task_created') {
+      setShowTasks(true);
+      setShowTicketForm(false);
+      setBixNotice(
+        lastAction.description || 'Task queued. I opened your task list so you can track it.'
+      );
+      return;
+    }
+
+    if (lastAction.type === 'tier_blocked') {
+      setBixNotice(
+        `This action needs ${lastAction.required_tier || 'a higher tier'}. I can route you to the upgrade path.`
+      );
+      if (typeof lastAction.target_url === 'string' && lastAction.target_url) {
+        navigate(lastAction.target_url);
+      }
+      return;
+    }
+
+    if (lastAction.type === 'ticket_created') {
+      setBixNotice(lastAction.description || 'Support ticket created successfully.');
+    }
+  }, [lastAction, navigate]);
+
+  useEffect(() => {
+    const onScoreFixNotice = (event: Event) => {
+      const detail = (event as CustomEvent<{ message?: string; prUrl?: string }>).detail;
+      const message = detail?.message?.trim();
+      if (!message) return;
+
+      if (isOpen) {
+        setBixNotice(message);
+        return;
+      }
+
+      setHasUnread(true);
+      setProactiveHint(message);
+    };
+
+    window.addEventListener('aivis:scorefix:notify', onScoreFixNotice as EventListener);
+    return () => {
+      window.removeEventListener('aivis:scorefix:notify', onScoreFixNotice as EventListener);
+    };
   }, [isOpen]);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -684,6 +754,19 @@ export default function GuideBot() {
                 aria-label="Chat messages"
                 aria-live="polite"
               >
+                {bixNotice && (
+                  <div className="rounded-lg border border-cyan-400/25 bg-cyan-500/10 px-3 py-2 text-xs text-cyan-100/90 flex items-start justify-between gap-2">
+                    <p>{bixNotice}</p>
+                    <button
+                      onClick={() => setBixNotice(null)}
+                      className="text-cyan-200/60 hover:text-cyan-100"
+                      aria-label="Dismiss BIX notice"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                )}
+
                 {/* Welcome message */}
                 <div className="flex gap-2.5">
                   <div className="w-7 h-7 social-icon-chip bg-gradient-to-br from-white/28 to-white/15 flex items-center justify-center shrink-0 mt-0.5">

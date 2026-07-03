@@ -99,6 +99,17 @@ interface Job {
 }
 
 type WizardStep = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+function emitBixScoreFixNotice(message: string, extra?: { prUrl?: string | null }) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent('aivis:scorefix:notify', {
+      detail: {
+        message,
+        ...(extra?.prUrl ? { prUrl: extra.prUrl } : {}),
+      },
+    })
+  );
+}
 
 interface WizardProps {
   token: string;
@@ -530,7 +541,11 @@ function Step3Connect({
 }) {
   const [importMethod, setImportMethod] = useState<ImportMethod>('github_app');
   // GitHub App state
-  const [appStatus, setAppStatus] = useState<{ installed: boolean; account?: string; installUrl?: string } | null>(null);
+  const [appStatus, setAppStatus] = useState<{
+    installed: boolean;
+    account?: string;
+    installUrl?: string;
+  } | null>(null);
   const [loadingAppStatus, setLoadingAppStatus] = useState(true);
   const [repos, setRepos] = useState<GitHubRepo[]>([]);
   const [branches, setBranches] = useState<GitHubBranch[]>([]);
@@ -557,7 +572,10 @@ function Step3Connect({
           headers: authHeaders(authToken),
           credentials: 'include',
         });
-        if (!res.ok) { setAppStatus({ installed: false }); return; }
+        if (!res.ok) {
+          setAppStatus({ installed: false });
+          return;
+        }
         const data = await res.json();
         setAppStatus({
           installed: !!data.installed,
@@ -582,7 +600,10 @@ function Step3Connect({
         credentials: 'include',
       });
       const data = await res.json();
-      if (!res.ok) { setErr(data.error || 'Failed to load repositories'); return; }
+      if (!res.ok) {
+        setErr(data.error || 'Failed to load repositories');
+        return;
+      }
       setRepos(data.repos || []);
     } catch {
       setErr('Network error loading repositories');
@@ -602,20 +623,29 @@ function Step3Connect({
       );
       const data = await res.json();
       setBranches(data.branches || []);
-    } catch { setBranches([]); }
-    finally { setLoadingBranches(false); }
+    } catch {
+      setBranches([]);
+    } finally {
+      setLoadingBranches(false);
+    }
   }
 
   async function connectGitLab() {
     const url = gitlabUrl.trim();
     const branch = gitlabBranch.trim() || 'main';
-    if (!url) { setErr('Enter a GitLab repository URL'); return; }
+    if (!url) {
+      setErr('Enter a GitLab repository URL');
+      return;
+    }
     setSavingGitlab(true);
     setErr('');
     try {
       // Extract owner/repo from URL: https://gitlab.com/owner/repo(.git)?
       const match = url.match(/gitlab\.com\/([^/]+)\/([^/.]+)/i);
-      if (!match) { setErr('Could not parse GitLab URL. Use https://gitlab.com/owner/repo'); return; }
+      if (!match) {
+        setErr('Could not parse GitLab URL. Use https://gitlab.com/owner/repo');
+        return;
+      }
       const [, owner, repo] = match;
       // Store GitLab token server-side for use in PR creation
       const res = await fetch(`${apiBase()}/api/auto-score-fix/tokens`, {
@@ -630,13 +660,22 @@ function Step3Connect({
         return;
       }
       onNext(owner, repo, branch);
-    } catch { setErr('Network error'); }
-    finally { setSavingGitlab(false); }
+    } catch {
+      setErr('Network error');
+    } finally {
+      setSavingGitlab(false);
+    }
   }
 
   async function handleZipUpload() {
-    if (!zipFile) { setErr('Select a ZIP file first'); return; }
-    if (zipFile.size > 50 * 1024 * 1024) { setErr('ZIP file must be under 50 MB'); return; }
+    if (!zipFile) {
+      setErr('Select a ZIP file first');
+      return;
+    }
+    if (zipFile.size > 50 * 1024 * 1024) {
+      setErr('ZIP file must be under 50 MB');
+      return;
+    }
     setZipUploading(true);
     setErr('');
     try {
@@ -649,20 +688,31 @@ function Step3Connect({
         body: form,
       });
       const data = await res.json();
-      if (!res.ok) { setErr(data.error || 'Upload failed'); return; }
+      if (!res.ok) {
+        setErr(data.error || 'Upload failed');
+        return;
+      }
       // ZIP import creates a virtual owner/repo in the job context
-      onNext(data.owner || '__zip__', data.repo || zipFile.name.replace('.zip', ''), data.branch || 'main');
-    } catch { setErr('Network error uploading ZIP'); }
-    finally { setZipUploading(false); }
+      onNext(
+        data.owner || '__zip__',
+        data.repo || zipFile.name.replace('.zip', ''),
+        data.branch || 'main'
+      );
+    } catch {
+      setErr('Network error uploading ZIP');
+    } finally {
+      setZipUploading(false);
+    }
   }
 
   const methodTab = (method: ImportMethod, label: string, icon: React.ReactNode) => (
     <button
-      onClick={() => { setImportMethod(method); setErr(''); }}
+      onClick={() => {
+        setImportMethod(method);
+        setErr('');
+      }}
       className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium transition-colors ${
-        importMethod === method
-          ? 'bg-white/10 text-white'
-          : 'text-white/50 hover:text-white/80'
+        importMethod === method ? 'bg-white/10 text-white' : 'text-white/50 hover:text-white/80'
       }`}
     >
       {icon}
@@ -704,7 +754,9 @@ function Step3Connect({
                   </div>
                   <div>
                     <p className="text-sm font-medium text-white">Fine-grained permissions</p>
-                    <p className="text-xs text-white/50 mt-0.5">Contents (read/write) · Pull requests (write) · Metadata (read)</p>
+                    <p className="text-xs text-white/50 mt-0.5">
+                      Contents (read/write) · Pull requests (write) · Metadata (read)
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
@@ -713,12 +765,17 @@ function Step3Connect({
                   </div>
                   <div>
                     <p className="text-sm font-medium text-white">Revocable anytime</p>
-                    <p className="text-xs text-white/50 mt-0.5">Remove from GitHub Settings → Installations at any time</p>
+                    <p className="text-xs text-white/50 mt-0.5">
+                      Remove from GitHub Settings → Installations at any time
+                    </p>
                   </div>
                 </div>
                 {err && <p className="text-xs text-red-400">{err}</p>}
                 <a
-                  href={appStatus?.installUrl || 'https://github.com/apps/aivis-auto-score-fix-pr/installations/new'}
+                  href={
+                    appStatus?.installUrl ||
+                    'https://github.com/apps/aivis-auto-score-fix-pr/installations/new'
+                  }
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 transition-colors"
@@ -731,11 +788,13 @@ function Step3Connect({
                   After installing, return here and refresh to continue.
                 </p>
                 <button
-                  onClick={() => { setLoadingAppStatus(true); window.location.reload(); }}
+                  onClick={() => {
+                    setLoadingAppStatus(true);
+                    window.location.reload();
+                  }}
                   className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-2 text-sm text-white/60 hover:text-white hover:border-white/20 transition-colors"
                 >
-                  <RefreshCw className="h-3.5 w-3.5" />
-                  I installed it — refresh
+                  <RefreshCw className="h-3.5 w-3.5" />I installed it — refresh
                 </button>
               </div>
             </div>
@@ -754,7 +813,9 @@ function Step3Connect({
                   <Loader2 className="h-4 w-4 animate-spin" /> Loading repositories…
                 </div>
               ) : repos.length === 0 ? (
-                <p className="text-sm text-white/50">No repositories accessible. Check your GitHub App installation settings.</p>
+                <p className="text-sm text-white/50">
+                  No repositories accessible. Check your GitHub App installation settings.
+                </p>
               ) : (
                 <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
                   {repos.map((r) => (
@@ -768,7 +829,9 @@ function Step3Connect({
                       }`}
                     >
                       <span className="font-mono text-xs">{r.full_name}</span>
-                      <span className={`text-xs ${r.private ? 'text-white/40' : 'text-emerald-400/70'}`}>
+                      <span
+                        className={`text-xs ${r.private ? 'text-white/40' : 'text-emerald-400/70'}`}
+                      >
                         {r.private ? 'private' : 'public'}
                       </span>
                     </button>
@@ -778,7 +841,9 @@ function Step3Connect({
 
               {selectedRepo && (
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-medium text-white/60 uppercase tracking-wider">Branch</label>
+                  <label className="block text-xs font-medium text-white/60 uppercase tracking-wider">
+                    Branch
+                  </label>
                   {loadingBranches ? (
                     <div className="flex items-center gap-2 text-xs text-white/40">
                       <Loader2 className="h-3 w-3 animate-spin" /> Loading branches…
@@ -790,7 +855,10 @@ function Step3Connect({
                       className="w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-sm text-white focus:border-amber-400/60 focus:outline-none"
                     >
                       {branches.map((b) => (
-                        <option key={b.name} value={b.name}>{b.name}{b.protected ? ' 🔒' : ''}</option>
+                        <option key={b.name} value={b.name}>
+                          {b.name}
+                          {b.protected ? ' 🔒' : ''}
+                        </option>
                       ))}
                     </select>
                   )}
@@ -806,7 +874,8 @@ function Step3Connect({
       {importMethod === 'gitlab' && (
         <div className="space-y-3">
           <p className="text-sm text-white/70">
-            Provide your GitLab repository URL and a personal access token with <code className="text-white/60">api</code> scope.
+            Provide your GitLab repository URL and a personal access token with{' '}
+            <code className="text-white/60">api</code> scope.
           </p>
           <input
             type="url"
@@ -850,7 +919,9 @@ function Step3Connect({
               {zipFile ? zipFile.name : 'Click to select your project.zip'}
             </span>
             {zipFile && (
-              <span className="text-xs text-white/40">{(zipFile.size / 1024 / 1024).toFixed(1)} MB</span>
+              <span className="text-xs text-white/40">
+                {(zipFile.size / 1024 / 1024).toFixed(1)} MB
+              </span>
             )}
             <input
               type="file"
@@ -862,7 +933,6 @@ function Step3Connect({
           {err && <p className="text-xs text-red-400">{err}</p>}
         </div>
       )}
-
 
       {/* Guardrail notice */}
       <div className="rounded-xl border border-white/8 bg-white/3 px-4 py-3 text-xs text-white/50 space-y-1">
@@ -915,7 +985,7 @@ function Step3Connect({
           disabled={!canProceed || zipUploading || savingGitlab}
           className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-semibold text-black hover:bg-amber-300 disabled:opacity-40 transition-colors"
         >
-          {(zipUploading || savingGitlab) ? (
+          {zipUploading || savingGitlab ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <GitBranch className="h-4 w-4" />
@@ -1647,6 +1717,15 @@ export default function ScoreFixWizard({
         setBeforeScreenshotUrl(job.before_screenshot_url ?? null);
         setAfterScreenshotUrl(job.after_screenshot_url ?? null);
         if (job.fix_plan?.score_before) setJobScoreBefore(job.fix_plan.score_before);
+        if (job.status === 'pending_approval' && job.pr_url) {
+          emitBixScoreFixNotice('Score Fix PR is ready for review and approval.', {
+            prUrl: job.pr_url,
+          });
+        }
+
+        if (job.status === 'failed' && job.error_message) {
+          emitBixScoreFixNotice(`Score Fix job failed: ${job.error_message}`);
+        }
 
         // Stop polling on terminal statuses
         if (
@@ -1700,6 +1779,10 @@ export default function ScoreFixWizard({
     setScoreAfter(newScore);
     setBeforeScreenshotUrl(screenshots?.beforeUrl ?? beforeScreenshotUrl);
     setAfterScreenshotUrl(screenshots?.afterUrl ?? afterScreenshotUrl);
+    const scoreDelta = Math.round((newScore - jobScoreBefore) * 100) / 100;
+    emitBixScoreFixNotice(
+      `Score Fix validation complete. New visibility score: ${newScore} (${scoreDelta >= 0 ? '+' : ''}${scoreDelta}).`
+    );
     setStep(7);
   }
 

@@ -5,6 +5,7 @@
     "noEmit": true,
     "rootDir": "..",
     "outDir": "dist",
+    "jsx": "react-jsx",
     "types": ["node"],
     "paths": {
       "@aivis/shared-types": ["shared/types/index.ts"],
@@ -20,7 +21,8 @@
     "src/**/*.ts",
     "src/**/*.d.ts",
     "../shared/**/*.ts",
-    "../shared/**/*.d.ts"
+    "../shared/**/*.d.ts",
+    "../services/**/*.ts"
   ],
   "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.spec.ts"]
 }

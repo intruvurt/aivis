@@ -4,6 +4,7 @@
  * when audits complete. Signal-tier only.
  */
 import { randomBytes, createHmac } from 'crypto';
+import httpFetch from '../lib/httpClient.js';
 import { getPool } from './postgresql.js';
 import { IS_PRODUCTION } from '../config/runtime.js';
 import { TIER_LIMITS, uiTierFromCanonical } from '@shared/types.js';
@@ -280,10 +281,7 @@ async function sendWithRetries(
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 10_000);
-
-      const res = await fetch(hook.url, {
+      const res = await httpFetch(hook.url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -294,10 +292,10 @@ async function sendWithRetries(
           'X-AiVIS Cite Ledger-Provider': hook.provider,
         },
         body: payloadBody,
-        signal: controller.signal,
-      });
+        timeoutMs: 10_000,
+        attempts: 1,
+      } as any);
 
-      clearTimeout(timeout);
       lastStatus = res.status;
 
       if (res.ok) {

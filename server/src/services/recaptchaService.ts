@@ -30,6 +30,8 @@ function getTurnstileSecret(): string {
   return String(process.env.TURNSTILE_SECRET_KEY || '').trim();
 }
 
+import httpFetch from '../lib/httpClient.js';
+
 function getRecaptchaSecret(): string {
   return String(process.env.RECAPT_SAFE_KEY || process.env.RECAPTCHA_SECRET_KEY || '').trim();
 }
@@ -63,11 +65,13 @@ export async function verifyRecaptchaToken(
         response: String(token).trim(),
       });
       if (remoteIp) params.set('remoteip', remoteIp);
-      const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      const response = await httpFetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: params.toString(),
-      });
+        timeoutMs: 10_000,
+        attempts: 2,
+      } as any);
       const payload: any = await response.json().catch(() => ({}));
       if (!response.ok || payload?.success !== true) {
         const errorCodes = Array.isArray(payload?.['error-codes'])
@@ -87,13 +91,15 @@ export async function verifyRecaptchaToken(
       params.set("remoteip", remoteIp);
     }
 
-    const response = await fetch("https://www.google.com/recaptcha/api/siteverify", {
+    const response = await httpFetch("https://www.google.com/recaptcha/api/siteverify", {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
       },
       body: params.toString(),
-    });
+      timeoutMs: 10_000,
+      attempts: 2,
+    } as any);
 
     const payload: any = await response.json().catch(() => ({}));
     if (!response.ok || payload?.success !== true) {

@@ -1,4 +1,6 @@
 // server/lib/llm.ts
+import httpFetch from './httpClient.js';
+
 type Role = "system" | "user" | "assistant";
 export type ChatMessage = { role: Role; content: string };
 
@@ -12,12 +14,6 @@ type ChatOpts = {
 };
 
 const DEFAULT_TIMEOUT_MS = 45_000;
-
-function withTimeout(ms: number) {
-  const controller = new AbortController();
-  const t = setTimeout(() => controller.abort(), ms);
-  return { controller, clear: () => clearTimeout(t) };
-}
 
 function baseUrlFor(provider: Provider): string {
   if (provider === "openrouter") return "https://openrouter.ai/api/v1";
@@ -55,9 +51,7 @@ function headersFor(provider: Provider): Record<string, string> {
 // Quick reachability check for auto mode (fast fail)
 async function canReach(url: string, timeoutMs = 600): Promise<boolean> {
   try {
-    const { controller, clear } = withTimeout(timeoutMs);
-    const res = await fetch(url, { method: "GET", signal: controller.signal });
-    clear();
+    const res = await httpFetch(url, { method: "GET", timeoutMs, attempts: 1 } as any);
     return res.ok || res.status === 404; // ollama may 404 root but still be up
   } catch {
     return false;
@@ -121,17 +115,14 @@ export async function chatCompletion(
   let lastError: Error | null = null;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    const { controller, clear } = withTimeout(
-      opts.timeoutMs ?? DEFAULT_TIMEOUT_MS,
-    );
-
     try {
-      const res = await fetch(`${baseURL}/chat/completions`, {
+      const res = await httpFetch(`${baseURL}/chat/completions`, {
         method: "POST",
         headers: headersFor(provider),
         body: JSON.stringify(payload),
-        signal: controller.signal,
-      }).finally(clear);
+        timeoutMs: opts.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+        attempts: 1,
+      } as any);
 
       if (!res.ok) {
         const txt = await res.text().catch(() => "");

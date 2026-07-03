@@ -1,4 +1,5 @@
 import { getPool } from './postgresql.js';
+import httpFetch from '../lib/httpClient.js';
 import { IS_PRODUCTION } from '../config/runtime.js';
 import { TIER_LIMITS, uiTierFromCanonical } from '@shared/types.js';
 import { getBranding } from './brandingService.js';
@@ -221,11 +222,13 @@ function buildFilename(url: string, branded: boolean): string {
 }
 
 async function postJson(target: string, payload: Record<string, any>) {
-  const response = await fetch(target, {
+  const response = await httpFetch(target, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-AiVIS Cite Ledger-Event': 'audit.report.ready' },
     body: JSON.stringify(payload),
-  });
+    timeoutMs: 10_000,
+    attempts: 2,
+  } as any);
   if (!response.ok) {
     throw new Error(`Delivery target returned ${response.status}`);
   }

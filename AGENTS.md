@@ -139,11 +139,11 @@ All design, docs, prompts, and APIs must preserve explicit actor boundaries:
 
 - Internal AiVIS Cite Ledger operator managing infrastructure, policy, and orchestration.
 
-2. **WORKSPACE MEMBER**
+1. **WORKSPACE MEMBER**
 
 - External customer using SaaS product features.
 
-3. **AGENT RUNTIME**
+1. **AGENT RUNTIME**
 
 - Automated workers, schedulers, and background execution loops.
 
@@ -163,11 +163,11 @@ At 1000+ audits, the system must separate these concerns:
 
 - Broad URL enumeration and topology mapping.
 
-2. **Sampling**
+1. **Sampling**
 
 - Deterministic selection of pages for expensive analysis.
 
-3. **Deep Analysis**
+1. **Deep Analysis**
 
 - Forensic AI visibility scoring and evidence generation.
 

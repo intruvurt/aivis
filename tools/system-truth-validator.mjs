@@ -5,7 +5,7 @@ import path from "node:path";
 const BASE_URL = String(
   process.env.AIVIS_BASE_URL || process.env.API_URL || "http://localhost:3001",
 ).replace(/\/$/, "");
-const TEST_URL = String(process.env.AIVIS_TEST_URL || "https://example.com");
+const TEST_URL = String(process.env.AIVIS_TEST_URL || "https://zeeniith.in");
 const REFRESH_LOOPS = Number(process.env.AIVIS_REFRESH_LOOPS || 10);
 const SHARE_SPAM_COUNT = Number(process.env.AIVIS_SHARE_SPAM_COUNT || 6);
 const ANALYZE_RUNS = Number(process.env.AIVIS_ANALYZE_RUNS || 3);
@@ -767,4 +767,3 @@ function summarize() {
 
   summarize();
 })();
-

@@ -2,9 +2,9 @@ import "dotenv/config";
 
 const report = {
   node: process.version,
-  env: process.env.NODE_ENV || "development",
+  env: process.env.NODE_ENV || "production",
   queueMode: process.env.QUEUE_MODE || "redis",
-  bixEnabled: process.env.BIX_ENABLED !== "false",
+  bixEnabled: process.env.BIX_ENABLED !== "true",
   redisConfigured: Boolean(process.env.REDIS_URL || process.env.REDIS_HOST),
   openRouterConfigured: Boolean(
     process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY,

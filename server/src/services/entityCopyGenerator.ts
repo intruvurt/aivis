@@ -18,7 +18,7 @@ import type {
   VersionedPrompt,
   PromptRegistryEntry,
   SemVer,
-} from '@shared/entityTemplates.js';
+} from '../../../shared/entityTemplates.js';
 import {
   TEMPLATE_LIBRARY,
   TEMPLATE_LIBRARY_VERSION,
@@ -26,7 +26,7 @@ import {
   VALIDATION_RULES,
   getTemplateLibrary,
   getPromptVersion,
-} from '@shared/entityTemplates.js';
+} from '../../../shared/entityTemplates.js';
 
 // ── Schema validation ─────────────────────────────────────────────────────────
 
@@ -91,13 +91,13 @@ function buildVarMap(input: EntityTemplateInput): Record<string, string> {
     const s = input as ServiceCompanyInput;
     return {
       ...base,
-      CATEGORY:        s.category,
-      AUDIENCE:        s.audience,
-      JOB_TO_BE_DONE:  s.job_to_be_done,
+      CATEGORY: s.category,
+      AUDIENCE: s.audience,
+      JOB_TO_BE_DONE: s.job_to_be_done,
       DELIVERY_METHOD: s.delivery_method,
-      PROOF_SIGNALS:   s.proof_signals.join(', '),
+      PROOF_SIGNALS: s.proof_signals.join(', '),
       BUSINESS_RESULT: s.business_result ?? s.job_to_be_done,
-      DIFFERENTIATOR:  s.differentiator ?? s.delivery_method,
+      DIFFERENTIATOR: s.differentiator ?? s.delivery_method,
     };
   }
 
@@ -106,15 +106,15 @@ function buildVarMap(input: EntityTemplateInput): Record<string, string> {
     const mechanism = mechanismString(m.matching_or_trust_mechanism);
     return {
       ...base,
-      CATEGORY:                    m.category ?? m.buyer_type,
-      BUYER_TYPE:                  m.buyer_type,
-      SELLER_OR_PROVIDER_TYPE:     m.seller_or_provider_type,
-      SHARED_OUTCOME:              m.shared_outcome,
+      CATEGORY: m.category ?? m.buyer_type,
+      BUYER_TYPE: m.buyer_type,
+      SELLER_OR_PROVIDER_TYPE: m.seller_or_provider_type,
+      SHARED_OUTCOME: m.shared_outcome,
       MATCHING_OR_TRUST_MECHANISM: mechanism,
-      USE_CASE:                    m.use_case ?? m.shared_outcome,
-      TRANSACTION_TYPE:            m.transaction_type ?? 'discover',
-      THING:   m.thing ?? (m.category ?? m.seller_or_provider_type),
-      SUPPLY:  m.supply ?? `${m.category ?? m.buyer_type} listings`,
+      USE_CASE: m.use_case ?? m.shared_outcome,
+      TRANSACTION_TYPE: m.transaction_type ?? 'discover',
+      THING: m.thing ?? (m.category ?? m.seller_or_provider_type),
+      SUPPLY: m.supply ?? `${m.category ?? m.buyer_type} listings`,
       FRICTION: m.friction ?? 'discovery friction',
     };
   }
@@ -124,14 +124,14 @@ function buildVarMap(input: EntityTemplateInput): Record<string, string> {
   const steps = p.workflow_steps ?? [];
   return {
     ...base,
-    CATEGORY:       p.category,
-    USER_TYPE:      p.user_type,
+    CATEGORY: p.category,
+    USER_TYPE: p.user_type,
     JOB_TO_BE_DONE: p.job_to_be_done,
-    CORE_FEATURE:   p.core_feature,
+    CORE_FEATURE: p.core_feature,
     WORKFLOW_STEPS: steps.join(', ') || p.core_feature,
-    MARKET:         p.market ?? p.user_type,
+    MARKET: p.market ?? p.user_type,
     INTEGRATION_LAYER: p.integration_layer ?? 'native integrations',
-    DATA_LAYER:     p.data_layer ?? 'a unified data layer',
+    DATA_LAYER: p.data_layer ?? 'a unified data layer',
   };
 }
 
@@ -289,7 +289,7 @@ function buildAllText(input: EntityTemplateInput): string {
 }
 
 function getAudienceText(input: EntityTemplateInput): string {
-  if (input.entity_type === 'service_company')  return (input as ServiceCompanyInput).audience;
-  if (input.entity_type === 'marketplace')       return (input as MarketplaceInput).buyer_type;
+  if (input.entity_type === 'service_company') return (input as ServiceCompanyInput).audience;
+  if (input.entity_type === 'marketplace') return (input as MarketplaceInput).buyer_type;
   return (input as SaasProductInput).user_type;
 }

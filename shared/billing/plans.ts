@@ -1,4 +1,4 @@
-import { PRICING, type CanonicalTier } from '../types';
+import { PRICING, type CanonicalTier } from '../types/index.js';
 
 // ─── PLANS const — use instead of string literals everywhere ─────────────────
 // Import this and write PLANS.SIGNAL, not 'signal'. Prevents typos and makes

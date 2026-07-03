@@ -66,7 +66,8 @@ interface VerifyResult {
 export default function PartnershipAgreementPage() {
   usePageMeta({
     title: 'Referral and Delivery Partnership Terms | AiVIS Cite Ledger.biz',
-    description: 'Private commercial terms for AiVIS Cite Ledger referral and delivery partnerships.',
+    description:
+      'Private commercial terms for AiVIS Cite Ledger referral and delivery partnerships.',
     path: '/partnership-terms',
     noIndex: true,
   });
@@ -654,7 +655,7 @@ export default function PartnershipAgreementPage() {
                       </div>
 
                       <div>
-                        <label className="block text-sm text-white/70 mb-2 flex items-center gap-1.5">
+                        <label className="flex text-sm text-white/70 mb-2 items-center gap-1.5">
                           <KeyRound size={14} /> Verification code
                         </label>
                         <input
@@ -929,4 +930,3 @@ function MetaBox({ label, value, mono }: { label: string; value: string; mono?: 
     </div>
   );
 }
-

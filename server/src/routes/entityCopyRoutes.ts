@@ -22,8 +22,8 @@ import {
   GLOBAL_RULES,
   VALIDATION_RULES,
   COMMON_FIELDS,
-} from '@shared/entityTemplates.js';
-import type { EntityTemplateInput, EntityType } from '@shared/entityTemplates.js';
+} from '../../../shared/entityTemplates.js';
+import type { EntityTemplateInput, EntityType } from '../../../shared/entityTemplates.js';
 
 const router = Router();
 
@@ -122,11 +122,11 @@ router.post('/validate', authRequired, (req: Request, res: Response) => {
   const anti_patterns = detectAntiPatterns(text);
 
   const signals_present = {
-    has_category:  /\bis a\b|\bis an\b|\bprovider\b|\bplatform\b|\bsoftware\b|\bservice\b/i.test(text),
-    has_audience:  /\bfor\b/i.test(text),
-    has_outcome:   /\bhelps?\b|\bachieve\b|\bimprove\b|\bstreamlines?\b/i.test(text),
-    has_method:    /\bthrough\b|\bby\b|\bvia\b|\busing\b|\bautomating\b/i.test(text),
-    has_proof:     /\bsignaled by\b|\bwith proof\b|\bverified\b|\breviews?\b|\bcertif|\bspecializ|\bcomplian/i.test(text),
+    has_category: /\bis a\b|\bis an\b|\bprovider\b|\bplatform\b|\bsoftware\b|\bservice\b/i.test(text),
+    has_audience: /\bfor\b/i.test(text),
+    has_outcome: /\bhelps?\b|\bachieve\b|\bimprove\b|\bstreamlines?\b/i.test(text),
+    has_method: /\bthrough\b|\bby\b|\bvia\b|\busing\b|\bautomating\b/i.test(text),
+    has_proof: /\bsignaled by\b|\bwith proof\b|\bverified\b|\breviews?\b|\bcertif|\bspecializ|\bcomplian/i.test(text),
   };
 
   const signals_hit = Object.values(signals_present).filter(Boolean).length;
@@ -134,11 +134,11 @@ router.post('/validate', authRequired, (req: Request, res: Response) => {
 
   const recommendations: string[] = [];
   if (!signals_present.has_category) recommendations.push('Add category framing: "is a [category]"');
-  if (!signals_present.has_audience)  recommendations.push('Add audience framing: "for [who]"');
-  if (!signals_present.has_outcome)   recommendations.push('Add outcome language: "helps [job-to-be-done]"');
-  if (!signals_present.has_method)    recommendations.push('Add delivery method: "through/by/via [how]"');
-  if (!signals_present.has_proof)     recommendations.push('Add a proof signal: certifications, reviews, scale, or compliance');
-  if (anti_patterns.length)           recommendations.push(`Remove vague phrases: ${anti_patterns.join(', ')}`);
+  if (!signals_present.has_audience) recommendations.push('Add audience framing: "for [who]"');
+  if (!signals_present.has_outcome) recommendations.push('Add outcome language: "helps [job-to-be-done]"');
+  if (!signals_present.has_method) recommendations.push('Add delivery method: "through/by/via [how]"');
+  if (!signals_present.has_proof) recommendations.push('Add a proof signal: certifications, reviews, scale, or compliance');
+  if (anti_patterns.length) recommendations.push(`Remove vague phrases: ${anti_patterns.join(', ')}`);
 
   return res.json({
     retrievability_score: score,

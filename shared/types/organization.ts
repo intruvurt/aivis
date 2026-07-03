@@ -2,7 +2,7 @@
  * Organization/team types
  */
 
-import type { CanonicalTier } from '../types';
+import type { CanonicalTier } from './index.js';
 
 export interface Organization {
   id: string;

@@ -1,7 +1,11 @@
 import type { RequestInit, Response } from 'node-fetch';
 import fetch from 'node-fetch';
 
-export type HttpClientOptions = RequestInit & {
+export type HttpClientBody = NonNullable<RequestInit['body']>;
+
+export type HttpClientOptions = Omit<RequestInit, 'body' | 'headers'> & {
+    headers?: Record<string, string>;
+    body?: HttpClientBody;
     timeoutMs?: number;
     attempts?: number;
     initialDelayMs?: number;
@@ -28,7 +32,12 @@ export async function httpFetch(url: string, opts: HttpClientOptions = {}): Prom
         const ac = new AbortController();
         const timer = setTimeout(() => ac.abort(), timeoutMs);
         try {
-            const merged = { ...(opts || {}), signal: ac.signal } as RequestInit;
+            const { timeoutMs: _timeoutMs, attempts: _attempts, initialDelayMs: _initialDelayMs, maxDelayMs: _maxDelayMs, jitterFactor: _jitterFactor, body, ...rest } = opts;
+            const merged = {
+                ...rest,
+                body: body ?? undefined,
+                signal: ac.signal,
+            } as RequestInit;
             const res = await fetch(url, merged as any);
             clearTimeout(timer);
             return res;

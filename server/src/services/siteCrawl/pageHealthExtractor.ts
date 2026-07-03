@@ -1,5 +1,5 @@
 import { isSafeExternalUrl } from "../../middleware/securityMiddleware.js";
-import type { PageHealthSnapshot } from '@aivis/shared-types';
+import type { PageHealthSnapshot } from './types.js';
 
 const CRAWLER_UA = "AiVIS Cite Ledger-SiteCrawler/1.0 (+https://aivis.biz/bot)";
 const FETCH_TIMEOUT_MS = 12_000;

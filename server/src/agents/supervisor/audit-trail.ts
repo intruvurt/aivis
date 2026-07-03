@@ -11,7 +11,7 @@
 
 import { createHash, randomUUID } from 'crypto';
 import { getPool } from '../../services/postgresql.js';
-import type { AuditEntry, AuditEventType } from '@aivis/shared-types';
+import type { AuditEntry, AuditEventType } from './types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Bootstrap, called once at server startup (idempotent)

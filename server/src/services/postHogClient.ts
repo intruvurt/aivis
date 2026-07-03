@@ -19,7 +19,7 @@ import type {
     AnalyticsClient,
 } from '../types/analyticsTypes.js';
 import { AnalyticsErrorCode } from '../types/analyticsTypes.js';
-import httpFetch from '../lib/httpClient.js';
+import httpFetch, { type HttpClientOptions } from '../lib/httpClient.js';
 
 class PostHogAnalyticsError extends Error implements AnalyticsError {
     public code: AnalyticsErrorCode;
@@ -265,16 +265,25 @@ export class FeatureFlagService implements FeatureFlagClient {
 
     private async makeRequest<T>(
         url: string,
-        options: RequestInit = {}
+        options: HttpClientOptions = {}
     ): Promise<T> {
         try {
+            const { headers: rawHeaders, body, ...rest } = options;
+
+            const headers: Record<string, string> = {
+                ...(rawHeaders ?? {}),
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${this.token}`,
+            };
+
+            const requestOptions: HttpClientOptions = {
+                ...rest,
+                headers,
+                body: body ?? undefined,
+            };
+
             const response = await httpFetch(url, {
-                ...options,
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${this.token}`,
-                    ...(options.headers || {}),
-                },
+                ...requestOptions,
                 timeoutMs: 12000,
                 attempts: 3,
             });
@@ -495,16 +504,25 @@ export class AnalyticsService implements AnalyticsClient {
 
     private async makeRequest<T>(
         url: string,
-        options: RequestInit = {}
+        options: HttpClientOptions = {}
     ): Promise<T> {
         try {
+            const { headers: rawHeaders, body, ...rest } = options;
+
+            const headers: Record<string, string> = {
+                ...(rawHeaders ?? {}),
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${this.token}`,
+            };
+
+            const requestOptions: HttpClientOptions = {
+                ...rest,
+                headers,
+                body: body ?? undefined,
+            };
+
             const response = await httpFetch(url, {
-                ...options,
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${this.token}`,
-                    ...(options.headers || {}),
-                },
+                ...requestOptions,
                 timeoutMs: 12000,
                 attempts: 3,
             });

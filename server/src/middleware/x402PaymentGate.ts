@@ -8,6 +8,7 @@
  */
 
 import { Request, Response, NextFunction } from "express";
+import httpFetch from "../lib/httpClient.js";
 
 export interface X402PaymentConfig {
   enabled: boolean;

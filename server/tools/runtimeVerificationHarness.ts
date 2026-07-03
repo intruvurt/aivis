@@ -9,7 +9,7 @@ import { enqueueAuditJob, getAuditJob } from '../src/infra/queues/auditQueue.js'
 import { startAuditWorkerLoop } from '../src/workers/auditWorker.js';
 import { normalizeTrackedUrl } from '../src/utils/normalizeUrl.js';
 import { runScan } from '../src/services/scanOrchestrator.js';
-import type { ScanEvent } from '../../shared/types.js';
+import type { ScanEvent } from '@shared/types.js';
 
 const REQUIRED_ENV_VARS_FULL = [
   'DATABASE_URL',

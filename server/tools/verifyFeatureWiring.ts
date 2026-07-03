@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { TIER_LIMITS } from '../../shared/types.js';
+import { TIER_LIMITS } from '@shared/types.js';
 
 type CheckResult = { name: string; ok: boolean; details?: string };
 

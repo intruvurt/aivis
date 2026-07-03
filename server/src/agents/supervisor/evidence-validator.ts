@@ -19,7 +19,7 @@ import type {
   EvidenceValidationResult,
   CrawledData,
   ClaimType,
-} from '@aivis/shared-types';
+} from './types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Claim Extractor, pull falsifiable claims from raw LLM text

@@ -16,7 +16,7 @@
 
 import { randomUUID } from 'crypto';
 import { getPool } from '../../services/postgresql.js';
-import type { UserWorkflowEvent, WorkflowStage } from '@aivis/shared-types';
+import type { UserWorkflowEvent, WorkflowStage } from './types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Bootstrap

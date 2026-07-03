@@ -104,7 +104,7 @@ const SOURCE_SEARCH_IDENTIFIER: Record<string, string> = {
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const FETCH_TIMEOUT = 12_000;
 
-async function fetchWithTimeout(url: string, timeoutMs = FETCH_TIMEOUT): Promise<Response | null> {
+async function fetchWithTimeout(url: string, timeoutMs = FETCH_TIMEOUT): Promise<Awaited<ReturnType<typeof httpFetch>> | null> {
   try {
     const res = await httpFetch(url, {
       headers: {

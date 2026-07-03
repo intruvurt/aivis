@@ -26,7 +26,7 @@ import type {
   HallucinationKind,
   SeverityLevel,
   CrawledData,
-} from '@aivis/shared-types';
+} from './types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Bootstrap

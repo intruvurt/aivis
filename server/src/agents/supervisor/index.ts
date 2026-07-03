@@ -51,8 +51,8 @@ import type {
   SupervisorConfig,
   ScoreSnapshot,
   ConsistencyReport,
-} from '@aivis/shared-types';
-import { DEFAULT_SUPERVISOR_CONFIG } from '@aivis/shared-types';
+} from './types.js';
+import { DEFAULT_SUPERVISOR_CONFIG } from './types.js';
 
 export { DEFAULT_SUPERVISOR_CONFIG };
 export type { InterceptionContext, SupervisorResult, SupervisorConfig, ScoreSnapshot };

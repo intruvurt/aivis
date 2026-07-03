@@ -396,7 +396,7 @@ export function buildAuditConfidence(
   const competitorSurfaceRate = validEvidence.length === 0
     ? 0
     : validEvidence.reduce((sum, row) => {
-      const totalSignals = (row.citation_strength ?? 0) > 0 ? 1 : 0;
+      const totalSignals = row.citation_strength_score > 0 ? 1 : 0;
       return sum + (totalSignals === 0 ? 0 : ((row.authority_match ?? 0) > 0 ? 0 : 0));
     }, 0) / validEvidence.length;
   const competitorBaseline = {

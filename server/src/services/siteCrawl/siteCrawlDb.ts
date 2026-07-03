@@ -12,7 +12,7 @@ import type {
   SiteHealthIssue,
   SiteHealthIssueType,
   SiteHealthReport,
-} from '@shared/types.js';
+} from './types.js';
 
 export const SITE_CRAWL_MIGRATIONS = `
 CREATE TABLE IF NOT EXISTS site_crawl_jobs (

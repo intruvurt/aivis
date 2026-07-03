@@ -10,7 +10,7 @@ import {
   requeueStalledPages,
   updateCrawlJobStatus,
 } from "./siteCrawlDb.js";
-import { WORKER_CONFIG, type PageCrawlJob, type SiteCrawlJob } from "@aivis/shared-types";
+import { WORKER_CONFIG, type PageCrawlJob, type SiteCrawlJob } from "./types.js";
 
 export type AuditRunner = (
   url: string,

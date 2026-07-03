@@ -6,13 +6,13 @@
     "outDir": "dist",
     "types": ["node"],
     "paths": {
-      "@aivis/shared-types": ["../shared/types/index.ts"],
-      "@aivis/shared-types/*": ["../shared/types/*"],
-      "@shared/types": ["../shared/types/index.ts"],
-      "@shared/types/*": ["../shared/types/*"],
-      "@shared/types.js": ["../shared/types/index.ts"],
-      "@shared/types/*.js": ["../shared/types/*.ts"],
-      "@shared/*.js": ["../shared/*.ts"]
+      "@aivis/shared-types": ["shared/types/index.ts"],
+      "@aivis/shared-types/*": ["shared/types/*"],
+      "@shared/types": ["shared/types/index.ts"],
+      "@shared/types/*": ["shared/types/*"],
+      "@shared/types.js": ["shared/types/index.ts"],
+      "@shared/types/*.js": ["shared/types/*.ts"],
+      "@shared/*.js": ["shared/*.ts"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.d.ts"],

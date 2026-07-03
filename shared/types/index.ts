@@ -58,6 +58,7 @@ export * from "../domain";
 export * from "../entitlements";
 export * from "../entityTemplates";
 export * from "../extension";
+export * from "../billing/plans";
 export * from "../queryTrustTypes";
 export type { Evidence } from "./evidence";
 export type { AuditFinding } from "./audit";
@@ -4864,7 +4865,7 @@ export type CitationLevel = typeof CITATION_LEVELS[number];
 export interface CitationStrength {
   domain: string;
   strength: CitationLevel;
-  notes: string;
+  notes?: string;
 }
 export interface DomainEntityConsistency {
   /** Distinct brand/entity names seen across pages (lower = more consistent). */

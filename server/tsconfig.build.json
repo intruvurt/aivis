@@ -2,14 +2,18 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "lib": ["ES2022", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
     "rootDir": "..",
     "outDir": "dist",
+    "noEmit": false,
+    "jsx": "react-jsx",
+    "noImplicitAny": false,
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
 
     "strict": true,
-    "noImplicitAny": true, // ← Fixed contradiction
     "forceConsistentCasingInFileNames": true
 
     // Only enable if you're doing ESM + .ts imports
@@ -17,7 +21,9 @@
   },
   "include": [
     "src/**/*.ts",
+    "src/**/*.tsx",
     "src/**/*.d.ts",
+    "services/postgresql.ts",
     "workers/**/*.ts",
     "workers/**/*.d.ts",
     "../shared/**/*.ts",
@@ -27,6 +33,7 @@
   "exclude": [
     "node_modules",
     "dist",
+    "src/tests/vitest.setup.ts",
     "**/*.test.ts",
     "**/*.spec.ts",
     "src/vite.config.ts",

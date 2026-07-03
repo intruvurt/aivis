@@ -98,8 +98,6 @@ export async function searchKnowledgeGraph(
       console.warn('[GoogleKG] Lookup failed:', (err as Error).message);
     }
     return { entities: [], query, raw_count: 0 };
-  } finally {
-    clearTimeout(timeout);
   }
 }
 

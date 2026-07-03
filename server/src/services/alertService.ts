@@ -9,6 +9,7 @@
  */
 
 import { getPool } from './postgresql.js';
+import httpFetch from '../lib/httpClient.js';
 import { EMAIL_BRAND, escapeEmailHtml, renderBrandedEmailFrame } from './emailBranding.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -158,10 +159,12 @@ async function dispatchEmail(toEmail: string, payload: AlertPayload): Promise<vo
   });
   const text = `${payload.title}\n\n${payload.body}`;
 
-  const res = await fetch('https://api.resend.com/emails', {
+  const res = await httpFetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ from: FROM_EMAIL, to: toEmail, subject: payload.title, html, text }),
+    timeoutMs: 10000,
+    attempts: 2,
   });
 
   if (!res.ok) {
@@ -179,11 +182,12 @@ async function dispatchWebhook(url: string, payload: AlertPayload): Promise<void
     timestamp: new Date().toISOString(),
   });
 
-  const res = await fetch(url, {
+  const res = await httpFetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'User-Agent': 'AiVIS Cite Ledger-AlertService/1.0' },
     body,
-    signal: AbortSignal.timeout(8000),
+    timeoutMs: 10000,
+    attempts: 2,
   });
 
   if (!res.ok) {
@@ -206,7 +210,7 @@ async function dispatchSlack(webhookUrl: string, payload: AlertPayload): Promise
   };
   const emoji = emojiMap[payload.type] ?? '📊';
 
-  const res = await fetch(webhookUrl, {
+  const res = await httpFetch(webhookUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -218,7 +222,8 @@ async function dispatchSlack(webhookUrl: string, payload: AlertPayload): Promise
         },
       ],
     }),
-    signal: AbortSignal.timeout(8000),
+    timeoutMs: 10000,
+    attempts: 2,
   });
   if (!res.ok) {
     throw new Error(`Slack webhook returned ${res.status}`);
@@ -239,7 +244,7 @@ async function dispatchDiscord(webhookUrl: string, payload: AlertPayload): Promi
     ai_misunderstanding: 0x7c3aed, // violet
   };
 
-  const res = await fetch(webhookUrl, {
+  const res = await httpFetch(webhookUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -253,7 +258,8 @@ async function dispatchDiscord(webhookUrl: string, payload: AlertPayload): Promi
         },
       ],
     }),
-    signal: AbortSignal.timeout(8000),
+    timeoutMs: 10000,
+    attempts: 2,
   });
 
   if (!res.ok) {

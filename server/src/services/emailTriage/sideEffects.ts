@@ -18,6 +18,7 @@
  */
 
 import { randomUUID } from 'crypto';
+import httpFetch from '../../lib/httpClient.js';
 import { getPool } from '../postgresql.js';
 import type { TriageDecision, TriageEmail } from './classifier.js';
 
@@ -45,19 +46,14 @@ function isValidSlackWebhook(url: string): boolean {
 async function postSlack(text: string): Promise<boolean> {
   if (!isValidSlackWebhook(OPS_SLACK_WEBHOOK_URL)) return false;
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5_000);
-    try {
-      const res = await fetch(OPS_SLACK_WEBHOOK_URL, {
+      const res = await httpFetch(OPS_SLACK_WEBHOOK_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text }),
-        signal: controller.signal,
+        timeoutMs: 5000,
+        attempts: 2,
       });
       return res.ok;
-    } finally {
-      clearTimeout(timer);
-    }
   } catch (err) {
     console.warn('[email-triage] Slack post failed:', err instanceof Error ? err.message : String(err));
     return false;
@@ -99,7 +95,7 @@ async function sendAck(email: TriageEmail): Promise<boolean> {
   const to = email.from.replace(/^.*<|>.*$/g, '').trim();
   if (!/.+@.+\..+/.test(to)) return false;
   try {
-    const res = await fetch('https://api.resend.com/emails', {
+    const res = await httpFetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -110,6 +106,8 @@ async function sendAck(email: TriageEmail): Promise<boolean> {
           'Thanks for reaching out to AiVIS Cite Ledger. Your message has been received and ' +
           'routed to our support queue. We will follow up shortly.\n\n, AiVIS Cite Ledger Support',
       }),
+      timeoutMs: 12000,
+      attempts: 3,
     });
     return res.ok;
   } catch (err) {

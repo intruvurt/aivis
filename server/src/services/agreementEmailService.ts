@@ -4,6 +4,7 @@
  */
 
 import { getAgreementBySlug, generateAgreementHtml } from './agreementService.js';
+import httpFetch from '../lib/httpClient.js';
 import { EMAIL_BRAND, renderBrandedEmailFrame } from './emailBranding.js';
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
@@ -22,7 +23,7 @@ async function resendSend(payload: {
     throw new Error('Email service is not configured. Please contact support if you are not receiving emails.');
   }
 
-  const res = await fetch('https://api.resend.com/emails', {
+  const res = await httpFetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${RESEND_API_KEY}`,
@@ -36,6 +37,8 @@ async function resendSend(payload: {
       text: payload.text,
       attachments: payload.attachments,
     }),
+    timeoutMs: 10000,
+    attempts: 2,
   });
 
   if (!res.ok) {

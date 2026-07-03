@@ -9,6 +9,7 @@
  * method can be selected at checkout.
  */
 
+import httpFetch from '../lib/httpClient.js';
 import { getPool } from './postgresql.js';
 import { PRICING } from '@shared/types.js';
 
@@ -37,13 +38,15 @@ export async function getPayPalAccessToken(): Promise<string> {
 
   const credentials = Buffer.from(`${PAYPAL_CLIENT_ID}:${PAYPAL_SECRET}`).toString('base64');
 
-  const res = await fetch(`${PAYPAL_BASE}/v1/oauth2/token`, {
+  const res = await httpFetch(`${PAYPAL_BASE}/v1/oauth2/token`, {
     method: 'POST',
     headers: {
       Authorization: `Basic ${credentials}`,
       'Content-Type': 'application/x-www-form-urlencoded',
     },
     body: 'grant_type=client_credentials',
+    timeoutMs: 10000,
+    attempts: 2,
   });
 
   if (!res.ok) {
@@ -71,10 +74,12 @@ async function paypalFetch<T = Record<string, unknown>>(
     'Content-Type': 'application/json',
   };
 
-  const res = await fetch(`${PAYPAL_BASE}${path}`, {
+  const res = await httpFetch(`${PAYPAL_BASE}${path}`, {
     method: opts.method ?? 'GET',
     headers,
     body: opts.body ? JSON.stringify(opts.body) : undefined,
+    timeoutMs: 10000,
+    attempts: 2,
   });
 
   if (!res.ok) {

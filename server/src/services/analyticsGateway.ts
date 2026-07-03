@@ -9,6 +9,7 @@
  * - No direct PostHog API calls from elsewhere
  */
 
+import httpFetch from '../lib/httpClient.js';
 import { ANALYTICS_SCHEMA, type AnalyticsEventType } from '../config/posthogEvents.js';
 
 interface PostHogQueryResult {
@@ -80,12 +81,14 @@ export async function queryAnalytics(req: AnalyticsQueryRequest): Promise<PostHo
             path = `/api/projects/${projectId}/funnels/`;
         }
 
-        const response = await fetch(`${endpoint}${path}`, {
+        const response = await httpFetch(`${endpoint}${path}`, {
             method: 'GET',
             headers: {
                 Authorization: `Bearer ${apiKey}`,
                 'Content-Type': 'application/json',
             },
+            timeoutMs: 10000,
+            attempts: 2,
         });
 
         if (!response.ok) {

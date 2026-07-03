@@ -1,3 +1,4 @@
+import httpFetch from '../lib/httpClient.js';
 import { redactSensitive } from '../lib/safeLogging.js';
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
@@ -70,13 +71,15 @@ async function resendSend(payload: {
   if (payload.replyTo) sendPayload.reply_to = payload.replyTo;
   if (payload.headers) sendPayload.headers = payload.headers;
 
-  const res = await fetch('https://api.resend.com/emails', {
+  const res = await httpFetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${RESEND_API_KEY}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(sendPayload),
+    timeoutMs: 10000,
+    attempts: 2,
   });
 
   if (!res.ok) {

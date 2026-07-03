@@ -20,6 +20,7 @@ const BATCH_CONCURRENCY = 3;            // Parallel image OCR slots
 const MAX_IMAGES_PER_PAGE = 15;         // Don't OCR more than this per page
 const MIN_IMAGE_BYTES = 2_000;          // Skip tiny icons / 1px trackers
 const MIN_OCR_WORD_COUNT = 3;           // Discard trivially short results
+const OCR_FETCH_TIMEOUT_MS = 6_000;
 
 // ── Raster guard ──────────────────────────────────────────────────────
 // Tesseract.js worker crashes with "Error attempting to read image" on vector
@@ -108,6 +109,35 @@ function resolveImageUrl(src: string, baseUrl: string): string | null {
   }
 }
 
+async function fetchRasterImageBuffer(imageUrl: string): Promise<Buffer | null> {
+  try {
+    const response = await withTimeout(
+      fetch(imageUrl, {
+        method: 'GET',
+        headers: {
+          Accept: 'image/*',
+          'User-Agent': 'AiVIS-OCR/1.0',
+        },
+      }),
+      OCR_FETCH_TIMEOUT_MS,
+      `OCR fetch ${imageUrl.substring(0, 60)}`,
+    );
+
+    if (!response.ok) return null;
+
+    const contentType = (response.headers.get('content-type') || '').toLowerCase();
+    if (!contentType.startsWith('image/')) return null;
+    if (contentType.includes('svg')) return null;
+
+    const arrayBuffer = await response.arrayBuffer();
+    if (!arrayBuffer || arrayBuffer.byteLength < MIN_IMAGE_BYTES) return null;
+
+    return Buffer.from(arrayBuffer);
+  } catch {
+    return null;
+  }
+}
+
 // ── Core OCR ───────────────────────────────────────────────────────────
 
 /**
@@ -125,8 +155,11 @@ export async function ocrImageFromUrl(
     return null;
   }
   try {
+    const imageBuffer = await fetchRasterImageBuffer(imageUrl);
+    if (!imageBuffer) return null;
+
     const result = await withTimeout(
-      Tesseract.recognize(imageUrl, 'eng', { logger: () => {} }),
+      Tesseract.recognize(imageBuffer, 'eng', { logger: () => { } }),
       OCR_TIMEOUT_MS,
       `OCR ${imageUrl.substring(0, 60)}`,
     );

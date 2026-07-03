@@ -262,7 +262,7 @@ export async function persistAuditRecord(args: {
       await pool.query(
         `INSERT INTO score_trends (entity_id, date, score_0_100, category_scores, trend_basis, created_at)
          VALUES ($1, $2, $3, $4::jsonb, 'audit', $5)
-         ON CONFLICT (entity_id, date) DO UPDATE SET
+         ON CONFLICT (entity_id, date, trend_basis) DO UPDATE SET
            score_0_100 = EXCLUDED.score_0_100,
            category_scores = EXCLUDED.category_scores,
            trend_basis = 'audit'`,

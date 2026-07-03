@@ -642,34 +642,13 @@ const AnalyzePage: React.FC = () => {
 
   const { isHydrated, isRestoring } = useAuthSessionRestore({ enabled: true, autoRun: true });
 
-  // Keep target ref in sync with latest SSE percent.
-  // When not loading (reset / completion) sync immediately so the bar snaps
-  // to 0 on reset and to 100 on finish without waiting for the interval.
+  // Keep the rendered percent strictly tied to backend progress values.
+  // This avoids synthetic drift from client-side smoothing.
   useEffect(() => {
     const target = Math.max(0, Math.min(100, progress.percent));
     animTargetRef.current = target;
-    if (!loading || target >= 100) {
-      setAnimatedProgressPercent(target);
-    }
-  }, [loading, progress.percent]);
-
-  // Smooth animation: advance toward target at ≤9 pp per 280 ms tick.
-  // This gives 0 → 100 a minimum perceived duration of ~3 s so each
-  // pipeline stage stays visible long enough to read.
-  useEffect(() => {
-    if (!loading) return;
-    let current = animTargetRef.current;
-    const TICK_MS = 280;
-    const MAX_STEP = 9;
-    const timer = setInterval(() => {
-      const target = animTargetRef.current;
-      const diff = target - current;
-      if (Math.abs(diff) < 0.4) return;
-      current = current + Math.sign(diff) * Math.min(Math.abs(diff), MAX_STEP);
-      setAnimatedProgressPercent(Math.round(current));
-    }, TICK_MS);
-    return () => clearInterval(timer);
-  }, [loading]);
+    setAnimatedProgressPercent(target);
+  }, [progress.percent]);
 
   useEffect(() => {
     if (!isHydrated || isRestoring || loading) return;
@@ -831,35 +810,8 @@ const AnalyzePage: React.FC = () => {
   useEffect(() => {
     if (!loading) return;
     if (timelineEvents.length > 0) return;
-    const FALLBACK_SCHEDULE = [
-      { step: 'dns', pct: 5 },
-      { step: 'crawl', pct: 15 },
-      { step: 'extract', pct: 25 },
-      { step: 'schema', pct: 35 },
-    ];
-    let idx = 0;
-    let timeoutId: number | null = null;
-    let cancelled = false;
-
-    const tick = () => {
-      if (cancelled) return;
-      if (!sseAliveRef.current) {
-        setProgress((prev) => {
-          if (prev.percent >= 40 || prev.step === 'complete') return prev;
-          const target = FALLBACK_SCHEDULE[idx];
-          if (!target) return prev;
-          idx = Math.min(idx + 1, FALLBACK_SCHEDULE.length - 1);
-          return { ...prev, step: target.step, percent: target.pct };
-        });
-      }
-      timeoutId = window.setTimeout(tick, 3000);
-    };
-
-    timeoutId = window.setTimeout(tick, 3000);
-    return () => {
-      cancelled = true;
-      if (timeoutId !== null) window.clearTimeout(timeoutId);
-    };
+    // Intentionally no client-side fallback progression.
+    // Progress must only move from backend SSE/timeline/status signals.
   }, [loading, timelineEvents.length]);
 
   useEffect(() => {
@@ -902,7 +854,6 @@ const AnalyzePage: React.FC = () => {
 
   function scheduleProgressStreamRetry(requestId: string) {
     if (progressRetryCountRef.current >= PROGRESS_SSE_RETRY_LIMIT) {
-      setProgress((prev) => (prev.step === 'complete' ? prev : { ...prev, step: 'processing' }));
       return;
     }
 
@@ -1025,11 +976,24 @@ const AnalyzePage: React.FC = () => {
 
     if (loading && latestStageEvent?.event.type === 'PIPELINE_STAGE') {
       const mapped = mapTimelineStageToProgress(latestStageEvent.event.stage);
+      const rawStageProgress = Number((latestStageEvent.event as { progress?: unknown }).progress);
+      const percentFromEvent = Number.isFinite(rawStageProgress)
+        ? Math.max(
+            0,
+            Math.min(
+              100,
+              Math.round(rawStageProgress <= 1 ? rawStageProgress * 100 : rawStageProgress)
+            )
+          )
+        : null;
       sseAliveRef.current = true;
       setProgress((prev) => ({
         requestId: prev.requestId || scanId || null,
         step: chooseMonotonicStep(prev.step, mapped.step),
-        percent: Math.max(prev.percent, mapped.percent),
+        percent:
+          typeof percentFromEvent === 'number'
+            ? Math.max(prev.percent, percentFromEvent)
+            : prev.percent,
       }));
     }
   }
@@ -1759,8 +1723,8 @@ const AnalyzePage: React.FC = () => {
       if (isAsyncAnalyzeAckResponse(parsedPayload)) {
         setProgress((prev) => ({
           requestId: parsedPayload.session_id || prev.requestId,
-          step: chooseMonotonicStep(prev.step, 'processing'),
-          percent: Math.max(prev.percent, 5),
+          step: chooseMonotonicStep(prev.step, 'starting'),
+          percent: prev.percent,
         }));
         if (
           typeof parsedPayload.session_id === 'string' &&

@@ -1,0 +1,44 @@
+[Redis] no REDIS_URL or REDIS_HOST configured - running without Redis
+[Scraper] Starting scrape: https://saashub.com/ (brag=1104245c)
+[Scraper] Launching Playwright browser...
+[Scraper][CRITICAL] Playwright unavailable: missing browser binary. Run "npx playwright install --with-deps chromium" (or install at image build time).
+[Scraper] Playwright error: browserType.launch: Executable doesn't exist at C:\Users\Ma$e\AppData\Local\ms-playwright\chromium_headless_shell-1228\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+[Scraper] HTTP fetch fallback for https://saashub.com/
+[Scraper] Fetch got 206107 chars from https://saashub.com/
+[Scraper] HTTP fetch fallback produced 4940 words
+[Scraper] extraction cache upsert failed (non-fatal): DATABASE_URL not configured
+{
+  "url": "https://saashub.com/",
+  "headingScore": 97.5,
+  "headingGrade": "A",
+  "headingEvidence": [
+    {
+      "key": "h1_heading",
+      "status": "present",
+      "value": [
+        "Software Alternatives, Accelerators &amp; Startups"
+      ]
+    },
+    {
+      "key": "heading_hierarchy",
+      "status": "present",
+      "value": {
+        "h1": 1,
+        "h2": 2,
+        "h3": 14,
+        "sequenceLength": 34,
+        "firstHeadingLevel": 1,
+        "levelJumpViolations": 0,
+        "score": 95
+      }
+    }
+  ]
+}

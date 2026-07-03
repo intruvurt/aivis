@@ -482,7 +482,11 @@ router.get('/jobs', workspaceRequired, async (req: Request, res: Response) => {
   const limit = Math.min(50, Math.max(1, Number(req.query.limit || 20)));
   try {
     const jobs = await getJobsForUser(userId, workspaceId, limit);
-    return res.json({ jobs, count: jobs.length });
+    return res.json({
+      jobs,
+      count: jobs.length,
+      ai_generation: getScoreFixAiGenerationReadiness(),
+    });
   } catch (err: any) {
     return res.status(500).json({ error: 'Failed to retrieve jobs' });
   }
@@ -496,7 +500,10 @@ router.get('/jobs/:id', workspaceRequired, async (req: Request, res: Response) =
   try {
     const job = await getJobById(jobId, userId, workspaceId);
     if (!job) return res.status(404).json({ error: 'Job not found' });
-    return res.json({ job });
+    return res.json({
+      job,
+      ai_generation: getScoreFixAiGenerationReadiness(),
+    });
   } catch (err: any) {
     return res.status(500).json({ error: 'Failed to retrieve job' });
   }
@@ -529,6 +536,7 @@ router.get('/jobs/:id/diffs', workspaceRequired, async (req: Request, res: Respo
       job_id: jobId,
       deterministic_patches_count: (job as any).fix_plan?.deterministic_patches_count ?? 0,
       diffs: fileChanges,
+      ai_generation: getScoreFixAiGenerationReadiness(),
     });
   } catch (err: any) {
     return res.status(500).json({ error: 'Failed to retrieve diffs' });

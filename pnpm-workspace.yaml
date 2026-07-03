@@ -2,3 +2,9 @@ packages:
   - "apps/*"
   - "workers/*"
   - "packages/*"
+allowBuilds:
+  "@openrouter/sdk": true
+  esbuild: true
+  msgpackr-extract: true
+  sharp: true
+  workerd: true

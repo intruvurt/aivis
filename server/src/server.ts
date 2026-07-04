@@ -41,8 +41,8 @@ declare global {
 }
 
 import express from "express";
-import path from "path";
-import { existsSync } from "fs";
+import path from "node:path";
+import { existsSync } from "node:fs";
 import { readFile } from "fs/promises";
 import { resolve as dnsResolve, lookup as dnsLookup } from "dns/promises";
 import * as cheerio from "cheerio";
@@ -111,7 +111,7 @@ import {
   meetsMinimumTier,
   getTextSummaryDepth,
   getTierDisplayName,
-} from "@aivis/shared-types";
+} from "../../shared/types";
 import type {
   CanonicalTier,
   LegacyTier,
@@ -119,7 +119,7 @@ import type {
   StrictRubricSystem,
   SchemaMarkup,
   ScanEvent,
-} from "@aivis/shared-types";
+} from "../../shared/types";
 import { signUserToken, verifyRefreshToken, verifyUserToken } from "./lib/utils/jwt.js";
 import { clearSessionCookie, getRefreshCookieToken, getRequestAuthToken, setSessionCookie } from "./lib/authSession.js";
 import { getRedis } from "./infra/redis.js";
@@ -136,7 +136,7 @@ import { analyzeReviewSentiment } from "./services/reviewSentiment.js";
 import { validateLLMReadability } from "./services/llmReadabilityValidator.js";
 import type { LLMReadabilityScore } from "./services/llmReadabilityValidator.js";
 import { scoreSchema, deriveContentSignals } from "./services/schemaScorer.js";
-import type { CitationStrength } from "@aivis/shared-types
+import type { CitationStrength } from '../../shared/types';
 import { safeJsonParse } from "./lib/jsonUtils.js";
 import { parseBoundedPagination } from "./lib/pagination.js";
 import { reportAsyncError } from "./lib/asyncRuntime.js";
@@ -16705,7 +16705,7 @@ app.post(
 
       // ── Pipeline state tracker ──
       // Tracks each sequential stage for transparency and failure visibility.
-      const pipelineStages: import("@shared/types").PipelineStageRecord[] = [
+      const pipelineStages: import("../../shared/types").PipelineStageRecord[] = [
         {
           stage: 'scrape',
           status: 'completed',
@@ -19158,7 +19158,7 @@ For each recommendation:
       // to the user. Score is derived purely from validated findings:
       //   0 BRAG findings → score 100 (nothing is wrong)
       //   N findings → score = max(0, 100 − Σ severity_weights)
-      let bragValidation: import("@shared/types").BragValidationResult | null = null;
+      let bragValidation: import("../../shared/types").BragValidationResult | null = null;
       try {
         bragValidation = await runBragValidationGate({
           auditId: requestId,

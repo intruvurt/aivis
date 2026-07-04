@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import { BILLING_FEATURE_REQUIRED_PLAN, type BillingFeatureKey } from '../../../shared/billing/plans.js';
+import { BILLING_FEATURE_REQUIRED_PLAN, type BillingFeatureKey } from '../../../shared/types/plans.js';
 import {
   assertAnyFeature,
   assertFeature,

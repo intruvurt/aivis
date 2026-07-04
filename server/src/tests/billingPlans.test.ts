@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CANONICAL_BILLING_PLANS, findPlanByStripePriceId, hasPlanFeature } from '../../../shared/billing/plans.js';
+import { CANONICAL_BILLING_PLANS, findPlanByStripePriceId, hasPlanFeature } from '../../../shared/types/plans.js';
 import { deriveUsagePeriod } from '../services/entitlements.js';
 
 describe('canonical billing plan contract', () => {
@@ -65,7 +65,7 @@ describe('canonical billing plan contract', () => {
     vi.stubEnv('STRIPE_AGENCY_YEARLY_PRICE_ID', 'price_1234567890agency');
     vi.stubEnv('STRIPE_SCOREFIX_PRICE_ID', 'price_1234567890scoref');
 
-    const plans = await import('../../../shared/billing/plans.js');
+    const plans = await import('../../../shared/types/plans.js');
 
     expect(plans.CANONICAL_BILLING_PLANS.starter.priceMonthly).toBe('price_1234567890starter');
     expect(plans.CANONICAL_BILLING_PLANS.alignment.priceYearly).toBe('price_1234567890aligny');

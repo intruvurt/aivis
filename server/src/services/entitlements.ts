@@ -8,7 +8,7 @@ import {
   type BillingFeatures,
   type BillingInterval,
   type PlanKey,
-} from '../../../shared/billing/plans.js';
+} from '../../../shared/types/plans.js';
 
 export const AUDIT_USAGE_KEY = 'audits';
 

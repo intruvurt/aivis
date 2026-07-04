@@ -58,7 +58,7 @@ export * from "../domain.js";
 export * from "../entitlements.js";
 export * from "../entityTemplates.js";
 export * from "../extension.js";
-export * from "../billing/plans.js";
+export * from "./plans.js";
 export * from "../queryTrustTypes.js";
 export type { Evidence } from "./evidence.js";
 export type { AuditFinding } from "./audit.js";

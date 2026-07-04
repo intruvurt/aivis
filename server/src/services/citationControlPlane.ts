@@ -26,6 +26,7 @@ import { EventEmitter } from 'events';
 import { createHmac, randomUUID } from 'crypto';
 import { getPool } from './postgresql.js';
 import { getRedis } from '../infra/redis.js';
+import { STREAM_KEY, TENANT_STREAM_PREFIX, STREAM_MAXLEN_GLOBAL, TENANT_STREAM_TTL_SECONDS, ensureRedisAvailableOrThrow } from '../config/streams.js';
 import { pushToUser, pushToAll } from './sseHub.js';
 import { runWithDistributedLock } from './distributedLock.js';
 import { assertCrossTenantGuard } from './tenantContext.js';
@@ -97,9 +98,7 @@ const _localBus = new EventEmitter();
 _localBus.setMaxListeners(500);
 
 /** New canonical aggregate stream, all tenants, used by the consumer loop */
-const GLOBAL_STREAM_KEY = process.env.STREAM_KEY || 'ai:events:global';
-/** Per-tenant stream prefix, ai:events:{tenantId} */
-const TENANT_STREAM_PREFIX = 'ai:events';
+// `STREAM_KEY` and `TENANT_STREAM_PREFIX` are centralized in server/src/config/streams.ts
 const CONSUMER_GROUP = 'ccpr-consumer-group';
 const CONSUMER_NAME = `ccpr-worker-${process.pid}`;
 const BLOCK_MS = 2_000;
@@ -239,13 +238,12 @@ export function publishCCPREvent(
   if (redis) {
     const serialized = JSON.stringify(event);
     const tenantKey = `${TENANT_STREAM_PREFIX}:${tenantId}`;
-    const TENANT_STREAM_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
     publishTasks.push(
       // Publish to tenant-scoped stream — capped + TTL so inactive tenant keys expire.
       redis.xadd(tenantKey, 'MAXLEN', '~', '5000', '*', 'event', serialized)
         .then(() => redis.expire(tenantKey, TENANT_STREAM_TTL_SECONDS)),
-      // Publish to aggregate global stream (ai:events:global) for platform analytics
-      redis.xadd(GLOBAL_STREAM_KEY, 'MAXLEN', '~', '10000', '*', 'event', serialized),
+      // Publish to aggregate global stream for platform analytics
+      redis.xadd(STREAM_KEY, 'MAXLEN', '~', String(STREAM_MAXLEN_GLOBAL), '*', 'event', serialized),
     );
   }
 
@@ -612,6 +610,10 @@ export function startCCPRLoop(): void {
 
   // Redis consumer group loop (activates when Redis is available)
   const redis = getRedis();
+  if (!redis) {
+    // Fail fast in production — Redis is required for cross-process eventing
+    ensureRedisAvailableOrThrow(redis);
+  }
   if (redis) {
     void ensureConsumerGroup().catch((err: unknown) => {
       console.warn('[CCPR] Consumer group init warning:', (err as Error).message);

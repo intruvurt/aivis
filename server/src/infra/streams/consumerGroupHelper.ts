@@ -30,6 +30,7 @@
 
 import type { Redis } from 'ioredis';
 import { getRedis } from '../redis.js';
+import { ensureRedisAvailableOrThrow } from '../../config/streams.js';
 
 export interface StreamMessage {
     id: string;
@@ -81,7 +82,11 @@ export class StreamConsumerGroup {
      * (only new messages after initialization, not historical ones).
      */
     async initialize(): Promise<void> {
-        if (this.initialized || !this.redis) return;
+        if (this.initialized) return;
+        if (!this.redis) {
+            ensureRedisAvailableOrThrow(this.redis);
+            return;
+        }
 
         try {
             // Try to create the group. If it exists, this will return an error which we ignore.
@@ -120,7 +125,10 @@ export class StreamConsumerGroup {
      * - Are either new (not yet assigned) or pending (assigned but not ACKed)
      */
     async readNextBatch(): Promise<StreamMessage[]> {
-        if (!this.redis) return [];
+        if (!this.redis) {
+            ensureRedisAvailableOrThrow(this.redis);
+            return [];
+        }
 
         try {
             // xreadgroup with proper parameter order: GROUP name consumer [BLOCK ms] [COUNT n] STREAMS key id
@@ -175,7 +183,10 @@ export class StreamConsumerGroup {
      * If not called, the message will be retried by another worker.
      */
     async acknowledgeMessage(messageId: string): Promise<void> {
-        if (!this.redis) return;
+        if (!this.redis) {
+            ensureRedisAvailableOrThrow(this.redis);
+            return;
+        }
 
         try {
             await this.redis.xack(this.streamKey, this.groupName, messageId);
@@ -190,7 +201,10 @@ export class StreamConsumerGroup {
      * This extracts it from the consumer group so it won't be retried forever.
      */
     async sendToDLQ(messageId: string, error: unknown): Promise<void> {
-        if (!this.redis) return;
+        if (!this.redis) {
+            ensureRedisAvailableOrThrow(this.redis);
+            return;
+        }
 
         try {
             const errorMessage = error instanceof Error ? error.message : String(error);
@@ -230,7 +244,10 @@ export class StreamConsumerGroup {
      * Useful for monitoring/debugging stuck workers.
      */
     async getPendingMessages(): Promise<Array<{ id: string; deliveries: number }>> {
-        if (!this.redis) return [];
+        if (!this.redis) {
+            ensureRedisAvailableOrThrow(this.redis);
+            return [];
+        }
 
         try {
             const pending = await this.redis.xpending(this.streamKey, this.groupName, '-', '+', 100);
@@ -254,7 +271,10 @@ export class StreamConsumerGroup {
      * Health check: return consumer group info.
      */
     async getGroupInfo(): Promise<Record<string, any> | null> {
-        if (!this.redis) return null;
+        if (!this.redis) {
+            ensureRedisAvailableOrThrow(this.redis);
+            return null;
+        }
 
         try {
             const groups = await this.redis.xinfo('GROUPS', this.streamKey);
@@ -281,7 +301,10 @@ export class StreamConsumerGroup {
      * Use only for testing/reset scenarios.
      */
     async destroy(): Promise<void> {
-        if (!this.redis) return;
+        if (!this.redis) {
+            ensureRedisAvailableOrThrow(this.redis);
+            return;
+        }
 
         try {
             await this.redis.xgroup('DESTROY', this.streamKey, this.groupName);

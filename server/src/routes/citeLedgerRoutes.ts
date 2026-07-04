@@ -22,8 +22,8 @@ import { userOwnsEntity, getUserEntities, getDriftHistory, getLatestDriftScore }
 import { authRequired } from "../middleware/authRequired.js";
 import { getPool } from "../services/postgresql.js";
 import { parseBoundedPagination } from "../lib/pagination.js";
-import { meetsMinimumTier } from "../../../shared/types
-import type { CanonicalTier, LegacyTier } from .js"@shared/types";
+import { meetsMinimumTier } from '@aivis/shared-types';
+import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 
 export const citeLedgerRoutes = Router();
 

@@ -5,6 +5,14 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
 
+    "baseUrl": ".",
+    "paths": {
+      "@aivis/shared-types": ["../shared/types/index.ts"],
+      "@aivis/shared-types/*": ["../shared/types/*"],
+      "@shared/types": ["../shared/types/index.ts"],
+      "@shared/types/*": ["../shared/types/*"]
+    },
+
     "rootDir": "./src",
     "outDir": "dist",
 
@@ -13,5 +21,5 @@
     "declarationMap": true
   },
 
-  "include": ["src/**/*.ts", "services/**/*.ts"]
+  "include": ["src/**/*.ts", "src/**/*.d.ts", "services/**/*.ts"]
 }

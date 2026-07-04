@@ -2,8 +2,8 @@ import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
-import { meetsMinimumTier } from @shared / types';
-import type { CanonicalTier, LegacyTier } from @shared / types';
+import { meetsMinimumTier } from '@aivis/shared-types';
+import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 import {
   createWorkflow,
   listWorkflows,

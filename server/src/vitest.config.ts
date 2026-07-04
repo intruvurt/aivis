@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config';
-import path from 'path';
+import path from 'node:path';
 
 export default defineConfig({
   test: {
@@ -28,7 +28,7 @@ export default defineConfig({
       { find: /\.css$/, replacement: './__mocks__/styleMock.ts' },
       { find: '@', replacement: path.resolve(__dirname, 'src') },
       { find: '@shared/types', replacement: path.resolve(__dirname, '../../shared/types/index.ts') },
-      { find: '@shared/types.js', replacement: path.resolve(__dirname, '../../shared/types/index.ts') },
+      { find: '@shared/types', replacement: path.resolve(__dirname, '../../shared/types/index.ts') },
       { find: /^@shared\/types\/(.*)$/, replacement: path.resolve(__dirname, '../../shared/types/$1') },
       { find: /^@shared\/(.*)$/, replacement: path.resolve(__dirname, '../../shared/$1') },
     ],

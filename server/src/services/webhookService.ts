@@ -7,7 +7,7 @@ import { randomBytes, createHmac } from 'crypto';
 import httpFetch from '../lib/httpClient.js';
 import { getPool } from './postgresql.js';
 import { IS_PRODUCTION } from '../config/runtime.js';
-import { TIER_LIMITS, uiTierFromCanonical } from '@shared/types.js';
+import { TIER_LIMITS, uiTierFromCanonical } from '@shared/types';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 

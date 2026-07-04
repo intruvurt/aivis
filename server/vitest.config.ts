@@ -11,7 +11,6 @@ export default defineConfig({
       { find: '@aivis/shared-types', replacement: path.resolve(__dirname, '../shared/types/index.ts') },
       { find: '@aivis/shared-types/', replacement: path.resolve(__dirname, '../shared/types/') },
       { find: '@shared/types', replacement: path.resolve(__dirname, '../shared/types/index.ts') },
-      { find: '@shared/types.js', replacement: path.resolve(__dirname, '../shared/types/index.ts') },
       { find: /^@shared\/types\/(.*)\.js$/, replacement: path.resolve(__dirname, '../shared/types/$1.ts') },
       { find: /^@shared\/types\/(.*)$/, replacement: path.resolve(__dirname, '../shared/types/$1') },
       { find: /^@shared\/(.*)$/, replacement: path.resolve(__dirname, '../shared/$1') },

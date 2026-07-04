@@ -1,31 +1,14 @@
 {
   "compilerOptions": {
-    "target": "ES2022",
-    "lib": ["ES2022"],
     "module": "NodeNext",
-    "types": ["node"],
-    "skipLibCheck": true,
-    "moduleResolution": "node16",
-
+    "moduleResolution": "NodeNext",
     "strict": true,
-
-    "forceConsistentCasingInFileNames": true,
-    "resolveJsonModule": true,
-
-    "baseUrl": ".",
-    "paths": {
-      "@aivis/shared-types": ["shared/types/index.ts"],
-      "@aivis/shared-types/*": ["shared/types/*"],
-      "@shared/types": ["shared/types/index.ts"],
-      "@shared/types/*": ["shared/types/*"]
-    }
+    "skipLibCheck": true
   },
-
   "references": [
-    { "path": "./shared" },
+    { "path": "./server" },
     { "path": "./client" },
-    { "path": "./server" }
+    { "path": "./shared" }
   ],
-
   "include": []
 }

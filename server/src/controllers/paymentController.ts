@@ -12,8 +12,8 @@ import {
   mapSubscriptionStatus,
   WEBHOOK_EVENTS,
 } from '../config/stripeConfig.js';
-import { CANONICAL_TIER_PRICING, TIER_LIMITS, meetsMinimumTier } from '@shared/types.js';
-import type { CanonicalTier, LegacyTier, TierBillingModel } from '@shared/types.js';
+import { CANONICAL_TIER_PRICING, TIER_LIMITS, meetsMinimumTier } from '@shared/types
+import type { CanonicalTier, LegacyTier, TierBillingModel } from '@shared/types';
 import {
   SCAN_PACKS,
   getAvailablePackCredits,

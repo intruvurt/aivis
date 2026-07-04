@@ -19,7 +19,7 @@ import type {
     TrustLayerOutput,
     EntityGraphOutput,
     IntelligenceAnalysisResponse,
-} from '@shared/types.js';
+} from '@shared/types';
 
 // ── Gap type taxonomy ────────────────────────────────────────────────────────
 

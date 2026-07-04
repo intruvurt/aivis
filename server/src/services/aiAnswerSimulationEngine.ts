@@ -30,8 +30,8 @@ import type {
     ModelSimulationOutput,
     QuerySimulationResult,
     SimulationRunResult,
-} from '@shared/types.js';
-import { meetsMinimumTier, TIER_LIMITS, type CanonicalTier } from '@shared/types.js';
+} from '@shared/types';
+import { meetsMinimumTier, TIER_LIMITS, type CanonicalTier } from '@shared/types';
 
 type SimulationExecutionStatus = 'complete' | 'partial' | 'failed';
 
@@ -388,23 +388,23 @@ async function simulateOneQuery(
 export type AiProbeSource = 'ai_simulation' | 'web_search_presence';
 
 export interface AiProbeResult {
-  /** true when at least one model cited the entity */
-  mentioned: boolean;
-  /** fraction of successful models that cited the entity (0–1) */
-  citation_probability: number;
-  /** Jaccard overlap across model entity sets (0–1) */
-  cross_model_overlap: number;
-  /** highest-confidence answer excerpt that mentions the entity (if any) */
-  snippet?: string;
-  /** URLs cited by models that mentioned the entity */
-  cited_sources: string[];
-  /** per-model breakdown */
-  models: Record<string, ModelSimulationOutput>;
-  /** how many models were successfully called */
-  successful_models: number;
-  source: AiProbeSource;
-  /** which tier was used */
-  tier: string;
+    /** true when at least one model cited the entity */
+    mentioned: boolean;
+    /** fraction of successful models that cited the entity (0–1) */
+    citation_probability: number;
+    /** Jaccard overlap across model entity sets (0–1) */
+    cross_model_overlap: number;
+    /** highest-confidence answer excerpt that mentions the entity (if any) */
+    snippet?: string;
+    /** URLs cited by models that mentioned the entity */
+    cited_sources: string[];
+    /** per-model breakdown */
+    models: Record<string, ModelSimulationOutput>;
+    /** how many models were successfully called */
+    successful_models: number;
+    source: AiProbeSource;
+    /** which tier was used */
+    tier: string;
 }
 
 /**
@@ -414,40 +414,40 @@ export interface AiProbeResult {
  * handle the case where `mentioned` is false due to API errors vs. genuine absence.
  */
 export async function probeQueryViaAI(
-  query: string,
-  primaryEntity: string,
-  aliases: string[],
-  tier: string,
-  apiKey: string,
+    query: string,
+    primaryEntity: string,
+    aliases: string[],
+    tier: string,
+    apiKey: string,
 ): Promise<AiProbeResult> {
-  const simTier: 'signal' | 'alignment' = meetsMinimumTier(tier as CanonicalTier, 'signal') ? 'signal' : 'alignment';
-  const providers = TIER_MODELS[simTier] ?? TIER_MODELS.alignment;
+    const simTier: 'signal' | 'alignment' = meetsMinimumTier(tier as CanonicalTier, 'signal') ? 'signal' : 'alignment';
+    const providers = TIER_MODELS[simTier] ?? TIER_MODELS.alignment;
 
-  const result = await simulateOneQuery(query, primaryEntity, aliases, providers, apiKey);
+    const result = await simulateOneQuery(query, primaryEntity, aliases, providers, apiKey);
 
-  // Extract a snippet from the first model that cited the entity
-  let snippet: string | undefined;
-  const citedSources: string[] = [];
-  for (const [, output] of Object.entries(result.models)) {
-    if (output.entity_cited && output.answer) {
-      snippet = snippet ?? output.answer.slice(0, 240);
+    // Extract a snippet from the first model that cited the entity
+    let snippet: string | undefined;
+    const citedSources: string[] = [];
+    for (const [, output] of Object.entries(result.models)) {
+        if (output.entity_cited && output.answer) {
+            snippet = snippet ?? output.answer.slice(0, 240);
+        }
+        for (const url of (output.cited_sources ?? [])) {
+            if (!citedSources.includes(url)) citedSources.push(url);
+        }
     }
-    for (const url of (output.cited_sources ?? [])) {
-      if (!citedSources.includes(url)) citedSources.push(url);
-    }
-  }
 
-  return {
-    mentioned: result.citation_probability > 0.3,
-    citation_probability: result.citation_probability,
-    cross_model_overlap: result.cross_model_overlap,
-    snippet,
-    cited_sources: citedSources.slice(0, 8),
-    models: result.models,
-    successful_models: result.successful_models,
-    source: 'ai_simulation',
-    tier: simTier,
-  };
+    return {
+        mentioned: result.citation_probability > 0.3,
+        citation_probability: result.citation_probability,
+        cross_model_overlap: result.cross_model_overlap,
+        snippet,
+        cited_sources: citedSources.slice(0, 8),
+        models: result.models,
+        successful_models: result.successful_models,
+        source: 'ai_simulation',
+        tier: simTier,
+    };
 }
 
 // ── Temporal drift retrieval ──────────────────────────────────────────────────
@@ -609,7 +609,7 @@ export async function runSimulation(args: RunSimulationArgs): Promise<Simulation
 
     // Cap queries to keep costs predictable
     const MAX_QUERIES = meetsMinimumTier(tier as CanonicalTier, 'signal') ? 6
-      : meetsMinimumTier(tier as CanonicalTier, 'alignment') ? 4 : 2;
+        : meetsMinimumTier(tier as CanonicalTier, 'alignment') ? 4 : 2;
     const activeQueries = (queries.length > 0 ? queries : [`What is ${primaryEntity}?`]).slice(0, MAX_QUERIES);
 
     const queryResults = await Promise.all(

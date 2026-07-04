@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { QueryEvidence } from '@shared/types.js';
+import type { QueryEvidence } from '@shared/types';
 import { containsBrandAlias, scoreQueryQuality, scoreSignalIntegrity } from '../services/queryTrustEngine.js';
 
 describe('queryTrustEngine', () => {

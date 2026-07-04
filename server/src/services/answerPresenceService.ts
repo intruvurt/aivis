@@ -21,7 +21,7 @@
 
 import * as cheerio from 'cheerio';
 import Fuse from 'fuse.js';
-import type { AnswerPresenceResult, QueryEvidence, GapItem, MatchConfidence } from '@shared/types.js';
+import type { AnswerPresenceResult, QueryEvidence, GapItem, MatchConfidence } from '@shared/types';
 import { classifyResult as auditClassifyResult } from './brandAuditEngine.js';
 import { scoreAudit } from './queryTrustEngine.js';
 import { getPool } from './postgresql.js';
@@ -2178,8 +2178,8 @@ async function verifyModelMention(
   if (bestScore <= 0.25) {
     const confidence: MatchConfidence =
       bestScore <= 0.05 ? 'exact'
-      : bestScore <= 0.12 ? 'high'
-      : 'partial';
+        : bestScore <= 0.12 ? 'high'
+          : 'partial';
     return { mentioned: true, confidence, method: 'fuzzy' };
   }
 
@@ -2799,9 +2799,9 @@ export async function runAnswerPresenceAnalysis(
   let queries = synthesisOutcome.queries.length > 0
     ? synthesisOutcome.queries
     : (() => {
-        console.warn(`[AnswerPresence] 0 queries after synthesis for "${resolvedBrand}" — injecting fallback probes`);
-        return injectFallbackQueries(resolvedBrand, domain);
-      })();
+      console.warn(`[AnswerPresence] 0 queries after synthesis for "${resolvedBrand}" — injecting fallback probes`);
+      return injectFallbackQueries(resolvedBrand, domain);
+    })();
 
   const CONCURRENCY = Math.max(1, parseInt(process.env.ANSWER_PRESENCE_CONCURRENCY ?? '6', 10) || 6);
   const evidence: QueryEvidence[] = [];

@@ -34,7 +34,7 @@ import { buildExistenceFallbackQueries } from './systemGeneratedQueries.js';
 import { resolveEntity, normalizeBrandInText } from './entityResolver.js';
 import type { CanonicalEntity } from './entityResolver.js';
 import { classifyTopics, buildIntentClusterQueries } from './topicClassifier.js';
-import type { SiteProfile } from '@shared/types.js';
+import type { SiteProfile } from '@shared/types';
 import type { IntentFamily, ContentFamily } from './topicClassifier.js';
 import { sanitizeQueryBatch } from './querySanitizer.js';
 
@@ -257,12 +257,12 @@ export async function mapExistence(
 
     // Reason from the scraped copy + /about page for deeper topic phrases
     const entityProfile = await buildEntityProfile({
-      url,
-      title: scrapeResult.data.title,
-      metaDescription: scrapeResult.data.meta?.description,
-      body: scrapeResult.data.body,
-      headings: primaryEntity.headings,
-      schemaTypes: primaryEntity.schemaTypes,
+        url,
+        title: scrapeResult.data.title,
+        metaDescription: scrapeResult.data.meta?.description,
+        body: scrapeResult.data.body,
+        headings: primaryEntity.headings,
+        schemaTypes: primaryEntity.schemaTypes,
     });
     const effectiveNiche = niche || entityProfile.niche || topicProfile.primaryTopic;
 

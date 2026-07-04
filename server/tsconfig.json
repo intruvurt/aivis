@@ -1,28 +1,17 @@
 {
-  "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "composite": true,
-    "noEmit": true,
-    "rootDir": "..",
+
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+
+    "rootDir": "./src",
     "outDir": "dist",
-    "jsx": "react-jsx",
-    "types": ["node"],
-    "paths": {
-      "@aivis/shared-types": ["shared/types/index.ts"],
-      "@aivis/shared-types/*": ["shared/types/*"],
-      "@shared/types": ["shared/types/index.ts"],
-      "@shared/types/*": ["shared/types/*"],
-      "@shared/types.js": ["shared/types/index.ts"],
-      "@shared/types/*.js": ["shared/types/*.ts"],
-      "@shared/*.js": ["shared/*.ts"]
-    }
+
+    "strict": true,
+    "declaration": true,
+    "declarationMap": true
   },
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.d.ts",
-    "../shared/**/*.ts",
-    "../shared/**/*.d.ts",
-    "../services/**/*.ts"
-  ],
-  "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.spec.ts"]
+
+  "include": ["src/**/*.ts", "services/**/*.ts"]
 }

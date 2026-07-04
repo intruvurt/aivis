@@ -12,7 +12,7 @@ import { authRequired } from '../middleware/authRequired.js';
 import { AgentRegistry } from '../agents/strategy/AgentRegistry.js';
 import { extractContent } from '../agents/strategy/ContentExtractor.js';
 import { isPrivateOrLocalHost } from '../lib/urlSafety.js';
-import type { AgentContext, CanonicalTier } from '@shared/types.js';
+import type { AgentContext, CanonicalTier } from '@shared/types';
 
 // ── Agent registrations (idempotent on multi-import) ────────────────────────
 import { SchemaAdvisorAgent } from '../agents/strategy/agents/SchemaAdvisorAgent.js';

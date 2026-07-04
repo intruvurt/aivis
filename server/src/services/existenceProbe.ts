@@ -15,7 +15,7 @@
 import { callAIProvider } from './aiProviders.js';
 import { checkWebSearchPresence, checkBingSearchPresence } from './webSearch.js';
 import { renderPrompt } from './promptRegistry.js';
-import type { WebSearchPresenceResult } from '@shared/types.js';
+import type { WebSearchPresenceResult } from '@shared/types';
 import { textContainsBrand } from './entityResolver.js';
 import type { CanonicalPageIdentity } from './entityResolver.js';
 
@@ -31,23 +31,23 @@ const PROBE_TEMPERATURE = 0.2;
 // engineLabel maps to the canonical CitationPlatform name we display in the UI.
 type ProbeEngine = 'chatgpt' | 'claude' | 'google_ai' | 'perplexity' | 'xai' | 'glm';
 interface ProbeProviderSlot {
-  engineLabel: ProbeEngine;
-  /** Identifier surfaced in the ProbeAIResult.model field. */
-  modelId: string;
-  /** Env var that unlocks first-party direct invocation. */
-  directKeyEnv: 'OPENAI_API_KEY' | 'ANTHROPIC_API_KEY' | 'GEMINI_API_KEY' | null;
-  /** OpenRouter model used when the direct key is unavailable. */
-  openRouterModel: string;
-  /** Per-provider timeout. */
-  timeoutMs: number;
+    engineLabel: ProbeEngine;
+    /** Identifier surfaced in the ProbeAIResult.model field. */
+    modelId: string;
+    /** Env var that unlocks first-party direct invocation. */
+    directKeyEnv: 'OPENAI_API_KEY' | 'ANTHROPIC_API_KEY' | 'GEMINI_API_KEY' | null;
+    /** OpenRouter model used when the direct key is unavailable. */
+    openRouterModel: string;
+    /** Per-provider timeout. */
+    timeoutMs: number;
 }
 const PROBE_PROVIDERS: ProbeProviderSlot[] = [
-  { engineLabel: 'chatgpt',    modelId: 'openai/gpt-4o-mini-2024-07-18',       directKeyEnv: 'OPENAI_API_KEY',     openRouterModel: 'openai/gpt-4o-mini-2024-07-18',       timeoutMs: 25_000 },
-  { engineLabel: 'claude',     modelId: 'anthropic/claude-sonnet-4.5',         directKeyEnv: 'ANTHROPIC_API_KEY',  openRouterModel: 'anthropic/claude-sonnet-4.5',         timeoutMs: 25_000 },
-  { engineLabel: 'google_ai',  modelId: 'google/gemini-2.5-flash',             directKeyEnv: 'GEMINI_API_KEY',     openRouterModel: 'google/gemini-2.5-flash',             timeoutMs: 25_000 },
-  { engineLabel: 'perplexity', modelId: 'perplexity/sonar',                    directKeyEnv: null,                 openRouterModel: 'perplexity/sonar',                    timeoutMs: 30_000 },
-  { engineLabel: 'xai',        modelId: 'x-ai/grok-4',                         directKeyEnv: null,                 openRouterModel: 'x-ai/grok-4',                         timeoutMs: 25_000 },
-  { engineLabel: 'glm',        modelId: 'z-ai/glm-5.2',                        directKeyEnv: null,                 openRouterModel: 'z-ai/glm-5.2',                        timeoutMs: 25_000 },
+    { engineLabel: 'chatgpt', modelId: 'openai/gpt-4o-mini-2024-07-18', directKeyEnv: 'OPENAI_API_KEY', openRouterModel: 'openai/gpt-4o-mini-2024-07-18', timeoutMs: 25_000 },
+    { engineLabel: 'claude', modelId: 'anthropic/claude-sonnet-4.5', directKeyEnv: 'ANTHROPIC_API_KEY', openRouterModel: 'anthropic/claude-sonnet-4.5', timeoutMs: 25_000 },
+    { engineLabel: 'google_ai', modelId: 'google/gemini-2.5-flash', directKeyEnv: 'GEMINI_API_KEY', openRouterModel: 'google/gemini-2.5-flash', timeoutMs: 25_000 },
+    { engineLabel: 'perplexity', modelId: 'perplexity/sonar', directKeyEnv: null, openRouterModel: 'perplexity/sonar', timeoutMs: 30_000 },
+    { engineLabel: 'xai', modelId: 'x-ai/grok-4', directKeyEnv: null, openRouterModel: 'x-ai/grok-4', timeoutMs: 25_000 },
+    { engineLabel: 'glm', modelId: 'z-ai/glm-5.2', directKeyEnv: null, openRouterModel: 'z-ai/glm-5.2', timeoutMs: 25_000 },
 ];
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -416,8 +416,8 @@ async function callDirectByEngine(
     apiKey: string,
     timeoutMs: number,
 ): Promise<string> {
-    if (engine === 'chatgpt')   return callOpenAIDirect(query, systemPrompt, apiKey, timeoutMs);
-    if (engine === 'claude')    return callAnthropicDirect(query, systemPrompt, apiKey, timeoutMs);
+    if (engine === 'chatgpt') return callOpenAIDirect(query, systemPrompt, apiKey, timeoutMs);
+    if (engine === 'claude') return callAnthropicDirect(query, systemPrompt, apiKey, timeoutMs);
     if (engine === 'google_ai') return callGeminiDirect(query, systemPrompt, apiKey, timeoutMs);
     throw new Error(`No direct caller for engine ${engine}`);
 }
@@ -437,7 +437,7 @@ async function callOpenAIDirect(query: string, systemPrompt: string, apiKey: str
                 model: 'gpt-4o-mini',
                 messages: [
                     { role: 'system', content: systemPrompt },
-                    { role: 'user',   content: query },
+                    { role: 'user', content: query },
                 ],
                 temperature: PROBE_TEMPERATURE,
                 max_tokens: 500,

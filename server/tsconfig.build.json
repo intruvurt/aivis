@@ -21,7 +21,6 @@
   },
   "include": [
     "src/**/*.ts",
-    "src/**/*.tsx",
     "src/**/*.d.ts",
     "services/postgresql.ts",
     "workers/**/*.ts",
@@ -40,5 +39,6 @@
     "src/vitest.config.ts",
     "src/vitest.setup.ts",
     "src/tailwind.config.ts"
-  ]
+  ],
+  "references": [{ "path": "./src" }]
 }

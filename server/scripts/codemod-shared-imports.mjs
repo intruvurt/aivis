@@ -1,7 +1,7 @@
 /**
  * Emergency codemod: revert '@shared/*' and mangled '../@shared/*' import
  * specifiers in server source back to correct relative ESM paths
- * ('@shared/types.js' style).
+ * ('@shared/types' style).
  *
  * Why: the server builds with plain `tsc` (no tsc-alias) and runs under Node
  * ESM. TypeScript `paths` aliases are type-level only — emitted JS keeps the

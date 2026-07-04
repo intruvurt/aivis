@@ -1,5 +1,5 @@
 import { callAIProvider, PROVIDERS } from './aiProviders.js';
-import type { CompetitorFixPayload } from '@shared/types.js';
+import type { CompetitorFixPayload } from '@shared/types';
 
 function normalizeDomain(rawUrl: string): string {
   try {

@@ -28,7 +28,7 @@ import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { resolveTenantContext } from '../middleware/tenantContext.js';
 import { aloeAutofixRouter } from './aloe/autofix.js';
-import { meetsMinimumTier } from '@shared/types.js';
+import { meetsMinimumTier } from '@shared/types';
 
 const router = Router();
 // authRequired → workspaceRequired → resolveTenantContext binds workspace GUC for RLS
@@ -74,14 +74,14 @@ router.get('/dashboard', async (req: Request, res: Response) => {
   try {
     // Pull the latest audit for this user to seed real metrics
     const auditRow = await tenantQuery(
-        `SELECT id, url, visibility_score, created_at, result
+      `SELECT id, url, visibility_score, created_at, result
          FROM audits
          WHERE user_id = $1
            AND status = 'complete'
          ORDER BY created_at DESC
          LIMIT 1`,
-        [uid],
-      )
+      [uid],
+    )
       .then((r: any) => r.rows[0] || null);
 
     const visScore = Number(auditRow?.visibility_score ?? 0);
@@ -90,15 +90,15 @@ router.get('/dashboard', async (req: Request, res: Response) => {
     // Compute citation rate from cite_ledger if available
     let ledgerDbError = false;
     const ledgerRow = await tenantQuery(
-        `SELECT
+      `SELECT
            COUNT(*) FILTER (WHERE cr.mentioned = true)  AS cited_count,
            COUNT(*)                                      AS total_count
          FROM citation_tests ct
          JOIN citation_results cr ON cr.citation_test_id = ct.id
          WHERE ct.user_id = $1
            AND ct.created_at > NOW() - INTERVAL '30 days'`,
-        [uid],
-      )
+      [uid],
+    )
       .then((r: any) => r.rows[0] || { cited_count: '0', total_count: '0' })
       .catch(() => { ledgerDbError = true; return { cited_count: '0', total_count: '0' }; });
 
@@ -113,9 +113,9 @@ router.get('/dashboard', async (req: Request, res: Response) => {
     let fixesApplied = 0;
     try {
       const fixRow = await tenantQuery(
-          `SELECT COUNT(*) AS n FROM auto_score_fix_jobs WHERE user_id = $1 AND status = 'merged'`,
-          [uid],
-        )
+        `SELECT COUNT(*) AS n FROM auto_score_fix_jobs WHERE user_id = $1 AND status = 'merged'`,
+        [uid],
+      )
         .then((r: any) => r.rows[0]);
       fixesApplied = Number(fixRow?.n ?? 0);
     } catch {
@@ -126,7 +126,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
     let trend: Array<{ date: string; score: number }> = [];
     try {
       const trendRows = await tenantQuery(
-          `SELECT
+        `SELECT
              DATE_TRUNC('day', created_at)::date::text AS date,
              ROUND(AVG(visibility_score))::int           AS score
            FROM audits
@@ -136,8 +136,8 @@ router.get('/dashboard', async (req: Request, res: Response) => {
              AND created_at > NOW() - INTERVAL '30 days'
            GROUP BY 1
            ORDER BY 1 ASC`,
-          [uid],
-        )
+        [uid],
+      )
         .then((r: any) => r.rows);
       trend = trendRows.map((row: any) => ({
         date: String(row.date),
@@ -149,7 +149,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
 
     // Opportunity feed: uncited citation_results (mentioned = false) in last 30 days
     const opportunityRows = await tenantQuery(
-        `SELECT
+      `SELECT
            ct.id,
            cr.query,
            cr.mentioned          AS cited,
@@ -164,8 +164,8 @@ router.get('/dashboard', async (req: Request, res: Response) => {
            AND ct.created_at > NOW() - INTERVAL '30 days'
          ORDER BY ct.created_at DESC
          LIMIT 20`,
-        [uid],
-      )
+      [uid],
+    )
       .then((r: any) => r.rows)
       .catch(() => []);
 
@@ -248,13 +248,13 @@ router.get('/prompts', async (req: Request, res: Response) => {
       tenantQuery(`SELECT COUNT(*) AS n FROM citation_tests ct WHERE ${whereClause}`, params)
         .then((r: any) => r.rows[0]),
       tenantQuery(
-          `SELECT ct.id, ct.query, ct.cited, ct.position, ct.competitors, ct.intent, ct.engine, ct.created_at
+        `SELECT ct.id, ct.query, ct.cited, ct.position, ct.competitors, ct.intent, ct.engine, ct.created_at
            FROM citation_tests ct
            WHERE ${whereClause}
            ORDER BY ct.created_at DESC
            LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
-          [...params, limit, offset],
-        )
+        [...params, limit, offset],
+      )
         .then((r: any) => r.rows),
     ]);
 
@@ -311,13 +311,13 @@ router.get('/prompts/:id', async (req: Request, res: Response) => {
 
   try {
     const row = await tenantQuery(
-        `SELECT ct.id, ct.query, ct.cited, ct.position, ct.competitors,
+      `SELECT ct.id, ct.query, ct.cited, ct.position, ct.competitors,
                 ct.sources, ct.engine, ct.ai_response, ct.intent, ct.created_at
          FROM citation_tests ct
          WHERE ct.id = $1 AND ct.user_id = $2
          LIMIT 1`,
-        [promptId, uid],
-      )
+      [promptId, uid],
+    )
       .then((r: any) => r.rows[0] || null);
 
     if (!row) {
@@ -439,9 +439,9 @@ router.get('/gaps', async (req: Request, res: Response) => {
   try {
     // Pull recommendations from the latest complete audit
     const auditRow = await tenantQuery(
-        `SELECT result FROM audits WHERE user_id = $1 AND status = 'complete' ORDER BY created_at DESC LIMIT 1`,
-        [uid],
-      )
+      `SELECT result FROM audits WHERE user_id = $1 AND status = 'complete' ORDER BY created_at DESC LIMIT 1`,
+      [uid],
+    )
       .then((r: any) => r.rows[0] || null);
 
     const recommendations: any[] = Array.isArray(auditRow?.result?.recommendations)
@@ -545,14 +545,14 @@ router.get('/pages', async (req: Request, res: Response) => {
 
   try {
     const rows = await tenantQuery(
-        `SELECT id, url, visibility_score, result, created_at
+      `SELECT id, url, visibility_score, result, created_at
          FROM audits
          WHERE user_id = $1
            AND status = 'complete'
          ORDER BY created_at DESC
          LIMIT 25`,
-        [uid],
-      )
+      [uid],
+    )
       .then((r: any) => r.rows);
 
     const pages = rows.map((row: any) => {
@@ -597,9 +597,9 @@ router.get('/pages/:pageId', async (req: Request, res: Response) => {
 
   try {
     const row = await tenantQuery(
-        `SELECT id, url, visibility_score, result, created_at FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1`,
-        [pageId, uid],
-      )
+      `SELECT id, url, visibility_score, result, created_at FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1`,
+      [pageId, uid],
+    )
       .then((r: any) => r.rows[0] || null);
 
     if (!row) return res.status(404).json({ success: false, error: 'Page not found' });
@@ -728,13 +728,13 @@ router.get('/edge-injection', async (req: Request, res: Response) => {
   let injections: any[] = [];
   try {
     injections = await tenantQuery(
-        `SELECT id, target_url, fix_type, status, created_at, metadata
+      `SELECT id, target_url, fix_type, status, created_at, metadata
          FROM auto_score_fix_jobs
          WHERE user_id = $1
          ORDER BY created_at DESC
          LIMIT 10`,
-        [uid],
-      )
+      [uid],
+    )
       .then((r: any) => r.rows);
   } catch {
     // table may not exist

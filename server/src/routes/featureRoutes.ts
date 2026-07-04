@@ -12,7 +12,7 @@ import {
   TIER_LIMITS,
   meetsMinimumTier,
   uiTierFromCanonical,
-} from '@shared/types.js';
+} from '@shared/types';
 import { dbConfigured, getPool } from '../services/postgresql.js';
 import { runDiscovery, addDiscoveredToSchedule, getJob, listJobs } from '../services/nicheDiscoveryService.js';
 import {

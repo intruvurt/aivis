@@ -11,7 +11,7 @@ import { fetchBrowserWorkerCitableSignals } from './browserWorkerClient.js';
 import { getPool } from './postgresql.js';
 import { hashNormalizedUrl } from '../utils/urlHash.js';
 import { getCachedOrFreshExtraction as getIngestPipelineCache } from './ingestPipeline.js';
-import type { CanonicalTier, ScrapeMethod, BragScrapeInfo, BragPipelineStep, JavaScriptDetectionReport, JavaScriptSiteClassification } from '@shared/types.js';
+import type { CanonicalTier, ScrapeMethod, BragScrapeInfo, BragPipelineStep, JavaScriptDetectionReport, JavaScriptSiteClassification } from '@shared/types';
 
 // ── Ethical scraping: user-agent rotation ────────────────────────────────────
 // Current Chrome/Firefox/Safari stable versions — rotate so no single UA is
@@ -1262,10 +1262,10 @@ function parseHtml(html: string, baseUrl: string): ScrapeResult['data'] {
     if (txt) rawJsonLdStrings.push(txt);
   }
 
-  const structured   = parseJsonLdStrings(rawJsonLdStrings);
-  const microdata    = parseMicrodata(html);
-  const rdfa         = parseRdfa(html);
-  const jldEntities  = flattenJsonLdEntities(structured.raw);
+  const structured = parseJsonLdStrings(rawJsonLdStrings);
+  const microdata = parseMicrodata(html);
+  const rdfa = parseRdfa(html);
+  const jldEntities = flattenJsonLdEntities(structured.raw);
   const mdEntities: NormalizedEntity[] = microdata.map(m => ({
     ...(m.id ? { id: m.id } : {}),
     type: m.type,
@@ -1323,8 +1323,8 @@ function parseHtml(html: string, baseUrl: string): ScrapeResult['data'] {
     html: htmlCaptured,
     structuredData: {
       ...structured,
-      ...(microdata.length  ? { microdata }          : {}),
-      ...(rdfa.length       ? { rdfa }               : {}),
+      ...(microdata.length ? { microdata } : {}),
+      ...(rdfa.length ? { rdfa } : {}),
       ...(allEntities.length ? { entities: allEntities } : {}),
     },
     questionH2Count: questionH2s.length,
@@ -1434,18 +1434,18 @@ function parseMicrodata(html: string): MicrodataItem[] {
   while ((m = itemRe.exec(html)) !== null) {
     const tag = m[0];
     const typeMatch = tag.match(/\bitemtype=["']([^"']+)["']/i);
-    const idMatch   = tag.match(/\bitemid=["']([^"']+)["']/i);
-    const typeUrl   = typeMatch?.[1]?.trim() ?? '';
-    const typeName  = typeUrl.split('/').filter(Boolean).pop() ?? typeUrl;
+    const idMatch = tag.match(/\bitemid=["']([^"']+)["']/i);
+    const typeUrl = typeMatch?.[1]?.trim() ?? '';
+    const typeName = typeUrl.split('/').filter(Boolean).pop() ?? typeUrl;
     if (!typeName) continue;
 
     // Look-ahead: find itemprop attrs in the next 3 KB
     const lookahead = html.slice(m.index, m.index + 3000);
-    const propRe  = /\bitemprop=["']([^"']+)["'][^>]*(?:content=["']([^"']+)["']|>([^<]*))/gi;
+    const propRe = /\bitemprop=["']([^"']+)["'][^>]*(?:content=["']([^"']+)["']|>([^<]*))/gi;
     const props: Record<string, string[]> = {};
     let pm: RegExpExecArray | null;
     while ((pm = propRe.exec(lookahead)) !== null) {
-      const name  = pm[1].trim();
+      const name = pm[1].trim();
       const value = (pm[2] ?? pm[3] ?? '').replace(/<[^>]+>/g, '').trim();
       if (name && value) (props[name] ??= []).push(value.slice(0, 500));
     }
@@ -1475,7 +1475,7 @@ function parseRdfa(html: string): RdfaTriple[] {
     // content= attribute takes priority (invisible to readers, machine-readable)
     const contentMatch = tag.match(/\bcontent=["']([^"']+)["']/i);
     // typeof= on same element gives us the subject type
-    const typeofMatch  = tag.match(/\btypeof=["']([^"']+)["']/i);
+    const typeofMatch = tag.match(/\btypeof=["']([^"']+)["']/i);
     // resource= or about= gives us the subject URI
     const subjectMatch = tag.match(/\b(?:resource|about)=["']([^"']+)["']/i);
     if (contentMatch) {
@@ -1518,8 +1518,8 @@ function flattenJsonLdEntities(raw: any[]): NormalizedEntity[] {
     const typeStr = Array.isArray(rawType)
       ? String(rawType[0])
       : typeof rawType === 'string' ? rawType : String(rawType);
-    const id      = typeof node['@id'] === 'string' ? node['@id'] : undefined;
-    const key     = `${typeStr}:${id ?? node.name ?? JSON.stringify(node).slice(0, 40)}`;
+    const id = typeof node['@id'] === 'string' ? node['@id'] : undefined;
+    const key = `${typeStr}:${id ?? node.name ?? JSON.stringify(node).slice(0, 40)}`;
     if (seen.has(key)) return;
     seen.add(key);
 

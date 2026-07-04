@@ -1,12 +1,12 @@
-import * as AuditModel from "../models/Audit.js";
-import * as WebsiteModel from "../models/Website.js";
+import * as AuditModel from "../models/Audit.jsx";
+import * as WebsiteModel from "../models/Website.jsx";
 import * as UserModel from "../models/User.js";
 import { updateUserById } from "../models/User.js";
 import type { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import { normalizeEvidenceArray } from "../utils/evidence.js";
 import { runForensicPipeline } from "../utils/forensicPipeline.js";
-import { TIER_LIMITS, uiTierFromCanonical } from "@shared/types.js";
+import { TIER_LIMITS, uiTierFromCanonical } from "@shared/types";
 import { normalizePublicHttpUrl } from "../lib/urlSafety.js";
 import { getPool } from "../services/postgresql.js";
 

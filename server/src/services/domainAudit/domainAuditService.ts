@@ -21,7 +21,7 @@ import type {
   DomainAuditRun,
   DomainAuditPageResult,
   GroundedFinding,
-} from '@shared/types.js';
+} from '@shared/types';
 
 // ── Tier caps ───────────────────────────────────────────────────────────────
 const TIER_PAGE_CAPS: Record<string, number> = {

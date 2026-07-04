@@ -10,7 +10,7 @@
  * All others are left to the constrained LLM rewrite step.
  */
 
-import type { SSFRRuleResult, SSFREvidenceItem, SSFRRuleSeverity } from '@shared/types.js';
+import type { SSFRRuleResult, SSFREvidenceItem, SSFRRuleSeverity } from '@shared/types';
 import { getTemplateByRuleId } from './fixpackGenerator.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────

@@ -1,7 +1,7 @@
 import { getPool } from './postgresql.js';
 import httpFetch from '../lib/httpClient.js';
 import { IS_PRODUCTION } from '../config/runtime.js';
-import { TIER_LIMITS, uiTierFromCanonical } from '@shared/types.js';
+import { TIER_LIMITS, uiTierFromCanonical } from '@shared/types';
 import { getBranding } from './brandingService.js';
 import { consumePackCredits, getAvailablePackCredits } from './scanPackCredits.js';
 import { generateAuditPdfBuffer } from './reportPdfService.js';

@@ -20,7 +20,7 @@ import type {
   FixClass,
   CitationDivergenceSignal,
   AnswerPresenceResult,
-} from '@shared/types.js';
+} from '@shared/types';
 import {
   getCitationGuideReferences,
   mapEvidenceKeyToCitationReason,
@@ -32,13 +32,13 @@ import {
 // model is avs-v3 (ten families); these internal groupings map to those families.
 
 export const CORE_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [
-  ['entity_integrity',          0.22],
-  ['answer_readiness',          0.20],
-  ['structured_data_quality',   0.17],
+  ['entity_integrity', 0.22],
+  ['answer_readiness', 0.20],
+  ['structured_data_quality', 0.17],
   ['retrieval_crawl_authority', 0.14],
-  ['freshness_maintenance',     0.11],
-  ['external_corroboration',    0.10],
-  ['interpretation_stability',  0.06],
+  ['freshness_maintenance', 0.11],
+  ['external_corroboration', 0.10],
+  ['interpretation_stability', 0.06],
 ];
 
 // No diagnostic-only categories remain, all avs-v3 internal groupings contribute
@@ -47,13 +47,13 @@ export const CORE_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, num
 const DIAGNOSTIC_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [];
 
 export const CATEGORY_DISPLAY_NAMES: Record<ScoringCategory, string> = {
-  entity_integrity:          'Entity & Heading Signals',
-  answer_readiness:          'Content Depth',
-  structured_data_quality:   'Schema & Structured Data',
+  entity_integrity: 'Entity & Heading Signals',
+  answer_readiness: 'Content Depth',
+  structured_data_quality: 'Schema & Structured Data',
   retrieval_crawl_authority: 'Crawlability & Bot Access',
-  freshness_maintenance:     'Indexability & Link Graph',
-  external_corroboration:    'Authority & E-E-A-T',
-  interpretation_stability:  'Citation Signal Quality',
+  freshness_maintenance: 'Indexability & Link Graph',
+  external_corroboration: 'Authority & E-E-A-T',
+  interpretation_stability: 'Citation Signal Quality',
 };
 
 // ─── Evidence key → category mapping (2026+ framework) ────────────────────

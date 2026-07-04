@@ -52,8 +52,8 @@ import {
   broadcastAnalysisError,
 } from '../services/pipelineStatebroadcaster.js';
 import { runProductionHardChecks } from '../services/deterministicContractService.js';
-import { TIER_LIMITS, type CanonicalTier, type CompetitorDisplacementAnalysis } from '@shared/types.js';
-import type { ScanEvent } from '@shared/types.js';
+import { TIER_LIMITS, type CanonicalTier, type CompetitorDisplacementAnalysis } from '@shared/types';
+import type { ScanEvent } from '@shared/types';
 import { emitScanTimelineEvent } from '../services/scanEventStream.js';
 import { runAnswerPresenceAnalysis } from '../services/answerPresenceService.js';
 import { computeCitationDivergence, computeBlendedAIVisibilityScore } from '../services/scoringEngine.js';
@@ -1971,6 +1971,7 @@ async function runSingleJobInner(
         }
         if (bragValidation.findings && bragValidation.findings.length > 0) {
           const pool = getPool();
+          // ensure execution gate allows writes (raises if in simulation mode)
           await persistBragTrail(pool, auditRunId, bragValidation);
           if (bragValidation.cite_ledger && bragValidation.cite_ledger.length > 0) {
             await persistCiteLedger(pool, auditRunId, bragValidation.cite_ledger);

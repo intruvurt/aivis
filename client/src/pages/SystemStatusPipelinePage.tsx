@@ -3,6 +3,7 @@ import { Activity, Database, ShieldCheck, Gauge, Workflow, FileCheck2 } from 'lu
 import PublicPageFrame from '../components/PublicPageFrame';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { buildBreadcrumbSchema, buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
+import SystemStatusTiles from '../components/SystemStatusTiles';
 
 const STATUS_BLOCKS = [
   {
@@ -105,8 +106,8 @@ export default function SystemStatusPipelinePage() {
     >
       <section className="mb-10 rounded-xl border border-cyan-500/25 bg-cyan-500/[0.04] p-6">
         <p className="text-lg font-medium leading-relaxed text-white">
-          AiVIS Cite Ledger is infrastructure, not a generic SEO dashboard. Every insight maps to citation state
-          or a corrective action path.
+          AiVIS Cite Ledger is infrastructure, not a generic SEO dashboard. Every insight maps to
+          citation state or a corrective action path.
         </p>
         <p className="mt-3 leading-relaxed text-slate-300">
           Recommended pipeline language: <strong>Initiate Extraction Audit</strong>,{' '}
@@ -136,6 +137,8 @@ export default function SystemStatusPipelinePage() {
           })}
         </div>
       </section>
+
+      <SystemStatusTiles />
 
       <section className="mb-10 rounded-xl border border-violet-500/20 bg-violet-500/[0.04] p-6">
         <h2 className="mb-3 text-2xl font-bold text-white">Evidence Provenance</h2>
@@ -176,4 +179,3 @@ export default function SystemStatusPipelinePage() {
     </PublicPageFrame>
   );
 }
-

@@ -18,7 +18,7 @@ import type {
   CitationDropAlert,
   CitationCoOccurrence,
   ConsistencyMatrixCell,
-} from '@shared/types.js';
+} from '@shared/types';
 
 // Re-export for use in trendAlertEmails (avoids circular import)
 export type { CitationDropAlert };

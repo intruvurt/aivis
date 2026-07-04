@@ -106,6 +106,7 @@ async function resolveExact(candidate: EntityCandidate): Promise<ResolutionResul
 
     // Exact primary_name + entity_type match
     try {
+        // First attempt: exact equality on trimmed lowercase (fast path)
         const { rows } = await pool.query(
             `SELECT canonical_id, primary_name
              FROM entity_registry
@@ -123,25 +124,50 @@ async function resolveExact(candidate: EntityCandidate): Promise<ResolutionResul
             };
         }
 
-        // Search JSONB aliases array for a matching alias text
-        const { rows: aliasRows } = await pool.query(
-            `SELECT canonical_id, primary_name
+        // Robust alias/primary normalization: fetch a small candidate set and normalize in JS
+        // 1) Look for primary names that start similarly (covers punctuation/formatting differences)
+        const prefix = normName.slice(0, 12);
+        const candRes = await pool.query(
+            `SELECT canonical_id, primary_name, aliases
              FROM entity_registry
-             WHERE entity_type = $2
-               AND EXISTS (
-                 SELECT 1 FROM jsonb_array_elements(aliases) AS a
-                 WHERE lower(trim(a->>'alias')) = $1
-               )
-             LIMIT 1`,
-            [normName, candidate.entity_type],
+             WHERE entity_type = $1
+               AND lower(primary_name) LIKE $2
+             LIMIT 50`,
+            [candidate.entity_type, `${prefix}%`],
         );
-        if (aliasRows[0]) {
-            return {
-                canonical_id: aliasRows[0].canonical_id,
-                confidence: 0.97,
-                method: 'exact_alias',
-                matched_name: aliasRows[0].primary_name,
-            };
+
+        for (const r of candRes.rows) {
+            const dbName = String(r.primary_name || '').toLowerCase().trim();
+            // normalize DB value using same JS normalization rules
+            const normalizedDb = normalize(dbName);
+            if (normalizedDb === normName) {
+                return {
+                    canonical_id: r.canonical_id,
+                    confidence: 0.98,
+                    method: 'exact_name',
+                    matched_name: r.primary_name,
+                };
+            }
+            // check aliases array if present (jsonb)
+            try {
+                if (r.aliases && Array.isArray(r.aliases)) {
+                    for (const a of r.aliases) {
+                        const aliasText = String((a && (a.alias || a)) || '').toLowerCase().trim();
+                        if (!aliasText) continue;
+                        const normalizedAlias = normalize(aliasText);
+                        if (normalizedAlias === normName) {
+                            return {
+                                canonical_id: r.canonical_id,
+                                confidence: 0.97,
+                                method: 'exact_alias',
+                                matched_name: r.primary_name,
+                            };
+                        }
+                    }
+                }
+            } catch (e) {
+                // if aliases field shape is unexpected, ignore and continue
+            }
         }
     } catch (err: any) {
         // 42P01 = table not found; expected on envs without entity_registry. Log anything else.

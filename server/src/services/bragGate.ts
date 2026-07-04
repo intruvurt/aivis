@@ -12,7 +12,8 @@
  */
 
 import crypto from 'crypto';
-import type { BragFinding, BragValidationResult, CiteLedgerEntry } from '@shared/types.js';
+import { ExecutionGate } from '../runtime/ExecutionGate.js';
+import type { BragFinding, BragValidationResult, CiteLedgerEntry } from '@shared/types';
 import type { EvidenceItem } from './audit/evidenceLedger.js';
 import type { RuleResult } from './audit/ruleEngine.js';
 import { isPythonServiceAvailable } from './deepAnalysisClient.js';
@@ -529,6 +530,8 @@ export async function persistBragTrail(
     auditRunId: string,
     validation: BragValidationResult,
 ): Promise<void> {
+    // guard: only engine mode may write BRAG trails
+    ExecutionGate.assertEngineWrite('bragGate.persistBragTrail');
     if (!validation.findings.length) return;
 
     const values: unknown[] = [];
@@ -581,6 +584,8 @@ export async function persistCiteLedger(
     auditRunId: string,
     citeLedger: CiteLedgerEntry[],
 ): Promise<void> {
+    // guard: only engine mode may write cite ledger
+    ExecutionGate.assertEngineWrite('bragGate.persistCiteLedger');
     if (!citeLedger.length) return;
 
     const values: unknown[] = [];

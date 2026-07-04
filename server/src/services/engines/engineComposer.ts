@@ -11,7 +11,7 @@ import type {
   CitationReadinessOutput,
   TrustLayerOutput,
   EntityGraphOutput,
-} from '@shared/types.js';
+} from '@shared/types';
 import { runCitationReadinessEngine } from './citationEngine.js';
 import { runTrustLayerEngine } from './trustEngine.js';
 import { runEntityGraphEngine } from './entityEngine.js';

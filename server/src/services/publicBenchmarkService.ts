@@ -7,7 +7,7 @@ import type {
   IQAStat,
   FixOutcomeStudy,
   PublicBenchmarkPayload,
-} from '@shared/types.js';
+} from '@shared/types';
 
 export type { IQAStat, FixOutcomeStudy, PublicBenchmarkPayload };
 

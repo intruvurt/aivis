@@ -10,7 +10,7 @@ import {
     getBenchmarkSummary,
     initBenchmarkScan,
 } from '../services/benchmarkPipelineService.js';
-import { meetsMinimumTier, type CanonicalTier, type LegacyTier } from '@shared/types.js';
+import { meetsMinimumTier, type CanonicalTier, type LegacyTier } from '@shared/types';
 
 const router = Router();
 

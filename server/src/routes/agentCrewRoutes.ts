@@ -2,8 +2,8 @@ import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
-import { meetsMinimumTier } from '@shared/types.js';
-import type { CanonicalTier, LegacyTier } from '@shared/types.js';
+import { meetsMinimumTier } from @shared / types';
+import type { CanonicalTier, LegacyTier } from @shared / types';
 import {
   createWorkflow,
   listWorkflows,
@@ -41,8 +41,8 @@ const CLOSED_BETA_PAYLOAD = {
 } as const;
 
 function isAgentCrewClosedBeta(): boolean {
-  const raw = String(process.env.AGENT_CREW_CLOSED_BETA ?? 'true').trim().toLowerCase();
-  return raw !== 'false' && raw !== '0' && raw !== 'off';
+  const raw = String(process.env.AGENT_CREW_CLOSED_BETA ?? 'false').trim().toLowerCase();
+  return raw !== 'true' && raw !== '0' && raw !== 'off';
 }
 
 // ── Zod schemas ───────────────────────────────────────────────────────────────

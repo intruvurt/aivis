@@ -38,7 +38,7 @@ import type {
     ClaimResolutionResult,
     AICitationResult,
     AuditEvidenceEntry,
-} from '@shared/types.js';
+} from '@shared/types';
 
 /* ══════════════════════════════════════════════════════════════════════════
  * 1. ENTITY + PREDICATE + VALUE NORMALIZATION

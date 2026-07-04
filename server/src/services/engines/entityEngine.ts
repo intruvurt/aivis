@@ -6,7 +6,7 @@
  */
 
 import * as cheerio from 'cheerio';
-import type { EntityGraphOutput } from '@shared/types.js';
+import type { EntityGraphOutput } from '@shared/types';
 import {
   computeCorrelationConsensus,
   type CorrelationSourceType,

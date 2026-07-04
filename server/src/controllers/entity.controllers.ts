@@ -53,8 +53,8 @@ import { runSemanticCollisionAnalysis } from '../services/entityCollisionEngine.
 import { createOrRefreshPublicReportLink } from '../services/publicReportLinks.js';
 import { buildPublicEntitySlug, getPublicEntityNode } from '../services/publicEntityNodes.js';
 import { submitToIndexNow } from '../services/indexNowService.js';
-import { getTierLimits, uiTierFromCanonical } from '@shared/types.js';
-import type { BlocklistEntryType, CanonicalTier } from '@shared/types.js';
+import { getTierLimits, uiTierFromCanonical } from '@shared/types
+import type { BlocklistEntryType, CanonicalTier } from '@shared/types';
 
 const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL || 'https://aivis.biz')
   .split(',')[0]

@@ -26,7 +26,7 @@ import type {
   AIPlatformScores,
   ContentAnalysis,
   CategoryGrade,
-} from '@shared/types.js';
+} from '@shared/types';
 import type { ScoreSnapshot, ScoreBreakdown } from './audit/ruleEngine.js';
 
 // ─── Weights (mirrors ruleEngine FAMILY_WEIGHT) ───────────────────────────────
@@ -138,8 +138,8 @@ export function buildInterpretationModel(
   const plat = analysisResult.ai_platform_scores as AIPlatformScores | undefined;
   const platVals = plat
     ? [plat.chatgpt, plat.perplexity, plat.google_ai, plat.claude].filter(
-        (v): v is number => typeof v === 'number',
-      )
+      (v): v is number => typeof v === 'number',
+    )
     : [];
   const platAvg = platVals.length
     ? clamp(platVals.reduce((a, b) => a + b, 0) / platVals.length)
@@ -147,11 +147,11 @@ export function buildInterpretationModel(
   const platStdDev =
     platVals.length > 1
       ? (() => {
-          const avg = platVals.reduce((a, b) => a + b, 0) / platVals.length;
-          return Math.sqrt(
-            platVals.reduce((s, v) => s + Math.pow(v - avg, 2), 0) / platVals.length,
-          );
-        })()
+        const avg = platVals.reduce((a, b) => a + b, 0) / platVals.length;
+        return Math.sqrt(
+          platVals.reduce((s, v) => s + Math.pow(v - avg, 2), 0) / platVals.length,
+        );
+      })()
       : null;
 
   // Schema markup
@@ -473,9 +473,9 @@ export function buildInterpretationModel(
     const summary = platAvg !== null && platStdDev !== null
       ? `Platform avg: ${platAvg}/100 · Variance σ=${Math.round(platStdDev)} (lower = more stable)`
       : [
-          structural !== null ? `Structural: ${structural}/100` : null,
-          storedAuth !== null ? `Authority: ${storedAuth}/100` : null,
-        ].filter(Boolean).join(' · ') || `Answer stability: ${value}/100`;
+        structural !== null ? `Structural: ${structural}/100` : null,
+        storedAuth !== null ? `Authority: ${storedAuth}/100` : null,
+      ].filter(Boolean).join(' · ') || `Answer stability: ${value}/100`;
 
     return { key: 'answer_stability', label: 'Answer Stability', shortLabel: 'Stability', value, evidence, computation, summary };
   })();

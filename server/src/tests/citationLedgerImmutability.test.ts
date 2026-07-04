@@ -11,7 +11,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
-import type { AuditEvidenceEntry, CiteEntry } from '@shared/types.js';
+import type { AuditEvidenceEntry, CiteEntry } from '@shared/types';
 
 // ─── Type shape tests (compile-time + runtime) ────────────────────────────────
 

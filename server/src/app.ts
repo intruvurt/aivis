@@ -1,6 +1,6 @@
 import express from 'express';
 import cors from 'cors';
-import path from 'path';
+import path from 'node:path';
 import { fileURLToPath } from 'url';
 
 const app = express();
@@ -98,9 +98,9 @@ app.get('/audit-methodology', (_req, res) => {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
     headline: 'AiVIS Cite Ledger Audit Methodology',
-    description: "How AiVIS Cite Ledger's Cite Ledger evaluates AI citation readiness across 9 dimensions.",
+    description: "How AiVIS Cite Ledger's Cite Ledger evaluates AI citation readiness across 8+ dimensions.",
     author: { '@type': 'Organization', name: 'AiVIS Cite Ledger' },
-    datePublished: '2026-03-08',
+    datePublished: '2026-06-08',
   };
   renderWithSchema(res, 'audit-dimension', schema, { dimension: 'Audit Methodology' });
 });
@@ -123,7 +123,7 @@ auditDimensions.forEach((dimension) => {
       '@context': 'https://schema.org',
       '@type': 'TechArticle',
       headline: dimension.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
-      description: `Technical documentation for the ${dimension.replace(/-/g, ' ')} dimension of AI visibility.`,
+      description: `Technical documentation for the ${dimension.replace(/-/g, ' ')} dimension of AI search visibility.`,
       author: { '@type': 'Organization', name: 'AiVIS Cite Ledger' },
     };
     renderWithSchema(res, 'audit-dimension', schema, { dimension });
@@ -179,7 +179,7 @@ app.get('/for-:useCase', (req, res) => {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: `AiVIS Cite Ledger for ${useCase.replace(/-/g, ' ')}`,
-    description: `How AiVIS Cite Ledger helps ${useCase.replace(/-/g, ' ')} improve AI visibility.`,
+    description: `How AiVIS Cite Ledger helps ${useCase.replace(/-/g, ' ')} improve AI search visibility.`,
   };
   renderWithSchema(res, 'static-page', schema, { pageType: 'for', useCase });
 });

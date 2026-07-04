@@ -1,11 +1,9 @@
 {
-  "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "composite": true,
-    "noEmit": false,
-    "rootDir": ".",
-    "declaration": true
+    "declaration": true,
+    "outDir": "dist",
+    "strict": true
   },
-  "include": ["*.ts", "types/**/*.ts", "types/**/*.d.ts", "billing/**/*.ts"],
-  "exclude": ["node_modules", "dist", "**/*.test.ts"]
+  "include": ["types/**/*.ts"]
 }

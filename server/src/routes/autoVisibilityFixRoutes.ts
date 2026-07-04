@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
 import { buildFixPlan, verifyFixLoop } from '../services/autoVisibilityFixEngine.js';
-import { meetsMinimumTier } from '@shared/types.js';
+import { meetsMinimumTier } from '@shared/types';
 
 const router = Router();
 router.use(authRequired);

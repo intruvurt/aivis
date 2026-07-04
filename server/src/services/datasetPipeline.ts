@@ -23,8 +23,8 @@ import type {
     DatasetCitation,
     DatasetVisibilityHeatEvent,
     VisibilitySimulationResult,
-} from '@shared/types.js';
-import { DATASET_VERTICALS } from '@shared/types.js';
+} from '@shared/types';
+import { DATASET_VERTICALS } from '@shared/types';
 
 /* ── Helpers ──────────────────────────────────────────────── */
 

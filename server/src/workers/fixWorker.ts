@@ -24,7 +24,7 @@ import type { PRJobData } from "../infra/queues/prQueue.js";
 import type {
   SSFREvidenceItem,
   SSFRFixpackAsset,
-} from "@shared/types";
+} from "@aivis/shared-types";
 import {
   isAloeAutofixJobData,
   type AloeAutofixJobData,

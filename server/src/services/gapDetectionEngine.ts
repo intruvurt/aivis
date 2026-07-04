@@ -19,7 +19,7 @@ import type {
     TrustLayerOutput,
     EntityGraphOutput,
     IntelligenceAnalysisResponse,
-} from '@shared/types';
+} from '@aivis/shared-types';
 
 // ── Gap type taxonomy ────────────────────────────────────────────────────────
 

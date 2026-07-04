@@ -20,7 +20,7 @@ import type {
   FixClass,
   CitationDivergenceSignal,
   AnswerPresenceResult,
-} from '@shared/types';
+} from '@aivis/shared-types';
 import {
   getCitationGuideReferences,
   mapEvidenceKeyToCitationReason,

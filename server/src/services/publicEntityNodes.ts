@@ -1,5 +1,5 @@
-import { getTierDisplayName, uiTierFromCanonical } from '@shared/types';
-import type { AnalysisResponse, CanonicalTier, LegacyTier } from '@shared/types';
+import { getTierDisplayName, uiTierFromCanonical } from '@aivis/shared-types';
+import type { AnalysisResponse, CanonicalTier, LegacyTier } from '@aivis/shared-types';
 import { getPool } from './postgresql.js';
 
 function slugify(input: string): string {

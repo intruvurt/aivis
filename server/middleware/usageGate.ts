@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { pool } from "../services/postgresql.ts";
-import { TIER_LIMITS, uiTierFromCanonical } from "../../@shared/types";
-import type { CanonicalTier, LegacyTier } from "../../@shared/types";
+import { TIER_LIMITS, uiTierFromCanonical } from "../../shared/types.js";
+import type { CanonicalTier, LegacyTier } from "../../shared/types.js";
 
 type UsageGateRequest = Request & {
   user?: { userId?: string; tier?: string };

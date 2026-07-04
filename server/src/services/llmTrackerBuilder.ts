@@ -21,7 +21,7 @@ import type {
   LlmTrackerRow,
   LlmTrackerSurface,
   TrackerSentiment,
-} from '@shared/types';
+} from '@aivis/shared-types';
 
 const ENGINES: CitationEngine[] = ['chatgpt', 'perplexity', 'claude', 'google_ai'];
 

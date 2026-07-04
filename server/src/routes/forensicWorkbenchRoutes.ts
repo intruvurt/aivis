@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
-import { meetsMinimumTier } from '@shared/types';
-import type { CanonicalTier, LegacyTier } from '@shared/types';
+import { meetsMinimumTier } from '@aivis/shared-types';
+import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 import { getForensicWorkbenchOverview } from '../services/forensicWorkbenchService.js';
 import { createUserNotification } from '../services/notificationService.js';
 import { getPool } from '../services/postgresql.js';

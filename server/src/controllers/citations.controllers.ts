@@ -3,11 +3,11 @@ import { createHash, randomInt } from 'crypto';
 import { getPool } from '../services/postgresql.js';
 import { sanitizeHtmlServer } from '../middleware/securityMiddleware.js';
 import { mapExistence } from '../services/existenceMapper.js';
-import type { SiteProfile } from '@shared/types';
+import type { SiteProfile } from '@aivis/shared-types';
 import { generateBixInsights } from '../services/bixInsightService.js';
 import { generateQueries, prioritizeQueries } from '../services/queryGenerator.js';
 import { testMultipleQueries, calculateCitationSummary, buildCitationPrompt, excerptHasSubstantiveSupport, containsNegativeMentionContext } from '../services/citationTester.js';
-import type { CitationTest, AICitationResult } from '@shared/types';
+import type { CitationTest, AICitationResult } from '@aivis/shared-types';
 import {
   runNicheRanking,
   getNicheRankingById,
@@ -28,7 +28,7 @@ import type {
   AuthorityPlatform,
   CitationIdentityResponse,
   ContentNature,
-} from '@shared/types';
+} from '@aivis/shared-types';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import {
   getFingerprint,
@@ -44,7 +44,7 @@ import { runCitationEvolutionEngine } from '../services/citationEvolutionEngine.
 import { getLatestCloudflareSignal, deriveAiTrustScore, listCloudflareSignalHistory } from '../services/cloudflareMetricsService.js';
 import { fetchGeekflareEnrichment, isGeekflareAvailable } from '../services/geekflareService.js';
 import { fetchBrowserWorkerCitableSignals } from '../services/browserWorkerClient.js';
-import { uiTierFromCanonical, TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '@shared/types';
+import { uiTierFromCanonical, TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '@aivis/shared-types';
 
 /** Safe JSON.parse with fallback, prevents one corrupted record from crashing entire response */
 function safeParseJson<T>(raw: string | null | undefined, fallback: T): T {
@@ -79,7 +79,7 @@ import type {
   CitationDropAlert,
   CitationCoOccurrence,
   ConsistencyMatrixCell,
-} from '@shared/types';
+} from '@aivis/shared-types';
 import {
   enqueueCitationResult,
   computeCitationJobId,

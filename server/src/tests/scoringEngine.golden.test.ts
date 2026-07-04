@@ -12,7 +12,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import type { SSFREvidenceItem } from '@shared/types';
+import type { SSFREvidenceItem } from '@aivis/shared-types';
 import { scoreEvidence } from '../services/scoringEngine.js';
 
 function item(

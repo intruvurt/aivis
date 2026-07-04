@@ -17,7 +17,7 @@ import {
   uiTierFromCanonical,
   type CanonicalTier,
   type LegacyTier,
-} from '@shared/types';
+} from '@aivis/shared-types';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

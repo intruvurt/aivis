@@ -13,7 +13,7 @@ import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { scrapeSearchRaw } from './webSearch.js';
 import { createScheduledRescan } from './scheduledRescanService.js';
 import { buildCitationReadinessOperatorQueries } from './searchOperatorIntelligence.js';
-import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '@shared/types';
+import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '@aivis/shared-types';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 

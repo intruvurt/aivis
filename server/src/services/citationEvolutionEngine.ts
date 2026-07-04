@@ -23,7 +23,7 @@
  * Every action must increase at least one term in V.
  */
 
-import type { IntelligenceAnalysisResponse } from '@shared/types';
+import type { IntelligenceAnalysisResponse } from '@aivis/shared-types';
 import {
     detectVisibilityGaps,
     type GapDetectionResult,

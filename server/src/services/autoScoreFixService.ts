@@ -35,8 +35,8 @@ import { isGitHubAppConfigured, getInstallationForUser, getInstallationForWorksp
 import { mapRuleResultsToIntents, getDeterministicIntents } from './fixIntentMapper.js';
 import { buildDeterministicPatches } from './deterministicPatchBuilder.js';
 import { generateLineDiff, type FileDiff } from './fixDiffService.js';
-import { uiTierFromCanonical } from '@shared/types';
-import type { SSFRRuleResult, SSFREvidenceItem } from '@shared/types';
+import { uiTierFromCanonical } from '@aivis/shared-types';
+import type { SSFRRuleResult, SSFREvidenceItem } from '@aivis/shared-types';
 import type { AutofixInput } from '../types/bragContract.js';
 import { publishCCPREvent } from './citationControlPlane.js';
 import { fetchScreenshot } from './geekflareService.js';

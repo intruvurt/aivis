@@ -22,7 +22,7 @@ import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { getSimulationRunHistory, runSimulation } from '../services/aiAnswerSimulationEngine.js';
 import { getTemporalDriftWithAVP } from '../services/visibilityTimeline.js';
 import { sanitizeInput } from '../utils/sanitize.js';
-import { uiTierFromCanonical, meetsMinimumTier, type CanonicalTier, type UiTier } from '@shared/types';
+import { uiTierFromCanonical, meetsMinimumTier, type CanonicalTier, type UiTier } from '@aivis/shared-types';
 import { buildSimulationFallbackQueries } from '../services/systemGeneratedQueries.js';
 import { buildForgeGraph, type ForgeSourcePage } from '../services/forgeGraphService.js';
 

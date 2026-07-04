@@ -7,7 +7,7 @@
 
 import * as cheerio from 'cheerio';
 import { parse } from 'url';
-import type { TrustLayerOutput } from '@shared/types';
+import type { TrustLayerOutput } from '../@aivis/shared-types';
 
 interface TrustEngineInput {
   html: string;

@@ -5,7 +5,7 @@
 import { randomInt } from 'node:crypto';
 import httpFetch from '../lib/httpClient.js';
 
-import type { WebSearchPresenceResult, WebSearchResultEntry } from '@shared/types';
+import type { WebSearchPresenceResult, WebSearchResultEntry } from '@aivis/shared-types';
 import type { SearchLocaleProfile } from './searchLocale.js';
 import { inferSearchLocaleProfile } from './searchLocale.js';
 import { textMentionsBrand, resultMatchesCompetitor } from './searchDisambiguation.js';

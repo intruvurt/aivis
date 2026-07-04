@@ -1,4 +1,4 @@
-import type { ScanEvent } from '@shared/types';
+import type { ScanEvent } from '@aivis/shared-types';
 import { getRedis } from '../infra/redis.js';
 
 const SCAN_STREAM_MAXLEN = 2000;

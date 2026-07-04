@@ -3,7 +3,7 @@ import { callAIProvider, PROVIDERS, FREE_PROVIDERS } from './aiProviders.js';
 import type {
     DatasetEntry,
     VisibilitySimulationResult,
-} from '@shared/types';
+} from '@aivis/shared-types';
 
 type QuerySimulationResult = {
     query: string;

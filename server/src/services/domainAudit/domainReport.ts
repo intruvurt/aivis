@@ -3,7 +3,7 @@
  * completed DomainAuditRun. Deterministic; no external assets.
  */
 
-import type { DomainAuditRun, DomainAuditSummary } from '@shared/types';
+import type { DomainAuditRun, DomainAuditSummary } from '../@aivis/shared-types';
 
 function esc(v: unknown): string {
   return String(v ?? '')

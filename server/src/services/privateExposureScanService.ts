@@ -8,7 +8,7 @@ import type {
   PrivateExposureScoreBand,
   PrivateExposureVerdict,
   PrivateExposureTargetType,
-} from '@shared/types';
+} from '@aivis/shared-types';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 
 type ScanArgs = {

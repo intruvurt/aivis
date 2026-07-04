@@ -13,7 +13,7 @@ import type {
   SynthesisInclusionMetrics,
   AnswerPresenceResult,
   CitationDivergenceSignal,
-} from '@shared/types';
+} from '@aivis/shared-types';
 import type { ScrapeResult } from './scraper.js';
 import { getPool } from './postgresql.js';
 

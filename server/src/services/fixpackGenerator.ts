@@ -13,7 +13,7 @@ import type {
   SSFRFixpackAsset,
   SSFRFixpackType,
   SSFRRuleSeverity,
-} from '@shared/types';
+} from '@aivis/shared-types';
 
 const SEVERITY_PRIORITY: Record<SSFRRuleSeverity, number> = {
   critical: 1,

@@ -13,7 +13,7 @@
 
 import crypto from 'crypto';
 import { ExecutionGate } from '../runtime/ExecutionGate.js';
-import type { BragFinding, BragValidationResult, CiteLedgerEntry } from '@shared/types';
+import type { BragFinding, BragValidationResult, CiteLedgerEntry } from '@aivis/shared-types';
 import type { EvidenceItem } from './audit/evidenceLedger.js';
 import type { RuleResult } from './audit/ruleEngine.js';
 import { isPythonServiceAvailable } from './deepAnalysisClient.js';

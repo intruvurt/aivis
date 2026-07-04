@@ -4,37 +4,119 @@
  * Controls brand identity, site category, and which query families to generate.
  */
 import React, { useState, useEffect, useCallback } from 'react';
-import { Globe, Tag, Settings2, Loader2, CheckCircle, AlertCircle, ChevronDown, X, Plus } from 'lucide-react';
+import {
+  Globe,
+  Tag,
+  Settings2,
+  Loader2,
+  CheckCircle,
+  AlertCircle,
+  ChevronDown,
+  X,
+  Plus,
+} from 'lucide-react';
 import { apiFetch } from '../utils/api';
 import { useAuthStore } from '../stores/authStore';
 import toast from 'react-hot-toast';
-import type { SiteProfile, SiteType, QueryFamily } from '../../../shared/types';
+import type { SiteProfile, SiteType, QueryFamily } from '@aivis/shared-types';
 
 const SITE_TYPE_OPTIONS: Array<{ value: SiteType; label: string; description: string }> = [
-  { value: 'ai_citation_monitor',   label: 'AI Citation Monitor',         description: 'Tracks whether AI models cite your brand' },
-  { value: 'ai_visibility_platform', label: 'AI Visibility Platform',     description: 'Measures and improves AI answer presence' },
-  { value: 'paid_ai_placement',     label: 'Paid AI Placement',           description: 'Advertising or sponsored answers inside AI' },
-  { value: 'seo_audit_tool',        label: 'SEO Audit Tool',              description: 'Technical SEO analysis and site auditing' },
-  { value: 'backlink_tool',         label: 'Backlink Tool',               description: 'Link analysis and link building software' },
-  { value: 'content_analytics',     label: 'Content Analytics',           description: 'Content performance and intelligence platform' },
-  { value: 'rank_tracker',          label: 'Rank Tracker',                description: 'Keyword ranking and SERP monitoring' },
-  { value: 'agency_tool',           label: 'Agency Tool',                 description: 'White-label or client reporting platform' },
-  { value: 'ecommerce',             label: 'Ecommerce Platform',          description: 'Online store, marketplace, or product site' },
-  { value: 'media_publisher',       label: 'Publisher / Media Site',      description: 'News, content, or editorial brand' },
-  { value: 'general_saas',          label: 'SaaS Product',                description: 'General-purpose software as a service' },
+  {
+    value: 'ai_citation_monitor',
+    label: 'AI Citation Monitor',
+    description: 'Tracks whether AI models cite your brand',
+  },
+  {
+    value: 'ai_visibility_platform',
+    label: 'AI Visibility Platform',
+    description: 'Measures and improves AI answer presence',
+  },
+  {
+    value: 'paid_ai_placement',
+    label: 'Paid AI Placement',
+    description: 'Advertising or sponsored answers inside AI',
+  },
+  {
+    value: 'seo_audit_tool',
+    label: 'SEO Audit Tool',
+    description: 'Technical SEO analysis and site auditing',
+  },
+  {
+    value: 'backlink_tool',
+    label: 'Backlink Tool',
+    description: 'Link analysis and link building software',
+  },
+  {
+    value: 'content_analytics',
+    label: 'Content Analytics',
+    description: 'Content performance and intelligence platform',
+  },
+  {
+    value: 'rank_tracker',
+    label: 'Rank Tracker',
+    description: 'Keyword ranking and SERP monitoring',
+  },
+  {
+    value: 'agency_tool',
+    label: 'Agency Tool',
+    description: 'White-label or client reporting platform',
+  },
+  {
+    value: 'ecommerce',
+    label: 'Ecommerce Platform',
+    description: 'Online store, marketplace, or product site',
+  },
+  {
+    value: 'media_publisher',
+    label: 'Publisher / Media Site',
+    description: 'News, content, or editorial brand',
+  },
+  {
+    value: 'general_saas',
+    label: 'SaaS Product',
+    description: 'General-purpose software as a service',
+  },
 ];
 
 const QUERY_FAMILY_OPTIONS: Array<{ value: QueryFamily; label: string; description: string }> = [
-  { value: 'definition',      label: 'Definition',      description: '"What is X?" — brand awareness queries' },
-  { value: 'how_it_works',    label: 'How it works',    description: '"How does X work?" — product education' },
-  { value: 'features',        label: 'Features',        description: '"X features" — capability queries' },
-  { value: 'pricing',         label: 'Pricing',         description: '"X pricing / plans" — buyer intent' },
-  { value: 'comparison',      label: 'Comparison',      description: '"X vs competitors" — decision queries' },
-  { value: 'alternatives',    label: 'Alternatives',    description: '"Alternatives to X" — competitive queries' },
-  { value: 'reviews',         label: 'Reviews',         description: '"X reviews / is X worth it?" — trust queries' },
-  { value: 'use_case',        label: 'Use cases',       description: '"X for agencies" — audience queries' },
-  { value: 'problem_pain',    label: 'Problem / pain',  description: '"How to improve / fix / track" queries' },
-  { value: 'category_leader', label: 'Category leader', description: '"Best X tools" — category comparison' },
+  {
+    value: 'definition',
+    label: 'Definition',
+    description: '"What is X?" — brand awareness queries',
+  },
+  {
+    value: 'how_it_works',
+    label: 'How it works',
+    description: '"How does X work?" — product education',
+  },
+  { value: 'features', label: 'Features', description: '"X features" — capability queries' },
+  { value: 'pricing', label: 'Pricing', description: '"X pricing / plans" — buyer intent' },
+  {
+    value: 'comparison',
+    label: 'Comparison',
+    description: '"X vs competitors" — decision queries',
+  },
+  {
+    value: 'alternatives',
+    label: 'Alternatives',
+    description: '"Alternatives to X" — competitive queries',
+  },
+  {
+    value: 'reviews',
+    label: 'Reviews',
+    description: '"X reviews / is X worth it?" — trust queries',
+  },
+  { value: 'use_case', label: 'Use cases', description: '"X for agencies" — audience queries' },
+  {
+    value: 'problem_pain',
+    label: 'Problem / pain',
+    description: '"How to improve / fix / track" queries',
+  },
+  {
+    value: 'category_leader',
+    label: 'Category leader',
+    description: '"Best X tools" — category comparison',
+  },
 ];
 
 const DEFAULT_PROFILE: SiteProfile = {
@@ -45,7 +127,16 @@ const DEFAULT_PROFILE: SiteProfile = {
   aliases: [],
   include_branded_queries: true,
   use_brandless_queries: true,
-  query_families: ['definition', 'features', 'pricing', 'comparison', 'alternatives', 'reviews', 'how_it_works', 'use_case'],
+  query_families: [
+    'definition',
+    'features',
+    'pricing',
+    'comparison',
+    'alternatives',
+    'reviews',
+    'how_it_works',
+    'use_case',
+  ],
   exclude_terms: [],
   only_use_page_evidence: true,
   max_queries: 10,
@@ -55,7 +146,11 @@ const DEFAULT_PROFILE: SiteProfile = {
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
-const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }> = ({ checked, onChange, disabled }) => (
+const Toggle: React.FC<{
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  disabled?: boolean;
+}> = ({ checked, onChange, disabled }) => (
   <button
     type="button"
     role="switch"
@@ -64,11 +159,17 @@ const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; disab
     onClick={() => onChange(!checked)}
     className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/35 disabled:opacity-40 disabled:cursor-not-allowed ${checked ? 'bg-gradient-to-r from-white/28 to-white/15' : 'bg-white/10'}`}
   >
-    <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white/80 shadow ring-0 transition duration-200 ${checked ? 'translate-x-5' : 'translate-x-0'}`} />
+    <span
+      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white/80 shadow ring-0 transition duration-200 ${checked ? 'translate-x-5' : 'translate-x-0'}`}
+    />
   </button>
 );
 
-const FieldRow: React.FC<{ label: string; hint?: string; children: React.ReactNode }> = ({ label, hint, children }) => (
+const FieldRow: React.FC<{ label: string; hint?: string; children: React.ReactNode }> = ({
+  label,
+  hint,
+  children,
+}) => (
   <div className="flex items-start justify-between gap-4 py-4 border-b border-white/[0.06] last:border-0">
     <div className="min-w-0 flex-1">
       <p className="text-sm font-medium text-white/85">{label}</p>
@@ -87,14 +188,18 @@ const TextInput: React.FC<{
   <input
     type="text"
     value={value}
-    onChange={e => onChange(e.target.value)}
+    onChange={(e) => onChange(e.target.value)}
     placeholder={placeholder}
     disabled={disabled}
     className="w-64 rounded-xl bg-white/[0.06] border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:outline-none focus:ring-1 focus:ring-white/20 disabled:opacity-40"
   />
 );
 
-const TagInput: React.FC<{ values: string[]; onChange: (v: string[]) => void; placeholder?: string }> = ({ values, onChange, placeholder }) => {
+const TagInput: React.FC<{
+  values: string[];
+  onChange: (v: string[]) => void;
+  placeholder?: string;
+}> = ({ values, onChange, placeholder }) => {
   const [draft, setDraft] = useState('');
 
   const add = () => {
@@ -108,10 +213,17 @@ const TagInput: React.FC<{ values: string[]; onChange: (v: string[]) => void; pl
   return (
     <div className="w-64">
       <div className="flex flex-wrap gap-1.5 mb-2">
-        {values.map(v => (
-          <span key={v} className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2 py-0.5 text-xs text-white/70">
+        {values.map((v) => (
+          <span
+            key={v}
+            className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2 py-0.5 text-xs text-white/70"
+          >
             {v}
-            <button type="button" onClick={() => onChange(values.filter(x => x !== v))} className="text-white/40 hover:text-white/80">
+            <button
+              type="button"
+              onClick={() => onChange(values.filter((x) => x !== v))}
+              className="text-white/40 hover:text-white/80"
+            >
               <X className="h-3 w-3" />
             </button>
           </span>
@@ -121,12 +233,21 @@ const TagInput: React.FC<{ values: string[]; onChange: (v: string[]) => void; pl
         <input
           type="text"
           value={draft}
-          onChange={e => setDraft(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(); } }}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ',') {
+              e.preventDefault();
+              add();
+            }
+          }}
           placeholder={placeholder ?? 'Add and press Enter'}
           className="flex-1 rounded-xl bg-white/[0.06] border border-white/10 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:outline-none focus:ring-1 focus:ring-white/20"
         />
-        <button type="button" onClick={add} className="rounded-xl bg-white/[0.06] border border-white/10 px-2.5 hover:bg-white/10 transition-colors">
+        <button
+          type="button"
+          onClick={add}
+          className="rounded-xl bg-white/[0.06] border border-white/10 px-2.5 hover:bg-white/10 transition-colors"
+        >
           <Plus className="h-4 w-4 text-white/60" />
         </button>
       </div>
@@ -148,20 +269,22 @@ const SiteProfileForm: React.FC<Props> = ({ workspaceId }) => {
   const [dirty, setDirty] = useState(false);
 
   const patch = useCallback(<K extends keyof SiteProfile>(key: K, value: SiteProfile[K]) => {
-    setProfile(prev => ({ ...prev, [key]: value }));
+    setProfile((prev) => ({ ...prev, [key]: value }));
     setDirty(true);
   }, []);
 
   useEffect(() => {
     if (!workspaceId || !token) return;
     apiFetch(`/api/v1/workspaces/${workspaceId}/site-profile`, { method: 'GET' })
-      .then(r => r.json())
-      .then(res => {
+      .then((r) => r.json())
+      .then((res) => {
         if (res.success && res.data) {
           setProfile({ ...DEFAULT_PROFILE, ...res.data });
         }
       })
-      .catch(() => {/* use defaults */})
+      .catch(() => {
+        /* use defaults */
+      })
       .finally(() => setLoading(false));
   }, [workspaceId, token]);
 
@@ -169,10 +292,11 @@ const SiteProfileForm: React.FC<Props> = ({ workspaceId }) => {
     if (!token) return;
     setSaving(true);
     try {
-      const res = await apiFetch(
-        `/api/v1/workspaces/${workspaceId}/site-profile`,
-        { method: 'PUT', body: JSON.stringify(profile), headers: { 'Content-Type': 'application/json' } },
-      );
+      const res = await apiFetch(`/api/v1/workspaces/${workspaceId}/site-profile`, {
+        method: 'PUT',
+        body: JSON.stringify(profile),
+        headers: { 'Content-Type': 'application/json' },
+      });
       const data = await res.json();
       if (data.success) {
         setDirty(false);
@@ -190,7 +314,7 @@ const SiteProfileForm: React.FC<Props> = ({ workspaceId }) => {
   const toggleQueryFamily = (family: QueryFamily) => {
     const current = profile.query_families;
     const next = current.includes(family)
-      ? current.filter(f => f !== family)
+      ? current.filter((f) => f !== family)
       : [...current, family];
     patch('query_families', next);
   };
@@ -213,21 +337,48 @@ const SiteProfileForm: React.FC<Props> = ({ workspaceId }) => {
           </div>
           <div>
             <h3 className="text-sm font-semibold text-white/90">Brand identity</h3>
-            <p className="text-xs text-white/40">How the pipeline identifies your brand in AI answers</p>
+            <p className="text-xs text-white/40">
+              How the pipeline identifies your brand in AI answers
+            </p>
           </div>
         </div>
 
         <FieldRow label="Site name" hint="The public name of your website or workspace.">
-          <TextInput value={profile.site_name} onChange={v => patch('site_name', v)} placeholder="e.g. AiVIS" />
+          <TextInput
+            value={profile.site_name}
+            onChange={(v) => patch('site_name', v)}
+            placeholder="e.g. AiVIS"
+          />
         </FieldRow>
-        <FieldRow label="Brand name" hint="The primary brand token used in queries and display. Keep it short.">
-          <TextInput value={profile.brand_name} onChange={v => patch('brand_name', v)} placeholder="e.g. AiVIS" />
+        <FieldRow
+          label="Brand name"
+          hint="The primary brand token used in queries and display. Keep it short."
+        >
+          <TextInput
+            value={profile.brand_name}
+            onChange={(v) => patch('brand_name', v)}
+            placeholder="e.g. AiVIS"
+          />
         </FieldRow>
-        <FieldRow label="Product name" hint="Full product or service name for pricing and review queries (optional).">
-          <TextInput value={profile.product_name ?? ''} onChange={v => patch('product_name', v)} placeholder="e.g. AiVIS Cite Ledger" />
+        <FieldRow
+          label="Product name"
+          hint="Full product or service name for pricing and review queries (optional)."
+        >
+          <TextInput
+            value={profile.product_name ?? ''}
+            onChange={(v) => patch('product_name', v)}
+            placeholder="e.g. AiVIS Cite Ledger"
+          />
         </FieldRow>
-        <FieldRow label="Brand aliases" hint="Other names or spellings the pipeline should recognize. Press Enter after each.">
-          <TagInput values={profile.aliases} onChange={v => patch('aliases', v)} placeholder="Add alias" />
+        <FieldRow
+          label="Brand aliases"
+          hint="Other names or spellings the pipeline should recognize. Press Enter after each."
+        >
+          <TagInput
+            values={profile.aliases}
+            onChange={(v) => patch('aliases', v)}
+            placeholder="Add alias"
+          />
         </FieldRow>
       </div>
 
@@ -239,12 +390,14 @@ const SiteProfileForm: React.FC<Props> = ({ workspaceId }) => {
           </div>
           <div>
             <h3 className="text-sm font-semibold text-white/90">Site type</h3>
-            <p className="text-xs text-white/40">Controls which query categories the pipeline generates</p>
+            <p className="text-xs text-white/40">
+              Controls which query categories the pipeline generates
+            </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {SITE_TYPE_OPTIONS.map(opt => (
+          {SITE_TYPE_OPTIONS.map((opt) => (
             <button
               key={opt.value}
               type="button"
@@ -255,7 +408,11 @@ const SiteProfileForm: React.FC<Props> = ({ workspaceId }) => {
                   : 'border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.05]'
               }`}
             >
-              <p className={`text-sm font-medium ${profile.site_type === opt.value ? 'text-white' : 'text-white/70'}`}>{opt.label}</p>
+              <p
+                className={`text-sm font-medium ${profile.site_type === opt.value ? 'text-white' : 'text-white/70'}`}
+              >
+                {opt.label}
+              </p>
               <p className="text-[11px] text-white/35 mt-0.5 leading-relaxed">{opt.description}</p>
             </button>
           ))}
@@ -270,12 +427,15 @@ const SiteProfileForm: React.FC<Props> = ({ workspaceId }) => {
           </div>
           <div>
             <h3 className="text-sm font-semibold text-white/90">Query families</h3>
-            <p className="text-xs text-white/40">Which kinds of questions the pipeline generates. Uncheck any that don't apply to your site.</p>
+            <p className="text-xs text-white/40">
+              Which kinds of questions the pipeline generates. Uncheck any that don't apply to your
+              site.
+            </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {QUERY_FAMILY_OPTIONS.map(opt => {
+          {QUERY_FAMILY_OPTIONS.map((opt) => {
             const active = profile.query_families.includes(opt.value);
             return (
               <button
@@ -288,11 +448,17 @@ const SiteProfileForm: React.FC<Props> = ({ workspaceId }) => {
                     : 'border-white/[0.04] bg-transparent hover:bg-white/[0.03]'
                 }`}
               >
-                <div className={`mt-0.5 h-4 w-4 shrink-0 rounded-md border flex items-center justify-center transition-all ${active ? 'border-white/40 bg-white/20' : 'border-white/15'}`}>
+                <div
+                  className={`mt-0.5 h-4 w-4 shrink-0 rounded-md border flex items-center justify-center transition-all ${active ? 'border-white/40 bg-white/20' : 'border-white/15'}`}
+                >
                   {active && <div className="h-2 w-2 rounded-sm bg-white/80" />}
                 </div>
                 <div>
-                  <p className={`text-sm font-medium ${active ? 'text-white/90' : 'text-white/45'}`}>{opt.label}</p>
+                  <p
+                    className={`text-sm font-medium ${active ? 'text-white/90' : 'text-white/45'}`}
+                  >
+                    {opt.label}
+                  </p>
                   <p className="text-[11px] text-white/30 mt-0.5">{opt.description}</p>
                 </div>
               </button>
@@ -317,25 +483,38 @@ const SiteProfileForm: React.FC<Props> = ({ workspaceId }) => {
           label="Include branded queries"
           hint="Queries that mention your brand by name (pricing, reviews, comparison)."
         >
-          <Toggle checked={profile.include_branded_queries} onChange={v => patch('include_branded_queries', v)} />
+          <Toggle
+            checked={profile.include_branded_queries}
+            onChange={(v) => patch('include_branded_queries', v)}
+          />
         </FieldRow>
         <FieldRow
           label="Include category queries"
           hint="General category queries that don't mention your brand (best X tools, X alternatives)."
         >
-          <Toggle checked={profile.use_brandless_queries} onChange={v => patch('use_brandless_queries', v)} />
+          <Toggle
+            checked={profile.use_brandless_queries}
+            onChange={(v) => patch('use_brandless_queries', v)}
+          />
         </FieldRow>
         <FieldRow
           label="Use page evidence only"
           hint="Keep the classifier grounded in what's on your page. Recommended on."
         >
-          <Toggle checked={profile.only_use_page_evidence} onChange={v => patch('only_use_page_evidence', v)} />
+          <Toggle
+            checked={profile.only_use_page_evidence}
+            onChange={(v) => patch('only_use_page_evidence', v)}
+          />
         </FieldRow>
         <FieldRow
           label="Exclude terms"
           hint="Words or phrases that must never appear in generated queries."
         >
-          <TagInput values={profile.exclude_terms} onChange={v => patch('exclude_terms', v)} placeholder="Add term" />
+          <TagInput
+            values={profile.exclude_terms}
+            onChange={(v) => patch('exclude_terms', v)}
+            placeholder="Add term"
+          />
         </FieldRow>
         <FieldRow label="Max queries" hint="Upper limit on queries generated per audit (4–20).">
           <input
@@ -343,26 +522,28 @@ const SiteProfileForm: React.FC<Props> = ({ workspaceId }) => {
             min={4}
             max={20}
             value={profile.max_queries}
-            onChange={e => patch('max_queries', Number(e.target.value))}
+            onChange={(e) => patch('max_queries', Number(e.target.value))}
             className="w-20 rounded-xl bg-white/[0.06] border border-white/10 px-3 py-2 text-sm text-white text-center focus:outline-none focus:ring-1 focus:ring-white/20"
           />
         </FieldRow>
       </div>
 
       {/* Save bar */}
-      <div className={`sticky bottom-4 flex items-center justify-between rounded-2xl border px-6 py-4 backdrop-blur-sm transition-all ${dirty ? 'border-white/20 bg-black/60' : 'border-transparent bg-transparent'}`}>
-        {dirty ? (
-          <p className="text-xs text-white/50">Unsaved changes</p>
-        ) : (
-          <span />
-        )}
+      <div
+        className={`sticky bottom-4 flex items-center justify-between rounded-2xl border px-6 py-4 backdrop-blur-sm transition-all ${dirty ? 'border-white/20 bg-black/60' : 'border-transparent bg-transparent'}`}
+      >
+        {dirty ? <p className="text-xs text-white/50">Unsaved changes</p> : <span />}
         <button
           type="button"
           onClick={handleSave}
           disabled={saving || !dirty}
           className="flex items-center gap-2 rounded-xl bg-white text-black px-5 py-2.5 text-sm font-semibold hover:bg-white/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle className="h-4 w-4" />}
+          {saving ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <CheckCircle className="h-4 w-4" />
+          )}
           {saving ? 'Saving…' : 'Save profile'}
         </button>
       </div>

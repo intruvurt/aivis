@@ -11,7 +11,7 @@ import type {
   FixClass,
   ClassifiedFinding,
   ClassificationResult,
-} from '@shared/types';
+} from '@aivis/shared-types';
 
 // ─── Rule → Fix Class mapping ───────────────────────────────────────────────
 

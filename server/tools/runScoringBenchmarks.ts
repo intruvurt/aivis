@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import type { SSFREvidenceItem } from '@shared/types';
+import type { SSFREvidenceItem } from '@aivis/shared-types';
 import { scoreEvidence } from '../src/services/scoringEngine.js';
 
 type BenchmarkFixture = {

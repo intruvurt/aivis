@@ -28,7 +28,7 @@ import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { resolveTenantContext } from '../middleware/tenantContext.js';
 import { aloeAutofixRouter } from './aloe/autofix.js';
-import { meetsMinimumTier } from '@shared/types';
+import { meetsMinimumTier } from '@aivis/shared-types';
 
 const router = Router();
 // authRequired → workspaceRequired → resolveTenantContext binds workspace GUC for RLS

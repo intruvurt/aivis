@@ -19,8 +19,8 @@ import type {
   QueryQualityScore,
   SignalClassification,
   SignalIntegrityScore,
-} from '@shared/queryTrustTypes.js';
-import type { QueryEvidence } from '@shared/types';
+} from '../../../shared/queryTrustTypes.js';
+import type { QueryEvidence } from '@aivis/shared-types';
 import { wordOverlap } from '../utils/similarity.js';
 
 const DEFAULT_QUERY_QUALITY_THRESHOLD = 70;

@@ -1,5 +1,5 @@
 import { getPool } from './postgresql.js';
-import type { CompetitorDisplacementAnalysis, CompetitorDisplacementFinding } from '@shared/types';
+import type { CompetitorDisplacementAnalysis, CompetitorDisplacementFinding } from '@aivis/shared-types';
 
 interface DetectCompetitorDisplacementInput {
   userId: string;

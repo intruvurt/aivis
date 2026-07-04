@@ -30,7 +30,7 @@
  * render-time.
  */
 
-import type { Recommendation, RemediationTier } from '@shared/types';
+import type { Recommendation, RemediationTier } from '@aivis/shared-types';
 
 export interface RemediationTierAssignment {
   tier: RemediationTier;

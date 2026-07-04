@@ -1,4 +1,4 @@
-import type { BlogGenerationResponse } from '@shared/types';
+import type { BlogGenerationResponse } from '@aivis/shared-types';
 import { ALIGNMENT_PRIMARY, callAIProvider } from './aiProviders.js';
 import { humanizeContent, auditAiPatterns } from './contentHumanizer.js';
 

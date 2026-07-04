@@ -26,7 +26,7 @@ import type {
   AIPlatformScores,
   ContentAnalysis,
   CategoryGrade,
-} from '@shared/types';
+} from '@aivis/shared-types';
 import type { ScoreSnapshot, ScoreBreakdown } from './audit/ruleEngine.js';
 
 // ─── Weights (mirrors ruleEngine FAMILY_WEIGHT) ───────────────────────────────

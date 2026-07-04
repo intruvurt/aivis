@@ -11,7 +11,7 @@
  * client can render it immediately with no additional API calls.
  */
 
-import type { ScoringResult, CausalityGraph, CausalityNode, CausalityEdge } from '@shared/types';
+import type { ScoringResult, CausalityGraph, CausalityNode, CausalityEdge } from '@aivis/shared-types';
 import type { CitationModelResult } from './citationModelScorer.js';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

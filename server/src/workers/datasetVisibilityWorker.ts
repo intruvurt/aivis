@@ -16,7 +16,7 @@ import {
     recordVisibilityObservation,
     recordCitation,
 } from '../services/datasetPipeline.js';
-import type { DatasetVertical } from '@shared/types';
+import type { DatasetVertical } from '@aivis/shared-types';
 import { supervisorIntercept } from '../services/executionContract.js';
 import {
     markQueueHeartbeat,

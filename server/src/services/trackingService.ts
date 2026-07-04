@@ -8,7 +8,7 @@ import {
   aggregateEntities,
   filterEntities,
 } from './nerService.js';
-import type { NERRunSummary } from '@shared/types';
+import type { NERRunSummary } from '@aivis/shared-types';
 
 const MODEL_TIMEOUT_MS = 10_000;
 

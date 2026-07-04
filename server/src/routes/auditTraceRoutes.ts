@@ -12,7 +12,7 @@ import { Router, Request, Response } from 'express';
 import redis from '../config/redis.js';
 import { protect } from '../middleware/auth.js';
 import { getPool } from '../services/postgresql.js';
-import type { AuditEvent } from '@shared/auditObservability.js';
+import type { AuditEvent } from '../../../shared/auditObservability.js';
 
 const router = Router();
 

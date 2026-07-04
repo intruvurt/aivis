@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio';
-import type { AuditEvidence, AuditFinding, AuditFix, AuditModuleResult } from '@shared/types/audit.js';
+import type { AuditEvidence, AuditFinding, AuditFix, AuditModuleResult } from '../../../../shared/types/audit.js';
 
 export interface TechnicalAnalysisInput {
   html: string;

@@ -14,7 +14,7 @@ import type {
   NistRmfFinding,
   NistRmfPillar,
   CanonicalTier,
-} from '@shared/types';
+} from '@aivis/shared-types';
 
 /**
  * Computes NIST RMF Trustworthiness Profile from analysis result.

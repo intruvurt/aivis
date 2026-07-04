@@ -96,10 +96,8 @@ export interface CCPRTick {
 const _localBus = new EventEmitter();
 _localBus.setMaxListeners(500);
 
-/** Legacy global stream, kept for backward compat with existing consumers */
-const STREAM_KEY = 'ai:visibility:events';
 /** New canonical aggregate stream, all tenants, used by the consumer loop */
-const GLOBAL_STREAM_KEY = 'ai:events:global';
+const GLOBAL_STREAM_KEY = process.env.STREAM_KEY || 'ai:events:global';
 /** Per-tenant stream prefix, ai:events:{tenantId} */
 const TENANT_STREAM_PREFIX = 'ai:events';
 const CONSUMER_GROUP = 'ccpr-consumer-group';
@@ -248,8 +246,6 @@ export function publishCCPREvent(
         .then(() => redis.expire(tenantKey, TENANT_STREAM_TTL_SECONDS)),
       // Publish to aggregate global stream (ai:events:global) for platform analytics
       redis.xadd(GLOBAL_STREAM_KEY, 'MAXLEN', '~', '10000', '*', 'event', serialized),
-      // Legacy stream, backward compat with any existing consumers
-      redis.xadd(STREAM_KEY, 'MAXLEN', '~', '5000', '*', 'event', serialized),
     );
   }
 
@@ -426,9 +422,9 @@ export async function detectCitationDrop(
 
     if (rows.length < 2) return false;
 
-    const latest   = Number(rows[0].mention_rate);
+    const latest = Number(rows[0].mention_rate);
     const previous = Number(rows[1].mention_rate);
-    const drop     = previous - latest;
+    const drop = previous - latest;
 
     if (drop > threshold) {
       publishCCPREvent('CITATION_DROP_DETECTED', domainId, userId, {
@@ -453,41 +449,41 @@ function transformToTick(event: CCPREvent): CCPRTick {
   const delta = (event.payload.scoreDelta ?? event.payload.drop ?? null) as number | null;
 
   const LABEL: Record<CCPREventType, string> = {
-    SCAN_STARTED:             'SCAN INITIATED',
-    CITATION_DROP_DETECTED:   'CITATION DECAY',
-    RULE_FAILURE:             'RULE VIOLATION',
-    PATCH_GENERATED:          'PATCH READY',
-    PR_OPENED:                'REPAIR INITIATED',
-    PR_MERGED:                'PATCH MERGED',
-    RESCAN_COMPLETED:         'RECOVERY VERIFIED',
-    REVALIDATION_UPDATED:     'REVALIDATION RUN',
-    DOMAIN_STATE_CHANGED:     'STATE TRANSITION',
-    CONTINUOUS_MODE_ENABLED:  'CONTINUOUS MODE ON',
+    SCAN_STARTED: 'SCAN INITIATED',
+    CITATION_DROP_DETECTED: 'CITATION DECAY',
+    RULE_FAILURE: 'RULE VIOLATION',
+    PATCH_GENERATED: 'PATCH READY',
+    PR_OPENED: 'REPAIR INITIATED',
+    PR_MERGED: 'PATCH MERGED',
+    RESCAN_COMPLETED: 'RECOVERY VERIFIED',
+    REVALIDATION_UPDATED: 'REVALIDATION RUN',
+    DOMAIN_STATE_CHANGED: 'STATE TRANSITION',
+    CONTINUOUS_MODE_ENABLED: 'CONTINUOUS MODE ON',
     CONTINUOUS_MODE_DISABLED: 'CONTINUOUS MODE OFF',
   };
 
   const STATE_FOR_EVENT: Record<CCPREventType, DomainCitationState> = {
-    SCAN_STARTED:             'HEALTHY',
-    CITATION_DROP_DETECTED:   'DEGRADED',
-    RULE_FAILURE:             'DEGRADED',
-    PATCH_GENERATED:          'REPAIRING',
-    PR_OPENED:                'REPAIRING',
-    PR_MERGED:                'RECOVERING',
-    RESCAN_COMPLETED:         'IMPROVED',
-    REVALIDATION_UPDATED:     'HEALTHY',
-    DOMAIN_STATE_CHANGED:     (event.payload.newState as DomainCitationState) ?? 'HEALTHY',
-    CONTINUOUS_MODE_ENABLED:  'HEALTHY',
+    SCAN_STARTED: 'HEALTHY',
+    CITATION_DROP_DETECTED: 'DEGRADED',
+    RULE_FAILURE: 'DEGRADED',
+    PATCH_GENERATED: 'REPAIRING',
+    PR_OPENED: 'REPAIRING',
+    PR_MERGED: 'RECOVERING',
+    RESCAN_COMPLETED: 'IMPROVED',
+    REVALIDATION_UPDATED: 'HEALTHY',
+    DOMAIN_STATE_CHANGED: (event.payload.newState as DomainCitationState) ?? 'HEALTHY',
+    CONTINUOUS_MODE_ENABLED: 'HEALTHY',
     CONTINUOUS_MODE_DISABLED: 'HEALTHY',
   };
 
   return {
     domainId: event.domainId,
-    label:    LABEL[event.type] ?? 'SYSTEM EVENT',
-    status:   STATE_FOR_EVENT[event.type] ?? 'HEALTHY',
-    score:    score != null ? Number(score) : null,
-    delta:    delta != null ? Number(delta) : null,
+    label: LABEL[event.type] ?? 'SYSTEM EVENT',
+    status: STATE_FOR_EVENT[event.type] ?? 'HEALTHY',
+    score: score != null ? Number(score) : null,
+    delta: delta != null ? Number(delta) : null,
     eventType: event.type,
-    ts:       event.ts,
+    ts: event.ts,
   };
 }
 

@@ -2,7 +2,7 @@ import OpenAI from 'openai';
 import { GoogleGenAI } from '@google/genai';
 import { callAIProvider } from './aiProviders.js';
 import { enqueueCitationUrlsFromResult } from '../infra/queues/citationVerificationQueue.js';
-import type { AICitationResult, WebSearchPresenceResult } from '@shared/types';
+import type { AICitationResult, WebSearchPresenceResult } from '@aivis/shared-types';
 import { modelShortName } from './citationRankingEngine.js';
 import { checkWebSearchPresence, checkBingSearchPresence, checkBraveSearchPresence, checkYahooSearchPresence, scrapeBingRaw } from './webSearch.js';
 import { checkWikipediaPresence } from './wikipediaSearch.js';

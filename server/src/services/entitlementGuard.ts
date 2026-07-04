@@ -1,5 +1,5 @@
 import { getPool } from './postgresql.js';
-import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '@shared/types';
+import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '@aivis/shared-types';
 
 type UserLike = {
   id: string;

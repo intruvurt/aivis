@@ -14,7 +14,7 @@ import type {
   LiveComparisonRow,
   LiveComparisonResult,
   SSFREvidenceItem,
-} from '@shared/types';
+} from '../@aivis/shared-types';
 
 function hostOf(url: string): string {
   try {

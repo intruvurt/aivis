@@ -21,7 +21,7 @@ import {
   meetsMinimumTier,
   type CanonicalTier,
   type LegacyTier,
-} from '@shared/types';
+} from '@aivis/shared-types';
 import { verifyUserToken } from '../lib/utils/jwt.js';
 import { getUserById } from '../models/User.js';
 import { enforceEffectiveTier } from '../services/entitlementGuard.js';

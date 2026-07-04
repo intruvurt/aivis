@@ -2,8 +2,8 @@
 import express, { Request, Response } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
 import { usageGate } from '../middleware/usageGate.js';
-import { meetsMinimumTier } from '@shared/types';
-import type { CanonicalTier, LegacyTier } from '@shared/types';
+import { meetsMinimumTier } from '@aivis/shared-types';
+import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 import {
   decompileAnswer,
   generateCompetitorGhost,

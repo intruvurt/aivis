@@ -13,8 +13,8 @@ import type { SerpEvidenceInput, KgEvidenceInput } from './evidenceLedger.js';
 import { isSERPAvailable, fetchSERPSignals } from '../serpService.js';
 import { searchKnowledgeGraph } from '../googleKnowledgeGraph.js';
 import { isGeekflareAvailable, fetchGeekflareEnrichment, type GeekflareEnrichment } from '../geekflareService.js';
-import { meetsMinimumTier } from '@shared/types';
-import type { CanonicalTier } from '@shared/types';
+import { meetsMinimumTier } from '../@aivis/shared-types';
+import type { CanonicalTier } from '../@aivis/shared-types';
 import { getUserKgApiKey } from '../userKgKeyService.js';
 
 export interface RunAuditPipelineInput {

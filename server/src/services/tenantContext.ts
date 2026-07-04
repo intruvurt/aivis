@@ -20,7 +20,7 @@
  */
 
 import { getPool } from './postgresql.js';
-import type { CanonicalTier } from '@shared/types';
+import type { CanonicalTier } from '@aivis/shared-types';
 
 // ─── Isolation mode ───────────────────────────────────────────────────────────
 

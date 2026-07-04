@@ -36,7 +36,9 @@ import redis.asyncio as aioredis
 
 # ── Config ─────────────────────────────────────────────────────────────────────
 REDIS_URL = os.environ.get("REDIS_URL", "redis://redis:6379")
-STREAM_KEY = os.environ.get("STREAM_KEY", "aivis_stream")
+STREAM_KEY = os.environ.get("STREAM_KEY", "ai:events:global")
+STREAM_KEYS = [s.strip() for s in STREAM_KEY.split(",") if s.strip()]
+PRIMARY_STREAM = STREAM_KEYS[0]
 CONSUMER_GROUP = "workers-interpretation-verifier"
 CONSUMER_ID = f"interp-verify-{socket.gethostname()}-{os.getpid()}"
 
@@ -73,6 +75,49 @@ async def verify_interpretation(
             cited=False, paraphrased=False, ignored=True, misinterpreted=False,
             confidence="low", model=VERIFY_MODEL,
         )
+
+
+    def _parse_event_from_fields(fields: dict) -> dict | None:
+        def decode(v):
+            if isinstance(v, (bytes, bytearray)):
+                try:
+                    return v.decode()
+                except Exception:
+                    return None
+            return v
+
+        for key in (b"data", b"event", b"payload", "data", "event", "payload"):
+            raw = fields.get(key)
+            if raw:
+                dec = decode(raw)
+                if not dec:
+                    continue
+                try:
+                    return json.loads(dec)
+                except Exception:
+                    pass
+
+        event = {}
+        for k, v in fields.items():
+            ks = k.decode() if isinstance(k, (bytes, bytearray)) else k
+            vs = decode(v)
+            if isinstance(vs, str):
+                try:
+                    event_val = json.loads(vs)
+                except Exception:
+                    event_val = vs
+            else:
+                event_val = vs
+            event[ks] = event_val
+
+        if not any(k in event for k in ("type", "event", "payload")):
+            return None
+        if isinstance(event.get("payload"), str):
+            try:
+                event["payload"] = json.loads(event["payload"])
+            except Exception:
+                pass
+        return event
 
     # Use a content probe: show the AI a snippet and ask what entity it's about
     content_excerpt = re.sub(r'<[^>]+>', ' ', html_snippet)[:400].strip()
@@ -221,7 +266,7 @@ async def process_event(event: dict, r: aioredis.Redis, client: httpx.AsyncClien
         "verifiedAt": datetime.now(timezone.utc).isoformat(),
     }
 
-    await r.xadd(STREAM_KEY, {
+    await r.xadd(PRIMARY_STREAM, {
         "data": json.dumps({
             "id": str(uuid4()),
             "job_id": event.get("job_id"),
@@ -239,56 +284,61 @@ async def process_event(event: dict, r: aioredis.Redis, client: httpx.AsyncClien
 
 async def ensure_group(r: aioredis.Redis) -> None:
     try:
-        await r.xgroup_create(STREAM_KEY, CONSUMER_GROUP, id="0", mkstream=True)
+        for sk in STREAM_KEYS:
+            await r.xgroup_create(sk, CONSUMER_GROUP, id="0", mkstream=True)
     except Exception as e:
         if "BUSYGROUP" not in str(e):
             raise
 
 
-async def handle_message(msg_id: bytes, fields: dict, r: aioredis.Redis, client: httpx.AsyncClient) -> None:
-    raw = fields.get(b"data", b"")
-    if not raw:
-        await r.xack(STREAM_KEY, CONSUMER_GROUP, msg_id)
-        return
-    try:
-        event = json.loads(raw)
-    except json.JSONDecodeError:
-        await r.xack(STREAM_KEY, CONSUMER_GROUP, msg_id)
+async def handle_message(stream_name: str, msg_id: bytes, fields: dict, r: aioredis.Redis, client: httpx.AsyncClient) -> None:
+    event = _parse_event_from_fields(fields)
+    if not event:
+        await r.xack(stream_name, CONSUMER_GROUP, msg_id)
         return
 
-    if event.get("type") != "GAPS_DETECTED":
-        await r.xack(STREAM_KEY, CONSUMER_GROUP, msg_id)
+    event_type = (event.get("type") or event.get("event") or "").upper()
+    if event_type != "GAPS_DETECTED":
+        await r.xack(stream_name, CONSUMER_GROUP, msg_id)
         return
 
     try:
         await process_event(event, r, client)
-        await r.xack(STREAM_KEY, CONSUMER_GROUP, msg_id)
+        await r.xack(stream_name, CONSUMER_GROUP, msg_id)
     except Exception as e:
         logger.error("failed msgId=%s: %s", msg_id, e)
 
 
 async def run() -> None:
     r = await aioredis.from_url(REDIS_URL, decode_responses=False)
+    # Boot-time Redis health check + boot log
+    try:
+        pong = await r.ping()
+        logger.info("[BOOT] interpretation-verifier online; redis_ping=%s; streams=%s openrouter=%s", pong, STREAM_KEYS, bool(OPENROUTER_API_KEY))
+    except Exception as e:
+        logger.critical("[BOOT] redis unreachable: %s", e)
+        sys.exit(2)
+
     await ensure_group(r)
     logger.info("consumer=%s openrouterAvailable=%s", CONSUMER_ID, bool(OPENROUTER_API_KEY))
 
-    pending = await r.xreadgroup(CONSUMER_GROUP, CONSUMER_ID, {STREAM_KEY: "0"}, count=50)
+    pending = await r.xreadgroup(CONSUMER_GROUP, CONSUMER_ID, {sk: "0" for sk in STREAM_KEYS}, count=50)
     if pending:
-        for _, messages in pending:
+        for stream_name, messages in pending:
             for msg_id, fields in messages:
-                await handle_message(msg_id, fields, r, None)  # type: ignore
+                await handle_message(stream_name, msg_id, fields, r, None)  # type: ignore
 
     async with httpx.AsyncClient() as client:
         while True:
             try:
                 results = await r.xreadgroup(
-                    CONSUMER_GROUP, CONSUMER_ID, {STREAM_KEY: ">"}, count=1, block=5000
+                    CONSUMER_GROUP, CONSUMER_ID, {sk: ">" for sk in STREAM_KEYS}, count=1, block=5000
                 )
                 if not results:
                     continue
-                for _, messages in results:
+                for stream_name, messages in results:
                     for msg_id, fields in messages:
-                        await handle_message(msg_id, fields, r, client)
+                        await handle_message(stream_name, msg_id, fields, r, client)
             except Exception as e:
                 if "NOGROUP" in str(e):
                     await ensure_group(r)

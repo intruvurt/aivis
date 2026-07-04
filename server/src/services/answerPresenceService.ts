@@ -21,7 +21,7 @@
 
 import * as cheerio from 'cheerio';
 import Fuse from 'fuse.js';
-import type { AnswerPresenceResult, QueryEvidence, GapItem, MatchConfidence } from '@shared/types';
+import type { AnswerPresenceResult, QueryEvidence, GapItem, MatchConfidence } from '@aivis/shared-types';
 import { classifyResult as auditClassifyResult } from './brandAuditEngine.js';
 import { scoreAudit } from './queryTrustEngine.js';
 import { getPool } from './postgresql.js';

@@ -35,7 +35,7 @@ import type {
     CiteLedgerEntry,
     EntityRef,
     ScoringCategory,
-} from '@shared/types';
+} from '@aivis/shared-types';
 
 
 type FixPatchType = 'content_addition' | 'schema_markup' | 'meta_update' | 'redirect' | 'canonical';

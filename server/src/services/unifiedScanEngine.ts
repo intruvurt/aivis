@@ -17,8 +17,8 @@
  * STEP 5, EVENTUAL CUTOVER (when divergence < 5% for 7 days)
  */
 
-import type { CanonicalTier, IntelligenceAnalysisResponse } from '@shared/types';
-import { meetsMinimumTier } from '@shared/types';
+import type { CanonicalTier, IntelligenceAnalysisResponse } from '@aivis/shared-types';
+import { meetsMinimumTier } from '@aivis/shared-types';
 
 // ── Request / Response types ──────────────────────────────────────────────────
 

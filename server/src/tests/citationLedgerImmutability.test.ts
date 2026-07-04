@@ -11,7 +11,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
-import type { AuditEvidenceEntry, CiteEntry } from '@shared/types';
+import type { AuditEvidenceEntry, CiteEntry } from '@aivis/shared-types';
 
 // ─── Type shape tests (compile-time + runtime) ────────────────────────────────
 

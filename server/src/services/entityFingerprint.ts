@@ -12,7 +12,7 @@ import type {
   BlocklistEntryType,
   CollisionCluster,
   CollisionDetectionResult,
-} from '@shared/types';
+} from '@aivis/shared-types';
 
 let entitySchemaInitPromise: Promise<void> | null = null;
 

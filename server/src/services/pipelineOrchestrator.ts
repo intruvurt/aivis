@@ -33,7 +33,7 @@ import type {
   ScoringResult,
   ClassificationResult,
   LevelledFixpack,
-} from '@shared/types';
+} from '@aivis/shared-types';
 
 // ─── Pipeline execution ─────────────────────────────────────────────────────
 

@@ -21,7 +21,7 @@ import type {
   LevelledFixpack,
   FixpackLevel,
   PipelinePatch,
-} from '@shared/types';
+} from '@aivis/shared-types';
 import { generateFixpacks } from './fixpackGenerator.js';
 
 // ─── Fix class → level mapping ──────────────────────────────────────────────

@@ -30,8 +30,8 @@ import type {
     ModelSimulationOutput,
     QuerySimulationResult,
     SimulationRunResult,
-} from '@shared/types';
-import { meetsMinimumTier, TIER_LIMITS, type CanonicalTier } from '@shared/types';
+} from '@aivis/shared-types';
+import { meetsMinimumTier, TIER_LIMITS, type CanonicalTier } from '@aivis/shared-types';
 
 type SimulationExecutionStatus = 'complete' | 'partial' | 'failed';
 

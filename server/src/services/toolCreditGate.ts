@@ -5,7 +5,7 @@ import {
   type ToolAction,
   type CanonicalTier,
   uiTierFromCanonical,
-} from '@shared/types';
+} from '@aivis/shared-types';
 import crypto from 'crypto';
 
 /* ────────── helpers ────────── */

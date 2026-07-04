@@ -13,7 +13,7 @@
 import { getPool } from './postgresql.js';
 import { sendTrialEmail, type TrialEmailType } from './trialEmailTemplates.js';
 import { createUserNotification } from './notificationService.js';
-import type { CanonicalTier } from '@shared/types';
+import type { CanonicalTier } from '@aivis/shared-types';
 
 const TRIAL_DURATION_DAYS = 14;
 const TRIAL_TIER: CanonicalTier = 'alignment';

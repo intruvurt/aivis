@@ -19,7 +19,7 @@ import type {
   SSFREvidenceItem,
   ScoringCategory,
   SSFREvidenceStatus,
-} from '@shared/types';
+} from '../../@aivis/shared-types';
 import {
   CATEGORY_EVIDENCE_KEYS,
   CATEGORY_DISPLAY_NAMES,

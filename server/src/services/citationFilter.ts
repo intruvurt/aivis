@@ -35,8 +35,8 @@
  */
 
 import crypto from 'node:crypto';
-import type { SSFREvidenceItem } from '@shared/types';
-import type { CiteEntry, CitationFilterResult } from '@shared/types';
+import type { SSFREvidenceItem } from '@aivis/shared-types';
+import type { CiteEntry, CitationFilterResult } from '@aivis/shared-types';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 

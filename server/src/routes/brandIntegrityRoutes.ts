@@ -18,8 +18,8 @@ import {
   triggerAutoRemediation as triggerAutoRemediationService,
 } from '../services/brandIntegrityService.js';
 import { registerCanonicalFacts, getCanonicalFacts } from '../agents/brandIntegrity/factsRegistry.js';
-import type { BrandThreat, CanonicalFact, CanonicalTier } from '@shared/types';
-import { meetsMinimumTier } from '@shared/types';
+import type { BrandThreat, CanonicalFact, CanonicalTier } from '@aivis/shared-types';
+import { meetsMinimumTier } from '@aivis/shared-types';
 
 type BrandIntegrityConfigResponse = {
   monitoringEnabled: boolean;

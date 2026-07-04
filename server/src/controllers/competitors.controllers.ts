@@ -7,14 +7,14 @@ import type {
   AnalysisResponse,
   CompetitorInsights,
   CompetitorFixPayload,
-} from '@shared/types';
+} from '@aivis/shared-types';
 import {
   TIER_LIMITS,
   meetsMinimumTier,
   uiTierFromCanonical,
   type CanonicalTier,
   type LegacyTier,
-} from '@shared/types';
+} from '@aivis/shared-types';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { gateToolAction } from '../services/toolCreditGate.js';
 import { checkCompetitorMilestones } from '../services/milestoneService.js';

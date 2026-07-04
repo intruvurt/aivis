@@ -8,8 +8,8 @@
 import { Router } from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
-import { meetsMinimumTier } from '@shared/types';
-import type { CanonicalTier, LegacyTier } from '@shared/types';
+import { meetsMinimumTier } from '@aivis/shared-types';
+import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 import {
   computeFixpackCorrelation,
   getFixpackTimeline,

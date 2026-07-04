@@ -15,7 +15,7 @@ import type { Request, Response, NextFunction } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { requireAnyBillingFeature } from '../middleware/billingEntitlementGate.js';
-import { uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '@shared/types';
+import { uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '@aivis/shared-types';
 import { getBullMQConnection } from '../infra/queues/connection.js';
 import { getPool } from '../services/postgresql.js';
 import { getAvailablePackCredits } from '../services/scanPackCredits.js';

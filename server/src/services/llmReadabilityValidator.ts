@@ -4,7 +4,7 @@
  * Measures entity clarity, schema completeness, heading hierarchy, metadata quality, and topical depth.
  */
 
-import type { DomainIntelligence, ContentAnalysis, SchemaMarkup } from '@shared/types';
+import type { DomainIntelligence, ContentAnalysis, SchemaMarkup } from '@aivis/shared-types';
 
 export interface LLMReadabilityScore {
   overall_score: number; // 0-100

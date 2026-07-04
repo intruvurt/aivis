@@ -6,7 +6,7 @@
  */
 
 import * as cheerio from 'cheerio';
-import type { CitationReadinessOutput, CitableSection } from '@shared/types';
+import type { CitationReadinessOutput, CitableSection } from '../@aivis/shared-types';
 
 interface CitationEngineInput {
   html: string;

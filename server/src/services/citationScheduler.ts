@@ -9,8 +9,8 @@
 
 import { getPool } from './postgresql.js';
 import { runNicheRanking } from './citationRankingEngine.js';
-import type { ScheduledCitationJob, CitationSchedulePreset } from '@shared/types';
-import { CITATION_PRESET_HOURS } from '@shared/types';
+import type { ScheduledCitationJob, CitationSchedulePreset } from '@aivis/shared-types';
+import { CITATION_PRESET_HOURS } from '@aivis/shared-types';
 import { detectAndStoreDropAlert } from './citationIntelligenceService.js';
 import { sendCitationDropAlert } from './trendAlertEmails.js';
 import { emitBackboneEvent } from './eventBackbone.js';

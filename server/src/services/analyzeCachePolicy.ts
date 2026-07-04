@@ -1,4 +1,4 @@
-import type { CanonicalTier } from '@shared/types';
+import type { CanonicalTier } from '@aivis/shared-types';
 
 export type AnalyzeCacheDecision = {
   shouldServe: boolean;

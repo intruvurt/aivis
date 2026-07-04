@@ -34,7 +34,7 @@ import { buildExistenceFallbackQueries } from './systemGeneratedQueries.js';
 import { resolveEntity, normalizeBrandInText } from './entityResolver.js';
 import type { CanonicalEntity } from './entityResolver.js';
 import { classifyTopics, buildIntentClusterQueries } from './topicClassifier.js';
-import type { SiteProfile } from '@shared/types';
+import type { SiteProfile } from '@aivis/shared-types';
 import type { IntentFamily, ContentFamily } from './topicClassifier.js';
 import { sanitizeQueryBatch } from './querySanitizer.js';
 

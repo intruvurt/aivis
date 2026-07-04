@@ -7,7 +7,7 @@ import type {
   IQAStat,
   FixOutcomeStudy,
   PublicBenchmarkPayload,
-} from '@shared/types';
+} from '@aivis/shared-types';
 
 export type { IQAStat, FixOutcomeStudy, PublicBenchmarkPayload };
 

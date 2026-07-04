@@ -11,7 +11,7 @@ import type {
   GroundedFinding,
   DomainAuditSummary,
   DomainEntityConsistency,
-} from '@shared/types';
+} from '../@aivis/shared-types';
 import { snippetForDimension } from './remediationSnippets.js';
 
 // Human-readable titles that describe the fix category, not just the dimension name.

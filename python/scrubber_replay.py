@@ -38,7 +38,9 @@ import redis.asyncio as aioredis
 
 # ── Config ─────────────────────────────────────────────────────────────────────
 REDIS_URL = os.environ.get("REDIS_URL", "redis://redis:6379")
-STREAM_KEY = os.environ.get("STREAM_KEY", "aivis_stream")
+STREAM_KEY = os.environ.get("STREAM_KEY", "ai:events:global")
+STREAM_KEYS = [s.strip() for s in STREAM_KEY.split(",") if s.strip()]
+PRIMARY_STREAM = STREAM_KEYS[0]
 CONSUMER_GROUP = "workers-scrubber-replay"
 
 logging.basicConfig(level=logging.INFO, format="[%(name)s] %(levelname)s %(message)s")
@@ -305,12 +307,19 @@ async def replay_scan(r: aioredis.Redis, scan: ScanSummary) -> None:
         },
         "ts": int(datetime.now(timezone.utc).timestamp() * 1000),
     }
-    await r.xadd(STREAM_KEY, {"data": json.dumps(event)})
+    await r.xadd(PRIMARY_STREAM, {"data": json.dumps(event)})
     logger.info("replayed scan_id=%s url=%s", scan.scan_id, scan.url[:60])
 
 
 async def main_async(args: argparse.Namespace) -> None:
     r = await aioredis.from_url(REDIS_URL, decode_responses=False)
+    # Boot-time Redis health check + boot log for offline/replay utility
+    try:
+        pong = await r.ping()
+        logger.info("[BOOT] scrubber-replay connected; redis_ping=%s; streams=%s", pong, STREAM_KEYS)
+    except Exception as e:
+        logger.critical("[BOOT] redis unreachable: %s", e)
+        sys.exit(2)
 
     summaries = await fetch_scan_history(r, args.user_id, args.url, args.days)
 

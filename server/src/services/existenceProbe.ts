@@ -15,7 +15,7 @@
 import { callAIProvider } from './aiProviders.js';
 import { checkWebSearchPresence, checkBingSearchPresence } from './webSearch.js';
 import { renderPrompt } from './promptRegistry.js';
-import type { WebSearchPresenceResult } from '@shared/types';
+import type { WebSearchPresenceResult } from '@aivis/shared-types';
 import { textContainsBrand } from './entityResolver.js';
 import type { CanonicalPageIdentity } from './entityResolver.js';
 

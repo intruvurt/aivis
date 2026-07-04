@@ -17,7 +17,7 @@ import { getPool } from '../services/postgresql.js';
 import { validateApiKey } from '../services/apiKeyService.js';
 import { getRequestAuthToken } from '../lib/authSession.js';
 import { normalizePublicHttpUrl, isPrivateOrLocalHost } from '../lib/urlSafety.js';
-import { TIER_LIMITS, uiTierFromCanonical, meetsMinimumTier, type CanonicalTier, type LegacyTier } from '@shared/types';
+import { TIER_LIMITS, uiTierFromCanonical, meetsMinimumTier, type CanonicalTier, type LegacyTier } from '@aivis/shared-types';
 import { verifyUserToken } from '../lib/utils/jwt.js';
 import { getUserById } from '../models/User.js';
 import { enforceEffectiveTier } from '../services/entitlementGuard.js';

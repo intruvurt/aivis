@@ -316,15 +316,37 @@ export async function enforceWorkspaceRlsPolicies(
       ORDER BY t.tablename
     `);
 
+    // Track which tables we've already applied RLS to, to avoid ALTER/CREATE churn on every boot.
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS rls_applied_tables (
+        tablename TEXT PRIMARY KEY,
+        applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+
+    // Fetch applied set to filter work below
+    const appliedRes = await client.query(`SELECT tablename FROM rls_applied_tables`);
+    const appliedSet = new Set<string>(appliedRes.rows.map((r: any) => String(r.tablename)));
+
     let applied = 0;
     let skipped = 0;
 
     for (const { tablename } of rows) {
-      const qt = `public.${quoteIdent(tablename)}`;
+      if (appliedSet.has(tablename)) {
+        // Skip tables that already had RLS applied in a prior run
+        skipped++;
+        continue;
+      }
+      // Safely quote identifiers: produce "public"."table_name"
+      const qt = `"public".${quoteIdent(tablename)}`;
       const policyName = `${tablename}_ws_isolation`;
       const qp = quoteIdent(policyName);
+      // Safer bypass predicate: default to false when GUC is unset (do not bypass RLS by default).
+      // current_setting(..., true) returns NULL when unset; compare string values instead of casting
+      // to avoid surprising truthy defaults. Access is granted only when bypass is explicitly 'true',
+      // or the row has no workspace_id, or the workspace matches the transaction-local GUC.
       const predicate = `(
-        COALESCE(current_setting('app.bypass_rls', true), 'true')::boolean = true
+        current_setting('app.bypass_rls', true) = 'true'
         OR workspace_id IS NULL
         OR workspace_id::text = current_setting('app.current_workspace_id', true)
       )`;
@@ -341,6 +363,11 @@ export async function enforceWorkspaceRlsPolicies(
         // Only now remove the permissive catch-all that would OR-defeat isolation.
         await client.query(`DROP POLICY IF EXISTS app_service_all ON ${qt}`);
         applied++;
+        try {
+          await client.query(`INSERT INTO rls_applied_tables (tablename) VALUES ($1) ON CONFLICT DO NOTHING`, [tablename]);
+        } catch (e) {
+          console.warn('[RLS] Could not record applied table in rls_applied_tables:', String((e as any)?.message || e).slice(0,200));
+        }
       } catch (err) {
         skipped++;
         console.warn(
@@ -349,7 +376,7 @@ export async function enforceWorkspaceRlsPolicies(
       }
     }
 
-    console.log(`[RLS] Workspace isolation applied to ${applied} table(s); ${skipped} skipped.`);
+    console.info(`[RLS] Workspace isolation applied to ${applied} table(s); ${skipped} skipped.`);
     return { applied, skipped };
   } finally {
     if (ownsClient) client.release();
@@ -377,10 +404,14 @@ export function getPool(): Pool {
     const poolIdleTimeoutMillis = Number.parseInt(process.env.DB_POOL_IDLE_TIMEOUT_MS || "45000", 10);
     const poolConnectionTimeoutMillis = Number.parseInt(process.env.DB_POOL_CONNECTION_TIMEOUT_MS || "30000", 10);
 
+    if (Number.isFinite(poolMin) && Number.isFinite(poolMax) && poolMin > poolMax) {
+      throw new Error('DB_POOL_MIN cannot exceed DB_POOL_MAX');
+    }
+
     const poolConfig: any = {
       connectionString,
       max: Number.isFinite(poolMax) ? poolMax : 30,
-      min: Number.isFinite(poolMin) ? poolMin : 8,
+      min: Number.isFinite(poolMin) ? poolMin : 2,
       idleTimeoutMillis: Number.isFinite(poolIdleTimeoutMillis) ? poolIdleTimeoutMillis : 45_000,
       connectionTimeoutMillis: Number.isFinite(poolConnectionTimeoutMillis) ? poolConnectionTimeoutMillis : 30_000,
       statement_timeout: 120_000, // 2 minutes for queries (was 30s, too short for large scans)
@@ -395,10 +426,10 @@ export function getPool(): Pool {
     //  3. Other production (public/managed) → TLS without CA verification.
     const caCert = process.env.DATABASE_CA_CERT || process.env.PG_CA_CERT;
     if (isInternalNetworkDbUrl(connectionString)) {
-      console.log("[DB SSL] Internal Railway Postgres, connecting without SSL (private network)");
+      console.info("[DB SSL] Internal Railway Postgres, connecting without SSL (private network)");
       poolConfig.ssl = false;
     } else if (caCert) {
-      console.log("[DB SSL] Using CA certificate for connection");
+      console.info("[DB SSL] Using CA certificate for connection");
       poolConfig.ssl = {
         rejectUnauthorized: true,
         ca: [caCert],
@@ -411,7 +442,7 @@ export function getPool(): Pool {
     }
 
     poolInstance = new PgPool(poolConfig);
-    console.log(
+    console.info(
       `[DB Pool] Config min=${poolConfig.min} max=${poolConfig.max} idleTimeoutMillis=${poolConfig.idleTimeoutMillis} connectionTimeoutMillis=${poolConfig.connectionTimeoutMillis}`,
     );
 
@@ -461,7 +492,7 @@ async function runSingleMigration(
   } catch (err: any) {
     // Log but don't fail on idempotent operations that already exist
     if (description)
-      console.warn(`  ⚠ ${description}: ${err.message.substring(0, 60)}`);
+      console.error(`  ⚠ ${description}: ${String(err?.message || err).substring(0, 200)}`);
     return false;
   }
 }
@@ -664,10 +695,8 @@ export async function runMigrations(): Promise<void> {
                WHEN analyzed_at <= NOW() - INTERVAL '1 day' THEN 'stale'
                ELSE COALESCE(status, 'fresh')
              END`,
-            `ALTER TABLE analysis_cache ALTER COLUMN raw_url SET NOT NULL`,
-            `ALTER TABLE analysis_cache ALTER COLUMN url_hash SET NOT NULL`,
-            `ALTER TABLE analysis_cache ALTER COLUMN analyzed_at SET NOT NULL`,
-            `ALTER TABLE analysis_cache ALTER COLUMN expires_at SET NOT NULL`,
+            // Guarded NOT NULL enforcement moved below: ALTER ... SET NOT NULL is only applied
+            // when the table contains no NULLs for the column to avoid partial migration failures.
             `ALTER TABLE analysis_cache ALTER COLUMN hit_count SET DEFAULT 0`,
             `ALTER TABLE analysis_cache ALTER COLUMN hit_count SET NOT NULL`,
             `ALTER TABLE analysis_cache DROP CONSTRAINT IF EXISTS analysis_cache_url_key`,
@@ -2702,6 +2731,29 @@ export async function runMigrations(): Promise<void> {
                 );
               }
             }
+            // Guarded NOT NULL enforcement for analysis_cache columns. Only apply NOT NULL
+            // after backfill UPDATEs succeeded and there are no NULL values remaining.
+            try {
+              const chkRaw = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE raw_url IS NULL`);
+              if (Number(chkRaw.rows[0]?.cnt || 0) === 0) {
+                try { await client.query(`ALTER TABLE analysis_cache ALTER COLUMN raw_url SET NOT NULL`); } catch (e) { console.error('[DB] Failed to set NOT NULL on analysis_cache.raw_url:', String(e?.message || e).slice(0,200)); }
+              }
+              const chkUrlHash = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE url_hash IS NULL`);
+              if (Number(chkUrlHash.rows[0]?.cnt || 0) === 0) {
+                try { await client.query(`ALTER TABLE analysis_cache ALTER COLUMN url_hash SET NOT NULL`); } catch (e) { console.error('[DB] Failed to set NOT NULL on analysis_cache.url_hash:', String(e?.message || e).slice(0,200)); }
+              }
+              const chkAnalyzedAt = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE analyzed_at IS NULL`);
+              if (Number(chkAnalyzedAt.rows[0]?.cnt || 0) === 0) {
+                try { await client.query(`ALTER TABLE analysis_cache ALTER COLUMN analyzed_at SET NOT NULL`); } catch (e) { console.error('[DB] Failed to set NOT NULL on analysis_cache.analyzed_at:', String(e?.message || e).slice(0,200)); }
+              }
+              const chkExpiresAt = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE expires_at IS NULL`);
+              if (Number(chkExpiresAt.rows[0]?.cnt || 0) === 0) {
+                try { await client.query(`ALTER TABLE analysis_cache ALTER COLUMN expires_at SET NOT NULL`); } catch (e) { console.error('[DB] Failed to set NOT NULL on analysis_cache.expires_at:', String(e?.message || e).slice(0,200)); }
+              }
+            } catch (err) {
+              console.error('[DB] Guarded NOT NULL enforcement check failed:', String((err as any)?.message || err).slice(0,200));
+            }
+
             if (patchFail === 0) {
               await recordPatchVersion(client, patchHash);
             } else {

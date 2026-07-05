@@ -366,7 +366,7 @@ export async function enforceWorkspaceRlsPolicies(
         try {
           await client.query(`INSERT INTO rls_applied_tables (tablename) VALUES ($1) ON CONFLICT DO NOTHING`, [tablename]);
         } catch (e) {
-          console.warn('[RLS] Could not record applied table in rls_applied_tables:', String((e as any)?.message || e).slice(0,200));
+          console.warn('[RLS] Could not record applied table in rls_applied_tables:', String((e as any)?.message || e).slice(0, 200));
         }
       } catch (err) {
         skipped++;
@@ -2736,22 +2736,22 @@ export async function runMigrations(): Promise<void> {
             try {
               const chkRaw = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE raw_url IS NULL`);
               if (Number(chkRaw.rows[0]?.cnt || 0) === 0) {
-                try { await client.query(`ALTER TABLE analysis_cache ALTER COLUMN raw_url SET NOT NULL`); } catch (e) { console.error('[DB] Failed to set NOT NULL on analysis_cache.raw_url:', String(e?.message || e).slice(0,200)); }
+                try { await client.query(`ALTER TABLE analysis_cache ALTER COLUMN raw_url SET NOT NULL`); } catch (e) { console.error('[DB] Failed to set NOT NULL on analysis_cache.raw_url:', String(e?.message || e).slice(0, 200)); }
               }
               const chkUrlHash = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE url_hash IS NULL`);
               if (Number(chkUrlHash.rows[0]?.cnt || 0) === 0) {
-                try { await client.query(`ALTER TABLE analysis_cache ALTER COLUMN url_hash SET NOT NULL`); } catch (e) { console.error('[DB] Failed to set NOT NULL on analysis_cache.url_hash:', String(e?.message || e).slice(0,200)); }
+                try { await client.query(`ALTER TABLE analysis_cache ALTER COLUMN url_hash SET NOT NULL`); } catch (e) { console.error('[DB] Failed to set NOT NULL on analysis_cache.url_hash:', String(e?.message || e).slice(0, 200)); }
               }
               const chkAnalyzedAt = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE analyzed_at IS NULL`);
               if (Number(chkAnalyzedAt.rows[0]?.cnt || 0) === 0) {
-                try { await client.query(`ALTER TABLE analysis_cache ALTER COLUMN analyzed_at SET NOT NULL`); } catch (e) { console.error('[DB] Failed to set NOT NULL on analysis_cache.analyzed_at:', String(e?.message || e).slice(0,200)); }
+                try { await client.query(`ALTER TABLE analysis_cache ALTER COLUMN analyzed_at SET NOT NULL`); } catch (e) { console.error('[DB] Failed to set NOT NULL on analysis_cache.analyzed_at:', String(e?.message || e).slice(0, 200)); }
               }
               const chkExpiresAt = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE expires_at IS NULL`);
               if (Number(chkExpiresAt.rows[0]?.cnt || 0) === 0) {
-                try { await client.query(`ALTER TABLE analysis_cache ALTER COLUMN expires_at SET NOT NULL`); } catch (e) { console.error('[DB] Failed to set NOT NULL on analysis_cache.expires_at:', String(e?.message || e).slice(0,200)); }
+                try { await client.query(`ALTER TABLE analysis_cache ALTER COLUMN expires_at SET NOT NULL`); } catch (e) { console.error('[DB] Failed to set NOT NULL on analysis_cache.expires_at:', String(e?.message || e).slice(0, 200)); }
               }
             } catch (err) {
-              console.error('[DB] Guarded NOT NULL enforcement check failed:', String((err as any)?.message || err).slice(0,200));
+              console.error('[DB] Guarded NOT NULL enforcement check failed:', String((err as any)?.message || err).slice(0, 200));
             }
 
             if (patchFail === 0) {

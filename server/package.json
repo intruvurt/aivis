@@ -96,6 +96,7 @@
     "pdf-parse": "^2.4.5",
     "pdfkit": "^0.17.2",
     "pg": "^8.18.0",
+    "pg-format": "^1.0.4",
     "playwright": "^1.60.0",
     "posthog-node": "^3.4.0",
     "rate-limit-redis": "^4.3.1",

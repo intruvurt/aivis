@@ -1,5 +1,6 @@
 import "dotenv/config";
 import pg from "pg";
+import format from "pg-format";
 import type { Pool, PoolClient } from "pg";
 import { existsSync } from "fs";
 import { createHash } from "crypto";
@@ -338,9 +339,9 @@ export async function enforceWorkspaceRlsPolicies(
         continue;
       }
       // Safely quote identifiers: produce "public"."table_name"
-      const qt = `"public".${quoteIdent(tablename)}`;
+      const qt = format.ident('public') + '.' + format.ident(tablename);
       const policyName = `${tablename}_ws_isolation`;
-      const qp = quoteIdent(policyName);
+      const qp = format.ident(policyName);
       // Safer bypass predicate: default to false when GUC is unset (do not bypass RLS by default).
       // current_setting(..., true) returns NULL when unset; compare string values instead of casting
       // to avoid surprising truthy defaults. Access is granted only when bypass is explicitly 'true',
@@ -425,6 +426,18 @@ export function getPool(): Pool {
     //  2. CA cert provided → full verification.
     //  3. Other production (public/managed) → TLS without CA verification.
     const caCert = process.env.DATABASE_CA_CERT || process.env.PG_CA_CERT;
+    // Fail-fast in production when connecting to an external DB without a CA cert
+    // unless the operator explicitly opts-in to insecure TLS via DB_ALLOW_INSECURE_TLS=true.
+    if (
+      IS_PRODUCTION &&
+      !caCert &&
+      !isInternalNetworkDbUrl(connectionString) &&
+      process.env.DB_ALLOW_INSECURE_TLS !== 'true'
+    ) {
+      throw new Error(
+        'Production DB connection requires a CA certificate (DATABASE_CA_CERT) when connecting to external hosts. To opt-in to insecure TLS set DB_ALLOW_INSECURE_TLS=true (NOT recommended).',
+      );
+    }
     if (isInternalNetworkDbUrl(connectionString)) {
       console.info("[DB SSL] Internal Railway Postgres, connecting without SSL (private network)");
       poolConfig.ssl = false;

@@ -16,7 +16,9 @@
     "strict": true,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
-    "skipDefaultLibCheck": true
+    "skipDefaultLibCheck": true,
+    "typeRoots": ["src/types", "node_modules/@types"],
+    "useUnknownInCatchVariables": false
 
     // Only enable if you're doing ESM + .ts imports
     // "rewriteRelativeImportExtensions": true
@@ -41,6 +43,5 @@
     "src/vitest.config.ts",
     "src/vitest.setup.ts",
     "src/tailwind.config.ts"
-  ],
-  "references": [{ "path": "./src" }]
+  ]
 }

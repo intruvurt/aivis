@@ -20,6 +20,8 @@
     "strict": true,
     "declaration": true,
     "declarationMap": true,
+    ,
+    "useUnknownInCatchVariables": false
     "skipLibCheck": true
   },
 

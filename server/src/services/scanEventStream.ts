@@ -1,15 +1,13 @@
 import type { ScanEvent } from '@aivis/shared-types';
 import { getRedis } from '../infra/redis.js';
-
-const SCAN_STREAM_MAXLEN = 2000;
-const SCAN_STREAM_TTL_SECONDS = 60 * 60 * 6; // 6 hours
+import { SCAN_STREAM_PREFIX, SCAN_STREAM_MAXLEN, SCAN_STREAM_TTL_SECONDS } from '../config/streams.js';
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
 const memoryScanEvents = new Map<string, ScanTimelineEvent[]>();
 const memoryScanExpiry = new Map<string, number>();
 
 function buildScanStreamKey(scanId: string): string {
-  return `scan:${scanId}:events`;
+  return `${SCAN_STREAM_PREFIX}:${scanId}:events`;
 }
 
 function parseFieldPairs(fields: string[]): Record<string, string> {
@@ -50,10 +48,12 @@ export async function appendScanEvent(
   const key = buildScanStreamKey(scanId);
 
   if (!redis) {
+    // Do not silently fallback to in-memory queue in production; require Redis.
     if (IS_PRODUCTION) {
       throw new Error('scanEventStream append requires Redis in production');
     }
 
+    // In local/dev only: keep ephemeral memory buffer to aid dev workflow.
     const current = memoryScanEvents.get(key) ?? [];
     current.push({
       id: `mem-${scanId}-${seq}-${now}`,

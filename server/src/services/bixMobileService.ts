@@ -30,11 +30,9 @@
  */
 
 import { getRedis } from '../infra/redis.js';
+import { BIX_STREAM_KEY, BIX_STREAM_MAXLEN, BIX_STREAM_TTL_SECONDS } from '../config/streams.js';
 
 const BIX_EVENTS_ENABLED = String(process.env.BIX_MOBILE_EVENTS_ENABLED || '').toLowerCase() === 'true';
-const BIX_STREAM_KEY = process.env.BIX_MOBILE_STREAM_KEY || 'bix:mobile:events';
-const BIX_STREAM_MAXLEN = Math.max(100, Number(process.env.BIX_MOBILE_STREAM_MAXLEN || 5000));
-const BIX_STREAM_TTL_SECONDS = Math.max(3600, Number(process.env.BIX_MOBILE_STREAM_TTL_SECONDS || 60 * 60 * 24 * 7)); // 7d
 const BIX_DEEP_LINK_SCHEME = process.env.BIX_DEEP_LINK_SCHEME || 'bix';
 
 export type BixMobileEventType =

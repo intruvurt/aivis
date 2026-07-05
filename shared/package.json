@@ -8,32 +8,32 @@
   },
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/types/index.js"
     },
     "./audit": {
-      "types": "./dist/audit.d.ts",
-      "default": "./dist/audit.js"
+      "types": "./dist/types/audit.d.ts",
+      "default": "./dist/types/audit.js"
     },
     "./user": {
-      "types": "./dist/user.d.ts",
-      "default": "./dist/user.js"
+      "types": "./dist/types/user.d.ts",
+      "default": "./dist/types/user.js"
     },
     "./session": {
-      "types": "./dist/session.d.ts",
-      "default": "./dist/session.js"
+      "types": "./dist/types/session.d.ts",
+      "default": "./dist/types/session.js"
     },
     "./report": {
-      "types": "./dist/report.d.ts",
-      "default": "./dist/report.js"
+      "types": "./dist/types/report.d.ts",
+      "default": "./dist/types/report.js"
     },
     "./error": {
-      "types": "./dist/error.d.ts",
-      "default": "./dist/error.js"
+      "types": "./dist/types/error.d.ts",
+      "default": "./dist/types/error.js"
     },
     "./evidence": {
-      "types": "./dist/evidence.d.ts",
-      "default": "./dist/evidence.js"
+      "types": "./dist/types/evidence.d.ts",
+      "default": "./dist/types/evidence.js"
     }
   }
 }

@@ -13,8 +13,7 @@
       "@aivis/shared-types": ["../shared/types/index.ts"],
       "@aivis/shared-types/*": ["../shared/types/*"],
       "@shared/types": ["../shared/types/index.ts"],
-      "@shared/types/*": ["../shared/types/*"],
-      "@google/genai": ["src/types/shims-google-genai.d.ts"]
+      "@shared/types/*": ["../shared/types/*"]
     },
 
     "rootDir": "./src",

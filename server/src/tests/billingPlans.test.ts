@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CANONICAL_BILLING_PLANS, findPlanByStripePriceId, hasPlanFeature } from '../../../shared/types/plans.js';
+import { CANONICAL_BILLING_PLANS, findPlanByStripePriceId, hasPlanFeature } from '@aivis/shared-types/plans';
 import { deriveUsagePeriod } from '../services/entitlements.js';
 
 describe('canonical billing plan contract', () => {

@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import { BILLING_FEATURE_REQUIRED_PLAN, type BillingFeatureKey } from '../../../shared/types/plans.js';
+import { BILLING_FEATURE_REQUIRED_PLAN, type BillingFeatureKey } from '@aivis/shared-types/plans';
 import {
   assertAnyFeature,
   assertFeature,
@@ -8,7 +8,7 @@ import {
   entitlementErrorResponse,
   getWorkspaceEntitlements,
 } from '../services/entitlements.js';
-import { meetsMinimumTier, type CanonicalTier } from '@shared/types';
+import { meetsMinimumTier, type CanonicalTier } from '@aivis/shared-types';
 
 function workspaceIdFromRequest(req: Request): string | null {
   return String((req as any).workspace?.id || req.headers['x-workspace-id'] || '').trim() || null;

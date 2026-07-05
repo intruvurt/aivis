@@ -8,7 +8,7 @@ import {
   type BillingFeatures,
   type BillingInterval,
   type PlanKey,
-} from '../../../shared/types/plans.js';
+} from '@aivis/shared-types/plans';
 
 export const AUDIT_USAGE_KEY = 'audits';
 

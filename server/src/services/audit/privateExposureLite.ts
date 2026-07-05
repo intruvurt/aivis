@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio';
-import type { AuditEvidence, AuditFinding, AuditFix, AuditModuleResult } from '../../../../shared/types/audit.js';
+import type { AuditEvidence, AuditFinding, AuditFix, AuditModuleResult } from '@aivis/shared-types/audit';
 
 export interface PrivateExposureLiteInput {
   html: string;

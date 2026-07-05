@@ -11,7 +11,7 @@
 
 import { productSchemaValidator } from './productSchemaValidator.js';
 import { isFeatureEnabled, hasFeatureAccess } from '../config/featureFlags.js';
-import type { AuditFinding } from '../../../shared/types/audit.js';
+import type { AuditFinding } from '@aivis/shared-types/audit';
 
 export interface EcommerceAuditResult {
   isEcommerce: boolean;

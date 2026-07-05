@@ -27,10 +27,10 @@ export default defineConfig({
     alias: [
       { find: /\.css$/, replacement: './__mocks__/styleMock.ts' },
       { find: '@', replacement: path.resolve(__dirname, 'src') },
-      { find: '@shared/types', replacement: path.resolve(__dirname, '../../shared/types/index.ts') },
-      { find: '@shared/types', replacement: path.resolve(__dirname, '../../shared/types/index.ts') },
-      { find: /^@shared\/types\/(.*)$/, replacement: path.resolve(__dirname, '../../shared/types/$1') },
-      { find: /^@shared\/(.*)$/, replacement: path.resolve(__dirname, '../../shared/$1') },
+      { find: '@aivis/shared-types', replacement: path.resolve(__dirname, '../../shared/types/index.ts') },
+      { find: '@aivis/shared-types', replacement: path.resolve(__dirname, '../../shared/types/index.ts') },
+      { find: /^@aivis\/shared-types\/(.*)$/, replacement: path.resolve(__dirname, '../../shared/types/$1') },
+      { find: /^@aivis\/(.*)$/, replacement: path.resolve(__dirname, '../../shared/$1') },
     ],
   },
 });

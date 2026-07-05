@@ -18,7 +18,7 @@
  * - Cross-platform product data consistency
  */
 
-import type { AuditFinding } from '../../../shared/types/audit.js';
+import type { AuditFinding } from '@aivis/shared-types/audit';
 
 export interface ProductSchemaResult {
   score: number;

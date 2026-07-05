@@ -916,7 +916,7 @@ export async function submitAutoScoreFixJob(input: AutoScoreFixJobInput): Promis
 
   if (mode === 'production_pr') {
     // Require alignment+ tier
-    const { meetsMinimumTier, uiTierFromCanonical } = await import('@shared/types');
+    const { meetsMinimumTier, uiTierFromCanonical } = await import('@aivis/shared-types');
     const { rows: userRows } = await pool.query(
       `SELECT tier, production_override_token FROM users WHERE id = $1`,
       [input.userId],

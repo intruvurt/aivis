@@ -1,6 +1,6 @@
 // Comprehensive Evidence-Based Scoring Engine for SEO and AI Visibility
-import type { Evidence } from '../../../../shared/types/evidence.js';
-import { META_TAG_CHAR_REQUIREMENTS } from '../@aivis/shared-types';
+import type { Evidence } from '@aivis/shared-types/evidence';
+import { META_TAG_CHAR_REQUIREMENTS } from '@aivis/shared-types';
 
 export interface ScoreComponents {
   contentDepth: number;

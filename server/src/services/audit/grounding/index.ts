@@ -11,12 +11,12 @@
  * never mutates the deterministic score.
  */
 
-import type { SSFREvidenceItem } from '../../@aivis/shared-types';
+import type { SSFREvidenceItem } from '@aivis/shared-types';
 import { generateGroundedFindings, type GroundedFinding } from './findingGenerator.js';
 import { validateGrounding, type GroundingValidation } from './groundingValidator.js';
 import { computeEntityClarity, type EntityClarityResult } from './entityClarity.js';
 import { analyzeAllModels } from '../modelCitationProfiles.js';
-import type { ModelCitationResult } from '../../@aivis/shared-types';
+import type { ModelCitationResult } from '@aivis/shared-types';
 
 export * from './findingGenerator.js';
 export * from './selfReferenceGuard.js';

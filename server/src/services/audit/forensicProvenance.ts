@@ -22,7 +22,7 @@ import {
   type EvidenceProvenance,
   type ForensicComponent,
   type ForensicStatus,
-} from '../@aivis/shared-types';
+} from '@aivis/shared-types';
 
 /** The forensic bundle a real audit must produce. Presence = truthy & non-empty. */
 export interface ForensicBundle {

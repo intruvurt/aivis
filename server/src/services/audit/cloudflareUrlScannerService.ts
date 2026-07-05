@@ -4,7 +4,7 @@ import type {
   AuditFix,
   AuditModuleResult,
   AuditScoreBreakdown,
-} from '../../../../shared/types/audit.js';
+} from '@aivis/shared-types/audit';
 
 export interface CloudflareUrlScannerInput {
   url: string;

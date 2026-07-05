@@ -1486,7 +1486,7 @@ export async function getEntityClarityWithSERP(
   runId: string,
   tier: string,
 ): Promise<EntityClarityWithSERP | null> {
-  const { meetsMinimumTier } = await import('@shared/types');
+  const { meetsMinimumTier } = await import('@aivis/shared-types');
   const eligibleForSERP = meetsMinimumTier(tier as any, 'alignment');
 
   // Base entity clarity (always computed)

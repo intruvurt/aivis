@@ -2,8 +2,8 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "lib": ["ES2022", "DOM"],
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "rootDir": "..",
     "outDir": "dist",
     "noEmit": false,
@@ -18,7 +18,8 @@
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "typeRoots": ["src/types", "node_modules/@types"],
-    "useUnknownInCatchVariables": false
+    "useUnknownInCatchVariables": false,
+    "downlevelIteration": true
 
     // Only enable if you're doing ESM + .ts imports
     // "rewriteRelativeImportExtensions": true

@@ -2,8 +2,11 @@
   "compilerOptions": {
     "composite": true,
 
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "downlevelIteration": true,
 
     "baseUrl": ".",
     "paths": {
@@ -20,9 +23,13 @@
     "strict": true,
     "declaration": true,
     "declarationMap": true,
-    ,
-    "useUnknownInCatchVariables": false
-    "skipLibCheck": true
+    "useUnknownInCatchVariables": false,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true,
+    "typeRoots": ["src/types", "../shared/types", "./node_modules/@types"]
   },
 
   "include": ["src/**/*.ts", "src/**/*.d.ts", "services/**/*.ts"]

@@ -1,18 +1,17 @@
 // Minimal plans/type exports required by shared/types/index.ts and the client build.
-// This file provides the canonical plan identifiers and a small Plan interface
-// used across the app. Expand as needed when more fields are required.
+// This file intentionally avoids exporting the `Plan` or `CanonicalTier` symbols
+// to prevent duplicate export collisions with other modules (e.g. `entitlements`).
+// Use `PlanRecord` here for client-side representations.
 
-export type CanonicalTier = 'observer' | 'starter' | 'alignment' | 'signal' | 'agency' | 'scorefix';
-
-export interface Plan {
+export interface PlanRecord {
     id: string;
     name: string;
-    tier: CanonicalTier;
+    tier: string; // kept as string to avoid tightening to a duplicate CanonicalTier type
     monthlyLimit?: number;
     description?: string;
 }
 
-export const DEFAULT_PLANS: Plan[] = [
+export const DEFAULT_PLANS: PlanRecord[] = [
     { id: 'observer', name: 'Observer (Free)', tier: 'observer', monthlyLimit: 3 },
     { id: 'starter', name: 'Starter', tier: 'starter', monthlyLimit: 15 },
     { id: 'alignment', name: 'Alignment', tier: 'alignment', monthlyLimit: 60 },
@@ -21,10 +20,10 @@ export const DEFAULT_PLANS: Plan[] = [
     { id: 'scorefix', name: 'Scorefix', tier: 'scorefix', monthlyLimit: 250 },
 ];
 
-export function planById(id: string): Plan | undefined {
+export function planById(id: string): PlanRecord | undefined {
     return DEFAULT_PLANS.find((p) => p.id === id);
 }
 
-export function isValidTier(t: string): t is CanonicalTier {
+export function isValidTier(t: string): boolean {
     return ['observer', 'starter', 'alignment', 'signal', 'agency', 'scorefix'].includes(t);
 }

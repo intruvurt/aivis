@@ -10,7 +10,8 @@
       "@aivis/shared-types": ["../shared/types/index.ts"],
       "@aivis/shared-types/*": ["../shared/types/*"],
       "@shared/types": ["../shared/types/index.ts"],
-      "@shared/types/*": ["../shared/types/*"]
+      "@shared/types/*": ["../shared/types/*"],
+      "@google/genai": ["src/types/shims-google-genai.d.ts"]
     },
 
     "rootDir": "./src",
@@ -18,7 +19,8 @@
 
     "strict": true,
     "declaration": true,
-    "declarationMap": true
+    "declarationMap": true,
+    "skipLibCheck": true
   },
 
   "include": ["src/**/*.ts", "src/**/*.d.ts", "services/**/*.ts"]

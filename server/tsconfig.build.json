@@ -14,7 +14,9 @@
     "sourceMap": true,
 
     "strict": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true
 
     // Only enable if you're doing ESM + .ts imports
     // "rewriteRelativeImportExtensions": true

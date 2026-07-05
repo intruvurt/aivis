@@ -353,16 +353,23 @@ export async function enforceWorkspaceRlsPolicies(
       )`;
 
       try {
-        await client.query(`ALTER TABLE ${qt} ENABLE ROW LEVEL SECURITY`);
-        await client.query(`ALTER TABLE ${qt} FORCE ROW LEVEL SECURITY`);
-        await client.query(`DROP POLICY IF EXISTS ${qp} ON ${qt}`);
+        // Use pg-format to build statements with proper identifier quoting.
+        await client.query(format('ALTER TABLE %I.%I ENABLE ROW LEVEL SECURITY', 'public', tablename));
+        await client.query(format('ALTER TABLE %I.%I FORCE ROW LEVEL SECURITY', 'public', tablename));
+        await client.query(format('DROP POLICY IF EXISTS %I ON %I.%I', policyName, 'public', tablename));
         // Create the isolation policy FIRST so the table is never left forced-but-policyless.
         await client.query(
-          `CREATE POLICY ${qp} ON ${qt} AS PERMISSIVE FOR ALL TO PUBLIC
-             USING ${predicate} WITH CHECK ${predicate}`,
+          format(
+            'CREATE POLICY %I ON %I.%I AS PERMISSIVE FOR ALL TO PUBLIC USING %s WITH CHECK %s',
+            policyName,
+            'public',
+            tablename,
+            predicate,
+            predicate,
+          ),
         );
         // Only now remove the permissive catch-all that would OR-defeat isolation.
-        await client.query(`DROP POLICY IF EXISTS app_service_all ON ${qt}`);
+        await client.query(format('DROP POLICY IF EXISTS %I ON %I.%I', 'app_service_all', 'public', tablename));
         applied++;
         try {
           await client.query(`INSERT INTO rls_applied_tables (tablename) VALUES ($1) ON CONFLICT DO NOTHING`, [tablename]);

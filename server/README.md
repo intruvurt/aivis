@@ -186,6 +186,15 @@ STRIPE_WEBHOOK_SECRET
 RESEND_API_KEY
 SENTRY_DSN
 FRONTEND_URL
+
+Database TLS (production)
+-------------------------
+
+`DATABASE_CA_CERT` — PEM-encoded CA certificate used to verify the Postgres server. In production, the server will refuse to connect to external (non-internal) database hosts unless this is provided.
+
+`DB_ALLOW_INSECURE_TLS` — when set to `true`, the server will permit TLS connections without CA verification in production. This is intended only for short-lived operator debugging and is strongly discouraged.
+
+See `server/src/services/postgresql.ts` for the enforcement logic and recommended runbook.
 Control flags
 ANALYZE_REENTRANCY_GUARD_ENABLED
 ANALYZE_LOCK_TTL_MS

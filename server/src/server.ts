@@ -22431,12 +22431,12 @@ app.get("/api/admin/db/stats", adminLimiter, async (req, res) => {
       pool.query("SELECT pg_database_size(current_database()) as bytes"),
       pool.query(`
         SELECT t.tablename as name,
-               pg_total_relation_size('public.' || quote_ident(t.tablename)) as size_bytes,
+               pg_total_relation_size(format('%I.%I', 'public', t.tablename)) as size_bytes,
                s.n_live_tup as row_count
         FROM pg_tables t
         LEFT JOIN pg_stat_user_tables s ON s.relname = t.tablename AND s.schemaname = 'public'
         WHERE t.schemaname = 'public'
-        ORDER BY pg_total_relation_size('public.' || quote_ident(t.tablename)) DESC
+        ORDER BY pg_total_relation_size(format('%I.%I', 'public', t.tablename)) DESC
       `),
       pool.query(`
         SELECT

@@ -635,7 +635,10 @@ async function reconcileCriticalTableColumns(client: PoolClient): Promise<void> 
     let repaired = 0;
     for (const colDef of columns) {
       try {
-        await client.query(`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${colDef}`);
+        // Use pg-format to safely quote the table identifier and insert the
+        // column definition as a raw SQL fragment.
+        const addSql = format('ALTER TABLE %I.%I ADD COLUMN IF NOT EXISTS %s', 'public', table, colDef);
+        await client.query(addSql);
         repaired++;
       } catch (err: any) {
         console.error(
@@ -2749,19 +2752,39 @@ export async function runMigrations(): Promise<void> {
             try {
               const chkRaw = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE raw_url IS NULL`);
               if (Number(chkRaw.rows[0]?.cnt || 0) === 0) {
-                try { await client.query(`ALTER TABLE analysis_cache ALTER COLUMN raw_url SET NOT NULL`); } catch (e) { console.error('[DB] Failed to set NOT NULL on analysis_cache.raw_url:', String(e?.message || e).slice(0, 200)); }
+                try {
+                  const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'raw_url');
+                  await client.query(sql);
+                } catch (e) {
+                  console.error('[DB] Failed to set NOT NULL on analysis_cache.raw_url:', String(e?.message || e).slice(0, 200));
+                }
               }
               const chkUrlHash = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE url_hash IS NULL`);
               if (Number(chkUrlHash.rows[0]?.cnt || 0) === 0) {
-                try { await client.query(`ALTER TABLE analysis_cache ALTER COLUMN url_hash SET NOT NULL`); } catch (e) { console.error('[DB] Failed to set NOT NULL on analysis_cache.url_hash:', String(e?.message || e).slice(0, 200)); }
+                try {
+                  const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'url_hash');
+                  await client.query(sql);
+                } catch (e) {
+                  console.error('[DB] Failed to set NOT NULL on analysis_cache.url_hash:', String(e?.message || e).slice(0, 200));
+                }
               }
               const chkAnalyzedAt = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE analyzed_at IS NULL`);
               if (Number(chkAnalyzedAt.rows[0]?.cnt || 0) === 0) {
-                try { await client.query(`ALTER TABLE analysis_cache ALTER COLUMN analyzed_at SET NOT NULL`); } catch (e) { console.error('[DB] Failed to set NOT NULL on analysis_cache.analyzed_at:', String(e?.message || e).slice(0, 200)); }
+                try {
+                  const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'analyzed_at');
+                  await client.query(sql);
+                } catch (e) {
+                  console.error('[DB] Failed to set NOT NULL on analysis_cache.analyzed_at:', String(e?.message || e).slice(0, 200));
+                }
               }
               const chkExpiresAt = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE expires_at IS NULL`);
               if (Number(chkExpiresAt.rows[0]?.cnt || 0) === 0) {
-                try { await client.query(`ALTER TABLE analysis_cache ALTER COLUMN expires_at SET NOT NULL`); } catch (e) { console.error('[DB] Failed to set NOT NULL on analysis_cache.expires_at:', String(e?.message || e).slice(0, 200)); }
+                try {
+                  const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'expires_at');
+                  await client.query(sql);
+                } catch (e) {
+                  console.error('[DB] Failed to set NOT NULL on analysis_cache.expires_at:', String(e?.message || e).slice(0, 200));
+                }
               }
             } catch (err) {
               console.error('[DB] Guarded NOT NULL enforcement check failed:', String((err as any)?.message || err).slice(0, 200));

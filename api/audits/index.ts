@@ -4,7 +4,7 @@
 import type { Request, Response } from "express";
 import { verifyUserToken } from "../../server/src/lib/utils/jwt.js";
 import { getPool } from "../../server/src/services/postgresql.js";
-import { TIER_LIMITS, uiTierFromCanonical } from "../../shared/types/uiTiers.js";
+import { TIER_LIMITS, uiTierFromCanonical } from "@aivis/shared-types";
 
 type ErrorResponse = { error?: string };
 
@@ -172,9 +172,9 @@ export default async function handler(req: Request, res: Response) {
             status: "completed",
             categoryScores: Array.isArray(analysisResult.categories)
               ? analysisResult.categories.reduce((acc: any, cat: any) => {
-                  acc[cat.name] = cat.score;
-                  return acc;
-                }, {})
+                acc[cat.name] = cat.score;
+                return acc;
+              }, {})
               : {},
             visibilityStatus: analysisResult.verdict,
             evidence: analysisResult.categories,

@@ -111,7 +111,7 @@ import {
   meetsMinimumTier,
   getTextSummaryDepth,
   getTierDisplayName,
-} from "../../shared/types";
+} from "@aivis/shared-types";
 import type {
   CanonicalTier,
   LegacyTier,
@@ -119,7 +119,7 @@ import type {
   StrictRubricSystem,
   SchemaMarkup,
   ScanEvent,
-} from "../../shared/types";
+} from "@aivis/shared-types";
 import { signUserToken, verifyRefreshToken, verifyUserToken } from "./lib/utils/jwt.js";
 import { clearSessionCookie, getRefreshCookieToken, getRequestAuthToken, setSessionCookie } from "./lib/authSession.js";
 import { getRedis } from "./infra/redis.js";
@@ -136,7 +136,7 @@ import { analyzeReviewSentiment } from "./services/reviewSentiment.js";
 import { validateLLMReadability } from "./services/llmReadabilityValidator.js";
 import type { LLMReadabilityScore } from "./services/llmReadabilityValidator.js";
 import { scoreSchema, deriveContentSignals } from "./services/schemaScorer.js";
-import type { CitationStrength } from '../../shared/types';
+import type { CitationStrength } from '@aivis/shared-types';
 import { safeJsonParse } from "./lib/jsonUtils.js";
 import { parseBoundedPagination } from "./lib/pagination.js";
 import { reportAsyncError } from "./lib/asyncRuntime.js";

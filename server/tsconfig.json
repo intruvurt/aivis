@@ -2,8 +2,8 @@
   "compilerOptions": {
     "composite": true,
 
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
 
     "baseUrl": ".",
     "paths": {

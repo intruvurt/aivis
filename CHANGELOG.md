@@ -71,7 +71,7 @@ All notable changes to this project will be documented in this file.
 ### 🔄 Changed
 
 - **Tier hierarchy renumbered**, observer=0, starter=1, alignment=2, signal=3, scorefix=4. Legacy aliases preserved (free=0, core=2, premium=3)
-- **CanonicalTier type** expanded in `@shared/types`, `server/src/types.ts`, 'starter' added to union
+- **CanonicalTier type** expanded in `@aivis/shared-types`, `server/src/types.ts`, 'starter' added to union
 - **TIER_LIMITS, PRICING, CANONICAL_TIER_PRICING**, all include Starter with appropriate limits
 - **Model routing**, Starter uses same paid model allocation as Alignment (GPT-5 Nano primary)
 - **Admin tools**, set-tier and email preview support all 5 tiers

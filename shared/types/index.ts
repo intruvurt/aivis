@@ -41,24 +41,24 @@
  * These are the source-of-truth strings used across marketing, API responses,
  * and system prompts. Do not duplicate or redefine elsewhere.
  */
-export * from "./aiResponse.js";
-export * from "./analytics.js";
-export * from "../auditDegradation.js";
-export * from "./citeLedger.js";
-export * from "./error.js";
-export * from "./googleAuth.js";
-export * from "./integration.js";
-export * from "./oauth.js";
-export * from "./organization.js";
-export * from "./policy.js";
-export * from "./report.js";
-export * from "./session.js";
-export * from "./user.js";
-export * from "../domain.js";
-export * from "../entitlements.js";
-export * from "../entityTemplates.js";
-export * from "../extension.js";
-export * from "./plans.js";
+export * from "./aiResponse";
+export * from "./analytics";
+export * from "../auditDegradation";
+export * from "./citeLedger";
+export * from "./error";
+export * from "./googleAuth";
+export * from "./integration";
+export * from "./oauth";
+export * from "./organization";
+export * from "./policy";
+export * from "./report";
+export * from "./session";
+export * from "./user";
+export * from "../domain";
+export * from "../entitlements";
+export * from "../entityTemplates";
+export * from "../extension";
+export * from "./plans";
 export * from "../queryTrustTypes.js";
 export type { Evidence } from "./evidence.js";
 export type { AuditFinding } from "./audit.js";

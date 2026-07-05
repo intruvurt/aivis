@@ -76,7 +76,7 @@ PowerShell variable interpolation breaks $e paths.
 
 3. TIER SYSTEM (CANONICAL TRUTH)
 
-Defined in @shared/types.
+Defined in @aivis/shared-types.
 
 Canonical tiers
 Tier Name Scans Purpose
@@ -87,7 +87,7 @@ signal Advanced inference 200/mo triple-model reasoning
 agency VaaS operations 1000/mo multi-client orchestration
 scorefix remediation engine 250 credits automated PR fixes
 RULES
-Never hardcode tier logic outside @shared/types
+Never hardcode tier logic outside @aivis/shared-types
 UI labels are derived only via mapping helpers
 Legacy names are invalid except through conversion layer 4. AI MODEL ORCHESTRATION
 

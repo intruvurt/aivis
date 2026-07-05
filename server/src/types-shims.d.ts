@@ -1,5 +1,5 @@
 declare module "@aivis/shared-types" {
-  export * from "../../shared/types";
+  export * from "../../shared/types/index.ts";
 }
 
 declare module "@aivis/shared-types/*" {
@@ -8,7 +8,7 @@ declare module "@aivis/shared-types/*" {
 }
 
 declare module "@shared/types" {
-  export * from "../../shared/types";
+  export * from "../../shared/types/index.ts";
 }
 
 declare module "@shared/types/*" {

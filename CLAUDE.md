@@ -34,7 +34,7 @@ npm --prefix server run worker:agency  # agency automation worker
 ## Architecture
 
 **Monorepo**: `npm` workspaces — `client/`, `server/`, `shared/`, `workers/`.  
-**Shared types**: `@shared/types` is the single source of truth for all interfaces. Import as `@shared/types.js` from server, `@shared/types` from client.
+**Shared types**: `@aivis/shared-types` is the single source of truth for all interfaces. Import as `@aivis/shared-types.js` from server, `@aivis/shared-types-types` from client.
 
 ### Deployment
 
@@ -49,7 +49,7 @@ npm --prefix server run worker:agency  # agency automation worker
 - `req.user.tier` reads are **safe** — `authRequired` middleware resolves subscription-verified canonical tier
 - Canonical tiers: `observer → starter → alignment → signal → agency → scorefix`
 - All tier enforcement goes through `server/src/services/policyKernel.ts` (pure functions, no DB/Express imports)
-- `TIER_LIMITS` in `@shared/types` is the authoritative source for tier entitlements
+- `TIER_LIMITS` in `@aivis/shared-types` is the authoritative source for tier entitlements
 - Feature gates: `server/src/middleware/featureGate.ts` (middleware); `policyKernel.ts` (pure decisions)
 - Allowlist bypass: `ELEVATED_TIER_ALLOWLIST_EMAILS` env var (comma-separated)
 

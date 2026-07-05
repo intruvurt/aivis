@@ -76,7 +76,7 @@
   "references": {
     "instruction_file": ".github/instructions/dataset-visibility-contract.instructions.md",
     "migration_prompt": ".github/prompts/dataset-visibility-migration.prompt.md",
-    "canonical_types": "@shared/types",
+    "canonical_types": "@aivis/shared-types",
     "pipeline": "server/src/services/datasetPipeline.ts",
     "bootstrap": "server/src/services/postgresql.ts"
   }

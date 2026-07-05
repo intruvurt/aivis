@@ -52,7 +52,7 @@ export function validateUrl(urlString: string): ValidationResult {
     }
 
     return { valid: true, url: urlWithProtocol };
-  } catch (error) {
+  } catch {
     return { valid: false, error: 'Invalid URL structure' };
   }
 }

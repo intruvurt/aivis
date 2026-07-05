@@ -7,7 +7,7 @@
 import { createHash, timingSafeEqual } from 'crypto';
 import { Router } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
-import { meetsMinimumTier } from '../../../shared/type.js';
+import { meetsMinimumTier } from '@aivis/shared-types';
 import { getUserEntitlements } from '../services/entitlementGuard.js';
 import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 import type { Request, Response, NextFunction } from 'express';

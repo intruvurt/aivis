@@ -18,7 +18,6 @@
     "lint": "eslint \"src/**/*.ts\" \"tools/**/*.ts\"",
     "lint:errors": "eslint \"src/**/*.ts\" \"tools/**/*.ts\" --quiet",
     "test": "vitest run",
-    "benchmark:scoring": "tsx tools/runScoringBenchmarks.ts",
     "worker": "tsx src/workers/worker.ts",
     "worker:bix": "tsx src/workers/worker.ts",
     "worker:citations": "tsx src/workers/citation.worker.ts",
@@ -29,18 +28,8 @@
     "worker:citations:prod": "node --import ./dist/server/src/instrument.js dist/server/src/workers/citation.worker.js",
     "worker:cite-verify:prod": "node --import ./dist/server/src/instrument.js dist/server/src/workers/citationVerificationWorker.js",
     "worker:fix:prod": "node --import ./dist/server/src/instrument.js dist/server/src/workers/fix.worker.js",
-    "verify:audit-trace-determinism": "tsx tools/verifyAuditTraceDeterminism.ts",
-    "verify:determinism": "tsx tools/verifyDeterminism.ts",
-    "verify:runtime-contracts": "tsx tools/runtimeVerificationHarness.ts",
-    "verify:runtime-contracts:readonly": "tsx tools/runtimeVerificationHarness.ts --mode=read-only",
-    "verify:platform-contracts": "tsx tools/auditPlatformContracts.ts",
-    "env:drift": "tsx tools/validateEnvDrift.ts",
     "db:migrate:canonical": "tsx tools/runCanonicalSqlMigrations.ts",
-    "db:migrate:canonical:dry": "tsx tools/runCanonicalSqlMigrations.ts --dry-run",
-    "db:migrate:canonical:policy": "tsx tools/validateCanonicalMigrationPolicy.ts",
-    "smoke:analyze:e2e": "tsx tools/smokeAnalyzeCompilerE2E.ts",
-    "audit:routes:coverage": "tsx tools/generateRouteCoverageMatrix.ts",
-    "test:robustness": "vitest run src/tests/citationRobustness.ci.test.ts"
+    "db:migrate:canonical:dry": "tsx tools/runCanonicalSqlMigrations.ts --dry-run"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.102.0",
@@ -94,6 +83,7 @@
     "passport-github2": "^0.1.12",
     "passport-google-oauth20": "^2.0.0",
     "pdf-parse": "^2.4.5",
+    "pdfjs-dist": "6.1.200",
     "pdfkit": "^0.17.2",
     "pg": "^8.18.0",
     "pg-format": "^1.0.4",
@@ -145,22 +135,6 @@
     "vitest": "^4.1.8"
   },
   "overrides": {
-    "@x402/core": "^2.17.0",
-    "utf-8-validate": "6.0.6",
-    "basic-ftp": "6.0.1",
-    "fast-uri": "3.1.2",
-    "hono": "4.12.27",
-    "ws": ">=8.21.0",
-    "ip-address": "10.2.0",
-    "esbuild": "^0.25.0",
-    "path-to-regexp": "^6.2.3",
-    "minimatch": "^10.2.1",
-    "undici": "^7.23.1",
-    "html-encoding-sniffer": "2.0.0",
-    "postcss": "^8.5.10",
-    "uuid": "^14.0.0",
-    "bullmq": {
-      "uuid": "^14.0.0"
-    }
+    "pdfjs-dist": "3.11.174"
   }
 }

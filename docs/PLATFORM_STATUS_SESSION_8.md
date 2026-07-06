@@ -121,7 +121,7 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
 │  ├─ buildEnterpriseAudit(), Entry point                    │
 │  ├─ EnterpriseAuditBuilder, Construct response             │
 │  ├─ EvidenceLedger, Manage E1-E∞ IDs                       │
-│  └─ 8 Dimension Types, Scoring logic                       │
+│  └─ avs-v3 (ten-family) Types, Scoring logic               │
 │                                                               │
 │  EXISTING: Analysis Pipeline                                │
 │  ├─ callAIProvider(), Multi-model AI execution             │
@@ -182,7 +182,7 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
 | Guide page           | Client | 🔧     | Use VocabularySEO wrapper + dimension docs             |
 | Dataset page         | Client | 🔧     | `/api/dataset` endpoint for crawlers                   |
 | Audit export (JSON)  | Client | 🔧     | EnterpriseAuditResponse → file download                |
-| Audit export (PDF)   | Client | 🔧     | Generate report with 8-dimension breakdown             |
+| Audit export (PDF)   | Client | 🔧     | Generate report with avs-v3 ten-family breakdown       |
 | Public audit share   | Server | 🔧     | Create share tokens for `EnterpriseAuditResponse`      |
 
 ### ❌ NOT YET STARTED
@@ -214,7 +214,7 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
 ### Short-term (2-3 Weeks)
 
 3. *Agency Audit Dashboard**
-   - 8-dimension breakdown per audit
+   - avs-v3 ten-family breakdown per audit
    - Evidence trace per finding
    - Exportable as JSON / PDF report
    - Shareable public view

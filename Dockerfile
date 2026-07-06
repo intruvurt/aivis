@@ -28,7 +28,7 @@ RUN set -eux; \
             corepack enable && corepack prepare yarn@stable --activate; \
             cd /app/server && yarn install; \
         elif [ -f /app/server/package-lock.json ]; then \
-            cd /app/server && CYPRESS_INSTALL_BINARY=0 npm ci; \
+            cd /app/server && CYPRESS_INSTALL_BINARY=0 npm ci || (echo "npm ci failed, falling back to npm install" && CYPRESS_INSTALL_BINARY=0 npm install); \
         else \
             cd /app/server && npm install; \
         fi; \
@@ -40,7 +40,7 @@ RUN set -eux; \
             corepack enable && corepack prepare yarn@stable --activate; \
             cd /app/client && CYPRESS_INSTALL_BINARY=0 yarn install; \
         elif [ -f /app/client/package-lock.json ]; then \
-            cd /app/client && CYPRESS_INSTALL_BINARY=0 npm ci; \
+            cd /app/client && CYPRESS_INSTALL_BINARY=0 npm ci || (echo "npm ci failed, falling back to npm install" && CYPRESS_INSTALL_BINARY=0 npm install); \
         else \
             cd /app/client && CYPRESS_INSTALL_BINARY=0 npm install; \
         fi
@@ -99,7 +99,7 @@ RUN set -eux; \
             corepack enable && corepack prepare yarn@stable --activate; \
             cd /app/server && yarn install --production --frozen-lockfile || yarn install --production; \
         elif [ -f /app/server/package-lock.json ]; then \
-            cd /app/server && npm ci --omit=dev; \
+            cd /app/server && npm ci --omit=dev || (echo "npm ci failed, falling back to npm install" && npm install --omit=dev); \
         else \
             cd /app/server && npm install --omit=dev; \
         fi

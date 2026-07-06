@@ -6,13 +6,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-COPY server/package.json server/package.json
-COPY server/package-lock.json server/package-lock.json
-COPY client/package.json client/package.json
-COPY client/package-lock.json client/package-lock.json
+# Copy server and client folders (including package.json + package-lock.json)
+COPY server/ server/
+COPY client/ client/
 COPY shared/types shared/types
 
+# Quick sanity check to ensure lockfiles are present before installing
 RUN set -eux; \
+    test -f server/package-lock.json; \
+    test -f client/package-lock.json; \
     cd server && CYPRESS_INSTALL_BINARY=0 npm ci; \
     cd ../client && CYPRESS_INSTALL_BINARY=0 npm ci
 

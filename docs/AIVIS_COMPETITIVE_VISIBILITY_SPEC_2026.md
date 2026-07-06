@@ -17,6 +17,7 @@ All outputs must remain evidence-linked to citation ledger records or explicitly
 
 - User pastes URL and optional entity.
 - User gets BRAG overall score + 7-dimension breakdown.
+- User gets BRAG overall score + 10-dimension (avs-v3) breakdown.
 - User gets top reasons for citation failure and top quick-win fixes.
 
 ### Outcome B: Continuous Monitoring
@@ -89,7 +90,7 @@ All outputs must remain evidence-linked to citation ledger records or explicitly
 - Deep page crawl + entity extraction.
 - Query generation by intent cluster.
 - Model-specific simulation and citation verification.
-- BRAG scoring (overall + 7 dimensions).
+- BRAG scoring (overall + 10 dimensions, avs-v3).
 
 ### B) Monitoring Engine
 
@@ -140,7 +141,7 @@ All outputs must remain evidence-linked to citation ledger records or explicitly
 #### 3. Competitor Intelligence Screen
 
 - Comparison matrix table (you + up to 10 competitors).
-- Radar chart for 7 BRAG dimensions.
+- Radar chart for 10 BRAG dimensions (avs-v3).
 - Stacked SoV bars by platform.
 - Platform heatmap grid.
 - Winning pages panel with excerpts and reasons.
@@ -166,7 +167,7 @@ All outputs must remain evidence-linked to citation ledger records or explicitly
 ### Reusable UI Components
 
 - CompetitorSelector (tabs + search + pin)
-- BRAGRadarChart (7 dimensions)
+- BRAGRadarChart (10 dimensions)
 - SoVStackedBar
 - PlatformHeatmap
 - TrendTimelineWithEvents

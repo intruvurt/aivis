@@ -637,7 +637,7 @@ export default function EvidenceRegistryPage() {
             </div>
           </section>
 
-          {/* ── SECTION 5: SEVEN WEIGHTED DIMENSIONS ────────────────────── */}
+          {/* ── SECTION 5: TEN WEIGHTED DIMENSIONS (avs-v3) ──────────────── */}
           <section className="rounded-2xl border border-slate-700 bg-slate-900 p-6">
             <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
               Scoring Model

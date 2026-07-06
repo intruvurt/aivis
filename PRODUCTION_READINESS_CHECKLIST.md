@@ -37,6 +37,7 @@
   - Code: `server/src/services/citeLedgerService.ts`
 
 **Action Items**:
+
 1. Add explicit per-stage timeout (30s each) with circuit breaker fallback
 2. Test cancellation via new DELETE /api/audits/{id}/cancel endpoint
 3. Add transaction rollback for entity graph failures
@@ -48,6 +49,7 @@
 **Current State**: workspace_id column exists in audits, competitors, citation_tests, etc. App-level filtering via WHERE user_id AND workspace_id
 
 **Fixes Applied**:
+
 - ✅ Fixed competitor URL audit matching (added user_id filtering)
 - ✅ Fixed LATERAL subquery in getCompetitorComparison (added user_id filtering)
 
@@ -94,6 +96,7 @@
   - Verification: grep for `FROM audits\|FROM competitors\|FROM citation_tests` and verify all have workspace_id or user_id+workspace filter
 
 **Action Items**:
+
 1. Test RLS policies with sqlsplain: `SELECT * FROM audits; SET app.current_workspace_id = 'wrong-id'; SELECT * FROM audits;` (should return different results)
 2. Update cacheService.ts to include workspace_id in cache keys
 3. Verify all workspace-scoped tables in PostgreSQL schema have workspace_id column and index
@@ -106,6 +109,7 @@
 **Current State**: CSRF protection enabled globally, rate limiting per endpoint, input validation on auth routes
 
 **Fixes Applied**:
+
 - ✅ Added input validation to audit PUT endpoint
 
 **Remaining Gaps to 100**:
@@ -130,7 +134,7 @@
 - [ ] **SQL Injection Prevention**
   - Status: All queries use parameterized statements (pool.query with $1, $2, etc.)
   - Verification: grep for any string concatenation in queries
-  - Code: Verify no `query(\`...${ }\`...)`  patterns
+  - Code: Verify no `query(\`...${ }\`...)` patterns
 
 - [ ] **XSS Prevention in Returned Data**
   - Status: Check if audit results are HTML-escaped before returning
@@ -160,6 +164,7 @@
   - Code: `server/src/server.ts` (search for rate limiter middleware applications)
 
 **Action Items**:
+
 1. Run `npm audit` and address any CVE findings
 2. Add error sanitizer middleware to strip stack traces in production
 3. Verify all public POST/PUT/DELETE endpoints have input validation
@@ -182,7 +187,7 @@
     5. Verify audit appears in audit list
   - Verification Points:
     - Score between 0-100 ✓
-    - All 7 dimensions have scores ✓
+    - All 10 dimensions (avs-v3) have scores ✓
     - Evidence list populated ✓
     - Timestamp correct ✓
 
@@ -337,6 +342,7 @@
   - Code: `server/src/routes/mcpServer.ts`
 
 **Action Items**:
+
 1. Test all 3 agent registration types with curl/Postman
 2. Verify credentials are encrypted by checking schema
 3. Create test agent and verify audit workflow end-to-end
@@ -398,6 +404,7 @@
   - Code: Check tracing in mcpServer.ts (traceId, sessionId, toolCallId)
 
 **Action Items**:
+
 1. Test OAuth token revocation workflow
 2. Verify scope enforcement for each tier
 3. Test workspace isolation with multi-workspace agent
@@ -459,6 +466,7 @@
   - Code: `server/src/services/auditLog.ts` or similar
 
 **Action Items**:
+
 1. **CRITICAL**: Set LANGCHAIN_API_KEY and LANGCHAIN_PROJECT in Railway
 2. Verify trace_ids appear in all logs after deploy
 3. Check LangSmith dashboard for pipeline visibility
@@ -521,6 +529,7 @@
   - Code: Check worker concurrency config (likely in workerPool or similar)
 
 **Action Items**:
+
 1. Add connection pool exhaustion error handler
 2. Test Redis failure scenarios with fallback
 3. Add graceful shutdown handler (SIGTERM)
@@ -531,6 +540,7 @@
 ## Summary: Path to 100/100
 
 **Quick Wins (Can fix immediately)** - Estimated 3-4 hours:
+
 1. ✅ Fix competitor isolation bugs (DONE)
 2. ✅ Add audit route validation (DONE)
 3. Set LANGCHAIN_API_KEY in Railway
@@ -539,6 +549,7 @@
 6. Add error message sanitizer middleware
 
 **Medium Effort (1-2 days)**:
+
 1. Comprehensive RLS policy verification tests
 2. Agent registration end-to-end testing
 3. MCP OAuth token revocation testing
@@ -546,12 +557,14 @@
 5. Graceful shutdown handler
 
 **Manual Testing (Requires UI access)** - Estimated 2-3 hours:
+
 1. All 9 user outcome flows (Category 4)
 2. Workspace isolation verification
 3. Session timeout testing
 4. Error recovery scenarios
 
 **Optional but Valuable**:
+
 1. Add APM instrumentation for performance metrics
 2. Enhanced audit logging for compliance
 3. Automated dependency vulnerability scanning (npm audit)
@@ -561,6 +574,7 @@
 ## How to Track Progress
 
 Track completion by updating this document:
+
 - [ ] = Not started
 - [x] = Completed
 - [~] = In progress / Partial

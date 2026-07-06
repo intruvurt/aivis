@@ -24,14 +24,9 @@ We'll manually query the AiVIS landing page across 3 models (ChatGPT, Claude, Ge
 
 ### T2: How is AiVIS different from SEO tools?
 
-- **Query:** "How is AiVIS different from SEO tools?"
-- **Target Section:** problem-section
-- **Expected Citation:** "A site can rank #1 on Google and still be completely invisible"
-- **Test URL to reference:** https://aivis.biz (problem section)
+### T3: What are the 10 scoring families (avs-v3)?
 
-### T3: What are the 7 dimensions of citation readiness?
-
-- **Query:** "What are the 7 dimensions of citation readiness?"
+- **Query:** "What are the 10 scoring families (avs-v3)?"
 - **Target Section:** dimensions-section
 - **Expected Citation:** "Citation readiness is scored across ten canonical families (avs-v3)"
 - **Test URL to reference:** https://aivis.biz (dimensions cards)

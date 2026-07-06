@@ -2,6 +2,10 @@
 
 ## Executive Summary
 
+# AiVIS Cite Ledger Platform Status, Enterprise Transform Complete (Session 8)
+
+## Executive Summary
+
 AiVIS Cite Ledger has completed a comprehensive enterprise transformation across three layers:
 
 1. **Operational Correctness**, Pricing accuracy, access control, citation preservation ✅
@@ -39,15 +43,17 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
    - Evidence includes: type, source, extract, confidence (0.0-1.0)
    - Confidence scoring calibrated by source type (HTML: 0.95, SERP: 0.75, Inference: 0.3)
 
-3. **8 Audit Dimensions** (with evidence binding)
-   - Entity Resolution, Does AI see this as a distinct entity?
-   - Indexation, On which surfaces is this indexed?
-   - Semantic Consistency, Does entity meaning stay consistent?
-   - Citation Likelihood, Will LLMs cite this source?
-   - Structured Data, Is schema.org + JSON-LD complete?
-   - Distributed Signals, Reinforced across Reddit, HN, directories?
-   - AI Parsability, Can LLMs easily extract what/who/when?
-   - Trust Vectors, Authority, freshness, legal compliance signals?
+3. **10 Audit Families (avs-v3)** (with evidence binding)
+   - Schema & Structured Data: Is machine-readable metadata implemented and consistent?
+   - Entity & Heading Signals: Does the page declare canonical entity form and supportive headings?
+   - Authority & EEAT: External corroboration, author credentials, and trust signals.
+   - Meta Tags & Open Graph: Title, description, and OG alignment for extraction fidelity.
+   - Content Depth: Answer-complete sentences and substantive content for extraction.
+   - Crawlability & Bot Access: Robots and indexing surfaces configured for AI retrieval.
+   - Renderability & Page Speed: Can the page be fully rendered by scrapers; is it performant?
+   - Citation Signal Quality: Structured snippets and attribution cues that precede a citation.
+   - Indexability & Link Graph: Internal/external linking and surface discoverability.
+   - Security & Trust Signals: TLS, headers, and site-level trust that affect scraping/citation.
 
 4. **Collision Detection Foundation**
    - Flags entity name ambiguities
@@ -55,7 +61,7 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
    - Risk levels: low / medium / high
 
 5. **Composite Visibility Score**
-   - Weighted 8-dimension calculation
+   - Weighted avs-v3 calculation (canonical weights defined in shared types)
    - Category labels: invisible → minimal → found → recognized → prominent
    - Deterministic (same input = same output)
 
@@ -67,7 +73,7 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
 
 - `docs/ENTERPRISE_AUDIT_ENGINE.md` (600+ lines)
   - Complete framework specification
-  - 8 dimensions with scoring logic
+  - avs-v3 ten-family scoring logic
   - Evidence model details
   - Integration examples
 
@@ -163,7 +169,7 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
 | TypeScript types (Stripe) | Server | ✅     | 300+ lines covering all configurations                        |
 | Privacy policy link       | Public | ✅     | Now discoverable by OAuth crawler                             |
 | Home page positioning     | Client | ✅     | Enterprise copy: "measure, attribute, score with evidence"    |
-| Audit engine core         | Server | ✅     | 525 lines, evidence binding, 8 dimensions                     |
+| Audit engine core         | Server | ✅     | 525 lines, evidence binding, avs-v3 ten-family scoring        |
 | Audit output types        | Shared | ✅     | 120 lines, client + server shared contract                    |
 
 ### 🟡 READY TO INTEGRATE (Next Phase)
@@ -171,7 +177,7 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
 | Feature              | Layer  | Status | Notes                                                  |
 | -------------------- | ------ | ------ | ------------------------------------------------------ |
 | Enterprise audit API | Server | 🔧     | `POST /api/analyze` can return EnterpriseAuditResponse |
-| Audit dashboard      | Client | 🔧     | Can render 8-dimension breakdown + evidence            |
+| Audit dashboard      | Client | 🔧     | Can render avs-v3 ten-family breakdown + evidence      |
 | Methodology page     | Client | 🔧     | Use MethodologySEO wrapper + audit data                |
 | Guide page           | Client | 🔧     | Use VocabularySEO wrapper + dimension docs             |
 | Dataset page         | Client | 🔧     | `/api/dataset` endpoint for crawlers                   |
@@ -366,4 +372,3 @@ This enables:
 ---
 
 **Platform Ready for Next Phase:** Enterprise audit engine is foundation for platform differentiation. All infrastructure in place. Ready for dashboard integration, API expansion, and competitive launch.
-

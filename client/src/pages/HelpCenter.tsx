@@ -4798,7 +4798,7 @@ export default function HelpCenter() {
                       </h3>
                       <div className="space-y-4">
                         <GuideBlock number={1} heading="Score gap analysis">
-                          Compare your 7-dimension scores against competitors&rsquo; scores. The
+                          Compare your scores across the ten avs-v3 scoring families against competitors&rsquo; scores. The
                           dimensions where the gap is largest are your highest-leverage fix
                           opportunities &mdash; not necessarily the ones where your absolute score
                           is lowest, but the ones where competitors have figured something out that

@@ -92,16 +92,17 @@ describe('scoreEvidence golden snapshots (drift safety net)', () => {
   }
 
   it('emits all ten canonical categories, every scenario', () => {
+    // Expect the canonical families (sorted alphabetically to match .sort() below)
     const expected = [
-      'schema_structured_data',
-      'entity_heading_signals',
       'authority_eeat',
-      'meta_tags_open_graph',
+      'citation_signal_quality',
       'content_depth',
       'crawlability_bot_access',
-      'renderability_page_speed',
-      'citation_signal_quality',
+      'entity_heading_signals',
       'indexability_link_graph',
+      'meta_tags_open_graph',
+      'renderability_page_speed',
+      'schema_structured_data',
       'security_trust_signals',
     ];
     for (const evidence of Object.values(SCENARIOS)) {

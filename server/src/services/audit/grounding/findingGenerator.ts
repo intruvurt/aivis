@@ -49,8 +49,10 @@ const WEIGHT_BY_CATEGORY = new Map<ScoringCategory, number>(
  * while still reporting newly-added checks (ai.txt, content-signals) to the user.
  */
 const FINDING_EXTRA_KEYS: Partial<Record<ScoringCategory, string[]>> = {
-  answer_readiness: ['ai_txt', 'content_signals'],
-  retrieval_crawl_authority: ['cf_markdown_agents'],
+  // Attach AI policy and content-signals to content depth findings for visibility
+  content_depth: ['ai_txt', 'content_signals'],
+  // Cloudflare Markdown for Agents impacts crawlability and ai consumption
+  crawlability_bot_access: ['cf_markdown_agents'],
 };
 
 function hostOf(url: string): string {

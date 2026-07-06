@@ -24,10 +24,12 @@ Phase 3 targets three interconnected pages that explain how AiVIS works, how to 
 ### Current State
 
 - Long-form explanation of CITE LEDGER Score
-- 7 dimensions listed with descriptions
+- 10 dimensions listed with descriptions (legacy)
 - No structured H2 questions
 - No explicit claim-evidence linkage
 - Laws 1–8 mentioned but not indexed to specific sections
+
+**Note:** This guide updates references to the canonical 10-dimension model (avs-v3). Any legacy dimension references should be migrated to "10 dimensions (avs-v3)" and weights confirmed against `@aivis/shared-types` canonical SOT.
 
 ### Inverted Pyramid Rewrite (15–20 H2 questions)
 
@@ -42,7 +44,7 @@ Phase 3 targets three interconnected pages that explain how AiVIS works, how to 
 **Supporting Context:**
 
 - Score range: 0–100
-- Weighted by 7 dimensions
+- Weighted by 10 dimensions (avs-v3)
 - Deterministic (identical page → identical score)
 - All evidence attached via evidence_id
 - No AI opinion in the score calculation
@@ -647,8 +649,9 @@ Phase 3 targets three interconnected pages that explain how AiVIS works, how to 
 
 ## Success Criteria for Phase 3
 
-- [ ] All 15+ H2 questions have clear, specific bold claims (25–40 words)
-- [ ] All 7 methodology dimensions explained with Laws alignment
+-- [ ] All 15+ H2 questions have clear, specific bold claims (25–40 words)
+-- [ ] All 10 methodology dimensions (avs-v3) explained with Laws alignment
+
 - [ ] BRAG guide includes remediation workflow
 - [ ] About page includes wikidata sameAs links
 - [ ] Evidence Registry blocks ready for ingestion

@@ -859,7 +859,7 @@ export default function PublicReportPage() {
               </h2>
               <div className="rounded-xl border border-cyan-400/25 bg-cyan-500/10 p-4">
                 <p className="text-xs uppercase tracking-wide text-cyan-200/80 mb-2">
-                  Seven-dimension diagnostic indicators
+                  Ten diagnostic families (avs-v3) indicators
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                   {scoringFamilyDiagnostics.map((metric) => (

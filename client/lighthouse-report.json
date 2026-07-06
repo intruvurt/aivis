@@ -5079,7 +5079,7 @@
                 "height": 17
               },
               "snippet": "<li class=\"p-feat\">",
-              "nodeLabel": "All 7 dimension scores",
+              "nodeLabel": "All 10 scoring families (avs-v3)",
               "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.67 (foreground color: #6a5737, background color: #0d1321, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1"
             },
             "subItems": {
@@ -7137,7 +7137,7 @@
                 "height": 78
               },
               "snippet": "<p class=\"cta-sub\">",
-              "nodeLabel": "Paste your URL. Get your full CITE LEDGER score and all seven dimension grades.…",
+              "nodeLabel": "Paste your URL. Get your full CITE LEDGER score and all ten dimension grades (avs-v3).…",
               "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.67 (foreground color: #6a5737, background color: #0d1321, font size: 11.6pt (15.5px), font weight: normal). Expected contrast ratio of 4.5:1"
             },
             "subItems": {

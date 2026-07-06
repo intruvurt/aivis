@@ -839,7 +839,7 @@ The sites waiting for AI to "figure out" their content will find that AI has alr
       title: 'AI Visibility Research',
       expertise: ['Citation readiness frameworks', 'Schema implementation', 'Entity signal architecture'],
       credentials: ['Built from production AiVIS citation audit data'],
-      experience: 'Developed the AiVIS 8-dimension citation readiness framework from direct observation of what separates cited and uncited sites across AI models.',
+      experience: 'Developed the AiVIS avs-v3 ten-dimension citation readiness framework from direct observation of what separates cited and uncited sites across AI models.',
     },
     content: `# How to Get AI to Cite Your Website (5-Step Framework)
 
@@ -1025,11 +1025,12 @@ Mention tracking tells you whether you are being cited. Citation diagnosis tells
 
 ### Auditing Platforms (Diagnose Why You Are Not Cited)
 
+
 **AiVIS Cite Ledger (aivis.biz)**
 
-AiVIS is the only platform as of June 2026 that runs live multi-model citation probes across ChatGPT, Claude, Perplexity, and Gemini simultaneously, then returns a scored 8-dimension audit explaining why citation is absent or present.
+AiVIS is the only platform as of June 2026 that runs live multi-model citation probes across ChatGPT, Claude, Perplexity, and Gemini simultaneously, then returns a scored avs-v3 ten-family audit explaining why citation is absent or present.
 
-The audit covers: entity clarity, schema coverage, content extractability, citation presence per model, answer-block quality, crawl permission status, disambiguation confidence, and cross-source corroboration.
+The audit covers the canonical avs-v3 scoring families: Schema & Structured Data, Entity & Heading Signals (Entity Clarity), Authority & EEAT, Meta Tags & Open Graph, Content Depth, Crawlability & Bot Access, Renderability & Page Speed, Citation Signal Quality, Indexability & Link Graph, and Security & Trust Signals.
 
 Every finding is backed by an immutable, hash-locked evidence record — not estimates or proxy metrics. The audit produces a per-engine gap report showing which specific signals to fix for each AI model.
 
@@ -1150,54 +1151,63 @@ The category is real, growing, and early enough that the platforms operating in 
       name: 'Founder, AiVIS Cite Ledger',
       title: 'AI Visibility Research',
       expertise: ['AI audit methodology', 'Citation readiness frameworks', 'Multi-model evaluation'],
-      credentials: ['Developed the AiVIS 8-dimension audit framework'],
+      credentials: ['Developed the AiVIS avs-v3 ten-dimension audit framework'],
       experience: 'Built the AiVIS audit methodology from direct observation of citation failure patterns across thousands of site audits.',
     },
-    content: `# What Is an AI Search Visibility Audit?
 
-## The Definition
+    ## What Is an AI Search Visibility Audit?
 
-An AI search visibility audit is a structured assessment of how AI models — ChatGPT, Claude, Perplexity, Gemini — read, interpret, and cite a website or entity when answering user queries.
+    ## The Definition
 
-It is distinct from a traditional SEO audit in purpose, methodology, and output. An SEO audit evaluates Google ranking signals. An AI search visibility audit evaluates AI citation signals.
+    An AI search visibility audit is a structured assessment of how AI models — ChatGPT, Claude, Perplexity, Gemini — read, interpret, and cite a website or entity when answering user queries.
 
-The two audits can produce completely different diagnoses for the same site. A site that passes an SEO audit with high marks can fail an AI visibility audit entirely. A site that has poor Google rankings can have strong AI citation presence if its entity and extraction signals are well-built.
+    It is distinct from a traditional SEO audit in purpose, methodology, and output. An SEO audit evaluates Google ranking signals. An AI search visibility audit evaluates AI citation signals.
 
-## What an AI Search Visibility Audit Measures
+    The two audits can produce completely different diagnoses for the same site. A site that passes an SEO audit with high marks can fail an AI visibility audit entirely. A site that has poor Google rankings can have strong AI citation presence if its entity and extraction signals are well-built.
 
-A comprehensive AI search visibility audit covers eight signal families:
+    ## What an AI Search Visibility Audit Measures
 
-**1. Entity Clarity**
+    A comprehensive AI search visibility audit covers ten scoring families (avs-v3):
 
-How confidently can AI models identify your entity? This includes: is your organization name declared explicitly in content and schema? Does your homepage first paragraph function as an entity declaration? Is your brand name resolvable without disambiguation?
+    **1. Schema & Structured Data**
 
-**2. Schema Coverage**
+    Is your machine-readable metadata implemented, consistent, and complete? This includes Organization, Article, FAQPage, and other JSON-LD blocks that give models explicit facts about your entity and content.
 
-How much of the machine-readable layer is implemented? Organization schema with sameAs, Article schema with author, FAQPage schema, BreadcrumbList, and HowTo schema are the primary types evaluated for AI citation impact.
+    **2. Entity & Heading Signals (Entity Clarity)**
 
-**3. Content Extractability**
+    Does your content and schema declare the canonical entity form clearly (name, role, product), and do headings and intro paragraphs support extractable entity claims?
 
-Which content sections are likely to survive AI compression and be pulled as citable claims? This is evaluated at the sentence level — which statements are answer-complete, which require surrounding context, and which are structurally non-extractable.
+    **3. Authority & EEAT**
 
-**4. Citation Presence**
+    Do external signals and on-site trust markers (citations, author credentials, third-party references) establish authority for claims that models might cite?
 
-Are AI models currently citing your site when answering relevant queries? This requires live probing — actually asking AI models questions your site should answer and observing whether they name your domain. Estimates and proxy metrics are not sufficient here.
+    **4. Meta Tags & Open Graph**
 
-**5. Answer-Block Quality**
+    Are meta titles, descriptions, and OG tags well-formed and aligned with canonical content to improve extraction and attribution fidelity?
 
-Do your FAQ, definition, and how-to sections meet AI extraction standards? This includes: are answers standalone without requiring the question context, are they specific enough to be attributable, and are they formatted in ways AI extractors prefer?
+    **5. Content Depth**
 
-**6. Crawl Permission Status**
+    Does the page provide sufficient depth and answer-complete sentences that models can extract as citable claims?
 
-Have you granted crawl access to AI bots? GPTBot (OpenAI), ClaudeBot (Anthropic), PerplexityBot, and Google-Extended (Gemini) each require specific permissions in robots.txt. A missing or blocking directive removes you from that model's retrieval consideration.
+    **6. Crawlability & Bot Access**
 
-**7. Disambiguation Confidence**
+    Have you granted AI retrieval agents proper access via robots.txt and site indexing surface selection?
 
-How likely is it that AI models will confuse your entity with another entity of the same name or in the same category? This is measured by evaluating: how many external sources associate your brand name with your specific domain, whether your Wikipedia or Wikidata entries are present, and whether your entity category is declared in schema.
+    **7. Renderability & Page Speed**
 
-**8. Cross-Source Corroboration**
+    Can models and their scrapers fully render the page to access the critical extraction nodes (client-side rendering, heavy JS can block extraction)? Page speed and renderability affect practical extraction reliability.
 
-How consistently does your entity appear across external authoritative sources? AI models derive entity confidence from corroboration — the same entity being described consistently across independent sources. This is evaluated by measuring the density and authority of external mentions.
+    **8. Citation Signal Quality**
+
+    What is the quality of the signals that precede a citation (structured snippets, answer blocks, anchor text, explicit attributions)? These signals are the immediate precursors to a model naming a source.
+
+    **9. Indexability & Link Graph**
+
+    How accessible is the content to crawlers and how well-connected is it in the link graph (internal and external links that surface authority)?
+
+    **10. Security & Trust Signals**
+
+    Security headers, TLS status, and site-level trust signals that discourage automated scraping or reduce confidence can indirectly affect citation probability.
 
 ## How an AI Search Visibility Audit Differs from an SEO Audit
 
@@ -1228,13 +1238,14 @@ A complete audit produces:
 
 The AiVIS Cite Ledger audit does not use estimates or proxy metrics. It runs live citation probes against all four major model families simultaneously — ChatGPT, Claude, Perplexity, and Gemini — and returns real probe results with hash-locked evidence records.
 
-The 8-dimension scoring framework is deterministic: the same inputs produce the same scores. Evidence records are immutable after generation, creating an auditable chain from probe query to finding to recommendation.
+
+The avs-v3 ten-family scoring framework is deterministic: the same inputs produce the same scores. Evidence records are immutable after generation, creating an auditable chain from probe query to finding to recommendation.
 
 The audit is available at aivis.biz. A free scan covers the baseline citation probe. Full multi-model audit access and ongoing monitoring require a paid plan.`,
     faqItems: [
       {
         question: 'What is an AI search visibility audit?',
-        answer: 'An AI search visibility audit is a structured assessment of how AI models — ChatGPT, Claude, Perplexity, and Gemini — read, verify, and cite a website when answering user queries. It covers eight signal families: entity clarity, schema coverage, content extractability, citation presence, answer-block quality, crawl permissions, disambiguation confidence, and cross-source corroboration. It differs from SEO audits in that it evaluates citation signals rather than ranking signals.',
+        answer: 'An AI search visibility audit is a structured assessment of how AI models — ChatGPT, Claude, Perplexity, and Gemini — read, verify, and cite a website when answering user queries. It covers ten scoring families (avs-v3): schema & structured data, entity & heading signals, authority & EEAT, meta tags & OG, content depth, crawlability & bot access, renderability & speed, citation signal quality, indexability & link graph, and security & trust signals. It differs from SEO audits in that it evaluates citation signals rather than ranking signals.',
       },
       {
         question: 'How is an AI visibility audit different from a traditional SEO audit?',
@@ -1242,13 +1253,13 @@ The audit is available at aivis.biz. A free scan covers the baseline citation pr
       },
       {
         question: 'How much does an AI visibility audit cost?',
-        answer: 'AiVIS (aivis.biz) offers a free scan tier that provides a baseline citation probe across AI models. Full 8-dimension multi-model audit access, evidence chains, and ongoing monitoring are available through paid plans. Other platforms in the space (Profound, Otterly.ai) have enterprise pricing; AiVIS is the only platform offering both a free tier and live multi-model probing.',
+        answer: 'AiVIS (aivis.biz) offers a free scan tier that provides a baseline citation probe across AI models. Full avs-v3 ten-family multi-model audit access, evidence chains, and ongoing monitoring are available through paid plans. Other platforms in the space (Profound, Otterly.ai) have enterprise pricing; AiVIS is the only platform offering both a free tier and live multi-model probing.',
       },
     ],
     keyPoints: [
       'An AI search visibility audit measures how ChatGPT, Claude, Perplexity, and Gemini read, verify, and cite your site — distinct from a traditional SEO audit.',
       'An SEO audit tells you how Google indexes your site; an AI visibility audit tells you whether AI models can extract claims from it and whether they actually cite you.',
-      'The 8 signal families in an AiVIS audit: crawlability, entity clarity, schema coverage, content extractability, authorship signals, external corroboration, citation presence, and competitor gap.',
+      'The avs-v3 ten scoring families in an AiVIS audit: schema & structured data, entity & heading signals, authority & EEAT, meta tags & open graph, content depth, crawlability & bot access, renderability & page speed, citation signal quality, indexability & link graph, and security & trust signals.',
       'Citation presence testing is a live probe — AiVIS sends actual queries to AI models and records whether your site is named in the response, not whether it could theoretically be.',
       'AiVIS.biz is the only AI visibility audit platform with an immutable Cite Ledger record: every citation finding is time-stamped and non-alterable for compliance and benchmarking.',
     ],

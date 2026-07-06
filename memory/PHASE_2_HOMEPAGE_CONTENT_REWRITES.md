@@ -108,10 +108,30 @@ This is not theoretical. Niche operators, SaaS founders, and specialist publishe
 
 ## 3. DIMENSIONS SECTION (The 10 scoring families — avs-v3)
 
-### BEFORE (Current):
+### 7. Security & Trust
+
+---
+
+### 8. Citation Signal Quality
+
+**Citation Signal Quality measures explicit citation markers, in-text references, and citation anchors that models can use to prefer your content when synthesizing answers.**
+
+Citation signals include in-text references, explicit anchor clauses (e.g., "According to [source]"), and structural markers that models treat as high-precision citations.
+
+---
+
+### 9. Indexability & Link Graph
+
+**Indexability & Link Graph captures internal link structure, canonical tag quality, and inbound/outbound link graph health—because AI retrieval systems treat link topology as a proxy for discoverability and authority.**
+
+---
+
+### 10. Security & Trust Signals (expanded)
+
+**Security & Trust Signals include TLS configuration, HSTS, CSP, DNSSEC, and verified entity anchors (sameAs) that collectively increase source credibility for citation engines.**
 
 ```
-Implicit introduction to 7 dimensions with card descriptions.
+Implicit introduction to 10 canonical families with card descriptions.
 
 Example (Schema & Structured Data):
 "JSON-LD coverage, schema type accuracy, and entity linkage.
@@ -257,7 +277,7 @@ Record every finding as an immutable audit event in the CITE LEDGER. Chain-hash 
 Enable forensic reproducibility six months later.
 
 ### Stage 6: Registry Derivation
-Compute your CITE LEDGER Score (0–100) across the seven dimensions. Assign BRAG evidence IDs
+Compute your CITE LEDGER Score (0–100) across the ten canonical families (avs-v3). Assign BRAG evidence IDs
 to each finding.
 
 ### Stage 7: Evidence-Backed Insights
@@ -374,15 +394,14 @@ for end-to-end remediation.**
 
 ### Observer — Vision (Free)
 
-**Get the full CITE LEDGER Score and all seven dimension grades with zero friction—no card,
 no signup wall, no time limit. Perfect for understanding where you stand.**
 
-Three free audits per month. See exactly which categories hurt you. Then decide if you need deeper work.
-
+Compute your CITE LEDGER Score (0–100) across the ten canonical families (avs-v3). Assign BRAG evidence IDs
+to each finding.
 Features:
 ✓ Full 0–100 CITE LEDGER Score
-✓ All 7 dimension grades (A–D)
-✓ Public share links
+Compute your CITE LEDGER Score (0–100) across the ten canonical families (avs-v3). Assign BRAG evidence IDs
+to each finding.
 ✓ 3 audits/month, no card
 
 ---
@@ -502,8 +521,8 @@ You can open the element, verify the finding, and recheck it after a fix. No bla
 
 ### Is the free tier genuinely useful, or just a teaser?
 
-**The Observer (free) plan gives you a full composite CITE LEDGER Score and all seven dimension
-letter grades—so you can see exactly where you stand and which categories are hurting you.**
+**The Observer (free) plan gives you a full composite CITE LEDGER Score and all ten diagnostic
+family letter grades (avs-v3)—so you can see exactly where you stand and which categories are hurting you.**
 
 BRAG evidence IDs and prioritized fix packs require a paid plan. Three audits per month, no credit card.
 
@@ -579,7 +598,7 @@ The Competitor Monitoring tool shows you who's being cited instead of you and wh
       "evidence_id": "homepage_dimensions_001",
       "page": "/",
       "section": "Dimensions Overview",
-      "h2_question": "What are the seven dimensions of citation readiness?",
+      "h2_question": "What are the 10 scoring families (avs-v3)?",
       "bold_claim": "Citation readiness is scored across ten canonical families (avs-v3): Schema & Structured Data, Entity & Heading Signals, Authority & E-E-A-T, Meta Tags & Open Graph, Content Depth, Crawlability & Bot Access, Renderability & Page Speed, Citation Signal Quality, Indexability & Link Graph, and Security & Trust Signals.",
       "claim_length_words": 40
     },

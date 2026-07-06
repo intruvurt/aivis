@@ -2,26 +2,48 @@
  * PublicScanPage, the "first audit, no account" experience.
  *
  * Fulfills the homepage promise: an anonymous visitor pastes a URL, watches the
- * real audit run, and sees their composite CITE LEDGER score + all seven
+ * real audit run, and sees their composite CITE LEDGER score + all ten scoring
  * dimension grades, BEFORE any signup wall. Paid-only output (BRAG evidence IDs,
  * competitor analysis, prioritized fixes) is teased and gated behind a free
  * account. Backed by POST/GET /api/public/scan (one free audit per IP/day).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Loader2, Lock, ArrowRight, ShieldCheck, Sparkles, ClipboardPaste, Mail, Zap, TrendingUp, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import {
+  Loader2,
+  Lock,
+  ArrowRight,
+  ShieldCheck,
+  Sparkles,
+  ClipboardPaste,
+  Mail,
+  Zap,
+  TrendingUp,
+  AlertTriangle,
+  CheckCircle2,
+} from 'lucide-react';
 import { API_URL } from '../config';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { posthog } from '../lib/posthog';
 
 type Phase = 'idle' | 'running' | 'done' | 'error' | 'limit';
 
-interface DimensionGrade { label: string; grade: string; score: number; summary?: string }
+interface DimensionGrade {
+  label: string;
+  grade: string;
+  score: number;
+  summary?: string;
+}
 interface ScanResult {
   visibility_score?: number;
   category_grades?: DimensionGrade[];
   url?: string;
-  ai_platform_scores?: { chatgpt?: number; perplexity?: number; google_ai?: number; claude?: number };
+  ai_platform_scores?: {
+    chatgpt?: number;
+    perplexity?: number;
+    google_ai?: number;
+    claude?: number;
+  };
 }
 
 const base = (API_URL || '').replace(/\/+$/, '');
@@ -67,7 +89,10 @@ export default function PublicScanPage() {
   const sessionRef = useRef<{ sessionId: string; token: string } | null>(null);
 
   const stopPolling = () => {
-    if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; }
+    if (pollRef.current) {
+      clearInterval(pollRef.current);
+      pollRef.current = null;
+    }
   };
 
   // Large sites can take several minutes in the real pipeline; the guest poll
@@ -79,29 +104,41 @@ export default function PublicScanPage() {
     const startedAt = Date.now();
     pollRef.current = setInterval(async () => {
       if (Date.now() - startedAt > POLL_TIMEOUT_MS) {
-        stopPolling(); setPhase('error');
-        setError('This audit is taking longer than usual (large sites can take several minutes). It may still be running.');
+        stopPolling();
+        setPhase('error');
+        setError(
+          'This audit is taking longer than usual (large sites can take several minutes). It may still be running.'
+        );
         return;
       }
       try {
-        const pr = await fetch(`${base}/api/public/scan/${encodeURIComponent(sessionId)}?t=${encodeURIComponent(token)}`);
+        const pr = await fetch(
+          `${base}/api/public/scan/${encodeURIComponent(sessionId)}?t=${encodeURIComponent(token)}`
+        );
         const data = await pr.json().catch(() => ({}));
-        if (typeof data.progress === 'number') setProgress(Math.max(2, Math.min(99, data.progress)));
+        if (typeof data.progress === 'number')
+          setProgress(Math.max(2, Math.min(99, data.progress)));
         if (data.stage) setStage(String(data.stage));
         if (data.state === 'completed') {
           sessionRef.current = null;
-          stopPolling(); setProgress(100);
+          stopPolling();
+          setProgress(100);
           const scanResult = (data.result || {}) as ScanResult;
           posthog.capture('public_scan_completed', {
             url: scanResult.url,
             score: scanResult.visibility_score,
           });
-          setResult(scanResult); setPhase('done');
+          setResult(scanResult);
+          setPhase('done');
         } else if (data.state === 'failed') {
           sessionRef.current = null;
-          stopPolling(); setPhase('error'); setError(data.error || 'The audit failed. Please try again.');
+          stopPolling();
+          setPhase('error');
+          setError(data.error || 'The audit failed. Please try again.');
         }
-      } catch { /* transient, keep polling */ }
+      } catch {
+        /* transient, keep polling */
+      }
     }, 2000);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -115,42 +152,60 @@ export default function PublicScanPage() {
     }
   }, []);
 
-  const startScan = useCallback(async (target: string) => {
-    const clean = target.trim();
-    if (!clean) return;
-    stopPolling();
-    setPhase('running');
-    setProgress(2);
-    setStage('queued');
-    setError(null);
-    setResult(null);
+  const startScan = useCallback(
+    async (target: string) => {
+      const clean = target.trim();
+      if (!clean) return;
+      stopPolling();
+      setPhase('running');
+      setProgress(2);
+      setStage('queued');
+      setError(null);
+      setResult(null);
 
-    posthog.capture('public_scan_started', { url: clean });
+      posthog.capture('public_scan_started', { url: clean });
 
-    try {
-      const res = await fetch(`${base}/api/public/scan`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: clean }),
-      });
-      const payload = await res.json().catch(() => ({}));
+      try {
+        const res = await fetch(`${base}/api/public/scan`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: clean }),
+        });
+        const payload = await res.json().catch(() => ({}));
 
-      if (res.status === 429) { setPhase('limit'); return; }
-      if (!res.ok) { setPhase('error'); setError(payload?.error || 'Could not start the audit.'); return; }
+        if (res.status === 429) {
+          setPhase('limit');
+          return;
+        }
+        if (!res.ok) {
+          setPhase('error');
+          setError(payload?.error || 'Could not start the audit.');
+          return;
+        }
 
-      const { sessionId, token } = payload as { sessionId: string; token: string };
-      if (!sessionId || !token) { setPhase('error'); setError('Unexpected response from the audit service.'); return; }
+        const { sessionId, token } = payload as { sessionId: string; token: string };
+        if (!sessionId || !token) {
+          setPhase('error');
+          setError('Unexpected response from the audit service.');
+          return;
+        }
 
-      sessionRef.current = { sessionId, token };
-      beginPolling(sessionId, token);
-    } catch {
-      setPhase('error'); setError('Could not reach the audit service. Check your connection and retry.');
-    }
-  }, [beginPolling]);
+        sessionRef.current = { sessionId, token };
+        beginPolling(sessionId, token);
+      } catch {
+        setPhase('error');
+        setError('Could not reach the audit service. Check your connection and retry.');
+      }
+    },
+    [beginPolling]
+  );
 
   const resumePolling = useCallback(() => {
     const session = sessionRef.current;
-    if (!session) { setPhase('idle'); return; }
+    if (!session) {
+      setPhase('idle');
+      return;
+    }
     setError(null);
     setPhase('running');
     beginPolling(session.sessionId, session.token);
@@ -171,22 +226,28 @@ export default function PublicScanPage() {
   return (
     <div className="min-h-screen bg-[#05070f] text-white">
       <div className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
-        <Link to="/" className="text-xs font-semibold uppercase tracking-[0.28em] text-[#22ff6e]/70">
+        <Link
+          to="/"
+          className="text-xs font-semibold uppercase tracking-[0.28em] text-[#22ff6e]/70"
+        >
           AiVIS Cite Ledger
         </Link>
         <h1 className="mt-3 text-2xl font-bold sm:text-3xl">
           Free AI citation audit <span className="text-[#7dffaf]">, no account required</span>
         </h1>
         <p className="mt-1 text-sm text-white/55">
-          Your full CITE LEDGER score and all ten scoring family grades. One free audit, then create a
-          free account for evidence IDs, competitor analysis, and fixes.
+          Your full CITE LEDGER score and all ten scoring family grades. One free audit, then create
+          a free account for evidence IDs, competitor analysis, and fixes.
         </p>
 
         {/* URL form */}
         {phase !== 'limit' && (
           <form
             className="mt-6 flex flex-col gap-2 sm:flex-row"
-            onSubmit={(e) => { e.preventDefault(); void startScan(url); }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              void startScan(url);
+            }}
           >
             <div className="relative flex-1">
               <input
@@ -218,7 +279,11 @@ export default function PublicScanPage() {
               disabled={phase === 'running' || !url.trim()}
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#22ff6e] px-5 py-3 text-sm font-bold text-black transition-opacity hover:opacity-90 disabled:opacity-50"
             >
-              {phase === 'running' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+              {phase === 'running' ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Sparkles className="h-4 w-4" />
+              )}
               {phase === 'running' ? 'Auditing…' : 'Analyze'}
             </button>
           </form>
@@ -228,13 +293,22 @@ export default function PublicScanPage() {
         {phase === 'running' && (
           <div className="mt-6 rounded-xl border border-white/10 bg-charcoal-deep/40 p-5">
             <div className="flex items-center justify-between text-xs text-white/55">
-              <span className="flex items-center gap-2"><Loader2 className="h-3.5 w-3.5 animate-spin text-[#7dffaf]" />{STAGE_COPY[stage] || 'Working…'}</span>
+              <span className="flex items-center gap-2">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#7dffaf]" />
+                {STAGE_COPY[stage] || 'Working…'}
+              </span>
               <span className="font-mono">{progress}%</span>
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/8">
-              <div className="h-full rounded-full bg-gradient-to-r from-[#22ff6e] to-[#f4b860] transition-all duration-500" style={{ width: `${progress}%` }} />
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#22ff6e] to-[#f4b860] transition-all duration-500"
+                style={{ width: `${progress}%` }}
+              />
             </div>
-            <p className="mt-2 text-[11px] text-white/35">Running the real evidence pipeline, usually 30–60 seconds. Large sites can take a few minutes.</p>
+            <p className="mt-2 text-[11px] text-white/35">
+              Running the real evidence pipeline, usually 30–60 seconds. Large sites can take a few
+              minutes.
+            </p>
           </div>
         )}
 
@@ -243,9 +317,13 @@ export default function PublicScanPage() {
           <div className="mt-6 rounded-xl border border-red-400/25 bg-red-400/5 p-5 text-sm text-red-200">
             {error || 'Something went wrong.'}
             {sessionRef.current ? (
-              <button onClick={resumePolling} className="ml-3 underline">Resume audit</button>
+              <button onClick={resumePolling} className="ml-3 underline">
+                Resume audit
+              </button>
             ) : (
-              <button onClick={() => setPhase('idle')} className="ml-3 underline">Try again</button>
+              <button onClick={() => setPhase('idle')} className="ml-3 underline">
+                Try again
+              </button>
             )}
           </div>
         )}
@@ -255,8 +333,13 @@ export default function PublicScanPage() {
           <div className="mt-6 rounded-2xl border border-[#22ff6e]/25 bg-[#22ff6e]/5 p-6 text-center">
             <ShieldCheck className="mx-auto h-8 w-8 text-[#7dffaf]" />
             <h2 className="mt-2 text-lg font-bold">You've used your free audit</h2>
-            <p className="mt-1 text-sm text-white/60">Create a free account to run more audits, no credit card required.</p>
-            <Link to="/auth?mode=signup" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#22ff6e] px-5 py-3 text-sm font-bold text-black">
+            <p className="mt-1 text-sm text-white/60">
+              Create a free account to run more audits, no credit card required.
+            </p>
+            <Link
+              to="/auth?mode=signup"
+              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#22ff6e] px-5 py-3 text-sm font-bold text-black"
+            >
               Create free account <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -280,10 +363,18 @@ function scoreTier(s: number): 'critical' | 'weak' | 'fair' | 'good' {
   return 'good';
 }
 
-function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionGrade[]; url: string }) {
+function ScanResultPanel({
+  score,
+  dims,
+  url,
+}: {
+  score: number;
+  dims: DimensionGrade[];
+  url: string;
+}) {
   useEffect(() => {
     posthog.capture('public_scan_result_viewed', { url, score });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const tier = scoreTier(score);
   const [email, setEmail] = useState('');
@@ -307,23 +398,33 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
           const top = Number(b.distribution?.['70+']) || 0;
           if (total > 0) setShare70Plus(Math.round((top / total) * 100));
         }
-      } catch { /* graceful — hook just hides */ }
+      } catch {
+        /* graceful — hook just hides */
+      }
     })();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   // Score-contextual headline
   const headline =
-    tier === 'critical' ? 'AI answer engines are skipping your site entirely.' :
-    tier === 'weak'     ? 'Your site appears in a fraction of AI answers it should.' :
-    tier === 'fair'     ? 'Your site is partially visible to AI answer engines.' :
-                          'Your site is citation-ready across most AI engines.';
+    tier === 'critical'
+      ? 'AI answer engines are skipping your site entirely.'
+      : tier === 'weak'
+        ? 'Your site appears in a fraction of AI answers it should.'
+        : tier === 'fair'
+          ? 'Your site is partially visible to AI answer engines.'
+          : 'Your site is citation-ready across most AI engines.';
 
   const headlineColor =
-    tier === 'critical' ? '#ff6b6b' :
-    tier === 'weak'     ? '#ff9b6b' :
-    tier === 'fair'     ? '#f4b860' :
-                          '#22ff6e';
+    tier === 'critical'
+      ? '#ff6b6b'
+      : tier === 'weak'
+        ? '#ff9b6b'
+        : tier === 'fair'
+          ? '#f4b860'
+          : '#22ff6e';
 
   // Worst dimension = the one fix that would move the score most
   const worstDim = [...dims].sort((a, b) => a.score - b.score)[0];
@@ -331,7 +432,10 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
   async function submitEmail() {
     if (!email.trim() || emailSending) return;
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!re.test(email)) { setEmailErr('Enter a valid email address'); return; }
+    if (!re.test(email)) {
+      setEmailErr('Enter a valid email address');
+      return;
+    }
     setEmailSending(true);
     setEmailErr('');
     try {
@@ -356,17 +460,25 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
 
   return (
     <div className="mt-6 space-y-4">
-
       {/* Score card */}
       <div className="rounded-2xl border border-white/10 bg-[#0d1321] p-6">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">CITE LEDGER score</p>
-            <div className="mt-1 text-6xl font-extrabold tabular-nums leading-none" style={{ color: headlineColor }}>
-              {score}<span className="text-2xl text-white/35">/100</span>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">
+              CITE LEDGER score
+            </p>
+            <div
+              className="mt-1 text-6xl font-extrabold tabular-nums leading-none"
+              style={{ color: headlineColor }}
+            >
+              {score}
+              <span className="text-2xl text-white/35">/100</span>
             </div>
             <div className="mt-2 flex items-center gap-2">
-              <span className="rounded-md px-2 py-0.5 text-sm font-bold" style={{ color: headlineColor, background: `${headlineColor}1a` }}>
+              <span
+                className="rounded-md px-2 py-0.5 text-sm font-bold"
+                style={{ color: headlineColor, background: `${headlineColor}1a` }}
+              >
                 Grade {grade}
               </span>
               <span className="text-xs text-white/45">{url}</span>
@@ -388,18 +500,31 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
       {/* Dimension grades — show 2 visible, lock the rest behind signup */}
       {dims.length > 0 && (
         <div className="rounded-2xl border border-white/10 bg-[#0d1321] p-5">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-white/40">Dimension preview</p>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-white/40">
+            Dimension preview
+          </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {dims.slice(0, 2).map((d, i) => (
-              <div key={i} className={`flex items-center justify-between rounded-lg border px-3 py-2 ${
-                d.score < 50 ? 'border-red-500/20 bg-red-500/5' : 'border-white/8 bg-white/[0.02]'
-              }`}>
+              <div
+                key={i}
+                className={`flex items-center justify-between rounded-lg border px-3 py-2 ${
+                  d.score < 50 ? 'border-red-500/20 bg-red-500/5' : 'border-white/8 bg-white/[0.02]'
+                }`}
+              >
                 <span className="min-w-0 truncate text-sm text-white/75">{d.label}</span>
                 <span className="flex items-center gap-2 shrink-0">
                   <div className="h-1 w-12 rounded-full bg-white/10 overflow-hidden">
-                    <div className="h-full rounded-full transition-all" style={{ width: `${d.score}%`, backgroundColor: gradeColor(d.grade) }} />
+                    <div
+                      className="h-full rounded-full transition-all"
+                      style={{ width: `${d.score}%`, backgroundColor: gradeColor(d.grade) }}
+                    />
                   </div>
-                  <span className="rounded px-1.5 py-0.5 text-xs font-bold w-6 text-center" style={{ color: gradeColor(d.grade), background: `${gradeColor(d.grade)}1a` }}>{d.grade}</span>
+                  <span
+                    className="rounded px-1.5 py-0.5 text-xs font-bold w-6 text-center"
+                    style={{ color: gradeColor(d.grade), background: `${gradeColor(d.grade)}1a` }}
+                  >
+                    {d.grade}
+                  </span>
                 </span>
               </div>
             ))}
@@ -408,16 +533,26 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
             <div className="relative mt-2">
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 blur-[4px] pointer-events-none select-none opacity-60">
                 {dims.slice(2).map((d, i) => (
-                  <div key={i} className="flex items-center justify-between rounded-lg border border-white/8 bg-white/[0.02] px-3 py-2">
+                  <div
+                    key={i}
+                    className="flex items-center justify-between rounded-lg border border-white/8 bg-white/[0.02] px-3 py-2"
+                  >
                     <span className="min-w-0 truncate text-sm text-white/75">{d.label}</span>
-                    <span className="rounded px-1.5 py-0.5 text-xs font-bold w-6 text-center" style={{ color: gradeColor(d.grade), background: `${gradeColor(d.grade)}1a` }}>{d.grade}</span>
+                    <span
+                      className="rounded px-1.5 py-0.5 text-xs font-bold w-6 text-center"
+                      style={{ color: gradeColor(d.grade), background: `${gradeColor(d.grade)}1a` }}
+                    >
+                      {d.grade}
+                    </span>
                   </div>
                 ))}
               </div>
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
                 <Link
                   to={`/auth?mode=signup&redirect=${encodeURIComponent('/app/scan')}`}
-                  onClick={() => posthog.capture('public_scan_cta_clicked', { cta: 'dimensions', score, url })}
+                  onClick={() =>
+                    posthog.capture('public_scan_cta_clicked', { cta: 'dimensions', score, url })
+                  }
                   className="flex items-center gap-2 rounded-lg bg-[#22ff6e] px-4 py-2 text-sm font-bold text-black hover:bg-[#1ae060] transition-colors shadow-lg"
                 >
                   <Lock className="h-3.5 w-3.5" />
@@ -440,10 +575,15 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
             <div>
               <div className="flex items-center justify-between text-xs mb-1">
                 <span className="text-white/60">Your site</span>
-                <span className="font-mono tabular-nums" style={{ color: headlineColor }}>{score}/100</span>
+                <span className="font-mono tabular-nums" style={{ color: headlineColor }}>
+                  {score}/100
+                </span>
               </div>
               <div className="h-2 rounded-full bg-white/8 overflow-hidden">
-                <div className="h-full rounded-full" style={{ width: `${score}%`, backgroundColor: headlineColor }} />
+                <div
+                  className="h-full rounded-full"
+                  style={{ width: `${score}%`, backgroundColor: headlineColor }}
+                />
               </div>
             </div>
             <div>
@@ -452,7 +592,10 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
                 <span className="font-mono tabular-nums text-white/50">{platformMedian}/100</span>
               </div>
               <div className="h-2 rounded-full bg-white/8 overflow-hidden">
-                <div className="h-full rounded-full bg-white/30" style={{ width: `${platformMedian}%` }} />
+                <div
+                  className="h-full rounded-full bg-white/30"
+                  style={{ width: `${platformMedian}%` }}
+                />
               </div>
             </div>
           </div>
@@ -466,7 +609,9 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
             to={`/auth?mode=signup&redirect=${encodeURIComponent('/app/competitors')}`}
             className="mt-3 flex items-center justify-between rounded-lg border border-cyan-400/25 bg-cyan-400/[0.06] px-4 py-3 text-sm transition-colors hover:border-cyan-400/45"
           >
-            <span className="text-cyan-200/90">See which specific competitors out-score you on your queries</span>
+            <span className="text-cyan-200/90">
+              See which specific competitors out-score you on your queries
+            </span>
             <ArrowRight className="h-4 w-4 text-cyan-300 shrink-0" />
           </Link>
         </div>
@@ -483,20 +628,25 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
             <div className="flex items-start gap-2">
               <span className="mt-0.5 h-1.5 w-1.5 rounded-full bg-amber-400 shrink-0" />
               <p className="text-sm text-white/80">
-                <strong className="text-amber-300">{worstDim.label}</strong> is your weakest signal (grade {worstDim.grade}).
-                {worstDim.score < 30 ? ' This is blocking citation across all major answer engines.' :
-                 worstDim.score < 50 ? ' Fixing this alone could lift your composite score by 8–14 points.' :
-                 ' Improving this will increase your citation probability on targeted queries.'}
+                <strong className="text-amber-300">{worstDim.label}</strong> is your weakest signal
+                (grade {worstDim.grade}).
+                {worstDim.score < 30
+                  ? ' This is blocking citation across all major answer engines.'
+                  : worstDim.score < 50
+                    ? ' Fixing this alone could lift your composite score by 8–14 points.'
+                    : ' Improving this will increase your citation probability on targeted queries.'}
               </p>
             </div>
             {/* Blurred locked findings */}
             <div className="relative mt-2 select-none">
               <div className="space-y-1.5 blur-[3px] pointer-events-none opacity-70">
                 <div className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white/70">
-                  Add <code className="text-amber-300">Organization</code> schema with <code className="text-amber-300">sameAs</code> links to 3+ identity registries
+                  Add <code className="text-amber-300">Organization</code> schema with{' '}
+                  <code className="text-amber-300">sameAs</code> links to 3+ identity registries
                 </div>
                 <div className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white/70">
-                  Restructure H2/H3 hierarchy: your current heading depth is ████████ and prevents ███████
+                  Restructure H2/H3 hierarchy: your current heading depth is ████████ and prevents
+                  ███████
                 </div>
               </div>
               <div className="absolute inset-0 flex items-center justify-center">
@@ -522,7 +672,8 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
               <p className="text-base font-bold text-white">Fix it automatically — $299 one-time</p>
               <p className="mt-1 text-sm text-white/65">
                 ScoreFix analyses your audit, generates a pull request with the exact code changes,
-                and monitors your score after merge. Average improvement: <strong className="text-cyan-300">+18 points</strong>.
+                and monitors your score after merge. Average improvement:{' '}
+                <strong className="text-cyan-300">+18 points</strong>.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Link
@@ -534,13 +685,21 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
                 </Link>
                 <Link
                   to="/auth?mode=signup"
-                  onClick={() => posthog.capture('public_scan_cta_clicked', { cta: 'free_account_scorefix', score, url })}
+                  onClick={() =>
+                    posthog.capture('public_scan_cta_clicked', {
+                      cta: 'free_account_scorefix',
+                      score,
+                      url,
+                    })
+                  }
                   className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/10 transition-colors"
                 >
                   Free account first
                 </Link>
               </div>
-              <p className="mt-2 text-[11px] text-white/35">80% credit refund if your score doesn't improve after merge.</p>
+              <p className="mt-2 text-[11px] text-white/35">
+                80% credit refund if your score doesn't improve after merge.
+              </p>
             </div>
           </div>
         </div>
@@ -553,7 +712,9 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
             <CheckCircle2 className="h-5 w-5 text-[#22ff6e] shrink-0" />
             <div>
               <p className="text-sm font-semibold text-white">Report sent to {email}</p>
-              <p className="text-xs text-white/50 mt-0.5">Check your inbox for your score summary and top 3 fixes.</p>
+              <p className="text-xs text-white/50 mt-0.5">
+                Check your inbox for your score summary and top 3 fixes.
+              </p>
             </div>
           </div>
         ) : (
@@ -563,7 +724,8 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
               <p className="text-sm font-semibold text-white/80">Email me this report</p>
             </div>
             <p className="text-xs text-white/50 mb-3">
-              Get your score summary + top 3 priority fixes delivered to your inbox. No account required.
+              Get your score summary + top 3 priority fixes delivered to your inbox. No account
+              required.
             </p>
             <div className="flex gap-2">
               <input
@@ -579,12 +741,18 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
                 disabled={emailSending || !email.trim()}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/15 disabled:opacity-40 transition-colors"
               >
-                {emailSending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowRight className="h-3.5 w-3.5" />}
+                {emailSending ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <ArrowRight className="h-3.5 w-3.5" />
+                )}
                 Send
               </button>
             </div>
             {emailErr && <p className="mt-1.5 text-xs text-red-400">{emailErr}</p>}
-            <p className="mt-2 text-[10px] text-white/30">One email only. No drip. Unsubscribe in the email footer.</p>
+            <p className="mt-2 text-[10px] text-white/30">
+              One email only. No drip. Unsubscribe in the email footer.
+            </p>
           </>
         )}
       </div>
@@ -602,7 +770,13 @@ function ScanResultPanel({ score, dims, url }: { score: number; dims: DimensionG
           </ul>
           <Link
             to={`/auth?mode=signup&redirect=${encodeURIComponent('/app/scan')}`}
-            onClick={() => posthog.capture('public_scan_cta_clicked', { cta: 'free_account_high_score', score, url })}
+            onClick={() =>
+              posthog.capture('public_scan_cta_clicked', {
+                cta: 'free_account_high_score',
+                score,
+                url,
+              })
+            }
             className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#22ff6e] px-5 py-3 text-sm font-bold text-black hover:opacity-90 transition-opacity"
           >
             Create free account <ArrowRight className="h-4 w-4" />

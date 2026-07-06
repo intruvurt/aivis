@@ -1651,18 +1651,18 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ── SEVEN DIMENSIONS ── */}
+      {/* ── Canonical Dimensions (avs-v3) ── */}
       <section className="pg-sec" id="dimensions" aria-labelledby="dims-h2">
         <div className="pg-con">
           <div className="pg-tag">What Gets Measured</div>
           <h2 className="pg-h2" id="dims-h2">
-            Eight diagnostic families.
+            Ten diagnostic families (avs-v3).
             <br />
             <span className="ac">Each with an evidence trail.</span>
           </h2>
           <p className="pg-sub">
-            Every interpretation diagnostic grades your entity across 8 failure families, each bound
-            to observable, hash-locked evidence — not a black-box estimate.{' '}
+            Every interpretation diagnostic grades your entity across the ten canonical avs-v3
+            families, each bound to observable, hash-locked evidence — not a black-box estimate.{' '}
             <Link to="/methodology">Read the full methodology →</Link>
           </p>
 

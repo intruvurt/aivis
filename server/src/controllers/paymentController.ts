@@ -2525,7 +2525,7 @@ export const getPricingInfo = async (req: Request, res: Response) => {
       const plan = CANONICAL_BILLING_PLANS[tier as keyof typeof CANONICAL_BILLING_PLANS];
       if (!plan) return [];
       const features: string[] = [`${plan.auditLimit} audits / month`];
-      if (plan.features.dimensionScores) features.push('All 7 dimension scores');
+      if (plan.features.dimensionScores) features.push('All 10 scoring families (avs-v3)');
       if (plan.features.citeLedgerScore) features.push('Composite CITE LEDGER score');
       if (plan.features.bragEvidenceIds) features.push('Full BRAG evidence IDs');
       else features.push('BRAG evidence IDs locked');

@@ -154,7 +154,7 @@ Target URLs:
 - /compliance
 
 For each URL, return:
-1) Composite score + seven dimension scores
+1) Composite score + ten diagnostic family scores (avs-v3)
 2) Hard blockers (if any) and cap logic triggered
 3) Top 5 evidence-linked fixes with expected score delta
 4) Extractability check: direct answer blocks, H1/H2 structure, schema validity
@@ -169,4 +169,3 @@ Output as:
 
 Reject unverifiable claims as "unknown".
 ```
-

@@ -8,7 +8,7 @@
  * This file is the canonical artifact. The build will fail if anything drifts.
  */
 
-import { PRICING, BRAG_ACRONYM, BRAG_EXPANSION, META_TAG_CHAR_REQUIREMENTS } from '@aivis/shared-types';
+import { PRICING, BRAG_ACRONYM, BRAG_EXPANSION, META_TAG_CHAR_REQUIREMENTS, CANONICAL_DIMENSION_META } from '@aivis/shared-types';
 import { getLongTailKeywordString } from '../lib/longTailQueries';
 
 /* ── Brand identity ─────────────────────────────────────────────────────── */
@@ -56,17 +56,9 @@ export const PLATFORM_TARGETS = [
     'Claude',
 ] as const;
 
-/* ── Scoring model (7 categories, weights sum to 100) ───────────────────── */
+/* ── Scoring model (10 families, avs-v3 canonical weights sum to 100) ───── */
 
-export const SCORING_CATEGORIES = [
-    { name: 'Schema and Structured Data', weight: 20 },
-    { name: 'Content Depth and Quality', weight: 18 },
-    { name: 'Meta Tags and Open Graph', weight: 15 },
-    { name: 'Technical Trust', weight: 15 },
-    { name: 'AI Readability and Citability', weight: 12 },
-    { name: 'Heading Structure and H1', weight: 10 },
-    { name: 'Security and Trust', weight: 10 },
-] as const;
+export const SCORING_CATEGORIES = CANONICAL_DIMENSION_META.map((m) => ({ name: m.label, weight: m.weight })) as const;
 
 export const SCORE_RANGE = { min: 0, max: 100 } as const;
 

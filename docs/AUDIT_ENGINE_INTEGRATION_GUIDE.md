@@ -196,7 +196,7 @@ if (tier === "observer") {
 ### Dimension Visibility by Tier
 
 ```typescript
-// Observer: All 8 dimensions visible but minimal details
+// Observer: All 10 scoring families (avs-v3) visible but minimal details
 const dimensionsByTier = {
   observer: [
     "entity_resolution",
@@ -208,15 +208,9 @@ const dimensionsByTier = {
     "ai_parsability",
     "trust_vectors",
   ], // All visible
-  starter: [
-    /* All + full evidence */
-  ],
-  alignment: [
-    /* All + competitor comparison */
-  ],
-  signal: [
-    /* All + triple-check scoring */
-  ],
+  starter: [/* All + full evidence */],
+  alignment: [/* All + competitor comparison */],
+  signal: [/* All + triple-check scoring */],
 };
 ```
 

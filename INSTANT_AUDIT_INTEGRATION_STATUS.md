@@ -28,8 +28,8 @@
 -
 - 4.  EvidenceDashboard.tsx (BRAG Score + Findings)
 - - Location: client/src/components/audit/EvidenceDashboard.tsx
-- - BRAG Score: Donut chart with 7-dimension breakdown
-- - Dimensions: discoverability, comprehension, authority, answerability, entity, freshness, defensibility
+- - BRAG Score: Donut chart with 10-family (avs-v3) breakdown
+- - Dimensions: canonical avs-v3 families (structured data, entity clarity, content depth, meta & OG, crawlability, renderability, citation signal quality, link graph, authority/trust signals, performance/security)
 - - Findings: Evidence-linked critical issues with model-specific citations
 -
 - 5.  HardeningPlanner.tsx (Action Prioritization)
@@ -85,10 +85,10 @@
 - - Links to citation_ledger rows for evidence traceability
 -
 - ❌ Implement BRAG Scoring Engine
-- - 7-dimension logic: discoverability, comprehension, authority, etc.
-- - Each dimension 0-100 based on evidence signals
-- - Weighted aggregate BRAG score
-- - Confidence intervals per dimension
+- - avs-v3 ten-family logic: structured data, entity clarity, content depth, meta & OG, crawlability, renderability, citation signal quality, link graph, authority/trust signals, performance/security
+- - Each family produces a 0-100 score derived from evidence signals
+- - Weighted aggregate BRAG score (canonical weights defined in shared types)
+- - Confidence intervals per family
 -
 - ❌ Hook into Real Audit Pipeline
 - - Replace mock audit stages with actual scraper → citationTester → ledger pipeline

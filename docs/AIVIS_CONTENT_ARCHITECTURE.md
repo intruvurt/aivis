@@ -28,9 +28,9 @@ These are your pillars. Heavily optimized. Canonical anchor points.
 | `/structured-data-for-ai`           | Implementation       | Technical              | Article + ItemList                 |
 | `/canonical-tags-ai-indexing`       | Technical SEO        | SEO specialist         | Article + TechArticle              |
 
-### B. Methodology Pages (8)
+### B. Methodology Pages (10)
 
-| URL                           | Purpose                | 8 Dimensions          | Schema               |
+| URL                           | Purpose                | 10 Dimensions         | Schema               |
 | ----------------------------- | ---------------------- | --------------------- | -------------------- |
 | `/audit-methodology`          | Overall framework      | All 8                 | CreativeWork + HowTo |
 | `/entity-resolution-audit`    | Dimension: Entity      | Entity clarity        | Method               |
@@ -154,7 +154,7 @@ Template:
 
 Generated for:
 
-- 8 dimensions (entity_resolution, indexation, semantic_consistency, citation_likelihood, structured_data, distributed_signals, ai_parsability, trust_vectors)
+- 10 scoring families (avs-v3: entity_resolution, indexation, semantic_consistency, citation_likelihood, structured_data, distributed_signals, ai_parsability, trust_vectors, link_graph, security_trust_signals)
 - 10 entity types (news, saas, ecommerce, nonprofit, directory, api, docs, blog, educational, research)
 
 **Count: 8 × 10 = ~80 pages**
@@ -1184,4 +1184,3 @@ https://aivis.biz/* served globally with unified entity graph
 ```
 
 **This is deployable. Not theoretical. 1063 pages with coherent, retrieval-spine-united entity graph.**
-

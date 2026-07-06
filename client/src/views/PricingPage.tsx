@@ -234,7 +234,7 @@ const TIER_COPY: Record<
     body: 'Detect whether AI systems can extract and cite your page. Observer answers the foundational question: is your content structurally extractable by AI models, or are there hidden blockers?',
     includes: [
       '3 audits per month',
-      'All 7 dimension scores',
+      'All 10 scoring families (avs-v3)',
       'Composite CITE LEDGER score',
       'BRAG evidence IDs locked',
       'Competitor analysis locked',

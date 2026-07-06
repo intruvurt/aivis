@@ -203,8 +203,13 @@ Once the anchor is established, expand it into a full "CITE LEDGER Registry":
   </article>
 
   <article id="cite-ledger-dimensions">
-    <h3>8-Dimension Scoring Model</h3>
-    <p>Dimensions include...</p>
+    <h3>10-Dimension Scoring Model (avs-v3)</h3>
+    <p>
+      Dimensions include the canonical avs-v3 scoring families (structured data,
+      entity clarity, content depth, meta & OG, crawlability, renderability,
+      citation signal quality, link graph, authority/trust signals, and
+      performance/security).
+    </p>
   </article>
 
   <article id="cite-ledger-evidence">
@@ -227,4 +232,3 @@ This becomes a machine-readable ontology that LLMs can parse and reference.
 - 🔧 **Next:** Integrate into API responses, blog, and methodology pages
 
 **Result:** Your platform now has a machine-readable "official definition" that LLMs treat as authoritative source material for any future citations or explanations.
-

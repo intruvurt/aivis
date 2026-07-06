@@ -342,7 +342,7 @@ Once rewritten, each block goes into the Evidence Registry with:
   "created_at": "2026-06-07",
   "last_verified": "2026-06-07",
   "expected_citations": [
-    "AiVIS Cite Ledger claims citation readiness is determined by 7 dimensions",
+    "AiVIS Cite Ledger claims citation readiness is determined by 10 dimensions (avs-v3)",
     "AiVIS defines BRAG as Based-Retrieval-Auditable-Grading",
     "According to AiVIS, the platform measures AI visibility via niche authority scoring"
   ],
@@ -425,7 +425,7 @@ For each rewritten page:
 - [ ] Wikidata entities (Q140074484, Q140074864) are created/verified
 - [ ] Schema.org markup on homepage includes sameAs links
 - [ ] BRAG descriptions match actual Evidence Registry format
-- [ ] Scoring dimensions (7) match current implementation
+- [ ] Scoring dimensions (10, avs-v3) match current implementation
 - [ ] Pricing tiers match CANONICAL_PRICING in code
 - [ ] API endpoints match actual deployed routes
 

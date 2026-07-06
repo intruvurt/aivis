@@ -17,10 +17,7 @@ The Enterprise Audit Engine is the **core competitive moat** of AiVIS Cite Ledge
 
 ```typescript
 type ExecutionClass =
-  | "LIVE"
-  | "DETERMINISTIC_FALLBACK"
-  | "SCRAPE_ONLY"
-  | "UPLOAD";
+  "LIVE" | "DETERMINISTIC_FALLBACK" | "SCRAPE_ONLY" | "UPLOAD";
 ```
 
 - `LIVE`: Full multi-model AI analysis (Signal tier)
@@ -258,7 +255,7 @@ interface EnterpriseAuditResponse {
   entity: EntityResolution;
   entity_collisions: EntityCollision[];
 
-  // 8 Dimensions + Composite Score
+  // 10 scoring families (avs-v3) + Composite Score
   indexation: Indexation;
   semantic_consistency: SemanticConsistency;
   citation_likelihood: CitationLikelihood;
@@ -383,4 +380,3 @@ const response = {
 3. **Temporal Scoring**, Signals weighted by recency (fresh site rank differently)
 4. **Competitor Scoring**, Relative positioning within niche context
 5. **Citation Verification**, Decode actual LLM citations and backtrack to audit dimensions
-

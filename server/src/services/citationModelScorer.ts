@@ -142,19 +142,24 @@ export function scoreCitationModel(input: LedgerInput): CitationModelResult {
 
 // ─── Bridge: ScoringResult → LedgerInput ─────────────────────────────────
 //
-// Maps the canonical 7-dimension AiVIS Cite Ledger scoring result to the LedgerInput
-// shape used by scoreCitationModel(). Call this immediately after
-// scoreEvidence() and pass the result straight into scoreCitationModel().
+// Maps the canonical avs-v3 scoring result (10 families) to the LedgerInput
+// shape used by scoreCitationModel(). This mapping consolidates multiple
+// technical and content-focused families into the LedgerInput fields used by
+// the probabilistic citation model.
 //
-// Dimension mapping:
-//   schema_structured_data → schema
-//   content_depth          → semantic
-//   technical_seo          → technical
-//   security_trust         → authority
-//   meta_tags_og           → citation  (citation-readiness proxy)
-//   ai_readability         → retrieval
-//   heading_structure      → freshness composite + chunkClarity
-
+// Mapping summary:
+//   schema_structured_data       → schema
+//   content_depth                → semantic
+//   crawlability_bot_access      → technical (primary)
+//   renderability_page_speed     → technical (secondary)
+//   indexability_link_graph      → technical (tertiary)
+//   authority_eeat               → authority
+//   citation_signal_quality +
+//   meta_tags_open_graph         → citation (proxy)
+//   content_depth + entity_heading_signals → retrieval (proxy)
+//   entity_heading_signals       → chunkClarity (heading/structure clarity)
+//   freshness (LedgerInput.freshness) is computed as a composite when the
+//   direct crawlability measure is absent.
 export function mapScoringResultToLedgerInput(
   scoring: ScoringResult,
   opts?: {
@@ -165,22 +170,40 @@ export function mapScoringResultToLedgerInput(
 ): LedgerInput {
   const get = (cat: ScoringCategory): number =>
     scoring.categories.find((c) => c.category === cat)?.score_0_100 ?? 0;
+  // Extract canonical family scores
+  const schemaScore = get('schema_structured_data');
+  const contentDepthScore = get('content_depth');
+  const crawlabilityScore = get('crawlability_bot_access');
+  const renderabilityScore = get('renderability_page_speed');
+  const indexabilityScore = get('indexability_link_graph');
+  const authorityScore = get('authority_eeat');
+  const citationSignalScore = get('citation_signal_quality');
+  const metaTagsScore = get('meta_tags_open_graph');
+  const headingSignalsScore = get('entity_heading_signals');
 
-  const headingScore = get('answer_readiness');
-  const technicalScore = get('retrieval_crawl_authority');
+  // Technical composite: weighted mix of crawlability, renderability, indexability
+  const technicalScore = round(
+    crawlabilityScore * 0.5 + renderabilityScore * 0.3 + indexabilityScore * 0.2,
+  );
 
-  // freshness composite: answer readiness clarity (0.6) + crawl authority (0.4)
-  const freshnessComposite = round(headingScore * 0.6 + technicalScore * 0.4);
+  // Citation proxy: blend citation-like signals and meta tags
+  const citationProxy = round(citationSignalScore * 0.6 + metaTagsScore * 0.4);
+
+  // Retrieval proxy: content depth plus heading clarity
+  const retrievalProxy = round(contentDepthScore * 0.6 + headingSignalsScore * 0.4);
+
+  // Freshness: prefer explicit crawlability measure, else blend heading + technical
+  const freshnessComposite = round(headingSignalsScore * 0.6 + technicalScore * 0.4);
 
   return {
-    schema: get('structured_data_quality'),
-    semantic: get('answer_readiness'),
+    schema: schemaScore,
+    semantic: contentDepthScore,
     technical: technicalScore,
-    authority: get('external_corroboration'),
-    citation: get('interpretation_stability'),
-    retrieval: get('answer_readiness'),
-    freshness: get('freshness_maintenance') || freshnessComposite,
-    chunkClarity: headingScore,
+    authority: authorityScore,
+    citation: citationProxy,
+    retrieval: retrievalProxy,
+    freshness: crawlabilityScore || freshnessComposite,
+    chunkClarity: headingSignalsScore,
     entityDensity: opts?.entityDensity,
     citationLinks: opts?.citationLinks,
     aiMentions: opts?.aiMentions,

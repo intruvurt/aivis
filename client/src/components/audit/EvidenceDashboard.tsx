@@ -3,7 +3,7 @@
  *
  * Displays:
  * - BRAG score donut with confidence ring
- * - 7-dimension heatmap
+ * - 10-dimension heatmap (avs-v3)
  * - Evidence-linked findings with excerpts
  * - Competitor gap matrix
  */
@@ -146,7 +146,7 @@ const EvidenceDashboard: React.FC<EvidenceDashboardProps> = ({ braScore, finding
         </div>
       </div>
 
-      {/* 7-Dimension Heatmap */}
+      {/* 10-Dimension Heatmap (avs-v3) */}
       <div>
         <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
           <div className="w-3 h-3 bg-blue-500 rounded" />

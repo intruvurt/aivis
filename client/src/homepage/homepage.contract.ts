@@ -47,6 +47,68 @@ export const BRAG = {
     repo: 'https://github.com/dobleduche/brag',
 } as const;
 
+/* ── Keyword cluster map (canonical clusters for pages / SEO) ───────────── */
+export const KEYWORD_CLUSTER_MAP = {
+    aiCitationDiagnostics: [
+        'AI citation diagnostics',
+        'AI citation visibility audit',
+        'AI answer engine visibility report',
+        'AI citation readiness checker',
+        'AI source attribution analysis',
+        'AI visibility scoring',
+        'AI citation tracking',
+        'AI search visibility audit',
+    ],
+
+    whyAiIgnoresYourSite: [
+        'Why AI ignores your website',
+        'Why my site is not cited by ChatGPT',
+        'Why Perplexity ignores my website',
+        'Why Google AI does not mention my brand',
+        'Why my brand is missing from AI answers',
+        'How to fix AI citation gaps',
+        'How to improve AI search visibility',
+    ],
+
+    competitorRetrievalAnalysis: [
+        'Competitor citation comparison',
+        'Competitor content retrieval analysis',
+        'Why competitors appear instead of my brand',
+        'Compare my site against competitors in AI answers',
+        'AI competitor mention tracking',
+        'Who AI cites for my topic',
+    ],
+
+    semanticBridgeEntityIssues: [
+        'Semantic bridge failure',
+        'Entity recognition for AI visibility',
+        'Entity score decay detection',
+        'Brand entity extraction',
+        'Entity alignment for AI answers',
+        'Citation gap by entity',
+        'Brand mention consistency',
+    ],
+
+    platformSpecificDebugging: [
+        'ChatGPT citation logic',
+        'Perplexity retrieval analysis',
+        'Claude synthesis debugging',
+        'Google AI citation behavior',
+        'AI answer engine decision making',
+        'Cross-platform AI visibility tracking',
+    ],
+
+    aeoGeoReporting: [
+        'AEO scoring',
+        'AI visibility report',
+        'Answer engine optimization audit',
+        'GEO keyword clustering',
+        'AI brand visibility report',
+        'AI prompt tracking',
+        'AI visibility dashboard',
+    ],
+} as const;
+
 /* ── Platform targets ───────────────────────────────────────────────────── */
 
 export const PLATFORM_TARGETS = [
@@ -65,12 +127,12 @@ export const SCORE_RANGE = { min: 0, max: 100 } as const;
 /* ── Meta tags ──────────────────────────────────────────────────────────── */
 
 export const META = {
-    // 57 chars — within 52-58 SERP sweet spot. Clear product identity.
-    title: 'AiVIS Cite Ledger: AI Citation Audit Tool for Websites',
+    // Title optimized for CTR + clarity
+    title: 'AiVIS Cite Ledger | AI Citation Diagnostics',
     // 155 chars — within 155-160 SERP range (the same standard AiVIS grades sites against).
     description: 'AiVIS Cite Ledger shows if ChatGPT, Perplexity, and Google AI can find and cite your site, then tells you what to fix, why it matters, and where to start.',
     // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim, enforced at build time.
-    keywords: `AI citation diagnostics, why AI ignores your website in search results, competitor content retrieval analysis, semantic bridge failure, entity score decay detection, citation collapse forensics, AI model reasoning transparency, ${BRAND.name}, ${BRAG.acronym} evidence-backed analyses and AEO scoring, source attribution and preference mapping, ChatGPT selection logic, Perplexity retrieval analysis, Claude synthesis debugging, AI answer engine decision making, answer reconstruction, citation ledger, post-mortem AI visibility, system instrumentation, retrieval failure diagnosis, ${getLongTailKeywordString(10)}`,
+    keywords: `AI citation diagnostics, Why AI ignores your website, Competitor content retrieval analysis, Semantic bridge failure, ChatGPT citation logic, AEO scoring, AI visibility dashboard, ${getLongTailKeywordString(10)}`,
     author: BRAND.name,
     canonical: `${BRAND.domain}/`,
     evidence: {

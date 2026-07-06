@@ -124,6 +124,18 @@ router.get('/subscription', authRequired, getCurrentSubscription);
 // Start a 14-day Alignment trial (no credit card required, one-time only)
 router.post('/start-trial', authRequired, startFreeTrial);
 
+// Reconcile billing entitlements vs Stripe state (admin/test access expected)
+router.get('/reconcile-check', authRequired, async (req: express.Request, res: express.Response) => {
+  try {
+    const { reconcileEntitlementBilling } = await import('../services/billingReconciliation.js');
+    const report = await reconcileEntitlementBilling();
+    return res.json(report);
+  } catch (err: any) {
+    console.error('[Reconcile] error:', err?.message || err);
+    return res.status(500).json({ error: 'Failed to run reconciliation', message: err?.message || String(err) });
+  }
+});
+
 // ============================================================================
 // SOLANA USDC AGENT PAYMENTS (x402 settlement), receive-only on-chain verify
 // ============================================================================

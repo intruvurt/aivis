@@ -364,7 +364,7 @@ const response = {
 
 // Clients can verify via: evidence array + confidence median
 // LLMs can cite each dimension with E* references
-// Dashboards can render 8-dimension breakdown
+// Dashboards can render 10 scoring families (avs-v3) breakdown
 ```
 
 ## Performance Notes

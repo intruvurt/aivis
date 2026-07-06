@@ -117,7 +117,7 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
 │                       SERVER API LAYER                       │
 ├─────────────────────────────────────────────────────────────┤
 │                                                               │
-│  NEW: Enterprise Audit Engine                               │
+│  NEW: Agency Audit Engine                               │
 │  ├─ buildEnterpriseAudit(), Entry point                    │
 │  ├─ EnterpriseAuditBuilder, Construct response             │
 │  ├─ EvidenceLedger, Manage E1-E∞ IDs                       │
@@ -176,7 +176,7 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
 
 | Feature              | Layer  | Status | Notes                                                  |
 | -------------------- | ------ | ------ | ------------------------------------------------------ |
-| Enterprise audit API | Server | 🔧     | `POST /api/analyze` can return EnterpriseAuditResponse |
+| Agency audit API | Server | 🔧     | `POST /api/analyze` can return EnterpriseAuditResponse |
 | Audit dashboard      | Client | 🔧     | Can render avs-v3 ten-family breakdown + evidence      |
 | Methodology page     | Client | 🔧     | Use MethodologySEO wrapper + audit data                |
 | Guide page           | Client | 🔧     | Use VocabularySEO wrapper + dimension docs             |
@@ -213,7 +213,7 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
 
 ### Short-term (2-3 Weeks)
 
-3. **Enterprise Audit Dashboard**
+3. *Agency Audit Dashboard**
    - 8-dimension breakdown per audit
    - Evidence trace per finding
    - Exportable as JSON / PDF report
@@ -228,7 +228,7 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
 ### Medium-term (1-2 Months)
 
 5. **API Expansion**
-   - Enterprise customers can call `/api/audits/{id}`
+   - Agency customers can call `/api/audits/{id}`
    - OAuth 2.0 token authentication
    - WebMCP extensions for AI agents
    - Playground for testing
@@ -258,7 +258,7 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
 
 ### Phase 1: Shadow Launch (Week 1)
 
-- Deploy enterprise audit engine to staging
+- Deploy agency audit engine to staging
 - Run audits for top 10 customers
 - Compare with existing scoring
 - Validate evidence tracing

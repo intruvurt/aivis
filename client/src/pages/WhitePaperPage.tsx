@@ -92,7 +92,7 @@ const SECTIONS = [
     id: 'dimensions',
     label: '2. Scoring Across Ten Weighted Families (avs-v3)',
     content: [
-      'The AiVIS Cite Ledger composite score (0–100) is computed across ten scoring families. The model was originally described as a seven-dimension framework; avs-v3 (June 2026) rebalanced weights away from basic hygiene toward the signals that actually drive AI citation — entity clarity, structured data quality, and off-page authority. The ten families and their production weights are listed below.',
+      'The AiVIS Cite Ledger composite score (0–100) is computed across ten scoring families. The model was originally described as a 7-dimension framework (legacy); avs-v3 (June 2026) rebalanced weights away from basic hygiene toward the signals that actually drive AI citation — entity clarity, structured data quality, and off-page authority. The ten families and their production weights are listed below.',
       'Families sum to 100. The ecommerce family (not listed) applies conditionally to SaaS and commerce verticals; it carries a 0 base weight and is only activated when platform signals are detected.',
     ],
     table: [

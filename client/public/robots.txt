@@ -169,7 +169,7 @@ Allow: /why-structured-content-wins
 Allow: /workflow
 
 # ── Indexed static assets ──
-Allow: /aivis-cite-ledger-ai-citation-readiness-white-paper.pdf
+Allow: /AiVIS_WhitePaper_2026 (May).pdf
 
 # ── Tools ──
 

@@ -1156,7 +1156,7 @@ export default function AboutPage() {
             </div>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
               <a
-                href="/aivis-cite-ledger-ai-citation-readiness-white-paper.pdf"
+                href="/AiVIS_WhitePaper_2026 (May).pdf"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-cyan-400/30 bg-cyan-500/10 text-cyan-200 text-xs font-semibold hover:bg-cyan-500/15 transition-colors"
@@ -1165,7 +1165,7 @@ export default function AboutPage() {
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
               <a
-                href="/aivis-cite-ledger-ai-citation-readiness-white-paper.pdf"
+                href="/AiVIS_WhitePaper_2026 (May).pdf"
                 download
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/15 bg-white/[0.04] text-white/70 text-xs font-medium hover:bg-white/[0.08] transition-colors"
               >

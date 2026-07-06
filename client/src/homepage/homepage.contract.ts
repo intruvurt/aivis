@@ -68,7 +68,7 @@ export const META = {
     // 57 chars — within 52-58 SERP sweet spot. Clear product identity.
     title: 'AiVIS Cite Ledger: AI Citation Audit Tool for Websites',
     // 155 chars — within 155-160 SERP range (the same standard AiVIS grades sites against).
-    description: 'AiVIS shows whether ChatGPT, Perplexity, and Google AI can find and cite your site, then tells you exactly what to fix, why it matters, and where to start.',
+    description: 'AiVIS Cite Ledger shows if ChatGPT, Perplexity, and Google AI can find and cite your site, then tells you what to fix, why it matters, and where to start.',
     // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim, enforced at build time.
     keywords: `AI citation diagnostics, why AI ignores your website in search results, competitor content retrieval analysis, semantic bridge failure, entity score decay detection, citation collapse forensics, AI model reasoning transparency, ${BRAND.name}, ${BRAG.acronym} evidence-backed analyses and AEO scoring, source attribution and preference mapping, ChatGPT selection logic, Perplexity retrieval analysis, Claude synthesis debugging, AI answer engine decision making, answer reconstruction, citation ledger, post-mortem AI visibility, system instrumentation, retrieval failure diagnosis, ${getLongTailKeywordString(10)}`,
     author: BRAND.name,

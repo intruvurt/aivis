@@ -17,7 +17,7 @@ candidates = [
 
 home = Path.home()
 downloads = home / 'Downloads'
-dest = Path.cwd() / 'client' / 'public' / 'aivis-cite-ledger-ai-citation-readiness-white-paper.pdf'
+dest = Path.cwd() / 'client' / 'public' / 'AiVIS_WhitePaper_2026 (May).pdf'
 
 found = None
 for name in candidates:

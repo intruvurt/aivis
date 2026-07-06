@@ -14,7 +14,7 @@ import {
 const PAGE_TITLE =
   'AI Citation Readiness and Evidence-Linked Audit Systems: The CITE LEDGER Framework';
 const PAGE_URL = `${BASE_URL}/white-paper`;
-const WHITE_PAPER_PDF_PATH = '/aivis-cite-ledger-ai-citation-readiness-white-paper.pdf';
+const WHITE_PAPER_PDF_PATH = '/AiVIS_WhitePaper_2026 (May).pdf';
 const WHITE_PAPER_PDF_URL = `${BASE_URL}${WHITE_PAPER_PDF_PATH}`;
 
 const schema = {

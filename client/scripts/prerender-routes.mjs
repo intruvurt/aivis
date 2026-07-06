@@ -4115,7 +4115,7 @@ function sitemapMeta(p) {
 const today = new Date().toISOString().slice(0, 10);
 const INDEXED_PUBLIC_ASSETS = [
   {
-    path: '/aivis-cite-ledger-ai-citation-readiness-white-paper.pdf',
+    path: '/AiVIS_WhitePaper_2026 (May).pdf',
     changefreq: 'yearly',
     priority: '0.8',
   },

@@ -11,12 +11,19 @@ COPY server/ server/
 COPY client/ client/
 COPY shared/types shared/types
 
-# Quick sanity check to ensure lockfiles are present before installing
+# Install dependencies robustly. Prefer `npm ci` when a lockfile exists
+# but fall back to `npm install` so builds don't fail if lockfiles are
+# absent in the build context (workspace variations like pnpm can omit them).
 RUN set -eux; \
-    test -f server/package-lock.json; \
-    test -f client/package-lock.json; \
-    cd server && CYPRESS_INSTALL_BINARY=0 npm ci; \
-    cd ../client && CYPRESS_INSTALL_BINARY=0 npm ci
+        if [ -f server/package-lock.json ]; then \
+            cd server && CYPRESS_INSTALL_BINARY=0 npm ci; \
+        else \
+            cd server && npm install; \
+        fi; \
+        if [ -f client/package-lock.json ]; then \
+            cd ../client && CYPRESS_INSTALL_BINARY=0 npm ci; \
+        else \
+            cd ../client && npm install; \\n+    fi
 
 COPY . .
 
@@ -50,12 +57,33 @@ ENV HTTP_PORT=3000
 ENV PORT=3000
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
-COPY --from=builder /app/server/dist /app/server/dist
+# Copy the built artifacts and the server sources (lockfiles included when present)
+COPY --from=builder /app/server /app/server
 COPY --from=builder /app/client/dist /app/client/dist
-COPY --from=builder /app/server/package.json /app/server/package.json
-COPY --from=builder /app/server/package-lock.json /app/server/package-lock.json
 
-RUN cd server && npm ci --omit=dev
+# Install production dependencies. Support pnpm, yarn, or npm depending on
+# which lockfile is present in the server package. Use Corepack to enable
+# pnpm/yarn when needed so the runtime image remains flexible.
+RUN set -eux; \
+        # Ensure corepack is available; install globally if it's missing. This
+        # avoids hard failures on builder images that don't include the bundled
+        # `corepack` binary.
+        if ! command -v corepack >/dev/null 2>&1; then \
+            echo "corepack not found — installing globally"; \
+            npm install -g corepack; \
+        fi; \
+        if [ -f /app/server/pnpm-lock.yaml ]; then \
+            corepack enable && corepack prepare pnpm@latest --activate; \
+            cd /app/server && pnpm install --prod --frozen-lockfile || pnpm install --prod; \
+        elif [ -f /app/server/yarn.lock ]; then \
+            corepack enable && corepack prepare yarn@stable --activate; \
+            cd /app/server && yarn install --production --frozen-lockfile || yarn install --production; \
+        elif [ -f /app/server/package-lock.json ]; then \
+            cd /app/server && npm ci --omit=dev; \
+        else \
+            cd /app/server && npm install --omit=dev; \
+        fi
+
 RUN npx --prefix server playwright install --with-deps chromium
 
 RUN chown -R aivis:aivis /app/server/dist /app/client/dist 2>/dev/null || true

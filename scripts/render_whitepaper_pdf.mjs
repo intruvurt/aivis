@@ -19,7 +19,7 @@ const outPath = path.resolve(
   process.cwd(),
   "client",
   "public",
-  "aivis-cite-ledger-ai-citation-readiness-white-paper.pdf",
+  "AiVIS_WhitePaper_2026 (May).pdf",
 );
 const backupDir = path.resolve(process.cwd(), "scripts", "pdf-backups");
 

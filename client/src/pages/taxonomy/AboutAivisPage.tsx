@@ -121,7 +121,7 @@ export default function AboutAivisPage() {
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <a
-            href="/aivis-cite-ledger-ai-citation-readiness-white-paper.pdf"
+            href="/AiVIS_WhitePaper_2026 (May).pdf"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/15 transition-colors"
@@ -130,7 +130,7 @@ export default function AboutAivisPage() {
             <ArrowRight className="w-3.5 h-3.5" />
           </a>
           <a
-            href="/aivis-cite-ledger-ai-citation-readiness-white-paper.pdf"
+            href="/AiVIS_WhitePaper_2026 (May).pdf"
             download
             className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-medium text-white/75 hover:bg-white/[0.08] transition-colors"
           >

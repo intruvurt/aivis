@@ -174,16 +174,16 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
 
 ### 🟡 READY TO INTEGRATE (Next Phase)
 
-| Feature              | Layer  | Status | Notes                                                  |
-| -------------------- | ------ | ------ | ------------------------------------------------------ |
-| Agency audit API | Server | 🔧     | `POST /api/analyze` can return EnterpriseAuditResponse |
-| Audit dashboard      | Client | 🔧     | Can render avs-v3 ten-family breakdown + evidence      |
-| Methodology page     | Client | 🔧     | Use MethodologySEO wrapper + audit data                |
-| Guide page           | Client | 🔧     | Use VocabularySEO wrapper + dimension docs             |
-| Dataset page         | Client | 🔧     | `/api/dataset` endpoint for crawlers                   |
-| Audit export (JSON)  | Client | 🔧     | EnterpriseAuditResponse → file download                |
-| Audit export (PDF)   | Client | 🔧     | Generate report with avs-v3 ten-family breakdown       |
-| Public audit share   | Server | 🔧     | Create share tokens for `EnterpriseAuditResponse`      |
+| Feature             | Layer  | Status | Notes                                                  |
+| ------------------- | ------ | ------ | ------------------------------------------------------ |
+| Agency audit API    | Server | 🔧     | `POST /api/analyze` can return EnterpriseAuditResponse |
+| Audit dashboard     | Client | 🔧     | Can render avs-v3 ten-family breakdown + evidence      |
+| Methodology page    | Client | 🔧     | Use MethodologySEO wrapper + audit data                |
+| Guide page          | Client | 🔧     | Use VocabularySEO wrapper + dimension docs             |
+| Dataset page        | Client | 🔧     | `/api/dataset` endpoint for crawlers                   |
+| Audit export (JSON) | Client | 🔧     | EnterpriseAuditResponse → file download                |
+| Audit export (PDF)  | Client | 🔧     | Generate report with avs-v3 ten-family breakdown       |
+| Public audit share  | Server | 🔧     | Create share tokens for `EnterpriseAuditResponse`      |
 
 ### ❌ NOT YET STARTED
 
@@ -213,7 +213,7 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
 
 ### Short-term (2-3 Weeks)
 
-3. *Agency Audit Dashboard**
+3. _Agency Audit Dashboard_*
    - avs-v3 ten-family breakdown per audit
    - Evidence trace per finding
    - Exportable as JSON / PDF report

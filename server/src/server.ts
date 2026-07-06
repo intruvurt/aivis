@@ -3286,6 +3286,11 @@ app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/billing", paymentRoutes);
 app.use("/api/stripe", paymentRoutes);
+// Mount the public webhooks router (provides /api/webhooks/stripe and test-replay)
+{
+  const { default: webhooksPublicRoutes } = await import("./routes/webhooksPublic.js");
+  app.use("/api/webhooks", webhooksPublicRoutes);
+}
 app.use("/api/paypal", paypalRoutes);
 app.use("/api/queue", auditQueueRoutes);
 app.use("/api", auditTraceRoutes);

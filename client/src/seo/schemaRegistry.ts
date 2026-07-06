@@ -258,7 +258,7 @@ export const landingSchema = {
         'AI visibility audit platform that scores how ChatGPT, Perplexity, Google AI and Claude read, trust, and cite a website with evidence-backed findings.',
       url: 'https://aivis.biz/',
       // Required by Google for Product rich results. 1200x630 OG asset doubles as the product image.
-      image: [`${BASE_URL}/og-image2.png`],
+      image: [`${BASE_URL}/og-image.png`],
       brand: { '@type': 'Brand', name: 'AiVIS Cite Ledger' },
       offers: [
         {

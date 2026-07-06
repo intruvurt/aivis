@@ -58,7 +58,7 @@ export const PLATFORM_TARGETS = [
 
 /* ── Scoring model (10 families, avs-v3 canonical weights sum to 100) ───── */
 
-export const SCORING_CATEGORIES = CANONICAL_DIMENSION_META.map((m) => ({ name: m.label, weight: m.weight })) as const;
+export const SCORING_CATEGORIES = CANONICAL_DIMENSION_META.map((m) => ({ name: m.label, weight: m.weight }));
 
 export const SCORE_RANGE = { min: 0, max: 100 } as const;
 
@@ -70,7 +70,7 @@ export const META = {
     // 155 chars — within 155-160 SERP range (the same standard AiVIS grades sites against).
     description: 'AiVIS shows whether ChatGPT, Perplexity, and Google AI can find and cite your site, then tells you exactly what to fix, why it matters, and where to start.',
     // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim, enforced at build time.
-    keywords: `AI citation diagnostics, why AI ignores you, competitor retrieval analysis, semantic bridge failure, entity decay detection, citation collapse forensics, AI reasoning transparency, ${BRAND.name}, ${BRAG.acronym} evidence scoring, source preference mapping, ChatGPT selection logic, Perplexity retrieval analysis, Claude synthesis debugging, AI answer engine decision making, citation ledger, post-mortem AI visibility, system instrumentation, retrieval failure diagnosis, ${getLongTailKeywordString(10)}`,
+    keywords: `AI citation diagnostics, why AI ignores your website in search results, competitor content retrieval analysis, semantic bridge failure, entity score decay detection, citation collapse forensics, AI model reasoning transparency, ${BRAND.name}, ${BRAG.acronym} evidence-backed analyses and AEO scoring, source attribution and preference mapping, ChatGPT selection logic, Perplexity retrieval analysis, Claude synthesis debugging, AI answer engine decision making, answer reconstruction, citation ledger, post-mortem AI visibility, system instrumentation, retrieval failure diagnosis, ${getLongTailKeywordString(10)}`,
     author: BRAND.name,
     canonical: `${BRAND.domain}/`,
     evidence: {
@@ -90,7 +90,7 @@ export const OG = {
     url: `${BRAND.domain}/`,
     locale: 'en_US',
     image: {
-        url: `${BRAND.domain}/og-image2.png`,
+        url: `${BRAND.domain}/og-image.png`,
         type: 'image/png',
         width: 1200,
         height: 630,

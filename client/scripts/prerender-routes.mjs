@@ -3556,7 +3556,7 @@ function prerenderHtml(route) {
   // and WebSite blocks along with WebPage, leaving only 2 JSON-LD blocks in output.
   html = html.replace(
     /<script type="application\/ld\+json">(?:(?!<\/script>)[\s\S])*?"@type":\s*"WebPage"(?:(?!<\/script>)[\s\S])*?<\/script>/,
-    `<script type="application/ld+json">\n      {\n        "@context": "https://schema.org",\n        "@type": "WebPage",\n        "@id": "${canonicalUrl}#webpage",\n        "name": "${escapeJson(route.title)}",\n        "url": "${canonicalUrl}",\n        "description": "${escapeJson(normalizedDescription)}",\n        "isPartOf": { "@id": "https://aivis.biz/#website" },\n        "about": { "@id": "https://aivis.biz/#software-application" },\n        "publisher": { "@id": "https://aivis.biz/#organization" },\n        "inLanguage": "en-US",\n        "dateModified": "${BUILD_DATE}",\n        "primaryImageOfPage": {\n          "@type": "ImageObject",\n          "url": "https://aivis.biz/og-image2.png"\n        }\n      }\n    </script>`
+    `<script type="application/ld+json">\n      {\n        "@context": "https://schema.org",\n        "@type": "WebPage",\n        "@id": "${canonicalUrl}#webpage",\n        "name": "${escapeJson(route.title)}",\n        "url": "${canonicalUrl}",\n        "description": "${escapeJson(normalizedDescription)}",\n        "isPartOf": { "@id": "https://aivis.biz/#website" },\n        "about": { "@id": "https://aivis.biz/#software-application" },\n        "publisher": { "@id": "https://aivis.biz/#organization" },\n        "inLanguage": "en-US",\n        "dateModified": "${BUILD_DATE}",\n        "primaryImageOfPage": {\n          "@type": "ImageObject",\n          "url": "https://aivis.biz/og-image.png"\n        }\n      }\n    </script>`
   );
 
   // Always strip the base FAQPage, it's homepage-specific content baked into
@@ -3634,7 +3634,7 @@ function prerenderHtml(route) {
         },
         publisher: { '@id': 'https://aivis.biz/#organization' },
         mainEntityOfPage: canonicalUrl,
-        image: blogMeta.featuredImageUrl || 'https://aivis.biz/og-image2.png',
+        image: blogMeta.featuredImageUrl || 'https://aivis.biz/og-image.png',
       };
       html = html.replace('</head>', `${jsonLdScript(articleSchema)}\n</head>`);
     }

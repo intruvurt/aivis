@@ -43,7 +43,7 @@ interface PageMeta {
 
 const SITE_NAME = 'AiVIS Cite Ledger';
 const BASE_URL = 'https://aivis.biz';
-const DEFAULT_SHARE_IMAGE = `${BASE_URL}/og-image2.png`;
+const DEFAULT_SHARE_IMAGE = `${BASE_URL}/og-image.png`;
 
 function buildDocumentTitle(title: string, fullTitle?: string): string {
   const normalizedFullTitle = fullTitle?.trim();

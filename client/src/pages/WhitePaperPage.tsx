@@ -435,16 +435,26 @@ export default function WhitePaperPage() {
                     <table className="w-full text-sm border-collapse">
                       <thead>
                         <tr className="border-b border-white/10">
-                          <th className="text-left py-2 pr-4 text-[11px] uppercase tracking-wider text-white/40 font-medium w-48">Dimension</th>
-                          <th className="text-left py-2 pr-4 text-[11px] uppercase tracking-wider text-white/40 font-medium w-16">Weight</th>
-                          <th className="text-left py-2 text-[11px] uppercase tracking-wider text-white/40 font-medium">Signals Evaluated</th>
+                          <th className="text-left py-2 pr-4 text-[11px] uppercase tracking-wider text-white/40 font-medium w-48">
+                            Dimension
+                          </th>
+                          <th className="text-left py-2 pr-4 text-[11px] uppercase tracking-wider text-white/40 font-medium w-16">
+                            Weight
+                          </th>
+                          <th className="text-left py-2 text-[11px] uppercase tracking-wider text-white/40 font-medium">
+                            Signals Evaluated
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
                         {section.table.map((row) => (
                           <tr key={row.dim} className="border-b border-white/[0.05]">
-                            <td className="py-3 pr-4 text-white font-medium align-top">{row.dim}</td>
-                            <td className="py-3 pr-4 text-[#22ff6e] font-mono align-top">{row.weight}</td>
+                            <td className="py-3 pr-4 text-white font-medium align-top">
+                              {row.dim}
+                            </td>
+                            <td className="py-3 pr-4 text-[#22ff6e] font-mono align-top">
+                              {row.weight}
+                            </td>
                             <td className="py-3 text-white/60 align-top">{row.basis}</td>
                           </tr>
                         ))}
@@ -458,16 +468,26 @@ export default function WhitePaperPage() {
                     <table className="w-full text-sm border-collapse">
                       <thead>
                         <tr className="border-b border-white/10">
-                          <th className="text-left py-2 pr-3 text-[11px] uppercase tracking-wider text-white/40 font-medium">Grade</th>
-                          <th className="text-left py-2 pr-3 text-[11px] uppercase tracking-wider text-white/40 font-medium">Score</th>
-                          <th className="text-left py-2 pr-3 text-[11px] uppercase tracking-wider text-white/40 font-medium">Tier</th>
-                          <th className="text-left py-2 text-[11px] uppercase tracking-wider text-white/40 font-medium">Citation Outcome</th>
+                          <th className="text-left py-2 pr-3 text-[11px] uppercase tracking-wider text-white/40 font-medium">
+                            Grade
+                          </th>
+                          <th className="text-left py-2 pr-3 text-[11px] uppercase tracking-wider text-white/40 font-medium">
+                            Score
+                          </th>
+                          <th className="text-left py-2 pr-3 text-[11px] uppercase tracking-wider text-white/40 font-medium">
+                            Tier
+                          </th>
+                          <th className="text-left py-2 text-[11px] uppercase tracking-wider text-white/40 font-medium">
+                            Citation Outcome
+                          </th>
                         </tr>
                       </thead>
                       <tbody>
                         {section.gradeTable.map((row) => (
                           <tr key={row.grade} className="border-b border-white/[0.05]">
-                            <td className="py-3 pr-3 text-[#22ff6e] font-mono font-bold align-top">{row.grade}</td>
+                            <td className="py-3 pr-3 text-[#22ff6e] font-mono font-bold align-top">
+                              {row.grade}
+                            </td>
                             <td className="py-3 pr-3 text-white font-mono align-top">{row.band}</td>
                             <td className="py-3 pr-3 text-white/80 align-top">{row.tier}</td>
                             <td className="py-3 text-white/60 align-top">{row.outcome}</td>
@@ -494,11 +514,13 @@ export default function WhitePaperPage() {
                   </ol>
                 )}
 
-                {'contentAfterTable' in section && Array.isArray(section.contentAfterTable) && section.contentAfterTable.map((para, i) => (
-                  <p key={i} className="text-sm leading-7 text-white/70 mb-4">
-                    {para}
-                  </p>
-                ))}
+                {'contentAfterTable' in section &&
+                  Array.isArray(section.contentAfterTable) &&
+                  section.contentAfterTable.map((para, i) => (
+                    <p key={i} className="text-sm leading-7 text-white/70 mb-4">
+                      {para}
+                    </p>
+                  ))}
               </section>
             ))}
           </div>

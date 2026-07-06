@@ -4,37 +4,49 @@ exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output f
 {
   "categories": [
     {
-      "category": "answer_readiness",
+      "category": "authority_eeat",
       "score_0_100": 0,
     },
     {
-      "category": "entity_integrity",
+      "category": "citation_signal_quality",
       "score_0_100": 0,
     },
     {
-      "category": "external_corroboration",
+      "category": "content_depth",
       "score_0_100": 0,
     },
     {
-      "category": "freshness_maintenance",
+      "category": "crawlability_bot_access",
       "score_0_100": 0,
     },
     {
-      "category": "interpretation_stability",
+      "category": "entity_heading_signals",
       "score_0_100": 0,
     },
     {
-      "category": "retrieval_crawl_authority",
+      "category": "indexability_link_graph",
       "score_0_100": 0,
     },
     {
-      "category": "structured_data_quality",
+      "category": "meta_tags_open_graph",
+      "score_0_100": 0,
+    },
+    {
+      "category": "renderability_page_speed",
+      "score_0_100": 0,
+    },
+    {
+      "category": "schema_structured_data",
+      "score_0_100": 0,
+    },
+    {
+      "category": "security_trust_signals",
       "score_0_100": 0,
     },
   ],
-  "hard_blocker_count": 1,
+  "hard_blocker_count": 4,
   "overall_score": 0,
-  "score_cap": 50,
+  "score_cap": 59,
 }
 `;
 
@@ -42,37 +54,49 @@ exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output f
 {
   "categories": [
     {
-      "category": "answer_readiness",
+      "category": "authority_eeat",
       "score_0_100": 50,
     },
     {
-      "category": "entity_integrity",
+      "category": "citation_signal_quality",
       "score_0_100": 50,
     },
     {
-      "category": "external_corroboration",
+      "category": "content_depth",
       "score_0_100": 50,
     },
     {
-      "category": "freshness_maintenance",
+      "category": "crawlability_bot_access",
       "score_0_100": 50,
     },
     {
-      "category": "interpretation_stability",
+      "category": "entity_heading_signals",
       "score_0_100": 50,
     },
     {
-      "category": "retrieval_crawl_authority",
+      "category": "indexability_link_graph",
       "score_0_100": 50,
     },
     {
-      "category": "structured_data_quality",
+      "category": "meta_tags_open_graph",
       "score_0_100": 50,
+    },
+    {
+      "category": "renderability_page_speed",
+      "score_0_100": 50,
+    },
+    {
+      "category": "schema_structured_data",
+      "score_0_100": 50,
+    },
+    {
+      "category": "security_trust_signals",
+      "score_0_100": 13,
     },
   ],
-  "hard_blocker_count": 0,
-  "overall_score": 50,
-  "score_cap": null,
+  "hard_blocker_count": 1,
+  "overall_score": 48,
+  "score_cap": 79,
 }
 `;
 
@@ -80,37 +104,49 @@ exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output f
 {
   "categories": [
     {
-      "category": "answer_readiness",
+      "category": "authority_eeat",
       "score_0_100": 100,
     },
     {
-      "category": "entity_integrity",
+      "category": "citation_signal_quality",
       "score_0_100": 100,
     },
     {
-      "category": "external_corroboration",
+      "category": "content_depth",
       "score_0_100": 100,
     },
     {
-      "category": "freshness_maintenance",
+      "category": "crawlability_bot_access",
       "score_0_100": 100,
     },
     {
-      "category": "interpretation_stability",
+      "category": "entity_heading_signals",
       "score_0_100": 100,
     },
     {
-      "category": "retrieval_crawl_authority",
+      "category": "indexability_link_graph",
       "score_0_100": 100,
     },
     {
-      "category": "structured_data_quality",
+      "category": "meta_tags_open_graph",
       "score_0_100": 100,
+    },
+    {
+      "category": "renderability_page_speed",
+      "score_0_100": 100,
+    },
+    {
+      "category": "schema_structured_data",
+      "score_0_100": 100,
+    },
+    {
+      "category": "security_trust_signals",
+      "score_0_100": 32,
     },
   ],
-  "hard_blocker_count": 0,
-  "overall_score": 100,
-  "score_cap": null,
+  "hard_blocker_count": 1,
+  "overall_score": 79,
+  "score_cap": 79,
 }
 `;
 
@@ -118,37 +154,49 @@ exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output f
 {
   "categories": [
     {
-      "category": "answer_readiness",
-      "score_0_100": 35,
-    },
-    {
-      "category": "entity_integrity",
-      "score_0_100": 23,
-    },
-    {
-      "category": "external_corroboration",
-      "score_0_100": 19,
-    },
-    {
-      "category": "freshness_maintenance",
+      "category": "authority_eeat",
       "score_0_100": 0,
     },
     {
-      "category": "interpretation_stability",
-      "score_0_100": 57,
+      "category": "citation_signal_quality",
+      "score_0_100": 67,
     },
     {
-      "category": "retrieval_crawl_authority",
-      "score_0_100": 9,
+      "category": "content_depth",
+      "score_0_100": 16,
     },
     {
-      "category": "structured_data_quality",
-      "score_0_100": 9,
+      "category": "crawlability_bot_access",
+      "score_0_100": 19,
+    },
+    {
+      "category": "entity_heading_signals",
+      "score_0_100": 48,
+    },
+    {
+      "category": "indexability_link_graph",
+      "score_0_100": 0,
+    },
+    {
+      "category": "meta_tags_open_graph",
+      "score_0_100": 48,
+    },
+    {
+      "category": "renderability_page_speed",
+      "score_0_100": 0,
+    },
+    {
+      "category": "schema_structured_data",
+      "score_0_100": 8,
+    },
+    {
+      "category": "security_trust_signals",
+      "score_0_100": 64,
     },
   ],
-  "hard_blocker_count": 0,
-  "overall_score": 20,
-  "score_cap": null,
+  "hard_blocker_count": 1,
+  "overall_score": 25,
+  "score_cap": 79,
 }
 `;
 
@@ -156,36 +204,48 @@ exports[`scoreEvidence golden snapshots (drift safety net) > pins exact output f
 {
   "categories": [
     {
-      "category": "answer_readiness",
-      "score_0_100": 40,
-    },
-    {
-      "category": "entity_integrity",
+      "category": "authority_eeat",
       "score_0_100": 0,
     },
     {
-      "category": "external_corroboration",
-      "score_0_100": 18,
+      "category": "citation_signal_quality",
+      "score_0_100": 64,
     },
     {
-      "category": "freshness_maintenance",
+      "category": "content_depth",
+      "score_0_100": 15,
+    },
+    {
+      "category": "crawlability_bot_access",
       "score_0_100": 0,
     },
     {
-      "category": "interpretation_stability",
+      "category": "entity_heading_signals",
       "score_0_100": 38,
     },
     {
-      "category": "retrieval_crawl_authority",
+      "category": "indexability_link_graph",
       "score_0_100": 0,
     },
     {
-      "category": "structured_data_quality",
+      "category": "meta_tags_open_graph",
+      "score_0_100": 35,
+    },
+    {
+      "category": "renderability_page_speed",
       "score_0_100": 0,
     },
+    {
+      "category": "schema_structured_data",
+      "score_0_100": 0,
+    },
+    {
+      "category": "security_trust_signals",
+      "score_0_100": 31,
+    },
   ],
-  "hard_blocker_count": 1,
-  "overall_score": 12,
-  "score_cap": 50,
+  "hard_blocker_count": 2,
+  "overall_score": 17,
+  "score_cap": 79,
 }
 `;

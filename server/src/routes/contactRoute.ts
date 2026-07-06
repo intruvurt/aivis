@@ -10,10 +10,12 @@ import httpFetch from '../lib/httpClient.js';
 
 const router = Router();
 
+import { isPlaceholderValue } from '../config/envValidation.js';
+
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const RESEND_VALID =
   RESEND_API_KEY.length > 0 &&
-  !RESEND_API_KEY.includes('replace_with') &&
+  !isPlaceholderValue(RESEND_API_KEY) &&
   RESEND_API_KEY.startsWith('re_');
 const FROM_EMAIL =
   process.env.FROM_EMAIL || 'AiVIS Cite Ledger <noreply@mailer.aivis.biz>';

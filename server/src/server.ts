@@ -346,7 +346,7 @@ import {
   sendMeasurementEvent,
 } from "./services/googleMeasurement.js";
 import { IS_PRODUCTION, NODE_ENV } from "./config/runtime.js";
-import { validateRuntimeEnvironment } from "./config/envValidation.js";
+import { validateRuntimeEnvironment, isPlaceholderValue } from "./config/envValidation.js";
 import {
   normalizeAndResolvePublicHttpUrl,
   normalizePublicHttpUrl,
@@ -21519,19 +21519,21 @@ const adminLimiter = rateLimit({
 });
 
 function requireAdminKey(req: Request, res: Response): boolean {
-  if (!process.env.ADMIN_KEY) {
+  const configured = String(process.env.ADMIN_KEY || "").trim();
+  if (!configured || isPlaceholderValue(configured)) {
     res.status(503).json({
       error: "Admin endpoint disabled - ADMIN_KEY not configured",
       code: "ADMIN_DISABLED",
     });
     return false;
   }
+
   const adminKey = req.headers["x-admin-key"];
   if (!adminKey || typeof adminKey !== "string") {
     res.status(403).json({ error: "Unauthorized", code: "INVALID_ADMIN_KEY" });
     return false;
   }
-  const expected = Buffer.from(process.env.ADMIN_KEY);
+  const expected = Buffer.from(configured);
   const actual = Buffer.from(adminKey);
   if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
     console.warn(`[Admin] Invalid key attempt from ${req.ip} on ${req.method} ${req.path}`);

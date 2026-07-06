@@ -1,8 +1,9 @@
 import httpFetch from '../lib/httpClient.js';
 import { redactSensitive } from '../lib/safeLogging.js';
+import { isPlaceholderValue } from '../config/envValidation.js';
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
-const RESEND_KEY_VALID = RESEND_API_KEY.length > 0 && !RESEND_API_KEY.includes('replace_with') && RESEND_API_KEY.startsWith('re_');
+const RESEND_KEY_VALID = RESEND_API_KEY.length > 0 && !isPlaceholderValue(RESEND_API_KEY) && RESEND_API_KEY.startsWith('re_');
 const FROM_EMAIL = process.env.FROM_EMAIL || 'AiVIS Cite Ledger <noreply@mailer.aivis.biz>';
 // FRONTEND_URL may be comma-separated (dev). Take the first origin for email links.
 const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL || 'https://aivis.biz')

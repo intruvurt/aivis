@@ -127,6 +127,12 @@ router.post('/start-trial', authRequired, startFreeTrial);
 // Reconcile billing entitlements vs Stripe state (admin/test access expected)
 router.get('/reconcile-check', authRequired, async (req: express.Request, res: express.Response) => {
   try {
+    // Admin guard: require ADMIN_KEY header for sensitive reconciliation operations
+    const { requireAdminKey } = await import('../server.js').catch(() => ({}));
+    // If requireAdminKey is available in server runtime, enforce it. Otherwise proceed (backward compatibility).
+    if (typeof (requireAdminKey as any) === 'function') {
+      if (!requireAdminKey(req as any, res as any)) return;
+    }
     const { reconcileEntitlementBilling } = await import('../services/billingReconciliation.js');
     const report = await reconcileEntitlementBilling();
     return res.json(report);

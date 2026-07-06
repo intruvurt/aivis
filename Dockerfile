@@ -15,15 +15,35 @@ COPY shared/types shared/types
 # but fall back to `npm install` so builds don't fail if lockfiles are
 # absent in the build context (workspace variations like pnpm can omit them).
 RUN set -eux; \
-        if [ -f server/package-lock.json ]; then \
-            cd server && CYPRESS_INSTALL_BINARY=0 npm ci; \
-        else \
-            cd server && npm install; \
+        # Ensure corepack is available to support pnpm/yarn when lockfiles are present
+        if ! command -v corepack >/dev/null 2>&1; then \
+            echo "corepack not found — installing globally"; \
+            npm install -g corepack; \
         fi; \
-        if [ -f client/package-lock.json ]; then \
-            cd ../client && CYPRESS_INSTALL_BINARY=0 npm ci; \
+        # Install server dev dependencies (needed for build)
+        if [ -f /app/server/pnpm-lock.yaml ]; then \
+            corepack enable && corepack prepare pnpm@latest --activate; \
+            cd /app/server && pnpm install; \
+        elif [ -f /app/server/yarn.lock ]; then \
+            corepack enable && corepack prepare yarn@stable --activate; \
+            cd /app/server && yarn install; \
+        elif [ -f /app/server/package-lock.json ]; then \
+            cd /app/server && CYPRESS_INSTALL_BINARY=0 npm ci; \
         else \
-            cd ../client && npm install; \\n+    fi
+            cd /app/server && npm install; \
+        fi; \
+        # Install client dependencies (dev deps required for Vite build)
+        if [ -f /app/client/pnpm-lock.yaml ]; then \
+            corepack enable && corepack prepare pnpm@latest --activate; \
+            cd /app/client && CYPRESS_INSTALL_BINARY=0 pnpm install; \
+        elif [ -f /app/client/yarn.lock ]; then \
+            corepack enable && corepack prepare yarn@stable --activate; \
+            cd /app/client && CYPRESS_INSTALL_BINARY=0 yarn install; \
+        elif [ -f /app/client/package-lock.json ]; then \
+            cd /app/client && CYPRESS_INSTALL_BINARY=0 npm ci; \
+        else \
+            cd /app/client && CYPRESS_INSTALL_BINARY=0 npm install; \
+        fi
 
 COPY . .
 

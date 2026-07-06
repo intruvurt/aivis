@@ -39,7 +39,7 @@ function mapValidatedAuditToLegacyShape(validatedResponse: any) {
   const summaryText = String(
     validatedResponse?.summary ||
     validatedResponse?.cite_ledger?.verdict ||
-    'Audit completed with validated 7-dimension cite ledger output.'
+    'Audit completed with validated 10-dimension cite ledger output.'
   ).trim();
 
   const dimensions = Array.isArray(validatedResponse?.cite_ledger?.dimensions)
@@ -186,8 +186,8 @@ Return JSON with this strict schema (all fields required):
   }
 }
 
-Do NOT output pre-2026 labels like "Schema & Structured Data", "Content Depth", "Technical Trust", "Meta Tags & Open Graph", "AI Readability", "Heading Structure", or "Security & Trust".
-Do NOT return fewer or more than 7 dimensions.
+Do NOT output pre-2026 legacy labels.
+Adhere to the canonical avs-v3 ten-family category set and weights (10 dimensions totaling 100).
 Do NOT change canonical weights.`;
 
     const aiResponse = await analyzeWithFailover(prompt);

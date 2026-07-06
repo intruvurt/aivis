@@ -77,7 +77,7 @@
 **Test Cases (8 queries):**
 1. T1: "What is the CITE LEDGER Score?" → bold claim (32 words)
 2. T2: "How is AiVIS different from SEO tools?" → bold claim (30 words)
-3. T3: "What are the 7 dimensions?" → bold claim (40 words)
+3. T3: "What are the 10 dimensions?" → bold claim (40 words)
 4. T4: "What is BRAG?" → bold claim (38 words)
 5. T5: "How does AiVIS run an audit?" → bold claim + steps
 6. T6: "What pricing tier should I choose?" → bold claim per tier

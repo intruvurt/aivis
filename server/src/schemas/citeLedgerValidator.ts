@@ -35,16 +35,16 @@ export const CANONICAL_DIMENSIONS = [
 ] as const;
 
 export const CANONICAL_WEIGHTS = {
-  'Schema & Structured Data':   18,
-  'Entity & Heading Signals':   14,
-  'Authority & E-E-A-T':        12,
-  'Meta Tags & Open Graph':     10,
-  'Content Depth':              10,
-  'Crawlability & Bot Access':   8,
-  'Renderability & Page Speed':  8,
-  'Citation Signal Quality':     8,
-  'Indexability & Link Graph':   6,
-  'Security & Trust Signals':    6,
+  'Schema & Structured Data': 18,
+  'Entity & Heading Signals': 14,
+  'Authority & E-E-A-T': 12,
+  'Meta Tags & Open Graph': 10,
+  'Content Depth': 10,
+  'Crawlability & Bot Access': 8,
+  'Renderability & Page Speed': 8,
+  'Citation Signal Quality': 8,
+  'Indexability & Link Graph': 6,
+  'Security & Trust Signals': 6,
 } as const;
 
 export const TOTAL_WEIGHT_SUM = 100;
@@ -308,11 +308,11 @@ export function validateCiteLedgerDimensionsStrict(dimensions: unknown[]): CiteL
   if (!result.valid) {
     const errorList = result.errors.map((e) => `[${e.code}] ${e.message}`).join('\n');
     throw new Error(
-      `Citation readiness validator rejected response:\n${errorList}\n\nDimensions must be:\n- Exactly 7 in count\n- All canonical names present (2026+ framework)\n- All weights matching canonical set (22,20,17,14,11,10,6)\n- No legacy labels (pre-2026 names are hard-rejected)\n- No duplicates`
+      `Citation readiness validator rejected response:\n${errorList}\n\nExpected dimension contract:\n- Exactly 10 dimensions (avs-v3)\n- All canonical names present (avs-v3)\n- All weights matching canonical set: [18,14,12,10,10,8,8,8,6,6]\n- No legacy/pre-2026 labels\n- No duplicate dimension names`
     );
   }
 
-  if (!Array.isArray(dimensions) || dimensions.length !== 7) {
+  if (!Array.isArray(dimensions) || dimensions.length !== 10) {
     throw new Error('Validator state error: dimensions not properly validated');
   }
 
@@ -325,7 +325,7 @@ export function validateCiteLedgerDimensionsStrict(dimensions: unknown[]): CiteL
 export function formatValidationResult(result: CiteLedgerValidationResult): string {
   const lines = [
     `Validation Result: ${result.valid ? 'PASS' : 'FAIL'}`,
-    `Dimensions: ${result.dimensionCount}/7`,
+    `Dimensions: ${result.dimensionCount}/10`,
     `Weight Sum: ${result.weightSum}/100`,
     `Canonical Names Match: ${result.canonicalNamesMatch}`,
     `Canonical Weights Match: ${result.canonicalWeightsMatch}`,

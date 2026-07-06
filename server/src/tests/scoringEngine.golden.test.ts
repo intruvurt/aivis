@@ -28,7 +28,7 @@ function evidenceSet(pairs: Record<string, SSFREvidenceItem['status']>, confiden
   return Object.entries(pairs).map(([k, s]) => item(k, s, confidence));
 }
 
-// Every evidence key the canonical scorer reads across the 7 dimensions (2026+ framework).
+// Every evidence key the canonical scorer reads across the 10 dimensions (avs-v3, 2026+ framework).
 const ALL_KEYS = [
   // entity_integrity
   'organization_schema', 'author_entity', 'same_as_links', 'schema_depth',
@@ -91,10 +91,18 @@ describe('scoreEvidence golden snapshots (drift safety net)', () => {
     });
   }
 
-  it('emits all seven canonical categories, every scenario', () => {
+  it('emits all ten canonical categories, every scenario', () => {
     const expected = [
-      'answer_readiness', 'entity_integrity', 'external_corroboration', 'freshness_maintenance',
-      'interpretation_stability', 'retrieval_crawl_authority', 'structured_data_quality',
+      'schema_structured_data',
+      'entity_heading_signals',
+      'authority_eeat',
+      'meta_tags_open_graph',
+      'content_depth',
+      'crawlability_bot_access',
+      'renderability_page_speed',
+      'citation_signal_quality',
+      'indexability_link_graph',
+      'security_trust_signals',
     ];
     for (const evidence of Object.values(SCENARIOS)) {
       const cats = scoreEvidence(evidence).categories.map((c) => c.category).sort();

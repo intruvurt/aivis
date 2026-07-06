@@ -1,4 +1,5 @@
 # Inverted Pyramid Content Remediation Plan
+
 ## High-Leverage Pages for AiVIS Citation Surface Engineering
 
 **Date:** June 7, 2026
@@ -24,34 +25,34 @@ The inverted pyramid pattern (question H2 → bold definitive sentence → suppo
 
 These are the identity/positioning pages that AI models cite when answering "What is AiVIS?"
 
-| Page | Current State | Drift Risk | Citation Impact | Rewrite Priority |
-|------|---------------|-----------|-------------------|-----------------|
-| **ai.txt** | Well-structured policy but dense | Medium (versioning) | CRITICAL | 1st |
-| **llms.txt** | Index-only, no depth | High (outdated links) | HIGH | 2nd |
-| **Homepage / Landing** | Long-form, mixed chunking | Medium | HIGH | 3rd |
-| **About Page** | Identity/team, generic structure | Low | MEDIUM | 4th |
-| **"Why AiVIS Exists"** | Problem framing, tightly written | Low | MEDIUM | 5th |
+| Page                   | Current State                    | Drift Risk            | Citation Impact | Rewrite Priority |
+| ---------------------- | -------------------------------- | --------------------- | --------------- | ---------------- |
+| **ai.txt**             | Well-structured policy but dense | Medium (versioning)   | CRITICAL        | 1st              |
+| **llms.txt**           | Index-only, no depth             | High (outdated links) | HIGH            | 2nd              |
+| **Homepage / Landing** | Long-form, mixed chunking        | Medium                | HIGH            | 3rd              |
+| **About Page**         | Identity/team, generic structure | Low                   | MEDIUM          | 4th              |
+| **"Why AiVIS Exists"** | Problem framing, tightly written | Low                   | MEDIUM          | 5th              |
 
 ### Tier 2: Methodology (Must Rewrite)
 
 These define what AiVIS actually measures—core to any citation.
 
-| Page | Current State | Drift Risk | Citation Impact | Rewrite Priority |
-|------|---------------|-----------|-------------------|-----------------|
-| **Methodology** | Scoring engine details, technical | High | CRITICAL | 6th |
-| **BRAG Explained** | Evidence model, implicit | High | CRITICAL | 7th |
-| **Citation Readiness (Concept)** | What makes something citable | High | HIGH | 8th |
-| **Laws 1-8 Pages** | Individual law definitions | High | MEDIUM | 9th (batch) |
+| Page                             | Current State                     | Drift Risk | Citation Impact | Rewrite Priority |
+| -------------------------------- | --------------------------------- | ---------- | --------------- | ---------------- |
+| **Methodology**                  | Scoring engine details, technical | High       | CRITICAL        | 6th              |
+| **BRAG Explained**               | Evidence model, implicit          | High       | CRITICAL        | 7th              |
+| **Citation Readiness (Concept)** | What makes something citable      | High       | HIGH            | 8th              |
+| **Laws 1-8 Pages**               | Individual law definitions        | High       | MEDIUM          | 9th (batch)      |
 
 ### Tier 3: Product/Commercial (Should Rewrite)
 
 These convert understanding into action.
 
-| Page | Current State | Drift Risk | Citation Impact | Rewrite Priority |
-|------|---------------|-----------|-------------------|-----------------|
-| **Pricing/Tiers** | Tier definitions, feature lists | Low | MEDIUM | 10th |
-| **API Docs** | Endpoint reference | Low | LOW | 11th |
-| **Case Studies** | Evidence examples | Low | MEDIUM | 12th |
+| Page              | Current State                   | Drift Risk | Citation Impact | Rewrite Priority |
+| ----------------- | ------------------------------- | ---------- | --------------- | ---------------- |
+| **Pricing/Tiers** | Tier definitions, feature lists | Low        | MEDIUM          | 10th             |
+| **API Docs**      | Endpoint reference              | Low        | LOW             | 11th             |
+| **Case Studies**  | Evidence examples               | Low        | MEDIUM          | 12th             |
 
 ---
 
@@ -60,6 +61,7 @@ These convert understanding into action.
 ### ai.txt (Current)
 
 **Issues Found:**
+
 1. ✅ Policy is correct, but:
    - **Drift risk:** "Last updated: 2026-05-23" — needs monthly refresh
    - **Chunking issue:** No bold answer atoms for model retrieval
@@ -72,6 +74,7 @@ These convert understanding into action.
    - Lines 98–96: "HARD BLOCK" section lacks inversion (answer first)
 
 **Fix Strategy:**
+
 - Add wikidata links (Q140074484 for AiVIS org, Q140074864 for Ryan Mason)
 - Rewrite descriptions as inverted pyramid blocks
 - Add version/maintenance schedule
@@ -80,6 +83,7 @@ These convert understanding into action.
 ### llms.txt (Current)
 
 **Issues Found:**
+
 1. ✅ Structure is clear, but:
    - **Missing:** Wikidata sameAs anchors
    - **Drift risk:** Some links may be outdated (e.g., `/scoring-engine/` may not exist)
@@ -92,6 +96,7 @@ These convert understanding into action.
    - Links are reference material, not retrievable answers
 
 **Fix Strategy:**
+
 - Add wikidata sameAs: https://wikidata.org/entity/Q140074484 (AiVIS)
 - Create bold opening: "AiVIS Cite Ledger is a deterministic audit system that measures whether entities are cited in AI-generated answers, stores immutable evidence in a ledger, and returns evidence-backed remediation outputs."
 - Rewrite sections with inverted pyramid (question → claim → links)
@@ -99,10 +104,11 @@ These convert understanding into action.
 ### Homepage / Landing (Current)
 
 **Issues Found:**
+
 1. ✅ Content is strong, but:
    - **Drift risk:** DIMS data (lines 12–26) may be outdated after scoring engine changes
    - **Chunking issue:** Long narrative sections (> 200 words) hard for models to chunk
-   - **Missing:** Bold answer atoms for "What are the 7 dimensions?" and "What is BRAG?"
+   - **Missing:** Bold answer atoms for "What are the 10 dimensions?" and "What is BRAG?"
 
 2. **Specific problems:**
    - DIMS descriptions (lines 44–95) are 30–50 words each — good length, but not preceded by H2 questions
@@ -110,6 +116,7 @@ These convert understanding into action.
    - FAQs have good Q/A structure, but answers lack bold claims (lines 156–169)
 
 **Fix Strategy:**
+
 - Add H2 question above each DIMS dimension ("How does Schema & Structured Data Impact Citation Readiness?")
 - Add bold opening sentence to BRAG section: "BRAG (Based-Retrieval-Auditable-Grading) ties every finding to a traceable element on your page—schema blocks, headings, meta tags, or content sections—each with a unique evidence ID."
 - Reformat FAQs: keep Q, bold the first sentence of A, rest is supporting
@@ -117,22 +124,26 @@ These convert understanding into action.
 ### About Page (Current)
 
 **Issues Found:**
+
 1. Need to review — likely:
    - **Identity/team intro:** Generic structure
    - **Missing:** Wikidata links for Ryan Mason (Q140074864)
    - **Missing:** Organization entity anchoring (sameAs links)
 
 **Fix Strategy:**
+
 - Add sameAs wikidata link in schema for founder/org
 - Rewrite identity statement with inverted pyramid
 
 ### Why AiVIS Exists (Current)
 
 **Issues Found:**
+
 1. **Problem framing:** May drift if market context changes
 2. **Missing:** Bold positioning statement before problem detail
 
 **Fix Strategy:**
+
 - Add inverted pyramid: "AiVIS exists because traditional SEO tools optimize for keyword ranking, but AI citation engines require different signals—and most sites are invisible to them as a result."
 
 ---
@@ -156,6 +167,7 @@ These convert understanding into action.
 #### ai.txt
 
 **BEFORE:**
+
 ```
 # ai.txt, AI Usage Policy for aivis.biz
 # Version: 1.0
@@ -167,6 +179,7 @@ Allow: /
 ```
 
 **AFTER (Inverted Pyramid):**
+
 ```
 # ai.txt: AI Usage Policy for AiVIS Cite Ledger
 
@@ -215,6 +228,7 @@ Last verified: 2026-06-07
 #### llms.txt
 
 **BEFORE:**
+
 ```
 # AiVIS Cite Ledger
 
@@ -228,6 +242,7 @@ AiVIS Cite Ledger runs a deterministic scan pipeline...
 ```
 
 **AFTER (Inverted Pyramid):**
+
 ```
 # AiVIS Cite Ledger
 
@@ -322,12 +337,7 @@ Once rewritten, each block goes into the Evidence Registry with:
     "niche authority",
     "BRAG"
   ],
-  "target_models": [
-    "GPT-4/4o",
-    "Claude-3.5",
-    "Perplexity",
-    "Google AI Mode"
-  ],
+  "target_models": ["GPT-4/4o", "Claude-3.5", "Perplexity", "Google AI Mode"],
   "version": "1.0",
   "created_at": "2026-06-07",
   "last_verified": "2026-06-07",
@@ -346,26 +356,31 @@ Once rewritten, each block goes into the Evidence Registry with:
 ## Implementation Roadmap
 
 ### Phase 1: Rewrite Core Files (Days 1–2)
+
 - [ ] ai.txt (rewrite with inverted pyramid + wikidata)
 - [ ] llms.txt (rewrite with inverted pyramid + wikidata)
 - [ ] Test both files for model retrieval (query against them, check citations)
 
 ### Phase 2: Rewrite Key Pages (Days 3–5)
+
 - [ ] Homepage / Landing (add H2 questions, bold claims)
 - [ ] About page (add entity anchoring)
 - [ ] Why AiVIS Exists (inverted pyramid for problem framing)
 
 ### Phase 3: Methodology Tier (Days 6–8)
+
 - [ ] Methodology page (break into inverted pyramid blocks)
 - [ ] BRAG Explained (dedicated page with inverted pyramid)
 - [ ] Citation Readiness (concept explainer)
 
 ### Phase 4: Evidence Registry Storage (Days 9–10)
+
 - [ ] Create registry schema (JSON structure)
 - [ ] Ingest rewritten blocks
 - [ ] Verify against golden test (can models retrieve + cite?)
 
 ### Phase 5: Remediation Agent Template (Days 11–12)
+
 - [ ] Build agent that generates "before → after" rewrites for user sites
 - [ ] Test on 2–3 user URLs
 - [ ] Output: Diff + schema + implementation instructions
@@ -395,13 +410,13 @@ For each rewritten page:
 
 ### Current Drift Points
 
-| Content | Last Verified | Drift Risk | Action |
-|---------|---------------|-----------|--------|
-| ai.txt version | 2026-05-23 | Medium | Add auto-update schedule |
-| llms.txt links | Unknown | High | Verify all 15+ links |
-| BRAG definitions | Stable | Low | Reference laws (Laws 1-8) |
-| Entity metadata | None | Critical | Add wikidata sameAs |
-| Laws 1-8 refs | Code-coupled | High | Extract to dedicated pages |
+| Content          | Last Verified | Drift Risk | Action                     |
+| ---------------- | ------------- | ---------- | -------------------------- |
+| ai.txt version   | 2026-05-23    | Medium     | Add auto-update schedule   |
+| llms.txt links   | Unknown       | High       | Verify all 15+ links       |
+| BRAG definitions | Stable        | Low        | Reference laws (Laws 1-8)  |
+| Entity metadata  | None          | Critical   | Add wikidata sameAs        |
+| Laws 1-8 refs    | Code-coupled  | High       | Extract to dedicated pages |
 
 ### Verification Checklist
 
@@ -418,13 +433,13 @@ For each rewritten page:
 
 ## Success Metrics (After Rewrite)
 
-| Metric | Target | How to Measure |
-|--------|--------|-----------------|
-| **Homepage citation rate** | +40% | Query "What is AiVIS?" before/after |
-| **BRAG definition citations** | >80% | Query "What is BRAG?" across 3 models |
-| **Entity disambiguation** | 100% | Query "AiVIS Cite Ledger" vs "AiVIS" vs "AI Vis" |
-| **AI readiness score** | A–B | Run our own audit on rewritten pages |
-| **Model agreement** | >75% | 3+ models cite same section for same query |
+| Metric                        | Target | How to Measure                                   |
+| ----------------------------- | ------ | ------------------------------------------------ |
+| **Homepage citation rate**    | +40%   | Query "What is AiVIS?" before/after              |
+| **BRAG definition citations** | >80%   | Query "What is BRAG?" across 3 models            |
+| **Entity disambiguation**     | 100%   | Query "AiVIS Cite Ledger" vs "AiVIS" vs "AI Vis" |
+| **AI readiness score**        | A–B    | Run our own audit on rewritten pages             |
+| **Model agreement**           | >75%   | 3+ models cite same section for same query       |
 
 ---
 

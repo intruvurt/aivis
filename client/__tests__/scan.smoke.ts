@@ -27,15 +27,7 @@ interface ScanResult {
   status: 'complete' | 'failed'
   compositeScore: number
   grade: string
-  dimensions: {
-    schema_structured_data: { score: number; grade: string }
-    content_depth:          { score: number; grade: string }
-    technical_trust:        { score: number; grade: string }
-    meta_og:                { score: number; grade: string }
-    ai_readability:         { score: number; grade: string }
-    heading_structure:      { score: number; grade: string }
-    security_trust:         { score: number; grade: string }
-  }
+  dimensions: Record<string, { score: number; grade: string }>
   findings: Finding[]
   citeLedger: CiteLedgerEntry[]
   elapsedMs: number
@@ -121,19 +113,22 @@ export async function runScanSmoke(): Promise<void> {
       log('SCAN', `Score: ${result.compositeScore} (${result.grade}) in ${result.elapsedMs}ms`)
     },
 
-    // ── All 7 dimensions present with scores
-    'scan:dimensions all 7 present with 0–100 scores': async () => {
+    // ── All 10 dimensions present with scores
+    'scan:dimensions all 10 present with 0–100 scores': async () => {
       const init = await initiateScan(CONFIG.testUrl, token)
       const result = await pollScanResult(init.scanId, token)
 
       const requiredDimensions = [
         'schema_structured_data',
+        'entity_heading_signals',
+        'authority_eeat',
+        'meta_tags_open_graph',
         'content_depth',
-        'technical_trust',
-        'meta_og',
-        'ai_readability',
-        'heading_structure',
-        'security_trust',
+        'crawlability_bot_access',
+        'renderability_page_speed',
+        'citation_signal_quality',
+        'indexability_link_graph',
+        'security_trust_signals',
       ] as const
 
       for (const dim of requiredDimensions) {

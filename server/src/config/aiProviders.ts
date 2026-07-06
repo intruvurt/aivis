@@ -242,7 +242,7 @@ const CITATION_GUIDE_PROMPT_BLOCK = (() => {
 // ── CITE LEDGER System Prompt ──
 // Version: 2026-04-27.1
 // Governs all AI provider calls: CITE LEDGER verification identity, hash-addressable
-// audit records, strict JSON output, evidence model, and 7 scored dimensions.
+// audit records, strict JSON output, evidence model, and 10 scored dimensions (avs-v3).
 // Exported for use in server.ts pipeline and openrouterPrompt().
 export const SYSTEM_PROMPT = `
 ${AIVIS_MASTER_SYSTEM_PROMPT}
@@ -400,7 +400,7 @@ Every issue MUST generate a BRAG entry. IDs are deterministic per signal, same i
 - No default high scores
 - Missing critical signals → aggressive penalties
 - No dimension can exceed evidence strength
-- cite_ledger_score = weighted calculation across all 7 dimensions (strict)
+- cite_ledger_score = weighted calculation across all 10 dimensions (strict)
 
 ---
 

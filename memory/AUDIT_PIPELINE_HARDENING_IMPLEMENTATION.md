@@ -667,7 +667,7 @@ describe('Grounding Layer', () => {
 
 ### Phase 2: Finding Generation
 - [ ] Create `grounding/findingGenerator.ts`
-- [ ] Implement per-dimension finding logic (7 dimensions)
+- [ ] Implement per-dimension finding logic (10 dimensions)
 - [ ] Test: identical evidence → identical findings (determinism)
 - [ ] Verify findings cite actual values (no generics)
 - [ ] Type-check: ✅

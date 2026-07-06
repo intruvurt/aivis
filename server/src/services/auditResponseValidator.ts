@@ -101,8 +101,8 @@ export function validateAuditResponse(response: unknown): AuditResponseValidatio
   const directCiteLedger = audit.cite_ledger;
   const nestedCiteLedger =
     audit.brag_validation &&
-    typeof audit.brag_validation === 'object' &&
-    !Array.isArray(audit.brag_validation)
+      typeof audit.brag_validation === 'object' &&
+      !Array.isArray(audit.brag_validation)
       ? (audit.brag_validation as Record<string, unknown>).cite_ledger
       : null;
 
@@ -148,7 +148,7 @@ export function validateAuditResponse(response: unknown): AuditResponseValidatio
     };
   }
 
-  // ── Check 4: Validate dimensions using the 7-dimension validator ──
+  // ── Check 4: Validate dimensions using the avs-v3 ten-family validator ──
   citeLedgerValidation = validateCiteLedgerDimensions(citeLedger.dimensions);
 
   if (!citeLedgerValidation.valid) {
@@ -226,7 +226,7 @@ export function formatAuditResponseValidationReport(validation: AuditResponseVal
     `═══════════════════════════════════════════════════════════════════`,
     `URL: ${validation.auditUrl}`,
     `Status: ${validation.valid ? '✓ PASS' : '✗ FAIL'}`,
-    `Dimensions: ${validation.dimensionCount}/7`,
+    `Dimensions: ${validation.dimensionCount}/10`,
     ``,
   ];
 

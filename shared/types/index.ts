@@ -1,6 +1,6 @@
 /* ========================= Product Definition (LOCKED) ========================= */
 /**
- * AIVIS , AI Citation Truth Engine
+ * AiVIS Cite Ledger , AI Citation Truth Engine
  *
  * SYSTEM OF RECORD: Whether AI models can cite you , with immutable ledger
  * evidence, not vanity analytics.

@@ -4,8 +4,8 @@ description: >
   Validates AiVIS Cite Ledger audit response payloads against the canonical server-side
   CITE LEDGER contract. Use this skill when reviewing, generating, or repairing
   AI audit JSON that must pass deterministic validation in
-  server/validators/validateAuditResponse.ts. It enforces the exact seven-
-  dimension model, blocks legacy labels, checks score consistency, and ensures
+  server/validators/validateAuditResponse.ts. It enforces the canonical avs-v3
+  ten-family model, blocks legacy labels, checks score consistency, and ensures
   every recommendation and remediation path is evidence-backed.
 ---
 
@@ -62,21 +62,24 @@ The `cite_ledger` block must contain:
 - `top_fixes`
 - `citation_probability`
 
-## Seven-dimension enforcement
+## avs-v3 ten-family enforcement
 
-The only valid dimensions are:
+The canonical avs-v3 dimensions are:
 
 - Schema & Structured Data
-- Content Depth
-- Technical Trust
+- Entity & Heading Signals
+- Authority & E-E-A-T
 - Meta Tags & Open Graph
-- AI Readability
-- Heading Structure
-- Security & Trust
+- Content Depth
+- Crawlability & Bot Access
+- Renderability & Page Speed
+- Citation Signal Quality
+- Indexability & Link Graph
+- Security & Trust Signals
 
 Apply these checks:
 
-- Exactly 7 dimensions must be present.
+- Exactly 10 dimensions must be present.
 - No duplicate dimension names.
 - No legacy labels are allowed.
 - Every required dimension must exist.
@@ -88,7 +91,7 @@ Apply these checks:
 Enforce these invariants:
 
 - `visibility_score` must equal `cite_ledger.cite_ledger_score`.
-- `category_grades` must contain exactly 7 entries.
+  -- `category_grades` must contain the 10 required avs-v3 labels.
 - `cite_ledger.brag_entries` cannot be empty.
 - `cite_ledger.top_fixes` must contain exactly 5 entries.
 

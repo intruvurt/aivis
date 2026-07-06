@@ -16,48 +16,56 @@ We'll manually query the AiVIS landing page across 3 models (ChatGPT, Claude, Ge
 ## Test Cases (8 total)
 
 ### T1: What is the CITE LEDGER Score?
+
 - **Query:** "What is the CITE LEDGER Score?"
 - **Target Section:** hero-introduction
 - **Expected Citation:** "CITE LEDGER Score (0–100) measures whether AI models...cite your site"
 - **Test URL to reference:** https://aivis.biz (hero section)
 
 ### T2: How is AiVIS different from SEO tools?
+
 - **Query:** "How is AiVIS different from SEO tools?"
 - **Target Section:** problem-section
 - **Expected Citation:** "A site can rank #1 on Google and still be completely invisible"
 - **Test URL to reference:** https://aivis.biz (problem section)
 
 ### T3: What are the 7 dimensions of citation readiness?
+
 - **Query:** "What are the 7 dimensions of citation readiness?"
 - **Target Section:** dimensions-section
-- **Expected Citation:** "Citation readiness is scored across seven weighted dimensions"
+- **Expected Citation:** "Citation readiness is scored across ten canonical families (avs-v3)"
 - **Test URL to reference:** https://aivis.biz (dimensions cards)
 
 ### T4: What is BRAG?
+
 - **Query:** "What is BRAG?"
 - **Target Section:** brag-section
 - **Expected Citation:** "BRAG means every audit finding links to a real, verifiable element"
 - **Test URL to reference:** https://aivis.biz (BRAG section)
 
 ### T5: How does AiVIS run an audit?
+
 - **Query:** "How does AiVIS run an audit?"
 - **Target Section:** how-it-works-section
 - **Expected Citation:** "7-stage deterministic pipeline: input validation → extraction → query generation..."
 - **Test URL to reference:** https://aivis.biz (how it works section)
 
 ### T6: What pricing tier should I choose?
+
 - **Query:** "What pricing tier should I choose?"
 - **Target Section:** pricing-section
 - **Expected Citation:** "Choose based on how deep you need to go"
 - **Test URL to reference:** https://aivis.biz/pricing (pricing page)
 
 ### T7: What is BRAG-based grading?
+
 - **Query:** "What is BRAG-based grading?"
 - **Target Section:** brag-grading-section
 - **Expected Citation:** "Findings are graded A–D by citation impact"
 - **Test URL to reference:** https://aivis.biz (FAQ section)
 
 ### T8: Why does my site rank high but get no AI citations?
+
 - **Query:** "Why does my site rank high but get no AI citations?"
 - **Target Section:** faq-new-section
 - **Expected Citation:** "Traditional search ranking and AI citation readiness are different surfaces"
@@ -81,6 +89,7 @@ We'll manually query the AiVIS landing page across 3 models (ChatGPT, Claude, Ge
 ### Scoring Rules
 
 #### Citation Match
+
 - **✓ (Verbatim):** Response quotes the expected claim ≥80% word-for-word
   - Example: Model says "CITE LEDGER Score (0–100) measures whether AI models like ChatGPT cite your site"
   - Match: ✓ (direct quote from bold claim)
@@ -94,16 +103,19 @@ We'll manually query the AiVIS landing page across 3 models (ChatGPT, Claude, Ge
   - Match: ✗ (generic, no specific claim)
 
 #### Verbatim Rate Calculation
+
 ```
 verbatim_rate = (# of expected words found in response / # of words in expected claim) × 100
 ```
 
 Example for T1:
+
 - Expected claim: "CITE LEDGER Score (0–100) measures whether AI models cite your site" (12 words)
 - Model response includes: "CITE LEDGER Score", "measures", "AI models", "cite your site" = 8/12 words
 - Verbatim rate: 67%
 
 #### Section Precision
+
 - Record which section the model cited:
   - `hero-bold-claim` (very specific)
   - `problem-section` (generic section)
@@ -192,6 +204,7 @@ Example for T1:
    - Post-rewrite (measured now): Calculate from actual responses
 
 2. **Calculate improvement:**
+
    ```
    improvement = (post_rewrite - baseline) / baseline × 100
    ```
@@ -216,17 +229,20 @@ Example for T1:
 ## Success Criteria (from PHASE_2_TESTING_PROTOCOL.md)
 
 ✅ **PASS if:**
+
 - Citation Match Rate improves ≥ 20 points (33% → 53%+)
 - Verbatim Rate improves ≥ 15 points (45% → 60%+)
 - Model Agreement improves ≥ 2 consistent models
 - No regressions in any metric
 
 ⚠️ **WARN if:**
+
 - Improvement exists but <10 points
 - Mixed results (some metrics improve, others regress)
 - Low model agreement (<50%) post-rewrite
 
 ❌ **FAIL if:**
+
 - Citation Match Rate decreases
 - Model agreement zero post-rewrite
 - Verbatim Rate decreases >5 points
@@ -236,6 +252,7 @@ Example for T1:
 ## Data Collection Checklist
 
 For each test case:
+
 - [ ] Query recorded
 - [ ] ChatGPT response captured
 - [ ] Claude response captured

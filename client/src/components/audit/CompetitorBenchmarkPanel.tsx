@@ -1,13 +1,7 @@
 import React, { useMemo, useState } from 'react';
+import { CANONICAL_DIMENSION_META } from '@aivis/shared-types';
 
-type BragDimensionKey =
-  | 'discoverability'
-  | 'comprehension'
-  | 'authority'
-  | 'answerability'
-  | 'entity'
-  | 'freshness'
-  | 'defensibility';
+type BragDimensionKey = (typeof CANONICAL_DIMENSION_META)[number]['key'];
 
 type PlatformKey = 'chatgpt' | 'perplexity' | 'claude' | 'gemini' | 'google_ai_overviews';
 
@@ -29,7 +23,9 @@ export interface BenchmarkHeatmapCell {
 }
 
 export interface BenchmarkAttributionInsights {
-  retrievalPipeline: Array<'retrieval' | 're_ranking' | 'generation' | 'attribution' | 'post_verification'>;
+  retrievalPipeline: Array<
+    'retrieval' | 're_ranking' | 'generation' | 'attribution' | 'post_verification'
+  >;
   factors: Array<{
     factor: string;
     impact: 'very_high' | 'high' | 'medium_high' | 'medium';
@@ -83,15 +79,16 @@ const PLATFORM_LABELS: Record<PlatformKey, string> = {
   google_ai_overviews: 'Google AIO',
 };
 
-const DIMENSION_LABELS: Record<BragDimensionKey, string> = {
-  discoverability: 'Discoverability',
-  comprehension: 'Comprehension',
-  authority: 'Authority',
-  answerability: 'Answerability',
-  entity: 'Entity',
-  freshness: 'Freshness',
-  defensibility: 'Defensibility',
-};
+const DIMENSION_LABELS: Record<string, string> = CANONICAL_DIMENSION_META.reduce(
+  (acc, m) => {
+    // Map canonical keys to labels for backwards-compatible consumers
+    // e.g. 'schema_structured_data' -> 'Schema & Structured Data'
+    // Use a string index to avoid strict keyof mapping noise in legacy components
+    (acc as Record<string, string>)[m.key] = m.label;
+    return acc;
+  },
+  {} as Record<string, string>
+);
 
 function asPercent(value: number): string {
   return `${Math.round(value * 100)}%`;
@@ -299,8 +296,8 @@ const CompetitorBenchmarkPanel: React.FC<CompetitorBenchmarkPanelProps> = ({
         <div className="rounded-lg border border-slate-700 bg-slate-800/30 p-4 space-y-4">
           <h4 className="font-medium">AI Citation Attribution Logic (2026)</h4>
           <p className="text-sm text-slate-400">
-            Citation decisions are passage-level and verified post-generation; optimize for retrieval relevance,
-            extractability, and trust.
+            Citation decisions are passage-level and verified post-generation; optimize for
+            retrieval relevance, extractability, and trust.
           </p>
 
           <div>
@@ -325,7 +322,9 @@ const CompetitorBenchmarkPanel: React.FC<CompetitorBenchmarkPanelProps> = ({
                   <div key={mode.mode} className="text-sm">
                     <p className="text-slate-200 font-medium">
                       {mode.mode.split('_').join(' ')}{' '}
-                      <span className="text-[10px] uppercase tracking-wide text-slate-500">{mode.severity}</span>
+                      <span className="text-[10px] uppercase tracking-wide text-slate-500">
+                        {mode.severity}
+                      </span>
                     </p>
                     <p className="text-slate-400 text-xs">{mode.whyIgnored}</p>
                     {!!mode.evidenceRows?.length && (
@@ -336,10 +335,12 @@ const CompetitorBenchmarkPanel: React.FC<CompetitorBenchmarkPanelProps> = ({
                             className="rounded border border-slate-700/80 bg-slate-900/60 px-2 py-1"
                           >
                             <p className="text-[10px] text-slate-300">
-                              {row.evidId} · {row.sourceDomain || 'unknown-source'} · {row.model || 'unknown-model'}
+                              {row.evidId} · {row.sourceDomain || 'unknown-source'} ·{' '}
+                              {row.model || 'unknown-model'}
                             </p>
                             <p className="text-[10px] text-slate-500">
-                              cited: {row.cited ? 'yes' : 'no'} · mentioned: {row.mentioned ? 'yes' : 'no'} · confidence:{' '}
+                              cited: {row.cited ? 'yes' : 'no'} · mentioned:{' '}
+                              {row.mentioned ? 'yes' : 'no'} · confidence:{' '}
                               {Math.round((row.confidence || 0) * 100)}%
                             </p>
                           </div>
@@ -358,7 +359,8 @@ const CompetitorBenchmarkPanel: React.FC<CompetitorBenchmarkPanelProps> = ({
                 {Math.round(attributionInsights.projectedImpact.projectedBrag)}
               </p>
               <p className="text-xs text-emerald-300 mt-1">
-                Estimated citation gap closure: {attributionInsights.projectedImpact.citationGapClosurePct}%
+                Estimated citation gap closure:{' '}
+                {attributionInsights.projectedImpact.citationGapClosurePct}%
               </p>
             </div>
           </div>

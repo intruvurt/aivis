@@ -27,88 +27,66 @@ import {
   type CitationReasonCode,
 } from '../constants/citationGuideRegistry.js';
 
+// Canonical dimensions and weights (avs-v3)
+import {
+  CANONICAL_DIMENSIONS,
+  CANONICAL_WEIGHTS,
+  CANONICAL_DIMENSION_META,
+} from '@aivis/shared-types';
+
 // ─── Core category weights (internal evidence grouping, sum = 1.0) ────────
 // These internal categories group evidence keys for scoring. The public-facing
 // model is avs-v3 (ten families); these internal groupings map to those families.
 
-export const CORE_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [
-  ['entity_integrity', 0.22],
-  ['answer_readiness', 0.20],
-  ['structured_data_quality', 0.17],
-  ['retrieval_crawl_authority', 0.14],
-  ['freshness_maintenance', 0.11],
-  ['external_corroboration', 0.10],
-  ['interpretation_stability', 0.06],
-];
+// Build core category weights from the canonical avs-v3 weighting table.
+const _totalCanonicalWeight = Object.values(CANONICAL_WEIGHTS).reduce((s, v) => s + v, 0) || 100;
+export const CORE_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> =
+  CANONICAL_DIMENSIONS.map((k) => [k as ScoringCategory, (CANONICAL_WEIGHTS[k] / _totalCanonicalWeight)]) as ReadonlyArray<readonly [ScoringCategory, number]>;
 
 // No diagnostic-only categories remain, all avs-v3 internal groupings contribute
 // to the composite score. Array retained for future use without breaking
 // the iteration path in scoreEvidence().
 const DIAGNOSTIC_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [];
 
-export const CATEGORY_DISPLAY_NAMES: Record<ScoringCategory, string> = {
-  entity_integrity: 'Entity & Heading Signals',
-  answer_readiness: 'Content Depth',
-  structured_data_quality: 'Schema & Structured Data',
-  retrieval_crawl_authority: 'Crawlability & Bot Access',
-  freshness_maintenance: 'Indexability & Link Graph',
-  external_corroboration: 'Authority & E-E-A-T',
-  interpretation_stability: 'Citation Signal Quality',
-};
+export const CATEGORY_DISPLAY_NAMES: Record<ScoringCategory, string> = Object.fromEntries(
+  CANONICAL_DIMENSION_META.map((m) => [m.key, m.label]),
+) as Record<ScoringCategory, string>;
 
 // ─── Evidence key → category mapping (2026+ framework) ────────────────────
 
+// Evidence key -> canonical dimension mapping. Keys are grouped by the
+// canonical avs-v3 families. This mapping drives the deterministic category
+// score computation for the canonical output shape.
 export const CATEGORY_EVIDENCE_KEYS: Record<ScoringCategory, string[]> = {
-  // Entity & Heading Signals (avs-v3 14%): canonical identity — who/what this entity IS.
-  // Models must resolve entity identity before trusting or citing.
-  // Weak identity → hallucination risk or competitor substitution.
-  entity_integrity: [
-    'organization_schema', 'author_entity', 'same_as_links', 'schema_depth',
+  schema_structured_data: [
+    'json_ld_schemas', 'faq_schema', 'llms_txt_depth', 'agent_routing', 'content_export', 'schema_depth',
   ],
-
-  // Content Depth (avs-v3 10%): direct extractable answers — structure for quotability.
-  // Frontier RAG models (Perplexity et al.) extract clean quotable passages.
-  // This is the #1 predictor of actual inclusion in generated answers.
-  answer_readiness: [
-    'word_count', 'question_headings', 'tldr_block',
-    'h1_heading', 'heading_hierarchy', 'chunk_quality', 'image_alt_coverage',
+  entity_heading_signals: [
+    'organization_schema', 'author_entity', 'same_as_links', 'h1_heading', 'heading_hierarchy',
   ],
-
-  // Schema & Structured Data (avs-v3 18%): markup completeness and semantic validity.
-  // Provides explicit ground truth that models cross-reference against text.
-  // Critical for zero-hallucination citation. llms_txt governs AI consumption.
-  structured_data_quality: [
-    'json_ld_schemas', 'faq_schema', 'llms_txt_depth', 'agent_routing', 'content_export',
+  authority_eeat: [
+    'link_diversity', 'external_links', 'docs_depth',
   ],
-
-  // Crawlability & Bot Access (avs-v3 8%): technical discoverability by AI crawlers.
-  // AI systems have strict crawl budgets and timeouts — poor signals = never retrieved.
-  // sitemap_freshness upgraded from binary to lastmod+coverage for agent-aware crawling.
-  retrieval_crawl_authority: [
-    'robots_txt', 'sitemap_freshness', 'canonical_url', 'performance',
-    'internal_links', 'internal_link_quality', 'llms_txt', 'ai_crawler_access',
-    'cf_markdown_agents', 'docs_depth',
+  meta_tags_open_graph: [
+    'title_tag', 'meta_description', 'og_tags', 'twitter_card', 'og_image_quality', 'og_type', 'og_url_consistency', 'lang_attribute',
   ],
-
-  // Indexability & Link Graph (avs-v3 6%): signals of ongoing relevance and stewardship.
-  // 65%+ of citations in 2026 target content <1 year old. Stale pages decay rapidly.
-  // article_dates previously excluded; now the primary freshness signal.
-  freshness_maintenance: [
-    'article_dates',
+  content_depth: [
+    'word_count', 'question_headings', 'tldr_block', 'chunk_quality', 'image_alt_coverage', 'docs_depth',
   ],
-
-  // Authority & E-E-A-T (avs-v3 12%): evidence the entity/claims are validated outside the page.
-  // Models increasingly cross-check claims; external validation boosts trust score.
-  // og_tags + twitter_card = publisher authority signals, not just metadata.
-  external_corroboration: [
-    'link_diversity', 'external_links', 'og_tags', 'twitter_card', 'og_image_quality',
+  crawlability_bot_access: [
+    'robots_txt', 'sitemap_freshness', 'llms_txt', 'ai_crawler_access', 'cf_markdown_agents',
   ],
-
-  // Citation Signal Quality (avs-v3 8%): resistance to misinterpretation or competitive drift.
-  // title_tag + meta_description = unambiguous identity declaration for the model.
-  // og_type, og_url_consistency prevent entity substitution during inference.
-  interpretation_stability: [
-    'title_tag', 'meta_description', 'lang_attribute', 'og_type', 'og_url_consistency',
+  renderability_page_speed: [
+    'performance',
+  ],
+  citation_signal_quality: [
+    'title_tag', 'meta_description', 'tldr_block',
+  ],
+  indexability_link_graph: [
+    'canonical_url', 'internal_links', 'internal_link_quality', 'sitemap_freshness', 'article_dates',
+  ],
+  security_trust_signals: [
+    'lang_attribute', 'https_enabled', 'hsts_present',
   ],
 };
 

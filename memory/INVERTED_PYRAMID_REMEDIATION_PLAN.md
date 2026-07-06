@@ -250,14 +250,14 @@ AiVIS Cite Ledger runs a deterministic scan pipeline...
 
 **AiVIS Cite Ledger is a deterministic AI audit platform that measures whether entities are cited in AI-generated answers, stores immutable evidence in an append-only ledger, and returns evidence-backed remediation outputs tied to real page signals.**
 
-The platform runs a 7-stage deterministic pipeline: input validation → extraction → query generation → parallel LLM execution → immutable citation ledger commit → registry derivation → evidence-backed insight generation.
+The platform runs a deterministic pipeline: input validation → extraction → query generation → parallel LLM execution → immutable citation ledger commit → registry derivation → evidence-backed insight generation.
 
 Entity: https://wikidata.org/entity/Q140074484
 Founder: Ryan Mason (https://wikidata.org/entity/Q140074864)
 
 ## How does AiVIS measure citation readiness?
 
-**Citation readiness is determined by seven weighted dimensions: Schema & Structured Data (primary), Content Depth (primary), Technical Trust, Meta Tags, AI Readability (llms.txt/ai.txt), Heading Structure, and Security & Trust—each expressed as A–D grades with BRAG evidence IDs.**
+**Citation readiness is determined by ten canonical families (avs-v3): Schema & Structured Data, Entity & Heading Signals, Authority & E‑E‑A‑T, Meta Tags & Open Graph, Content Depth, Crawlability & Bot Access, Renderability & Page Speed, Citation Signal Quality, Indexability & Link Graph, and Security & Trust Signals—each expressed as A–D grades with BRAG evidence IDs.**
 
 See: https://aivis.biz/methodology (canonical scoring model)
 

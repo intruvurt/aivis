@@ -122,11 +122,32 @@ const SEVEN_DIMENSIONS = [
     width: 'w-[33%]',
   },
   {
+    label: 'Indexability & Link Graph',
+    weight: 6,
+    color: 'text-rose-300',
+    bar: 'bg-rose-400',
+    width: 'w-[33%]',
+  },
+  {
     label: 'Security & Trust Signals',
     weight: 6,
     color: 'text-pink-300',
     bar: 'bg-pink-400',
     width: 'w-[33%]',
+  },
+  {
+    label: 'Authority & E-E-A-T',
+    weight: 12,
+    color: 'text-sky-300',
+    bar: 'bg-sky-400',
+    width: 'w-[67%]',
+  },
+  {
+    label: 'Schema & Structured Data',
+    weight: 18,
+    color: 'text-orange-300',
+    bar: 'bg-orange-400',
+    width: 'w-[100%]',
   },
 ];
 
@@ -172,9 +193,7 @@ export default function EvidenceRegistryPage() {
       try {
         const response = await apiFetch('/api/audits?limit=40');
         const payload = (await response.json().catch(() => null)) as
-          | { audits?: AuditRow[] }
-          | AuditRow[]
-          | null;
+          { audits?: AuditRow[] } | AuditRow[] | null;
         const rows = Array.isArray(payload)
           ? payload
           : Array.isArray(payload?.audits)

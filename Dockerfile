@@ -12,8 +12,9 @@ COPY client/package.json client/package.json
 COPY client/package-lock.json client/package-lock.json
 COPY shared/types shared/types
 
-RUN CYPRESS_INSTALL_BINARY=0 npm --prefix server ci \
-    && CYPRESS_INSTALL_BINARY=0 npm --prefix client ci
+RUN set -eux; \
+    cd server && CYPRESS_INSTALL_BINARY=0 npm ci; \
+    cd ../client && CYPRESS_INSTALL_BINARY=0 npm ci
 
 COPY . .
 
@@ -52,7 +53,7 @@ COPY --from=builder /app/client/dist /app/client/dist
 COPY --from=builder /app/server/package.json /app/server/package.json
 COPY --from=builder /app/server/package-lock.json /app/server/package-lock.json
 
-RUN npm --prefix server ci --omit=dev
+RUN cd server && npm ci --omit=dev
 RUN npx --prefix server playwright install --with-deps chromium
 
 RUN chown -R aivis:aivis /app/server/dist /app/client/dist 2>/dev/null || true

@@ -16,7 +16,6 @@ All outputs must remain evidence-linked to citation ledger records or explicitly
 ### Outcome A: Instant Detection
 
 - User pastes URL and optional entity.
-- User gets BRAG overall score + 7-dimension breakdown.
 - User gets BRAG overall score + 10-dimension (avs-v3) breakdown.
 - User gets top reasons for citation failure and top quick-win fixes.
 

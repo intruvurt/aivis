@@ -12,6 +12,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { AlertCircle, CheckCircle2, Zap, TrendingUp } from 'lucide-react';
+import { CANONICAL_DIMENSION_META, type CanonicalDimensionMeta } from '@aivis/shared-types';
 import toast from 'react-hot-toast';
 import InstantAuditInput from '../components/audit/InstantAuditInput';
 import LiveAuditTheater from '../components/audit/LiveAuditTheater';
@@ -68,14 +69,7 @@ export interface HardeningAction {
   dependsOn?: string[];
 }
 
-export type BRAGDimension =
-  | 'discoverability'
-  | 'comprehension'
-  | 'authority'
-  | 'answerability'
-  | 'entity'
-  | 'freshness'
-  | 'defensibility';
+export type BRAGDimension = CanonicalDimensionMeta['key'];
 
 const InstantAuditFlow: React.FC = () => {
   const [auditState, setAuditState] = useState<AuditState>({

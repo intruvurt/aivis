@@ -64,6 +64,7 @@ export type { Evidence } from "./evidence.js";
 export type { AuditFinding } from "./audit.js";
 export type { ObservabilityEvent } from "../auditObservability.js";
 export type { RedisClient as CacheRedisClient } from "../serviceAvailability.js";
+export { CANONICAL_DIMENSIONS, CANONICAL_WEIGHTS, CANONICAL_DIMENSION_META } from './scoring.js';
 
 export const AIVIS_POSITIONING = {
   core_statement: 'AIVIS Cite Ledger is the system of record for whether AI models can cite you , with immutable ledger evidence, not vanity analytics.',
@@ -3832,15 +3833,13 @@ export type FixClass =
   | 'LLMS_TXT_CREATE'
   | 'CRAWLABILITY_REPAIR';
 
-/** Scoring categories for deterministic evidence-based scoring (2026+ framework). */
-export type ScoringCategory =
-  | 'entity_integrity'
-  | 'answer_readiness'
-  | 'structured_data_quality'
-  | 'retrieval_crawl_authority'
-  | 'freshness_maintenance'
-  | 'external_corroboration'
-  | 'interpretation_stability';
+/** Scoring categories for deterministic evidence-based scoring (2026+ framework).
+ *
+ * Alias the canonical dimension type so the whole codebase references the
+ * centralized canonical dimension list in `scoring.ts` (avs-v3). This keeps
+ * the public-facing category names locked to the canonical source of truth.
+ */
+export type ScoringCategory = import('./scoring.js').CanonicalDimension;
 
 /** A single scored category with evidence-backed reasoning. */
 /**

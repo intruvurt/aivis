@@ -10,7 +10,8 @@
 
 import React, { useMemo } from 'react';
 import { AlertCircle, Zap, TrendingDown } from 'lucide-react';
-import type { Finding, BRAGDimension } from '../../views/InstantAuditFlow';
+import type { Finding } from '../../views/InstantAuditFlow';
+import { CANONICAL_DIMENSION_META, CANONICAL_DIMENSIONS } from '@aivis/shared-types';
 
 interface EvidenceDashboardProps {
   braScore: number;
@@ -18,39 +19,11 @@ interface EvidenceDashboardProps {
   url: string;
 }
 
-const DIMENSIONS: { name: BRAGDimension; label: string; description: string }[] = [
-  {
-    name: 'discoverability',
-    label: 'Discoverability',
-    description: 'AI crawler access & trust',
-  },
-  {
-    name: 'comprehension',
-    label: 'Comprehension',
-    description: 'Content structure clarity',
-  },
-  {
-    name: 'authority',
-    label: 'Authority',
-    description: 'Citation readiness signals',
-  },
-  {
-    name: 'answerability',
-    label: 'Answerability',
-    description: 'Direct-response coverage',
-  },
-  { name: 'entity', label: 'Entity', description: 'Entity consistency' },
-  {
-    name: 'freshness',
-    label: 'Freshness',
-    description: 'Maintenance & currency',
-  },
-  {
-    name: 'defensibility',
-    label: 'Defensibility',
-    description: 'Competitive moat',
-  },
-];
+const DIMENSIONS = CANONICAL_DIMENSION_META.map((m) => ({
+  name: m.key,
+  label: m.label,
+  description: m.description,
+}));
 
 const getScoreColor = (score: number): string => {
   if (score >= 90) return 'text-green-400';
@@ -84,6 +57,14 @@ const EvidenceDashboard: React.FC<EvidenceDashboardProps> = ({ braScore, finding
       entity: 55,
       freshness: 91,
       defensibility: 38,
+      indexability_link_graph: 70,
+      security_trust_signals: 80,
+      user_experience: 75,
+      performance: 85,
+      accessibility: 90,
+      localization: 65,
+      analytics: 70,
+      security: 80,
     };
     return scores;
   }, []);

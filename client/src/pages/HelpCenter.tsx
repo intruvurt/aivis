@@ -4838,9 +4838,9 @@ export default function HelpCenter() {
                           },
                           {
                             step: '2',
-                            title: 'Read the 7-dimension score comparison',
+                            title: 'Read the 10-dimension (avs-v3) score comparison',
                             detail:
-                              'Focus on the dimensions where the competitor beats you by 15+ points. Small gaps (under 10 points) may be noise. Large gaps almost always have a specific traceable cause.',
+                              'Focus on the families where the competitor beats you by 15+ points. Small gaps (under 10 points) may be noise. Large gaps almost always have a specific traceable cause.',
                           },
                           {
                             step: '3',

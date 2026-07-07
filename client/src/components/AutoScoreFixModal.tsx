@@ -422,6 +422,17 @@ export const AutoScoreFixModal: React.FC<Props> = ({ open, onClose, auditResult 
     setSubmitting(true);
     setSubmitMsg(null);
     try {
+      // Dev-only simulated failure: set VITE_AUTOSCOREFIX_SIMULATE_FAILURE=1 to enable
+      const simulate = Boolean(import.meta.env?.VITE_AUTOSCOREFIX_SIMULATE_FAILURE) || false;
+      if (simulate && Math.random() < 0.1) {
+        // Mirror server error envelope used by server routes
+        setSubmitMsg({
+          ok: false,
+          text: 'Temporary failure: payment gateway or repo access unavailable. Please retry.',
+        });
+        setSubmitting(false);
+        return;
+      }
       const r = await fetch(apiUrl('/jobs'), {
         method: 'POST',
         headers: headers(),

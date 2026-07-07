@@ -64,6 +64,24 @@ function isScreenshotCaptureEligible(
   return Number(availableCredits || 0) >= AUTO_SCORE_FIX_CREDIT_COST;
 }
 
+// Standardized error response helper for this router.
+function sendError(
+  res: Response,
+  status: number,
+  err: unknown,
+  opts?: { code?: string; message?: string; retryable?: boolean; retry_after?: number | null },
+) {
+  const message = opts?.message || (typeof err === 'string' ? err : (err && (err as any).message) || 'Internal server error');
+  const payload: Record<string, unknown> = { error: message };
+  if (opts?.code) payload.code = opts.code;
+  if (typeof opts?.retryable !== 'undefined') payload.retryable = Boolean(opts.retryable);
+  if (opts && Object.prototype.hasOwnProperty.call(opts, 'retry_after')) payload.retry_after = opts.retry_after ?? null;
+
+  // Log full error server-side for debugging; never expose stack to clients.
+  console.error('[AutoScoreFix]', opts?.code || 'INTERNAL_ERROR', err);
+  return res.status(status).json(payload);
+}
+
 router.use(authRequired, workspaceRequired, requireAnyBillingFeature(['githubAutofixPr', 'githubPrGeneration']));
 
 // When locked, short-circuit all requests with 503
@@ -116,8 +134,7 @@ router.post('/tokens', async (req: Request, res: Response) => {
     await saveVcsToken(userId, provider as VcsProvider, token.trim());
     return res.json({ ok: true, provider, hint: token.slice(0, 4) + '****' + token.slice(-4) });
   } catch (err: any) {
-    console.error('[AutoScoreFix] Save token error:', err?.message);
-    return res.status(500).json({ error: 'Failed to save token' });
+    return sendError(res, 500, err, { code: 'SAVE_TOKEN_FAILED', message: 'Failed to save token' });
   }
 });
 
@@ -128,7 +145,7 @@ router.get('/tokens', async (req: Request, res: Response) => {
     const tokens = await listVcsTokens(userId);
     return res.json({ tokens });
   } catch (err: any) {
-    return res.status(500).json({ error: 'Failed to list tokens' });
+    return sendError(res, 500, err, { code: 'LIST_TOKENS_FAILED', message: 'Failed to list tokens' });
   }
 });
 
@@ -143,7 +160,7 @@ router.delete('/tokens/:provider', async (req: Request, res: Response) => {
     await deleteVcsToken(userId, provider);
     return res.json({ ok: true });
   } catch (err: any) {
-    return res.status(500).json({ error: 'Failed to delete token' });
+    return sendError(res, 500, err, { code: 'DELETE_TOKEN_FAILED', message: 'Failed to delete token' });
   }
 });
 
@@ -199,8 +216,7 @@ router.get('/github/repos', async (req: Request, res: Response) => {
 
     return res.json({ repos, count: repos.length });
   } catch (err: any) {
-    console.error('[AutoScoreFix] GitHub repo list error:', err?.message);
-    return res.status(500).json({ error: 'Failed to list GitHub repositories' });
+    return sendError(res, 500, err, { code: 'GITHUB_REPO_LIST_FAILED', message: 'Failed to list GitHub repositories' });
   }
 });
 
@@ -252,8 +268,7 @@ router.get('/github/branches', async (req: Request, res: Response) => {
 
     return res.json({ branches, count: branches.length });
   } catch (err: any) {
-    console.error('[AutoScoreFix] GitHub branch list error:', err?.message);
-    return res.status(500).json({ error: 'Failed to list GitHub branches' });
+    return sendError(res, 500, err, { code: 'GITHUB_BRANCH_LIST_FAILED', message: 'Failed to list GitHub branches' });
   }
 });
 
@@ -303,8 +318,7 @@ router.get('/github/tree', async (req: Request, res: Response) => {
 
     return res.json({ tree, count: tree.length, truncated: !!payload?.truncated });
   } catch (err: any) {
-    console.error('[AutoScoreFix] GitHub tree error:', err?.message);
-    return res.status(500).json({ error: 'Failed to fetch repository file tree' });
+    return sendError(res, 500, err, { code: 'GITHUB_TREE_FAILED', message: 'Failed to fetch repository file tree' });
   }
 });
 
@@ -468,8 +482,7 @@ router.post('/jobs', workspaceRequired, async (req: Request, res: Response) => {
       refund_policy: 'No refund after confirmed PR or code push. Full refund only if the job fails before code reaches your repository.',
     });
   } catch (err: any) {
-    console.error('[AutoScoreFix] Job submission error:', err?.message);
-    return res.status(500).json({ error: 'Failed to submit job' });
+    return sendError(res, 500, err, { code: 'JOB_SUBMIT_FAILED', message: 'Failed to submit job', retryable: true });
   }
 });
 
@@ -488,7 +501,7 @@ router.get('/jobs', workspaceRequired, async (req: Request, res: Response) => {
       ai_generation: getScoreFixAiGenerationReadiness(),
     });
   } catch (err: any) {
-    return res.status(500).json({ error: 'Failed to retrieve jobs' });
+    return sendError(res, 500, err, { code: 'JOBS_LIST_FAILED', message: 'Failed to retrieve jobs' });
   }
 });
 
@@ -505,7 +518,7 @@ router.get('/jobs/:id', workspaceRequired, async (req: Request, res: Response) =
       ai_generation: getScoreFixAiGenerationReadiness(),
     });
   } catch (err: any) {
-    return res.status(500).json({ error: 'Failed to retrieve job' });
+    return sendError(res, 500, err, { code: 'JOB_RETRIEVE_FAILED', message: 'Failed to retrieve job' });
   }
 });
 
@@ -539,7 +552,7 @@ router.get('/jobs/:id/diffs', workspaceRequired, async (req: Request, res: Respo
       ai_generation: getScoreFixAiGenerationReadiness(),
     });
   } catch (err: any) {
-    return res.status(500).json({ error: 'Failed to retrieve diffs' });
+    return sendError(res, 500, err, { code: 'JOB_DIFFS_FAILED', message: 'Failed to retrieve diffs' });
   }
 });
 
@@ -557,7 +570,7 @@ router.post('/jobs/:id/approve', workspaceRequired, async (req: Request, res: Re
     }
     return res.json({ ok: true, message: 'Job approved. Merge the PR at your convenience.' });
   } catch (err: any) {
-    return res.status(500).json({ error: 'Failed to approve job' });
+    return sendError(res, 500, err, { code: 'JOB_APPROVE_FAILED', message: 'Failed to approve job' });
   }
 });
 
@@ -577,7 +590,7 @@ router.post('/jobs/:id/reject', workspaceRequired, async (req: Request, res: Res
       message: `Job rejected. ${result.refund} credits (80%) have been returned to your balance.`,
     });
   } catch (err: any) {
-    return res.status(500).json({ error: 'Failed to reject job' });
+    return sendError(res, 500, err, { code: 'JOB_REJECT_FAILED', message: 'Failed to reject job' });
   }
 });
 
@@ -603,7 +616,7 @@ router.post('/jobs/:id/cancel', workspaceRequired, async (req: Request, res: Res
       message: `${policy} Refunded ${result.refund} credits.`,
     });
   } catch (err: any) {
-    return res.status(500).json({ error: 'Failed to cancel job' });
+    return sendError(res, 500, err, { code: 'JOB_CANCEL_FAILED', message: 'Failed to cancel job' });
   }
 });
 

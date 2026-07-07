@@ -10,8 +10,24 @@
 
     "baseUrl": ".",
 
-    "rootDir": "./src",
+    // Use repository root as rootDir so imports that reach into ../shared
+    // are covered by the compiler (avoids TS6059 / TS6307 errors).
+    "rootDir": ".",
     "outDir": "dist",
+
+    // Resolve the package name to the built shared types output produced
+    // by the `shared` package. This points TypeScript at the emitted d.ts
+    // files while the project reference ensures `shared` is built first.
+    "paths": {
+      "@aivis/shared-types": [
+        "../shared/dist/types/types/index.d.ts",
+        "../shared/types/index.ts"
+      ],
+      "@aivis/shared-types/*": [
+        "../shared/dist/types/types/*",
+        "../shared/types/*"
+      ]
+    },
 
     "strict": true,
     "declaration": true,

@@ -16,7 +16,7 @@
       "@shared/types/*": ["../shared/types/*"]
     },
 
-    "rootDir": "..",
+    "rootDir": "./src",
     "outDir": "dist",
 
     "strict": true,
@@ -31,14 +31,6 @@
     "typeRoots": ["src/types", "../shared/types", "./node_modules/@types"]
   },
 
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.d.ts",
-    "../shared/**/*.ts",
-    "../shared/**/*.d.ts"
-  ]
-  ,
-  "references": [
-    { "path": "../shared" }
-  ]
+  "include": ["src/**/*.ts", "src/**/*.d.ts"],
+  "references": [{ "path": "../shared" }]
 }

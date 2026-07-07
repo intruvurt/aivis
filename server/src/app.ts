@@ -23,7 +23,7 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Workspace-Id'],
 }));
-app.options('(.*)', cors());
+app.options(/.*/, cors());
 app.use(express.json());
 
 // ── View engine (EJS for server‑side rendering) ────────────────────

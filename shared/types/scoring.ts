@@ -77,7 +77,7 @@ export const CANONICAL_DIMENSION_META: {
                                             ? 'Internal linking and external backlinks that improve discoverability.'
                                             : 'Security and trust signals such as HTTPS, HSTS, and valid certificates.',
     weight: CANONICAL_WEIGHTS[k],
-})) as const;
+}));
 
 export type CanonicalDimensionMeta = typeof CANONICAL_DIMENSION_META[number];
 

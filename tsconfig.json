@@ -6,10 +6,10 @@
     "skipLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@aivis/shared-types": ["shared/types/index.ts"],
-      "@aivis/shared-types/*": ["shared/types/*"],
-      "@shared/types": ["shared/types/index.ts"],
-      "@shared/types/*": ["shared/types/*"]
+      "@aivis/shared-types": ["shared/dist/types/index.d.ts"],
+      "@aivis/shared-types/*": ["shared/dist/types/*"],
+      "@shared/types": ["shared/dist/types/index.d.ts"],
+      "@shared/types/*": ["shared/dist/types/*"]
     }
   },
   "references": [

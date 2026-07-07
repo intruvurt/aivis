@@ -30,8 +30,6 @@
     "services/postgresql.ts",
     "workers/**/*.ts",
     "workers/**/*.d.ts",
-    "../shared/**/*.ts",
-    "../shared/**/*.d.ts",
     "tools/**/*.ts"
   ],
   "exclude": [

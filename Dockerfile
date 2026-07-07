@@ -20,27 +20,27 @@ RUN set -eux; \
             echo "corepack not found — installing globally"; \
             npm install -g corepack; \
         fi; \
-        # Install server dev dependencies (needed for build)
-        if [ -f /app/server/pnpm-lock.yaml ]; then \
+        # Install server dev dependencies (needed for build) — prefer npm
+        if [ -f /app/server/package-lock.json ]; then \
+            cd /app/server && CYPRESS_INSTALL_BINARY=0 npm ci || (echo "npm ci failed, falling back to npm install" && CYPRESS_INSTALL_BINARY=0 npm install); \
+        elif [ -f /app/server/pnpm-lock.yaml ]; then \
             corepack enable && corepack prepare pnpm@latest --activate; \
             cd /app/server && pnpm install; \
         elif [ -f /app/server/yarn.lock ]; then \
             corepack enable && corepack prepare yarn@stable --activate; \
             cd /app/server && yarn install; \
-        elif [ -f /app/server/package-lock.json ]; then \
-            cd /app/server && CYPRESS_INSTALL_BINARY=0 npm ci || (echo "npm ci failed, falling back to npm install" && CYPRESS_INSTALL_BINARY=0 npm install); \
         else \
             cd /app/server && npm install; \
         fi; \
         # Install client dependencies (dev deps required for Vite build)
-        if [ -f /app/client/pnpm-lock.yaml ]; then \
+        if [ -f /app/client/package-lock.json ]; then \
+            cd /app/client && CYPRESS_INSTALL_BINARY=0 npm ci || (echo "npm ci failed, falling back to npm install" && CYPRESS_INSTALL_BINARY=0 npm install); \
+        elif [ -f /app/client/pnpm-lock.yaml ]; then \
             corepack enable && corepack prepare pnpm@latest --activate; \
             cd /app/client && CYPRESS_INSTALL_BINARY=0 pnpm install; \
         elif [ -f /app/client/yarn.lock ]; then \
             corepack enable && corepack prepare yarn@stable --activate; \
             cd /app/client && CYPRESS_INSTALL_BINARY=0 yarn install; \
-        elif [ -f /app/client/package-lock.json ]; then \
-            cd /app/client && CYPRESS_INSTALL_BINARY=0 npm ci || (echo "npm ci failed, falling back to npm install" && CYPRESS_INSTALL_BINARY=0 npm install); \
         else \
             cd /app/client && CYPRESS_INSTALL_BINARY=0 npm install; \
         fi
@@ -92,14 +92,14 @@ RUN set -eux; \
             echo "corepack not found — installing globally"; \
             npm install -g corepack; \
         fi; \
-        if [ -f /app/server/pnpm-lock.yaml ]; then \
+        if [ -f /app/server/package-lock.json ]; then \
+            cd /app/server && npm ci --omit=dev || (echo "npm ci failed, falling back to npm install" && npm install --omit=dev); \
+        elif [ -f /app/server/pnpm-lock.yaml ]; then \
             corepack enable && corepack prepare pnpm@latest --activate; \
             cd /app/server && pnpm install --prod --frozen-lockfile || pnpm install --prod; \
         elif [ -f /app/server/yarn.lock ]; then \
             corepack enable && corepack prepare yarn@stable --activate; \
             cd /app/server && yarn install --production --frozen-lockfile || yarn install --production; \
-        elif [ -f /app/server/package-lock.json ]; then \
-            cd /app/server && npm ci --omit=dev || (echo "npm ci failed, falling back to npm install" && npm install --omit=dev); \
         else \
             cd /app/server && npm install --omit=dev; \
         fi

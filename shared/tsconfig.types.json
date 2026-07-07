@@ -5,6 +5,11 @@
     "declarationMap": true,
 
     "rootDir": ".",
+    "baseUrl": ".",
+    "paths": {
+      "@aivis/shared-types": ["types/index.ts"],
+      "@aivis/shared-types/*": ["types/*"]
+    },
     "outDir": "./dist/types",
 
     "strict": true,
@@ -15,6 +20,6 @@
     "emitDeclarationOnly": true,
     "skipLibCheck": true
   },
-  "include": ["types/**/*", "*.ts", "src/**/*"],
+  "include": ["types/**/*", "*.ts"],
   "exclude": ["dist", "node_modules"]
 }

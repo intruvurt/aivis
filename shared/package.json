@@ -8,36 +8,10 @@
   },
   "exports": {
     ".": {
-      "types": "./dist/types/index.d.ts",
-      "default": "./dist/types/index.js"
-    },
-    "./audit": {
-      "types": "./dist/types/audit.d.ts",
-      "default": "./dist/types/audit.js"
-    },
-    "./user": {
-      "types": "./dist/types/user.d.ts",
-      "default": "./dist/types/user.js"
-    },
-    "./session": {
-      "types": "./dist/types/session.d.ts",
-      "default": "./dist/types/session.js"
-    },
-    "./report": {
-      "types": "./dist/types/report.d.ts",
-      "default": "./dist/types/report.js"
-    },
-    "./error": {
-      "types": "./dist/types/error.d.ts",
-      "default": "./dist/types/error.js"
-    },
-    "./evidence": {
-      "types": "./dist/types/evidence.d.ts",
-      "default": "./dist/types/evidence.js"
+      "types": "./dist/types/types/index.d.ts"
     },
     "./*": {
-      "types": "./dist/types/*.d.ts",
-      "default": "./dist/types/*.js"
+      "types": "./dist/types/types/*.d.ts"
     }
   }
 }

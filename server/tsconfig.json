@@ -9,12 +9,6 @@
     "downlevelIteration": true,
 
     "baseUrl": ".",
-    "paths": {
-      "@aivis/shared-types": ["../shared/src/index.d.ts"],
-      "@aivis/shared-types/*": ["../shared/src/*"],
-      "@shared/types": ["../shared/src/index.d.ts"],
-      "@shared/types/*": ["../shared/src/*"]
-    },
 
     "rootDir": "./src",
     "outDir": "dist",
@@ -32,5 +26,7 @@
     "types": ["node"]
   },
 
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/types/**/*.d.ts"]
+  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/types/**/*.d.ts"],
+
+  "references": [{ "path": "../shared" }]
 }

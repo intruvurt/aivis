@@ -19,6 +19,8 @@ import {
 import { getCreditLedgerBalance } from '../services/creditLedger.js';
 import { getStripeInstance } from '../lib/utils/stripe.js';
 import { AGENT_SUITE_PLANS } from '../middleware/agentMeteringGate.js';
+import { loadAgentDefinitions, getAgentDefinitionById } from '../services/agentRegistry.js';
+import { runAgent } from '../services/agentRunner.js';
 
 const VALID_TASK_TYPES: AgentTaskType[] = [
   'schedule_audits',
@@ -268,6 +270,45 @@ router.post('/credits/checkout', authRequired, async (req: Request, res: Respons
   } catch (err: any) {
     console.error('[agentRoutes] credits checkout error:', err?.message);
     return res.status(500).json({ error: 'Failed to create checkout session' });
+  }
+});
+
+// -------------------------
+// Lightweight SKILL agent catalog & runner
+// -------------------------
+
+// GET /api/agents - list available SKILL-based agents (catalog)
+router.get('/', authRequired, async (_req: Request, res: Response) => {
+  try {
+    const agents = await loadAgentDefinitions();
+    return res.json({ agents });
+  } catch (err: any) {
+    console.error('[agentRoutes] list agents error:', err?.message || err);
+    return res.status(500).json({ error: 'Failed to list agents' });
+  }
+});
+
+// GET /api/agents/:id - inspect agent definition
+router.get('/:id', authRequired, async (req: Request, res: Response) => {
+  try {
+    const agent = await getAgentDefinitionById(String(req.params.id));
+    if (!agent) return res.status(404).json({ error: 'Agent not found' });
+    return res.json({ agent });
+  } catch (err: any) {
+    return res.status(500).json({ error: 'Failed to fetch agent definition' });
+  }
+});
+
+// POST /api/agents/:id/run - run an agent with the provided JSON body as input
+router.post('/:id/run', authRequired, async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?.id;
+    const input = req.body || {};
+    const result = await runAgent(String(req.params.id), input, { userId });
+    return res.json({ ok: true, result });
+  } catch (err: any) {
+    console.error('[agentRoutes] run agent error:', err?.message || err);
+    return res.status(500).json({ error: String(err?.message || 'Agent run failed') });
   }
 });
 

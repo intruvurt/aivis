@@ -31,5 +31,5 @@
     "typeRoots": ["src/types", "../shared/types", "./node_modules/@types"]
   },
 
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "services/**/*.ts"]
+  "include": ["src/**/*.ts", "src/**/*.d.ts"]
 }

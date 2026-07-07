@@ -1,6 +1,7 @@
 import { readFile } from 'fs/promises';
 import { getAgentDefinitionById, loadAgentDefinitions } from './agentRegistry.js';
 import { callAIProvider, SIGNAL_AI1 } from './aiProviders.js';
+import { validateAgentOutput } from './agentValidators.js';
 
 export type RunResult = {
     agent: { id: string; name: string; title?: string };
@@ -44,6 +45,14 @@ export async function runAgent(
         parsed = JSON.parse(raw);
     } catch {
         parsed = null;
+    }
+
+    // Strict validation: if the SKILL documents an output format, enforce it.
+    const validation = await validateAgentOutput(agent.id, skillContent, raw);
+    if (!validation.ok) {
+        const err = new Error('AgentValidationFailed');
+        (err as any).validationErrors = validation.errors;
+        throw err;
     }
 
     return {

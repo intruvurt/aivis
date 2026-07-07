@@ -21,6 +21,13 @@ import { getStripeInstance } from '../lib/utils/stripe.js';
 import { AGENT_SUITE_PLANS } from '../middleware/agentMeteringGate.js';
 import { loadAgentDefinitions, getAgentDefinitionById } from '../services/agentRegistry.js';
 import { runAgent } from '../services/agentRunner.js';
+import { getRedis } from '../infra/redis.js';
+import { reserveCredits, commitReservedUsage, releaseReservation } from '../services/creditLedger.js';
+import { recordAgentRun } from '../services/agentTelemetry.js';
+import { randomUUID } from 'crypto';
+import validator from 'validator';
+import { isPrivateOrLocalHost } from '../lib/urlSafety.js';
+import { SIGNAL_AI1 } from '../services/aiProviders.js';
 
 const VALID_TASK_TYPES: AgentTaskType[] = [
   'schedule_audits',
@@ -42,6 +49,9 @@ const updateAgentStatusSchema = z.object({
 });
 
 const router = Router();
+
+// In-memory fallback rate limiter (per-process only). Prefer Redis-based limiter.
+const IN_MEMORY_RATE_LIMIT = new Map<string, { expiresAt: number; count: number }>();
 
 // GET /api/agent/blueprints - list deployable persistent agent blueprints for the authenticated tier.
 router.get('/blueprints', authRequired, async (req: Request, res: Response) => {
@@ -303,9 +313,104 @@ router.get('/:id', authRequired, async (req: Request, res: Response) => {
 router.post('/:id/run', authRequired, async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user?.id;
+    if (!userId) return res.status(401).json({ error: 'Not authenticated' });
+
     const input = req.body || {};
-    const result = await runAgent(String(req.params.id), input, { userId });
-    return res.json({ ok: true, result });
+
+    // Basic input sanitization / size limits
+    const bodyStr = JSON.stringify(input || {});
+    if (bodyStr.length > 20000) return res.status(413).json({ error: 'Input too large' });
+    if (typeof bodyStr === 'string' && /<script\b/i.test(bodyStr)) return res.status(400).json({ error: 'Suspicious input' });
+
+    // If input contains a url field, validate and block private/localhost hosts
+    const maybeUrl = (input && (input.url || input.targetUrl || input.pageUrl)) || null;
+    if (maybeUrl && typeof maybeUrl === 'string') {
+      if (!validator.isURL(maybeUrl, { require_protocol: true })) {
+        return res.status(400).json({ error: 'Invalid URL' });
+      }
+      if (isPrivateOrLocalHost(maybeUrl)) return res.status(400).json({ error: 'Private or local host URLs are not allowed' });
+    }
+
+    // Per-user rate limiting (Redis preferred)
+    const redis = getRedis();
+    const limitWindowSec = 60; // 60s window
+    const limitPerWindow = 10; // allow 10 agent runs per minute by default
+    if (redis) {
+      const key = `ratelimit:agent:user:${userId}`;
+      const current = await redis.incr(key);
+      if (current === 1) await redis.expire(key, limitWindowSec);
+      if (current > limitPerWindow) return res.status(429).json({ error: 'Rate limit exceeded' });
+    } else {
+      const now = Date.now();
+      const bucket = IN_MEMORY_RATE_LIMIT.get(userId) || { expiresAt: now + limitWindowSec * 1000, count: 0 };
+      if (now > bucket.expiresAt) {
+        bucket.expiresAt = now + limitWindowSec * 1000;
+        bucket.count = 0;
+      }
+      bucket.count += 1;
+      IN_MEMORY_RATE_LIMIT.set(userId, bucket);
+      if (bucket.count > limitPerWindow) return res.status(429).json({ error: 'Rate limit exceeded' });
+    }
+
+    // Reserve credits before executing the run
+    const requestId = randomUUID();
+    const costPerRun = 1; // TODO: make configurable per-agent
+    const reserve = await reserveCredits({ userId, amount: costPerRun, requestId, source: 'api', ttlSeconds: 300 });
+    if (!reserve.reserved) {
+      return res.status(402).json({ error: 'Insufficient credits', availableBalance: reserve.availableBalance });
+    }
+
+    const startedAt = Date.now();
+    let reservationId = reserve.reservationId;
+    try {
+      const providerInput = (req.body && (req.body.providerInput || req.body.provider)) || undefined;
+      const result = await runAgent(String(req.params.id), input, { userId, providerInput });
+      const duration = Date.now() - startedAt;
+
+      // Commit reserved credits on success
+      try {
+        if (reservationId) {
+          await commitReservedUsage({ reservationId, userId, requestId, reason: 'agent_run', metadata: { agentId: String(req.params.id) } });
+        }
+      } catch (e) {
+        console.warn('[agentRoutes] commitReservedUsage failed:', (e as any)?.message || e);
+      }
+
+      // Record telemetry (best-effort)
+      try {
+        const providerName = providerInput || SIGNAL_AI1.model || 'unknown';
+        await recordAgentRun({
+          userId,
+          agentId: String(req.params.id),
+          provider: providerName,
+          model: providerName,
+          promptHash: null,
+          durationMs: duration,
+          success: true,
+          reservationId,
+          rawOutput: typeof result.raw === 'string' ? (result.raw.length > 10000 ? result.raw.slice(0, 10000) : result.raw) : null,
+        });
+      } catch (e) {
+        // no-op
+      }
+
+      return res.json({ ok: true, result });
+    } catch (err: any) {
+      // On failure, release the reservation
+      try {
+        if (reservationId) await releaseReservation(reservationId);
+      } catch (e) {
+        console.warn('[agentRoutes] releaseReservation failed:', (e as any)?.message || e);
+      }
+
+      // If this is a validation failure from the runner, return 422 with details
+      if (err && String(err.message) === 'AgentValidationFailed') {
+        return res.status(422).json({ error: 'Agent output did not conform to the SKILL contract', details: (err as any).validationErrors || null });
+      }
+
+      console.error('[agentRoutes] run agent error:', err?.message || err);
+      return res.status(500).json({ error: String(err?.message || 'Agent run failed') });
+    }
   } catch (err: any) {
     console.error('[agentRoutes] run agent error:', err?.message || err);
     return res.status(500).json({ error: String(err?.message || 'Agent run failed') });

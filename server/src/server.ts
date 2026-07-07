@@ -71,6 +71,7 @@ import { createLicenseAPI } from "./licensing/verification-api.js";
 import competitorRoutes from "./routes/competitors.js";
 import citationRoutes from "./routes/citations.js";
 import heatmapRoutes from "./routes/heatmapRoutes.js";
+import telemetryRoutes from "./routes/telemetryRoutes.js";
 import llmTrackerRoutes from "./routes/llmTrackerRoutes.js";
 import mentionRoutes from "./routes/mentions.js";
 import entityRoutes from "./routes/entity.js";
@@ -3965,6 +3966,7 @@ app.get(
   },
 );
 app.use("/api/heatmap", heatmapRoutes);
+app.use("/api/telemetry", telemetryRoutes);
 app.use("/api/llm-tracker", llmTrackerRoutes);
 app.use("/api/mentions", mentionRoutes);
 app.use("/api/entity", entityRoutes);

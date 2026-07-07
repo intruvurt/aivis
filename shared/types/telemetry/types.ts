@@ -86,6 +86,24 @@ export interface TelemetryEvent {
     score?: number;
 }
 
+export interface AttemptAttributionEvent {
+    telemetry_id: string;
+    scan_id?: string;
+    probe_type: 'presence' | 'persistence' | 'combined';
+    model?: string;
+    provider?: string;
+    attempt: boolean;
+    attempt_window_start?: string; // ISO timestamp rounded to window
+    citation_domain?: string | null;
+    citation_url?: string | null;
+    attribution_type?: 'explicit' | 'paraphrase' | 'none';
+    attribution_confidence?: number | null; // 0-1
+    answer_confidence?: number | null; // 0-1
+    evaluator_flags?: Record<string, unknown>;
+    raw_response?: string | null;
+    created_at?: string;
+}
+
 export interface EntityNode {
     id: string;
     name: string;

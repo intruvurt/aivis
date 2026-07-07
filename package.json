@@ -22,5 +22,8 @@
     "start": "node --import ./server/dist/server/src/instrument.js server/dist/server/src/server.js",
     "lint": "npm run lint -w client && npm run lint -w server",
     "typecheck": "npm run typecheck -w client && npm run typecheck -w server"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.0"
   }
 }

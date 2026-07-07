@@ -6,56 +6,45 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-# Copy server and client folders (including package.json + package-lock.json)
-COPY server/ server/
-COPY client/ client/
+# Copy dependency definitions first
+COPY server/package*.json server/
+COPY client/package*.json client/
 COPY shared/types shared/types
 
-# Install dependencies robustly. Prefer `npm ci` when a lockfile exists
-# but fall back to `npm install` so builds don't fail if lockfiles are
-# absent in the build context (workspace variations like pnpm can omit them).
+# Install dependencies (npm only)
 RUN set -eux; \
-        # Ensure corepack is available to support pnpm/yarn when lockfiles are present
-        if ! command -v corepack >/dev/null 2>&1; then \
-            echo "corepack not found — installing globally"; \
-            npm install -g corepack; \
-        fi; \
-        # Install server dev dependencies (needed for build) — prefer npm
-        if [ -f /app/server/package-lock.json ]; then \
-            cd /app/server && CYPRESS_INSTALL_BINARY=0 npm ci || (echo "npm ci failed, falling back to npm install" && CYPRESS_INSTALL_BINARY=0 npm install); \
-        elif [ -f /app/server/pnpm-lock.yaml ]; then \
-            corepack enable && corepack prepare pnpm@latest --activate; \
-            cd /app/server && pnpm install; \
-        elif [ -f /app/server/yarn.lock ]; then \
-            corepack enable && corepack prepare yarn@stable --activate; \
-            cd /app/server && yarn install; \
-        else \
-            cd /app/server && npm install; \
-        fi; \
-        # Install client dependencies (dev deps required for Vite build)
-        if [ -f /app/client/package-lock.json ]; then \
-            cd /app/client && CYPRESS_INSTALL_BINARY=0 npm ci || (echo "npm ci failed, falling back to npm install" && CYPRESS_INSTALL_BINARY=0 npm install); \
-        elif [ -f /app/client/pnpm-lock.yaml ]; then \
-            corepack enable && corepack prepare pnpm@latest --activate; \
-            cd /app/client && CYPRESS_INSTALL_BINARY=0 pnpm install; \
-        elif [ -f /app/client/yarn.lock ]; then \
-            corepack enable && corepack prepare yarn@stable --activate; \
-            cd /app/client && CYPRESS_INSTALL_BINARY=0 yarn install; \
-        else \
-            cd /app/client && CYPRESS_INSTALL_BINARY=0 npm install; \
-        fi
+    # Server - dev dependencies needed for build
+    cd /app/server && \
+    if [ -f package-lock.json ]; then \
+        CYPRESS_INSTALL_BINARY=0 npm ci || (echo "npm ci failed, falling back to npm install" && CYPRESS_INSTALL_BINARY=0 npm install); \
+    else \
+        echo "No package-lock.json found, running npm install" && \
+        CYPRESS_INSTALL_BINARY=0 npm install; \
+    fi; \
+    # Client - dev dependencies needed for Vite build
+    cd /app/client && \
+    if [ -f package-lock.json ]; then \
+        CYPRESS_INSTALL_BINARY=0 npm ci || (echo "npm ci failed, falling back to npm install" && CYPRESS_INSTALL_BINARY=0 npm install); \
+    else \
+        echo "No package-lock.json found, running npm install" && \
+        CYPRESS_INSTALL_BINARY=0 npm install; \
+    fi
 
+# Copy the rest of the source code
 COPY . .
 
 ENV NODE_ENV=production
 ENV VITE_BUILD=true
-# Increase Node heap for Vite chunk-rendering phase (1100+ modules needs > default 512 MB)
+# Increase heap size for large Vite builds
 ENV NODE_OPTIONS=--max-old-space-size=4096
 
 RUN npm --prefix client run build \
     && npm --prefix server run build:server \
-    && rm -f server/dist/server/src/routes/webhookStagingRoutes.js server/dist/server/src/routes/webhookStagingRoutes.d.ts server/dist/server/src/routes/webhookStagingRoutes.js.map
+    && rm -f server/dist/server/src/routes/webhookStagingRoutes.js \
+             server/dist/server/src/routes/webhookStagingRoutes.d.ts \
+             server/dist/server/src/routes/webhookStagingRoutes.js.map
 
+# ====================== Runtime Stage ======================
 FROM node:22.22.3-bookworm-slim AS runtime
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -77,39 +66,24 @@ ENV HTTP_PORT=3000
 ENV PORT=3000
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
-# Copy the built artifacts and the server sources (lockfiles included when present)
+# Copy built artifacts
 COPY --from=builder /app/server /app/server
 COPY --from=builder /app/client/dist /app/client/dist
 
-# Install production dependencies. Support pnpm, yarn, or npm depending on
-# which lockfile is present in the server package. Use Corepack to enable
-# pnpm/yarn when needed so the runtime image remains flexible.
+# Production dependencies (npm only)
 RUN set -eux; \
-        # Ensure corepack is available; install globally if it's missing. This
-        # avoids hard failures on builder images that don't include the bundled
-        # `corepack` binary.
-        if ! command -v corepack >/dev/null 2>&1; then \
-            echo "corepack not found — installing globally"; \
-            npm install -g corepack; \
-        fi; \
-        if [ -f /app/server/package-lock.json ]; then \
-            cd /app/server && npm ci --omit=dev || (echo "npm ci failed, falling back to npm install" && npm install --omit=dev); \
-        elif [ -f /app/server/pnpm-lock.yaml ]; then \
-            corepack enable && corepack prepare pnpm@latest --activate; \
-            cd /app/server && pnpm install --prod --frozen-lockfile || pnpm install --prod; \
-        elif [ -f /app/server/yarn.lock ]; then \
-            corepack enable && corepack prepare yarn@stable --activate; \
-            cd /app/server && yarn install --production --frozen-lockfile || yarn install --production; \
-        else \
-            cd /app/server && npm install --omit=dev; \
-        fi
+    cd /app/server && \
+    if [ -f package-lock.json ]; then \
+        npm ci --omit=dev || (echo "npm ci failed, falling back to npm install" && npm install --omit=dev); \
+    else \
+        echo "No package-lock.json found, running npm install --omit=dev" && \
+        npm install --omit=dev; \
+    fi
 
 RUN npx --prefix server playwright install --with-deps chromium
 
 RUN chown -R aivis:aivis /app/server/dist /app/client/dist 2>/dev/null || true
-RUN if [ -d "/ms-playwright" ]; then \
-      chown -R aivis:aivis /ms-playwright; \
-    fi
+RUN if [ -d "/ms-playwright" ]; then chown -R aivis:aivis /ms-playwright; fi
 
 EXPOSE 3000
 

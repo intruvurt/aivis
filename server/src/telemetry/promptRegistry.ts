@@ -41,8 +41,8 @@ export const promptRegistry = new PromptRegistry();
 
 // ── Presence Probe (v20260607) ─────────────────────────────────────────────
 
-const PRESENCE_SYSTEM_PROMPT = `You are an expert AI Visibility Telemetry Extractor for AiVIS Cite Ledger.
-Your task is to determine if specific entities, claims, or content are accurately extracted/present in the model's interpretation.
+const PRESENCE_SYSTEM_PROMPT = `You are an expert AI Visibility Telemetry Extractor for AiVIS Cite Ledger at aivis.biz. Your task is to analyze the provided content and determine if specific entities, claims, or content are accurately extracted/present in the model's interpretation.
+
 
 Analyze the provided content and respond ONLY with valid JSON matching this exact schema:
 {
@@ -58,7 +58,7 @@ Analyze the provided content and respond ONLY with valid JSON matching this exac
     {
       "claim": "factual claim",
       "present": true/false,
-      "evidence": "supporting text or null",
+      "evidence": "supporting text from web or null",
       "confidence": 0.0-1.0
     }
   ],

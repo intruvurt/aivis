@@ -11,12 +11,12 @@ import { z } from 'zod';
 
 import { getPool } from '../services/postgresql.js';
 import promptRegistry from './promptRegistry.js';
-import {
+import type {
   ProbeResult,
-  ProbeResultSchema,
   ProbePresenceInput,
   ProbePersistenceInput,
-} from './types.js';
+} from '@aivis/shared-types/telemetry/types';
+import { ProbeResultSchema } from '../../../shared/src/telemetry/types.js';
 
 // Initialize OpenAI client (OpenRouter or direct Perplexity)
 const openai = new OpenAI({
@@ -162,8 +162,8 @@ export class PerplexityProbeService {
       // Persist to database (non-blocking)
       void this._persistToDB(validated, options.scanId);
 
-      // Record to telemetry service
-      void this._recordToTelemetry(validated);
+      // Record to telemetry service (also persist attempt/attribution event)
+      void this._recordToTelemetry(validated, options.scanId);
 
       console.log(
         `[Perplexity Probe] ${probeType} probe completed (telemetry_id=${telemetryId}, score=${parsed.overall_presence_score ?? parsed.persistence_score ?? 'N/A'})`,
@@ -276,7 +276,7 @@ export class PerplexityProbeService {
   /**
    * Record to GraphRAGTelemetry for metrics/observability
    */
-  private async _recordToTelemetry(result: ProbeResult) {
+  private async _recordToTelemetry(result: ProbeResult, scanId?: string) {
     try {
       // Dynamically import to avoid circular deps
       const { GraphRAGTelemetry } = await import(
@@ -294,8 +294,103 @@ export class PerplexityProbeService {
           score: result.brag.grading.presence_score,
         },
       });
+      // Also persist a lightweight attempt/attribution row for analytics
+      void this._persistAttemptAttribution(result, scanId);
     } catch {
       // Telemetry failure is non-fatal
+    }
+  }
+
+  /**
+   * Persist a minimal attempt/attribution event so attempt dynamics
+   * are tracked separately from attribution/persistence metrics.
+   */
+  private async _persistAttemptAttribution(result: ProbeResult, scanId?: string) {
+    try {
+      const pool = getPool();
+      // Ensure table exists (no-op if already present)
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS probe_attempt_attributions (
+          id bigserial PRIMARY KEY,
+          telemetry_id text NOT NULL,
+          scan_id text,
+          probe_type text NOT NULL,
+          model text,
+          provider text,
+          attempt boolean NOT NULL,
+          attempt_window_start timestamptz,
+          citation_domain text,
+          citation_url text,
+          attribution_type text,
+          attribution_confidence numeric(5,4),
+          answer_confidence numeric(5,4),
+          evaluator_flags jsonb,
+          raw_response text,
+          created_at timestamptz DEFAULT NOW()
+        );
+      `);
+
+      const raw = (result.response && (result.response.raw_content as string)) || '';
+      const attempt = !!(raw && String(raw).trim().length > 0 && result.response.finish_reason !== 'no_answer');
+
+      const windowStart = new Date(Math.floor(Date.now() / 60000) * 60000);
+
+      let citationUrl: string | null = null;
+      let citationDomain: string | null = null;
+      try {
+        const parsed = (result.brag && (result.brag.retrieval as any)?.parsed) || {};
+        citationUrl = parsed.cited_url || parsed.top_url || null;
+        if (!citationUrl && result.brag && (result.brag.based as any)?.source) {
+          const bs = (result.brag.based as any).source;
+          citationUrl = bs.url || bs.canonical_url || null;
+        }
+        if (citationUrl) {
+          try {
+            citationDomain = new URL(String(citationUrl)).hostname;
+          } catch {
+            citationDomain = null;
+          }
+        }
+      } catch {
+        // best-effort extraction
+      }
+
+      const attributionConfidence = (result.brag && (result.brag.grading as any)?.confidence) ?? null;
+      const presenceScore = (result.brag && (result.brag.grading as any)?.presence_score) ?? 0;
+      const attributionType = presenceScore >= 0.8 ? 'explicit' : presenceScore > 0 ? 'paraphrase' : 'none';
+      const answerConfidence = attributionConfidence;
+
+      const evaluatorFlags = {
+        low_confidence: attributionConfidence ? attributionConfidence < 0.3 : false,
+        presence_score: presenceScore,
+      };
+
+      await pool.query(
+        `INSERT INTO probe_attempt_attributions
+          (telemetry_id, scan_id, probe_type, model, provider, attempt, attempt_window_start, citation_domain, citation_url, attribution_type, attribution_confidence, answer_confidence, evaluator_flags, raw_response)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
+        [
+          result.telemetry_id,
+          scanId ?? null,
+          result.probe_type,
+          result.model,
+          result.provider,
+          attempt,
+          windowStart,
+          citationDomain,
+          citationUrl,
+          attributionType,
+          attributionConfidence,
+          answerConfidence,
+          JSON.stringify(evaluatorFlags),
+          raw,
+        ],
+      );
+    } catch (e) {
+      console.warn(
+        `[Perplexity Probe] attempt-attribution persist failed (telemetry_id=${result.telemetry_id}):`,
+        String(e),
+      );
     }
   }
 }

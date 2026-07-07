@@ -18,7 +18,7 @@ export type PageJobStatus =
   | "skipped"
   | "rate_limited";
 
-export type CanonicalTier = "observer" | "starter" | "alignment" | "signal" | "scorefix" | "agency";
+export type { CanonicalTier } from '@aivis/shared-types';
 
 export const CRAWL_TIER_LIMITS: Record<CanonicalTier, number> = {
   observer: 0,

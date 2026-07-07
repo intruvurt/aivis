@@ -31,7 +31,7 @@
 
 ---
 
-3. ✅ Phase 2a: Homepage Content Design (COMPLETE)
+1. ✅ Phase 2a: Homepage Content Design (COMPLETE)
 
 **Output:** Comprehensive before/after guide for 10 major sections
 
@@ -43,10 +43,10 @@
 
 - Plus 10 subsections (one per dimension)
 
-4. ✅ **How It Works** — "How does AiVIS run an audit?" (statement + 7-stage pipeline)
-5. ✅ **BRAG Section** — "What is BRAG, and why trust it?" (38 words)
-6. ✅ **Pricing Section** — 5 tier positioning (vision → remediation)
-7. ✅ **FAQ Section** — 6 Q&A pairs with bold claims (26-32 words each)
+1. ✅ **How It Works** — "How does AiVIS run an audit?" (statement + 7-stage pipeline)
+2. ✅ **BRAG Section** — "What is BRAG, and why trust it?" (38 words)
+3. ✅ **Pricing Section** — 5 tier positioning (vision → remediation)
+4. ✅ **FAQ Section** — 6 Q&A pairs with bold claims (26-32 words each)
 
 **Evidence Registry Blocks Created:** 4 sample entries (schema-ready)
 
@@ -194,7 +194,7 @@
 
 ## Evidence Registry Roadmap
 
-### Phase 1 Blocks (3 ingested):
+### Phase 1 Blocks (3 ingested)
 
 ```
 ✅ aivis_policy_001 → ai.txt hero claim
@@ -202,7 +202,7 @@
 ✅ llms_brag_001 → llms.txt BRAG definition
 ```
 
-### Phase 2 Blocks (4 ready):
+### Phase 2 Blocks (4 ready)
 
 ```
 ✅ homepage_hero_001 → "What is CITE LEDGER Score?"
@@ -211,7 +211,7 @@
 ✅ homepage_brag_001 → "What is BRAG?"
 ```
 
-### Phase 3 Blocks (projected 8+):
+### Phase 3 Blocks (projected 8+)
 
 ```
 ⏳ methodology_score_001 → "What is a CITE LEDGER Score?"
@@ -225,7 +225,7 @@
 
 ## Testing Plan (Phase 2 Implementation)
 
-### Baseline Measurement (Before Rewrite):
+### Baseline Measurement (Before Rewrite)
 
 ```bash
 Query: "What is the CITE LEDGER Score?"
@@ -234,7 +234,7 @@ Model agreement: [% of models citing same section]
 Retrieval entropy: [diversity of cited sections]
 ```
 
-### Post-Rewrite Measurement (After Phase 2):
+### Post-Rewrite Measurement (After Phase 2)
 
 ```bash
 Expected improvement:
@@ -252,7 +252,7 @@ Success metrics:
 
 ## Drift & Maintenance Schedule
 
-### Established Refresh Cycles:
+### Established Refresh Cycles
 
 | Content            | Frequency | Next Review | Owner   |
 | ------------------ | --------- | ----------- | ------- |
@@ -261,7 +261,7 @@ Success metrics:
 | Homepage (Phase 2) | Quarterly | 2026-09-07  | Content |
 | Methodology        | Quarterly | 2026-09-07  | Product |
 
-### Version Tracking:
+### Version Tracking
 
 - ai.txt: v2.0 (2026-06-07) → v2.1 (2026-07-07) ...
 - llms.txt: v2.0 (2026-06-07) → v2.1 (2026-07-07) ...
@@ -283,21 +283,21 @@ Success metrics:
 
 ## Next Steps for Phase 2 → 3 Transition
 
-### Immediate (next 6 hours):
+### Immediate (next 6 hours)
 
 - [ ] Review Phase 2 rewrite guide with stakeholders
 - [ ] Implement rewritten content in Landing.tsx
 - [ ] Update schema.org JSON-LD with entity anchors
 - [ ] Deploy to staging/dev for testing
 
-### Testing (24 hours):
+### Testing (24 hours)
 
 - [ ] Run baseline queries: "What is CITE LEDGER Score?" across 4 models
 - [ ] Measure citation accuracy before/after
 - [ ] Verify H2 questions in model context windows
 - [ ] Confirm bold claim retrieval
 
-### Handoff to Phase 3 (once Phase 2 metrics collected):
+### Handoff to Phase 3 (once Phase 2 metrics collected)
 
 - [ ] Create Phase 3 methodology rewrite guide
 - [ ] Map Laws 1-8 to retrieval-native blocks

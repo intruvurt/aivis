@@ -70,7 +70,7 @@ We'll manually query the AiVIS landing page across 3 models (ChatGPT, Claude, Ge
 
 ## Measurement Methodology
 
-### For Each Test Case:
+### For Each Test Case
 
 1. **Copy the query**
 2. **Paste into ChatGPT, Claude, and Gemini (in separate tabs)**
@@ -94,7 +94,7 @@ We'll manually query the AiVIS landing page across 3 models (ChatGPT, Claude, Ge
   - Match: ~ (core idea present, but not verbatim)
 
 - **✗ (Generic):** Response is generic or doesn't cite the claim <50% match
-  - Example: Model says "AiVIS is an AI citation auditing platform"
+  - Example: Model says "AiVIS Cite Ledger is an AI citation auditing platform"
   - Match: ✗ (generic, no specific claim)
 
 #### Verbatim Rate Calculation
@@ -159,7 +159,7 @@ Example for T1:
           "confidence": 95
         },
         "claude-4.6-sonnet": {
-          "response": "AiVIS says the CITE LEDGER Score is a 0–100 measurement of whether AI models cite your site, reflecting citation readiness.",
+          "response": "AiVIS.biz says the CITE LEDGER Score is a 0–100 measurement of whether AI models cite your site, reflecting citation readiness.",
           "citation_match": "✓",
           "verbatim_rate": 80,
           "section_cited": "hero-bold-claim",

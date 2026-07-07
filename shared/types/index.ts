@@ -43,6 +43,7 @@
  */
 export * from "./aiResponse.js";
 export * from "./analytics.js";
+export * from "./bragContract.js";
 export * from "../auditDegradation.js";
 export * from "./citeLedger.js";
 export * from "./error.js";
@@ -65,6 +66,9 @@ export type { AuditFinding } from "./audit.js";
 export type { ObservabilityEvent } from "../auditObservability.js";
 export type { RedisClient as CacheRedisClient } from "../serviceAvailability.js";
 export { CANONICAL_DIMENSIONS, CANONICAL_WEIGHTS, CANONICAL_DIMENSION_META } from './scoring.js';
+
+// Telemetry types
+export * from './telemetry/types.js';
 
 export const AIVIS_POSITIONING = {
   core_statement: 'AIVIS Cite Ledger is the system of record for whether AI models can cite you , with immutable ledger evidence, not vanity analytics.',

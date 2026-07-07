@@ -7,7 +7,7 @@ import type {
     CitationStateBand,
 } from '@aivis/shared-types';
 import { AIVIS_MASTER_SYSTEM_PROFILE } from '../constants/masterSystemProfile.js';
-import type { AiVisDimensions } from '../types/score.js';
+import type { AiVisDimensions } from '@aivis/shared-types/scoring';
 
 type BuildStrategicBreakdownInput = {
     visibilityScore: number;

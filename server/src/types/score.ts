@@ -1,19 +1,17 @@
-export type AiVisDimensionKey =
-  | 'schema_structured_data'
-  | 'entity_heading_signals'
-  | 'authority_eeat'
-  | 'meta_tags_open_graph'
-  | 'content_depth'
-  | 'crawlability_bot_access'
-  | 'renderability_page_speed'
-  | 'citation_signal_quality'
-  | 'indexability_link_graph'
-  | 'security_trust_signals';
+// Use canonical scoring dimensions from the shared types package to avoid
+// duplication and drift between `shared` and `server`.
+import {
+  CANONICAL_DIMENSIONS,
+  CANONICAL_WEIGHTS,
+  CANONICAL_DIMENSION_META,
+  TOTAL_WEIGHT_SUM,
+  type CanonicalDimension,
+} from '@aivis/shared-types/scoring';
 
+export type AiVisDimensionKey = CanonicalDimension;
 export type AiVisDimensions = Record<AiVisDimensionKey, number>;
 
-// ─── Phase 3: Score snapshot extensions for longitudinal decay ────────────────
-
+// Phase 3: Score snapshot extensions for longitudinal decay
 /** Freshness scores per evidence dimension — stored in audit_score_snapshots.freshness_scores */
 export type FreshnessScores = Partial<Record<AiVisDimensionKey, number>>;
 
@@ -32,3 +30,6 @@ export interface AuditScoreSnapshotExtended {
   prior_decay_rate: number | null;
   created_at: string;
 }
+
+// Re-export canonical constants for server use
+export { CANONICAL_DIMENSIONS, CANONICAL_WEIGHTS, CANONICAL_DIMENSION_META, TOTAL_WEIGHT_SUM };

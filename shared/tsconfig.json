@@ -4,16 +4,17 @@
     "declaration": true,
     "declarationMap": true,
 
-    "rootDir": ".",
+    "rootDir": "src",
     "outDir": "./dist",
 
     "strict": true,
     "module": "ESNext",
-    "moduleResolution": "bundler",
+    "moduleResolution": "Node",
     "target": "ES2022",
 
+    "emitDeclarationOnly": true,
     "skipLibCheck": true
   },
-  "include": ["**/*.ts"],
-  "exclude": ["dist", "**/*.js", "**/*.d.ts", "**/*.map"]
+  "include": ["src/**/*"],
+  "exclude": ["dist", "node_modules"]
 }

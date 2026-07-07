@@ -25,7 +25,7 @@ import type { TriageDecision, TriageEmail } from './classifier.js';
 const OPS_SLACK_WEBHOOK_URL = process.env.OPS_SLACK_WEBHOOK_URL || '';
 const SUPPORT_INTAKE_USER_ID = process.env.SUPPORT_INTAKE_USER_ID || '';
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
-const FROM_EMAIL = process.env.FROM_EMAIL || 'AiVIS Cite Ledger <noreply@mailer.aivis.biz>';
+const FROM_EMAIL = process.env.FROM_EMAIL || 'AiVIS Cite Ledger <hello@aivis.biz>';
 
 export interface TriageEffectResult {
   slackSent: boolean;

@@ -213,13 +213,13 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
 
 ### Short-term (2-3 Weeks)
 
-3. _Agency Audit Dashboard_*
+1. _Agency Audit Dashboard__
    - avs-v3 ten-family breakdown per audit
    - Evidence trace per finding
    - Exportable as JSON / PDF report
    - Shareable public view
 
-4. **Thought Leadership**
+2. **Thought Leadership**
    - Methodology page explains audit framework
    - Guide page with examples
    - Dataset page with public audits
@@ -227,13 +227,13 @@ AiVIS Cite Ledger has completed a comprehensive enterprise transformation across
 
 ### Medium-term (1-2 Months)
 
-5. **API Expansion**
+1. **API Expansion**
    - Agency customers can call `/api/audits/{id}`
    - OAuth 2.0 token authentication
    - WebMCP extensions for AI agents
    - Playground for testing
 
-6. **Competitive Moat**
+2. **Competitive Moat**
    - Collision detection prevents false positives
    - Evidence model enables reproducible proof
    - Model-specific scoring (ChatGPT vs. Claude scoring profiles)

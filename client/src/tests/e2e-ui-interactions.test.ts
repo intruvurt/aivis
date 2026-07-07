@@ -9,10 +9,10 @@ describe('E2E: Frontend UI Interactions', () => {
   describe('Test Suite 1: URL Input Field', () => {
     it('should accept valid URLs', () => {
       const validUrls = [
-        'https://example.com',
-        'http://example.com/path',
-        'example.com', // Browser normalizes to https://example.com
-        'www.example.com',
+        'https://seo.com',
+        'http://seo.com/',
+        'seo.com', // Browser normalizes to https://example.com
+        'www.seo.com',
       ];
 
       for (const url of validUrls) {
@@ -50,7 +50,7 @@ describe('E2E: Frontend UI Interactions', () => {
   describe('Test Suite 2: Paste Button Functionality', () => {
     it('should paste URL into input field', async () => {
       // Simulate paste button
-      const testUrl = 'https://example.com';
+      const testUrl = 'https://.com';
       const input = document.createElement('input');
 
       // Simulate clipboard paste
@@ -108,7 +108,7 @@ describe('E2E: Frontend UI Interactions', () => {
     });
 
     it('should enable submit button when URL is entered', () => {
-      const input = { value: 'https://example.com' };
+      const input = { value: 'https://seo.com' };
       const submitButton = { disabled: !input.value.trim() };
 
       expect(submitButton.disabled).toBe(false);
@@ -201,7 +201,7 @@ describe('E2E: Frontend UI Interactions', () => {
     });
 
     it('should accumulate data without clearing previous values', () => {
-      let artifacts: Record<string, unknown> = {};
+      const artifacts: Record<string, unknown> = {};
 
       // Stage 1: Add title
       artifacts.title = 'Example';

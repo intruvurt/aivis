@@ -17,7 +17,7 @@ This document provides rewritten content blocks for the Landing page using inver
 
 ## 1. HERO SECTION (First impression — critical for citation survival)
 
-### BEFORE (Current):
+### BEFORE (Current)
 
 ```
 (No explicit question, implicit positioning)
@@ -27,7 +27,7 @@ The result is a 0-100 visibility score reflecting citation readiness across
 ChatGPT, Claude, Perplexity, and Google AI.
 ```
 
-### AFTER (Inverted Pyramid):
+### AFTER (Inverted Pyramid)
 
 ```
 ## What is the CITE LEDGER Score?
@@ -58,7 +58,7 @@ or content section) that you can open and verify immediately. No black boxes.
 
 ## 2. PROBLEM SECTION (Why this matters)
 
-### BEFORE (Current):
+### BEFORE (Current)
 
 ```
 Problem framing (implicit, conversational):
@@ -67,7 +67,7 @@ Problem framing (implicit, conversational):
 Traditional SEO tools measure keyword ranking. AiVIS measures citation readiness."
 ```
 
-### AFTER (Inverted Pyramid):
+### AFTER (Inverted Pyramid)
 
 ```
 ## How is AI citation readiness different from traditional search ranking?
@@ -139,7 +139,7 @@ The most commonly broken signal, and the one with the highest citation impact.
 Missing or malformed schema is reason number one AI skips your page."
 ```
 
-### AFTER (Inverted Pyramid):
+### AFTER (Inverted Pyramid)
 
 ```
 ## What are the 10 scoring families of citation readiness (avs-v3)?
@@ -231,7 +231,7 @@ These are background checks that happen silently. A site with poor security scor
 
 ## 4. HOW IT WORKS SECTION
 
-### BEFORE (Current):
+### BEFORE (Current)
 
 ```
 7 step process (implicit, visual-first):
@@ -244,7 +244,7 @@ These are background checks that happen silently. A site with poor security scor
 7. Evidence-backed insight generation
 ```
 
-### AFTER (Inverted Pyramid):
+### AFTER (Inverted Pyramid)
 
 ```
 ## How does AiVIS run an audit?
@@ -291,7 +291,7 @@ Result: A 0–100 CITE LEDGER Score + 50+ BRAG evidence-backed findings + priori
 
 ## 5. BRAG SECTION (Trustworthiness anchor)
 
-### BEFORE (Current):
+### BEFORE (Current)
 
 ```
 Implicit definition via 4-card layout:
@@ -302,7 +302,7 @@ A = Auditable: "Every finding links to a traceable evidence ID, a specific headi
 G = Grading: "Findings are graded A–D by citation impact. If a dimension grades C or lower..."
 ```
 
-### AFTER (Inverted Pyramid):
+### AFTER (Inverted Pyramid)
 
 ```
 ## What is BRAG, and why can you trust every finding?
@@ -370,7 +370,7 @@ Action: Maintain (no fix required)
 
 ## 6. PRICING SECTION
 
-### BEFORE (Current):
+### BEFORE (Current)
 
 ```
 5 tiers listed with features (implicit differentiation):
@@ -381,7 +381,7 @@ Action: Maintain (no fix required)
 - Score Fix ($X one-time)
 ```
 
-### AFTER (Inverted Pyramid):
+### AFTER (Inverted Pyramid)
 
 ```
 ## What tier should I choose?
@@ -471,7 +471,7 @@ Features:
 
 ## 7. FAQ SECTION
 
-### BEFORE (Current):
+### BEFORE (Current)
 
 ```
 6 Q&A pairs (questions are good, answers lack bold claims):
@@ -483,10 +483,10 @@ Q: "How is this different from Semrush, Ahrefs, or Clearscope?"
 A: "Traditional SEO tools optimize for keyword ranking in traditional search results..."
 ```
 
-### AFTER (Inverted Pyramid):
+### AFTER (Inverted Pyramid)
 
 ```
-## FAQ — Citation Readiness & AiVIS
+## FAQ — Citation Readiness & AiVIS.biz
 
 ### What exactly is AiVIS Cite Ledger?
 
@@ -551,21 +551,21 @@ The Competitor Monitoring tool shows you who's being cited instead of you and wh
 
 ## Implementation Notes
 
-### For React/TypeScript (Landing.tsx):
+### For React/TypeScript (Landing.tsx)
 
 1. Replace the `DIMS` data array descriptions with the rewritten "AFTER" versions
 2. Add H2 headers above each section (Hero, Problem, Dimensions, How It Works, BRAG, Pricing, FAQ)
 3. Bold the first sentence of each section/subsection using `<strong>` or markdown
 4. Ensure schema markup includes wikidata sameAs links in the JSON-LD
 
-### For Content Audit:
+### For Content Audit
 
 - ✅ All rewritten sections include 20–40 word bold claims
 - ✅ All sections preceded by H2 questions
 - ✅ All sections have supporting paragraphs (context, examples, evidence)
 - ✅ Ready for Evidence Registry ingestion
 
-### For Testing:
+### For Testing
 
 - Query the homepage for "What is the CITE LEDGER Score?"
 - Verify models cite the bold claim with precision

@@ -1,0 +1,31 @@
+import { type CanonicalTier, type LegacyTier } from '@aivis/shared-types';
+export type Plan = CanonicalTier;
+export type AccessLevel = boolean | "limited";
+export type EntitlementKey = "fullEvidence" | "competitorTracking" | "citationTracking" | "history" | "alerts" | "fixVerification" | "apiAccess" | "whiteLabel" | "scheduledRescans" | "teamWorkspace" | "tripleCheck" | "autoFixPR" | "continuousLedgerRepair" | "ledgerWatchMode" | "evidenceDeltaTracking";
+export type PlanEntitlements = {
+    auditsTotal?: number;
+    auditsMonthly?: number;
+    pagesPerAudit?: number;
+    remediation?: boolean;
+    verification?: boolean;
+    fullEvidence: AccessLevel;
+    competitorTracking: AccessLevel;
+    citationTracking: AccessLevel;
+    history: AccessLevel;
+    alerts: AccessLevel;
+    fixVerification: AccessLevel;
+    apiAccess: AccessLevel;
+    whiteLabel: AccessLevel;
+    scheduledRescans: AccessLevel;
+    teamWorkspace: AccessLevel;
+    tripleCheck: AccessLevel;
+    autoFixPR: AccessLevel;
+    continuousLedgerRepair: AccessLevel;
+    ledgerWatchMode: AccessLevel;
+    evidenceDeltaTracking: AccessLevel;
+};
+export declare function getEntitlements(): Readonly<Record<Plan, PlanEntitlements>>;
+export declare const ENTITLEMENTS: Readonly<Record<Plan, PlanEntitlements>>;
+export declare function normalizePlan(plan: CanonicalTier | LegacyTier): Plan;
+export declare function canAccess(feature: EntitlementKey, plan: CanonicalTier | LegacyTier): AccessLevel;
+//# sourceMappingURL=entitlements.d.ts.map

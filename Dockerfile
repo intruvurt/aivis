@@ -6,36 +6,37 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-# Copy dependency definitions first
+# Copy only package files first for better caching
 COPY server/package*.json server/
 COPY client/package*.json client/
 COPY shared/types shared/types
 
 # Install dependencies (npm only)
 RUN set -eux; \
-    # Server - dev dependencies needed for build
+    echo "=== Installing Server Dependencies ==="; \
     cd /app/server && \
     if [ -f package-lock.json ]; then \
-        CYPRESS_INSTALL_BINARY=0 npm ci || (echo "npm ci failed, falling back to npm install" && CYPRESS_INSTALL_BINARY=0 npm install); \
+        echo "package-lock.json found → running npm ci"; \
+        CYPRESS_INSTALL_BINARY=0 npm ci || (echo "npm ci failed, falling back..." && CYPRESS_INSTALL_BINARY=0 npm install); \
     else \
-        echo "No package-lock.json found, running npm install" && \
+        echo "No package-lock.json → running npm install"; \
         CYPRESS_INSTALL_BINARY=0 npm install; \
     fi; \
-    # Client - dev dependencies needed for Vite build
+    echo "=== Installing Client Dependencies ==="; \
     cd /app/client && \
     if [ -f package-lock.json ]; then \
-        CYPRESS_INSTALL_BINARY=0 npm ci || (echo "npm ci failed, falling back to npm install" && CYPRESS_INSTALL_BINARY=0 npm install); \
+        echo "package-lock.json found → running npm ci"; \
+        CYPRESS_INSTALL_BINARY=0 npm ci || (echo "npm ci failed, falling back..." && CYPRESS_INSTALL_BINARY=0 npm install); \
     else \
-        echo "No package-lock.json found, running npm install" && \
+        echo "No package-lock.json → running npm install"; \
         CYPRESS_INSTALL_BINARY=0 npm install; \
     fi
 
-# Copy the rest of the source code
+# Copy source
 COPY . .
 
 ENV NODE_ENV=production
 ENV VITE_BUILD=true
-# Increase heap size for large Vite builds
 ENV NODE_OPTIONS=--max-old-space-size=4096
 
 RUN npm --prefix client run build \
@@ -44,7 +45,7 @@ RUN npm --prefix client run build \
              server/dist/server/src/routes/webhookStagingRoutes.d.ts \
              server/dist/server/src/routes/webhookStagingRoutes.js.map
 
-# ====================== Runtime Stage ======================
+# ====================== Runtime ======================
 FROM node:22.22.3-bookworm-slim AS runtime
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -61,23 +62,22 @@ WORKDIR /app
 
 RUN groupadd --system aivis && useradd --system --gid aivis --create-home aivis
 
-ENV NODE_ENV=production
-ENV HTTP_PORT=3000
-ENV PORT=3000
-ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+ENV NODE_ENV=production \
+    HTTP_PORT=3000 \
+    PORT=3000 \
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
-# Copy built artifacts
 COPY --from=builder /app/server /app/server
 COPY --from=builder /app/client/dist /app/client/dist
 
-# Production dependencies (npm only)
+# Production deps
 RUN set -eux; \
+    echo "=== Installing Production Server Dependencies ==="; \
     cd /app/server && \
     if [ -f package-lock.json ]; then \
-        npm ci --omit=dev || (echo "npm ci failed, falling back to npm install" && npm install --omit=dev); \
+        npm ci --omit=dev || (echo "npm ci failed, falling back..." && npm install --omit=dev); \
     else \
-        echo "No package-lock.json found, running npm install --omit=dev" && \
-        npm install --omit=dev; \
+        echo "No lockfile → npm install --omit=dev" && npm install --omit=dev; \
     fi
 
 RUN npx --prefix server playwright install --with-deps chromium

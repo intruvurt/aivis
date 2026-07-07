@@ -1155,7 +1155,7 @@ The category is real, growing, and early enough that the platforms operating in 
       experience: 'Built the AiVIS audit methodology from direct observation of citation failure patterns across thousands of site audits.',
     },
 
-    ## What Is an AI Search Visibility Audit?
+    content: `## What Is an AI Search Visibility Audit?
 
     ## The Definition
 

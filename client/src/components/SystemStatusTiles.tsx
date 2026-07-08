@@ -1,5 +1,5 @@
 import React from 'react';
-import useSystemStatus from '../hooks/useSystemStatus';
+import useSystemStatus from '../hooks/useSystemStatus.js';
 import { CheckCircle, AlertCircle, Clock } from 'lucide-react';
 
 function Tile({

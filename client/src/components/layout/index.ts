@@ -1,5 +1,5 @@
-export { MainGrid } from "./MainGrid";
-export type { MainGridProps } from "./MainGrid";
+export { MainGrid } from "./MainGrid.js";
+export type { MainGridProps } from "./MainGrid.js";
 
 export {
     Panel,
@@ -9,5 +9,5 @@ export {
     InspectorDivider,
     DiffLine,
     CommitRow,
-} from "./Panel";
-export type { PanelVariant, PanelProps } from "./Panel";
+} from "./Panel.js";
+export type { PanelVariant, PanelProps } from "./Panel.js";

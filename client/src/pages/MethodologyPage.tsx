@@ -11,8 +11,8 @@ import {
   FileCode2,
   BarChart3,
 } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import PublicPageFrame from '../components/PublicPageFrame';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
 import { BRAG_ACRONYM, BRAG_EXPANSION, BRAG_TRAIL_LABEL } from '@aivis/shared-types';
 import {
   buildWebPageSchema,
@@ -21,17 +21,17 @@ import {
   buildTechArticleSchema,
   buildHowToSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
-import { API_URL } from '../config';
-import { apiFetch } from '../utils/api';
+} from '../lib/seoSchema.js';
+import { API_URL } from '../config.js';
+import { apiFetch } from '../utils/api.js';
 import { useTranslation } from 'react-i18next';
-import TopicClusterRail from '../components/TopicClusterRail';
+import TopicClusterRail from '../components/TopicClusterRail.js';
 import {
   CITE_LEDGER_COMPOSITE_FORMULA,
   CITE_LEDGER_DIMENSIONS,
   CITE_LEDGER_SCORING_MANIFEST,
   CITE_LEDGER_WEIGHT_SUMMARY,
-} from '../config/citeLedgerDimensions';
+} from '../config/citeLedgerDimensions.js';
 
 const BRAG_PROTOCOL_LABEL = `${BRAG_TRAIL_LABEL} protocol`;
 

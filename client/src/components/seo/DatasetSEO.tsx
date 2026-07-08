@@ -10,7 +10,7 @@
  */
 
 import { Helmet } from 'react-helmet-async';
-import { datasetSchema } from '../../seo/schemaRegistry';
+import { datasetSchema } from '../../seo/schemaRegistry.js';
 
 export interface DatasetSEOProps {
   children: React.ReactNode;

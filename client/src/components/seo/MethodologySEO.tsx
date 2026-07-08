@@ -10,7 +10,7 @@
  */
 
 import { Helmet } from 'react-helmet-async';
-import { methodologySchema } from '../../seo/schemaRegistry';
+import { methodologySchema } from '../../seo/schemaRegistry.js';
 
 export interface MethodologySEOProps {
   children: React.ReactNode;

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { API_URL } from '../config';
-import apiFetch from '../utils/api';
+import { API_URL } from '../config.js';
+import apiFetch from '../utils/api.js';
 import type { ConsistencyMatrixCell, CitationMentionTrend } from '@aivis/shared-types';
 
 interface Props {

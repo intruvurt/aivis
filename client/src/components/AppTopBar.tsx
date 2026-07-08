@@ -17,21 +17,21 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useAuthStore } from '../stores/authStore';
-import { useWorkspaceStore } from '../stores/workspaceStore';
-import { useAnalysisStore } from '../stores/analysisStore';
+import { useAuthStore } from '../stores/authStore.js';
+import { useWorkspaceStore } from '../stores/workspaceStore.js';
+import { useAnalysisStore } from '../stores/analysisStore.js';
 import { uiTierFromCanonical } from '@aivis/shared-types';
-import { getClientTierLimits } from '../lib/clientTierLimits';
-import useNotifications from '../hooks/useNotifications';
-import { getDisplayAvatarUrl, getDisplayName, getIdentityInitials } from '../utils/userIdentity';
+import { getClientTierLimits } from '../lib/clientTierLimits.js';
+import useNotifications from '../hooks/useNotifications.js';
+import { getDisplayAvatarUrl, getDisplayName, getIdentityInitials } from '../utils/userIdentity.js';
 import useGlobalSearch, {
   type SearchResult,
   type SearchResultKind,
-} from '../hooks/useGlobalSearch';
-import { apiFetch } from '../utils/api';
-import { useSettingsStore, useTheme } from '../stores/settingsStore';
-import { useResolvedTheme } from '../hooks/useResolvedTheme';
-import LanguageSwitcher from './LanguageSwitcher';
+} from '../hooks/useGlobalSearch.js';
+import { apiFetch } from '../utils/api.js';
+import { useSettingsStore, useTheme } from '../stores/settingsStore.js';
+import { useResolvedTheme } from '../hooks/useResolvedTheme.js';
+import LanguageSwitcher from './LanguageSwitcher.js';
 
 interface AppTopBarProps {
   onMenuClick?: () => void;

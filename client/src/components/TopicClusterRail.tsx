@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { emitGrowthBrainEvent } from '../services/growthBrainService';
+import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
 
 export type TopicClusterPromptFamilyId = 'definition' | 'comparison' | 'implementation' | 'proof';
 

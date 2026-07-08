@@ -13,17 +13,17 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useEffect, useState, useMemo } from 'react';
 import { getPrecomputedCache, getRelatedQueries, mapQueryToScanIntent } from '../lib/queryCache.js';
-import { useQueryPageMetadata } from '../hooks/usePageMetadata';
+import { useQueryPageMetadata } from '../hooks/usePageMetadata.js';
 import queriesData from '../generated/queries.json';
 import {
   generateCiteLedgerMeta,
   generateScoresFromAudit,
   extractCitationsFromAudit,
   extractEntitiesFromAudit,
-} from '../lib/citeLedgerMeta';
+} from '../lib/citeLedgerMeta.js';
 import type { PrecomputedCache } from '../lib/queryCache.js';
-import type { CiteLedgerMeta } from '../lib/citeLedgerMeta';
-import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste';
+import type { CiteLedgerMeta } from '../lib/citeLedgerMeta.js';
+import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste.js';
 
 interface QueryPageProps {
   onScanTrigger?: (slug: string, url: string) => void;

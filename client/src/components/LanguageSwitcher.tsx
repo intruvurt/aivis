@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Globe } from 'lucide-react';
-import { SUPPORTED_LANGUAGES, getTextDirection, normalizeLanguageCode } from '../i18n';
+import { SUPPORTED_LANGUAGES, getTextDirection, normalizeLanguageCode } from '../i18n.js';
 
 export default function LanguageSwitcher() {
   const { i18n, t } = useTranslation();

@@ -5,10 +5,10 @@
  * Each phase renders exactly one component. Nothing else.
  */
 
-import { useScan } from '../../context/ScanContext';
-import { DiscoveryView } from './DiscoveryView';
-import { ScanningView } from './ScanningView';
-import { ResultView } from './ResultView';
+import { useScan } from '../../context/ScanContext.js';
+import { DiscoveryView } from './DiscoveryView.js';
+import { ScanningView } from './ScanningView.js';
+import { ResultView } from './ResultView.js';
 
 export function ExecutionViewport() {
   const { state, reset } = useScan();

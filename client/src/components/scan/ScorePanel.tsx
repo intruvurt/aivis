@@ -7,7 +7,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import type { LayerScores } from '../../machines/scanMachine';
+import type { LayerScores } from '../../machines/scanMachine.js';
 
 interface Props {
   overall: number;

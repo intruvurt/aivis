@@ -18,8 +18,8 @@ import {
   YAxis,
 } from 'recharts';
 import { TrendingUp, TrendingDown, Minus, Activity, RefreshCw } from 'lucide-react';
-import { apiFetch } from '../utils/api';
-import { API_URL } from '../config';
+import { apiFetch } from '../utils/api.js';
+import { API_URL } from '../config.js';
 
 interface SeriesPoint {
   date: string;

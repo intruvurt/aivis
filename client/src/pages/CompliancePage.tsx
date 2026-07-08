@@ -1,13 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, FileText } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   buildBreadcrumbSchema,
   buildWebPageSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
-import PublicPageFrame from '../components/PublicPageFrame';
+} from '../lib/seoSchema.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
 
 export default function CompliancePage() {
   usePageMeta({

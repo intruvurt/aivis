@@ -1,4 +1,4 @@
-import type { BlogEntry } from './blogs.types';
+import type { BlogEntry } from './blogs.types.js';
 
 export const STATIC_BLOG_ENTRIES_PART3: BlogEntry[] = [
   // ─── RAG Internals ───────────────────────────────────────────────────────

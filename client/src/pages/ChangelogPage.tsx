@@ -1,12 +1,12 @@
-import { usePageMeta } from '../hooks/usePageMeta';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   buildBreadcrumbSchema,
   buildWebPageSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
-import changelog, { type ChangelogEntry } from '../data/changelog';
+} from '../lib/seoSchema.js';
+import changelog, { type ChangelogEntry } from '../data/changelog.js';
 import { Wrench, Sparkles, Bug, Zap, DollarSign, ShieldCheck, ScrollText } from 'lucide-react';
-import PublicPageFrame from '../components/PublicPageFrame';
+import PublicPageFrame from '../components/PublicPageFrame.js';
 
 const categoryMeta: Record<
   ChangelogEntry['category'],

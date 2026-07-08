@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { deriveUsagePeriod } from '../server/src/services/entitlements.ts';
+import { deriveUsagePeriod } from '../server/src/services/entitlements.js';
 
 const interval = process.argv[2] || 'yearly';
 const now = process.argv[3] ? new Date(process.argv[3]) : new Date();

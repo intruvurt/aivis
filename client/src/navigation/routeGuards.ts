@@ -10,8 +10,8 @@
  * - Auditable auth boundaries
  */
 
-import type { AuthState } from '../stores/authStore';
-import { useWorkspaceStore } from '../stores/workspaceStore';
+import type { AuthState } from '../stores/authStore.js';
+import { useWorkspaceStore } from '../stores/workspaceStore.js';
 
 type WorkspaceStore = ReturnType<typeof useWorkspaceStore.getState>;
 

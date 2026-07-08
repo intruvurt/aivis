@@ -1,5 +1,5 @@
 import axios from "axios";
-import { API_URL } from "../config";
+import { API_URL } from "../config.js";
 
 const BASE = `${API_URL.replace(/\/+$/, "")}/api/aiaudit`;
 

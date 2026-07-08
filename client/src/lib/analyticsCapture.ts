@@ -16,7 +16,7 @@
  * - Real PostHog integration (not mocked)
  */
 
-import type { AnalyticsEventType } from '../config/posthogEvents';
+import type { AnalyticsEventType } from '../config/posthogEvents.js';
 
 declare global {
     interface Window {

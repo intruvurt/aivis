@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import type { FaqItem } from "../lib/seoSchema";
+import type { FaqItem } from "../lib/seoSchema.js";
 
 interface PageQASectionProps {
   items: FaqItem[];

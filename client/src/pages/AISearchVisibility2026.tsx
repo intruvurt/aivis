@@ -1,11 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   buildArticleSchema,
   buildBreadcrumbSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
+} from '../lib/seoSchema.js';
 
 const QA_PAIRS = [
   {

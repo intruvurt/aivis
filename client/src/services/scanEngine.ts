@@ -24,7 +24,7 @@
  */
 
 import type { CiteEntry, EntityRef } from '@aivis/shared-types';
-import type { Action, ScanResult, ScanStage, LayerScores } from '../machines/scanMachine';
+import type { Action, ScanResult, ScanStage, LayerScores } from '../machines/scanMachine.js';
 import type React from 'react';
 
 // ── Event schema (immutable + versioned) ──────────────────────────────────────

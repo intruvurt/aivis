@@ -18,7 +18,7 @@ import {
     buildHowToSchema,
     buildFaqSchema,
     buildSharedProductSchema,
-} from '../lib/seoSchema';
+} from '../lib/seoSchema.js';
 import {
     BRAND,
     getTierSnapshot,

@@ -11,8 +11,8 @@ import {
   Sparkles,
   Wrench,
 } from 'lucide-react';
-import { useAuthStore } from '../stores/authStore';
-import { useWorkspaceStore } from '../stores/workspaceStore';
+import { useAuthStore } from '../stores/authStore.js';
+import { useWorkspaceStore } from '../stores/workspaceStore.js';
 
 type ToolCard = {
   title: string;

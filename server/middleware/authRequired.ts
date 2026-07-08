@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express'
-import { verifyUserToken } from '../utils/jwt.ts'
+import { verifyUserToken } from '../utils/jwt.js'
 
 export function authRequired(req: Request, res: Response, next: NextFunction) {
   // Development bypass: allow unauthenticated requests when DEV_BYPASS_AUTH=true

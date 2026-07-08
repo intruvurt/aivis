@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import apiFetch from '../utils/api';
+import apiFetch from '../utils/api.js';
 import toast from 'react-hot-toast';
 
 export default function CohortsPage() {

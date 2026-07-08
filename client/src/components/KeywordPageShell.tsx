@@ -2,9 +2,9 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown, ChevronRight, ArrowRight } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { usePageMeta } from "../hooks/usePageMeta";
-import PublicPageFrame from "./PublicPageFrame";
-import type { KeywordPage, ClusterMeta } from "../data/keywordPages/types";
+import { usePageMeta } from "../hooks/usePageMeta.js";
+import PublicPageFrame from "./PublicPageFrame.js";
+import type { KeywordPage, ClusterMeta } from "../data/keywordPages/types.js";
 
 interface Props {
   page: KeywordPage;

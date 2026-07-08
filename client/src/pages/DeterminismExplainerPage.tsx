@@ -1,6 +1,6 @@
 import { ShieldCheck, Workflow, SearchCheck, Wrench } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 
 const sections = [
   {

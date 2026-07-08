@@ -1,15 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   buildBreadcrumbSchema,
   buildItemListSchema,
   buildWebPageSchema,
   buildFaqSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
-import { PROMPT_FAMILIES } from '../content/competitorPromptMap';
-import TopicClusterRail from '../components/TopicClusterRail';
+} from '../lib/seoSchema.js';
+import { PROMPT_FAMILIES } from '../content/competitorPromptMap.js';
+import TopicClusterRail from '../components/TopicClusterRail.js';
 
 const competitors = [
   {

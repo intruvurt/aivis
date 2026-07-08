@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from "uuid";
-import { executeTransaction, dbConfigured } from "./postgresql.ts";
+import { executeTransaction, dbConfigured } from "./postgresql.js";
 const DEFAULT_SESSION_DURATION_HOURS = 24;
 const MAX_SESSION_DURATION_DAYS = 30;
 const MAX_USER_AGENT_LENGTH = 500;

@@ -1,5 +1,5 @@
 import posthog from 'posthog-js';
-import { hasConsent } from '../components/CookieConsent';
+import { hasConsent } from '../components/CookieConsent.js';
 
 const POSTHOG_KEY =
     (import.meta.env.VITE_POSTHOG_PUBLIC_KEY as string | undefined) || '';

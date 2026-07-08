@@ -9,7 +9,7 @@
  */
 
 import { PRICING, BRAG_ACRONYM, BRAG_EXPANSION, META_TAG_CHAR_REQUIREMENTS, CANONICAL_DIMENSION_META } from '@aivis/shared-types';
-import { getLongTailKeywordString } from '../lib/longTailQueries';
+import { getLongTailKeywordString } from '../lib/longTailQueries.js';
 
 /* ── Brand identity ─────────────────────────────────────────────────────── */
 

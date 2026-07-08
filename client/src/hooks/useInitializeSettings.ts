@@ -3,7 +3,7 @@
 // on first render. Mount once in App or main.tsx via <SettingsInitializer />.
 
 import { useEffect } from 'react';
-import { useSettingsStore } from '../stores/settingsStore';
+import { useSettingsStore } from '../stores/settingsStore.js';
 
 /** Resolve system preference */
 const getSystemTheme = (): 'light' | 'dark' => {

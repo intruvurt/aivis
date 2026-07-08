@@ -11,7 +11,7 @@
  *   REGISTRY (derived queryable state, visibility_registry, query_coverage, authority_registry)
  *
  * Usage:
- *   import { pipeline } from './forensicPipeline';
+ *   import { pipeline } from './forensicPipeline.js';
  *   await pipeline.emit('CITATION_FOUND', { scanId, queryId, sourceId, ... });
  */
 

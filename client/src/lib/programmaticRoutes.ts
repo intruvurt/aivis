@@ -1,4 +1,4 @@
-import longTailQueries from './longTailQueries';
+import longTailQueries from './longTailQueries.js';
 
 export interface GeneratedPage {
   url: string;

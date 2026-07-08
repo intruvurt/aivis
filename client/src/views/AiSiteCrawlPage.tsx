@@ -1,10 +1,10 @@
 import React, { useState, useCallback } from 'react';
 import { TIER_LIMITS } from '@aivis/shared-types';
-import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste';
-import { usePageMeta } from '../hooks/usePageMeta';
-import FeatureInstruction from '../components/FeatureInstruction';
-import { NistRmfProfileCard } from '../components/NistRmfProfileCard';
-import type { AiSiteCrawlResult, AiCrawlPage } from '../api';
+import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import FeatureInstruction from '../components/FeatureInstruction.js';
+import { NistRmfProfileCard } from '../components/NistRmfProfileCard.js';
+import type { AiSiteCrawlResult, AiCrawlPage } from '../api.js';
 import {
   Globe,
   ChevronDown,
@@ -22,7 +22,7 @@ import {
   ListChecks,
   Wrench,
 } from 'lucide-react';
-import Spinner from '../components/Spinner';
+import Spinner from '../components/Spinner.js';
 
 /* ── Score helpers ────────────────────────────────────── */
 

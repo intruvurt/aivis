@@ -1,8 +1,8 @@
 // client/src/views/KeywordsPage.tsx
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAnalysisStore } from '../stores/analysisStore';
-import { useAuthStore } from '../stores/authStore';
+import { useAnalysisStore } from '../stores/analysisStore.js';
+import { useAuthStore } from '../stores/authStore.js';
 import type { KeywordIntelligence } from '@aivis/shared-types';
 import {
   ArrowLeft,
@@ -19,9 +19,9 @@ import {
   RefreshCw,
   ChevronRight,
 } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import apiFetch from '../utils/api';
-import { buildWebPageSchema, buildFaqSchema } from '../lib/seoSchema';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import apiFetch from '../utils/api.js';
+import { buildWebPageSchema, buildFaqSchema } from '../lib/seoSchema.js';
 
 const KEYWORDS_FAQ = [
   {

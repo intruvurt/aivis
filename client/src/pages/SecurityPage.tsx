@@ -13,9 +13,9 @@ import {
   ShieldOff,
   Sliders,
 } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { buildBreadcrumbSchema, buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
-import PublicPageFrame from '../components/PublicPageFrame';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { buildBreadcrumbSchema, buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
 
 const LAST_UPDATED = 'April 27, 2026';
 

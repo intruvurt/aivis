@@ -7,8 +7,8 @@
  */
 
 import React, { useState } from 'react';
-import { useCiteLedgerStore } from '../store/citeLedgerStore';
-import { CiteChain } from './CiteChain';
+import { useCiteLedgerStore } from '../store/citeLedgerStore.js';
+import { CiteChain } from './CiteChain.js';
 import '../styles/Heatmap.css';
 
 const Layer = ({ label, score, refs, explanation, icon = '•' }) => {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Spinner from '../components/Spinner';
+import Spinner from '../components/Spinner.js';
 import {
   Area,
   Bar,
@@ -55,15 +55,15 @@ import {
   Brain,
   Lightbulb,
 } from 'lucide-react';
-import { useAuthStore } from '../stores/authStore';
+import { useAuthStore } from '../stores/authStore.js';
 import { meetsMinimumTier } from '@aivis/shared-types';
-import { API_URL } from '../config';
-import apiFetch from '../utils/api';
-import UpgradeWall from '../components/UpgradeWall';
-import { usePageMeta } from '../hooks/usePageMeta';
-import FeatureInstruction, { InfoTip } from '../components/FeatureInstruction';
-import PageQASection from '../components/PageQASection';
-import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
+import { API_URL } from '../config.js';
+import apiFetch from '../utils/api.js';
+import UpgradeWall from '../components/UpgradeWall.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import FeatureInstruction, { InfoTip } from '../components/FeatureInstruction.js';
+import PageQASection from '../components/PageQASection.js';
+import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
 import {
   EMPTY_ANALYTICS_DATA,
   EMPTY_PLATFORM_METRICS,
@@ -74,9 +74,9 @@ import {
   type PlatformTimeframeMetric,
   type DeterministicPipeline,
   type RulePassRate,
-} from '../utils/analyticsUtils';
-import { CHART_PALETTE, PLATFORM_PALETTE } from '../constants/uiPalette';
-import { getScoreBand as _getScoreBand } from '../utils/scoreUtils';
+} from '../utils/analyticsUtils.js';
+import { CHART_PALETTE, PLATFORM_PALETTE } from '../constants/uiPalette.js';
+import { getScoreBand as _getScoreBand } from '../utils/scoreUtils.js';
 /* ── helpers ─────────────────────────────────────────────────────────────── */
 
 type RangeKey = '7d' | '30d' | '90d' | 'all';

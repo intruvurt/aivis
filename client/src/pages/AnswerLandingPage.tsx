@@ -1,13 +1,13 @@
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   buildTechArticleSchema,
   buildFaqSchema,
   buildBreadcrumbSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
-import { getAnswerLandingBySlug, ANSWER_LANDING_PAGES } from '../content/answerLandingPages';
+} from '../lib/seoSchema.js';
+import { getAnswerLandingBySlug, ANSWER_LANDING_PAGES } from '../content/answerLandingPages.js';
 
 /**
  * Renders a single answer-landing page from the content config at /answers/:slug.

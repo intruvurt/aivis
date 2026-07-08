@@ -31,19 +31,19 @@ import {
   Activity,
   BadgeCheck,
 } from 'lucide-react';
-import { useAuthStore } from '../stores/authStore';
-import { useWorkspaceStore } from '../stores/workspaceStore';
-import useFeatureStatus from '../hooks/useFeatureStatus';
-import useNotifications, { getNotificationDestination } from '../hooks/useNotifications';
+import { useAuthStore } from '../stores/authStore.js';
+import { useWorkspaceStore } from '../stores/workspaceStore.js';
+import useFeatureStatus from '../hooks/useFeatureStatus.js';
+import useNotifications, { getNotificationDestination } from '../hooks/useNotifications.js';
 import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
-import { getClientTierLimits } from '../lib/clientTierLimits';
-import WhatsNewPanel from './WhatsNewPanel';
-import LanguageSwitcher from './LanguageSwitcher';
-import { CompetitorRadarIcon, AnswerDecompilerIcon } from './icons';
+import { getClientTierLimits } from '../lib/clientTierLimits.js';
+import WhatsNewPanel from './WhatsNewPanel.js';
+import LanguageSwitcher from './LanguageSwitcher.js';
+import { CompetitorRadarIcon, AnswerDecompilerIcon } from './icons.js';
 import { useTranslation } from 'react-i18next';
-import { getDisplayAvatarUrl, getIdentityInitials } from '../utils/userIdentity';
-import { useSettingsStore } from '../stores/settingsStore';
-import { useResolvedTheme } from '../hooks/useResolvedTheme';
+import { getDisplayAvatarUrl, getIdentityInitials } from '../utils/userIdentity.js';
+import { useSettingsStore } from '../stores/settingsStore.js';
+import { useResolvedTheme } from '../hooks/useResolvedTheme.js';
 
 const LOGO_URL = '/full-logo-stripe.png';
 

@@ -13,7 +13,7 @@ import {
   getCurrentNavigationState,
   updateNavigationState,
   supportsNavigationAPI,
-} from '../navigation';
+} from '../navigation.js';
 
 export interface NavigationState {
   url: string;

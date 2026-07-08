@@ -7,14 +7,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Database } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import PublicPageFrame from '../components/PublicPageFrame';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
 import {
   buildWebPageSchema,
   buildBreadcrumbSchema,
   BASE_URL,
   ORGANIZATION_ID,
-} from '../lib/seoSchema';
+} from '../lib/seoSchema.js';
 
 function buildDatasetSchema(): Record<string, unknown> {
   return {

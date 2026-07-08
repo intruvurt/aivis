@@ -17,29 +17,29 @@ import {
   ArrowLeft,
   Building2,
 } from 'lucide-react';
-import { useAuthStore } from '../stores/authStore';
-import apiFetch from '../utils/api';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { useAuthStore } from '../stores/authStore.js';
+import apiFetch from '../utils/api.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useTranslation } from 'react-i18next';
-import { useLocaleFormat } from '../hooks/useLocaleFormat';
-import { TIER_BRAND_PALETTE } from '../constants/uiPalette';
+import { useLocaleFormat } from '../hooks/useLocaleFormat.js';
+import { TIER_BRAND_PALETTE } from '../constants/uiPalette.js';
 import {
   SOFTWARE_APPLICATION_ID,
   buildFaqSchema,
   buildOrganizationRef,
   buildOrganizationSchema,
   buildWebPageSchema,
-} from '../lib/seoSchema';
+} from '../lib/seoSchema.js';
 import { PRICING, TIER_LIMITS, type CanonicalTier } from '@aivis/shared-types';
-import { getClientTierLimits } from '../lib/clientTierLimits';
+import { getClientTierLimits } from '../lib/clientTierLimits.js';
 import {
   CITE_LEDGER_SCORING_MANIFEST,
   CITE_LEDGER_WEIGHT_SUMMARY,
-} from '../config/citeLedgerDimensions';
-import TierConfirmModal from '../components/TierConfirmModal';
-import { emitGrowthBrainEvent } from '../services/growthBrainService';
-import { ForensicHero, ForensicStatStrip } from '../components/design/ForensicPrimitives';
-import TopicClusterRail from '../components/TopicClusterRail';
+} from '../config/citeLedgerDimensions.js';
+import TierConfirmModal from '../components/TierConfirmModal.js';
+import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
+import { ForensicHero, ForensicStatStrip } from '../components/design/ForensicPrimitives.js';
+import TopicClusterRail from '../components/TopicClusterRail.js';
 
 type BillingPeriod = 'monthly' | 'yearly';
 

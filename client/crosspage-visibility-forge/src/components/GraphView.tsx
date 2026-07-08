@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import * as d3 from 'd3';
-import { Entity, Relation } from '../services/geminiService';
+import { Entity, Relation } from '../services/geminiService.js';
 
 interface GraphViewProps {
   nodes: Entity[];

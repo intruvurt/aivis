@@ -1,12 +1,12 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { Check, Copy, ExternalLink, Eye, MousePointerClick, Globe } from 'lucide-react';
-import { useAuthStore } from '../stores/authStore';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { useAuthStore } from '../stores/authStore.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   buildBreadcrumbSchema,
   buildWebPageSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
+} from '../lib/seoSchema.js';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 const SITE_URL = API_URL ? new URL(API_URL).origin : 'https://aivis.biz';

@@ -1,9 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, Code2, Heart, Package, Shield, Star, Users } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema';
-import PublicPageFrame from '../components/PublicPageFrame';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
 
 const LAST_UPDATED = 'April 27, 2026';
 

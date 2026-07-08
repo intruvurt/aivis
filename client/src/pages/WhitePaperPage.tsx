@@ -1,15 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FileText } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import PublicPageFrame from '../components/PublicPageFrame';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
 import {
   BASE_URL,
   buildWebPageSchema,
   buildBreadcrumbSchema,
   buildFounderPersonSchema,
   buildOrganizationRef,
-} from '../lib/seoSchema';
+} from '../lib/seoSchema.js';
 
 const PAGE_TITLE =
   'AI Citation Readiness and Evidence-Linked Audit Systems: The CITE LEDGER Framework';

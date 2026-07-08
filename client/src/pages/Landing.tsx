@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { generateHomepageMeta } from '../homepage';
-import { useAuthStore } from '../stores/authStore';
-import { landingSchema } from '../seo/schemaRegistry';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { generateHomepageMeta } from '../homepage.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { landingSchema } from '../seo/schemaRegistry.js';
 import { PRICING as CANONICAL_PRICING, type CanonicalTier } from '@aivis/shared-types';
 
 /* ─────────────────────────────────────────────

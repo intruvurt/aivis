@@ -53,11 +53,11 @@ import {
   getProactiveHint,
   PROACTIVE_HINT_DELAY_MS,
   PROACTIVE_HINT_DISPLAY_MS,
-} from '../constants/guideBotConfig';
-import renderMarkdown from '../utils/renderMarkdown';
-import { useGuideBotChat } from '../hooks/useGuideBotChat';
-import { useSupportTickets } from '../hooks/useSupportTickets';
-import { useAgentTasks, taskLabel, statusMeta } from '../hooks/useAgentTasks';
+} from '../constants/guideBotConfig.js';
+import renderMarkdown from '../utils/renderMarkdown.js';
+import { useGuideBotChat } from '../hooks/useGuideBotChat.js';
+import { useSupportTickets } from '../hooks/useSupportTickets.js';
+import { useAgentTasks, taskLabel, statusMeta } from '../hooks/useAgentTasks.js';
 import { SUPPORT_TICKET_CATEGORIES } from '@aivis/shared-types';
 import type { SupportTicketCategory, SupportTicketPriority } from '@aivis/shared-types';
 

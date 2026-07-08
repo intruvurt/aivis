@@ -7,7 +7,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import apiFetch from '../utils/api';
+import apiFetch from '../utils/api.js';
 
 /* ── Types ─────────────────────────────────────────────────────────────── */
 type IndustrySegment =

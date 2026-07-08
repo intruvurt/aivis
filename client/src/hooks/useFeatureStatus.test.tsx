@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import useFeatureStatus from './useFeatureStatus';
-import { useAuthStore } from '../stores/authStore';
-import { apiFetch } from '../utils/api';
+import useFeatureStatus from './useFeatureStatus.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { apiFetch } from '../utils/api.js';
 
 vi.mock('../stores/authStore', () => ({
   useAuthStore: vi.fn(),

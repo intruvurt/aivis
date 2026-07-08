@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
-import { useSettingsStore } from '../stores/settingsStore';
+import { useSettingsStore } from '../stores/settingsStore.js';
 
 type WidgetIntent = 'analysis' | 'evidence' | 'research' | 'ops' | 'security' | 'platform';
 

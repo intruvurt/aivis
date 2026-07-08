@@ -15,10 +15,10 @@ import {
   Lock,
   FileText,
 } from 'lucide-react';
-import AppPageFrame from '../components/AppPageFrame';
-import Spinner from '../components/Spinner';
-import apiFetch from '../utils/api';
-import { useEffectiveTheme } from '../stores/settingsStore';
+import AppPageFrame from '../components/AppPageFrame.js';
+import Spinner from '../components/Spinner.js';
+import apiFetch from '../utils/api.js';
+import { useEffectiveTheme } from '../stores/settingsStore.js';
 import type { EvidenceLedgerProjection } from '@aivis/shared-types';
 
 interface AuditRow {

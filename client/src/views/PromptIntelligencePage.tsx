@@ -20,25 +20,25 @@ import {
   Zap,
 } from 'lucide-react';
 import { meetsMinimumTier } from '@aivis/shared-types';
-import { useAuthStore } from '../stores/authStore';
-import { useEffectiveTheme } from '../stores/settingsStore';
-import { useAnalysisStore } from '../stores/analysisStore';
-import { usePageMeta } from '../hooks/usePageMeta';
-import UpgradeWall from '../components/UpgradeWall';
-import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
-import PromptIntelCompactMonitor from '../components/PromptIntelCompactMonitor';
-import PageQASection from '../components/PageQASection';
+import { useAuthStore } from '../stores/authStore.js';
+import { useEffectiveTheme } from '../stores/settingsStore.js';
+import { useAnalysisStore } from '../stores/analysisStore.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import UpgradeWall from '../components/UpgradeWall.js';
+import PlatformProofLoopCard from '../components/PlatformProofLoopCard.js';
+import PromptIntelCompactMonitor from '../components/PromptIntelCompactMonitor.js';
+import PageQASection from '../components/PageQASection.js';
 import MetricsBreakdown, {
   adaptAnalysisToCategories,
   MetricsBreakdownSkeleton,
-} from '../components/MetricsBreakdown';
-import AeoContextPanel from '../components/AeoContextPanel';
-import { normalizePublicUrlInput } from '../utils/targetKey';
-import apiFetch from '../utils/api';
-import { API_URL } from '../config';
-import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
-import SemanticQueryPanel from '../components/SemanticQueryPanel';
-import { EmptyStatePromptIntelligence } from '../components/EmptyState';
+} from '../components/MetricsBreakdown.js';
+import AeoContextPanel from '../components/AeoContextPanel.js';
+import { normalizePublicUrlInput } from '../utils/targetKey.js';
+import apiFetch from '../utils/api.js';
+import { API_URL } from '../config.js';
+import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
+import SemanticQueryPanel from '../components/SemanticQueryPanel.js';
+import { EmptyStatePromptIntelligence } from '../components/EmptyState.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

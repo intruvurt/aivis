@@ -1,5 +1,5 @@
 import React from 'react';
-import { useEffectiveTheme } from '../stores/settingsStore';
+import { useEffectiveTheme } from '../stores/settingsStore.js';
 
 interface ThemeScopeProps {
   scope: string;

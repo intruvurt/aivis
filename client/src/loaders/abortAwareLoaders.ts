@@ -18,7 +18,7 @@
  * - Invalid UI commits
  */
 
-import { trackNavigationEvent } from '../navigation/navigationTelemetry';
+import { trackNavigationEvent } from '../navigation/navigationTelemetry.js';
 
 export interface LoaderOptions {
   signal: AbortSignal;

@@ -8,15 +8,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowRight, HelpCircle, ListOrdered } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import PublicPageFrame from '../components/PublicPageFrame';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
 import {
   buildHowToSchema,
   buildFaqSchema,
   buildBreadcrumbSchema,
   BASE_URL,
-} from '../lib/seoSchema';
-import { HOW_TO_GUIDES } from '../data/sitemapExpansions';
+} from '../lib/seoSchema.js';
+import { HOW_TO_GUIDES } from '../data/sitemapExpansions.js';
 
 interface Props {
   slug: string;

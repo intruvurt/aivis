@@ -51,17 +51,17 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { AnalysisResponse } from '@aivis/shared-types';
-import { getScoreBand } from '../utils/scoreUtils';
-import ContentForensicsPanel from './ContentForensicsPanel';
-import CitationEngineTrendChart from './CitationEngineTrendChart';
-import ScoreDecayChart from './ScoreDecayChart';
+import { getScoreBand } from '../utils/scoreUtils.js';
+import ContentForensicsPanel from './ContentForensicsPanel.js';
+import CitationEngineTrendChart from './CitationEngineTrendChart.js';
+import ScoreDecayChart from './ScoreDecayChart.js';
 import PromptIntelligenceTable, {
   classifyQueryIntent,
   type QueryIntelligenceRow,
   type ModelCitation,
-} from './PromptIntelligenceTable';
-import ProvenanceBadge, { platformBasisToProvenance } from './ui/ProvenanceBadge';
-import { emitGrowthBrainEvent } from '../services/growthBrainService';
+} from './PromptIntelligenceTable.js';
+import ProvenanceBadge, { platformBasisToProvenance } from './ui/ProvenanceBadge.js';
+import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1707,7 +1707,7 @@ export default function ScanResultScreen({
                   onClick={(e) => {
                     e.preventDefault();
                     try {
-                      import('../i18n').then((m) => m.default.changeLanguage(lang.toLowerCase()));
+                      import('../i18n.js').then((m) => m.default.changeLanguage(lang.toLowerCase()));
                     } catch {
                       // non-critical
                     }

@@ -10,7 +10,7 @@
 
 import React, { useMemo } from 'react';
 import { CheckCircle2, Zap, Clock, Target } from 'lucide-react';
-import type { HardeningAction } from '../../views/InstantAuditFlow';
+import type { HardeningAction } from '../../views/InstantAuditFlow.js';
 
 interface HardeningPlannerProps {
   actions: HardeningAction[];

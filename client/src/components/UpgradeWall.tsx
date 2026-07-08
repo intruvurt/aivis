@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, Sparkles, Check } from 'lucide-react';
-import { useAuthStore } from '../stores/authStore';
-import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
-import { apiFetch } from '../utils/api';
-import { emitGrowthBrainEvent } from '../services/growthBrainService';
+import { useAuthStore } from '../stores/authStore.js';
+import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore.js';
+import { apiFetch } from '../utils/api.js';
+import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
 
 interface UpgradeWallProps {
   /** Feature name shown in the heading, e.g. "Competitor Intelligence" */

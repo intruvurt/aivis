@@ -1,4 +1,4 @@
-import { PUBLIC_APP_ORIGIN } from "../config";
+import { PUBLIC_APP_ORIGIN } from "../config.js";
 
 export type ShareReferralArgs = {
   referralCode: string;

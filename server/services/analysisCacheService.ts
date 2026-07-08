@@ -1,6 +1,6 @@
 import type { Pool, PoolClient } from 'pg'
-import { pool } from './postgresql.ts'
-import type { AnalysisResponse } from '../src/types.ts'
+import { pool } from './postgresql.js'
+import type { AnalysisResponse } from '../src/types.js'
 
 type CacheRow = {
   result: unknown;

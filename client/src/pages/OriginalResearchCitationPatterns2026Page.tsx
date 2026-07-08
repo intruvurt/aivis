@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Download, Info, Loader2, ExternalLink } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import apiFetch from '../utils/api';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import apiFetch from '../utils/api.js';
 import {
   buildBreadcrumbSchema,
   buildTechArticleSchema,
   buildFaqSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
+} from '../lib/seoSchema.js';
 
 const PATH = '/research/ai-citation-patterns-2026';
 const TITLE = 'Original Research: AI Citation Readiness Outcomes 2026';

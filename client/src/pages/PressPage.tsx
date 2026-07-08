@@ -1,15 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLink, Globe, Newspaper } from 'lucide-react';
-import PublicPageFrame from '../components/PublicPageFrame';
-import { usePageMeta } from '../hooks/usePageMeta';
+import PublicPageFrame from '../components/PublicPageFrame.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   buildWebPageSchema,
   buildBreadcrumbSchema,
   buildOrganizationSchema,
   buildFaqSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
+} from '../lib/seoSchema.js';
 
 const PRESS_FAQ = [
   {

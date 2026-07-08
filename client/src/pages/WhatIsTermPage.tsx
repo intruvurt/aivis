@@ -8,10 +8,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowRight, BookOpen } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import PublicPageFrame from '../components/PublicPageFrame';
-import { buildWebPageSchema, buildBreadcrumbSchema, BASE_URL } from '../lib/seoSchema';
-import { ONTOLOGY_TERMS } from '../data/sitemapExpansions';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
+import { buildWebPageSchema, buildBreadcrumbSchema, BASE_URL } from '../lib/seoSchema.js';
+import { ONTOLOGY_TERMS } from '../data/sitemapExpansions.js';
 
 interface Props {
   slug: string;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { COLORS, SPACING, BORDER_RADIUS, TYPOGRAPHY } from '../../lib/design/designSystem';
+import { COLORS, SPACING, BORDER_RADIUS, TYPOGRAPHY } from '../../lib/design/designSystem.js';
 
 /**
  * ─────────────────────────────────────────────────────────────

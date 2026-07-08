@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { secureRandomBoolean } from "../lib/secureRandom";
+import { secureRandomBoolean } from "../lib/secureRandom.js";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;

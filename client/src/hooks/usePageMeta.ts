@@ -4,7 +4,7 @@
 // No external dependency required (replaces react-helmet for our needs).
 
 import { useEffect } from 'react';
-import { buildCanonicalUrl } from '../lib/canonical';
+import { buildCanonicalUrl } from '../lib/canonical.js';
 
 interface PageMeta {
   /** Page title text (page-specific subject) */

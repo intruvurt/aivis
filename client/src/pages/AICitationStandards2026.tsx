@@ -1,13 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { getInsightBySlug } from '../content/insights';
-import FAQSchema from '../components/FAQSchema';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { getInsightBySlug } from '../content/insights.js';
+import FAQSchema from '../components/FAQSchema.js';
 import {
   buildArticleSchema,
   buildBreadcrumbSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
+} from '../lib/seoSchema.js';
 
 const ARTICLE = getInsightBySlug('ai-citation-standards-2026-cite-ledger-optimization');
 

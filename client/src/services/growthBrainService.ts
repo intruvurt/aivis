@@ -1,5 +1,5 @@
-import apiFetch from '../utils/api';
-import { useAuthStore } from '../stores/authStore';
+import apiFetch from '../utils/api.js';
+import { useAuthStore } from '../stores/authStore.js';
 
 function hasAuthenticatedSessionSignal(): boolean {
   const auth = useAuthStore.getState();

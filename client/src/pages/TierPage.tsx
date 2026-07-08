@@ -8,15 +8,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowRight, CheckCircle2, Sparkles, Zap } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import PublicPageFrame from '../components/PublicPageFrame';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
 import {
   buildWebPageSchema,
   buildBreadcrumbSchema,
   ORGANIZATION_ID,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
-import { TIER_PAGES_CONFIG } from '../data/sitemapExpansions';
+} from '../lib/seoSchema.js';
+import { TIER_PAGES_CONFIG } from '../data/sitemapExpansions.js';
 
 const TIER_COLOR: Record<string, { accent: string; border: string; bg: string }> = {
   observer: { accent: 'text-slate-300', border: 'border-slate-500/30', bg: 'bg-slate-500/[0.04]' },

@@ -15,11 +15,11 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import AppPageFrame from '../components/AppPageFrame';
-import { API_URL } from '../config';
-import { useAuthStore } from '../stores/authStore';
-import { usePageMeta } from '../hooks/usePageMeta';
-import useFeatureStatus from '../hooks/useFeatureStatus';
+import AppPageFrame from '../components/AppPageFrame.js';
+import { API_URL } from '../config.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import useFeatureStatus from '../hooks/useFeatureStatus.js';
 import {
   CANONICAL_TIER_PRICING,
   type CanonicalTier,

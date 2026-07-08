@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { CheckCircle, XCircle, Loader2, ShieldCheck } from "lucide-react";
 
-import { API_URL } from '../config';
+import { API_URL } from '../config.js';
 
 interface LicenseResult {
   productName: string;

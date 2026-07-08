@@ -1,6 +1,6 @@
 import { Share2, Copy, Check, Mail } from 'lucide-react';
 import { useState } from 'react';
-import { trackShareEvent } from '../utils/shareEventTracker';
+import { trackShareEvent } from '../utils/shareEventTracker.js';
 
 function XIcon({ className }: { className?: string }) {
   return (

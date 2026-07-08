@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Rss, Database, Network, ExternalLink, Copy } from 'lucide-react';
-import PublicPageFrame from '../components/PublicPageFrame';
-import { usePageMeta } from '../hooks/usePageMeta';
+import PublicPageFrame from '../components/PublicPageFrame.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 
 type FeedNode = {
   id: string;

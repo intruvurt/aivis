@@ -6,8 +6,8 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Eye, Link2, Mail, Plus, Trash2, CheckCircle2, XCircle, Copy } from 'lucide-react';
-import { apiFetch } from '../utils/api';
-import { API_URL } from '../config';
+import { apiFetch } from '../utils/api.js';
+import { API_URL } from '../config.js';
 
 interface Member {
   user_id: string;

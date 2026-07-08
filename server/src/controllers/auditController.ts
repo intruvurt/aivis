@@ -1,5 +1,5 @@
-import * as AuditModel from "../models/Audit.jsx";
-import * as WebsiteModel from "../models/Website.jsx";
+import * as AuditModel from "../models/Audit.js";
+import * as WebsiteModel from "../models/Website.js";
 import * as UserModel from "../models/User.js";
 import { updateUserById } from "../models/User.js";
 import type { Request, Response } from "express";

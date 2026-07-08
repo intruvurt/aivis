@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { useAuthStore } from '../stores/authStore';
+import { useAuthStore } from '../stores/authStore.js';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { API_URL } from '../config';
-import { fetchGrowthBrainSummary, type GrowthBrainSummary } from '../services/growthBrainService';
+import { API_URL } from '../config.js';
+import { fetchGrowthBrainSummary, type GrowthBrainSummary } from '../services/growthBrainService.js';
 
 interface AdminStats {
   totalUsers: number;

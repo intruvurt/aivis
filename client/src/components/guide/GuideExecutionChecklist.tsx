@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CheckSquare, Clock3, Square } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import type { GuideChecklistItem, GuidePriority } from './guideTypes';
+import type { GuideChecklistItem, GuidePriority } from './guideTypes.js';
 
 interface GuideExecutionChecklistProps {
   items: GuideChecklistItem[];

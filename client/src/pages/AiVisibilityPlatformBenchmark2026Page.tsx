@@ -1,13 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   buildBreadcrumbSchema,
   buildWebPageSchema,
   buildFaqSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
-import { COMPETITOR_PROMPT_MAP } from '../content/competitorPromptMap';
+} from '../lib/seoSchema.js';
+import { COMPETITOR_PROMPT_MAP } from '../content/competitorPromptMap.js';
 
 const PATH = '/compare/ai-visibility-platform-benchmark-2026';
 const TITLE = 'AI Visibility Platform Benchmark 2026';

@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Star, Copy, Sparkles, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { CitationEvidence } from '@aivis/shared-types';
-import { getCitationEvidence, curateEvidence, getRevCiteSuggestions } from '../api';
-import RevCiteModal from './RevCiteModal';
-import Spinner from './Spinner';
+import { getCitationEvidence, curateEvidence, getRevCiteSuggestions } from '../api.js';
+import RevCiteModal from './RevCiteModal.js';
+import Spinner from './Spinner.js';
 
 interface EvidenceReviewPanelProps {
   testId: string;

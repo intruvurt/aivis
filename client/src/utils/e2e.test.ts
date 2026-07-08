@@ -20,8 +20,8 @@ beforeAll(async () => {
   if (!shouldRunE2E) return;
 
   const [{ default: serverApp }, jwtModule] = await Promise.all([
-    import("../../../server/src/server.ts"),
-    import("../../../server/src/lib/utils/jwt.ts"),
+    import("../../../server/src/server.js"),
+    import("../../../server/src/lib/utils/jwt.js"),
   ]);
 
   app = serverApp;

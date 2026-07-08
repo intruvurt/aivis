@@ -8,15 +8,15 @@
 
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { buildWebPageSchema, buildBreadcrumbSchema } from '../lib/seoSchema';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { buildWebPageSchema, buildBreadcrumbSchema } from '../lib/seoSchema.js';
 import {
   BRAG_CRITERIA,
   COMPETITOR_PROFILES,
   PRIORITY_8_SITES,
   METHODOLOGY_GAPS,
   type EmphasisLevel,
-} from '../data/competitorMethodologyBenchmark';
+} from '../data/competitorMethodologyBenchmark.js';
 
 const PATH = '/compare/methodology-benchmark-2026';
 const TITLE = 'AI Visibility Methodology Benchmark 2026';

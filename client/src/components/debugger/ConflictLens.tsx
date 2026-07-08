@@ -6,8 +6,8 @@
  */
 
 import React from 'react';
-import { useDebugStore } from '../../stores/debugStore';
-import type { DebugConflict } from '../../stores/debugStore';
+import { useDebugStore } from '../../stores/debugStore.js';
+import type { DebugConflict } from '../../stores/debugStore.js';
 
 function VarianceBar({ variance }: { variance: number }) {
   const pct = Math.min(variance * 100, 100);

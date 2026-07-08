@@ -14,11 +14,11 @@ import {
   Crown,
   Award,
 } from 'lucide-react';
-import { API_URL } from '../config';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema';
-import { useAuthStore } from '../stores/authStore';
-import { buildReferralInviteLink, shareReferralInvite } from '../utils/referralShare';
+import { API_URL } from '../config.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { buildReferralInviteLink, shareReferralInvite } from '../utils/referralShare.js';
 
 interface ReferralSummaryData {
   code: string;

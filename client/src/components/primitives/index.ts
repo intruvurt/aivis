@@ -1,5 +1,5 @@
-export { Card } from "./Card";
-export { Metric } from "./Metric";
-export { EntityRow } from "./EntityRow";
-export { ScanLine } from "./ScanLine";
-export type { InferenceState, MotionIntensity, MotionScope } from "../../lib/scanMotion";
+export { Card } from "./Card.js";
+export { Metric } from "./Metric.js";
+export { EntityRow } from "./EntityRow.js";
+export { ScanLine } from "./ScanLine.js";
+export type { InferenceState, MotionIntensity, MotionScope } from "../../lib/scanMotion.js";

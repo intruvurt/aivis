@@ -11,7 +11,7 @@
  */
 
 import { Helmet } from 'react-helmet-async';
-import { landingSchema } from '../../seo/schemaRegistry';
+import { landingSchema } from '../../seo/schemaRegistry.js';
 
 export interface LandingSEOProps {
   children: React.ReactNode;

@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { Share2, Link2, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { PUBLIC_APP_ORIGIN } from '../config';
-import apiFetch from '../utils/api';
-import { trackShareEvent } from '../utils/shareEventTracker';
-import { useAuthStore } from '../stores/authStore';
+import { PUBLIC_APP_ORIGIN } from '../config.js';
+import apiFetch from '../utils/api.js';
+import { trackShareEvent } from '../utils/shareEventTracker.js';
+import { useAuthStore } from '../stores/authStore.js';
 
 interface AuditShareButtonsProps {
   url: string;

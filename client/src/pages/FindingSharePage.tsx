@@ -18,8 +18,8 @@ import {
   Info,
   BarChart3,
 } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { API_URL } from '../config';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { API_URL } from '../config.js';
 
 /* ── Types ─────────────────────────────────────────────────────────────── */
 interface FindingPayload {

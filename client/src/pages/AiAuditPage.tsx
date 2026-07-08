@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSwipeGesture } from "../hooks/useSwipeGesture";
+import { useSwipeGesture } from "../hooks/useSwipeGesture.js";
 import { Bot, Layers3, Loader2, Play, Sparkles } from "lucide-react";
 import toast from "react-hot-toast";
-import AppPageFrame from "../components/AppPageFrame";
-import { fetchAuditRun, fetchAvailableBuildSpecs, runAiAudit } from "../services/aiAuditService";
+import AppPageFrame from "../components/AppPageFrame.js";
+import { fetchAuditRun, fetchAvailableBuildSpecs, runAiAudit } from "../services/aiAuditService.js";
 
 const defaultPrompts = [
   {

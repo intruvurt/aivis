@@ -16,7 +16,7 @@
 
 import { createContext, useContext, useReducer, useRef, useCallback } from 'react';
 import type { ReactNode } from 'react';
-import { scanReducer } from '../machines/scanMachine';
+import { scanReducer } from '../machines/scanMachine.js';
 import type {
   AppState,
   Action,
@@ -24,10 +24,10 @@ import type {
   LayerScores,
   ScanStage,
   DiscoveryAnswers,
-} from '../machines/scanMachine';
-import { ScanEngine } from '../services/scanEngine';
-import { API_URL } from '../config';
-import { isLikelyPublicUrl, normalizePublicUrlInput } from '../utils/targetKey';
+} from '../machines/scanMachine.js';
+import { ScanEngine } from '../services/scanEngine.js';
+import { API_URL } from '../config.js';
+import { isLikelyPublicUrl, normalizePublicUrlInput } from '../utils/targetKey.js';
 import type {
   CiteEntry,
   EntityRef,
@@ -36,7 +36,7 @@ import type {
   ScanEvent,
   CausalityGraph,
 } from '@aivis/shared-types';
-import { useDebugStore } from '../stores/debugStore';
+import { useDebugStore } from '../stores/debugStore.js';
 
 const PIPELINE_STAGE_MAP: Record<PipelineScanStage, ScanStage | null> = {
   ingesting: 'ingesting',

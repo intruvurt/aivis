@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useTheme } from '../stores/settingsStore';
+import { useTheme } from '../stores/settingsStore.js';
 
 type ResolvedTheme = 'light' | 'dark';
 

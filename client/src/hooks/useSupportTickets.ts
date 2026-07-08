@@ -1,7 +1,7 @@
 // client/src/hooks/useSupportTickets.ts
 import { useState, useCallback, useRef, useEffect } from 'react';
-import apiFetch from '../utils/api';
-import { API_URL } from '../config';
+import apiFetch from '../utils/api.js';
+import { API_URL } from '../config.js';
 import type {
   SupportTicket,
   SupportTicketMessage,

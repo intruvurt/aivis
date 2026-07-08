@@ -17,10 +17,10 @@ import {
   TrendingUp,
   Zap,
 } from 'lucide-react';
-import { useAuthStore } from '../stores/authStore';
+import { useAuthStore } from '../stores/authStore.js';
 import { meetsMinimumTier } from '@aivis/shared-types';
-import UpgradeWall from '../components/UpgradeWall';
-import apiFetch from '../utils/api';
+import UpgradeWall from '../components/UpgradeWall.js';
+import apiFetch from '../utils/api.js';
 import type { PublicBenchmarkPayload, FixOutcomeStudy, IQAStat } from '@aivis/shared-types';
 
 // ─── IQA stat tooltip ─────────────────────────────────────────────────────────

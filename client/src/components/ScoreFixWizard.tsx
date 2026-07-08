@@ -33,8 +33,8 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react';
-import { API_URL } from '../config';
-import FixDiffViewer, { type FileChangeSummary } from './FixDiffViewer';
+import { API_URL } from '../config.js';
+import FixDiffViewer, { type FileChangeSummary } from './FixDiffViewer.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

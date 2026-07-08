@@ -19,7 +19,7 @@ export {
   abortAllRoutes,
   supportsNavigationAPI,
   supportsNavigateEvent,
-} from './navigationOrchestrator';
+} from './navigationOrchestrator.js';
 
 // Route registry
 export {
@@ -31,7 +31,7 @@ export {
   getRegisteredRoutes,
   type RouteHandler,
   type RouteContext,
-} from './routeRegistry';
+} from './routeRegistry.js';
 
 // Transitions
 export {
@@ -43,7 +43,7 @@ export {
   getCurrentTransition,
   cancelTransition,
   supportsViewTransitions,
-} from './transitionManager';
+} from './transitionManager.js';
 
 // Telemetry
 export {
@@ -54,7 +54,7 @@ export {
   exportNavigationEvents,
   type NavigationEventType,
   type NavigationEvent,
-} from './navigationTelemetry';
+} from './navigationTelemetry.js';
 
 // Guards
 export {
@@ -63,4 +63,4 @@ export {
   runCustomGuards,
   type GuardContext,
   type GuardResult,
-} from './routeGuards';
+} from './routeGuards.js';

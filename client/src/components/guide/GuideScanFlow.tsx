@@ -2,7 +2,7 @@ import { ArrowRight, CheckCircle2, Clock3 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Variants } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import type { GuideFlowStage } from './guideTypes';
+import type { GuideFlowStage } from './guideTypes.js';
 
 const cardVariants: Variants = {
   hidden: { opacity: 0, y: 16 },

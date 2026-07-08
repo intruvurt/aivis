@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { UrlInputWithPaste } from './ui/UrlInputWithPaste';
+import { UrlInputWithPaste } from './ui/UrlInputWithPaste.js';
 import {
   Bell,
   BellOff,
@@ -13,10 +13,10 @@ import {
   Check,
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { API_URL } from '../config';
-import { useAuthStore } from '../stores/authStore';
-import { useSettingsStore, type NotificationCategory } from '../stores/settingsStore';
-import { apiFetch } from '../utils/api';
+import { API_URL } from '../config.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { useSettingsStore, type NotificationCategory } from '../stores/settingsStore.js';
+import { apiFetch } from '../utils/api.js';
 
 type CategoryMeta = {
   key: NotificationCategory;

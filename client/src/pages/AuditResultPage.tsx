@@ -22,11 +22,11 @@ import {
 } from 'lucide-react';
 import type { AnalysisResponse, AuditResult } from '@aivis/shared-types';
 
-import { API_URL } from '../config';
-import { usePageMeta } from '../hooks/usePageMeta';
-import EvidenceFirstReportCard from '../components/EvidenceFirstReportCard';
-import GraphConflictPanel from '../components/GraphConflictPanel';
-import { useAuthStore } from '../stores/authStore';
+import { API_URL } from '../config.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import EvidenceFirstReportCard from '../components/EvidenceFirstReportCard.js';
+import GraphConflictPanel from '../components/GraphConflictPanel.js';
+import { useAuthStore } from '../stores/authStore.js';
 
 interface AuditResponse {
   id: string;

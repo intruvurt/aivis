@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { useAuthStore } from '../stores/authStore';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useAuthStore } from '../stores/authStore.js';
 import { meetsMinimumTier, type CanonicalTier } from '@aivis/shared-types';
-import UpgradeWall from '../components/UpgradeWall';
-import apiFetch from '../utils/api';
-import { emitGrowthBrainEvent } from '../services/growthBrainService';
+import UpgradeWall from '../components/UpgradeWall.js';
+import apiFetch from '../utils/api.js';
+import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
 import {
   Search,
   TrendingUp,

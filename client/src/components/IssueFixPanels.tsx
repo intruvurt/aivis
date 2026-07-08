@@ -10,9 +10,9 @@ import {
   useCiteLedgerStore,
   selectIssuesWithCites,
   selectFixesWithCites,
-} from '../store/citeLedgerStore';
-import { CiteChain } from './CiteChain';
-import { GitHubIntegration } from './AdvancedFeatures';
+} from '../store/citeLedgerStore.js';
+import { CiteChain } from './CiteChain.js';
+import { GitHubIntegration } from './AdvancedFeatures.js';
 import '../styles/IssueFixPanels.css';
 
 /**

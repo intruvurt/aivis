@@ -8,7 +8,7 @@ import { strict as assert } from 'assert'
 import {
   CONFIG, req, getSessionToken, assertStatus, assertField,
   assertRange, pollUntil, log, runSuite,
-} from './harness'
+} from './harness.js'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

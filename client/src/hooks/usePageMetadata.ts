@@ -13,8 +13,8 @@ import {
     buildHomepageMetadata,
     buildQueryPageMetadata,
     type FullPageMetadata,
-} from '../lib/metadataBuilder';
-import type { CiteLedgerMeta } from '../lib/citeLedgerMeta';
+} from '../lib/metadataBuilder.js';
+import type { CiteLedgerMeta } from '../lib/citeLedgerMeta.js';
 
 export interface UsePageMetadataOptions {
     metadata: FullPageMetadata;

@@ -13,9 +13,9 @@ import {
   SlidersHorizontal,
   Wrench,
 } from 'lucide-react';
-import apiFetch from '../utils/api';
-import UpgradeWall from '../components/UpgradeWall';
-import { useAuthStore } from '../stores/authStore';
+import apiFetch from '../utils/api.js';
+import UpgradeWall from '../components/UpgradeWall.js';
+import { useAuthStore } from '../stores/authStore.js';
 import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
 
 type ConsensusFixItem = {

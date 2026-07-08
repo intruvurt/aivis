@@ -1,8 +1,8 @@
 import React from 'react';
 import { BookOpen, Link2, ShieldCheck } from 'lucide-react';
-import PublicPageFrame from '../components/PublicPageFrame';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { buildBreadcrumbSchema, buildSharedProductSchema, buildWebPageSchema } from '../lib/seoSchema';
+import PublicPageFrame from '../components/PublicPageFrame.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { buildBreadcrumbSchema, buildSharedProductSchema, buildWebPageSchema } from '../lib/seoSchema.js';
 
 const CACHE_BUST = '20260510-branding-v1';
 

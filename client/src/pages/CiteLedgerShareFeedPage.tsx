@@ -6,8 +6,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Copy, Check, ExternalLink, BookOpen, ChevronRight } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { API_URL } from '../config';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { API_URL } from '../config.js';
 
 /* ── Types ─────────────────────────────────────────────────────────────── */
 interface FindingCard {

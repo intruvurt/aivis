@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { buildTechArticleSchema, buildBreadcrumbSchema } from '../lib/seoSchema';
-import { COMPETITOR_PROMPT_MAP, PROMPT_FAMILIES } from '../content/competitorPromptMap';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { buildTechArticleSchema, buildBreadcrumbSchema } from '../lib/seoSchema.js';
+import { COMPETITOR_PROMPT_MAP, PROMPT_FAMILIES } from '../content/competitorPromptMap.js';
 
 const TITLE = 'Competitive Landscape - Where AiVIS Cite Ledger Fits';
 const DESCRIPTION =

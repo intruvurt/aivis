@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ExternalLink, Loader2, ShieldCheck } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { API_URL } from '../config';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { API_URL } from '../config.js';
 import {
   buildCollectionSchema,
   buildBreadcrumbSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
+} from '../lib/seoSchema.js';
 
 const PATH = '/sample-reports';
 const TITLE = 'Sample AI Visibility Reports — Real CITE LEDGER Audits';

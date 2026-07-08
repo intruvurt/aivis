@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   buildBreadcrumbSchema,
   buildFounderPersonSchema,
@@ -8,8 +8,8 @@ import {
   buildWebPageSchema,
   buildSharedProductSchema,
   buildFaqSchema,
-} from '../lib/seoSchema';
-import { PLATFORM_NARRATIVE } from '../constants/platformNarrative';
+} from '../lib/seoSchema.js';
+import { PLATFORM_NARRATIVE } from '../constants/platformNarrative.js';
 
 /**
  * Why AI Visibility Matters - Educational page explaining the shift from traditional search to AI search

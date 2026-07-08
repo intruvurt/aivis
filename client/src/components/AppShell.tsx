@@ -1,18 +1,18 @@
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import AppSidebar from './AppSidebar';
-import AppTopBar from './AppTopBar';
-import GlobalCommandPalette from './GlobalCommandPalette';
-import TrialBanner from './TrialBanner';
-import ScanFlowBanner from './ScanFlowBanner';
-import RouteGuideBar from './RouteGuideBar';
-import LanguageSwitcher from './LanguageSwitcher';
+import AppSidebar from './AppSidebar.js';
+import AppTopBar from './AppTopBar.js';
+import GlobalCommandPalette from './GlobalCommandPalette.js';
+import TrialBanner from './TrialBanner.js';
+import ScanFlowBanner from './ScanFlowBanner.js';
+import RouteGuideBar from './RouteGuideBar.js';
+import LanguageSwitcher from './LanguageSwitcher.js';
 import { Lock, Shield, Zap } from 'lucide-react';
-import { getRouteGuide } from '../config/routeIntelligence';
-import { isRecoverableChunkError, recoverFromChunkError } from '../lib/chunkRecovery';
-import { useAuthStore } from '../stores/authStore';
-import { useResolvedTheme } from '../hooks/useResolvedTheme';
-import { useWorkspaceStore } from '../stores/workspaceStore';
+import { getRouteGuide } from '../config/routeIntelligence.js';
+import { isRecoverableChunkError, recoverFromChunkError } from '../lib/chunkRecovery.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { useResolvedTheme } from '../hooks/useResolvedTheme.js';
+import { useWorkspaceStore } from '../stores/workspaceStore.js';
 
 // ---------------------------------------------------------------------------
 // Design tokens (mirrors CSS vars in globals / tailwind config)
@@ -26,8 +26,8 @@ import { useWorkspaceStore } from '../stores/workspaceStore';
 // are replaced with the amber palette below.
 // ---------------------------------------------------------------------------
 
-const GuideBot = React.lazy(() => import('./GuideBot'));
-const ScrollToTopButton = React.lazy(() => import('./ScrollToTopButton'));
+const GuideBot = React.lazy(() => import('./GuideBot.js'));
+const ScrollToTopButton = React.lazy(() => import('./ScrollToTopButton.js'));
 
 function AppFooter({ compact = false }: { compact?: boolean }) {
   const year = new Date().getFullYear();

@@ -2,15 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { Save, Trash2, Play, Loader2, Plus, AlertCircle, History } from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { QueryPack } from '@aivis/shared-types';
-import Spinner from './Spinner';
+import Spinner from './Spinner.js';
 import {
   createQueryPack,
   listQueryPacks,
   deleteQueryPack,
   executeQueryPack,
   updateQueryPack,
-} from '../api';
-import ModalPanel from './ModalPanel';
+} from '../api.js';
+import ModalPanel from './ModalPanel.js';
 
 interface QueryPackManagerProps {
   isOpen: boolean;

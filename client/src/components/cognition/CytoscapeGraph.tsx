@@ -10,7 +10,7 @@
 
 import { useEffect, useRef, useCallback } from 'react';
 import cytoscape, { Core, ElementDefinition, NodeSingular, EdgeSingular } from 'cytoscape';
-import type { CognitionNode, CognitionEdge } from './types';
+import type { CognitionNode, CognitionEdge } from './types.js';
 
 export interface CytoscapeGraphProps {
   nodes: CognitionNode[];

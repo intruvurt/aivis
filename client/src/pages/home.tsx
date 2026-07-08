@@ -1,5 +1,5 @@
 import { Navigate } from "react-router-dom";
-import { useAuthStore } from "../stores/authStore";
+import { useAuthStore } from "../stores/authStore.js";
 
 export function Home() {
   const { isAuthenticated } = useAuthStore();

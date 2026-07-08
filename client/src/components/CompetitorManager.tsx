@@ -14,12 +14,12 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-import { API_URL } from '../config';
-import { appInputSurfaceClass, appSelectSurfaceClass } from '../lib/formStyles';
-import apiFetch from '../utils/api';
-import { toSafeHref } from '../utils/safeHref';
-import Spinner from './Spinner';
-import { TextInputWithPaste } from './ui/TextInputWithPaste';
+import { API_URL } from '../config.js';
+import { appInputSurfaceClass, appSelectSurfaceClass } from '../lib/formStyles.js';
+import apiFetch from '../utils/api.js';
+import { toSafeHref } from '../utils/safeHref.js';
+import Spinner from './Spinner.js';
+import { TextInputWithPaste } from './ui/TextInputWithPaste.js';
 
 interface Competitor {
   id: string;

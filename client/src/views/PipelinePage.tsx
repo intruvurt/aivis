@@ -17,10 +17,10 @@ import {
   Gauge,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import apiFetch from '../utils/api';
-import { useAuthStore } from '../stores/authStore';
+import apiFetch from '../utils/api.js';
+import { useAuthStore } from '../stores/authStore.js';
 import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
-import UpgradeWall from '../components/UpgradeWall';
+import UpgradeWall from '../components/UpgradeWall.js';
 import type {
   PipelineRun,
   PipelineRunStatus,

@@ -1,5 +1,5 @@
 /**
- * Emergency codemod: revert '@shared/*' and mangled '../@shared/*' import
+ * Emergency codemod: revert '@shared/*' and mangled '../@shared/*.js' import
  * specifiers in server source back to correct relative ESM paths
  * ('@shared/types' style).
  *
@@ -29,7 +29,7 @@ function* walk(dir) {
   }
 }
 
-// Matches: from '@shared/x', from '../@shared/x', from '../../@shared/x', etc.
+// Matches: from '@shared/x', from '../@shared/x.js', from '../../@shared/x.js', etc.
 // in both import and export-from forms, single or double quotes.
 const SPEC_RE =
   /((?:import|export)[^'"]*?from\s*)(['"])((?:\.\.\/)*)@shared\/([^'"]+)\2/g;

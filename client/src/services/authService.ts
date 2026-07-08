@@ -6,8 +6,8 @@
  * so legacy pages don't break on import resolution.
  */
 
-import { API_URL } from '../config';
-import { useAuthStore } from '../stores/authStore';
+import { API_URL } from '../config.js';
+import { useAuthStore } from '../stores/authStore.js';
 
 function authHeaders(): Record<string, string> {
   const token = useAuthStore.getState().token;

@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import validator from 'validator';
 import { randomInt } from 'crypto';
-import { pool } from './postgresql.ts';
+import { pool } from './postgresql.js';
 // Password validation constants
 const MIN_PASSWORD_LENGTH = 10;
 const MAX_PASSWORD_LENGTH = 128; // Prevent DoS attacks

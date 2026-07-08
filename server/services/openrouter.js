@@ -1,4 +1,4 @@
-import { callAIProvider } from "./aiProviders";
+import { callAIProvider } from "./aiProviders.js";
 function buildPrompt(url, scraped) {
     return `You are an AI visibility analyst.\nReturn strictly valid JSON for an AnalysisResponse object.\n\nURL: ${url}\n\nScraped data:\n${JSON.stringify(scraped ?? {}, null, 2)}`;
 }

@@ -13,7 +13,7 @@
  */
 
 import React, { useMemo } from 'react';
-import { useReplayStore, resolveCursor } from '../../stores/replayStore';
+import { useReplayStore, resolveCursor } from '../../stores/replayStore.js';
 
 function confColor(c: number): string {
   if (c >= 0.7) return '#00ff9c';

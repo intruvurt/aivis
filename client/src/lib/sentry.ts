@@ -1,6 +1,6 @@
 // client/src/lib/sentry.ts
 import * as Sentry from "@sentry/react";
-import { hasConsent } from '../components/CookieConsent';
+import { hasConsent } from '../components/CookieConsent.js';
 
 let sentryInitialized = false;
 

@@ -1,7 +1,7 @@
-import { BLOG_READY_GENERATED_ENTRIES } from './blogReady.generated';
-import type { BlogCategory, BlogTag, AuthorEEAT, BlogExternalSource, BlogEntry } from './blogs.types';
-import { STATIC_BLOG_ENTRIES_PART2 } from './blogs.entries2';
-import { STATIC_BLOG_ENTRIES_PART3 } from './blogs.entries3';
+import { BLOG_READY_GENERATED_ENTRIES } from './blogReady.generated.js';
+import type { BlogCategory, BlogTag, AuthorEEAT, BlogExternalSource, BlogEntry } from './blogs.types.js';
+import { STATIC_BLOG_ENTRIES_PART2 } from './blogs.entries2.js';
+import { STATIC_BLOG_ENTRIES_PART3 } from './blogs.entries3.js';
 export type { BlogCategory, BlogTag, AuthorEEAT, BlogExternalSource, BlogEntry };
 export const BLOG_INDEX_PATH = '/blog';
 export const LEGACY_BLOG_INDEX_PATH = '/blogs';

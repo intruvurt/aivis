@@ -223,7 +223,7 @@ describe.skipIf(!RUN_FULL_SERVER_TESTS)('POST /api/analyze route-level fallback 
         process.env.RUN_BACKGROUND_LOOPS = 'false';
         process.env.RUN_WORKERS = 'false';
 
-        ({ default: app } = await import('../server.ts'));
+        ({ default: app } = await import('../server.js'));
     }, 120000);
 
     beforeEach(() => {

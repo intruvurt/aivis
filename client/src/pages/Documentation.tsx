@@ -1,6 +1,6 @@
 import React from "react";
-import { usePageMeta } from "../hooks/usePageMeta";
-import { buildTechArticleSchema, buildBreadcrumbSchema } from "../lib/seoSchema";
+import { usePageMeta } from "../hooks/usePageMeta.js";
+import { buildTechArticleSchema, buildBreadcrumbSchema } from "../lib/seoSchema.js";
 
 const PAGE_TITLE = "Machine-First Content Formatting Guidelines";
 const PAGE_DESCRIPTION =

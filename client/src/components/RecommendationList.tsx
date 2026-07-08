@@ -15,7 +15,7 @@ import {
   AlertTriangle,
   Lock,
 } from 'lucide-react';
-import { Card } from './ui/Card';
+import { Card } from './ui/Card.js';
 import { Link } from 'react-router-dom';
 
 // ─── BRAG Evidence Labels ─────────────────────────────────────────────────────

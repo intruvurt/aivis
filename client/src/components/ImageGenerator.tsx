@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { ImagePlus, Loader2, Download, Sparkles } from 'lucide-react';
-import { API_URL } from '../config';
-import { apiFetch } from '../utils/api';
-import { TextareaWithPaste } from './ui/TextareaWithPaste';
+import { API_URL } from '../config.js';
+import { apiFetch } from '../utils/api.js';
+import { TextareaWithPaste } from './ui/TextareaWithPaste.js';
 
 const PURPOSE_PRESETS = [
   { key: 'blog_hero', label: 'Blog hero' },

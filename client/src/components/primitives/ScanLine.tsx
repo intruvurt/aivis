@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { scanSweepVariants, type InferenceState } from '../../lib/scanMotion';
+import { scanSweepVariants, type InferenceState } from '../../lib/scanMotion.js';
 
 // ScanLine is the system's alive signal, not decoration.
 // "system is analyzing" → should appear only on active panels or hovered entity

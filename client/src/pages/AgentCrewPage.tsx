@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Bot, CheckCircle2, ShieldCheck, ArrowRight, FileText, Target, Users, Settings2 } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 
 const helps = [
   'Plain-English audit explanation',

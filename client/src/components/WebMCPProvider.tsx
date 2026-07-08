@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useMemo } from 'react';
-import { useWebMCP } from '../hooks/useWebMCP';
+import { useWebMCP } from '../hooks/useWebMCP.js';
 
 interface WebMcpContextValue {
   supported: boolean;

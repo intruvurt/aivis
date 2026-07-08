@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { fieldBloomVariants } from '../../lib/scanMotion';
+import { fieldBloomVariants } from '../../lib/scanMotion.js';
 
 // Card is the base containment field.
 // glow is semantic emphasis, not decoration.

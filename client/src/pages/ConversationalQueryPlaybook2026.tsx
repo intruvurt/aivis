@@ -1,14 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { MessagesSquare } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { getInsightBySlug } from '../content/insights';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { getInsightBySlug } from '../content/insights.js';
 import {
   buildArticleSchema,
   buildBreadcrumbSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
-import PublicPageFrame from '../components/PublicPageFrame';
+} from '../lib/seoSchema.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
 
 const ARTICLE = getInsightBySlug('conversational-query-playbook-2026');
 

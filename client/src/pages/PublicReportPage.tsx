@@ -12,14 +12,14 @@ import {
 } from 'lucide-react';
 import type { AnalysisResponse } from '@aivis/shared-types';
 
-import { API_URL } from '../config';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { toSafeHref } from '../utils/safeHref';
-import ShareButtons from '../components/ShareButtons';
-import AuditReportCard from '../components/AuditReportCard';
-import { RecommendationList } from '../components/RecommendationList';
-import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
-import TextSummaryView from '../components/TextSummaryView';
+import { API_URL } from '../config.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { toSafeHref } from '../utils/safeHref.js';
+import ShareButtons from '../components/ShareButtons.js';
+import AuditReportCard from '../components/AuditReportCard.js';
+import { RecommendationList } from '../components/RecommendationList.js';
+import PlatformProofLoopCard from '../components/PlatformProofLoopCard.js';
+import TextSummaryView from '../components/TextSummaryView.js';
 
 interface PublicAuditResponse {
   id: string;

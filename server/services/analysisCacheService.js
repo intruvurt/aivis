@@ -1,4 +1,4 @@
-import { pool } from './postgresql.ts';
+import { pool } from './postgresql.js';
 /**
  * Safely executes a database operation with automatic client release
  */

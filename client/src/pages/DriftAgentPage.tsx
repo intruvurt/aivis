@@ -1,9 +1,9 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Radar } from 'lucide-react';
-import PublicPageFrame from '../components/PublicPageFrame';
-import { FOUNDER_SAME_AS, ORGANIZATION_SAME_AS } from '../lib/seoSchema';
+import PublicPageFrame from '../components/PublicPageFrame.js';
+import { FOUNDER_SAME_AS, ORGANIZATION_SAME_AS } from '../lib/seoSchema.js';
 import { PRICING } from '@aivis/shared-types';
-import { getClientTierLimits } from '../lib/clientTierLimits';
+import { getClientTierLimits } from '../lib/clientTierLimits.js';
 
 type CheckStatus = 'pass' | 'fail';
 

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { API_URL } from "../config";
-import { useAuthStore } from "../stores/authStore";
-import { apiFetch } from "../utils/api";
-import usePageVisible from "./usePageVisible";
+import { API_URL } from "../config.js";
+import { useAuthStore } from "../stores/authStore.js";
+import { apiFetch } from "../utils/api.js";
+import usePageVisible from "./usePageVisible.js";
 
 const POLL_MS = 15_000;
 

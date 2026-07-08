@@ -1,20 +1,20 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuthStore } from '../stores/authStore';
+import { useAuthStore } from '../stores/authStore.js';
 import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
-import { getClientTierLimits } from '../lib/clientTierLimits';
+import { getClientTierLimits } from '../lib/clientTierLimits.js';
 import type { CanonicalTier } from '@aivis/shared-types';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { useCrawlProgress } from '../hooks/useCrawlProgress';
-import UpgradeWall from '../components/UpgradeWall';
-import FeatureInstruction from '../components/FeatureInstruction';
-import { startSiteCrawlJob, getSiteCrawlHealthReport } from '../api';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useCrawlProgress } from '../hooks/useCrawlProgress.js';
+import UpgradeWall from '../components/UpgradeWall.js';
+import FeatureInstruction from '../components/FeatureInstruction.js';
+import { startSiteCrawlJob, getSiteCrawlHealthReport } from '../api.js';
 import type {
   SiteHealthReport,
   SiteHealthIssue,
   SiteHealthPageDetail,
   SiteHealthIssueType,
-} from '../api';
+} from '../api.js';
 import {
   Globe,
   ChevronDown,
@@ -25,7 +25,7 @@ import {
   Loader2,
   Info,
 } from 'lucide-react';
-import Spinner from '../components/Spinner';
+import Spinner from '../components/Spinner.js';
 
 /* ── Helpers ──────────────────────────────────────────────────── */
 

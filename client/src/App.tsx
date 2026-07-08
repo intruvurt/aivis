@@ -3,238 +3,238 @@ import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-do
 import { Toaster } from 'react-hot-toast';
 import { useEffect, useState } from 'react';
 
-import { useInitializeSettings } from './hooks/useInitializeSettings';
-import { useAuthStore } from './stores/authStore';
-import { useWorkspaceStore } from './stores/workspaceStore';
-import AppBootLoader from './components/AppBootLoader';
-import { AUDIT_DIMENSION_SLUGS, AUDIT_USE_CASE_SLUGS } from './data/sitemapSlugs';
-import { assertGeneratedRouteManifestFloor } from './config/generatedRouteManifest';
+import { useInitializeSettings } from './hooks/useInitializeSettings.js';
+import { useAuthStore } from './stores/authStore.js';
+import { useWorkspaceStore } from './stores/workspaceStore.js';
+import AppBootLoader from './components/AppBootLoader.js';
+import { AUDIT_DIMENSION_SLUGS, AUDIT_USE_CASE_SLUGS } from './data/sitemapSlugs.js';
+import { assertGeneratedRouteManifestFloor } from './config/generatedRouteManifest.js';
 
-import PublicLayout from './components/PublicLayout';
+import PublicLayout from './components/PublicLayout.js';
 // AppLayout (= AppShell) is only used for authenticated /app/* routes — lazy-load
 // it so AppSidebar + routeIntelligence stay out of the main bundle.
-const AppLayout = React.lazy(() => import('./components/AppLayout'));
-import GoldPageShell from './components/GoldPageShell';
-import PageLoadingSpinner from './components/PageLoadingSpinner';
-import ProtectedRoute from './components/ProtectedRoute';
+const AppLayout = React.lazy(() => import('./components/AppLayout.js'));
+import GoldPageShell from './components/GoldPageShell.js';
+import PageLoadingSpinner from './components/PageLoadingSpinner.js';
+import ProtectedRoute from './components/ProtectedRoute.js';
 
-const Landing = React.lazy(() => import('./pages/Landing'));
+const Landing = React.lazy(() => import('./pages/Landing.js'));
 const CookieConsent = React.lazy(() =>
-  import('./components/CookieConsent').then((module) => ({ default: module.CookieConsent }))
+  import('./components/CookieConsent.js').then((module) => ({ default: module.CookieConsent }))
 );
-const PwaInstallPrompt = React.lazy(() => import('./components/PwaInstallPrompt'));
-const EvidenceWidgetsHub = React.lazy(() => import('./components/EvidenceWidgetsHub'));
+const PwaInstallPrompt = React.lazy(() => import('./components/PwaInstallPrompt.js'));
+const EvidenceWidgetsHub = React.lazy(() => import('./components/EvidenceWidgetsHub.js'));
 
 assertGeneratedRouteManifestFloor();
 
 /* ── Lazy-loaded pages (code-split for fast initial load) ── */
-const Dashboard = React.lazy(() => import('./views/Dashboard'));
-const AnalyzePage = React.lazy(() => import('./views/AnalyzePage'));
-const InstantAuditFlow = React.lazy(() => import('./views/InstantAuditFlow'));
-const PricingPage = React.lazy(() => import('./views/PricingPage'));
-const PartnershipPaymentPage = React.lazy(() => import('./pages/PartnershipPaymentPage'));
-const ReferralRedirect = React.lazy(() => import('./pages/ReferralRedirect'));
-const AuthPage = React.lazy(() => import('./views/AuthPage'));
-const AnalyticsPage = React.lazy(() => import('./views/VisibilityIntelligencePage'));
-const EvidenceRegistryPage = React.lazy(() => import('./views/EvidenceRegistryPage'));
-const KeywordsPage = React.lazy(() => import('./views/KeywordsPage'));
-const CompetitorsPage = React.lazy(() => import('./views/CompetitorsPage'));
-const NicheDiscoveryPage = React.lazy(() => import('./views/NicheDiscoveryPage'));
-const TamOpportunitiesPage = React.lazy(() => import('./views/TamOpportunitiesPage'));
-const CitationsPage = React.lazy(() => import('./views/CitationsPage'));
-const ReportsPage = React.lazy(() => import('./views/ReportsPage'));
-const GraphProvenancePage = React.lazy(() => import('./pages/GraphProvenancePage'));
-const InterpretationLedgerPage = React.lazy(() => import('./pages/InterpretationLedgerPage'));
-const PublicScanPage = React.lazy(() => import('./pages/PublicScanPage'));
-const GuidePage = React.lazy(() => import('./views/GuidePage'));
-const ReverseEngineerPage = React.lazy(() => import('./views/ReverseEngineerPage'));
-const PromptIntelligencePage = React.lazy(() => import('./views/PromptIntelligencePage'));
-const AnswerPresencePage = React.lazy(() => import('./views/AnswerPresencePage'));
-const LlmTrackerPage = React.lazy(() => import('./views/LlmTrackerPage'));
-const SemanticQueryLibraryPage = React.lazy(() => import('./views/SemanticQueryLibraryPage'));
-const BrandIntegrityPage = React.lazy(() => import('./views/BrandIntegrityPage'));
-const ScoreFixPage = React.lazy(() => import('./views/ScoreFixPage'));
-const PlaybookPage = React.lazy(() => import('./views/PlaybookPage'));
-const AgentToolsDashboard = React.lazy(() => import('./views/AgentToolsDashboard'));
-const AnswerSdkPage = React.lazy(() => import('./views/AnswerSdkPage'));
-const SiteCrawlPage = React.lazy(() => import('./views/SiteCrawlPage'));
-const AiSiteCrawlPage = React.lazy(() => import('./views/AiSiteCrawlPage'));
-const PipelinePage = React.lazy(() => import('./views/PipelinePage'));
-const DatasetStudioPage = React.lazy(() => import('./views/DatasetStudioPage'));
-const DomainAuditPage = React.lazy(() => import('./views/DomainAuditPage'));
-const ForensicWorkbenchPage = React.lazy(() => import('./views/ForensicWorkbenchPage'));
-const ALOEDashboardPage = React.lazy(() => import('./views/ALOEDashboardPage'));
-const ALOEGapIntelligencePage = React.lazy(() => import('./views/ALOEGapIntelligencePage'));
-const ALOEAutoOptimizationPage = React.lazy(() => import('./views/ALOEAutoOptimizationPage'));
-const ALOEPageLevelPage = React.lazy(() => import('./views/ALOEPageLevelPage'));
-const ALOEEdgeInjectionPage = React.lazy(() => import('./views/ALOEEdgeInjectionPage'));
-const SEOAuditPage = React.lazy(() => import('./views/SEOAuditPage'));
+const Dashboard = React.lazy(() => import('./views/Dashboard.js'));
+const AnalyzePage = React.lazy(() => import('./views/AnalyzePage.js'));
+const InstantAuditFlow = React.lazy(() => import('./views/InstantAuditFlow.js'));
+const PricingPage = React.lazy(() => import('./views/PricingPage.js'));
+const PartnershipPaymentPage = React.lazy(() => import('./pages/PartnershipPaymentPage.js'));
+const ReferralRedirect = React.lazy(() => import('./pages/ReferralRedirect.js'));
+const AuthPage = React.lazy(() => import('./views/AuthPage.js'));
+const AnalyticsPage = React.lazy(() => import('./views/VisibilityIntelligencePage.js'));
+const EvidenceRegistryPage = React.lazy(() => import('./views/EvidenceRegistryPage.js'));
+const KeywordsPage = React.lazy(() => import('./views/KeywordsPage.js'));
+const CompetitorsPage = React.lazy(() => import('./views/CompetitorsPage.js'));
+const NicheDiscoveryPage = React.lazy(() => import('./views/NicheDiscoveryPage.js'));
+const TamOpportunitiesPage = React.lazy(() => import('./views/TamOpportunitiesPage.js'));
+const CitationsPage = React.lazy(() => import('./views/CitationsPage.js'));
+const ReportsPage = React.lazy(() => import('./views/ReportsPage.js'));
+const GraphProvenancePage = React.lazy(() => import('./pages/GraphProvenancePage.js'));
+const InterpretationLedgerPage = React.lazy(() => import('./pages/InterpretationLedgerPage.js'));
+const PublicScanPage = React.lazy(() => import('./pages/PublicScanPage.js'));
+const GuidePage = React.lazy(() => import('./views/GuidePage.js'));
+const ReverseEngineerPage = React.lazy(() => import('./views/ReverseEngineerPage.js'));
+const PromptIntelligencePage = React.lazy(() => import('./views/PromptIntelligencePage.js'));
+const AnswerPresencePage = React.lazy(() => import('./views/AnswerPresencePage.js'));
+const LlmTrackerPage = React.lazy(() => import('./views/LlmTrackerPage.js'));
+const SemanticQueryLibraryPage = React.lazy(() => import('./views/SemanticQueryLibraryPage.js'));
+const BrandIntegrityPage = React.lazy(() => import('./views/BrandIntegrityPage.js'));
+const ScoreFixPage = React.lazy(() => import('./views/ScoreFixPage.js'));
+const PlaybookPage = React.lazy(() => import('./views/PlaybookPage.js'));
+const AgentToolsDashboard = React.lazy(() => import('./views/AgentToolsDashboard.js'));
+const AnswerSdkPage = React.lazy(() => import('./views/AnswerSdkPage.js'));
+const SiteCrawlPage = React.lazy(() => import('./views/SiteCrawlPage.js'));
+const AiSiteCrawlPage = React.lazy(() => import('./views/AiSiteCrawlPage.js'));
+const PipelinePage = React.lazy(() => import('./views/PipelinePage.js'));
+const DatasetStudioPage = React.lazy(() => import('./views/DatasetStudioPage.js'));
+const DomainAuditPage = React.lazy(() => import('./views/DomainAuditPage.js'));
+const ForensicWorkbenchPage = React.lazy(() => import('./views/ForensicWorkbenchPage.js'));
+const ALOEDashboardPage = React.lazy(() => import('./views/ALOEDashboardPage.js'));
+const ALOEGapIntelligencePage = React.lazy(() => import('./views/ALOEGapIntelligencePage.js'));
+const ALOEAutoOptimizationPage = React.lazy(() => import('./views/ALOEAutoOptimizationPage.js'));
+const ALOEPageLevelPage = React.lazy(() => import('./views/ALOEPageLevelPage.js'));
+const ALOEEdgeInjectionPage = React.lazy(() => import('./views/ALOEEdgeInjectionPage.js'));
+const SEOAuditPage = React.lazy(() => import('./views/SEOAuditPage.js'));
 const CrossPageVisibilityForgePage = React.lazy(
-  () => import('./views/CrossPageVisibilityForgePage')
+  () => import('./views/CrossPageVisibilityForgePage.js')
 );
-const BenchmarksLivePage = React.lazy(() => import('./views/BenchmarksPage'));
-const CohortsPage = React.lazy(() => import('./views/CohortsPage'));
+const BenchmarksLivePage = React.lazy(() => import('./views/BenchmarksPage.js'));
+const CohortsPage = React.lazy(() => import('./views/CohortsPage.js'));
 
-const NotFound = React.lazy(() => import('./pages/NotFound'));
-const Profile = React.lazy(() => import('./pages/Profile'));
-const ReferralsPage = React.lazy(() => import('./pages/ReferralsPage'));
-const SettingsPage = React.lazy(() => import('./pages/SettingsPage'));
-const BillingPage = React.lazy(() => import('./pages/BillingPage'));
-const ComplianceDashboardPage = React.lazy(() => import('./views/ComplianceDashboardPage'));
-const AboutPage = React.lazy(() => import('./pages/AboutPage'));
-const FAQ = React.lazy(() => import('./pages/FAQ'));
-const KidsDictionary = React.lazy(() => import('./pages/KidsDictionary'));
-const PrivacyPage = React.lazy(() => import('./pages/PrivacyPage'));
-const TermsPage = React.lazy(() => import('./pages/TermsPage'));
-const WebMcpPolicyPage = React.lazy(() => import('./pages/WebMcpPolicyPage'));
-const DisclosuresPage = React.lazy(() => import('./pages/DisclosuresPage'));
-const VerifyEmailPage = React.lazy(() => import('./pages/VerifyEmailPage'));
-const VerifyLicensePage = React.lazy(() => import('./pages/VerifyLicensePage'));
-const PaymentSuccessPage = React.lazy(() => import('./pages/PaymentSuccessPage'));
-const PaymentCanceledPage = React.lazy(() => import('./pages/PaymentCanceledPage'));
-const TierWelcomePage = React.lazy(() => import('./pages/TierWelcomePage'));
-const ResetAuth = React.lazy(() => import('./pages/ResetAuth'));
-const ApiDocsPage = React.lazy(() => import('./pages/ApiDocsPage'));
-const ServerHeadersPage = React.lazy(() => import('./pages/ServerHeadersPage'));
-const SchemaValidatorPage = React.lazy(() => import('./pages/SchemaValidatorPage'));
-const RobotsCheckerPage = React.lazy(() => import('./pages/RobotsCheckerPage'));
-const ContentExtractabilityPage = React.lazy(() => import('./pages/ContentExtractabilityPage'));
-const LanguageCheckerPage = React.lazy(() => import('./pages/LanguageCheckerPage'));
-const ToolsHubPage = React.lazy(() => import('./pages/ToolsHubPage'));
-const AIFilesGeneratorPage = React.lazy(() => import('./pages/AIFilesGeneratorPage'));
-const DomainRatingPage = React.lazy(() => import('./pages/DomainRatingPage'));
-const ComparisonPage = React.lazy(() => import('./pages/ComparisonPage'));
-const PlatformWorkflowPage = React.lazy(() => import('./pages/PlatformWorkflowPage'));
-const MethodologyPage = React.lazy(() => import('./pages/MethodologyPage'));
-const DeterminismExplainerPage = React.lazy(() => import('./pages/DeterminismExplainerPage'));
-const WhitePaperPage = React.lazy(() => import('./pages/WhitePaperPage'));
-const IntegrationsHubPage = React.lazy(() => import('./pages/IntegrationsHubPage'));
-const McpConsolePage = React.lazy(() => import('./pages/McpConsolePage'));
-const GscConsolePage = React.lazy(() => import('./pages/GscConsolePage'));
-const CompetitiveLandscapePage = React.lazy(() => import('./pages/CompetitiveLandscapePage'));
-const CompareOtterlyPage = React.lazy(() => import('./pages/CompareOtterlyPage'));
-const CompareReauditPage = React.lazy(() => import('./pages/CompareReauditPage'));
-const CompareProfoundPage = React.lazy(() => import('./pages/CompareProfoundPage'));
-const CompareSemrushPage = React.lazy(() => import('./pages/CompareSemrushPage'));
-const CompareAhrefsPage = React.lazy(() => import('./pages/CompareAhrefsPage'));
-const CompareRankScalePage = React.lazy(() => import('./pages/CompareRankScalePage'));
-const CompareClearscopePage = React.lazy(() => import('./pages/CompareClearscopePage'));
-const ComparePeecAiPage = React.lazy(() => import('./pages/ComparePeecAiPage'));
-const CompareHubSpotPage = React.lazy(() => import('./pages/CompareHubSpotPage'));
-const CompareSaasHubPage = React.lazy(() => import('./pages/CompareSaasHubPage'));
-const CompareOmniaPage = React.lazy(() => import('./pages/CompareOmniaPage'));
-const CompareAthenaHQPage = React.lazy(() => import('./pages/CompareAthenaHQPage'));
-const CompareAnalyzeAiPage = React.lazy(() => import('./pages/CompareAnalyzeAiPage'));
-const CompareXSeekPage = React.lazy(() => import('./pages/CompareXSeekPage'));
-const CompareElmoPage = React.lazy(() => import('./pages/CompareElmoPage'));
-const CompareMarketMusePage = React.lazy(() => import('./pages/CompareMarketMusePage'));
-const CompareSpyFuPage = React.lazy(() => import('./pages/CompareSpyFuPage'));
+const NotFound = React.lazy(() => import('./pages/NotFound.js'));
+const Profile = React.lazy(() => import('./pages/Profile.js'));
+const ReferralsPage = React.lazy(() => import('./pages/ReferralsPage.js'));
+const SettingsPage = React.lazy(() => import('./pages/SettingsPage.js'));
+const BillingPage = React.lazy(() => import('./pages/BillingPage.js'));
+const ComplianceDashboardPage = React.lazy(() => import('./views/ComplianceDashboardPage.js'));
+const AboutPage = React.lazy(() => import('./pages/AboutPage.js'));
+const FAQ = React.lazy(() => import('./pages/FAQ.js'));
+const KidsDictionary = React.lazy(() => import('./pages/KidsDictionary.js'));
+const PrivacyPage = React.lazy(() => import('./pages/PrivacyPage.js'));
+const TermsPage = React.lazy(() => import('./pages/TermsPage.js'));
+const WebMcpPolicyPage = React.lazy(() => import('./pages/WebMcpPolicyPage.js'));
+const DisclosuresPage = React.lazy(() => import('./pages/DisclosuresPage.js'));
+const VerifyEmailPage = React.lazy(() => import('./pages/VerifyEmailPage.js'));
+const VerifyLicensePage = React.lazy(() => import('./pages/VerifyLicensePage.js'));
+const PaymentSuccessPage = React.lazy(() => import('./pages/PaymentSuccessPage.js'));
+const PaymentCanceledPage = React.lazy(() => import('./pages/PaymentCanceledPage.js'));
+const TierWelcomePage = React.lazy(() => import('./pages/TierWelcomePage.js'));
+const ResetAuth = React.lazy(() => import('./pages/ResetAuth.js'));
+const ApiDocsPage = React.lazy(() => import('./pages/ApiDocsPage.js'));
+const ServerHeadersPage = React.lazy(() => import('./pages/ServerHeadersPage.js'));
+const SchemaValidatorPage = React.lazy(() => import('./pages/SchemaValidatorPage.js'));
+const RobotsCheckerPage = React.lazy(() => import('./pages/RobotsCheckerPage.js'));
+const ContentExtractabilityPage = React.lazy(() => import('./pages/ContentExtractabilityPage.js'));
+const LanguageCheckerPage = React.lazy(() => import('./pages/LanguageCheckerPage.js'));
+const ToolsHubPage = React.lazy(() => import('./pages/ToolsHubPage.js'));
+const AIFilesGeneratorPage = React.lazy(() => import('./pages/AIFilesGeneratorPage.js'));
+const DomainRatingPage = React.lazy(() => import('./pages/DomainRatingPage.js'));
+const ComparisonPage = React.lazy(() => import('./pages/ComparisonPage.js'));
+const PlatformWorkflowPage = React.lazy(() => import('./pages/PlatformWorkflowPage.js'));
+const MethodologyPage = React.lazy(() => import('./pages/MethodologyPage.js'));
+const DeterminismExplainerPage = React.lazy(() => import('./pages/DeterminismExplainerPage.js'));
+const WhitePaperPage = React.lazy(() => import('./pages/WhitePaperPage.js'));
+const IntegrationsHubPage = React.lazy(() => import('./pages/IntegrationsHubPage.js'));
+const McpConsolePage = React.lazy(() => import('./pages/McpConsolePage.js'));
+const GscConsolePage = React.lazy(() => import('./pages/GscConsolePage.js'));
+const CompetitiveLandscapePage = React.lazy(() => import('./pages/CompetitiveLandscapePage.js'));
+const CompareOtterlyPage = React.lazy(() => import('./pages/CompareOtterlyPage.js'));
+const CompareReauditPage = React.lazy(() => import('./pages/CompareReauditPage.js'));
+const CompareProfoundPage = React.lazy(() => import('./pages/CompareProfoundPage.js'));
+const CompareSemrushPage = React.lazy(() => import('./pages/CompareSemrushPage.js'));
+const CompareAhrefsPage = React.lazy(() => import('./pages/CompareAhrefsPage.js'));
+const CompareRankScalePage = React.lazy(() => import('./pages/CompareRankScalePage.js'));
+const CompareClearscopePage = React.lazy(() => import('./pages/CompareClearscopePage.js'));
+const ComparePeecAiPage = React.lazy(() => import('./pages/ComparePeecAiPage.js'));
+const CompareHubSpotPage = React.lazy(() => import('./pages/CompareHubSpotPage.js'));
+const CompareSaasHubPage = React.lazy(() => import('./pages/CompareSaasHubPage.js'));
+const CompareOmniaPage = React.lazy(() => import('./pages/CompareOmniaPage.js'));
+const CompareAthenaHQPage = React.lazy(() => import('./pages/CompareAthenaHQPage.js'));
+const CompareAnalyzeAiPage = React.lazy(() => import('./pages/CompareAnalyzeAiPage.js'));
+const CompareXSeekPage = React.lazy(() => import('./pages/CompareXSeekPage.js'));
+const CompareElmoPage = React.lazy(() => import('./pages/CompareElmoPage.js'));
+const CompareMarketMusePage = React.lazy(() => import('./pages/CompareMarketMusePage.js'));
+const CompareSpyFuPage = React.lazy(() => import('./pages/CompareSpyFuPage.js'));
 const AiVisibilityPlatformBenchmark2026Page = React.lazy(
-  () => import('./pages/AiVisibilityPlatformBenchmark2026Page')
+  () => import('./pages/AiVisibilityPlatformBenchmark2026Page.js')
 );
 const MethodologyBenchmark2026Page = React.lazy(
-  () => import('./pages/MethodologyBenchmark2026Page')
+  () => import('./pages/MethodologyBenchmark2026Page.js')
 );
 const OriginalResearchCitationPatterns2026Page = React.lazy(
-  () => import('./pages/OriginalResearchCitationPatterns2026Page')
+  () => import('./pages/OriginalResearchCitationPatterns2026Page.js')
 );
-const AnswersIndexPage = React.lazy(() => import('./pages/AnswersIndexPage'));
-const AnswerLandingPage = React.lazy(() => import('./pages/AnswerLandingPage'));
-const SampleReportsGalleryPage = React.lazy(() => import('./pages/SampleReportsGalleryPage'));
-const GlossaryPage = React.lazy(() => import('./pages/GlossaryPage'));
-const AiVisibilityBenchmark = React.lazy(() => import('./pages/AiVisibilityBenchmark'));
-const NotificationsPage = React.lazy(() => import('./pages/NotificationsPage'));
-const Admin = React.lazy(() => import('./pages/Admin'));
-const TeamPage = React.lazy(() => import('./pages/TeamPage'));
-const ResetPassword = React.lazy(() => import('./pages/ResetPassword'));
-const HelpCenter = React.lazy(() => import('./pages/HelpCenter'));
-const ContactPage = React.lazy(() => import('./pages/ContactPage'));
-const RagInternalsPage = React.lazy(() => import('./pages/RagInternalsPage'));
-const AgentCrewPage = React.lazy(() => import('./pages/AgentCrewPage'));
-const AiVISTerminalPage = React.lazy(() => import('./views/AiVISTerminalPage'));
-const SampleReport = React.lazy(() => import('./pages/SampleReport'));
-const WhyAIVisibility = React.lazy(() => import('./pages/WhyAIVisibility'));
-const AISearchVisibility2026 = React.lazy(() => import('./pages/AISearchVisibility2026'));
-const InsightsPage = React.lazy(() => import('./pages/InsightsPage'));
-const DebuggerPage = React.lazy(() => import('./views/DebuggerPage'));
-const BlogsPage = React.lazy(() => import('./pages/BlogsPage'));
-const BlogPostPage = React.lazy(() => import('./pages/BlogPostPage'));
-const AuditDetails = React.lazy(() => import('./pages/AuditDetails'));
-const AEOPlaybook2026 = React.lazy(() => import('./pages/AEOPlaybook2026'));
-const AeoGuidePage = React.lazy(() => import('./pages/AeoGuidePage'));
-const AeoSaasPlaybookPage = React.lazy(() => import('./pages/AeoSaasPlaybookPage'));
-const GeoAIRanking2026 = React.lazy(() => import('./pages/GeoAIRanking2026'));
-const AICitationStandards2026 = React.lazy(() => import('./pages/AICitationStandards2026'));
+const AnswersIndexPage = React.lazy(() => import('./pages/AnswersIndexPage.js'));
+const AnswerLandingPage = React.lazy(() => import('./pages/AnswerLandingPage.js'));
+const SampleReportsGalleryPage = React.lazy(() => import('./pages/SampleReportsGalleryPage.js'));
+const GlossaryPage = React.lazy(() => import('./pages/GlossaryPage.js'));
+const AiVisibilityBenchmark = React.lazy(() => import('./pages/AiVisibilityBenchmark.js'));
+const NotificationsPage = React.lazy(() => import('./pages/NotificationsPage.js'));
+const Admin = React.lazy(() => import('./pages/Admin.js'));
+const TeamPage = React.lazy(() => import('./pages/TeamPage.js'));
+const ResetPassword = React.lazy(() => import('./pages/ResetPassword.js'));
+const HelpCenter = React.lazy(() => import('./pages/HelpCenter.js'));
+const ContactPage = React.lazy(() => import('./pages/ContactPage.js'));
+const RagInternalsPage = React.lazy(() => import('./pages/RagInternalsPage.js'));
+const AgentCrewPage = React.lazy(() => import('./pages/AgentCrewPage.js'));
+const AiVISTerminalPage = React.lazy(() => import('./views/AiVISTerminalPage.js'));
+const SampleReport = React.lazy(() => import('./pages/SampleReport.js'));
+const WhyAIVisibility = React.lazy(() => import('./pages/WhyAIVisibility.js'));
+const AISearchVisibility2026 = React.lazy(() => import('./pages/AISearchVisibility2026.js'));
+const InsightsPage = React.lazy(() => import('./pages/InsightsPage.js'));
+const DebuggerPage = React.lazy(() => import('./views/DebuggerPage.js'));
+const BlogsPage = React.lazy(() => import('./pages/BlogsPage.js'));
+const BlogPostPage = React.lazy(() => import('./pages/BlogPostPage.js'));
+const AuditDetails = React.lazy(() => import('./pages/AuditDetails.js'));
+const AEOPlaybook2026 = React.lazy(() => import('./pages/AEOPlaybook2026.js'));
+const AeoGuidePage = React.lazy(() => import('./pages/AeoGuidePage.js'));
+const AeoSaasPlaybookPage = React.lazy(() => import('./pages/AeoSaasPlaybookPage.js'));
+const GeoAIRanking2026 = React.lazy(() => import('./pages/GeoAIRanking2026.js'));
+const AICitationStandards2026 = React.lazy(() => import('./pages/AICitationStandards2026.js'));
 const ConversationalQueryPlaybook2026 = React.lazy(
-  () => import('./pages/ConversationalQueryPlaybook2026')
+  () => import('./pages/ConversationalQueryPlaybook2026.js')
 );
 const VoiceSearchAIAnswerOptimization2026 = React.lazy(
-  () => import('./pages/VoiceSearchAIAnswerOptimization2026')
+  () => import('./pages/VoiceSearchAIAnswerOptimization2026.js')
 );
-const PublicReportPage = React.lazy(() => import('./pages/PublicReportPage'));
-const PublicAuditShareFeedPage = React.lazy(() => import('./pages/PublicAuditShareFeedPage'));
-const CiteLedgerShareFeedPage = React.lazy(() => import('./pages/CiteLedgerShareFeedPage'));
-const FindingSharePage = React.lazy(() => import('./pages/FindingSharePage'));
-const EntityNodePage = React.lazy(() => import('./pages/EntityNodePage'));
-const CompliancePage = React.lazy(() => import('./pages/CompliancePage'));
-const ChangelogPage = React.lazy(() => import('./pages/ChangelogPage'));
-const PressPage = React.lazy(() => import('./pages/PressPage'));
-const MediaKitPage = React.lazy(() => import('./pages/MediaKitPage'));
-const BrandingLinkedDataPage = React.lazy(() => import('./pages/BrandingLinkedDataPage'));
-const TripleCheckMethodologyPage = React.lazy(() => import('./pages/TripleCheckMethodologyPage'));
-const InviteAcceptPage = React.lazy(() => import('./pages/InviteAcceptPage'));
-const AgencyPage = React.lazy(() => import('./pages/AgencyPage'));
-const DriftAgentPage = React.lazy(() => import('./pages/DriftAgentPage'));
-const SnapshotPage = React.lazy(() => import('./pages/SnapshotPage'));
-const KeywordPageTemplate = React.lazy(() => import('./pages/KeywordPageTemplate'));
-const KeywordClusterIndex = React.lazy(() => import('./pages/KeywordClusterIndex'));
-const EvidencePageTemplate = React.lazy(() => import('./pages/EvidencePageTemplate'));
-const EvidenceClusterIndex = React.lazy(() => import('./pages/EvidenceClusterIndex'));
-const BadgeEmbedPage = React.lazy(() => import('./pages/BadgeEmbedPage'));
-const SecurityPage = React.lazy(() => import('./pages/SecurityPage'));
-const TrustPage = React.lazy(() => import('./pages/TrustPage'));
-const AcknowledgementsPage = React.lazy(() => import('./pages/AcknowledgementsPage'));
-const LegacyBlogPostRedirectPage = React.lazy(() => import('./pages/LegacyBlogPostRedirectPage'));
+const PublicReportPage = React.lazy(() => import('./pages/PublicReportPage.js'));
+const PublicAuditShareFeedPage = React.lazy(() => import('./pages/PublicAuditShareFeedPage.js'));
+const CiteLedgerShareFeedPage = React.lazy(() => import('./pages/CiteLedgerShareFeedPage.js'));
+const FindingSharePage = React.lazy(() => import('./pages/FindingSharePage.js'));
+const EntityNodePage = React.lazy(() => import('./pages/EntityNodePage.js'));
+const CompliancePage = React.lazy(() => import('./pages/CompliancePage.js'));
+const ChangelogPage = React.lazy(() => import('./pages/ChangelogPage.js'));
+const PressPage = React.lazy(() => import('./pages/PressPage.js'));
+const MediaKitPage = React.lazy(() => import('./pages/MediaKitPage.js'));
+const BrandingLinkedDataPage = React.lazy(() => import('./pages/BrandingLinkedDataPage.js'));
+const TripleCheckMethodologyPage = React.lazy(() => import('./pages/TripleCheckMethodologyPage.js'));
+const InviteAcceptPage = React.lazy(() => import('./pages/InviteAcceptPage.js'));
+const AgencyPage = React.lazy(() => import('./pages/AgencyPage.js'));
+const DriftAgentPage = React.lazy(() => import('./pages/DriftAgentPage.js'));
+const SnapshotPage = React.lazy(() => import('./pages/SnapshotPage.js'));
+const KeywordPageTemplate = React.lazy(() => import('./pages/KeywordPageTemplate.js'));
+const KeywordClusterIndex = React.lazy(() => import('./pages/KeywordClusterIndex.js'));
+const EvidencePageTemplate = React.lazy(() => import('./pages/EvidencePageTemplate.js'));
+const EvidenceClusterIndex = React.lazy(() => import('./pages/EvidenceClusterIndex.js'));
+const BadgeEmbedPage = React.lazy(() => import('./pages/BadgeEmbedPage.js'));
+const SecurityPage = React.lazy(() => import('./pages/SecurityPage.js'));
+const TrustPage = React.lazy(() => import('./pages/TrustPage.js'));
+const AcknowledgementsPage = React.lazy(() => import('./pages/AcknowledgementsPage.js'));
+const LegacyBlogPostRedirectPage = React.lazy(() => import('./pages/LegacyBlogPostRedirectPage.js'));
 
 /* ── AEO / routes.json expanded pages ── */
-const AuditDimensionPage = React.lazy(() => import('./pages/AuditDimensionPage'));
-const TierPage = React.lazy(() => import('./pages/TierPage'));
-const WhatIsTermPage = React.lazy(() => import('./pages/WhatIsTermPage'));
-const ForUseCasePage = React.lazy(() => import('./pages/ForUseCasePage'));
-const WhyAIPage = React.lazy(() => import('./pages/WhyAIPage'));
-const HowToAiPage = React.lazy(() => import('./pages/HowToAiPage'));
-const AuditForPage = React.lazy(() => import('./pages/AuditForPage'));
-const DatasetPublicPage = React.lazy(() => import('./pages/DatasetPublicPage'));
-const FixpackCorrelationPage = React.lazy(() => import('./views/FixpackCorrelationPage'));
-const SonarBenchmarkPage = React.lazy(() => import('./views/SonarBenchmarkPage'));
+const AuditDimensionPage = React.lazy(() => import('./pages/AuditDimensionPage.js'));
+const TierPage = React.lazy(() => import('./pages/TierPage.js'));
+const WhatIsTermPage = React.lazy(() => import('./pages/WhatIsTermPage.js'));
+const ForUseCasePage = React.lazy(() => import('./pages/ForUseCasePage.js'));
+const WhyAIPage = React.lazy(() => import('./pages/WhyAIPage.js'));
+const HowToAiPage = React.lazy(() => import('./pages/HowToAiPage.js'));
+const AuditForPage = React.lazy(() => import('./pages/AuditForPage.js'));
+const DatasetPublicPage = React.lazy(() => import('./pages/DatasetPublicPage.js'));
+const FixpackCorrelationPage = React.lazy(() => import('./views/FixpackCorrelationPage.js'));
+const SonarBenchmarkPage = React.lazy(() => import('./views/SonarBenchmarkPage.js'));
 const VisibilityLedgerInsightsPage = React.lazy(
-  () => import('./pages/VisibilityLedgerInsightsPage')
+  () => import('./pages/VisibilityLedgerInsightsPage.js')
 );
-const ExtractableAnswerUnitsPage = React.lazy(() => import('./pages/ExtractableAnswerUnitsPage'));
-const SystemStatusPipelinePage = React.lazy(() => import('./pages/SystemStatusPipelinePage'));
-const QueryHub = React.lazy(() => import('./pages/QueryHub'));
-const QueryPage = React.lazy(() => import('./pages/QueryPage'));
+const ExtractableAnswerUnitsPage = React.lazy(() => import('./pages/ExtractableAnswerUnitsPage.js'));
+const SystemStatusPipelinePage = React.lazy(() => import('./pages/SystemStatusPipelinePage.js'));
+const QueryHub = React.lazy(() => import('./pages/QueryHub.js'));
+const QueryPage = React.lazy(() => import('./pages/QueryPage.js'));
 const M3MobileMechanicCaseStudyPage = React.lazy(
-  () => import('./pages/M3MobileMechanicCaseStudyPage')
+  () => import('./pages/M3MobileMechanicCaseStudyPage.js')
 );
 
 /* ── Taxonomy pages (About → Methodology → Evidence) ── */
-const AboutAivisPage = React.lazy(() => import('./pages/taxonomy/AboutAivisPage'));
-const WhatIsAivisPage = React.lazy(() => import('./pages/taxonomy/WhatIsAivisPage'));
-const WhyAivisExistsPage = React.lazy(() => import('./pages/taxonomy/WhyAivisExistsPage'));
-const CiteLedgerPage = React.lazy(() => import('./pages/taxonomy/CiteLedgerPage'));
-const WhatIsCiteLedgerPage = React.lazy(() => import('./pages/taxonomy/WhatIsCiteLedgerPage'));
+const AboutAivisPage = React.lazy(() => import('./pages/taxonomy/AboutAivisPage.js'));
+const WhatIsAivisPage = React.lazy(() => import('./pages/taxonomy/WhatIsAivisPage.js'));
+const WhyAivisExistsPage = React.lazy(() => import('./pages/taxonomy/WhyAivisExistsPage.js'));
+const CiteLedgerPage = React.lazy(() => import('./pages/taxonomy/CiteLedgerPage.js'));
+const WhatIsCiteLedgerPage = React.lazy(() => import('./pages/taxonomy/WhatIsCiteLedgerPage.js'));
 const TripleCheckProtocolPage = React.lazy(
-  () => import('./pages/taxonomy/TripleCheckProtocolPage')
+  () => import('./pages/taxonomy/TripleCheckProtocolPage.js')
 );
-const BragEvidenceTrailsPage = React.lazy(() => import('./pages/taxonomy/BragEvidenceTrailsPage'));
+const BragEvidenceTrailsPage = React.lazy(() => import('./pages/taxonomy/BragEvidenceTrailsPage.js'));
 const EntityResolutionModelPage = React.lazy(
-  () => import('./pages/taxonomy/EntityResolutionModelPage')
+  () => import('./pages/taxonomy/EntityResolutionModelPage.js')
 );
-const LedgerIndexPage = React.lazy(() => import('./pages/taxonomy/LedgerIndexPage'));
-const CitationReportsPage = React.lazy(() => import('./pages/taxonomy/CitationReportsPage'));
-const DriftAnalysisPage = React.lazy(() => import('./pages/taxonomy/DriftAnalysisPage'));
-const QueryResultsLogPage = React.lazy(() => import('./pages/taxonomy/QueryResultsLogPage'));
+const LedgerIndexPage = React.lazy(() => import('./pages/taxonomy/LedgerIndexPage.js'));
+const CitationReportsPage = React.lazy(() => import('./pages/taxonomy/CitationReportsPage.js'));
+const DriftAnalysisPage = React.lazy(() => import('./pages/taxonomy/DriftAnalysisPage.js'));
+const QueryResultsLogPage = React.lazy(() => import('./pages/taxonomy/QueryResultsLogPage.js'));
 
 /* ── Scroll to top on route change ─────────────────────── */
 function ScrollToTop() {
@@ -286,7 +286,7 @@ function PostHogRouteSync() {
   const { pathname, search, hash } = useLocation();
 
   useEffect(() => {
-    void import('./lib/posthog').then(({ syncPostHogForRouteChange }) => {
+    void import('./lib/posthog.js').then(({ syncPostHogForRouteChange }) => {
       syncPostHogForRouteChange();
     });
   }, [pathname, search, hash]);

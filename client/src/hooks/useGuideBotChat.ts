@@ -1,10 +1,10 @@
 // client/src/hooks/useGuideBotChat.ts
 // Encapsulates assistant API communication + state for GuideBot
 import { useState, useCallback } from 'react';
-import { API_URL } from '../config';
-import { useAuthStore } from '../stores/authStore';
-import { useSettingsStore } from '../stores/settingsStore';
-import apiFetch from '../utils/api';
+import { API_URL } from '../config.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { useSettingsStore } from '../stores/settingsStore.js';
+import apiFetch from '../utils/api.js';
 import { meetsMinimumTier } from '@aivis/shared-types';
 
 export interface ChatMessage {

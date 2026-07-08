@@ -16,27 +16,27 @@ import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ClipboardPaste } from 'lucide-react';
-import CognitionReplay from '../components/cognition/CognitionReplay';
+import CognitionReplay from '../components/cognition/CognitionReplay.js';
 import ScanStageTimeline, {
   pipelineStepToStage,
   type ScanStage,
-} from '../components/cognition/ScanStageTimeline';
-import StageDeepView from '../components/cognition/StageDeepView';
-import { NistRmfProfileCard } from '../components/NistRmfProfileCard';
-import CytoscapeGraph from '../components/cognition/CytoscapeGraph';
-import { buildCognitionData } from '../components/cognition/buildCognitionData';
-import { buildReplayData, buildScanReplayNodes } from '../components/cognition/buildReplayData';
-import { graphEventBus } from '../lib/graphEventBus';
+} from '../components/cognition/ScanStageTimeline.js';
+import StageDeepView from '../components/cognition/StageDeepView.js';
+import { NistRmfProfileCard } from '../components/NistRmfProfileCard.js';
+import CytoscapeGraph from '../components/cognition/CytoscapeGraph.js';
+import { buildCognitionData } from '../components/cognition/buildCognitionData.js';
+import { buildReplayData, buildScanReplayNodes } from '../components/cognition/buildReplayData.js';
+import { graphEventBus } from '../lib/graphEventBus.js';
 import {
   replayEngine,
   setReplayMode,
   onReplayModeChange,
   type ReplayMode,
-} from '../lib/replayEngine';
-import { useReplayStore } from '../stores/replayStore';
-import type { CognitionData, CognitionNode, CognitionEdge } from '../components/cognition/types';
+} from '../lib/replayEngine.js';
+import { useReplayStore } from '../stores/replayStore.js';
+import type { CognitionData, CognitionNode, CognitionEdge } from '../components/cognition/types.js';
 import type { AnalysisResponse, ScanEvent } from '@aivis/shared-types';
-import { hasValidAnalysisResult } from '../utils/analysisResult';
+import { hasValidAnalysisResult } from '../utils/analysisResult.js';
 import '../styles/forensic-grid.css';
 import '../styles/cognition-replay.css';
 

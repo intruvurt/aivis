@@ -1,9 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Target } from 'lucide-react';
-import PublicPageFrame from '../components/PublicPageFrame';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { buildBreadcrumbSchema, buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
+import PublicPageFrame from '../components/PublicPageFrame.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { buildBreadcrumbSchema, buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
 
 const PAGE_PATH = '/case-studies/m3-mobile-mechanic-gainesville';
 

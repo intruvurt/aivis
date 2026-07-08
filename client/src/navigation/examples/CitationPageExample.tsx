@@ -10,9 +10,9 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useAbortAwareLoader, useStreamingLoader } from '../../hooks/useAbortAwareLoader';
-import { useNavigation } from '../../hooks/useNavigation';
-import { updateNavigationState } from '../../navigation';
+import { useAbortAwareLoader, useStreamingLoader } from '../../hooks/useAbortAwareLoader.js';
+import { useNavigation } from '../../hooks/useNavigation.js';
+import { updateNavigationState } from '../../navigation.js';
 
 export function CitationTestPage() {
   const { testId } = useParams<{ testId: string }>();
@@ -152,8 +152,8 @@ export function CitationTestPage() {
 /**
  * Register route handler (in app initialization)
  */
-import { registerRoute } from '../../navigation';
-import { loadCitationTest, loadEvidence } from '../../loaders';
+import { registerRoute } from '../../navigation.js';
+import { loadCitationTest, loadEvidence } from '../../loaders.js';
 
 export function registerCitationRoutes() {
   // Register route handler with abort support

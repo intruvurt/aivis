@@ -1,5 +1,5 @@
 import { type FC, type AnchorHTMLAttributes } from 'react';
-import { isSafeUrl } from './sanitize';
+import { isSafeUrl } from './sanitize.js';
 
 interface SafeLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
   href: string;

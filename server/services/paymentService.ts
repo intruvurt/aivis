@@ -1,4 +1,4 @@
-import { pool } from "./postgresql.ts";
+import { pool } from "./postgresql.js";
 import type { PoolClient } from "pg";
 
 export type PaymentStatus = "pending" | "completed" | "failed" | "refunded" | "canceled";

@@ -1,4 +1,4 @@
-import apiFetch from './api';
+import apiFetch from './api.js';
 
 export type ShareEventContext = 'audit' | 'blog' | 'press' | 'page';
 export type ShareEventType =

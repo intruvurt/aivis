@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Button } from './ui/Button';
-import { persistAnalyticsConsentWithRetry } from '../lib/consentRetryQueue';
+import { Button } from './ui/Button.js';
+import { persistAnalyticsConsentWithRetry } from '../lib/consentRetryQueue.js';
 
 const KEY = 'cookie-consent';
 const COOKIE_NAME = 'aivis_cookie_consent';

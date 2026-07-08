@@ -8,14 +8,14 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
-import { API_URL } from '../config';
+import { API_URL } from '../config.js';
 import { useNavigate } from 'react-router-dom';
-import AppPageFrame from '../components/AppPageFrame';
-import { useAuthStore } from '../stores/authStore';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { getNotificationDestination } from '../hooks/useNotifications';
-import NotificationPreferencesPanel from '../components/NotificationPreferencesPanel';
-import { apiFetch } from '../utils/api';
+import AppPageFrame from '../components/AppPageFrame.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { getNotificationDestination } from '../hooks/useNotifications.js';
+import NotificationPreferencesPanel from '../components/NotificationPreferencesPanel.js';
+import { apiFetch } from '../utils/api.js';
 
 type NotificationItem = {
   id: string;

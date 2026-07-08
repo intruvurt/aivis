@@ -20,14 +20,14 @@ import {
   TrendingUp,
   Zap,
 } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   buildArticleSchema,
   buildBreadcrumbSchema,
   buildFaqSchema,
   buildSharedProductSchema,
   buildWebPageSchema,
-} from '../lib/seoSchema';
+} from '../lib/seoSchema.js';
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 

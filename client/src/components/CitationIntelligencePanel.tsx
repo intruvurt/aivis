@@ -35,12 +35,12 @@ import {
   TrendingUp,
   Zap,
 } from 'lucide-react';
-import { apiFetch } from '../utils/api';
-import { API_URL } from '../config';
+import { apiFetch } from '../utils/api.js';
+import { API_URL } from '../config.js';
 import { meetsMinimumTier } from '@aivis/shared-types';
-import { useAuthStore } from '../stores/authStore';
-import UpgradeWall from './UpgradeWall';
-import CitationEngineTrendChart from './CitationEngineTrendChart';
+import { useAuthStore } from '../stores/authStore.js';
+import UpgradeWall from './UpgradeWall.js';
+import CitationEngineTrendChart from './CitationEngineTrendChart.js';
 
 // ─── API response types ────────────────────────────────────────────────────
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import Spinner from './Spinner';
+import Spinner from './Spinner.js';
 import {
   Search,
   Loader2,
@@ -37,14 +37,14 @@ import type {
 } from '@aivis/shared-types';
 import { meetsMinimumTier } from '@aivis/shared-types';
 
-import { API_URL } from '../config';
-import apiFetch from '../utils/api';
-import { getCitationIdentity } from '../api';
-import EvidenceReviewPanel from './EvidenceReviewPanel';
-import QueryPackManager from './QueryPackManager';
-import { toSafeHref } from '../utils/safeHref';
-import RevCiteModal from './RevCiteModal';
-import { buildTargetKey, normalizePublicUrlInput } from '../utils/targetKey';
+import { API_URL } from '../config.js';
+import apiFetch from '../utils/api.js';
+import { getCitationIdentity } from '../api.js';
+import EvidenceReviewPanel from './EvidenceReviewPanel.js';
+import QueryPackManager from './QueryPackManager.js';
+import { toSafeHref } from '../utils/safeHref.js';
+import RevCiteModal from './RevCiteModal.js';
+import { buildTargetKey, normalizePublicUrlInput } from '../utils/targetKey.js';
 
 const PLATFORM_CONFIG = {
   chatgpt: { name: 'ChatGPT', color: 'text-white/80', bg: 'bg-charcoal', icon: '' },

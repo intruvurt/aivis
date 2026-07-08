@@ -14,12 +14,12 @@
  * Progressive enhancement: Falls back to legacy routing when Navigation API unavailable
  */
 
-import { getRouteHandler, type RouteHandler } from './routeRegistry';
-import { startTransition, completeTransition, failTransition } from './transitionManager';
-import { trackNavigationEvent } from './navigationTelemetry';
-import { checkRouteGuards } from './routeGuards';
-import { useAuthStore } from '../stores/authStore';
-import { useWorkspaceStore } from '../stores/workspaceStore';
+import { getRouteHandler, type RouteHandler } from './routeRegistry.js';
+import { startTransition, completeTransition, failTransition } from './transitionManager.js';
+import { trackNavigationEvent } from './navigationTelemetry.js';
+import { checkRouteGuards } from './routeGuards.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { useWorkspaceStore } from '../stores/workspaceStore.js';
 
 // Active abort controllers registry for cleanup
 const activeControllers = new Map<string, AbortController>();

@@ -11,7 +11,7 @@
 
 import React from 'react';
 import type { AnalysisResponse, RagPipelineSourceCandidate, ScanEvent } from '@aivis/shared-types';
-import type { ScanStage } from './ScanStageTimeline';
+import type { ScanStage } from './ScanStageTimeline.js';
 
 type TimelineEvent = {
   id: string;

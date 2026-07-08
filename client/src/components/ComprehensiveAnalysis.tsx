@@ -24,18 +24,18 @@ import {
   Target,
   ArrowRight,
 } from 'lucide-react';
-import { useScrollReveal } from '../hooks/useScrollReveal';
-import { useCountUp } from '../hooks/useCountUp';
-import DocumentGenerator from './DocumentGenerator';
-import CryptoIntelligencePanel from './CryptoIntelligencePanel';
-import ThreatIntelBanner from './ThreatIntelBanner';
-import WritingAuditPanel from './WritingAuditPanel';
-import SSFRPanel from './SSFRPanel';
-import AutoScoreFixWidget from './AutoScoreFixWidget';
-import AutoScoreFixModal from './AutoScoreFixModal';
-import { RecommendationList } from './RecommendationList';
-import AIAnswerReality from './AIAnswerReality';
-import FixImpactSimulator from './FixImpactSimulator';
+import { useScrollReveal } from '../hooks/useScrollReveal.js';
+import { useCountUp } from '../hooks/useCountUp.js';
+import DocumentGenerator from './DocumentGenerator.js';
+import CryptoIntelligencePanel from './CryptoIntelligencePanel.js';
+import ThreatIntelBanner from './ThreatIntelBanner.js';
+import WritingAuditPanel from './WritingAuditPanel.js';
+import SSFRPanel from './SSFRPanel.js';
+import AutoScoreFixWidget from './AutoScoreFixWidget.js';
+import AutoScoreFixModal from './AutoScoreFixModal.js';
+import { RecommendationList } from './RecommendationList.js';
+import AIAnswerReality from './AIAnswerReality.js';
+import FixImpactSimulator from './FixImpactSimulator.js';
 import {
   getAnalysisExecutionClass,
   type AnalysisResponse,
@@ -44,9 +44,9 @@ import {
 } from '@aivis/shared-types';
 import { canAccess } from '@shared/entitlements';
 import { Link } from 'react-router-dom';
-import CollapsibleSection from './CollapsibleSection';
-import { getScoreBand, getCitationVerdict, getExecutionBadge } from '../utils/scoreUtils';
-import { ComprehensiveScoreDisplay } from './design/ComprehensiveScoreDisplay';
+import CollapsibleSection from './CollapsibleSection.js';
+import { getScoreBand, getCitationVerdict, getExecutionBadge } from '../utils/scoreUtils.js';
+import { ComprehensiveScoreDisplay } from './design/ComprehensiveScoreDisplay.js';
 
 // ── Types ────────────────────────────────────────────────────────
 

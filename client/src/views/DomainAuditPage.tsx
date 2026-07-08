@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Globe, Loader2, ArrowRight, CheckCircle2, AlertTriangle } from 'lucide-react';
-import { apiFetch } from '../utils/api';
+import { apiFetch } from '../utils/api.js';
 import type { DomainAuditRun, DomainAuditSummary } from '@aivis/shared-types';
 
 const POLL_MS = 2500;

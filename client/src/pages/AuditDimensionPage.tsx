@@ -8,15 +8,15 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AlertCircle, ArrowRight, BookOpen, CheckCircle2, HelpCircle, Layers } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import PublicPageFrame from '../components/PublicPageFrame';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
 import {
   buildTechArticleSchema,
   buildFaqSchema,
   buildBreadcrumbSchema,
   buildWebPageSchema,
-} from '../lib/seoSchema';
-import { AUDIT_DIMENSIONS } from '../data/sitemapExpansions';
+} from '../lib/seoSchema.js';
+import { AUDIT_DIMENSIONS } from '../data/sitemapExpansions.js';
 
 const DIM_COLOR: Record<string, string> = {
   'entity-resolution': 'violet',

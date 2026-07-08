@@ -1,12 +1,12 @@
 import type { KeywordPage, KeywordCluster } from "./types.js";
 import { CLUSTER_META } from "./types.js";
-import { platformPages } from "./platforms";
-import { problemPages } from "./problems";
-import { problemExtendedPages } from "./problemsExtended";
-import { signalPages } from "./signals";
-import { industryPages } from "./industries";
-import { comparePages } from "./compare";
-import { problemRawPages } from "./problemsRaw";
+import { platformPages } from "./platforms.js";
+import { problemPages } from "./problems.js";
+import { problemExtendedPages } from "./problemsExtended.js";
+import { signalPages } from "./signals.js";
+import { industryPages } from "./industries.js";
+import { comparePages } from "./compare.js";
+import { problemRawPages } from "./problemsRaw.js";
 
 /** Every keyword page across all clusters (145 total). */
 export const ALL_KEYWORD_PAGES: KeywordPage[] = [

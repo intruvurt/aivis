@@ -1,6 +1,6 @@
 import type { PoolClient } from "pg";
 import { v4 as uuidv4 } from "uuid";
-import { executeTransaction, dbConfigured } from "./postgresql.ts";
+import { executeTransaction, dbConfigured } from "./postgresql.js";
 
 type CreateSessionInput = {
   userId: string;

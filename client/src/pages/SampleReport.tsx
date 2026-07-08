@@ -1,7 +1,7 @@
 // SampleReport, public page showing a realistic sample audit
 import { Link } from 'react-router-dom';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { getScoreColor, getScoreBand } from '../utils/scoreUtils';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { getScoreColor, getScoreBand } from '../utils/scoreUtils.js';
 
 // Realistic sample data modeled on a mid-range site
 const SAMPLE = {

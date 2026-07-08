@@ -9,24 +9,24 @@ import '@fontsource-variable/syne';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 
-import App from './App';
+import App from './App.js';
 import './index.css';
-import './i18n'; // Initialize i18n before rendering
+import './i18n.js'; // Initialize i18n before rendering
 
-import AppErrorBoundary from './components/AppErrorBoundary';
-import { WebMcpProvider } from './components/WebMCPProvider';
+import AppErrorBoundary from './components/AppErrorBoundary.js';
+import { WebMcpProvider } from './components/WebMCPProvider.js';
 import {
   isRecoverableChunkError,
   markChunkBootSuccess,
   recoverFromChunkError,
-} from './lib/chunkRecovery';
-import { applySettingsEagerly } from './hooks/useInitializeSettings';
-import { useAuthStore } from './stores/authStore';
-import { flushQueuedConsentWrites } from './lib/consentRetryQueue';
-import { initClusterLinkTelemetryListener } from './lib/clusterLinkTelemetryListener';
-import { registerServiceWorkerSafe } from './lib/pwa/registerServiceWorker';
-import './lib/webmcp-registration.ts';
-import { initializeNavigation } from './navigation';
+} from './lib/chunkRecovery.js';
+import { applySettingsEagerly } from './hooks/useInitializeSettings.js';
+import { useAuthStore } from './stores/authStore.js';
+import { flushQueuedConsentWrites } from './lib/consentRetryQueue.js';
+import { initClusterLinkTelemetryListener } from './lib/clusterLinkTelemetryListener.js';
+import { registerServiceWorkerSafe } from './lib/pwa/registerServiceWorker.js';
+import './lib/webmcp-registration.js';
+import { initializeNavigation } from './navigation.js';
 
 initClusterLinkTelemetryListener();
 applySettingsEagerly();
@@ -37,8 +37,8 @@ initializeNavigation();
 
 function scheduleTelemetryBootstrap() {
   const run = () => {
-    void import('./lib/sentry').then(({ initSentryIfConsented }) => initSentryIfConsented());
-    void import('./lib/posthog').then(({ initPostHog }) => initPostHog());
+    void import('./lib/sentry.js').then(({ initSentryIfConsented }) => initSentryIfConsented());
+    void import('./lib/posthog.js').then(({ initPostHog }) => initPostHog());
   };
 
   if ('requestIdleCallback' in window) {
@@ -55,8 +55,8 @@ function scheduleTelemetryBootstrap() {
 scheduleTelemetryBootstrap();
 
 function syncConsentAwareTelemetry() {
-  void import('./lib/sentry').then(({ initSentryIfConsented }) => initSentryIfConsented());
-  void import('./lib/posthog').then(({ syncPostHogConsent }) => syncPostHogConsent());
+  void import('./lib/sentry.js').then(({ initSentryIfConsented }) => initSentryIfConsented());
+  void import('./lib/posthog.js').then(({ syncPostHogConsent }) => syncPostHogConsent());
 }
 
 window.addEventListener('aivis-consent-change', () => {

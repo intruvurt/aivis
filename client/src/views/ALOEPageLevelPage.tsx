@@ -10,8 +10,8 @@ import {
   HelpCircle,
   Table2,
 } from 'lucide-react';
-import AppPageFrame from '../components/AppPageFrame';
-import { apiFetch } from '../utils/api';
+import AppPageFrame from '../components/AppPageFrame.js';
+import { apiFetch } from '../utils/api.js';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 

@@ -1,6 +1,6 @@
 // src/cli/license-commands.ts
 // @ts-expect-error ESM/CJS interop for CLI path
-import { ClientLicenseValidator } from '../licensing/client-validator';
+import { ClientLicenseValidator } from '../licensing/client-validator.js';
 import prompts from 'prompts';
 import chalk from 'chalk';
 
@@ -109,7 +109,7 @@ export class LicenseCLI {
 
 // Add to main CLI
 // src/cli/index.ts
-// import { LicenseCLI } from './license-commands';
+// import { LicenseCLI } from './license-commands.js';
 
 const licenseCLI = new LicenseCLI();
 

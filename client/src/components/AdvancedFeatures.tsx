@@ -5,7 +5,7 @@
  */
 
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { useCiteLedgerStore } from '../store/citeLedgerStore';
+import { useCiteLedgerStore } from '../store/citeLedgerStore.js';
 import {
   getGitHubAppStatus,
   listGitHubAppRepos,
@@ -14,7 +14,7 @@ import {
   type GitHubAppStatus,
   type GitHubAppRepo,
   type GitHubAppBranch,
-} from '../api';
+} from '../api.js';
 import '../styles/AdvancedFeatures.css';
 
 /**

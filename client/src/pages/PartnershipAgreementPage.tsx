@@ -13,11 +13,11 @@ import {
   KeyRound,
   UserCheck,
 } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import PublicPageFrame from '../components/PublicPageFrame';
-import { API_URL } from '../config';
-import Spinner from '../components/Spinner';
-import SafeHtml from '../lib/security/SafeHtml';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
+import { API_URL } from '../config.js';
+import Spinner from '../components/Spinner.js';
+import SafeHtml from '../lib/security/SafeHtml.js';
 
 const AGREEMENT_SLUG = 'aivis-zeeniith-referral-delivery-2026';
 

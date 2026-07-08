@@ -1,6 +1,6 @@
-import type { AnalysisResponse } from "../src/types";
-import type { ScrapedData } from "./scraper";
-import { callAIProvider } from "./aiProviders";
+import type { AnalysisResponse } from "../src/types.js";
+import type { ScrapedData } from "./scraper.js";
+import { callAIProvider } from "./aiProviders.js";
 
 function buildPrompt(url: string, scraped: ScrapedData): string {
   return `You are an AI visibility analyst.\nReturn strictly valid JSON for an AnalysisResponse object.\n\nURL: ${url}\n\nScraped data:\n${JSON.stringify(scraped ?? {}, null, 2)}`;

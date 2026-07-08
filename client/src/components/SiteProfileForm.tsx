@@ -15,8 +15,8 @@ import {
   X,
   Plus,
 } from 'lucide-react';
-import { apiFetch } from '../utils/api';
-import { useAuthStore } from '../stores/authStore';
+import { apiFetch } from '../utils/api.js';
+import { useAuthStore } from '../stores/authStore.js';
 import toast from 'react-hot-toast';
 import type { SiteProfile, SiteType, QueryFamily } from '@aivis/shared-types';
 

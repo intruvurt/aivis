@@ -8,9 +8,9 @@
 
 import { motion, AnimatePresence } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
-import { SCAN_STAGE_ORDER, STAGE_LABEL } from '../../machines/scanMachine';
-import type { ScanStage } from '../../machines/scanMachine';
-import { useScan } from '../../context/ScanContext';
+import { SCAN_STAGE_ORDER, STAGE_LABEL } from '../../machines/scanMachine.js';
+import type { ScanStage } from '../../machines/scanMachine.js';
+import { useScan } from '../../context/ScanContext.js';
 import type { CiteEntry, EntityRef } from '@aivis/shared-types';
 
 interface Props {

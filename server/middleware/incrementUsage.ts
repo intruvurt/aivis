@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import { executeTransaction } from "../services/postgresql.ts";
+import { executeTransaction } from "../services/postgresql.js";
 
 function getUserId(req: Request): string | null {
   const u = (req as Request & { user?: { userId?: string; id?: string; sub?: string } }).user;

@@ -1,18 +1,18 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuthStore } from '../stores/authStore';
-import { useEffectiveTheme } from '../stores/settingsStore';
-import { useAnalysisStore } from '../stores/analysisStore';
-import CitationTracker from '../components/CitationTracker';
-import CitationIntelligencePanel from '../components/CitationIntelligencePanel';
-import NicheRankingPanel from '../components/NicheRankingPanel';
-import CitationTrendSparkline from '../components/CitationTrendSparkline';
-import CompetitorShareTable from '../components/CompetitorShareTable';
-import CitationLedgerTable from '../components/CitationLedgerTable';
-import ConsistencyMatrix from '../components/ConsistencyMatrix';
-import DropAlertBanner from '../components/DropAlertBanner';
-import CoOccurrencePanel from '../components/CoOccurrencePanel';
-import EntityFingerprintPanel from '../components/EntityFingerprintPanel';
+import { useAuthStore } from '../stores/authStore.js';
+import { useEffectiveTheme } from '../stores/settingsStore.js';
+import { useAnalysisStore } from '../stores/analysisStore.js';
+import CitationTracker from '../components/CitationTracker.js';
+import CitationIntelligencePanel from '../components/CitationIntelligencePanel.js';
+import NicheRankingPanel from '../components/NicheRankingPanel.js';
+import CitationTrendSparkline from '../components/CitationTrendSparkline.js';
+import CompetitorShareTable from '../components/CompetitorShareTable.js';
+import CitationLedgerTable from '../components/CitationLedgerTable.js';
+import ConsistencyMatrix from '../components/ConsistencyMatrix.js';
+import DropAlertBanner from '../components/DropAlertBanner.js';
+import CoOccurrencePanel from '../components/CoOccurrencePanel.js';
+import EntityFingerprintPanel from '../components/EntityFingerprintPanel.js';
 import {
   ArrowLeft,
   Eye,
@@ -37,12 +37,12 @@ import {
   Fingerprint,
 } from 'lucide-react';
 import { meetsMinimumTier } from '@aivis/shared-types';
-import { usePageMeta } from '../hooks/usePageMeta';
-import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
-import UpgradeWall from '../components/UpgradeWall';
-import { normalizePublicUrlInput } from '../utils/targetKey';
-import PageQASection from '../components/PageQASection';
-import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import PlatformProofLoopCard from '../components/PlatformProofLoopCard.js';
+import UpgradeWall from '../components/UpgradeWall.js';
+import { normalizePublicUrlInput } from '../utils/targetKey.js';
+import PageQASection from '../components/PageQASection.js';
+import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
 
 const CITATIONS_FAQ = [
   {

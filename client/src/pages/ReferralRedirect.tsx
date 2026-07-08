@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
-import { API_URL } from "../config";
+import { API_URL } from "../config.js";
 
 /**
  * Handles `/r/:code` referral links.

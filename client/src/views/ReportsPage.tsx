@@ -1,12 +1,12 @@
 // client/src/views/ReportsPage.tsx
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { EmptyStateReports, EmptyStateNoResults } from '../components/EmptyState';
-import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste';
+import { EmptyStateReports, EmptyStateNoResults } from '../components/EmptyState.js';
+import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste.js';
 import { motion } from 'framer-motion';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import Spinner from '../components/Spinner';
-import AnalyzeCognitionView from './AnalyzeCognitionView';
+import Spinner from '../components/Spinner.js';
+import AnalyzeCognitionView from './AnalyzeCognitionView.js';
 import {
   FileText,
   Download,
@@ -34,27 +34,27 @@ import {
   Sparkles,
   RefreshCw,
 } from 'lucide-react';
-import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
+import PlatformProofLoopCard from '../components/PlatformProofLoopCard.js';
 import { type AnalysisResponse, type ScanEvent } from '@aivis/shared-types';
 
-import { useAuthStore } from '../stores/authStore';
-import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
-import { useAnalysisStore } from '../stores/analysisStore';
-import UpgradeWall from '../components/UpgradeWall';
-import FeatureInstruction, { ButtonTooltip, InfoTip } from '../components/FeatureInstruction';
-import SubtlePagination from '../components/SubtlePagination';
-import { API_URL, PUBLIC_APP_ORIGIN } from '../config';
-import apiFetch from '../utils/api';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { useAuthStore } from '../stores/authStore.js';
+import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore.js';
+import { useAnalysisStore } from '../stores/analysisStore.js';
+import UpgradeWall from '../components/UpgradeWall.js';
+import FeatureInstruction, { ButtonTooltip, InfoTip } from '../components/FeatureInstruction.js';
+import SubtlePagination from '../components/SubtlePagination.js';
+import { API_URL, PUBLIC_APP_ORIGIN } from '../config.js';
+import apiFetch from '../utils/api.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   getScoreColor,
   getScoreChipClass,
   getScoreAccentClass,
   getScoreLabel,
-} from '../utils/scoreUtils';
-import { normalizePublicUrlInput } from '../utils/targetKey';
-import useFeatureStatus from '../hooks/useFeatureStatus';
-import { ForensicHero, ForensicStatStrip } from '../components/design/ForensicPrimitives';
+} from '../utils/scoreUtils.js';
+import { normalizePublicUrlInput } from '../utils/targetKey.js';
+import useFeatureStatus from '../hooks/useFeatureStatus.js';
+import { ForensicHero, ForensicStatStrip } from '../components/design/ForensicPrimitives.js';
 
 const PROGRESS_SSE_RETRY_LIMIT = 6;
 const PROGRESS_SSE_RETRY_BASE_MS = 400;

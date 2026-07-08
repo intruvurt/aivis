@@ -1,9 +1,9 @@
 import React from 'react';
 import { Activity, Database, ShieldCheck, Gauge, Workflow, FileCheck2 } from 'lucide-react';
-import PublicPageFrame from '../components/PublicPageFrame';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { buildBreadcrumbSchema, buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
-import SystemStatusTiles from '../components/SystemStatusTiles';
+import PublicPageFrame from '../components/PublicPageFrame.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { buildBreadcrumbSchema, buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
+import SystemStatusTiles from '../components/SystemStatusTiles.js';
 
 const STATUS_BLOCKS = [
   {

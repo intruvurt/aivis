@@ -1,16 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { BookMarked, TrendingUp, BarChart3, FileSearch, Shield, Zap, Target } from 'lucide-react';
-import PublicPageFrame from '../components/PublicPageFrame';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { INSIGHT_ARTICLES } from '../content/insights';
+import PublicPageFrame from '../components/PublicPageFrame.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { INSIGHT_ARTICLES } from '../content/insights.js';
 import {
   buildBreadcrumbSchema,
   buildCollectionSchema,
   buildFaqSchema,
   buildItemListSchema,
   buildWebPageSchema,
-} from '../lib/seoSchema';
+} from '../lib/seoSchema.js';
 
 export default function InsightsPage() {
   usePageMeta({

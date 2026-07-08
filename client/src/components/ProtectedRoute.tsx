@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { useAuthStore } from "../stores/authStore";
-import AppBootLoader from "./AppBootLoader";
+import { useAuthStore } from "../stores/authStore.js";
+import AppBootLoader from "./AppBootLoader.js";
 
 function isTokenExpired(token: string): boolean {
   try {

@@ -19,18 +19,18 @@ import {
   BookOpen,
   Link2,
 } from 'lucide-react';
-import { API_URL } from '../config';
-import { useAuthStore } from '../stores/authStore';
-import useFeatureStatus from '../hooks/useFeatureStatus';
-import AdvancedFeaturesPanel from '../components/AdvancedFeaturesPanel';
+import { API_URL } from '../config.js';
+import { useAuthStore } from '../stores/authStore.js';
+import useFeatureStatus from '../hooks/useFeatureStatus.js';
+import AdvancedFeaturesPanel from '../components/AdvancedFeaturesPanel.js';
 import { uiTierFromCanonical } from '@aivis/shared-types';
-import { getClientTierLimits } from '../lib/clientTierLimits';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { getClientTierLimits } from '../lib/clientTierLimits.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   buildWebPageSchema,
   buildBreadcrumbSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
+} from '../lib/seoSchema.js';
 
 type EndpointCheck = {
   key: string;

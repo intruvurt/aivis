@@ -1,5 +1,5 @@
 import { Activity, Loader2, AlertTriangle, CheckCircle2 } from 'lucide-react';
-import useQueueActivity from '../hooks/useQueueActivity';
+import useQueueActivity from '../hooks/useQueueActivity.js';
 
 function relativeTime(iso: string): string {
   const t = new Date(iso).getTime();

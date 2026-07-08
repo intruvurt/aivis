@@ -1,5 +1,5 @@
 import { type FC } from 'react';
-import { sanitizeRichHtml, sanitizeMarkdown } from './sanitize';
+import { sanitizeRichHtml, sanitizeMarkdown } from './sanitize.js';
 
 interface SafeHtmlProps {
   html: string;

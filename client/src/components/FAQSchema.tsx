@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { getTopQueries } from '../lib/longTailQueries';
+import { getTopQueries } from '../lib/longTailQueries.js';
 
 interface FAQSchemaProps {
   count?: number;

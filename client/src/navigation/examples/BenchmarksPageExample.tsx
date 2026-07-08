@@ -1,4 +1,4 @@
-import { registerRoute } from '../../navigation';
+import { registerRoute } from '../../navigation.js';
 
 export function registerBenchmarksRoutes() {
   registerRoute('/app/benchmarks', async ({ signal }) => {

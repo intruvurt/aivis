@@ -1,8 +1,8 @@
 import React from 'react';
 import { Download, Palette } from 'lucide-react';
-import PublicPageFrame from '../components/PublicPageFrame';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { buildBreadcrumbSchema, buildWebPageSchema, buildSharedProductSchema } from '../lib/seoSchema';
+import PublicPageFrame from '../components/PublicPageFrame.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { buildBreadcrumbSchema, buildWebPageSchema, buildSharedProductSchema } from '../lib/seoSchema.js';
 
 const CACHE_BUST = '20260508-logo-v1';
 

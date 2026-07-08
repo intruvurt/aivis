@@ -2,8 +2,8 @@ import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Shield, Clock3, Database, Search, Globe, Copy, Download, AlertTriangle } from "lucide-react";
 import toast from "react-hot-toast";
-import { usePageMeta } from "../hooks/usePageMeta";
-import { checkServerHeaders } from "../api";
+import { usePageMeta } from "../hooks/usePageMeta.js";
+import { checkServerHeaders } from "../api.js";
 import type { ServerHeadersCheckResult } from "@shared/types";
 import "../styles/animations.css";
 

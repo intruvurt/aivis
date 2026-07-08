@@ -1,4 +1,4 @@
-import { initializeAivisWebMCPRegistration } from './webmcp';
+import { initializeAivisWebMCPRegistration } from './webmcp.js';
 
 function initializeWebMCPRegistration(): void {
     if (typeof document === 'undefined') return;

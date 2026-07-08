@@ -13,4 +13,4 @@ export {
   loadParallel,
   type LoaderOptions,
   type LoaderResult,
-} from './abortAwareLoaders';
+} from './abortAwareLoaders.js';

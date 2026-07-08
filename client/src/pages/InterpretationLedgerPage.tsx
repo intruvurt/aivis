@@ -15,11 +15,11 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, useLocation, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Activity, Shield, AlertTriangle, FileText, Info } from 'lucide-react';
-import AppPageFrame from '../components/AppPageFrame';
-import { DiagnosticGraph } from '../components/scan/DiagnosticGraph';
-import { DiagnosticRadar } from '../components/scan/DiagnosticRadar';
-import { auditService } from '../services/auditService';
-import Spinner from '../components/Spinner';
+import AppPageFrame from '../components/AppPageFrame.js';
+import { DiagnosticGraph } from '../components/scan/DiagnosticGraph.js';
+import { DiagnosticRadar } from '../components/scan/DiagnosticRadar.js';
+import { auditService } from '../services/auditService.js';
+import Spinner from '../components/Spinner.js';
 import type {
   InterpretationModel,
   RadarAxisScore,
@@ -27,7 +27,7 @@ import type {
   CausalityGraph,
   GroundedFinding,
 } from '@aivis/shared-types';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 
 type Tab = 'profile' | 'graph' | 'evidence';
 

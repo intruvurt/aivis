@@ -27,18 +27,18 @@ import {
   MessageSquare,
   Filter,
 } from 'lucide-react';
-import { useAuthStore } from '../stores/authStore';
-import { useAnalysisStore } from '../stores/analysisStore';
+import { useAuthStore } from '../stores/authStore.js';
+import { useAnalysisStore } from '../stores/analysisStore.js';
 import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { API_URL } from '../config';
-import apiFetch from '../utils/api';
-import { buildWebPageSchema } from '../lib/seoSchema';
-import CompetitorManager from '../components/CompetitorManager';
-import CompetitorComparison from '../components/CompetitorComparison';
-import LiveCompetitorComparison from '../components/LiveCompetitorComparison';
-import UpgradeWall from '../components/UpgradeWall';
-import { CompetitorRadarIcon } from '../components/icons';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { API_URL } from '../config.js';
+import apiFetch from '../utils/api.js';
+import { buildWebPageSchema } from '../lib/seoSchema.js';
+import CompetitorManager from '../components/CompetitorManager.js';
+import CompetitorComparison from '../components/CompetitorComparison.js';
+import LiveCompetitorComparison from '../components/LiveCompetitorComparison.js';
+import UpgradeWall from '../components/UpgradeWall.js';
+import { CompetitorRadarIcon } from '../components/icons.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

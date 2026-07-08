@@ -1,19 +1,19 @@
 import React, { useState, useRef, useCallback, useEffect, useId } from 'react';
-import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste';
-import { useSwipeGesture } from '../hooks/useSwipeGesture';
+import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste.js';
+import { useSwipeGesture } from '../hooks/useSwipeGesture.js';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
-import { useAuthStore } from '../stores/authStore';
-import { useSettingsStore } from '../stores/settingsStore';
-import useFeatureStatus from '../hooks/useFeatureStatus';
-import AdvancedFeaturesPanel from '../components/AdvancedFeaturesPanel';
-import { hasConsent, revokeConsent, setConsentValue } from '../components/CookieConsent';
-import { API_URL } from '../config';
-import { apiFetch } from '../utils/api';
-import { getDisplayAvatarUrl, getDisplayName, getIdentityInitials } from '../utils/userIdentity';
-import NotificationPreferencesPanel from '../components/NotificationPreferencesPanel';
-import AppPageFrame from '../components/AppPageFrame';
+import { useAuthStore } from '../stores/authStore.js';
+import { useSettingsStore } from '../stores/settingsStore.js';
+import useFeatureStatus from '../hooks/useFeatureStatus.js';
+import AdvancedFeaturesPanel from '../components/AdvancedFeaturesPanel.js';
+import { hasConsent, revokeConsent, setConsentValue } from '../components/CookieConsent.js';
+import { API_URL } from '../config.js';
+import { apiFetch } from '../utils/api.js';
+import { getDisplayAvatarUrl, getDisplayName, getIdentityInitials } from '../utils/userIdentity.js';
+import NotificationPreferencesPanel from '../components/NotificationPreferencesPanel.js';
+import AppPageFrame from '../components/AppPageFrame.js';
 import toast from 'react-hot-toast';
-import { persistAnalyticsConsentWithRetry } from '../lib/consentRetryQueue';
+import { persistAnalyticsConsentWithRetry } from '../lib/consentRetryQueue.js';
 import {
   Zap,
   Shield,
@@ -41,8 +41,8 @@ import {
   Globe,
   type LucideIcon,
 } from 'lucide-react';
-import SiteProfileForm from '../components/SiteProfileForm';
-import { useWorkspaceStore } from '../stores/workspaceStore';
+import SiteProfileForm from '../components/SiteProfileForm.js';
+import { useWorkspaceStore } from '../stores/workspaceStore.js';
 
 /* ================================================================== */
 /*  Onboarding helper (inlined - OnboardingModal removed)              */

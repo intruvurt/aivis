@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { API_URL } from '../config';
+import { API_URL } from '../config.js';
 
 export interface LiveFindings {
     total_audits: number;

@@ -2,8 +2,8 @@ import type { Pool, PoolClient } from 'pg';
 import bcrypt from 'bcryptjs';
 import validator from 'validator';
 import { randomInt } from 'crypto';
-import { pool } from './postgresql.ts';
-import type { CanonicalTier } from '../src/types.ts';
+import { pool } from './postgresql.js';
+import type { CanonicalTier } from '../src/types.js';
 
 // Password validation constants
 const MIN_PASSWORD_LENGTH = 10;

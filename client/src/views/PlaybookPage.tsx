@@ -17,8 +17,8 @@ import {
   AlertTriangle,
   Sparkles,
 } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { Card, CardContent } from '../components/ui/Card';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { Card, CardContent } from '../components/ui/Card.js';
 
 const PAGE_TITLE = 'AEO Playbook & Subscription Guide | AiVIS Cite Ledger';
 const PAGE_DESC =

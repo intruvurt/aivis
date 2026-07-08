@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { ForgeEntityNode, ForgeRelation } from '../../utils/cpvfGraph';
+import type { ForgeEntityNode, ForgeRelation } from '../../utils/cpvfGraph.js';
 
 interface ForgeGraphViewProps {
   nodes: ForgeEntityNode[];

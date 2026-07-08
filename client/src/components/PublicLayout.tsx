@@ -1,17 +1,17 @@
 import React, { Suspense, useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import PageLoadingSpinner from './PageLoadingSpinner';
-import { useTheme } from '../stores/settingsStore';
-import { buildCanonicalUrl } from '../lib/canonical';
+import PageLoadingSpinner from './PageLoadingSpinner.js';
+import { useTheme } from '../stores/settingsStore.js';
+import { buildCanonicalUrl } from '../lib/canonical.js';
 
 // Lazy-load the 53KB routeIntelligence map — not needed before first paint
-type RouteGuide = import('../config/routeIntelligence').RouteGuide;
-const routeIntelligenceLoader = () => import('../config/routeIntelligence');
+type RouteGuide = import('../config/routeIntelligence.js').RouteGuide;
+const routeIntelligenceLoader = () => import('../config/routeIntelligence.js');
 
-const TopNav = React.lazy(() => import('./TopNav'));
-const Footer = React.lazy(() => import('./Footer'));
-const ScrollToTopButton = React.lazy(() => import('./ScrollToTopButton'));
-const RouteGuideBar = React.lazy(() => import('./RouteGuideBar'));
+const TopNav = React.lazy(() => import('./TopNav.js'));
+const Footer = React.lazy(() => import('./Footer.js'));
+const ScrollToTopButton = React.lazy(() => import('./ScrollToTopButton.js'));
+const RouteGuideBar = React.lazy(() => import('./RouteGuideBar.js'));
 
 function buildFallbackHeading(pathname: string): string {
   if (pathname === '/') return 'AiVIS Cite Ledger Home';

@@ -1,7 +1,7 @@
-import { useAuthStore } from '../stores/authStore';
-import { API_URL } from '../config';
-import { buildBearerHeader } from './authToken';
-import { getWorkspaceHeader, useWorkspaceStore } from '../stores/workspaceStore';
+import { useAuthStore } from '../stores/authStore.js';
+import { API_URL } from '../config.js';
+import { buildBearerHeader } from './authToken.js';
+import { getWorkspaceHeader, useWorkspaceStore } from '../stores/workspaceStore.js';
 
 const DEFAULT_TIMEOUT_MS = 60_000;
 const OUTAGE_BASE_BACKOFF_MS = 5_000;

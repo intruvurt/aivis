@@ -19,7 +19,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { lazy, Suspense } from 'react';
 import { ChevronRight, FileCode2, Folder, FolderOpen, Loader2, RotateCcw, Save } from 'lucide-react';
-import { API_URL } from '../config';
+import { API_URL } from '../config.js';
 
 const MonacoEditor = lazy(() => import('@monaco-editor/react'));
 

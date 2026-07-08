@@ -23,8 +23,8 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import type { AnalysisResponse } from '@aivis/shared-types';
-import { getGraphConflicts, getGraphSubjectResolution } from '../api';
-import type { GraphConflict, GraphSubjectResolution } from '../api';
+import { getGraphConflicts, getGraphSubjectResolution } from '../api.js';
+import type { GraphConflict, GraphSubjectResolution } from '../api.js';
 
 // ────────────────────────────────────────────────────────────────────────────
 // Helpers

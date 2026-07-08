@@ -11,7 +11,7 @@
  *   - Best Practices ≥ 90
  *   - SEO ≥ 90           (canonical signals for AI answer-engine indexing)
  */
-import { expect, test } from '../fixtures/lighthouse'
+import { expect, test } from '../fixtures/lighthouse.js'
 
 const BASE = 'https://aivis.biz'
 

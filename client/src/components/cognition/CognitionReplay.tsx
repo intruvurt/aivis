@@ -16,12 +16,12 @@
  */
 
 import React, { useEffect, useMemo } from 'react';
-import { MainGrid } from '../layout/MainGrid';
-import CommitGraph from './CommitGraph';
-import CommitInspector from './CommitInspector';
-import TimelineControls from './TimelineControls';
-import { useReplayStore } from '../../stores/replayStore';
-import { useDebugStore } from '../../stores/debugStore';
+import { MainGrid } from '../layout/MainGrid.js';
+import CommitGraph from './CommitGraph.js';
+import CommitInspector from './CommitInspector.js';
+import TimelineControls from './TimelineControls.js';
+import { useReplayStore } from '../../stores/replayStore.js';
+import { useDebugStore } from '../../stores/debugStore.js';
 import '../../styles/cognition-replay.css';
 
 // ── useCursorSync ─────────────────────────────────────────────────────────────

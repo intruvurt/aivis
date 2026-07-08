@@ -12,13 +12,13 @@ import {
   Wrench,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import AppPageFrame from '../components/AppPageFrame';
-import ShareButtons from '../components/ShareButtons';
-import { auditService } from '../services/auditService';
-import { usePageMeta } from '../hooks/usePageMeta';
+import AppPageFrame from '../components/AppPageFrame.js';
+import ShareButtons from '../components/ShareButtons.js';
+import { auditService } from '../services/auditService.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import type { AnalysisResponse } from '@aivis/shared-types';
-import Spinner from '../components/Spinner';
-import { getScoreColor as scoreColor } from '../utils/scoreUtils';
+import Spinner from '../components/Spinner.js';
+import { getScoreColor as scoreColor } from '../utils/scoreUtils.js';
 
 const SCORE_SOURCE_LABELS: Record<string, string> = {
   preview: 'Preview score',

@@ -1,6 +1,6 @@
-import { upsertConsentRecord } from '../api';
-import { useAuthStore } from '../stores/authStore';
-import { secureRandomToken } from './secureRandom';
+import { upsertConsentRecord } from '../api.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { secureRandomToken } from './secureRandom.js';
 
 type AnalyticsConsentStatus = 'accepted' | 'declined' | 'revoked';
 type AnalyticsConsentSurface = 'cookie_banner' | 'settings_privacy';

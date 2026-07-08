@@ -1,6 +1,6 @@
 import axios from "axios";
-import { API_URL } from "../config";
-import { useAuthStore } from "../stores/authStore";
+import { API_URL } from "../config.js";
+import { useAuthStore } from "../stores/authStore.js";
 
 /**
  * Base URL strategy:

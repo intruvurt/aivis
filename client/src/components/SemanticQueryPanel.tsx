@@ -25,9 +25,9 @@ import {
   SEMANTIC_QUERY_LIBRARY,
   LAYER_META,
   resolveTemplate,
-} from '../content/semanticQueryLibrary';
-import type { SemanticCategory } from '../content/semanticQueryLibrary';
-import { TextInputWithPaste } from './ui/TextInputWithPaste';
+} from '../content/semanticQueryLibrary.js';
+import type { SemanticCategory } from '../content/semanticQueryLibrary.js';
+import { TextInputWithPaste } from './ui/TextInputWithPaste.js';
 
 interface SemanticQueryPanelProps {
   /** Pre-filled entity — URL or brand name */

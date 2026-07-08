@@ -10,9 +10,9 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
-import AppPageFrame from '../components/AppPageFrame';
-import { apiFetch } from '../utils/api';
-import { ALOE_GAP_META } from '../constants/aloeSeedPrompts';
+import AppPageFrame from '../components/AppPageFrame.js';
+import { apiFetch } from '../utils/api.js';
+import { ALOE_GAP_META } from '../constants/aloeSeedPrompts.js';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 

@@ -5,7 +5,7 @@ import {
   entitySnapVariants,
   inferenceToVariant,
   type InferenceState,
-} from '../../lib/scanMotion';
+} from '../../lib/scanMotion.js';
 
 // EntityRow represents a node in the reality map, a first-class entity, not a
 // text row. Left border encodes system state. Score is secondary metadata.

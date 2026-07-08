@@ -22,9 +22,9 @@ import {
   AlertTriangle,
   CheckCircle2,
 } from 'lucide-react';
-import { API_URL } from '../config';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { posthog } from '../lib/posthog';
+import { API_URL } from '../config.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { posthog } from '../lib/posthog.js';
 
 type Phase = 'idle' | 'running' | 'done' | 'error' | 'limit';
 

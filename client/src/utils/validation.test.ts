@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { validateUrl } from "./validation";
+import { validateUrl } from "./validation.js";
 
 describe("URL Validation", () => {
   it("should validate correct URLs", () => {

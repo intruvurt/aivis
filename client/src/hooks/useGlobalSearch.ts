@@ -101,7 +101,7 @@ export default function useGlobalSearch(opts: UseGlobalSearchOpts = {}) {
 
         let cancelled = false;
 
-        import('../content/blogs')
+        import('../content/blogs.js')
             .then(({ filterEntries }) => {
                 if (cancelled) return;
                 const matches = filterEntries({ searchQuery: q })

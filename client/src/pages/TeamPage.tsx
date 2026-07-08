@@ -20,14 +20,14 @@ import {
   Settings,
   Target,
 } from 'lucide-react';
-import { useWorkspaceStore, WorkspaceMember, WorkspaceRole } from '../stores/workspaceStore';
-import { useAuthStore } from '../stores/authStore';
-import { apiFetch } from '../utils/api';
-import TeamWatchPanel from '../components/TeamWatchPanel';
-import { API_URL } from '../config';
+import { useWorkspaceStore, WorkspaceMember, WorkspaceRole } from '../stores/workspaceStore.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { apiFetch } from '../utils/api.js';
+import TeamWatchPanel from '../components/TeamWatchPanel.js';
+import { API_URL } from '../config.js';
 import toast from 'react-hot-toast';
 import { uiTierFromCanonical } from '@aivis/shared-types';
-import { getClientTierLimits } from '../lib/clientTierLimits';
+import { getClientTierLimits } from '../lib/clientTierLimits.js';
 
 /** Build headers with workspace context + JSON content type */
 function wsHeaders(wsId: string | null, json = false): Record<string, string> {

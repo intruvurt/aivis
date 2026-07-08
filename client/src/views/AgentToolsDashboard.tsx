@@ -12,14 +12,14 @@ import {
   CheckCircle2,
   Clock,
 } from 'lucide-react';
-import { Card, CardContent } from '../components/ui/Card';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { Card, CardContent } from '../components/ui/Card.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   AgentConsentModal,
   hasSessionConsent,
   revokeAllSessionConsents,
   type ConsentRequest,
-} from '../components/AgentConsentModal';
+} from '../components/AgentConsentModal.js';
 
 // ── Tool definitions ────────────────────────────────────────────────────────
 

@@ -8,13 +8,13 @@ import {
   TrendingUp,
   Search,
 } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import FeatureInstruction, { InfoTip } from '../components/FeatureInstruction';
-import { authorityCheck } from '../api';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import FeatureInstruction, { InfoTip } from '../components/FeatureInstruction.js';
+import { authorityCheck } from '../api.js';
 import type { AuthorityCheckResponse, AuthorityPlatform, ContentNature } from '@aivis/shared-types';
-import PageQASection from '../components/PageQASection';
-import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
-import Spinner from '../components/Spinner';
+import PageQASection from '../components/PageQASection.js';
+import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
+import Spinner from '../components/Spinner.js';
 
 const DOMAIN_RATING_FAQ = [
   {

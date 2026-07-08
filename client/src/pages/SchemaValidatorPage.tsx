@@ -1,11 +1,11 @@
 import { useState, useCallback, FormEvent } from 'react';
 import { motion } from 'framer-motion';
-import { checkSchemaMarkup } from '../api';
-import { usePageMeta } from '../hooks/usePageMeta';
-import FeatureInstruction from '../components/FeatureInstruction';
-import ConversionCTA from '../components/ConversionCTA';
-import PageQASection from '../components/PageQASection';
-import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
+import { checkSchemaMarkup } from '../api.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import FeatureInstruction from '../components/FeatureInstruction.js';
+import ConversionCTA from '../components/ConversionCTA.js';
+import PageQASection from '../components/PageQASection.js';
+import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
 
 const SCHEMA_FAQ = [
   {

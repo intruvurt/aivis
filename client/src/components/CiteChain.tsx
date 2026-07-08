@@ -12,7 +12,7 @@ import {
   useCiteLedgerStore,
   selectAllCites,
   selectScoreConfidence,
-} from '../store/citeLedgerStore';
+} from '../store/citeLedgerStore.js';
 import type { CiteEntry } from '@aivis/shared-types';
 import '../styles/CiteChain.css';
 

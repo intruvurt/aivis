@@ -13,8 +13,8 @@ import {
   ExternalLink,
   Zap,
 } from 'lucide-react';
-import { Card, CardContent } from '../components/ui/Card';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { Card, CardContent } from '../components/ui/Card.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 

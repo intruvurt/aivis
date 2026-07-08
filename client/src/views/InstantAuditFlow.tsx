@@ -14,15 +14,15 @@ import React, { useState, useCallback } from 'react';
 import { AlertCircle, CheckCircle2, Zap, TrendingUp } from 'lucide-react';
 import { CANONICAL_DIMENSION_META, type CanonicalDimensionMeta } from '@aivis/shared-types';
 import toast from 'react-hot-toast';
-import InstantAuditInput from '../components/audit/InstantAuditInput';
-import LiveAuditTheater from '../components/audit/LiveAuditTheater';
-import EvidenceDashboard from '../components/audit/EvidenceDashboard';
-import HardeningPlanner from '../components/audit/HardeningPlanner';
+import InstantAuditInput from '../components/audit/InstantAuditInput.js';
+import LiveAuditTheater from '../components/audit/LiveAuditTheater.js';
+import EvidenceDashboard from '../components/audit/EvidenceDashboard.js';
+import HardeningPlanner from '../components/audit/HardeningPlanner.js';
 import CompetitorBenchmarkPanel, {
   type BenchmarkAttributionInsights,
   type BenchmarkHeatmapCell,
   type BenchmarkSummaryRow,
-} from '../components/audit/CompetitorBenchmarkPanel';
+} from '../components/audit/CompetitorBenchmarkPanel.js';
 
 export interface AuditState {
   stage: 'input' | 'executing' | 'complete' | 'error';

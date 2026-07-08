@@ -14,15 +14,15 @@ import {
   ShieldCheck,
   Waypoints,
 } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   buildBreadcrumbSchema,
   buildTechArticleSchema,
   buildWebPageSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
-import PublicPageFrame from '../components/PublicPageFrame';
-import SubtlePagination from '../components/SubtlePagination';
+} from '../lib/seoSchema.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
+import SubtlePagination from '../components/SubtlePagination.js';
 import { useTranslation } from 'react-i18next';
 
 type MethodSpec = {

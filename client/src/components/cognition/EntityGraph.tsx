@@ -23,7 +23,7 @@
  */
 
 import { useEffect, useRef, useCallback, useState } from 'react';
-import type { CognitionNode, CognitionEdge, SimNode } from './types';
+import type { CognitionNode, CognitionEdge, SimNode } from './types.js';
 
 // ── Pre-allocated GPU buffer limits ──────────────────────────────────────────
 const MAX_NODES = 4096;

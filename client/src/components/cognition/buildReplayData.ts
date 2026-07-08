@@ -8,7 +8,7 @@
  */
 
 import type { CognitionData, CognitionCommit } from './types.js';
-import type { CommitNode, CommitDiff } from '../../stores/replayStore';
+import type { CommitNode, CommitDiff } from '../../stores/replayStore.js';
 
 
 function fallbackCommitNode(): CommitNode {

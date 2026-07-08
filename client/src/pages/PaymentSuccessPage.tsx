@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
-import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { emitGrowthBrainEvent } from '../services/growthBrainService';
+import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
 
 export default function PaymentSuccessPage() {
   usePageMeta({

@@ -19,14 +19,14 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { usePageMeta } from '../hooks/usePageMeta';
-import FeatureInstruction from '../components/FeatureInstruction';
-import { checkServerHeaders } from '../api';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import FeatureInstruction from '../components/FeatureInstruction.js';
+import { checkServerHeaders } from '../api.js';
 import type { ServerHeadersCheckResult } from '@aivis/shared-types';
-import { useAnalysisStore } from '../stores/analysisStore';
-import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
+import { useAnalysisStore } from '../stores/analysisStore.js';
+import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
 import '../styles/animations.css';
-import ConversionCTA from '../components/ConversionCTA';
+import ConversionCTA from '../components/ConversionCTA.js';
 
 /* ── History persistence ─────────────────────────────────────────── */
 

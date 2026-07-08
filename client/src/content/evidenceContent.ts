@@ -1,4 +1,4 @@
-import type { SurfaceVisibility } from './surfaces';
+import type { SurfaceVisibility } from './surfaces.js';
 
 export interface EvidenceSource {
   id: string;

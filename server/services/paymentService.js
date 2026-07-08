@@ -1,4 +1,4 @@
-import { pool } from "./postgresql.ts";
+import { pool } from "./postgresql.js";
 async function executeTransaction(fn) {
     const client = await pool.connect();
     try {

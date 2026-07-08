@@ -1,6 +1,6 @@
 import React, { createContext, useState, useEffect, type ReactNode } from "react";
 import axios from "axios";
-import { API_URL } from "../config";
+import { API_URL } from "../config.js";
 // Ensure there are no accidental CSS imports here
 
 type BrandState = {

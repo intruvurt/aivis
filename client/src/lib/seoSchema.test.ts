@@ -4,7 +4,7 @@ import {
   buildFounderPersonSchema,
   ORGANIZATION_ID,
   FOUNDER_ID,
-} from './seoSchema';
+} from './seoSchema.js';
 
 describe('seoSchema - Founder Person & Organization Entity Linkage', () => {
   it('should include company authority profile URLs in Organization sameAs', () => {

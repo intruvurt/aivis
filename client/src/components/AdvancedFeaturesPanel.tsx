@@ -4,7 +4,7 @@
  * Signal+ tiers (Signal and Score Fix). Rendered inside SettingsPage "Advanced" tab.
  */
 import React, { useState, useEffect, useCallback, useId } from 'react';
-import { UrlInputWithPaste } from './ui/UrlInputWithPaste';
+import { UrlInputWithPaste } from './ui/UrlInputWithPaste.js';
 import {
   Globe,
   Link as LinkIcon,
@@ -31,9 +31,9 @@ import {
   Workflow,
   ShieldCheck,
 } from 'lucide-react';
-import { useAuthStore } from '../stores/authStore';
-import { API_URL } from '../config';
-import { appInputSurfaceClass, appSelectSurfaceClass } from '../lib/formStyles';
+import { useAuthStore } from '../stores/authStore.js';
+import { API_URL } from '../config.js';
+import { appInputSurfaceClass, appSelectSurfaceClass } from '../lib/formStyles.js';
 import toast from 'react-hot-toast';
 import { meetsMinimumTier, TIER_LIMITS, uiTierFromCanonical } from '@aivis/shared-types';
 import type { CanonicalTier } from '@aivis/shared-types';

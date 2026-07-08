@@ -24,7 +24,7 @@
  *             (practically: AnalyzeCognitionView stops advancing cursor).
  */
 
-import type { CognitionNode, CognitionEdge, CognitionData } from '../components/cognition/types';
+import type { CognitionNode, CognitionEdge, CognitionData } from '../components/cognition/types.js';
 
 // ── ScanState: the projected world at a specific seq ─────────────────────────
 

@@ -12,11 +12,11 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { ScanProvider, useScan } from '../../context/ScanContext';
-import { TopInputBar } from './TopInputBar';
-import { ExecutionViewport } from './ExecutionViewport';
-import { ToolRail } from './ToolRail';
-import type { ScanResult } from '../../machines/scanMachine';
+import { ScanProvider, useScan } from '../../context/ScanContext.js';
+import { TopInputBar } from './TopInputBar.js';
+import { ExecutionViewport } from './ExecutionViewport.js';
+import { ToolRail } from './ToolRail.js';
+import type { ScanResult } from '../../machines/scanMachine.js';
 
 // ── Inner shell (inside context) ──────────────────────────────────────────────
 

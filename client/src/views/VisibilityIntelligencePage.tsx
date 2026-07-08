@@ -11,20 +11,20 @@ import {
   TrendingUp,
   Wrench,
 } from 'lucide-react';
-import Spinner from '../components/Spinner';
-import UpgradeWall from '../components/UpgradeWall';
-import { useAuthStore } from '../stores/authStore';
-import { useEffectiveTheme } from '../stores/settingsStore';
-import { API_URL } from '../config';
-import apiFetch from '../utils/api';
+import Spinner from '../components/Spinner.js';
+import UpgradeWall from '../components/UpgradeWall.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { useEffectiveTheme } from '../stores/settingsStore.js';
+import { API_URL } from '../config.js';
+import apiFetch from '../utils/api.js';
 import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { buildWebPageSchema } from '../lib/seoSchema';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { buildWebPageSchema } from '../lib/seoSchema.js';
 import {
   EMPTY_ANALYTICS_DATA,
   mapAnalyticsApiResponse,
   type AnalyticsData,
-} from '../utils/analyticsUtils';
+} from '../utils/analyticsUtils.js';
 
 const CHECK_LABELS: Record<string, string> = {
   schema: 'Missing or invalid schema markup',

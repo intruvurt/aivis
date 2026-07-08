@@ -1,5 +1,5 @@
 import React from "react";
-import { usePageMeta } from "../hooks/usePageMeta";
+import { usePageMeta } from "../hooks/usePageMeta.js";
 
 export default function PartnershipTermsPage() {
   usePageMeta({

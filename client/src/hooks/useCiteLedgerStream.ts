@@ -6,8 +6,8 @@
  */
 
 import { useEffect, useRef, useCallback } from 'react';
-import { useCiteLedgerStore } from '../store/citeLedgerStore';
-import { API_URL } from '../config';
+import { useCiteLedgerStore } from '../store/citeLedgerStore.js';
+import { API_URL } from '../config.js';
 import type { CiteEntry, ScanEvent } from '@aivis/shared-types';
 
 type StreamMessage = ScanEvent | {

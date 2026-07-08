@@ -1,12 +1,12 @@
 import { useState, useCallback, FormEvent } from 'react';
-import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste';
+import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste.js';
 import { motion } from 'framer-motion';
-import { checkLanguage } from '../api';
-import { usePageMeta } from '../hooks/usePageMeta';
-import FeatureInstruction from '../components/FeatureInstruction';
-import ConversionCTA from '../components/ConversionCTA';
-import PageQASection from '../components/PageQASection';
-import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
+import { checkLanguage } from '../api.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import FeatureInstruction from '../components/FeatureInstruction.js';
+import ConversionCTA from '../components/ConversionCTA.js';
+import PageQASection from '../components/PageQASection.js';
+import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
 
 const LANGUAGE_CHECKER_FAQ = [
   {

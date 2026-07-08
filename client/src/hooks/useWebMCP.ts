@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { initializeAivisWebMCPRegistration, isWebMcpSupported } from '../lib/webmcp';
+import { initializeAivisWebMCPRegistration, isWebMcpSupported } from '../lib/webmcp.js';
 
 export interface WebMcpState {
     supported: boolean;

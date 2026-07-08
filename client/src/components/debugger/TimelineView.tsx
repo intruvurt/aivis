@@ -6,8 +6,8 @@
  */
 
 import React, { useRef, useEffect } from 'react';
-import { useDebugStore } from '../../stores/debugStore';
-import type { DebugNode } from '../../stores/debugStore';
+import { useDebugStore } from '../../stores/debugStore.js';
+import type { DebugNode } from '../../stores/debugStore.js';
 
 const EVENT_COLORS: Record<string, string> = {
   SCAN_STARTED: '#22d3ee',

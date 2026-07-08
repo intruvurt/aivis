@@ -7,7 +7,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { ChevronRight, Sparkles } from 'lucide-react';
-import { TextInputWithPaste } from '../ui/TextInputWithPaste';
+import { TextInputWithPaste } from '../ui/TextInputWithPaste.js';
 
 interface InstantAuditInputProps {
   onStart: (url: string) => void;

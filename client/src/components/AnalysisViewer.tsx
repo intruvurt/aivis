@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import useAnalysis from '../hooks/useAnalysis';
-import { fetchCloudflareSignal } from '../services/cloudflareSignalsService';
+import useAnalysis from '../hooks/useAnalysis.js';
+import { fetchCloudflareSignal } from '../services/cloudflareSignalsService.js';
 import {
   ScanLine,
   EntityHighlight,
@@ -8,7 +8,7 @@ import {
   CitationGraph,
   TimelineScrubber,
   StageIndicator,
-} from './PipelineVisuals';
+} from './PipelineVisuals.js';
 
 interface AnalysisViewerProps {
   runId: string;

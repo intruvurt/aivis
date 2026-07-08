@@ -8,8 +8,8 @@
  * Silently no-ops on non-agency tiers (no network request is made).
  */
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { API_URL } from '../config';
-import { useAuthStore } from '../stores/authStore';
+import { API_URL } from '../config.js';
+import { useAuthStore } from '../stores/authStore.js';
 import { meetsMinimumTier } from '@aivis/shared-types';
 import type { CanonicalTier } from '@aivis/shared-types';
 

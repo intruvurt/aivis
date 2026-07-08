@@ -24,7 +24,7 @@ import type {
   HeatmapDelta,
   CitationEngine,
 } from '@aivis/shared-types';
-import { apiFetch } from '../utils/api';
+import { apiFetch } from '../utils/api.js';
 
 // ─── Engine display config ────────────────────────────────────────────────────
 

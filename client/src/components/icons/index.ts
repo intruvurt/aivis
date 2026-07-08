@@ -1,8 +1,8 @@
-export { AiVisibilityIcon } from "./AiVisibilityIcon";
-export { CitationPulseIcon } from "./CitationPulseIcon";
-export { TrustGraphIcon } from "./TrustGraphIcon";
-export { CompetitorRadarIcon } from "./CompetitorRadarIcon";
-export { ScoreFixIcon } from "./ScoreFixIcon";
-export { AnswerDecompilerIcon } from "./AnswerDecompilerIcon";
-export { ContentBlueprintIcon } from "./ContentBlueprintIcon";
-export { AuditEngineIcon } from "./AuditEngineIcon";
+export { AiVisibilityIcon } from "./AiVisibilityIcon.js";
+export { CitationPulseIcon } from "./CitationPulseIcon.js";
+export { TrustGraphIcon } from "./TrustGraphIcon.js";
+export { CompetitorRadarIcon } from "./CompetitorRadarIcon.js";
+export { ScoreFixIcon } from "./ScoreFixIcon.js";
+export { AnswerDecompilerIcon } from "./AnswerDecompilerIcon.js";
+export { ContentBlueprintIcon } from "./ContentBlueprintIcon.js";
+export { AuditEngineIcon } from "./AuditEngineIcon.js";

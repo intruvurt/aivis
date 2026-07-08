@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { Activity, Search, TrendingUp, TrendingDown, Minus } from 'lucide-react';
-import AppPageFrame from '../components/AppPageFrame';
-import apiFetch from '../utils/api';
+import AppPageFrame from '../components/AppPageFrame.js';
+import apiFetch from '../utils/api.js';
 import type {
   CitationEngine,
   LlmTrackerRow,

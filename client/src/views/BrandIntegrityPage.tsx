@@ -1,8 +1,8 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuthStore } from '../stores/authStore';
-import { useEffectiveTheme } from '../stores/settingsStore';
-import { useAnalysisStore } from '../stores/analysisStore';
+import { useAuthStore } from '../stores/authStore.js';
+import { useEffectiveTheme } from '../stores/settingsStore.js';
+import { useAnalysisStore } from '../stores/analysisStore.js';
 import {
   ShieldCheck,
   Eye,
@@ -24,12 +24,12 @@ import {
   Users,
 } from 'lucide-react';
 import { meetsMinimumTier } from '@aivis/shared-types';
-import { usePageMeta } from '../hooks/usePageMeta';
-import UpgradeWall from '../components/UpgradeWall';
-import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
-import { normalizePublicUrlInput } from '../utils/targetKey';
-import apiFetch from '../utils/api';
-import { API_URL } from '../config';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import UpgradeWall from '../components/UpgradeWall.js';
+import PlatformProofLoopCard from '../components/PlatformProofLoopCard.js';
+import { normalizePublicUrlInput } from '../utils/targetKey.js';
+import apiFetch from '../utils/api.js';
+import { API_URL } from '../config.js';
 import type {
   BrandMentionScanResponse,
   BrandMentionTimelinePoint,
@@ -37,9 +37,9 @@ import type {
   CanonicalFact,
   FactCategory,
 } from '@aivis/shared-types';
-import PageQASection from '../components/PageQASection';
-import { secureRandomToken } from '../lib/secureRandom';
-import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
+import PageQASection from '../components/PageQASection.js';
+import { secureRandomToken } from '../lib/secureRandom.js';
+import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
 
 /* ── FAQ data ────────────────────────────────────────── */
 const BRAND_INTEGRITY_FAQ = [

@@ -1,14 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Fingerprint, ArrowRight, BookOpen, Shield, Database } from 'lucide-react';
-import { usePageMeta } from '../../hooks/usePageMeta';
-import PublicPageFrame from '../../components/PublicPageFrame';
+import { usePageMeta } from '../../hooks/usePageMeta.js';
+import PublicPageFrame from '../../components/PublicPageFrame.js';
 import { BRAG_ACRONYM, BRAG_EXPANSION, BRAG_TRAIL_LABEL } from '@aivis/shared-types';
 import {
   buildWebPageSchema,
   buildBreadcrumbSchema,
   buildTaxonomySchema,
-} from '../../lib/seoSchema';
+} from '../../lib/seoSchema.js';
 
 export default function AboutAivisPage() {
   usePageMeta({

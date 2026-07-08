@@ -10,7 +10,7 @@
  */
 
 import { Helmet } from 'react-helmet-async';
-import { vocabularySchema } from '../../seo/schemaRegistry';
+import { vocabularySchema } from '../../seo/schemaRegistry.js';
 
 export interface VocabularySEOProps {
   children: React.ReactNode;

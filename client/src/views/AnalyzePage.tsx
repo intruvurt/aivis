@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import Spinner from '../components/Spinner';
+import Spinner from '../components/Spinner.js';
 import {
   Zap,
   Globe,
@@ -23,35 +23,35 @@ import {
   AnswerDecompilerIcon,
   ScoreFixIcon,
   AuditEngineIcon,
-} from '../components/icons';
-import { useAuthStore } from '../stores/authStore';
-import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
-import { API_URL } from '../config';
+} from '../components/icons.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore.js';
+import { API_URL } from '../config.js';
 import type {
   AnalysisResponse,
   PipelineScanStage,
   ScanEvent,
   TextSummary,
 } from '@aivis/shared-types';
-import apiFetch from '../utils/api';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { PLATFORM_NARRATIVE } from '../constants/platformNarrative';
-import PlatformShiftBanner from '../components/PlatformShiftBanner';
-import FeatureInstruction from '../components/FeatureInstruction';
-import AeoContextPanel from '../components/AeoContextPanel';
-import ConversionCTA from '../components/ConversionCTA';
-import LiveAuditProgress from '../components/LiveAuditProgress';
-import { isLikelyPublicUrl, normalizePublicUrlInput } from '../utils/targetKey';
-import { hasValidAnalysisResult } from '../utils/analysisResult';
-import PageQASection from '../components/PageQASection';
-import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
-import { dismissOnboarding, getOnboardingStep, setOnboardingStep } from '../utils/onboardingTour';
-import { emitGrowthBrainEvent } from '../services/growthBrainService';
-import { CITE_LEDGER_WEIGHT_SUMMARY } from '../config/citeLedgerDimensions';
+import apiFetch from '../utils/api.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { PLATFORM_NARRATIVE } from '../constants/platformNarrative.js';
+import PlatformShiftBanner from '../components/PlatformShiftBanner.js';
+import FeatureInstruction from '../components/FeatureInstruction.js';
+import AeoContextPanel from '../components/AeoContextPanel.js';
+import ConversionCTA from '../components/ConversionCTA.js';
+import LiveAuditProgress from '../components/LiveAuditProgress.js';
+import { isLikelyPublicUrl, normalizePublicUrlInput } from '../utils/targetKey.js';
+import { hasValidAnalysisResult } from '../utils/analysisResult.js';
+import PageQASection from '../components/PageQASection.js';
+import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
+import { dismissOnboarding, getOnboardingStep, setOnboardingStep } from '../utils/onboardingTour.js';
+import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
+import { CITE_LEDGER_WEIGHT_SUMMARY } from '../config/citeLedgerDimensions.js';
 
-const AnalyzeCognitionView = React.lazy(() => import('./AnalyzeCognitionView'));
-const ScanResultScreen = React.lazy(() => import('../components/ScanResultScreen'));
-const ShareButtons = React.lazy(() => import('../components/ShareButtons'));
+const AnalyzeCognitionView = React.lazy(() => import('./AnalyzeCognitionView.js'));
+const ScanResultScreen = React.lazy(() => import('../components/ScanResultScreen.js'));
+const ShareButtons = React.lazy(() => import('../components/ShareButtons.js'));
 const COGNITION_FALLBACK_COPY =
   'Live crawl visualization is temporarily unavailable. You can still submit a URL and view audit results.';
 

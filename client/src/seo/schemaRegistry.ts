@@ -25,7 +25,7 @@ import {
   ORGANIZATION_ID,
   SOFTWARE_APPLICATION_ID,
   WEBSITE_ID,
-} from '../lib/seoSchema';
+} from '../lib/seoSchema.js';
 
 export const BASE_URL = 'https://aivis.biz';
 

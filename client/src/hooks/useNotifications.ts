@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
-import { API_URL } from "../config";
-import { useAuthStore } from "../stores/authStore";
-import { useSettingsStore } from "../stores/settingsStore";
-import { apiFetch } from "../utils/api";
-import usePageVisible from "./usePageVisible";
+import { API_URL } from "../config.js";
+import { useAuthStore } from "../stores/authStore.js";
+import { useSettingsStore } from "../stores/settingsStore.js";
+import { apiFetch } from "../utils/api.js";
+import usePageVisible from "./usePageVisible.js";
 
 const NOTIFICATIONS_SSE_ENABLED =
   (import.meta.env.VITE_NOTIFICATIONS_SSE_ENABLED as string | undefined) !== "false";

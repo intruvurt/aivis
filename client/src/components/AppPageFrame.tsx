@@ -1,8 +1,8 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
-import { useEffectiveTheme } from '../stores/settingsStore';
-import DocsPolicyTooltipRail from './DocsPolicyTooltipRail';
-import ALOEStageNav from './ALOEStageNav';
+import { useEffectiveTheme } from '../stores/settingsStore.js';
+import DocsPolicyTooltipRail from './DocsPolicyTooltipRail.js';
+import ALOEStageNav from './ALOEStageNav.js';
 
 interface AppPageFrameProps {
   icon?: React.ReactNode | React.ElementType;

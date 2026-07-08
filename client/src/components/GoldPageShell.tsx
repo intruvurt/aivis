@@ -1,9 +1,9 @@
 import { useState, useCallback, useEffect, Suspense, lazy } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { Menu, X, ChevronDown } from 'lucide-react';
-import { useWorkspaceStore } from '../stores/workspaceStore';
+import { useWorkspaceStore } from '../stores/workspaceStore.js';
 
-const ScrollToTopButton = lazy(() => import('./ScrollToTopButton'));
+const ScrollToTopButton = lazy(() => import('./ScrollToTopButton.js'));
 
 /* ── Nav structure ── */
 const NAV_GROUPS = [

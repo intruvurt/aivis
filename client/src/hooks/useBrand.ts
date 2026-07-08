@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import BrandContext from "../context/BrandContext";
+import BrandContext from "../context/BrandContext.js";
 
 // Custom hook to access the BrandContext safely
 export const useBrand = () => {

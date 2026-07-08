@@ -9,7 +9,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Activity, Database, Zap, Shield, TrendingUp } from 'lucide-react';
-import { secureRandomBoolean } from '../../lib/secureRandom';
+import { secureRandomBoolean } from '../../lib/secureRandom.js';
 
 interface LiveAuditTheaterProps {
   url: string;

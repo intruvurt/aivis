@@ -8,15 +8,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowRight, BarChart2, CheckCircle2 } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import PublicPageFrame from '../components/PublicPageFrame';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
 import {
   buildArticleSchema,
   buildBreadcrumbSchema,
   buildFaqSchema,
   buildWebPageSchema,
-} from '../lib/seoSchema';
-import { AUDIT_DIMENSIONS, AUDIT_USE_CASES } from '../data/sitemapExpansions';
+} from '../lib/seoSchema.js';
+import { AUDIT_DIMENSIONS, AUDIT_USE_CASES } from '../data/sitemapExpansions.js';
 
 interface Props {
   dimension: string; // e.g. "entity-resolution"

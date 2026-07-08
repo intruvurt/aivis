@@ -7,10 +7,10 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import apiFetch from '../utils/api';
-import { useAuthStore } from '../stores/authStore';
+import apiFetch from '../utils/api.js';
+import { useAuthStore } from '../stores/authStore.js';
 import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
-import UpgradeWall from '../components/UpgradeWall';
+import UpgradeWall from '../components/UpgradeWall.js';
 
 /* ── Types ─────────────────────────────────────────────────────────────── */
 interface BragCorrelationRow {

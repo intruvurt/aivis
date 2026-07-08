@@ -7,8 +7,8 @@
  */
 
 import React, { useRef, useEffect } from 'react';
-import { useDebugStore } from '../../stores/debugStore';
-import type { DebugNode, DebugEdge, DebugGraph } from '../../stores/debugStore';
+import { useDebugStore } from '../../stores/debugStore.js';
+import type { DebugNode, DebugEdge, DebugGraph } from '../../stores/debugStore.js';
 
 // ── Layout engine (force-directed, lightweight) ────────────────────────────
 

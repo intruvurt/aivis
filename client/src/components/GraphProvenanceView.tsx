@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Network, FileText, ChevronDown, ChevronRight, ShieldCheck, Loader2, Layers } from 'lucide-react';
-import { API_URL } from '../config';
-import { apiFetch } from '../utils/api';
+import { API_URL } from '../config.js';
+import { apiFetch } from '../utils/api.js';
 
 interface CiteReceipt {
   id: string;

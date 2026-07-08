@@ -1,8 +1,8 @@
 // services/aiPipeline.ts
 // Multi-stage AI analysis pipeline with 5 specialized prompts
 
-import { chatCompletion, safeJsonFromModel, type ChatMessage } from '../server/src/lib/llm.ts';
-import type { ScrapedData } from './scraper.ts';
+import { chatCompletion, safeJsonFromModel, type ChatMessage } from '../server/src/lib/llm.js';
+import type { ScrapedData } from './scraper.js';
 import { createHash, randomUUID } from 'crypto';
 
 // ============================================================================

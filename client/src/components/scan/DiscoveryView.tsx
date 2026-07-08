@@ -14,8 +14,8 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { useScan } from '../../context/ScanContext';
-import type { DiscoveryIntent } from '../../machines/scanMachine';
+import { useScan } from '../../context/ScanContext.js';
+import type { DiscoveryIntent } from '../../machines/scanMachine.js';
 
 interface Props {
   url: string;

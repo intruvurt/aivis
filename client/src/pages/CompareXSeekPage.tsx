@@ -1,8 +1,8 @@
 import React from 'react';
 import { CheckCircle2, XCircle, Minus, ArrowRight } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import { Link } from 'react-router-dom';
-import { buildBreadcrumbSchema, buildSharedProductSchema } from '../lib/seoSchema';
+import { buildBreadcrumbSchema, buildSharedProductSchema } from '../lib/seoSchema.js';
 
 export default function CompareXSeekPage() {
   usePageMeta({

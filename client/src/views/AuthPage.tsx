@@ -15,13 +15,13 @@ import {
   BarChart3,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useAuthStore } from '../stores/authStore';
-import { useEffectiveTheme } from '../stores/settingsStore';
-import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
-import { API_URL } from '../config';
-import apiFetch from '../utils/api';
-import { emitGrowthBrainEvent } from '../services/growthBrainService';
-import { posthog } from '../lib/posthog';
+import { useAuthStore } from '../stores/authStore.js';
+import { useEffectiveTheme } from '../stores/settingsStore.js';
+import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore.js';
+import { API_URL } from '../config.js';
+import apiFetch from '../utils/api.js';
+import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
+import { posthog } from '../lib/posthog.js';
 
 type AuthMode = 'login' | 'signup' | 'reset';
 

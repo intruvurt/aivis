@@ -6,7 +6,7 @@
  */
 
 import { Link } from 'react-router-dom';
-import { useScan } from '../../context/ScanContext';
+import { useScan } from '../../context/ScanContext.js';
 
 const TOOLS: Array<{ label: string; href: string }> = [
   { label: 'History', href: '/app/audits' },

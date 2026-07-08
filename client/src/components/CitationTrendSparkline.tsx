@@ -5,8 +5,8 @@
  * plus a small table of the last N data points.
  */
 import { useEffect, useState, useCallback } from 'react';
-import { apiFetch } from '../utils/api';
-import { API_URL } from '../config';
+import { apiFetch } from '../utils/api.js';
+import { API_URL } from '../config.js';
 import type { CitationMentionTrend } from '@aivis/shared-types';
 
 interface Props {

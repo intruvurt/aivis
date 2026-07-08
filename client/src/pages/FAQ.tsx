@@ -1,20 +1,20 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, HelpCircle, Search } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import PublicPageFrame from '../components/PublicPageFrame';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
 import {
   buildBreadcrumbSchema,
   buildFaqSchema,
   buildWebPageSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
-import TopicClusterRail from '../components/TopicClusterRail';
+} from '../lib/seoSchema.js';
+import TopicClusterRail from '../components/TopicClusterRail.js';
 import {
   CITE_LEDGER_WEIGHT_SUMMARY,
   CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY,
-} from '../config/citeLedgerDimensions';
+} from '../config/citeLedgerDimensions.js';
 import { PRICING } from '@aivis/shared-types';
-import { getClientTierLimits } from '../lib/clientTierLimits';
+import { getClientTierLimits } from '../lib/clientTierLimits.js';
 
 interface FAQItem {
   question: string;

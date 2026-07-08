@@ -30,8 +30,8 @@ import {
   Workflow,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { buildBreadcrumbSchema, buildOrganizationRef, buildWebPageSchema } from '../lib/seoSchema';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { buildBreadcrumbSchema, buildOrganizationRef, buildWebPageSchema } from '../lib/seoSchema.js';
 
 /* ─── Workflow steps ─── */
 const steps = [

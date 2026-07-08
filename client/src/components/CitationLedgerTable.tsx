@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { listCitationTests } from '../api';
+import { listCitationTests } from '../api.js';
 import { ArrowRight, Loader2 } from 'lucide-react';
 
 interface CitationTestSummary {

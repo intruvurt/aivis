@@ -20,14 +20,14 @@ import {
   Target,
   TrendingUp,
 } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { buildBreadcrumbSchema, buildHowToSchema, buildFaqSchema } from '../lib/seoSchema';
-import { useLiveFindings } from '../hooks/useLiveFindings';
-import GuideScanFlow from '../components/guide/GuideScanFlow';
-import GuideExecutionChecklist from '../components/guide/GuideExecutionChecklist';
-import type { GuideChecklistItem, GuideFlowStage } from '../components/guide/guideTypes';
-import SubtlePagination from '../components/SubtlePagination';
-import TopicClusterRail from '../components/TopicClusterRail';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { buildBreadcrumbSchema, buildHowToSchema, buildFaqSchema } from '../lib/seoSchema.js';
+import { useLiveFindings } from '../hooks/useLiveFindings.js';
+import GuideScanFlow from '../components/guide/GuideScanFlow.js';
+import GuideExecutionChecklist from '../components/guide/GuideExecutionChecklist.js';
+import type { GuideChecklistItem, GuideFlowStage } from '../components/guide/guideTypes.js';
+import SubtlePagination from '../components/SubtlePagination.js';
+import TopicClusterRail from '../components/TopicClusterRail.js';
 
 const GUIDE_SECTIONS = [
   { id: 'system-definition', label: 'What This System Actually Is' },

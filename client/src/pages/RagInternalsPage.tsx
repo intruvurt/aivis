@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { usePageMeta } from '../hooks/usePageMeta';
-import InfoTooltip from '../components/ui/InfoTooltip';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import InfoTooltip from '../components/ui/InfoTooltip.js';
 import {
   Database,
   Zap,

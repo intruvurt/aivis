@@ -6,8 +6,8 @@
  */
 
 import React from 'react';
-import { useDebugStore } from '../../stores/debugStore';
-import type { AgentBurst } from '../../stores/debugStore';
+import { useDebugStore } from '../../stores/debugStore.js';
+import type { AgentBurst } from '../../stores/debugStore.js';
 
 const AGENT_COLORS: Record<string, string> = {
   CitationVoter: '#f59e0b',

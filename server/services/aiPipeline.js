@@ -1,6 +1,6 @@
 // services/aiPipeline.ts
 // Multi-stage AI analysis pipeline with 5 specialized prompts
-import { chatCompletion, safeJsonFromModel } from '../server/src/lib/llm.ts';
+import { chatCompletion, safeJsonFromModel } from '../server/src/lib/llm.js';
 import { createHash, randomUUID } from 'crypto';
 // ============================================================================
 // SYSTEM PROMPTS

@@ -1,9 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { CheckSquare, ArrowRight, Database, Shield, Eye } from 'lucide-react';
-import { usePageMeta } from '../../hooks/usePageMeta';
-import PublicPageFrame from '../../components/PublicPageFrame';
-import { buildWebPageSchema, buildBreadcrumbSchema } from '../../lib/seoSchema';
+import { usePageMeta } from '../../hooks/usePageMeta.js';
+import PublicPageFrame from '../../components/PublicPageFrame.js';
+import { buildWebPageSchema, buildBreadcrumbSchema } from '../../lib/seoSchema.js';
 
 export default function TripleCheckProtocolPage() {
   usePageMeta({

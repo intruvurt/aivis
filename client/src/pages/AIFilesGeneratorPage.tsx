@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { generateAIFiles, getAIFilesGenerationJob } from '../api';
+import { generateAIFiles, getAIFilesGenerationJob } from '../api.js';
 
 export default function AIFilesGeneratorPage() {
   const [url, setUrl] = useState('');

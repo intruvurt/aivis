@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { useAuthStore } from '../stores/authStore';
-import { useAnalysisStore } from '../stores/analysisStore';
-import { appInputSurfaceClass, appTextareaSurfaceClass } from '../lib/formStyles';
+import { useAuthStore } from '../stores/authStore.js';
+import { useAnalysisStore } from '../stores/analysisStore.js';
+import { appInputSurfaceClass, appTextareaSurfaceClass } from '../lib/formStyles.js';
 import {
   ArrowLeft,
   FlaskConical,
@@ -39,14 +39,14 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-import { API_URL } from '../config';
-import UpgradeWall from '../components/UpgradeWall';
-import FeatureInstruction from '../components/FeatureInstruction';
+import { API_URL } from '../config.js';
+import UpgradeWall from '../components/UpgradeWall.js';
+import FeatureInstruction from '../components/FeatureInstruction.js';
 import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { AnswerDecompilerIcon, ContentBlueprintIcon, AuditEngineIcon } from '../components/icons';
-import PageQASection from '../components/PageQASection';
-import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { AnswerDecompilerIcon, ContentBlueprintIcon, AuditEngineIcon } from '../components/icons.js';
+import PageQASection from '../components/PageQASection.js';
+import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
 
 const REVERSE_ENGINEER_FAQ = [
   {

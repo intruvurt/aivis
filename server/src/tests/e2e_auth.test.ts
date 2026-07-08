@@ -20,8 +20,8 @@ describe.skipIf(!shouldRunE2E)('End-to-End Auth/API Flow', () => {
 
   beforeAll(async () => {
     if (!shouldRunE2E) return;
-    ({ default: app } = await import('../server.ts'));
-    ({ default: User } = await import('../models/User.ts'));
+    ({ default: app } = await import('../server.js'));
+    ({ default: User } = await import('../models/User.js'));
     agent = request(app);
 
     // Clean up any existing test user
@@ -39,7 +39,7 @@ describe.skipIf(!shouldRunE2E)('End-to-End Auth/API Flow', () => {
       await User.findByIdAndDelete(userId);
     }
 
-    const { pool } = await import('../services/postgresql.ts');
+    const { pool } = await import('../services/postgresql.js');
     if (pool?.end) await pool.end();
   });
 

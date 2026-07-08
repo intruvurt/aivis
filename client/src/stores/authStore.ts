@@ -1,7 +1,7 @@
 import { create } from "zustand";
-import { API_URL } from "../config";
-import { buildBearerHeader, normalizeAuthToken } from "../utils/authToken";
-import { secureRandomToken } from "../lib/secureRandom";
+import { API_URL } from "../config.js";
+import { buildBearerHeader, normalizeAuthToken } from "../utils/authToken.js";
+import { secureRandomToken } from "../lib/secureRandom.js";
 
 export type AuthTier = "observer" | "starter" | "alignment" | "signal" | "agency" | "scorefix";
 

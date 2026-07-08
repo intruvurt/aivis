@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { AnalysisResponse } from '@aivis/shared-types';
-import { buildTargetKey } from '../utils/targetKey';
+import { buildTargetKey } from '../utils/targetKey.js';
 
 interface HistoryEntry {
   url: string;

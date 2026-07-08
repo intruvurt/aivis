@@ -1,8 +1,8 @@
 import React from 'react';
 import { Layers } from 'lucide-react';
-import AppPageFrame from '../components/AppPageFrame';
-import SemanticQueryPanel from '../components/SemanticQueryPanel';
-import { useAnalysisStore } from '../stores/analysisStore';
+import AppPageFrame from '../components/AppPageFrame.js';
+import SemanticQueryPanel from '../components/SemanticQueryPanel.js';
+import { useAnalysisStore } from '../stores/analysisStore.js';
 
 export default function SemanticQueryLibraryPage() {
   const latestUrl = useAnalysisStore((s) => s.result?.url ?? '');

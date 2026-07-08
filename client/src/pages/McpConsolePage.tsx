@@ -29,14 +29,14 @@ import {
   Cpu,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { useAuthStore } from '../stores/authStore';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useAuthStore } from '../stores/authStore.js';
 import { meetsMinimumTier, type CanonicalTier } from '@aivis/shared-types';
-import UpgradeWall from '../components/UpgradeWall';
-import FeatureInstruction from '../components/FeatureInstruction';
-import apiFetch from '../utils/api';
-import Spinner from '../components/Spinner';
-import { API_URL } from '../config';
+import UpgradeWall from '../components/UpgradeWall.js';
+import FeatureInstruction from '../components/FeatureInstruction.js';
+import apiFetch from '../utils/api.js';
+import Spinner from '../components/Spinner.js';
+import { API_URL } from '../config.js';
 
 /* ── Types ─────────────────────────────────────────────────────── */
 

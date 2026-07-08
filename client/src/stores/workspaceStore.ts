@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { API_URL } from "../config";
-import { useAuthStore } from "./authStore";
+import { API_URL } from "../config.js";
+import { useAuthStore } from "./authStore.js";
 
 export type WorkspaceRole = "owner" | "admin" | "member" | "viewer";
 

@@ -10,8 +10,8 @@ import {
   ToggleRight,
   User,
 } from 'lucide-react';
-import { useAuthStore } from '../stores/authStore';
-import { apiFetch } from '../utils/api';
+import { useAuthStore } from '../stores/authStore.js';
+import { apiFetch } from '../utils/api.js';
 import { getTierLimitsForUser } from '@aivis/shared-types';
 import type { CanonicalTier } from '@aivis/shared-types';
 

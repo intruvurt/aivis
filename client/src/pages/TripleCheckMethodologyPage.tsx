@@ -9,9 +9,9 @@ import {
   ArrowRight,
   FileSearch,
 } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import PublicPageFrame from '../components/PublicPageFrame';
-import { buildWebPageSchema, buildBreadcrumbSchema, buildFaqSchema } from '../lib/seoSchema';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
+import { buildWebPageSchema, buildBreadcrumbSchema, buildFaqSchema } from '../lib/seoSchema.js';
 
 /* ─── Stage definitions mapped to real pipeline functions ─────────── */
 

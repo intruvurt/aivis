@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import apiFetch from "../utils/api";
-import { API_URL } from "../config";
-import Spinner from '../components/Spinner';
+import apiFetch from "../utils/api.js";
+import { API_URL } from "../config.js";
+import Spinner from '../components/Spinner.js';
 
 const ResetPassword = () => {
   const [searchParams] = useSearchParams();

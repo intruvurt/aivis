@@ -1,11 +1,11 @@
 import { useState, useCallback, FormEvent } from 'react';
 import { motion } from 'framer-motion';
-import { checkContentExtractability } from '../api';
-import { usePageMeta } from '../hooks/usePageMeta';
-import FeatureInstruction from '../components/FeatureInstruction';
-import ConversionCTA from '../components/ConversionCTA';
-import PageQASection from '../components/PageQASection';
-import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
+import { checkContentExtractability } from '../api.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import FeatureInstruction from '../components/FeatureInstruction.js';
+import ConversionCTA from '../components/ConversionCTA.js';
+import PageQASection from '../components/PageQASection.js';
+import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
 
 const CONTENT_EXTRACTABILITY_FAQ = [
   {

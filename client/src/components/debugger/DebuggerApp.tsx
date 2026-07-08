@@ -8,11 +8,11 @@
  */
 
 import React, { useEffect } from 'react';
-import TimelineView from './TimelineView';
-import AgentLaneView from './AgentLaneView';
-import CausalityGraph from './CausalityGraph';
-import ConflictLens from './ConflictLens';
-import { useDebugStore } from '../../stores/debugStore';
+import TimelineView from './TimelineView.js';
+import AgentLaneView from './AgentLaneView.js';
+import CausalityGraph from './CausalityGraph.js';
+import ConflictLens from './ConflictLens.js';
+import { useDebugStore } from '../../stores/debugStore.js';
 import '../../styles/Debugger.css';
 
 export default function DebuggerApp() {

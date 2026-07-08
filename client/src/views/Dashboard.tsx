@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { EmptyStateDashboard, EmptyStateScanHistory } from '../components/EmptyState';
-import AeoContextPanel from '../components/AeoContextPanel';
-import ScoreRing from '../components/ScoreRing';
-import CategoryBreakdown, { deriveCategoryGrades } from '../components/CategoryBreakdown';
-import { useAnalysisStore } from '../stores/analysisStore';
+import { EmptyStateDashboard, EmptyStateScanHistory } from '../components/EmptyState.js';
+import AeoContextPanel from '../components/AeoContextPanel.js';
+import ScoreRing from '../components/ScoreRing.js';
+import CategoryBreakdown, { deriveCategoryGrades } from '../components/CategoryBreakdown.js';
+import { useAnalysisStore } from '../stores/analysisStore.js';
 import { Link } from 'react-router-dom';
 import {
   Activity,
@@ -18,21 +18,21 @@ import {
   Loader2,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import Spinner from '../components/Spinner';
-import AppPageFrame from '../components/AppPageFrame';
-import ConversionCTA from '../components/ConversionCTA';
-import FeatureInstruction, { InfoTip } from '../components/FeatureInstruction';
-import { useAuthStore } from '../stores/authStore';
-import useFeatureStatus from '../hooks/useFeatureStatus';
-import { useScrollReveal } from '../hooks/useScrollReveal';
-import { useCountUp } from '../hooks/useCountUp';
-import { apiFetch } from '../utils/api';
+import Spinner from '../components/Spinner.js';
+import AppPageFrame from '../components/AppPageFrame.js';
+import ConversionCTA from '../components/ConversionCTA.js';
+import FeatureInstruction, { InfoTip } from '../components/FeatureInstruction.js';
+import { useAuthStore } from '../stores/authStore.js';
+import useFeatureStatus from '../hooks/useFeatureStatus.js';
+import { useScrollReveal } from '../hooks/useScrollReveal.js';
+import { useCountUp } from '../hooks/useCountUp.js';
+import { apiFetch } from '../utils/api.js';
 import { uiTierFromCanonical } from '@aivis/shared-types';
-import { getClientTierLimits } from '../lib/clientTierLimits';
-import { usePageMeta } from '../hooks/usePageMeta';
-import PageQASection from '../components/PageQASection';
-import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
-import { CITE_LEDGER_WEIGHT_SUMMARY } from '../config/citeLedgerDimensions';
+import { getClientTierLimits } from '../lib/clientTierLimits.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import PageQASection from '../components/PageQASection.js';
+import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
+import { CITE_LEDGER_WEIGHT_SUMMARY } from '../config/citeLedgerDimensions.js';
 
 const DASHBOARD_FAQ = [
   {

@@ -1,16 +1,16 @@
 import { useLocation, Link, Navigate } from "react-router-dom";
 import { ArrowRight, ChevronRight } from "lucide-react";
-import { usePageMeta } from "../hooks/usePageMeta";
+import { usePageMeta } from "../hooks/usePageMeta.js";
 import {
   buildBreadcrumbSchema,
   buildCollectionSchema,
   buildItemListSchema,
-} from "../lib/seoSchema";
+} from "../lib/seoSchema.js";
 import {
   getPagesByCluster,
   CLUSTER_META,
   type KeywordCluster,
-} from "../data/keywordPages";
+} from "../data/keywordPages.js";
 
 const VALID_CLUSTERS = new Set<string>(Object.keys(CLUSTER_META));
 

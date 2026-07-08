@@ -1,6 +1,6 @@
 import React from 'react';
 import * as Sentry from '@sentry/react';
-import { isRecoverableChunkError, recoverFromChunkError } from '../lib/chunkRecovery';
+import { isRecoverableChunkError, recoverFromChunkError } from '../lib/chunkRecovery.js';
 
 type ErrorBoundaryState = {
   hasError: boolean;

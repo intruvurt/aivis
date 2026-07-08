@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Lock, Shield, ExternalLink, Mail, Globe, Phone, Zap } from 'lucide-react';
-import { CloudflareBadge } from './CloudflareBadge';
-import LanguageSwitcher from './LanguageSwitcher';
+import { CloudflareBadge } from './CloudflareBadge.js';
+import LanguageSwitcher from './LanguageSwitcher.js';
 import footerLinksData from '../data/publicFooterLinks.json';
 
 type FooterLink = {

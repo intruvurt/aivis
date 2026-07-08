@@ -1,9 +1,9 @@
 // client/src/hooks/useAgentTasks.ts
 // Fetches and manages agent task state for GuideBot tasks panel
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { API_URL } from '../config';
-import apiFetch from '../utils/api';
-import usePageVisible from './usePageVisible';
+import { API_URL } from '../config.js';
+import apiFetch from '../utils/api.js';
+import usePageVisible from './usePageVisible.js';
 
 export interface AgentTask {
   id: string;

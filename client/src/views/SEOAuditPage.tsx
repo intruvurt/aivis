@@ -29,9 +29,9 @@ import {
   MapPin,
   Lock,
 } from 'lucide-react';
-import AppPageFrame from '../components/AppPageFrame';
-import { apiFetch } from '../utils/api';
-import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste';
+import AppPageFrame from '../components/AppPageFrame.js';
+import { apiFetch } from '../utils/api.js';
+import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 

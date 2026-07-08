@@ -12,8 +12,8 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { checkServerHeaders } from '../services/api';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { checkServerHeaders } from '../services/api.js';
 import type { ServerHeadersCheckResult } from '@shared/types';
 
 const SAMPLE_URLS = ['https://aivis.biz', 'https://github.com', 'https://developer.mozilla.org'];

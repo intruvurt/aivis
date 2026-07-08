@@ -13,10 +13,10 @@ import {
   Clock,
   Plus,
 } from 'lucide-react';
-import Spinner from '../components/Spinner';
-import { usePageMeta } from '../hooks/usePageMeta';
-import PublicPageFrame from '../components/PublicPageFrame';
-import { API_URL } from '../config';
+import Spinner from '../components/Spinner.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
+import { API_URL } from '../config.js';
 
 const AGREEMENT_SLUG = 'aivis-zeeniith-referral-delivery-2026';
 

@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import { pool } from "../services/postgresql.ts";
+import { pool } from "../services/postgresql.js";
 import { TIER_LIMITS, uiTierFromCanonical } from '@aivis/shared-types';
 import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 

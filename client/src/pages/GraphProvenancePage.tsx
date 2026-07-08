@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, ExternalLink, Loader2, Activity, GitBranch, Zap, AlertTriangle } from 'lucide-react';
-import GraphProvenanceView from '../components/GraphProvenanceView';
-import apiFetch from '../utils/api';
+import GraphProvenanceView from '../components/GraphProvenanceView.js';
+import apiFetch from '../utils/api.js';
 
 interface PipelineStatus {
   auditId: string;

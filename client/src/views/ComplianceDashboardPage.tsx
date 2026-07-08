@@ -16,12 +16,12 @@ import {
   Activity,
   Lock,
 } from 'lucide-react';
-import { useAuthStore } from '../stores/authStore';
-import apiFetch from '../utils/api';
-import { API_URL } from '../config';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { useAuthStore } from '../stores/authStore.js';
+import apiFetch from '../utils/api.js';
+import { API_URL } from '../config.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import toast from 'react-hot-toast';
-import { getScoreColor } from '../utils/scoreUtils';
+import { getScoreColor } from '../utils/scoreUtils.js';
 
 /* ─── Types ─────────────────────────────────────── */
 

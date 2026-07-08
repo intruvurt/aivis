@@ -8,10 +8,10 @@ import {
   SUPPORTED_LANGUAGES,
   getTextDirection,
   normalizeLanguageCode,
-} from './localeConfig';
+} from './localeConfig.js';
 
 export { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, getTextDirection, normalizeLanguageCode };
-export type { SupportedLanguage, SupportedLanguageCode } from './localeConfig';
+export type { SupportedLanguage, SupportedLanguageCode } from './localeConfig.js';
 
 const languageLoaders: Record<string, () => Promise<Record<string, unknown>>> = {
   ru: () => import('./ru.json').then((m) => m.default),

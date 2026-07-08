@@ -14,9 +14,9 @@ import {
 } from 'lucide-react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { usePageMeta } from '../hooks/usePageMeta';
-import PublicPageFrame from '../components/PublicPageFrame';
-import { appInputSurfaceClass, appTextareaSurfaceClass } from '../lib/formStyles';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
+import { appInputSurfaceClass, appTextareaSurfaceClass } from '../lib/formStyles.js';
 
 /** Scroll-triggered slide-in */
 function SlideIn({
@@ -131,11 +131,11 @@ import {
   buildSoftwareApplicationSchema,
   buildProductSchema,
   buildAggregateRatingSchema,
-} from '../lib/seoSchema';
-import { PLATFORM_NARRATIVE } from '../constants/platformNarrative';
-import PlatformShiftBanner from '../components/PlatformShiftBanner';
+} from '../lib/seoSchema.js';
+import { PLATFORM_NARRATIVE } from '../constants/platformNarrative.js';
+import PlatformShiftBanner from '../components/PlatformShiftBanner.js';
 import { PRICING } from '@aivis/shared-types';
-import { formatTierLimit, getClientTierLimits } from '../lib/clientTierLimits';
+import { formatTierLimit, getClientTierLimits } from '../lib/clientTierLimits.js';
 
 const observerLimits = getClientTierLimits('observer');
 const starterLimits = getClientTierLimits('starter');

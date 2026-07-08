@@ -11,23 +11,23 @@ import {
   Workflow,
   ClipboardList,
 } from 'lucide-react';
-import useFeatureStatus from '../hooks/useFeatureStatus';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { useAuthStore } from '../stores/authStore';
-import { API_URL } from '../config';
-import apiFetch from '../utils/api';
-import { Card, CardContent } from '../components/ui/Card';
-import { ScoreFixIcon, ContentBlueprintIcon, AuditEngineIcon } from '../components/icons';
+import useFeatureStatus from '../hooks/useFeatureStatus.js';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { API_URL } from '../config.js';
+import apiFetch from '../utils/api.js';
+import { Card, CardContent } from '../components/ui/Card.js';
+import { ScoreFixIcon, ContentBlueprintIcon, AuditEngineIcon } from '../components/icons.js';
 import {
   buildBreadcrumbSchema,
   buildFaqSchema,
   buildOrganizationRef,
   buildWebPageSchema,
-} from '../lib/seoSchema';
-import { dismissOnboarding, getOnboardingStep, setOnboardingStep } from '../utils/onboardingTour';
-import UpgradeWall from '../components/UpgradeWall';
-import ScoreFixWizard from '../components/ScoreFixWizard';
-import { emitGrowthBrainEvent } from '../services/growthBrainService';
+} from '../lib/seoSchema.js';
+import { dismissOnboarding, getOnboardingStep, setOnboardingStep } from '../utils/onboardingTour.js';
+import UpgradeWall from '../components/UpgradeWall.js';
+import ScoreFixWizard from '../components/ScoreFixWizard.js';
+import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
 
 const blockerRows = [
   {

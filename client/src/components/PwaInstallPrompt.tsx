@@ -1,6 +1,6 @@
 import React from 'react';
-import { Button } from './ui/Button';
-import { usePwaInstallPrompt } from '../hooks/usePwaInstallPrompt';
+import { Button } from './ui/Button.js';
+import { usePwaInstallPrompt } from '../hooks/usePwaInstallPrompt.js';
 
 export default function PwaInstallPrompt() {
   const { canPrompt, promptInstall, dismiss } = usePwaInstallPrompt();

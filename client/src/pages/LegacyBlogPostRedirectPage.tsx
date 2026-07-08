@@ -1,6 +1,6 @@
 import React from 'react';
 import { Navigate, useParams } from 'react-router-dom';
-import { buildBlogPath, getBlogBySlug } from '../content/blogs';
+import { buildBlogPath, getBlogBySlug } from '../content/blogs.js';
 
 export default function LegacyBlogPostRedirectPage() {
   const { slug } = useParams();

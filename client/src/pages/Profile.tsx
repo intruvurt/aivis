@@ -15,13 +15,13 @@ import {
   Link2,
   ChevronRight,
 } from 'lucide-react';
-import { useAuthStore } from '../stores/authStore';
-import { API_URL } from '../config';
-import useFeatureStatus from '../hooks/useFeatureStatus';
-import ThemeScope from '../components/ThemeScope';
-import ApiKeyPanel from '../components/ApiKeyPanel';
-import { buildReferralInviteLink, shareReferralInvite } from '../utils/referralShare';
-import { getDisplayAvatarUrl, getIdentityInitials } from '../utils/userIdentity';
+import { useAuthStore } from '../stores/authStore.js';
+import { API_URL } from '../config.js';
+import useFeatureStatus from '../hooks/useFeatureStatus.js';
+import ThemeScope from '../components/ThemeScope.js';
+import ApiKeyPanel from '../components/ApiKeyPanel.js';
+import { buildReferralInviteLink, shareReferralInvite } from '../utils/referralShare.js';
+import { getDisplayAvatarUrl, getIdentityInitials } from '../utils/userIdentity.js';
 import {
   getTierDisplayName,
   getTierPositioning,
@@ -29,9 +29,9 @@ import {
   uiTierFromCanonical,
 } from '@aivis/shared-types';
 import type { CanonicalTier } from '@aivis/shared-types';
-import { getClientTierLimits } from '../lib/clientTierLimits';
-import LiveActivityPanel from '../components/LiveActivityPanel';
-import BrandCompletenessCard from '../components/BrandCompletenessCard';
+import { getClientTierLimits } from '../lib/clientTierLimits.js';
+import LiveActivityPanel from '../components/LiveActivityPanel.js';
+import BrandCompletenessCard from '../components/BrandCompletenessCard.js';
 
 interface ReferralSummaryData {
   code: string;

@@ -8,14 +8,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowRight, CheckCircle2, FileText } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import PublicPageFrame from '../components/PublicPageFrame';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
 import {
   buildArticleSchema,
   buildBreadcrumbSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
-import { WHY_AI_PAGES } from '../data/sitemapExpansions';
+} from '../lib/seoSchema.js';
+import { WHY_AI_PAGES } from '../data/sitemapExpansions.js';
 
 interface Props {
   slug: string;

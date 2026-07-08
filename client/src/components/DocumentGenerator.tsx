@@ -17,11 +17,11 @@ import {
   uiTierFromCanonical,
   type CanonicalTier,
 } from '@aivis/shared-types';
-import { useAuthStore } from '../stores/authStore';
-import { getClientTierLimits } from '../lib/clientTierLimits';
-import { API_URL } from '../config';
-import { apiFetch } from '../utils/api';
-import ImageGenerator from './ImageGenerator';
+import { useAuthStore } from '../stores/authStore.js';
+import { getClientTierLimits } from '../lib/clientTierLimits.js';
+import { API_URL } from '../config.js';
+import { apiFetch } from '../utils/api.js';
+import ImageGenerator from './ImageGenerator.js';
 
 interface DocumentGeneratorProps {
   result: AnalysisResponse;

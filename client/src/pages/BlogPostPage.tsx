@@ -1,21 +1,21 @@
 import React from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Award, Clock, Copy, ExternalLink, Folder, Share2, Tag } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import ConversionCTA from '../components/ConversionCTA';
-import { ArticleSharing } from '../components/ArticleSharing';
-import { ArticleEngagement } from '../components/ArticleEngagement';
-import { buildBlogPath, getBlogBySlug, getRelatedPosts } from '../content/blogs';
-import NotFound from './NotFound';
-import { API_URL } from '../config';
-import { trackShareEvent } from '../utils/shareEventTracker';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import ConversionCTA from '../components/ConversionCTA.js';
+import { ArticleSharing } from '../components/ArticleSharing.js';
+import { ArticleEngagement } from '../components/ArticleEngagement.js';
+import { buildBlogPath, getBlogBySlug, getRelatedPosts } from '../content/blogs.js';
+import NotFound from './NotFound.js';
+import { API_URL } from '../config.js';
+import { trackShareEvent } from '../utils/shareEventTracker.js';
 import {
   buildArticleSchema,
   buildBreadcrumbSchema,
   buildFaqSchema,
   buildWebPageSchema,
-} from '../lib/seoSchema';
-import { secureRandomInRange } from '../lib/secureRandom';
+} from '../lib/seoSchema.js';
+import { secureRandomInRange } from '../lib/secureRandom.js';
 
 /** Parse markdown links [text](url) and bold **text** into React elements */
 function renderInlineMarkdown(text: string): React.ReactNode {

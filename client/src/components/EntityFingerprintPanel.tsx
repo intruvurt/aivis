@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useAuthStore } from '../stores/authStore';
-import { API_URL } from '../config';
-import ModalPanel from './ModalPanel';
+import { useAuthStore } from '../stores/authStore.js';
+import { API_URL } from '../config.js';
+import ModalPanel from './ModalPanel.js';
 import {
   Fingerprint,
   Shield,

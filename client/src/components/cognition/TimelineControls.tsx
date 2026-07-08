@@ -15,13 +15,13 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useReplayStore } from '../../stores/replayStore';
+import { useReplayStore } from '../../stores/replayStore.js';
 import {
   getReplayMode,
   onReplayModeChange,
   setReplayMode,
   type ReplayMode,
-} from '../../lib/replayEngine';
+} from '../../lib/replayEngine.js';
 
 const SCRUB_DEBOUNCE_MS = 16;
 

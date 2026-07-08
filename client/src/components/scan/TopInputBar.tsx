@@ -8,7 +8,7 @@
 
 import { useState } from 'react';
 import { ClipboardPaste } from 'lucide-react';
-import { useScan } from '../../context/ScanContext';
+import { useScan } from '../../context/ScanContext.js';
 
 export function TopInputBar() {
   const { state, dispatch, beginDiscovery } = useScan();

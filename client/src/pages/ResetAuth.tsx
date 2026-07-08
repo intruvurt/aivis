@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { useAuthStore } from "../stores/authStore";
+import { useAuthStore } from "../stores/authStore.js";
 
 export default function ResetAuth() {
   useEffect(() => {

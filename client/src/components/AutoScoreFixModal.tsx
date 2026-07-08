@@ -8,9 +8,9 @@
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { useAuthStore } from '../stores/authStore';
-import { API_URL } from '../config';
-import { buildBearerHeader } from '../utils/authToken';
+import { useAuthStore } from '../stores/authStore.js';
+import { API_URL } from '../config.js';
+import { buildBearerHeader } from '../utils/authToken.js';
 import type { AnalysisResponse } from '@aivis/shared-types';
 
 // ─── Types ────────────────────────────────────────────────────────────────────

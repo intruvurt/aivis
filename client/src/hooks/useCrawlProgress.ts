@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { API_URL } from "../config";
-import { useAuthStore } from "../stores/authStore";
+import { API_URL } from "../config.js";
+import { useAuthStore } from "../stores/authStore.js";
 
 export interface CrawlProgress {
   job_id: string;

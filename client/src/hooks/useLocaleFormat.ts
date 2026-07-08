@@ -11,9 +11,9 @@ import {
   isRTL,
   isCJK,
   cjkClass,
-} from '../i18n/localeFormat';
+} from '../i18n/localeFormat.js';
 
-export type { } from '../i18n/localeFormat';
+export type { } from '../i18n/localeFormat.js';
 
 /**
  * React hook that returns locale-aware formatting functions bound to the

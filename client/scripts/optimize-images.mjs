@@ -12,7 +12,7 @@ import { readdir, stat, writeFile, readFile } from 'node:fs/promises';
 import { join, extname } from 'node:path';
 import sharp from 'sharp';
 
-const ROOT = new URL('../public', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const ROOT = new URL('../public.js', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const RASTER = new Set(['.png', '.jpg', '.jpeg']);
 
 let beforeTotal = 0;

@@ -1,5 +1,5 @@
 import React from "react";
-import { PLATFORM_NARRATIVE } from "../constants/platformNarrative";
+import { PLATFORM_NARRATIVE } from "../constants/platformNarrative.js";
 
 interface PlatformShiftBannerProps {
   eyebrow?: string;

@@ -2,9 +2,9 @@ import React from 'react';
 import { FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PRICING } from '@aivis/shared-types';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema';
-import PublicPageFrame from '../components/PublicPageFrame';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
 
 export default function TermsPage() {
   usePageMeta({

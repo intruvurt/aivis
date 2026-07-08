@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
-import { useAuthStore } from '../stores/authStore';
+import { useAuthStore } from '../stores/authStore.js';
 
 type PaletteGroup = 'Navigate' | 'Intelligence' | 'Free Tools' | 'Account' | 'Resources' | 'Actions';
 

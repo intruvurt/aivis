@@ -10,7 +10,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import type { AnalysisResponse } from '@aivis/shared-types';
-import ShareButtons from '../components/ShareButtons';
+import ShareButtons from '../components/ShareButtons.js';
 
 function scoreColor(score: number) {
   if (score >= 80)

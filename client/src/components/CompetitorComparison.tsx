@@ -16,10 +16,10 @@ import type {
   CompetitorComparison as ComparisonType,
   CompetitorFixPayload,
 } from '@aivis/shared-types';
-import Spinner from './Spinner';
-import { API_URL } from '../config';
-import apiFetch from '../utils/api';
-import { toSafeHref } from '../utils/safeHref';
+import Spinner from './Spinner.js';
+import { API_URL } from '../config.js';
+import apiFetch from '../utils/api.js';
+import { toSafeHref } from '../utils/safeHref.js';
 
 interface CompetitorComparisonProps {
   yourUrl: string;

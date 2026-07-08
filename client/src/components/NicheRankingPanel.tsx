@@ -29,8 +29,8 @@ import {
   Calendar,
   Cpu,
 } from "lucide-react";
-import { API_URL } from "../config";
-import { useAuthStore } from "../stores/authStore";
+import { API_URL } from "../config.js";
+import { useAuthStore } from "../stores/authStore.js";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

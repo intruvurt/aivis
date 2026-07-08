@@ -1,4 +1,4 @@
-import { secureRandomChoice } from './secureRandom';
+import { secureRandomChoice } from './secureRandom.js';
 
 export type LongTailQueryCategory =
   | 'pain'

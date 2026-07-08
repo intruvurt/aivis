@@ -23,12 +23,12 @@ import {
   Sparkles,
   RefreshCw,
 } from 'lucide-react';
-import AppPageFrame from '../components/AppPageFrame';
+import AppPageFrame from '../components/AppPageFrame.js';
 import toast from 'react-hot-toast';
-import { apiFetch } from '../utils/api';
-import { useAuthStore } from '../stores/authStore';
-import { emitGrowthBrainEvent } from '../services/growthBrainService';
-import { ALOE_SEED_PROMPTS, ALOE_INTENT_COLORS, ALOE_GAP_META } from '../constants/aloeSeedPrompts';
+import { apiFetch } from '../utils/api.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
+import { ALOE_SEED_PROMPTS, ALOE_INTENT_COLORS, ALOE_GAP_META } from '../constants/aloeSeedPrompts.js';
 import {
   LineChart,
   Line,

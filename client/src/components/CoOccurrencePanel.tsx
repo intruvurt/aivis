@@ -5,8 +5,8 @@
  * Lets the user trigger a fresh scan and review existing findings.
  */
 import { useEffect, useState, useCallback } from 'react';
-import { apiFetch } from '../utils/api';
-import { API_URL } from '../config';
+import { apiFetch } from '../utils/api.js';
+import { API_URL } from '../config.js';
 import type { CitationCoOccurrence } from '@aivis/shared-types';
 
 interface Props {

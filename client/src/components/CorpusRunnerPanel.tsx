@@ -25,16 +25,16 @@ import {
   RefreshCw,
   ExternalLink,
 } from 'lucide-react';
-import apiFetch from '../utils/api';
+import apiFetch from '../utils/api.js';
 import { meetsMinimumTier, type CanonicalTier, type LegacyTier } from '@aivis/shared-types';
-import UpgradeWall from './UpgradeWall';
+import UpgradeWall from './UpgradeWall.js';
 import {
   CORPUS_BUCKET_META,
   CORPUS_BY_BUCKET,
   sampleCorpus,
   type IntentBucket,
   type CorpusBucketMeta,
-} from '../content/intentCorpus';
+} from '../content/intentCorpus.js';
 
 interface Props {
   /** Pre-fill entity / URL */

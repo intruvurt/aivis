@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { Check, ArrowRight, Sparkles, Zap, Shield, BarChart2, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
-import { useAuthStore } from '../stores/authStore';
-import { useSettingsStore } from '../stores/settingsStore';
-import { API_URL } from '../config';
-import { apiFetch } from '../utils/api';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { useSettingsStore } from '../stores/settingsStore.js';
+import { API_URL } from '../config.js';
+import { apiFetch } from '../utils/api.js';
 
 interface TierWelcomeConfig {
   badge: string;

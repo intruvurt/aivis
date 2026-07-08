@@ -5,8 +5,8 @@
  */
 
 import { useEffect, useReducer, useCallback, useRef } from 'react';
-import { realtimeAnalysis, PipelineEvent, PipelineState } from '../services/realtimeAnalysisService';
-import { analysisReducer, createInitialState, UIState, AnalysisAction } from './useAnalysisState';
+import { realtimeAnalysis, PipelineEvent, PipelineState } from '../services/realtimeAnalysisService.js';
+import { analysisReducer, createInitialState, UIState, AnalysisAction } from './useAnalysisState.js';
 
 interface UseAnalysisOptions {
   runId: string;

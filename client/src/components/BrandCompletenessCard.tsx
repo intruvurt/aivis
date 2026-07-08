@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Palette, ChevronRight, CheckCircle2 } from 'lucide-react';
-import type { FeatureStatusData } from '../hooks/useFeatureStatus';
+import type { FeatureStatusData } from '../hooks/useFeatureStatus.js';
 
 const FIELD_LABELS: Record<string, string> = {
   company_name: 'Company name',

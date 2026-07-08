@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste';
+import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste.js';
 import { motion } from 'framer-motion';
 import {
   Database,
@@ -17,10 +17,10 @@ import {
   Eye,
   RefreshCw,
 } from 'lucide-react';
-import apiFetch from '../utils/api';
-import { useAuthStore } from '../stores/authStore';
+import apiFetch from '../utils/api.js';
+import { useAuthStore } from '../stores/authStore.js';
 import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
-import UpgradeWall from '../components/UpgradeWall';
+import UpgradeWall from '../components/UpgradeWall.js';
 import type {
   DatasetVertical,
   DatasetEntry,

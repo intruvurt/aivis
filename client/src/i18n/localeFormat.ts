@@ -9,7 +9,7 @@
  * manually. For live rates, replace APPROX_RATES from an exchange-rate API.
  */
 
-import type { SupportedLanguageCode } from './localeConfig';
+import type { SupportedLanguageCode } from './localeConfig.js';
 
 // ── Approximate USD exchange rates (display only, not for settlement) ─────────
 const APPROX_RATES: Record<string, number> = {

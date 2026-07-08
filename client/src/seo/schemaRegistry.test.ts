@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { datasetSchema, landingSchema, methodologySchema, vocabularySchema } from './schemaRegistry';
-import { ORGANIZATION_ID, SOFTWARE_APPLICATION_ID, WEBSITE_ID } from '../lib/seoSchema';
+import { datasetSchema, landingSchema, methodologySchema, vocabularySchema } from './schemaRegistry.js';
+import { ORGANIZATION_ID, SOFTWARE_APPLICATION_ID, WEBSITE_ID } from '../lib/seoSchema.js';
 
 type JsonObject = Record<string, unknown>;
 

@@ -1,7 +1,7 @@
 // client/src/api.ts
-import { API_URL } from "./config";
-import { useAuthStore } from "./stores/authStore";
-import { getWorkspaceHeader, useWorkspaceStore } from "./stores/workspaceStore";
+import { API_URL } from "./config.js";
+import { useAuthStore } from "./stores/authStore.js";
+import { getWorkspaceHeader, useWorkspaceStore } from "./stores/workspaceStore.js";
 import type {
   CitationIdentityResponse,
   ServerHeadersCheckResult,
@@ -626,7 +626,7 @@ export function getCitationIdentity(url: string) {
 }
 
 export function authorityCheck(payload: { target: string; officialUrl?: string; platforms?: string[] }) {
-  return apiFetch<{ success: boolean; report: import("../../shared/types").AuthorityCheckResponse }>("/api/citations/authority-check", {
+  return apiFetch<{ success: boolean; report: import("../../shared/types.js").AuthorityCheckResponse }>("/api/citations/authority-check", {
     method: "POST",
     body: JSON.stringify(payload),
   });

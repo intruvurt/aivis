@@ -1,18 +1,18 @@
 // client/src/pages/HelpCenter.tsx
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { useSwipeGesture } from '../hooks/useSwipeGesture';
+import { useSwipeGesture } from '../hooks/useSwipeGesture.js';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   buildBreadcrumbSchema,
   buildFaqSchema,
   buildWebPageSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
+} from '../lib/seoSchema.js';
 import { motion, AnimatePresence } from 'framer-motion';
-import { PUBLIC_APP_ORIGIN } from '../config';
-import Spinner from '../components/Spinner';
-import ThemeScope from '../components/ThemeScope';
+import { PUBLIC_APP_ORIGIN } from '../config.js';
+import Spinner from '../components/Spinner.js';
+import ThemeScope from '../components/ThemeScope.js';
 import {
   Search,
   Mail,
@@ -43,7 +43,7 @@ import {
   Inbox,
   Filter,
 } from 'lucide-react';
-import { MARKETING_CLAIMS } from '../constants/marketingClaims';
+import { MARKETING_CLAIMS } from '../constants/marketingClaims.js';
 import {
   BRAG_ACRONYM,
   BRAG_EXPANSION,
@@ -53,17 +53,17 @@ import {
 import {
   CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY,
   CITE_LEDGER_WEIGHT_SUMMARY,
-} from '../config/citeLedgerDimensions';
+} from '../config/citeLedgerDimensions.js';
 import type {
   SupportTicketCategory,
   SupportTicketPriority,
   SupportTicket as SupportTicketType,
   SupportTicketStatus,
 } from '@aivis/shared-types';
-import { useSupportTickets, type MotionState } from '../hooks/useSupportTickets';
-import { useAuthStore } from '../stores/authStore';
+import { useSupportTickets, type MotionState } from '../hooks/useSupportTickets.js';
+import { useAuthStore } from '../stores/authStore.js';
 import { useTranslation } from 'react-i18next';
-import SubtlePagination from '../components/SubtlePagination';
+import SubtlePagination from '../components/SubtlePagination.js';
 
 /* ────────────────────────────────────────────────────────────────────────────
  * Help Center data

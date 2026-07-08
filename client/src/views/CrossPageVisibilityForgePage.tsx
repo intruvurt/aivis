@@ -4,18 +4,18 @@ import { Activity, ArrowRight, Eye, Loader2, Network, Plus, Trash2, Zap } from '
 import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer } from 'recharts';
 import { meetsMinimumTier, type SimulationRunResult } from '@aivis/shared-types';
 
-import UpgradeWall from '../components/UpgradeWall';
-import ForgeGraphView from '../components/forge/ForgeGraphView';
+import UpgradeWall from '../components/UpgradeWall.js';
+import ForgeGraphView from '../components/forge/ForgeGraphView.js';
 import {
   extractForgeEntityGraph,
   getAnswerSimulationHistory,
   runAnswerSimulation,
   type ForgeGraphData,
   type SimulationRunHistoryRow,
-} from '../api';
-import { useAuthStore } from '../stores/authStore';
-import { useAnalysisStore } from '../stores/analysisStore';
-import { normalizePublicUrlInput } from '../utils/targetKey';
+} from '../api.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { useAnalysisStore } from '../stores/analysisStore.js';
+import { normalizePublicUrlInput } from '../utils/targetKey.js';
 
 interface SourcePage {
   id: string;

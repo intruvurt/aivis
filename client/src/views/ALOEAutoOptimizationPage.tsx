@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Zap, Bell, RefreshCw, Shield, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import AppPageFrame from '../components/AppPageFrame';
-import { apiFetch } from '../utils/api';
+import AppPageFrame from '../components/AppPageFrame.js';
+import { apiFetch } from '../utils/api.js';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 

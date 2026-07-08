@@ -1,4 +1,4 @@
-import apiFetch from '../utils/api';
+import apiFetch from '../utils/api.js';
 
 export type CloudflareSignalResponse = {
   success: boolean;

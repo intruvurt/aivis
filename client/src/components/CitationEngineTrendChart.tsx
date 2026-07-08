@@ -23,9 +23,9 @@ import {
   YAxis,
 } from 'recharts';
 import { TrendingUp, TrendingDown, Minus, LineChart as LineChartIcon, RefreshCw } from 'lucide-react';
-import { apiFetch } from '../utils/api';
-import { API_URL } from '../config';
-import { PLATFORM_PALETTE } from '../constants/uiPalette';
+import { apiFetch } from '../utils/api.js';
+import { API_URL } from '../config.js';
+import { PLATFORM_PALETTE } from '../constants/uiPalette.js';
 
 type Engine = 'chatgpt' | 'perplexity' | 'claude' | 'google_ai';
 

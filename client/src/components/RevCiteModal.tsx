@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Copy, Loader2, AlertCircle, TrendingDown } from 'lucide-react';
-import ModalPanel from './ModalPanel';
+import ModalPanel from './ModalPanel.js';
 import toast from 'react-hot-toast';
 import type { CitationEvidence, RevCiteSuggestion } from '@aivis/shared-types';
-import { getRevCiteSuggestions } from '../api';
-import Spinner from './Spinner';
+import { getRevCiteSuggestions } from '../api.js';
+import Spinner from './Spinner.js';
 
 interface RevCiteModalProps {
   evidence: CitationEvidence;

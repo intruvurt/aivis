@@ -12,8 +12,8 @@
  */
 
 import React, { useMemo, useRef, useCallback, useState } from 'react';
-import { useReplayStore } from '../../stores/replayStore';
-import type { CommitNode } from '../../stores/replayStore';
+import { useReplayStore } from '../../stores/replayStore.js';
+import type { CommitNode } from '../../stores/replayStore.js';
 
 // ── Geometry constants (forensic-grid §6) ─────────────────────────────────────
 

@@ -1,7 +1,7 @@
 // client/src/utils/renderMarkdown.tsx
 // Lightweight markdown-lite renderer: **bold**, [links](url), bullet lists
 import React from 'react';
-import { toSafeHref } from './safeHref';
+import { toSafeHref } from './safeHref.js';
 
 /** Parse markdown-style links inside a text fragment. */
 function processLinks(text: string, keyPrefix: string): React.ReactNode {

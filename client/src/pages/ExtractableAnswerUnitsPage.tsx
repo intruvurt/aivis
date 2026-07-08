@@ -1,10 +1,10 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { FileText } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import PublicPageFrame from '../components/PublicPageFrame';
-import ConversionCTA from '../components/ConversionCTA';
-import { buildArticleSchema, buildFaqSchema, buildBreadcrumbSchema } from '../lib/seoSchema';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import PublicPageFrame from '../components/PublicPageFrame.js';
+import ConversionCTA from '../components/ConversionCTA.js';
+import { buildArticleSchema, buildFaqSchema, buildBreadcrumbSchema } from '../lib/seoSchema.js';
 
 interface FaqItem {
   q: string;

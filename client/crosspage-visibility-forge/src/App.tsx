@@ -20,8 +20,8 @@ import {
   ShieldCheck,
   AlertCircle
 } from 'lucide-react';
-import { geminiService, GraphData, VisibilityScores } from './services/geminiService';
-import { GraphView } from './components/GraphView';
+import { geminiService, GraphData, VisibilityScores } from './services/geminiService.js';
+import { GraphView } from './components/GraphView.js';
 import { 
   Radar, 
   RadarChart, 

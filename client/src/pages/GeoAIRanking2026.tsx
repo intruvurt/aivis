@@ -1,13 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { getInsightBySlug } from '../content/insights';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { getInsightBySlug } from '../content/insights.js';
 import {
   buildArticleSchema,
   buildBreadcrumbSchema,
   buildNewsArticleSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
+} from '../lib/seoSchema.js';
 
 const ARTICLE = getInsightBySlug('geo-ai-ranking-2026');
 

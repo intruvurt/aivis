@@ -1,6 +1,6 @@
 import express from "express";
-import { AuthService } from "../services/authService.ts";
-import { signUserToken } from "../utils/jwt.ts";
+import { AuthService } from "../services/authService.js";
+import { signUserToken } from "../utils/jwt.js";
 
 const router = express.Router();
 

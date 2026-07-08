@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, X, Loader2, Trophy, ArrowRight } from 'lucide-react';
-import apiFetch from '../utils/api';
+import apiFetch from '../utils/api.js';
 import type { LiveComparisonResult } from '@aivis/shared-types';
 
 const MAX_COMPETITORS = 3;

@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useParams, useLocation, Link, Navigate } from 'react-router-dom';
 import { ChevronDown, ChevronRight, ArrowRight, CircleDot } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seoSchema';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seoSchema.js';
 import {
   getEvidencePageBySlug,
   EVIDENCE_CLUSTER_META,
   type EvidenceCluster,
-} from '../data/evidenceClusters';
+} from '../data/evidenceClusters.js';
 
 const VALID_CLUSTERS = new Set<string>(Object.keys(EVIDENCE_CLUSTER_META));
 

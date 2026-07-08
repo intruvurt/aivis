@@ -6,7 +6,7 @@
  * to check index.html alignment.
  */
 
-import { META, OG, TWITTER } from './homepage.contract';
+import { META, OG, TWITTER } from './homepage.contract.js';
 
 export interface HomepageMetaTags {
     title: string;

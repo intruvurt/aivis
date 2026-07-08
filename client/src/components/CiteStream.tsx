@@ -6,7 +6,7 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { useCiteLedgerStore } from '../store/citeLedgerStore';
+import { useCiteLedgerStore } from '../store/citeLedgerStore.js';
 import '../styles/CiteStream.css';
 
 interface StreamEntry {

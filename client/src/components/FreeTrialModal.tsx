@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { X, Zap, CheckCircle2, AlertCircle, ShieldCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useAuthStore } from '../stores/authStore';
-import { apiFetch } from '../utils/api';
+import { useAuthStore } from '../stores/authStore.js';
+import { apiFetch } from '../utils/api.js';
 
 interface Props {
   onClose: () => void;

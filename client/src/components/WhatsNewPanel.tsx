@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Sparkles } from "lucide-react";
-import changelog from "../data/changelog";
+import changelog from "../data/changelog.js";
 
 const STORAGE_KEY = "aivis_whats_new_seen";
 

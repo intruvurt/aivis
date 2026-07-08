@@ -6,13 +6,13 @@
  */
 
 import React, { useEffect } from 'react';
-import { useCiteLedgerStore } from '../store/citeLedgerStore';
-import useCiteLedgerStream from '../hooks/useCiteLedgerStream';
-import { CiteChain, CiteLegend } from './CiteChain';
-import { Heatmap } from './Heatmap';
-import { IssuePanel, FixPanel } from './IssueFixPanels';
-import { CiteStream } from './CiteStream';
-import { Replay, DiffMode, EntityGravityMap } from './AdvancedFeatures';
+import { useCiteLedgerStore } from '../store/citeLedgerStore.js';
+import useCiteLedgerStream from '../hooks/useCiteLedgerStream.js';
+import { CiteChain, CiteLegend } from './CiteChain.js';
+import { Heatmap } from './Heatmap.js';
+import { IssuePanel, FixPanel } from './IssueFixPanels.js';
+import { CiteStream } from './CiteStream.js';
+import { Replay, DiffMode, EntityGravityMap } from './AdvancedFeatures.js';
 import '../styles/ForensicAuditView.css';
 
 interface ForensicAuditViewProps {

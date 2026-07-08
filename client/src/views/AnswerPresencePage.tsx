@@ -1,10 +1,10 @@
 import React, { useState, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-const CorpusRunnerPanel = React.lazy(() => import('../components/CorpusRunnerPanel'));
-import { useAuthStore } from '../stores/authStore';
-import { useEffectiveTheme } from '../stores/settingsStore';
-import { useAnalysisStore } from '../stores/analysisStore';
-import apiFetch from '../utils/api';
+const CorpusRunnerPanel = React.lazy(() => import('../components/CorpusRunnerPanel.js'));
+import { useAuthStore } from '../stores/authStore.js';
+import { useEffectiveTheme } from '../stores/settingsStore.js';
+import { useAnalysisStore } from '../stores/analysisStore.js';
+import apiFetch from '../utils/api.js';
 import {
   Globe,
   Eye,
@@ -25,12 +25,12 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { meetsMinimumTier } from '@aivis/shared-types';
-import { usePageMeta } from '../hooks/usePageMeta';
-import UpgradeWall from '../components/UpgradeWall';
-import PlatformProofLoopCard from '../components/PlatformProofLoopCard';
-import { normalizePublicUrlInput } from '../utils/targetKey';
-import PageQASection from '../components/PageQASection';
-import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import UpgradeWall from '../components/UpgradeWall.js';
+import PlatformProofLoopCard from '../components/PlatformProofLoopCard.js';
+import { normalizePublicUrlInput } from '../utils/targetKey.js';
+import PageQASection from '../components/PageQASection.js';
+import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
 
 /* ── Static data ────────────────────────────────────── */
 const AI_PLATFORMS = [

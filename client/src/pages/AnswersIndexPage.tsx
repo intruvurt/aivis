@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { usePageMeta } from '../hooks/usePageMeta';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   buildCollectionSchema,
   buildItemListSchema,
   buildBreadcrumbSchema,
   buildSharedProductSchema,
-} from '../lib/seoSchema';
-import { ANSWER_LANDING_PAGES } from '../content/answerLandingPages';
+} from '../lib/seoSchema.js';
+import { ANSWER_LANDING_PAGES } from '../content/answerLandingPages.js';
 
 const PATH = '/answers';
 const TITLE = 'AI Visibility Answers — ChatGPT, Perplexity & Google AI Citations';

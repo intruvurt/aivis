@@ -1,4 +1,4 @@
-import { pool } from './postgresql.ts';
+import { pool } from './postgresql.js';
 
 export type AuditStatus = 'pending' | 'processing' | 'completed' | 'failed';
 

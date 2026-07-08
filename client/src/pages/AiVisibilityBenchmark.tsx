@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { usePageMeta } from '../hooks/usePageMeta';
-import usePageVisible from '../hooks/usePageVisible';
-import { SITE_NAME } from '../config/constants';
-import { API_URL } from '../config';
-import { apiFetch } from '../utils/api';
+import { usePageMeta } from '../hooks/usePageMeta.js';
+import usePageVisible from '../hooks/usePageVisible.js';
+import { SITE_NAME } from '../config/constants.js';
+import { API_URL } from '../config.js';
+import { apiFetch } from '../utils/api.js';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
@@ -20,7 +20,7 @@ import {
   FileCode,
   Braces,
 } from 'lucide-react';
-import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema';
+import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema.js';
 
 interface BenchmarkData {
   total_audits: number;

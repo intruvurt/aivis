@@ -15,7 +15,7 @@ import {
   Terminal,
   Workflow,
 } from 'lucide-react';
-import { secureRandomChoice, secureRandomInRange } from '../lib/secureRandom';
+import { secureRandomChoice, secureRandomInRange } from '../lib/secureRandom.js';
 
 type Tick = {
   id: number;

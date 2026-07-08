@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isLikelyPublicUrl, normalizePublicUrlInput } from './targetKey';
+import { isLikelyPublicUrl, normalizePublicUrlInput } from './targetKey.js';
 
 describe('targetKey URL normalization', () => {
   it('normalizes host casing and strips trailing slash', () => {

@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { formatTierGateLabel, type RouteGuide } from '../config/routeIntelligence';
+import { formatTierGateLabel, type RouteGuide } from '../config/routeIntelligence.js';
 import '../styles/RouteGuideBar.css';
 
 interface RouteGuideBarProps {

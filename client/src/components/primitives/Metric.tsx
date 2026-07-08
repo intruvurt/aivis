@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { pulseLockVariants, scoreVariants } from '../../lib/scanMotion';
+import { pulseLockVariants, scoreVariants } from '../../lib/scanMotion.js';
 
 // Metric is the scalar truth display unit.
 // Numbers are truth objects, color encodes system state, monospace signals

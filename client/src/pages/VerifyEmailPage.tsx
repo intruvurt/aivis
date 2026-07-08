@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { CheckCircle, XCircle, Loader2, RefreshCw, Mail } from 'lucide-react';
-import { useAuthStore } from '../stores/authStore';
-import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore';
+import { useAuthStore } from '../stores/authStore.js';
+import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore.js';
 
-import { API_URL } from '../config';
+import { API_URL } from '../config.js';
 
 export default function VerifyEmailPage() {
   const [searchParams] = useSearchParams();

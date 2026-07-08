@@ -10,7 +10,7 @@
 
 import React, { useMemo } from 'react';
 import { AlertCircle, Zap, TrendingDown } from 'lucide-react';
-import type { Finding } from '../../views/InstantAuditFlow';
+import type { Finding } from '../../views/InstantAuditFlow.js';
 import { CANONICAL_DIMENSION_META, CANONICAL_DIMENSIONS } from '@aivis/shared-types';
 
 interface EvidenceDashboardProps {

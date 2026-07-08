@@ -26,7 +26,7 @@ import { flushQueuedConsentWrites } from './lib/consentRetryQueue.js';
 import { initClusterLinkTelemetryListener } from './lib/clusterLinkTelemetryListener.js';
 import { registerServiceWorkerSafe } from './lib/pwa/registerServiceWorker.js';
 import './lib/webmcp-registration.js';
-import { initializeNavigation } from './navigation.js';
+import { initializeNavigation } from './navigation/index.js';
 
 initClusterLinkTelemetryListener();
 applySettingsEagerly();

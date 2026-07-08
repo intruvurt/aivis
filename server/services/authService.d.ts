@@ -61,5 +61,5 @@ export declare class AuthService {
      */
     static getUserById(userId: string): Promise<UserResponse | null>;
 }
-export {};
+export { };
 //# sourceMappingURL=authService.d.ts.map

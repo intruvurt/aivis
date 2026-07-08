@@ -8,7 +8,7 @@ import {
   getRecommendedInternalLinks,
   CLUSTER_META,
   type KeywordCluster,
-} from '../data/keywordPages.js';
+} from '../data/keywordPages/index.js';
 
 const VALID_CLUSTERS = new Set<string>(Object.keys(CLUSTER_META));
 
@@ -285,4 +285,3 @@ function FaqAccordion({ question, answer }: { question: string; answer: string }
     </div>
   );
 }
-

@@ -7,7 +7,7 @@ import {
   getPillarPages,
   EVIDENCE_CLUSTER_META,
   type EvidenceCluster,
-} from '../data/evidenceClusters.js';
+} from '../data/evidenceClusters/index.js';
 
 const VALID_CLUSTERS = new Set<string>(Object.keys(EVIDENCE_CLUSTER_META));
 

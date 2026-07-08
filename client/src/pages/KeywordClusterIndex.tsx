@@ -1,22 +1,22 @@
-import { useLocation, Link, Navigate } from "react-router-dom";
-import { ArrowRight, ChevronRight } from "lucide-react";
-import { usePageMeta } from "../hooks/usePageMeta.js";
+import { useLocation, Link, Navigate } from 'react-router-dom';
+import { ArrowRight, ChevronRight } from 'lucide-react';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   buildBreadcrumbSchema,
   buildCollectionSchema,
   buildItemListSchema,
-} from "../lib/seoSchema.js";
+} from '../lib/seoSchema.js';
 import {
   getPagesByCluster,
   CLUSTER_META,
   type KeywordCluster,
-} from "../data/keywordPages.js";
+} from '../data/keywordPages/index.js';
 
 const VALID_CLUSTERS = new Set<string>(Object.keys(CLUSTER_META));
 
 export default function KeywordClusterIndex() {
   const location = useLocation();
-  const cluster = location.pathname.replace(/^\//, "").replace(/\/$/, "");
+  const cluster = location.pathname.replace(/^\//, '').replace(/\/$/, '');
 
   if (!cluster || !VALID_CLUSTERS.has(cluster)) {
     return <Navigate to="/" replace />;
@@ -41,7 +41,7 @@ function ClusterContent({
     path: meta.basePath,
     structuredData: [
       buildBreadcrumbSchema([
-        { name: "Home", path: "/" },
+        { name: 'Home', path: '/' },
         { name: meta.label, path: meta.basePath },
       ]),
       buildCollectionSchema(meta.label, meta.description, meta.basePath),
@@ -50,7 +50,7 @@ function ClusterContent({
           name: p.title,
           path: `${meta.basePath}/${p.slug}`,
         })),
-        { path: meta.basePath },
+        { path: meta.basePath }
       ),
     ],
   });
@@ -70,12 +70,8 @@ function ClusterContent({
           <span className="text-white/70">{meta.label}</span>
         </nav>
 
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
-          {meta.label}
-        </h1>
-        <p className="text-lg text-white/60 leading-relaxed mb-12 max-w-2xl">
-          {meta.description}
-        </p>
+        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">{meta.label}</h1>
+        <p className="text-lg text-white/60 leading-relaxed mb-12 max-w-2xl">{meta.description}</p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {pages.map((page) => (

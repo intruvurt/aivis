@@ -1,4 +1,4 @@
-import type { KeywordPage } from "./types";
+import type { KeywordPage } from "./types.js";
 
 /**
  * 25 "raw searcher intent" pages targeting emotional, frustrated, and

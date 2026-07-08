@@ -1,4 +1,4 @@
-import type { EvidencePage } from "./types";
+import type { EvidencePage } from "./types.js";
 
 export const aiVisibilityEngineeringPages: EvidencePage[] = [
   /* ── PILLAR (core) ─────────────────────────────────────────────────────── */

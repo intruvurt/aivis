@@ -19,7 +19,7 @@ import type {
     CognitionData,
     CommitType,
     NodeStatus,
-} from './types';
+} from './types.js';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

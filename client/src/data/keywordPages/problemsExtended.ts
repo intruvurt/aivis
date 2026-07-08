@@ -1,4 +1,4 @@
-import type { KeywordPage } from "./types";
+import type { KeywordPage } from "./types.js";
 
 /**
  * 20 additional problem-diagnostic pages targeting high-intent

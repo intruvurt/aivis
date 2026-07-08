@@ -1,5 +1,5 @@
-import type { EvidencePage, EvidenceCluster } from "./types";
-import { EVIDENCE_CLUSTER_META } from "./types";
+import type { EvidencePage, EvidenceCluster } from "./types.js";
+import { EVIDENCE_CLUSTER_META } from "./types.js";
 import { citationReadinessPages } from "./citationReadiness";
 import { authoritySignalsPages } from "./authoritySignals";
 import { aiVisibilityEngineeringPages } from "./aiVisibilityEngineering";

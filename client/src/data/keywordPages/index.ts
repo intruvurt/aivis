@@ -1,5 +1,5 @@
-import type { KeywordPage, KeywordCluster } from "./types";
-import { CLUSTER_META } from "./types";
+import type { KeywordPage, KeywordCluster } from "./types.js";
+import { CLUSTER_META } from "./types.js";
 import { platformPages } from "./platforms";
 import { problemPages } from "./problems";
 import { problemExtendedPages } from "./problemsExtended";

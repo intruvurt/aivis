@@ -7,7 +7,7 @@
  * This is the bridge between the cognition data model and the replay store.
  */
 
-import type { CognitionData, CognitionCommit } from './types';
+import type { CognitionData, CognitionCommit } from './types.js';
 import type { CommitNode, CommitDiff } from '../../stores/replayStore';
 
 

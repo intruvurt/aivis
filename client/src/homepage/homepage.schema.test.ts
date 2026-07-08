@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generateHomepageStructuredData } from './homepage.schema';
+import { generateHomepageStructuredData } from './homepage.schema.js';
 import {
   BASE_URL,
   ORGANIZATION_ID,

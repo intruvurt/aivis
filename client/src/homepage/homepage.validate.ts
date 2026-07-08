@@ -10,9 +10,9 @@ import {
     TWITTER,
     HERO,
     getTierSnapshot,
-} from './homepage.contract';
+} from './homepage.contract.js';
 
-import { generateHomepageMeta } from './homepage.meta';
+import { generateHomepageMeta } from './homepage.meta.js';
 
 export interface ValidationError {
     code: string;

@@ -7,11 +7,11 @@ import {
     META,
     OG,
     TWITTER,
-} from "../homepage/homepage.contract";
+} from "../homepage/homepage.contract.js";
 
 import {
     validateHomepageContract as validateHomepageContractPure,
-} from "../homepage/homepage.validate";
+} from "../homepage/homepage.validate.js";
 
 function readMetaTag(html: string, attrName: string, attrValue: string): string | null {
     const regex = new RegExp(

@@ -5,7 +5,7 @@
  * so the developer can fix them before the build would reject them.
  */
 
-import type { ValidationError } from './homepage.validate';
+import type { ValidationError } from './homepage.validate.js';
 
 interface HomepageFailProps {
   errors: ValidationError[];

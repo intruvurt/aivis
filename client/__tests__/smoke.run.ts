@@ -14,10 +14,10 @@
  *   2 = environment misconfigured
  */
 
-import { runScanSmoke }   from './scan.smoke'
-import { runExportSmoke } from './export.smoke'
-import { runAPISmoke, runMCPSmoke } from './api-mcp.smoke'
-import { runStripeSmoke } from './stripe.smoke'
+import { runScanSmoke }   from './scan.smoke.js'
+import { runExportSmoke } from './export.smoke.js'
+import { runAPISmoke, runMCPSmoke } from './api-mcp.smoke.js'
+import { runStripeSmoke } from './stripe.smoke.js'
 
 // ─── Env Validation ───────────────────────────────────────────────────────────
 

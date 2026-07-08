@@ -2,12 +2,12 @@ import {
     META,
     OG,
     TWITTER,
-} from './homepage.contract';
+} from './homepage.contract.js';
 
 import {
     validateHomepageContract as validateHomepageContractPure,
     ValidationError
-} from './homepage.validate';
+} from './homepage.validate.js';
 
 /**
  * PURE string normalizer

@@ -22,7 +22,7 @@ import {
 import {
     BRAND,
     getTierSnapshot,
-} from './homepage.contract';
+} from './homepage.contract.js';
 
 /* ── FAQ items (contract-sourced definitions) ───────────────────────────── */
 

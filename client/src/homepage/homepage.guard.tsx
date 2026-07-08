@@ -7,8 +7,8 @@
  */
 
 import { type ReactNode, useMemo } from 'react';
-import { validateHomepageContract } from './homepage.validate';
-import { HomepageFail } from './homepage.fail';
+import { validateHomepageContract } from './homepage.validate.js';
+import { HomepageFail } from './homepage.fail.js';
 
 interface HomepageGuardProps {
     children: ReactNode;

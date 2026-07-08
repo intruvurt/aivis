@@ -11,7 +11,7 @@ import '@fontsource/jetbrains-mono/500.css';
 
 import App from './App.js';
 import './index.css';
-import './i18n.js'; // Initialize i18n before rendering
+import './i18n/index.js'; // Initialize i18n before rendering
 
 import AppErrorBoundary from './components/AppErrorBoundary.js';
 import { WebMcpProvider } from './components/WebMCPProvider.js';

@@ -1,4 +1,4 @@
-import type { AnalysisResponse } from '../src/types.ts';
+import type { AnalysisResponse } from '../src/types.js';
 type CacheStats = {
     total_entries: number;
     oldest_entry: Date | null;

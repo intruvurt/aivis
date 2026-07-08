@@ -11,22 +11,22 @@ import { validateHomepageContract } from './homepage.validate.js';
 import { HomepageFail } from './homepage.fail.js';
 
 interface HomepageGuardProps {
-    children: ReactNode;
+  children: ReactNode;
 }
 
 export function HomepageGuard({ children }: HomepageGuardProps) {
-    const errors = useMemo(() => {
-        if (import.meta.env.PROD) return [];
-        return validateHomepageContract();
-    }, []);
+  const errors = useMemo(() => {
+    if (import.meta.env.PROD) return [];
+    return validateHomepageContract();
+  }, []);
 
-    if (errors.length > 0 && !import.meta.env.PROD) {
-        console.error(
-            `[HomepageGuard] Contract validation failed (${errors.length} error${errors.length > 1 ? 's' : ''}):\n` +
-            errors.map((e) => `  ${e.code}: ${e.message}`).join('\n'),
-        );
-        return <HomepageFail errors={ errors } />;
-    }
+  if (errors.length > 0 && !import.meta.env.PROD) {
+    console.error(
+      `[HomepageGuard] Contract validation failed (${errors.length} error${errors.length > 1 ? 's' : ''}):\n` +
+        errors.map((e) => `  ${e.code}: ${e.message}`).join('\n')
+    );
+    return <HomepageFail errors={errors} />;
+  }
 
-    return <>{ children } </>;
+  return <>{children} </>;
 }

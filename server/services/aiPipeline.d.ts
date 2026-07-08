@@ -1,4 +1,4 @@
-import type { ScrapedData } from './scraper.ts';
+import type { ScrapedData } from './scraper.js';
 export interface EvidenceItem {
     id: string;
     type: 'robots' | 'sitemap' | 'html' | 'headers' | 'jsonld' | 'link' | 'timing' | 'status' | 'meta' | 'other';

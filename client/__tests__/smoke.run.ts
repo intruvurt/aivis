@@ -14,7 +14,7 @@
  *   2 = environment misconfigured
  */
 
-import { runScanSmoke }   from './scan.smoke.js'
+import { runScanSmoke } from './scan.smoke.js'
 import { runExportSmoke } from './export.smoke.js'
 import { runAPISmoke, runMCPSmoke } from './api-mcp.smoke.js'
 import { runStripeSmoke } from './stripe.smoke.js'
@@ -49,11 +49,11 @@ function validateEnv(): void {
 // ─── Suite Registry ───────────────────────────────────────────────────────────
 
 const SUITES: Record<string, () => Promise<void>> = {
-  scans:   runScanSmoke,
+  scans: runScanSmoke,
   exports: runExportSmoke,
-  api:     runAPISmoke,
-  mcp:     runMCPSmoke,
-  stripe:  runStripeSmoke,
+  api: runAPISmoke,
+  mcp: runMCPSmoke,
+  stripe: runStripeSmoke,
 }
 
 // ─── CLI Args ─────────────────────────────────────────────────────────────────

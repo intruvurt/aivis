@@ -1,4 +1,4 @@
-import type { CanonicalTier } from '../src/types.ts';
+import type { CanonicalTier } from '../src/types.js';
 type UserResponse = {
     id: string;
     email: string;

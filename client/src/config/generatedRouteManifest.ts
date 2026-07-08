@@ -1,6 +1,6 @@
 import { AUDIT_DIMENSIONS, AUDIT_USE_CASES } from '../data/sitemapExpansions.js';
-import { ALL_KEYWORD_PAGES, CLUSTER_META } from '../data/keywordPages.js';
-import { ALL_EVIDENCE_PAGES, EVIDENCE_CLUSTER_META } from '../data/evidenceClusters.js';
+import { ALL_KEYWORD_PAGES, CLUSTER_META } from '../data/keywordPages/index.js';
+import { ALL_EVIDENCE_PAGES, EVIDENCE_CLUSTER_META } from '../data/evidenceClusters/index.js';
 
 export const GENERATED_ROUTE_FLOOR = 100;
 

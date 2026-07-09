@@ -1,4 +1,4 @@
-import { type CanonicalTier, type LegacyTier } from '@aivis/shared-types';
+import { type CanonicalTier, type LegacyTier } from './types/index.js';
 export type Plan = CanonicalTier;
 export type AccessLevel = boolean | "limited";
 export type EntitlementKey = "fullEvidence" | "competitorTracking" | "citationTracking" | "history" | "alerts" | "fixVerification" | "apiAccess" | "whiteLabel" | "scheduledRescans" | "teamWorkspace" | "tripleCheck" | "autoFixPR" | "continuousLedgerRepair" | "ledgerWatchMode" | "evidenceDeltaTracking";

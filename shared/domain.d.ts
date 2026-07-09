@@ -1,4 +1,4 @@
-import type { AnalysisResponse } from '@aivis/shared-types';
+import type { AnalysisResponse } from './types/index.js';
 export type AuditStatus = "queued" | "running" | "complete" | "failed";
 export type Severity = "low" | "medium" | "high";
 export type Confidence = "low" | "medium" | "high";

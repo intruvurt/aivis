@@ -1985,7 +1985,7 @@ export interface QueryEvidence {
     /** How the mention was confirmed: fuzzy token match, url grounding, or LLM judge */
     match_method?: 'fuzzy' | 'url' | 'llm-judge';
     /** QTE: Signal Integrity Score for this evidence row. */
-    signal_integrity?: import('../queryTrustTypes.ts').SignalIntegrityScore;
+    signal_integrity?: import('../queryTrustTypes.js').SignalIntegrityScore;
 }
 export interface SynthesisInclusionMetrics {
     /** (answers containing brand / total answers) * 100 */

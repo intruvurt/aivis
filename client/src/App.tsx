@@ -181,7 +181,9 @@ const ChangelogPage = React.lazy(() => import('./pages/ChangelogPage.js'));
 const PressPage = React.lazy(() => import('./pages/PressPage.js'));
 const MediaKitPage = React.lazy(() => import('./pages/MediaKitPage.js'));
 const BrandingLinkedDataPage = React.lazy(() => import('./pages/BrandingLinkedDataPage.js'));
-const TripleCheckMethodologyPage = React.lazy(() => import('./pages/TripleCheckMethodologyPage.js'));
+const TripleCheckMethodologyPage = React.lazy(
+  () => import('./pages/TripleCheckMethodologyPage.js')
+);
 const InviteAcceptPage = React.lazy(() => import('./pages/InviteAcceptPage.js'));
 const AgencyPage = React.lazy(() => import('./pages/AgencyPage.js'));
 const DriftAgentPage = React.lazy(() => import('./pages/DriftAgentPage.js'));
@@ -194,7 +196,9 @@ const BadgeEmbedPage = React.lazy(() => import('./pages/BadgeEmbedPage.js'));
 const SecurityPage = React.lazy(() => import('./pages/SecurityPage.js'));
 const TrustPage = React.lazy(() => import('./pages/TrustPage.js'));
 const AcknowledgementsPage = React.lazy(() => import('./pages/AcknowledgementsPage.js'));
-const LegacyBlogPostRedirectPage = React.lazy(() => import('./pages/LegacyBlogPostRedirectPage.js'));
+const LegacyBlogPostRedirectPage = React.lazy(
+  () => import('./pages/LegacyBlogPostRedirectPage.js')
+);
 
 /* ── AEO / routes.json expanded pages ── */
 const AuditDimensionPage = React.lazy(() => import('./pages/AuditDimensionPage.js'));
@@ -210,7 +214,9 @@ const SonarBenchmarkPage = React.lazy(() => import('./views/SonarBenchmarkPage.j
 const VisibilityLedgerInsightsPage = React.lazy(
   () => import('./pages/VisibilityLedgerInsightsPage.js')
 );
-const ExtractableAnswerUnitsPage = React.lazy(() => import('./pages/ExtractableAnswerUnitsPage.js'));
+const ExtractableAnswerUnitsPage = React.lazy(
+  () => import('./pages/ExtractableAnswerUnitsPage.js')
+);
 const SystemStatusPipelinePage = React.lazy(() => import('./pages/SystemStatusPipelinePage.js'));
 const QueryHub = React.lazy(() => import('./pages/QueryHub.js'));
 const QueryPage = React.lazy(() => import('./pages/QueryPage.js'));
@@ -227,7 +233,9 @@ const WhatIsCiteLedgerPage = React.lazy(() => import('./pages/taxonomy/WhatIsCit
 const TripleCheckProtocolPage = React.lazy(
   () => import('./pages/taxonomy/TripleCheckProtocolPage.js')
 );
-const BragEvidenceTrailsPage = React.lazy(() => import('./pages/taxonomy/BragEvidenceTrailsPage.js'));
+const BragEvidenceTrailsPage = React.lazy(
+  () => import('./pages/taxonomy/BragEvidenceTrailsPage.js')
+);
 const EntityResolutionModelPage = React.lazy(
   () => import('./pages/taxonomy/EntityResolutionModelPage.js')
 );
@@ -388,7 +396,7 @@ function AnalyzeEntryRedirect() {
   return <Navigate to={`/scan${location.search}${location.hash}`} replace />;
 }
 
-function _ReferralLegacyRedirect() {
+function ReferralLegacyRedirect() {
   const { code } = useParams<{ code: string }>();
   return <Navigate to={`/ref/${code ?? ''}`} replace />;
 }
@@ -691,7 +699,7 @@ export default function App() {
             <Route path="/partnership-payments" element={<PartnershipPaymentPage />} />
             <Route path="/ref/:code" element={<ReferralRedirect />} />
             {/* backward-compat redirect — preserves existing referral links */}
-            <Route path="/r/:code" element={<_ReferralLegacyRedirect />} />
+            <Route path="/r/:code" element={<ReferralLegacyRedirect />} />
             <Route path="/changelog" element={<ChangelogPage />} />
             <Route path="/compare" element={<ComparisonPage />} />
             <Route path="/compare/aivis-vs-otterly" element={<CompareOtterlyPage />} />

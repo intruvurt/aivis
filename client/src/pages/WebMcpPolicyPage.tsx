@@ -83,12 +83,12 @@ export default function WebMcpPolicyPage() {
         <section id="security">
           <h2 className={h2Cls}>2. Security Architecture</h2>
           <ul className="space-y-3 mb-4">
-            {[
+            {([
               ['Browser Sandboxing', 'All WebMCP tools run inside the browser security context for the aivis.biz origin.'],
               ['Explicit Consent', 'Users must approve tool usage before execution.'],
               ['Server-Side Controls', 'All sensitive actions (audits, PR creation) are routed through our backend with authentication and quota enforcement.'],
               ['No Raw Credentials', 'GitHub tokens and other secrets are never exposed to the browser or agents.'],
-            ].map(([title, desc]) => (
+            ] as Array<[string, string]>).map(([title, desc]) => (
               <li key={title as string} className="flex gap-3">
                 <span className="mt-0.5 flex-shrink-0 w-1.5 h-1.5 rounded-full bg-[#ff7a45] mt-2" />
                 <span className={liCls}>
@@ -192,12 +192,12 @@ export default function WebMcpPolicyPage() {
             <div className="rounded-xl border border-red-500/20 bg-red-500/[0.04] p-4">
               <p className="text-xs font-semibold text-red-400 uppercase tracking-wide mb-2">Prohibited</p>
               <ul className="space-y-1.5">
-                {[
+                {([
                   'Scraping or bulk data extraction',
                   'Denial-of-service style usage',
                   'Bypassing quotas or security controls',
                   'Competitive intelligence at industrial scale',
-                ].map(item => (
+                ] as string[]).map((item) => (
                   <li key={item} className="flex gap-2 text-sm text-white/65">
                     <span className="text-red-400 mt-0.5">✗</span> {item}
                   </li>

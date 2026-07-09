@@ -1,4 +1,4 @@
-import type { AnalysisResponse, EvidenceDrivenFixIssue } from './types';
+import type { AnalysisResponse, EvidenceDrivenFixIssue } from './types/index.js';
 
 export type AuditStatus = "queued" | "running" | "complete" | "failed";
 export type Severity = "low" | "medium" | "high";

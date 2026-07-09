@@ -10,9 +10,9 @@
 
     "baseUrl": ".",
 
-    // Use repository root as rootDir so imports that reach into ../shared
-    // are covered by the compiler (avoids TS6059 / TS6307 errors).
-    "rootDir": ".",
+    // Keep rootDir tight to `src` so cross-package source imports are detected
+    // during typecheck instead of being hidden by a broad root.
+    "rootDir": "src",
     "outDir": "dist",
 
     // Resolve the package name to the built shared types output produced

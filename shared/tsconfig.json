@@ -8,8 +8,8 @@
     "outDir": "./dist",
 
     "strict": true,
-    "module": "ESNext",
-    "moduleResolution": "Node",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "target": "ES2022",
 
     "emitDeclarationOnly": true,

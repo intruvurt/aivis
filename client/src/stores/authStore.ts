@@ -1,5 +1,6 @@
+/// <reference types="vite/client" />
 import { create } from "zustand";
-import { API_URL } from "../config.js";
+import config from "../config.js";
 import { buildBearerHeader, normalizeAuthToken } from "../utils/authToken.js";
 import { secureRandomToken } from "../lib/secureRandom.js";
 
@@ -395,7 +396,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         clearLegacyAuthStorage();
 
         if (typeof window !== "undefined") {
-            void fetch(`${API_URL}/api/auth/logout`, {
+            void fetch(`${config.API_URL}/api/auth/logout`, {
                 method: "POST",
                 credentials: "include",
             }).catch(() => undefined);
@@ -478,7 +479,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                 const headers: Record<string, string> = {};
                 if (currentToken) headers["Authorization"] = `Bearer ${currentToken}`;
 
-                let response = await fetchWithTimeout(`${API_URL}/api/user/refresh`, {
+                let response = await fetchWithTimeout(`${config.API_URL}/api/user/refresh`, {
                     method: "POST",
                     headers,
                     credentials: "include",

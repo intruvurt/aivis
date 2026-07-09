@@ -11,9 +11,10 @@ declare module 'react-router-dom' {
     export const MemoryRouter: any;
     export const Routes: any;
     export const Route: any;
+    export const Navigate: any;
     export function useLocation(): any;
     export function useNavigate(): any;
-    export function useParams(): any;
+    export function useParams<T extends Record<string, string | undefined> = Record<string, string | undefined>>(): Readonly<T>;
     export function useSearchParams(): any;
     export function createBrowserRouter(...args: any[]): any;
     export function createRoutesFromElements(...args: any[]): any;

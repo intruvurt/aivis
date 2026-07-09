@@ -6,9 +6,6 @@
     "moduleResolution": "nodenext",
     "target": "ES2022",
     "lib": ["ES2022"],
-    "downlevelIteration": true,
-
-    "baseUrl": ".",
 
     // Keep rootDir tight to `src` so cross-package source imports are detected
     // during typecheck instead of being hidden by a broad root.

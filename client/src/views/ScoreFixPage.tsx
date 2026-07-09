@@ -731,7 +731,7 @@ export default function ScoreFixPage() {
           24/7 evidence repair for agencies, multi-site operators, and small teams that need brand
           integrity, protection and automatic citation-readiness fixes
         </p>
-        <SectionStepper />
+        <SectionStepper currentStep={currentStep} setCurrentStep={setCurrentStep} />
       </div>
       {isAuthenticated && onboardingStep === 'scorefix' && (
         <div className="rounded-2xl border border-[#f4b860]/30 bg-[#0f0f0f]/95 p-4">
@@ -1034,7 +1034,11 @@ export default function ScoreFixPage() {
         </motion.section>
 
         {/* Audience selector — choose workflow */}
-        <AudienceSelectorBlock />
+        <AudienceSelectorBlock
+          audience={audience}
+          setAudience={setAudience}
+          getPrimaryCtaLink={getPrimaryCtaLink}
+        />
 
         <motion.section
           {...sectionFade}

@@ -4,6 +4,7 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "ignoreDeprecations": false,
     "composite": true,
     "baseUrl": ".",
 
@@ -24,11 +25,11 @@
     "paths": {
       "@/*": ["src/*"],
 
-      // ✅ Consume built shared package declarations (avoid importing shared TS source)
-      "@aivis/shared-types": ["../shared/dist/types/types/index.d.ts"],
-      "@aivis/shared-types/*": ["../shared/dist/types/types/*.d.ts"],
-      "@shared/types": ["../shared/dist/types/types/index.d.ts"],
-      "@shared/types/*": ["../shared/dist/types/types/*.d.ts"],
+      // During local development prefer the authored declaration files in shared/types
+      "@aivis/shared-types": ["../shared/types/index.d.ts"],
+      "@aivis/shared-types/*": ["../shared/types/*.d.ts"],
+      "@shared/types": ["../shared/types/index.d.ts"],
+      "@shared/types/*": ["../shared/types/*.d.ts"],
 
       // Add more later when needed (prefer dist/* .d.ts entries):
       "@aivis/billing": ["../shared/dist/types/types/plans.d.ts"],
@@ -38,7 +39,5 @@
 
   "include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.ts", "vite-env.d.ts"],
 
-  "exclude": ["node_modules", "dist", ".cleanup-backup", ".migration-backup"],
-
-  "references": [{ "path": "../shared" }]
+  "exclude": ["node_modules", "dist", ".cleanup-backup", ".migration-backup"]
 }

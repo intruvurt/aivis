@@ -112,7 +112,7 @@ export type UiTier = 'observer' | 'starter' | 'alignment' | 'signal' | 'agency' 
 
 /** Convenience re-aliases for external consumers */
 export type Tier = CanonicalTier;
-export type User = AuthUser;
+export type { User } from './user.js';
 
 /* ========================= Tier lookup maps ========================= */
 

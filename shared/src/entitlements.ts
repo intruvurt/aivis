@@ -3,6 +3,7 @@ import {
     meetsMinimumTier,
     uiTierFromCanonical,
     type CanonicalTier,
+    type LegacyTier,
 } from './types/index.js';
 
 export type Plan = CanonicalTier;

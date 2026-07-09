@@ -141,7 +141,7 @@ export const CITE_LEDGER_DIMENSIONS = [
     icon: ExternalLink,
     detail: 'Signals that make the page easier for AI systems to quote, excerpt, and attribute.',
     signals:
-      'Meta description length 25–160 chars, meta and OG description semantic consistency, TL;DR block positioned near page top, answer blocks with clear attribution anchors.',
+      'Meta description length 110–155 chars, meta and OG description semantic consistency, TL;DR block positioned near page top, answer blocks with clear attribution anchors.',
     whyItMatters:
       'Answer engines select the most extractable passages when multiple sources cover the same topic. Clear extraction signals tip citation decisions toward your content over competitors.',
   },
@@ -150,11 +150,11 @@ export const CITE_LEDGER_DIMENSIONS = [
     methodologyName: 'Indexability & Link Graph',
     weight: 6,
     icon: RefreshCw,
-    detail: 'Link graph signals that reinforce page authority, discoverability, and topical context.',
+    detail: 'Link graph signals that reinforce page authority, discoverability and topical context.',
     signals:
       'Canonical URL set correctly, internal links present, external links to authoritative sources, XML sitemap accessibility, sitemap lastmod freshness.',
     whyItMatters:
-      'Link graph context helps AI crawlers situate a page within a knowledge domain. Missing canonicals or isolated pages with no internal or external links reduce extraction confidence.',
+      'Link graph context helps AI site crawlers situate a page within a knowledge domain. Missing canonicals or isolated pages with no internal or external links reduce extraction confidence.',
   },
   {
     name: 'Security & Trust Signals',

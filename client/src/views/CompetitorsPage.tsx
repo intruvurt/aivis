@@ -38,7 +38,7 @@ import CompetitorManager from '../components/CompetitorManager.js';
 import CompetitorComparison from '../components/CompetitorComparison.js';
 import LiveCompetitorComparison from '../components/LiveCompetitorComparison.js';
 import UpgradeWall from '../components/UpgradeWall.js';
-import { CompetitorRadarIcon } from '../components/icons.js';
+import { CompetitorRadarIcon } from '../components/icons/index.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

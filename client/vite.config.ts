@@ -105,11 +105,11 @@ export default defineConfig(async ({ mode }) => {
         "@stores": path.resolve(__dirname, "./src/stores"),
         "@types": path.resolve(__dirname, "./src/types"),
 
-        // ✅ Shared modules (recommended canonical alias)
-        "@aivis/shared-types": path.resolve(__dirname, "../shared/types"),
-        "@aivis/shared-types/*": path.resolve(__dirname, "../shared/types/*"),
-        "@shared/types": path.resolve(__dirname, "../shared/types/index.ts"),
-        "@shared/types/*": path.resolve(__dirname, "../shared/types/*"),
+        // ✅ Shared modules (prefer compiled JS from shared/src to avoid bundling raw TS)
+        "@aivis/shared-types": path.resolve(__dirname, "../shared/src"),
+        "@aivis/shared-types/*": path.resolve(__dirname, "../shared/src/*"),
+        "@shared/types": path.resolve(__dirname, "../shared/src/index.js"),
+        "@shared/types/*": path.resolve(__dirname, "../shared/src/*"),
       },
     },
 

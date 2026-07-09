@@ -13,5 +13,10 @@
     "./*": {
       "types": "./dist/types/types/*.d.ts"
     }
+  },
+  "main": "./src/index.js",
+  "types": "./dist/types/types/index.d.ts",
+  "dependencies": {
+    "zod": "^4.4.3"
   }
 }

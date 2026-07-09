@@ -768,7 +768,7 @@ export default function ScoreFixPage() {
               <>
                 <div className="mb-4 flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3">
                   <p className="text-xs text-white/70">
-                    Open the Score Fix wizard to connect GitHub, generate fixes, and ship PRs.
+                    Open the Score Fix wizard to connect GitHub, generate fixes and ship PRs.
                   </p>
                   <button
                     type="button"

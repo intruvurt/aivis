@@ -23,7 +23,7 @@ import {
   AnswerDecompilerIcon,
   ScoreFixIcon,
   AuditEngineIcon,
-} from '../components/icons.js';
+} from '../components/icons/index.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { useAuthSessionRestore } from '../hooks/useAuthSessionRestore.js';
 import { API_URL } from '../config.js';

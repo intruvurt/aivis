@@ -17,7 +17,7 @@ import { useAuthStore } from '../stores/authStore.js';
 import { API_URL } from '../config.js';
 import apiFetch from '../utils/api.js';
 import { Card, CardContent } from '../components/ui/Card.js';
-import { ScoreFixIcon, ContentBlueprintIcon, AuditEngineIcon } from '../components/icons.js';
+import { ScoreFixIcon, ContentBlueprintIcon, AuditEngineIcon } from '../components/icons/index.js';
 import {
   buildBreadcrumbSchema,
   buildFaqSchema,

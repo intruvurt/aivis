@@ -44,7 +44,7 @@ import UpgradeWall from '../components/UpgradeWall.js';
 import FeatureInstruction from '../components/FeatureInstruction.js';
 import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta.js';
-import { AnswerDecompilerIcon, ContentBlueprintIcon, AuditEngineIcon } from '../components/icons.js';
+import { AnswerDecompilerIcon, ContentBlueprintIcon, AuditEngineIcon } from '../components/icons/index.js';
 import PageQASection from '../components/PageQASection.js';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
 

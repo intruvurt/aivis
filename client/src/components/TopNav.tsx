@@ -39,7 +39,7 @@ import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
 import { getClientTierLimits } from '../lib/clientTierLimits.js';
 import WhatsNewPanel from './WhatsNewPanel.js';
 import LanguageSwitcher from './LanguageSwitcher.js';
-import { CompetitorRadarIcon, AnswerDecompilerIcon } from './icons.js';
+import { CompetitorRadarIcon, AnswerDecompilerIcon } from './icons/index.js';
 import { useTranslation } from 'react-i18next';
 import { getDisplayAvatarUrl, getIdentityInitials } from '../utils/userIdentity.js';
 import { useSettingsStore } from '../stores/settingsStore.js';

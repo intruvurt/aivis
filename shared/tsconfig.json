@@ -4,7 +4,7 @@
     "declaration": true,
     "declarationMap": true,
 
-    "rootDir": "src",
+    "rootDir": ".",
     "outDir": "./dist",
 
     "strict": true,
@@ -15,6 +15,6 @@
     "emitDeclarationOnly": true,
     "skipLibCheck": true
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "types/**/*"],
   "exclude": ["dist", "node_modules"]
 }

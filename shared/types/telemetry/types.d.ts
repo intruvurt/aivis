@@ -70,9 +70,9 @@ export declare const ProbeResultSchema: z.ZodObject<{
         remediation: z.ZodOptional<z.ZodArray<z.ZodString>>;
     }, z.core.$strip>;
     probe_type: z.ZodEnum<{
+        combined: "combined";
         presence: "presence";
         persistence: "persistence";
-        combined: "combined";
     }>;
 }, z.core.$strip>;
 export type ProbeResult = z.infer<typeof ProbeResultSchema>;

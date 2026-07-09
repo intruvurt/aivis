@@ -22,4 +22,4 @@ export type {
     SSFREvidenceItem,
     SSFRFixpackAsset,
     DatasetVertical,
-} from './types/index.js';
+} from '../types/index.js';

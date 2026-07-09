@@ -24,15 +24,15 @@
     "paths": {
       "@/*": ["src/*"],
 
-      // ✅ Clean shared module aliases
-      "@aivis/shared-types": ["../shared/types/index.ts"],
-      "@aivis/shared-types/*": ["../shared/types/*"],
-      "@shared/types": ["../shared/types/index.ts"],
-      "@shared/types/*": ["../shared/types/*"]
+      // ✅ Consume built shared package declarations (avoid importing shared TS source)
+      "@aivis/shared-types": ["../shared/dist/types/types/index.d.ts"],
+      "@aivis/shared-types/*": ["../shared/dist/types/types/*.d.ts"],
+      "@shared/types": ["../shared/dist/types/types/index.d.ts"],
+      "@shared/types/*": ["../shared/dist/types/types/*.d.ts"],
 
-      // Add more later when needed:
-      // "@aivis/billing": ["../shared/billing/index.ts"],
-      // "@aivis/billing/*": ["../shared/billing/*"]
+      // Add more later when needed (prefer dist/* .d.ts entries):
+      "@aivis/billing": ["../shared/dist/types/types/plans.d.ts"],
+      "@aivis/billing/*": ["../shared/dist/types/types/*.d.ts"]
     }
   },
 

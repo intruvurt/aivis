@@ -1,5 +1,5 @@
-/**
- * ScanResultScreen — evidence-first audit results.
+/// <reference types="vite/client" />/**
+/* ScanResultScreen — evidence-first audit results.
  *
  * Phase 1 truth layer:
  *  - Every section is rendered ONLY from real AnalysisResponse fields and is
@@ -344,10 +344,10 @@ function ImpactSummary({
               Observed citation rate across tested queries:{' '}
               <span className="text-red-400 font-semibold">{citationRate}%</span>. That{' '}
               <span className="text-amber-300 font-semibold">{gap}-point gap</span> indicates a
-              Retrieval Authority failure — AI models parse your structure but resolve to
-              competitors with stronger entity signals.
+              Retrieval Authority failure - AI models parse your structure but resolve to
+              competitors with stronger entity grounding trust signals.
               {topCompetitorDomain && (
-                <> {topCompetitorDomain} is being substituted in your place.</>
+                <> {topCompetitorDomain} is  being substituted in your place.</>
               )}
             </>
           ) : citationRate !== null ? (
@@ -1376,7 +1376,7 @@ export default function ScanResultScreen({
   onOnboardingNext,
   onOnboardingDismiss,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const score = result.visibility_score ?? 0;
   const band = getScoreBand(score);
   const [shareCopied, setShareCopied] = useState(false);
@@ -1707,7 +1707,7 @@ export default function ScanResultScreen({
                   onClick={(e) => {
                     e.preventDefault();
                     try {
-                      import('../i18n.js').then((m) => m.default.changeLanguage(lang.toLowerCase()));
+                      void i18n.changeLanguage(lang.toLowerCase());
                     } catch {
                       // non-critical
                     }

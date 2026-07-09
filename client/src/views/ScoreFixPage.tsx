@@ -10,6 +10,9 @@ import {
   Link2,
   Workflow,
   ClipboardList,
+  Users,
+  Home,
+  Briefcase,
 } from 'lucide-react';
 import useFeatureStatus from '../hooks/useFeatureStatus.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
@@ -24,7 +27,11 @@ import {
   buildOrganizationRef,
   buildWebPageSchema,
 } from '../lib/seoSchema.js';
-import { dismissOnboarding, getOnboardingStep, setOnboardingStep } from '../utils/onboardingTour.js';
+import {
+  dismissOnboarding,
+  getOnboardingStep,
+  setOnboardingStep,
+} from '../utils/onboardingTour.js';
 import UpgradeWall from '../components/UpgradeWall.js';
 import ScoreFixWizard from '../components/ScoreFixWizard.js';
 import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
@@ -172,10 +179,9 @@ const scoreModel = [
 
 const SITE_URL = 'https://aivis.biz';
 const PAGE_URL = `${SITE_URL}/score-fix`;
-const PAGE_TITLE =
-  'Fix audit gaps in your GitHub repo | AiVIS ScoreFix';
+const PAGE_TITLE = 'Fix audit gaps in your GitHub repo | AiVIS.biz ScoreFix';
 const PAGE_DESCRIPTION =
-  'Connect a repository so ScoreFix can find the files behind your visibility gaps and prepare reviewable pull requests.';
+  'Connect a GitHub repository so that our ScoreFix agents and system can locate and access the files, specifically behind your website visibility gaps. Our deterministic scorfix agent system is closing the audit loop and prepare real, clean and reviewable pull requests.';
 const OG_IMAGE = `${SITE_URL}/og/aivis-score-fix.jpg`;
 
 const scoreFixFaqEntities = faq.map((item) => ({
@@ -206,9 +212,10 @@ const scoreFixJsonLd = {
       name: 'Score Fix, Continuous Evidence Repair System',
       serviceType: '24/7 AI Visibility Maintenance and Automated GitHub PR Remediation',
       description:
-        'An always-on evidence repair system for agencies, multi-site operators, and teams that need continuous Brand Integrity and Protection. It monitors the Citation Ledger every 6 hours, detects entity drift and citation decay, and generates evidence-linked GitHub PRs to maintain AI visibility integrity.',
+        'An always-on evidence repair system for website owners, agencies, and multi-site teams. It monitors the Citation Ledger every 6 hours, detects entity drift and citation decay, and generates evidence-linked GitHub pull requests to help maintain AI answer visibility and brand integrity',
       provider: buildOrganizationRef(),
-      areaServed: 'Worldwide',
+      areaServed:
+        'USA, Canada, UK, Australia, New Zealand, EU, Singapore, Hong Kong, Japan, South Korea, India, and other English-speaking markets',
       audience: {
         '@type': 'Audience',
         audienceType: 'Agencies, multi-site operators, dev teams, and service operators',
@@ -235,6 +242,181 @@ const sectionFade = {
   viewport: { once: true, amount: 0.18 },
   transition: { duration: 0.45 },
 };
+
+// Audience type used by the selector and CTA helpers
+// Audience type used by the selector and CTA helpers
+type Audience = 'single' | 'agency' | 'multi';
+
+// Top-level UI components (declare outside render so hooks are stable)
+function SectionStepper({
+  currentStep,
+  setCurrentStep,
+}: {
+  currentStep: number;
+  setCurrentStep: (n: number) => void;
+}) {
+  const steps = [
+    { id: 'audience', label: 'Choose workflow' },
+    { id: 'what-it-does', label: 'Preview evidence' },
+    { id: 'fix-plan', label: 'Generate plan' },
+    { id: 'delivery', label: 'Delivery' },
+  ];
+
+  const goTo = (id: string, idx: number) => {
+    try {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch {
+      /* ignore */
+    }
+    setCurrentStep(idx + 1);
+  };
+
+  return (
+    <div className="mt-4 hidden sm:flex items-center gap-3">
+      {steps.map((s, idx) => (
+        <button
+          key={s.id}
+          onClick={() => goTo(s.id, idx)}
+          className={`flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium transition-all ${
+            currentStep === idx + 1
+              ? 'bg-white/10 border ui-accent-border-soft text-white'
+              : 'text-slate-300'
+          }`}
+        >
+          <span className="uppercase tracking-wide">{idx + 1}</span>
+          <span>{s.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Accordion({
+  title,
+  defaultOpen = false,
+  children,
+  action,
+}: {
+  title: string;
+  defaultOpen?: boolean;
+  children?: any;
+  action?: any;
+}) {
+  const [open, setOpen] = useState<boolean>(defaultOpen);
+  return (
+    <div className="rounded-xl border border-white/10 bg-slate-950/55 p-3">
+      <div className="flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className="text-left flex-1 text-sm font-semibold text-white"
+        >
+          {title}
+        </button>
+        <div className="flex items-center gap-2">
+          {action}
+          <button
+            onClick={() => setOpen((v) => !v)}
+            className="rounded px-2 py-1 text-xs text-slate-300 hover:bg-white/5"
+            aria-expanded={open}
+          >
+            {open ? 'Hide' : 'Show'}
+          </button>
+        </div>
+      </div>
+      {open && <div className="mt-2 text-sm text-slate-300">{children}</div>}
+    </div>
+  );
+}
+
+function AudienceSelectorBlock({
+  audience,
+  setAudience,
+  getPrimaryCtaLink,
+}: {
+  audience: Audience;
+  setAudience: (a: Audience) => void;
+  getPrimaryCtaLink: (a: Audience, source?: string) => string;
+}) {
+  const options: Array<{ id: Audience; title: string; desc: string; Icon: any }> = [
+    {
+      id: 'single',
+      title: 'Single site owner',
+      desc: 'Simple site, one property to maintain',
+      Icon: Home,
+    },
+    {
+      id: 'agency',
+      title: 'Agency / white-label',
+      desc: 'Manage multiple client sites and deliver fixes',
+      Icon: Briefcase,
+    },
+    {
+      id: 'multi',
+      title: 'Multi-site operator',
+      desc: 'Portfolio and enterprise multi-domain operations',
+      Icon: Users,
+    },
+  ];
+
+  const audienceCopy: Record<Audience, string> = {
+    single:
+      'Tailored fix plans for a single site owner; easier export paths for CMS and page-builder workflows.',
+    agency: 'White-label delivery and GitHub PR automation for client-facing teams and agencies.',
+    multi:
+      'Orchestrate cross-domain fixes, bulk exports, and portfolio-level visibility governance.',
+  };
+
+  return (
+    <motion.section
+      {...sectionFade}
+      id="audience"
+      className="mt-6 rounded-[20px] border border-white/10 bg-white/5 p-4"
+    >
+      <div className="flex items-center justify-between">
+        <h3 className="text-lg font-semibold">Choose your workflow</h3>
+        <span className="text-xs text-slate-400">Selected: {audience}</span>
+      </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        {options.map((opt) => (
+          <button
+            key={opt.id}
+            onClick={() => setAudience(opt.id)}
+            className={`flex flex-col items-start gap-2 rounded-xl border p-4 text-left transition-all ${audience === opt.id ? 'border-cyan-400/60 bg-cyan-500/6 text-white' : 'border-white/10 bg-slate-950/45 text-slate-300'}`}
+          >
+            <div className="flex items-center gap-3">
+              <div className="rounded-md bg-white/5 p-2">
+                <opt.Icon className="h-5 w-5 ui-accent-text" />
+              </div>
+              <div>
+                <div className="text-sm font-semibold">{opt.title}</div>
+                <div className="mt-1 text-xs text-slate-400">{opt.desc}</div>
+              </div>
+            </div>
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <Link
+          to={getPrimaryCtaLink(audience, 'score-fix-audience-cta')}
+          className="inline-flex items-center rounded-xl bg-white px-4 py-2 text-sm font-medium text-black hover:bg-slate-100"
+        >
+          Start Score Fix
+          <ArrowRight className="ml-2 h-4 w-4" />
+        </Link>
+        <Link
+          to="/guide#score-fix-workflow"
+          className="inline-flex items-center rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm text-white hover:bg-white/10"
+        >
+          See how it works
+        </Link>
+      </div>
+      <p className="mt-3 text-sm text-slate-400">{audienceCopy[audience]}</p>
+    </motion.section>
+  );
+}
 
 type LiveRecommendation = {
   title?: string;
@@ -295,6 +477,46 @@ export default function ScoreFixPage() {
   const [scoreFixStatus, setScoreFixStatus] = useState<ScoreFixStatus | null>(null);
   const [onboardingStep, setLocalOnboardingStep] = useState(() => getOnboardingStep());
   const [wizardModalOpen, setWizardModalOpen] = useState(false);
+
+  // Audience selector (persisted)
+  const [audience, setAudience] = useState<Audience>(() => 'agency');
+  const [currentStep, setCurrentStep] = useState<number>(1);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('scorefix_audience');
+      if (stored === 'single' || stored === 'agency' || stored === 'multi') {
+        setAudience(stored);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('scorefix_audience', audience);
+    } catch {
+      /* ignore */
+    }
+  }, [audience]);
+
+  const getPrimaryCtaLink = (aud: Audience, source = 'score-fix-page') => {
+    switch (aud) {
+      case 'single':
+        return `/pricing?intent=score-fix&plan=starter&source=${encodeURIComponent(source)}`;
+      case 'agency':
+        return `/pricing?intent=score-fix&plan=agency&source=${encodeURIComponent(source)}`;
+      case 'multi':
+        return `/pricing?intent=score-fix&plan=alignment&source=${encodeURIComponent(source)}`;
+      default:
+        return `/pricing?intent=score-fix&plan=score-fix&source=${encodeURIComponent(source)}`;
+    }
+  };
+
+  const primaryCtaLink = getPrimaryCtaLink(audience);
+
+  const statusPill = canExecuteFixes ? 'Live' : isAuthenticated ? 'Ready' : 'Locked';
 
   usePageMeta({
     title: PAGE_TITLE,
@@ -442,10 +664,14 @@ export default function ScoreFixPage() {
   }, [liveRecommendations, liveEvidenceById]);
 
   const scoreFixPipelineReady = Boolean(scoreFixStatus?.pipeline?.pr_worker_ready);
-  const activeCodeGenModel = String(scoreFixStatus?.ai_generation?.active_codegen_model || 'not-resolved');
+  const activeCodeGenModel = String(
+    scoreFixStatus?.ai_generation?.active_codegen_model || 'not-resolved'
+  );
   const requestedModelIncluded = scoreFixStatus?.ai_generation?.includes_requested_model !== false;
   const crossReferenceEnabled = scoreFixStatus?.ai_generation?.cross_reference_enabled !== false;
-  const crossReferenceModels = (scoreFixStatus?.ai_generation?.cross_reference_models || []).join(' • ');
+  const crossReferenceModels = (scoreFixStatus?.ai_generation?.cross_reference_models || []).join(
+    ' • '
+  );
   const scoreFixReadinessText = scoreFixPipelineReady
     ? 'Automation pipeline ready: queue worker and GitHub App are configured for PR execution.'
     : 'Automation pipeline not fully configured: remediation plans remain evidence-linked, but automatic PR execution requires Redis and GitHub App configuration.';
@@ -502,9 +728,10 @@ export default function ScoreFixPage() {
           Score Fix
         </h1>
         <p className="text-sm text-slate-400 mt-1">
-          24/7 evidence repair for agencies, multi-site operators, and BI&P teams that need
-          automatic fixes
+          24/7 evidence repair for agencies, multi-site operators, and small teams that need brand
+          integrity, protection and automatic citation-readiness fixes
         </p>
+        <SectionStepper />
       </div>
       {isAuthenticated && onboardingStep === 'scorefix' && (
         <div className="rounded-2xl border border-[#f4b860]/30 bg-[#0f0f0f]/95 p-4">
@@ -560,7 +787,9 @@ export default function ScoreFixPage() {
                       target_url: liveTargetUrl,
                       visibility_score: liveVisibilityScore,
                       recommendations: liveRecommendations
-                        .filter((r): r is typeof r & { title: string } => typeof r.title === 'string')
+                        .filter(
+                          (r): r is typeof r & { title: string } => typeof r.title === 'string'
+                        )
                         .map((r) => ({
                           title: r.title,
                           description: r.description ?? '',
@@ -573,7 +802,9 @@ export default function ScoreFixPage() {
                     }}
                     packCreditsBalance={packCreditsBalance}
                     creditCost={10}
-                    screenshotCaptureEligible={scoreFixStatus?.screenshot_capture_eligible !== false}
+                    screenshotCaptureEligible={
+                      scoreFixStatus?.screenshot_capture_eligible !== false
+                    }
                     defaultScreenshotMode={scoreFixStatus?.screenshot_mode_default || 'auto'}
                   />
                 )}
@@ -589,7 +820,7 @@ export default function ScoreFixPage() {
                   <Link to="/app/scan" className="ui-accent-text underline">
                     Run a fresh audit
                   </Link>
-                 , then return here to apply fixes automatically.
+                  , then return here to apply fixes automatically.
                 </p>
               </div>
             )
@@ -635,6 +866,19 @@ export default function ScoreFixPage() {
                 <Sparkles className="h-3.5 w-3.5" />
                 SCORE FIX
               </div>
+              <div className="mt-3 flex items-center gap-3">
+                <span
+                  className={`text-xs font-medium px-2 py-1 rounded-full ${
+                    statusPill === 'Live'
+                      ? 'bg-emerald-400 text-black'
+                      : statusPill === 'Ready'
+                        ? 'bg-yellow-400 text-black'
+                        : 'bg-slate-600 text-white'
+                  }`}
+                >
+                  {statusPill}
+                </span>
+              </div>
               <h2 className="mt-3 max-w-4xl text-2xl font-semibold tracking-tight sm:text-3xl lg:text-4xl lg:leading-[1.08]">
                 Score Fix AutoFix PR, Automated GitHub Fixes for Citation Readiness
               </h2>
@@ -657,7 +901,8 @@ export default function ScoreFixPage() {
                   Cohere North Mini Code included: {requestedModelIncluded ? 'yes' : 'no'}
                 </div>
                 <div className="text-xs leading-5 text-slate-300/90">
-                  Cross-reference validators: {crossReferenceEnabled ? (crossReferenceModels || 'enabled') : 'disabled'}
+                  Cross-reference validators:{' '}
+                  {crossReferenceEnabled ? crossReferenceModels || 'enabled' : 'disabled'}
                 </div>
               </div>
 
@@ -684,7 +929,7 @@ export default function ScoreFixPage() {
               )}
               <div className="mt-5 flex flex-wrap gap-2.5">
                 <Link
-                  to="/pricing?intent=score-fix&plan=score-fix&source=score-fix-page"
+                  to={primaryCtaLink}
                   className="inline-flex items-center rounded-xl bg-white px-4 py-3 text-sm font-medium text-black hover:bg-slate-100"
                 >
                   Start Score Fix
@@ -788,7 +1033,14 @@ export default function ScoreFixPage() {
           </div>
         </motion.section>
 
-        <motion.section {...sectionFade} className="mt-6 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+        {/* Audience selector — choose workflow */}
+        <AudienceSelectorBlock />
+
+        <motion.section
+          {...sectionFade}
+          id="what-it-does"
+          className="mt-6 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]"
+        >
           <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
             <CardContent className="p-4 sm:p-5">
               <div className="flex items-center gap-3">
@@ -856,7 +1108,10 @@ export default function ScoreFixPage() {
         </motion.section>
 
         <motion.section {...sectionFade} className="mt-6">
-          <Card className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
+          <Card
+            id="fix-plan"
+            className="rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl"
+          >
             <CardContent className="p-4 sm:p-5 lg:p-6">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5">
@@ -896,12 +1151,17 @@ export default function ScoreFixPage() {
                     </div>
                     <div className="bg-slate-950/35 p-3">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-sm font-semibold ui-accent-text">+{row.liftPct}%</span>
+                        <span className="text-sm font-semibold ui-accent-text">
+                          +{row.liftPct}%
+                        </span>
                       </div>
                       <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
                         <div
                           className="h-1.5 rounded-full"
-                          style={{ width: `${(row.liftPct / 30) * 100}%`, background: 'var(--signal, #22ff6e)' }}
+                          style={{
+                            width: `${(row.liftPct / 30) * 100}%`,
+                            background: 'var(--signal, #22ff6e)',
+                          }}
                         />
                       </div>
                       <p className="text-[11px] leading-4 text-slate-400 mt-1">{row.lift}</p>
@@ -920,11 +1180,16 @@ export default function ScoreFixPage() {
                       <span className="text-xs font-semibold text-slate-500 w-5">#{row.rank}</span>
                       <h3 className="text-base font-semibold text-white flex-1">{row.blocker}</h3>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-sm font-semibold ui-accent-text">+{row.liftPct}%</span>
+                        <span className="text-sm font-semibold ui-accent-text">
+                          +{row.liftPct}%
+                        </span>
                         <div className="w-16 h-1.5 rounded-full bg-white/10 overflow-hidden">
                           <div
                             className="h-1.5 rounded-full"
-                            style={{ width: `${(row.liftPct / 30) * 100}%`, background: 'var(--signal, #22ff6e)' }}
+                            style={{
+                              width: `${(row.liftPct / 30) * 100}%`,
+                              background: 'var(--signal, #22ff6e)',
+                            }}
                           />
                         </div>
                       </div>
@@ -985,18 +1250,21 @@ export default function ScoreFixPage() {
               {liveEvidenceRows.length > 0 && (
                 <div className="mt-4 grid gap-3">
                   {liveEvidenceRows.map((row) => (
-                    <div
+                    <Accordion
                       key={row.key}
-                      className="rounded-xl border border-white/10 bg-slate-950/50 p-3"
+                      title={row.recommendation.title || 'Recommendation'}
+                      defaultOpen={false}
+                      action={
+                        <div className="flex items-center gap-2">
+                          <button className="rounded px-2 py-1 text-xs bg-white/5 text-white">
+                            Show fix
+                          </button>
+                          <button className="rounded px-2 py-1 text-xs border border-white/10 text-slate-300">
+                            View evidence
+                          </button>
+                        </div>
+                      }
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-sm font-semibold text-white">
-                          {row.recommendation.title || 'Recommendation'}
-                        </h3>
-                        <span className="text-[11px] text-slate-400 uppercase tracking-[0.14em]">
-                          {row.recommendation.priority || 'priority'}
-                        </span>
-                      </div>
                       <p className="mt-1 text-xs leading-5 text-slate-300">
                         {row.recommendation.description ||
                           row.recommendation.implementation ||
@@ -1027,7 +1295,7 @@ export default function ScoreFixPage() {
                           );
                         })}
                       </div>
-                    </div>
+                    </Accordion>
                   ))}
                 </div>
               )}
@@ -1116,13 +1384,9 @@ export default function ScoreFixPage() {
               <h2 className="text-2xl brand-title">FAQ for buyers</h2>
               <div className="mt-6 space-y-4">
                 {faq.map((item) => (
-                  <div
-                    key={item.q}
-                    className="rounded-[20px] border border-white/10 bg-slate-950/55 p-4"
-                  >
-                    <h3 className="text-lg font-medium text-white">{item.q}</h3>
+                  <Accordion key={item.q} title={item.q} defaultOpen={false}>
                     <p className="mt-2 text-sm leading-7 text-slate-300">{item.a}</p>
-                  </div>
+                  </Accordion>
                 ))}
               </div>
             </CardContent>
@@ -1147,7 +1411,10 @@ export default function ScoreFixPage() {
         </motion.section>
 
         <motion.section {...sectionFade} className="mt-6">
-          <Card className="overflow-hidden rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl">
+          <Card
+            id="delivery"
+            className="overflow-hidden rounded-[22px] border-white/10 bg-white/5 text-white shadow-2xl"
+          >
             <CardContent className="relative p-4 sm:p-5 lg:p-6">
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(251,191,36,0.16),transparent_22%),radial-gradient(circle_at_10%_90%,rgba(59,130,246,0.14),transparent_20%)]" />
               <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -1167,7 +1434,7 @@ export default function ScoreFixPage() {
                 </div>
                 <div className="flex flex-wrap gap-3">
                   <Link
-                    to="/pricing?intent=score-fix&plan=score-fix&source=score-fix-cta-bottom"
+                    to={getPrimaryCtaLink(audience, 'score-fix-cta-bottom')}
                     className="inline-flex items-center justify-center rounded-2xl px-5 py-3 text-sm font-medium bg-charcoal text-white border-2 border-black/85 hover:bg-charcoal-light transition-all duration-200"
                   >
                     Get Score Fix AutoFix PR

@@ -45,7 +45,11 @@ import { isLikelyPublicUrl, normalizePublicUrlInput } from '../utils/targetKey.j
 import { hasValidAnalysisResult } from '../utils/analysisResult.js';
 import PageQASection from '../components/PageQASection.js';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
-import { dismissOnboarding, getOnboardingStep, setOnboardingStep } from '../utils/onboardingTour.js';
+import {
+  dismissOnboarding,
+  getOnboardingStep,
+  setOnboardingStep,
+} from '../utils/onboardingTour.js';
 import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
 import { CITE_LEDGER_WEIGHT_SUMMARY } from '../config/citeLedgerDimensions.js';
 

@@ -1,0 +1,131 @@
+name: Simulate Docker Build (CI)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  simulate-docker-build:
+    name: Simulate Docker Build
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: production
+      VITE_BUILD: "true"
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Secret scan (gitleaks)
+        uses: zricethezav/gitleaks-action@v2
+        with:
+          args: --redact --report-format=json --report-path=gitleaks-report.json
+        continue-on-error: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Show node/npm versions
+        run: |
+          node -v
+          npm -v
+
+      - name: Prepare Docker-like build context
+        run: |
+          set -euo pipefail
+          mkdir -p build-context
+          # Copy the minimal set of files the Dockerfile would COPY
+          cp -r client server tsconfig.base.json build-context/ || true
+          cp -r shared/types build-context/shared || true
+          cp -r tools build-context/ || true
+          ls -la build-context || true
+
+      - name: Install server dependencies
+        working-directory: build-context/server
+        run: |
+          set -euo pipefail
+          if [ -f package-lock.json ]; then
+            echo "package-lock.json found → running npm ci"
+            npm ci || (echo "npm ci failed, falling back to npm install" && npm install)
+          else
+            echo "No lockfile → running npm install"
+            npm install
+          fi
+
+      - name: Run npm audit (server)
+        if: always()
+        working-directory: build-context/server
+        run: |
+          set -euo pipefail
+          echo "Running npm audit (server) -- non-blocking"
+          npm audit --audit-level=moderate || true
+
+      - name: Install client dependencies
+        working-directory: build-context/client
+        run: |
+          set -euo pipefail
+          if [ -f package-lock.json ]; then
+            echo "package-lock.json found → running npm ci"
+            npm ci || (echo "npm ci failed, falling back to npm install" && npm install)
+          else
+            echo "No lockfile → running npm install"
+            npm install
+          fi
+
+      - name: Run npm audit (client)
+        if: always()
+        working-directory: build-context/client
+        run: |
+          set -euo pipefail
+          echo "Running npm audit (client) -- non-blocking"
+          npm audit --audit-level=moderate || true
+
+      - name: Build client and server
+        working-directory: build-context
+        run: |
+          set -euo pipefail
+          npm --prefix client run build
+          npm --prefix server run build:server
+
+      - name: Archive build outputs
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-outputs
+          path: |
+            build-context/client/dist
+            build-context/server/dist
+
+      - name: External site quick checks (DNS / TLS / Headers / Exposed paths)
+        run: |
+          set -euo pipefail
+          TARGET=https://aivis.biz
+          echo "== DNS resolution =="
+          if command -v dig >/dev/null 2>&1; then
+            dig +short aivis.biz || true
+          else
+            getent hosts aivis.biz || true
+          fi
+
+          echo "== TLS certificate summary =="
+          echo | openssl s_client -servername aivis.biz -connect aivis.biz:443 2>/dev/null | openssl x509 -noout -subject -issuer -dates || true
+
+          echo "== HTTP response headers =="
+          curl -sSI $TARGET || true
+
+          echo "== Security header checks (HSTS, CSP, X-Frame-Options, etc) =="
+          curl -sI $TARGET | egrep -i 'strict-transport-security|content-security-policy|x-frame-options|referrer-policy|permissions-policy|x-content-type-options|expect-ct|cross-origin-resource-policy' || true
+
+          echo "== Exposed common paths check (.env, .git/config, .netrc) =="
+          for path in /.env /.env.local /.env.development /.git/config /.netrc /config/.env; do
+            echo "Checking $TARGET$path"
+            curl -sS --fail -I "$TARGET$path" && echo "FOUND: $path" || echo "not found: $path"
+          done
+
+          echo "== Quick repo prompt-injection scan (grep heuristic) =="
+          set +e
+          grep -RInE "system[ -_]?(prompt|message)|prompt injection|eval\(|new Function\(|document.write\(|innerHTML" || true
+          set -e

@@ -13,8 +13,8 @@
     "outDir": "./dist/types",
 
     "strict": true,
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
+    "module": "ES2022",
+    "moduleResolution": "node",
     "target": "ES2022",
 
     "emitDeclarationOnly": true,

@@ -290,10 +290,4 @@ export type AnalysisResponse = any;
 export type ScanEvent = any;
 
 /* ----------------- Exports for client convenience ----------------- */
-export { PRICING };
-export { TIER_LIMITS };
-export { meetsMinimumTier };
-export { getTierLimitsForUser, getTierLimits };
-export { BRAG_ACRONYM, BRAG_EXPANSION, BRAG_TRAIL_LABEL, META_TAG_CHAR_REQUIREMENTS, SUPPORT_TICKET_CATEGORIES, SCRAPE_METHOD_LABELS, SCRAPE_PIPELINE_ORDER };
-
-export default {} as const;
+// Named exports are declared inline above; no additional re-exports required.

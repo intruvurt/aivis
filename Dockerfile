@@ -10,7 +10,7 @@ WORKDIR /app
 COPY server/package*.json server/
 COPY client/package*.json client/
 COPY tsconfig.base.json .
-COPY shared/ shared/
+COPY shared/types shared/types
 
 # Install dependencies (npm only)
 RUN set -eux; \
@@ -39,7 +39,7 @@ RUN set -eux; \
 # We already copied package.json files above for dependency caching.
 COPY client/ client/
 COPY server/ server/
-COPY shared/ shared/
+COPY shared/types shared/types
 COPY tools/ tools/
 
 ENV NODE_ENV=production

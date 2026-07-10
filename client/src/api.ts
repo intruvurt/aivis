@@ -626,7 +626,7 @@ export function getCitationIdentity(url: string) {
 }
 
 export function authorityCheck(payload: { target: string; officialUrl?: string; platforms?: string[] }) {
-  return apiFetch<{ success: boolean; report: import("../../shared/types.js").AuthorityCheckResponse }>("/api/citations/authority-check", {
+  return apiFetch<{ success: boolean; report: import("@aivis/shared-types/audit").AuthorityCheckResponse }>("/api/citations/authority-check", {
     method: "POST",
     body: JSON.stringify(payload),
   });

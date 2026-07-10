@@ -174,13 +174,15 @@ export const HeroSection: React.FC = () => {
           <div className="rounded-2xl border border-slate-200/60 bg-white/60 backdrop-blur p-6">
             <div className="text-sm font-semibold text-slate-900">How it works</div>
             <ol className="mt-3 space-y-2 text-sm text-slate-600 leading-relaxed list-decimal list-inside">
-              <li>Submit a URL or upload files (.html, .js, .ts, .txt, .md, .doc, .json)</li>
+              <li>Submit a URL or upload files (.html, .js, .ts, .txt, .md, .doc, .json, .csv, .py, ...)</li>
               <li>
-                The platform extracts machine-readable signals, analyzes them, and scores
-                visibility.
+                The platform extracts machine-readable signals, analyzes them and scores your content depth and uniqueness for AI answer inclusion.
               </li>
               <li>
-                Get real fixes, quick wins, and evidence you can ship (or generate a GitHub PR).
+                Monitor your competitors over time, map share of voice or mentions,  track on-page improvements and detect regressions, decay of relevance, with AI-readable reports, app notifications, slack, notion, sheets and emails.
+              </li>
+              <li>
+                Get real valuable fixes, quicker wins and evidence you can ship (or generate a GitHub PR). Gap analysis and actionable insights are delivered in a format AI systems can read, cite and attribute.
               </li>
             </ol>
           </div>

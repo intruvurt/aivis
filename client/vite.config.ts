@@ -105,13 +105,16 @@ export default defineConfig(async ({ mode }) => {
         "@stores": path.resolve(__dirname, "./src/stores"),
         "@types": path.resolve(__dirname, "./src/types"),
 
-        // ✅ Shared modules: prefer the `shared/types` client-facing folder so
-        // Vite resolves lightweight, type-focused exports instead of bundling
-        // runtime server modules (which import server-only deps like `zod`).
-        "@aivis/shared-types": path.resolve(__dirname, "../shared/types"),
-        "@aivis/shared-types/*": path.resolve(__dirname, "../shared/types/*"),
-        "@shared/types": path.resolve(__dirname, "../shared/types/index.ts"),
-        "@shared/types/*": path.resolve(__dirname, "../shared/types/*"),
+        // ✅ Shared modules: prefer the `shared/types/client` client-facing entry
+        // so Vite resolves a lightweight, type-focused runtime surface and does
+        // not pull server-only modules from the parent `shared/` folder.
+        "@aivis/shared-types": path.resolve(__dirname, "../shared/types/client"),
+        // allow deep imports (type-only modules) to resolve to the original
+        // shared/types files while the bare module points at the client-safe
+        // entry above.
+        "@aivis/shared-types/*": path.resolve(__dirname, "../shared/types/client/*"),
+        "@shared/types": path.resolve(__dirname, "../shared/types/client/index.ts"),
+        "@shared/types/*": path.resolve(__dirname, "../shared/types/client/*"),
       },
     },
 

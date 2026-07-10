@@ -1,4 +1,4 @@
-FROM node:22.22.3-bookworm-slim AS builder
+FROM node:22.23.0-bookworm-slim AS builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl \
@@ -39,11 +39,6 @@ RUN set -eux; \
         CYPRESS_INSTALL_BINARY=0 npm install; \
     fi
 
-# Copy only the source directories required for the build.
-# This prevents accidentally including server-only source (e.g. shared/src)
-# which can cause Vite to bundle runtime server modules (imports like `zod`).
-# We already copied package.json files above for dependency caching.
-COPY shared/dist shared/dist
 COPY client/ client/
 COPY server/ server/
 COPY shared/types shared/types
@@ -70,7 +65,7 @@ RUN set -eux; \
              server/dist/server/src/routes/webhookStagingRoutes.js.map
 
 # ====================== Runtime ======================
-FROM node:22.22.3-bookworm-slim AS runtime
+FROM node:22.23.0-bookworm-slim AS runtime
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl \

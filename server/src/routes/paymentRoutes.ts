@@ -14,6 +14,7 @@ import {
   startFreeTrial,
 } from "../controllers/paymentController.js";
 import { authRequired } from "../middleware/authRequired.js";
+import { x402Config } from "../middleware/x402PaymentGate.js";
 
 const router = Router();
 
@@ -197,6 +198,23 @@ router.get("/solana/:paymentId", async (req: express.Request, res: express.Respo
 });
 
 // ============================================================================
+
+// x402 public config (non-secret): exposes facilitator, supported chains and cost info
+router.get('/x402/config', (_req: express.Request, res: express.Response) => {
+  try {
+    return res.json({
+      enabled: !!x402Config.enabled,
+      facilitator: x402Config.facilitatorUrl,
+      supported_chains: x402Config.supportedChains,
+      cost_per_request: x402Config.costPerRequest,
+      learn_more: 'https://x402.org',
+    });
+  } catch (err: any) {
+    console.error('[x402] failed to return config', err?.message || err);
+    return res.status(500).json({ error: 'Failed to load payment config' });
+  }
+});
+
 
 // Webhook staging is a non-production-only route. Keep it out of the
 // production route graph so a misconfigured WEBHOOK_STAGING_ENABLED flag cannot

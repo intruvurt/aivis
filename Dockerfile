@@ -16,6 +16,8 @@ COPY shared/scripts shared/scripts
 COPY shared/tsconfig.json shared/tsconfig.json
 COPY shared/tsconfig.types.json shared/tsconfig.types.json
 COPY shared/types shared/types
+COPY shared/*.ts shared/
+COPY shared/*.d.ts shared/
 
 # Install dependencies (npm only)
 RUN set -eux; \

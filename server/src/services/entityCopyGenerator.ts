@@ -18,7 +18,7 @@ import type {
   VersionedPrompt,
   PromptRegistryEntry,
   SemVer,
-} from '../../../shared/entityTemplates.js';
+} from '@aivis/shared-types/entityTemplates';
 import {
   TEMPLATE_LIBRARY,
   TEMPLATE_LIBRARY_VERSION,

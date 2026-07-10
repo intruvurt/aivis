@@ -278,6 +278,10 @@ export interface SystemMetrics {
 export async function collectSystemMetrics(
   redis: RedisClient,
   period: 'last_hour' | 'last_24h' = 'last_hour',
+  opts?: {
+    /** Optional provider that returns aggregated queue metrics (BullMQ or other queueing system) */
+    queueStats?: () => Promise<{ pending: number; processing: number; failed: number; avgQueueTime: number }>;
+  },
 ): Promise<SystemMetrics> {
   const ttlSeconds = period === 'last_hour' ? 3600 : 86400;
   const cutoffTime = new Date(Date.now() - ttlSeconds * 1000).toISOString();
@@ -337,6 +341,23 @@ export async function collectSystemMetrics(
 
   audits.avgDuration = audits.total > 0 ? audits.avgDuration / audits.total : 0;
 
+  // Best-effort: allow caller to provide queue metrics via opts.queueStats
+  let pending = 0;
+  let processing = 0;
+  let failed = 0;
+  let avgQueueTime = 0;
+  if (opts?.queueStats) {
+    try {
+      const q = await opts.queueStats();
+      pending = q.pending ?? 0;
+      processing = q.processing ?? 0;
+      failed = q.failed ?? 0;
+      avgQueueTime = q.avgQueueTime ?? 0;
+    } catch (e) {
+      console.error('[SystemMetrics] queueStats provider failed:', e);
+    }
+  }
+
   return {
     timestamp: new Date().toISOString(),
     period,
@@ -356,10 +377,10 @@ export async function collectSystemMetrics(
       ]),
     ),
     queue: {
-      pending: 0, // TODO: read from BullMQ
-      processing: 0,
-      failed: 0,
-      avgQueueTime: 0,
+      pending,
+      processing,
+      failed,
+      avgQueueTime,
     },
     ledger: {
       totalWrites: totalLedgerWrites,

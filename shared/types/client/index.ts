@@ -293,6 +293,19 @@ export function getTierAudience(tier: CanonicalTier): string {
 /* ----------------- Canonical scoring metadata (re-export safe file) ----------------- */
 export { CANONICAL_DIMENSIONS, CANONICAL_DIMENSION_META, CANONICAL_WEIGHTS } from '../scoring.js';
 
+/* ----------------- Execution class helpers (client) ----------------- */
+export type AnalysisExecutionClass = 'LIVE' | 'DETERMINISTIC_FALLBACK' | 'SCRAPE_ONLY' | 'UPLOAD';
+
+export function getAnalysisExecutionClass(result: AnalysisResponse): AnalysisExecutionClass {
+    const r = result as unknown as Record<string, unknown>;
+    const explicit = (r.analysis_integrity as Record<string, unknown> | undefined)?.execution_class ?? r.execution_class;
+    if (explicit === 'LIVE' || explicit === 'DETERMINISTIC_FALLBACK' || explicit === 'SCRAPE_ONLY' || explicit === 'UPLOAD') return explicit as AnalysisExecutionClass;
+    if ((result as any)?.scrape_warning) return 'SCRAPE_ONLY';
+    if (((result as any)?.url || '').startsWith('upload://')) return 'UPLOAD';
+    if ((result as any)?.visibility_score > 0) return 'LIVE';
+    return 'DETERMINISTIC_FALLBACK';
+}
+
 /* ----------------- Scrape labels & pipeline ----------------- */
 export type ScrapeMethod = 'http_fetch' | 'playwright' | 'browser_worker' | 'cf_browser_run' | 'geekflare_scrape' | 'firecrawl';
 export const SCRAPE_METHOD_LABELS: Readonly<Record<ScrapeMethod, string>> = {

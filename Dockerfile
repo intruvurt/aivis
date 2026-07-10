@@ -1,9 +1,8 @@
-FROM node:22-bookworm-slim AS builder
+FROM node:22.17.0-bookworm-slim AS builder
 
 RUN set -eux; \
     export DEBIAN_FRONTEND=noninteractive; \
     apt-get update; \
-    apt-get upgrade -y; \
     apt-get install -y --no-install-recommends \
         ca-certificates curl \
     ; \
@@ -75,12 +74,11 @@ RUN set -eux; \
              server/dist/server/src/routes/webhookStagingRoutes.js.map
 
 # ====================== Runtime ======================
-FROM node:22-bookworm-slim AS runtime
+FROM node:22.17.0-bookworm-slim AS runtime
 
 RUN set -eux; \
     export DEBIAN_FRONTEND=noninteractive; \
     apt-get update; \
-    apt-get upgrade -y; \
     apt-get install -y --no-install-recommends \
         ca-certificates curl \
         libatk1.0-0 libcairo2 libcups2 libdbus-1-3 libdrm2 \
@@ -124,7 +122,7 @@ EXPOSE 3000
 USER aivis
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-    CMD ["curl", "-fsS", "http://localhost:3000/api/health"]
+    CMD curl -fsS "http://localhost:${HTTP_PORT:-3000}/api/health"
 
 ENTRYPOINT ["node", "--import", "./server/dist/server/src/instrument.js"]
 CMD ["server/dist/server/src/server.js"]

@@ -10,26 +10,32 @@ WORKDIR /app
 COPY server/package*.json server/
 COPY client/package*.json client/
 COPY tsconfig.base.json .
+COPY shared/package.json shared/
+COPY shared/src shared/src
 COPY shared/types shared/types
 
 # Install dependencies (npm only)
 RUN set -eux; \
+    echo "=== Installing Shared build deps and building shared ==="; \
+    cd /app/shared && \
+    if [ -f package-lock.json ]; then \
+        npm ci || npm install; \
+    else \
+        npm install; \
+    fi; \
+    npm run build; \
     echo "=== Installing Server Dependencies ==="; \
     cd /app/server && \
     if [ -f package-lock.json ]; then \
-        echo "package-lock.json found → running npm ci"; \
         CYPRESS_INSTALL_BINARY=0 npm ci || (echo "npm ci failed, falling back..." && CYPRESS_INSTALL_BINARY=0 npm install); \
     else \
-        echo "No package-lock.json → running npm install"; \
         CYPRESS_INSTALL_BINARY=0 npm install; \
     fi; \
     echo "=== Installing Client Dependencies ==="; \
     cd /app/client && \
     if [ -f package-lock.json ]; then \
-        echo "package-lock.json found → running npm ci"; \
         CYPRESS_INSTALL_BINARY=0 npm ci || (echo "npm ci failed, falling back..." && CYPRESS_INSTALL_BINARY=0 npm install); \
     else \
-        echo "No package-lock.json → running npm install"; \
         CYPRESS_INSTALL_BINARY=0 npm install; \
     fi
 
@@ -37,6 +43,7 @@ RUN set -eux; \
 # This prevents accidentally including server-only source (e.g. shared/src)
 # which can cause Vite to bundle runtime server modules (imports like `zod`).
 # We already copied package.json files above for dependency caching.
+COPY shared/dist shared/dist
 COPY client/ client/
 COPY server/ server/
 COPY shared/types shared/types

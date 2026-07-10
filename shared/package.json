@@ -4,17 +4,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.types.json && tsc -p tsconfig.json"
+    "build": "rm -rf dist && mkdir -p dist && cp -R src/* dist/ && tsc -p tsconfig.types.json"
   },
   "exports": {
     ".": {
+      "import": "./dist/index.js",
       "types": "./dist/types/types/index.d.ts"
     },
     "./*": {
+      "import": "./dist/*.js",
       "types": "./dist/types/types/*.d.ts"
     }
   },
-  "main": "./src/index.js",
+  "main": "./dist/index.js",
   "types": "./dist/types/types/index.d.ts",
   "dependencies": {
     "zod": "^4.4.3"

@@ -26,7 +26,7 @@ import {
   VALIDATION_RULES,
   getTemplateLibrary,
   getPromptVersion,
-} from '../../../shared/entityTemplates.js';
+} from '@aivis/shared-types/entityTemplates';
 
 // ── Schema validation ─────────────────────────────────────────────────────────
 

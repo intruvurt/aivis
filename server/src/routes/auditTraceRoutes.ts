@@ -213,8 +213,8 @@ router.get('/audits/:auditId/degradation', protect, async (req: Request, res: Re
       auditId,
       overallLevel:
         highImpactUnavailable > 0 ? ('partial' as const) :
-        fallbackCount > 0 ? ('graceful' as const) :
-        ('none' as const),
+          fallbackCount > 0 ? ('graceful' as const) :
+            ('none' as const),
       hasHighImpactDegradation: highImpactUnavailable > 0,
       isFallbackHeavy: fallbackCount > services.length / 2,
       services,

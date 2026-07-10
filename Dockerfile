@@ -9,6 +9,7 @@ WORKDIR /app
 # Copy only package files first for better caching
 COPY server/package*.json server/
 COPY client/package*.json client/
+COPY tsconfig.base.json .
 COPY shared/types shared/types
 
 # Install dependencies (npm only)

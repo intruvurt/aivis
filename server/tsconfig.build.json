@@ -4,7 +4,7 @@
     "lib": ["ES2022", "DOM"],
     "module": "nodenext",
     "moduleResolution": "nodenext",
-    "rootDir": "..",
+    "rootDir": "src",
     "outDir": "dist",
     "noEmit": false,
     "jsx": "react-jsx",

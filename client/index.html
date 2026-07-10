@@ -13,20 +13,77 @@
         document.documentElement.classList.remove('dark');
       }
     </script>
-    <!-- Defensive stub: avoid multiple wallet-provider re-definition errors -->
+    <!-- Defensive guards: avoid wallet-provider re-definition errors and noisy exceptions -->
     <script>
-      try {
-        if (typeof window !== 'undefined' && typeof window.ethereum === 'undefined') {
-          Object.defineProperty(window, 'ethereum', {
-            value: null,
-            writable: true,
-            configurable: true,
-            enumerable: false,
-          });
+      (function () {
+        if (typeof window === 'undefined') return;
+        const g = typeof globalThis !== 'undefined' ? globalThis : window;
+
+        // Ensure a harmless placeholder exists early so other scripts can safely read `window.ethereum`.
+        try {
+          if (typeof g.ethereum === 'undefined') {
+            Object.defineProperty(g, 'ethereum', {
+              value: null,
+              writable: true,
+              configurable: true,
+              enumerable: false,
+            });
+          }
+        } catch (e) {
+          // ignore
         }
-      } catch (e) {
-        // ignore defensive stub failures
-      }
+
+        // Wrap Object.defineProperty to swallow re-definition TypeErrors when the target is the global
+        // `ethereum` or `web3` property. We only intercept errors for these specific names and when
+        // the target object is the global object to keep interference minimal.
+        try {
+          const origDefine = Object.defineProperty;
+          Object.defineProperty = function (obj, prop, descriptor) {
+            try {
+              return origDefine(obj, prop, descriptor);
+            } catch (err) {
+              try {
+                const isGlobalTarget = obj === g || obj === window || obj === globalThis;
+                if (isGlobalTarget && (prop === 'ethereum' || prop === 'web3')) {
+                  // If the property already exists and is non-configurable, many wallet
+                  // content scripts will throw when attempting to redefine it. Return the
+                  // existing value silently instead of letting the TypeError bubble up.
+                  return obj[prop];
+                }
+              } catch (e2) {
+                // ignore secondary failures
+              }
+              throw err;
+            }
+          };
+        } catch (e) {
+          // ignore if the environment prevents wrapping
+        }
+
+        // Also patch Reflect.defineProperty if present.
+        try {
+          if (typeof Reflect !== 'undefined' && typeof Reflect.defineProperty === 'function') {
+            const origReflectDefine = Reflect.defineProperty;
+            Reflect.defineProperty = function (obj, prop, descriptor) {
+              try {
+                return origReflectDefine(obj, prop, descriptor);
+              } catch (err) {
+                try {
+                  const isGlobalTarget = obj === g || obj === window || obj === globalThis;
+                  if (isGlobalTarget && (prop === 'ethereum' || prop === 'web3')) {
+                    return obj[prop];
+                  }
+                } catch (e2) {
+                  // ignore
+                }
+                throw err;
+              }
+            };
+          }
+        } catch (e) {
+          // ignore
+        }
+      })();
     </script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-6T8533QWCC"></script>

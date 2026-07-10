@@ -80,39 +80,6 @@ interface Props {
   onOnboardingDismiss?: () => void;
 }
 
-// Local helper types used to narrow common shapes in this component.
-// These keep the component typed even if shared types are loosely imported.
-type Recommendation = {
-  title?: string;
-  priority?: 'high' | 'medium' | 'low' | string;
-  estimated_score_improvement?: number;
-  verification_status?: string;
-  implementation?: string;
-  suggested_content?: string | null;
-  impact?: string;
-  description?: string;
-  brag_id?: string;
-};
-
-type EvidenceItem = {
-  query?: string;
-  snippet?: string;
-  citation_strength?: number;
-  search_identifier?: string;
-  source?: string;
-  position?: number;
-  competitor_sources?: string[];
-  mentioned?: boolean;
-};
-
-type GapItem = {
-  type?: string;
-  description?: string;
-  query?: string;
-  dominant_sources?: string[];
-  action?: string;
-};
-
 // ─── Utilities ────────────────────────────────────────────────────────────────
 
 function getDomain(url: string): string {
@@ -356,16 +323,11 @@ function ImpactSummary({
   apQueriesTested?: number;
   topCompetitorDomain?: string;
 }) {
-  const highRecs = ((recommendations ?? []) as Recommendation[]).filter(
-    (r: Recommendation) => r.priority === 'high'
-  );
+  const highRecs = recommendations?.filter((r) => r.priority === 'high') ?? [];
   const citationRate = observedCitation !== null ? observedCitation : null;
   const gap = citationRate !== null ? score - citationRate : null;
   const immediateActions = highRecs.slice(0, 4);
-  const totalImpact = highRecs.reduce(
-    (s: number, r: Recommendation) => s + (r.estimated_score_improvement ?? 0),
-    0
-  );
+  const totalImpact = highRecs.reduce((s, r) => s + (r.estimated_score_improvement ?? 0), 0);
   const projectedScore = Math.min(100, score + totalImpact);
 
   return (
@@ -385,7 +347,7 @@ function ImpactSummary({
               Retrieval Authority failure - AI models parse your structure but resolve to
               competitors with stronger entity grounding trust signals.
               {topCompetitorDomain && (
-                <> {topCompetitorDomain} is being substituted in your place.</>
+                <> {topCompetitorDomain} is  being substituted in your place.</>
               )}
             </>
           ) : citationRate !== null ? (
@@ -427,7 +389,7 @@ function ImpactSummary({
               ))}
             </div>
           )}
-          {((immediateActions ?? []) as Recommendation[]).map((rec: Recommendation, i: number) => (
+          {immediateActions.map((rec, i) => (
             <div key={i} className="flex items-start gap-3">
               <span className="w-5 h-5 rounded-full border border-white/20 flex items-center justify-center text-[10px] text-white/50 shrink-0 mt-0.5">
                 {i + 1}
@@ -521,8 +483,8 @@ function EvidenceCards({
   const [expandedCited, setExpandedCited] = useState(false);
   const [expandedGaps, setExpandedGaps] = useState(false);
 
-  const cited = ((evidence ?? []) as EvidenceItem[]).filter((e: EvidenceItem) => !!e.mentioned);
-  const notCited = ((evidence ?? []) as EvidenceItem[]).filter((e: EvidenceItem) => !e.mentioned);
+  const cited = (evidence ?? []).filter((e: { mentioned: boolean }) => e.mentioned);
+  const notCited = (evidence ?? []).filter((e: { mentioned: boolean }) => !e.mentioned);
   const visibleCited = expandedCited ? cited : cited.slice(0, 3);
   const visibleGaps = expandedGaps ? (gaps ?? []) : (gaps ?? []).slice(0, 3);
   const hasLiveData = tierHasAccess(userTier, 'alignment');
@@ -545,44 +507,58 @@ function EvidenceCards({
             </span>
           </div>
           <div className="divide-y divide-emerald-500/8">
-            {((visibleCited ?? []) as EvidenceItem[]).map((ev: EvidenceItem, i: number) => (
-              <div key={i} className="px-4 sm:px-8 py-5">
-                <div className="flex flex-col sm:flex-row sm:items-start gap-3">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-[9px] uppercase tracking-widest text-emerald-500/60 font-bold">
-                        Query
-                      </span>
-                      {ev.position && (
-                        <span className="text-[9px] text-white/35 font-mono">
-                          Position #{ev.position}
+            {visibleCited.map(
+              (
+                ev: {
+                  query: string;
+                  snippet?: string;
+                  citation_strength: number;
+                  search_identifier?: string;
+                  source: string;
+                  position?: number;
+                  competitor_sources?: string[];
+                  mentioned: boolean;
+                },
+                i: number
+              ) => (
+                <div key={i} className="px-4 sm:px-8 py-5">
+                  <div className="flex flex-col sm:flex-row sm:items-start gap-3">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[9px] uppercase tracking-widest text-emerald-500/60 font-bold">
+                          Query
                         </span>
+                        {ev.position && (
+                          <span className="text-[9px] text-white/35 font-mono">
+                            Position #{ev.position}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-sm font-medium text-white/85 mb-2">
+                        &ldquo;{ev.query}&rdquo;
+                      </p>
+                      {ev.snippet && (
+                        <p className="text-xs text-white/50 leading-relaxed border-l-2 border-emerald-500/30 pl-3">
+                          &ldquo;{ev.snippet.slice(0, 200)}
+                          {ev.snippet.length > 200 ? '…' : ''}&rdquo;
+                        </p>
                       )}
                     </div>
-                    <p className="text-sm font-medium text-white/85 mb-2">
-                      &ldquo;{ev.query}&rdquo;
-                    </p>
-                    {ev.snippet && (
-                      <p className="text-xs text-white/50 leading-relaxed border-l-2 border-emerald-500/30 pl-3">
-                        &ldquo;{ev.snippet.slice(0, 200)}
-                        {ev.snippet.length > 200 ? '…' : ''}&rdquo;
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex flex-col gap-1.5 text-right shrink-0">
-                    <span className="text-[10px] text-white/35 font-mono">
-                      {ev.search_identifier ?? ev.source}
-                    </span>
-                    <div className="flex items-center gap-1.5 justify-end">
-                      <span className="text-[10px] text-emerald-400/70">
-                        rank #{ev.position ?? '—'} · {Math.round(ev.citation_strength * 100)}%
-                        signal
+                    <div className="flex flex-col gap-1.5 text-right shrink-0">
+                      <span className="text-[10px] text-white/35 font-mono">
+                        {ev.search_identifier ?? ev.source}
                       </span>
+                      <div className="flex items-center gap-1.5 justify-end">
+                        <span className="text-[10px] text-emerald-400/70">
+                          rank #{ev.position ?? '—'} · {Math.round(ev.citation_strength * 100)}%
+                          signal
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              )
+            )}
           </div>
           {cited.length > 3 && (
             <button
@@ -612,48 +588,59 @@ function EvidenceCards({
             </span>
           </div>
           <div className="divide-y divide-red-500/8">
-            {((visibleGaps ?? []) as GapItem[]).map((gap: GapItem, i: number) => (
-              <div key={i} className="px-4 sm:px-8 py-5">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-[9px] uppercase tracking-widest text-red-500/60 font-bold">
-                    {gap.type === 'entity_clarity'
-                      ? 'Entity Visibility'
-                      : gap.type === 'citation'
-                        ? 'Citation Gap'
-                        : gap.type === 'authority'
-                          ? 'Authority Gap'
-                          : gap.type === 'content'
-                            ? 'Content Gap'
-                            : gap.type.replace(/_/g, ' ')}
-                  </span>
-                </div>
-                {gap.query && (
-                  <p className="text-sm font-medium text-white/75 mb-2">
-                    &ldquo;{gap.query}&rdquo;
-                  </p>
-                )}
-                <p className="text-xs text-white/50 leading-relaxed mb-3">{gap.description}</p>
-                {gap.dominant_sources && gap.dominant_sources.length > 0 && (
-                  <div className="flex flex-wrap gap-1 mb-3">
-                    <span className="text-[10px] text-white/30 mr-1">
-                      Competitors cited instead:
+            {visibleGaps.map(
+              (
+                gap: {
+                  type: string;
+                  description: string;
+                  query?: string;
+                  dominant_sources?: string[];
+                  action: string;
+                },
+                i: number
+              ) => (
+                <div key={i} className="px-4 sm:px-8 py-5">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-[9px] uppercase tracking-widest text-red-500/60 font-bold">
+                      {gap.type === 'entity_clarity'
+                        ? 'Entity Visibility'
+                        : gap.type === 'citation'
+                          ? 'Citation Gap'
+                          : gap.type === 'authority'
+                            ? 'Authority Gap'
+                            : gap.type === 'content'
+                              ? 'Content Gap'
+                              : gap.type.replace(/_/g, ' ')}
                     </span>
-                    {(gap.dominant_sources ?? []).slice(0, 3).map((src: string) => (
-                      <span
-                        key={src}
-                        className="px-2 py-0.5 rounded-full border border-red-500/20 bg-red-500/[0.04] text-[10px] text-red-300/60"
-                      >
-                        {src}
-                      </span>
-                    ))}
                   </div>
-                )}
-                <div className="flex items-start gap-2 rounded-lg border border-emerald-500/15 bg-emerald-950/15 px-3 py-2">
-                  <ArrowRight className="h-3.5 w-3.5 text-emerald-400/70 shrink-0 mt-px" />
-                  <p className="text-xs text-emerald-300/75 leading-relaxed">{gap.action}</p>
+                  {gap.query && (
+                    <p className="text-sm font-medium text-white/75 mb-2">
+                      &ldquo;{gap.query}&rdquo;
+                    </p>
+                  )}
+                  <p className="text-xs text-white/50 leading-relaxed mb-3">{gap.description}</p>
+                  {gap.dominant_sources && gap.dominant_sources.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mb-3">
+                      <span className="text-[10px] text-white/30 mr-1">
+                        Competitors cited instead:
+                      </span>
+                      {gap.dominant_sources.slice(0, 3).map((src) => (
+                        <span
+                          key={src}
+                          className="px-2 py-0.5 rounded-full border border-red-500/20 bg-red-500/[0.04] text-[10px] text-red-300/60"
+                        >
+                          {src}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex items-start gap-2 rounded-lg border border-emerald-500/15 bg-emerald-950/15 px-3 py-2">
+                    <ArrowRight className="h-3.5 w-3.5 text-emerald-400/70 shrink-0 mt-px" />
+                    <p className="text-xs text-emerald-300/75 leading-relaxed">{gap.action}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            )}
           </div>
           {(gaps?.length ?? 0) > 3 && (
             <button
@@ -783,10 +770,10 @@ function PhasedRoadmap({
   const [proofCopied, setProofCopied] = useState<string | null>(null);
 
   const phases = useMemo(() => {
-    const recs = (recommendations ?? []) as Recommendation[];
-    const high = recs.filter((r: Recommendation) => r.priority === 'high');
-    const medium = recs.filter((r: Recommendation) => r.priority === 'medium');
-    const low = recs.filter((r: Recommendation) => r.priority === 'low');
+    const recs = recommendations ?? [];
+    const high = recs.filter((r) => r.priority === 'high');
+    const medium = recs.filter((r) => r.priority === 'medium');
+    const low = recs.filter((r) => r.priority === 'low');
     const total = recs.length || 1;
     return [
       {
@@ -860,7 +847,7 @@ function PhasedRoadmap({
                 <span className="text-[10px] text-white/30">{phase.impactPct}% impact</span>
               </div>
               <div className="space-y-2">
-                {phase.items.map((rec: Recommendation, i: number) => {
+                {phase.items.map((rec, i) => {
                   const key = `${phase.color}-${i}`;
                   const open = expandedIdx.has(key);
                   return (
@@ -2155,9 +2142,9 @@ export default function ScanResultScreen({
                           Gap causes
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          {(result.citation_gap?.causes ?? [])
-                            .filter((c: any) => c.code !== 'insufficient_data')
-                            .map((cause: any) => (
+                          {result.citation_gap.causes
+                            .filter((c) => c.code !== 'insufficient_data')
+                            .map((cause) => (
                               <div
                                 key={cause.code}
                                 className="bg-white/[0.03] rounded-xl p-4 border border-white/[0.06]"
@@ -2212,7 +2199,7 @@ export default function ScanResultScreen({
                   initial="hidden"
                   animate="show"
                 >
-                  {(ahaTriggers ?? []).slice(0, ahaVisibleCount).map((card: any) => (
+                  {ahaTriggers.slice(0, ahaVisibleCount).map((card) => (
                     <motion.div
                       key={card.key}
                       variants={cardVariants}
@@ -2296,7 +2283,7 @@ export default function ScanResultScreen({
                       )}
                       {summaryFindings.length > 0 && (
                         <div className="space-y-3 pt-2">
-                          {(summaryFindings ?? []).map((f: any, i: number) => (
+                          {summaryFindings.map((f, i) => (
                             <div
                               key={i}
                               className="rounded-xl border border-white/8 bg-white/[0.02] p-4"
@@ -2329,7 +2316,7 @@ export default function ScanResultScreen({
                           {t('scanResults.keyTakeaways', 'Key takeaways')}
                         </p>
                         <ul className="space-y-2.5">
-                          {(result.key_takeaways ?? []).map((takeaway: string, i: number) => (
+                          {result.key_takeaways.map((takeaway, i) => (
                             <li
                               key={i}
                               className="flex items-start gap-2 text-sm text-white/70 leading-relaxed"
@@ -2358,7 +2345,7 @@ export default function ScanResultScreen({
                     badge={<ProvenanceBadge source="structural" />}
                   />
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    {(result.category_grades ?? []).map((g: any, i: number) => (
+                    {result.category_grades.map((g, i) => (
                       <div
                         key={i}
                         className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 flex items-start gap-3"
@@ -2609,7 +2596,7 @@ export default function ScanResultScreen({
                               {ac.rejected_query_count} excluded as too broad
                             </p>
                           )}
-                          {(ac.warnings ?? []).map((w: string, i: number) => (
+                          {ac.warnings.map((w, i) => (
                             <div key={i} className="flex items-start gap-1.5 mt-1.5">
                               <span className="text-amber-400 text-xs shrink-0">⚠</span>
                               <p className="text-[10px] text-white/40 leading-relaxed">{w}</p>
@@ -2737,7 +2724,7 @@ export default function ScanResultScreen({
                             {t('scanResults.gapsFoundTitle', 'What to fix')}
                           </p>
                           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                            {(deduped ?? []).map((gap: any, i: number) => (
+                            {deduped.map((gap, i) => (
                               <div
                                 key={i}
                                 className="rounded-2xl border border-red-500/15 bg-red-500/[0.03] p-4"
@@ -2756,7 +2743,7 @@ export default function ScanResultScreen({
                                     <span className="text-[10px] text-white/30 mr-1">
                                       Currently winning:
                                     </span>
-                                    {(gap.dominant_sources ?? []).map((src: string) => (
+                                    {gap.dominant_sources.map((src) => (
                                       <span
                                         key={src}
                                         className="px-2 py-0.5 rounded-full border border-white/10 bg-white/[0.04] text-[10px] text-white/55"

@@ -19,7 +19,8 @@ import {
   getWorkspaceOwnerTier,
 } from '../services/tenantService.js';
 import { getUserByEmail } from '../models/User.js';
-import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier } from '@aivis/shared-types';
+import { TIER_LIMITS, uiTierFromCanonical } from '@aivis/shared-types/server';
+import type { CanonicalTier } from '@aivis/shared-types';
 import { sendWorkspaceInviteEmail } from '../services/emailService.js';
 import { getPool } from '../services/postgresql.js';
 import { listWorkspaceActivity, logWorkspaceActivity } from '../services/workspaceActivityService.js';

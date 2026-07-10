@@ -127,3 +127,23 @@ export interface InvoiceEventPayload extends WebhookEventPayload {
 }
 
 export default {};
+
+// Runtime mapping of billing features to the minimum required plan.
+// These values are conservative defaults and can be adjusted in source.
+export const BILLING_FEATURE_REQUIRED_PLAN = {
+    fullEvidence: 'starter',
+    competitorTracking: 'starter',
+    citationTracking: 'signal',
+    history: 'starter',
+    alerts: 'starter',
+    fixVerification: 'alignment',
+    apiAccess: 'alignment',
+    whiteLabel: 'agency',
+    scheduledRescans: 'starter',
+    teamWorkspace: 'alignment',
+    tripleCheck: 'alignment',
+    autoFixPR: 'alignment',
+    continuousLedgerRepair: 'scorefix',
+    ledgerWatchMode: 'scorefix',
+    evidenceDeltaTracking: 'scorefix',
+} as const;

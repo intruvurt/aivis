@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { meetsMinimumTier, type CanonicalTier, type LegacyTier } from '@aivis/shared-types';
+import { meetsMinimumTier } from '@aivis/shared-types/server';
+import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 import {
   agentBlueprints,
   isAgentBlueprintKey,

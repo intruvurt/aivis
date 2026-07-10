@@ -52,7 +52,8 @@ import {
   broadcastAnalysisError,
 } from '../services/pipelineStatebroadcaster.js';
 import { runProductionHardChecks } from '../services/deterministicContractService.js';
-import { TIER_LIMITS, type CanonicalTier, type CompetitorDisplacementAnalysis } from '@aivis/shared-types';
+import { TIER_LIMITS } from '@aivis/shared-types/server';
+import type { CanonicalTier, CompetitorDisplacementAnalysis } from '@aivis/shared-types';
 import type { ScanEvent } from '@aivis/shared-types';
 import { emitScanTimelineEvent } from '../services/scanEventStream.js';
 import { runAnswerPresenceAnalysis } from '../services/answerPresenceService.js';

@@ -25,11 +25,11 @@
     "paths": {
       "@/*": ["src/*"],
 
-      // During local development prefer the authored declaration files in shared/types
-      "@aivis/shared-types": ["../shared/types/index.d.ts"],
-      "@aivis/shared-types/*": ["../shared/types/*.d.ts"],
-      "@shared/types": ["../shared/types/index.d.ts"],
-      "@shared/types/*": ["../shared/types/*.d.ts"],
+      // During local development prefer the client-safe types in shared/types/client
+      "@aivis/shared-types": ["../shared/types/client/index.ts"],
+      "@aivis/shared-types/*": ["../shared/types/client/*"],
+      "@shared/types": ["../shared/types/client/index.ts"],
+      "@shared/types/*": ["../shared/types/client/*"],
 
       // Add more later when needed (prefer dist/* .d.ts entries):
       "@aivis/billing": ["../shared/dist/types/types/plans.d.ts"],

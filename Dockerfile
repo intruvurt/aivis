@@ -53,9 +53,19 @@ ENV NODE_ENV=production
 ENV VITE_BUILD=true
 ENV NODE_OPTIONS=--max-old-space-size=4096
 
-RUN npm --prefix client run build \
-    && npm --prefix server run build:server \
-    && rm -f server/dist/server/src/routes/webhookStagingRoutes.js \
+RUN set -eux; \
+    # Ensure local built shared package is available to both client and server builds
+    mkdir -p /app/server/node_modules/@aivis /app/client/node_modules/@aivis; \
+    cp -R /app/shared/dist /app/server/node_modules/@aivis/shared-types/dist; \
+    cp /app/shared/package.json /app/server/node_modules/@aivis/shared-types/package.json || true; \
+    cp -R /app/shared/dist /app/client/node_modules/@aivis/shared-types/dist; \
+    cp /app/shared/package.json /app/client/node_modules/@aivis/shared-types/package.json || true; \
+    # Build client (vite) first to generate static assets, then build server
+    npm --prefix client run build; \
+    npm --prefix server run build:server; \
+    # Prune dev deps from server to keep runtime minimal
+    npm --prefix server prune --production || true; \
+    rm -f server/dist/server/src/routes/webhookStagingRoutes.js \
              server/dist/server/src/routes/webhookStagingRoutes.d.ts \
              server/dist/server/src/routes/webhookStagingRoutes.js.map
 

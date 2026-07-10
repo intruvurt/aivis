@@ -623,6 +623,35 @@ export const CANONICAL_BILLING_PLANS: Readonly<Record<CanonicalTier, BillingPlan
   scorefix: { id: 'scorefix', priceMonthly: null, priceYearly: null, priceOneTime: process.env.STRIPE_PRICE_SCOREFIX_ONETIME ?? null },
 };
 
+/* ========================= Billing surface compatibility aliases ========================= */
+/** Backwards-compatible alias for plan keys used across server code */
+export type PlanKey = CanonicalTier;
+export type BillingInterval = 'monthly' | 'yearly' | 'one_time';
+
+/** Known billing feature keys (maps to a minimum required `PlanKey`) */
+export type BillingFeatureKey =
+  | 'fullEvidence'
+  | 'competitorTracking'
+  | 'citationTracking'
+  | 'history'
+  | 'alerts'
+  | 'fixVerification'
+  | 'apiAccess'
+  | 'whiteLabel'
+  | 'scheduledRescans'
+  | 'teamWorkspace'
+  | 'tripleCheck'
+  | 'autoFixPR'
+  | 'continuousLedgerRepair'
+  | 'ledgerWatchMode'
+  | 'evidenceDeltaTracking';
+
+export type BillingFeatures = Readonly<Record<BillingFeatureKey, PlanKey>>;
+
+/** Declaration-only surface for the runtime mapping emitted by the shared runtime */
+export declare const BILLING_FEATURE_REQUIRED_PLAN: BillingFeatures;
+
+
 export function getPlanPriceId(tier: CanonicalTier, mode: 'monthly' | 'yearly' | 'one_time' | 'oneTime' = 'monthly'): string | null {
   const entry = CANONICAL_BILLING_PLANS[tier];
   if (!entry) return null;

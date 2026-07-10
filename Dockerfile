@@ -57,7 +57,7 @@ ENV NODE_OPTIONS=--max-old-space-size=4096
 
 RUN set -eux; \
     # Ensure local built shared package is available to both client and server builds
-    mkdir -p /app/server/node_modules/@aivis /app/client/node_modules/@aivis; \
+    mkdir -p /app/server/node_modules/@aivis/shared-types /app/client/node_modules/@aivis/shared-types; \
     cp -R /app/shared/dist /app/server/node_modules/@aivis/shared-types/dist; \
     cp /app/shared/package.json /app/server/node_modules/@aivis/shared-types/package.json || true; \
     cp -R /app/shared/dist /app/client/node_modules/@aivis/shared-types/dist; \

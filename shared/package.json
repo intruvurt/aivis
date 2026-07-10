@@ -20,5 +20,8 @@
   "types": "./dist/types/types/index.d.ts",
   "dependencies": {
     "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
   }
 }

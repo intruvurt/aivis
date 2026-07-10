@@ -13,6 +13,21 @@
         document.documentElement.classList.remove('dark');
       }
     </script>
+    <!-- Defensive stub: avoid multiple wallet-provider re-definition errors -->
+    <script>
+      try {
+        if (typeof window !== 'undefined' && typeof window.ethereum === 'undefined') {
+          Object.defineProperty(window, 'ethereum', {
+            value: null,
+            writable: true,
+            configurable: true,
+            enumerable: false,
+          });
+        }
+      } catch (e) {
+        // ignore defensive stub failures
+      }
+    </script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-6T8533QWCC"></script>
     <script>

@@ -1,4 +1,4 @@
-FROM node:22.23.0-bookworm-slim AS builder
+FROM node:22-bookworm-slim AS builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl \
@@ -12,6 +12,9 @@ COPY client/package*.json client/
 COPY tsconfig.base.json .
 COPY shared/package.json shared/
 COPY shared/src shared/src
+COPY shared/scripts shared/scripts
+COPY shared/tsconfig.json shared/tsconfig.json
+COPY shared/tsconfig.types.json shared/tsconfig.types.json
 COPY shared/types shared/types
 
 # Install dependencies (npm only)
@@ -23,6 +26,8 @@ RUN set -eux; \
     else \
         npm install; \
     fi; \
+    # Ensure TypeScript is available for emitting declaration files during build
+    npm install --no-save typescript@^5.9.3; \
     npm run build; \
     echo "=== Installing Server Dependencies ==="; \
     cd /app/server && \
@@ -65,7 +70,7 @@ RUN set -eux; \
              server/dist/server/src/routes/webhookStagingRoutes.js.map
 
 # ====================== Runtime ======================
-FROM node:22.23.0-bookworm-slim AS runtime
+FROM node:22-bookworm-slim AS runtime
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl \

@@ -575,8 +575,11 @@ function EvidenceCards({
                     </span>
                     <div className="flex items-center gap-1.5 justify-end">
                       <span className="text-[10px] text-emerald-400/70">
-                        rank #{ev.position ?? '—'} · {Math.round(ev.citation_strength * 100)}%
-                        signal
+                        rank #{ev.position ?? '—'} ·{' '}
+                        {ev.citation_strength != null
+                          ? `${Math.round(ev.citation_strength * 100)}%`
+                          : '—'}
+                        {' '}signal
                       </span>
                     </div>
                   </div>

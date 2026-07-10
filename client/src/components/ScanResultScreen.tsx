@@ -489,7 +489,12 @@ function EvidenceCards({
   const cited = ((evidence ?? []) as any[]).filter((e: any) => e.mentioned);
   const notCited = ((evidence ?? []) as any[]).filter((e: any) => !e.mentioned);
   const visibleCited = expandedCited ? cited : cited.slice(0, 3);
-  const visibleGaps = expandedGaps ? (gaps ?? []) : ((gaps ?? []) as any[]).slice(0, 3);
+  const visibleGapsArray = Array.isArray(gaps)
+    ? expandedGaps
+      ? (gaps as any[])
+      : (gaps as any[]).slice(0, 3)
+    : [];
+  const visibleGaps = visibleGapsArray;
   const hasLiveData = tierHasAccess(userTier, 'alignment');
 
   return (
@@ -588,8 +593,9 @@ function EvidenceCards({
           <div className="flex items-center justify-between px-4 sm:px-8 py-5 border-b border-red-500/10">
             <div className="flex items-center gap-3">
               <XCircle className="h-4 w-4 text-red-400" />
-                <h3 className="text-sm font-semibold text-white">
-                {(gaps as any[]).length} {platformBasis === 'measured' ? 'Citation' : 'Search Visibility'}{' '}
+              <h3 className="text-sm font-semibold text-white">
+                {(gaps as any[]).length}{' '}
+                {platformBasis === 'measured' ? 'Citation' : 'Search Visibility'}{' '}
                 {(gaps as any[]).length === 1 ? 'Gap' : 'Gaps'}
               </h3>
             </div>
@@ -598,67 +604,58 @@ function EvidenceCards({
             </span>
           </div>
           <div className="divide-y divide-red-500/8">
-            {visibleGaps.map(
-              (
-                gap: {
-                  type: string;
-                  description: string;
-                  query?: string;
-                  dominant_sources?: string[];
-                  action: string;
-                },
-                i: number
-              ) => (
-                <div key={i} className="px-4 sm:px-8 py-5">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-[9px] uppercase tracking-widest text-red-500/60 font-bold">
-                      {gap.type === 'entity_clarity'
-                        ? 'Entity Visibility'
-                        : gap.type === 'citation'
-                          ? 'Citation Gap'
-                          : gap.type === 'authority'
-                            ? 'Authority Gap'
-                            : gap.type === 'content'
-                              ? 'Content Gap'
-                              : gap.type.replace(/_/g, ' ')}
-                    </span>
-                  </div>
-                  {gap.query && (
-                    <p className="text-sm font-medium text-white/75 mb-2">
-                      &ldquo;{gap.query}&rdquo;
-                    </p>
-                  )}
-                  <p className="text-xs text-white/50 leading-relaxed mb-3">{gap.description}</p>
-                  {gap.dominant_sources && gap.dominant_sources.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mb-3">
-                      <span className="text-[10px] text-white/30 mr-1">
-                        Competitors cited instead:
-                      </span>
-                      {gap.dominant_sources.slice(0, 3).map((src: string) => (
-                        <span
-                          key={src}
-                          className="px-2 py-0.5 rounded-full border border-red-500/20 bg-red-500/[0.04] text-[10px] text-red-300/60"
-                        >
-                          {src}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  <div className="flex items-start gap-2 rounded-lg border border-emerald-500/15 bg-emerald-950/15 px-3 py-2">
-                    <ArrowRight className="h-3.5 w-3.5 text-emerald-400/70 shrink-0 mt-px" />
-                    <p className="text-xs text-emerald-300/75 leading-relaxed">{gap.action}</p>
-                  </div>
+            {visibleGapsArray.map((gap: any, i: number) => (
+              <div key={i} className="px-4 sm:px-8 py-5">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-[9px] uppercase tracking-widest text-red-500/60 font-bold">
+                    {gap.type === 'entity_clarity'
+                      ? 'Entity Visibility'
+                      : gap.type === 'citation'
+                        ? 'Citation Gap'
+                        : gap.type === 'authority'
+                          ? 'Authority Gap'
+                          : gap.type === 'content'
+                            ? 'Content Gap'
+                            : gap.type.replace(/_/g, ' ')}
+                  </span>
                 </div>
-              )
-            )}
+                {gap.query && (
+                  <p className="text-sm font-medium text-white/75 mb-2">
+                    &ldquo;{gap.query}&rdquo;
+                  </p>
+                )}
+                <p className="text-xs text-white/50 leading-relaxed mb-3">{gap.description}</p>
+                {gap.dominant_sources && gap.dominant_sources.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mb-3">
+                    <span className="text-[10px] text-white/30 mr-1">
+                      Competitors cited instead:
+                    </span>
+                    {gap.dominant_sources.slice(0, 3).map((src: string) => (
+                      <span
+                        key={src}
+                        className="px-2 py-0.5 rounded-full border border-red-500/20 bg-red-500/[0.04] text-[10px] text-red-300/60"
+                      >
+                        {src}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <div className="flex items-start gap-2 rounded-lg border border-emerald-500/15 bg-emerald-950/15 px-3 py-2">
+                  <ArrowRight className="h-3.5 w-3.5 text-emerald-400/70 shrink-0 mt-px" />
+                  <p className="text-xs text-emerald-300/75 leading-relaxed">{gap.action}</p>
+                </div>
+              </div>
+            ))}
           </div>
-          {(((gaps as any[])?.length) ?? 0) > 3 && (
+          {((gaps as any[])?.length ?? 0) > 3 && (
             <button
               type="button"
               onClick={() => setExpandedGaps((v) => !v)}
               className="w-full px-4 sm:px-8 py-3.5 border-t border-red-500/10 text-xs text-red-400/60 hover:text-red-300 transition-colors text-left"
             >
-              {expandedGaps ? 'Show less' : `Show ${(((gaps as any[])?.length ?? 0) - 3)} more gaps →`}
+              {expandedGaps
+                ? 'Show less'
+                : `Show ${((gaps as any[])?.length ?? 0) - 3} more gaps →`}
             </button>
           )}
 

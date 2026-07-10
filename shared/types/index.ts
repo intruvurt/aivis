@@ -37,7 +37,7 @@
  */
 
 /**
- * Canonical positioning constants for AIVIS.
+ * Canonical positioning constants for AiVIS Cite Ledger.
  * These are the source-of-truth strings used across marketing, API responses,
  * and system prompts. Do not duplicate or redefine elsewhere.
  */

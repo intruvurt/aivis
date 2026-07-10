@@ -231,6 +231,65 @@ export function getTierLimitsForUser(tier: CanonicalTier | LegacyTier): TierLimi
 
 export const getTierLimits = getTierLimitsForUser;
 
+/* ----------------- Pricing-derived client helpers ----------------- */
+export type TierBillingModel = 'free' | 'subscription' | 'one_time';
+
+export interface TierPricing {
+    monthlyUsd: number;
+    yearlyUsd: number;
+    oneTimeUsd: number;
+    billingModel: TierBillingModel;
+}
+
+export const CANONICAL_TIER_PRICING: Readonly<Record<UiTier, TierPricing>> = {
+    observer: { monthlyUsd: PRICING.observer.billing.monthly, yearlyUsd: PRICING.observer.billing.yearly, oneTimeUsd: 0, billingModel: 'free' },
+    starter: { monthlyUsd: PRICING.starter.billing.monthly, yearlyUsd: PRICING.starter.billing.yearly, oneTimeUsd: 0, billingModel: 'subscription' },
+    alignment: { monthlyUsd: PRICING.alignment.billing.monthly, yearlyUsd: PRICING.alignment.billing.yearly, oneTimeUsd: 0, billingModel: 'subscription' },
+    signal: { monthlyUsd: PRICING.signal.billing.monthly, yearlyUsd: PRICING.signal.billing.yearly, oneTimeUsd: 0, billingModel: 'subscription' },
+    agency: { monthlyUsd: PRICING.agency.billing.monthly, yearlyUsd: PRICING.agency.billing.yearly, oneTimeUsd: 0, billingModel: 'subscription' },
+    scorefix: { monthlyUsd: 0, yearlyUsd: 0, oneTimeUsd: PRICING.scorefix.billing.monthly, billingModel: 'one_time' },
+};
+
+/* ----------------- Tier display + positioning helpers (client-safe) ----------------- */
+const UI_DISPLAY_NAMES: Readonly<Record<UiTier, string>> = {
+    observer: 'Observer (Free)',
+    starter: 'Starter',
+    alignment: 'Alignment (Core)',
+    signal: 'Signal (Pro)',
+    agency: 'Agency (VaaS)',
+    scorefix: 'Score Fix',
+};
+
+const TIER_POSITIONING: Readonly<Record<CanonicalTier, string>> = {
+    observer: 'free citation probe , see whether AI systems can parse and cite your page; immutable ledger record included',
+    starter: 'full citation audit , complete evidence scan with prioritized fix actions tied to ledger gaps',
+    alignment: 'structured citation engineering , turn evidence failures into citation-ready pages with step-by-step ledger-backed fixes',
+    signal: 'triple-verified citation truth , triple-check consensus across 3 AI models with peer validation and score reconciliation',
+    agency: 'multi-client citation operations , bulk evidence scanning, org-level citation registries, white-label ledger reports',
+    scorefix: 'continuous citation repair , automated ledger monitoring, citation decay detection, and GitHub PR remediation tied to real evidence gaps',
+};
+
+const TIER_AUDIENCE: Readonly<Record<CanonicalTier, string>> = {
+    observer: 'curious builders • founders testing the mirror • free forever',
+    starter: 'solo founders • side-project owners • early-stage builders who need fixes not just scores',
+    alignment: 'solo builders • early founders • no-code creators • production ready audits',
+    signal: 'agencies • studios • internal teams • triple-verified citation truth',
+    agency: 'digital agencies • VaaS operators • consultancies managing multi-client AI visibility',
+    scorefix: 'teams that cannot afford citation decay • CI/CD integration • always-on ledger repair',
+};
+
+export function getTierDisplayName(tier: CanonicalTier | LegacyTier): string {
+    return UI_DISPLAY_NAMES[uiTierFromCanonical(tier as CanonicalTier | LegacyTier)] ?? UI_DISPLAY_NAMES.observer;
+}
+
+export function getTierPositioning(tier: CanonicalTier): string {
+    return TIER_POSITIONING[tier];
+}
+
+export function getTierAudience(tier: CanonicalTier): string {
+    return TIER_AUDIENCE[tier];
+}
+
 /* ----------------- Canonical scoring metadata (re-export safe file) ----------------- */
 export { CANONICAL_DIMENSIONS, CANONICAL_DIMENSION_META, CANONICAL_WEIGHTS } from '../scoring.js';
 

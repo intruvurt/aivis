@@ -7,8 +7,9 @@
  * - Checkout session helpers
  */
 
-import { PRICING, TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '@aivis/shared-types';
-import { CANONICAL_BILLING_PLANS, getPlanPriceId, findPlanByStripePriceId } from '@aivis/shared-types';
+import { PRICING, TIER_LIMITS, uiTierFromCanonical } from '@aivis/shared-types/server';
+import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
+import { CANONICAL_BILLING_PLANS, getPlanPriceId, findPlanByStripePriceId } from '@aivis/shared-types/server';
 
 // ============================================================================
 // STRIPE PRICE CONFIGURATION  (all amounts derived from PRICING contract)

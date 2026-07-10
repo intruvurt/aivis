@@ -14,7 +14,7 @@ import { isSERPAvailable, fetchSERPSignals } from '../serpService.js';
 import { searchKnowledgeGraph } from '../googleKnowledgeGraph.js';
 import { isGeekflareAvailable, fetchGeekflareEnrichment, type GeekflareEnrichment } from '../geekflareService.js';
 import { meetsMinimumTier } from '@aivis/shared-types';
-import type { CanonicalTier } from '../@aivis/shared-types.js';
+import type { CanonicalTier } from '@aivis/shared-types';
 import { getUserKgApiKey } from '../userKgKeyService.js';
 
 export interface RunAuditPipelineInput {

@@ -19,10 +19,13 @@
     "skipDefaultLibCheck": true,
     "typeRoots": ["src/types", "node_modules/@types"],
     "useUnknownInCatchVariables": false,
-    "downlevelIteration": true
+    "downlevelIteration": true,
 
-    // Only enable if you're doing ESM + .ts imports
-    // "rewriteRelativeImportExtensions": true
+    // Enable Node-style ESM import extension rewriting so emitted JS imports
+    // include ".js" file extensions. Also allow importing .ts extensions in
+    // source while we use rewrite to emit runtime .js specifiers.
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true
   },
   "include": [
     "src/**/*.ts",

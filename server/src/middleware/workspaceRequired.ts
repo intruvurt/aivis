@@ -1,7 +1,8 @@
 import type { Request, Response, NextFunction } from 'express';
 import { ensureDefaultWorkspaceForUser, resolveWorkspaceForUser, getWorkspaceOwnerTier } from '../services/tenantService.js';
 import { resetPool } from '../services/postgresql.js';
-import { meetsMinimumTier, type CanonicalTier } from '@aivis/shared-types';
+import { meetsMinimumTier } from '@aivis/shared-types/server';
+import type { CanonicalTier } from '@aivis/shared-types';
 
 function isTransientDbDisconnect(err: unknown): boolean {
   const message = err instanceof Error ? err.message : String(err || '');

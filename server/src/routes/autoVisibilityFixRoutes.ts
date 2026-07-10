@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
 import { buildFixPlan, verifyFixLoop } from '../services/autoVisibilityFixEngine.js';
-import { meetsMinimumTier } from '@aivis/shared-types';
+import { meetsMinimumTier } from '@aivis/shared-types/server';
 
 const router = Router();
 router.use(authRequired);

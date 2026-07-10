@@ -12,7 +12,7 @@ import {
   mapSubscriptionStatus,
   WEBHOOK_EVENTS,
 } from '../config/stripeConfig.js';
-import { CANONICAL_TIER_PRICING, TIER_LIMITS, meetsMinimumTier } from '@aivis/shared-types';
+import { CANONICAL_TIER_PRICING, TIER_LIMITS, meetsMinimumTier } from '@aivis/shared-types/server';
 import type { CanonicalTier, LegacyTier, TierBillingModel } from '@aivis/shared-types';
 import {
   SCAN_PACKS,
@@ -46,7 +46,8 @@ import {
   type StripeWebhookLedgerClient,
 } from '../services/stripeWebhookLedger.js';
 import { trackEvent } from '../lib/analytics.js';
-import { CANONICAL_BILLING_PLANS, findPlanByStripePriceId, getPlan, getPlanPriceId, type BillingInterval } from '@aivis/shared-types';
+import { CANONICAL_BILLING_PLANS, findPlanByStripePriceId, getPlan, getPlanPriceId } from '@aivis/shared-types/server';
+import type { BillingInterval } from '@aivis/shared-types';
 import { ensureDefaultWorkspaceForUser } from '../services/tenantService.js';
 import { getWorkspaceEntitlements } from '../services/entitlements.js';
 

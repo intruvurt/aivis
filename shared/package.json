@@ -8,6 +8,7 @@
   },
   "exports": {
     ".": {
+      "node": "./dist/server-index.js",
       "import": "./dist/index.js",
       "types": "./dist/types/types/index.d.ts"
     },

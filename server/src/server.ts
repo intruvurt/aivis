@@ -16714,7 +16714,7 @@ app.post(
 
       // ── Pipeline state tracker ──
       // Tracks each sequential stage for transparency and failure visibility.
-      const pipelineStages: import("../../shared/types.js").PipelineStageRecord[] = [
+      const pipelineStages: import("@aivis/shared-types").PipelineStageRecord[] = [
         {
           stage: 'scrape',
           status: 'completed',
@@ -19167,7 +19167,7 @@ For each recommendation:
       // to the user. Score is derived purely from validated findings:
       //   0 BRAG findings → score 100 (nothing is wrong)
       //   N findings → score = max(0, 100 − Σ severity_weights)
-      let bragValidation: import("../../shared/types.js").BragValidationResult | null = null;
+      let bragValidation: import("@aivis/shared-types").BragValidationResult | null = null;
       try {
         bragValidation = await runBragValidationGate({
           auditId: requestId,

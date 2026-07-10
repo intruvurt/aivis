@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
-import { TIER_LIMITS, uiTierFromCanonical, type CanonicalTier, type LegacyTier } from '@aivis/shared-types';
+import { TIER_LIMITS, uiTierFromCanonical } from '@aivis/shared-types/server';
+import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 
 type FeatureName = 'export' | 'share' | 'competitor' | 'api' | 'webhook' | 'whiteLabel' | 'bulk' | 'rescan' | 'nicheDiscovery';
 

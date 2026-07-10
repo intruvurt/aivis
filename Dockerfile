@@ -32,8 +32,14 @@ RUN set -eux; \
         CYPRESS_INSTALL_BINARY=0 npm install; \
     fi
 
-# Copy source
-COPY . .
+# Copy only the source directories required for the build.
+# This prevents accidentally including server-only source (e.g. shared/src)
+# which can cause Vite to bundle runtime server modules (imports like `zod`).
+# We already copied package.json files above for dependency caching.
+COPY client/ client/
+COPY server/ server/
+COPY shared/types shared/types
+COPY tools/ tools/
 
 ENV NODE_ENV=production
 ENV VITE_BUILD=true

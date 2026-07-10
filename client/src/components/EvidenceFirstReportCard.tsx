@@ -180,14 +180,14 @@ function getSchemaCompliance(result: AnalysisResponse | AuditResult): SchemaComp
 
 function scoreColor(s: number): string {
   if (s >= 80) return 'text-emerald-300';
-  if (s >= 65) return 'text-cyan-300';
+  if (s >= 65) return 'text-cyan-400';
   if (s >= 45) return 'text-amber-300';
   return 'text-rose-400';
 }
 
 function scoreBg(s: number): string {
   if (s >= 80) return 'from-emerald-500 to-cyan-400';
-  if (s >= 65) return 'from-cyan-500 to-blue-400';
+  if (s >= 65) return 'from-cyan-500 to-cyan-400';
   if (s >= 45) return 'from-amber-500 to-orange-400';
   return 'from-rose-500 to-orange-400';
 }
@@ -195,7 +195,7 @@ function scoreBg(s: number): string {
 function scoreLabel(s: number): string {
   if (s >= 80) return 'High AI citation probability';
   if (s >= 65) return 'Moderate citation likelihood';
-  if (s >= 45) return 'Limited AI visibility';
+  if (s >= 45) return 'Limited AI visibility detected';
   return 'Minimal AI presence detected';
 }
 
@@ -240,7 +240,7 @@ function DomainHero({ result }: { result: AnalysisResponse | AuditResult }) {
       <div
         className="absolute inset-0 opacity-20"
         style={{
-          background: `radial-gradient(ellipse 80% 60% at 50% -10%, ${score >= 80 ? '#10b981' : score >= 65 ? '#06b6d4' : score >= 45 ? '#f59e0b' : '#ef4444'} 0%, transparent 70%)`,
+          background: `radial-gradient(ellipse 80% 60% at 50% -10%, ${score >= 80 ? '#10b981' : score >= 65 ? 'var(--signal)' : score >= 45 ? '#f59e0b' : '#ef4444'} 0%, transparent 70%)`,
         }}
       />
 
@@ -274,7 +274,7 @@ function DomainHero({ result }: { result: AnalysisResponse | AuditResult }) {
                     score >= 80
                       ? '#10b981'
                       : score >= 65
-                        ? '#06b6d4'
+                        ? '#00e6b8'
                         : score >= 45
                           ? '#f59e0b'
                           : '#ef4444'
@@ -284,7 +284,7 @@ function DomainHero({ result }: { result: AnalysisResponse | AuditResult }) {
                   offset="100%"
                   stopColor={
                     score >= 80
-                      ? '#06b6d4'
+                      ? '#00e6b8'
                       : score >= 65
                         ? '#3b82f6'
                         : score >= 45

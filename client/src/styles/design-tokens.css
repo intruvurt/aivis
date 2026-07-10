@@ -57,21 +57,21 @@
 
 /* ── Light mode (default) ─────────────────────────────────────────────────── */
 :root {
-  --bg-base: #fafaf8;
+  --bg-base: #f8f6f2;
   --bg-surface: #ffffff;
   --bg-subtle: #f3f2ed;
   --bg-input: #ffffff;
 
-  --border-default: rgba(0, 0, 0, 0.1);
-  --border-strong: rgba(0, 0, 0, 0.2);
+  --border-default: rgba(0, 0, 0, 0.12);
+  --border-strong: rgba(0, 0, 0, 0.22);
 
-  --text-primary: #1a1a18;
-  --text-secondary: #5a5a56;
-  --text-tertiary: #9a9a94;
-  --text-link: #185fa5;
+  --text-primary: #111827; /* deeper, crisper text */
+  --text-secondary: #374151;
+  --text-tertiary: #6b7280;
+  --text-link: #0b5bb1;
 
-  --accent-primary: #00d4b4;
-  --accent-primary-hover: #00b09a;
+  --accent-primary: #00e6b8; /* brighter, slightly more saturated */
+  --accent-primary-hover: #00c9a7;
 
   /* Score tier text colors for light surfaces */
   --score-a-text: #085041;
@@ -84,21 +84,21 @@
 /* ── Dark mode overrides ──────────────────────────────────────────────────── */
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg-base: #141412;
-    --bg-surface: #1e1e1b;
-    --bg-subtle: #252522;
-    --bg-input: #252522;
+    --bg-base: #07080a; /* darker canvas for high-contrast */
+    --bg-surface: #14161a;
+    --bg-subtle: #1b1d20;
+    --bg-input: #1b1d20;
 
-    --border-default: rgba(255, 255, 255, 0.1);
-    --border-strong: rgba(255, 255, 255, 0.2);
+    --border-default: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.18);
 
-    --text-primary: #edece8;
-    --text-secondary: #a8a8a2;
-    --text-tertiary: #6a6a64;
-    --text-link: #85b7eb;
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-tertiary: #94a3b8;
+    --text-link: #7ad1ff;
 
-    --accent-primary: #00d4b4;
-    --accent-primary-hover: #33dcc0;
+    --accent-primary: #00e6b8;
+    --accent-primary-hover: #33e6c8;
 
     /* Score tier text colors for dark surfaces */
     --score-a-text: #9fe1cb;
@@ -303,7 +303,10 @@
   white-space: nowrap;
   position: relative;
   isolation: isolate;
-  transition: background 150ms ease, box-shadow 220ms ease, border-color 220ms ease;
+  transition:
+    background 150ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
   animation: ctaBorderPulse 2.8s ease-in-out infinite;
 }
 
@@ -803,4 +806,3 @@
     opacity: 0;
   }
 }
-

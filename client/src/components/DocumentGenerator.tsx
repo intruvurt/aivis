@@ -259,7 +259,7 @@ function generateHTMLReport(
   const executionClass = getAnalysisExecutionClass(result);
   const executionClassLabel = getExecutionClassLabel(executionClass);
   const scoreColor =
-    score >= 80 ? '#10b981' : score >= 60 ? '#06b6d4' : score >= 40 ? '#f59e0b' : '#ef4444';
+    score >= 80 ? '#10b981' : score >= 60 ? '#00e6b8' : score >= 40 ? '#f59e0b' : '#ef4444';
   const scoreLabel =
     score >= 80
       ? 'Excellent'
@@ -289,18 +289,18 @@ function generateHTMLReport(
 
   return `
 <!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <title>AI Visibility Analysis Report - ${result.url}</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      line-height: 1.6;
-      color: #1f2937;
-      padding: 40px;
-      background: #ffffff;
+                <stop
+                  offset="0%"
+                  stopColor={
+                    score >= 80
+                      ? '#10b981'
+                      : score >= 65
+                        ? '#00e6b8'
+                        : score >= 45
+                          ? '#f59e0b'
+                          : '#ef4444'
+                  }
+                />
     }
     .header {
       border-bottom: 3px solid ${brandPrimary};
@@ -514,18 +514,18 @@ function generateHTMLReport(
       <div style="font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Recommended Fix Order</div>
       <ol style="padding-left: 20px; color: #4b5563; font-size: 14px; line-height: 1.8;">
         ${result.text_summary.priority_order.map((item) => `<li>${item}</li>`).join('')}
-      </ol>
-    </div>
-    `
-        : ''
-    }
-
-    <p style="color: #6b7280; line-height: 1.7; margin-top: 20px; font-style: italic;">${result.text_summary.closing}</p>
-  </div>
-  `
-      : ''
-  }
-
+                <stop
+                  offset="100%"
+                  stopColor={
+                    score >= 80
+                      ? '#00e6b8'
+                      : score >= 65
+                        ? '#3b82f6'
+                        : score >= 45
+                          ? '#f97316'
+                          : '#f97316'
+                  }
+                />
   ${
     result.geo_signal_profile || result.contradiction_report
       ? `

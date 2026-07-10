@@ -14,8 +14,8 @@ const DIM_DATA = [
     name: 'Retrieval Authority',
     score: 'B',
     pct: 68,
-    color: '#06b6d4',
-    bg: 'rgba(6,182,212,0.14)',
+    color: 'var(--signal)',
+    bg: 'rgba(0,230,184,0.14)',
   },
   {
     name: 'Semantic Compression',
@@ -46,7 +46,13 @@ const DIM_DATA = [
     color: '#ef4444',
     bg: 'rgba(239,68,68,0.14)',
   },
-  { name: 'Substitution Risk', score: 'B', pct: 72, color: '#06b6d4', bg: 'rgba(6,182,212,0.14)' },
+  {
+    name: 'Substitution Risk',
+    score: 'B',
+    pct: 72,
+    color: 'var(--signal)',
+    bg: 'rgba(0,230,184,0.14)',
+  },
 ];
 
 const CIRC = 2 * Math.PI * 33; // ≈207
@@ -71,7 +77,7 @@ function scoreReadiness(n: number): {
 type DimGrade = 'A' | 'B' | 'C' | 'D';
 const gradeColor: Record<DimGrade, string> = {
   A: '#10b981',
-  B: '#06b6d4',
+  B: 'var(--signal)',
   C: '#f59e0b',
   D: '#ef4444',
 };
@@ -86,7 +92,7 @@ const DIMS: Array<{
   beta?: boolean;
 }> = [
   {
-    color: '#06b6d4',
+    color: 'var(--signal)',
     icon: '📡',
     wt: 'Critical diagnostic',
     name: 'Retrieval Authority',
@@ -491,14 +497,14 @@ export default function Landing() {
   /* ───── CSS ───── */
   const css = `
     :root{
-      --bg:#05070f;--surface:#0d1321;--surface-2:#141c2e;--surface-3:#1c2640;
-      --border:rgba(255,255,255,0.07);--border-cyan:rgba(6,182,212,0.28);
-      --cyan:#06b6d4;--cyan-light:#22d3ee;--cyan-dim:rgba(6,182,212,0.12);
-      --amber:#f59e0b;--amber-dim:rgba(245,158,11,0.1);
-      --emerald:#10b981;--emerald-dim:rgba(16,185,129,0.1);
-      --red:#ef4444;--red-dim:rgba(239,68,68,0.1);
+      --bg:#07080a;--surface:#14161a;--surface-2:#1a1d22;--surface-3:#1f262d;
+      --border:rgba(255,255,255,0.12);--border-cyan:rgba(0,230,184,0.28);
+      --cyan:#00e6b8;--cyan-light:#22d3ee;--cyan-dim:rgba(0,230,184,0.12);
+      --amber:#f59e0b;--amber-dim:rgba(245,158,11,0.12);
+      --emerald:#10b981;--emerald-dim:rgba(16,185,129,0.12);
+      --red:#ef4444;--red-dim:rgba(239,68,68,0.12);
       --violet:#8b5cf6;--rose:#f43f5e;--blue:#3b82f6;--teal:#14b8a6;
-      --text:#e2e8f0;--text-muted:#94a3b8;--text-dim:#64748b;
+      --text:#ffffff;--text-muted:#d0d0d0;--text-dim:#9e9e9e;
       --fd:'Syne Variable',sans-serif;--fm:'JetBrains Mono',monospace;--fb:'DM Sans',sans-serif;
       --r:12px;--r-sm:8px;--r-lg:16px;--r-xl:24px;--nav-h:64px;
     }
@@ -518,7 +524,7 @@ export default function Landing() {
     .pg-nav-link{font-size:13px;font-weight:500;color:var(--text-muted);transition:color .2s}
     .pg-nav-link:hover{color:var(--text)}
     .pg-nav-cta{display:inline-flex;align-items:center;gap:6px;padding:8px 17px;border-radius:var(--r-sm);background:var(--cyan);color:#05070f;font-family:var(--fd);font-size:12.5px;font-weight:700;transition:background .2s,transform .15s,box-shadow .2s}
-    .pg-nav-cta:hover{background:var(--cyan-light);transform:translateY(-1px);box-shadow:0 0 20px rgba(6,182,212,.4)}
+    .pg-nav-cta:hover{background:var(--cyan-light);transform:translateY(-1px);box-shadow:0 0 20px rgba(0,230,184,.4)}
     .pg-menu-btn{display:none;background:none;border:1px solid var(--border);border-radius:6px;padding:6px 8px;color:var(--text-muted);cursor:pointer;margin-left:auto}
     @media(max-width:768px){
       .pg-nav-links{display:none}
@@ -531,7 +537,7 @@ export default function Landing() {
     .pg-con{max-width:1200px;margin:0 auto}
 
     /* COMMON */
-    .pg-tag{display:inline-flex;align-items:center;gap:7px;font-family:var(--fm);font-size:10.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);padding:4px 11px;border:1px solid rgba(6,182,212,.22);border-radius:100px;background:var(--cyan-dim);margin-bottom:18px}
+    .pg-tag{display:inline-flex;align-items:center;gap:7px;font-family:var(--fm);font-size:10.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);padding:4px 11px;border:1px solid rgba(0,230,184,.22);border-radius:100px;background:var(--cyan-dim);margin-bottom:18px}
     .pg-tag::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--cyan);flex-shrink:0}
     .pg-h2{font-family:var(--fd);font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.08;letter-spacing:-.028em;margin-bottom:14px}
     .pg-h2 .ac{color:var(--cyan)}
@@ -542,7 +548,7 @@ export default function Landing() {
     /* BUTTONS */
     .btn-p{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;background:var(--cyan);color:#05070f;font-family:var(--fd);font-size:14.5px;font-weight:700;border-radius:var(--r);border:none;cursor:pointer;transition:background .2s,transform .15s,box-shadow .2s;text-decoration:none;position:relative;overflow:hidden}
     .btn-p::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.12),transparent);pointer-events:none}
-    .btn-p:hover{background:var(--cyan-light);transform:translateY(-2px);box-shadow:0 8px 28px rgba(6,182,212,.4)}
+    .btn-p:hover{background:var(--cyan-light);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,230,184,.4)}
     .btn-g{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;background:transparent;color:var(--text-muted);font-family:var(--fd);font-size:14.5px;font-weight:600;border-radius:var(--r);border:1px solid var(--border);cursor:pointer;transition:color .2s,border-color .2s,background .2s;text-decoration:none}
     .btn-g:hover{color:var(--text);border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.04)}
 
@@ -553,8 +559,8 @@ export default function Landing() {
     /* HERO */
     .pg-hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:calc(var(--nav-h) + 56px) clamp(16px,4vw,48px) clamp(56px,8vw,96px);overflow:hidden}
     .hero-bg{position:absolute;inset:0;pointer-events:none}
-    .hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(6,182,212,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(6,182,212,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0%,black 25%,transparent 78%);-webkit-mask-image:radial-gradient(ellipse at 50% 0%,black 25%,transparent 78%)}
-    .hero-glow-t{position:absolute;top:-220px;left:50%;transform:translateX(-50%);width:900px;height:700px;background:radial-gradient(ellipse at center,rgba(6,182,212,.1) 0%,transparent 68%);filter:blur(50px)}
+    .hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,230,184,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,230,184,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0%,black 25%,transparent 78%);-webkit-mask-image:radial-gradient(ellipse at 50% 0%,black 25%,transparent 78%)}
+    .hero-glow-t{position:absolute;top:-220px;left:50%;transform:translateX(-50%);width:900px;height:700px;background:radial-gradient(ellipse at center,rgba(0,230,184,.1) 0%,transparent 68%);filter:blur(50px)}
     .hero-glow-br{position:absolute;bottom:-80px;right:-150px;width:600px;height:500px;background:radial-gradient(ellipse at center,rgba(245,158,11,.055) 0%,transparent 70%);filter:blur(60px)}
     .hero-inner{position:relative;z-index:2;max-width:1200px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,80px);align-items:center}
     @media(max-width:900px){.hero-inner{grid-template-columns:1fr}.hero-visual{display:none!important}}
@@ -567,9 +573,9 @@ export default function Landing() {
     .hero-sub{font-size:clamp(15px,1.8vw,18px);line-height:1.68;color:var(--text-muted);max-width:500px;margin-bottom:34px;animation:slideUp .6s .16s ease both}
     .hero-sub strong{color:var(--text);font-weight:600}
     .hero-actions{display:flex;flex-wrap:wrap;gap:11px;margin-bottom:44px;animation:slideUp .6s .24s ease both}
-    .hero-url-input{flex:1 1 220px;min-width:0;padding:12px 16px;background:rgba(255,255,255,0.055);border:1px solid rgba(6,182,212,0.28);border-radius:var(--r);color:var(--text);font-size:14px;font-family:var(--fm);outline:none;transition:border-color .2s,background .2s}
+    .hero-url-input{flex:1 1 220px;min-width:0;padding:12px 16px;background:rgba(255,255,255,0.055);border:1px solid rgba(0,230,184,0.28);border-radius:var(--r);color:var(--text);font-size:14px;font-family:var(--fm);outline:none;transition:border-color .2s,background .2s}
     .hero-url-input::placeholder{color:var(--text-dim)}
-    .hero-url-input:focus{border-color:rgba(6,182,212,.6);background:rgba(255,255,255,0.08)}
+    .hero-url-input:focus{border-color:rgba(0,230,184,.6);background:rgba(255,255,255,0.08)}
     @media(max-width:540px){
       .hero-actions{flex-direction:column;gap:10px}
       .hero-url-input{flex:none;width:100%;font-size:16px;padding:14px 16px}
@@ -582,7 +588,7 @@ export default function Landing() {
 
     /* AUDIT CARD */
     .hero-visual{animation:slideUp .8s .3s ease both}
-    .ac{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.45),0 0 0 1px rgba(6,182,212,.07)}
+    .ac{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.45),0 0 0 1px rgba(0,230,184,.07)}
     .ac-hd{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:11px}
     .ac-dots{display:flex;gap:5px}
     .ac-dot{width:10px;height:10px;border-radius:50%}
@@ -612,16 +618,16 @@ export default function Landing() {
     .prob-p strong{color:var(--text)}
     .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
     .stat-card{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);padding:18px;transition:border-color .2s,transform .2s}
-    .stat-card:hover{border-color:rgba(6,182,212,.2);transform:translateY(-1px)}
+    .stat-card:hover{border-color:rgba(0,230,184,.2);transform:translateY(-1px)}
     .stat-num{font-family:var(--fm);font-size:30px;font-weight:600;margin-bottom:5px;line-height:1}
     .stat-lbl{font-size:12px;color:var(--text-muted);line-height:1.55}
     .cs{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);padding:14px 18px;margin-top:24px}
     .cs-lbl{font-family:var(--fm);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);flex-shrink:0}
     .cs-tags{display:flex;flex-wrap:wrap;gap:6px;flex:1}
     .cs-t{font-family:var(--fm);font-size:10.5px;padding:3px 9px;border-radius:100px;border:1px solid}
-    .cs-on{border-color:rgba(6,182,212,.3);color:var(--cyan);background:var(--cyan-dim)}
+    .cs-on{border-color:rgba(0,230,184,.3);color:var(--cyan);background:var(--cyan-dim)}
     .cs-off{border-color:var(--border);color:var(--text-dim);text-decoration:none;cursor:pointer}
-    .cs-off:hover{border-color:rgba(6,182,212,.3);color:var(--cyan)}
+    .cs-off:hover{border-color:rgba(0,230,184,.3);color:var(--cyan)}
     .cs-cta{font-family:var(--fd);font-size:12px;font-weight:700;color:var(--cyan);white-space:nowrap;flex-shrink:0;text-decoration:none}
     .cs-cta:hover{text-decoration:underline}
 
@@ -666,7 +672,7 @@ export default function Landing() {
     .ev-id{font-family:var(--fm);font-size:9px;font-weight:600;color:var(--cyan);background:var(--cyan-dim);padding:2px 6px;border-radius:3px;white-space:nowrap;letter-spacing:.05em}
     .ev-finding{font-size:11px;color:var(--text-muted);line-height:1.5}
     .ev-grade{font-family:var(--fm);font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:3px}
-    .gA{background:rgba(16,185,129,.14);color:#10b981}.gB{background:rgba(6,182,212,.14);color:#06b6d4}.gC{background:rgba(245,158,11,.14);color:#f59e0b}.gD{background:rgba(239,68,68,.14);color:#ef4444}
+    .gA{background:rgba(16,185,129,.14);color:#10b981}.gB{background:rgba(0,230,184,.14);color:var(--signal)}.gC{background:rgba(245,158,11,.14);color:#f59e0b}.gD{background:rgba(239,68,68,.14);color:#ef4444}
 
     /* TRIPLE CHECK */
     .triple-sec{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
@@ -678,7 +684,7 @@ export default function Landing() {
     .triple-stage{font-family:var(--fm);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:11px}
     .triple-title{font-family:var(--fd);font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:9px}
     .triple-desc{font-size:12.5px;line-height:1.65;color:var(--text-muted)}
-    .triple-note{margin-top:28px;padding:14px 18px;background:rgba(6,182,212,.05);border:1px solid rgba(6,182,212,.13);border-radius:var(--r);font-size:13px;color:var(--text-muted);text-align:center}
+    .triple-note{margin-top:28px;padding:14px 18px;background:rgba(0,230,184,.05);border:1px solid rgba(0,230,184,.13);border-radius:var(--r);font-size:13px;color:var(--text-muted);text-align:center}
     .triple-note a{color:var(--cyan);font-weight:600}
     .triple-note a:hover{text-decoration:underline}
 
@@ -686,8 +692,8 @@ export default function Landing() {
     .pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px;margin-top:44px}
     @media(max-width:640px){.pricing-grid{grid-template-columns:1fr;max-width:380px;margin-left:auto;margin-right:auto}}
     .pc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:26px 20px;display:flex;flex-direction:column;position:relative;transition:border-color .2s,transform .2s,box-shadow .2s}
-    .pc:hover{border-color:rgba(6,182,212,.2);transform:translateY(-3px);box-shadow:0 20px 48px rgba(0,0,0,.25)}
-    .pc-feat{background:linear-gradient(180deg,rgba(6,182,212,.055) 0%,var(--surface) 55%);border-color:rgba(6,182,212,.38);box-shadow:0 0 0 1px rgba(6,182,212,.14),0 20px 48px rgba(0,0,0,.2)}
+    .pc:hover{border-color:rgba(0,230,184,.2);transform:translateY(-3px);box-shadow:0 20px 48px rgba(0,0,0,.25)}
+    .pc-feat{background:linear-gradient(180deg,rgba(0,230,184,.055) 0%,var(--surface) 55%);border-color:rgba(0,230,184,.38);box-shadow:0 0 0 1px rgba(0,230,184,.14),0 20px 48px rgba(0,0,0,.2)}
     .p-badge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--cyan);color:#05070f;font-family:var(--fm);font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 11px;border-radius:100px;white-space:nowrap}
     .p-name{font-family:var(--fm);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px}
     .p-price{display:flex;align-items:baseline;gap:2px;margin-bottom:3px}
@@ -700,7 +706,7 @@ export default function Landing() {
     .p-feat::before{content:'✓';color:var(--emerald);font-weight:700;font-size:10px;flex-shrink:0;margin-top:1px}
     .p-miss::before{content:',';color:var(--text-dim)}
     .p-cta{display:block;width:100%;padding:10px 14px;border-radius:var(--r-sm);font-family:var(--fd);font-size:12.5px;font-weight:700;text-align:center;cursor:pointer;border:none;text-decoration:none;transition:all .2s}
-    .p-cta-p{background:var(--cyan);color:#05070f}.p-cta-p:hover{background:var(--cyan-light);box-shadow:0 4px 18px rgba(6,182,212,.3)}
+    .p-cta-p{background:var(--cyan);color:#05070f}.p-cta-p:hover{background:var(--cyan-light);box-shadow:0 4px 18px rgba(0,230,184,.3)}
     .p-cta-g{background:transparent;border:1px solid var(--border);color:var(--text-muted)}.p-cta-g:hover{color:var(--text);border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.04)}
     .p-trial-note{margin-top:8px;text-align:center;font-family:var(--fm);font-size:10px;color:var(--text-dim);letter-spacing:.01em}
     /* WHO IT'S FOR, big, obvious audience typography */
@@ -716,7 +722,7 @@ export default function Landing() {
     /* FAQ */
     .faq-list{max-width:740px;margin:44px auto 0;display:grid;gap:7px}
     .faq-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;transition:border-color .2s}
-    .faq-item.open{border-color:rgba(6,182,212,.18)}
+    .faq-item.open{border-color:rgba(0,230,184,.18)}
     .faq-q{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;background:none;border:none;cursor:pointer;text-align:left;color:var(--text);font-family:var(--fd);font-size:14.5px;font-weight:600;transition:color .2s}
     .faq-q:hover{color:var(--cyan)}
     .faq-ico{width:18px;height:18px;flex-shrink:0;color:var(--text-dim);transition:transform .3s,color .2s}
@@ -734,11 +740,11 @@ export default function Landing() {
     .cta-h2{font-family:var(--fd);font-size:clamp(30px,5vw,52px);font-weight:800;letter-spacing:-.028em;line-height:1.08;margin-bottom:18px}
     .cta-h2 .ac{color:var(--cyan)}
     .cta-sub{font-size:15.5px;color:var(--text-muted);line-height:1.68;margin-bottom:32px}
-    .cta-form{display:flex;gap:0;border:1px solid var(--border-cyan);border-radius:var(--r);overflow:hidden;max-width:500px;margin:0 auto 11px;background:var(--surface-2);box-shadow:0 0 0 4px rgba(6,182,212,.07)}
+    .cta-form{display:flex;gap:0;border:1px solid var(--border-cyan);border-radius:var(--r);overflow:hidden;max-width:500px;margin:0 auto 11px;background:var(--surface-2);box-shadow:0 0 0 4px rgba(0,230,184,.07)}
     .cta-input{flex:1;min-width:0;background:transparent;border:none;outline:none;padding:13px 15px;font-family:var(--fm);font-size:12.5px;color:var(--text)}
     .cta-input::placeholder{color:var(--text-dim)}
     .cta-submit{padding:13px 20px;background:var(--cyan);color:#05070f;font-family:var(--fd);font-size:12.5px;font-weight:700;border:none;cursor:pointer;transition:background .2s,transform .15s,box-shadow .2s;white-space:nowrap;flex-shrink:0}
-    .cta-submit:hover{background:var(--cyan-light);transform:translateY(-1px);box-shadow:0 0 20px rgba(6,182,212,.4)}
+    .cta-submit:hover{background:var(--cyan-light);transform:translateY(-1px);box-shadow:0 0 20px rgba(0,230,184,.4)}
     .cta-submit:active{transform:translateY(0)}
     @media(max-width:540px){
       .cta-form{flex-direction:column;border-radius:var(--r);overflow:visible;background:transparent;border:none;box-shadow:none;gap:10px}
@@ -749,8 +755,8 @@ export default function Landing() {
 
     /* Subtle, themed tooltip, fade + rise on hover/focus. Applied via [data-tip]. */
     [data-tip]{position:relative}
-    [data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%) translateY(4px);background:#0b1220;color:#e6f6ff;border:1px solid rgba(6,182,212,.35);padding:5px 9px;border-radius:7px;font-family:var(--fm);font-size:10.5px;font-weight:600;white-space:nowrap;letter-spacing:.02em;opacity:0;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .18s ease,transform .18s ease;z-index:60}
-    [data-tip]::before{content:'';position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%) translateY(4px);border:5px solid transparent;border-top-color:rgba(6,182,212,.45);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:60}
+    [data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%) translateY(4px);background:#0b1220;color:#e6f6ff;border:1px solid rgba(0,230,184,.35);padding:5px 9px;border-radius:7px;font-family:var(--fm);font-size:10.5px;font-weight:600;white-space:nowrap;letter-spacing:.02em;opacity:0;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .18s ease,transform .18s ease;z-index:60}
+    [data-tip]::before{content:'';position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%) translateY(4px);border:5px solid transparent;border-top-color:rgba(0,230,184,.45);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:60}
     [data-tip]:hover::after,[data-tip]:focus-visible::after,[data-tip]:hover::before,[data-tip]:focus-visible::before{opacity:1;transform:translateX(-50%) translateY(0)}
     @media(prefers-reduced-motion:reduce){[data-tip]::after,[data-tip]::before,.cta-submit{transition:opacity .12s ease}}
 
@@ -1197,19 +1203,19 @@ export default function Landing() {
                   width="52"
                   height="52"
                   rx="14"
-                  fill="rgba(6,182,212,0.08)"
-                  stroke="rgba(6,182,212,0.18)"
+                  fill="rgba(0,230,184,0.08)"
+                  stroke="rgba(0,230,184,0.18)"
                   strokeWidth="1"
                 />
-                <circle cx="26" cy="20" r="7" stroke="#06b6d4" strokeWidth="1.6" fill="none" />
+                <circle cx="26" cy="20" r="7" stroke="#00e6b8" strokeWidth="1.6" fill="none" />
                 <path
                   d="M13 40c0-7.18 5.82-13 13-13s13 5.82 13 13"
-                  stroke="#06b6d4"
+                  stroke="#00e6b8"
                   strokeWidth="1.6"
                   strokeLinecap="round"
                   fill="none"
                 />
-                <circle cx="26" cy="20" r="2.5" fill="#06b6d4" opacity=".35" />
+                <circle cx="26" cy="20" r="2.5" fill="#00e6b8" opacity=".35" />
               </svg>
               <span
                 style={{
@@ -1246,13 +1252,13 @@ export default function Landing() {
                   width="52"
                   height="52"
                   rx="14"
-                  fill="rgba(6,182,212,0.08)"
-                  stroke="rgba(6,182,212,0.18)"
+                  fill="rgba(0,230,184,0.08)"
+                  stroke="rgba(0,230,184,0.18)"
                   strokeWidth="1"
                 />
                 <polyline
                   points="19,20 13,26 19,32"
-                  stroke="#06b6d4"
+                  stroke="#00e6b8"
                   strokeWidth="1.6"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -1260,7 +1266,7 @@ export default function Landing() {
                 />
                 <polyline
                   points="33,20 39,26 33,32"
-                  stroke="#06b6d4"
+                  stroke="#00e6b8"
                   strokeWidth="1.6"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -1271,7 +1277,7 @@ export default function Landing() {
                   y1="17"
                   x2="23"
                   y2="35"
-                  stroke="rgba(6,182,212,.45)"
+                  stroke="rgba(0,230,184,.45)"
                   strokeWidth="1.4"
                   strokeLinecap="round"
                 />
@@ -1311,8 +1317,8 @@ export default function Landing() {
                   width="52"
                   height="52"
                   rx="14"
-                  fill="rgba(6,182,212,0.08)"
-                  stroke="rgba(6,182,212,0.18)"
+                  fill="rgba(0,230,184,0.08)"
+                  stroke="rgba(0,230,184,0.18)"
                   strokeWidth="1"
                 />
                 <rect
@@ -1321,7 +1327,7 @@ export default function Landing() {
                   width="24"
                   height="20"
                   rx="3"
-                  stroke="#06b6d4"
+                  stroke="#00e6b8"
                   strokeWidth="1.6"
                   fill="none"
                 />
@@ -1330,7 +1336,7 @@ export default function Landing() {
                   y1="22"
                   x2="33"
                   y2="22"
-                  stroke="#06b6d4"
+                  stroke="#00e6b8"
                   strokeWidth="1.4"
                   strokeLinecap="round"
                   opacity=".6"
@@ -1340,7 +1346,7 @@ export default function Landing() {
                   y1="26"
                   x2="33"
                   y2="26"
-                  stroke="#06b6d4"
+                  stroke="#00e6b8"
                   strokeWidth="1.4"
                   strokeLinecap="round"
                   opacity=".4"
@@ -1350,7 +1356,7 @@ export default function Landing() {
                   y1="30"
                   x2="27"
                   y2="30"
-                  stroke="#06b6d4"
+                  stroke="#00e6b8"
                   strokeWidth="1.4"
                   strokeLinecap="round"
                   opacity=".25"
@@ -1391,17 +1397,17 @@ export default function Landing() {
                   width="52"
                   height="52"
                   rx="14"
-                  fill="rgba(6,182,212,0.08)"
-                  stroke="rgba(6,182,212,0.18)"
+                  fill="rgba(0,230,184,0.08)"
+                  stroke="rgba(0,230,184,0.18)"
                   strokeWidth="1"
                 />
-                <circle cx="24" cy="24" r="9" stroke="#06b6d4" strokeWidth="1.6" fill="none" />
+                <circle cx="24" cy="24" r="9" stroke="#00e6b8" strokeWidth="1.6" fill="none" />
                 <line
                   x1="30.5"
                   y1="30.5"
                   x2="38"
                   y2="38"
-                  stroke="#06b6d4"
+                  stroke="#00e6b8"
                   strokeWidth="1.8"
                   strokeLinecap="round"
                 />
@@ -1410,7 +1416,7 @@ export default function Landing() {
                   y1="19"
                   x2="24"
                   y2="29"
-                  stroke="rgba(6,182,212,.4)"
+                  stroke="rgba(0,230,184,.4)"
                   strokeWidth="1.2"
                   strokeLinecap="round"
                 />
@@ -1419,7 +1425,7 @@ export default function Landing() {
                   y1="24"
                   x2="29"
                   y2="24"
-                  stroke="rgba(6,182,212,.4)"
+                  stroke="rgba(0,230,184,.4)"
                   strokeWidth="1.2"
                   strokeLinecap="round"
                 />
@@ -1459,8 +1465,8 @@ export default function Landing() {
                   width="52"
                   height="52"
                   rx="14"
-                  fill="rgba(6,182,212,0.08)"
-                  stroke="rgba(6,182,212,0.18)"
+                  fill="rgba(0,230,184,0.08)"
+                  stroke="rgba(0,230,184,0.18)"
                   strokeWidth="1"
                 />
                 <rect
@@ -1469,7 +1475,7 @@ export default function Landing() {
                   width="12"
                   height="10"
                   rx="2"
-                  stroke="#06b6d4"
+                  stroke="#00e6b8"
                   strokeWidth="1.6"
                   fill="none"
                 />
@@ -1479,7 +1485,7 @@ export default function Landing() {
                   width="10"
                   height="12"
                   rx="2"
-                  stroke="#06b6d4"
+                  stroke="#00e6b8"
                   strokeWidth="1.4"
                   fill="none"
                   opacity=".6"
@@ -1490,7 +1496,7 @@ export default function Landing() {
                   width="10"
                   height="12"
                   rx="2"
-                  stroke="#06b6d4"
+                  stroke="#00e6b8"
                   strokeWidth="1.4"
                   fill="none"
                   opacity=".6"
@@ -1500,7 +1506,7 @@ export default function Landing() {
                   y1="23"
                   x2="18"
                   y2="27"
-                  stroke="rgba(6,182,212,.35)"
+                  stroke="rgba(0,230,184,.35)"
                   strokeWidth="1.2"
                 />
                 <line
@@ -1508,7 +1514,7 @@ export default function Landing() {
                   y1="23"
                   x2="34"
                   y2="27"
-                  stroke="rgba(6,182,212,.35)"
+                  stroke="rgba(0,230,184,.35)"
                   strokeWidth="1.2"
                 />
               </svg>
@@ -1617,7 +1623,7 @@ export default function Landing() {
                 </span>
               </div>
               <div className="stat-card">
-                <div className="stat-num" style={{ color: '#06b6d4' }}>
+                <div className="stat-num" style={{ color: 'var(--signal)' }}>
                   8
                 </div>
                 <div className="stat-lbl">diagnostic families in every interpretation profile</div>
@@ -1839,7 +1845,7 @@ export default function Landing() {
 
             <div className="ev-card" {...fi('ev')}>
               <div className="ev-head">
-                <span style={{ color: '#06b6d4', fontSize: 9 }}>●</span>
+                <span style={{ color: 'var(--signal)', fontSize: 9 }}>●</span>
                 <span className="ev-head-title">CITE LEDGER · Sample Evidence Chain</span>
               </div>
               <div className="ev-body">

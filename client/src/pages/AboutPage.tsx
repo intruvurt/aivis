@@ -573,7 +573,7 @@ export default function AboutPage() {
               {/* Founder */}
               <motion.div
                 className="rounded-xl border border-white/10 bg-white/[0.04] overflow-hidden"
-                whileHover={{ borderColor: 'rgba(6,182,212,0.2)' }}
+                whileHover={{ borderColor: 'rgba(0,230,184,0.2)' }}
                 transition={{ duration: 0.2 }}
               >
                 <div className="p-6">
@@ -691,7 +691,7 @@ export default function AboutPage() {
               {/* Marketing lead */}
               <motion.div
                 className="rounded-xl border border-white/10 bg-white/[0.04] overflow-hidden"
-                whileHover={{ borderColor: 'rgba(6,182,212,0.2)' }}
+                whileHover={{ borderColor: 'rgba(0,230,184,0.2)' }}
                 transition={{ duration: 0.2 }}
               >
                 <div className="p-6">

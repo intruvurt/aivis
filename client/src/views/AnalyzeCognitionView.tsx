@@ -1563,7 +1563,7 @@ function CognitionOverlay({
         ) : (
           <>
             <span style={{ color: 'rgba(255,255,255,0.15)' }}>status:</span>{' '}
-            <span style={{ color: '#06b6d4' }}>{scanStep}…</span>
+            <span style={{ color: 'var(--signal)' }}>{scanStep}…</span>
           </>
         )}
       </div>
@@ -1572,7 +1572,7 @@ function CognitionOverlay({
         <div
           className="absolute left-3 top-24 rounded-md border px-3 py-2 font-mono"
           style={{
-            borderColor: 'rgba(6,182,212,0.35)',
+            borderColor: 'rgba(0,230,184,0.35)',
             background: 'rgba(2,18,28,0.72)',
             color: 'rgba(224,242,254,0.92)',
             zIndex: 11,

@@ -53,7 +53,7 @@ export const COLORS = {
     verified: "#a78bfa",     // violet-400
     gap: "#ec4899",          // pink-500
     drift: "#f97316",        // orange-500
-    registry: "#06b6d4",     // cyan-500
+    registry: "#00e6b8",     // updated cyan -> brighter teal
   },
 
   // Tier Colors (solid, no opacity)

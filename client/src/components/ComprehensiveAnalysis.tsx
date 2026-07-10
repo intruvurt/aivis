@@ -229,8 +229,7 @@ const ComprehensiveAnalysis: React.FC<ComprehensiveAnalysisProps> = ({
     .filter((i) => i.evidence_excerpt)
     .slice(0, 3);
   const seoDiagnostics = (result as any).seo_diagnostics as
-    | Record<string, { status?: 'pass' | 'warn' | 'fail' }>
-    | undefined;
+    Record<string, { status?: 'pass' | 'warn' | 'fail' }> | undefined;
   const seoStatusCounts = seoDiagnostics
     ? Object.values(seoDiagnostics).reduce(
         (acc, item) => {
@@ -284,7 +283,7 @@ const ComprehensiveAnalysis: React.FC<ComprehensiveAnalysisProps> = ({
       label: 'Registry Alignment',
       current: registryScore,
       max: 10,
-      color: '#06b6d4',
+      color: 'var(--signal)',
       status: 'pass' as const,
       description: 'Match quality against proven evidence registry patterns.',
     },

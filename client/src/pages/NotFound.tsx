@@ -17,7 +17,7 @@ export default function NotFound() {
         <img
           src="/diagnostic-pages/404.jpg"
           alt="404 Page Not Found"
-          className="w-full max-w-lg mx-auto drop-shadow-[0_0_40px_rgba(6,182,212,0.3)]"
+          className="w-full max-w-lg mx-auto drop-shadow-[0_0_40px_rgba(0,230,184,0.3)]"
           width="512"
           height="512"
           loading="lazy"

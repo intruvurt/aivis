@@ -17,7 +17,7 @@
  * Visual language
  *  ─ Background:  #050810  (deep navy black)
  *  ─ Grid:        #0d1117  (faint terminal scanlines)
- *  ─ STRUCTURE:   cyan     (#06b6d4)
+ *  ─ STRUCTURE:   cyan     (#00e6b8)
  *  ─ ENTITY:      violet   (#8b5cf6)
  *  ─ RETRIEVAL:   blue     (#3b82f6)
  *  ─ TRUST:       amber    (#f59e0b)
@@ -53,7 +53,7 @@ const TIER_X: Record<number, number> = {
 
 // Per-tier hue
 const NODE_COLOR: Record<string, string> = {
-  STRUCTURE: '#06b6d4',
+  STRUCTURE: '#00e6b8',
   ENTITY: '#8b5cf6',
   RETRIEVAL: '#3b82f6',
   TRUST: '#f59e0b',
@@ -192,7 +192,7 @@ export default function CitationCausalityGraph({ graph, citationProbability, gra
         <div className="flex items-center gap-2">
           <span
             className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"
-            style={{ boxShadow: '0 0 6px #06b6d4' }}
+            style={{ boxShadow: '0 0 6px #00e6b8' }}
           />
           <span className="text-[11px] text-cyan-300 uppercase tracking-widest font-bold">
             Cite Ledger Causality Graph
@@ -244,7 +244,7 @@ export default function CitationCausalityGraph({ graph, citationProbability, gra
           className="absolute inset-0 pointer-events-none z-10"
           style={{
             backgroundImage:
-              'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(6,182,212,0.015) 2px, rgba(6,182,212,0.015) 4px)',
+              'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,230,184,0.015) 2px, rgba(0,230,184,0.015) 4px)',
           }}
         />
 
@@ -298,7 +298,7 @@ export default function CitationCausalityGraph({ graph, citationProbability, gra
             if (!src || !tgt) return null;
 
             const isPositive = edge.direction === 'positive';
-            const baseColor = isPositive ? '#06b6d4' : '#ef4444';
+            const baseColor = isPositive ? '#00e6b8' : '#ef4444';
             const opacity = Math.max(0.08, edge.influence * edgePulse * 0.85);
 
             return (
@@ -478,7 +478,7 @@ export default function CitationCausalityGraph({ graph, citationProbability, gra
         className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 border-t border-cyan-400/8"
         style={{ background: '#060c16' }}
       >
-        <LegendDot color="#06b6d4" label="Structure" />
+        <LegendDot color="#00e6b8" label="Structure" />
         <LegendDot color="#8b5cf6" label="Entity" />
         <LegendDot color="#3b82f6" label="Retrieval" />
         <LegendDot color="#f59e0b" label="Trust" />

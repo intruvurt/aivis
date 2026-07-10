@@ -83,6 +83,55 @@
         } catch (e) {
           // ignore
         }
+        // Global error handler: silently swallow known wallet-provider redefinition
+        // errors coming from browser extensions/content-scripts which cannot be
+        // intercepted by the page's Object.defineProperty wrapper (isolated world).
+        try {
+          function _isEvmRedefineMessage(m) {
+            return typeof m === 'string' && m.indexOf('Cannot redefine property: ethereum') !== -1;
+          }
+
+          window.addEventListener(
+            'error',
+            function (ev) {
+              try {
+                const msg = ev && (ev.message || (ev.error && ev.error.message));
+                if (_isEvmRedefineMessage(msg)) {
+                  ev.stopImmediatePropagation && ev.stopImmediatePropagation();
+                  ev.preventDefault && ev.preventDefault();
+                }
+              } catch (e) {
+                /* ignore */
+              }
+            },
+            true
+          );
+
+          // Older browsers and some runtimes call window.onerror directly.
+          var _old_onerror = window.onerror;
+          window.onerror = function (message, source, lineno, colno, error) {
+            try {
+              if (_isEvmRedefineMessage(message)) return true;
+            } catch (e) {
+              // ignore
+            }
+            if (typeof _old_onerror === 'function') return _old_onerror.apply(this, arguments);
+            return false;
+          };
+
+          window.addEventListener('unhandledrejection', function (ev) {
+            try {
+              const reason = ev && ev.reason && (ev.reason.message || ev.reason);
+              if (_isEvmRedefineMessage(reason)) {
+                ev.preventDefault && ev.preventDefault();
+              }
+            } catch (e) {
+              /* ignore */
+            }
+          });
+        } catch (e) {
+          // ignore
+        }
       })();
     </script>
     <!-- Google tag (gtag.js) -->

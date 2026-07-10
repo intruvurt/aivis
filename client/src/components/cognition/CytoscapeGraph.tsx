@@ -22,16 +22,16 @@ export interface CytoscapeGraphProps {
 
 // ── Color mapping for node types and statuses ──────────────────────────────
 const NODE_COLORS: Record<string, string> = {
-  entity_confirmed: '#10b981',     // green
-  entity_uncertain: '#f59e0b',     // amber
-  entity_conflict: '#ef4444',      // red
-  entity_pending: '#64748b',       // slate
-  category: '#06b6d4',             // cyan
-  issue: '#ef4444',                // red
-  claim: '#94a3b8',                // slate
-  keyword: '#a78bfa',              // purple
-  query: '#f59e0b',                // amber
-  gap: '#ef4444',                  // red
+  entity_confirmed: '#10b981', // green
+  entity_uncertain: '#f59e0b', // amber
+  entity_conflict: '#ef4444', // red
+  entity_pending: '#64748b', // slate
+  category: '#00e6b8', // signal
+  issue: '#ef4444', // red
+  claim: '#94a3b8', // slate
+  keyword: '#a78bfa', // purple
+  query: '#f59e0b', // amber
+  gap: '#ef4444', // red
 };
 
 function getNodeColor(node: CognitionNode): string {
@@ -90,37 +90,37 @@ export default function CytoscapeGraph({
             },
             'border-color': (ele: NodeSingular) => {
               if (ele.id() === selectedNodeId) return '#fbbf24';
-              return (ele.data('status') === 'confirmed' ? '#10b981' : '#d1d5db');
+              return ele.data('status') === 'confirmed' ? '#10b981' : '#d1d5db';
             },
             'border-width': (ele: NodeSingular) => {
               return ele.id() === selectedNodeId ? 3 : 2;
             },
-            'label': 'data(label)',
+            label: 'data(label)',
             'text-valign': 'center',
             'text-halign': 'center',
             'font-size': 12,
-            'color': '#f1f5f9',
+            color: '#f1f5f9',
             'text-background-color': (ele: NodeSingular) => {
               const nodeData = nodes.find((n) => n.id === ele.id());
               return nodeData ? getNodeColor(nodeData) : '#94a3b8';
             },
             'text-background-opacity': 0.8,
             'text-background-padding': '2px',
-            'width': (ele: NodeSingular) => {
+            width: (ele: NodeSingular) => {
               const nodeData = nodes.find((n) => n.id === ele.id());
               const radius = nodeData?.radius || 30;
               return Math.max(30, radius * 2);
             },
-            'height': (ele: NodeSingular) => {
+            height: (ele: NodeSingular) => {
               const nodeData = nodes.find((n) => n.id === ele.id());
               const radius = nodeData?.radius || 30;
               return Math.max(30, radius * 2);
             },
-            'shape': ((ele: NodeSingular) => {
+            shape: ((ele: NodeSingular) => {
               const type = ele.data('type');
               return type === 'category' ? 'square' : 'circle';
             }) as any,
-            'opacity': (ele: NodeSingular) => {
+            opacity: (ele: NodeSingular) => {
               const confidence = ele.data('confidence');
               return 0.6 + confidence * 0.4;
             },
@@ -129,14 +129,14 @@ export default function CytoscapeGraph({
         {
           selector: 'edge',
           style: {
-            'line-color': '#06b6d4',
+            'line-color': '#00e6b8',
             'line-opacity': 0.3,
-            'width': (ele: EdgeSingular) => {
+            width: (ele: EdgeSingular) => {
               const strength = ele.data('strength') || 0.5;
               return 1 + strength * 2;
             },
-            'opacity': 0.2,
-            'target-arrow-color': '#06b6d4',
+            opacity: 0.2,
+            'target-arrow-color': '#00e6b8',
             'target-arrow-shape': 'triangle',
             'arrow-scale': 1,
           },

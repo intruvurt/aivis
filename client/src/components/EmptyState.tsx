@@ -53,18 +53,21 @@ export default function EmptyState({
   size = 'md',
   className = '',
 }: EmptyStateProps) {
-  const padding  = size === 'sm' ? 'px-5 py-8'   : size === 'lg' ? 'px-8 py-16' : 'px-6 py-12';
-  const iconBox  = size === 'sm' ? 'w-14 h-14'   : size === 'lg' ? 'w-20 h-20'  : 'w-16 h-16';
-  const iconSize = size === 'sm' ? 'w-7 h-7'     : size === 'lg' ? 'w-10 h-10'  : 'w-9 h-9';
-  const headSize = size === 'sm' ? 'text-base'   : size === 'lg' ? 'text-xl'    : 'text-lg';
-  const bodySize = size === 'sm' ? 'text-xs'     : 'text-sm';
+  const padding = size === 'sm' ? 'px-5 py-8' : size === 'lg' ? 'px-8 py-16' : 'px-6 py-12';
+  const iconBox = size === 'sm' ? 'w-14 h-14' : size === 'lg' ? 'w-20 h-20' : 'w-16 h-16';
+  const iconSize = size === 'sm' ? 'w-7 h-7' : size === 'lg' ? 'w-10 h-10' : 'w-9 h-9';
+  const headSize = size === 'sm' ? 'text-base' : size === 'lg' ? 'text-xl' : 'text-lg';
+  const bodySize = size === 'sm' ? 'text-xs' : 'text-sm';
 
   return (
-    <div className={`flex flex-col items-center justify-center text-center rounded-2xl border border-dashed border-white/10 bg-white/[0.02] ${padding} ${className}`}>
-
+    <div
+      className={`flex flex-col items-center justify-center text-center rounded-2xl border border-dashed border-white/10 bg-white/[0.02] ${padding} ${className}`}
+    >
       {/* Icon ring */}
-      <div className={`${iconBox} rounded-2xl bg-[#06b6d4]/8 border border-[#06b6d4]/15 flex items-center justify-center mb-5 shrink-0`}>
-        {icon ?? <Sparkles className={`${iconSize} text-[#06b6d4]/60`} />}
+      <div
+        className={`${iconBox} rounded-2xl bg-[#00e6b8]/8 border border-[#00e6b8]/15 flex items-center justify-center mb-5 shrink-0`}
+      >
+        {icon ?? <Sparkles className={`${iconSize} text-[#00e6b8]/60`} />}
       </div>
 
       {/* Badge */}
@@ -84,7 +87,7 @@ export default function EmptyState({
           {actions.map((action, i) => {
             const isPrimary = (action.variant ?? (i === 0 ? 'primary' : 'secondary')) === 'primary';
             const cls = isPrimary
-              ? 'inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#06b6d4] text-[#05070f] text-sm font-bold hover:bg-[#22d3ee] transition-colors'
+              ? 'inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00e6b8] text-[#05070f] text-sm font-bold hover:bg-[#22d3ee] transition-colors'
               : 'inline-flex items-center gap-1 text-sm text-white/40 hover:text-white/65 transition-colors underline-offset-2 hover:underline';
 
             const inner = (
@@ -94,9 +97,29 @@ export default function EmptyState({
               </>
             );
 
-            if (action.to)   return <Link    key={i} to={action.to}   className={cls}>{inner}</Link>;
-            if (action.href) return <a       key={i} href={action.href} className={cls} target="_blank" rel="noopener noreferrer">{inner}</a>;
-            return           <button  key={i} onClick={action.onClick} className={cls}>{inner}</button>;
+            if (action.to)
+              return (
+                <Link key={i} to={action.to} className={cls}>
+                  {inner}
+                </Link>
+              );
+            if (action.href)
+              return (
+                <a
+                  key={i}
+                  href={action.href}
+                  className={cls}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {inner}
+                </a>
+              );
+            return (
+              <button key={i} onClick={action.onClick} className={cls}>
+                {inner}
+              </button>
+            );
           })}
         </div>
       )}
@@ -109,12 +132,18 @@ export default function EmptyState({
 // ─────────────────────────────────────────────
 
 /** First run — user has never scanned anything */
-export function EmptyStateFirstRun({ className, onRunScan }: { className?: string; onRunScan?: () => void }) {
+export function EmptyStateFirstRun({
+  className,
+  onRunScan,
+}: {
+  className?: string;
+  onRunScan?: () => void;
+}) {
   return (
     <EmptyState
       size="lg"
       className={className}
-      icon={<ScanLine className="w-10 h-10 text-[#06b6d4]/70" />}
+      icon={<ScanLine className="w-10 h-10 text-[#00e6b8]/70" />}
       badge="Welcome to AiVIS Cite Ledger"
       title="Run your first AI visibility audit"
       description="Paste your URL and AiVIS Cite Ledger will show you exactly which AI models cite your content, which ignore it, and the specific structural reasons why — with a traceable evidence record behind every finding."
@@ -168,13 +197,11 @@ export function EmptyStateScanHistory({ className }: { className?: string }) {
   return (
     <EmptyState
       className={className}
-      icon={<FileSearch className="w-9 h-9 text-[#06b6d4]/70" />}
+      icon={<FileSearch className="w-9 h-9 text-[#00e6b8]/70" />}
       badge="No scans yet"
       title="Your scan history will appear here"
       description="Every audit you run is stored here with its CITE LEDGER score, evidence trail, and timestamp so you can track how your AI visibility changes as you make improvements."
-      actions={[
-        { label: 'Run your first scan', to: '/app/scan' },
-      ]}
+      actions={[{ label: 'Run your first scan', to: '/app/scan' }]}
     />
   );
 }
@@ -205,9 +232,7 @@ export function EmptyStateCompetitors({ className }: { className?: string }) {
       badge="No competitors tracked"
       title="See who's displacing you in AI answers"
       description="Add your direct competitors to compare CITE LEDGER scores, find which prompt types they own, and identify citation gaps where you can take share back."
-      actions={[
-        { label: 'Add your first competitor', to: '/app/competitors' },
-      ]}
+      actions={[{ label: 'Add your first competitor', to: '/app/competitors' }]}
     />
   );
 }

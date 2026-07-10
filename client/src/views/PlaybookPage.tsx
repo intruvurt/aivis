@@ -39,7 +39,7 @@ const WORKFLOW = [
     desc: 'Run a CITE LEDGER audit. Get a score across 8 diagnostic dimensions with evidence-backed findings — not a generic health score.',
     action: 'Run Audit',
     href: '/app/scan',
-    color: '#06b6d4',
+    color: 'var(--signal)',
   },
   {
     num: '02',
@@ -90,7 +90,14 @@ const WHO_PAYS = [
     label: 'B2B SaaS',
     badge: 'Highest willingness to pay',
     badgeColor: '#22ff6e',
-    examples: ['AI startups', 'Developer tools', 'APIs', 'Cybersecurity', 'Infrastructure', 'Productivity software'],
+    examples: [
+      'AI startups',
+      'Developer tools',
+      'APIs',
+      'Cybersecurity',
+      'Infrastructure',
+      'Productivity software',
+    ],
     why: 'One enterprise customer closed through AI citation can be worth $10k–$50k+. A $149/month subscription is trivial at that ratio. If AI visibility helps close even one additional deal per year, the ROI is immediate.',
     color: '#22ff6e',
   },
@@ -99,7 +106,13 @@ const WHO_PAYS = [
     label: 'Agencies',
     badge: 'Recurring, high-volume',
     badgeColor: '#60a5fa',
-    examples: ['Digital agencies', 'SEO consultancies', 'Content studios', 'Growth agencies', 'AEO specialists'],
+    examples: [
+      'Digital agencies',
+      'SEO consultancies',
+      'Content studios',
+      'Growth agencies',
+      'AEO specialists',
+    ],
     why: 'Agencies need recurring reports, white-label exports, client monitoring, proof of work, and competitive reporting. They are already accustomed to monthly SaaS subscriptions and measure value by time saved per client.',
     color: '#60a5fa',
   },
@@ -108,7 +121,12 @@ const WHO_PAYS = [
     label: 'Enterprise Marketing',
     badge: 'Operational budget',
     badgeColor: '#f59e0b',
-    examples: ['CMOs and marketing leads', 'Content strategy teams', 'AEO/SEO specialists', 'Digital PR teams'],
+    examples: [
+      'CMOs and marketing leads',
+      'Content strategy teams',
+      'AEO/SEO specialists',
+      'Digital PR teams',
+    ],
     why: '"Why does ChatGPT mention competitors?" "Which pages should we fix?" "Did last month\'s changes increase citations?" These are repeating operational questions worth paying to answer monthly.',
     color: '#f59e0b',
   },
@@ -126,54 +144,87 @@ const WHO_PAYS = [
 /* ── Subscription checklist ─────────────────────────────────────────────────── */
 const SUBSCRIBE_CHECKLIST = [
   {
-    q: 'Why isn\'t my documentation cited?',
-    feature: 'CITE LEDGER audit pinpoints the exact failing dimension — missing schema, weak entity clarity, thin answer blocks — with BRAG evidence from your live page.',
+    q: "Why isn't my documentation cited?",
+    feature:
+      'CITE LEDGER audit pinpoints the exact failing dimension — missing schema, weak entity clarity, thin answer blocks — with BRAG evidence from your live page.',
     href: '/app/scan',
   },
   {
     q: 'Which competitor is outranking me in AI answers?',
-    feature: 'Competitor tracking shows citation share vs. named competitors across ChatGPT, Perplexity, Claude, and Google AI by query type.',
+    feature:
+      'Competitor tracking shows citation share vs. named competitors across ChatGPT, Perplexity, Claude, and Google AI by query type.',
     href: '/app/competitors',
   },
   {
     q: 'Which page should I fix first?',
-    feature: 'Score Fix ranks blockers by expected citation lift so you work highest-impact fixes first, not arbitrary order.',
+    feature:
+      'Score Fix ranks blockers by expected citation lift so you work highest-impact fixes first, not arbitrary order.',
     href: '/app/score-fix',
   },
   {
     q: 'Which exact changes will increase citation probability?',
-    feature: 'BRAG evidence links every recommendation to the specific crawl-observable signal that caused the gap — schema missing, heading weak, FAQ absent.',
+    feature:
+      'BRAG evidence links every recommendation to the specific crawl-observable signal that caused the gap — schema missing, heading weak, FAQ absent.',
     href: '/app/evidence',
   },
   {
     q: 'Can you verify those changes actually worked?',
-    feature: 'Re-audit + Citation Testing probes live AI engines after your changes to confirm citation presence improved.',
+    feature:
+      'Re-audit + Citation Testing probes live AI engines after your changes to confirm citation presence improved.',
     href: '/app/citations',
   },
   {
     q: 'What is our Citation Share of Voice vs. competitors?',
-    feature: 'Prompt Intelligence maps your citation presence across query clusters and shows who displaces you on each prompt type.',
+    feature:
+      'Prompt Intelligence maps your citation presence across query clusters and shows who displaces you on each prompt type.',
     href: '/app/prompt-intelligence',
   },
   {
     q: 'Which content changes preceded score improvements?',
-    feature: 'Score history trend in the dashboard shows CITE LEDGER movement over time — building the longitudinal view competitors cannot replicate.',
+    feature:
+      'Score history trend in the dashboard shows CITE LEDGER movement over time — building the longitudinal view competitors cannot replicate.',
     href: '/app/home',
   },
   {
     q: 'How do we prove AEO investment ROI to stakeholders?',
-    feature: 'Analytics + score history provides the longitudinal citation visibility record that proves progress and creates platform switching costs.',
+    feature:
+      'Analytics + score history provides the longitudinal citation visibility record that proves progress and creates platform switching costs.',
     href: '/app/analytics',
   },
 ];
 
 /* ── 90-day glidepath ───────────────────────────────────────────────────────── */
 const GLIDEPATH = [
-  { week: 'Week 1', focus: 'Baseline', deliverables: 'Audit homepage, pricing, docs, comparison pages. Document baseline SoV.', target: 'Baseline documented' },
-  { week: 'Weeks 2–3', focus: 'Technical Foundation', deliverables: 'Schema markup, entity clarity, llms.txt, robots.txt, E-E-A-T signals.', target: '+25–45 CITE LEDGER pts' },
-  { week: 'Weeks 4–6', focus: 'Core Content', deliverables: '3–5 comparison/benchmark guides with answer-first structure and FAQ schema.', target: '3× citations on target prompts' },
-  { week: 'Weeks 7–8', focus: 'Authority Building', deliverables: 'Community mentions, GitHub/G2/Stack Overflow entity signals, earned press.', target: 'SoV lift in core category' },
-  { week: 'Weeks 9–12', focus: 'Scale & Iterate', deliverables: 'Re-audits + changelog-driven content updates, competitor gap closure.', target: '35%+ Citation SoV goal' },
+  {
+    week: 'Week 1',
+    focus: 'Baseline',
+    deliverables: 'Audit homepage, pricing, docs, comparison pages. Document baseline SoV.',
+    target: 'Baseline documented',
+  },
+  {
+    week: 'Weeks 2–3',
+    focus: 'Technical Foundation',
+    deliverables: 'Schema markup, entity clarity, llms.txt, robots.txt, E-E-A-T signals.',
+    target: '+25–45 CITE LEDGER pts',
+  },
+  {
+    week: 'Weeks 4–6',
+    focus: 'Core Content',
+    deliverables: '3–5 comparison/benchmark guides with answer-first structure and FAQ schema.',
+    target: '3× citations on target prompts',
+  },
+  {
+    week: 'Weeks 7–8',
+    focus: 'Authority Building',
+    deliverables: 'Community mentions, GitHub/G2/Stack Overflow entity signals, earned press.',
+    target: 'SoV lift in core category',
+  },
+  {
+    week: 'Weeks 9–12',
+    focus: 'Scale & Iterate',
+    deliverables: 'Re-audits + changelog-driven content updates, competitor gap closure.',
+    target: '35%+ Citation SoV goal',
+  },
 ];
 
 /* ── Common pitfalls ────────────────────────────────────────────────────────── */
@@ -211,7 +262,11 @@ function AccordionItem({ q, feature, href }: { q: string; feature: string; href:
           <CheckCircle2 className="h-4 w-4 shrink-0 text-[#22ff6e]" />
           <span className="text-sm font-medium text-white">{q}</span>
         </div>
-        {open ? <ChevronUp className="h-4 w-4 shrink-0 text-slate-400" /> : <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />}
+        {open ? (
+          <ChevronUp className="h-4 w-4 shrink-0 text-slate-400" />
+        ) : (
+          <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
+        )}
       </button>
       {open && (
         <div className="px-4 pb-4 border-t border-white/10">
@@ -243,7 +298,9 @@ export default function PlaybookPage() {
           From score to citation authority
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400 sm:text-base">
-          AiVIS.biz Cite Ledger is a workflow tool, not a reporting tool. The difference: a reporting tool tells you your score. A workflow tool explains why, prioritizes the fix, verifies the outcome, and tracks progress over time.
+          AiVIS.biz Cite Ledger is a workflow tool, not a reporting tool. The difference: a
+          reporting tool tells you your score. A workflow tool explains why, prioritizes the fix,
+          verifies the outcome, and tracks progress over time.
         </p>
       </div>
 
@@ -257,7 +314,9 @@ export default function PlaybookPage() {
               </div>
               <div>
                 <h2 className="text-xl font-semibold text-white">The full visibility lifecycle</h2>
-                <p className="text-xs text-slate-400 mt-0.5">Six steps that turn a score into a business outcome</p>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Six steps that turn a score into a business outcome
+                </p>
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -268,10 +327,7 @@ export default function PlaybookPage() {
                 >
                   <div className="flex items-center gap-3">
                     <span className="font-mono text-[11px] text-slate-500">{step.num}</span>
-                    <span
-                      className="text-base font-semibold"
-                      style={{ color: step.color }}
-                    >
+                    <span className="text-base font-semibold" style={{ color: step.color }}>
                       {step.label}
                     </span>
                   </div>
@@ -288,7 +344,10 @@ export default function PlaybookPage() {
             </div>
             <div className="mt-5 rounded-2xl border border-[#22ff6e]/20 bg-[#22ff6e]/5 p-4">
               <p className="text-sm leading-6 text-[#22ff6e]/80">
-                <strong className="text-[#22ff6e]">The switching-cost moat:</strong> Once a company has 6–12 months of CITE LEDGER history, switching to another platform means losing that longitudinal view — the data that shows which content changes preceded improvements.
+                <strong className="text-[#22ff6e]">The switching-cost moat:</strong> Once a company
+                has 6–12 months of CITE LEDGER history, switching to another platform means losing
+                that longitudinal view — the data that shows which content changes preceded
+                improvements.
               </p>
             </div>
           </CardContent>
@@ -305,14 +364,20 @@ export default function PlaybookPage() {
               </div>
               <div>
                 <h2 className="text-xl font-semibold text-white">Who pays — and why</h2>
-                <p className="text-xs text-slate-400 mt-0.5">Not every user is a customer. These segments have budget, intent, and recurring need.</p>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Not every user is a customer. These segments have budget, intent, and recurring
+                  need.
+                </p>
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               {WHO_PAYS.map((seg) => {
                 const Icon = seg.icon;
                 return (
-                  <div key={seg.label} className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
+                  <div
+                    key={seg.label}
+                    className="rounded-2xl border border-white/10 bg-slate-950/55 p-4"
+                  >
                     <div className="flex items-center gap-3 mb-3">
                       <div className="rounded-xl border border-white/10 bg-white/5 p-2">
                         <Icon className="h-4 w-4" style={{ color: seg.color }} />
@@ -344,8 +409,10 @@ export default function PlaybookPage() {
             </div>
             <div className="mt-4 rounded-2xl border border-white/10 bg-slate-950/40 p-4">
               <p className="text-xs leading-5 text-slate-400">
-                <span className="text-white font-medium">Who won't pay:</span>{' '}
-                Users looking for a one-time SEO report, curiosity-driven scans, or hobby websites. They use the free tier and leave. That's acceptable — as long as free users become a funnel into paid plans.
+                <span className="text-white font-medium">Who won't pay:</span> Users looking for a
+                one-time SEO report, curiosity-driven scans, or hobby websites. They use the free
+                tier and leave. That's acceptable — as long as free users become a funnel into paid
+                plans.
               </p>
             </div>
           </CardContent>
@@ -361,12 +428,18 @@ export default function PlaybookPage() {
                 <CheckCircle2 className="h-5 w-5 text-[#22ff6e]" />
               </div>
               <div>
-                <h2 className="text-xl font-semibold text-white">What makes a subscription worth it</h2>
-                <p className="text-xs text-slate-400 mt-0.5">Every question below has a direct answer in AiVIS.biz today</p>
+                <h2 className="text-xl font-semibold text-white">
+                  What makes a subscription worth it
+                </h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Every question below has a direct answer in AiVIS.biz today
+                </p>
               </div>
             </div>
             <p className="text-sm leading-6 text-slate-400 mb-5 max-w-3xl">
-              A technical evaluator pays when a tool consistently answers the questions that recur every month. These are the 8 questions — and how AiVIS.biz Cite Ledger answers each one.
+              A technical evaluator pays when a tool consistently answers the questions that recur
+              every month. These are the 8 questions — and how AiVIS.biz Cite Ledger answers each
+              one.
             </p>
             <div className="space-y-2">
               {SUBSCRIBE_CHECKLIST.map((item) => (
@@ -387,7 +460,9 @@ export default function PlaybookPage() {
               </div>
               <div>
                 <h2 className="text-xl font-semibold text-white">90-day glidepath · Tech & SaaS</h2>
-                <p className="text-xs text-slate-400 mt-0.5">Structured execution from baseline to 35%+ Citation SoV</p>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Structured execution from baseline to 35%+ Citation SoV
+                </p>
               </div>
             </div>
 
@@ -404,10 +479,18 @@ export default function PlaybookPage() {
                   key={row.week}
                   className={`grid grid-cols-[140px_1fr_1.6fr_auto] ${idx !== GLIDEPATH.length - 1 ? 'border-t border-white/10' : ''}`}
                 >
-                  <div className="border-r border-white/10 bg-slate-950/55 p-3 text-sm font-medium text-white">{row.week}</div>
-                  <div className="border-r border-white/10 bg-slate-950/35 p-3 text-sm text-[#f59e0b]">{row.focus}</div>
-                  <div className="border-r border-white/10 bg-slate-950/35 p-3 text-sm leading-6 text-slate-300">{row.deliverables}</div>
-                  <div className="bg-slate-950/35 p-3 text-sm text-[#22ff6e] min-w-[160px]">{row.target}</div>
+                  <div className="border-r border-white/10 bg-slate-950/55 p-3 text-sm font-medium text-white">
+                    {row.week}
+                  </div>
+                  <div className="border-r border-white/10 bg-slate-950/35 p-3 text-sm text-[#f59e0b]">
+                    {row.focus}
+                  </div>
+                  <div className="border-r border-white/10 bg-slate-950/35 p-3 text-sm leading-6 text-slate-300">
+                    {row.deliverables}
+                  </div>
+                  <div className="bg-slate-950/35 p-3 text-sm text-[#22ff6e] min-w-[160px]">
+                    {row.target}
+                  </div>
                 </div>
               ))}
             </div>
@@ -415,7 +498,10 @@ export default function PlaybookPage() {
             {/* Cards: mobile */}
             <div className="grid gap-3 lg:hidden">
               {GLIDEPATH.map((row) => (
-                <div key={row.week} className="rounded-2xl border border-white/10 bg-slate-950/55 p-4">
+                <div
+                  key={row.week}
+                  className="rounded-2xl border border-white/10 bg-slate-950/55 p-4"
+                >
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-xs font-medium text-[#f59e0b]">{row.week}</span>
                     <span className="text-sm font-semibold text-white">· {row.focus}</span>
@@ -438,8 +524,12 @@ export default function PlaybookPage() {
                 <Zap className="h-5 w-5 text-[#8b5cf6]" />
               </div>
               <div>
-                <h2 className="text-xl font-semibold text-white">Tech & SaaS prompt starter library</h2>
-                <p className="text-xs text-slate-400 mt-0.5">High-intent queries to test in Prompt Intelligence</p>
+                <h2 className="text-xl font-semibold text-white">
+                  Tech & SaaS prompt starter library
+                </h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  High-intent queries to test in Prompt Intelligence
+                </p>
               </div>
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -496,10 +586,13 @@ export default function PlaybookPage() {
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(34,255,110,0.10),transparent_22%),radial-gradient(circle_at_10%_90%,rgba(96,165,250,0.10),transparent_20%)]" />
             <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-3xl">
-                <div className="text-xs uppercase tracking-[0.18em] text-slate-400 mb-2">Next action</div>
+                <div className="text-xs uppercase tracking-[0.18em] text-slate-400 mb-2">
+                  Next action
+                </div>
                 <h2 className="text-2xl font-semibold">Start with your docs and pricing pages</h2>
                 <p className="mt-2 text-sm leading-6 text-slate-300">
-                  For Tech & SaaS, documentation and pricing pages are the highest citation-leverage entry points. Run a CITE LEDGER audit on both before anything else.
+                  For Tech & SaaS, documentation and pricing pages are the highest citation-leverage
+                  entry points. Run a CITE LEDGER audit on both before anything else.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">

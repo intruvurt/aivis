@@ -1,6 +1,6 @@
-import React, { createContext, useState, useEffect, type ReactNode } from "react";
-import axios from "axios";
-import { API_URL } from "../config.js";
+import React, { createContext, useState, useEffect, type ReactNode } from 'react';
+import axios from 'axios';
+import { API_URL } from '../config.js';
 // Ensure there are no accidental CSS imports here
 
 type BrandState = {
@@ -17,11 +17,11 @@ type BrandContextValue = {
 };
 
 const DEFAULT_BRAND: BrandState = {
-  brandName: "AiVIS Cite Ledger",
+  brandName: 'AiVIS Cite Ledger',
   tier: 1,
   logoUrl: null,
-  primaryColor: "#4F46E5",
-  secondaryColor: "#06B6D4",
+  primaryColor: '#4F46E5',
+  secondaryColor: '#00E6B8',
 };
 
 const BrandContext = createContext<BrandContextValue>({
@@ -40,8 +40,8 @@ export const BrandProvider = ({ children }: { children: ReactNode }) => {
         const hostname = window.location.hostname;
         const subdomain = hostname.split('.')[0];
         const tenant_id = subdomain !== 'localhost' && subdomain !== 'www' ? subdomain : 'default';
-        
-        const response = await axios.get(`${API_URL.replace(/\/+$/, "")}/api/brand/${tenant_id}`);
+
+        const response = await axios.get(`${API_URL.replace(/\/+$/, '')}/api/brand/${tenant_id}`);
         if (response.data.success) {
           setBrand(response.data.brand);
         }
@@ -55,11 +55,7 @@ export const BrandProvider = ({ children }: { children: ReactNode }) => {
     fetchBrand();
   }, []);
 
-  return (
-    <BrandContext.Provider value={{ brand, loading }}>
-      {children}
-    </BrandContext.Provider>
-  );
+  return <BrandContext.Provider value={{ brand, loading }}>{children}</BrandContext.Provider>;
 };
 
 export default BrandContext;

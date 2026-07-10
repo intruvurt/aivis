@@ -17,7 +17,7 @@
  *   green  #22c55e → confirmed
  *   yellow #eab308 → uncertain
  *   red    #ef4444 → conflict (oscillates)
- *   cyan   #06b6d4 → category
+ *   cyan   #00e6b8 → category
  *   violet #8b5cf6 → keyword
  *   gray   #94a3b8 → claim / pending
  */
@@ -32,7 +32,7 @@ const MAX_EDGES = 16_384;
 // ── Color tables (RGB 0-1 floats) ─────────────────────────────────────────────
 const NODE_RGB: Record<string, readonly [number, number, number]> = {
   entity: [0.133, 0.773, 0.369],
-  category: [0.024, 0.714, 0.831],
+  category: [0.0, 0.902, 0.722],
   issue: [0.937, 0.267, 0.267],
   keyword: [0.545, 0.361, 0.973],
   claim: [0.58, 0.635, 0.722],
@@ -407,10 +407,11 @@ export function EntityGraph({ nodes, edges, selectedNodeId, onNodeHover, onNodeC
 
     // Physics constants tuned for smoother dark-UI readability.
     // Mobile: reduce forces for less aggressive repulsion, easier interaction
-    const isMobile = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 768px)').matches;
+    const isMobile =
+      typeof window !== 'undefined' && window.matchMedia?.('(max-width: 768px)').matches;
     const K_REPULSE = isMobile ? 3200 : 5400;
     const K_SPRING = isMobile ? 80 : 124;
-    const DAMPING = isMobile ? 0.92 : 0.87;  // Higher damping = less oscillation on touch
+    const DAMPING = isMobile ? 0.92 : 0.87; // Higher damping = less oscillation on touch
     const CENTER_PULL = 0.0014;
     const reduceMotion =
       document.documentElement.classList.contains('reduce-motion') ||

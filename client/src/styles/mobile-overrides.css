@@ -1,0 +1,62 @@
+/* Mobile overrides: improve readability and touch targets on small screens */
+/* This file is intentionally minimal and scoped to narrow viewports. */
+
+@media (max-width: 640px) {
+  :root {
+    /* Slightly larger type scale for mobile for better legibility */
+    --text-xs: 12px;
+    --text-sm: 14px;
+    --text-base: 16px;
+    --text-lg: 20px;
+  }
+
+  /* Prevent font autoshrink on some mobile browsers */
+  html,
+  body {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Ensure form controls are legible and meet touch-target guidelines */
+  input[type='text'],
+  input[type='email'],
+  input[type='url'],
+  input[type='search'],
+  input[type='password'],
+  textarea,
+  select,
+  button,
+  .dt-url-input,
+  .dt-btn-primary,
+  .rounded-lg,
+  .rounded-xl,
+  .rounded-md {
+    font-size: var(--text-base) !important;
+    min-height: 44px !important; /* recommended touch target */
+    line-height: 1.35 !important;
+  }
+
+  /* Make CTA groups stack predictably and avoid accidental full-bleed on all CTAs */
+  .action-group,
+  .btn-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  /* When an inline button should remain auto-sized on mobile, add .not-full-mobile */
+  .not-full-mobile {
+    width: auto !important;
+    display: inline-flex !important;
+  }
+
+  /* Improve placeholder contrast where placeholders were too faint */
+  ::placeholder {
+    color: rgba(255, 255, 255, 0.78) !important;
+    opacity: 1 !important;
+  }
+
+  /* Slightly increase spacing on compact areas */
+  .compact-stack > * + * {
+    margin-top: 0.5rem;
+  }
+}

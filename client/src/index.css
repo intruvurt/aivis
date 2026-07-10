@@ -4,10 +4,11 @@
 @import './styles/cognition-replay.css';
 @import './styles/forensic-distinctive.css';
 
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@import './styles/mobile-overrides.css';
 
 :root {
   --font-header: 'Space Grotesk Variable', 'Space Grotesk', sans-serif;

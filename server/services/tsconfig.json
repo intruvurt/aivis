@@ -7,9 +7,23 @@
     "module": "esnext",
     "esModuleInterop": true,
     "strict": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "ignoreDeprecations": "6.0"
   },
+  
   "include": ["**/*.ts"],
-  "exclude": ["dist", "node_modules", "**/*.test.ts", "**/*.spec.ts", "migrations",
-    "seeds", "tests", "scripts", "types", ".local", ".env", ".env.*"]
+  "exclude": [
+    "dist",
+    "node_modules",
+    "**/*.test.ts",
+    "**/*.spec.ts",
+    "migrations",
+    "seeds",
+    "tests",
+    "scripts",
+    "types",
+    ".local",
+    ".env",
+    ".env.*"
+  ]
 }

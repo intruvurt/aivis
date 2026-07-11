@@ -32,6 +32,7 @@ import { scrapeSearchRaw } from './webSearch.js';
 import { probeQueryViaAI } from './aiAnswerSimulationEngine.js';
 import { resolveEntityCandidate } from './entityResolutionService.js';
 import { linkEntity } from './externalEntityLinkingService.js';
+import { callAIProvider, SIGNAL_AI1 } from './aiProviders.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -2183,10 +2184,27 @@ async function verifyModelMention(
     return { mentioned: true, confidence, method: 'fuzzy' };
   }
 
-  // TODO: LLM-as-Judge for paraphrase / near-miss cases — wire when AiProbeResult
-  // exposes `response: string` (full model answer, not just the extracted snippet):
-  // const judge = await llmJudgeMention(text, brandName, entityAliases);
-  // if (judge.mentioned) return { mentioned: true, confidence: judge.confidence, method: 'llm-judge' };
+  // Feature-flagged LLM-as-Judge: optional higher-accuracy check for paraphrase/near-miss cases.
+  // Enable by setting `ENABLE_LLM_JUDGE=true` and configuring OpenRouter / provider env keys.
+  if (process.env.ENABLE_LLM_JUDGE === 'true') {
+    try {
+      const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || process.env.OPENAI_API_KEY || '';
+      const prompt = `Judge whether the following text snippet mentions the brand or entity named "${brandName}".\n\nSnippet:\n"""${text}\n"""\n\nAliases: ${entityAliases.join(', ')}\n\nRespond with JSON: {"mentioned": true|false, "confidence": <0-100>, "reason": "short explanation"}. Only emit JSON.`;
+      const raw = await callAIProvider({ providerInput: SIGNAL_AI1.model, prompt, apiKey, opts: { timeoutMs: 8000, responseFormat: 'text' } });
+      try {
+        const parsed = JSON.parse(String(raw).trim());
+        const mentioned = !!parsed?.mentioned;
+        const confNum = Number(parsed?.confidence || 0);
+        const confLabel: MatchConfidence = confNum >= 95 ? 'exact' : confNum >= 80 ? 'high' : confNum >= 40 ? 'partial' : 'false_positive';
+        if (mentioned) return { mentioned: true, confidence: confLabel, method: 'llm-judge' };
+      } catch (e) {
+        // ignore parse failures and fall back to fuzzy
+      }
+    } catch (err) {
+      // Best-effort: do not fail the pipeline if the judge call errors
+      console.warn('[answerPresenceService] LLM judge failed:', (err as any)?.message || err);
+    }
+  }
 
   return { mentioned: false, confidence: 'false_positive', method: 'fuzzy' };
 }

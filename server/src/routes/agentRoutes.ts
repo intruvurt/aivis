@@ -354,7 +354,9 @@ router.post('/:id/run', authRequired, async (req: Request, res: Response) => {
 
     // Reserve credits before executing the run
     const requestId = randomUUID();
-    const costPerRun = 1; // TODO: make configurable per-agent
+    // Cost per run: configurable via env `AGENT_COST_PER_RUN`, falls back to 1 credit.
+    // Future: support per-agent pricing in agent definitions / blueprints.
+    const costPerRun = Math.max(0, Number(process.env.AGENT_COST_PER_RUN ?? '1'));
     const reserve = await reserveCredits({ userId, amount: costPerRun, requestId, source: 'api', ttlSeconds: 300 });
     if (!reserve.reserved) {
       return res.status(402).json({ error: 'Insufficient credits', availableBalance: reserve.availableBalance });

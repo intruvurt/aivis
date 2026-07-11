@@ -23,11 +23,12 @@ if (!RUN_E2E) {
 }
 import Redis from 'ioredis';
 import request from 'supertest';
+import app from '../app.js';
 
-// TODO: Import actual server instance when available
-// For now, assume server runs on localhost:3000
-
-const API_BASE = process.env.API_URL || 'http://localhost:3000';
+// If API_URL is set, run tests against that endpoint; otherwise, use the
+// local `app` instance so tests run without requiring a network server.
+const API_BASE = process.env.API_URL || null;
+const requestClient = API_BASE ? request(API_BASE) : request(app);
 let redis: Redis;
 
 beforeAll(() => {
@@ -45,7 +46,7 @@ describe('E2E Audit Pipeline', () => {
       const testUserId = `test_user_${Date.now()}`;
 
       // 1. Initiate audit
-      const createRes = await request(API_BASE)
+      const createRes = await requestClient
         .post('/api/analyze')
         .send({ url: testUrl })
         .set('Authorization', `Bearer test_token_${testUserId}`);
@@ -61,7 +62,7 @@ describe('E2E Audit Pipeline', () => {
 
       while (attempts < maxAttempts && !result) {
         await new Promise(r => setTimeout(r, 2000)); // Wait 2s between polls
-        const getRes = await request(API_BASE).get(`/api/audits/${auditId}`);
+        const getRes = await requestClient.get(`/api/audits/${auditId}`);
         if (getRes.status === 200) {
           result = getRes.body;
           break;
@@ -80,7 +81,7 @@ describe('E2E Audit Pipeline', () => {
       expect(result.technical_signals).toBeDefined();
 
       // 4. Verify trace was recorded
-      const traceRes = await request(API_BASE).get(`/api/audits/${auditId}/trace`);
+      const traceRes = await requestClient.get(`/api/audits/${auditId}/trace`);
       expect(traceRes.status).toBe(200);
       expect(traceRes.body.events).toBeDefined();
       expect(traceRes.body.events.length).toBeGreaterThan(0);
@@ -96,7 +97,7 @@ describe('E2E Audit Pipeline', () => {
       const testUrl = 'https://example.com';
 
       // Create and wait for audit
-      const createRes = await request(API_BASE)
+      const createRes = await requestClient
         .post('/api/analyze')
         .send({ url: testUrl });
 
@@ -106,7 +107,7 @@ describe('E2E Audit Pipeline', () => {
       await new Promise(r => setTimeout(r, 5000));
 
       // Get trace
-      const traceRes = await request(API_BASE).get(`/api/audits/${auditId}/trace`);
+      const traceRes = await requestClient.get(`/api/audits/${auditId}/trace`);
       const ledgerWrites = traceRes.body.events.filter((e: any) => e.eventType === 'ledger_write');
 
       expect(ledgerWrites.length).toBeGreaterThan(0);
@@ -134,7 +135,7 @@ describe('E2E Audit Pipeline', () => {
       const testUrl = 'https://example.com';
 
       // Create audit
-      const createRes = await request(API_BASE)
+      const createRes = await requestClient
         .post('/api/analyze')
         .send({ url: testUrl });
 
@@ -143,7 +144,7 @@ describe('E2E Audit Pipeline', () => {
 
       // Wait and get result
       await new Promise(r => setTimeout(r, 5000));
-      const resultRes = await request(API_BASE).get(`/api/audits/${auditId}`);
+      const resultRes = await requestClient.get(`/api/audits/${auditId}`);
 
       // Check degradation state
       expect(resultRes.body.degradation_state).toBeDefined();
@@ -160,7 +161,7 @@ describe('E2E Audit Pipeline', () => {
     it('should flag fallback usage in quality warnings', async () => {
       const testUrl = 'https://example.com';
 
-      const createRes = await request(API_BASE)
+      const createRes = await requestClient
         .post('/api/analyze')
         .send({ url: testUrl });
 
@@ -169,7 +170,7 @@ describe('E2E Audit Pipeline', () => {
       // Wait for completion
       await new Promise(r => setTimeout(r, 5000));
 
-      const degradationRes = await request(API_BASE)
+      const degradationRes = await requestClient
         .get(`/api/audits/${auditId}/degradation`);
 
       if (degradationRes.body.qualityWarnings && degradationRes.body.qualityWarnings.length > 0) {

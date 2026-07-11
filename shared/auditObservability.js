@@ -218,6 +218,29 @@ export async function collectSystemMetrics(redis, period = 'last_hour') {
         }
     }
     audits.avgDuration = audits.total > 0 ? audits.avgDuration / audits.total : 0;
+    // Try to read BullMQ queue statistics if available (best-effort).
+    try {
+        // BullMQ stores queue keys in Redis; we attempt to read common queue stats
+        // for 'audit' queue if present. This is non-fatal and guarded.
+        const auditQueueKey = 'bull:audit:meta';
+        const exists = await redis.exists(auditQueueKey);
+        if (exists) {
+            const pending = Number(await redis.get('bull:audit:delayed') || 0) + Number(await redis.get('bull:audit:wait') || 0);
+            const active = Number(await redis.get('bull:audit:active') || 0);
+            const failedCount = Number(await redis.get('bull:audit:failed') || 0);
+            // Estimate avgQueueTime from a stored histogram key if present
+            const avgQueueTime = Number(await redis.get('bull:audit:avgQueueTime') || 0);
+            // Assign safely
+            // eslint-disable-next-line no-param-reassign
+            // (we'll return a new object below; just capture values)
+            var bullStats = { pending, processing: active, failed: failedCount, avgQueueTime };
+        }
+    }
+    catch (e) {
+        // ignore - Redis may not have BullMQ keys in this environment
+        // console.debug('[AuditObservability] BullMQ stats not available:', e?.message || e);
+    }
+
     return {
         timestamp: new Date().toISOString(),
         period,
@@ -234,8 +257,8 @@ export async function collectSystemMetrics(redis, period = 'last_hour') {
                 errorRate: stats.calls > 0 ? (stats.errors + stats.timeouts) / stats.calls : 0,
             },
         ])),
-        queue: {
-            pending: 0, // TODO: read from BullMQ
+        queue: bullStats || {
+            pending: 0,
             processing: 0,
             failed: 0,
             avgQueueTime: 0,

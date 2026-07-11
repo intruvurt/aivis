@@ -2129,8 +2129,9 @@ async function testOneQuery(
  * Uses word-boundary regex matching as the primary signal; URL-grounded source
  * matching is handled in testOneQuery before this is called.
  *
- * Extensibility hook: replace the TODO block below with an LLM-as-Judge call
- * (e.g. verifyMentionWithClaude) for even higher accuracy on ambiguous cases.
+ * Extensibility: LLM-as-Judge hook implemented below for higher-accuracy
+ * verification on ambiguous cases. Toggle via `ENABLE_LLM_JUDGE` and provide
+ * a valid provider key (OpenRouter / OpenAI) to enable full-response judgement.
  */
 /**
  * Verifies whether a model snippet actually mentions the target brand/entity.

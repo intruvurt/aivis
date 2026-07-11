@@ -287,3 +287,7 @@ export function getPlanPriceId(tier: string, mode: 'monthly' | 'yearly' | 'one_t
     return entry.priceOneTime ?? null;
 }
 
+export function getPlan(planKey: string): LegacyPlanShape | null {
+    return (CANONICAL_BILLING_PLANS as Record<string, any>)[planKey] ?? null;
+}
+

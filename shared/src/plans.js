@@ -276,3 +276,9 @@ export function getPlanPriceId(tier, mode = "monthly") {
 }
 
 export default CANONICAL_BILLING_PLANS;
+
+// Backwards-compatible helper expected by server code/tests
+export function getPlan(planKey) {
+  if (!planKey) return null;
+  return CANONICAL_BILLING_PLANS[String(planKey)] || null;
+}

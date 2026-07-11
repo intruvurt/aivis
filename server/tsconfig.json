@@ -16,11 +16,11 @@
     // by the `shared` package. This points TypeScript at the emitted d.ts
     // files while the project reference ensures `shared` is built first.
     "paths": {
-      "@aivis/shared-types": ["../shared/dist/types/types/index.d.ts"],
-      "@aivis/shared-types/*": ["../shared/dist/types/types/index.d.ts"],
-      "@aivis/shared-types/server": ["../shared/dist/types/types/index.d.ts"],
-      "@aivis/billing": ["../shared/dist/types/types/index.d.ts"],
-      "@aivis/billing/*": ["../shared/dist/types/types/index.d.ts"]
+      "@aivis/shared-types": ["../shared/dist/types/index.ts"],
+      "@aivis/shared-types/*": ["../shared/dist/types/index.ts"],
+      "@aivis/shared-types/server": ["../shared/dist/types/index.ts"],
+      "@aivis/billing": ["../shared/dist/types/index.ts"],
+      "@aivis/billing/*": ["../shared/dist/types/index.ts"]
     },
 
     "strict": true,

@@ -347,7 +347,7 @@ const PLATFORM_MODEL_CANDIDATES = {
 **What's promised in your request**:
 
 - "Analyze URL input that has upload option"
-- "Open and rich audit full and individually open view"
+- "Pro-grade Visually appealing UI and with rich-results style audit with full agentic workflows, not your average agents"
 - "Syntax highlighting with corrupted code lines in color"
 - "GraphQL-style interface"
 - "Read entire codebase, validate platform vs content vs schema/JSON-LD"

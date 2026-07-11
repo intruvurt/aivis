@@ -38,5 +38,3 @@ Recommended next steps (pick one):
 1. I can convert all content TODOs into GitHub issues (one-per-file) with the TODO text and priority.
 2. I can attempt to auto-fill simple editorial TODOs (e.g., add a single external citation) — requires approval/QA.
 3. I can continue a deeper code-level sweep for TODO-like markers and create PRs for any safe, non-invasive fixes.
-
-Tell me which option you prefer and I'll proceed.

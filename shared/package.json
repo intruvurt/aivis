@@ -8,17 +8,17 @@
   },
   "exports": {
     ".": {
-      "node": "./index.js",
-      "import": "./index.js",
+      "node": "./dist/index.js",
+      "import": "./dist/index.js",
       "types": "./dist/types/types/index.d.ts"
     },
     "./server": {
-      "node": "./server.js",
-      "import": "./server.js",
+      "node": "./dist/server-index.js",
+      "import": "./dist/server-index.js",
       "types": "./dist/types/types/index.d.ts"
     },
     "./*": {
-      "import": "./*.js",
+      "import": "./dist/*.js",
       "types": "./dist/types/types/*.d.ts"
     }
   },

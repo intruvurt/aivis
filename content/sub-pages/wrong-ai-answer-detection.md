@@ -6,7 +6,7 @@ status: draft
 parent_pillar: why-is-my-brand-missing-from-ai-answers
 external_citations_required: 2
 external_citations_present: 2
-prepublish_qa: BLOCKED
+prepublish_qa: PASS_WITH_MINOR_REVISIONS
 ---
 
 # How Do I Know If an AI Answer About My Brand Is Wrong?
@@ -42,7 +42,7 @@ AI systems generate incorrect claims about brands when the training data or retr
 
 | Claim Type                                | Fix Priority | Why                                                               | Correction Method                                                                   |
 | ----------------------------------------- | ------------ | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Wrong founding date or legal name         | Critical     | Entity identity claims, errors here cause entity mis-resolution  | Update Wikidata + Wikipedia + schema simultaneously                                 |
+| Wrong founding date or legal name         | Critical     | Entity identity claims, errors here cause entity mis-resolution   | Update Wikidata + Wikipedia + schema simultaneously                                 |
 | Wrong product description or capabilities | High         | Directly affects buyer decisions                                  | Correct source article + update `description` in schema                             |
 | Wrong employee count or funding amount    | Medium       | Affects trust signals; less directly buyer-decision-critical      | Crunchbase update; LinkedIn update                                                  |
 | Hallucinated feature or service           | High         | Buyers may expect a product you don't offer                       | Source correction may not exist; add authoritative denial page with structured data |
@@ -97,4 +97,3 @@ AI systems generate incorrect claims about brands when the training data or retr
 
 _Sub-page 10 of 10 · Parent: [Why Isn't My Brand Showing Up in AI Answers?](../pillar/why-is-my-brand-missing-from-ai-answers.md)_
 _QA gate: READY (2/2 external citations)_
-

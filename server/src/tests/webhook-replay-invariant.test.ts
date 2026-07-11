@@ -8,8 +8,8 @@ function createFakeClient() {
     const query = vi.fn(async (sql: string, params?: any[]) => {
         const s = String(sql || '');
 
-        // Simulate lookup of payment by subscription
-        if (s.includes('SELECT user_id, tier FROM payments')) {
+        // Simulate lookup of payment by subscription (allow flexible whitespace/newlines)
+        if (s.includes('SELECT user_id') && s.includes('tier') && s.includes('FROM payments')) {
             return { rows: [{ user_id: 'user-abc', tier: 'agent_suite_pro' }] };
         }
 
@@ -50,11 +50,25 @@ describe('webhook replay invariant', () => {
         // Call handler multiple times, simulating Stripe retry/replay
         for (let i = 0; i < 5; i++) {
             await handleInvoicePaid(invoice, client);
+            // eslint-disable-next-line no-console
+            console.log(`after call ${i} insertedKeys.size=${state.insertedKeys.size}`);
         }
 
+        // Debug: print all captured SQL calls for diagnosis
+        // eslint-disable-next-line no-console
+        console.log('DEBUG: captured queries:');
+        // eslint-disable-next-line no-console
+        query.mock.calls.forEach((c: any[], idx: number) => console.log(idx, String(c[0]).slice(0, 200), c[1]));
+
         // Ensure we attempted to insert into credit_ledger but only one logical insert succeeded
-        expect(state.insertedKeys.size).toBe(1);
+        const callSummaries = query.mock.calls.map((c: any[]) => ({ sql: String(c[0]).slice(0, 120), params: c[1] }));
+        if (state.insertedKeys.size !== 1) {
+            throw new Error(`insertedKeys=${Array.from(state.insertedKeys).join(',')} calls=${JSON.stringify(callSummaries, null, 2)}`);
+        }
         // Verify the controller queried payments to resolve user/tier
-        expect(query.mock.calls.some((c: any[]) => String(c[0]).includes('SELECT user_id, tier FROM payments'))).toBe(true);
+        expect(query.mock.calls.some((c: any[]) => {
+            const s = String(c[0] || '');
+            return s.includes('SELECT user_id') && s.includes('tier') && s.includes('FROM payments');
+        })).toBe(true);
     });
 });

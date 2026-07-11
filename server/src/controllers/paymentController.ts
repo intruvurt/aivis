@@ -1710,6 +1710,7 @@ export async function handleInvoicePaid(invoice: any, _client?: StripeWebhookLed
   // Recurring external-agent plan renewals should mint monthly credits on each cycle.
   // Idempotency is guaranteed by request_id keyed to invoice.id.
   const billingReason = String(invoice?.billing_reason || '').toLowerCase();
+  console.log('[handleInvoicePaid] billingReason:', billingReason);
   if (billingReason !== 'subscription_cycle') return;
 
   const db = _client ?? getPool();
@@ -1722,9 +1723,11 @@ export async function handleInvoicePaid(invoice: any, _client?: StripeWebhookLed
     [String(invoice.subscription)],
   );
   const paymentRow = paymentRowResult.rows?.[0];
+  console.log('[handleInvoicePaid] paymentRowResult.rows:', paymentRowResult.rows);
   if (!paymentRow?.user_id) return;
 
   const plan = getAgentSuitePlanFromPaymentTier(String(paymentRow.tier || ''));
+  console.log('[handleInvoicePaid] resolved plan:', plan);
   if (!plan) return;
 
   // Ensure a ledger insert is attempted on the webhook DB client to maintain

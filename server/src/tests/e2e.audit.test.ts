@@ -12,6 +12,15 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+// Skip E2E by default unless explicitly enabled to avoid requiring a running API/server.
+const RUN_E2E = process.env.RUN_E2E === 'true' || !!process.env.API_URL;
+if (!RUN_E2E) {
+  console.log('Skipping E2E audit tests. Set RUN_E2E=true or API_URL to enable.');
+  // Export a no-op test suite so Vitest marks file as skipped
+  describe.skip('E2E Audit Pipeline (skipped)', () => {});
+  // Stop evaluating the rest of the file
+  export {};
+}
 import Redis from 'ioredis';
 import request from 'supertest';
 

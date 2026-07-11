@@ -3,10 +3,11 @@
 // to prevent duplicate export collisions with other modules (e.g. `entitlements`).
 // Use `PlanRecord` here for client-side representations.
 
+// Minimal plan record used by client lists
 export interface PlanRecord {
     id: string;
     name: string;
-    tier: string; // kept as string to avoid tightening to a duplicate CanonicalTier type
+    tier: string;
     monthlyLimit?: number;
     description?: string;
 }
@@ -27,3 +28,262 @@ export function planById(id: string): PlanRecord | undefined {
 export function isValidTier(t: string): boolean {
     return ['observer', 'starter', 'alignment', 'signal', 'agency', 'scorefix'].includes(t);
 }
+
+/* ---------------------------------------------------------------------------
+ * Legacy billing compatibility exports
+ * Server code and tests expect a rich `CANONICAL_BILLING_PLANS` shape and
+ * helpers like `hasPlanFeature`, `findPlanByStripePriceId`, and
+ * `getPlanPriceId`. Provide a small, explicit compatibility surface here.
+ * -------------------------------------------------------------------------*/
+
+export type CanonicalTier = 'observer' | 'starter' | 'alignment' | 'signal' | 'agency' | 'scorefix';
+
+export type BillingPlanIds = {
+    priceMonthly?: string | null;
+    priceYearly?: string | null;
+    priceOneTime?: string | null;
+};
+
+export type BillingFeatureKey =
+    | 'dimensionScores'
+    | 'citeLedgerScore'
+    | 'bragEvidenceIds'
+    | 'priorityRankedFindings'
+    | 'fixRecommendations'
+    | 'multiModelValidation'
+    | 'githubPrGeneration'
+    | 'competitorRetrievalAnalysis'
+    | 'historicalScoreTracking'
+    | 'priorityFixPacks'
+    | 'tripleCheckConsensus'
+    | 'tripleCheckPipeline'
+    | 'multiModelConsensus'
+    | 'whiteLabelReports'
+    | 'apiAccess'
+    | 'singleUrlDeepAudit'
+    | 'githubAutofixPr'
+    | 'schemaPatchFiles'
+    | 'reAuditIncluded';
+
+export type PlanFeatures = Readonly<Record<string, boolean>>;
+
+export interface LegacyPlanShape extends BillingPlanIds {
+    id: string;
+    auditLimit: number;
+    features: PlanFeatures;
+    purchaseType?: 'subscription' | 'one_time';
+    trialDays?: number;
+    reAuditWindowDays?: number;
+}
+
+function envFirst(...keys: string[]): string | null {
+    for (const k of keys) {
+        if (process.env[k]) return process.env[k] as string;
+    }
+    return null;
+}
+
+const PRICE_FROM_ENV: Record<string, Partial<BillingPlanIds>> = {
+    starter: {
+        priceMonthly: envFirst('STRIPE_PRICE_STARTER_MONTHLY', 'STRIPE_STARTER_MONTHLY_PRICE_ID', 'STRIPE_STARTER_MONTHLY_PRICE'),
+        priceYearly: envFirst('STRIPE_PRICE_STARTER_YEARLY', 'STRIPE_STARTER_YEARLY_PRICE_ID', 'STRIPE_STARTER_YEARLY_PRICE'),
+    },
+    alignment: {
+        priceMonthly: envFirst('STRIPE_PRICE_ALIGNMENT_MONTHLY', 'STRIPE_ALIGNMENT_MONTHLY_PRICE_ID', 'STRIPE_ALIGNMENT_MONTHLY_PRICE'),
+        priceYearly: envFirst('STRIPE_PRICE_ALIGNMENT_YEARLY', 'STRIPE_ALIGNMENT_YEARLY_PRICE_ID', 'STRIPE_ALIGNMENT_YEARLY_PRICE'),
+    },
+    signal: {
+        priceMonthly: envFirst('STRIPE_PRICE_SIGNAL_MONTHLY', 'STRIPE_SIGNAL_MONTHLY_PRICE_ID', 'STRIPE_SIGNAL_MONTHLY_PRICE'),
+        priceYearly: envFirst('STRIPE_PRICE_SIGNAL_YEARLY', 'STRIPE_SIGNAL_YEARLY_PRICE_ID', 'STRIPE_SIGNAL_YEARLY_PRICE'),
+    },
+    agency: {
+        priceMonthly: envFirst('STRIPE_PRICE_AGENCY_MONTHLY', 'STRIPE_AGENCY_MONTHLY_PRICE_ID', 'STRIPE_AGENCY_MONTHLY_PRICE'),
+        priceYearly: envFirst('STRIPE_PRICE_AGENCY_YEARLY', 'STRIPE_AGENCY_YEARLY_PRICE_ID', 'STRIPE_AGENCY_YEARLY_PRICE'),
+    },
+    scorefix: {
+        priceOneTime: envFirst('STRIPE_PRICE_SCOREFIX_ONETIME', 'STRIPE_SCOREFIX_PRICE_ID', 'STRIPE_SCOREFIX_PRICE_ID'),
+    },
+};
+
+const AUDIT_LIMITS: Record<CanonicalTier, number> = {
+    observer: 3,
+    starter: 30,
+    alignment: 100,
+    signal: 400,
+    agency: 1500,
+    scorefix: 250,
+};
+
+function buildFeaturesFor(tier: CanonicalTier): PlanFeatures {
+    const f: PlanFeatures = {
+        dimensionScores: true,
+        citeLedgerScore: true,
+
+        bragEvidenceIds: false,
+        priorityRankedFindings: false,
+        fixRecommendations: false,
+        multiModelValidation: false,
+        githubPrGeneration: false,
+
+        competitorRetrievalAnalysis: false,
+        historicalScoreTracking: false,
+        priorityFixPacks: false,
+        tripleCheckConsensus: false,
+
+        tripleCheckPipeline: false,
+        multiModelConsensus: false,
+        whiteLabelReports: false,
+        apiAccess: false,
+
+        singleUrlDeepAudit: false,
+        githubAutofixPr: false,
+        schemaPatchFiles: false,
+        reAuditIncluded: false,
+    };
+
+    if (tier === 'starter') {
+        f.bragEvidenceIds = true;
+        f.priorityRankedFindings = true;
+        f.fixRecommendations = true;
+    }
+    if (tier === 'alignment') {
+        f.competitorRetrievalAnalysis = true;
+        f.historicalScoreTracking = true;
+        f.priorityFixPacks = true;
+    }
+    if (tier === 'signal') {
+        f.tripleCheckPipeline = true;
+        f.multiModelConsensus = true;
+        f.whiteLabelReports = true;
+        f.apiAccess = true;
+    }
+    if (tier === 'scorefix') {
+        f.singleUrlDeepAudit = true;
+        f.githubAutofixPr = true;
+        f.schemaPatchFiles = true;
+        f.reAuditIncluded = true;
+    }
+    return f;
+}
+
+export const CANONICAL_BILLING_PLANS: Readonly<Record<CanonicalTier, LegacyPlanShape>> = {
+    observer: {
+        id: 'observer',
+        auditLimit: AUDIT_LIMITS.observer,
+        features: buildFeaturesFor('observer'),
+        purchaseType: 'subscription',
+    },
+    starter: {
+        id: 'starter',
+        auditLimit: AUDIT_LIMITS.starter,
+        features: buildFeaturesFor('starter'),
+        purchaseType: 'subscription',
+        priceMonthly: PRICE_FROM_ENV.starter.priceMonthly ?? null,
+        priceYearly: PRICE_FROM_ENV.starter.priceYearly ?? null,
+    },
+    alignment: {
+        id: 'alignment',
+        auditLimit: AUDIT_LIMITS.alignment,
+        features: buildFeaturesFor('alignment'),
+        trialDays: 14,
+        purchaseType: 'subscription',
+        priceMonthly: PRICE_FROM_ENV.alignment.priceMonthly ?? null,
+        priceYearly: PRICE_FROM_ENV.alignment.priceYearly ?? null,
+    },
+    signal: {
+        id: 'signal',
+        auditLimit: AUDIT_LIMITS.signal,
+        features: buildFeaturesFor('signal'),
+        purchaseType: 'subscription',
+        priceMonthly: PRICE_FROM_ENV.signal.priceMonthly ?? null,
+        priceYearly: PRICE_FROM_ENV.signal.priceYearly ?? null,
+    },
+    agency: {
+        id: 'agency',
+        auditLimit: AUDIT_LIMITS.agency,
+        features: buildFeaturesFor('agency'),
+        purchaseType: 'subscription',
+        priceMonthly: PRICE_FROM_ENV.agency.priceMonthly ?? null,
+        priceYearly: PRICE_FROM_ENV.agency.priceYearly ?? null,
+    },
+    scorefix: {
+        id: 'scorefix',
+        auditLimit: AUDIT_LIMITS.scorefix,
+        features: buildFeaturesFor('scorefix'),
+        purchaseType: 'one_time',
+        reAuditWindowDays: 30,
+        priceOneTime: PRICE_FROM_ENV.scorefix.priceOneTime ?? null,
+    },
+};
+
+const TIER_HIERARCHY: Record<string, number> = {
+    observer: 0,
+    starter: 1,
+    alignment: 2,
+    signal: 3,
+    agency: 4,
+    scorefix: 5,
+    free: 0,
+    core: 2,
+    premium: 3,
+};
+
+function meetsMinimumTier(userTier: string, requiredTier: string) {
+    const userRank = TIER_HIERARCHY[userTier] ?? 0;
+    const reqRank = TIER_HIERARCHY[requiredTier] ?? 0;
+    return userRank >= reqRank;
+}
+
+const LEGACY_FEATURE_MIN_TIER: Record<string, CanonicalTier> = {
+    dimensionScores: 'observer',
+    citeLedgerScore: 'observer',
+    bragEvidenceIds: 'starter',
+    competitorAnalysis: 'alignment',
+    priorityFixPacks: 'alignment',
+    fixRecommendations: 'starter',
+    multiModelValidation: 'agency',
+    githubPrGeneration: 'agency',
+    competitorRetrievalAnalysis: 'alignment',
+    historicalScoreTracking: 'alignment',
+    tripleCheckConsensus: 'signal',
+    tripleCheckPipeline: 'signal',
+    multiModelConsensus: 'signal',
+    whiteLabelReports: 'signal',
+    apiAccess: 'alignment',
+    singleUrlDeepAudit: 'scorefix',
+    githubAutofixPr: 'scorefix',
+    schemaPatchFiles: 'scorefix',
+    reAuditIncluded: 'scorefix',
+    priorityRankedFindings: 'starter',
+};
+
+export function hasPlanFeature(planKey: string, featureKey: string): boolean {
+    const plan = (CANONICAL_BILLING_PLANS as Record<string, any>)[planKey];
+    if (plan && plan.features && Object.prototype.hasOwnProperty.call(plan.features, featureKey)) {
+        return Boolean(plan.features[featureKey]);
+    }
+    const required = LEGACY_FEATURE_MIN_TIER[featureKey];
+    if (!required) return false;
+    return meetsMinimumTier(planKey, required);
+}
+
+export function findPlanByStripePriceId(priceId: string): { planKey: string; interval: 'monthly' | 'yearly' | 'one_time' } | null {
+    if (!priceId) return null;
+    for (const tier of Object.keys(CANONICAL_BILLING_PLANS)) {
+        const entry = (CANONICAL_BILLING_PLANS as Record<string, any>)[tier];
+        if (!entry) continue;
+        if (entry.priceMonthly === priceId) return { planKey: tier, interval: 'monthly' };
+        if (entry.priceYearly === priceId) return { planKey: tier, interval: 'yearly' };
+        if (entry.priceOneTime === priceId) return { planKey: tier, interval: 'one_time' };
+    }
+    return null;
+}
+
+export function getPlanPriceId(tier: string, mode: 'monthly' | 'yearly' | 'one_time' = 'monthly'): string | null {
+    const entry = (CANONICAL_BILLING_PLANS as Record<string, any>)[tier];
+    if (!entry) return null;
+    if (mode === 'monthly') return entry.priceMonthly ?? null;
+    if (mode === 'yearly') return entry.priceYearly ?? null;
+    return entry.priceOneTime ?? null;
+}
+

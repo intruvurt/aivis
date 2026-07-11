@@ -21,7 +21,36 @@
  * directly), then performs the bidirectional alias. Importing it has the side
  * effect of normalization; there is nothing to call.
  */
-import 'dotenv/config';
+import fs from 'node:fs';
+import path from 'node:path';
+import dotenv from 'dotenv';
+
+// Prefer a local .env.local file when present (developer-friendly). Fall back
+// to standard .env if not found. This mirrors common frameworks and keeps
+// repository .env sanitized while allowing local overrides.
+const candidates = [
+  path.resolve(process.cwd(), '.env.local'),
+  path.resolve(process.cwd(), 'server', '.env.local'),
+  path.resolve(__dirname, '..', '.env.local'),
+  path.resolve(process.cwd(), '.env'),
+];
+let loaded = false;
+for (const p of candidates) {
+  try {
+    if (fs.existsSync(p)) {
+      dotenv.config({ path: p });
+      // eslint-disable-next-line no-console
+      console.log(`[bootstrapEnv] loaded env from ${p}`);
+      loaded = true;
+      break;
+    }
+  } catch (e) {
+    // ignore and continue
+  }
+}
+if (!loaded) {
+  dotenv.config();
+}
 
 /**
  * Mirror a value across two env names so reads of either resolve.

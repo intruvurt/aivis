@@ -18,4 +18,16 @@ export * from "./telemetry/types.js";
 // which are expected to resolve via the package's exports to runtime files
 // under `dist/` after the shared build step.
 
+// Provide lightweight runtime shims for subpath imports the server expects.
+// These files are mostly type-only at compile time but Node resolution
+// requires an emission under `dist/` for package subpath imports.
+export * from "./audit.js";
+export * from "./auditObservability.js";
+export * from "./evidence.js";
+export * from "./queryTrustTypes.js";
+export * from "./entityTemplates.js";
+export * from "./telemetry.js";
+export * from "./analytics.js";
+export * from "./bragContract.js";
+
 export default undefined;

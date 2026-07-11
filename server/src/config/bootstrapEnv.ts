@@ -130,4 +130,4 @@ if (!process.env.A2A_OWN_ISSUER) {
   console.warn('[bootstrapEnv] A2A_OWN_ISSUER not set — A2A agent JWT issuer will fall back to hardcoded default');
 }
 
-export {};
+export { };

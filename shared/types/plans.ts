@@ -65,7 +65,7 @@ export type BillingFeatureKey =
     | 'schemaPatchFiles'
     | 'reAuditIncluded';
 
-export type PlanFeatures = Readonly<Record<string, boolean>>;
+export type PlanFeatures = Record<BillingFeatureKey, boolean>;
 
 export interface LegacyPlanShape extends BillingPlanIds {
     id: string;

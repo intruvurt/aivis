@@ -135,4 +135,4 @@ USER aivis
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
 	CMD curl -fsS "http://localhost:${HTTP_PORT}/api/health" || exit 1
 
-CMD ["node", "--import", "./server/dist/server/src/instrument.js", "server/dist/server/src/server.js"]
+CMD ["node", "server/startup/entry.mjs", "server/dist/server/src/server.js"]

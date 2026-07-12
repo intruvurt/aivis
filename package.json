@@ -19,7 +19,7 @@
     "build:client": "npm run build -w client",
     "build:server": "npm run build -w server",
     "build": "npm run build:shared && npm run build:client && npm run build:server",
-    "start": "node --import ./server/dist/server/src/instrument.js server/dist/server/src/server.js",
+    "start": "node server/startup/entry.mjs server/dist/server/src/server.js",
     "link-shared-local": "node ./tools/link-shared-local.js",
     "prepare-local": "npm run build:shared && npm run link-shared-local",
     "docker:build": "echo \"Docker build is optional for local dev. See ops/docker/README.md\"",

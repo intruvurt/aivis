@@ -282,3 +282,6 @@ export function getPlan(planKey) {
   if (!planKey) return null;
   return CANONICAL_BILLING_PLANS[String(planKey)] || null;
 }
+
+// Export meetsMinimumTier for runtime consumers (server imports it directly)
+export { meetsMinimumTier };

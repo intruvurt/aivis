@@ -18,6 +18,8 @@ export const BILLING_FEATURE_REQUIRED_PLAN = {
   alerts: "starter",
   fixVerification: "alignment",
   apiAccess: "alignment",
+  tripleCheckPipeline: "signal",
+  multiModelConsensus: "signal",
   whiteLabel: "agency",
   scheduledRescans: "starter",
   teamWorkspace: "alignment",

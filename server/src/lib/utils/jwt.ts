@@ -29,9 +29,17 @@ export type RefreshTokenPayload = {
 
 type JwtVerifyResult = string | Record<string, unknown>;
 
-const JWT_SECRET = process.env.JWT_SECRET?.trim();
+// Allow a test-friendly default to avoid hard failure during unit tests.
+let JWT_SECRET = process.env.JWT_SECRET?.trim();
 if (!JWT_SECRET) {
-  throw new Error("JWT_SECRET missing - set JWT_SECRET in your .env file (DO NOT use VITE_JWT_SECRET)");
+  if (process.env.NODE_ENV === 'test') {
+    // Keep this predictable for tests; avoid exposing in production.
+    JWT_SECRET = 'aivis-local-test-jwt-secret';
+    // Ensure other modules reading process.env see the value too.
+    process.env.JWT_SECRET = JWT_SECRET;
+  } else {
+    throw new Error("JWT_SECRET missing - set JWT_SECRET in your .env file (DO NOT use VITE_JWT_SECRET)");
+  }
 }
 
 function isObject(x: unknown): x is Record<string, unknown> {

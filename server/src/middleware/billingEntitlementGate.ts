@@ -17,8 +17,12 @@ function workspaceIdFromRequest(req: Request): string | null {
 }
 
 function testModeTierCheck(req: Request, res: Response, next: NextFunction, featureKeys: BillingFeatureKey[]): boolean {
-  if (process.env.NODE_ENV !== 'test') return false;
-  const userTier = ((req as any).user?.tier || 'observer') as CanonicalTier;
+  // Allow test-mode shortcut only when running in NODE_ENV=test AND the
+  // explicit ALLOW_TEST_TIER_OVERRIDE env var is true. This prevents
+  // accidental header-based overrides in staging/preview/prod environments.
+  const allowOverride = process.env.NODE_ENV === 'test' && process.env.ALLOW_TEST_TIER_OVERRIDE === 'true';
+  if (!allowOverride) return false;
+  const userTier = ((req as any).user?.tier || String((req as any).headers['x-test-tier'] || 'observer')) as CanonicalTier;
   const requiredPlan = featureKeys.map((k) => BILLING_FEATURE_REQUIRED_PLAN[k]).find(Boolean) || 'observer';
   if (meetsMinimumTier(userTier, requiredPlan as CanonicalTier)) {
     next();

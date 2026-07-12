@@ -6,7 +6,7 @@
     "nixpacksPlan": {
       "providers": ["..."]
     },
-    "dockerfilePath": "/Dockerfile",
+    "dockerfilePath": "/ops/docker/Dockerfile",
     "buildEnvironment": "V3"
   },
   "deploy": {

@@ -6,7 +6,7 @@ services:
   app:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: ops/docker/Dockerfile
     container_name: aivis_app
     restart: unless-stopped
     depends_on:

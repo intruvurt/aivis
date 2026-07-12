@@ -11,6 +11,9 @@ If you do local development without Docker, use the npm scripts and `npm run pre
 To run Docker (optional):
 
 ```bash
-docker build -t aivis:local .
-docker-compose up
+# build using canonical Dockerfile location (run from repo root)
+docker build -f ops/docker/Dockerfile -t aivis:local .
+
+# start stack using canonical compose
+docker compose -f ops/docker/docker-compose.full.yml up
 ```

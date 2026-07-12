@@ -33,7 +33,7 @@
 
 [build]
 builder          = "DOCKERFILE"
-dockerfilePath   = "/Dockerfile"
+dockerfilePath   = "/ops/docker/Dockerfile"
 buildCommand     = "npm run build:client && npm run build:server"
 
 # ── Web / HTTP service ────────────────────────────────────────────────────────

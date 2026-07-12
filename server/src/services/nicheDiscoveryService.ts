@@ -12,7 +12,6 @@ import { getPool } from './postgresql.js';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { scrapeSearchRaw } from './webSearch.js';
 import { createScheduledRescan } from './scheduledRescanService.js';
-import { buildCitationReadinessOperatorQueries } from './searchOperatorIntelligence.js';
 import { TIER_LIMITS, uiTierFromCanonical } from '@aivis/shared-types/server';
 import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 
@@ -95,20 +94,30 @@ function isBusinessUrl(href: string): boolean {
 }
 
 /**
- * Build multiple search queries to maximize coverage.
- * Combines niche + location with business-oriented modifiers.
+ * Build multiple search queries to maximise coverage across all niches.
+ *
+ * Uses human-intent phrasing only — no Google operator syntax (intitle:,
+ * inurl:, filetype:, site:). Operator queries are designed for finding
+ * citation-readiness targets (PDFs, roundups, press); they do NOT return
+ * actual business homepages from DDG / Bing HTML scraping.
  */
 function buildSearchQueries(niche: string, location: string): string[] {
-  const base = location ? `${niche} ${location}` : niche;
-  const citationReadinessQueries = buildCitationReadinessOperatorQueries(niche);
-  const queries = [base, ...citationReadinessQueries];
+  const queries: string[] = [];
+
   if (location) {
-    queries.push(`best ${niche} companies ${location}`);
+    queries.push(`${niche} ${location}`);
+    queries.push(`best ${niche} ${location}`);
     queries.push(`${niche} near ${location}`);
+    queries.push(`top rated ${niche} in ${location}`);
+    queries.push(`${niche} services ${location}`);
   } else {
-    queries.push(`top ${niche} companies`);
-    queries.push(`best ${niche} businesses`);
+    queries.push(niche);
+    queries.push(`best ${niche} companies`);
+    queries.push(`top ${niche} businesses`);
+    queries.push(`leading ${niche} providers`);
+    queries.push(`${niche} services`);
   }
+
   return Array.from(new Set(queries.filter(Boolean))).slice(0, 8);
 }
 

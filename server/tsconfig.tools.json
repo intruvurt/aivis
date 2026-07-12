@@ -6,12 +6,6 @@
     "declaration": false,
     "composite": false
   },
-  "include": [
-    "tools/**/*.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "dist-tools"
-  ]
+  "include": ["tools/**/*.ts"],
+  "exclude": ["node_modules", "dist", "dist-tools"]
 }

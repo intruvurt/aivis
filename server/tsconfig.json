@@ -28,18 +28,12 @@
     // so the paths below resolve identically in local (workspace symlink) and
     // Railway (copied dist) builds.
     "paths": {
-      "@aivis/shared-types": [
-        "../shared/dist/types/types/index.d.ts"
-      ],
-      "@aivis/shared-types/server": [
-        "../shared/dist/types/types/index.d.ts"
-      ],
+      "@aivis/shared-types": ["../shared/dist/types/types/index.d.ts"],
+      "@aivis/shared-types/server": ["../shared/dist/types/types/index.d.ts"],
       "@aivis/shared-types/scoring": [
         "../shared/dist/types/types/scoring.d.ts"
       ],
-      "@aivis/shared-types/audit": [
-        "../shared/dist/types/types/audit.d.ts"
-      ],
+      "@aivis/shared-types/audit": ["../shared/dist/types/types/audit.d.ts"],
       "@aivis/shared-types/evidence": [
         "../shared/dist/types/types/evidence.d.ts"
       ],
@@ -49,9 +43,7 @@
       "@aivis/shared-types/bragContract": [
         "../shared/dist/types/types/bragContract.d.ts"
       ],
-      "@aivis/shared-types/plans": [
-        "../shared/dist/types/types/plans.d.ts"
-      ],
+      "@aivis/shared-types/plans": ["../shared/dist/types/types/plans.d.ts"],
       "@aivis/shared-types/telemetry/types": [
         "../shared/dist/types/types/telemetry/types.d.ts"
       ],
@@ -64,15 +56,9 @@
       "@aivis/shared-types/auditObservability": [
         "../shared/dist/types/auditObservability.d.ts"
       ],
-      "@aivis/shared-types/*": [
-        "../shared/dist/types/types/index.d.ts"
-      ],
-      "@aivis/billing": [
-        "../shared/dist/types/types/index.d.ts"
-      ],
-      "@aivis/billing/*": [
-        "../shared/dist/types/types/index.d.ts"
-      ]
+      "@aivis/shared-types/*": ["../shared/dist/types/types/index.d.ts"],
+      "@aivis/billing": ["../shared/dist/types/types/index.d.ts"],
+      "@aivis/billing/*": ["../shared/dist/types/types/index.d.ts"]
     },
 
     "strict": true,

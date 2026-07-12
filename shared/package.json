@@ -8,97 +8,97 @@
   },
   "exports": {
     ".": {
-      "node": "./src/index.js",
-      "import": "./src/index.js",
-      "types": "./src/index.d.ts"
+      "node": "./dist/index.js",
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
     },
     "./server": {
-      "node": "./src/server-index.js",
-      "import": "./src/server-index.js",
-      "types": "./src/index.d.ts"
+      "node": "./dist/server-index.js",
+      "import": "./dist/server-index.js",
+      "types": "./dist/index.d.ts"
     },
     "./plans": {
-      "node": "./src/plans.js",
-      "import": "./src/plans.js",
-      "types": "./src/plans.d.ts"
+      "node": "./dist/plans.js",
+      "import": "./dist/plans.js",
+      "types": "./dist/plans.d.ts"
     },
     "./audit": {
-      "node": "./src/audit.js",
-      "import": "./src/audit.js",
-      "types": "./src/audit.d.ts"
+      "node": "./dist/audit.js",
+      "import": "./dist/audit.js",
+      "types": "./dist/audit.d.ts"
     },
     "./auditObservability": {
-      "node": "./src/auditObservability.js",
-      "import": "./src/auditObservability.js",
-      "types": "./src/auditObservability.d.ts"
+      "node": "./dist/auditObservability.js",
+      "import": "./dist/auditObservability.js",
+      "types": "./dist/auditObservability.d.ts"
     },
     "./scoring": {
-      "node": "./src/scoring.js",
-      "import": "./src/scoring.js",
-      "types": "./src/scoring.d.ts"
+      "node": "./dist/scoring.js",
+      "import": "./dist/scoring.js",
+      "types": "./dist/scoring.d.ts"
     },
     "./telemetry/types": {
-      "node": "./src/telemetry/types.js",
-      "import": "./src/telemetry/types.js",
-      "types": "./src/telemetry/types.d.ts"
+      "node": "./dist/telemetry.js",
+      "import": "./dist/telemetry.js",
+      "types": "./dist/index.d.ts"
     },
     "./queryTrustTypes": {
-      "node": "./src/queryTrustTypes.js",
-      "import": "./src/queryTrustTypes.js",
-      "types": "./src/queryTrustTypes.d.ts"
+      "node": "./dist/queryTrustTypes.js",
+      "import": "./dist/queryTrustTypes.js",
+      "types": "./dist/queryTrustTypes.d.ts"
     },
     "./entityTemplates": {
-      "node": "./src/entityTemplates.js",
-      "import": "./src/entityTemplates.js",
-      "types": "./src/entityTemplates.d.ts"
+      "node": "./dist/entityTemplates.js",
+      "import": "./dist/entityTemplates.js",
+      "types": "./dist/entityTemplates.d.ts"
     },
     "./evidence": {
-      "node": "./src/evidence.js",
-      "import": "./src/evidence.js",
-      "types": "./src/evidence.d.ts"
+      "node": "./dist/evidence.js",
+      "import": "./dist/evidence.js",
+      "types": "./dist/evidence.d.ts"
     },
     "./bragContract": {
-      "node": "./src/bragContract.js",
-      "import": "./src/bragContract.js",
-      "types": "./src/bragContract.d.ts"
+      "node": "./dist/bragContract.js",
+      "import": "./dist/bragContract.js",
+      "types": "./dist/bragContract.d.ts"
     },
     "./tiers": {
-      "node": "./src/tiers.js",
-      "import": "./src/tiers.js",
-      "types": "./src/tiers.d.ts"
+      "node": "./dist/tiers.js",
+      "import": "./dist/tiers.js",
+      "types": "./dist/tiers.d.ts"
     },
     "./analytics": {
-      "node": "./src/analytics.js",
-      "import": "./src/analytics.js",
-      "types": "./src/analytics.d.ts"
+      "node": "./dist/analytics.js",
+      "import": "./dist/analytics.js",
+      "types": "./dist/index.d.ts"
     },
     "./billing": {
-      "node": "./src/billing.js",
-      "import": "./src/billing.js",
-      "types": "./src/billing.d.ts"
+      "node": "./dist/billing.js",
+      "import": "./dist/billing.js",
+      "types": "./dist/billing.d.ts"
     },
     "./entitlements": {
-      "node": "./src/entitlements.js",
-      "import": "./src/entitlements.js",
-      "types": "./src/entitlements.d.ts"
+      "node": "./dist/entitlements.js",
+      "import": "./dist/entitlements.js",
+      "types": "./dist/entitlements.d.ts"
     },
     "./*": {
-      "node": "./src/*.js",
-      "import": "./src/*.js",
-      "require": "./src/*.js",
-      "types": "./src/*.d.ts"
+      "node": "./dist/*.js",
+      "import": "./dist/*.js",
+      "require": "./dist/*.js",
+      "types": "./dist/index.d.ts"
     }
   },
-  "main": "./src/index.js",
-  "types": "./src/index.d.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "dependencies": {
     "zod": "^4.4.3"
   },
   "typesVersions": {
     "*": {
       "*": [
-        "src/*",
-        "src/*.d.ts"
+        "dist/types/*",
+        "dist/*.d.ts"
       ]
     }
   },

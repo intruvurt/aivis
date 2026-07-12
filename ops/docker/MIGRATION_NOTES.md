@@ -2,10 +2,10 @@ Moved Docker artifacts into `ops/docker/` to make Docker optional for developers
 
 What changed:
 
- - `docker-compose.yml` moved to `ops/docker/docker-compose.yml` (full canonical copy restored to `ops/docker/docker-compose.full.yml`; a trimmed convenience compose remains at `ops/docker/docker-compose.yml` for quick examples)
- - Dockerfiles for workers copied under `ops/docker/workers/*`
- - The canonical `Dockerfile` has been moved to `ops/docker/Dockerfile` and root-level `Dockerfile` removed. CI configs were updated to point to the new path.
- - Added `ops/docker/README.md` with instructions.
+ - `docker-compose.yml` moved to `ops/docker/docker-compose.yml` (the full canonical compose is now the canonical file at this path)
+- Dockerfiles for workers copied under `ops/docker/workers/*`
+- The canonical `Dockerfile` has been moved to `ops/docker/Dockerfile` and root-level `Dockerfile` removed. CI configs were updated to point to the new path.
+- Added `ops/docker/README.md` with instructions.
 
 Why:
 

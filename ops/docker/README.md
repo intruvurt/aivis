@@ -15,5 +15,5 @@ To run Docker (optional):
 docker build -f ops/docker/Dockerfile -t aivis:local .
 
 # start stack using canonical compose
-docker compose -f ops/docker/docker-compose.full.yml up
+docker compose -f ops/docker/docker-compose.yml up
 ```

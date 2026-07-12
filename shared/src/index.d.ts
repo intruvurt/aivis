@@ -6,4 +6,5 @@ export * from './plans.js';
 export { default as scoring } from './scoring.js';
 export * from './scoring.js';
 export * from './billing.js';
+export * from '../types/index';
 //# sourceMappingURL=index.d.ts.map

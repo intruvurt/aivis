@@ -1,0 +1,20 @@
+﻿df223d27 Update tsconfig.json
+dc9e3fb2 config drift
+5db3d517 metrics
+8731e114 finalizing test  and gate
+800a2fa0 build
+190c10ff build declaration
+96b1aa0e edit
+0297d987 Update tsconfig.types.json
+4653203a ts
+5f9cf7fa client
+5c3b2c76 config update
+de402c41 types again
+5c041db3 Update index.ts
+21326873 self audit
+2fed3fbf fixed
+?? build-out.txt
+?? gitlog.txt
+?? shared/build-out.txt
+?? shared/disttypes-list.txt
+?? shared/tsc-direct.txt

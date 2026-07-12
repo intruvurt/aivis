@@ -1,0 +1,70 @@
+====HEAD server/tsconfig.json====
+{
+  "compilerOptions": {
+    "composite": true,
+
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "target": "ES2022",
+    "lib": ["ES2022"],
+
+    // Keep rootDir tight to `src` so cross-package source imports are detected
+    // during typecheck instead of being hidden by a broad root.
+    "rootDir": "src",
+    "outDir": "dist",
+    "baseUrl": ".",
+
+    // Resolve the package name to the pre-compiled declaration files
+    // provided as an installed package in node_modules. Avoid referencing
+    // the shared source tree directly so the server build does not include
+    // the shared project in its compilation graph.
+    "paths": {
+      "@aivis/shared-types": [
+        "../shared/dist/index.d.ts",
+        "node_modules/@aivis/shared-types/dist/types/index.d.ts"
+      ],
+      "@aivis/shared-types/scoring": [
+        "../shared/dist/index.d.ts",
+        "node_modules/@aivis/shared-types/dist/types/scoring.d.ts"
+      ],
+      "@aivis/shared-types/*": [
+        "../shared/dist/index.d.ts",
+        "node_modules/@aivis/shared-types/dist/types/index.d.ts"
+      ],
+      "@aivis/shared-types/server": [
+        "../shared/dist/index.d.ts",
+        "node_modules/@aivis/shared-types/dist/types/index.d.ts"
+      ],
+      "@aivis/billing": [
+        "../shared/dist/index.d.ts",
+        "node_modules/@aivis/shared-types/dist/types/index.d.ts"
+      ],
+      "@aivis/billing/*": [
+        "../shared/dist/index.d.ts",
+        "node_modules/@aivis/shared-types/dist/types/index.d.ts"
+      ]
+    },
+
+    "strict": true,
+    "declaration": true,
+    "declarationMap": true,
+    "useUnknownInCatchVariables": false,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true,
+    "typeRoots": ["./node_modules/@types", "./src/types"],
+    "types": ["node"],
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true
+  },
+
+  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/types/**/*.d.ts"]
+
+  // Intentionally do NOT reference the shared composite project here.
+  // The server build should consume the pre-built `@aivis/shared-types` package
+  // instead of compiling the shared source. References to the shared project
+  // cause tsc to include shared in the compilation graph and may emit
+  // declarations into the shared source tree, causing TS5055 collisions.
+}

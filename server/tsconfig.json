@@ -15,32 +15,63 @@
 
     // Resolve the package name to the pre-compiled declaration files
     // provided as an installed package in node_modules. Avoid referencing
-    // the shared source tree directly so the server build does not include
-    // the shared project in its compilation graph.
+    // the shared source tree directly (that triggers TS6059 rootDir errors)
+    // so the server build only consumes emitted `.d.ts` files.
+    //
+    // The shared build (shared/scripts/build.cjs -> tsconfig.types.json,
+    // rootDir ".", outDir "dist/types") emits declarations with these exact
+    // shapes:
+    //   - big barrel (shared/types/index.ts) -> dist/types/types/index.d.ts
+    //   - per-module (shared/types/*.ts)      -> dist/types/types/*.d.ts
+    //   - root modules (shared/*.ts)          -> dist/types/*.d.ts
+    // The Dockerfile copies shared/dist -> node_modules/@aivis/shared-types/dist
+    // so the paths below resolve identically in local (workspace symlink) and
+    // Railway (copied dist) builds.
     "paths": {
       "@aivis/shared-types": [
-        "../shared/dist/index.d.ts",
-        "node_modules/@aivis/shared-types/dist/types/index.d.ts"
-      ],
-      "@aivis/shared-types/scoring": [
-        "../shared/dist/index.d.ts",
-        "node_modules/@aivis/shared-types/dist/types/scoring.d.ts"
-      ],
-      "@aivis/shared-types/*": [
-        "../shared/dist/index.d.ts",
-        "node_modules/@aivis/shared-types/dist/types/index.d.ts"
+        "node_modules/@aivis/shared-types/dist/types/types/index.d.ts"
       ],
       "@aivis/shared-types/server": [
-        "../shared/dist/index.d.ts",
-        "node_modules/@aivis/shared-types/dist/types/index.d.ts"
+        "node_modules/@aivis/shared-types/dist/types/types/index.d.ts"
+      ],
+      "@aivis/shared-types/scoring": [
+        "node_modules/@aivis/shared-types/dist/types/types/scoring.d.ts"
+      ],
+      "@aivis/shared-types/audit": [
+        "node_modules/@aivis/shared-types/dist/types/types/audit.d.ts"
+      ],
+      "@aivis/shared-types/evidence": [
+        "node_modules/@aivis/shared-types/dist/types/types/evidence.d.ts"
+      ],
+      "@aivis/shared-types/analytics": [
+        "node_modules/@aivis/shared-types/dist/types/types/analytics.d.ts"
+      ],
+      "@aivis/shared-types/bragContract": [
+        "node_modules/@aivis/shared-types/dist/types/types/bragContract.d.ts"
+      ],
+      "@aivis/shared-types/plans": [
+        "node_modules/@aivis/shared-types/dist/types/types/plans.d.ts"
+      ],
+      "@aivis/shared-types/telemetry/types": [
+        "node_modules/@aivis/shared-types/dist/types/types/telemetry/types.d.ts"
+      ],
+      "@aivis/shared-types/entityTemplates": [
+        "node_modules/@aivis/shared-types/dist/types/entityTemplates.d.ts"
+      ],
+      "@aivis/shared-types/queryTrustTypes": [
+        "node_modules/@aivis/shared-types/dist/types/queryTrustTypes.d.ts"
+      ],
+      "@aivis/shared-types/auditObservability": [
+        "node_modules/@aivis/shared-types/dist/types/auditObservability.d.ts"
+      ],
+      "@aivis/shared-types/*": [
+        "node_modules/@aivis/shared-types/dist/types/types/index.d.ts"
       ],
       "@aivis/billing": [
-        "../shared/dist/index.d.ts",
-        "node_modules/@aivis/shared-types/dist/types/index.d.ts"
+        "node_modules/@aivis/shared-types/dist/types/types/index.d.ts"
       ],
       "@aivis/billing/*": [
-        "../shared/dist/index.d.ts",
-        "node_modules/@aivis/shared-types/dist/types/index.d.ts"
+        "node_modules/@aivis/shared-types/dist/types/types/index.d.ts"
       ]
     },
 

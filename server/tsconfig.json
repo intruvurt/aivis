@@ -19,21 +19,27 @@
     // the shared project in its compilation graph.
     "paths": {
       "@aivis/shared-types": [
+        "../shared/dist/index.d.ts",
         "node_modules/@aivis/shared-types/dist/types/index.d.ts"
       ],
       "@aivis/shared-types/scoring": [
+        "../shared/dist/index.d.ts",
         "node_modules/@aivis/shared-types/dist/types/scoring.d.ts"
       ],
       "@aivis/shared-types/*": [
+        "../shared/dist/index.d.ts",
         "node_modules/@aivis/shared-types/dist/types/index.d.ts"
       ],
       "@aivis/shared-types/server": [
+        "../shared/dist/index.d.ts",
         "node_modules/@aivis/shared-types/dist/types/index.d.ts"
       ],
       "@aivis/billing": [
+        "../shared/dist/index.d.ts",
         "node_modules/@aivis/shared-types/dist/types/index.d.ts"
       ],
       "@aivis/billing/*": [
+        "../shared/dist/index.d.ts",
         "node_modules/@aivis/shared-types/dist/types/index.d.ts"
       ]
     },

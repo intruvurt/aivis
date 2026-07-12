@@ -679,6 +679,26 @@ app.get('/live', (_req: Request, res: Response) => {
   });
 });
 
+// --- API aliases for platform health probes (keeps external configs stable) ---
+// Many deployment platforms probe `/api/health`, `/api/ready`, `/api/live`.
+// Provide lightweight aliases that mirror the root-level endpoints above.
+app.get('/api/health', (_req: Request, res: Response) => {
+  return res.status(200).json(DEPLOYMENT_FINGERPRINT);
+});
+
+app.get('/api/ready', async (_req: Request, res: Response) => {
+  try {
+    await getPool().query('SELECT 1');
+    return res.status(200).json({ status: 'ready', timestamp: new Date().toISOString() });
+  } catch {
+    return res.status(503).json({ status: 'not_ready', reason: 'database_unavailable', timestamp: new Date().toISOString() });
+  }
+});
+
+app.get('/api/live', (_req: Request, res: Response) => {
+  return res.status(200).json({ status: 'alive', timestamp: new Date().toISOString() });
+});
+
 // Robots.txt for search engine crawlers
 app.get('/robots.txt', (_req: Request, res: Response) => {
   res.type('text/plain');

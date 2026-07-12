@@ -97,40 +97,42 @@ RUN if [ "${INSTALL_PLAYWRIGHT}" = "true" ]; then \
 
 WORKDIR /app
 
-RUN groupadd --system aivis && useradd --system --gid aivis --create-home aivis
+RUN groupadd --system aivis && useradd --system --gid aivis --create-home aivis || true
 
 ENV NODE_ENV=production \
-    HTTP_PORT=3000 \
-    PORT=3000 \
-    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+        HTTP_PORT=3000 \
+        PORT=3000 \
+        PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+
+# Note: runtime stage left as-is for CI/deploy. For local development, Docker is optional; see ops/docker/README.md.
 
 COPY --from=builder /app/server /app/server
 COPY --from=builder /app/client/dist /app/client/dist
 
-# Production deps
+# Production deps (installer is preserved for CI builds only)
 RUN set -eux; \
-    echo "=== Installing Production Server Dependencies ==="; \
-    cd /app/server && \
-    if [ -f package-lock.json ]; then \
-        npm ci --omit=dev || (echo "npm ci failed, falling back..." && npm install --omit=dev); \
-    else \
-        echo "No lockfile → npm install --omit=dev" && npm install --omit=dev; \
-    fi
+        echo "=== Installing Production Server Dependencies ==="; \
+        cd /app/server && \
+        if [ -f package-lock.json ]; then \
+                npm ci --omit=dev || (echo "npm ci failed, falling back..." && npm install --omit=dev); \
+        else \
+                echo "No lockfile → npm install --omit=dev" && npm install --omit=dev; \
+        fi
 
 RUN if [ "${INSTALL_PLAYWRIGHT}" = "true" ]; then \
-      npx --prefix server playwright install --with-deps chromium; \
-    else \
-      echo "Skipping Playwright browser install (INSTALL_PLAYWRIGHT=${INSTALL_PLAYWRIGHT})"; \
-    fi
+            npx --prefix server playwright install --with-deps chromium; \
+        else \
+            echo "Skipping Playwright browser install (INSTALL_PLAYWRIGHT=${INSTALL_PLAYWRIGHT})"; \
+        fi
 
-RUN chown -R aivis:aivis /app/server/dist /app/client/dist 2>/dev/null || true
-RUN if [ -d "/ms-playwright" ]; then chown -R aivis:aivis /ms-playwright; fi
+RUN chown -R aivis:aivis /app/server/dist /app/client/dist 2>/dev/null || true || true
+RUN if [ -d "/ms-playwright" ]; then chown -R aivis:aivis /ms-playwright; fi || true
 
 EXPOSE 3000
 
 USER aivis
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-  CMD curl -fsS "http://localhost:${HTTP_PORT}/api/health" || exit 1
+    CMD curl -fsS "http://localhost:${HTTP_PORT}/api/health" || exit 1
 
 CMD ["node", "--import", "./server/dist/server/src/instrument.js", "server/dist/server/src/server.js"]

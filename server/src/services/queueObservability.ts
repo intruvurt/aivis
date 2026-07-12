@@ -97,6 +97,8 @@ export function observeQueueJobStart(queueName: string, workerId: string, job?: 
         auditId: record.lastJobContext?.auditId,
         domain: record.lastJobContext?.domain,
     });
+    // Invalidate public metrics cache (best-effort, non-blocking)
+    void import('./publicMetricsService.js').then((m) => { try { m.PublicMetricsService.invalidate(); } catch {} }).catch(() => {});
 }
 
 export function observeQueueJobCompleted(queueName: string, workerId: string, job?: Job): void {
@@ -115,6 +117,8 @@ export function observeQueueJobCompleted(queueName: string, workerId: string, jo
         auditId: record.lastJobContext?.auditId,
         domain: record.lastJobContext?.domain,
     });
+    // Invalidate public metrics cache (best-effort, non-blocking)
+    void import('./publicMetricsService.js').then((m) => { try { m.PublicMetricsService.invalidate(); } catch {} }).catch(() => {});
 }
 
 export function observeQueueJobFailed(queueName: string, workerId: string, error: unknown, job?: Job): void {
@@ -160,11 +164,15 @@ export function observeQueueJobFailed(queueName: string, workerId: string, error
             deadLettered: record.deadLettered,
         });
     }
+    // Invalidate public metrics cache (best-effort)
+    void import('./publicMetricsService.js').then((m) => { try { m.PublicMetricsService.invalidate(); } catch {} }).catch(() => {});
 }
 
 export function markQueueHeartbeat(queueName: string, workerId: string): void {
     const record = ensureRecord(queueName, workerId);
     setHeartbeat(record);
+    // Invalidate public metrics cache when heartbeat indicates liveness
+    void import('./publicMetricsService.js').then((m) => { try { m.PublicMetricsService.invalidate(); } catch {} }).catch(() => {});
 }
 
 export function observeQueueDepth(
@@ -183,6 +191,8 @@ export function observeQueueDepth(
         completed: Number(counts?.completed || 0),
     };
     queueDepth.set(queueName, payload);
+    // Depth changes can imply public queued counts changed
+    void import('./publicMetricsService.js').then((m) => { try { m.PublicMetricsService.invalidate(); } catch {} }).catch(() => {});
 }
 
 export function getQueueObservabilitySnapshot(): {

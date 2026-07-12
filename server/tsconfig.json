@@ -12,16 +12,29 @@
     "rootDir": "src",
     "outDir": "dist",
 
-    // Resolve the package name to the pre-compiled declaration files in
-    // shared/types/. These are .d.ts files and are not compiled as source,
-    // avoiding TS6059 rootDir violations caused by pointing at .ts copies.
+    // Resolve the package name to the pre-compiled declaration files
+    // provided as an installed package in node_modules. Avoid referencing
+    // the shared source tree directly so the server build does not include
+    // the shared project in its compilation graph.
     "paths": {
-      "@aivis/shared-types": ["../shared/types/index.d.ts"],
-      "@aivis/shared-types/scoring": ["../shared/types/scoring.d.ts"],
-      "@aivis/shared-types/*": ["../shared/types/index.d.ts"],
-      "@aivis/shared-types/server": ["../shared/types/index.d.ts"],
-      "@aivis/billing": ["../shared/types/index.d.ts"],
-      "@aivis/billing/*": ["../shared/types/index.d.ts"]
+      "@aivis/shared-types": [
+        "node_modules/@aivis/shared-types/dist/types/index.d.ts"
+      ],
+      "@aivis/shared-types/scoring": [
+        "node_modules/@aivis/shared-types/dist/types/scoring.d.ts"
+      ],
+      "@aivis/shared-types/*": [
+        "node_modules/@aivis/shared-types/dist/types/index.d.ts"
+      ],
+      "@aivis/shared-types/server": [
+        "node_modules/@aivis/shared-types/dist/types/index.d.ts"
+      ],
+      "@aivis/billing": [
+        "node_modules/@aivis/shared-types/dist/types/index.d.ts"
+      ],
+      "@aivis/billing/*": [
+        "node_modules/@aivis/shared-types/dist/types/index.d.ts"
+      ]
     },
 
     "strict": true,
@@ -39,7 +52,11 @@
     "rewriteRelativeImportExtensions": true
   },
 
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/types/**/*.d.ts"],
+  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/types/**/*.d.ts"]
 
-  "references": [{ "path": "../shared" }]
+  // Intentionally do NOT reference the shared composite project here.
+  // The server build should consume the pre-built `@aivis/shared-types` package
+  // instead of compiling the shared source. References to the shared project
+  // cause tsc to include shared in the compilation graph and may emit
+  // declarations into the shared source tree, causing TS5055 collisions.
 }

@@ -244,6 +244,8 @@ class ForensicPipeline {
                 ledgerHash,
             ],
         );
+        // Invalidate public metrics cache (best-effort)
+        void import('./publicMetricsService.js').then((m) => { try { m.PublicMetricsService.invalidate(); } catch { } }).catch(() => { });
     }
 
     private async _onEntityMentionLinked(p: EntityMentionLinkedPayload): Promise<void> {

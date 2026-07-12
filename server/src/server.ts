@@ -93,6 +93,7 @@ import { queryScanRoutes } from "./routes/queryScanRoutes.js";
 import entityCopyRoutes from "./routes/entityCopyRoutes.js";
 import workerProgressRoutes from "./routes/workerProgressRoutes.js";
 import traceRoutes from "./routes/traceRoutes.js";
+import publicMetricsRoutes from "./routes/publicMetricsRoutes.js";
 import {
   startExportQueueWorker,
   stopExportQueueWorker,
@@ -3336,6 +3337,8 @@ app.get("/api/agent/pricing", (_req, res) => {
   });
 });
 app.use("/api/graph", graphRoutes);
+// Public metrics endpoints (anonymous, read-only)
+app.use("/api/public", publicMetricsRoutes);
 
 // Phase 5b: A2A OAuth Agent Authentication (RFC 9728 + auth.md)
 // Publicly accessible agent discovery and registration endpoints
@@ -25221,6 +25224,29 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       console.log('[GraphRAGTelemetry] Service initialized');
     } else {
       console.warn('[GraphRAGTelemetry] Service init skipped (database unavailable)');
+    }
+
+    // Start public metrics publisher: periodically broadcast sanitized snapshot to SSE clients
+    try {
+      const { PublicMetricsService } = await import('./services/publicMetricsService.js');
+      const { pushToAll } = await import('./services/sseHub.js');
+      setInterval(async () => {
+        try {
+          const snapshot = await PublicMetricsService.getSnapshot();
+          const delta = {
+            type: 'public_snapshot',
+            capturedAt: snapshot.capturedAt,
+            agents: snapshot.agents,
+            processing: snapshot.processing,
+            scans: snapshot.scans,
+          };
+          pushToAll('agent_update', delta);
+        } catch (e) {
+          // ignore individual publish errors
+        }
+      }, 5_000).unref();
+    } catch (e) {
+      console.warn('[PublicMetrics] publisher initialization failed:', (e as Error).message || e);
     }
 
     if (runAutomationLoops) {

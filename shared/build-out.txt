@@ -1,8 +1,0 @@
-﻿
-> @aivis/shared-types@1.0.0 build
-> node ./scripts/build.cjs
-
-[shared] Cleaning dist directory
-[shared] Copying runtime sources to dist
-[shared] Running TypeScript to emit declaration files
-[shared] Build complete

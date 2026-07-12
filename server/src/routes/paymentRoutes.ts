@@ -129,10 +129,11 @@ router.post('/start-trial', authRequired, startFreeTrial);
 router.get('/reconcile-check', authRequired, async (req: express.Request, res: express.Response) => {
   try {
     // Admin guard: require ADMIN_KEY header for sensitive reconciliation operations
-    const { requireAdminKey } = await import('../server.js').catch(() => ({}));
+    const serverModule = await import('../server.js').catch(() => ({} as Record<string, unknown>));
+    const requireAdminKey = (serverModule as Record<string, unknown>).requireAdminKey;
     // If requireAdminKey is available in server runtime, enforce it. Otherwise proceed (backward compatibility).
-    if (typeof (requireAdminKey as any) === 'function') {
-      if (!requireAdminKey(req as any, res as any)) return;
+    if (typeof requireAdminKey === 'function') {
+      if (!(requireAdminKey as (req: unknown, res: unknown) => boolean)(req, res)) return;
     }
     const { reconcileEntitlementBilling } = await import('../services/billingReconciliation.js');
     const report = await reconcileEntitlementBilling();

@@ -60,6 +60,7 @@ export * from "../entitlements.js";
 export * from "../entityTemplates.js";
 export * from "../extension.js";
 export * from "./plans.js";
+export { BILLING_FEATURE_REQUIRED_PLAN } from "../src/billing.js";
 export * from "../queryTrustTypes.js";
 export type { Evidence, RawEvidence, ScoredEvidence, EvidenceDomain, EvidencePolarity, EvidenceContext, EvidenceType, EvidenceExtraction } from "./evidence.js";
 export type { AuditFinding } from "./audit.js";

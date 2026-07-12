@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import { getPool } from './postgresql.js';
+import { getPool, executeTransaction } from './postgresql.js';
 import { enqueueAuditJob } from '../infra/queues/auditQueue.js';
 import { appendCreditLedgerEvent } from './creditLedger.js';
 

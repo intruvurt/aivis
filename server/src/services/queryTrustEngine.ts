@@ -20,7 +20,7 @@ import type {
   SignalClassification,
   SignalIntegrityScore,
 } from '@aivis/shared-types/queryTrustTypes';
-import type { QueryEvidence } from '@aivis/shared-types/evidence';
+import type { QueryEvidence } from '@aivis/shared-types';
 import { wordOverlap } from '../utils/similarity.js';
 
 const DEFAULT_QUERY_QUALITY_THRESHOLD = 70;

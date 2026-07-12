@@ -29,49 +29,49 @@
     // Railway (copied dist) builds.
     "paths": {
       "@aivis/shared-types": [
-        "node_modules/@aivis/shared-types/dist/types/types/index.d.ts"
+        "../shared/dist/types/types/index.d.ts"
       ],
       "@aivis/shared-types/server": [
-        "node_modules/@aivis/shared-types/dist/types/types/index.d.ts"
+        "../shared/dist/types/types/index.d.ts"
       ],
       "@aivis/shared-types/scoring": [
-        "node_modules/@aivis/shared-types/dist/types/types/scoring.d.ts"
+        "../shared/dist/types/types/scoring.d.ts"
       ],
       "@aivis/shared-types/audit": [
-        "node_modules/@aivis/shared-types/dist/types/types/audit.d.ts"
+        "../shared/dist/types/types/audit.d.ts"
       ],
       "@aivis/shared-types/evidence": [
-        "node_modules/@aivis/shared-types/dist/types/types/evidence.d.ts"
+        "../shared/dist/types/types/evidence.d.ts"
       ],
       "@aivis/shared-types/analytics": [
-        "node_modules/@aivis/shared-types/dist/types/types/analytics.d.ts"
+        "../shared/dist/types/types/analytics.d.ts"
       ],
       "@aivis/shared-types/bragContract": [
-        "node_modules/@aivis/shared-types/dist/types/types/bragContract.d.ts"
+        "../shared/dist/types/types/bragContract.d.ts"
       ],
       "@aivis/shared-types/plans": [
-        "node_modules/@aivis/shared-types/dist/types/types/plans.d.ts"
+        "../shared/dist/types/types/plans.d.ts"
       ],
       "@aivis/shared-types/telemetry/types": [
-        "node_modules/@aivis/shared-types/dist/types/types/telemetry/types.d.ts"
+        "../shared/dist/types/types/telemetry/types.d.ts"
       ],
       "@aivis/shared-types/entityTemplates": [
-        "node_modules/@aivis/shared-types/dist/types/entityTemplates.d.ts"
+        "../shared/dist/types/entityTemplates.d.ts"
       ],
       "@aivis/shared-types/queryTrustTypes": [
-        "node_modules/@aivis/shared-types/dist/types/queryTrustTypes.d.ts"
+        "../shared/dist/types/queryTrustTypes.d.ts"
       ],
       "@aivis/shared-types/auditObservability": [
-        "node_modules/@aivis/shared-types/dist/types/auditObservability.d.ts"
+        "../shared/dist/types/auditObservability.d.ts"
       ],
       "@aivis/shared-types/*": [
-        "node_modules/@aivis/shared-types/dist/types/types/index.d.ts"
+        "../shared/dist/types/types/index.d.ts"
       ],
       "@aivis/billing": [
-        "node_modules/@aivis/shared-types/dist/types/types/index.d.ts"
+        "../shared/dist/types/types/index.d.ts"
       ],
       "@aivis/billing/*": [
-        "node_modules/@aivis/shared-types/dist/types/types/index.d.ts"
+        "../shared/dist/types/types/index.d.ts"
       ]
     },
 

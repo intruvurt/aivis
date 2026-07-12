@@ -206,7 +206,7 @@ async function getUsageSnapshot(userId: string, tierOverride?: string): Promise<
 }
 
 async function getReferralCreditsEarnedTotal(userId: string): Promise<number> {
-  const result = await db.query(
+  const result = await getPool().query(
     `SELECT COALESCE(SUM(credits_awarded_referrer), 0) AS total_earned
      FROM referral_attributions
      WHERE referrer_user_id = $1 AND status = 'granted'`,
@@ -1150,7 +1150,7 @@ async function handleCheckoutCompleted(session: any, _client?: StripeWebhookLedg
 
   const userId = session.metadata?.userId || session.client_reference_id;
   const sessionPriceId = await getCheckoutSessionPriceId(session);
-  const priceMatch = findPlanByStripePriceId(sessionPriceId);
+  const priceMatch = sessionPriceId ? findPlanByStripePriceId(sessionPriceId) : null;
   const tierKey = priceMatch?.planKey || null;
   const purchaseType = session.metadata?.purchase_type || session.metadata?.purchaseType;
   const metadataTierKey = session.metadata?.tier_key || session.metadata?.planKey || session.metadata?.plan_key;
@@ -2066,7 +2066,7 @@ async function updateUserTier(userId: string, tierKey: string, subscriptionId: s
       userId,
       canonicalTier,
       billingPeriod,
-    }, client);
+    });
     if (bonus.granted) {
       console.log(
         `[Tier Bonus] user=${userId} tier=${canonicalTier} period=${bonus.billingPeriod} +${bonus.totalCreditsAdded} (base=${bonus.baseCredits}, bonus=${bonus.bonusCredits}, pct=${bonus.bonusPercent}%, milestone=${bonus.milestoneQualified})`
@@ -2572,7 +2572,7 @@ export const getPricingInfo = async (req: Request, res: Response) => {
       else features.push('BRAG evidence IDs locked');
       if (plan.features.priorityRankedFindings) features.push('Priority-ranked findings');
       if (plan.features.fixRecommendations) features.push('Fix recommendations');
-      if (plan.features.competitorRetrievalAnalysis || plan.features.competitorAnalysis) features.push('Competitor retrieval analysis');
+      if (plan.features.competitorRetrievalAnalysis) features.push('Competitor retrieval analysis');
       else if (tier === 'observer' || tier === 'starter') features.push('Competitor analysis locked');
       if (plan.features.historicalScoreTracking) features.push('Historical score tracking');
       if (plan.features.priorityFixPacks) features.push('Priority fix packs');
@@ -2586,9 +2586,7 @@ export const getPricingInfo = async (req: Request, res: Response) => {
       else if (tier === 'starter' || tier === 'signal') features.push('GitHub PR generation locked');
       if (plan.features.schemaPatchFiles) features.push('Schema patch files');
       if (plan.features.singleUrlDeepAudit) features.push('Single-URL deep audit');
-      if (plan.features.prioritySupport) features.push('Priority support');
       if (plan.features.reAuditIncluded && plan.reAuditWindowDays) features.push(`${plan.reAuditWindowDays}-day re-audit included`);
-      if (plan.trialDays) features.push(`${plan.trialDays}-day free trial, then $${plan.amountMonthlyUsd}/month`);
       return features;
     };
 

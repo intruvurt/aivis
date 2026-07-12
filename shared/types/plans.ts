@@ -67,6 +67,15 @@ export type BillingFeatureKey =
 
 export type PlanFeatures = Record<BillingFeatureKey, boolean>;
 
+/** Billing cycle used by checkout/entitlement code. */
+export type BillingInterval = 'monthly' | 'yearly' | 'one_time';
+
+/** Canonical plan key alias (mirrors CanonicalTier). */
+export type PlanKey = CanonicalTier;
+
+/** Alias for the strict per-plan feature flag map. */
+export type BillingFeatures = PlanFeatures;
+
 export interface LegacyPlanShape extends BillingPlanIds {
     id: string;
     auditLimit: number;

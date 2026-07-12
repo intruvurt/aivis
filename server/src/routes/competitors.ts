@@ -28,7 +28,7 @@ router.use(authRequired);
 router.use(workspaceRequired);
 
 // Entitlement gate: competitor retrieval is Alignment+ in the canonical billing contract.
-router.use(requireAnyBillingFeature(['competitorRetrievalAnalysis', 'competitorAnalysis']));
+router.use(requireAnyBillingFeature(['competitorRetrievalAnalysis']));
 
 // List all competitors
 router.get('/', listCompetitors);

@@ -70,15 +70,22 @@ function buildStreamingContentPatch(params: {
     ].join('\n');
 }
 
-// Categories that contribute to each display layer
-const CRAWL_CATEGORIES: ScoringCategory[] = ['retrieval_crawl_authority'];
-const AUTHORITY_CATEGORIES: ScoringCategory[] = ['external_corroboration'];
+// Categories that contribute to each display layer (canonical avs-v3 dimensions)
+const CRAWL_CATEGORIES: ScoringCategory[] = [
+    'crawlability_bot_access',
+    'renderability_page_speed',
+    'indexability_link_graph',
+];
+const AUTHORITY_CATEGORIES: ScoringCategory[] = [
+    'authority_eeat',
+    'citation_signal_quality',
+    'security_trust_signals',
+];
 const SEMANTIC_CATEGORIES: ScoringCategory[] = [
-    'answer_readiness',
-    'structured_data_quality',
-    'interpretation_stability',
-    'freshness_maintenance',
-    'entity_integrity',
+    'schema_structured_data',
+    'entity_heading_signals',
+    'meta_tags_open_graph',
+    'content_depth',
 ];
 
 function avgScore(cats: ScoringCategory[], categoryMap: Map<ScoringCategory, number>): number {

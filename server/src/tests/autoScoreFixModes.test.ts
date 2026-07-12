@@ -53,10 +53,29 @@ const MOCK_PLAN_JSON = JSON.stringify({
     pr_body: 'Evidence-backed fixes.',
 });
 
-vi.mock('../services/aiProviders.js', () => ({
-    callAIProvider: vi.fn(async () => MOCK_PLAN_JSON),
-    SIGNAL_AI1: { provider: 'openrouter', model: 'openai/gpt-5-mini' },
-}));
+vi.mock('../services/aiProviders.js', () => {
+    const providers = [{ provider: 'openrouter', model: 'openai/gpt-5-mini', endpoint: 'https://openrouter.ai' }];
+    const codeGenChain = [
+        { provider: 'openrouter', model: 'z-ai/glm-5.2', endpoint: 'https://openrouter.ai', label: 'GLM-5.2' },
+    ];
+
+    return {
+        callAIProvider: vi.fn(async () => MOCK_PLAN_JSON),
+        PROVIDERS: providers,
+        FREE_PROVIDERS: providers,
+        SIGNAL_AI1: providers[0],
+        SIGNAL_AI2: providers[0],
+        SIGNAL_AI3: providers[0],
+        SCOREFIX_CODE_GEN_CHAIN: codeGenChain,
+        SCOREFIX_AI1: codeGenChain[0],
+        SCOREFIX_AI2: codeGenChain[0],
+        SCOREFIX_AI3: codeGenChain[0],
+        ALIGNMENT_PRIMARY: providers[0],
+        normalizeAiProvider: (p: any) => p,
+        isProviderInBackoff: () => false,
+        clearProviderBackoff: () => { },
+    };
+});
 
 vi.mock('../services/promptRegistry.js', () => ({
     renderPrompt: vi.fn(() => ({ prompt: 'test prompt', systemPrompt: 'test system' })),

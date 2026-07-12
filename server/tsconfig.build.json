@@ -30,17 +30,14 @@
   },
   "include": [
     "src/**/*.ts",
-    "src/**/*.d.ts",
-    "services/postgresql.ts",
-    "workers/**/*.ts",
-    "workers/**/*.d.ts",
-    "tools/**/*.ts"
+    "src/**/*.d.ts"
   ],
   "exclude": [
-    "../shared",
-    "../shared/**/*",
+    "tools",
     "node_modules",
     "dist",
+    "../shared",
+    "../shared/**/*",
     "src/tests/vitest.setup.ts",
     "**/*.test.ts",
     "**/*.spec.ts",

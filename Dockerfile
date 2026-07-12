@@ -1,6 +1,6 @@
-FROM node:20-bookworm-slim AS builder
+FROM node:22-bookworm-slim AS builder
 
-RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*
 
@@ -72,17 +72,28 @@ RUN set -eux; \
              server/dist/server/src/routes/webhookStagingRoutes.js.map
 
 # ====================== Runtime ======================
-FROM node:20-bookworm-slim AS runtime
+FROM node:22-bookworm-slim AS runtime
 
-RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
-    ca-certificates curl \
-    libatk1.0-0 libcairo2 libcups2 libdbus-1-3 libdrm2 \
-    libexpat1 libfontconfig1 libgbm1 libglib2.0-0 libgtk-3-0 \
-    libnspr4 libnss3 libpango-1.0-0 libpangocairo-1.0-0 \
-    libx11-6 libx11-xcb1 libxcb1 libxcomposite1 libxcursor1 \
-    libxdamage1 libxext6 libxfixes3 libxi6 libxrandr2 libxrender1 \
-    libxss1 libxtst6 xdg-utils \
-    && rm -rf /var/lib/apt/lists/*
+# Control whether Playwright browsers and heavy system libs are installed
+ARG INSTALL_PLAYWRIGHT=false
+
+# Minimal system packages required in all runtime images
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates curl \
+        && rm -rf /var/lib/apt/lists/*
+
+# Install Playwright system libraries only when requested (keeps image small and reduces CVE surface)
+RUN if [ "${INSTALL_PLAYWRIGHT}" = "true" ]; then \
+            apt-get update && apt-get install -y --no-install-recommends \
+                libatk1.0-0 libcairo2 libcups2 libdbus-1-3 libdrm2 \
+                libexpat1 libfontconfig1 libgbm1 libglib2.0-0 libgtk-3-0 \
+                libnspr4 libnss3 libpango-1.0-0 libpangocairo-1.0-0 \
+                libx11-6 libx11-xcb1 libxcb1 libxcomposite1 libxcursor1 \
+                libxdamage1 libxext6 libxfixes3 libxi6 libxrandr2 libxrender1 \
+                libxss1 libxtst6 xdg-utils && rm -rf /var/lib/apt/lists/*; \
+        else \
+            echo "Skipping Playwright system libraries installation (INSTALL_PLAYWRIGHT=${INSTALL_PLAYWRIGHT})"; \
+        fi
 
 WORKDIR /app
 
@@ -106,7 +117,11 @@ RUN set -eux; \
         echo "No lockfile → npm install --omit=dev" && npm install --omit=dev; \
     fi
 
-RUN npx --prefix server playwright install --with-deps chromium
+RUN if [ "${INSTALL_PLAYWRIGHT}" = "true" ]; then \
+      npx --prefix server playwright install --with-deps chromium; \
+    else \
+      echo "Skipping Playwright browser install (INSTALL_PLAYWRIGHT=${INSTALL_PLAYWRIGHT})"; \
+    fi
 
 RUN chown -R aivis:aivis /app/server/dist /app/client/dist 2>/dev/null || true
 RUN if [ -d "/ms-playwright" ]; then chown -R aivis:aivis /ms-playwright; fi

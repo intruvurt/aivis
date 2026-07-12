@@ -175,9 +175,9 @@ async function workerLoop(consumer: StreamConsumerGroup) {
 
 ```bash
 # Start multiple workers (each gets unique consumer ID)
-docker-compose up --scale scan-worker=3
-docker-compose up --scale entity-worker=2
-docker-compose up --scale gap-worker=1
+docker compose -f ops/docker/docker-compose.yml up --scale scan-worker=3
+docker compose -f ops/docker/docker-compose.yml up --scale entity-worker=2
+docker compose -f ops/docker/docker-compose.yml up --scale gap-worker=1
 
 # Redis automatically distributes new messages among consumers
 # Failed/pending messages are redistributed to available consumers

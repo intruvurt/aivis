@@ -94,7 +94,7 @@ fallback to Podman automatically.
 
 #### Why this path
 
- `ops/docker/Dockerfile` and `ops/docker/docker-compose.yml`.
+`ops/docker/Dockerfile` and `ops/docker/docker-compose.yml`.
 
 #### Build and run
 
@@ -246,7 +246,8 @@ pm2 logs ai-visibility-api
 **Docker:**
 
 ```bash
-docker-compose logs -f
+# view logs for canonical compose at repo root
+docker compose -f ops/docker/docker-compose.yml logs -f
 ```
 
 **Railway:**

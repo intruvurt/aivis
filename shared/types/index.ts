@@ -61,7 +61,7 @@ export * from "../entityTemplates.js";
 export * from "../extension.js";
 export * from "./plans.js";
 export * from "../queryTrustTypes.js";
-export type { Evidence } from "./evidence.js";
+export type { Evidence, EvidenceProvenance, RawEvidence, ScoredEvidence } from "./evidence.js";
 export type { AuditFinding } from "./audit.js";
 export type { ObservabilityEvent } from "../auditObservability.js";
 export type { RedisClient as CacheRedisClient } from "../serviceAvailability.js";

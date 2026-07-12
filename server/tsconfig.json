@@ -12,15 +12,16 @@
     "rootDir": "src",
     "outDir": "dist",
 
-    // Resolve the package name to the built shared types output produced
-    // by the `shared` package. This points TypeScript at the emitted d.ts
-    // files while the project reference ensures `shared` is built first.
+    // Resolve the package name to the pre-compiled declaration files in
+    // shared/types/. These are .d.ts files and are not compiled as source,
+    // avoiding TS6059 rootDir violations caused by pointing at .ts copies.
     "paths": {
-      "@aivis/shared-types": ["../shared/dist/types/index.ts"],
-      "@aivis/shared-types/*": ["../shared/dist/types/index.ts"],
-      "@aivis/shared-types/server": ["../shared/dist/types/index.ts"],
-      "@aivis/billing": ["../shared/dist/types/index.ts"],
-      "@aivis/billing/*": ["../shared/dist/types/index.ts"]
+      "@aivis/shared-types": ["../shared/types/index.d.ts"],
+      "@aivis/shared-types/scoring": ["../shared/types/scoring.d.ts"],
+      "@aivis/shared-types/*": ["../shared/types/index.d.ts"],
+      "@aivis/shared-types/server": ["../shared/types/index.d.ts"],
+      "@aivis/billing": ["../shared/types/index.d.ts"],
+      "@aivis/billing/*": ["../shared/types/index.d.ts"]
     },
 
     "strict": true,

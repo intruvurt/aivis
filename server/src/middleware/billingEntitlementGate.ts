@@ -22,9 +22,19 @@ function testModeTierCheck(req: Request, res: Response, next: NextFunction, feat
   // accidental header-based overrides in staging/preview/prod environments.
   const allowOverride = process.env.NODE_ENV === 'test' && process.env.ALLOW_TEST_TIER_OVERRIDE === 'true';
   if (!allowOverride) return false;
-  const userTier = ((req as any).user?.tier || String((req as any).headers['x-test-tier'] || 'observer')) as CanonicalTier;
+
+  // Respect production path first: JWT -> user -> subscription -> tier.
+  // Only when `allowOverride` is true may tests provide `x-test-tier` to
+  // override the effective tier for the purpose of this check.
+  const rawRequestedTier = (req.headers['x-test-tier'] ?? '') as string | undefined;
+  const requestedTier = rawRequestedTier && String(rawRequestedTier).trim() ? (String(rawRequestedTier).trim() as CanonicalTier) : undefined;
+  const userTier = (req as any).user?.tier as CanonicalTier | undefined;
+
+  const effectiveTier: CanonicalTier = requestedTier ?? userTier ?? 'observer';
+
   const requiredPlan = featureKeys.map((k) => BILLING_FEATURE_REQUIRED_PLAN[k]).find(Boolean) || 'observer';
-  if (meetsMinimumTier(userTier, requiredPlan as CanonicalTier)) {
+
+  if (meetsMinimumTier(effectiveTier, requiredPlan as CanonicalTier)) {
     next();
   } else {
     res.status(403).json({
@@ -32,7 +42,7 @@ function testModeTierCheck(req: Request, res: Response, next: NextFunction, feat
       error: `Feature requires ${requiredPlan} or higher plan.`,
       code: 'TIER_INSUFFICIENT',
       requiredTier: requiredPlan,
-      currentTier: userTier,
+      currentTier: effectiveTier,
     });
   }
   return true;

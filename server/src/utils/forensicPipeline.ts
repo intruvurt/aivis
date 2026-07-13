@@ -101,15 +101,24 @@ export const runForensicPipeline = async (inputUrl: string) => {
 
     // Stage 8: Scoring
     console.log("Stage 8: Scoring & Risk Analysis");
-    pipelineResult.scores = calculateScores(
-      pipelineResult.allEvidence,
+    const computed = calculateScores(
+      pipelineResult.allEvidence as any[],
       stage2.discoveryData,
       stage5.technicalData,
-      stage6.contentData
+      stage6.contentData,
     );
 
-    pipelineResult.visibilityStatus = determineVisibilityStatus(pipelineResult.scores.overall);
+    // `calculateScores` may return the legacy-shaped object or a canonical
+    // `ScoreResult`. Normalize access via `.overall` for safety below.
+    pipelineResult.scores = computed as any;
+
+    const overallScore = (computed as any)?.overall ?? (computed as any)?.overall_score ?? 0;
+
+    pipelineResult.visibilityStatus = determineVisibilityStatus(overallScore as number);
+
     pipelineResult.risks = generateRisks(pipelineResult.scores, stage5.technicalData, stage6.contentData);
+
+    // normalized above
     pipelineResult.recommendations = generateRecommendations(pipelineResult.scores, pipelineResult.risks);
 
     pipelineResult.success = true;

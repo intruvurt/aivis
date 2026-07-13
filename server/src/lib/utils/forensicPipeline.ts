@@ -63,11 +63,13 @@ type PipelineStages = {
   contentClarity?: Stage6Result;
 };
 
+import type { ScoreResult } from './scoringRecommendations.js';
+
 export type PipelineResult = {
   success: boolean;
   stages: PipelineStages;
   allEvidence: Evidence[];
-  scores: ComputedScores;
+  scores: ScoreResult | Record<string, number>;
   visibilityStatus?: 'visible' | 'risky' | 'invisible';
   risks: unknown[];
   recommendations: {

@@ -6,12 +6,16 @@
 import fs from 'fs';
 import path from 'path';
 
-const ROOT = path.resolve(process.cwd(), 'server', 'src');
+// Determine repository root: support running from repo root or from `server/` via
+// `npm --prefix server run ...` which sets `process.cwd()` to the server folder.
+const cwdBasename = path.basename(process.cwd());
+const repoRoot = cwdBasename === 'server' ? path.resolve(process.cwd(), '..') : process.cwd();
+const ROOT = path.join(repoRoot, 'server', 'src');
 const ALLOWED = new Set([
-    path.join('server', 'src', 'services', 'scoringEngine.ts'),
-    path.join('server', 'src', 'utils', 'scoringEngine.ts'),
-    path.join('server', 'src', 'lib', 'utils', 'scoringRecommendations.ts'),
-    path.join('server', 'src', 'lib', 'utils', 'forensicRiskEngine.ts'),
+    path.posix.join('server', 'src', 'services', 'scoringEngine.ts'),
+    path.posix.join('server', 'src', 'utils', 'scoringEngine.ts'),
+    path.posix.join('server', 'src', 'lib', 'utils', 'scoringRecommendations.ts'),
+    path.posix.join('server', 'src', 'lib', 'utils', 'forensicRiskEngine.ts'),
 ]);
 
 // Match function declarations/exports or const assignments for scoring functions
@@ -35,12 +39,12 @@ function walk(dir: string): string[] {
     return files;
 }
 
-const files = walk(path.resolve(process.cwd(), 'server', 'src'));
+const files = walk(ROOT);
 
 const violations: Array<{ file: string; line: number; match: string }> = [];
 
 for (const file of files) {
-    const rel = path.relative(process.cwd(), file).replace(/\\/g, '/');
+    const rel = path.relative(repoRoot, file).replace(/\\/g, '/');
     // Allow the canonical service, the approved facade, and test files
     if (ALLOWED.has(rel) || rel.includes('/__tests__/') || rel.includes('/tests/')) continue;
 

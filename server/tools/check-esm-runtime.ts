@@ -101,6 +101,8 @@ async function run(): Promise<void> {
             const rel = path.relative(repoRoot, f);
             // Only check server/src/** and workers/** per policy
             if (!rel.startsWith('src') && !rel.startsWith('workers') && !f.includes(path.sep + 'workers' + path.sep)) continue;
+            // ignore node_modules under workers to avoid scanning bundled type defs
+            if (f.includes(path.sep + 'node_modules' + path.sep)) continue;
             const content = await fs.readFile(f, 'utf8');
             const vs = checkFileContent(f, content);
             allViolations.push(...vs);

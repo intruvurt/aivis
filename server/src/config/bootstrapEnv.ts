@@ -25,7 +25,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
-import { fileURLToPath } from 'node:url';
 import { currentDir } from '../utils/runtimePaths.js';
 // Prefer a local .env.local file when present (developer-friendly). Fall back
 // to standard .env if not found. This mirrors common frameworks and keeps

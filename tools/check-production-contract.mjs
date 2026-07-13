@@ -99,6 +99,47 @@ async function checkSharedExports() {
       missing.push(name);
   }
 
+  // Also detect any named imports from @aivis/shared-types inside server/dist
+  // so we can catch regressions automatically instead of relying on a
+  // manually maintained required list.
+  try {
+    const serverDist = path.join(root, "server", "dist");
+    const serverImports = new Set();
+    const walk = async (d) => {
+      const entries = await fs.readdir(d, { withFileTypes: true });
+      for (const e of entries) {
+        const p = path.join(d, e.name);
+        if (e.isDirectory()) await walk(p);
+        else if (e.isFile() && (p.endsWith('.js') || p.endsWith('.mjs') || p.endsWith('.ts'))) {
+          const txt = await fs.readFile(p, 'utf8').catch(() => '');
+          if (!txt) continue;
+          for (const m of txt.matchAll(/from\s+['"]@aivis\/shared-types['"]/g)) {
+            // find the import clause on the same line
+            const line = txt.substring(Math.max(0, txt.lastIndexOf('\n', m.index)), txt.indexOf('\n', m.index));
+            const clauseMatch = line.match(/import\s+\{([^}]+)\}/);
+            if (clauseMatch) {
+              const names = clauseMatch[1].split(',').map(s=>s.trim()).filter(Boolean);
+              for (const n of names) serverImports.add(n.replace(/\s+as\s+.*$/,'').trim());
+            }
+          }
+        }
+      }
+    };
+    if (await exists(serverDist)) await walk(serverDist);
+
+    if (serverImports.size) {
+      for (const name of serverImports) {
+        if (!(name in mod) && !(mod.default && name in mod.default)) {
+          if (!missing.includes(name)) missing.push(name);
+        }
+      }
+      if (serverImports.size) log('Detected server imports from @aivis/shared-types:', [...serverImports].join(', '));
+    }
+  } catch (e) {
+    // non-fatal: best-effort scanning
+    log('Warning: failed to scan server imports for shared-types:', e && e.message ? e.message : e);
+  }
+
   if (missing.length) {
     const available = Object.keys(mod).concat(
       mod.default ? Object.keys(mod.default) : [],

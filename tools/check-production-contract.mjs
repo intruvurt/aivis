@@ -86,7 +86,12 @@ async function checkSharedExports() {
   if (!mod)
     throw new Error("Failed to import built shared module at " + sharedIndex);
 
-  const required = ["TOOL_CREDIT_COSTS", "uiTierFromCanonical"];
+  const required = [
+    "TOOL_CREDIT_COSTS",
+    "uiTierFromCanonical",
+    "TIER_LIMITS",
+    "CANONICAL_TIERS",
+  ];
   const missing = [];
   for (const name of required) {
     if (!(name in mod) && !(mod.default && name in mod.default))
@@ -260,6 +265,16 @@ async function checkScoringContract() {
 }
 
 async function checkEnvContract() {
+  // Allow skipping env checks via CLI flag or env var for local/dev runs
+  const skipEnv =
+    process.argv.includes("--skip-env") || process.env.SKIP_ENV_CHECK === "1";
+  if (skipEnv) {
+    log(
+      "Skipping environment variable checks due to --skip-env or SKIP_ENV_CHECK",
+    );
+    return;
+  }
+
   log("Checking required environment variables...");
   const required = [
     "DATABASE_URL",

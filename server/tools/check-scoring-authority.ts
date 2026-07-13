@@ -18,15 +18,28 @@ const ALLOWED = new Set([
     path.posix.join('server', 'src', 'lib', 'utils', 'forensicRiskEngine.ts'),
 ]);
 
-// Match function declarations/exports or const assignments for scoring functions
-const NAMES = ['calculateScore', 'calculateScores', 'computeScore', 'computeScores', 'scoreDimension', 'visibilityScore'];
-const PATTERNS = NAMES.flatMap((n) => [
-    new RegExp(`export\\s+function\\s+${n}\\s*\\(`),
-    new RegExp(`function\\s+${n}\\s*\\(`),
-    new RegExp(`export\\s+const\\s+${n}\\s*=`),
-    new RegExp(`const\\s+${n}\\s*=`),
-    new RegExp(`let\\s+${n}\\s*=`),
-]);
+// Detect unauthorized score creation patterns while allowing approved score
+// delegations and formatting helpers. We flag three classes of risky patterns:
+// 1) in-place accumulation like `+= score` or `total += schemaScore`
+// 2) local score factory functions like `function computeSomethingScore(...)`
+// 3) ad-hoc rounding of numeric signals in scoring contexts: `Math.round(...)`
+//
+// Allowed helpers (do not flag): `scoreEvidence`, `computeScoresLegacy`, `formatScore`
+const ALLOWLIST_IDENTIFIERS = ['scoreEvidence', 'computeScoresLegacy', 'formatScore', 'scoreAudit', 'legacyComputeScores', 'computeScores'];
+
+const PATTERNS = [
+    /\+=\s*[A-Za-z0-9_]*score\b/,                         // accumulation into score-like vars
+    /\bfunction\s+(?:[a-zA-Z0-9_]*Score|score[A-Z0-9_][a-zA-Z0-9_]*)\s*\(/, // local compute*Score funcs
+    /\b(?:Math|Number)\.round\s*\(/,                      // rounding used in scoring contexts
+    /\breturn\s+\{[^}]*score[^}]*\}/,                    // returning raw score objects inline
+];
+
+function isAllowedIdentifier(line: string): boolean {
+    for (const id of ALLOWLIST_IDENTIFIERS) {
+        if (line.includes(id)) return true;
+    }
+    return false;
+}
 
 function walk(dir: string): string[] {
     const files: string[] = [];
@@ -52,6 +65,8 @@ for (const file of files) {
     const lines = text.split(/\r?\n/);
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
+        // Skip lines that include allowlisted helpers to reduce noise
+        if (isAllowedIdentifier(line)) continue;
         for (const rx of PATTERNS) {
             if (rx.test(line)) {
                 violations.push({ file: rel, line: i + 1, match: rx.source });

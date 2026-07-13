@@ -25,14 +25,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
-
+import { fileURLToPath } from 'node:url';
+import { currentDir } from '../utils/runtimePaths.js';
 // Prefer a local .env.local file when present (developer-friendly). Fall back
 // to standard .env if not found. This mirrors common frameworks and keeps
 // repository .env sanitized while allowing local overrides.
 // ESM-compatible __dirname replacement
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
+const __dirname = currentDir(import.meta.url);
 const candidates = [
   path.resolve(process.cwd(), '.env.local'),
   path.resolve(process.cwd(), 'server', '.env.local'),

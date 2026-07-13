@@ -1,5 +1,8 @@
 import path from 'path';
 import { defineConfig } from 'vite';
+import { currentDir } from './utils/runtimePaths.js';
+
+const __dirname = currentDir(import.meta.url);
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({

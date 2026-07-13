@@ -2,7 +2,7 @@ import { getPool } from './postgresql.js';
 import { randomUUID } from 'crypto';
 import { readdir, readFile } from 'fs/promises';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { currentDir } from '../utils/runtimePaths.js';
 
 export type DeterministicStage =
     | 'queued'
@@ -15,8 +15,7 @@ export type DeterministicStage =
 
 let contractTablesEnsured = false;
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname = currentDir(import.meta.url);
 
 async function runMigrationSanityChecks(): Promise<{
     pass: boolean;

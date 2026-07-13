@@ -1,5 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { currentDir } from '../utils/runtimePaths.js';
+
+const __dirname = currentDir(import.meta.url);
 import { describe, expect, it } from 'vitest';
 import type { SSFREvidenceItem } from '@aivis/shared-types';
 import { scoreEvidence } from '../services/scoringEngine.js';

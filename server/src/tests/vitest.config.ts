@@ -1,5 +1,8 @@
 import { defineConfig } from 'vitest/config';
 import path from 'path';
+import { currentDir } from '../utils/runtimePaths.js';
+
+const __dirname = currentDir(import.meta.url);
 
 export default defineConfig({
   test: {

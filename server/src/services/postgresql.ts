@@ -6,6 +6,7 @@ import { existsSync } from "fs";
 import { createHash } from "crypto";
 import { dirname, resolve } from "path";
 import { fileURLToPath } from "url";
+import { currentDir } from '../utils/runtimePaths.js';
 import { IS_PRODUCTION } from "../config/runtime.js";
 import { getTenantWorkspaceId } from "./requestContext.js";
 
@@ -47,8 +48,7 @@ const DATABASE_URL = normalizeDatabaseUrl(
   process.env.DATABASE_URL?.trim() || "",
 );
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = currentDir(import.meta.url);
 
 export const dbConfigured = DATABASE_URL.length > 0;
 

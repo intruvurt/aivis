@@ -119,6 +119,12 @@ RUN set -eux; \
 				echo "No lockfile → npm install --omit=dev" && npm install --omit=dev; \
 		fi
 
+# Ensure the built local shared package is present at runtime so ESM imports
+# like `import '@aivis/shared-types'` resolve even though the monorepo workspace
+# dependency isn't published to the registry.
+COPY --from=builder /app/shared/dist /app/server/node_modules/@aivis/shared-types/dist
+COPY --from=builder /app/shared/package.json /app/server/node_modules/@aivis/shared-types/package.json
+
 RUN if [ "${INSTALL_PLAYWRIGHT}" = "true" ]; then \
 			npx --prefix server playwright install --with-deps chromium; \
 		else \

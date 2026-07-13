@@ -22,12 +22,24 @@ export function calculateScores(...args: any[]) {
 }
 
 export {
-  // Expose other canonical functions for advanced callers
-  computeBlendedAIVisibilityScore as determineVisibilityStatus,
+  // Expose canonical helpers for advanced callers under their canonical names
+  computeBlendedAIVisibilityScore,
   computeCitationDivergence,
   computeFactorFreshness,
   scoreEvidence as scoreEvidenceCanonical,
 };
+
+/**
+ * Legacy helper: determineVisibilityStatus
+ * Maps an overall numeric score into a legacy visibility status string.
+ * Kept as a small compatibility shim so callers like the forensic pipeline
+ * receive the expected `visible|risky|invisible` string.
+ */
+export function determineVisibilityStatus(overallScore: number): string {
+  if (overallScore >= 75) return 'visible';
+  if (overallScore >= 45) return 'risky';
+  return 'invisible';
+}
 
 /**
  * Normalize a canonical scoring result into the legacy shape used by older

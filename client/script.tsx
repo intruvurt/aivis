@@ -235,9 +235,9 @@ export const HeroSection: React.FC = () => {
             <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
               {[
                 { tier: 'Observer', price: 'Free', desc: '3 audits/mo' },
-                { tier: 'Starter', price: '$15', desc: '50 audits/mo' },
-                { tier: 'Signal', price: '$49', desc: 'Unlimited + exports' },
-                { tier: 'Agency', price: 'Custom', desc: 'Team + white-label' },
+                { tier: 'Starter', price: '$15', desc: '15 audits/mo' },
+                { tier: 'Alignment', price: '$49', desc: '60 audits/mo' },
+                { tier: 'Signal', price: '$149', desc: '200 audits/mo' },
               ].map((plan) => (
                 <div
                   key={plan.tier}

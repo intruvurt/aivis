@@ -144,7 +144,7 @@ export const TIER_LIMITS: Readonly<Record<UiTier, TierLimits>> = {
         maxCitationQueries: 10, maxCitationTestsPerMonth: 0, dailyAiTokenLimit: 50_000,
     },
     starter: {
-        scansPerMonth: 30, pagesPerScan: 8, competitors: 0, cacheDays: 14,
+        scansPerMonth: 15, pagesPerScan: 8, competitors: 0, cacheDays: 14,
         hasExports: true, hasForceRefresh: true, hasApiAccess: false, hasWhiteLabel: false,
         hasScheduledRescans: true, hasReportHistory: true, hasShareableLink: true,
         hasMentionDigests: true, hasNicheDiscovery: true, hasTripleCheck: false,
@@ -160,7 +160,7 @@ export const TIER_LIMITS: Readonly<Record<UiTier, TierLimits>> = {
         maxCitationQueries: 10, maxCitationTestsPerMonth: 5, dailyAiTokenLimit: 500_000,
     },
     alignment: {
-        scansPerMonth: 100, pagesPerScan: 35, competitors: 1, cacheDays: 30,
+        scansPerMonth: 60, pagesPerScan: 35, competitors: 1, cacheDays: 30,
         hasExports: true, hasForceRefresh: true, hasApiAccess: true, hasWhiteLabel: false,
         hasScheduledRescans: true, hasReportHistory: true, hasShareableLink: true,
         hasMentionDigests: true, hasNicheDiscovery: true, hasTripleCheck: false,
@@ -176,7 +176,7 @@ export const TIER_LIMITS: Readonly<Record<UiTier, TierLimits>> = {
         maxCitationQueries: 50, maxCitationTestsPerMonth: 50, dailyAiTokenLimit: 2_000_000,
     },
     signal: {
-        scansPerMonth: 400, pagesPerScan: 100, competitors: 10, cacheDays: 90,
+        scansPerMonth: 200, pagesPerScan: 100, competitors: 10, cacheDays: 90,
         hasExports: true, hasForceRefresh: true, hasApiAccess: true, hasWhiteLabel: true,
         hasScheduledRescans: true, hasReportHistory: true, hasShareableLink: true,
         hasMentionDigests: true, hasNicheDiscovery: true, hasTripleCheck: true,
@@ -192,7 +192,7 @@ export const TIER_LIMITS: Readonly<Record<UiTier, TierLimits>> = {
         maxCitationQueries: 250, maxCitationTestsPerMonth: 250, dailyAiTokenLimit: 4_000_000,
     },
     agency: {
-        scansPerMonth: 1500, pagesPerScan: 250, competitors: 50, cacheDays: 180,
+        scansPerMonth: 1000, pagesPerScan: 250, competitors: 50, cacheDays: 180,
         hasExports: true, hasForceRefresh: true, hasApiAccess: true, hasWhiteLabel: true,
         hasScheduledRescans: true, hasReportHistory: true, hasShareableLink: true,
         hasMentionDigests: true, hasNicheDiscovery: true, hasTripleCheck: true,

@@ -33,11 +33,11 @@ A page can rank #1 on Google and be invisible to every AI answer engine. Ranking
 
 Three ways a site fails:
 
-| Failure | Cause |
-|---------|-------|
-| **Can't reach it** | AI crawlers blocked in robots.txt, or page is client-rendered with no HTML |
-| **Can't read it** | Crawled but no schema, no entity declaration, no self-contained extractable answer |
-| **Out-prepared** | Page is known but a competitor structured theirs better and took the slot |
+| Failure            | Cause                                                                              |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| **Can't reach it** | AI crawlers blocked in robots.txt, or page is client-rendered with no HTML         |
+| **Can't read it**  | Crawled but no schema, no entity declaration, no self-contained extractable answer |
+| **Out-prepared**   | Page is known but a competitor structured theirs better and took the slot          |
 
 AiVIS measures all three, ties each gap to evidence, and links each gap to a concrete fix.
 
@@ -47,18 +47,18 @@ AiVIS measures all three, ties each gap to evidence, and links each gap to a con
 
 Every audit scores the same ten families. None are skipped, none are estimated.
 
-| Rank | Family | Weight | What it checks |
-|------|--------|--------|----------------|
-| 1 | **Schema & Structured Data** | 18 % | JSON-LD presence (hard blocker if absent), type coverage, entity references, relationship completeness, syntax validity |
-| 2 | **Entity & Heading Signals** | 14 % | Single H1 (hard blocker if absent), H2 section structure, title-to-OG semantic consistency, entity declaration clarity |
-| 3 | **Authority & E-E-A-T** | 12 % | Knowledge Graph entity record, SERP organic presence, featured snippet or knowledge panel ownership, external citations on-page |
-| 4 | **Meta Tags & Open Graph** | 10 % | Title tag (hard blocker), meta description, OG title/description/image, HTML lang attribute |
-| 5 | **Content Depth** | 10 % | Word count ≥ 300, question-style H2 headings for snippet eligibility, TL;DR or summary block presence |
-| 6 | **Crawlability & Bot Access** | 8 % | robots.txt accessible, AI crawlers not blocked (hard blocker if blocked), llms.txt advisory file |
-| 7 | **Renderability & Page Speed** | 8 % | Page load under 3 s, LCP under 2 500 ms, images present, alt text coverage ≥ 80 % |
-| 8 | **Citation Signal Quality** | 8 % | Meta description 25–160 chars, meta/OG description consistency, TL;DR positioned at top |
-| 9 | **Indexability & Link Graph** | 6 % | Canonical URL set, internal links present, external links present, XML sitemap accessible |
-| 10 | **Security & Trust Signals** | 6 % | HTTPS canonical, language/hreflang targeting, zero evidence contradictions |
+| Rank | Family                         | Weight | What it checks                                                                                                                  |
+| ---- | ------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | **Schema & Structured Data**   | 18 %   | JSON-LD presence (hard blocker if absent), type coverage, entity references, relationship completeness, syntax validity         |
+| 2    | **Entity & Heading Signals**   | 14 %   | Single H1 (hard blocker if absent), H2 section structure, title-to-OG semantic consistency, entity declaration clarity          |
+| 3    | **Authority & E-E-A-T**        | 12 %   | Knowledge Graph entity record, SERP organic presence, featured snippet or knowledge panel ownership, external citations on-page |
+| 4    | **Meta Tags & Open Graph**     | 10 %   | Title tag (hard blocker), meta description, OG title/description/image, HTML lang attribute                                     |
+| 5    | **Content Depth**              | 10 %   | Word count ≥ 300, question-style H2 headings for snippet eligibility, TL;DR or summary block presence                           |
+| 6    | **Crawlability & Bot Access**  | 8 %    | robots.txt accessible, AI crawlers not blocked (hard blocker if blocked), llms.txt advisory file                                |
+| 7    | **Renderability & Page Speed** | 8 %    | Page load under 3 s, LCP under 2 500 ms, images present, alt text coverage ≥ 80 %                                               |
+| 8    | **Citation Signal Quality**    | 8 %    | Meta description 25–160 chars, meta/OG description consistency, TL;DR positioned at top                                         |
+| 9    | **Indexability & Link Graph**  | 6 %    | Canonical URL set, internal links present, external links present, XML sitemap accessible                                       |
+| 10   | **Security & Trust Signals**   | 6 %    | HTTPS canonical, language/hreflang targeting, zero evidence contradictions                                                      |
 
 **Hard-blocker caps:** 1 blocker → composite capped at 79 · 3+ blockers → capped at 59.  
 **Grade bands:** A = 85–100 · B = 70–84 · C = 50–69 · D = 30–49 · F = 0–29.
@@ -69,12 +69,12 @@ Every audit scores the same ten families. None are skipped, none are estimated.
 
 Beyond readiness, AiVIS tests whether real engines actually cite you by querying their APIs directly.
 
-| Engine | Tested via | Fallback |
-|--------|-----------|---------|
-| ChatGPT | OpenAI API (`OPENAI_API_KEY`) | OpenRouter |
-| Claude | Anthropic API (`ANTHROPIC_API_KEY`) | OpenRouter |
-| Perplexity | OpenRouter — `perplexity/sonar` | — |
-| Google AI | Gemini API (`GEMINI_API_KEY`) | OpenRouter |
+| Engine     | Tested via                          | Fallback   |
+| ---------- | ----------------------------------- | ---------- |
+| ChatGPT    | OpenAI API (`OPENAI_API_KEY`)       | OpenRouter |
+| Claude     | Anthropic API (`ANTHROPIC_API_KEY`) | OpenRouter |
+| Perplexity | OpenRouter — `perplexity/sonar`     | —          |
+| Google AI  | Gemini API (`GEMINI_API_KEY`)       | OpenRouter |
 
 Web search verification runs free on every audit (Bing, Brave, Yahoo, You.com, Wikipedia presence). All LLM citation tests are labeled **`measured`** when they come from a real API call, **`estimated`** when they are evidence-derived readiness projections. The two are never conflated — the label is always visible on screen.
 
@@ -118,32 +118,32 @@ Every citation observation is written to an **append-only table** and hash-locke
 
 ## What you can do with it
 
-| Capability | Tier |
-|-----------|------|
-| Audit any URL → 0–100 score, 10 family grades, prioritized fixes | All |
-| BRAG evidence trail — every finding linked to the on-page element | Starter+ |
-| Per-engine citation testing (ChatGPT, Claude, Perplexity, Google AI) | Starter+ |
-| Competitor tracking + citation parity analysis | Alignment+ |
-| Historical score tracking and citation decay detection | Alignment+ |
+| Capability                                                              | Tier       |
+| ----------------------------------------------------------------------- | ---------- |
+| Audit any URL → 0–100 score, 10 family grades, prioritized fixes        | All        |
+| BRAG evidence trail — every finding linked to the on-page element       | Starter+   |
+| Per-engine citation testing (ChatGPT, Claude, Perplexity, Google AI)    | Starter+   |
+| Competitor tracking + citation parity analysis                          | Alignment+ |
+| Historical score tracking and citation decay detection                  | Alignment+ |
 | Prompt Intelligence — 10 intent-based query variants, per-model testing | Alignment+ |
-| Triple-Check (3 AI models run in parallel for consensus scoring) | Signal+ |
-| White-label reports + API access + automation webhooks | Signal+ |
-| Multi-client portfolio, team seats, white-label | Agency |
-| Score Fix — evidence-linked GitHub PRs that close specific gaps | Score Fix |
-| AI Terminal + MCP console + agent crew | Alignment+ |
-| Knowledge graph — entity relationship map from cite ledger evidence | Signal+ |
+| Triple-Check (3 AI models run in parallel for consensus scoring)        | Signal+    |
+| White-label reports + API access + automation webhooks                  | Signal+    |
+| Multi-client portfolio, team seats, white-label                         | Agency     |
+| Score Fix — evidence-linked GitHub PRs that close specific gaps         | Score Fix  |
+| AI Terminal + MCP console + agent crew                                  | Alignment+ |
+| Knowledge graph — entity relationship map from cite ledger evidence     | Signal+    |
 
 ---
 
 ## Free tools (no account)
 
-| Tool | Path | What it does |
-|------|------|-------------|
-| **Robots Checker** | `/tools/robots-checker` | A–F grade per AI crawler — GPTBot, ClaudeBot, PerplexityBot, and more |
-| **Schema Validator** | `/tools/schema-validator` | JSON-LD citation readiness check |
-| **Content Extractability** | `/tools/content-extractability` | Grades how liftable your content is for AI answer engines |
-| **Server Headers** | `/tools/server-headers` | Trust and transport header inspection |
-| **Language Checker** | `/tools/language-checker` | hreflang and language targeting validation |
+| Tool                       | Path                            | What it does                                                          |
+| -------------------------- | ------------------------------- | --------------------------------------------------------------------- |
+| **Robots Checker**         | `/tools/robots-checker`         | A–F grade per AI crawler — GPTBot, ClaudeBot, PerplexityBot, and more |
+| **Schema Validator**       | `/tools/schema-validator`       | JSON-LD citation readiness check                                      |
+| **Content Extractability** | `/tools/content-extractability` | Grades how liftable your content is for AI answer engines             |
+| **Server Headers**         | `/tools/server-headers`         | Trust and transport header inspection                                 |
+| **Language Checker**       | `/tools/language-checker`       | hreflang and language targeting validation                            |
 
 All free tools are public, deterministic, and have no AI cost.
 
@@ -151,14 +151,14 @@ All free tools are public, deterministic, and have no AI cost.
 
 ## Plans
 
-| Plan | Price | Audits/mo | Highlights |
-|------|-------|-----------|-----------|
-| **Observer** | Free | 3 | Score + 10 family grades, no card required |
-| **Starter** | $15/mo | 30 | BRAG evidence + prioritized fixes |
-| **Alignment** | $49/mo | 100 | Competitor tracking, drift monitoring, Prompt Intelligence, 14-day trial |
-| **Signal** | $149/mo | 400 | Triple-Check consensus, API access, webhooks, white-label reports |
-| **Agency** | $999/mo | 1,500 | Multi-client portfolio, team seats, full white-label |
-| **Score Fix** | $299 one-time | 250 credits | Evidence-linked GitHub PR remediation |
+| Plan          | Price         | Audits/mo   | Highlights                                                               |
+| ------------- | ------------- | ----------- | ------------------------------------------------------------------------ |
+| **Observer**  | Free          | 3           | Score + 10 family grades, no card required                               |
+| **Starter**   | $15/mo        | 15          | BRAG evidence + prioritized fixes                                        |
+| **Alignment** | $49/mo        | 60          | Competitor tracking, drift monitoring, Prompt Intelligence, 14-day trial |
+| **Signal**    | $149/mo       | 200         | Triple-Check consensus, API access, webhooks, white-label reports        |
+| **Agency**    | $999/mo       | 1,000       | Multi-client portfolio, team seats, full white-label                     |
+| **Score Fix** | $299 one-time | 250 credits | Evidence-linked GitHub PR remediation                                    |
 
 Scan pack add-ons are available on all plans. Plan limits are defined once in `shared/billing/plans.ts` — no page, route, or component defines its own. The number you see is always the number you get.
 
@@ -195,22 +195,22 @@ All ledger writes happen server-side before the response. No stage can be reorde
 
 ## Stack
 
-| Layer | Tech |
-|-------|------|
-| Frontend | Vite + React 19 + Tailwind CSS (`client/`) |
-| Backend | Express 5 + TypeScript (`server/`) |
-| Shared contracts | `shared/` — canonical tiers, pricing, billing entitlements, types |
-| Database | PostgreSQL (Railway managed) |
-| Cache / queues | Redis + BullMQ (24 workers, 16 queues) |
-| Scraping | Playwright (primary), Puppeteer (fallback), Cloudflare Browser Rendering |
-| AI — audit engine | OpenRouter waterfall (GLM-5.2 → Cohere North Mini Code → Perplexity Sonar) |
-| AI — citation tests | OpenAI, Anthropic, Gemini (first-party) + OpenRouter (fallback) |
-| Payments | Stripe (webhook-authoritative) + PayPal + Solana x402 (USDC) |
-| Auth | JWT + email verification + Google/GitHub OAuth + Cloudflare Turnstile |
-| Frontend deploy | Cloudflare Pages (apex `aivis.biz`) |
-| API deploy | Railway (Docker, `api.aivis.biz`) |
-| Deep analysis | Python FastAPI microservice — NLP, OCR cross-check, content fingerprinting |
-| Knowledge graph | GraphRAG indexer — evidence-bound, every node carries `cite_ledger_id` FK |
+| Layer               | Tech                                                                       |
+| ------------------- | -------------------------------------------------------------------------- |
+| Frontend            | Vite + React 19 + Tailwind CSS (`client/`)                                 |
+| Backend             | Express 5 + TypeScript (`server/`)                                         |
+| Shared contracts    | `shared/` — canonical tiers, pricing, billing entitlements, types          |
+| Database            | PostgreSQL (Railway managed)                                               |
+| Cache / queues      | Redis + BullMQ (24 workers, 16 queues)                                     |
+| Scraping            | Playwright (primary), Puppeteer (fallback), Cloudflare Browser Rendering   |
+| AI — audit engine   | OpenRouter waterfall (GLM-5.2 → Cohere North Mini Code → Perplexity Sonar) |
+| AI — citation tests | OpenAI, Anthropic, Gemini (first-party) + OpenRouter (fallback)            |
+| Payments            | Stripe (webhook-authoritative) + PayPal + Solana x402 (USDC)               |
+| Auth                | JWT + email verification + Google/GitHub OAuth + Cloudflare Turnstile      |
+| Frontend deploy     | Cloudflare Pages (apex `aivis.biz`)                                        |
+| API deploy          | Railway (Docker, `api.aivis.biz`)                                          |
+| Deep analysis       | Python FastAPI microservice — NLP, OCR cross-check, content fingerprinting |
+| Knowledge graph     | GraphRAG indexer — evidence-bound, every node carries `cite_ledger_id` FK  |
 
 ---
 
@@ -244,12 +244,12 @@ docs/            Architecture and integration docs
 
 ## Deployment
 
-| Surface | Host | Notes |
-|---------|------|-------|
-| `aivis.biz` | Cloudflare Pages | Static SPA, security headers via `_headers`, CSP + HSTS + COEP |
-| `api.aivis.biz` | Railway (Docker) | Express 5, PORT env-bound, `/health` `/ready` `/live` probes |
-| Redis | Railway | BullMQ queues + rate limit state + 7-day citation cache |
-| Postgres | Railway | Inline DDL schema + hash-versioned incremental patches (36 migrations) |
+| Surface         | Host             | Notes                                                                  |
+| --------------- | ---------------- | ---------------------------------------------------------------------- |
+| `aivis.biz`     | Cloudflare Pages | Static SPA, security headers via `_headers`, CSP + HSTS + COEP         |
+| `api.aivis.biz` | Railway (Docker) | Express 5, PORT env-bound, `/health` `/ready` `/live` probes           |
+| Redis           | Railway          | BullMQ queues + rate limit state + 7-day citation cache                |
+| Postgres        | Railway          | Inline DDL schema + hash-versioned incremental patches (36 migrations) |
 
 **Service worker:** bump `SW_VERSION` in `sw.js` on any asset change to bust Cloudflare's edge cache. Current: `aivis-sw-v12`.
 
@@ -273,19 +273,19 @@ npm.cmd --prefix client run dev
 
 **Required env vars:**
 
-| Variable | Purpose |
-|----------|---------|
-| `DATABASE_URL` | PostgreSQL connection string |
-| `JWT_SECRET` | Token signing key |
-| `REDIS_URL` | Queue + cache (optional; falls back to in-process map) |
-| `FRONTEND_URL` | CORS origin for the client |
-| `STRIPE_SECRET_KEY` + `STRIPE_PRICE_*` | Billing |
-| `OPENROUTER_API_KEY` | AI engine fallback + Perplexity Sonar |
-| `ANTHROPIC_API_KEY` | Claude citation tests (optional) |
-| `OPENAI_API_KEY` | ChatGPT citation tests (optional) |
-| `GEMINI_API_KEY` | Google AI citation tests (optional) |
-| `AUDIT_AUTO_CITATION_TEST` | Set `false` to disable live citation probing |
-| `TENANT_RLS_ENFORCE` | Set `true` to activate Postgres RLS on top of app-level isolation |
+| Variable                               | Purpose                                                           |
+| -------------------------------------- | ----------------------------------------------------------------- |
+| `DATABASE_URL`                         | PostgreSQL connection string                                      |
+| `JWT_SECRET`                           | Token signing key                                                 |
+| `REDIS_URL`                            | Queue + cache (optional; falls back to in-process map)            |
+| `FRONTEND_URL`                         | CORS origin for the client                                        |
+| `STRIPE_SECRET_KEY` + `STRIPE_PRICE_*` | Billing                                                           |
+| `OPENROUTER_API_KEY`                   | AI engine fallback + Perplexity Sonar                             |
+| `ANTHROPIC_API_KEY`                    | Claude citation tests (optional)                                  |
+| `OPENAI_API_KEY`                       | ChatGPT citation tests (optional)                                 |
+| `GEMINI_API_KEY`                       | Google AI citation tests (optional)                               |
+| `AUDIT_AUTO_CITATION_TEST`             | Set `false` to disable live citation probing                      |
+| `TENANT_RLS_ENFORCE`                   | Set `true` to activate Postgres RLS on top of app-level isolation |
 
 Per-engine citation testing runs automatically on every paid-tier audit. Tests use first-party keys when set and fall back to `OPENROUTER_API_KEY`. Cost is bounded: max 3 queries per audit, deduped over a 7-day rolling window.
 
@@ -318,17 +318,17 @@ The remediation tier. It takes the evidence trail from your audit and generates 
 
 ## Vocabulary
 
-| Term | Definition |
-|------|-----------|
-| **CITE LEDGER score** | Your page's deterministic citation readiness, 0–100, across ten scoring families (avs-v3) |
-| **BRAG** | Based, Retrieval, Auditable, Grading — the evidence gate tying every finding to a real page element |
-| **Reconstruction gap** | The distance between what you published and what an AI reconstructs and is willing to cite |
-| **Citation rate** | How often an AI answer actually quotes you (measured per engine), distinct from the readiness score |
-| **Citation decay** | A falling citation rate on a page whose readiness score hasn't changed |
-| **Answer-shaped content** | A self-contained block an AI can lift and attribute without surrounding context |
-| **Score Fix** | Evidence-linked remediation shipped as GitHub pull requests |
-| **Hard blocker** | A finding so critical it caps the composite score regardless of everything else |
-| **Triple-Check** | Three AI models run in parallel and compared for consensus scoring (Signal+) |
+| Term                      | Definition                                                                                          |
+| ------------------------- | --------------------------------------------------------------------------------------------------- |
+| **CITE LEDGER score**     | Your page's deterministic citation readiness, 0–100, across ten scoring families (avs-v3)           |
+| **BRAG**                  | Based, Retrieval, Auditable, Grading — the evidence gate tying every finding to a real page element |
+| **Reconstruction gap**    | The distance between what you published and what an AI reconstructs and is willing to cite          |
+| **Citation rate**         | How often an AI answer actually quotes you (measured per engine), distinct from the readiness score |
+| **Citation decay**        | A falling citation rate on a page whose readiness score hasn't changed                              |
+| **Answer-shaped content** | A self-contained block an AI can lift and attribute without surrounding context                     |
+| **Score Fix**             | Evidence-linked remediation shipped as GitHub pull requests                                         |
+| **Hard blocker**          | A finding so critical it caps the composite score regardless of everything else                     |
+| **Triple-Check**          | Three AI models run in parallel and compared for consensus scoring (Signal+)                        |
 
 ---
 

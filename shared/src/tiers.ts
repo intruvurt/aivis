@@ -53,6 +53,8 @@ export const TIER_AUDIENCE: Readonly<Record<CanonicalTier, string>> = {
     scorefix: 'teams that cannot afford citation decay • CI/CD integration • always-on ledger repair',
 };
 
+export const TRIAL_LIMIT_MODIFIER = 0.5;
+
 export function getTierDisplayName(tier: string): string {
     const ui = uiTierFromCanonical(tier as string) as CanonicalTier | 'unknown';
     if (ui === 'unknown') return UI_DISPLAY_NAMES.observer;

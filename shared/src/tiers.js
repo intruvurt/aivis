@@ -52,7 +52,7 @@ export const TIER_LIMITS = {
     dailyAiTokenLimit: -1,
   },
   starter: {
-    scansPerMonth: 30,
+    scansPerMonth: 15,
     pagesPerScan: 3,
     competitors: 0,
     cacheDays: 14,
@@ -96,7 +96,7 @@ export const TIER_LIMITS = {
     dailyAiTokenLimit: 100000,
   },
   alignment: {
-    scansPerMonth: 100,
+    scansPerMonth: 60,
     pagesPerScan: 5,
     competitors: 1,
     cacheDays: 30,
@@ -140,7 +140,7 @@ export const TIER_LIMITS = {
     dailyAiTokenLimit: 500000,
   },
   signal: {
-    scansPerMonth: 400,
+    scansPerMonth: 200,
     pagesPerScan: 10,
     competitors: 10,
     cacheDays: 60,
@@ -184,7 +184,7 @@ export const TIER_LIMITS = {
     dailyAiTokenLimit: 2000000,
   },
   agency: {
-    scansPerMonth: 1500,
+    scansPerMonth: 1000,
     pagesPerScan: 20,
     competitors: 50,
     cacheDays: 90,
@@ -277,8 +277,10 @@ export function uiTierFromCanonical(tier) {
   if (CANONICAL_TIERS.includes(tier)) return tier;
   return "unknown";
 }
+export const TRIAL_LIMIT_MODIFIER = 0.5;
 export default {
   CANONICAL_TIERS,
   TIER_LIMITS,
   uiTierFromCanonical,
+  TRIAL_LIMIT_MODIFIER,
 };

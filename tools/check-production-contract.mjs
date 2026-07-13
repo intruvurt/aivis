@@ -2,6 +2,7 @@
 import fs from "fs/promises";
 import path from "path";
 import { pathToFileURL } from "url";
+import crypto from "crypto";
 
 const root = process.cwd();
 
@@ -62,6 +63,49 @@ async function checkSharedArtifact() {
   }
 
   log("Shared artifact OK");
+  // compute SHA256 of shared/dist/index.js for later comparison with Docker image
+  try {
+    const buf = await fs.readFile(sharedDist);
+    const hash = crypto.createHash("sha256").update(buf).digest("hex");
+    const outPath = path.join(root, "tools", "shared-dist-index.sha256");
+    await fs.writeFile(outPath, hash, "utf8");
+    log("Wrote shared dist hash to", outPath);
+  } catch (e) {
+    throw new Error("Failed to compute/write shared dist SHA256: " + e.message);
+  }
+}
+
+async function checkSharedExports() {
+  log("Checking shared package runtime exports (from built output)...");
+  const sharedIndex = path.join(root, "shared", "dist", "index.js");
+  if (!(await fileExists(sharedIndex))) {
+    throw new Error("Built shared index not found at " + sharedIndex);
+  }
+
+  const mod = await tryImportModule(sharedIndex);
+  if (!mod)
+    throw new Error("Failed to import built shared module at " + sharedIndex);
+
+  const required = ["TOOL_CREDIT_COSTS", "uiTierFromCanonical"];
+  const missing = [];
+  for (const name of required) {
+    if (!(name in mod) && !(mod.default && name in mod.default))
+      missing.push(name);
+  }
+
+  if (missing.length) {
+    const available = Object.keys(mod).concat(
+      mod.default ? Object.keys(mod.default) : [],
+    );
+    throw new Error(
+      "Shared runtime exports missing: " +
+        missing.join(", ") +
+        ". Available exports: " +
+        JSON.stringify(available),
+    );
+  }
+
+  log("Shared runtime exports OK", required.join(", "));
 }
 
 async function checkServerBuild() {
@@ -344,6 +388,7 @@ async function checkRouteCollisions() {
 async function main() {
   try {
     await checkSharedArtifact();
+    await checkSharedExports();
     await checkServerBuild();
     await checkScoringContract();
     await checkEnvContract();

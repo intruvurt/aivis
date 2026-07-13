@@ -35,6 +35,12 @@ jobs:
 
       - name: Production contract validation
         run: node tools/check-production-contract.mjs
+      - name: Upload shared dist hash
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shared-dist-sha256
+          path: tools/shared-dist-index.sha256
 
   build-verify:
     needs: build-validation
@@ -62,6 +68,22 @@ jobs:
           push: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Download shared dist hash
+        uses: actions/download-artifact@v4
+        with:
+          name: shared-dist-sha256
+          path: verification
+
+      - name: Compare shared/dist SHA256 with image copy
+        run: |
+          set -e
+          IMG_HASH=$(docker run --rm aivis-server:test sh -c 'sha256sum /app/server/node_modules/@aivis/shared-types/dist/index.js | cut -d" " -f1')
+          ART_HASH=$(cat verification/shared-dist-index.sha256)
+          echo "image:$IMG_HASH"
+          echo "artifact:$ART_HASH"
+          if [ "$IMG_HASH" != "$ART_HASH" ]; then echo "HASH MISMATCH: image vs artifact"; exit 1; fi
+          echo "Hashes match"
 
       - name: Verify package file exists inside image
         run: |

@@ -3,7 +3,8 @@ import { performDiscovery, performCrawl } from "./webCrawler.js";
 import { extractContent } from "./contentExtractor.js";
 import { performTechnicalChecks } from "./technicalChecker.js";
 import { analyzeContentClarity } from "./contentAnalyzer.js";
-import { calculateScores, determineVisibilityStatus, generateRisks, generateRecommendations, ScoreResult } from "./scoringEngine.js";
+import { calculateScores, determineVisibilityStatus } from "./scoringEngine.js";
+import { generateRisks, generateRecommendations, ScoreResult } from "../lib/utils/scoringEngine.js";
 import { buildEvidence } from "./evidence.js";
 
 /**

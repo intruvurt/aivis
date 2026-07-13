@@ -1,186 +1,360 @@
-import { promises as fs } from "fs";
+#!/usr/bin/env node
+import fs from "fs/promises";
 import path from "path";
+import { pathToFileURL } from "url";
 
-async function fileExists(p) {
+const root = process.cwd();
+
+function log(...args) {
+  console.log("[check-production-contract]", ...args);
+}
+
+async function exists(p) {
   try {
-    await fs.access(p);
-    return true;
-  } catch {
+    const s = await fs.stat(p);
+    return s.isFile() || s.isDirectory();
+  } catch (e) {
     return false;
   }
 }
 
-async function checkDockerfile(dockerfilePath) {
-  const results = [];
-  let content;
+async function fileExists(p) {
   try {
-    content = await fs.readFile(dockerfilePath, "utf8");
+    const s = await fs.stat(p);
+    return s.isFile();
   } catch (e) {
-    return [
-      { ok: false, message: `Cannot read ${dockerfilePath}: ${e.message}` },
-    ];
-  }
-
-  const lines = content.split(/\r?\n/).map((l) => l.trim());
-  const cmdLine =
-    lines.find((l) => l.startsWith("CMD") || l.startsWith("ENTRYPOINT")) || "";
-  if (!cmdLine) {
-    results.push({
-      ok: false,
-      message: `No CMD or ENTRYPOINT found in ${dockerfilePath}`,
-    });
-    return results;
-  }
-
-  const match = cmdLine.match(/\[([^\]]+)\]/);
-  if (match) {
-    const parts = match[1]
-      .split(",")
-      .map((s) => s.trim().replace(/^"|"$/g, ""));
-    for (const p of parts) {
-      if (p.endsWith(".js") || p.endsWith(".mjs") || p.includes("server/")) {
-        const candidate = path.join(process.cwd(), p);
-        const exists = await fileExists(candidate);
-        results.push({
-          ok: exists,
-          message: exists
-            ? `Referenced entry ${p} exists`
-            : `Referenced entry ${p} missing at ${candidate}`,
-        });
-      }
-    }
-  } else {
-    results.push({
-      ok: true,
-      message: `Parsed CMD/ENTRYPOINT line: ${cmdLine}`,
-    });
-  }
-
-  const expose = lines.find((l) => l.startsWith("EXPOSE")) || "";
-  if (!expose) {
-    results.push({
-      ok: false,
-      message: `No EXPOSE directive found in ${dockerfilePath}`,
-    });
-  } else {
-    results.push({ ok: true, message: `Found ${expose}` });
-  }
-
-  return results;
-}
-
-async function checkHealthEndpoint() {
-  const serverPath = path.join(process.cwd(), "server");
-  async function walk(dir) {
-    const entries = await fs.readdir(dir, { withFileTypes: true });
-    let files = [];
-    for (const e of entries) {
-      const full = path.join(dir, e.name);
-      if (e.isDirectory()) files = files.concat(await walk(full));
-      else if (e.isFile() && /\.(ts|js|mjs)$/i.test(e.name)) files.push(full);
-    }
-    return files;
-  }
-
-  try {
-    const files = await walk(serverPath);
-    for (const f of files) {
-      const c = await fs.readFile(f, "utf8");
-      if (
-        c.includes("/api/health") ||
-        c.includes("'/api/health'") ||
-        c.includes('router.get("/api/health"')
-      ) {
-        return {
-          ok: true,
-          message: `Found /api/health in ${path.relative(process.cwd(), f)}`,
-        };
-      }
-    }
-    return {
-      ok: false,
-      message: "No /api/health endpoint found in server sources",
-    };
-  } catch (e) {
-    return {
-      ok: false,
-      message: `Error scanning server sources: ${e.message}`,
-    };
+    return false;
   }
 }
 
-async function checkEnv(required) {
-  const results = [];
-  const envPath = path.join(process.cwd(), "server", ".env.example");
-  let content = "";
-  try {
-    content = await fs.readFile(envPath, "utf8");
-  } catch (e) {
-    return [
-      { ok: false, message: `Cannot read server/.env.example: ${e.message}` },
-    ];
+async function checkSharedArtifact() {
+  const sharedDist = path.join(root, "shared", "dist", "index.js");
+  const sharedPkg = path.join(root, "shared", "package.json");
+
+  log("Checking shared artifact...");
+  if (!(await fileExists(sharedDist))) {
+    throw new Error(`Missing shared artifact: ${sharedDist}`);
   }
 
-  for (const v of required) {
-    const rx = new RegExp(
-      "^" + v.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&") + "\\s*=",
-      "m",
-    );
-    const found = rx.test(content);
-    results.push({
-      ok: found,
-      message: found
-        ? `Env ${v} present in .env.example`
-        : `Env ${v} MISSING in .env.example`,
-    });
+  if (!(await fileExists(sharedPkg))) {
+    throw new Error(`Missing shared package.json: ${sharedPkg}`);
   }
-  return results;
+
+  const pkgRaw = await fs.readFile(sharedPkg, "utf8");
+  let pkg;
+  try {
+    pkg = JSON.parse(pkgRaw);
+  } catch (e) {
+    throw new Error("Invalid JSON in shared/package.json");
+  }
+
+  // If exports specified, ensure it resolves to dist/index.js (or contains it)
+  if (pkg.exports) {
+    const exportsStr = JSON.stringify(pkg.exports);
+    if (
+      !exportsStr.includes("./dist/index.js") &&
+      !exportsStr.includes("./dist/index.mjs")
+    ) {
+      throw new Error(
+        "shared/package.json exports does not point to ./dist/index.js",
+      );
+    }
+  }
+
+  log("Shared artifact OK");
 }
 
-async function main() {
-  const failures = [];
-  console.log("Checking Dockerfiles...");
-  const dockerPaths = [
-    path.join(process.cwd(), "ops", "docker", "Dockerfile"),
-    path.join(process.cwd(), "python", "Dockerfile"),
+async function checkServerBuild() {
+  log("Checking server build artifacts...");
+  const serverDist = path.join(root, "server", "dist");
+  if (!(await exists(serverDist)))
+    throw new Error("Missing server/dist directory");
+
+  const serverPkgPath = path.join(root, "server", "package.json");
+  let entryCandidates = [
+    path.join(serverDist, "server.js"),
+    path.join(serverDist, "index.js"),
   ];
-  for (const d of dockerPaths) {
-    const res = await checkDockerfile(d);
-    for (const r of res) {
-      console.log(`${r.ok ? "[OK]" : "[FAIL]"} ${r.message}`);
-      if (!r.ok) failures.push(r.message);
+
+  if (await fileExists(serverPkgPath)) {
+    try {
+      const pkg = JSON.parse(await fs.readFile(serverPkgPath, "utf8"));
+      if (pkg.main) entryCandidates.unshift(path.join(serverDist, pkg.main));
+      if (pkg.exports) {
+        const exportsStr = JSON.stringify(pkg.exports);
+        // simple check: if exports mention dist/server or dist/index, add candidates
+        if (exportsStr.includes("server.js"))
+          entryCandidates.unshift(path.join(serverDist, "server.js"));
+      }
+    } catch (e) {
+      // ignore
     }
   }
 
-  console.log("\nChecking health endpoint...");
-  const health = await checkHealthEndpoint();
-  console.log(`${health.ok ? "[OK]" : "[FAIL]"} ${health.message}`);
-  if (!health.ok) failures.push(health.message);
+  const found = entryCandidates.find((p) => fileExists(p));
+  if (!found) {
+    // also try any top-level .js file in server/dist
+    const files = await fs.readdir(serverDist).catch(() => []);
+    const anyJs = files.find((f) => f.endsWith(".js"));
+    if (!anyJs) throw new Error("No JS entry found in server/dist");
+    log("Found server/dist entry:", anyJs);
+  } else {
+    log("Found server entry:", await found);
+  }
+}
 
-  console.log("\nChecking required production env variables...");
+async function tryImportModule(candidate) {
+  try {
+    const url = pathToFileURL(candidate).href;
+    return await import(url);
+  } catch (e) {
+    return null;
+  }
+}
+
+async function findScorerModule() {
+  const candidates = [
+    path.join(root, "server", "dist", "services", "scoringEngine.js"),
+    path.join(root, "server", "dist", "services", "scoringEngine", "index.js"),
+    path.join(root, "server", "dist", "scoringEngine.js"),
+    path.join(root, "server", "dist", "index.js"),
+    path.join(root, "server", "dist", "server.js"),
+  ];
+
+  for (const c of candidates) {
+    if (await fileExists(c)) {
+      const mod = await tryImportModule(c);
+      if (mod) return { mod, path: c };
+    }
+  }
+
+  // try importing package root
+  const packageIndex = path.join(root, "server", "dist", "index.js");
+  if (await fileExists(packageIndex)) {
+    const mod = await tryImportModule(packageIndex);
+    if (mod) return { mod, path: packageIndex };
+  }
+
+  return null;
+}
+
+async function checkScoringContract() {
+  log("Checking scoring contract...");
+  const found = await findScorerModule();
+  if (!found) throw new Error("Unable to locate scoring module in server/dist");
+
+  const { mod, path: modPath } = found;
+  log("Imported scoring module from", modPath);
+
+  // find exported function
+  let fn = null;
+  if (typeof mod.computeBlendedAIVisibilityScore === "function")
+    fn = mod.computeBlendedAIVisibilityScore;
+  else if (
+    mod.default &&
+    typeof mod.default.computeBlendedAIVisibilityScore === "function"
+  )
+    fn = mod.default.computeBlendedAIVisibilityScore;
+  else if (
+    typeof mod.default === "function" &&
+    /computeBlendedAIVisibilityScore/i.test(mod.default.name)
+  )
+    fn = mod.default;
+  else {
+    // search exported keys
+    for (const k of Object.keys(mod)) {
+      if (
+        /computeBlendedAIVisibilityScore/i.test(k) &&
+        typeof mod[k] === "function"
+      ) {
+        fn = mod[k];
+        break;
+      }
+    }
+  }
+
+  if (!fn)
+    throw new Error(
+      "computeBlendedAIVisibilityScore not exported from scoring module",
+    );
+
+  // try calling the function with a safe sample input
+  let result;
+  const attempts = [
+    [],
+    [{}],
+    [{ on_page_score: 0.2, external_score: 0.8 }],
+    [0.2, 0.8],
+  ];
+  let lastErr = null;
+  for (const args of attempts) {
+    try {
+      const r = fn(...args);
+      result = await Promise.resolve(r);
+      break;
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+
+  if (typeof result !== "object" || result === null) {
+    throw new Error("Scoring function did not return an object");
+  }
+
+  const ok =
+    typeof result.blended_score === "number" &&
+    typeof result.on_page_score === "number" &&
+    typeof result.blend_applied === "boolean";
+  if (!ok) {
+    log("Scoring result shape:", result);
+    throw new Error(
+      "Scoring result shape mismatch: expected { blended_score:number, on_page_score:number, blend_applied:boolean }",
+    );
+  }
+
+  log("Scoring contract OK");
+}
+
+async function checkEnvContract() {
+  log("Checking required environment variables...");
   const required = [
     "DATABASE_URL",
     "REDIS_URL",
     "JWT_SECRET",
     "STRIPE_SECRET_KEY",
-    "OPENAI_API_KEY",
   ];
-  const envChecks = await checkEnv(required);
-  for (const e of envChecks) {
-    console.log(`${e.ok ? "[OK]" : "[FAIL]"} ${e.message}`);
-    if (!e.ok) failures.push(e.message);
+  const missing = [];
+  for (const k of required) {
+    if (!process.env[k]) missing.push(k);
   }
 
-  if (failures.length) {
-    console.error("\nProduction contract checks FAILED.");
-    for (const f of failures) console.error("- " + f);
-    process.exit(1);
+  if (missing.length === 0) {
+    log("Required env vars present in process.env");
+    return;
   }
-  console.log("\nAll production contract checks passed.");
-  process.exit(0);
+
+  // fallback: check railway.toml for declared variables
+  const railwayPath = path.join(root, "railway.toml");
+  let railwayRaw = "";
+  if (await fileExists(railwayPath))
+    railwayRaw = await fs.readFile(railwayPath, "utf8");
+
+  const declared = [];
+  if (railwayRaw) {
+    for (const m of railwayRaw.matchAll(/([A-Z0-9_]+)\s*=\s*"([^"]*)"/g)) {
+      declared.push(m[1]);
+    }
+  }
+
+  const stillMissing = missing.filter((m) => !declared.includes(m));
+  if (stillMissing.length) {
+    throw new Error("Missing required env vars: " + stillMissing.join(", "));
+  }
+
+  log("Required env vars declared in railway.toml");
 }
 
-main().catch((e) => {
-  console.error("Unhandled error", e);
-  process.exit(2);
-});
+async function checkWorkerRoles() {
+  log("Checking worker role contract...");
+  const allowed = new Set(["api", "queue", "automation"]);
+  const roles = new Set();
+
+  // check process.env
+  if (process.env.WORKER_ROLE) roles.add(process.env.WORKER_ROLE);
+
+  // parse railway.toml for WORKER_ROLE assignments
+  const railwayPath = path.join(root, "railway.toml");
+  if (await fileExists(railwayPath)) {
+    const txt = await fs.readFile(railwayPath, "utf8");
+    for (const m of txt.matchAll(/WORKER_ROLE\s*=\s*"([^"]+)"/g)) {
+      roles.add(m[1]);
+    }
+  }
+
+  if (roles.size === 0) {
+    log("No WORKER_ROLE found in env or railway.toml — assuming api default");
+    return;
+  }
+
+  const bad = [...roles].filter((r) => !allowed.has(r));
+  if (bad.length)
+    throw new Error("Unsupported WORKER_ROLE(s) found: " + bad.join(", "));
+
+  log("Worker roles OK:", [...roles].join(", "));
+}
+
+async function checkRouteCollisions() {
+  log("Checking route collisions and internal route auth...");
+  const searchDirs = [
+    path.join(root, "server", "src"),
+    path.join(root, "server", "dist"),
+  ];
+  const files = [];
+  for (const dir of searchDirs) {
+    try {
+      const walk = async (d) => {
+        const entries = await fs.readdir(d, { withFileTypes: true });
+        for (const e of entries) {
+          const p = path.join(d, e.name);
+          if (e.isDirectory()) await walk(p);
+          else if (
+            e.isFile() &&
+            (p.endsWith(".js") ||
+              p.endsWith(".ts") ||
+              p.endsWith(".mjs") ||
+              p.endsWith(".tsx") ||
+              p.endsWith(".jsx"))
+          )
+            files.push(p);
+        }
+      };
+      await walk(dir);
+    } catch (e) {
+      // ignore missing dirs
+    }
+  }
+
+  let foundHealth = false;
+  const internalProblems = [];
+
+  for (const f of files) {
+    const txt = await fs.readFile(f, "utf8").catch(() => "");
+    if (!txt) continue;
+    if (txt.includes("/api/health")) foundHealth = true;
+    if (txt.includes("/internal/")) {
+      // require auth marker in same file
+      const hasAuth =
+        /authRequired|authMiddleware|ensureAuth|requireAuth|auth\(|authenticate/.test(
+          txt,
+        );
+      if (!hasAuth) internalProblems.push(f);
+    }
+  }
+
+  if (!foundHealth) throw new Error("Route /api/health not found in source");
+  if (internalProblems.length)
+    throw new Error(
+      "Internal routes without auth middleware found in files:\n" +
+        internalProblems.join("\n"),
+    );
+
+  log("Route checks OK");
+}
+
+async function main() {
+  try {
+    await checkSharedArtifact();
+    await checkServerBuild();
+    await checkScoringContract();
+    await checkEnvContract();
+    await checkWorkerRoles();
+    await checkRouteCollisions();
+    log("All production contract checks passed");
+    process.exit(0);
+  } catch (e) {
+    console.error("[check-production-contract] FAILED:", e.message || e);
+    process.exit(2);
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) main();

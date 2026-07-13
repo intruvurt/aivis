@@ -9,6 +9,7 @@ export { default as scoring } from './scoring.js';
 export * from './scoring.js';
 export * from './billing.js';
 export * from './toolCredits.js';
+export * from './milestones.js';
 // Re-exports are explicit above.
 
 // Future shared modules (tiers, audit, plans) should be exported here.

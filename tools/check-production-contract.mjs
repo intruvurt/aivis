@@ -88,6 +88,7 @@ async function checkSharedExports() {
 
   const required = [
     "TOOL_CREDIT_COSTS",
+    "MILESTONES",
     "uiTierFromCanonical",
     "TIER_LIMITS",
     "CANONICAL_TIERS",

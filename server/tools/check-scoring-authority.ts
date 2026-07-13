@@ -13,7 +13,7 @@ const ALLOWED = new Set([
 ]);
 
 // Match function declarations/exports or const assignments for scoring functions
-const NAMES = ['calculateScore','calculateScores','computeScore','computeScores','scoreDimension','visibilityScore'];
+const NAMES = ['calculateScore', 'calculateScores', 'computeScore', 'computeScores', 'scoreDimension', 'visibilityScore'];
 const PATTERNS = NAMES.flatMap((n) => [
     new RegExp(`export\\s+function\\s+${n}\\s*\\(`),
     new RegExp(`function\\s+${n}\\s*\\(`),

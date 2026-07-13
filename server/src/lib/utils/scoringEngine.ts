@@ -30,48 +30,44 @@ export interface Risk {
  * Comprehensive scoring function analyzing real forensic evidence
  * Evaluates SEO technical foundation, content quality, UX, and AI search optimization
  */
+import { scoreEvidence } from '../../services/scoringEngine.js';
+
+/**
+ * Compatibility computeScores adapter — delegates to canonical `scoreEvidence`.
+ *
+ * This file used to contain standalone scoring formulas. To eliminate
+ * competing scoring authorities we delegate to the canonical scorer and map
+ * its categories into the lightweight `ComputedScores` shape expected by
+ * callers in the `lib` space. This preserves APIs while centralizing
+ * the scoring brain in `server/src/services/scoringEngine.ts`.
+ */
 export function computeScores(
   evidence: Evidence[],
-  discoveryData: any,
-  technicalData: any,
-  contentData: any,
-  extractedData?: any
+  _discoveryData: any,
+  _technicalData: any,
+  _contentData: any,
+  _extractedData?: any
 ): ComputedScores {
-  const _ = evidence;
-  void _;
+  const canonical = scoreEvidence(evidence as any);
 
-  // Public methodology-aligned components.
-  const contentDepthScore = calculateContentDepthScore(contentData);
-  const schemaScore = calculateSchemaScore(technicalData, contentData);
-  const aiReadabilityScore = calculateAIReadabilityScore(technicalData, contentData, extractedData);
-  const technicalSEOScore = calculateTechnicalSEOScore(technicalData, discoveryData);
-  const metaTagsScore = calculateMetaTagsScore(technicalData, extractedData);
-  const headingStructureScore = calculateHeadingStructureScore(contentData);
-  const securityTrustScore = calculateSecurityTrustScore(technicalData, contentData, extractedData);
+  const findCategory = (key: string) => {
+    const cat = (canonical.categories || []).find((c: any) => c.category === key);
+    return cat ? (cat.score_0_100 ?? 0) : 0;
+  };
 
-  // Weights are aligned with published methodology:
-  // Schema 20%, Content Depth 18%, Technical Trust 15%, Meta Tags 15%, AI Readability 12%, Heading Structure 10%, Security & Trust 10%
-  const overall = Math.round(
-    contentDepthScore * 0.18 +
-    schemaScore * 0.20 +
-    aiReadabilityScore * 0.12 +
-    technicalSEOScore * 0.15 +
-    metaTagsScore * 0.15 +
-    headingStructureScore * 0.10 +
-    securityTrustScore * 0.10
-  );
+  const components: ScoreComponents = {
+    contentDepth: findCategory('content_depth'),
+    schema: findCategory('schema_structured_data'),
+    aiReadability: findCategory('citation_signal_quality'),
+    technicalSEO: findCategory('crawlability_bot_access'),
+    metaTags: findCategory('meta_tags_open_graph'),
+    headingStructure: findCategory('entity_heading_signals'),
+    securityTrust: findCategory('security_trust_signals'),
+  };
 
   return {
-    overall,
-    components: {
-      contentDepth: contentDepthScore,
-      schema: schemaScore,
-      aiReadability: aiReadabilityScore,
-      technicalSEO: technicalSEOScore,
-      metaTags: metaTagsScore,
-      headingStructure: headingStructureScore,
-      securityTrust: securityTrustScore,
-    }
+    overall: canonical.overall_score ?? 0,
+    components,
   };
 }
 

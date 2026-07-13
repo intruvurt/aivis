@@ -617,16 +617,31 @@ export function computeCitationDivergence(
 const CITATION_BLEND_WEIGHT = 0.40; // max 40% off-page when fully confident
 const MIN_CONFIDENCE_FOR_BLEND = 0.25; // require at least ~3 queries tested
 
-export function computeBlendedAIVisibilityScore(
-  onPageScore: number,
-  divergence: CitationDivergenceSignal | null | undefined,
-): {
-  blended_score: number;
-  on_page_score: number;
-  off_page_score: number | null;
-  blend_applied: boolean;
-  blend_weight_effective: number;
-} {
+type BlendedArgs =
+  | [number, CitationDivergenceSignal | null | undefined]
+  | [{ on_page_score?: number; off_page_score?: number | null; divergence?: CitationDivergenceSignal | null | undefined }];
+
+// Backwards-compatible blended scorer. Accepts either positional args
+// `(onPageScore, divergence)` or a single options object for future-proofing.
+export function computeBlendedAIVisibilityScore(...args: BlendedArgs) {
+  let onPageScore: number;
+  let divergence: CitationDivergenceSignal | null | undefined;
+
+  if (typeof args[0] === 'number') {
+    // Positional form: (onPageScore, divergence)
+    onPageScore = args[0] as number;
+    divergence = (args[1] as any) ?? null;
+  } else {
+    const opts = (args[0] as any) || {};
+    onPageScore = Number.isFinite(opts.on_page_score) ? opts.on_page_score : Number(opts.onPageScore ?? 0);
+    divergence = opts.divergence ?? (opts as any).divergence ?? null;
+    // If caller passed off_page_score directly, preserve it in the returned shape
+    if (!Number.isFinite(onPageScore) && Number.isFinite(opts.off_page_score)) {
+      // Fallback: if only off-page known, use it as baseline
+      onPageScore = opts.off_page_score as number;
+    }
+  }
+
   if (!divergence || divergence.confidence < MIN_CONFIDENCE_FOR_BLEND) {
     return {
       blended_score: onPageScore,
@@ -634,12 +649,12 @@ export function computeBlendedAIVisibilityScore(
       off_page_score: divergence?.off_page_score ?? null,
       blend_applied: false,
       blend_weight_effective: 0,
-    };
+    } as const;
   }
 
   const effectiveBlend = CITATION_BLEND_WEIGHT * divergence.confidence;
   const blended = Math.round(
-    onPageScore * (1 - effectiveBlend) + divergence.off_page_score * effectiveBlend,
+    onPageScore * (1 - effectiveBlend) + (divergence.off_page_score ?? onPageScore) * effectiveBlend,
   );
 
   return {
@@ -648,5 +663,5 @@ export function computeBlendedAIVisibilityScore(
     off_page_score: divergence.off_page_score,
     blend_applied: true,
     blend_weight_effective: Math.round(effectiveBlend * 100) / 100,
-  };
+  } as const;
 }

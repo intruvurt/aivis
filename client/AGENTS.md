@@ -425,6 +425,7 @@ Inside `client/.env`
 
 - `VITE_API_URL` - backend base URL
 - `VITE_SENTRY_DSN` - frontend error reporting
+
 ---
 
 ## Database model

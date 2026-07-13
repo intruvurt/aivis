@@ -4,7 +4,8 @@ import { extractContent } from "./contentExtractor.js";
 import { performTechnicalChecks } from "./technicalChecker.js";
 import { analyzeContentClarity } from "./contentAnalyzer.js";
 import { calculateScores, determineVisibilityStatus } from "./scoringEngine.js";
-import { generateRisks, generateRecommendations, ScoreResult } from "../lib/utils/scoringEngine.js";
+import { generateRisks, generateRecommendations } from "../lib/utils/forensicRiskEngine.js";
+import type { ScoreResult } from "../lib/utils/scoringRecommendations.js";
 import { buildEvidence } from "./evidence.js";
 
 /**

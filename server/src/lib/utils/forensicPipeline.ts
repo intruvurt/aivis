@@ -8,9 +8,9 @@ import { analyzeContentClarity } from './contentAnalyzer.js';
 import {
   computeScores as calculateScores,
   determineVisibilityStatus,
-  generateRisks,
-} from './scoringEngine.js';
-import type { ComputedScores } from './scoringEngine.js';
+} from './scoringRecommendations.js';
+import { generateRisks, generateRecommendations } from './forensicRiskEngine.js';
+import type { ScoreResult } from './scoringRecommendations.js';
 import { buildEvidence } from './evidenceUtils.js';
 
 /* -------------------------------------------------------------------------- */

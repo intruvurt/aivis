@@ -417,6 +417,7 @@ export function scoreEvidence(evidence: SSFREvidenceItem[]): ScoringResult {
       : null,
     citation_reason_codes: Array.from(citationReasonCodes),
     guidance_references: guideReferences,
+    methodologyVersion: '2026.07',
   };
 }
 

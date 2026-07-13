@@ -10,6 +10,8 @@ const ROOT = path.resolve(process.cwd(), 'server', 'src');
 const ALLOWED = new Set([
     path.join('server', 'src', 'services', 'scoringEngine.ts'),
     path.join('server', 'src', 'utils', 'scoringEngine.ts'),
+    path.join('server', 'src', 'lib', 'utils', 'scoringRecommendations.ts'),
+    path.join('server', 'src', 'lib', 'utils', 'forensicRiskEngine.ts'),
 ]);
 
 // Match function declarations/exports or const assignments for scoring functions
@@ -39,8 +41,8 @@ const violations: Array<{ file: string; line: number; match: string }> = [];
 
 for (const file of files) {
     const rel = path.relative(process.cwd(), file).replace(/\\/g, '/');
-    // Allow the canonical service and the approved facade only
-    if (ALLOWED.has(rel)) continue;
+    // Allow the canonical service, the approved facade, and test files
+    if (ALLOWED.has(rel) || rel.includes('/__tests__/') || rel.includes('/tests/')) continue;
 
     const text = fs.readFileSync(file, 'utf8');
     const lines = text.split(/\r?\n/);

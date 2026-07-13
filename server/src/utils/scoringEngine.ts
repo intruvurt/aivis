@@ -3,14 +3,65 @@
 // `services/scoringEngine` so existing imports continue to work while the
 // runtime migrates to the canonical implementation.
 
+import { scoreEvidence, computeBlendedAIVisibilityScore, computeCitationDivergence, computeFactorFreshness } from '../services/scoringEngine.js';
+import { computeScores as legacyComputeScores, computeScoresLegacy } from '../lib/utils/scoringRecommendations.js';
+
+/**
+ * Backwards-compatible `calculateScores` adapter.
+ * Calls the legacy adapter which delegates to the canonical scorer and
+ * returns the legacy-shaped components expected by older callers/tests.
+ */
+export function calculateScores(...args: any[]) {
+  // If callers pass in the full evidence array as the first arg, the legacy
+  // adapter expects (evidence, discoveryData, technicalData, contentData).
+  // Prefer legacy top-level shape when available
+  if (typeof computeScoresLegacy === 'function') {
+    return computeScoresLegacy(args[0] ?? [], args[1], args[2], args[3]);
+  }
+  return legacyComputeScores(args[0] ?? [], args[1], args[2], args[3]);
+}
+
 export {
-  // Legacy consumer-facing names kept for backward compat
-  scoreEvidence as calculateScores,
+  // Expose other canonical functions for advanced callers
   computeBlendedAIVisibilityScore as determineVisibilityStatus,
   computeCitationDivergence,
   computeFactorFreshness,
-  // Expose the canonical scorer as-is for advanced consumers
-} from '../services/scoringEngine.js';
+  scoreEvidence as scoreEvidenceCanonical,
+};
 
-export { };
+/**
+ * Normalize a canonical scoring result into the legacy shape used by older
+ * consumers. This function performs an explicit, auditable mapping and
+ * intentionally does NOT mutate the canonical result. Callers should prefer
+ * to consume the canonical shape when possible; this adapter exists to
+ * preserve API compatibility during gradual migration.
+ */
+export function normalizeLegacyScoreResult(canonicalResult: any) {
+  const findCategory = (key: string) => {
+    const cat = (canonicalResult?.categories || []).find((c: any) => c.category === key);
+    return cat ? (cat.score_0_100 ?? 0) : 0;
+  };
+
+  const technicalScore = Math.round(
+    // average of crawlability, renderability and security families
+    (findCategory('crawlability_bot_access') + findCategory('renderability_page_speed') + findCategory('security_trust_signals')) / 3,
+  );
+
+  const authorityScore = Math.round(findCategory('authority_eeat') || findCategory('indexability_link_graph') || 0);
+
+  const contentScore = Math.round(findCategory('content_depth') || 0);
+
+  // Visibility status: map from overall_score using legacy thresholds.
+  const overall = canonicalResult?.overall_score ?? 0;
+  const visibilityStatus = overall >= 75 ? 'visible' : overall >= 45 ? 'risky' : 'invisible';
+
+  return {
+    technicalScore,
+    authorityScore,
+    contentScore,
+    visibilityStatus,
+    // preserve the canonical payload for callers that need full detail
+    canonical: canonicalResult,
+  };
+}
 

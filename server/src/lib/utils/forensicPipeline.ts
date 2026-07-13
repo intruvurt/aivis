@@ -10,7 +10,7 @@ import {
   determineVisibilityStatus,
 } from './scoringRecommendations.js';
 import { generateRisks, generateRecommendations } from './forensicRiskEngine.js';
-import type { ScoreResult } from './scoringRecommendations.js';
+import type { LegacyScoreResult } from './scoringRecommendations.js';
 import { buildEvidence } from './evidenceUtils.js';
 
 /* -------------------------------------------------------------------------- */
@@ -63,13 +63,12 @@ type PipelineStages = {
   contentClarity?: Stage6Result;
 };
 
-import type { ScoreResult } from './scoringRecommendations.js';
 
 export type PipelineResult = {
   success: boolean;
   stages: PipelineStages;
   allEvidence: Evidence[];
-  scores: ScoreResult | Record<string, number>;
+  scores: LegacyScoreResult | Record<string, number>;
   visibilityStatus?: 'visible' | 'risky' | 'invisible';
   risks: unknown[];
   recommendations: {

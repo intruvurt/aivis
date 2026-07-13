@@ -11,7 +11,7 @@ export interface ScoreComponents {
     securityTrust: number;
 }
 
-export interface ScoreResult {
+export interface LegacyScoreResult {
     overall: number;
     components: ScoreComponents;
 }
@@ -25,7 +25,7 @@ export function computeScores(
     _technicalData: any,
     _contentData: any,
     _extractedData?: any,
-): ScoreResult {
+): LegacyScoreResult {
     const canonical = scoreEvidence(evidence as any);
 
     const findCategory = (key: string) => {

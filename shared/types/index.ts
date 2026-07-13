@@ -3858,6 +3858,8 @@ export interface ScoringResult {
   score_cap: number | null;
   score_cap_reason: string | null;
   citation_reason_codes?: string[];
+  /** Optional human-readable/metadata field denoting the scoring methodology version */
+  methodologyVersion?: string;
   guidance_references?: Array<{
     id: string;
     title: string;

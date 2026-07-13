@@ -5,7 +5,7 @@ import { performTechnicalChecks } from "./technicalChecker.js";
 import { analyzeContentClarity } from "./contentAnalyzer.js";
 import { calculateScores, determineVisibilityStatus } from "./scoringEngine.js";
 import { generateRisks, generateRecommendations } from "../lib/utils/forensicRiskEngine.js";
-import type { ScoreResult } from "../lib/utils/scoringRecommendations.js";
+import type { LegacyScoreResult } from "../lib/utils/scoringRecommendations.js";
 import { buildEvidence } from "./evidence.js";
 
 /**
@@ -17,7 +17,7 @@ export const runForensicPipeline = async (inputUrl: string) => {
     success: boolean;
     stages: Record<string, any>;
     allEvidence: any[];
-    scores: ScoreResult | Record<string, number>;
+    scores: LegacyScoreResult | Record<string, number>;
     risks: any[];
     recommendations: any[];
     errors: any[];

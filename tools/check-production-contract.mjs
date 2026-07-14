@@ -280,12 +280,48 @@ async function checkX402RouteContract() {
       "mcpTools.routes.ts still calls runAnalysisPipeline inline — must enqueue job instead (payment protection regression)",
     );
 
+  // Confirm payment is stored in paid_jobs (not ephemeral queue)
+  if (!txt.includes("recordPayment"))
+    throw new Error(
+      "mcpTools.routes.ts must call recordPayment() to persist x402 settlement to paid_jobs ledger",
+    );
+  if (!txt.includes("createPaidJob"))
+    throw new Error(
+      "mcpTools.routes.ts must call createPaidJob() to create the paid_jobs bridge row",
+    );
+
+  // Confirm free get_audit_result retrieval tool is present and has NO payment gate
+  if (!txt.includes("get_audit_result"))
+    throw new Error(
+      "mcpTools.routes.ts must include free 'get_audit_result' retrieval route",
+    );
+  // get_audit_result route must not have buildX402Middleware applied to it
+  const getResultSection = txt.slice(txt.indexOf("get_audit_result"));
+  if (getResultSection.includes("buildX402Middleware"))
+    throw new Error(
+      "'get_audit_result' route must NOT have x402 payment gate (free retrieval)",
+    );
+
+  // Verify toolManifest.json lists get_audit_result as free
+  const manifestFile = path.join(root, "server", "src", "mcp", "toolManifest.json");
+  if (await fileExists(manifestFile)) {
+    const manifest = await fs.readFile(manifestFile, "utf8");
+    if (!manifest.includes("get_audit_result"))
+      throw new Error("toolManifest.json must list 'get_audit_result' tool");
+    // The manifest entry must include "free" (not a price)
+    const manifestObj = JSON.parse(manifest);
+    const freeTool = manifestObj?.tools?.find((t) => t.name === "get_audit_result");
+    if (!freeTool || freeTool.price !== "free")
+      throw new Error("toolManifest.json: 'get_audit_result' price must be 'free'");
+  }
+
   const contract = {
     route: "/api/mcp/tools/run_audit",
     method: "POST",
     payment: "x402",
     tool: "run_ai_visibility_audit",
-    execution: "queued",
+    execution: "paid_jobs",
+    retrieval: { route: "/api/mcp/tools/get_audit_result/:jobId", payment: "free" },
   };
   log("x402 route contract:", JSON.stringify(contract));
   log("x402 route contract OK");

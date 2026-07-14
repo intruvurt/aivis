@@ -7,6 +7,12 @@
     },
     { "name": "validate_schema_surface", "price": "0.01 USDC" },
     { "name": "extract_citation_edges", "price": "0.02 USDC" },
-    { "name": "generate_fix_plan", "price": "0.03 USDC" }
+    { "name": "generate_fix_plan", "price": "0.03 USDC" },
+    {
+      "name": "get_audit_result",
+      "price": "free",
+      "description": "Retrieve completed AiVIS audit result by job_id. No payment required. Returns status, proof_hash, and full result payload when complete.",
+      "endpoint": "GET /api/mcp/tools/get_audit_result/:jobId"
+    }
   ]
 }

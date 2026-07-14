@@ -10287,6 +10287,60 @@ export async function runMigrations(): Promise<void> {
       END
       $$`);
 
+      // ── Migration 029: x402 Paid Job Orchestration Layer ──────────────────
+      // Immutable payment ledger, bridge table between payment and audit workers,
+      // and per-wallet rate-limit controls.  All writes from paidJobsService.ts.
+      _q(`
+      CREATE TABLE IF NOT EXISTS payments (
+        id               UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+        network          TEXT        NOT NULL,
+        asset            TEXT        NOT NULL DEFAULT 'USDC',
+        amount           NUMERIC(20,8) NOT NULL,
+        payer_wallet     TEXT        NOT NULL,
+        payee_wallet     TEXT        NOT NULL DEFAULT '',
+        transaction_hash TEXT        UNIQUE,
+        tool_name        TEXT        NOT NULL,
+        status           TEXT        NOT NULL DEFAULT 'pending'
+          CHECK (status IN ('pending','verified','failed','refunded')),
+        raw_header       TEXT,
+        created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_payments_payer ON payments(payer_wallet, created_at DESC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_payments_tx    ON payments(transaction_hash) WHERE transaction_hash IS NOT NULL`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_payments_tool  ON payments(tool_name, status, created_at DESC)`);
+      _q(`
+      CREATE TABLE IF NOT EXISTS paid_jobs (
+        id               UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+        payment_id       UUID        NOT NULL REFERENCES payments(id) ON DELETE RESTRICT,
+        tool_name        TEXT        NOT NULL,
+        target_url       TEXT        NOT NULL,
+        status           TEXT        NOT NULL DEFAULT 'queued'
+          CHECK (status IN ('queued','running','complete','failed')),
+        limits           JSONB       NOT NULL DEFAULT '{"maxPages":500,"maxRuntimeMs":300000,"maxLLMCalls":50}',
+        result_hash      TEXT,
+        result_payload   JSONB,
+        error_message    TEXT,
+        worker_id        TEXT,
+        created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        started_at       TIMESTAMPTZ,
+        completed_at     TIMESTAMPTZ,
+        UNIQUE (payment_id)
+      )`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_paid_jobs_status    ON paid_jobs(status, created_at ASC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_paid_jobs_payment   ON paid_jobs(payment_id)`);
+      _q(`
+      CREATE TABLE IF NOT EXISTS agent_budget_limits (
+        wallet           TEXT        PRIMARY KEY,
+        daily_limit      NUMERIC(20,8) NOT NULL DEFAULT 10.00,
+        monthly_limit    NUMERIC(20,8) NOT NULL DEFAULT 100.00,
+        calls_per_minute INTEGER     NOT NULL DEFAULT 10,
+        blocked          BOOLEAN     NOT NULL DEFAULT FALSE,
+        block_reason     TEXT,
+        created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_budget_wallet ON agent_budget_limits(wallet)`);
+
       // Enforce RLS on all public tables created by bootstrap migrations.
       _q(`
       DO $$

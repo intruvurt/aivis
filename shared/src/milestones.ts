@@ -1,4 +1,7 @@
-// Runtime mirror for milestones (kept in src so build copies to dist)
+// Milestone definitions for the AiVIS Cite Ledger gamification layer.
+// This file is the canonical runtime source — compiled to shared/dist/milestones.js
+// with a milestones.d.ts declaration file so server + client can import it safely.
+
 export const MILESTONES = Object.freeze([
   {
     key: "first_audit",
@@ -56,6 +59,8 @@ export const MILESTONES = Object.freeze([
     icon: "⭐",
     creditReward: 5,
   },
-]);
+] as const);
+
+export type Milestone = (typeof MILESTONES)[number];
 
 export default MILESTONES;

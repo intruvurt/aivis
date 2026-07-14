@@ -387,6 +387,7 @@ import openApiSpec, { OPENAPI_SPEC } from "./routes/openApiSpec.js";
 import oauthRoutes from "./routes/oauthRoutes.js";
 import mcpServer from "./routes/mcpServer.js";
 import webMcpRouter from "./routes/webMcp.js";
+import mcpToolsRouter from "./routes/mcpTools.routes.js";
 import knowledgeManifestRouter from "./routes/knowledgeManifest.js";
 import contactRouter from "./routes/contactRoute.js";
 import { enrichKeywords } from "./services/keywordEnrichment.js";
@@ -4101,6 +4102,8 @@ app.use("/api/v1", externalApiV1);
 app.use("/api/oauth", oauthRoutes);
 app.use("/api/mcp", mcpServer);
 app.use("/api/webmcp", webMcpRouter);
+// x402 paid MCP tool endpoints (Phase 1: payment membrane around existing pipeline)
+app.use("/api", mcpToolsRouter);
 app.use("/api/v1/knowledge-manifest", knowledgeManifestRouter);
 app.use("/api/contact", contactRouter);
 app.use("/api/support", supportRoutes);

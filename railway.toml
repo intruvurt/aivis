@@ -1,33 +1,30 @@
 # Railway multi-service config for AiVIS Cite Ledger.
 #
-# Three services are defined, each shares the same Dockerfile and build
-# but starts with a different WORKER_ROLE so the web container only handles
-# HTTP while background work runs in dedicated, horizontally-scalable services.
+# Three services share the same Docker image but boot different entrypoints:
 #
-# Web service (existing): already configured in railway.json, no change needed.
-# To activate background services, duplicate this project in Railway and deploy
-# with the service-specific overrides below, OR add them as separate services
-# within the same Railway project via the dashboard with the env vars listed.
+#  web               → HTTP API + MCP/x402 gateway  (WORKER_ROLE=api)
+#  queue-worker      → BullMQ audit/citation queues  (WORKER_ROLE=queue)
+#  automation-worker → Rescan/autopilot loops        (WORKER_ROLE=automation)
+#
+# Separation principle:
+#   payment authority  ≠  execution authority
+#   web handles x402 verification + enqueue
+#   workers never see payment keys
 #
 # ─────────────────────────────────────────────────────────────────────────────
-# REQUIRED ENV VARS per service (add in Railway dashboard → service → Variables):
+# REQUIRED ENV VARS (Railway dashboard → service → Variables):
 #
-#  web (existing service)
-#    WORKER_ROLE=api          ← already defaults to "api"; set explicitly
+#  web
+#    DATABASE_URL, REDIS_URL, JWT_SECRET, STRIPE_SECRET_KEY
+#    AIVIS_WALLET, AIVIS_X402_SIGNING_KEY
+#    X402_FACILITATOR_URL  (optional; defaults to testnet x402.org/facilitator)
+#    AIVIS_X402_NETWORK    (optional; defaults to eip155:84532 testnet / eip155:8453 prod)
 #
-#  queue-worker (new service)
-#    WORKER_ROLE=queue
-#    RUN_WORKERS=true
-#    RUN_BACKGROUND_LOOPS=true
-#    ENABLE_QUEUE=true
-#    ENABLE_AUDIT_WORKER=true
-#    PORT=<any free port>     ← server still binds but receives no public traffic
-#    (inherit all other vars from shared Railway project variables)
+#  queue-worker  (inherit DATABASE_URL, REDIS_URL, JWT_SECRET from shared vars)
+#    QUEUE_CONCURRENCY, JOB_TIMEOUT_MS, MAX_PAGES_PER_JOB
 #
-#  automation-worker (new service)
-#    WORKER_ROLE=automation
-#    PORT=<any free port>
-#    (inherit all other vars from shared Railway project variables)
+#  automation-worker  (inherit DATABASE_URL, REDIS_URL, JWT_SECRET from shared vars)
+#    (no payment vars needed)
 #
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -36,22 +33,29 @@ builder          = "DOCKERFILE"
 dockerfilePath   = "/ops/docker/Dockerfile"
 buildCommand     = "npm run build:client && npm run build:server"
 
-# ── Web / HTTP service ────────────────────────────────────────────────────────
+# ── Web / HTTP + MCP/x402 gateway ────────────────────────────────────────────
 [services.web]
-startCommand     = "npm --prefix server run start:prod"
+startCommand     = "npm --prefix server run start:web"
 healthcheckPath  = "/api/health"
 numReplicas      = 1
 sleepApplication = false
 
 [services.web.variables]
-WORKER_ROLE = "api"
+WORKER_ROLE   = "api"
+# MCP discovery enabled; x402 payment gate enabled when wallet is configured.
+ENABLE_MCP    = "true"
+ENABLE_X402   = "true"
+# x402 payment vars — set AIVIS_WALLET + AIVIS_X402_SIGNING_KEY in dashboard.
+# X402_FACILITATOR_URL defaults to https://x402.org/facilitator (testnet).
+# Set to https://api.cdp.coinbase.com/platform/v2/x402 for mainnet.
+X402_ASSET    = "USDC"
 
 # ── Queue-worker service ──────────────────────────────────────────────────────
 # Runs: audit, tracking, raw-document, analyze-compiler, dataset-visibility,
 #       cite-ledger, citation, export-queue workers.
-# No public domain needed, set internalNetworkingOnly or leave PORT unrouted.
+# No payment keys. No MCP routes. No HTTP public traffic.
 [services.queue-worker]
-startCommand     = "npm --prefix server run start:prod"
+startCommand     = "npm --prefix server run start:queue"
 numReplicas      = 1
 sleepApplication = false
 
@@ -61,17 +65,24 @@ RUN_WORKERS              = "true"
 RUN_BACKGROUND_LOOPS     = "true"
 ENABLE_QUEUE             = "true"
 ENABLE_AUDIT_WORKER      = "true"
-# Disable healthcheck domain exposure for worker-only containers:
-# RAILWAY_PUBLIC_DOMAIN is not set, so no public routing is assigned.
+ENABLE_MCP               = "false"
+ENABLE_X402              = "false"
+# Cost firewall for agent-paid audits — these bound every job token issued by web.
+QUEUE_CONCURRENCY        = "5"
+JOB_TIMEOUT_MS           = "120000"
+MAX_PAGES_PER_JOB        = "500"
 
 # ── Automation-worker service ─────────────────────────────────────────────────
 # Runs: rescan loop, competitor autopilot, auto-score-fix, deploy-verification,
 #       self-healing, citation-revalidation, scheduler, agency automation.
+# No payment keys. No MCP routes.
 [services.automation-worker]
-startCommand     = "npm --prefix server run start:prod"
+startCommand     = "npm --prefix server run start:automation"
 numReplicas      = 1
 sleepApplication = false
 
 [services.automation-worker.variables]
 WORKER_ROLE              = "automation"
 RUN_BACKGROUND_LOOPS     = "true"
+ENABLE_MCP               = "false"
+ENABLE_X402              = "false"

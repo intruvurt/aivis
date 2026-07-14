@@ -1,0 +1,12 @@
+{
+  "tools": [
+    {
+      "name": "run_ai_visibility_audit",
+      "price": "0.08 USDC",
+      "description": "Analyzes domain visibility for AI answer systems. Returns BRAG JSON and proof_hash."
+    },
+    { "name": "validate_schema_surface", "price": "0.01 USDC" },
+    { "name": "extract_citation_edges", "price": "0.02 USDC" },
+    { "name": "generate_fix_plan", "price": "0.03 USDC" }
+  ]
+}

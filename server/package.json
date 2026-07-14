@@ -13,6 +13,7 @@
     "check:esm": "tsx tools/check-esm-runtime.ts",
     "check:scoring-authority": "tsx tools/check-scoring-authority.ts",
     "check:shared-contract": "node ../tools/check-shared-runtime-contract.mjs",
+    "check:migration": "tsx tools/check-migration-integrity.ts",
     "build": "npm run build:server",
     "build:server": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "start": "node ./startup/entry.mjs dist/server/src/server.js",

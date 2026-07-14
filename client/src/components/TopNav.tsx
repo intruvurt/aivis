@@ -710,7 +710,7 @@ export default function TopNav() {
       className="sticky top-0 z-[90] border-b border-[color:var(--border)] bg-[linear-gradient(180deg,rgba(13,18,16,0.97),rgba(10,14,12,0.93))] backdrop-blur-md overflow-visible shadow-[0_1px_0_0_rgba(34,255,110,0.07),inset_0_1px_0_0_rgba(34,255,110,0.05)]"
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 max-[390px]:gap-1.5 max-[390px]:px-3 max-[390px]:py-2 sm:flex-nowrap sm:px-6 sm:py-3.5 lg:px-8 lg:py-4">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-nowrap items-center justify-between gap-2 px-4 py-2.5 max-[390px]:gap-1.5 max-[390px]:px-3 max-[390px]:py-2 sm:px-6 sm:py-3.5 lg:px-8 lg:py-4">
         <div className="flex min-w-0 items-center gap-2 shrink-0">
           {/* Logo + Beta badge */}
           <Link

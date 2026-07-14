@@ -128,6 +128,26 @@ async function checkSharedExports() {
   ];
   const missing = required.filter((n) => !exported.has(n));
 
+  // Regression guard: every runtime JS export that has a companion .ts file
+  // in shared/src/ must also produce a .d.ts in shared/dist/types/src/.
+  // This catches the exact failure mode where milestones.js had no .ts companion
+  // and tsc failed with TS7016 in the Docker clean build.
+  const runtimeDeclarationChecks = ["milestones", "toolCredits"];
+  const missingDeclarations = [];
+  for (const base of runtimeDeclarationChecks) {
+    const dtsPath = path.join(root, "shared", "dist", "types", "src", `${base}.d.ts`);
+    if (!(await fileExists(dtsPath))) {
+      missingDeclarations.push(`shared/dist/types/src/${base}.d.ts`);
+    }
+  }
+  if (missingDeclarations.length) {
+    throw new Error(
+      "Runtime export declaration files missing (Docker clean build will fail with TS7016): " +
+      missingDeclarations.join(", ") +
+      ". Ensure each shared/src/*.js has a companion .ts file.",
+    );
+  }
+
   // NOTE: server/dist scanning for @aivis/shared-types imports was removed.
   // TypeScript (tsc --noEmit) already enforces shared-type contracts at build
   // time. Re-scanning server/dist here is too slow and adds no safety beyond tsc.

@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node ./scripts/build.cjs"
+    "build": "node ./scripts/build.cjs",
+    "clean": "node -e \"const fs=require('fs');const p='./dist';if(fs.existsSync(p))fs.rmSync(p,{recursive:true,force:true});console.log('[shared] dist cleaned');\""
   },
   "exports": {
     ".": {

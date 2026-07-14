@@ -292,33 +292,33 @@ export { meetsMinimumTier };
 // PRICING const — if you change prices there, update this block too.
 export const PRICING = {
   observer: {
-    name: 'Observer',
+    name: "Observer",
     billing: { monthly: 0, yearly: 0 },
     limits: { scans: 3, competitors: 0, citations: 0 },
   },
   starter: {
-    name: 'Starter',
-    billing: { monthly: 15, yearly: 140, yearlyDiscount: 0.10 },
+    name: "Starter",
+    billing: { monthly: 15, yearly: 140, yearlyDiscount: 0.1 },
     limits: { scans: 30, competitors: 0, citations: 5 },
   },
   alignment: {
-    name: 'Alignment',
-    billing: { monthly: 49, yearly: 348, yearlyDiscount: 0.10 },
+    name: "Alignment",
+    billing: { monthly: 49, yearly: 348, yearlyDiscount: 0.1 },
     limits: { scans: 100, competitors: 1, citations: 50 },
   },
   signal: {
-    name: 'Signal',
-    billing: { monthly: 149, yearly: 1348, yearlyDiscount: 0.10 },
+    name: "Signal",
+    billing: { monthly: 149, yearly: 1348, yearlyDiscount: 0.1 },
     limits: { scans: 400, competitors: 10, citations: 250 },
   },
   agency: {
-    name: 'Agency (VaaS)',
-    billing: { monthly: 999, yearly: 10198, yearlyDiscount: 0.10 },
+    name: "Agency (VaaS)",
+    billing: { monthly: 999, yearly: 10198, yearlyDiscount: 0.1 },
     limits: { scans: 1500, competitors: 50, citations: 1000 },
     unlimitedContactSales: true,
   },
   scorefix: {
-    name: 'Score Fix',
+    name: "Score Fix",
     billing: { monthly: 299, yearly: 0, yearlyDiscount: 0 },
     credits: 250,
     output: { low: 1000, medium: 700, high: 400 },

@@ -193,7 +193,8 @@ export const CANONICAL_BILLING_PLANS = {
 };
 
 // Simple tier hierarchy for meetsMinimumTier checks used by hasPlanFeature
-const TIER_HIERARCHY = {
+// Also exported so server consumers can import it directly.
+export const TIER_HIERARCHY = {
   observer: 0,
   starter: 1,
   alignment: 2,
@@ -290,6 +291,48 @@ export { meetsMinimumTier };
 // Single source of truth for all billing numbers consumed by server runtime
 // (stripeConfig.ts, pricingRoutes, etc.). Values mirror shared/src/types/index.ts
 // PRICING const — if you change prices there, update this block too.
+// ── CANONICAL TIER PRICING (derived from PRICING) ──────────────────────────
+// Flat structure used by paymentController for billing UI and Stripe amount
+// fallbacks. billingModel drives subscription vs one_time display logic.
+export const CANONICAL_TIER_PRICING = {
+  observer: {
+    monthlyUsd: 0,
+    yearlyUsd: 0,
+    oneTimeUsd: 0,
+    billingModel: "free",
+  },
+  starter: {
+    monthlyUsd: 15,
+    yearlyUsd: 140,
+    oneTimeUsd: 0,
+    billingModel: "subscription",
+  },
+  alignment: {
+    monthlyUsd: 49,
+    yearlyUsd: 348,
+    oneTimeUsd: 0,
+    billingModel: "subscription",
+  },
+  signal: {
+    monthlyUsd: 149,
+    yearlyUsd: 1348,
+    oneTimeUsd: 0,
+    billingModel: "subscription",
+  },
+  agency: {
+    monthlyUsd: 999,
+    yearlyUsd: 10198,
+    oneTimeUsd: 0,
+    billingModel: "subscription",
+  },
+  scorefix: {
+    monthlyUsd: 0,
+    yearlyUsd: 0,
+    oneTimeUsd: 299,
+    billingModel: "one_time",
+  },
+};
+
 export const PRICING = {
   observer: {
     name: "Observer",

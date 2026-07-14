@@ -278,6 +278,31 @@ export function uiTierFromCanonical(tier) {
   return "unknown";
 }
 export const TRIAL_LIMIT_MODIFIER = 0.5;
+
+// Human-readable display names used by UI and email templates.
+export const UI_DISPLAY_NAMES = {
+  observer: "Observer (Free)",
+  starter: "Starter",
+  alignment: "Alignment (Core)",
+  signal: "Signal (Pro)",
+  agency: "Agency (VaaS)",
+  scorefix: "Score Fix",
+};
+
+export function getTierDisplayName(tier) {
+  const ui = uiTierFromCanonical(String(tier));
+  if (ui === "unknown") return UI_DISPLAY_NAMES.observer;
+  return UI_DISPLAY_NAMES[ui] || UI_DISPLAY_NAMES.observer;
+}
+
+/** Returns the full TierLimits object for a canonical (or legacy) tier. */
+export function getTierLimitsForUser(tier) {
+  return TIER_LIMITS[uiTierFromCanonical(String(tier))] || TIER_LIMITS.observer;
+}
+
+/** Alias expected by server imports. */
+export const getTierLimits = getTierLimitsForUser;
+
 export default {
   CANONICAL_TIERS,
   TIER_LIMITS,

@@ -192,11 +192,14 @@ export async function claimNextPaidJob(workerId: string): Promise<PaidJob | null
        SET status = 'processing', locked_at = NOW(), locked_by = $1, started_at = NOW(), attempts = attempts + 1
        WHERE id = $2
        RETURNING id, workspace_id AS "workspaceId", user_id AS "userId", payment_id AS "paymentId", job_type AS "jobType",
-                 input, status, result_hash AS "resultHash", attempts, max_attempts,
+                 input, status, result_hash AS "resultHash", result AS "result", attempts, max_attempts, limits,
                  locked_by AS "workerId", created_at AS "createdAt",
                  started_at AS "startedAt", completed_at AS "completedAt", failed_at AS "failedAt", credits_charged`,
             [workerId, id],
         );
+        // NOTE: The returned row intentionally does not include joined payment fields here.
+        // We will hydrate additional fields (limits, result, etc.) in getPaidJob which is used
+        // by public APIs. Workers receive `input` and `limits` via the returned row as needed.
         await client.query('COMMIT');
         return upd.rows[0] ?? null;
     } catch (e) {
@@ -333,11 +336,31 @@ export async function finalizePaidJob(input: FinalizeJobInput): Promise<void> {
 export async function getPaidJob(jobId: string): Promise<PaidJob | null> {
     const pool = getPool();
     const res = await pool.query<PaidJob>(
-        `SELECT id, workspace_id AS "workspaceId", user_id AS "userId", payment_id AS "paymentId",
-            job_type AS "jobType", status, input, result, result_hash AS "resultHash",
-            attempts, max_attempts, locked_at, locked_by, error, created_at AS "createdAt",
-            started_at AS "startedAt", completed_at AS "completedAt", failed_at AS "failedAt"
-     FROM paid_jobs WHERE id = $1`,
+        `SELECT pj.id,
+            pj.workspace_id AS "workspaceId",
+            pj.user_id AS "userId",
+            pj.payment_id AS "paymentId",
+            pj.job_type AS "jobType",
+            pj.status,
+            pj.input,
+            pj.result AS "result",
+            pj.result AS "resultPayload",
+            pj.result_hash AS "resultHash",
+            pj.attempts,
+            pj.max_attempts,
+            pj.limits AS "limits",
+            pj.locked_at,
+            pj.locked_by,
+            pj.error AS "error",
+            pj.error AS "errorMessage",
+            p.tool_name AS "toolName",
+            pj.created_at AS "createdAt",
+            pj.started_at AS "startedAt",
+            pj.completed_at AS "completedAt",
+            pj.failed_at AS "failedAt"
+     FROM paid_jobs pj
+     LEFT JOIN payments p ON p.id = pj.payment_id
+     WHERE pj.id = $1`,
         [jobId],
     );
     return res.rows[0] ?? null;

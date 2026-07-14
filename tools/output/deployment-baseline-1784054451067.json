@@ -1,0 +1,47 @@
+{
+  "timestamp": "2026-07-14T18:40:50.925Z",
+  "commit": "08a2a428",
+  "apiUrl": "http://localhost:3000",
+  "dbConnected": false,
+  "summary": {
+    "total": 5,
+    "passed": 3,
+    "failed": 2,
+    "skipped": 2
+  },
+  "gates": [
+    {
+      "gate": 1,
+      "name": "Health",
+      "ok": false,
+      "detail": "fetch error: fetch failed",
+      "url": "http://localhost:3000/api/health",
+      "response": null
+    },
+    {
+      "gate": 2,
+      "name": "Pricing contract",
+      "ok": false,
+      "detail": "fetch error: fetch failed",
+      "url": "http://localhost:3000/api/payment/pricing"
+    },
+    {
+      "gate": 3,
+      "name": "Paid-job lifecycle",
+      "ok": true,
+      "detail": "SKIPPED (no DATABASE_URL)"
+    },
+    {
+      "gate": 4,
+      "name": "Migration integrity",
+      "ok": true,
+      "detail": "SKIPPED (no DATABASE_URL)"
+    },
+    {
+      "gate": 5,
+      "name": "Shared runtime contract",
+      "ok": true,
+      "detail": "[check-shared-runtime-contract] OK — all 23 required exports present with correct shape"
+    }
+  ]
+}

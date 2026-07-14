@@ -78,7 +78,7 @@ async function runOnePaidJob(): Promise<void> {
 
         // Step 2: Run the full analysis pipeline
         const result = await runAnswerPresenceAnalysis({
-            url: job.targetUrl,
+            url: targetUrl,
             domain,
             html,
             scrapeResult,

@@ -21,6 +21,7 @@ import '../config/bootstrapEnv.js'; // must be first — loads dotenv + env alia
 import * as Sentry from '@sentry/node';
 import { startAuditWorkerLoop, stopAuditWorkerLoop } from './auditWorker.js';
 import { startPaidAuditWorker, stopPaidAuditWorker } from './paidAuditWorker.js';
+import { startPaidJobsRecoveryWorker, stopPaidJobsRecoveryWorker } from './paidJobsRecoveryWorker.js';
 import { startScheduler } from '../services/scheduler.js';
 
 // ── Sentry ────────────────────────────────────────────────────────────────────
@@ -59,6 +60,7 @@ console.log('[queue-worker] Starting with limits:', {
 startScheduler();
 startAuditWorkerLoop();
 startPaidAuditWorker();
+startPaidJobsRecoveryWorker();
 
 // ── Graceful shutdown ─────────────────────────────────────────────────────────
 const gracefulShutdown = (signal: string) => {
@@ -66,6 +68,7 @@ const gracefulShutdown = (signal: string) => {
     Promise.all([
         stopAuditWorkerLoop(JOB_TIMEOUT_MS),
         stopPaidAuditWorker(JOB_TIMEOUT_MS),
+        stopPaidJobsRecoveryWorker(),
     ])
         .then(() => process.exit(0))
         .catch(() => process.exit(1));

@@ -142,11 +142,15 @@ router.post(
                 throw dbErr;
             }
 
-            // Create the paid_jobs row (UNIQUE(payment_id) prevents double-execution)
+            // Create the paid_jobs row (DB-level idempotency via idempotency_key)
             const jobId = await createPaidJob({
+                workspaceId: (req as any).x402?.workspace_id || (req as any).workspace_id || null,
+                userId: (req as any).x402?.user_id || (req as any).user_id || null,
                 paymentId,
-                toolName: 'run_ai_visibility_audit',
-                targetUrl: url,
+                jobType: 'run_ai_visibility_audit',
+                input: { url },
+                creditsCharged: Math.ceil(ctx.amount),
+                idempotencyKey: ctx.transactionHash,
                 limits: {
                     maxPages: parseInt(req.body?.maxPages ?? '500', 10) || 500,
                     maxRuntimeMs: 300_000,

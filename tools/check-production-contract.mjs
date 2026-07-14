@@ -135,7 +135,14 @@ async function checkSharedExports() {
   const runtimeDeclarationChecks = ["milestones", "toolCredits"];
   const missingDeclarations = [];
   for (const base of runtimeDeclarationChecks) {
-    const dtsPath = path.join(root, "shared", "dist", "types", "src", `${base}.d.ts`);
+    const dtsPath = path.join(
+      root,
+      "shared",
+      "dist",
+      "types",
+      "src",
+      `${base}.d.ts`,
+    );
     if (!(await fileExists(dtsPath))) {
       missingDeclarations.push(`shared/dist/types/src/${base}.d.ts`);
     }
@@ -143,8 +150,8 @@ async function checkSharedExports() {
   if (missingDeclarations.length) {
     throw new Error(
       "Runtime export declaration files missing (Docker clean build will fail with TS7016): " +
-      missingDeclarations.join(", ") +
-      ". Ensure each shared/src/*.js has a companion .ts file.",
+        missingDeclarations.join(", ") +
+        ". Ensure each shared/src/*.js has a companion .ts file.",
     );
   }
 
@@ -315,24 +322,37 @@ async function checkX402RouteContract() {
     throw new Error(
       "mcpTools.routes.ts must include free 'get_audit_result' retrieval route",
     );
-  // get_audit_result route must not have buildX402Middleware applied to it
-  const getResultSection = txt.slice(txt.indexOf("get_audit_result"));
+  // get_audit_result route must not have buildX402Middleware applied to it.
+  // Use the LAST occurrence of "get_audit_result" to avoid picking up comment
+  // lines at the top of the file that appear before the paid run_audit route.
+  const lastGetResultIdx = txt.lastIndexOf("get_audit_result");
+  const getResultSection = txt.slice(lastGetResultIdx);
   if (getResultSection.includes("buildX402Middleware"))
     throw new Error(
       "'get_audit_result' route must NOT have x402 payment gate (free retrieval)",
     );
 
   // Verify toolManifest.json lists get_audit_result as free
-  const manifestFile = path.join(root, "server", "src", "mcp", "toolManifest.json");
+  const manifestFile = path.join(
+    root,
+    "server",
+    "src",
+    "mcp",
+    "toolManifest.json",
+  );
   if (await fileExists(manifestFile)) {
     const manifest = await fs.readFile(manifestFile, "utf8");
     if (!manifest.includes("get_audit_result"))
       throw new Error("toolManifest.json must list 'get_audit_result' tool");
     // The manifest entry must include "free" (not a price)
     const manifestObj = JSON.parse(manifest);
-    const freeTool = manifestObj?.tools?.find((t) => t.name === "get_audit_result");
+    const freeTool = manifestObj?.tools?.find(
+      (t) => t.name === "get_audit_result",
+    );
     if (!freeTool || freeTool.price !== "free")
-      throw new Error("toolManifest.json: 'get_audit_result' price must be 'free'");
+      throw new Error(
+        "toolManifest.json: 'get_audit_result' price must be 'free'",
+      );
   }
 
   const contract = {
@@ -341,7 +361,10 @@ async function checkX402RouteContract() {
     payment: "x402",
     tool: "run_ai_visibility_audit",
     execution: "paid_jobs",
-    retrieval: { route: "/api/mcp/tools/get_audit_result/:jobId", payment: "free" },
+    retrieval: {
+      route: "/api/mcp/tools/get_audit_result/:jobId",
+      payment: "free",
+    },
   };
   log("x402 route contract:", JSON.stringify(contract));
   log("x402 route contract OK");

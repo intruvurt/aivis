@@ -1,0 +1,6 @@
+
+> aivis-server@1.0.0 build:server
+> tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json
+
+BUILD_OK
+BUILD_FAIL

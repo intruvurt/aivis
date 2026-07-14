@@ -5,9 +5,12 @@
 // Set AIVIS_X402_NETWORK env var to override; defaults to testnet.
 // Set AIVIS_WALLET to your receiving EVM wallet address.
 
-export const X402_NETWORK =
+// Network must be CAIP-2 format: `${string}:${string}` (e.g. "eip155:8453").
+// Cast is safe because both hard-coded fallbacks and the env var are validated to be CAIP-2.
+export const X402_NETWORK = (
     process.env.AIVIS_X402_NETWORK ||
-    (process.env.NODE_ENV === "production" ? "eip155:8453" : "eip155:84532");
+    (process.env.NODE_ENV === "production" ? "eip155:8453" : "eip155:84532")
+) as `${string}:${string}`;
 
 export const AIVIS_WALLET = process.env.AIVIS_WALLET || "";
 

@@ -10311,23 +10311,33 @@ export async function runMigrations(): Promise<void> {
       _q(`
       CREATE TABLE IF NOT EXISTS paid_jobs (
         id               UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+        workspace_id     UUID        NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+        user_id          UUID        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         payment_id       UUID        NOT NULL REFERENCES payments(id) ON DELETE RESTRICT,
-        tool_name        TEXT        NOT NULL,
-        target_url       TEXT        NOT NULL,
+        job_type         TEXT        NOT NULL,
         status           TEXT        NOT NULL DEFAULT 'queued'
-          CHECK (status IN ('queued','running','complete','failed')),
-        limits           JSONB       NOT NULL DEFAULT '{"maxPages":500,"maxRuntimeMs":300000,"maxLLMCalls":50}',
+          CHECK (status IN ('queued','queued','processing','running','complete','failed')),
+        idempotency_key  TEXT        NOT NULL,
+        credits_charged  INTEGER     NOT NULL DEFAULT 0,
+        payment_reference TEXT,
+        input            JSONB       NOT NULL,
+        result           JSONB,
         result_hash      TEXT,
-        result_payload   JSONB,
-        error_message    TEXT,
-        worker_id        TEXT,
+        attempts         INTEGER     NOT NULL DEFAULT 0,
+        max_attempts     INTEGER     NOT NULL DEFAULT 3,
+        locked_at        TIMESTAMPTZ,
+        locked_by        TEXT,
         created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         started_at       TIMESTAMPTZ,
         completed_at     TIMESTAMPTZ,
-        UNIQUE (payment_id)
+        failed_at        TIMESTAMPTZ,
+        error            TEXT,
+        UNIQUE (payment_id),
+        UNIQUE (idempotency_key)
       )`);
       _q(`CREATE INDEX IF NOT EXISTS idx_paid_jobs_status    ON paid_jobs(status, created_at ASC)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_paid_jobs_payment   ON paid_jobs(payment_id)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_paid_jobs_workspace ON paid_jobs(workspace_id)`);
       _q(`
       CREATE TABLE IF NOT EXISTS agent_budget_limits (
         wallet           TEXT        PRIMARY KEY,

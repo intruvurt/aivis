@@ -97,6 +97,14 @@ async function run() {
       console.error('Error not persisted on failed job:', fetched2);
       process.exit(6);
     }
+    // On first failure attempt the job requeues (attempts < maxAttempts).
+    // Both 'queued' (requeued-for-retry) and 'failed' (exhausted) are valid terminal outcomes here.
+    const validFailureStatuses = ['queued', 'failed'];
+    if (!validFailureStatuses.includes(fetched2?.status as string)) {
+      console.error('Expected status queued or failed on failure path, got:', fetched2?.status);
+      process.exit(7);
+    }
+    console.log(`Failure path status confirmed: ${fetched2?.status} (error preserved)`);
 
     console.log('Paid-job lifecycle test completed OK');
     process.exit(0);

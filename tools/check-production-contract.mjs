@@ -120,11 +120,32 @@ async function checkSharedExports() {
   await walkShared(sharedDist);
 
   const required = [
+    // Core tier / billing surface — verified missing in Railway crash 2026-07-14
     "TOOL_CREDIT_COSTS",
     "MILESTONES",
     "uiTierFromCanonical",
     "TIER_LIMITS",
     "CANONICAL_TIERS",
+    "TRIAL_LIMIT_MODIFIER",
+    "TIER_HIERARCHY",
+    "UI_DISPLAY_NAMES",
+    "getTierDisplayName",
+    "getTierLimitsForUser",
+    "getTierLimits",
+    // Billing / pricing constants
+    "PRICING",
+    "CANONICAL_TIER_PRICING",
+    "CANONICAL_BILLING_PLANS",
+    "BILLING_FEATURE_REQUIRED_PLAN",
+    "WEBHOOK_EVENT_TYPES",
+    "hasPlanFeature",
+    "findPlanByStripePriceId",
+    "getPlanPriceId",
+    // Forensic + scheduling constants
+    "META_TAG_CHAR_REQUIREMENTS",
+    "CITATION_PRESET_HOURS",
+    // Dataset pipeline
+    "DATASET_VERTICALS",
   ];
   const missing = required.filter((n) => !exported.has(n));
 

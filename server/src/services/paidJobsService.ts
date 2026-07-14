@@ -50,6 +50,23 @@ export interface PaidJob {
     startedAt?: string | null;
     completedAt?: string | null;
     failedAt?: string | null;
+    // Optional metadata and execution details
+    toolName?: string;
+    targetUrl?: string;
+    // resultPayload kept separate from generic `result` for clarity in callers
+    resultPayload?: unknown;
+    // legacy / descriptive error field (some callers expect `errorMessage`)
+    errorMessage?: string | null;
+    // Limits applied to this paid job (used by workers and creation helpers)
+    limits?: {
+        maxPages?: number;
+        maxRuntimeMs?: number;
+        maxLLMCalls?: number;
+        maxCredits?: number;
+        remainingCredits?: number;
+        // allow extensions with additional limit fields
+        [key: string]: any;
+    };
 }
 
 // ── Payment record creation ───────────────────────────────────────────────────

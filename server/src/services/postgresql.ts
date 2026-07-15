@@ -172,6 +172,11 @@ export async function validateDatabaseConnection(): Promise<boolean> {
  */
 export function resetPool(): void {
   if (poolInstance) {
+    // Emit diagnostic info to help track unexpected resets in production.
+    console.warn('[DB Pool] resetPool invoked — ending existing pool', {
+      at: new Date().toISOString(),
+      stack: new Error('resetPool stack').stack?.split('\n').slice(2, 8).join('\n'),
+    });
     poolInstance.end().catch((err: any) => {
       console.warn('[DB Pool] Error during reset:', err.message);
     });

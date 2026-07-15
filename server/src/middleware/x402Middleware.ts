@@ -15,10 +15,21 @@ const FACILITATOR_URL =
 
 function buildResourceServer() {
     const facilitatorClient = new HTTPFacilitatorClient({ url: FACILITATOR_URL });
-    return new x402ResourceServer(facilitatorClient).register(
-        X402_NETWORK,
-        new ExactEvmScheme(),
-    );
+    // Register may throw if the remote facilitator does not advertise support
+    // for the requested scheme/network combination. Wrap in try/catch so a
+    // misconfiguration does not crash the whole process — instead we surface
+    // a clear error and let routes degrade gracefully.
+    try {
+        return new x402ResourceServer(facilitatorClient).register(
+            X402_NETWORK,
+            new ExactEvmScheme(),
+        );
+    } catch (err: any) {
+        console.error('[x402] Resource server registration failed:', err?.message || err);
+        // Re-throw to allow callers to decide how to handle, but keep the
+        // error trace informative.
+        throw err;
+    }
 }
 
 /**
@@ -28,25 +39,35 @@ function buildResourceServer() {
  */
 export function buildX402Middleware(toolName: keyof typeof TOOL_PRICES) {
     const price = TOOL_PRICES[toolName] ?? '$0.08';
-    const rs = buildResourceServer();
-
-    return paymentMiddleware(
-        {
-            [`POST /mcp/tools/${toolName}`]: {
-                accepts: [
-                    {
-                        scheme: 'exact',
-                        price,
-                        network: X402_NETWORK,
-                        payTo: AIVIS_WALLET,
-                    },
-                ],
-                description: `AiVIS Cite Ledger — ${toolName}`,
-                mimeType: 'application/json',
+    try {
+        const rs = buildResourceServer();
+        return paymentMiddleware(
+            {
+                [`POST /mcp/tools/${toolName}`]: {
+                    accepts: [
+                        {
+                            scheme: 'exact',
+                            price,
+                            network: X402_NETWORK,
+                            payTo: AIVIS_WALLET,
+                        },
+                    ],
+                    description: `AiVIS Cite Ledger — ${toolName}`,
+                    mimeType: 'application/json',
+                },
             },
-        },
-        rs,
-    );
+            rs,
+        );
+    } catch (err: any) {
+        // If the facilitator registration failed (e.g. unsupported scheme/network),
+        // return a safe fallback middleware that rejects requests with 503 so the
+        // server stays up and the route handler can still be reached for non-paid
+        // flows (or returns a clear error to callers).
+        console.error('[x402] buildX402Middleware fallback due to init error:', err?.message || err);
+        return function _x402Fallback(_req, res, _next) {
+            res.status(503).json({ error: 'payment_gate_unavailable', message: 'Payment facilitator unavailable or misconfigured' });
+        } as any;
+    }
 }
 
 export default buildX402Middleware;

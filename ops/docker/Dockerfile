@@ -139,6 +139,10 @@ RUN set -eux; \
 # dependency isn't published to the registry.
 COPY --from=builder /app/shared/dist /app/server/node_modules/@aivis/shared-types/dist
 COPY --from=builder /app/shared/package.json /app/server/node_modules/@aivis/shared-types/package.json
+# Also expose the shared package at the repository root node_modules so tools
+# executed from /app/tools (outside /app/server) can resolve the package.
+COPY --from=builder /app/shared/dist /app/node_modules/@aivis/shared-types/dist
+COPY --from=builder /app/shared/package.json /app/node_modules/@aivis/shared-types/package.json
 
 # Copy runtime tools from builder and run an image-level contract check to ensure
 # the final image contains the expected `@aivis/shared-types` artifact and that

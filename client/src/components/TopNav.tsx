@@ -230,41 +230,33 @@ const AI_TOOL_GROUPS: ToolGroup[] = [
       },
     ],
   },
-  {
-    heading: 'Platform',
-    headingKey: 'navGroups.platform',
-    accent: 'text-[#c8ffd8]',
-    links: [
       {
-        to: '/app/mcp',
-        label: 'MCP Console',
-        labelKey: 'navItems.mcpConsole',
-        icon: Cpu,
-        desc: 'AI agent tool server',
-        descKey: 'navItems.mcpConsoleDesc',
-        minTier: 'starter',
-        color: 'text-[#c8ffd8]',
+        heading: 'Platform',
+        headingKey: 'navGroups.platform',
+        accent: 'text-[#c8ffd8]',
+        links: [
+          {
+            to: '/app/mcp',
+            label: 'MCP Console',
+            labelKey: 'navItems.mcpConsole',
+            icon: Cpu,
+            desc: 'AI agent tool server',
+            descKey: 'navItems.mcpConsoleDesc',
+            minTier: 'starter',
+            color: 'text-[#c8ffd8]',
+          },
+          {
+            to: '/app/gsc',
+            label: 'Search Console',
+            labelKey: 'navItems.searchConsole',
+            icon: BarChart3,
+            desc: 'GSC performance intelligence',
+            descKey: 'navItems.searchConsoleDesc',
+            minTier: 'alignment',
+            color: 'text-emerald-400',
+          },
+        ],
       },
-      {
-        to: '/app/gsc',
-        label: 'Search Console',
-        labelKey: 'navItems.searchConsole',
-        icon: BarChart3,
-        desc: 'GSC performance intelligence',
-        descKey: 'navItems.searchConsoleDesc',
-        minTier: 'alignment',
-        color: 'text-emerald-400',
-      },
-      {
-        to: '/app/pipeline',
-        label: 'System Status',
-        icon: Activity,
-        desc: 'Workers, queues, determinism state',
-        minTier: 'alignment',
-        color: 'text-[#ffd27a]',
-      },
-    ],
-  },
 ];
 
 // Flat tool links for path-matching
@@ -731,14 +723,7 @@ export default function TopNav() {
             </span>
           </Link>
 
-          <Link
-            to="/system-status-pipeline"
-            className={`hidden md:inline-flex items-center px-2.5 py-1.5 rounded-lg text-[11px] font-semibold tracking-[0.06em] uppercase transition-colors ${location.pathname === '/system-status-pipeline' ? navActiveClass : navInactiveClass}`}
-            aria-label="Open System Status and Evidence Pipeline page"
-            title="System Status & Evidence Pipeline"
-          >
-            System Status
-          </Link>
+          {/* System Status removed from top nav to free space; available in footer */}
         </div>
 
         {/* Center nav - desktop */}
@@ -1425,16 +1410,7 @@ export default function TopNav() {
               {t('nav.home')}
             </Link>
 
-            <Link
-              to="/system-status-pipeline"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors ${
-                location.pathname === '/system-status-pipeline' ? navActiveClass : navInactiveClass
-              }`}
-            >
-              <Activity className="w-4 h-4" />
-              System Status
-            </Link>
+            {/* System Status removed from mobile menu — link retained in footer only */}
 
             {!hasSession && (
               <div className="px-3 py-2">

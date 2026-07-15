@@ -130,9 +130,7 @@ const shapeChecks = [
   {
     key: "META_TAG_CHAR_REQUIREMENTS",
     check: (v) =>
-      v &&
-      typeof v.title === "object" &&
-      typeof v.title.min === "number",
+      v && typeof v.title === "object" && typeof v.title.min === "number",
     hint: "expected { title: { min, max }, description: { min, max } }",
   },
 ];

@@ -55,8 +55,11 @@ COPY tools/ tools/
 # This prevents Docker-only builds from bypassing the repository-level guard.
 RUN set -eux; \
 	echo "=== Verifying shared runtime contract inside Docker builder ==="; \
-	node /app/tools/check-shared-runtime-contract.mjs; \
-	node /app/tools/check-shared-consumer-contract.mjs;
+	# Only verify the shared runtime contract here (shared/dist exists). Defer
+	# the consumer contract check until after the server has been built so the
+	# checker can analyze compiled JS under server/dist instead of raw TS/JSX
+	# sources (avoids parser mismatches during builder stage).
+	node /app/tools/check-shared-runtime-contract.mjs;
 
 ENV NODE_ENV=production
 ENV VITE_BUILD=true
@@ -72,6 +75,11 @@ RUN set -eux; \
 	# Build client (vite) first to generate static assets, then build server
 	npm --prefix client run build; \
 	npm --prefix server run build:server; \
+	# After building the server we can run the consumer contract checker against
+	# the compiled JS in server/dist so it reliably resolves imports against the
+	# runtime shared package. Fail the build if any server imports reference
+	# missing shared exports.
+	node /app/tools/check-shared-consumer-contract.mjs; \
 	# Prune dev deps from server to keep runtime minimal
 	npm --prefix server prune --production || true; \
 	rm -f server/dist/server/src/routes/webhookStagingRoutes.js \

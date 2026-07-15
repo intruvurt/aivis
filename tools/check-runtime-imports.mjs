@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import fs from "fs";
 import path from "path";
+import crypto from "crypto";
+import { createRequire } from "module";
 
 const root = process.cwd();
 const serverDist = path.join(root, "server", "dist");
@@ -22,6 +24,32 @@ async function main() {
     "[check-runtime-imports] shared exports:",
     Array.from(sharedKeys).sort().join(", "),
   );
+
+  // Print package.json version + deterministic fingerprint for the installed
+  // shared package so CI/build logs can confirm the exact artifact used.
+  try {
+    const require = createRequire(import.meta.url);
+    const pkgPath = require.resolve("@aivis/shared-types/package.json");
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+    console.log("[check-runtime-imports] shared-types package.json:", pkgPath);
+    console.log("[check-runtime-imports] shared-types version:", pkg.version ?? "(no-version)");
+
+    // attempt to hash the runtime entry if present
+    try {
+      const entry = path.resolve(path.dirname(pkgPath), "dist", "index.js");
+      if (fs.existsSync(entry)) {
+        const data = fs.readFileSync(entry);
+        const hash = crypto.createHash("sha256").update(data).digest("hex");
+        console.log("[check-runtime-imports] shared-types dist/index.js sha256:", hash);
+      } else {
+        console.log("[check-runtime-imports] shared-types dist/index.js not found at", entry);
+      }
+    } catch (e) {
+      console.warn("[check-runtime-imports] could not hash dist/index.js:", e && e.message ? e.message : e);
+    }
+  } catch (e) {
+    console.warn("[check-runtime-imports] could not resolve @aivis/shared-types/package.json:", e && e.message ? e.message : e);
+  }
 
   // Quick sanity: ensure critical symbol is present
   if (!sharedKeys.has("PRIVATE_EXPOSURE_SCAN_PACKAGING")) {

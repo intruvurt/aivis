@@ -2,6 +2,7 @@
 import fs from "fs";
 import path from "path";
 import { pathToFileURL, fileURLToPath } from "url";
+import { parse } from "acorn";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -25,74 +26,106 @@ function parseImportsFromFile(filePath) {
   const txt = fs.readFileSync(filePath, "utf8");
   const imports = [];
 
-  // Conservative, line-oriented parsing to avoid matching huge minified blocks
-  // or concatenated fragments introduced by compiled artifacts.
-  const identifierRe = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
-  const maxRawLen = 200; // drop overly long matched groups
+  // Try to parse the file with acorn and walk the AST to reliably extract import
+  // and require-based destructuring patterns that reference @aivis/shared-types
+  let ast;
+  try {
+    ast = parse(txt, { ecmaVersion: "latest", sourceType: "module" });
+  } catch (err) {
+    // If parsing fails (minified/bundled oddities), fallback to conservative string scan
+    if (txt.includes("@aivis/shared-types")) {
+      // Best-effort: return a single raw token placeholder to let the caller
+      // decide; this avoids noisy multi-fragment regex matches.
+      imports.push({ specifier: "@aivis/shared-types", raw: "<unparsed-file>" });
+    }
+    return imports;
+  }
 
-  const lines = txt.split(/\r?\n/);
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (!line.includes("@aivis/shared-types")) continue;
-
-    // Build a small window around the match to capture multi-line imports but
-    // avoid scanning the entire file which can match unrelated tokens.
-    const start = Math.max(0, i - 2);
-    const end = Math.min(lines.length - 1, i + 2);
-    const window = lines.slice(start, end + 1).join(" ");
-
-    // Try ES module import pattern: import { A, B as C } from '@aivis/shared-types' or default import
-    let m;
-    const esImportRe =
-      /import\s+([^;]+?)\s+from\s+['"](@aivis\/shared-types(?:\/[^'"\\]+)?)['"]/;
-    if ((m = esImportRe.exec(window))) {
-      let rawNames = (m[1] || "").trim();
-      const spec = m[2];
-      if (rawNames.length > 0 && rawNames.length <= maxRawLen) {
-        // Normalize and extract candidates
-        let candidates = [];
-        if (rawNames.startsWith("{")) {
-          const inner = rawNames.replace(/^\{\s*|\s*\}$/g, "");
-          candidates = inner.split(",").map((s) => s.split("as")[0].trim());
-        } else if (rawNames.startsWith("*")) {
-          candidates = [];
-        } else {
-          candidates = rawNames.split(",").map((s) => s.split("as")[0].trim());
+  // Simple recursive walker
+  function walk(node) {
+    if (!node || typeof node !== "object") return;
+    // Handle ES module imports: import { A, B as C } from '...'
+    if (node.type === "ImportDeclaration" && node.source && node.source.value) {
+      const spec = node.source.value;
+      if (typeof spec === "string" && spec.startsWith("@aivis/shared-types")) {
+        const ids = [];
+        for (const sp of node.specifiers || []) {
+          if (sp.type === "ImportSpecifier" && sp.imported && sp.imported.name)
+            ids.push(sp.imported.name);
+          // default or namespace imports are skipped for named export checks
         }
-        const ids = candidates.filter((c) => identifierRe.test(c));
         if (ids.length) imports.push({ specifier: spec, raw: ids.join(", ") });
       }
     }
 
-    // Try require destructuring: const { A, B } = require('@aivis/shared-types')
-    const reqRe =
-      /(?:const|let|var)\s+\{([^}]+)\}\s*=\s*require\(['"](@aivis\/shared-types(?:\/[^'"\\]+)?)['"]\)/;
-    if ((m = reqRe.exec(window))) {
-      const inner = (m[1] || "").trim();
-      const spec = m[2];
-      if (inner.length > 0 && inner.length <= maxRawLen) {
-        const candidates = inner
-          .split(",")
-          .map((s) => s.split(":")[0].split("as")[0].trim());
-        const ids = candidates.filter((c) => identifierRe.test(c));
+    // Handle re-exports: export { A } from '@aivis/shared-types'
+    if (node.type === "ExportNamedDeclaration" && node.source && node.source.value) {
+      const spec = node.source.value;
+      if (typeof spec === "string" && spec.startsWith("@aivis/shared-types")) {
+        const ids = [];
+        for (const sp of node.specifiers || []) {
+          if (sp.type === "ExportSpecifier" && sp.exported && sp.exported.name)
+            ids.push(sp.exported.name);
+        }
         if (ids.length) imports.push({ specifier: spec, raw: ids.join(", ") });
       }
     }
 
-    // export { A } from '@aivis/shared-types'
-    const expRe =
-      /export\s+\{([^}]+)\}\s+from\s+['"](@aivis\/shared-types(?:\/[^'"\\]+)?)['"]/;
-    if ((m = expRe.exec(window))) {
-      const inner = (m[1] || "").trim();
-      const spec = m[2];
-      if (inner.length > 0 && inner.length <= maxRawLen) {
-        const candidates = inner.split(",").map((s) => s.split("as")[0].trim());
-        const ids = candidates.filter((c) => identifierRe.test(c));
-        if (ids.length) imports.push({ specifier: spec, raw: ids.join(", ") });
+    // Handle commonjs require patterns in VariableDeclarator and AssignmentExpression
+    if (node.type === "VariableDeclarator" && node.init && node.init.type === "CallExpression") {
+      const callee = node.init.callee;
+      const arg0 = node.init.arguments && node.init.arguments[0];
+      if (callee && callee.type === "Identifier" && callee.name === "require" && arg0 && arg0.type === "Literal") {
+        const spec = arg0.value;
+        if (typeof spec === "string" && spec.startsWith("@aivis/shared-types")) {
+          // destructuring: const { A, B } = require('...')
+          if (node.id && node.id.type === "ObjectPattern") {
+            const ids = [];
+            for (const prop of node.id.properties || []) {
+              if (prop.type === "Property") {
+                if (prop.key && prop.key.type === "Identifier") ids.push(prop.key.name);
+                else if (prop.key && prop.key.type === "Literal") ids.push(String(prop.key.value));
+              }
+            }
+            if (ids.length) imports.push({ specifier: spec, raw: ids.join(", ") });
+          }
+        }
+      }
+    }
+
+    // Assignment like ({ A } = require('...'))
+    if (node.type === "AssignmentExpression" && node.right && node.right.type === "CallExpression") {
+      const callee = node.right.callee;
+      const arg0 = node.right.arguments && node.right.arguments[0];
+      if (callee && callee.type === "Identifier" && callee.name === "require" && arg0 && arg0.type === "Literal") {
+        const spec = arg0.value;
+        if (typeof spec === "string" && spec.startsWith("@aivis/shared-types")) {
+          if (node.left && node.left.type === "ObjectPattern") {
+            const ids = [];
+            for (const prop of node.left.properties || []) {
+              if (prop.type === "Property") {
+                if (prop.key && prop.key.type === "Identifier") ids.push(prop.key.name);
+                else if (prop.key && prop.key.type === "Literal") ids.push(String(prop.key.value));
+              }
+            }
+            if (ids.length) imports.push({ specifier: spec, raw: ids.join(", ") });
+          }
+        }
+      }
+    }
+
+    // Recurse child nodes
+    for (const k of Object.keys(node)) {
+      const child = node[k];
+      if (Array.isArray(child)) {
+        for (const c of child) walk(c);
+      } else if (child && typeof child === "object" && child.type) {
+        walk(child);
       }
     }
   }
 
+  walk(ast);
   return imports;
 }
 

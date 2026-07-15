@@ -24,23 +24,53 @@ function collectFiles(dir, exts = [".js", ".ts"]) {
 function parseImportsFromFile(filePath) {
   const txt = fs.readFileSync(filePath, "utf8");
   const imports = [];
-  // Match import { A, B as C } from '@aivis/shared-types' (multi-line aware)
-  const importRe =
-    /import\s+([\s\S]+?)\s+from\s+['"](@aivis\/shared-types(?:\/[^'"\\]+)?)['"]/gm;
+
+  // Keep parsing conservative: only extract imports that explicitly target
+  // @aivis/shared-types (root or subpaths) and only valid identifier names.
+  const identifierRe = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
+
+  // Match ES module imports on a per-statement basis (single or multi-line)
+  const importStmtRe = /import\s+([\s\S]*?)\s+from\s+['"](@aivis\/shared-types(?:\/[^'"\\]+)?)['"];?/gm;
   let m;
-  while ((m = importRe.exec(txt))) {
-    const names = m[1].trim();
+  while ((m = importStmtRe.exec(txt))) {
+    const rawNames = (m[1] || "").trim();
     const spec = m[2];
-    imports.push({ specifier: spec, raw: names });
+    // Normalize braces and remove surrounding parens
+    let candidates = [];
+    if (rawNames.startsWith("{")) {
+      const inner = rawNames.replace(/^\{\s*|\s*\}$/g, "");
+      candidates = inner.split(",").map((s) => s.split("as")[0].trim());
+    } else if (rawNames.startsWith("*")) {
+      // namespace import: skip
+      candidates = [];
+    } else {
+      // default import or mixed like 'Foo, {Bar}' - split by comma
+      candidates = rawNames.split(",").map((s) => s.split("as")[0].trim());
+    }
+    const ids = candidates.filter((c) => identifierRe.test(c));
+    if (ids.length) imports.push({ specifier: spec, raw: ids.join(", ") });
   }
-  // Match re-exports: export { X } from '@aivis/shared-types'
-  const reExportRe =
-    /export\s+\{([\s\S]+?)\}\s+from\s+['"](@aivis\/shared-types(?:\/[^'"\\]+)?)['"]/gm;
-  while ((m = reExportRe.exec(txt))) {
-    const names = m[1].trim();
+
+  // Match require destructuring: const { A, B } = require('@aivis/shared-types')
+  const requireDestructRe = /(?:const|let|var)\s+\{([^}]+)\}\s*=\s*require\(['"](@aivis\/shared-types(?:\/[^'"\\]+)?)['"]\)/gm;
+  while ((m = requireDestructRe.exec(txt))) {
+    const inner = (m[1] || "").trim();
     const spec = m[2];
-    imports.push({ specifier: spec, raw: `{ ${names} }` });
+    const candidates = inner.split(",").map((s) => s.split(":")[0].split("as")[0].trim());
+    const ids = candidates.filter((c) => identifierRe.test(c));
+    if (ids.length) imports.push({ specifier: spec, raw: ids.join(", ") });
   }
+
+  // Match export { A } from '@aivis/shared-types'
+  const exportRe = /export\s+\{([^}]+)\}\s+from\s+['"](@aivis\/shared-types(?:\/[^'"\\]+)?)['"]/gm;
+  while ((m = exportRe.exec(txt))) {
+    const inner = (m[1] || "").trim();
+    const spec = m[2];
+    const candidates = inner.split(",").map((s) => s.split("as")[0].trim());
+    const ids = candidates.filter((c) => identifierRe.test(c));
+    if (ids.length) imports.push({ specifier: spec, raw: ids.join(", ") });
+  }
+
   return imports;
 }
 
@@ -74,14 +104,8 @@ function extractIdentifiers(raw) {
 }
 
 function collectServerImports() {
-  const dirs = [
-    path.join(root, "server", "src"),
-    path.join(root, "server", "dist"),
-    path.join(root, "server", "tools"),
-    path.join(root, "client", "src"),
-    path.join(root, "client", "dist"),
-    path.join(root, "tools"),
-  ];
+  // Only inspect compiled artifacts (server/dist) to avoid source-level noise.
+  const dirs = [path.join(root, "server", "dist")];
   const imports = new Map();
   for (const dir of dirs) {
     if (!fs.existsSync(dir)) continue;

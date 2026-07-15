@@ -207,15 +207,17 @@ function extractIdentifiers(raw) {
   raw = raw.replace(/\s+/g, " ").trim();
   // skip type-only imports
   if (/^type\b/.test(raw)) return [];
-  // handle: { A, B as C }
-  if (raw.startsWith("{")) {
-    return raw
-      .replace(/^{|}$/g, "")
+  // handle comma-separated lists (with or without braces): "A, B as C" or "{A, B as C}"
+  if (raw.includes(",") || raw.startsWith("{")) {
+    const inner = raw.replace(/^{|}$/g, "");
+    return inner
       .split(",")
       .map((s) =>
         s
-          .split(" as ")[0]
-          .replace(/type\s+/g, "")
+          .trim()
+          .split(/\s+as\s+/i)[0]
+          .replace(/type\s+/i, "")
+          .replace(/^['"]|['"]$/g, "")
           .trim(),
       )
       .filter(Boolean);

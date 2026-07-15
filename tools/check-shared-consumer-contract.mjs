@@ -2,7 +2,37 @@
 import fs from "fs";
 import path from "path";
 import { pathToFileURL, fileURLToPath } from "url";
-import { parse } from "acorn";
+import { createRequire } from "module";
+
+const require = createRequire(import.meta.url);
+
+// Resolve `acorn` robustly so this script can run from /app/tools while
+// dependencies are installed under /app/server/node_modules in the Docker
+// builder. Try ESM import first, then fall back to resolving via the
+// server/ node_modules path using a CJS require.
+let parse;
+try {
+  const acornMod = await import("acorn");
+  parse = acornMod.parse ?? acornMod.default?.parse ?? acornMod.default ?? acornMod;
+} catch (e) {
+  try {
+    const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../server");
+    const resolved = require.resolve("acorn", { paths: [serverDir] });
+    const acornCjs = require(resolved);
+    parse = acornCjs.parse ?? acornCjs;
+  } catch (e2) {
+    try {
+      const acornCjs = require("acorn");
+      parse = acornCjs.parse ?? acornCjs;
+    } catch (e3) {
+      console.error(
+        "[check-shared-consumer-contract] ERROR: failed to load 'acorn'.",
+        e3,
+      );
+      process.exit(2);
+    }
+  }
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

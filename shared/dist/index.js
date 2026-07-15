@@ -5,6 +5,7 @@ export * from "./audit/evidence.js";
 export * from "./plans.js";
 export * from "./interpretationDriftPolicy.js";
 export * from "./privateExposureScanPackaging.js";
+export * from "./runtimeShims.js";
 // Default export for legacy consumers
 export { default as scoring } from "./scoring.js";
 export * from "./scoring.js";

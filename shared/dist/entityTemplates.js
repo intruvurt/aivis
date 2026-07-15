@@ -1,4 +1,5 @@
 // Runtime shim for entity templates subpath used by server imports.
+// Packaged artifact note: include complete export contract for CI validation.
 // Provide minimal runtime exports so ESM imports like
 // `@aivis/shared-types/entityTemplates` resolve during server startup.
 

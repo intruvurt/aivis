@@ -3,6 +3,7 @@ export * from "./tiers.js";
 export * from "./telemetry/types.js";
 export * from "./audit/evidence.js";
 export * from "./plans.js";
+export * from "./interpretationDriftPolicy.js";
 // Default export for legacy consumers
 export { default as scoring } from "./scoring.js";
 export * from "./scoring.js";

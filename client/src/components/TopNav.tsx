@@ -743,7 +743,7 @@ export default function TopNav() {
 
         {/* Center nav - desktop */}
         <div className="hidden xl:flex flex-1 min-w-0 items-center justify-center px-2 xl:px-4">
-          <div className="flex min-w-0 max-w-full items-center gap-1 text-sm font-medium whitespace-nowrap overflow-visible">
+          <div className="flex min-w-0 max-w-full items-center gap-3 text-sm font-medium overflow-visible">
             {/* Home */}
             <Link
               to="/"

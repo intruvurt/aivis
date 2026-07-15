@@ -350,6 +350,7 @@ import {
 } from "./services/googleMeasurement.js";
 import { IS_PRODUCTION, NODE_ENV } from "./config/runtime.js";
 import { validateRuntimeEnvironment, isPlaceholderValue } from "./config/envValidation.js";
+import { verifySharedTypesExports, verifyRequiredEnvVars } from "./lib/startupChecks.js";
 import {
   normalizeAndResolvePublicHttpUrl,
   normalizePublicHttpUrl,
@@ -24287,6 +24288,27 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 
   // Bind HTTP early so platform health checks can pass while startup
   // migrations/gates continue in degraded mode.
+  // Verify critical runtime contracts (shared-types + env) before binding HTTP.
+  await measureStartupPhase("shared_types_verification", async () => {
+    try {
+      await verifyRequiredEnvVars();
+    } catch (err: any) {
+      console.error(err?.message || err);
+      // Fail fast in production; otherwise continue so local dev isn't blocked.
+      if (IS_PRODUCTION) process.exit(1);
+    }
+    try {
+      await verifySharedTypesExports();
+    } catch (err: any) {
+      console.error(err?.message || err);
+      if (IS_PRODUCTION) {
+        console.error('[Startup] FATAL: shared-types contract verification failed. Refusing to start server.');
+        process.exit(1);
+      }
+    }
+    return { ok: true };
+  });
+
   await measureStartupPhase("http_bind", async () => {
     ensureHttpServerStarted();
   });

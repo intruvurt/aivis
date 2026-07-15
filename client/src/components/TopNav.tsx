@@ -230,33 +230,33 @@ const AI_TOOL_GROUPS: ToolGroup[] = [
       },
     ],
   },
+  {
+    heading: 'Platform',
+    headingKey: 'navGroups.platform',
+    accent: 'text-[#c8ffd8]',
+    links: [
       {
-        heading: 'Platform',
-        headingKey: 'navGroups.platform',
-        accent: 'text-[#c8ffd8]',
-        links: [
-          {
-            to: '/app/mcp',
-            label: 'MCP Console',
-            labelKey: 'navItems.mcpConsole',
-            icon: Cpu,
-            desc: 'AI agent tool server',
-            descKey: 'navItems.mcpConsoleDesc',
-            minTier: 'starter',
-            color: 'text-[#c8ffd8]',
-          },
-          {
-            to: '/app/gsc',
-            label: 'Search Console',
-            labelKey: 'navItems.searchConsole',
-            icon: BarChart3,
-            desc: 'GSC performance intelligence',
-            descKey: 'navItems.searchConsoleDesc',
-            minTier: 'alignment',
-            color: 'text-emerald-400',
-          },
-        ],
+        to: '/app/mcp',
+        label: 'MCP Console',
+        labelKey: 'navItems.mcpConsole',
+        icon: Cpu,
+        desc: 'AI agent tool server',
+        descKey: 'navItems.mcpConsoleDesc',
+        minTier: 'starter',
+        color: 'text-[#c8ffd8]',
       },
+      {
+        to: '/app/gsc',
+        label: 'Search Console',
+        labelKey: 'navItems.searchConsole',
+        icon: BarChart3,
+        desc: 'GSC performance intelligence',
+        descKey: 'navItems.searchConsoleDesc',
+        minTier: 'alignment',
+        color: 'text-emerald-400',
+      },
+    ],
+  },
 ];
 
 // Flat tool links for path-matching

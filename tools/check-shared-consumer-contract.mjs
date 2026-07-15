@@ -17,20 +17,19 @@ try {
     acornMod.parse ?? acornMod.default?.parse ?? acornMod.default ?? acornMod;
 } catch (e) {
   try {
-    const serverDir = path.resolve(
-      path.dirname(fileURLToPath(import.meta.url)),
-    // Try to parse the file with acorn and walk the AST to reliably extract import
-    // and require-based destructuring patterns that reference @aivis/shared-types
-    let ast;
+    // Try to resolve acorn from the server/node_modules location used in
+    // the Docker builder so this tool can run from /app/tools.
+    const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'server');
+    const resolved = require.resolve('acorn', { paths: [serverDir] });
     const acornCjs = require(resolved);
     parse = acornCjs.parse ?? acornCjs;
   } catch (e2) {
     try {
-      const acornCjs = require("acorn");
+      const acornCjs = require('acorn');
       parse = acornCjs.parse ?? acornCjs;
     } catch (e3) {
       console.error(
-        "[check-shared-consumer-contract] ERROR: failed to load 'acorn'.",
+        '[check-shared-consumer-contract] ERROR: failed to load "acorn".',
         e3,
       );
       process.exit(2);
@@ -201,15 +200,7 @@ function parseImportsFromFile(filePath) {
       const arg0 = node.right.arguments && node.right.arguments[0];
       if (
         callee &&
-    return imports;
-    // If we couldn't parse (entry.raw === '<unparsed-file>'), ensure
-    // we still record the originating file path so diagnostics can show
-    // which files reference the package even when the AST parse failed.
-    if (entry.raw === '<unparsed-file>') {
-      const marker = '<unparsed-file:' + rel + '>';
-      if (!specMap.has(marker)) specMap.set(marker, new Set());
-      specMap.get(marker).add(rel);
-    }
+        callee.type === "Identifier" &&
         callee.name === "require" &&
         arg0 &&
         arg0.type === "Literal"

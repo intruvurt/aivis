@@ -51,6 +51,13 @@ COPY server/ server/
 COPY shared/types shared/types
 COPY tools/ tools/
 
+# Validate the shared package runtime+consumer contract inside the builder.
+# This prevents Docker-only builds from bypassing the repository-level guard.
+RUN set -eux; \
+	echo "=== Verifying shared runtime contract inside Docker builder ==="; \
+	node /app/tools/check-shared-runtime-contract.mjs; \
+	node /app/tools/check-shared-consumer-contract.mjs;
+
 ENV NODE_ENV=production
 ENV VITE_BUILD=true
 ENV NODE_OPTIONS=--max-old-space-size=4096

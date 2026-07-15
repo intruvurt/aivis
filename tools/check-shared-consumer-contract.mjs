@@ -232,7 +232,9 @@ function extractIdentifiers(raw) {
 }
 
 function collectServerImports() {
-  // Only inspect compiled artifacts (server/dist) to avoid source-level noise.
+  // Inspect compiled artifacts (server/dist) and record which files request which
+  // named exports. Result: Map<specifier, Map<identifier, Set<files>>>. Also
+  // collect any unparsed-files per specifier for later diagnostics.
   const dirs = [path.join(root, "server", "dist")];
   const imports = new Map();
   for (const dir of dirs) {
@@ -241,10 +243,22 @@ function collectServerImports() {
     for (const f of files) {
       const imps = parseImportsFromFile(f);
       for (const imp of imps) {
-        const ids = extractIdentifiers(imp.raw);
         const spec = imp.specifier;
-        if (!imports.has(spec)) imports.set(spec, new Set());
-        for (const id of ids) imports.get(spec).add(id);
+        if (!imports.has(spec)) imports.set(spec, new Map());
+        const specMap = imports.get(spec);
+        // If parse failed and we returned a raw '<unparsed-file>' placeholder,
+        // track that so we can print the originating file later.
+        if (imp.raw === "<unparsed-file>") {
+          if (!specMap.has("<unparsed-file>"))
+            specMap.set("<unparsed-file>", new Set());
+          specMap.get("<unparsed-file>").add(f);
+          continue;
+        }
+        const ids = extractIdentifiers(imp.raw);
+        for (const id of ids) {
+          if (!specMap.has(id)) specMap.set(id, new Set());
+          specMap.get(id).add(f);
+        }
       }
     }
   }
@@ -256,8 +270,14 @@ async function main() {
   console.log(
     "[check-shared-consumer-contract] Collected imports from server:",
   );
-  for (const [spec, ids] of imports) {
-    console.log(`  ${spec} -> ${[...ids].join(", ")}`);
+  for (const [spec, specMap] of imports) {
+    const entries = [];
+    for (const [id, files] of specMap) {
+      entries.push(
+        `${id} (${[...files].slice(0, 3).join("; ")}${files.size > 3 ? ", ..." : ""})`,
+      );
+    }
+    console.log(`  ${spec} -> ${entries.join(", ")}`);
   }
 
   // Load shared root exports
@@ -277,28 +297,34 @@ async function main() {
   console.log(" ", keys.join(", "));
 
   // Compare server imports that target the package root (specifier exactly '@aivis/shared-types')
-  const rawRootImports = imports.get("@aivis/shared-types") || new Set();
-  // Filter out type-only imports (TypeScript `import type { ... }` or `type { ... }` patterns)
-  const rootImports = new Set();
-  for (const raw of rawRootImports) {
-    // if the raw string contains 'type' token, skip — it's a type-only import
-    if (
-      /^type\s+/i.test(raw) ||
-      /^\{\s*type\s+/i.test(raw) ||
-      /\btype\s*\{/.test(raw)
-    )
-      continue;
-    rootImports.add(raw);
-  }
-  const missing = [];
-  for (const id of rootImports) {
-    if (!keys.includes(id)) missing.push(id);
-  }
-  if (missing.length) {
+  const specMap = imports.get("@aivis/shared-types") || new Map();
+  // Build a list of requested root identifiers (excluding type-only and
+  // namespace imports). Keys in specMap are identifier -> Set(files).
+  const rootRequested = [...specMap.keys()].filter(
+    (k) => k !== "<unparsed-file>",
+  );
+
+  // Filter out obvious type-only patterns (rare in compiled artifacts but keep safe)
+  const rootFiltered = rootRequested.filter((id) => !/^type\b/i.test(id));
+
+  const missing = rootFiltered.filter((id) => !keys.includes(id));
+  if (missing.length || specMap.has("<unparsed-file>")) {
     console.error(
       "\n[check-shared-consumer-contract] MISSING root exports that server imports:",
     );
-    missing.forEach((m) => console.error("  •", m));
+    for (const id of missing) {
+      const files = specMap.get(id) || new Set();
+      console.error(
+        `  • ${id} — requested in: ${[...files].slice(0, 10).join(", ")}`,
+      );
+    }
+    if (specMap.has("<unparsed-file>")) {
+      console.error(
+        "  • <unparsed-file> — one or more files could not be parsed; list:",
+      );
+      for (const f of specMap.get("<unparsed-file>"))
+        console.error(`      - ${f}`);
+    }
     process.exit(1);
   }
 

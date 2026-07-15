@@ -13,10 +13,14 @@ const require = createRequire(import.meta.url);
 let parse;
 try {
   const acornMod = await import("acorn");
-  parse = acornMod.parse ?? acornMod.default?.parse ?? acornMod.default ?? acornMod;
+  parse =
+    acornMod.parse ?? acornMod.default?.parse ?? acornMod.default ?? acornMod;
 } catch (e) {
   try {
-    const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../server");
+    const serverDir = path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      "../server",
+    );
     const resolved = require.resolve("acorn", { paths: [serverDir] });
     const acornCjs = require(resolved);
     parse = acornCjs.parse ?? acornCjs;
@@ -66,7 +70,10 @@ function parseImportsFromFile(filePath) {
     if (txt.includes("@aivis/shared-types")) {
       // Best-effort: return a single raw token placeholder to let the caller
       // decide; this avoids noisy multi-fragment regex matches.
-      imports.push({ specifier: "@aivis/shared-types", raw: "<unparsed-file>" });
+      imports.push({
+        specifier: "@aivis/shared-types",
+        raw: "<unparsed-file>",
+      });
     }
     return imports;
   }
@@ -89,7 +96,11 @@ function parseImportsFromFile(filePath) {
     }
 
     // Handle re-exports: export { A } from '@aivis/shared-types'
-    if (node.type === "ExportNamedDeclaration" && node.source && node.source.value) {
+    if (
+      node.type === "ExportNamedDeclaration" &&
+      node.source &&
+      node.source.value
+    ) {
       const spec = node.source.value;
       if (typeof spec === "string" && spec.startsWith("@aivis/shared-types")) {
         const ids = [];
@@ -102,43 +113,75 @@ function parseImportsFromFile(filePath) {
     }
 
     // Handle commonjs require patterns in VariableDeclarator and AssignmentExpression
-    if (node.type === "VariableDeclarator" && node.init && node.init.type === "CallExpression") {
+    if (
+      node.type === "VariableDeclarator" &&
+      node.init &&
+      node.init.type === "CallExpression"
+    ) {
       const callee = node.init.callee;
       const arg0 = node.init.arguments && node.init.arguments[0];
-      if (callee && callee.type === "Identifier" && callee.name === "require" && arg0 && arg0.type === "Literal") {
+      if (
+        callee &&
+        callee.type === "Identifier" &&
+        callee.name === "require" &&
+        arg0 &&
+        arg0.type === "Literal"
+      ) {
         const spec = arg0.value;
-        if (typeof spec === "string" && spec.startsWith("@aivis/shared-types")) {
+        if (
+          typeof spec === "string" &&
+          spec.startsWith("@aivis/shared-types")
+        ) {
           // destructuring: const { A, B } = require('...')
           if (node.id && node.id.type === "ObjectPattern") {
             const ids = [];
             for (const prop of node.id.properties || []) {
               if (prop.type === "Property") {
-                if (prop.key && prop.key.type === "Identifier") ids.push(prop.key.name);
-                else if (prop.key && prop.key.type === "Literal") ids.push(String(prop.key.value));
+                if (prop.key && prop.key.type === "Identifier")
+                  ids.push(prop.key.name);
+                else if (prop.key && prop.key.type === "Literal")
+                  ids.push(String(prop.key.value));
               }
             }
-            if (ids.length) imports.push({ specifier: spec, raw: ids.join(", ") });
+            if (ids.length)
+              imports.push({ specifier: spec, raw: ids.join(", ") });
           }
         }
       }
     }
 
     // Assignment like ({ A } = require('...'))
-    if (node.type === "AssignmentExpression" && node.right && node.right.type === "CallExpression") {
+    if (
+      node.type === "AssignmentExpression" &&
+      node.right &&
+      node.right.type === "CallExpression"
+    ) {
       const callee = node.right.callee;
       const arg0 = node.right.arguments && node.right.arguments[0];
-      if (callee && callee.type === "Identifier" && callee.name === "require" && arg0 && arg0.type === "Literal") {
+      if (
+        callee &&
+        callee.type === "Identifier" &&
+        callee.name === "require" &&
+        arg0 &&
+        arg0.type === "Literal"
+      ) {
         const spec = arg0.value;
-        if (typeof spec === "string" && spec.startsWith("@aivis/shared-types")) {
+        if (
+          typeof spec === "string" &&
+          spec.startsWith("@aivis/shared-types")
+        ) {
           if (node.left && node.left.type === "ObjectPattern") {
             const ids = [];
             for (const prop of node.left.properties || []) {
               if (prop.type === "Property") {
-                if (prop.key && prop.key.type === "Identifier") ids.push(prop.key.name);
-                else if (prop.key && prop.key.type === "Literal") ids.push(String(prop.key.value));
+                if (prop.key && prop.key.type === "Identifier")
+                  ids.push(prop.key.name);
+                else if (prop.key && prop.key.type === "Literal")
+                  ids.push(String(prop.key.value));
               }
             }
-            if (ids.length) imports.push({ specifier: spec, raw: ids.join(", ") });
+            if (ids.length)
+              imports.push({ specifier: spec, raw: ids.join(", ") });
           }
         }
       }

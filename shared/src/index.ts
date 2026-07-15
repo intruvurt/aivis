@@ -25,3 +25,16 @@ export type {
     SSFRFixpackAsset,
     DatasetVertical,
 } from '../types/index';
+
+// Re-export missing types that consumers import from the package root
+// so runtime consumers (and the contract checker) can resolve them.
+export type {
+    AuditProvenance,
+    ForensicComponent,
+    ForensicStatus,
+    CanonicalTier,
+    LegacyTier,
+    MilestoneKey,
+    MilestoneDefinition,
+    ToolAction,
+} from '../types/index';

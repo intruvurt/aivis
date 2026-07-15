@@ -287,6 +287,10 @@ function collectServerImports() {
     if (!fs.existsSync(dir)) continue;
     const files = collectFiles(dir, [".js", ".ts", ".mjs"]);
     for (const f of files) {
+      // Skip TypeScript declaration files (.d.ts) because they only contain
+      // type-level imports which are not required at runtime and should
+      // not trigger missing-runtime-export failures.
+      if (f.endsWith(".d.ts")) continue;
       const imps = parseImportsFromFile(f);
       for (const imp of imps) {
         const spec = imp.specifier;

@@ -7,64 +7,103 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const root = path.resolve(__dirname, "..");
 
-function collectFiles(dir, exts = ['.ts']) {
-  const out = [];
-  if (!fs.existsSync(dir)) return out;
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
-  for (const e of entries) {
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) out.push(...collectFiles(p, exts));
-    else if (exts.includes(path.extname(e.name))) out.push(p);
+function readFileIfExists(p) {
+  try {
+    return fs.readFileSync(p, "utf8");
+  } catch (e) {
+    return null;
   }
-  return out;
 }
 
-function readDeclTypes() {
-  const typesDir = path.join(root, 'shared', 'dist', 'types');
-  if (!fs.existsSync(typesDir)) {
-    console.error('[check-shared-declaration-vs-runtime] missing types dir', typesDir);
-    process.exit(2);
-  }
-  const files = collectFiles(typesDir, ['.ts']);
-  let out = '';
-  for (const f of files) {
-    out += '\n' + fs.readFileSync(f, 'utf8');
-  }
-  return out;
-}
+// Recursively resolve and collect declared value exports from .d.ts files.
+function collectDeclaredExports(entryDtsPath) {
+  const seen = new Set();
+  const queue = [entryDtsPath];
+  const decls = new Set();
 
-function parseDeclaredNames(txt) {
-  const names = new Set();
-  // export const NAME
-  const constRe = /export\s+const\s+([A-Za-z0-9_]+)/g;
-  // export function NAME
-  const funcRe = /export\s+function\s+([A-Za-z0-9_]+)/g;
-  // export class NAME
-  const classRe = /export\s+class\s+([A-Za-z0-9_]+)/g;
-  // export enum NAME
-  const enumRe = /export\s+enum\s+([A-Za-z0-9_]+)/g;
-  // export type { A, B }
-  const exportRe = /export\s+\{([\s\S]+?)\}\s*;/g;
+  while (queue.length) {
+    const p = queue.shift();
+    if (!p || seen.has(p)) continue;
+    seen.add(p);
+    const txt = readFileIfExists(p);
+    if (!txt) continue;
 
-  let m;
-  while ((m = constRe.exec(txt))) names.add(m[1]);
-  while ((m = funcRe.exec(txt))) names.add(m[1]);
-  while ((m = classRe.exec(txt))) names.add(m[1]);
-  while ((m = enumRe.exec(txt))) names.add(m[1]);
-  // named exports like: export { A, B } from './foo'
-  while ((m = exportRe.exec(txt))) {
-    const parts = m[1]
-      .split(",")
-      .map((s) => s.split(" as ")[0].trim())
-      .filter(Boolean);
-    for (const p of parts) names.add(p);
+    // collect value declarations
+    const constRe = /export\s+(declare\s+)?const\s+([A-Za-z0-9_]+)/g;
+    const funcRe = /export\s+(declare\s+)?function\s+([A-Za-z0-9_]+)/g;
+    const classRe = /export\s+(declare\s+)?class\s+([A-Za-z0-9_]+)/g;
+    const enumRe = /export\s+(declare\s+)?enum\s+([A-Za-z0-9_]+)/g;
+    const varRe = /export\s+(declare\s+)?var\s+([A-Za-z0-9_]+)/g;
+
+    let m;
+    while ((m = constRe.exec(txt))) decls.add(m[2]);
+    while ((m = funcRe.exec(txt))) decls.add(m[2]);
+    while ((m = classRe.exec(txt))) decls.add(m[2]);
+    while ((m = enumRe.exec(txt))) decls.add(m[2]);
+    while ((m = varRe.exec(txt))) decls.add(m[2]);
+
+    // export { A, B } from './foo'; or export { A, B };
+    const namedRe = /export\s+\{([\s\S]*?)\}\s*(?:from\s+['"]([^'"\n]+)['"])?/g;
+    while ((m = namedRe.exec(txt))) {
+      const names = m[1]
+        .split(",")
+        .map((s) => s.split(" as ")[0].trim())
+        .filter(Boolean);
+      for (const n of names) {
+        // if this is a re-export from another file, follow it
+        const from = m[2];
+        if (from) {
+          // resolve relative path to .d.ts
+          let target = from;
+          if (!target.endsWith(".d.ts")) {
+            target = target.replace(/\.js$/, ".d.ts");
+            if (!target.endsWith(".d.ts")) target = target + ".d.ts";
+          }
+          const candidate = path.resolve(path.dirname(p), target);
+          if (fs.existsSync(candidate)) queue.push(candidate);
+        } else {
+          decls.add(n);
+        }
+      }
+    }
+
+    // export * from './foo'
+    const starRe = /export\s+\*\s+from\s+['"]([^'"\n]+)['"]/g;
+    while ((m = starRe.exec(txt))) {
+      let from = m[1];
+      let target = from;
+      if (!target.endsWith(".d.ts")) {
+        target = target.replace(/\.js$/, ".d.ts");
+        if (!target.endsWith(".d.ts")) target = target + ".d.ts";
+      }
+      const candidate = path.resolve(path.dirname(p), target);
+      if (fs.existsSync(candidate)) queue.push(candidate);
+    }
   }
-  return names;
+
+  return decls;
 }
 
 async function main() {
-  const txt = readDeclTypes();
-  const declNames = parseDeclaredNames(txt);
+  // locate entry declaration file
+  const candidates = [
+    path.join(root, "shared", "dist", "index.d.ts"),
+    path.join(root, "shared", "dist", "types", "index.d.ts"),
+  ];
+  let entry = null;
+  for (const c of candidates)
+    if (fs.existsSync(c)) {
+      entry = c;
+      break;
+    }
+  if (!entry) {
+    console.error(
+      "[check-shared-declaration-vs-runtime] could not find entry .d.ts in shared/dist",
+    );
+    process.exit(2);
+  }
+
+  const declNames = collectDeclaredExports(entry);
 
   // load runtime root
   const idx = path.join(root, "shared", "dist", "index.js");

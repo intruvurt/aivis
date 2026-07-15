@@ -32,7 +32,10 @@ async function main() {
     const pkgPath = require.resolve("@aivis/shared-types/package.json");
     const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
     console.log("[check-runtime-imports] shared-types package.json:", pkgPath);
-    console.log("[check-runtime-imports] shared-types version:", pkg.version ?? "(no-version)");
+    console.log(
+      "[check-runtime-imports] shared-types version:",
+      pkg.version ?? "(no-version)",
+    );
 
     // attempt to hash the runtime entry if present
     try {
@@ -40,15 +43,27 @@ async function main() {
       if (fs.existsSync(entry)) {
         const data = fs.readFileSync(entry);
         const hash = crypto.createHash("sha256").update(data).digest("hex");
-        console.log("[check-runtime-imports] shared-types dist/index.js sha256:", hash);
+        console.log(
+          "[check-runtime-imports] shared-types dist/index.js sha256:",
+          hash,
+        );
       } else {
-        console.log("[check-runtime-imports] shared-types dist/index.js not found at", entry);
+        console.log(
+          "[check-runtime-imports] shared-types dist/index.js not found at",
+          entry,
+        );
       }
     } catch (e) {
-      console.warn("[check-runtime-imports] could not hash dist/index.js:", e && e.message ? e.message : e);
+      console.warn(
+        "[check-runtime-imports] could not hash dist/index.js:",
+        e && e.message ? e.message : e,
+      );
     }
   } catch (e) {
-    console.warn("[check-runtime-imports] could not resolve @aivis/shared-types/package.json:", e && e.message ? e.message : e);
+    console.warn(
+      "[check-runtime-imports] could not resolve @aivis/shared-types/package.json:",
+      e && e.message ? e.message : e,
+    );
   }
 
   // Quick sanity: ensure critical symbol is present

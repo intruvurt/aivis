@@ -132,6 +132,14 @@ RUN set -eux; \
 COPY --from=builder /app/shared/dist /app/server/node_modules/@aivis/shared-types/dist
 COPY --from=builder /app/shared/package.json /app/server/node_modules/@aivis/shared-types/package.json
 
+# Copy runtime tools from builder and run an image-level contract check to ensure
+# the final image contains the expected `@aivis/shared-types` artifact and that
+# server/dist imports match the runtime exports. Fails the build if mismatch.
+COPY --from=builder /app/tools /app/tools
+RUN set -eux; \
+	echo "=== Running runtime import checks ==="; \
+	node /app/tools/check-runtime-imports.mjs;
+
 RUN if [ "${INSTALL_PLAYWRIGHT}" = "true" ]; then \
 			npx --prefix server playwright install --with-deps chromium; \
 		else \

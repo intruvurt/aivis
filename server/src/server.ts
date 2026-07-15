@@ -1179,10 +1179,22 @@ async function configureX402Middleware(app: express.Express): Promise<void> {
     });
 
     const resourceServer = new x402ResourceServer(facilitatorClient);
-
     registerExactEvmScheme(resourceServer, {
       networks: [network],
     });
+
+    // Some x402 implementations initialize asynchronously and may reject
+    // later; explicitly await initialization if available so we can catch
+    // and handle failures here rather than letting an unhandled rejection
+    // crash the process.
+    try {
+      if (typeof (resourceServer as any).initialize === 'function') {
+        await (resourceServer as any).initialize();
+      }
+    } catch (initErr: any) {
+      console.warn('[x402] resourceServer.initialize failed, disabling x402 middleware:', initErr?.message || initErr);
+      return; // Skip applying payment middleware to avoid unhandled rejections
+    }
 
     app.use(
       paymentMiddleware(

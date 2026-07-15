@@ -157,6 +157,16 @@ COPY --from=builder /app/shared/node_modules /app/node_modules/@aivis/shared-typ
 # server/dist imports match the runtime exports. Fails the build if mismatch.
 COPY --from=builder /app/tools /app/tools
 RUN set -eux; \
+	echo "=== Diagnostics: list shared package paths (root & server) ==="; \
+	ls -la /app/node_modules/@aivis/shared-types || true; \
+	ls -la /app/node_modules/@aivis/shared-types/dist || true; \
+	ls -la /app/node_modules/@aivis/shared-types/node_modules || true; \
+	ls -la /app/server/node_modules/@aivis/shared-types || true; \
+	ls -la /app/server/node_modules/@aivis/shared-types/node_modules || true; \
+	echo "=== Diagnostics: attempt to resolve 'zod' from package context ==="; \
+	# Resolve as if required from the shared package file and from CWD
+	node -e "try{console.log('REQ_FROM_SHARED:', require('module').createRequire('/app/node_modules/@aivis/shared-types/dist/telemetry/types.js').resolve('zod'))}catch(e){console.error('REQ_FROM_SHARED_ERR',e.message)}"; \
+	node -e "try{console.log('REQ_FROM_CWD:', require('module').createRequire(process.cwd()).resolve('zod'))}catch(e){console.error('REQ_FROM_CWD_ERR',e.message)}"; \
 	echo "=== Running runtime import checks ==="; \
 	node /app/tools/check-runtime-imports.mjs;
 

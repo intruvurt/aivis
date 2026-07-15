@@ -19,9 +19,9 @@ try {
   try {
     const serverDir = path.resolve(
       path.dirname(fileURLToPath(import.meta.url)),
-      "../server",
-    );
-    const resolved = require.resolve("acorn", { paths: [serverDir] });
+    // Try to parse the file with acorn and walk the AST to reliably extract import
+    // and require-based destructuring patterns that reference @aivis/shared-types
+    let ast;
     const acornCjs = require(resolved);
     parse = acornCjs.parse ?? acornCjs;
   } catch (e2) {
@@ -66,14 +66,55 @@ function parseImportsFromFile(filePath) {
   try {
     ast = parse(txt, { ecmaVersion: "latest", sourceType: "module" });
   } catch (err) {
-    // If parsing fails (minified/bundled oddities), fallback to conservative string scan
+    // If parsing fails (minified/bundled oddities), attempt a lightweight
+    // regex fallback to extract obvious destructured identifiers. If that
+    // also fails, return a marker so the caller can report which files
+    // couldn't be parsed (but do not treat parse failures as missing
+    // runtime exports unless a missing symbol was detected).
     if (txt.includes("@aivis/shared-types")) {
-      // Best-effort: return a single raw token placeholder to let the caller
-      // decide; this avoids noisy multi-fragment regex matches.
-      imports.push({
-        specifier: "@aivis/shared-types",
-        raw: "<unparsed-file>",
-      });
+      // Regex patterns to match: import { A, B as C } from '@aivis/shared-types...'
+      const importRe =
+        /import\s*\{([^}]*)\}\s*from\s*['"](@aivis\/shared-types[^'"]*)['"]/g;
+      const requireRe =
+        /(?:const|let|var)\s*\{([^}]*)\}\s*=\s*require\(\s*['"](@aivis\/shared-types[^'"]*)['"]\s*\)/g;
+      const exportRe =
+        /export\s*\{([^}]*)\}\s*from\s*['"](@aivis\/shared-types[^'"]*)['"]/g;
+
+      let m;
+      let found = false;
+      const addIds = (idsStr, spec) => {
+        const ids = idsStr
+          .split(",")
+          .map((s) =>
+            s
+              .trim()
+              .split(/\s+as\s+/i)[0]
+              .replace(/type\s+/i, "")
+              .trim(),
+          )
+          .filter(Boolean);
+        if (ids.length) {
+          imports.push({ specifier: spec, raw: ids.join(", ") });
+          found = true;
+        }
+      };
+
+      while ((m = importRe.exec(txt))) {
+        addIds(m[1], m[2]);
+      }
+      while ((m = requireRe.exec(txt))) {
+        addIds(m[1], m[2]);
+      }
+      while ((m = exportRe.exec(txt))) {
+        addIds(m[1], m[2]);
+      }
+
+      if (!found) {
+        imports.push({
+          specifier: "@aivis/shared-types",
+          raw: "<unparsed-file>",
+        });
+      }
     }
     return imports;
   }
@@ -160,7 +201,15 @@ function parseImportsFromFile(filePath) {
       const arg0 = node.right.arguments && node.right.arguments[0];
       if (
         callee &&
-        callee.type === "Identifier" &&
+    return imports;
+    // If we couldn't parse (entry.raw === '<unparsed-file>'), ensure
+    // we still record the originating file path so diagnostics can show
+    // which files reference the package even when the AST parse failed.
+    if (entry.raw === '<unparsed-file>') {
+      const marker = '<unparsed-file:' + rel + '>';
+      if (!specMap.has(marker)) specMap.set(marker, new Set());
+      specMap.get(marker).add(rel);
+    }
         callee.name === "require" &&
         arg0 &&
         arg0.type === "Literal"

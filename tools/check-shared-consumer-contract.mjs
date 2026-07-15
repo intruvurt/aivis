@@ -30,7 +30,8 @@ function parseImportsFromFile(filePath) {
   const identifierRe = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 
   // Match ES module imports on a per-statement basis (single or multi-line)
-  const importStmtRe = /import\s+([\s\S]*?)\s+from\s+['"](@aivis\/shared-types(?:\/[^'"\\]+)?)['"];?/gm;
+  const importStmtRe =
+    /import\s+([\s\S]*?)\s+from\s+['"](@aivis\/shared-types(?:\/[^'"\\]+)?)['"];?/gm;
   let m;
   while ((m = importStmtRe.exec(txt))) {
     const rawNames = (m[1] || "").trim();
@@ -52,17 +53,21 @@ function parseImportsFromFile(filePath) {
   }
 
   // Match require destructuring: const { A, B } = require('@aivis/shared-types')
-  const requireDestructRe = /(?:const|let|var)\s+\{([^}]+)\}\s*=\s*require\(['"](@aivis\/shared-types(?:\/[^'"\\]+)?)['"]\)/gm;
+  const requireDestructRe =
+    /(?:const|let|var)\s+\{([^}]+)\}\s*=\s*require\(['"](@aivis\/shared-types(?:\/[^'"\\]+)?)['"]\)/gm;
   while ((m = requireDestructRe.exec(txt))) {
     const inner = (m[1] || "").trim();
     const spec = m[2];
-    const candidates = inner.split(",").map((s) => s.split(":")[0].split("as")[0].trim());
+    const candidates = inner
+      .split(",")
+      .map((s) => s.split(":")[0].split("as")[0].trim());
     const ids = candidates.filter((c) => identifierRe.test(c));
     if (ids.length) imports.push({ specifier: spec, raw: ids.join(", ") });
   }
 
   // Match export { A } from '@aivis/shared-types'
-  const exportRe = /export\s+\{([^}]+)\}\s+from\s+['"](@aivis\/shared-types(?:\/[^'"\\]+)?)['"]/gm;
+  const exportRe =
+    /export\s+\{([^}]+)\}\s+from\s+['"](@aivis\/shared-types(?:\/[^'"\\]+)?)['"]/gm;
   while ((m = exportRe.exec(txt))) {
     const inner = (m[1] || "").trim();
     const spec = m[2];

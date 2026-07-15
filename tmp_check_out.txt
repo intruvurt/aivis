@@ -1,0 +1,88 @@
+[check-shared-declaration-vs-runtime] MISSING runtime exports (declared in types/index.ts but absent at runtime):
+  ΓÇó 'Action layer: generate fix actions linked to ledger evidence'
+  ΓÇó 'Always-on score repair (Scorefix)
+  ΓÇó 'Competitive displacement watch
+  ΓÇó 'Decision layer: derive registry
+  ΓÇó 'Derived registry only: no fabricated scores
+  ΓÇó 'Evidence scan: run canonical pipeline
+  ΓÇó 'Evidence-tied remediation: every fix action is traceable to a specific ledger gap.'
+  ΓÇó 'Immutable citation ledger: every claim is audit-traceable after the fact.'
+  ΓÇó 'Post-publish citation verification
+  ΓÇó 'Truth record: commit scan_id + citation ledger rows'
+  ΓÇó // legacy aliases
+    free: 'observer'
+  ΓÇó AI crawler detection
+  ΓÇó AIVIS_POSITIONING
+  ΓÇó CANONICAL_DIMENSION_META } from './scoring.js';
+
+// Telemetry types
+export * from '../telemetry/types.js';
+
+export const AIVIS_POSITIONING = {
+    core_statement: 'AIVIS Cite Ledger is the system of record for whether AI models can cite you
+  ΓÇó CLIENT_TIER_LIMITS
+  ΓÇó Lighthouse
+  ΓÇó SERP presence and Knowledge Graph entity confirmation.'
+  ΓÇó TLS
+  ΓÇó UiTier>> = {
+    // canonical pass-through
+    observer: 'observer'
+  ΓÇó ]
+  ΓÇó agency: 'agency'
+  ΓÇó alignment: 'alignment'
+  ΓÇó all metrics computed from committed ledger rows.'
+  ΓÇó annualMonthlyPrice
+  ΓÇó broken links
+  ΓÇó cache hit/latency reliability
+  ΓÇó canonicalTierFromUi
+  ΓÇó confirm whether models actually cite you after launch'
+  ΓÇó core: 'alignment'
+  ΓÇó demand-to-ledger gap mapping.'
+  ΓÇó every time.'
+  ΓÇó evidence_layers: {
+        cloudflare: 'Behavior + traffic physics layer
+  ΓÇó formatTierLimit
+  ΓÇó geekflare: 'Technical citability layer
+  ΓÇó getClientTierLimits
+  ΓÇó getTierAudience
+  ΓÇó getTierLabel
+  ΓÇó getTierPositioning
+  ΓÇó gsc: 'Demand + intent drift layer
+  ΓÇó gtm_use_cases: [
+        'Pre-launch AI readiness audit
+  ΓÇó identify exact missing presence'
+  ΓÇó load time
+  ΓÇó moat: [
+        'Deterministic execution: same pipeline
+  ΓÇó not vanity analytics.'
+  ΓÇó operating_model: [
+        'Input: URL + optional brand seed'
+  ΓÇó premium: 'signal'
+  ΓÇó product_class: 'AI Citation Truth Engine'
+  ΓÇó query decline
+  ΓÇó recurring retention loop tied to citation decay'
+  ΓÇó resolve cited vs uncited'
+  ΓÇó same stage order
+  ΓÇó scorefix: 'scorefix'
+  ΓÇó serp_kg: 'Authority + entity validation layer
+  ΓÇó signal: 'signal'
+  ΓÇó starter: 'starter'
+  ΓÇó surface where competitors are cited and you are not'
+  ΓÇó tagline: 'Not where you rank. Whether AI will quote you at all.'
+  ΓÇó technical + entity + citation baseline before publish'
+  ΓÇó topic shift
+  ΓÇó trust gate scoring.'
+  ΓÇó update the
+ * LEGACY_TO_UI_TIER map and canonicalTierFromUi() accordingly.
+ */
+export type UiTier = 'observer' | 'starter' | 'alignment' | 'signal' | 'agency' | 'scorefix';
+
+/** Convenience re-aliases for external consumers */
+export type Tier = CanonicalTier;
+export type { User } from './user.js';
+
+/* ========================= Tier lookup maps ========================= */
+
+const LEGACY_TO_UI_TIER: Readonly<Record<CanonicalTier | LegacyTier
+  ΓÇó with immutable ledger evidence
+  ΓÇó }

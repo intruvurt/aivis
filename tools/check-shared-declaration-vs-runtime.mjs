@@ -1,19 +1,36 @@
 #!/usr/bin/env node
-import fs from 'fs';
-import path from 'path';
-import { pathToFileURL, fileURLToPath } from 'url';
+import fs from "fs";
+import path from "path";
+import { pathToFileURL, fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const root = path.resolve(__dirname, '..');
+const root = path.resolve(__dirname, "..");
+
+function collectFiles(dir, exts = ['.ts']) {
+  const out = [];
+  if (!fs.existsSync(dir)) return out;
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  for (const e of entries) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...collectFiles(p, exts));
+    else if (exts.includes(path.extname(e.name))) out.push(p);
+  }
+  return out;
+}
 
 function readDeclTypes() {
-  const p = path.join(root, 'shared', 'dist', 'types', 'index.ts');
-  if (!fs.existsSync(p)) {
-    console.error('[check-shared-declaration-vs-runtime] missing', p);
+  const typesDir = path.join(root, 'shared', 'dist', 'types');
+  if (!fs.existsSync(typesDir)) {
+    console.error('[check-shared-declaration-vs-runtime] missing types dir', typesDir);
     process.exit(2);
   }
-  return fs.readFileSync(p, 'utf8');
+  const files = collectFiles(typesDir, ['.ts']);
+  let out = '';
+  for (const f of files) {
+    out += '\n' + fs.readFileSync(f, 'utf8');
+  }
+  return out;
 }
 
 function parseDeclaredNames(txt) {
@@ -36,7 +53,10 @@ function parseDeclaredNames(txt) {
   while ((m = enumRe.exec(txt))) names.add(m[1]);
   // named exports like: export { A, B } from './foo'
   while ((m = exportRe.exec(txt))) {
-    const parts = m[1].split(',').map((s) => s.split(' as ')[0].trim()).filter(Boolean);
+    const parts = m[1]
+      .split(",")
+      .map((s) => s.split(" as ")[0].trim())
+      .filter(Boolean);
     for (const p of parts) names.add(p);
   }
   return names;
@@ -47,12 +67,15 @@ async function main() {
   const declNames = parseDeclaredNames(txt);
 
   // load runtime root
-  const idx = path.join(root, 'shared', 'dist', 'index.js');
+  const idx = path.join(root, "shared", "dist", "index.js");
   let runtime;
   try {
     runtime = await import(pathToFileURL(idx).href);
   } catch (err) {
-    console.error('[check-shared-declaration-vs-runtime] could not import runtime index.js', err.message);
+    console.error(
+      "[check-shared-declaration-vs-runtime] could not import runtime index.js",
+      err.message,
+    );
     process.exit(2);
   }
   const rtKeys = new Set(Object.keys(runtime));
@@ -63,12 +86,16 @@ async function main() {
   }
 
   if (missing.length) {
-    console.error('[check-shared-declaration-vs-runtime] MISSING runtime exports (declared in types/index.ts but absent at runtime):');
-    missing.forEach((m) => console.error('  •', m));
+    console.error(
+      "[check-shared-declaration-vs-runtime] MISSING runtime exports (declared in types/index.ts but absent at runtime):",
+    );
+    missing.forEach((m) => console.error("  •", m));
     process.exit(1);
   }
 
-  console.log('[check-shared-declaration-vs-runtime] OK — all declared names present at runtime');
+  console.log(
+    "[check-shared-declaration-vs-runtime] OK — all declared names present at runtime",
+  );
 }
 
 main();

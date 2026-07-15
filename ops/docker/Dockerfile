@@ -30,7 +30,9 @@ RUN set -eux; \
 	fi; \
 	# Ensure TypeScript is available for emitting declaration files during build
 	npm install --no-save typescript@^5.9.3; \
-	npm run build; \
+		npm run build; \
+		# Remove devDependencies from shared so we can copy only production deps to runtime
+		cd /app/shared && npm prune --production || true; \
 	echo "=== Installing Server Dependencies ==="; \
 	cd /app/server && \
 	if [ -f package-lock.json ]; then \
@@ -143,6 +145,9 @@ COPY --from=builder /app/shared/package.json /app/server/node_modules/@aivis/sha
 # executed from /app/tools (outside /app/server) can resolve the package.
 COPY --from=builder /app/shared/dist /app/node_modules/@aivis/shared-types/dist
 COPY --from=builder /app/shared/package.json /app/node_modules/@aivis/shared-types/package.json
+# Copy shared production dependencies (pruned in builder) so runtime imports
+# of those packages (e.g. `zod`) succeed when tools run during image build.
+COPY --from=builder /app/shared/node_modules /app/server/node_modules/@aivis/shared-types/node_modules
 
 # Copy runtime tools from builder and run an image-level contract check to ensure
 # the final image contains the expected `@aivis/shared-types` artifact and that

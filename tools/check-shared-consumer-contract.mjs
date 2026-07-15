@@ -23,39 +23,64 @@ function collectFiles(dir, exts = [".js", ".ts"]) {
 
 function parseImportsFromFile(filePath) {
   const txt = fs.readFileSync(filePath, "utf8");
-  const lines = txt.split(/\r?\n/);
   const imports = [];
+  // Match import { A, B as C } from '@aivis/shared-types' (multi-line aware)
   const importRe =
-    /import\s+([\s\S]+?)\s+from\s+['\"](@aivis\/shared-types(?:\/[^'"\\]+)?)['\"]/;
-  for (const line of lines) {
-    const m = line.match(importRe);
-    if (m) {
-      const spec = m[2];
-      const names = m[1].trim();
-      imports.push({ specifier: spec, raw: names });
-    }
+    /import\s+([\s\S]+?)\s+from\s+['"](@aivis\/shared-types(?:\/[^'"\\]+)?)['"]/gm;
+  let m;
+  while ((m = importRe.exec(txt))) {
+    const names = m[1].trim();
+    const spec = m[2];
+    imports.push({ specifier: spec, raw: names });
+  }
+  // Match re-exports: export { X } from '@aivis/shared-types'
+  const reExportRe =
+    /export\s+\{([\s\S]+?)\}\s+from\s+['"](@aivis\/shared-types(?:\/[^'"\\]+)?)['"]/gm;
+  while ((m = reExportRe.exec(txt))) {
+    const names = m[1].trim();
+    const spec = m[2];
+    imports.push({ specifier: spec, raw: `{ ${names} }` });
   }
   return imports;
 }
 
 function extractIdentifiers(raw) {
-  // handle: { A, B as C } or A or * as ns
-  raw = raw.replace(/\s+/g, " ");
+  // normalize whitespace
+  raw = raw.replace(/\s+/g, " ").trim();
+  // skip type-only imports
+  if (/^type\b/.test(raw)) return [];
+  // handle: { A, B as C }
   if (raw.startsWith("{")) {
     return raw
       .replace(/^{|}$/g, "")
       .split(",")
-      .map((s) => s.split(" as ")[0].trim())
+      .map((s) =>
+        s
+          .split(" as ")[0]
+          .replace(/type\s+/g, "")
+          .trim(),
+      )
       .filter(Boolean);
   }
+  // handle namespace import: * as ns
   if (raw.startsWith("*")) return [];
-  return [raw.split(" as ")[0].trim()];
+  // single default or named
+  return [
+    raw
+      .replace(/type\s+/g, "")
+      .split(" as ")[0]
+      .trim(),
+  ];
 }
 
 function collectServerImports() {
   const dirs = [
     path.join(root, "server", "src"),
+    path.join(root, "server", "dist"),
     path.join(root, "server", "tools"),
+    path.join(root, "client", "src"),
+    path.join(root, "client", "dist"),
+    path.join(root, "tools"),
   ];
   const imports = new Map();
   for (const dir of dirs) {

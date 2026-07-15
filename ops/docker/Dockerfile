@@ -148,6 +148,9 @@ COPY --from=builder /app/shared/package.json /app/node_modules/@aivis/shared-typ
 # Copy shared production dependencies (pruned in builder) so runtime imports
 # of those packages (e.g. `zod`) succeed when tools run during image build.
 COPY --from=builder /app/shared/node_modules /app/server/node_modules/@aivis/shared-types/node_modules
+# Also copy shared production deps to the package path Node resolves when the
+# package is imported from /app/node_modules so runtime checks can find them.
+COPY --from=builder /app/shared/node_modules /app/node_modules/@aivis/shared-types/node_modules
 
 # Copy runtime tools from builder and run an image-level contract check to ensure
 # the final image contains the expected `@aivis/shared-types` artifact and that

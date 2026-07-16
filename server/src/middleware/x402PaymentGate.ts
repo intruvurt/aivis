@@ -9,6 +9,7 @@
 
 import { Request, Response, NextFunction } from "express";
 import httpFetch from "../lib/httpClient.js";
+import { X402_NETWORK, AIVIS_WALLET } from "../mcp/paymentConfig.js";
 
 export interface X402PaymentConfig {
   enabled: boolean;
@@ -18,11 +19,11 @@ export interface X402PaymentConfig {
   costPerRequest?: number; // microCredits
 }
 
-// Configuration from environment
+// Configuration from environment / canonical payment config
 const x402Config: X402PaymentConfig = {
   enabled: process.env.X402_ENABLED === "true",
   facilitatorUrl: process.env.X402_FACILITATOR_URL || "https://x402.io/facilitator",
-  walletAddress: process.env.X402_WALLET_ADDRESS || process.env.PAYMENT_WALLET_ADDRESS,
+  walletAddress: process.env.X402_WALLET_ADDRESS || process.env.PAYMENT_WALLET_ADDRESS || AIVIS_WALLET,
   supportedChains: (process.env.X402_SUPPORTED_CHAINS || "evm,svm").split(",") as ("evm" | "svm")[],
   costPerRequest: parseInt(process.env.X402_COST_PER_REQUEST || "100", 10),
 };
@@ -46,8 +47,11 @@ function hasValidPayment(req: Request): boolean {
  */
 function buildPaymentRequirement(req: Request, config: X402PaymentConfig) {
   const facilitator = config.facilitatorUrl || "https://x402.io/facilitator";
-  const wallet = config.walletAddress || "unknown";
+  const wallet = config.walletAddress || AIVIS_WALLET || "unknown";
   const chains = config.supportedChains.join(",");
+
+  // Include the canonical network in the response body when useful for discovery
+  const canonicalNetwork = X402_NETWORK;
 
   return {
     status: 402,
@@ -62,6 +66,7 @@ function buildPaymentRequirement(req: Request, config: X402PaymentConfig) {
       x402: {
         facilitator,
         wallet,
+        network: canonicalNetwork,
         supported_chains: config.supportedChains,
         cost: {
           amount: config.costPerRequest || 100,

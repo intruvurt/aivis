@@ -5,7 +5,14 @@
 import { paymentMiddleware, x402ResourceServer } from '@x402/express';
 import { ExactEvmScheme } from '@x402/evm/exact/server';
 import { HTTPFacilitatorClient } from '@x402/core/server';
-import { X402_NETWORK, AIVIS_WALLET, TOOL_PRICES } from '../mcp/paymentConfig.js';
+import {
+    X402_NETWORK,
+    AIVIS_WALLET,
+    TOOL_PRICES,
+    X402_FACILITATOR_URL,
+    X402_SCHEME,
+    validateX402ConfigOrThrow,
+} from '../mcp/paymentConfig.js';
 import type { Router } from 'express';
 
 // Testnet facilitator — swap to CDP URL for mainnet:
@@ -14,7 +21,9 @@ const FACILITATOR_URL =
     process.env.X402_FACILITATOR_URL || 'https://x402.org/facilitator';
 
 function buildResourceServer() {
-    const facilitatorClient = new HTTPFacilitatorClient({ url: FACILITATOR_URL });
+    // Validate config early to avoid registering a scheme against an incompatible network.
+    validateX402ConfigOrThrow();
+    const facilitatorClient = new HTTPFacilitatorClient({ url: X402_FACILITATOR_URL });
     // Register may throw if the remote facilitator does not advertise support
     // for the requested scheme/network combination. Wrap in try/catch so a
     // misconfiguration does not crash the whole process — instead we surface
@@ -39,7 +48,7 @@ function buildResourceServer() {
         return registration;
     } catch (err: any) {
         console.error('[x402] Resource server registration failed:', err?.message || err);
-        console.error('[x402] Facilitator URL:', FACILITATOR_URL, 'Requested network:', X402_NETWORK, 'Scheme: exact');
+        console.error('[x402] Facilitator URL:', X402_FACILITATOR_URL, 'Requested network:', X402_NETWORK, 'Scheme:', X402_SCHEME);
         // Re-throw to allow callers to decide how to handle, but keep the
         // error trace informative.
         throw err;

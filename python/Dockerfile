@@ -36,7 +36,7 @@ USER aivis
 #   api mode   → HTTP probe against /health
 #   worker mode → verify Python + Redis import
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
-  CMD sh -c 'if [ "$WORKER" = "api" ]; then python -c "import urllib.request; urllib.request.urlopen(\"http://localhost:${PORT:-3002}/health\")"; else python -c "import redis, httpx; print(ok)"; fi'
+  CMD sh -c 'if [ "$WORKER" = "api" ]; then python -c "import urllib.request; urllib.request.urlopen(\"http://localhost:${PORT:-3002}/health\")"; else python -c "import redis, httpx; print(\'ok\')"; fi'
 
 # Default: FastAPI API service (Railway sets PORT automatically)
 ENV WORKER=api

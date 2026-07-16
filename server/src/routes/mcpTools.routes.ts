@@ -20,6 +20,7 @@
 
 import express from 'express';
 import { buildX402Middleware } from '../middleware/x402Middleware.js';
+import { X402_NETWORK, AIVIS_WALLET } from '../mcp/paymentConfig.js';
 import {
     recordPayment,
     createPaidJob,
@@ -72,11 +73,11 @@ function extractX402Context(req: express.Request): {
     const rawHeader = (req.headers['x-payment'] as string | undefined) || '';
 
     return {
-        network: payment.network || process.env.X402_NETWORK || 'eip155:84532',
+        network: payment.network || X402_NETWORK,
         asset: payment.asset || 'USDC',
         amount: typeof payment.amount === 'number' ? payment.amount : 0.08,
         payerWallet: payment.from || payment.payer || 'unknown',
-        payeeWallet: payment.to || payment.payee || process.env.AIVIS_WALLET || 'unknown',
+        payeeWallet: payment.to || payment.payee || AIVIS_WALLET || 'unknown',
         transactionHash: payment.transactionHash || payment.txHash || `pending:${Date.now()}`,
         rawHeader: rawHeader.slice(0, 4096),
     };

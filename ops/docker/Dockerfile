@@ -108,6 +108,8 @@ RUN set -eux; \
 	else \
 		echo "Skipping Playwright install in builder (INSTALL_PLAYWRIGHT=${INSTALL_PLAYWRIGHT})"; \
 	fi
+    # Ensure the Playwright browser path exists even when installers are skipped
+    && mkdir -p /ms-playwright
 
 # ====================== Runtime ======================
 FROM node:22-bookworm-slim AS runtime

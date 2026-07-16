@@ -20,10 +20,23 @@ function buildResourceServer() {
     // misconfiguration does not crash the whole process — instead we surface
     // a clear error and let routes degrade gracefully.
     try {
-        return new x402ResourceServer(facilitatorClient).register(
+        const registration = new x402ResourceServer(facilitatorClient).register(
             X402_NETWORK,
             new ExactEvmScheme(),
         );
+
+        // Some SDK implementations return a Promise from `register()` and may
+        // emit asynchronous rejections later. Attach a catch handler so those
+        // rejections do not become unhandled and crash the process. We still
+        // surface the error synchronously when possible; this handler is a
+        // safety net for async failures.
+        if (registration && typeof (registration as any).then === 'function') {
+            (registration as any).catch((err: any) => {
+                console.error('[x402] Resource server registration failed (async):', err?.message || err);
+            });
+        }
+
+        return registration;
     } catch (err: any) {
         console.error('[x402] Resource server registration failed:', err?.message || err);
         // Re-throw to allow callers to decide how to handle, but keep the

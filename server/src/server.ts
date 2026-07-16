@@ -24019,6 +24019,17 @@ process.on("unhandledRejection", (reason) => {
   // isolated to the scraper subsystem. Let the per-request catch handle them;
   // shutting down the server would drop all live SSE streams.
   const reasonMsg = reason instanceof Error ? reason.message : String(reason || "");
+  // Treat x402 facilitator route configuration failures as non-fatal: these
+  // indicate the remote facilitator does not support a requested scheme/network
+  // for specific routes. We prefer to degrade paid/MCP routes rather than
+  // crash the entire server when a facilitator capability mismatch occurs.
+  if (
+    reason instanceof Error &&
+    (reason.name === 'RouteConfigurationError' || /facilitator does not support scheme|route configuration errors/i.test(reasonMsg))
+  ) {
+    console.warn('[unhandledRejection] x402 facilitator route configuration error (non-fatal):', reasonMsg.slice(0, 400));
+    return;
+  }
   const isBrowserError =
     /puppeteer|playwright|chromium|chrome|browser disconnected|target closed|page crashed|protocol error|session closed/i.test(
       reasonMsg,

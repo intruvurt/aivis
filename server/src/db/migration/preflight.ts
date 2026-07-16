@@ -69,6 +69,23 @@ async function main() {
         console.warn('Could not inspect backups directory:', e.message || e)
     }
 
+    // As an alternative to local filesystem, check backup_audit_log table if present
+    try {
+        const t = await client.query(`SELECT to_regclass('public.backup_audit_log') as tbl`)
+        if (t.rows && t.rows[0] && t.rows[0].tbl) {
+            const res2 = await client.query(`SELECT storage_location, checksum, created_at FROM backup_audit_log WHERE status='verified' ORDER BY created_at DESC LIMIT 1`)
+            if (res2.rows.length > 0) {
+                const latest = res2.rows[0]
+                const created = new Date(latest.created_at).getTime()
+                const ageHours = (Date.now() - created) / (1000 * 60 * 60)
+                console.log(`Latest verified backup (ledger): ${latest.storage_location} — ${ageHours.toFixed(1)} hours old`)
+                if (ageHours <= 24) hasRecentBackup = true
+            }
+        }
+    } catch (e) {
+        // non-fatal
+    }
+
     if (!hasRecentBackup) {
         console.error('\nBLOCKED\n')
         console.error('Database migration requires backup.')

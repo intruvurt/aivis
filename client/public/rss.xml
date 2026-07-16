@@ -5,7 +5,7 @@
     <link>https://aivis.biz/blog</link>
     <description>AI citation readiness, answer engine optimization, and evidence-backed visibility audits.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 16 Jul 2026 00:13:44 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 16 Jul 2026 03:03:06 GMT</lastBuildDate>
     <atom:link href="https://aivis.biz/rss.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>RAG Internals: How LLMs Retrieve and Cite Web Pages (2026)</title>
@@ -20,7 +20,7 @@
       <link>https://aivis.biz/blog/aeo/how-to-optimize-ai-citations</link>
       <guid isPermaLink="true">https://aivis.biz/blog/aeo/how-to-optimize-ai-citations</guid>
       <pubDate>Thu, 25 Jun 2026 00:00:00 GMT</pubDate>
-      <description>AI citation optimization requires different signals than SEO. This guide covers the ten structural layers AI models use to decide whether to cite a source.</description>
+      <description>AI citation optimization requires different signals than SEO. This guide covers the 8 structural layers AI models use to decide whether to cite a source.</description>
       <category>aeo</category>
     </item>
     <item>
@@ -68,7 +68,7 @@
       <link>https://aivis.biz/blog/methodology/what-is-ai-search-visibility-audit</link>
       <guid isPermaLink="true">https://aivis.biz/blog/methodology/what-is-ai-search-visibility-audit</guid>
       <pubDate>Thu, 25 Jun 2026 00:00:00 GMT</pubDate>
-      <description>An AI search visibility audit measures how AI models read, verify, and cite your website — across ten signal families distinct from traditional SEO audits. Here is what one covers.</description>
+      <description>An AI search visibility audit measures how AI models read, verify, and cite your website — across 8 signal families distinct from traditional SEO audits. Here is what one covers.</description>
       <category>methodology</category>
     </item>
     <item>

@@ -60,3 +60,10 @@ export default {
     TOTAL_WEIGHT_SUM,
     CANONICAL_DIMENSION_META,
 };
+
+// Sanity guard: ensure AVS-v3 contract remains exactly 10 canonical dimensions.
+if (CANONICAL_DIMENSIONS.length !== 10) {
+    throw new Error(
+        `AVS-v3 contract violation: expected 10 CANONICAL_DIMENSIONS, got ${CANONICAL_DIMENSIONS.length}`,
+    );
+}

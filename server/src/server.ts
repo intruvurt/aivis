@@ -717,6 +717,21 @@ Sitemap: https://aivis.biz/sitemap-core.xml
 Sitemap: https://aivis.biz/sitemap-blogs.xml
 Sitemap: https://aivis.biz/sitemap-keywords.xml
 `);
+  
+  // Public app metadata for OAuth / crawler verification.
+  // This endpoint is intentionally unauthenticated and minimal to make it
+  // easy for verification systems (Google) and crawlers to validate app details.
+  app.get('/.well-known/app-info', (_req, res) => {
+    const siteUrl = String(process.env.FRONTEND_URL || 'https://aivis.biz').replace(/\/+$/, '');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    return res.json({
+      name: 'AiVIS Cite Ledger',
+      homepage: siteUrl + '/',
+      privacy: siteUrl + '/privacy',
+      terms: siteUrl + '/terms',
+      description: 'AiVIS Cite Ledger — evidence-backed AI visibility and citation analysis platform',
+    });
+  });
 });
 
 // Detailed API health endpoints (legacy + new specialized checks)

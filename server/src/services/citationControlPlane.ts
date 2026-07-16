@@ -553,7 +553,7 @@ async function ensureConsumerGroup(): Promise<void> {
   const redis = getRedis();
   if (!redis) return;
   try {
-    await redis.xgroup('CREATE', GLOBAL_STREAM_KEY, CONSUMER_GROUP, '$', 'MKSTREAM');
+    await redis.xgroup('CREATE', STREAM_KEY, CONSUMER_GROUP, '$', 'MKSTREAM');
   } catch (err: unknown) {
     const msg = String((err as Error).message ?? '');
     // BUSYGROUP = group already exists; that's fine
@@ -571,7 +571,7 @@ async function drainRedisMessages(): Promise<void> {
     'GROUP', CONSUMER_GROUP, CONSUMER_NAME,
     'COUNT', '50',
     'BLOCK', BLOCK_MS,
-    'STREAMS', GLOBAL_STREAM_KEY,
+    'STREAMS', STREAM_KEY,
     '>',
   ) as Array<[string, Array<[string, string[]]>]> | null;
 
@@ -584,7 +584,7 @@ async function drainRedisMessages(): Promise<void> {
         if (idx === -1 || idx + 1 >= fields.length) continue;
         const event: CCPREvent = JSON.parse(fields[idx + 1]);
         await handleEvent(event);
-        await redis.xack(GLOBAL_STREAM_KEY, CONSUMER_GROUP, msgId);
+        await redis.xack(STREAM_KEY, CONSUMER_GROUP, msgId);
       } catch (err: unknown) {
         console.warn('[CCPR] Failed to process stream message:', (err as Error).message);
       }

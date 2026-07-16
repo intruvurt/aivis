@@ -18,7 +18,7 @@
  */
 
 import type { CanonicalTier, IntelligenceAnalysisResponse } from '@aivis/shared-types';
-import { meetsMinimumTier } from '@aivis/shared-types';
+import { meetsMinimumTier } from '@aivis/shared-types/server';
 
 // ── Request / Response types ──────────────────────────────────────────────────
 

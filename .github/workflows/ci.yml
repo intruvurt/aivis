@@ -216,6 +216,7 @@ jobs:
   typecheck:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    needs: [dependency-integrity, scoring-authority]
     steps:
       - uses: actions/checkout@v4
 
@@ -236,6 +237,23 @@ jobs:
 
       - name: Type check
         run: npm run quality:typecheck
+
+  scoring-authority:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 22.22.3
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.3
+
+      - name: Install server dependencies
+        run: npm --prefix server ci --no-audit --fund false
+
+      - name: Verify scoring authority
+        run: npm --prefix server run check:scoring-authority
 
   test-client:
     runs-on: ubuntu-latest
@@ -486,7 +504,6 @@ jobs:
 
       - name: Build server
         run: npm --prefix server run build:server
-
 
   production-verification:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

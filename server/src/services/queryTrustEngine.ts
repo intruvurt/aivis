@@ -19,7 +19,7 @@ import type {
   QueryQualityScore,
   SignalClassification,
   SignalIntegrityScore,
-} from '../../../shared/queryTrustTypes.js';
+} from '@aivis/shared-types/queryTrustTypes';
 import type { QueryEvidence } from '@aivis/shared-types';
 import { wordOverlap } from '../utils/similarity.js';
 

@@ -6,7 +6,7 @@
 import { randomBytes, createHmac } from 'crypto';
 import { getPool } from './postgresql.js';
 import { logApiKeyEvent } from './securityAuditService.js';
-import { TIER_LIMITS, uiTierFromCanonical } from '@aivis/shared-types';
+import { TIER_LIMITS, uiTierFromCanonical } from '@aivis/shared-types/server';
 import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 import { IS_PRODUCTION } from '../config/runtime.js';
 import { assertFeature, getWorkspaceEntitlements } from './entitlements.js';

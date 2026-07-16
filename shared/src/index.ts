@@ -8,6 +8,8 @@ export * from './plans.js';
 export { default as scoring } from './scoring.js';
 export * from './scoring.js';
 export * from './billing.js';
+export * from './toolCredits.js';
+export * from './milestones.js';
 // Re-exports are explicit above.
 
 // Future shared modules (tiers, audit, plans) should be exported here.
@@ -22,4 +24,17 @@ export type {
     SSFREvidenceItem,
     SSFRFixpackAsset,
     DatasetVertical,
-} from '../types/index.js';
+} from '../types/index';
+
+// Re-export missing types that consumers import from the package root
+// so runtime consumers (and the contract checker) can resolve them.
+export type {
+    AuditProvenance,
+    ForensicComponent,
+    ForensicStatus,
+    CanonicalTier,
+    LegacyTier,
+    MilestoneKey,
+    MilestoneDefinition,
+    ToolAction,
+} from '../types/index';

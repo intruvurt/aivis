@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { meetsMinimumTier } from '@aivis/shared-types';
+import { meetsMinimumTier } from '@aivis/shared-types/server';
 import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 import { resolveEffectiveTier } from '../services/entitlementGuard.js';
 

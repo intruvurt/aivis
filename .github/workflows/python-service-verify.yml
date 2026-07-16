@@ -1,0 +1,62 @@
+name: Python Service Production Verify
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  python-healthcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Verify Python service boundaries
+        run: |
+          python scripts/check-python-service-boundaries.py
+
+      - name: Build Python image
+        run: |
+          docker build \
+            -t aivis-python-test \
+            -f python/Dockerfile .
+
+      - name: Validate healthcheck script (API mode)
+        run: |
+          docker run --rm \
+            -e WORKER=api \
+            -e PORT=3002 \
+            aivis-python-test \
+            python /app/python/ops/healthcheck.py
+
+      - name: Validate critical native imports
+        run: |
+          docker run --rm \
+            aivis-python-test \
+            python - <<'PY'
+import sys
+try:
+    import fitz
+    import spacy
+    import numpy
+    print('native imports OK')
+except Exception as e:
+    print('native imports FAIL:', e)
+    sys.exit(1)
+PY
+
+      - name: Run startup contract (staging smoke)
+        run: |
+          docker run --rm \
+            -e STARTUP_REQUIRED_ENVS=DATABASE_URL,REDIS_URL,INTERNAL_KEY \
+            aivis-python-test \
+            python /app/python/ops/startup-contract.py

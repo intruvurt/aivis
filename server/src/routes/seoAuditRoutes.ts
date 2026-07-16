@@ -11,7 +11,7 @@
 import { Router, type Request, type Response } from 'express';
 import * as cheerio from 'cheerio';
 import { authRequired } from '../middleware/authRequired.js';
-import { meetsMinimumTier } from '@aivis/shared-types';
+import { meetsMinimumTier } from '@aivis/shared-types/server';
 import type { CanonicalTier } from '@aivis/shared-types';
 import { sanitizeInput } from '../utils/sanitize.js';
 

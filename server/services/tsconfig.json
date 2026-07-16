@@ -9,7 +9,20 @@
     "strict": true,
     "skipLibCheck": true
   },
+
   "include": ["**/*.ts"],
-  "exclude": ["dist", "node_modules", "**/*.test.ts", "**/*.spec.ts", "migrations",
-    "seeds", "tests", "scripts", "types", ".local", ".env", ".env.*"]
+  "exclude": [
+    "dist",
+    "node_modules",
+    "**/*.test.ts",
+    "**/*.spec.ts",
+    "migrations",
+    "seeds",
+    "tests",
+    "scripts",
+    "types",
+    ".local",
+    ".env",
+    ".env.*"
+  ]
 }

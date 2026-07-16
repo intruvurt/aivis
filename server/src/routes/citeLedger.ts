@@ -5,7 +5,7 @@
 import { Router } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
 import { tieredRateLimit } from '../middleware/tieredRateLimiter.js';
-import { meetsMinimumTier } from '@aivis/shared-types';
+import { meetsMinimumTier } from '@aivis/shared-types/server';
 import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 import type { Request, Response, NextFunction } from 'express';
 import { getUserEntities, userOwnsEntity } from '../services/entityService.js';

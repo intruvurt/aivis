@@ -4,21 +4,107 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node ./scripts/build.cjs"
+    "build": "node ./scripts/build.cjs",
+    "clean": "node -e \"const fs=require('fs');const p='./dist';if(fs.existsSync(p))fs.rmSync(p,{recursive:true,force:true});console.log('[shared] dist cleaned');\""
   },
   "exports": {
     ".": {
+      "node": "./dist/index.js",
       "import": "./dist/index.js",
-      "types": "./dist/types/types/index.d.ts"
+      "types": "./dist/index.d.ts"
+    },
+    "./server": {
+      "node": "./dist/server-index.js",
+      "import": "./dist/server-index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./plans": {
+      "node": "./dist/plans.js",
+      "import": "./dist/plans.js",
+      "types": "./dist/plans.d.ts"
+    },
+    "./audit": {
+      "node": "./dist/audit.js",
+      "import": "./dist/audit.js",
+      "types": "./dist/audit.d.ts"
+    },
+    "./auditObservability": {
+      "node": "./dist/auditObservability.js",
+      "import": "./dist/auditObservability.js",
+      "types": "./dist/auditObservability.d.ts"
+    },
+    "./scoring": {
+      "node": "./dist/scoring.js",
+      "import": "./dist/scoring.js",
+      "types": "./dist/scoring.d.ts"
+    },
+    "./telemetry/types": {
+      "node": "./dist/telemetry.js",
+      "import": "./dist/telemetry.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./queryTrustTypes": {
+      "node": "./dist/queryTrustTypes.js",
+      "import": "./dist/queryTrustTypes.js",
+      "types": "./dist/queryTrustTypes.d.ts"
+    },
+    "./entityTemplates": {
+      "node": "./dist/entityTemplates.js",
+      "import": "./dist/entityTemplates.js",
+      "types": "./dist/entityTemplates.d.ts"
+    },
+    "./evidence": {
+      "node": "./dist/evidence.js",
+      "import": "./dist/evidence.js",
+      "types": "./dist/evidence.d.ts"
+    },
+    "./bragContract": {
+      "node": "./dist/bragContract.js",
+      "import": "./dist/bragContract.js",
+      "types": "./dist/bragContract.d.ts"
+    },
+    "./tiers": {
+      "node": "./dist/tiers.js",
+      "import": "./dist/tiers.js",
+      "types": "./dist/tiers.d.ts"
+    },
+    "./analytics": {
+      "node": "./dist/analytics.js",
+      "import": "./dist/analytics.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./billing": {
+      "node": "./dist/billing.js",
+      "import": "./dist/billing.js",
+      "types": "./dist/billing.d.ts"
+    },
+    "./entitlements": {
+      "node": "./dist/entitlements.js",
+      "import": "./dist/entitlements.js",
+      "types": "./dist/entitlements.d.ts"
     },
     "./*": {
+      "node": "./dist/*.js",
       "import": "./dist/*.js",
-      "types": "./dist/types/types/*.d.ts"
+      "require": "./dist/*.js",
+      "types": "./dist/index.d.ts"
     }
   },
   "main": "./dist/index.js",
-  "types": "./dist/types/types/index.d.ts",
+  "types": "./dist/index.d.ts",
   "dependencies": {
     "zod": "^4.4.3"
+  },
+  "typesVersions": {
+    "*": {
+      "*": [
+        "dist/types/*",
+        "dist/*.d.ts"
+      ]
+    }
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "@types/node": "^25.3.0"
   }
 }

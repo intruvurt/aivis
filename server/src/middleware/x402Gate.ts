@@ -23,10 +23,7 @@
 
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import { AGENT_ACTION_PRICING } from "./agentMeteringGate.js";
-
-const DEFAULT_WALLET = "4XygsJdgpKRqvAuyyyXczDQRDxuSeumns7RA3Ak1RZpf";
-// CAIP-2 Solana mainnet genesis reference + mainnet USDC mint.
-const DEFAULT_NETWORK = "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp";
+import { X402_NETWORK, AIVIS_WALLET, X402_SCHEME, validateX402ConfigOrThrow } from "../mcp/paymentConfig.js";
 const DEFAULT_USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const USDC_DECIMALS = 6;
 
@@ -35,12 +32,21 @@ function isTruthy(v: unknown): boolean {
 }
 
 function x402Config() {
+  // Perform validation on the canonical config to catch obvious misconfiguration.
+  try {
+    validateX402ConfigOrThrow();
+  } catch (e: any) {
+    // Do not crash the process here; surface an explicit warning so operators
+    // can fix env vars before enabling x402 routes.
+    console.error('[x402] configuration validation failed:', e?.message || e);
+  }
+
   return {
     enabled: isTruthy(process.env.X402_ENABLED),
-    wallet: String(process.env.X402_WALLET_ADDRESS || DEFAULT_WALLET).trim(),
-    network: String(process.env.X402_NETWORK || DEFAULT_NETWORK).trim(),
+    wallet: String(process.env.X402_WALLET_ADDRESS || AIVIS_WALLET).trim(),
+    network: String(process.env.X402_NETWORK || X402_NETWORK).trim(),
     asset: String(process.env.X402_ASSET || DEFAULT_USDC_MINT).trim(),
-    scheme: String(process.env.X402_SCHEME || "exact").trim(),
+    scheme: String(process.env.X402_SCHEME || X402_SCHEME || "exact").trim(),
     facilitatorUrl: String(process.env.X402_FACILITATOR_URL || "").trim(),
   };
 }

@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import { getPool } from './postgresql.js';
+import { getPool, executeTransaction } from './postgresql.js';
 import { enqueueAuditJob } from '../infra/queues/auditQueue.js';
 import { appendCreditLedgerEvent } from './creditLedger.js';
 
@@ -82,59 +82,59 @@ export interface TamNicheCategory {
 
 export const TAM_NICHE_CATEGORIES: TamNicheCategory[] = [
   // SaaS & Technology
-  { id: 'saas-b2b',       label: 'SaaS / B2B Software',        group: 'Tech',      keywords: ['SaaS', 'B2B software', 'startup', 'product-led', 'churn', 'MRR', 'ARR'] },
-  { id: 'dev-tools',      label: 'Dev Tools & APIs',            group: 'Tech',      keywords: ['developer tool', 'API', 'SDK', 'open source', 'CLI', 'library'] },
-  { id: 'ai-ml',          label: 'AI & Machine Learning',       group: 'Tech',      keywords: ['LLM', 'AI tool', 'generative AI', 'machine learning', 'ChatGPT', 'Claude', 'Gemini', 'Perplexity'] },
-  { id: 'cybersecurity',  label: 'Cybersecurity',               group: 'Tech',      keywords: ['infosec', 'security', 'breach', 'pentesting', 'vulnerability', 'SIEM', 'SOC'] },
-  { id: 'cloud-infra',    label: 'Cloud Infrastructure',        group: 'Tech',      keywords: ['AWS', 'cloud', 'DevOps', 'Kubernetes', 'serverless', 'Docker', 'IaC'] },
-  { id: 'nocode',         label: 'No-Code / Low-Code',          group: 'Tech',      keywords: ['no-code', 'Webflow', 'Bubble', 'automation', 'Zapier', 'Make'] },
-  { id: 'martech',        label: 'Marketing Technology',        group: 'Tech',      keywords: ['marketing automation', 'CRM', 'email platform', 'HubSpot', 'Salesforce', 'attribution'] },
+  { id: 'saas-b2b', label: 'SaaS / B2B Software', group: 'Tech', keywords: ['SaaS', 'B2B software', 'startup', 'product-led', 'churn', 'MRR', 'ARR'] },
+  { id: 'dev-tools', label: 'Dev Tools & APIs', group: 'Tech', keywords: ['developer tool', 'API', 'SDK', 'open source', 'CLI', 'library'] },
+  { id: 'ai-ml', label: 'AI & Machine Learning', group: 'Tech', keywords: ['LLM', 'AI tool', 'generative AI', 'machine learning', 'ChatGPT', 'Claude', 'Gemini', 'Perplexity'] },
+  { id: 'cybersecurity', label: 'Cybersecurity', group: 'Tech', keywords: ['infosec', 'security', 'breach', 'pentesting', 'vulnerability', 'SIEM', 'SOC'] },
+  { id: 'cloud-infra', label: 'Cloud Infrastructure', group: 'Tech', keywords: ['AWS', 'cloud', 'DevOps', 'Kubernetes', 'serverless', 'Docker', 'IaC'] },
+  { id: 'nocode', label: 'No-Code / Low-Code', group: 'Tech', keywords: ['no-code', 'Webflow', 'Bubble', 'automation', 'Zapier', 'Make'] },
+  { id: 'martech', label: 'Marketing Technology', group: 'Tech', keywords: ['marketing automation', 'CRM', 'email platform', 'HubSpot', 'Salesforce', 'attribution'] },
 
   // E-commerce & Retail
-  { id: 'ecommerce-dtc',  label: 'E-commerce & DTC',            group: 'Commerce',  keywords: ['Shopify', 'DTC', 'dropshipping', 'ecommerce', 'AOV', 'LTV', 'conversion rate'] },
-  { id: 'fashion',        label: 'Fashion & Apparel',           group: 'Commerce',  keywords: ['clothing brand', 'streetwear', 'fashion startup', 'wholesale', 'SKU'] },
-  { id: 'beauty',         label: 'Beauty & Skincare',           group: 'Commerce',  keywords: ['skincare', 'cosmetics', 'beauty brand', 'formulation', 'INCI', 'clean beauty'] },
-  { id: 'supplements',    label: 'Supplements & Wellness',      group: 'Commerce',  keywords: ['supplement', 'nootropics', 'protein', 'wellness brand', 'FDA', 'third-party testing'] },
-  { id: 'pet',            label: 'Pet Products & Services',     group: 'Commerce',  keywords: ['pet care', 'dog food', 'pet subscription', 'veterinary', 'pet brand'] },
+  { id: 'ecommerce-dtc', label: 'E-commerce & DTC', group: 'Commerce', keywords: ['Shopify', 'DTC', 'dropshipping', 'ecommerce', 'AOV', 'LTV', 'conversion rate'] },
+  { id: 'fashion', label: 'Fashion & Apparel', group: 'Commerce', keywords: ['clothing brand', 'streetwear', 'fashion startup', 'wholesale', 'SKU'] },
+  { id: 'beauty', label: 'Beauty & Skincare', group: 'Commerce', keywords: ['skincare', 'cosmetics', 'beauty brand', 'formulation', 'INCI', 'clean beauty'] },
+  { id: 'supplements', label: 'Supplements & Wellness', group: 'Commerce', keywords: ['supplement', 'nootropics', 'protein', 'wellness brand', 'FDA', 'third-party testing'] },
+  { id: 'pet', label: 'Pet Products & Services', group: 'Commerce', keywords: ['pet care', 'dog food', 'pet subscription', 'veterinary', 'pet brand'] },
 
   // Services & Professional
-  { id: 'digital-agency', label: 'Digital Marketing Agencies',  group: 'Services',  keywords: ['marketing agency', 'SEO agency', 'paid ads', 'ROAS', 'client retention', 'white label'] },
-  { id: 'freelancing',    label: 'Freelancing & Consulting',    group: 'Services',  keywords: ['freelance', 'consulting', 'Upwork', 'Fiverr', 'contracts', 'retainer', 'rates'] },
-  { id: 'real-estate',    label: 'Real Estate',                 group: 'Services',  keywords: ['proptech', 'real estate agent', 'property management', 'REI', 'MLS', 'mortgage'] },
-  { id: 'recruiting',     label: 'Recruiting & HR Tech',        group: 'Services',  keywords: ['talent acquisition', 'ATS', 'HR software', 'hiring', 'onboarding', 'headhunting'] },
-  { id: 'legal',          label: 'Legal Services',              group: 'Services',  keywords: ['law firm', 'legal tech', 'attorney', 'contract', 'litigation', 'legal marketing'] },
-  { id: 'accounting',     label: 'Accounting & Finance',        group: 'Services',  keywords: ['CPA', 'bookkeeping', 'fintech', 'tax software', 'accounts payable', 'audit'] },
+  { id: 'digital-agency', label: 'Digital Marketing Agencies', group: 'Services', keywords: ['marketing agency', 'SEO agency', 'paid ads', 'ROAS', 'client retention', 'white label'] },
+  { id: 'freelancing', label: 'Freelancing & Consulting', group: 'Services', keywords: ['freelance', 'consulting', 'Upwork', 'Fiverr', 'contracts', 'retainer', 'rates'] },
+  { id: 'real-estate', label: 'Real Estate', group: 'Services', keywords: ['proptech', 'real estate agent', 'property management', 'REI', 'MLS', 'mortgage'] },
+  { id: 'recruiting', label: 'Recruiting & HR Tech', group: 'Services', keywords: ['talent acquisition', 'ATS', 'HR software', 'hiring', 'onboarding', 'headhunting'] },
+  { id: 'legal', label: 'Legal Services', group: 'Services', keywords: ['law firm', 'legal tech', 'attorney', 'contract', 'litigation', 'legal marketing'] },
+  { id: 'accounting', label: 'Accounting & Finance', group: 'Services', keywords: ['CPA', 'bookkeeping', 'fintech', 'tax software', 'accounts payable', 'audit'] },
 
   // Health & Wellness
-  { id: 'mental-health',  label: 'Mental Health & Therapy',     group: 'Health',    keywords: ['therapy app', 'mental wellness', 'coaching', 'burnout', 'anxiety', 'therapist marketing'] },
-  { id: 'fitness',        label: 'Fitness & Personal Training', group: 'Health',    keywords: ['personal trainer', 'gym', 'fitness app', 'workout', 'strength training', 'HIIT'] },
-  { id: 'nutrition',      label: 'Nutrition & Dietetics',       group: 'Health',    keywords: ['dietitian', 'nutrition', 'meal plan', 'macros', 'food sensitivity', 'gut health'] },
-  { id: 'telehealth',     label: 'Telehealth & MedTech',        group: 'Health',    keywords: ['telemedicine', 'digital health', 'HIPAA', 'RPM', 'EHR', 'health startup'] },
+  { id: 'mental-health', label: 'Mental Health & Therapy', group: 'Health', keywords: ['therapy app', 'mental wellness', 'coaching', 'burnout', 'anxiety', 'therapist marketing'] },
+  { id: 'fitness', label: 'Fitness & Personal Training', group: 'Health', keywords: ['personal trainer', 'gym', 'fitness app', 'workout', 'strength training', 'HIIT'] },
+  { id: 'nutrition', label: 'Nutrition & Dietetics', group: 'Health', keywords: ['dietitian', 'nutrition', 'meal plan', 'macros', 'food sensitivity', 'gut health'] },
+  { id: 'telehealth', label: 'Telehealth & MedTech', group: 'Health', keywords: ['telemedicine', 'digital health', 'HIPAA', 'RPM', 'EHR', 'health startup'] },
 
   // Content & Media
-  { id: 'creator-economy', label: 'Creator Economy',            group: 'Media',     keywords: ['YouTuber', 'content creator', 'monetization', 'Patreon', 'sponsorship', 'brand deal'] },
-  { id: 'newsletters',    label: 'Newsletters & Publishing',    group: 'Media',     keywords: ['Substack', 'newsletter', 'open rate', 'paid subscriber', 'editorial', 'publishing'] },
-  { id: 'podcasting',     label: 'Podcasting',                  group: 'Media',     keywords: ['podcast', 'podcast growth', 'downloads', 'Spotify', 'Apple Podcasts', 'monetize'] },
-  { id: 'online-courses', label: 'Online Education & Courses',  group: 'Media',     keywords: ['online course', 'cohort', 'e-learning', 'Teachable', 'course creator', 'student LTV'] },
-  { id: 'gaming',         label: 'Gaming & Esports',            group: 'Media',     keywords: ['indie game', 'game studio', 'esports', 'Steam', 'Unity', 'Unreal', 'game marketing'] },
+  { id: 'creator-economy', label: 'Creator Economy', group: 'Media', keywords: ['YouTuber', 'content creator', 'monetization', 'Patreon', 'sponsorship', 'brand deal'] },
+  { id: 'newsletters', label: 'Newsletters & Publishing', group: 'Media', keywords: ['Substack', 'newsletter', 'open rate', 'paid subscriber', 'editorial', 'publishing'] },
+  { id: 'podcasting', label: 'Podcasting', group: 'Media', keywords: ['podcast', 'podcast growth', 'downloads', 'Spotify', 'Apple Podcasts', 'monetize'] },
+  { id: 'online-courses', label: 'Online Education & Courses', group: 'Media', keywords: ['online course', 'cohort', 'e-learning', 'Teachable', 'course creator', 'student LTV'] },
+  { id: 'gaming', label: 'Gaming & Esports', group: 'Media', keywords: ['indie game', 'game studio', 'esports', 'Steam', 'Unity', 'Unreal', 'game marketing'] },
 
   // Finance
-  { id: 'personal-finance', label: 'Personal Finance',          group: 'Finance',   keywords: ['budgeting', 'FIRE', 'financial independence', 'debt', 'savings rate', 'HYSA'] },
-  { id: 'fintech',        label: 'Fintech & Neobanks',          group: 'Finance',   keywords: ['neobank', 'payment', 'embedded finance', 'BaaS', 'card issuing', 'KYC'] },
-  { id: 'investing',      label: 'Investing & Wealth Mgmt',     group: 'Finance',   keywords: ['portfolio', 'robo-advisor', 'ETF', 'stock picker', 'wealth management', 'fiduciary'] },
-  { id: 'crypto-web3',    label: 'Crypto & Web3',               group: 'Finance',   keywords: ['DeFi', 'NFT', 'blockchain', 'smart contract', 'token', 'crypto marketing'] },
+  { id: 'personal-finance', label: 'Personal Finance', group: 'Finance', keywords: ['budgeting', 'FIRE', 'financial independence', 'debt', 'savings rate', 'HYSA'] },
+  { id: 'fintech', label: 'Fintech & Neobanks', group: 'Finance', keywords: ['neobank', 'payment', 'embedded finance', 'BaaS', 'card issuing', 'KYC'] },
+  { id: 'investing', label: 'Investing & Wealth Mgmt', group: 'Finance', keywords: ['portfolio', 'robo-advisor', 'ETF', 'stock picker', 'wealth management', 'fiduciary'] },
+  { id: 'crypto-web3', label: 'Crypto & Web3', group: 'Finance', keywords: ['DeFi', 'NFT', 'blockchain', 'smart contract', 'token', 'crypto marketing'] },
 
   // Local & Offline
-  { id: 'restaurants',    label: 'Restaurants & Food Service',  group: 'Local',     keywords: ['restaurant marketing', 'food delivery', 'ghost kitchen', 'Yelp', 'OpenTable', 'menu'] },
-  { id: 'home-services',  label: 'Home Services',               group: 'Local',     keywords: ['HVAC', 'plumber', 'contractor', 'roofing', 'service area business', 'local leads'] },
-  { id: 'automotive',     label: 'Automotive',                  group: 'Local',     keywords: ['car dealership', 'auto repair', 'EV', 'fleet', 'parts', 'service drive'] },
-  { id: 'events',         label: 'Events & Hospitality',        group: 'Local',     keywords: ['event planning', 'venue', 'wedding', 'catering', 'ticketing', 'hospitality'] },
+  { id: 'restaurants', label: 'Restaurants & Food Service', group: 'Local', keywords: ['restaurant marketing', 'food delivery', 'ghost kitchen', 'Yelp', 'OpenTable', 'menu'] },
+  { id: 'home-services', label: 'Home Services', group: 'Local', keywords: ['HVAC', 'plumber', 'contractor', 'roofing', 'service area business', 'local leads'] },
+  { id: 'automotive', label: 'Automotive', group: 'Local', keywords: ['car dealership', 'auto repair', 'EV', 'fleet', 'parts', 'service drive'] },
+  { id: 'events', label: 'Events & Hospitality', group: 'Local', keywords: ['event planning', 'venue', 'wedding', 'catering', 'ticketing', 'hospitality'] },
 
   // B2B
-  { id: 'manufacturing',  label: 'Manufacturing & Supply Chain', group: 'B2B',      keywords: ['supply chain', 'ERP', 'manufacturing SaaS', 'industrial', 'OEM', 'procurement'] },
-  { id: 'logistics',      label: 'Logistics & Shipping',        group: 'B2B',       keywords: ['3PL', 'freight', 'last-mile', 'WMS', 'shipping rates', 'fulfillment'] },
-  { id: 'cleantech',      label: 'Climate & CleanTech',         group: 'B2B',       keywords: ['solar', 'carbon credits', 'clean energy', 'ESG', 'net zero', 'EV charging'] },
-  { id: 'construction',   label: 'Construction & PropTech',     group: 'B2B',       keywords: ['construction management', 'proptech', 'building software', 'BIM', 'permitting'] },
+  { id: 'manufacturing', label: 'Manufacturing & Supply Chain', group: 'B2B', keywords: ['supply chain', 'ERP', 'manufacturing SaaS', 'industrial', 'OEM', 'procurement'] },
+  { id: 'logistics', label: 'Logistics & Shipping', group: 'B2B', keywords: ['3PL', 'freight', 'last-mile', 'WMS', 'shipping rates', 'fulfillment'] },
+  { id: 'cleantech', label: 'Climate & CleanTech', group: 'B2B', keywords: ['solar', 'carbon credits', 'clean energy', 'ESG', 'net zero', 'EV charging'] },
+  { id: 'construction', label: 'Construction & PropTech', group: 'B2B', keywords: ['construction management', 'proptech', 'building software', 'BIM', 'permitting'] },
 ];
 
 export const TAM_NICHE_GROUPS = [...new Set(TAM_NICHE_CATEGORIES.map(c => c.group))];
@@ -179,9 +179,9 @@ function scoreTamIntent(params: {
   const highIntentPatterns = params.nicheKeywords?.length
     ? params.nicheKeywords.map(k => k.toLowerCase())
     : [
-        'chatgpt', 'perplexity', 'not cited', 'not mentioned',
-        'invisible', 'ai search', 'geo', 'citation', 'competitor',
-      ];
+      'chatgpt', 'perplexity', 'not cited', 'not mentioned',
+      'invisible', 'ai search', 'geo', 'citation', 'competitor',
+    ];
   const matched = highIntentPatterns.filter((k) => text.includes(k));
   if (matched.length > 0) {
     score += Math.min(0.45, matched.length * 0.08);
@@ -284,8 +284,8 @@ export function buildTamOutreachDraft(args: {
     args.opportunity.recommendedTier === 'starter'
       ? 'Starter is usually enough to fix first-pass implementation gaps.'
       : args.opportunity.recommendedTier === 'alignment'
-      ? 'Alignment is typically where teams fix recurring citation gaps.'
-      : 'Signal is usually the right fit for high-urgency visibility displacement.';
+        ? 'Alignment is typically where teams fix recurring citation gaps.'
+        : 'Signal is usually the right fit for high-urgency visibility displacement.';
 
   return {
     subject: `Ai visibility gap on ${host}: quick evidence-backed audit`,
@@ -548,25 +548,28 @@ export async function redeemReferralBonus(args: {
     [randomUUID(), args.userId, code, args.convertedUserId]
   );
 
-  await getPool().query(
-    `INSERT INTO scan_pack_credits (user_id, credits_remaining, updated_at)
-     VALUES ($1, 5, NOW())
-     ON CONFLICT (user_id)
-     DO UPDATE SET credits_remaining = scan_pack_credits.credits_remaining + 5, updated_at = NOW()`,
-    [args.userId]
-  );
+  await executeTransaction(async (client: any) => {
+    await client.query(
+      `INSERT INTO scan_pack_credits (user_id, credits_remaining, updated_at)
+       VALUES ($1, 5, NOW())
+       ON CONFLICT (user_id)
+       DO UPDATE SET credits_remaining = scan_pack_credits.credits_remaining + 5, updated_at = NOW()`,
+      [args.userId]
+    );
 
-  await appendCreditLedgerEvent({
-    userId: args.userId,
-    type: 'adjustment',
-    delta: 5,
-    source: 'system',
-    requestId: `growth-referral:${args.userId}:${code}:${args.convertedUserId}`,
-    metadata: {
-      referralCode: code,
-      convertedUserId: args.convertedUserId,
-      reason: 'growth_referral_bonus',
-    },
+    await appendCreditLedgerEvent({
+      userId: args.userId,
+      type: 'adjustment',
+      delta: 5,
+      source: 'system',
+      requestId: `growth-referral:${args.userId}:${code}:${args.convertedUserId}`,
+      metadata: {
+        referralCode: code,
+        convertedUserId: args.convertedUserId,
+        reason: 'growth_referral_bonus',
+      },
+      client,
+    });
   });
 
   return { granted: true, creditsAdded: 5 };

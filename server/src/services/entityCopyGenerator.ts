@@ -18,7 +18,7 @@ import type {
   VersionedPrompt,
   PromptRegistryEntry,
   SemVer,
-} from '../../../shared/entityTemplates.js';
+} from '@aivis/shared-types/entityTemplates';
 import {
   TEMPLATE_LIBRARY,
   TEMPLATE_LIBRARY_VERSION,
@@ -26,7 +26,7 @@ import {
   VALIDATION_RULES,
   getTemplateLibrary,
   getPromptVersion,
-} from '../../../shared/entityTemplates.js';
+} from '@aivis/shared-types/entityTemplates';
 
 // ── Schema validation ─────────────────────────────────────────────────────────
 

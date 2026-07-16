@@ -1055,6 +1055,9 @@ export async function createAuditEvidenceEntry(
   );
 
   const row = rows[0];
+  // Invalidate public metrics cache (best-effort, non-blocking)
+  void import('./publicMetricsService.js').then((m) => { try { m.PublicMetricsService.invalidate(); } catch {} }).catch(() => {});
+
   return {
     id: row.id,
     url: input.url,

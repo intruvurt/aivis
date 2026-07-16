@@ -1,14 +1,8 @@
 import { randomUUID } from 'crypto';
 import { getPool } from './postgresql.js';
 import { ensureDefaultWorkspaceForUser } from './tenantService.js';
-import {
-  BILLING_FEATURE_REQUIRED_PLAN,
-  CANONICAL_BILLING_PLANS,
-  type BillingFeatureKey,
-  type BillingFeatures,
-  type BillingInterval,
-  type PlanKey,
-} from '@aivis/shared-types/plans';
+import { BILLING_FEATURE_REQUIRED_PLAN, CANONICAL_BILLING_PLANS } from '@aivis/shared-types/server';
+import type { BillingFeatureKey, BillingFeatures, BillingInterval, PlanKey } from '@aivis/shared-types';
 
 export const AUDIT_USAGE_KEY = 'audits';
 

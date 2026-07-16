@@ -21,7 +21,7 @@ import type {
   DomainAuditRun,
   DomainAuditPageResult,
   GroundedFinding,
-} from '../@aivis/shared-types.js';
+} from '@aivis/shared-types';
 
 // ── Tier caps ───────────────────────────────────────────────────────────────
 const TIER_PAGE_CAPS: Record<string, number> = {

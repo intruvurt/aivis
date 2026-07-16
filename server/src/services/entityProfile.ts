@@ -17,11 +17,13 @@ const TOPIC_STOPWORDS = new Set([
   'the', 'a', 'an', 'and', 'or', 'but', 'of', 'to', 'in', 'on', 'for', 'with', 'at', 'by', 'from',
   'up', 'about', 'into', 'over', 'after', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'am',
   'do', 'does', 'did', 'have', 'has', 'had', 'can', 'could', 'will', 'would', 'should', 'may',
-  'might', 'must', 'shall', 'this', 'that', 'these', 'those', 'it', 'its', 'we', 'you', 'your',
+  'might', 'must', 'shall', 'this', 'subscribe', 'connect', 'that', 'these', 'those', 'it', 'its', 'we', 'you', 'your',
   'our', 'their', 'they', 'them', 'us', 'as', 'if', 'then', 'than', 'so', 'such', 'no', 'not',
   'all', 'any', 'each', 'more', 'most', 'other', 'some', 'what', 'which', 'who', 'when', 'where',
   'why', 'how', 'here', 'there', 'also', 'just', 'only', 'home', 'page', 'contact', 'privacy',
   'terms', 'login', 'sign', 'menu', 'search', 'click', 'read', 'learn', 'get', 'new', 'best',
+  // Web/marketing noise that frequently pollutes topic phrases
+  'cookie', 'banner', 'update', 'newsletter', 'blog', 'story', 'stories', 'latest', 'trending',
 ]);
 
 function tokenizeForTopics(text: string): string[] {
@@ -29,7 +31,7 @@ function tokenizeForTopics(text: string): string[] {
     .toLowerCase()
     .replace(/[^a-z0-9 ]+/g, ' ')
     .split(/\s+/)
-    .filter((w) => w.length > 2 && w.length < 24);
+    .filter((w) => w.length > 2 && w.length < 24 && !/^\d+$/.test(w));
 }
 
 /** Rank real multi-word topic phrases from copy, weighting headings higher. */
@@ -51,8 +53,10 @@ export function extractTopicPhrases(text: string, headings: string[] = [], max =
     for (let i = 0; i < ht.length - 1; i++) add(`${ht[i]} ${ht[i + 1]}`, 3);
   }
 
+  // Lower frequency floor on thin pages to avoid returning nothing on sparse copy
+  const minCount = tokens.length < 300 ? 1 : 2;
   return [...counts.entries()]
-    .filter(([, c]) => c >= 2)
+    .filter(([, c]) => c >= minCount)
     .sort((a, b) => b[1] - a[1])
     .slice(0, max)
     .map(([phrase]) => phrase);
@@ -82,7 +86,7 @@ export async function fetchAboutPageText(url: string): Promise<string> {
   } catch {
     return '';
   }
-  const candidates = [`${origin}/about`, `${origin}/about-us`];
+  const candidates = [`${origin}/about`, `${origin}/about-us`, `${origin}/company`, `${origin}/team`];
 
   const fetchOne = async (target: string): Promise<string> => {
     const controller = new AbortController();
@@ -120,6 +124,22 @@ export interface EntityProfile {
   niche?: string;
   topics: string[];
   description?: string;
+  /**
+   * 0–1 composite confidence in the entity profile.
+   * Computed deterministically from evidence signal density.
+   * Gate: query generation should not proceed below 0.30.
+   */
+  confidenceScore: number;
+  /**
+   * Claims sourced from schema.org types, about-page text, and structured data.
+   * These are relatively trustworthy and may ground query generation.
+   */
+  verifiedFacts: string[];
+  /**
+   * Claims sourced from homepage/landing copy (meta desc, hero text).
+   * These are marketing assertions — do NOT use as entity facts in query prompts.
+   */
+  claimSignals: string[];
 }
 
 export interface EntityProfileInput {
@@ -150,11 +170,13 @@ export interface EntityProfileInput {
 const MARKETING_TAGLINE_WORDS = new Set([
   'weekend', 'million', 'millions', 'billion', 'faster', 'smarter', 'easier',
   'imagine', 'dream', 'future', 'transform', 'revolution', 'revolutionize',
-  'scale', 'build', 'launch', 'ship', 'ship', 'grow', 'succeed', 'love',
+  'scale', 'build', 'launch', 'ship', 'grow', 'succeed', 'love',
   'welcome', 'hello', 'introducing', 'meet', 'discover', 'join', 'sign',
   'start', 'today', 'now', 'free', 'save', 'unlimited', 'powerful',
   'simple', 'easy', 'fast', 'instant', 'never', 'always', 'every',
   'everything', 'anything', 'world', 'change', 'changed', 'changing',
+  // AI-tool / SaaS fluff terms that pollute niche headings
+  'innovation', 'innovate', 'impact', 'next', 'generation', 'intelligent', 'smart',
 ]);
 
 function isMarketingTagline(text: string): boolean {
@@ -162,8 +184,20 @@ function isMarketingTagline(text: string): boolean {
   const words = text.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
   if (words.length < 3) return false; // short headings are probably product names
   const marketingCount = words.filter(w => MARKETING_TAGLINE_WORDS.has(w)).length;
-  // If >30% of words are marketing buzzwords, treat as tagline
-  return (marketingCount / words.length) > 0.3;
+  // If >25% of words are marketing buzzwords, treat as tagline.
+  // Lowered from 0.3: SaaS headings commonly blend product name + 1-2 buzzwords
+  // which crosses 30% on short phrases but is still a tagline, not a category.
+  return (marketingCount / words.length) > 0.25;
+}
+
+/** Truncate text to `max` chars, cutting at the last sentence boundary to avoid mid-sentence clips. */
+function bestEffortSnippet(text: string, max = 220): string | undefined {
+  const trimmed = String(text || '').trim();
+  if (!trimmed) return undefined;
+  if (trimmed.length <= max) return trimmed;
+  const slice = trimmed.slice(0, max);
+  const lastPeriod = slice.lastIndexOf('.');
+  return (lastPeriod > 40 ? slice.slice(0, lastPeriod + 1) : slice).trim();
 }
 
 export async function buildEntityProfile(input: EntityProfileInput): Promise<EntityProfile> {
@@ -198,16 +232,16 @@ export async function buildEntityProfile(input: EntityProfileInput): Promise<Ent
   // Topics are lowercased by extractTopicPhrases. We match a known first-name list
   // against the first word so we don't accidentally strip product/tech phrases.
   const COMMON_FIRST_NAMES = new Set([
-    'james','john','robert','michael','william','david','richard','joseph','thomas','charles',
-    'christopher','daniel','matthew','anthony','mark','donald','steven','paul','andrew','joshua',
-    'kenneth','kevin','brian','george','timothy','ronald','edward','jason','jeffrey','ryan',
-    'jacob','gary','nicholas','eric','jonathan','stephen','larry','justin','scott','brandon',
-    'benjamin','samuel','raymond','frank','gregory','alexander','patrick','jack','dennis','tyler',
-    'mary','patricia','jennifer','linda','barbara','elizabeth','susan','jessica','sarah','karen',
-    'lisa','nancy','betty','margaret','sandra','ashley','dorothy','kimberly','emily','donna',
-    'michelle','carol','amanda','melissa','deborah','stephanie','rebecca','sharon','laura','cynthia',
-    'kathleen','amy','angela','shirley','anna','brenda','pamela','emma','nicole','helen','samantha',
-    'ryan','mason','taylor','jordan','morgan','casey','riley','jamie','alex','drew',
+    'james', 'john', 'robert', 'michael', 'william', 'david', 'richard', 'joseph', 'thomas', 'charles',
+    'christopher', 'daniel', 'matthew', 'anthony', 'mark', 'donald', 'steven', 'paul', 'andrew', 'joshua',
+    'kenneth', 'kevin', 'brian', 'george', 'timothy', 'ronald', 'edward', 'jason', 'jeffrey', 'ryan',
+    'jacob', 'gary', 'nicholas', 'eric', 'jonathan', 'stephen', 'larry', 'justin', 'scott', 'brandon',
+    'benjamin', 'samuel', 'raymond', 'frank', 'gregory', 'alexander', 'patrick', 'jack', 'dennis', 'tyler',
+    'mary', 'patricia', 'jennifer', 'linda', 'barbara', 'elizabeth', 'susan', 'jessica', 'sarah', 'karen',
+    'lisa', 'nancy', 'betty', 'margaret', 'sandra', 'ashley', 'dorothy', 'kimberly', 'emily', 'donna',
+    'michelle', 'carol', 'amanda', 'melissa', 'deborah', 'stephanie', 'rebecca', 'sharon', 'laura', 'cynthia',
+    'kathleen', 'amy', 'angela', 'shirley', 'anna', 'brenda', 'pamela', 'emma', 'nicole', 'helen', 'samantha',
+    'ryan', 'mason', 'taylor', 'jordan', 'morgan', 'casey', 'riley', 'jamie', 'alex', 'drew',
   ]);
   const looksLikePersonName = (phrase: string): boolean => {
     const parts = phrase.trim().split(/\s+/);
@@ -218,7 +252,33 @@ export async function buildEntityProfile(input: EntityProfileInput): Promise<Ent
 
   const trimmedTopics = topics.filter((t) => !looksLikePersonName(t)).slice(0, 8);
   const niche = deriveNiche(metaDesc, trimmedTopics, input.schemaTypes ?? []);
-  const description = metaDesc || (input.body ?? '').slice(0, 220) || undefined;
+  const description = bestEffortSnippet(metaDesc || (input.body ?? ''));
 
-  return { niche, topics: trimmedTopics, description };
+  // ── Evidence confidence scoring (deterministic, no AI) ──────────────────
+  // Score reflects how much real evidence exists to ground query generation.
+  // Any individual site can score 0–1; gate threshold is 0.30.
+  let confidenceScore = 0;
+  if (trimmedTopics.length >= 3) confidenceScore += 0.25;
+  else if (trimmedTopics.length >= 1) confidenceScore += 0.10;
+  // niche resolved from topics (strong signal) vs meta-desc fallback (weak)
+  if (niche && trimmedTopics.length > 0) confidenceScore += 0.20;
+  if ((input.schemaTypes ?? []).length > 0) confidenceScore += 0.20;
+  if (aboutText.length > 100) confidenceScore += 0.15;
+  if (description) confidenceScore += 0.10;
+  if ((input.seedTopics ?? []).length > 0) confidenceScore += 0.10;
+  confidenceScore = Math.min(1, Math.round(confidenceScore * 100) / 100);
+
+  // ── Claims vs verified facts separation ─────────────────────────────────
+  // verifiedFacts: from schema types + about page (more trustworthy)
+  // claimSignals:  from homepage copy / meta description (marketing assertions)
+  const verifiedFacts: string[] = [
+    ...(input.schemaTypes ?? []).map((t) => `schema:${t}`),
+    ...(aboutText.length > 100 ? [`about_page:present`] : []),
+  ];
+  const claimSignals: string[] = [
+    ...(metaDesc ? [`meta_desc:${metaDesc.slice(0, 120)}`] : []),
+    ...(filteredHeadings.slice(0, 4).map((h) => `heading:${h.slice(0, 80)}`)),
+  ];
+
+  return { niche, topics: trimmedTopics, description, confidenceScore, verifiedFacts, claimSignals };
 }

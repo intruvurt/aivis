@@ -1,4 +1,4 @@
-export type Mode = 'engine' | 'simulation' | 'replay';
+export type Mode = 'engine' | 'simulation' | 'replay' | 'blocked';
 
 export class ExecutionGate {
   static mode: Mode = (process.env.EXECUTION_MODE as Mode) || 'engine';

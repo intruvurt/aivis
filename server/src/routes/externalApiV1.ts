@@ -7,7 +7,7 @@ import { Router, Request, Response, NextFunction } from 'express';
 import crypto from 'node:crypto';
 import { validateApiKey } from '../services/apiKeyService.js';
 import { getPool } from '../services/postgresql.js';
-import { TIER_LIMITS, uiTierFromCanonical } from '@aivis/shared-types';
+import { TIER_LIMITS, uiTierFromCanonical } from '@aivis/shared-types/server';
 import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 import * as cheerio from 'cheerio';
 import { normalizePublicHttpUrl, isPrivateOrLocalHost } from '../lib/urlSafety.js';

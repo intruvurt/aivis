@@ -13,13 +13,13 @@
     "outDir": "./dist/types",
 
     "strict": true,
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
+    "module": "ES2022",
+    "moduleResolution": "node",
     "target": "ES2022",
 
     "emitDeclarationOnly": true,
     "skipLibCheck": true
   },
   "include": ["src/**/*", "types/**/*", "*.ts"],
-  "exclude": ["dist", "node_modules"]
+  "exclude": ["dist", "node_modules", "types/client"]
 }

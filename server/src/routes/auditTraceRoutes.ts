@@ -12,7 +12,7 @@ import { Router, Request, Response } from 'express';
 import redis from '../config/redis.js';
 import { protect } from '../middleware/auth.js';
 import { getPool } from '../services/postgresql.js';
-import type { AuditEvent } from '../../../shared/auditObservability.js';
+import type { AuditEvent } from '@aivis/shared-types/auditObservability';
 
 const router = Router();
 
@@ -213,8 +213,8 @@ router.get('/audits/:auditId/degradation', protect, async (req: Request, res: Re
       auditId,
       overallLevel:
         highImpactUnavailable > 0 ? ('partial' as const) :
-        fallbackCount > 0 ? ('graceful' as const) :
-        ('none' as const),
+          fallbackCount > 0 ? ('graceful' as const) :
+            ('none' as const),
       hasHighImpactDegradation: highImpactUnavailable > 0,
       isFallbackHeavy: fallbackCount > services.length / 2,
       services,

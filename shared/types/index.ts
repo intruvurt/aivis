@@ -37,7 +37,7 @@
  */
 
 /**
- * Canonical positioning constants for AIVIS.
+ * Canonical positioning constants for AiVIS Cite Ledger.
  * These are the source-of-truth strings used across marketing, API responses,
  * and system prompts. Do not duplicate or redefine elsewhere.
  */
@@ -60,8 +60,9 @@ export * from "../entitlements.js";
 export * from "../entityTemplates.js";
 export * from "../extension.js";
 export * from "./plans.js";
+export { BILLING_FEATURE_REQUIRED_PLAN } from "../src/billing.js";
 export * from "../queryTrustTypes.js";
-export type { Evidence } from "./evidence.js";
+export type { Evidence, RawEvidence, ScoredEvidence, EvidenceDomain, EvidencePolarity, EvidenceContext, EvidenceType, EvidenceExtraction } from "./evidence.js";
 export type { AuditFinding } from "./audit.js";
 export type { ObservabilityEvent } from "../auditObservability.js";
 export type { RedisClient as CacheRedisClient } from "../serviceAvailability.js";
@@ -607,40 +608,10 @@ export const CANONICAL_TIER_PRICING: Readonly<Record<CanonicalTier, TierPricing>
   agency: { monthlyUsd: PRICING.agency.billing.monthly, yearlyUsd: PRICING.agency.billing.yearly, oneTimeUsd: 0, billingModel: 'subscription' },
 };
 
-/* ── Canonical billing plan IDs (can be overridden via env vars in deploys) ── */
-export type BillingPlanIds = {
-  priceMonthly?: string | null;
-  priceYearly?: string | null;
-  priceOneTime?: string | null;
-};
-
-export const CANONICAL_BILLING_PLANS: Readonly<Record<CanonicalTier, BillingPlanIds & { id: string }>> = {
-  observer: { id: 'observer', priceMonthly: null, priceYearly: null, priceOneTime: null },
-  starter: { id: 'starter', priceMonthly: process.env.STRIPE_PRICE_STARTER_MONTHLY ?? null, priceYearly: process.env.STRIPE_PRICE_STARTER_YEARLY ?? null, priceOneTime: null },
-  alignment: { id: 'alignment', priceMonthly: process.env.STRIPE_PRICE_ALIGNMENT_MONTHLY ?? null, priceYearly: process.env.STRIPE_PRICE_ALIGNMENT_YEARLY ?? null, priceOneTime: null },
-  signal: { id: 'signal', priceMonthly: process.env.STRIPE_PRICE_SIGNAL_MONTHLY ?? null, priceYearly: process.env.STRIPE_PRICE_SIGNAL_YEARLY ?? null, priceOneTime: null },
-  agency: { id: 'agency', priceMonthly: process.env.STRIPE_PRICE_AGENCY_MONTHLY ?? null, priceYearly: process.env.STRIPE_PRICE_AGENCY_YEARLY ?? null, priceOneTime: null },
-  scorefix: { id: 'scorefix', priceMonthly: null, priceYearly: null, priceOneTime: process.env.STRIPE_PRICE_SCOREFIX_ONETIME ?? null },
-};
-
-export function getPlanPriceId(tier: CanonicalTier, mode: 'monthly' | 'yearly' | 'one_time' | 'oneTime' = 'monthly'): string | null {
-  const entry = CANONICAL_BILLING_PLANS[tier];
-  if (!entry) return null;
-  if (mode === 'monthly') return entry.priceMonthly ?? null;
-  if (mode === 'yearly') return entry.priceYearly ?? null;
-  return entry.priceOneTime ?? null;
-}
-
-export function findPlanByStripePriceId(priceId: string): { tier: CanonicalTier; mode: 'monthly' | 'yearly' | 'one_time' } | null {
-  for (const tier of Object.keys(CANONICAL_BILLING_PLANS) as CanonicalTier[]) {
-    const entry = CANONICAL_BILLING_PLANS[tier];
-    if (!entry) continue;
-    if (entry.priceMonthly === priceId) return { tier, mode: 'monthly' };
-    if (entry.priceYearly === priceId) return { tier, mode: 'yearly' };
-    if (entry.priceOneTime === priceId) return { tier, mode: 'one_time' };
-  }
-  return null;
-}
+/* Billing plans and compatibility helpers are provided by ./plans.ts
+   (re-exported near the top of this module). Keep the canonical
+   billing shapes and helpers centralized there to avoid duplicate
+   definitions and type drift. */
 
 /* ── Analysis execution class ───────────────────────────────────────────── */
 export type AnalysisExecutionClass = 'LIVE' | 'DETERMINISTIC_FALLBACK' | 'SCRAPE_ONLY' | 'UPLOAD';
@@ -3887,6 +3858,8 @@ export interface ScoringResult {
   score_cap: number | null;
   score_cap_reason: string | null;
   citation_reason_codes?: string[];
+  /** Optional human-readable/metadata field denoting the scoring methodology version */
+  methodologyVersion?: string;
   guidance_references?: Array<{
     id: string;
     title: string;

@@ -11,6 +11,9 @@
 
 FROM python:3.12-slim
 
+LABEL service="aivis-analysis-api"
+LABEL architecture="ledger-pipeline"
+
 # Security: run as non-root
 RUN groupadd -r aivis && useradd -r -g aivis aivis
 
@@ -35,8 +38,8 @@ USER aivis
 # Health check:
 #   api mode   → HTTP probe against /health
 #   worker mode → verify Python + Redis import
-HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
-  CMD sh -c 'if [ "$WORKER" = "api" ]; then python -c "import urllib.request; urllib.request.urlopen(\"http://localhost:${PORT:-3002}/health\")"; else python -c "import redis, httpx; print(ok)"; fi'
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD python /app/python/ops/healthcheck.py || exit 1
 
 # Default: FastAPI API service (Railway sets PORT automatically)
 ENV WORKER=api

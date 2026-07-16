@@ -1,13 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
-import {
-  TIER_LIMITS,
-  TRIAL_LIMIT_MODIFIER,
-  meetsMinimumTier,
-  uiTierFromCanonical,
-  type CanonicalTier,
-  type LegacyTier,
-  type TierLimits,
-} from '@aivis/shared-types';
+import { TIER_LIMITS, TRIAL_LIMIT_MODIFIER, meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types/server';
+import type { CanonicalTier, LegacyTier, TierLimits } from '@aivis/shared-types';
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace

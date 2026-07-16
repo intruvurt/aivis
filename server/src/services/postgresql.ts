@@ -6,6 +6,7 @@ import { existsSync } from "fs";
 import { createHash } from "crypto";
 import { dirname, resolve } from "path";
 import { fileURLToPath } from "url";
+import { currentDir } from '../utils/runtimePaths.js';
 import { IS_PRODUCTION } from "../config/runtime.js";
 import { getTenantWorkspaceId } from "./requestContext.js";
 
@@ -47,8 +48,7 @@ const DATABASE_URL = normalizeDatabaseUrl(
   process.env.DATABASE_URL?.trim() || "",
 );
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = currentDir(import.meta.url);
 
 export const dbConfigured = DATABASE_URL.length > 0;
 
@@ -172,6 +172,11 @@ export async function validateDatabaseConnection(): Promise<boolean> {
  */
 export function resetPool(): void {
   if (poolInstance) {
+    // Emit diagnostic info to help track unexpected resets in production.
+    console.warn('[DB Pool] resetPool invoked — ending existing pool', {
+      at: new Date().toISOString(),
+      stack: new Error('resetPool stack').stack?.split('\n').slice(2, 8).join('\n'),
+    });
     poolInstance.end().catch((err: any) => {
       console.warn('[DB Pool] Error during reset:', err.message);
     });
@@ -10286,6 +10291,70 @@ export async function runMigrations(): Promise<void> {
         END LOOP;
       END
       $$`);
+
+      // ── Migration 029: x402 Paid Job Orchestration Layer ──────────────────
+      // Immutable payment ledger, bridge table between payment and audit workers,
+      // and per-wallet rate-limit controls.  All writes from paidJobsService.ts.
+      _q(`
+      CREATE TABLE IF NOT EXISTS payments (
+        id               UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+        network          TEXT        NOT NULL,
+        asset            TEXT        NOT NULL DEFAULT 'USDC',
+        amount           NUMERIC(20,8) NOT NULL,
+        payer_wallet     TEXT        NOT NULL,
+        payee_wallet     TEXT        NOT NULL DEFAULT '',
+        transaction_hash TEXT        UNIQUE,
+        tool_name        TEXT        NOT NULL,
+        status           TEXT        NOT NULL DEFAULT 'pending'
+          CHECK (status IN ('pending','verified','failed','refunded')),
+        raw_header       TEXT,
+        created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_payments_payer ON payments(payer_wallet, created_at DESC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_payments_tx    ON payments(transaction_hash) WHERE transaction_hash IS NOT NULL`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_payments_tool  ON payments(tool_name, status, created_at DESC)`);
+      _q(`
+      CREATE TABLE IF NOT EXISTS paid_jobs (
+        id               UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+        workspace_id     UUID        NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+        user_id          UUID        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        payment_id       UUID        NOT NULL REFERENCES payments(id) ON DELETE RESTRICT,
+        job_type         TEXT        NOT NULL,
+        status           TEXT        NOT NULL DEFAULT 'queued'
+          CHECK (status IN ('queued','queued','processing','running','complete','failed')),
+        idempotency_key  TEXT        NOT NULL,
+        credits_charged  INTEGER     NOT NULL DEFAULT 0,
+        payment_reference TEXT,
+        input            JSONB       NOT NULL,
+        result           JSONB,
+        result_hash      TEXT,
+        attempts         INTEGER     NOT NULL DEFAULT 0,
+        max_attempts     INTEGER     NOT NULL DEFAULT 3,
+        locked_at        TIMESTAMPTZ,
+        locked_by        TEXT,
+        created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        started_at       TIMESTAMPTZ,
+        completed_at     TIMESTAMPTZ,
+        failed_at        TIMESTAMPTZ,
+        error            TEXT,
+        UNIQUE (payment_id),
+        UNIQUE (idempotency_key)
+      )`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_paid_jobs_status    ON paid_jobs(status, created_at ASC)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_paid_jobs_payment   ON paid_jobs(payment_id)`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_paid_jobs_workspace ON paid_jobs(workspace_id)`);
+      _q(`
+      CREATE TABLE IF NOT EXISTS agent_budget_limits (
+        wallet           TEXT        PRIMARY KEY,
+        daily_limit      NUMERIC(20,8) NOT NULL DEFAULT 10.00,
+        monthly_limit    NUMERIC(20,8) NOT NULL DEFAULT 100.00,
+        calls_per_minute INTEGER     NOT NULL DEFAULT 10,
+        blocked          BOOLEAN     NOT NULL DEFAULT FALSE,
+        block_reason     TEXT,
+        created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_agent_budget_wallet ON agent_budget_limits(wallet)`);
 
       // Enforce RLS on all public tables created by bootstrap migrations.
       _q(`

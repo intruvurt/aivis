@@ -16,7 +16,7 @@ import type {
   ProbePresenceInput,
   ProbePersistenceInput,
 } from '@aivis/shared-types/telemetry/types';
-import { ProbeResultSchema } from '../../../shared/src/telemetry/types.js';
+import { ProbeResultSchema } from '@aivis/shared-types/telemetry/types';
 
 // Initialize OpenAI client (OpenRouter or direct Perplexity)
 const openai = new OpenAI({

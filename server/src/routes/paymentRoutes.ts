@@ -14,6 +14,7 @@ import {
   startFreeTrial,
 } from "../controllers/paymentController.js";
 import { authRequired } from "../middleware/authRequired.js";
+import { x402Config } from "../middleware/x402PaymentGate.js";
 
 const router = Router();
 
@@ -128,10 +129,11 @@ router.post('/start-trial', authRequired, startFreeTrial);
 router.get('/reconcile-check', authRequired, async (req: express.Request, res: express.Response) => {
   try {
     // Admin guard: require ADMIN_KEY header for sensitive reconciliation operations
-    const { requireAdminKey } = await import('../server.js').catch(() => ({}));
+    const serverModule = await import('../server.js').catch(() => ({} as Record<string, unknown>));
+    const requireAdminKey = (serverModule as Record<string, unknown>).requireAdminKey;
     // If requireAdminKey is available in server runtime, enforce it. Otherwise proceed (backward compatibility).
-    if (typeof (requireAdminKey as any) === 'function') {
-      if (!requireAdminKey(req as any, res as any)) return;
+    if (typeof requireAdminKey === 'function') {
+      if (!(requireAdminKey as (req: unknown, res: unknown) => boolean)(req, res)) return;
     }
     const { reconcileEntitlementBilling } = await import('../services/billingReconciliation.js');
     const report = await reconcileEntitlementBilling();
@@ -197,6 +199,23 @@ router.get("/solana/:paymentId", async (req: express.Request, res: express.Respo
 });
 
 // ============================================================================
+
+// x402 public config (non-secret): exposes facilitator, supported chains and cost info
+router.get('/x402/config', (_req: express.Request, res: express.Response) => {
+  try {
+    return res.json({
+      enabled: !!x402Config.enabled,
+      facilitator: x402Config.facilitatorUrl,
+      supported_chains: x402Config.supportedChains,
+      cost_per_request: x402Config.costPerRequest,
+      learn_more: 'https://x402.org',
+    });
+  } catch (err: any) {
+    console.error('[x402] failed to return config', err?.message || err);
+    return res.status(500).json({ error: 'Failed to load payment config' });
+  }
+});
+
 
 // Webhook staging is a non-production-only route. Keep it out of the
 // production route graph so a misconfigured WEBHOOK_STAGING_ENABLED flag cannot

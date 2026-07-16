@@ -1,5 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { currentDir } from '../utils/runtimePaths.js';
+
+const __dirname = currentDir(import.meta.url);
 import { describe, expect, it } from 'vitest';
 import type { SSFREvidenceItem } from '@aivis/shared-types';
 import { scoreEvidence } from '../services/scoringEngine.js';
@@ -64,7 +67,7 @@ describe('scoreEvidence benchmark suite', () => {
     expect(heading).toBeDefined();
 
     // h1_heading is one of 7 keys in answer_readiness; partial presence results in low score
-    expect(heading?.score_0_100).toBeLessThan(50);
+    expect(heading!.score_0_100).toBeLessThan(50);
   });
 
   it('chooses highest-confidence evidence for duplicate evidence keys', () => {
@@ -83,7 +86,7 @@ describe('scoreEvidence benchmark suite', () => {
     const result = scoreEvidence(evidence);
     const metadata = result.categories.find((c) => c.category === 'interpretation_stability');
     expect(metadata).toBeDefined();
-    expect(metadata?.score_0_100).toBeGreaterThanOrEqual(80);
+    expect(metadata!.score_0_100).toBeGreaterThanOrEqual(80);
   });
 
   it('applies white-paper entity-integrity-zero cap at 50', () => {

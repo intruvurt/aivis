@@ -94,10 +94,7 @@ fallback to Podman automatically.
 
 #### Why this path
 
-- Works with Docker and Podman using the same project commands.
-- Avoids local blocking when Docker daemon is unavailable.
-- Uses the repository's real `Dockerfile` and `docker-compose.yml` (single app +
-  postgres + redis topology).
+`ops/docker/Dockerfile` and `ops/docker/docker-compose.yml`.
 
 #### Build and run
 
@@ -249,7 +246,8 @@ pm2 logs ai-visibility-api
 **Docker:**
 
 ```bash
-docker-compose logs -f
+# view logs for canonical compose at repo root
+docker compose -f ops/docker/docker-compose.yml logs -f
 ```
 
 **Railway:**

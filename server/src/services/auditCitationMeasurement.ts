@@ -26,7 +26,8 @@ import { getDiscoveryContext, intentToPainStatement } from './discoveryContextSt
 import { recordCitationObservations } from './citationPersistenceService.js';
 import { computeEvidenceMetrics, type EvidenceMetrics } from './audit/evidenceMetrics.js';
 import type { EvidenceLedger } from './audit/evidenceLedger.js';
-import { meetsMinimumTier, type CanonicalTier } from '@aivis/shared-types';
+import { meetsMinimumTier } from '@aivis/shared-types/server';
+import type { CanonicalTier } from '@aivis/shared-types';
 
 export { getCitationProbeChainHealth };
 export type { CitationRateMeasurement };

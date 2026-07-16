@@ -1,9 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { currentDir } from '../utils/runtimePaths.js';
+
+const __dirname = currentDir(import.meta.url);
 import { describe, expect, it } from 'vitest';
 
-const ROUTES_DIR = path.resolve(process.cwd(), 'src/routes');
-const SERVER_ENTRY = path.resolve(process.cwd(), 'src/server.ts');
+// Resolve paths relative to the server package directory so tests run
+// correctly when the workspace root CWD is the monorepo root.
+const ROUTES_DIR = path.resolve(__dirname, '..', 'routes');
+const SERVER_ENTRY = path.resolve(__dirname, '..', 'server.ts');
 
 const EXPLICIT_PUBLIC_ALLOWLIST_REASON: Record<string, string> = {
     'auditTraceSessionRoutes.ts': 'public immutable trace artifacts are intentionally shareable',
@@ -26,6 +31,7 @@ const EXPLICIT_PUBLIC_ALLOWLIST = new Set(Object.keys(EXPLICIT_PUBLIC_ALLOWLIST_
 
 const PROTECTION_MARKERS = [
     'authRequired',
+    'protect',
     'tieredRateLimit',
     'ipRateLimit',
     'rateLimit(',

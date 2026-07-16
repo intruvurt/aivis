@@ -10,7 +10,8 @@ import {
     getBenchmarkSummary,
     initBenchmarkScan,
 } from '../services/benchmarkPipelineService.js';
-import { meetsMinimumTier, type CanonicalTier, type LegacyTier } from '@aivis/shared-types';
+import { meetsMinimumTier } from '@aivis/shared-types/server';
+import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 
 const router = Router();
 

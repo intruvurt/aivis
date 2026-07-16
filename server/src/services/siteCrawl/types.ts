@@ -18,7 +18,8 @@ export type PageJobStatus =
   | "skipped"
   | "rate_limited";
 
-export type { CanonicalTier } from '@aivis/shared-types';
+import type { CanonicalTier } from '@aivis/shared-types';
+export type { CanonicalTier };
 
 export const CRAWL_TIER_LIMITS: Record<CanonicalTier, number> = {
   observer: 0,

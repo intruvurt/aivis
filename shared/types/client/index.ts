@@ -144,7 +144,7 @@ export const TIER_LIMITS: Readonly<Record<UiTier, TierLimits>> = {
         maxCitationQueries: 10, maxCitationTestsPerMonth: 0, dailyAiTokenLimit: 50_000,
     },
     starter: {
-        scansPerMonth: 30, pagesPerScan: 8, competitors: 0, cacheDays: 14,
+        scansPerMonth: 15, pagesPerScan: 8, competitors: 0, cacheDays: 14,
         hasExports: true, hasForceRefresh: true, hasApiAccess: false, hasWhiteLabel: false,
         hasScheduledRescans: true, hasReportHistory: true, hasShareableLink: true,
         hasMentionDigests: true, hasNicheDiscovery: true, hasTripleCheck: false,
@@ -160,7 +160,7 @@ export const TIER_LIMITS: Readonly<Record<UiTier, TierLimits>> = {
         maxCitationQueries: 10, maxCitationTestsPerMonth: 5, dailyAiTokenLimit: 500_000,
     },
     alignment: {
-        scansPerMonth: 100, pagesPerScan: 35, competitors: 1, cacheDays: 30,
+        scansPerMonth: 60, pagesPerScan: 35, competitors: 1, cacheDays: 30,
         hasExports: true, hasForceRefresh: true, hasApiAccess: true, hasWhiteLabel: false,
         hasScheduledRescans: true, hasReportHistory: true, hasShareableLink: true,
         hasMentionDigests: true, hasNicheDiscovery: true, hasTripleCheck: false,
@@ -176,7 +176,7 @@ export const TIER_LIMITS: Readonly<Record<UiTier, TierLimits>> = {
         maxCitationQueries: 50, maxCitationTestsPerMonth: 50, dailyAiTokenLimit: 2_000_000,
     },
     signal: {
-        scansPerMonth: 400, pagesPerScan: 100, competitors: 10, cacheDays: 90,
+        scansPerMonth: 200, pagesPerScan: 100, competitors: 10, cacheDays: 90,
         hasExports: true, hasForceRefresh: true, hasApiAccess: true, hasWhiteLabel: true,
         hasScheduledRescans: true, hasReportHistory: true, hasShareableLink: true,
         hasMentionDigests: true, hasNicheDiscovery: true, hasTripleCheck: true,
@@ -192,7 +192,7 @@ export const TIER_LIMITS: Readonly<Record<UiTier, TierLimits>> = {
         maxCitationQueries: 250, maxCitationTestsPerMonth: 250, dailyAiTokenLimit: 4_000_000,
     },
     agency: {
-        scansPerMonth: 1500, pagesPerScan: 250, competitors: 50, cacheDays: 180,
+        scansPerMonth: 1000, pagesPerScan: 250, competitors: 50, cacheDays: 180,
         hasExports: true, hasForceRefresh: true, hasApiAccess: true, hasWhiteLabel: true,
         hasScheduledRescans: true, hasReportHistory: true, hasShareableLink: true,
         hasMentionDigests: true, hasNicheDiscovery: true, hasTripleCheck: true,
@@ -231,8 +231,80 @@ export function getTierLimitsForUser(tier: CanonicalTier | LegacyTier): TierLimi
 
 export const getTierLimits = getTierLimitsForUser;
 
+/* ----------------- Pricing-derived client helpers ----------------- */
+export type TierBillingModel = 'free' | 'subscription' | 'one_time';
+
+export interface TierPricing {
+    monthlyUsd: number;
+    yearlyUsd: number;
+    oneTimeUsd: number;
+    billingModel: TierBillingModel;
+}
+
+export const CANONICAL_TIER_PRICING: Readonly<Record<UiTier, TierPricing>> = {
+    observer: { monthlyUsd: PRICING.observer.billing.monthly, yearlyUsd: PRICING.observer.billing.yearly, oneTimeUsd: 0, billingModel: 'free' },
+    starter: { monthlyUsd: PRICING.starter.billing.monthly, yearlyUsd: PRICING.starter.billing.yearly, oneTimeUsd: 0, billingModel: 'subscription' },
+    alignment: { monthlyUsd: PRICING.alignment.billing.monthly, yearlyUsd: PRICING.alignment.billing.yearly, oneTimeUsd: 0, billingModel: 'subscription' },
+    signal: { monthlyUsd: PRICING.signal.billing.monthly, yearlyUsd: PRICING.signal.billing.yearly, oneTimeUsd: 0, billingModel: 'subscription' },
+    agency: { monthlyUsd: PRICING.agency.billing.monthly, yearlyUsd: PRICING.agency.billing.yearly, oneTimeUsd: 0, billingModel: 'subscription' },
+    scorefix: { monthlyUsd: 0, yearlyUsd: 0, oneTimeUsd: PRICING.scorefix.billing.monthly, billingModel: 'one_time' },
+};
+
+/* ----------------- Tier display + positioning helpers (client-safe) ----------------- */
+const UI_DISPLAY_NAMES: Readonly<Record<UiTier, string>> = {
+    observer: 'Observer (Free)',
+    starter: 'Starter',
+    alignment: 'Alignment (Core)',
+    signal: 'Signal (Pro)',
+    agency: 'Agency (VaaS)',
+    scorefix: 'Score Fix',
+};
+
+const TIER_POSITIONING: Readonly<Record<CanonicalTier, string>> = {
+    observer: 'free citation probe , see whether AI systems can parse and cite your page; immutable ledger record included',
+    starter: 'full citation audit , complete evidence scan with prioritized fix actions tied to ledger gaps',
+    alignment: 'structured citation engineering , turn evidence failures into citation-ready pages with step-by-step ledger-backed fixes',
+    signal: 'triple-verified citation truth , triple-check consensus across 3 AI models with peer validation and score reconciliation',
+    agency: 'multi-client citation operations , bulk evidence scanning, org-level citation registries, white-label ledger reports',
+    scorefix: 'continuous citation repair , automated ledger monitoring, citation decay detection, and GitHub PR remediation tied to real evidence gaps',
+};
+
+const TIER_AUDIENCE: Readonly<Record<CanonicalTier, string>> = {
+    observer: 'curious builders • founders testing the mirror • free forever',
+    starter: 'solo founders • side-project owners • early-stage builders who need fixes not just scores',
+    alignment: 'solo builders • early founders • no-code creators • production ready audits',
+    signal: 'agencies • studios • internal teams • triple-verified citation truth',
+    agency: 'digital agencies • VaaS operators • consultancies managing multi-client AI visibility',
+    scorefix: 'teams that cannot afford citation decay • CI/CD integration • always-on ledger repair',
+};
+
+export function getTierDisplayName(tier: CanonicalTier | LegacyTier): string {
+    return UI_DISPLAY_NAMES[uiTierFromCanonical(tier as CanonicalTier | LegacyTier)] ?? UI_DISPLAY_NAMES.observer;
+}
+
+export function getTierPositioning(tier: CanonicalTier): string {
+    return TIER_POSITIONING[tier];
+}
+
+export function getTierAudience(tier: CanonicalTier): string {
+    return TIER_AUDIENCE[tier];
+}
+
 /* ----------------- Canonical scoring metadata (re-export safe file) ----------------- */
 export { CANONICAL_DIMENSIONS, CANONICAL_DIMENSION_META, CANONICAL_WEIGHTS } from '../scoring.js';
+
+/* ----------------- Execution class helpers (client) ----------------- */
+export type AnalysisExecutionClass = 'LIVE' | 'DETERMINISTIC_FALLBACK' | 'SCRAPE_ONLY' | 'UPLOAD';
+
+export function getAnalysisExecutionClass(result: AnalysisResponse): AnalysisExecutionClass {
+    const r = result as unknown as Record<string, unknown>;
+    const explicit = (r.analysis_integrity as Record<string, unknown> | undefined)?.execution_class ?? r.execution_class;
+    if (explicit === 'LIVE' || explicit === 'DETERMINISTIC_FALLBACK' || explicit === 'SCRAPE_ONLY' || explicit === 'UPLOAD') return explicit as AnalysisExecutionClass;
+    if ((result as any)?.scrape_warning) return 'SCRAPE_ONLY';
+    if (((result as any)?.url || '').startsWith('upload://')) return 'UPLOAD';
+    if ((result as any)?.visibility_score > 0) return 'LIVE';
+    return 'DETERMINISTIC_FALLBACK';
+}
 
 /* ----------------- Scrape labels & pipeline ----------------- */
 export type ScrapeMethod = 'http_fetch' | 'playwright' | 'browser_worker' | 'cf_browser_run' | 'geekflare_scrape' | 'firecrawl';
@@ -290,10 +362,4 @@ export type AnalysisResponse = any;
 export type ScanEvent = any;
 
 /* ----------------- Exports for client convenience ----------------- */
-export { PRICING };
-export { TIER_LIMITS };
-export { meetsMinimumTier };
-export { getTierLimitsForUser, getTierLimits };
-export { BRAG_ACRONYM, BRAG_EXPANSION, BRAG_TRAIL_LABEL, META_TAG_CHAR_REQUIREMENTS, SUPPORT_TICKET_CATEGORIES, SCRAPE_METHOD_LABELS, SCRAPE_PIPELINE_ORDER };
-
-export default {} as const;
+// Named exports are declared inline above; no additional re-exports required.

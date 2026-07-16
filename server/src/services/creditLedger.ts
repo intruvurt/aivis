@@ -69,6 +69,7 @@ export async function appendCreditLedgerEvent(args: {
     }
 
     let result;
+    console.log('[appendCreditLedgerEvent] called', { userId: args.userId, delta, requestId: args.requestId, stripeEventId: args.stripeEventId, hasClient: Boolean(args.client) });
     try {
         result = await queryable.query(
             `INSERT INTO credit_ledger (id, user_id, type, delta, source, request_id, stripe_event_id, metadata)

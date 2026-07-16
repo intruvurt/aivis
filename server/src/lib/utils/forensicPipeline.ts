@@ -8,9 +8,9 @@ import { analyzeContentClarity } from './contentAnalyzer.js';
 import {
   computeScores as calculateScores,
   determineVisibilityStatus,
-  generateRisks,
-} from './scoringEngine.js';
-import type { ComputedScores } from './scoringEngine.js';
+} from './scoringRecommendations.js';
+import { generateRisks, generateRecommendations } from './forensicRiskEngine.js';
+import type { LegacyScoreResult } from './scoringRecommendations.js';
 import { buildEvidence } from './evidenceUtils.js';
 
 /* -------------------------------------------------------------------------- */
@@ -63,11 +63,12 @@ type PipelineStages = {
   contentClarity?: Stage6Result;
 };
 
+
 export type PipelineResult = {
   success: boolean;
   stages: PipelineStages;
   allEvidence: Evidence[];
-  scores: ComputedScores;
+  scores: LegacyScoreResult | Record<string, number>;
   visibilityStatus?: 'visible' | 'risky' | 'invisible';
   risks: unknown[];
   recommendations: {

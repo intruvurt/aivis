@@ -1,4 +1,4 @@
-import { getTierDisplayName, uiTierFromCanonical } from '@aivis/shared-types';
+import { getTierDisplayName, uiTierFromCanonical } from '@aivis/shared-types/server';
 import type { AnalysisResponse, CanonicalTier, LegacyTier } from '@aivis/shared-types';
 import { getPool } from './postgresql.js';
 

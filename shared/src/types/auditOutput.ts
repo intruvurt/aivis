@@ -5,7 +5,7 @@
  * Used across server (audit generation) and client (display/export).
  */
 
-import type { CanonicalTier } from "./index.js";
+import type { CanonicalTier } from "./index";
 
 export interface AuditEvidenceRecord {
     evidence_id: string;

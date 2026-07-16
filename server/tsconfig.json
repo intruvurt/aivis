@@ -11,15 +11,54 @@
     // during typecheck instead of being hidden by a broad root.
     "rootDir": "src",
     "outDir": "dist",
+    "baseUrl": ".",
 
-    // Resolve the package name to the built shared types output produced
-    // by the `shared` package. This points TypeScript at the emitted d.ts
-    // files while the project reference ensures `shared` is built first.
+    // Resolve the package name to the pre-compiled declaration files
+    // provided as an installed package in node_modules. Avoid referencing
+    // the shared source tree directly (that triggers TS6059 rootDir errors)
+    // so the server build only consumes emitted `.d.ts` files.
+    //
+    // The shared build (shared/scripts/build.cjs -> tsconfig.types.json,
+    // rootDir ".", outDir "dist/types") emits declarations with these exact
+    // shapes:
+    //   - big barrel (shared/types/index.ts) -> dist/types/types/index.d.ts
+    //   - per-module (shared/types/*.ts)      -> dist/types/types/*.d.ts
+    //   - root modules (shared/*.ts)          -> dist/types/*.d.ts
+    // The Dockerfile copies shared/dist -> node_modules/@aivis/shared-types/dist
+    // so the paths below resolve identically in local (workspace symlink) and
+    // Railway (copied dist) builds.
     "paths": {
-      "@aivis/shared-types": ["../shared/dist/index.d.ts"],
-      "@aivis/shared-types/*": ["../shared/dist/*"],
-      "@aivis/billing": ["../shared/dist/types/types/plans.d.ts"],
-      "@aivis/billing/*": ["../shared/dist/types/types/*.d.ts"]
+      "@aivis/shared-types": ["../shared/dist/types/types/index.d.ts"],
+      "@aivis/shared-types/server": ["../shared/dist/types/types/index.d.ts"],
+      "@aivis/shared-types/scoring": [
+        "../shared/dist/types/types/scoring.d.ts"
+      ],
+      "@aivis/shared-types/audit": ["../shared/dist/types/types/audit.d.ts"],
+      "@aivis/shared-types/evidence": [
+        "../shared/dist/types/types/evidence.d.ts"
+      ],
+      "@aivis/shared-types/analytics": [
+        "../shared/dist/types/types/analytics.d.ts"
+      ],
+      "@aivis/shared-types/bragContract": [
+        "../shared/dist/types/types/bragContract.d.ts"
+      ],
+      "@aivis/shared-types/plans": ["../shared/dist/types/types/plans.d.ts"],
+      "@aivis/shared-types/telemetry/types": [
+        "../shared/dist/types/types/telemetry/types.d.ts"
+      ],
+      "@aivis/shared-types/entityTemplates": [
+        "../shared/dist/types/entityTemplates.d.ts"
+      ],
+      "@aivis/shared-types/queryTrustTypes": [
+        "../shared/dist/types/queryTrustTypes.d.ts"
+      ],
+      "@aivis/shared-types/auditObservability": [
+        "../shared/dist/types/auditObservability.d.ts"
+      ],
+      "@aivis/shared-types/*": ["../shared/dist/types/types/index.d.ts"],
+      "@aivis/billing": ["../shared/dist/types/types/index.d.ts"],
+      "@aivis/billing/*": ["../shared/dist/types/types/index.d.ts"]
     },
 
     "strict": true,
@@ -32,10 +71,16 @@
     "resolveJsonModule": true,
     "forceConsistentCasingInFileNames": true,
     "typeRoots": ["./node_modules/@types", "./src/types"],
-    "types": ["node"]
+    "types": ["node"],
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true
   },
 
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/types/**/*.d.ts"],
+  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/types/**/*.d.ts"]
 
-  "references": [{ "path": "../shared" }]
+  // Intentionally do NOT reference the shared composite project here.
+  // The server build should consume the pre-built `@aivis/shared-types` package
+  // instead of compiling the shared source. References to the shared project
+  // cause tsc to include shared in the compilation graph and may emit
+  // declarations into the shared source tree, causing TS5055 collisions.
 }

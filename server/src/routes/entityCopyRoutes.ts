@@ -22,8 +22,8 @@ import {
   GLOBAL_RULES,
   VALIDATION_RULES,
   COMMON_FIELDS,
-} from '../../../shared/entityTemplates.js';
-import type { EntityTemplateInput, EntityType } from '../../../shared/entityTemplates.js';
+} from '@aivis/shared-types/entityTemplates';
+import type { EntityTemplateInput, EntityType } from '@aivis/shared-types/entityTemplates';
 
 const router = Router();
 

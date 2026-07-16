@@ -44,7 +44,8 @@ import { runCitationEvolutionEngine } from '../services/citationEvolutionEngine.
 import { getLatestCloudflareSignal, deriveAiTrustScore, listCloudflareSignalHistory } from '../services/cloudflareMetricsService.js';
 import { fetchGeekflareEnrichment, isGeekflareAvailable } from '../services/geekflareService.js';
 import { fetchBrowserWorkerCitableSignals } from '../services/browserWorkerClient.js';
-import { uiTierFromCanonical, TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '@aivis/shared-types';
+import { uiTierFromCanonical, TIER_LIMITS, meetsMinimumTier } from '@aivis/shared-types/server';
+import type { CanonicalTier } from '@aivis/shared-types';
 
 /** Safe JSON.parse with fallback, prevents one corrupted record from crashing entire response */
 function safeParseJson<T>(raw: string | null | undefined, fallback: T): T {

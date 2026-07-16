@@ -32,6 +32,20 @@ app.set('views', path.join(__dirname, 'templates'));
 app.set('view engine', 'ejs');
 
 // ── Serve pre‑rendered static files (client build) ────────────────
+// Public app metadata for OAuth / crawler verification.
+// Registered early so it is reachable before static or SPA fallbacks.
+app.get('/.well-known/app-info', (_req, res) => {
+  const siteUrl = String(process.env.FRONTEND_URL || 'https://aivis.biz').replace(/\/+$/, '');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  return res.json({
+    name: 'AiVIS Cite Ledger',
+    homepage: siteUrl + '/',
+    privacy: siteUrl + '/privacy',
+    terms: siteUrl + '/terms',
+    description: 'AiVIS Cite Ledger — evidence-backed AI visibility and citation analysis platform',
+  });
+});
+
 app.use(express.static(path.join(__dirname, '..', 'client', 'dist')));
 
 // ── Helper: render a page and inject schema.org JSON‑LD ────────────
@@ -70,8 +84,12 @@ const webSiteSchema = {
 // ── Page routes ────────────────────────────────────────────────────
 
 // Homepage – combines Organization + WebSite
+// Serve the static client `index.html` on the root so the home page is publicly
+// accessible without login. This ensures Google and other crawlers can read
+// the landing page content for OAuth verification and indexing.
 app.get('/', (_req, res) => {
-  renderWithSchema(res, 'home', { ...orgSchema, ...webSiteSchema });
+  const indexPath = path.join(__dirname, '..', 'client', 'dist', 'index.html');
+  return res.sendFile(indexPath);
 });
 
 // Ontology definitions: /what-is-:term

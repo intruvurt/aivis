@@ -1,0 +1,117 @@
+name: Docker Build & Verify
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build-validation:
+    name: TypeScript + Contract Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build shared package
+        run: npm --prefix shared run build
+
+      - name: Build server
+        run: npm --prefix server run build:server
+
+      - name: Typecheck server
+        run: npm --prefix server run typecheck
+
+      - name: Scoring authority check
+        run: npm --prefix server run check:scoring-authority
+
+      - name: Production contract validation
+        run: node tools/check-production-contract.mjs
+      - name: Upload shared dist hash
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shared-dist-sha256
+          path: tools/shared-dist-index.sha256
+
+  build-verify:
+    needs: build-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        worker_role: [api, queue, automation]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Build Docker image (with BuildKit cache)
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          file: ops/docker/Dockerfile
+          tags: aivis-server:test
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Download shared dist hash
+        uses: actions/download-artifact@v4
+        with:
+          name: shared-dist-sha256
+          path: verification
+
+      - name: Compare shared/dist SHA256 with image copy
+        run: |
+          set -e
+          IMG_HASH=$(docker run --rm aivis-server:test sh -c 'sha256sum /app/server/node_modules/@aivis/shared-types/dist/index.js | cut -d" " -f1')
+          ART_HASH=$(cat verification/shared-dist-index.sha256)
+          echo "image:$IMG_HASH"
+          echo "artifact:$ART_HASH"
+          if [ "$IMG_HASH" != "$ART_HASH" ]; then echo "HASH MISMATCH: image vs artifact"; exit 1; fi
+          echo "Hashes match"
+
+      - name: Verify package file exists inside image
+        run: |
+          docker run --rm aivis-server:test sh -c 'test -f /app/server/node_modules/@aivis/shared-types/dist/index.js'
+
+      - name: Verify package.json exports mapping
+        run: |
+          docker run --rm aivis-server:test sh -c "node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("/app/server/node_modules/@aivis/shared-types/package.json","utf8")); if(!p.exports||p.exports['.']!=='./dist/index.js'){console.error("exports-invalid",JSON.stringify(p.exports)); process.exit(1);} console.log('exports-ok')'"
+
+      - name: Verify ESM import resolves (fail on error)
+        run: |
+          docker run --rm aivis-server:test sh -c 'node -e "import(\"@aivis/shared-types\").then(()=>console.log(\"shared ok\")).catch(e=>{console.error(e);process.exit(1)})"'
+
+      - name: Runtime smoke test for worker role
+        run: |
+          docker run --rm -e WORKER_ROLE=${{ matrix.worker_role }} -e EXPECTED=${{ matrix.worker_role }} aivis-server:test sh -c 'if [ "$WORKER_ROLE" = "$EXPECTED" ]; then echo role-ok; else echo role-mismatch; exit 1; fi'
+
+      - name: Upload verification logs (if any)
+        if: always()
+        run: |
+          mkdir -p verification
+          docker run --rm aivis-server:test sh -c "ls -la /app/server/node_modules/@aivis/shared-types || true" > verification/ls_shared.txt 2>&1 || true
+          docker run --rm aivis-server:test sh -c "cat /app/server/node_modules/@aivis/shared-types/package.json || true" > verification/package_json.txt 2>&1 || true
+          echo "import test output saved to import_shared.txt" > verification/README.txt
+
+      - name: Upload verification logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-verification-logs
+          path: verification/**

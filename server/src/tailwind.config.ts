@@ -1,5 +1,10 @@
 /** @type {import('tailwindcss').Config} */
-module.exports = {
+import formsPlugin from '@tailwindcss/forms';
+import typographyPlugin from '@tailwindcss/typography';
+import aspectRatioPlugin from '@tailwindcss/aspect-ratio';
+import containerQueriesPlugin from '@tailwindcss/container-queries';
+
+const config = {
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -236,18 +241,16 @@ module.exports = {
   
   plugins: [
     // Forms plugin for better form styling
-    require('@tailwindcss/forms')({
-      strategy: 'class', // Use 'form-input', 'form-select' classes
-    }),
-    
+    formsPlugin({ strategy: 'class' }),
+
     // Typography plugin for prose content
-    require('@tailwindcss/typography'),
-    
+    typographyPlugin,
+
     // Aspect ratio plugin
-    require('@tailwindcss/aspect-ratio'),
-    
+    aspectRatioPlugin,
+
     // Container queries plugin
-    require('@tailwindcss/container-queries'),
+    containerQueriesPlugin,
     
     // Custom glass effect utility
     function({ addUtilities, theme }: { addUtilities: any; theme: any }) {
@@ -305,3 +308,5 @@ module.exports = {
     },
   ],
 };
+
+export default config;

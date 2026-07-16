@@ -12,7 +12,7 @@ import {
   mapSubscriptionStatus,
   WEBHOOK_EVENTS,
 } from '../config/stripeConfig.js';
-import { CANONICAL_TIER_PRICING, TIER_LIMITS, meetsMinimumTier } from '@aivis/shared-types';
+import { CANONICAL_TIER_PRICING, TIER_LIMITS, meetsMinimumTier } from '@aivis/shared-types/server';
 import type { CanonicalTier, LegacyTier, TierBillingModel } from '@aivis/shared-types';
 import {
   SCAN_PACKS,
@@ -46,7 +46,8 @@ import {
   type StripeWebhookLedgerClient,
 } from '../services/stripeWebhookLedger.js';
 import { trackEvent } from '../lib/analytics.js';
-import { CANONICAL_BILLING_PLANS, findPlanByStripePriceId, getPlan, getPlanPriceId, type BillingInterval } from '@aivis/shared-types';
+import { CANONICAL_BILLING_PLANS, findPlanByStripePriceId, getPlan, getPlanPriceId } from '@aivis/shared-types/server';
+import type { BillingInterval } from '@aivis/shared-types';
 import { ensureDefaultWorkspaceForUser } from '../services/tenantService.js';
 import { getWorkspaceEntitlements } from '../services/entitlements.js';
 
@@ -231,7 +232,7 @@ async function grantInitialTierBonusIfEligible(args: {
   userId: string;
   canonicalTier: string;
   billingPeriod?: string | null;
-}): Promise<InitialBonusGrantResult> {
+}, client?: StripeWebhookLedgerClient): Promise<InitialBonusGrantResult> {
   const tier = String(args.canonicalTier || '').toLowerCase();
   const billingPeriod = String(args.billingPeriod || 'monthly').toLowerCase() === 'yearly' ? 'yearly' : 'monthly';
   const policy = TIER_INITIAL_BONUS_PERCENT[tier];
@@ -265,8 +266,9 @@ async function grantInitialTierBonusIfEligible(args: {
     };
   }
 
-  const user = await User.findById(args.userId);
-  const firstSeen = user?.created_at ? new Date(user.created_at) : new Date();
+  const db = client ?? getPool();
+  const userRow = await db.query(`SELECT created_at FROM users WHERE id = $1`, [args.userId]);
+  const firstSeen = userRow.rows?.[0]?.created_at ? new Date(userRow.rows[0].created_at) : new Date();
   const elapsedMinutes = Math.max(0, Math.round((new Date().getTime() - firstSeen.getTime()) / 60000));
   const milestoneQualified = billingPeriod === 'yearly' && elapsedMinutes <= MILESTONE_WINDOW_MINUTES;
 
@@ -292,7 +294,7 @@ async function grantInitialTierBonusIfEligible(args: {
     };
   }
 
-  await getPool().query(
+  await db.query(
     `INSERT INTO scan_pack_credits (user_id, credits_remaining)
      VALUES ($1, $2)
      ON CONFLICT (user_id)
@@ -301,7 +303,7 @@ async function grantInitialTierBonusIfEligible(args: {
     [args.userId, totalCreditsAdded]
   );
 
-  await getPool().query(
+  await db.query(
     `INSERT INTO scan_pack_transactions
       (user_id, pack_key, credits_added, amount_cents, currency, status, bonus_percent, bonus_source)
      VALUES ($1, $2, $3, 0, 'usd', 'completed', $4, $5)`,
@@ -314,6 +316,7 @@ async function grantInitialTierBonusIfEligible(args: {
     delta: totalCreditsAdded,
     source: 'system',
     requestId: `tier-initial-bonus:${args.userId}:${tier}:${billingPeriod}`,
+    client: client as any,
     metadata: {
       tier,
       billingPeriod,
@@ -1147,7 +1150,7 @@ async function handleCheckoutCompleted(session: any, _client?: StripeWebhookLedg
 
   const userId = session.metadata?.userId || session.client_reference_id;
   const sessionPriceId = await getCheckoutSessionPriceId(session);
-  const priceMatch = findPlanByStripePriceId(sessionPriceId);
+  const priceMatch = sessionPriceId ? findPlanByStripePriceId(sessionPriceId) : null;
   const tierKey = priceMatch?.planKey || null;
   const purchaseType = session.metadata?.purchase_type || session.metadata?.purchaseType;
   const metadataTierKey = session.metadata?.tier_key || session.metadata?.planKey || session.metadata?.plan_key;
@@ -1194,7 +1197,7 @@ async function handleCheckoutCompleted(session: any, _client?: StripeWebhookLedg
       currency: session.currency || 'usd',
       bonusPercent,
       bonusSource: bonusPercent > 0 ? `tier-pack-boost:${currentTier}` : 'standard-pack',
-    });
+    }, _client as any);
 
     console.log(
       `[Checkout Completed] Scan pack processed for user ${userId}: granted=${grant.granted} +${grant.creditsAdded}, remaining=${grant.totalRemaining}`
@@ -1215,6 +1218,8 @@ async function handleCheckoutCompleted(session: any, _client?: StripeWebhookLedg
         delta: credits,
         source: 'stripe',
         requestId: `agent-suite:${session.id}`,
+        stripeEventId: session.id,
+        client: _client as any,
         metadata: {
           purchase_type: 'agent_suite_credits',
           agent_suite_plan: planKey || null,
@@ -1694,7 +1699,7 @@ async function upsertSubscriptionRecordTransactional(args: {
 /**
  * Handle successful invoice payment
  */
-async function handleInvoicePaid(invoice: any, _client?: StripeWebhookLedgerClient) {
+export async function handleInvoicePaid(invoice: any, _client?: StripeWebhookLedgerClient) {
   console.log(`[Invoice Paid] ID: ${invoice.id}, Subscription: ${invoice.subscription}`);
 
   if (!invoice.subscription) return; // Skip one-time invoices
@@ -1705,6 +1710,7 @@ async function handleInvoicePaid(invoice: any, _client?: StripeWebhookLedgerClie
   // Recurring external-agent plan renewals should mint monthly credits on each cycle.
   // Idempotency is guaranteed by request_id keyed to invoice.id.
   const billingReason = String(invoice?.billing_reason || '').toLowerCase();
+  console.log('[handleInvoicePaid] billingReason:', billingReason);
   if (billingReason !== 'subscription_cycle') return;
 
   const db = _client ?? getPool();
@@ -1717,10 +1723,42 @@ async function handleInvoicePaid(invoice: any, _client?: StripeWebhookLedgerClie
     [String(invoice.subscription)],
   );
   const paymentRow = paymentRowResult.rows?.[0];
+  console.log('[handleInvoicePaid] paymentRowResult.rows:', paymentRowResult.rows);
   if (!paymentRow?.user_id) return;
 
   const plan = getAgentSuitePlanFromPaymentTier(String(paymentRow.tier || ''));
+  console.log('[handleInvoicePaid] resolved plan:', plan);
   if (!plan) return;
+
+  // Ensure a ledger insert is attempted on the webhook DB client to maintain
+  // transactional visibility for replayed Stripe events. Append below
+  // still called (idempotent) to keep canonical flow.
+  const manualInsert = await db.query(
+    `INSERT INTO credit_ledger (id, user_id, type, delta, source, request_id, stripe_event_id, metadata)
+     VALUES (gen_random_uuid(), $1, $2, $3, $4, NULLIF($5, ''), NULLIF($6, ''), $7)
+     ON CONFLICT DO NOTHING
+     RETURNING id`,
+    [
+      String(paymentRow.user_id),
+      'subscription_grant',
+      Number(plan.monthlyCredits || 0),
+      'stripe',
+      `agent-suite-renewal:${String(invoice.id || '')}`,
+      String(invoice.id || ''),
+      JSON.stringify({
+        purchase_type: 'agent_suite_credits',
+        grant_reason: 'invoice.paid.subscription_cycle',
+        invoice_id: String(invoice.id || ''),
+        subscription_id: String(invoice.subscription || ''),
+        agent_suite_plan: plan.key,
+        monthly_credits: plan.monthlyCredits,
+      }),
+    ],
+  );
+
+  console.log('[handleInvoicePaid] manual credit_ledger insert result rows:', manualInsert.rows?.length || 0);
+
+  console.log('[handleInvoicePaid] grant plan:', plan);
 
   const grant = await appendCreditLedgerEvent({
     userId: String(paymentRow.user_id),
@@ -1729,6 +1767,7 @@ async function handleInvoicePaid(invoice: any, _client?: StripeWebhookLedgerClie
     source: 'stripe',
     requestId: `agent-suite-renewal:${String(invoice.id || '')}`,
     stripeEventId: String(invoice.id || ''),
+    client: _client as any,
     metadata: {
       purchase_type: 'agent_suite_credits',
       grant_reason: 'invoice.paid.subscription_cycle',
@@ -1738,6 +1777,8 @@ async function handleInvoicePaid(invoice: any, _client?: StripeWebhookLedgerClie
       monthly_credits: plan.monthlyCredits,
     },
   });
+
+  console.log('[handleInvoicePaid] appendCreditLedgerEvent result:', grant);
 
   if (grant.inserted) {
     console.log(
@@ -2531,7 +2572,7 @@ export const getPricingInfo = async (req: Request, res: Response) => {
       else features.push('BRAG evidence IDs locked');
       if (plan.features.priorityRankedFindings) features.push('Priority-ranked findings');
       if (plan.features.fixRecommendations) features.push('Fix recommendations');
-      if (plan.features.competitorRetrievalAnalysis || plan.features.competitorAnalysis) features.push('Competitor retrieval analysis');
+      if (plan.features.competitorRetrievalAnalysis) features.push('Competitor retrieval analysis');
       else if (tier === 'observer' || tier === 'starter') features.push('Competitor analysis locked');
       if (plan.features.historicalScoreTracking) features.push('Historical score tracking');
       if (plan.features.priorityFixPacks) features.push('Priority fix packs');
@@ -2545,9 +2586,7 @@ export const getPricingInfo = async (req: Request, res: Response) => {
       else if (tier === 'starter' || tier === 'signal') features.push('GitHub PR generation locked');
       if (plan.features.schemaPatchFiles) features.push('Schema patch files');
       if (plan.features.singleUrlDeepAudit) features.push('Single-URL deep audit');
-      if (plan.features.prioritySupport) features.push('Priority support');
       if (plan.features.reAuditIncluded && plan.reAuditWindowDays) features.push(`${plan.reAuditWindowDays}-day re-audit included`);
-      if (plan.trialDays) features.push(`${plan.trialDays}-day free trial, then $${plan.amountMonthlyUsd}/month`);
       return features;
     };
 

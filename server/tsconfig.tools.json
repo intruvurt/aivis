@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist-tools",
+    "rootDir": ".",
+    "declaration": false,
+    "composite": false
+  },
+  "include": ["tools/**/*.ts"],
+  "exclude": ["node_modules", "dist", "dist-tools"]
+}

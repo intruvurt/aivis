@@ -3,7 +3,9 @@ import { performDiscovery, performCrawl } from "./webCrawler.js";
 import { extractContent } from "./contentExtractor.js";
 import { performTechnicalChecks } from "./technicalChecker.js";
 import { analyzeContentClarity } from "./contentAnalyzer.js";
-import { calculateScores, determineVisibilityStatus, generateRisks, generateRecommendations, ScoreResult } from "./scoringEngine.js";
+import { calculateScores, determineVisibilityStatus } from "./scoringEngine.js";
+import { generateRisks, generateRecommendations } from "../lib/utils/forensicRiskEngine.js";
+import type { LegacyScoreResult } from "../lib/utils/scoringRecommendations.js";
 import { buildEvidence } from "./evidence.js";
 
 /**
@@ -15,7 +17,7 @@ export const runForensicPipeline = async (inputUrl: string) => {
     success: boolean;
     stages: Record<string, any>;
     allEvidence: any[];
-    scores: ScoreResult | Record<string, number>;
+    scores: LegacyScoreResult | Record<string, number>;
     risks: any[];
     recommendations: any[];
     errors: any[];
@@ -99,15 +101,24 @@ export const runForensicPipeline = async (inputUrl: string) => {
 
     // Stage 8: Scoring
     console.log("Stage 8: Scoring & Risk Analysis");
-    pipelineResult.scores = calculateScores(
-      pipelineResult.allEvidence,
+    const computed = calculateScores(
+      pipelineResult.allEvidence as any[],
       stage2.discoveryData,
       stage5.technicalData,
-      stage6.contentData
+      stage6.contentData,
     );
 
-    pipelineResult.visibilityStatus = determineVisibilityStatus(pipelineResult.scores.overall);
+    // `calculateScores` may return the legacy-shaped object or a canonical
+    // `ScoreResult`. Normalize access via `.overall` for safety below.
+    pipelineResult.scores = computed as any;
+
+    const overallScore = (computed as any)?.overall ?? (computed as any)?.overall_score ?? 0;
+
+    pipelineResult.visibilityStatus = determineVisibilityStatus(overallScore as number);
+
     pipelineResult.risks = generateRisks(pipelineResult.scores, stage5.technicalData, stage6.contentData);
+
+    // normalized above
     pipelineResult.recommendations = generateRecommendations(pipelineResult.scores, pipelineResult.risks);
 
     pipelineResult.success = true;

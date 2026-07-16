@@ -8,7 +8,7 @@ const TEST_TIER_LIMITS: Record<CanonicalTier, { scansPerMonth: number; dailyAiTo
     alignment: { scansPerMonth: 60, dailyAiTokenLimit: 12000 },
     signal: { scansPerMonth: 200, dailyAiTokenLimit: 30000 },
     agency: { scansPerMonth: 1000, dailyAiTokenLimit: 120000 },
-    scorefix: { scansPerMonth: 200, dailyAiTokenLimit: 30000 },
+    scorefix: { scansPerMonth: 250, dailyAiTokenLimit: 30000 },
 };
 
 const TIER_ORDER: CanonicalTier[] = ['observer', 'starter', 'alignment', 'signal', 'agency', 'scorefix'];

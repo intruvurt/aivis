@@ -107,6 +107,85 @@ export async function recordFixOutcome(args: {
   );
 }
 
+// ── Citation-test outcome bridge ──────────────────────────────────────────────
+
+/**
+ * Citation probe snapshot — matches the ProbeResult fields that matter for
+ * ROI computation.  Callers extract these from the probe result before and
+ * after a fix is merged.
+ */
+export interface CitationProbeSnapshot {
+  mentioned: boolean;
+  cited: boolean;
+  /** 1-based position in the AI answer; undefined when not mentioned */
+  position?: number;
+  /** Surface tested: "ChatGPT", "Perplexity", "Gemini", etc. */
+  surface?: string;
+  /** URL that was cited, if any */
+  citationUrl?: string;
+  /** Short reason string from the probe engine */
+  reason?: string;
+}
+
+/**
+ * Convert a before/after pair of citation probe snapshots into an `actualDelta`
+ * and record it as a fix outcome.
+ *
+ * Delta scoring rules (additive):
+ *  - not_mentioned → mentioned      : +10
+ *  - mentioned     → cited          : +5
+ *  - position improvement per rank  : +2 per step (capped at +10)
+ *  - regression (mentioned → not)   : -8
+ *  - regression (cited → mentioned) : -4
+ */
+export async function recordCitationFixOutcome(args: {
+  userId: string;
+  fixType: FixType;
+  fixSubtype?: string;
+  url: string;
+  before: CitationProbeSnapshot;
+  after: CitationProbeSnapshot;
+  expectedDelta?: number;
+}): Promise<void> {
+  let delta = 0;
+
+  // Mention gain / loss
+  if (!args.before.mentioned && args.after.mentioned) delta += 10;
+  else if (args.before.mentioned && !args.after.mentioned) delta -= 8;
+
+  // Citation gain / loss (on top of mention)
+  if (args.before.mentioned && !args.before.cited && args.after.cited) delta += 5;
+  else if (args.before.cited && !args.after.cited) delta -= 4;
+
+  // Position improvement
+  if (
+    args.after.mentioned &&
+    typeof args.before.position === 'number' &&
+    typeof args.after.position === 'number' &&
+    args.after.position < args.before.position
+  ) {
+    const positionGain = args.before.position - args.after.position;
+    delta += Math.min(10, positionGain * 2);
+  }
+
+  const surface = args.after.surface ?? args.before.surface ?? 'unknown';
+  const subtype = args.fixSubtype
+    ? `citation:${surface}:${args.fixSubtype}`
+    : `citation:${surface}`;
+
+  const expectedDelta =
+    args.expectedDelta ?? DEFAULT_EXPECTED_DELTA_BY_TYPE[args.fixType];
+
+  await recordFixOutcome({
+    userId: args.userId,
+    fixType: args.fixType,
+    fixSubtype: subtype,
+    expectedDelta,
+    actualDelta: delta,
+    url: args.url,
+  });
+}
+
 // ── Read ─────────────────────────────────────────────────────────────────────
 
 /**

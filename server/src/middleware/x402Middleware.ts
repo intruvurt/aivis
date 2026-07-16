@@ -1,0 +1,97 @@
+// x402 payment middleware using the official @x402/express SDK.
+// Exports a factory that builds a pre-configured paymentMiddleware for a
+// single route entry so the caller can apply it to any Express router.
+
+import { paymentMiddleware, x402ResourceServer } from '@x402/express';
+import { ExactEvmScheme } from '@x402/evm/exact/server';
+import { HTTPFacilitatorClient } from '@x402/core/server';
+import {
+    X402_NETWORK,
+    AIVIS_WALLET,
+    TOOL_PRICES,
+    X402_FACILITATOR_URL,
+    X402_SCHEME,
+    validateX402ConfigOrThrow,
+} from '../mcp/paymentConfig.js';
+import type { Router } from 'express';
+
+// Testnet facilitator — swap to CDP URL for mainnet:
+//   https://api.cdp.coinbase.com/platform/v2/x402
+const FACILITATOR_URL =
+    process.env.X402_FACILITATOR_URL || 'https://x402.org/facilitator';
+
+function buildResourceServer() {
+    // Validate config early to avoid registering a scheme against an incompatible network.
+    validateX402ConfigOrThrow();
+    const facilitatorClient = new HTTPFacilitatorClient({ url: X402_FACILITATOR_URL });
+    // Register may throw if the remote facilitator does not advertise support
+    // for the requested scheme/network combination. Wrap in try/catch so a
+    // misconfiguration does not crash the whole process — instead we surface
+    // a clear error and let routes degrade gracefully.
+    try {
+        const registration = new x402ResourceServer(facilitatorClient).register(
+            X402_NETWORK,
+            new ExactEvmScheme(),
+        );
+
+        // Some SDK implementations return a Promise from `register()` and may
+        // emit asynchronous rejections later. Attach a catch handler so those
+        // rejections do not become unhandled and crash the process. We still
+        // surface the error synchronously when possible; this handler is a
+        // safety net for async failures.
+        if (registration && typeof (registration as any).then === 'function') {
+            (registration as any).catch((err: any) => {
+                console.error('[x402] Resource server registration failed (async):', err?.message || err);
+            });
+        }
+
+        return registration;
+    } catch (err: any) {
+        console.error('[x402] Resource server registration failed:', err?.message || err);
+        console.error('[x402] Facilitator URL:', X402_FACILITATOR_URL, 'Requested network:', X402_NETWORK, 'Scheme:', X402_SCHEME);
+        // Re-throw to allow callers to decide how to handle, but keep the
+        // error trace informative.
+        throw err;
+    }
+}
+
+/**
+ * Returns an Express paymentMiddleware for a given tool name + price key.
+ * The middleware returns HTTP 402 when no valid payment is present and
+ * forwards the request when payment is verified by the facilitator.
+ */
+export function buildX402Middleware(toolName: keyof typeof TOOL_PRICES) {
+    const price = TOOL_PRICES[toolName] ?? '$0.08';
+    try {
+        const rs = buildResourceServer();
+        return paymentMiddleware(
+            {
+                [`POST /mcp/tools/${toolName}`]: {
+                    accepts: [
+                        {
+                            scheme: 'exact',
+                            price,
+                            network: X402_NETWORK,
+                            payTo: AIVIS_WALLET,
+                        },
+                    ],
+                    description: `AiVIS Cite Ledger — ${toolName}`,
+                    mimeType: 'application/json',
+                },
+            },
+            rs,
+        );
+    } catch (err: any) {
+        // If the facilitator registration failed (e.g. unsupported scheme/network),
+        // return a safe fallback middleware that rejects requests with 503 so the
+        // server stays up and the route handler can still be reached for non-paid
+        // flows (or returns a clear error to callers).
+        console.error('[x402] buildX402Middleware fallback due to init error:', err?.message || err);
+        return function _x402Fallback(_req, res, _next) {
+            res.status(503).json({ error: 'payment_gate_unavailable', message: 'Payment facilitator unavailable or misconfigured' });
+        } as any;
+    }
+}
+
+export default buildX402Middleware;
+

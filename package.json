@@ -18,10 +18,18 @@
     "build:shared": "npm run build -w shared",
     "build:client": "npm run build -w client",
     "build:server": "npm run build -w server",
-    "build": "npm run build:shared && npm run build:client && npm run build:server",
-    "start": "node --import ./server/dist/server/src/instrument.js server/dist/server/src/server.js",
+    "build": "npm run build:shared && npm run verify:shared-contract && npm run build:client && npm run build:server",
+    "verify:shared-contract": "node tools/check-shared-runtime-contract.mjs && node tools/check-shared-consumer-contract.mjs",
+    "verify:shared-declarations": "node tools/check-shared-declaration-vs-runtime.mjs",
+    "start": "node server/startup/entry.mjs server/dist/server/src/server.js",
+    "link-shared-local": "node ./tools/link-shared-local.js",
+    "prepare-local": "npm run build:shared && npm run link-shared-local",
+    "docker:build": "echo \"Docker build is optional for local dev. See ops/docker/README.md\"",
+    "docker:up": "echo \"Docker compose is optional for local dev. See ops/docker/README.md\"",
     "lint": "npm run lint -w client && npm run lint -w server",
-    "typecheck": "npm run typecheck -w client && npm run typecheck -w server"
+    "typecheck": "npm run typecheck -w client && npm run typecheck -w server",
+    "verify:deployment": "node tools/verify-deployment.mjs",
+    "verify:deployment:prod": "AIVIS_API_URL=https://api.aivis.biz node tools/verify-deployment.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.1.0"

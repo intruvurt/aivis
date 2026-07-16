@@ -4,7 +4,7 @@
     "lib": ["ES2022", "DOM"],
     "module": "nodenext",
     "moduleResolution": "nodenext",
-    "rootDir": "..",
+    "rootDir": "src",
     "outDir": "dist",
     "noEmit": false,
     "jsx": "react-jsx",
@@ -18,23 +18,23 @@
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "typeRoots": ["src/types", "node_modules/@types"],
+    "declarationDir": "./dist/types",
     "useUnknownInCatchVariables": false,
-    "downlevelIteration": true
+    "downlevelIteration": true,
 
-    // Only enable if you're doing ESM + .ts imports
-    // "rewriteRelativeImportExtensions": true
+    // Enable Node-style ESM import extension rewriting so emitted JS imports
+    // include ".js" file extensions. Also allow importing .ts extensions in
+    // source while we use rewrite to emit runtime .js specifiers.
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true
   },
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.d.ts",
-    "services/postgresql.ts",
-    "workers/**/*.ts",
-    "workers/**/*.d.ts",
-    "tools/**/*.ts"
-  ],
+  "include": ["src/**/*.ts", "src/**/*.d.ts"],
   "exclude": [
+    "tools",
     "node_modules",
     "dist",
+    "../shared",
+    "../shared/**/*",
     "src/tests/vitest.setup.ts",
     "**/*.test.ts",
     "**/*.spec.ts",

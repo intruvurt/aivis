@@ -11,8 +11,6 @@ import io
 import re
 from typing import Any
 
-import fitz  # PyMuPDF
-
 
 class DocumentParser:
     """Parse uploaded documents and extract structured content."""

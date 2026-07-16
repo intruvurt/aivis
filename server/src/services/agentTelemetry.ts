@@ -47,7 +47,7 @@ export async function recordAgentRun(args: {
             ],
         );
 
-        return { inserted: (res.rowCount ?? 0) > 0, id: res.rows?.[0]?.id ?? null };
+        return { inserted: (res.rowCount ?? 0) > 0, id: (res.rows?.[0]?.id as string | undefined) ?? null };
     } catch (err: unknown) {
         // Telemetry should never block the primary flow — fail gracefully.
         console.warn('[agentTelemetry] failed to record run:', (err as any)?.message || err);

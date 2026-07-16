@@ -197,7 +197,7 @@ export async function grantPackCreditsFromCheckoutSession(args: {
   currency?: string | null;
   bonusPercent?: number;
   bonusSource?: string | null;
-}): Promise<{ granted: boolean; creditsAdded: number; totalRemaining: number }> {
+}, client?: any): Promise<{ granted: boolean; creditsAdded: number; totalRemaining: number }> {
   const pack = getScanPackByKey(args.packKey);
   if (!pack) {
     throw new Error(`Unknown scan pack key: ${args.packKey}`);
@@ -206,7 +206,7 @@ export async function grantPackCreditsFromCheckoutSession(args: {
   const bonusPercent = Math.max(0, Number(args.bonusPercent || 0));
   const creditsToAdd = roundCredits(getEffectivePackScans(pack.scans, bonusPercent));
 
-  return executeTransaction(async (client: any) => {
+  const run = async (client: any) => {
     const ledgerRequestId = `stripe:checkout:${args.stripeSessionId}`;
     const existing = await client.query(
       `SELECT id FROM credit_ledger WHERE user_id = $1 AND request_id = $2 LIMIT 1`,
@@ -244,13 +244,12 @@ export async function grantPackCreditsFromCheckoutSession(args: {
       return { granted: false, creditsAdded: 0, totalRemaining: roundCredits(Number(snapshot.rows[0]?.credits_remaining || 0)) };
     }
 
-    const upsert = await client.query(
+    await client.query(
       `INSERT INTO scan_pack_credits (user_id, credits_remaining)
        VALUES ($1, $2)
        ON CONFLICT (user_id)
        DO UPDATE SET credits_remaining = ROUND((scan_pack_credits.credits_remaining + EXCLUDED.credits_remaining)::numeric, 2),
-                     updated_at = NOW()
-       RETURNING credits_remaining`,
+                     updated_at = NOW()`,
       [args.userId, creditsToAdd]
     );
 
@@ -310,5 +309,9 @@ export async function grantPackCreditsFromCheckoutSession(args: {
       creditsAdded: creditsToAdd,
       totalRemaining,
     };
-  });
+  };
+
+  if (client) return run(client);
+  return executeTransaction(run);
 }
+

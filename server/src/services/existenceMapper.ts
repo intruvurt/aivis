@@ -22,7 +22,6 @@
  */
 
 import { scrapeWebsite } from './scraper.js';
-import { extractEvidenceFromScrape } from './evidenceExtractor.js';
 import { callAIProvider } from './aiProviders.js';
 import { renderPrompt } from './promptRegistry.js';
 import { buildEntityProfile } from './entityProfile.js';
@@ -32,7 +31,7 @@ import { getPool } from './postgresql.js';
 import type { ProbeResult, TypedQuery } from './existenceProbe.js';
 import { buildExistenceFallbackQueries } from './systemGeneratedQueries.js';
 import { resolveEntity, normalizeBrandInText } from './entityResolver.js';
-import type { CanonicalEntity } from './entityResolver.js';
+import type { CanonicalPageIdentity } from './entityResolver.js';
 import { classifyTopics, buildIntentClusterQueries } from './topicClassifier.js';
 import type { SiteProfile } from '@aivis/shared-types';
 import type { IntentFamily, ContentFamily } from './topicClassifier.js';
@@ -42,6 +41,49 @@ const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 const QUERY_GEN_MODEL = 'google/gemma-3-27b-it:free';
 const MAX_PARALLEL_PROBES = 3;
 const PROBE_DELAY_MS = 300;
+
+/** Minimum entity confidence score to proceed to AI query generation. */
+const QUERY_GATE_MIN_CONFIDENCE = 0.30;
+
+// ── Pre-query-generation gate ─────────────────────────────────────────────
+
+/**
+ * Hard gate enforced before generateTypedQueries() is called.
+ *
+ * Checks:
+ *  1. Workspace context present (userId non-empty)
+ *  2. Entity confidence >= threshold (enough evidence to build real queries)
+ *  3. Page classification complete (niche or entity name resolved)
+ *  4. At least one evidence signal collected (not an empty scrape)
+ *
+ * Returns { pass: true } or { pass: false, reasons: string[] }.
+ * When pass is false the caller MUST fall back to deterministic fallback queries.
+ */
+function checkQueryGenerationGate(
+    entityProfile: import('./entityProfile.js').EntityProfile,
+    primaryEntity: PrimaryEntity,
+    userId: string,
+): { pass: boolean; reasons: string[] } {
+    const reasons: string[] = [];
+
+    if (!userId) reasons.push('userId missing — workspace context not verified');
+
+    if (entityProfile.confidenceScore < QUERY_GATE_MIN_CONFIDENCE) {
+        reasons.push(
+            `Entity confidence ${entityProfile.confidenceScore.toFixed(2)} below threshold ${QUERY_GATE_MIN_CONFIDENCE} — insufficient evidence to generate citation queries`,
+        );
+    }
+
+    if (!entityProfile.niche && !primaryEntity.name) {
+        reasons.push('Page classification incomplete: no niche or entity name resolved');
+    }
+
+    if (entityProfile.verifiedFacts.length === 0 && entityProfile.claimSignals.length === 0) {
+        reasons.push('No evidence signals collected — scrape returned empty content');
+    }
+
+    return { pass: reasons.length === 0, reasons };
+}
 
 function escapeForRegex(str: string): string {
     return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -205,7 +247,7 @@ export async function mapExistence(
         ldJsonAliases.push(...siteProfile.aliases.filter(Boolean));
     }
 
-    const canonicalEntity: CanonicalEntity = resolveEntity({
+    const canonicalEntity: CanonicalPageIdentity = resolveEntity({
         inputBrand,
         domain,
         pageTitle: scrapeResult.data.title,
@@ -266,17 +308,31 @@ export async function mapExistence(
     });
     const effectiveNiche = niche || entityProfile.niche || topicProfile.primaryTopic;
 
+    // ── Query generation gate ──────────────────────────────────────────────
+    // Block AI query generation when entity evidence is insufficient.
+    // Low-confidence runs fall back to deterministic queries so the scan still
+    // completes, but without fabricated brand-biased queries contaminating the
+    // citation test results.
+    const gate = checkQueryGenerationGate(entityProfile, primaryEntity, options.auditId ? url : '');
+    if (!gate.pass) {
+        console.warn(
+            `[ExistenceMapper] Query generation gate failed for ${url}. Reasons: ${gate.reasons.join('; ')}. Using fallback queries.`,
+        );
+    }
+
     // Generate queries: AI-generated set + controlled intent-cluster set, merged and sanitized
-    const aiTypedQueries = await generateTypedQueries(
-        brandName,
-        url,
-        primaryEntity,
-        effectiveNiche,
-        queryCount,
-        apiKey,
-        { topics: entityProfile.topics?.length ? entityProfile.topics : topicProfile.queryTerms, description: entityProfile.description },
-        canonicalEntity,
-    );
+    const aiTypedQueries = gate.pass
+        ? await generateTypedQueries(
+            brandName,
+            url,
+            primaryEntity,
+            effectiveNiche,
+            queryCount,
+            apiKey,
+            { topics: entityProfile.topics?.length ? entityProfile.topics : topicProfile.queryTerms, description: entityProfile.description },
+            canonicalEntity,
+        )
+        : fallbackTypedQueries(brandName, primaryEntity, canonicalEntity);
 
     // Controlled intent-cluster queries (deterministic, not AI-derived).
     // profileQueryFamilies filters which content families are active (if configured).
@@ -524,7 +580,7 @@ async function generateTypedQueries(
     count: number,
     apiKey: string,
     profile?: { topics?: string[]; description?: string },
-    canonicalEntity?: CanonicalEntity,
+    canonicalEntity?: CanonicalPageIdentity,
 ): Promise<TypedQuery[]> {
     // Pass canonicalBrand (short token) to the AI prompt — never the full product name.
     // The AI tokenizer splits camelCase product names ("AiVIS Cite Ledger" → "Ai VIS Cite Ledger").
@@ -603,7 +659,7 @@ function validateQueryType(raw: unknown): TypedQuery['type'] {
     return 'intent';
 }
 
-function fallbackTypedQueries(brandName: string, entity: PrimaryEntity, canonicalEntity?: CanonicalEntity): TypedQuery[] {
+function fallbackTypedQueries(brandName: string, entity: PrimaryEntity, canonicalEntity?: CanonicalPageIdentity): TypedQuery[] {
     const topic = entity.headings[0] ?? 'this category';
     return buildExistenceFallbackQueries(brandName, topic).map((item) => ({
         query: canonicalEntity

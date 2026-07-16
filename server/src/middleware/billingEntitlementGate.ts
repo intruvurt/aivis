@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
-import { BILLING_FEATURE_REQUIRED_PLAN, type BillingFeatureKey } from '@aivis/shared-types/plans';
+import { BILLING_FEATURE_REQUIRED_PLAN } from '@aivis/shared-types/server';
+import type { BillingFeatureKey } from '@aivis/shared-types';
 import {
   assertAnyFeature,
   assertFeature,
@@ -8,17 +9,32 @@ import {
   entitlementErrorResponse,
   getWorkspaceEntitlements,
 } from '../services/entitlements.js';
-import { meetsMinimumTier, type CanonicalTier } from '@aivis/shared-types';
+import { meetsMinimumTier } from '@aivis/shared-types/server';
+import type { CanonicalTier } from '@aivis/shared-types';
 
 function workspaceIdFromRequest(req: Request): string | null {
   return String((req as any).workspace?.id || req.headers['x-workspace-id'] || '').trim() || null;
 }
 
 function testModeTierCheck(req: Request, res: Response, next: NextFunction, featureKeys: BillingFeatureKey[]): boolean {
-  if (process.env.NODE_ENV !== 'test') return false;
-  const userTier = ((req as any).user?.tier || 'observer') as CanonicalTier;
+  // Allow test-mode shortcut only when running in NODE_ENV=test AND the
+  // explicit ALLOW_TEST_TIER_OVERRIDE env var is true. This prevents
+  // accidental header-based overrides in staging/preview/prod environments.
+  const allowOverride = process.env.NODE_ENV === 'test' && process.env.ALLOW_TEST_TIER_OVERRIDE === 'true';
+  if (!allowOverride) return false;
+
+  // Respect production path first: JWT -> user -> subscription -> tier.
+  // Only when `allowOverride` is true may tests provide `x-test-tier` to
+  // override the effective tier for the purpose of this check.
+  const rawRequestedTier = (req.headers['x-test-tier'] ?? '') as string | undefined;
+  const requestedTier = rawRequestedTier && String(rawRequestedTier).trim() ? (String(rawRequestedTier).trim() as CanonicalTier) : undefined;
+  const userTier = (req as any).user?.tier as CanonicalTier | undefined;
+
+  const effectiveTier: CanonicalTier = requestedTier ?? userTier ?? 'observer';
+
   const requiredPlan = featureKeys.map((k) => BILLING_FEATURE_REQUIRED_PLAN[k]).find(Boolean) || 'observer';
-  if (meetsMinimumTier(userTier, requiredPlan as CanonicalTier)) {
+
+  if (meetsMinimumTier(effectiveTier, requiredPlan as CanonicalTier)) {
     next();
   } else {
     res.status(403).json({
@@ -26,7 +42,7 @@ function testModeTierCheck(req: Request, res: Response, next: NextFunction, feat
       error: `Feature requires ${requiredPlan} or higher plan.`,
       code: 'TIER_INSUFFICIENT',
       requiredTier: requiredPlan,
-      currentTier: userTier,
+      currentTier: effectiveTier,
     });
   }
   return true;

@@ -2,7 +2,7 @@
 import express, { Request, Response } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
 import { usageGate } from '../middleware/usageGate.js';
-import { meetsMinimumTier } from '@aivis/shared-types';
+import { meetsMinimumTier } from '@aivis/shared-types/server';
 import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 import {
   decompileAnswer,

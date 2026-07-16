@@ -212,7 +212,7 @@ export default function InterpretationLedgerPage() {
                   </p>
                   <p className="text-[10px] text-white/25 text-center max-w-xs">
                     This audit was run before the interpretation engine was deployed. Re-run the
-                    scan to generate a full 8-family diagnostic.
+                    scan to generate a full interpretation diagnostic.
                   </p>
                   <div className="text-[10px] text-white/30 font-mono">
                     Overall visibility score: {visibilityScore}/100

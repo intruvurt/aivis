@@ -17,7 +17,8 @@ import { Router, Request, Response } from 'express';
 import crypto from 'crypto';
 import { getPool } from '../services/postgresql.js';
 import { authRequired } from '../middleware/authRequired.js';
-import { TIER_LIMITS, uiTierFromCanonical, meetsMinimumTier, type CanonicalTier, type LegacyTier } from '@aivis/shared-types';
+import { TIER_LIMITS, uiTierFromCanonical, meetsMinimumTier } from '@aivis/shared-types/server';
+import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 
 const router = Router();
 

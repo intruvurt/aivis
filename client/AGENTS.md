@@ -85,10 +85,10 @@ The platform runs on a 6-tier canonical system.
 | Canonical key | Display name           | Monthly scans |         Price |
 | ------------- | ---------------------- | ------------: | ------------: |
 | `observer`    | Observer [Free]        |             3 |          Free |
-| `starter`     | Starter                |            30 |        $15/mo |
-| `alignment`   | Alignment [Core]       |           100 |        $49/mo |
-| `signal`      | Signal [Pro]           |           400 |       $149/mo |
-| `agency`      | Agency [VaaS]          |          1500 |       $999/mo |
+| `starter`     | Starter                |            15 |        $15/mo |
+| `alignment`   | Alignment [Core]       |            60 |        $49/mo |
+| `signal`      | Signal [Pro]           |           200 |       $149/mo |
+| `agency`      | Agency [VaaS]          |          1000 |       $999/mo |
 | `scorefix`    | Score Fix [AutoFix PR] |   250 credits | $299 one-time |
 
 Legacy aliases must resolve through canonical helpers, never through ad hoc string checks.
@@ -425,6 +425,7 @@ Inside `client/.env`
 
 - `VITE_API_URL` - backend base URL
 - `VITE_SENTRY_DSN` - frontend error reporting
+
 ---
 
 ## Database model

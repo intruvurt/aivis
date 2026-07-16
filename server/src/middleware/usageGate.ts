@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import { getPool } from '../services/postgresql.js';
-import { TIER_LIMITS, PRICING, uiTierFromCanonical } from '@aivis/shared-types';
+import { TIER_LIMITS, PRICING, uiTierFromCanonical } from '@aivis/shared-types/server';
 import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 import { getAvailablePackCredits } from '../services/scanPackCredits.js';
 import { logQuotaEvent } from '../services/quotaEnforcement.js';

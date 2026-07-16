@@ -219,7 +219,7 @@ const EVIDENCE = [
 const FAQS = [
   {
     q: 'What exactly does AiVIS diagnose?',
-    a: 'AiVIS runs an 8-family interpretation diagnostic against your entity: Retrieval Authority, Semantic Compression, Citation Reliability, Entity & Heading Signals, Answer Stability, Interpretation Drift, Substitution Risk, and Topical Grounding. Each family gets its own grade and evidence trail — hash-locked citations, query patterns, timestamps, and model versions. The output is an interpretation failure map, not a single composite score.',
+    a: 'AiVIS runs an interpretation diagnostic across multiple failure families (see Interpretation Ledger). Each family gets its own grade and evidence trail — hash-locked citations, query patterns, timestamps, and model versions. The output is an interpretation failure map, not a single composite score.',
   },
   {
     q: 'How is this different from Semrush, Ahrefs, or traditional SEO tools?',
@@ -256,10 +256,10 @@ const PRICING_CARDS: Array<{
     price: String(CANONICAL_PRICING.observer.billing.monthly),
     period: '/mo',
     featured: false,
-    desc: 'Get the full 8-family interpretation diagnostic with zero friction. No card, no signup wall. See exactly which failure classes affect your entity.',
+    desc: 'Get the full interpretation diagnostic with zero friction. No card, no signup wall. See exactly which failure classes affect your entity.',
     feats: [
       `${CANONICAL_PRICING.observer.limits.scans} diagnostics per month`,
-      'All 8 diagnostic family grades',
+      `All diagnostic family grades`,
       'Extraction Risk Index',
       'Public share links',
     ],
@@ -933,7 +933,7 @@ export default function Landing() {
                 type="submit"
                 className="btn-p"
                 data-tip="Paste a URL · full interpretation diagnostic in ~60s"
-                title="Run interpretation diagnostic — 8-family failure map in ~60s"
+                title="Run interpretation diagnostic — full interpretation failure map in ~60s"
               >
                 Audit my site
                 <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
@@ -1087,10 +1087,10 @@ export default function Landing() {
             <strong>
               AiVIS.biz shows you exactly why AI tools aren't citing your website — and what to fix.
             </strong>{' '}
-            AiVIS Cite Ledger (AVCL) runs an 8-family diagnostic across how AI models (ChatGPT,
-            Perplexity, Claude, Gemini) read and interpret your content, with a traceable evidence
-            record behind every finding. When something fails, AiVIS Cite Ledger identifies the
-            specific cause — not a generic list of SEO suggestions.
+            AiVIS Cite Ledger (AVCL) runs a diagnostic across interpretation families (avs-v3)
+            describing how AI models (ChatGPT, Perplexity, Claude, Gemini) read and interpret your
+            content, with a traceable evidence record behind every finding. When something fails,
+            AiVIS Cite Ledger identifies the specific cause — not a generic list of SEO suggestions.
           </p>
 
           {/* Answer-first Q&A blocks, extractable by AI answer engines (mirrors FAQ schema) */}
@@ -1624,7 +1624,7 @@ export default function Landing() {
               </div>
               <div className="stat-card">
                 <div className="stat-num" style={{ color: 'var(--signal)' }}>
-                  8
+                  10
                 </div>
                 <div className="stat-lbl">diagnostic families in every interpretation profile</div>
                 <Link
@@ -1773,7 +1773,7 @@ export default function Landing() {
                 n: 'STEP 03',
                 ico: '📊',
                 t: 'Score & Grade',
-                d: 'Your 8-family interpretation diagnostic profile is produced. Each family gets a grade and failure classification. Priority ranking surfaces the highest-impact failure class first.',
+                d: 'Your interpretation diagnostic profile is produced. Each failure family gets a grade and classification. Priority ranking surfaces the highest-impact failure class first.',
               },
               {
                 n: 'STEP 04',
@@ -2070,9 +2070,8 @@ export default function Landing() {
               <span className="ac">right now.</span>
             </h2>
             <p className="cta-sub">
-              Paste your URL. Get your full 8-family interpretation diagnostic — Extraction Risk
-              Index, failure classes, and evidence trail. No account required, just a URL and 60
-              seconds.
+              Paste your URL. Get a full interpretation diagnostic — Extraction Risk Index, failure
+              classes, and evidence trail. No account required, just a URL and 60 seconds.
             </p>
 
             <form className="cta-form" onSubmit={handleCtaSubmit} noValidate>

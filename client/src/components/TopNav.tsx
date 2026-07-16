@@ -255,14 +255,6 @@ const AI_TOOL_GROUPS: ToolGroup[] = [
         minTier: 'alignment',
         color: 'text-emerald-400',
       },
-      {
-        to: '/app/pipeline',
-        label: 'System Status',
-        icon: Activity,
-        desc: 'Workers, queues, determinism state',
-        minTier: 'alignment',
-        color: 'text-[#ffd27a]',
-      },
     ],
   },
 ];
@@ -710,7 +702,7 @@ export default function TopNav() {
       className="sticky top-0 z-[90] border-b border-[color:var(--border)] bg-[linear-gradient(180deg,rgba(13,18,16,0.97),rgba(10,14,12,0.93))] backdrop-blur-md overflow-visible shadow-[0_1px_0_0_rgba(34,255,110,0.07),inset_0_1px_0_0_rgba(34,255,110,0.05)]"
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 max-[390px]:gap-1.5 max-[390px]:px-3 max-[390px]:py-2 sm:flex-nowrap sm:px-6 sm:py-3.5 lg:px-8 lg:py-4">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-nowrap items-center justify-between gap-2 px-4 py-2.5 max-[390px]:gap-1.5 max-[390px]:px-3 max-[390px]:py-2 sm:px-6 sm:py-3.5 lg:px-8 lg:py-4">
         <div className="flex min-w-0 items-center gap-2 shrink-0">
           {/* Logo + Beta badge */}
           <Link
@@ -731,19 +723,12 @@ export default function TopNav() {
             </span>
           </Link>
 
-          <Link
-            to="/system-status-pipeline"
-            className={`hidden md:inline-flex items-center px-2.5 py-1.5 rounded-lg text-[11px] font-semibold tracking-[0.06em] uppercase transition-colors ${location.pathname === '/system-status-pipeline' ? navActiveClass : navInactiveClass}`}
-            aria-label="Open System Status and Evidence Pipeline page"
-            title="System Status & Evidence Pipeline"
-          >
-            System Status
-          </Link>
+          {/* System Status removed from top nav to free space; available in footer */}
         </div>
 
         {/* Center nav - desktop */}
         <div className="hidden xl:flex flex-1 min-w-0 items-center justify-center px-2 xl:px-4">
-          <div className="flex min-w-0 max-w-full items-center gap-1 text-sm font-medium whitespace-nowrap overflow-visible">
+          <div className="flex min-w-0 max-w-full items-center gap-3 text-sm font-medium overflow-visible">
             {/* Home */}
             <Link
               to="/"
@@ -1425,16 +1410,7 @@ export default function TopNav() {
               {t('nav.home')}
             </Link>
 
-            <Link
-              to="/system-status-pipeline"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors ${
-                location.pathname === '/system-status-pipeline' ? navActiveClass : navInactiveClass
-              }`}
-            >
-              <Activity className="w-4 h-4" />
-              System Status
-            </Link>
+            {/* System Status removed from mobile menu — link retained in footer only */}
 
             {!hasSession && (
               <div className="px-3 py-2">

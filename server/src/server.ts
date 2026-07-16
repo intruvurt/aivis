@@ -80,6 +80,7 @@ import brandIntegrityRoutes from "./routes/brandIntegrityRoutes.js";
 import graphRoutes from "./routes/graphRoutes.js";
 import a2aOAuthRoutes from "./routes/a2aOAuthRoutes.js";
 import analysisAgentRoutes from "./routes/analysisAgentRoutes.js";
+import a2aAnalysisRoutes from "./routes/a2aAnalysisRoutes.js";
 import { getRssFeedXml } from "./services/rssFeedService.js";
 import AutoScoreFixRoutes from "./routes/autoScoreFixRoutes.js";
 import CCPRRoutes from "./routes/ccprRoutes.js";
@@ -92,6 +93,7 @@ import { queryScanRoutes } from "./routes/queryScanRoutes.js";
 import entityCopyRoutes from "./routes/entityCopyRoutes.js";
 import workerProgressRoutes from "./routes/workerProgressRoutes.js";
 import traceRoutes from "./routes/traceRoutes.js";
+import publicMetricsRoutes from "./routes/publicMetricsRoutes.js";
 import {
   startExportQueueWorker,
   stopExportQueueWorker,
@@ -348,6 +350,7 @@ import {
 } from "./services/googleMeasurement.js";
 import { IS_PRODUCTION, NODE_ENV } from "./config/runtime.js";
 import { validateRuntimeEnvironment, isPlaceholderValue } from "./config/envValidation.js";
+import { verifySharedTypesExports, verifyRequiredEnvVars } from "./lib/startupChecks.js";
 import {
   normalizeAndResolvePublicHttpUrl,
   normalizePublicHttpUrl,
@@ -385,6 +388,7 @@ import openApiSpec, { OPENAPI_SPEC } from "./routes/openApiSpec.js";
 import oauthRoutes from "./routes/oauthRoutes.js";
 import mcpServer from "./routes/mcpServer.js";
 import webMcpRouter from "./routes/webMcp.js";
+import mcpToolsRouter from "./routes/mcpTools.routes.js";
 import knowledgeManifestRouter from "./routes/knowledgeManifest.js";
 import contactRouter from "./routes/contactRoute.js";
 import { enrichKeywords } from "./services/keywordEnrichment.js";
@@ -677,6 +681,26 @@ app.get('/live', (_req: Request, res: Response) => {
   });
 });
 
+// --- API aliases for platform health probes (keeps external configs stable) ---
+// Many deployment platforms probe `/api/health`, `/api/ready`, `/api/live`.
+// Provide lightweight aliases that mirror the root-level endpoints above.
+app.get('/api/health', (_req: Request, res: Response) => {
+  return res.status(200).json(DEPLOYMENT_FINGERPRINT);
+});
+
+app.get('/api/ready', async (_req: Request, res: Response) => {
+  try {
+    await getPool().query('SELECT 1');
+    return res.status(200).json({ status: 'ready', timestamp: new Date().toISOString() });
+  } catch {
+    return res.status(503).json({ status: 'not_ready', reason: 'database_unavailable', timestamp: new Date().toISOString() });
+  }
+});
+
+app.get('/api/live', (_req: Request, res: Response) => {
+  return res.status(200).json({ status: 'alive', timestamp: new Date().toISOString() });
+});
+
 // Robots.txt for search engine crawlers
 app.get('/robots.txt', (_req: Request, res: Response) => {
   res.type('text/plain');
@@ -693,6 +717,21 @@ Sitemap: https://aivis.biz/sitemap-core.xml
 Sitemap: https://aivis.biz/sitemap-blogs.xml
 Sitemap: https://aivis.biz/sitemap-keywords.xml
 `);
+
+  // Public app metadata for OAuth / crawler verification.
+  // This endpoint is intentionally unauthenticated and minimal to make it
+  // easy for verification systems (Google) and crawlers to validate app details.
+  app.get('/.well-known/app-info', (_req, res) => {
+    const siteUrl = String(process.env.FRONTEND_URL || 'https://aivis.biz').replace(/\/+$/, '');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    return res.json({
+      name: 'AiVIS Cite Ledger',
+      homepage: siteUrl + '/',
+      privacy: siteUrl + '/privacy',
+      terms: siteUrl + '/terms',
+      description: 'AiVIS Cite Ledger — evidence-backed AI visibility and citation analysis platform',
+    });
+  });
 });
 
 // Detailed API health endpoints (legacy + new specialized checks)
@@ -1155,10 +1194,22 @@ async function configureX402Middleware(app: express.Express): Promise<void> {
     });
 
     const resourceServer = new x402ResourceServer(facilitatorClient);
-
     registerExactEvmScheme(resourceServer, {
       networks: [network],
     });
+
+    // Some x402 implementations initialize asynchronously and may reject
+    // later; explicitly await initialization if available so we can catch
+    // and handle failures here rather than letting an unhandled rejection
+    // crash the process.
+    try {
+      if (typeof (resourceServer as any).initialize === 'function') {
+        await (resourceServer as any).initialize();
+      }
+    } catch (initErr: any) {
+      console.warn('[x402] resourceServer.initialize failed, disabling x402 middleware:', initErr?.message || initErr);
+      return; // Skip applying payment middleware to avoid unhandled rejections
+    }
 
     app.use(
       paymentMiddleware(
@@ -3335,6 +3386,8 @@ app.get("/api/agent/pricing", (_req, res) => {
   });
 });
 app.use("/api/graph", graphRoutes);
+// Public metrics endpoints (anonymous, read-only)
+app.use("/api/public", publicMetricsRoutes);
 
 // Phase 5b: A2A OAuth Agent Authentication (RFC 9728 + auth.md)
 // Publicly accessible agent discovery and registration endpoints
@@ -4077,6 +4130,8 @@ app.use("/api/v1", externalApiV1);
 app.use("/api/oauth", oauthRoutes);
 app.use("/api/mcp", mcpServer);
 app.use("/api/webmcp", webMcpRouter);
+// x402 paid MCP tool endpoints (Phase 1: payment membrane around existing pipeline)
+app.use("/api", mcpToolsRouter);
 app.use("/api/v1/knowledge-manifest", knowledgeManifestRouter);
 app.use("/api/contact", contactRouter);
 app.use("/api/support", supportRoutes);
@@ -4108,6 +4163,7 @@ app.use("/api/portfolio", portfolioRoutes);
 app.use("/api/growth", growthEngineRoutes);
 app.use("/api/agent-crew", agentCrewRoutes);
 app.use("/api/analysis", analysisAgentRoutes);
+app.use("/api/a2a/analysis", a2aAnalysisRoutes);
 app.use("/api/orgs", orgRoutes);
 app.use("/api/agreements", agreementRoutes);
 app.use("/api/public", auditTraceSessionRoutes);
@@ -16712,7 +16768,7 @@ app.post(
 
       // ── Pipeline state tracker ──
       // Tracks each sequential stage for transparency and failure visibility.
-      const pipelineStages: import("../../shared/types.js").PipelineStageRecord[] = [
+      const pipelineStages: import("@aivis/shared-types").PipelineStageRecord[] = [
         {
           stage: 'scrape',
           status: 'completed',
@@ -19165,7 +19221,7 @@ For each recommendation:
       // to the user. Score is derived purely from validated findings:
       //   0 BRAG findings → score 100 (nothing is wrong)
       //   N findings → score = max(0, 100 − Σ severity_weights)
-      let bragValidation: import("../../shared/types.js").BragValidationResult | null = null;
+      let bragValidation: import("@aivis/shared-types").BragValidationResult | null = null;
       try {
         bragValidation = await runBragValidationGate({
           auditId: requestId,
@@ -23978,6 +24034,17 @@ process.on("unhandledRejection", (reason) => {
   // isolated to the scraper subsystem. Let the per-request catch handle them;
   // shutting down the server would drop all live SSE streams.
   const reasonMsg = reason instanceof Error ? reason.message : String(reason || "");
+  // Treat x402 facilitator route configuration failures as non-fatal: these
+  // indicate the remote facilitator does not support a requested scheme/network
+  // for specific routes. We prefer to degrade paid/MCP routes rather than
+  // crash the entire server when a facilitator capability mismatch occurs.
+  if (
+    reason instanceof Error &&
+    (reason.name === 'RouteConfigurationError' || /facilitator does not support scheme|route configuration errors/i.test(reasonMsg))
+  ) {
+    console.warn('[unhandledRejection] x402 facilitator route configuration error (non-fatal):', reasonMsg.slice(0, 400));
+    return;
+  }
   const isBrowserError =
     /puppeteer|playwright|chromium|chrome|browser disconnected|target closed|page crashed|protocol error|session closed/i.test(
       reasonMsg,
@@ -24259,6 +24326,27 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
 
   // Bind HTTP early so platform health checks can pass while startup
   // migrations/gates continue in degraded mode.
+  // Verify critical runtime contracts (shared-types + env) before binding HTTP.
+  await measureStartupPhase("shared_types_verification", async () => {
+    try {
+      await verifyRequiredEnvVars();
+    } catch (err: any) {
+      console.error(err?.message || err);
+      // Fail fast in production; otherwise continue so local dev isn't blocked.
+      if (IS_PRODUCTION) process.exit(1);
+    }
+    try {
+      await verifySharedTypesExports();
+    } catch (err: any) {
+      console.error(err?.message || err);
+      if (IS_PRODUCTION) {
+        console.error('[Startup] FATAL: shared-types contract verification failed. Refusing to start server.');
+        process.exit(1);
+      }
+    }
+    return { ok: true };
+  });
+
   await measureStartupPhase("http_bind", async () => {
     ensureHttpServerStarted();
   });
@@ -25219,6 +25307,29 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       console.log('[GraphRAGTelemetry] Service initialized');
     } else {
       console.warn('[GraphRAGTelemetry] Service init skipped (database unavailable)');
+    }
+
+    // Start public metrics publisher: periodically broadcast sanitized snapshot to SSE clients
+    try {
+      const { PublicMetricsService } = await import('./services/publicMetricsService.js');
+      const { pushToAll } = await import('./services/sseHub.js');
+      setInterval(async () => {
+        try {
+          const snapshot = await PublicMetricsService.getSnapshot();
+          const delta = {
+            type: 'public_snapshot',
+            capturedAt: snapshot.capturedAt,
+            agents: snapshot.agents,
+            processing: snapshot.processing,
+            scans: snapshot.scans,
+          };
+          pushToAll('agent_update', delta);
+        } catch (e) {
+          // ignore individual publish errors
+        }
+      }, 5_000).unref();
+    } catch (e) {
+      console.warn('[PublicMetrics] publisher initialization failed:', (e as Error).message || e);
     }
 
     if (runAutomationLoops) {

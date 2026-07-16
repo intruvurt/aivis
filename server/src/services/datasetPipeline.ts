@@ -24,7 +24,7 @@ import type {
     DatasetVisibilityHeatEvent,
     VisibilitySimulationResult,
 } from '@aivis/shared-types';
-import { DATASET_VERTICALS } from '@aivis/shared-types';
+import { DATASET_VERTICALS } from '@aivis/shared-types/server';
 
 /* ── Helpers ──────────────────────────────────────────────── */
 

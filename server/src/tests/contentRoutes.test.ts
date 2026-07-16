@@ -16,10 +16,18 @@ vi.mock('../middleware/usageGate.js', () => ({
   usageGate: (_req: any, _res: any, next: any) => next(),
 }));
 
-vi.mock('../services/aiProviders.js', () => ({
-  callAIProvider: (...args: unknown[]) => mockCallAIProvider(...args),
-  PROVIDERS: [{ provider: 'openrouter', model: 'gpt-5-nano' }],
-}));
+vi.mock('../services/aiProviders.js', () => {
+  const providers = [{ provider: 'openrouter', model: 'gpt-5-nano', endpoint: 'https://openrouter.ai' }];
+  return {
+    callAIProvider: (...args: unknown[]) => mockCallAIProvider(...args),
+    PROVIDERS: providers,
+    FREE_PROVIDERS: providers,
+    SIGNAL_AI1: providers[0],
+    SCOREFIX_CODE_GEN_CHAIN: [{ provider: 'openrouter', model: 'z-ai/glm-5.2', endpoint: 'https://openrouter.ai', label: 'GLM-5.2' }],
+    normalizeAiProvider: (p: any) => p,
+    isProviderInBackoff: () => false,
+  };
+});
 
 async function makeApp() {
   const { default: contentRoutes } = await import('../routes/contentRoutes.js');

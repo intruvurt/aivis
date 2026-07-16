@@ -185,3 +185,4 @@ export async function closePool() {
         await poolInstance.end();
     poolInstance = null;
 }
+//# sourceMappingURL=postgresql.js.map

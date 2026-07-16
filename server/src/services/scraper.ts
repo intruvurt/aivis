@@ -1,6 +1,7 @@
 // server/src/services/scraper.ts
 /// <reference lib="dom" />
 import { chromium, type Browser, type Page } from 'playwright';
+import fs from 'fs';
 import { URL } from 'url';
 import { randomUUID } from 'crypto';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
@@ -1110,6 +1111,21 @@ export async function closeBrowser(): Promise<void> {
  */
 export async function prewarmBrowser(): Promise<boolean> {
   try {
+    // If the image did not include Playwright browser artifacts (e.g. /ms-playwright
+    // is empty because INSTALL_PLAYWRIGHT=false at build time), avoid attempting
+    // to launch and surface a noisy error. Treat as a graceful non-fatal skip.
+    try {
+      const dir = '/ms-playwright';
+      if (!fs.existsSync(dir) || fs.readdirSync(dir).length === 0) {
+        playwrightBinaryMissing = true;
+        console.warn('[Scraper] Playwright browsers not present at /ms-playwright; skipping prewarm.');
+        return false;
+      }
+    } catch (e) {
+      // Non-fatal filesystem check failure; fall back to attempted prewarm which
+      // will handle missing binary errors.
+    }
+
     const browser = await getBrowser();
     const ok = browser.isConnected();
     console.log(`[Scraper] Playwright prewarm ${ok ? 'OK' : 'FAILED'} (chromium ${ok ? 'ready' : 'not connected'})`);
@@ -1117,7 +1133,7 @@ export async function prewarmBrowser(): Promise<boolean> {
   } catch (err: any) {
     if (isPlaywrightBinaryMissingError(err)) {
       playwrightBinaryMissing = true;
-      console.error('[Scraper] Playwright CHROMIUM BINARY MISSING, every scrape will fall back to http_fetch (SPAs will be blank). Fix the image: `playwright install --with-deps chromium`. Error:', err?.message || err);
+      console.warn('[Scraper] Playwright CHROMIUM BINARY MISSING, every scrape will fall back to http_fetch (SPAs will be blank). Fix the image: `playwright install --with-deps chromium`. Error:', err?.message || err);
     } else {
       console.warn('[Scraper] Playwright prewarm failed (non-fatal, will retry on first scrape):', err?.message || err);
     }

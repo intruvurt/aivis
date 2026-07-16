@@ -1,0 +1,35 @@
+name: Verify Playwright Docker image
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image with Playwright browsers
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          file: ops/docker/Dockerfile
+          push: false
+          tags: aivis:playwright-check
+          build-args: |
+            INSTALL_PLAYWRIGHT=true
+
+      - name: Verify /ms-playwright contents
+        run: |
+          set -euo pipefail
+          echo "Running container check for /ms-playwright"
+          docker run --rm --entrypoint sh aivis:playwright-check -c "if [ -d /ms-playwright ] && [ \"$(ls -A /ms-playwright)\" ]; then ls -la /ms-playwright; else echo 'Playwright browsers missing or directory empty' >&2; exit 1; fi"

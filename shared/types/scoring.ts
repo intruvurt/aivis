@@ -13,6 +13,9 @@ export const CANONICAL_DIMENSIONS = [
 
 export type CanonicalDimension = (typeof CANONICAL_DIMENSIONS)[number];
 
+/** Per-dimension numeric score map keyed by the canonical avs-v3 dimensions. */
+export type AiVisDimensions = Record<CanonicalDimension, number>;
+
 export const CANONICAL_WEIGHTS: Record<CanonicalDimension, number> = {
     schema_structured_data: 18,
     entity_heading_signals: 14,

@@ -9,7 +9,7 @@
  */
 
 import { getPool } from './postgresql.js';
-import { TIER_LIMITS } from '@aivis/shared-types';
+import { TIER_LIMITS } from '@aivis/shared-types/server';
 
 const logger = {
   info: (...args: unknown[]) => console.log(...args),

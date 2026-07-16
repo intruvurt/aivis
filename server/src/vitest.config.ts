@@ -1,5 +1,8 @@
 import { defineConfig } from 'vitest/config';
 import path from 'node:path';
+import { currentDir } from './utils/runtimePaths.js';
+
+const __dirname = currentDir(import.meta.url);
 
 export default defineConfig({
   test: {
@@ -27,9 +30,9 @@ export default defineConfig({
     alias: [
       { find: /\.css$/, replacement: './__mocks__/styleMock.ts' },
       { find: '@', replacement: path.resolve(__dirname, 'src') },
-      { find: '@aivis/shared-types', replacement: path.resolve(__dirname, '../../shared/types/index.ts') },
-      { find: '@aivis/shared-types', replacement: path.resolve(__dirname, '../../shared/types/index.ts') },
-      { find: /^@aivis\/shared-types\/(.*)$/, replacement: path.resolve(__dirname, '../../shared/types/$1') },
+      { find: '@aivis/shared-types', replacement: path.resolve(__dirname, '../../shared/src/index.js') },
+      { find: '@aivis/shared-types/server', replacement: path.resolve(__dirname, '../../shared/src/server-index.js') },
+      { find: /^@aivis\/shared-types\/(.*)$/, replacement: path.resolve(__dirname, '../../shared/src/$1.js') },
       { find: /^@aivis\/(.*)$/, replacement: path.resolve(__dirname, '../../shared/$1') },
     ],
   },

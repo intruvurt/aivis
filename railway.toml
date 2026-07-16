@@ -33,6 +33,12 @@ builder          = "DOCKERFILE"
 dockerfilePath   = "/ops/docker/Dockerfile"
 buildCommand     = "npm run build:client && npm run build:server"
 
+# Build-time args passed to the Docker build. Set INSTALL_PLAYWRIGHT to "true"
+# in the Railway project settings or CI to include Playwright browsers in the
+# built image. Default is false to keep images small during development.
+[build.args]
+INSTALL_PLAYWRIGHT = "false"
+
 # ── Web / HTTP + MCP/x402 gateway ────────────────────────────────────────────
 [services.web]
 startCommand     = "npm --prefix server run start:web"
@@ -45,6 +51,10 @@ WORKER_ROLE   = "api"
 # MCP discovery enabled; x402 payment gate enabled when wallet is configured.
 ENABLE_MCP    = "true"
 ENABLE_X402   = "true"
+# Stabilize production rollout: keep x402 disabled by default until facilitator
+# alignment is verified. Set X402_ENABLED=true in the Railway dashboard to
+# re-enable payments after verification.
+X402_ENABLED = "false"
 # x402 payment vars — set AIVIS_WALLET + AIVIS_X402_SIGNING_KEY in dashboard.
 # X402_FACILITATOR_URL defaults to https://x402.org/facilitator (testnet).
 # Set to https://api.cdp.coinbase.com/platform/v2/x402 for mainnet.

@@ -39,6 +39,7 @@ function buildResourceServer() {
         return registration;
     } catch (err: any) {
         console.error('[x402] Resource server registration failed:', err?.message || err);
+        console.error('[x402] Facilitator URL:', FACILITATOR_URL, 'Requested network:', X402_NETWORK, 'Scheme: exact');
         // Re-throw to allow callers to decide how to handle, but keep the
         // error trace informative.
         throw err;

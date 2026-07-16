@@ -559,9 +559,27 @@ function EvidenceCards({
                         </p>
                       )}
                     </div>
-                    <div className="flex flex-col gap-1.5 text-right shrink-0">
-                      <span className="text-[10px] text-white/35 font-mono">
-                        {ev.search_identifier ?? ev.source}
+                    <p className="text-sm font-medium text-white/85 mb-2">
+                      &ldquo;{ev.query}&rdquo;
+                    </p>
+                    {ev.snippet && (
+                      <p className="text-xs text-white/50 leading-relaxed border-l-2 border-emerald-500/30 pl-3">
+                        &ldquo;{ev.snippet.slice(0, 200)}
+                        {ev.snippet.length > 200 ? '…' : ''}&rdquo;
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-1.5 text-right shrink-0">
+                    <span className="text-[10px] text-white/35 font-mono">
+                      {ev.search_identifier ?? ev.source}
+                    </span>
+                    <div className="flex items-center gap-1.5 justify-end">
+                      <span className="text-[10px] text-emerald-400/70">
+                        rank #{ev.position ?? '—'} ·{' '}
+                        {ev.citation_strength != null
+                          ? `${Math.round(ev.citation_strength * 100)}%`
+                          : '—'}
+                        {' '}signal
                       </span>
                       <div className="flex items-center gap-1.5 justify-end">
                         <span className="text-[10px] text-emerald-400/70">

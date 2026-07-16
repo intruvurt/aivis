@@ -29,10 +29,6 @@ RUN pip install --no-cache-dir -r requirements.txt && \
 # python.app / python.<worker>, never as top-level modules (run.py documents
 # the same: uvicorn target is "python.app:app").
 COPY . python/
-# Ensure the healthcheck and startup contract live alongside the `python` package
-# so they are available regardless of build context handling.
-COPY ops/healthcheck.py python/ops/healthcheck.py
-COPY ops/startup-contract.py python/ops/startup-contract.py
 
 # Remove write permissions from app files (security hardening)
 RUN chown -R aivis:aivis /app

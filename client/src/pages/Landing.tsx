@@ -1624,7 +1624,7 @@ export default function Landing() {
               </div>
               <div className="stat-card">
                 <div className="stat-num" style={{ color: 'var(--signal)' }}>
-                  8
+                  10
                 </div>
                 <div className="stat-lbl">diagnostic families in every interpretation profile</div>
                 <Link

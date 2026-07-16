@@ -1,4 +1,5 @@
 FROM node:22-bookworm-slim AS builder
+ARG INSTALL_PLAYWRIGHT=false
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
 	ca-certificates curl \
@@ -88,6 +89,26 @@ RUN set -eux; \
 			 server/dist/server/src/routes/webhookStagingRoutes.d.ts \
 			 server/dist/server/src/routes/webhookStagingRoutes.js.map
 
+# Optionally install Playwright browsers in the builder so we can copy the
+# downloaded browser artifacts into the final runtime image. This makes CI
+# builds deterministic and avoids downloading browsers during the runtime
+# image build step.
+RUN set -eux; \
+	if [ "${INSTALL_PLAYWRIGHT}" = "true" ]; then \
+		echo "=== Installing Playwright system libs + Chromium (builder) ==="; \
+		apt-get update && apt-get install -y --no-install-recommends \
+			libatk1.0-0 libcairo2 libcups2 libdbus-1-3 libdrm2 \
+			libexpat1 libfontconfig1 libgbm1 libglib2.0-0 libgtk-3-0 \
+			libnspr4 libnss3 libpango-1.0-0 libpangocairo-1.0-0 \
+			libx11-6 libx11-xcb1 libxcb1 libxcomposite1 libxcursor1 \
+			libxdamage1 libxext6 libxfixes3 libxi6 libxrandr2 libxrender1 \
+			libxss1 libxtst6 xdg-utils && rm -rf /var/lib/apt/lists/*; \
+		export PLAYWRIGHT_BROWSERS_PATH=/ms-playwright; \
+		npx --yes playwright install --with-deps chromium; \
+	else \
+		echo "Skipping Playwright install in builder (INSTALL_PLAYWRIGHT=${INSTALL_PLAYWRIGHT})"; \
+	fi
+
 # ====================== Runtime ======================
 FROM node:22-bookworm-slim AS runtime
 
@@ -125,6 +146,8 @@ ENV NODE_ENV=production \
 
 COPY --from=builder /app/server /app/server
 COPY --from=builder /app/client/dist /app/client/dist
+# Copy Playwright browser artifacts installed in the builder (if present)
+COPY --from=builder /ms-playwright /ms-playwright
 
 # Production deps (installer is preserved for CI builds only)
 RUN set -eux; \

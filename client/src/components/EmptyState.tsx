@@ -1,4 +1,5 @@
 import React from 'react';
+import { CANONICAL_DIMENSIONS } from '@aivis/shared-types';
 import { Link } from 'react-router-dom';
 import {
   Brain,
@@ -53,6 +54,10 @@ export default function EmptyState({
   size = 'md',
   className = '',
 }: EmptyStateProps) {
+  const SCORING_FAMILY_COUNT = Array.isArray(CANONICAL_DIMENSIONS)
+    ? CANONICAL_DIMENSIONS.length
+    : undefined;
+
   const padding = size === 'sm' ? 'px-5 py-8' : size === 'lg' ? 'px-8 py-16' : 'px-6 py-12';
   const iconBox = size === 'sm' ? 'w-14 h-14' : size === 'lg' ? 'w-20 h-20' : 'w-16 h-16';
   const iconSize = size === 'sm' ? 'w-7 h-7' : size === 'lg' ? 'w-10 h-10' : 'w-9 h-9';
@@ -183,7 +188,7 @@ export function EmptyStateDashboard({ className }: { className?: string }) {
       icon={<BarChart2 className="w-10 h-10 text-amber-400/70" />}
       badge="Your workspace is ready"
       title="Your AI visibility dashboard starts here"
-      description="Once you run an audit, this dashboard shows your CITE LEDGER score, which AI models cite you, your 8-family scoring breakdown, and trajectory over time. Every number is tied to traceable evidence — no guesswork."
+      description={`Once you run an audit, this dashboard shows your CITE LEDGER score, which AI models cite you, your ${SCORING_FAMILY_COUNT || 'ten'}-family scoring breakdown, and trajectory over time. Every number is tied to traceable evidence — no guesswork.`}
       actions={[
         { label: 'Run your first audit', to: '/app/scan' },
         { label: 'Explore the methodology', to: '/methodology', variant: 'secondary' },

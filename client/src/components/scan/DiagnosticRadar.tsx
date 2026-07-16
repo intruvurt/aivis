@@ -81,7 +81,8 @@ export function DiagnosticRadar({ axes }: Props) {
         <div className="flex-1 min-w-0">
           <h3 className="text-sm font-semibold text-white mb-1">Interpretation Failure Profile</h3>
           <p className="text-[11px] text-white/50 leading-relaxed mb-3">
-            8-family diagnostic across extraction, citation, and interpretation dimensions.
+            {axes.length}-family diagnostic across extraction, citation, and interpretation
+            dimensions.
           </p>
           {criticalAxes.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">

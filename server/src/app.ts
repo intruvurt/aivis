@@ -70,8 +70,12 @@ const webSiteSchema = {
 // ── Page routes ────────────────────────────────────────────────────
 
 // Homepage – combines Organization + WebSite
+// Serve the static client `index.html` on the root so the home page is publicly
+// accessible without login. This ensures Google and other crawlers can read
+// the landing page content for OAuth verification and indexing.
 app.get('/', (_req, res) => {
-  renderWithSchema(res, 'home', { ...orgSchema, ...webSiteSchema });
+  const indexPath = path.join(__dirname, '..', 'client', 'dist', 'index.html');
+  return res.sendFile(indexPath);
 });
 
 // Ontology definitions: /what-is-:term

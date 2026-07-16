@@ -1,5 +1,43 @@
 #!/usr/bin/env bash
 set -euo pipefail
+
+if [ -z "${1:-}" ]; then
+  echo "Usage: $0 <backup-file>" >&2
+  exit 2
+fi
+
+BACKUP="$1"
+
+if [ ! -f "$BACKUP" ]; then
+  echo "Backup file not found: $BACKUP" >&2
+  exit 3
+fi
+
+if [ -z "${PGHOST:-}" ] && [ -z "${DATABASE_URL:-}" ]; then
+  echo "PGHOST or DATABASE_URL required to create temporary database" >&2
+  exit 4
+fi
+
+TMPDB="aivis_restore_test_$(date +%s)_$RANDOM"
+
+echo "Creating temporary database: $TMPDB"
+createdb "$TMPDB"
+
+echo "Restoring into $TMPDB..."
+pg_restore --dbname="$TMPDB" --no-owner "$BACKUP"
+
+echo "Running verification queries..."
+psql -d "$TMPDB" -c "SELECT count(*) FROM users;" || true
+psql -d "$TMPDB" -c "SELECT count(*) FROM audits;" || true
+psql -d "$TMPDB" -c "SELECT count(*) FROM citation_ledger;" || true
+psql -d "$TMPDB" -c "SELECT count(*) FROM subscriptions;" || true
+
+echo "Dropping temporary database..."
+dropdb "$TMPDB"
+
+echo "Restore test complete"
+#!/usr/bin/env bash
+set -euo pipefail
 # Restore a backup into a test database. Requires TEST_RESTORE_DATABASE_URL and a backup file.
 
 BACKUP=${1:-}

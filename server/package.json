@@ -38,6 +38,9 @@
     "worker:citations:prod": "node ./startup/entry.mjs dist/server/src/workers/citation.worker.js",
     "worker:cite-verify:prod": "node ./startup/entry.mjs dist/server/src/workers/citationVerificationWorker.js",
     "worker:fix:prod": "node ./startup/entry.mjs dist/server/src/workers/fix.worker.js",
+    "db:preflight": "tsx src/db/migration/preflight.ts",
+    "db:postflight": "tsx src/db/migration/postflight.ts",
+    "db:restore-test": "bash db/restore/restore-test.sh",
     "db:migrate:canonical": "tsx tools/runCanonicalSqlMigrations.ts",
     "db:migrate:canonical:dry": "tsx tools/runCanonicalSqlMigrations.ts --dry-run"
   },

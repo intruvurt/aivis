@@ -717,7 +717,7 @@ Sitemap: https://aivis.biz/sitemap-core.xml
 Sitemap: https://aivis.biz/sitemap-blogs.xml
 Sitemap: https://aivis.biz/sitemap-keywords.xml
 `);
-  
+
   // Public app metadata for OAuth / crawler verification.
   // This endpoint is intentionally unauthenticated and minimal to make it
   // easy for verification systems (Google) and crawlers to validate app details.

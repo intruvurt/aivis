@@ -36,7 +36,7 @@ jobs:
             -e WORKER=api \
             -e PORT=3002 \
             aivis-python-test \
-            python /app/ops/healthcheck.py
+            python /app/python/ops/healthcheck.py
 
       - name: Validate critical native imports
         run: |
@@ -59,4 +59,4 @@ PY
           docker run --rm \
             -e STARTUP_REQUIRED_ENVS=DATABASE_URL,REDIS_URL,INTERNAL_KEY \
             aivis-python-test \
-            python /app/ops/startup-contract.py
+            python /app/python/ops/startup-contract.py

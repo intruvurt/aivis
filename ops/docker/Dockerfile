@@ -203,7 +203,10 @@ RUN if [ "${INSTALL_PLAYWRIGHT}" = "true" ]; then \
 		fi
 
 RUN chown -R aivis:aivis /app/server/dist /app/client/dist 2>/dev/null || true || true
-RUN if [ -d "/ms-playwright" ]; then chown -R aivis:aivis /ms-playwright; fi || true
+# Ensure Playwright artifacts are owned by a non-root runtime user. Some
+# container platforms use the `node` user; attempt to chown to `node:node` but
+# fall back harmlessly if the user/group does not exist in the image.
+RUN if [ -d "/ms-playwright" ]; then chown -R node:node /ms-playwright 2>/dev/null || chown -R aivis:aivis /ms-playwright 2>/dev/null || true; fi || true
 
 EXPOSE 3000
 

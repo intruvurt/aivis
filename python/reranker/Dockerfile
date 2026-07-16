@@ -1,6 +1,9 @@
 # ====================== STAGE 1: Builder ======================
 FROM python:3.11-slim AS builder
 
+LABEL service="aivis-reranker"
+LABEL architecture="ml-inference"
+
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y \

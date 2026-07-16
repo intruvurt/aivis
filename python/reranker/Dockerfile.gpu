@@ -12,6 +12,9 @@
 # ====================== STAGE 1: Builder ======================
 FROM nvidia/cuda:12.4.1-cudnn-runtime-ubuntu22.04 AS builder
 
+LABEL service="aivis-reranker"
+LABEL architecture="ml-inference"
+
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \

@@ -738,11 +738,11 @@ export default function TopNav() {
 
         {/* Center nav - desktop */}
         <div className="hidden xl:flex flex-1 min-w-0 items-center justify-center px-2 xl:px-4">
-          <div className="flex min-w-0 max-w-full items-center gap-3 text-sm font-medium overflow-visible">
+          <div className="flex min-w-0 max-w-full items-center gap-1.5 2xl:gap-3 text-sm font-medium overflow-visible whitespace-nowrap">
             {/* Home */}
             <Link
               to="/"
-              className={`px-2.5 py-1.5 rounded-lg transition-colors ${
+              className={`shrink-0 px-2 2xl:px-2.5 py-1.5 rounded-lg transition-colors ${
                 location.pathname === '/' ? navActiveClass : navInactiveClass
               }`}
             >
@@ -752,14 +752,14 @@ export default function TopNav() {
             {/* Research cascade */}
             <div
               ref={researchRef}
-              className="relative"
+              className="relative shrink-0"
               onMouseEnter={openResearch}
               onMouseLeave={closeResearch}
             >
               <button
                 type="button"
                 onClick={() => (researchOpen ? setResearchOpen(false) : openResearch())}
-                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-colors ${isResearchActive ? navActiveClass : navInactiveClass}`}
+                className={`flex items-center gap-1 px-2 2xl:px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${isResearchActive ? navActiveClass : navInactiveClass}`}
                 aria-expanded={researchOpen ? 'true' : 'false'}
                 aria-haspopup="menu"
               >
@@ -825,14 +825,14 @@ export default function TopNav() {
             {/* AI Tools cascade */}
             <div
               ref={aiToolsRef}
-              className="relative"
+              className="relative shrink-0"
               onMouseEnter={openAiTools}
               onMouseLeave={closeAiTools}
             >
               <button
                 type="button"
                 onClick={() => (aiToolsOpen ? setAiToolsOpen(false) : openAiTools())}
-                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-colors ${isAiToolActive ? navActiveClass : navInactiveClass}`}
+                className={`flex items-center gap-1 px-2 2xl:px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${isAiToolActive ? navActiveClass : navInactiveClass}`}
                 aria-expanded={aiToolsOpen ? 'true' : 'false'}
                 aria-haspopup="menu"
               >
@@ -898,14 +898,14 @@ export default function TopNav() {
             {/* Docs cascade */}
             <div
               ref={docsRef}
-              className="relative"
+              className="relative shrink-0"
               onMouseEnter={openDocs}
               onMouseLeave={closeDocs}
             >
               <button
                 type="button"
                 onClick={() => (docsOpen ? setDocsOpen(false) : openDocs())}
-                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-colors ${isDocsActive ? navActiveClass : navInactiveClass}`}
+                className={`flex items-center gap-1 px-2 2xl:px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${isDocsActive ? navActiveClass : navInactiveClass}`}
                 aria-expanded={docsOpen ? 'true' : 'false'}
                 aria-haspopup="menu"
               >
@@ -950,14 +950,14 @@ export default function TopNav() {
 
             <Link
               to="/tools"
-              className={`px-2.5 py-1.5 rounded-lg transition-colors ${location.pathname.startsWith('/tools') ? navActiveClass : navInactiveClass}`}
+              className={`shrink-0 px-2 2xl:px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${location.pathname.startsWith('/tools') ? navActiveClass : navInactiveClass}`}
             >
               Free Tools
             </Link>
 
             <Link
               to="/pricing"
-              className={`px-2.5 py-1.5 rounded-lg transition-colors ${location.pathname === '/pricing' ? navActiveClass : navInactiveClass}`}
+              className={`shrink-0 px-2 2xl:px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${location.pathname === '/pricing' ? navActiveClass : navInactiveClass}`}
             >
               {t('nav.pricing')}
             </Link>
@@ -1619,6 +1619,16 @@ export default function TopNav() {
                 </div>
               )}
             </div>
+
+            <Link
+              to="/tools"
+              onClick={() => setMobileOpen(false)}
+              className={`flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors ${
+                location.pathname.startsWith('/tools') ? navActiveClass : navInactiveClass
+              }`}
+            >
+              Free Tools
+            </Link>
 
             <Link
               to="/pricing"

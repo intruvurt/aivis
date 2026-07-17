@@ -1,0 +1,15 @@
+- generic [ref=e3]:
+  - dialog "We use essential browser storage for authentication and settings. Optional analytics stay off until you accept, and your consent preference is persisted in local storage and a first-party cookie on this browser." [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: We use essential browser storage for authentication and settings. Optional analytics stay off until you accept, and your consent preference is persisted in local storage and a first-party cookie on this browser.
+      - generic [ref=e7]:
+        - button "Dismiss cookie consent banner" [ref=e8] [cursor=pointer]: Close
+        - button "Accept cookies" [ref=e9] [cursor=pointer]: Accept
+  - generic [ref=e10]:
+    - link "Skip to content" [ref=e11] [cursor=pointer]:
+      - /url: "#main-content"
+    - main [active] [ref=e12]:
+      - heading "AiVIS Cite Ledger Home" [level=1] [ref=e13]
+      - generic [ref=e16]:
+        - img "Loading" [ref=e17]
+        - paragraph [ref=e20]: Loading…

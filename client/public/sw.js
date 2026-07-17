@@ -3,7 +3,7 @@
 
 // Bump on each release that changes the asset graph: stale runtime caches from
 // a previous deploy serve dead chunk URLs and strand SPAs on "Page failed to load".
-const SW_VERSION = 'aivis-sw-v16';
+const SW_VERSION = 'aivis-sw-v17';
 const STATIC_CACHE = `${SW_VERSION}-static`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 const PRECACHE_URLS = [
@@ -30,7 +30,9 @@ self.addEventListener('activate', (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys.filter((key) => key !== STATIC_CACHE && key !== RUNTIME_CACHE).map((key) => caches.delete(key))
+          keys
+            .filter((key) => key !== STATIC_CACHE && key !== RUNTIME_CACHE)
+            .map((key) => caches.delete(key))
         )
       )
   );
@@ -97,7 +99,10 @@ self.addEventListener('fetch', (event) => {
 
           if (response.status < 400 && shouldRuntimeCache(request)) {
             const clone = response.clone();
-            caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, clone)).catch(() => undefined);
+            caches
+              .open(RUNTIME_CACHE)
+              .then((cache) => cache.put(request, clone))
+              .catch(() => undefined);
           }
           return response;
         } catch {
@@ -126,7 +131,9 @@ self.addEventListener('fetch', (event) => {
   // Serving a cached *old* URL that no longer exists on the CDN causes
   // "Failed to fetch dynamically imported module" errors. Go to the network
   // first and only fall back to cache when offline.
-  const isHashedAsset = /\/assets\/[^/]+-[A-Za-z0-9]{8,}\.(js|css)$/.test(new URL(request.url).pathname);
+  const isHashedAsset = /\/assets\/[^/]+-[A-Za-z0-9]{8,}\.(js|css)$/.test(
+    new URL(request.url).pathname
+  );
 
   event.respondWith(
     (async () => {
@@ -138,7 +145,10 @@ self.addEventListener('fetch', (event) => {
           }
           if (response.status < 400) {
             const clone = response.clone();
-            caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, clone)).catch(() => undefined);
+            caches
+              .open(RUNTIME_CACHE)
+              .then((cache) => cache.put(request, clone))
+              .catch(() => undefined);
           }
           return response;
         } catch {
@@ -159,7 +169,10 @@ self.addEventListener('fetch', (event) => {
 
           if (response.status < 400 && shouldRuntimeCache(request)) {
             const clone = response.clone();
-            caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, clone)).catch(() => undefined);
+            caches
+              .open(RUNTIME_CACHE)
+              .then((cache) => cache.put(request, clone))
+              .catch(() => undefined);
           }
 
           return response;

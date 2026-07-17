@@ -670,9 +670,13 @@ export default function TopNav() {
   );
 
   // Hover-intent handlers for desktop menus
+  // Ensure only one desktop dropdown is open at a time to avoid overlap
   const openResearch = useCallback(() => {
     clearTimeout(researchTimeout.current);
     setResearchOpen(true);
+    setAiToolsOpen(false);
+    setDocsOpen(false);
+    setMenuOpen(false);
   }, []);
   const closeResearch = useCallback(() => {
     researchTimeout.current = setTimeout(() => setResearchOpen(false), 150);
@@ -680,6 +684,9 @@ export default function TopNav() {
   const openAiTools = useCallback(() => {
     clearTimeout(aiToolsTimeout.current);
     setAiToolsOpen(true);
+    setResearchOpen(false);
+    setDocsOpen(false);
+    setMenuOpen(false);
   }, []);
   const closeAiTools = useCallback(() => {
     aiToolsTimeout.current = setTimeout(() => setAiToolsOpen(false), 150);
@@ -687,6 +694,9 @@ export default function TopNav() {
   const openDocs = useCallback(() => {
     clearTimeout(docsTimeout.current);
     setDocsOpen(true);
+    setResearchOpen(false);
+    setAiToolsOpen(false);
+    setMenuOpen(false);
   }, []);
   const closeDocs = useCallback(() => {
     docsTimeout.current = setTimeout(() => setDocsOpen(false), 150);
@@ -748,7 +758,7 @@ export default function TopNav() {
             >
               <button
                 type="button"
-                onClick={() => setResearchOpen(!researchOpen)}
+                onClick={() => (researchOpen ? setResearchOpen(false) : openResearch())}
                 className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-colors ${isResearchActive ? navActiveClass : navInactiveClass}`}
                 aria-expanded={researchOpen ? 'true' : 'false'}
                 aria-haspopup="menu"
@@ -821,7 +831,7 @@ export default function TopNav() {
             >
               <button
                 type="button"
-                onClick={() => setAiToolsOpen(!aiToolsOpen)}
+                onClick={() => (aiToolsOpen ? setAiToolsOpen(false) : openAiTools())}
                 className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-colors ${isAiToolActive ? navActiveClass : navInactiveClass}`}
                 aria-expanded={aiToolsOpen ? 'true' : 'false'}
                 aria-haspopup="menu"
@@ -894,7 +904,7 @@ export default function TopNav() {
             >
               <button
                 type="button"
-                onClick={() => setDocsOpen(!docsOpen)}
+                onClick={() => (docsOpen ? setDocsOpen(false) : openDocs())}
                 className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-colors ${isDocsActive ? navActiveClass : navInactiveClass}`}
                 aria-expanded={docsOpen ? 'true' : 'false'}
                 aria-haspopup="menu"
@@ -1424,7 +1434,13 @@ export default function TopNav() {
             <div>
               <button
                 type="button"
-                onClick={() => setMobileResearchOpen(!mobileResearchOpen)}
+                onClick={() => {
+                  if (!mobileResearchOpen) {
+                    setMobileResearchOpen(true);
+                    setMobileAiToolsOpen(false);
+                    setMobileDocsOpen(false);
+                  } else setMobileResearchOpen(false);
+                }}
                 className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-lg border transition-colors ${
                   mobileResearchOpen || isResearchActive
                     ? navActiveClass
@@ -1485,7 +1501,13 @@ export default function TopNav() {
             <div>
               <button
                 type="button"
-                onClick={() => setMobileAiToolsOpen(!mobileAiToolsOpen)}
+                onClick={() => {
+                  if (!mobileAiToolsOpen) {
+                    setMobileAiToolsOpen(true);
+                    setMobileResearchOpen(false);
+                    setMobileDocsOpen(false);
+                  } else setMobileAiToolsOpen(false);
+                }}
                 className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-lg border transition-colors ${
                   mobileAiToolsOpen || isAiToolActive
                     ? navActiveClass
@@ -1546,7 +1568,13 @@ export default function TopNav() {
             <div>
               <button
                 type="button"
-                onClick={() => setMobileDocsOpen(!mobileDocsOpen)}
+                onClick={() => {
+                  if (!mobileDocsOpen) {
+                    setMobileDocsOpen(true);
+                    setMobileResearchOpen(false);
+                    setMobileAiToolsOpen(false);
+                  } else setMobileDocsOpen(false);
+                }}
                 className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-lg border transition-colors ${
                   mobileDocsOpen || isDocsActive
                     ? navActiveClass

@@ -1,0 +1,38 @@
+npm warn config ignoring workspace config at C:\Users\Ma$e\Desktop\aivis\aivis\client/.npmrc
+[WebServer] npm warn config ignoring workspace config at C:\Users\Ma$e\Desktop\aivis\aivis\client/.npmrc
+[WebServer] [vite] homepageEnforcementPlugin unavailable, skipping
+[WebServer] [vite] queryRouteValidationPlugin unavailable, skipping
+[WebServer] [vite] JSON-LD validation skipped (ajv not loaded in Vite config context)
+
+Running 2 tests using 1 worker
+
+  Γ£ÿ  1 [nav-overlap] ΓÇ║ tests\nav-overlap.spec.ts:8:3 ΓÇ║ Navigation dropdown overlap ΓÇ║ landing nav dropdowns do not stack (30.4s)
+{
+  "error": "no nav found"
+}
+  Γ£ô  2 [nav-overlap] ΓÇ║ tests\nav-overlap.spec.ts:49:3 ΓÇ║ Navigation dropdown overlap ΓÇ║ detect nav stacking context issues (3.5s)
+
+
+  1) [nav-overlap] ΓÇ║ tests\nav-overlap.spec.ts:8:3 ΓÇ║ Navigation dropdown overlap ΓÇ║ landing nav dropdowns do not stack 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Research', exact: true })
+
+
+      21 |       // Trigger buttons carry the label text; scope to role=button so the
+      22 |       // exact-text match can't collide with menu items or mobile-menu clones.
+    > 23 |       await page.getByRole('button', { name: menu, exact: true }).click();
+         |                                                                   ^
+      24 |       // let the opacity/scale transition settle before measuring
+      25 |       await page.waitForTimeout(250);
+      26 |
+        at C:\Users\Ma$e\Desktop\aivis\aivis\client\tests\nav-overlap.spec.ts:23:67
+
+    Error Context: test-results\nav-overlap-Navigation-dro-92c38--nav-dropdowns-do-not-stack-nav-overlap\error-context.md
+
+  1 failed
+    [nav-overlap] ΓÇ║ tests\nav-overlap.spec.ts:8:3 ΓÇ║ Navigation dropdown overlap ΓÇ║ landing nav dropdowns do not stack 
+  1 passed (56.2s)

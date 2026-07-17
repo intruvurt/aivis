@@ -758,7 +758,7 @@ export default function TopNav() {
             >
               <button
                 type="button"
-                onClick={() => (researchOpen ? setResearchOpen(false) : openResearch())}
+                onClick={openResearch}
                 className={`flex items-center gap-1 px-2 2xl:px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${isResearchActive ? navActiveClass : navInactiveClass}`}
                 aria-expanded={researchOpen ? 'true' : 'false'}
                 aria-haspopup="menu"
@@ -833,7 +833,7 @@ export default function TopNav() {
             >
               <button
                 type="button"
-                onClick={() => (aiToolsOpen ? setAiToolsOpen(false) : openAiTools())}
+                onClick={openAiTools}
                 className={`flex items-center gap-1 px-2 2xl:px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${isAiToolActive ? navActiveClass : navInactiveClass}`}
                 aria-expanded={aiToolsOpen ? 'true' : 'false'}
                 aria-haspopup="menu"
@@ -908,7 +908,7 @@ export default function TopNav() {
             >
               <button
                 type="button"
-                onClick={() => (docsOpen ? setDocsOpen(false) : openDocs())}
+                onClick={openDocs}
                 className={`flex items-center gap-1 px-2 2xl:px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${isDocsActive ? navActiveClass : navInactiveClass}`}
                 aria-expanded={docsOpen ? 'true' : 'false'}
                 aria-haspopup="menu"

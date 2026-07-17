@@ -2,17 +2,38 @@ import { test, expect } from '@playwright/test';
 
 // NOTE: this repo's Vite dev server runs on port 3001 (client/vite.config.ts),
 // not the Vite default 5173 — overridable via NAV_TEST_BASE_URL.
+//
+// NOTE: TopNav (the Research/AI Tools/Docs cascade nav) is intentionally NOT
+// rendered on "/" — PublicLayout.tsx hides the shell chrome for the landing
+// page (`hidePublicShellChrome = pathname === '/' || pathname === '/landing'`).
+// Use any other public route (e.g. /guide) to exercise the real TopNav.
 const BASE_URL = process.env.NAV_TEST_BASE_URL || 'http://localhost:3001';
+const NAV_PAGE_PATH = process.env.NAV_TEST_PATH || '/guide';
 
 test.describe('Navigation dropdown overlap', () => {
   test('landing nav dropdowns do not stack', async ({ page }) => {
-    await page.goto(`${BASE_URL}/`, {
-      waitUntil: 'networkidle',
+    await page.goto(`${BASE_URL}${NAV_PAGE_PATH}`, {
+      waitUntil: 'domcontentloaded',
     });
 
+    // Wait for the real TopNav to mount (it's React.lazy + Suspense, so it
+    // isn't present immediately after domcontentloaded/load).
+    await page.locator('nav').first().waitFor({ state: 'attached', timeout: 15_000 });
+
+    // Dismiss the cookie consent dialog if present — it sits on top of the
+    // nav and can intercept pointer events for the click()s below.
+    const acceptCookies = page.getByRole('button', { name: 'Accept cookies' });
+    if (await acceptCookies.isVisible().catch(() => false)) {
+      await acceptCookies.click();
+    }
+
+    // animations: 'disabled' avoids Playwright's screenshot call hanging on
+    // the page's continuous background/mesh CSS animation.
     await page.screenshot({
       path: 'screenshots/landing-initial.png',
       fullPage: false,
+      animations: 'disabled',
+      timeout: 10_000,
     });
 
     const menus = ['Research', 'AI Tools', 'Docs'];
@@ -27,6 +48,8 @@ test.describe('Navigation dropdown overlap', () => {
       await page.screenshot({
         path: `screenshots/landing-${menu.replace(' ', '-')}.png`,
         fullPage: false,
+        animations: 'disabled',
+        timeout: 10_000,
       });
 
       // Dropdown panels stay mounted at all times (opacity/scale transition),
@@ -47,7 +70,8 @@ test.describe('Navigation dropdown overlap', () => {
   });
 
   test('detect nav stacking context issues', async ({ page }) => {
-    await page.goto(`${BASE_URL}/`);
+    await page.goto(`${BASE_URL}${NAV_PAGE_PATH}`, { waitUntil: 'domcontentloaded' });
+    await page.locator('nav').first().waitFor({ state: 'attached', timeout: 15_000 });
 
     const result = await page.evaluate(() => {
       const nav = document.querySelector('nav');

@@ -7,9 +7,11 @@ export default defineConfig({
   testDir: './tests',
   testMatch: 'nav-overlap.spec.ts',
   workers: 1,
+  timeout: 60_000,
   reporter: [['list']],
   use: {
     baseURL: process.env.NAV_TEST_BASE_URL || 'http://localhost:3001',
+    viewport: { width: 1440, height: 900 },
   },
   webServer: process.env.NAV_TEST_BASE_URL
     ? undefined

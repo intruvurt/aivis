@@ -159,6 +159,52 @@ html:not(.dark) {
   }
 }
 
+/* Shimmer effect for topnav logo */
+@layer utilities {
+  @keyframes aivis-logo-shimmer {
+    0% {
+      transform: translateX(-150%);
+    }
+    100% {
+      transform: translateX(150%);
+    }
+  }
+
+  .logo-shimmer {
+    display: inline-block;
+    position: relative;
+  }
+
+  .logo-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.12) 45%,
+      rgba(255, 255, 255, 0.06) 55%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    mix-blend-mode: screen;
+    border-radius: inherit;
+    transform: translateX(-150%);
+    animation: aivis-logo-shimmer 2200ms linear infinite;
+    will-change: transform;
+  }
+
+  /* Slight baseline brightening to make shimmer look cleaner */
+  .logo-image {
+    filter: brightness(1.02) contrast(1.02);
+  }
+
+  /* Force-hide lingering system status links in the top nav if present */
+  nav a[href*='system-status-pipeline'] {
+    display: none !important;
+  }
+}
+
 /* ─── Global sidebar hierarchy styling ──────────────────────────────────── */
 .aurora-sidebar-section--alerts .aurora-sidebar-heading {
   color: #e08080;

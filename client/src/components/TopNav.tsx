@@ -721,13 +721,15 @@ export default function TopNav() {
             aria-label="AiVIS Cite Ledger home"
           >
             <span className="pointer-events-none absolute -inset-1.5 rounded-lg opacity-0 transition-opacity duration-300 group-hover:opacity-100 bg-[radial-gradient(ellipse_60%_80%_at_30%_50%,rgba(34,255,110,0.09)_0%,transparent_70%)]" />
-            <img
-              src={LOGO_URL}
-              alt="AiVIS Cite Ledger AI Visibility Audits banner logo"
-              width={360}
-              height={164}
-              className="relative h-[40px] w-full shrink-0 rounded-md object-contain object-left max-[390px]:h-[34px] sm:h-[46px] lg:h-[52px] transition-[filter,transform] duration-300 group-hover:drop-shadow-[0_0_14px_rgba(34,255,110,0.28)] group-hover:scale-[1.018]"
-            />
+            <span className="logo-shimmer relative inline-block rounded-md overflow-visible">
+              <img
+                src={LOGO_URL}
+                alt="AiVIS Cite Ledger AI Visibility Audits banner logo"
+                width={360}
+                height={164}
+                className="logo-image relative h-[40px] w-full shrink-0 rounded-md object-contain object-left max-[390px]:h-[34px] sm:h-[46px] lg:h-[52px] transition-[filter,transform] duration-300 group-hover:drop-shadow-[0_0_14px_rgba(34,255,110,0.28)] group-hover:scale-[1.018]"
+              />
+            </span>
             <span className="absolute -bottom-1.5 right-0 inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-widest bg-[#22ff6e]/10 text-[#22ff6e] border border-[#22ff6e]/20 leading-none pointer-events-none">
               Beta
             </span>

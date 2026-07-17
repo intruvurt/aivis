@@ -11,6 +11,14 @@ export default defineConfig({
   use: {
     baseURL: process.env.NAV_TEST_BASE_URL || 'http://localhost:3001',
   },
+  webServer: process.env.NAV_TEST_BASE_URL
+    ? undefined
+    : {
+        command: 'npm.cmd run dev',
+        url: 'http://localhost:3001',
+        reuseExistingServer: true,
+        timeout: 60_000,
+      },
   projects: [
     {
       name: 'nav-overlap',

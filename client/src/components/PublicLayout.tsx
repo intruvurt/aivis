@@ -66,6 +66,35 @@ export default function PublicLayout() {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [location.pathname]);
 
+  // Emergency defensive cleanup: remove any lingering nav items that contain
+  // the 'System Status' label. Runs on mount and watches for DOM mutations
+  // so lazy-loaded navs or prerendered HTML with stale content are fixed
+  // in the client without requiring an immediate deploy.
+  React.useEffect(() => {
+    try {
+      const removeSystemStatus = () => {
+        const nodes = Array.from(document.querySelectorAll('nav a, nav button, nav span'));
+        for (const n of nodes) {
+          const txt = n.textContent?.trim();
+          if (txt && /system\s*status/i.test(txt)) {
+            // remove the node to prevent rendering in header/nav
+            n.remove();
+          }
+        }
+      };
+
+      removeSystemStatus();
+
+      const mo = new MutationObserver(() => removeSystemStatus());
+      mo.observe(document.body, { childList: true, subtree: true });
+      return () => mo.disconnect();
+    } catch (e) {
+      // fail silently — this is a defensive runtime patch
+      // eslint-disable-next-line no-console
+      console.warn('Defensive nav cleanup failed', e);
+    }
+  }, []);
+
   React.useEffect(() => {
     const canonicalUrl = buildCanonicalUrl(location.pathname);
 

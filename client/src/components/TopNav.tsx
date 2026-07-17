@@ -769,6 +769,8 @@ export default function TopNav() {
                 />
               </button>
               <div
+                role="menu"
+                aria-hidden={researchOpen ? 'false' : 'true'}
                 className={`absolute left-0 top-full pt-1.5 z-[200] transition-all duration-200 origin-top ${researchOpen ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto' : 'opacity-0 scale-95 -translate-y-1 pointer-events-none'}`}
               >
                 <div className={`w-72 ${menuPanelClass}`}>
@@ -842,6 +844,8 @@ export default function TopNav() {
                 />
               </button>
               <div
+                role="menu"
+                aria-hidden={aiToolsOpen ? 'false' : 'true'}
                 className={`absolute left-0 top-full pt-1.5 z-[200] transition-all duration-200 origin-top ${aiToolsOpen ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto' : 'opacity-0 scale-95 -translate-y-1 pointer-events-none'}`}
               >
                 <div className={`w-72 ${menuPanelClass}`}>
@@ -915,6 +919,8 @@ export default function TopNav() {
                 />
               </button>
               <div
+                role="menu"
+                aria-hidden={docsOpen ? 'false' : 'true'}
                 className={`absolute right-0 top-full pt-1.5 z-[200] transition-all duration-200 origin-top ${docsOpen ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto' : 'opacity-0 scale-95 -translate-y-1 pointer-events-none'}`}
               >
                 <div className={`w-64 ${menuPanelClass}`}>

@@ -1,8 +1,12 @@
 import { test, expect } from '@playwright/test';
 
+// NOTE: this repo's Vite dev server runs on port 3001 (client/vite.config.ts),
+// not the Vite default 5173 — overridable via NAV_TEST_BASE_URL.
+const BASE_URL = process.env.NAV_TEST_BASE_URL || 'http://localhost:3001';
+
 test.describe('Navigation dropdown overlap', () => {
   test('landing nav dropdowns do not stack', async ({ page }) => {
-    await page.goto('http://localhost:5173/', {
+    await page.goto(`${BASE_URL}/`, {
       waitUntil: 'networkidle',
     });
 
@@ -14,23 +18,36 @@ test.describe('Navigation dropdown overlap', () => {
     const menus = ['Research', 'AI Tools', 'Docs'];
 
     for (const menu of menus) {
-      await page.getByText(menu, { exact: true }).click();
+      // Trigger buttons carry the label text; scope to role=button so the
+      // exact-text match can't collide with menu items or mobile-menu clones.
+      await page.getByRole('button', { name: menu, exact: true }).click();
+      // let the opacity/scale transition settle before measuring
+      await page.waitForTimeout(250);
 
       await page.screenshot({
         path: `screenshots/landing-${menu.replace(' ', '-')}.png`,
         fullPage: false,
       });
 
-      const visibleDropdowns = await page.locator('[role="menu"]:visible').count();
+      // Dropdown panels stay mounted at all times (opacity/scale transition),
+      // so plain [role="menu"]:visible would always match all three panels
+      // regardless of open state. aria-hidden reflects real open/closed state.
+      const visibleDropdowns = await page
+        .locator('[role="menu"][aria-hidden="false"]')
+        .count();
 
-      console.log(`${menu}: visible dropdowns = ${visibleDropdowns}`);
+      console.log(`${menu}: open dropdowns = ${visibleDropdowns}`);
 
       expect(visibleDropdowns).toBeLessThanOrEqual(1);
+
+      // close it again before the next iteration
+      await page.getByRole('button', { name: menu, exact: true }).click();
+      await page.waitForTimeout(250);
     }
   });
 
   test('detect nav stacking context issues', async ({ page }) => {
-    await page.goto('http://localhost:5173/');
+    await page.goto(`${BASE_URL}/`);
 
     const result = await page.evaluate(() => {
       const nav = document.querySelector('nav');

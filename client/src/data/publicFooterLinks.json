@@ -15,6 +15,7 @@
       "title": "Resources",
       "links": [
         { "label": "Insights", "to": "/insights/" },
+        { "label": "Free Tools", "to": "/tools/" },
         { "label": "Blog", "to": "/blog/" },
         { "label": "Guide", "to": "/guide/" },
         { "label": "System Status", "to": "/system-status-pipeline/" },

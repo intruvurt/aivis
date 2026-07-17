@@ -956,12 +956,7 @@ export default function TopNav() {
               </div>
             </div>
 
-            <Link
-              to="/tools"
-              className={`shrink-0 px-2 2xl:px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${location.pathname.startsWith('/tools') ? navActiveClass : navInactiveClass}`}
-            >
-              Free Tools
-            </Link>
+            {/* Free Tools moved to footer only (removed from top nav to reduce header crowding) */}
 
             <Link
               to="/pricing"
@@ -1628,15 +1623,7 @@ export default function TopNav() {
               )}
             </div>
 
-            <Link
-              to="/tools"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors ${
-                location.pathname.startsWith('/tools') ? navActiveClass : navInactiveClass
-              }`}
-            >
-              Free Tools
-            </Link>
+            {/* Free Tools moved to footer only (removed from mobile menu) */}
 
             <Link
               to="/pricing"

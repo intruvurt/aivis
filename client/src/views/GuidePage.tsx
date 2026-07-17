@@ -216,7 +216,7 @@ const PLATFORM_CAPABILITY_COVERAGE = [
     detail:
       'Track runtime health, mention signals, and support ticket operations from user-facing surfaces.',
     links: [
-      { label: 'System status', to: '/system-status-pipeline' },
+      /* System status moved to footer only; remove from guide sidebar to avoid header/menu placement */
       { label: 'Mentions', to: '/mentions' },
       { label: 'Help Center', to: '/help' },
     ],

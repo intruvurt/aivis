@@ -57,7 +57,7 @@ const APP_PAGES: { label: string; path: string; keywords: string[] }[] = [
     { label: 'Citation Reports', path: '/evidence/citation-reports', keywords: ['citation', 'report', 'cited', 'missing', 'merged'] },
     { label: 'Drift Analysis', path: '/evidence/drift-analysis', keywords: ['drift', 'attribution', 'decay', 'stability'] },
     { label: 'Query Results Log', path: '/evidence/query-results-log', keywords: ['query', 'results', 'log', 'serp', 'raw'] },
-    { label: 'System Status & Pipeline', path: '/system-status-pipeline', keywords: ['system status', 'pipeline', 'provenance', 'deterministic validation', 'workers', 'throughput'] },
+    /* System status pipeline intentionally omitted from global search suggestions to keep header/menu focused; link remains in footer */
 ];
 
 /* ─── hook ─────────────────────────────────────────────────────────── */

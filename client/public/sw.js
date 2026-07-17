@@ -3,9 +3,10 @@
 
 // Bump on each release that changes the asset graph: stale runtime caches from
 // a previous deploy serve dead chunk URLs and strand SPAs on "Page failed to load".
-const SW_VERSION = 'aivis-sw-v17';
+const SW_VERSION = 'aivis-sw-v18';
 const STATIC_CACHE = `${SW_VERSION}-static`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
+console.log('[AiVIS SW] install/init - version:', SW_VERSION);
 const PRECACHE_URLS = [
   '/',
   '/manifest.webmanifest',
@@ -30,12 +31,11 @@ self.addEventListener('activate', (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys
-            .filter((key) => key !== STATIC_CACHE && key !== RUNTIME_CACHE)
-            .map((key) => caches.delete(key))
+          keys.filter((key) => !key.includes(SW_VERSION)).map((key) => caches.delete(key))
         )
       )
   );
+  console.log('[AiVIS SW] active:', SW_VERSION);
   self.clients.claim();
 });
 

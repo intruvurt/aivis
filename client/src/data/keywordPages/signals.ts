@@ -62,7 +62,7 @@ export const signalPages: KeywordPage[] = [
     sections: [
       { heading: "How AI Uses Open Graph", content: ["AI models read og:title, og:description, og:type, and og:url as fast-classification signals. They help models decide whether a page is worth deep-parsing.", "Citation engines like Perplexity use og:image and og:title for result formatting, affecting how your content appears in AI-generated answers."] },
       { heading: "Essential OG Tags", content: ["og:title, your page's headline for AI. Should match or closely align with your H1.", "og:description, a 150-160 character summary. AI models use this for content classification.", "og:type, 'article' for content pages, 'website' for your homepage. Tells AI what kind of content to expect.", "og:url, the canonical URL. Helps AI models deduplicate when they encounter the same content at different URLs."] },
-      { heading: "OG Tag Best Practices", content: ["Set unique OG tags for every page. Generic or missing OG tags force AI to auto-classify, which is less accurate.", "Ensure og:title and og:description are distinct from each other and from your regular title and meta description, they serve different contexts.", "Validate with an AiVIS Cite Ledger audit to catch duplicates, empties, and missing required OG tags."] },
+      { heading: "OG Tag Best Practices", content: ["Set unique OG tags for every page. Generic or missing OG tags force AI to auto-classify, which is less accurate.", "Ensure og:title and og:description are distinct from each other and from your regular title and meta description, they serve different contexts.", "Validate with an AI visibility audit to catch duplicates, empties, and missing required OG tags."] },
     ],
     faqs: [
       { question: "Are OG tags the same as meta tags?", answer: "OG tags are a specific type of meta tag in the <head> section. They use the 'property' attribute (property='og:title') instead of 'name'." },
@@ -95,7 +95,7 @@ export const signalPages: KeywordPage[] = [
     faqs: [
       { question: "Do AI models always use meta descriptions?", answer: "Not always, but they're heavily weighted as content summaries. Missing descriptions force AI to extract their own, often less accurately." },
       { question: "Should my meta description match my OG description?", answer: "They can be different. Your meta description targets search engines; your og:description targets social platforms and AI. Optimize each for its context." },
-      { question: "How do I check all my meta descriptions?", answer: "Run an AiVIS Cite Ledger audit, it flags missing, duplicate, and truncated descriptions across your crawled pages." },
+      { question: "How do I check all my meta descriptions?", answer: "Run an AI visibility audit, it flags missing, duplicate, and truncated descriptions across your crawled pages." },
     ],
     internalLinks: [
       { label: "Run a free audit", to: "/app/analyze" },
@@ -123,7 +123,7 @@ export const signalPages: KeywordPage[] = [
     faqs: [
       { question: "Do all pages need canonical tags?", answer: "Yes, even unique pages benefit from self-referencing canonicals. They confirm authority and prevent URL parameter variants from creating duplicates." },
       { question: "Can canonicals point to a different domain?", answer: "Yes, cross-domain canonicals tell AI that the authoritative version lives on another domain. Use for syndicated or republished content." },
-      { question: "How do I check my canonical tags?", answer: "View page source and search for rel=canonical, or run an AiVIS Cite Ledger audit which validates canonical implementation across all crawled pages." },
+      { question: "How do I check my canonical tags?", answer: "View page source and search for rel=canonical, or run an AI visibility audit which validates canonical implementation across all crawled pages." },
     ],
     internalLinks: [
       { label: "Run a free audit", to: "/app/analyze" },
@@ -146,7 +146,7 @@ export const signalPages: KeywordPage[] = [
     sections: [
       { heading: "AI Crawler User-Agents", content: ["GPTBot (OpenAI), ClaudeBot (Anthropic), PerplexityBot (Perplexity), Google-Extended (Google AI), and Bytespider (ByteDance) are the major AI crawlers.", "Each respects robots.txt rules for their specific user-agent. You can allow some while blocking others based on your data policy."] },
       { heading: "Recommended Configuration", content: ["For maximum AI visibility: allow GPTBot, ClaudeBot, and PerplexityBot on all public content pages.", "Block admin paths, login pages, user account pages, and checkout flows. AI crawlers don't need access to these.", "Add a Sitemap directive pointing to your XML sitemap so crawlers know where to find your content."] },
-      { heading: "Testing Your robots.txt", content: ["Visit yourdomain.com/robots.txt to verify the file is accessible and contains the rules you expect.", "Run an AiVIS Cite Ledger audit to validate that your robots.txt rules actually allow AI access to your important content pages."] },
+      { heading: "Testing Your robots.txt", content: ["Visit yourdomain.com/robots.txt to verify the file is accessible and contains the rules you expect.", "Run an AI visibility audit to validate that your robots.txt rules actually allow AI access to your important content pages."] },
     ],
     faqs: [
       { question: "Should I block AI crawlers?", answer: "Only if you have a specific reason to (data licensing, privacy). Blocking AI crawlers means your content won't appear in AI-generated answers." },
@@ -230,7 +230,7 @@ export const signalPages: KeywordPage[] = [
     sections: [
       { heading: "What is Schema.org?", content: ["Schema.org is a shared vocabulary for structured data on the web, maintained by Google, Microsoft, Yahoo, and Yandex. It defines types (Article, Organization, Product) and properties (name, author, datePublished) that AI models understand."] },
       { heading: "Priority Schema Types for AI", content: ["Organization: your publisher identity. Essential for entity recognition and trust.", "Article: for editorial content. Connects content to authors, dates, and topics.", "FAQPage: marks Q&A content for direct extraction by AI answer engines.", "Product: for e-commerce. Provides verified pricing, availability, and features.", "BreadcrumbList: shows hierarchical position, helping AI understand content relationships."] },
-      { heading: "Implementation Best Practices", content: ["Use JSON-LD format for all Schema.org markup. It's the format AI models prefer and the easiest to maintain.", "Ensure schema data matches visible page content. AI models cross-reference schema claims against page text.", "Validate your schema output with Google's Rich Results Test and an AiVIS Cite Ledger audit."] },
+      { heading: "Implementation Best Practices", content: ["Use JSON-LD format for all Schema.org markup. It's the format AI models prefer and the easiest to maintain.", "Ensure schema data matches visible page content. AI models cross-reference schema claims against page text.", "Validate your schema output with Google's Rich Results Test and an AI visibility audit."] },
     ],
     faqs: [
       { question: "How many schema types should I use?", answer: "Start with Organization (site-wide) and Article or Product (per page type). Add FAQ, Breadcrumb, and Person as relevant." },
@@ -286,7 +286,7 @@ export const signalPages: KeywordPage[] = [
     sections: [
       { heading: "AI Crawler Timeout Behavior", content: ["Most AI crawlers timeout after 5-10 seconds. TTFB (Time to First Byte) is the critical metric, crawlers need the HTML response to start within this window."] },
       { heading: "Speed Optimization for AI", content: ["Server response time: optimize database queries, use caching layers, and deploy CDNs to get TTFB under 2 seconds.", "Minimize HTML payload: defer non-critical CSS/JS. AI crawlers only need the HTML content, not your full application bundle.", "Edge rendering: use CDN edge functions or static site generation to serve pre-built HTML from locations near AI crawler origins."] },
-      { heading: "Measuring AI-Specific Speed", content: ["Standard performance tools measure browser load time with JavaScript execution. AI crawlers only care about raw HTTP response speed.", "Test with curl -o /dev/null -w '%{time_starttransfer}' your-url to measure TTFB as AI crawlers experience it.", "Run an AiVIS Cite Ledger audit which measures response time from an AI crawler's perspective."] },
+      { heading: "Measuring AI-Specific Speed", content: ["Standard performance tools measure browser load time with JavaScript execution. AI crawlers only care about raw HTTP response speed.", "Test with curl -o /dev/null -w '%{time_starttransfer}' your-url to measure TTFB as AI crawlers experience it.", "Run an AI visibility audit which measures response time from an AI crawler's perspective."] },
     ],
     faqs: [
       { question: "What's a good TTFB for AI crawlers?", answer: "Under 2 seconds is ideal. Under 5 seconds is acceptable. Over 10 seconds risks crawler timeout and content loss." },
@@ -314,7 +314,7 @@ export const signalPages: KeywordPage[] = [
     sections: [
       { heading: "Mobile-First Crawling", content: ["Google and several AI crawlers default to mobile user-agents. They receive whatever your server sends for mobile requests, which may differ from desktop.", "Responsive design that serves identical HTML is ideal. Separate mobile sites (m.example.com) or dynamic serving can create content parity issues."] },
       { heading: "Mobile Content Parity", content: ["Ensure your mobile layout includes all JSON-LD schema, meta tags, and structured content present on desktop.", "Don't hide content behind 'Read more' toggles or mobile-specific collapsible sections, AI crawlers may not interact with these.", "Mobile pages should have the same heading hierarchy as desktop. Don't remove H2/H3 headings for space."] },
-      { heading: "Testing Mobile AI Visibility", content: ["Run an AiVIS Cite Ledger audit with your URL to check what AI crawlers receive. Compare the audit findings with what you see on desktop.", "Use Chrome DevTools mobile emulation to inspect the HTML source your server delivers to mobile user-agents."] },
+      { heading: "Testing Mobile AI Visibility", content: ["Run an AI visibility audit with your URL to check what AI crawlers receive. Compare the audit findings with what you see on desktop.", "Use Chrome DevTools mobile emulation to inspect the HTML source your server delivers to mobile user-agents."] },
     ],
     faqs: [
       { question: "Do AI crawlers request mobile pages?", answer: "Many do. Google uses mobile-first indexing, and several AI crawlers send mobile user-agent strings by default." },
@@ -482,7 +482,7 @@ export const signalPages: KeywordPage[] = [
     sections: [
       { heading: "Alt Text as AI Context", content: ["AI language models process text, not pixels. Your alt attribute is the only information they receive about an image's content and significance."] },
       { heading: "Writing AI-Effective Alt Text", content: ["Be specific and factual: 'Bar chart showing 40% traffic increase from Q1 to Q3 2025' not 'chart'.", "Include relevant context: what the image shows and why it matters to the surrounding content.", "For decorative images, use alt='' (empty string) to signal no informational value. Don't fill decorative images with keywords."] },
-      { heading: "Alt Text at Scale", content: ["For large sites, prioritize alt text on content images (charts, infographics, product photos) over stock photos.", "Create alt text guidelines for content creators: include what, why, and how much detail per image type.", "Run an AiVIS Cite Ledger audit to identify images missing alt text automatically."] },
+      { heading: "Alt Text at Scale", content: ["For large sites, prioritize alt text on content images (charts, infographics, product photos) over stock photos.", "Create alt text guidelines for content creators: include what, why, and how much detail per image type.", "Run an AI visibility audit to identify images missing alt text automatically."] },
     ],
     faqs: [
       { question: "How long should alt text be?", answer: "Typically 125 characters or less for accessibility. For AI, focus on accuracy over length, concise factual descriptions work best." },

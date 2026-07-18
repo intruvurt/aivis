@@ -9,7 +9,6 @@ export type KeywordCluster =
   | "problems"
   | "signals"
   | "industries"
-  | "compare"
   | "platform-signals"
   | "models"
   | "questions"
@@ -82,13 +81,6 @@ export const CLUSTER_META: Record<KeywordCluster, ClusterMeta> = {
     description:
       "How does my industry get cited by AI answer engines? Tailored guidance for SaaS, healthcare, e-commerce, and more.",
     basePath: "/industries",
-  },
-  compare: {
-    cluster: "compare",
-    label: "Comparisons",
-    description:
-      "Should I use AiVIS Cite Ledger or another tool for AI answer engine readiness? Honest comparisons vs Moz, Semrush, Ahrefs, and more.",
-    basePath: "/compare",
   },
   "platform-signals": {
     cluster: "platform-signals",

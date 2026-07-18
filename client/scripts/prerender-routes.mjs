@@ -134,7 +134,7 @@ async function loadBlogContentMap() {
 
 // ── Keyword page content loader ──────────────────────────────────────
 // Reads the keyword cluster files so each /platforms/, /problems/,
-// /signals/, /industries/, and /compare/ page prerenders with unique content.
+// /signals/, and /industries/ page prerenders with unique content.
 function loadKeywordPageMap() {
   const map = new Map();
   const duplicates = new Set();
@@ -146,7 +146,6 @@ function loadKeywordPageMap() {
     { file: 'problemsRaw', routeCluster: 'problems' },
     { file: 'signals', routeCluster: 'signals' },
     { file: 'industries', routeCluster: 'industries' },
-    { file: 'compare', routeCluster: 'compare' },
   ];
   for (const { file, routeCluster } of clusterFiles) {
     const filePath = path.resolve(process.cwd(), `src/data/keywordPages/${file}.ts`);
@@ -190,8 +189,7 @@ function loadKeywordPageMap() {
             answer: faqMatch[2].replace(/\\"/g, '"'),
           });
         }
-        const routePath =
-          routeCluster === 'compare' ? `/compare/${slug}` : `/${routeCluster}/${slug}`;
+        const routePath = `/${routeCluster}/${slug}`;
         if (map.has(routePath)) {
           duplicates.add(routePath);
           continue;
@@ -3343,8 +3341,8 @@ function renderRouteBody(route, canonicalUrl) {
     if (blogBody) return blogBody;
   }
 
-  // Try keyword-page renderer for /platforms/*, /problems/*, /signals/*, /industries/*, /compare/*
-  if (/^\/(platforms|problems|signals|industries|compare)\//.test(route.path)) {
+  // Try keyword-page renderer for /platforms/*, /problems/*, /signals/*, /industries/*
+  if (/^\/(platforms|problems|signals|industries)\//.test(route.path)) {
     const kwBody = renderKeywordPageBody(route, canonicalUrl);
     if (kwBody) return kwBody;
   }

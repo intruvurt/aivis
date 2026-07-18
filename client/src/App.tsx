@@ -818,7 +818,6 @@ export default function App() {
             <Route path="/signals/:slug" element={<KeywordPageTemplate />} />
             <Route path="/industries" element={<KeywordClusterIndex />} />
             <Route path="/industries/:slug" element={<KeywordPageTemplate />} />
-            <Route path="/compare/:slug" element={<KeywordPageTemplate />} />
 
             {/* ── Evidence Clusters (three-pillar visibility engineering system) ── */}
             <Route path="/citation-readiness" element={<EvidenceClusterIndex />} />

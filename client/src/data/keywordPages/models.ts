@@ -39,7 +39,7 @@ const TOPICS: TopicSeed[] = [
   {
     slugSuffix: "how-it-decides-what-to-cite",
     titleTemplate: (m) => `How Does ${m.name} Decide What Websites to Cite?`,
-    metaTitleTemplate: (m) => `How Does ${m.name} Decide What to Cite? | AiVIS Cite Ledger`,
+    metaTitleTemplate: (m) => `How Does ${m.name} Decide What to Cite?`,
     descTemplate: (m) => `${m.name} by ${m.maker} selects sources based on crawl access, structured data, and content authority. Learn the exact citation selection criteria.`,
     hookTemplate: (m) => `${m.name} ${m.note}. Understanding how it selects sources for citation is the first step to getting your content included in its answers.`,
     sections: (m) => [
@@ -52,7 +52,7 @@ const TOPICS: TopicSeed[] = [
       {
         heading: "What Makes a Page Citable?", content: [
           `For ${m.name}, citable pages have: accessible raw HTML, complete structured data (JSON-LD, Schema.org), clear entity markup (Organization, Author), and content depth that demonstrates expertise.`,
-          `Pages with thin content, broken schema, or blocked crawlers are systematically excluded. Run an AiVIS Cite Ledger audit to check all ten scoring families (avs-v3) of citation readiness.`,
+          `Pages with thin content, broken schema, or blocked crawlers are systematically excluded. Run an AI visibility audit to check all ten scoring families (the scoring model) of citation readiness.`,
         ]
       },
     ],
@@ -64,7 +64,7 @@ const TOPICS: TopicSeed[] = [
   {
     slugSuffix: "can-it-read-my-site",
     titleTemplate: (m) => `Can ${m.name} Read My Website?`,
-    metaTitleTemplate: (m) => `Can ${m.name} Read and Cite My Website? | AiVIS Cite Ledger`,
+    metaTitleTemplate: (m) => `Can ${m.name} Read and Cite My Website?`,
     descTemplate: (m) => `Test whether ${m.name}'s ${m.crawlerUA} crawler can access, parse, and cite your web content. Common blockers and fixes.`,
     hookTemplate: (m) => `${m.name} uses ${m.crawlerUA} to access web content. If your site blocks this crawler or renders content client-side, ${m.name} cannot read or cite you.`,
     sections: (m) => [
@@ -89,7 +89,7 @@ const TOPICS: TopicSeed[] = [
   {
     slugSuffix: "why-it-ignores-my-site",
     titleTemplate: (m) => `Why Does ${m.name} Ignore My Website?`,
-    metaTitleTemplate: (m) => `Why ${m.name} Ignores My Website, Root Causes | AiVIS Cite Ledger`,
+    metaTitleTemplate: (m) => `Why ${m.name} Ignores My Website, Root Causes`,
     descTemplate: (m) => `${m.name} skips your site because of crawl blocks, missing structured data, or weak entity signals. Diagnose the exact cause.`,
     hookTemplate: (m) => `If ${m.name} never mentions your website in its answers, one or more extraction barriers are preventing citation. The most common causes are crawl access blocks, missing structured data, and weak entity signals.`,
     sections: (m) => [
@@ -102,7 +102,7 @@ const TOPICS: TopicSeed[] = [
       {
         heading: "Structural Extraction Failures", content: [
           `Even when ${m.crawlerUA} can access your pages, ${m.name} may still ignore your content if it lacks structured data (JSON-LD, Schema.org), clear heading hierarchy, or author/organization entity markup.`,
-          `Run an AiVIS Cite Ledger audit to identify exactly which extraction barriers are blocking ${m.name} from citing your content.`,
+          `Run an AI visibility audit to identify exactly which extraction barriers are blocking ${m.name} from citing your content.`,
         ]
       },
     ],
@@ -114,7 +114,7 @@ const TOPICS: TopicSeed[] = [
   {
     slugSuffix: "structured-data-requirements",
     titleTemplate: (m) => `What Structured Data Does ${m.name} Need?`,
-    metaTitleTemplate: (m) => `Structured Data Requirements for ${m.name} Citations | AiVIS Cite Ledger`,
+    metaTitleTemplate: (m) => `Structured Data Requirements for ${m.name} Citations`,
     descTemplate: (m) => `The specific JSON-LD and Schema.org types that ${m.name} uses for content extraction, entity resolution, and citation attribution.`,
     hookTemplate: (m) => `${m.name} by ${m.maker} relies on structured data to extract, verify, and attribute content. Here are the specific schema types and properties that improve your citation chances.`,
     sections: (m) => [
@@ -139,7 +139,7 @@ const TOPICS: TopicSeed[] = [
   {
     slugSuffix: "robots-txt-configuration",
     titleTemplate: (m) => `How to Configure robots.txt for ${m.name}?`,
-    metaTitleTemplate: (m) => `robots.txt Configuration for ${m.name} (${m.crawlerUA}) | AiVIS Cite Ledger`,
+    metaTitleTemplate: (m) => `robots.txt Configuration for ${m.name} (${m.crawlerUA})`,
     descTemplate: (m) => `Allow or configure ${m.crawlerUA} access in your robots.txt. Control what ${m.name} can crawl and cite from your website.`,
     hookTemplate: (m) => `Your robots.txt controls whether ${m.crawlerUA}, the crawler behind ${m.name}, can access your content. A misconfigured robots.txt is the most common reason sites are invisible to ${m.name}.`,
     sections: (m) => [
@@ -164,7 +164,7 @@ const TOPICS: TopicSeed[] = [
   {
     slugSuffix: "content-best-practices",
     titleTemplate: (m) => `Content Best Practices for ${m.name} Citations`,
-    metaTitleTemplate: (m) => `Content Best Practices for Getting Cited by ${m.name} | AiVIS Cite Ledger`,
+    metaTitleTemplate: (m) => `Content Best Practices for Getting Cited by ${m.name}`,
     descTemplate: (m) => `Write content that ${m.name} can extract, understand, and cite. Content structure, depth, and specificity guidelines.`,
     hookTemplate: (m) => `${m.name} ${m.note}. The content you publish must be structured for extraction, specific enough for attribution, and authoritative enough for citation.`,
     sections: (m) => [
@@ -189,7 +189,7 @@ const TOPICS: TopicSeed[] = [
   {
     slugSuffix: "entity-disambiguation",
     titleTemplate: (m) => `How to Fix Entity Confusion in ${m.name}?`,
-    metaTitleTemplate: (m) => `Fix Entity Confusion, Stop ${m.name} from Misidentifying Your Brand | AiVIS Cite Ledger`,
+    metaTitleTemplate: (m) => `Fix Entity Confusion, Stop ${m.name} from Misidentifying Your Brand`,
     descTemplate: (m) => `${m.name} confuses your brand with competitors or unrelated entities? Fix disambiguation with Organization schema and entity anchoring.`,
     hookTemplate: (m) => `When ${m.name} confuses your brand with another entity, it's because your site lacks clear entity disambiguation signals. Organization schema, sameAs links, and consistent naming fix this.`,
     sections: (m) => [
@@ -214,7 +214,7 @@ const TOPICS: TopicSeed[] = [
   {
     slugSuffix: "freshness-and-updates",
     titleTemplate: (m) => `How Does ${m.name} Handle Content Freshness?`,
-    metaTitleTemplate: (m) => `Content Freshness, How ${m.name} Decides If Your Content Is Current | AiVIS Cite Ledger`,
+    metaTitleTemplate: (m) => `Content Freshness, How ${m.name} Decides If Your Content Is Current`,
     descTemplate: (m) => `${m.name} prioritizes fresh content for time-sensitive queries. Learn which freshness signals matter and how to maintain them.`,
     hookTemplate: (m) => `${m.name} uses dateModified, datePublished, and crawl-frequency signals to determine whether your content is fresh enough to cite. Stale content gets replaced by newer sources.`,
     sections: (m) => [
@@ -239,9 +239,9 @@ const TOPICS: TopicSeed[] = [
   {
     slugSuffix: "scoring-factors",
     titleTemplate: (m) => `What Factors Affect My ${m.name} Visibility Score?`,
-    metaTitleTemplate: (m) => `${m.name} Visibility Scoring, Key Factors for Citation | AiVIS Cite Ledger`,
+    metaTitleTemplate: (m) => `${m.name} Visibility Scoring, Key Factors for Citation`,
     descTemplate: (m) => `The technical and content factors that determine whether ${m.name} cites your website. Audit your visibility across all scoring dimensions.`,
-    hookTemplate: (m) => `Your visibility in ${m.name} depends on measurable factors: crawl access, structured data completeness, content depth, entity clarity, and technical hygiene. AiVIS Cite Ledger audits all of them.`,
+    hookTemplate: (m) => `Your visibility in ${m.name} depends on measurable factors: crawl access, structured data completeness, content depth, entity clarity, and technical hygiene. AI visibility audits all of them.`,
     sections: (m) => [
       {
         heading: "Technical Scoring Factors", content: [
@@ -257,14 +257,14 @@ const TOPICS: TopicSeed[] = [
       },
     ],
     faqs: (m) => [
-      { question: `Does AiVIS Cite Ledger measure my ${m.name} visibility specifically?`, answer: `AiVIS Cite Ledger audits the structural signals that all AI models use for citation. The BRAG evidence trail shows which factors affect each model's ability to cite your content.` },
+      { question: `Does the audit measure my ${m.name} visibility specifically?`, answer: `AI visibility audits the structural signals that all AI models use for citation. The evidence trail shows which factors affect each model's ability to cite your content.` },
       { question: `Which factor matters most for ${m.name}?`, answer: `Crawl access is the gating factor. If ${m.crawlerUA} cannot reach your content, no other optimization matters. Fix access first, then structured data, then content depth.` },
     ],
   },
   {
     slugSuffix: "vs-google-search",
     titleTemplate: (m) => `${m.name} vs Google: How Content Requirements Differ`,
-    metaTitleTemplate: (m) => `${m.name} vs Google, Different Content Requirements for Visibility | AiVIS Cite Ledger`,
+    metaTitleTemplate: (m) => `${m.name} vs Google, Different Content Requirements for Visibility`,
     descTemplate: (m) => `${m.name} and Google evaluate content differently. What ranks in Google may be invisible to ${m.name}. Understand the key differences.`,
     hookTemplate: (m) => `Ranking #1 in Google does not guarantee citation in ${m.name}. The two systems have different crawlers, different content requirements, and different citation logic.`,
     sections: (m) => [

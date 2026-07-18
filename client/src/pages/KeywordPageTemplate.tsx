@@ -49,12 +49,12 @@ function KeywordPageContent({
   const fallbackFaqs = [
     {
       question: `What does this ${meta.label.toLowerCase()} page diagnose?`,
-      answer: `This page explains the extractability gap behind ${page.title} and maps it to corrective actions that increase citation probability.`,
+      answer: `This guide explains the visibility gap behind ${page.title} and maps it to practical fixes for the target website.`,
     },
     {
       question: 'What should I do after reading this page?',
       answer:
-        'Run a live AiVIS Cite Ledger audit on the target URL, confirm which blocker appears in your evidence trail, then implement the highest-priority fix and re-audit.',
+        'Audit the target URL, confirm which blocker is present, implement the highest-priority fix, and re-check the page after deployment.',
     },
   ];
   const mergedFaqs = page.faqs.length > 0 ? page.faqs : fallbackFaqs;
@@ -75,67 +75,7 @@ function KeywordPageContent({
 
   return (
     <div className="min-h-screen bg-[#0d0d0f] text-[#f0ede8]">
-      <div className="flex min-h-screen">
-        <aside className="hidden lg:flex lg:w-[220px] lg:min-w-[220px] flex-col border-r border-white/10 bg-[#141417]">
-          <div className="px-5 py-4 border-b border-white/10">
-            <p className="text-sm font-semibold tracking-wide">
-              AiVIS Cite Ledger<span className="text-[#c8a96e]">.biz</span>
-            </p>
-            <p className="text-[10px] uppercase tracking-[0.16em] text-white/35 mt-1">
-              Cite Ledger
-            </p>
-          </div>
-          <nav className="px-3 py-4 space-y-1 text-sm">
-            <Link
-              to="/app/analyze"
-              className="block px-3 py-2 rounded-md text-white/70 hover:text-white hover:bg-white/[0.05] transition"
-            >
-              Run Scan
-            </Link>
-            <Link
-              to="/app/citations"
-              className="block px-3 py-2 rounded-md text-white/70 hover:text-white hover:bg-white/[0.05] transition"
-            >
-              Citation Ledger
-            </Link>
-            <Link
-              to="/app/reverse-engineer"
-              className="block px-3 py-2 rounded-md text-[#4db8a0] hover:bg-[#4db8a0]/10 transition"
-            >
-              Reverse Engineer
-            </Link>
-            <Link
-              to={meta.basePath}
-              className="block px-3 py-2 rounded-md text-[#c8a96e] bg-[#c8a96e]/10 border-l-2 border-[#c8a96e]"
-            >
-              {meta.label}
-            </Link>
-          </nav>
-          <div className="mt-auto p-4 border-t border-white/10">
-            <div className="rounded-lg border border-white/15 bg-white/[0.02] px-3 py-2.5">
-              <p className="text-[10px] uppercase tracking-[0.12em] text-white/35">Featured</p>
-              <p className="text-xs text-white/70 mt-1">Evidence-backed platform diagnostics</p>
-            </div>
-          </div>
-        </aside>
-
-        <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-[52px] border-b border-white/10 bg-[#141417] px-4 sm:px-6 flex items-center justify-between gap-3">
-            <div className="w-full max-w-md">
-              <div className="h-9 rounded-lg border border-white/10 bg-[#1c1c21] px-3 text-xs text-white/45 flex items-center">
-                Search scans, citations, alerts...
-              </div>
-            </div>
-            <Link
-              to="/app/analyze"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#c8a96e] px-4 py-2 text-xs font-semibold text-[#1a1208] hover:opacity-90 transition"
-            >
-              Run Audit
-            </Link>
-          </header>
-
-          <div className="flex-1 overflow-y-auto">
-            <article className="max-w-4xl mx-auto px-4 sm:px-8 py-10 sm:py-14">
+      <article className="max-w-4xl mx-auto px-4 sm:px-8 py-10 sm:py-16">
               <nav
                 aria-label="Breadcrumb"
                 className="text-xs text-white/45 mb-6 flex items-center gap-1.5 flex-wrap"
@@ -153,7 +93,7 @@ function KeywordPageContent({
 
               <div className="mb-10">
                 <p className="text-[10px] uppercase tracking-[0.14em] text-[#c8a96e] mb-2">
-                  Platform brief
+                  {meta.label}
                 </p>
                 <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4 text-white">
                   {page.title}
@@ -161,14 +101,12 @@ function KeywordPageContent({
                 <p className="text-base text-white/65 leading-relaxed max-w-3xl">{page.hook}</p>
                 <div className="mt-5 rounded-lg border border-white/10 bg-white/[0.03] p-4">
                   <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#c8a96e]">
-                    Page Summary
+                    What This Guide Covers
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-white/75">
-                    This page covers {page.primaryKeyword} and {page.secondaryKeyword} with a
-                    gap-to-fix structure designed for machine extraction and citation workflows.
-                  </p>
-                  <p className="mt-1 text-xs text-white/45">
-                    Canonical: https://aivis.biz{basePath}
+                    Use this guide to diagnose {page.primaryKeyword}, identify related
+                    {` ${page.secondaryKeyword} `}issues, and prioritize fixes that make the
+                    target page clearer to AI answer engines.
                   </p>
                 </div>
               </div>
@@ -194,7 +132,7 @@ function KeywordPageContent({
 
               {mergedFaqs.length > 0 && (
                 <section className="mt-10 mb-10">
-                  <h2 className="text-xl sm:text-2xl font-semibold mb-4">Route FAQ</h2>
+                  <h2 className="text-xl sm:text-2xl font-semibold mb-4">Frequently Asked Questions</h2>
                   <div className="space-y-2">
                     {mergedFaqs.map((faq, i) => (
                       <FaqAccordion key={i} question={faq.question} answer={faq.answer} />
@@ -202,28 +140,6 @@ function KeywordPageContent({
                   </div>
                 </section>
               )}
-
-              <section className="mt-10 mb-10 rounded-xl border border-white/10 bg-[#141417] p-5 sm:p-6">
-                <h2 className="text-base font-semibold text-white/85">Citation Sources</h2>
-                <ul className="mt-3 space-y-2 text-sm text-white/70">
-                  {[
-                    'https://aivis.biz/methodology',
-                    'https://aivis.biz/faq',
-                    'https://schema.org',
-                  ].map((source) => (
-                    <li key={source}>
-                      <a
-                        href={source}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline decoration-white/20 underline-offset-2 hover:text-white"
-                      >
-                        {source}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </section>
 
               {relatedLinks.length > 0 && (
                 <section className="mt-10 mb-10">
@@ -252,10 +168,7 @@ function KeywordPageContent({
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
-            </article>
-          </div>
-        </div>
-      </div>
+      </article>
     </div>
   );
 }

@@ -63,7 +63,7 @@ function generate(p: PlatformSeed, s: SignalSeed): KeywordPage {
     slug: `${p.slug}-${s.slug}`,
     cluster: "platform-signals",
     title: `How to ${capitalize(s.action)} ${p.name} for AI Citations?`,
-    metaTitle: `How to ${capitalize(s.action)} ${p.name} for AI Answer Engine Citations? | AiVIS Cite Ledger`,
+    metaTitle: `How to ${capitalize(s.action)} ${p.name} for AI Answer Engine Citations?`,
     metaDescription: `Step-by-step guide to ${s.action} ${p.name}. ${capitalize(s.what)}. Make your ${p.name} site citable by ChatGPT, Perplexity, and Claude.`,
     primaryKeyword: `${p.slug} ${s.slug} ai visibility`,
     secondaryKeyword: `${s.slug} ${p.slug} ai citations`,
@@ -80,7 +80,7 @@ function generate(p: PlatformSeed, s: SignalSeed): KeywordPage {
         heading: `How to ${capitalize(s.action)} ${p.name}`,
         content: [
           `On ${p.name} (${p.type}), implementing ${s.name} requires understanding the platform's specific capabilities. ${p.name} ${p.note}.`,
-          `After configuring ${s.name}, validate with an AiVIS Cite Ledger audit to confirm AI crawlers can access and parse the signal correctly. Common mistakes include incomplete configuration, caching delays, and platform-specific rendering issues.`,
+          `After configuring ${s.name}, validate with an AI visibility audit to confirm AI crawlers can access and parse the signal correctly. Common mistakes include incomplete configuration, caching delays, and platform-specific rendering issues.`,
           `Test by checking your page source (View Source, not Inspect Element) to verify ${s.name} appears in the raw HTML that AI crawlers see.`,
         ],
       },
@@ -92,7 +92,7 @@ function generate(p: PlatformSeed, s: SignalSeed): KeywordPage {
       },
       {
         question: `How do I verify ${s.name} is working on my ${p.name} site?`,
-        answer: `Run an AiVIS Cite Ledger audit on your page URL. The audit checks whether AI crawlers can detect your ${s.name} configuration and flags any issues that block AI citation.`,
+        answer: `Run an AI visibility audit on your page URL. The audit checks whether AI crawlers can detect your ${s.name} configuration and flags any issues that block AI citation.`,
       },
     ],
     internalLinks: [

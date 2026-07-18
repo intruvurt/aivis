@@ -5,7 +5,6 @@ import { problemPages } from "./problems.js";
 import { problemExtendedPages } from "./problemsExtended.js";
 import { signalPages } from "./signals.js";
 import { industryPages } from "./industries.js";
-import { comparePages } from "./compare.js";
 import { problemRawPages } from "./problemsRaw.js";
 
 /** Every keyword page across all clusters (145 total). */
@@ -16,7 +15,6 @@ export const ALL_KEYWORD_PAGES: KeywordPage[] = [
   ...problemRawPages,
   ...signalPages,
   ...industryPages,
-  ...comparePages,
 ];
 
 const slugIndex = new Map<string, KeywordPage>();

@@ -72,7 +72,7 @@ export default function PublicScanPage() {
   usePageMeta({
     title: 'Free AI Visibility Audit, No Account Needed',
     description:
-      'See how AI sees your website in under a minute. Get your full 0-100 CITE LEDGER score and all ten scoring family grades free, then fix what AI misses. No account required.',
+      'See how AI sees your website in under a minute. Get your full 0-100 visibility score and all ten scoring family grades free, then fix what AI misses. No account required.',
     path: '/scan',
   });
 
@@ -236,7 +236,7 @@ export default function PublicScanPage() {
           Free AI citation audit <span className="text-[#7dffaf]">, no account required</span>
         </h1>
         <p className="mt-1 text-sm text-white/55">
-          Your full CITE LEDGER score and all ten scoring family grades. One free audit, then create
+          Your full visibility score and all ten scoring family grades. One free audit, then create
           a free account for evidence IDs, competitor analysis, and fixes.
         </p>
 
@@ -465,7 +465,7 @@ function ScanResultPanel({
         <div className="flex items-start justify-between">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">
-              CITE LEDGER score
+              Visibility score
             </p>
             <div
               className="mt-1 text-6xl font-extrabold tabular-nums leading-none"
@@ -761,7 +761,7 @@ function ScanResultPanel({
       {score >= 70 && (
         <div className="rounded-2xl border border-[#22ff6e]/20 bg-[#22ff6e]/5 p-5">
           <p className="flex items-center gap-2 text-sm font-semibold text-white/85">
-            <Lock className="h-4 w-4 text-[#7dffaf]" /> Unlock BRAG evidence IDs + full report
+            <Lock className="h-4 w-4 text-[#7dffaf]" /> Unlock evidence IDs + full report
           </p>
           <ul className="mt-2 space-y-1 text-sm text-white/55">
             <li>• Evidence hash for every finding</li>

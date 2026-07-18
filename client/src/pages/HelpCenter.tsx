@@ -224,7 +224,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'Can I export my report?',
-        a: 'All tiers include shareable report links (Observer links are redacted). CSV, PDF, and JSON export is available on Starter, Alignment, Signal, and Score Fix. Observer tier results are viewable in-app and saved to analysis history.',
+        a: 'All plans include shareable report links. Free plan share links are redacted. CSV, PDF, and JSON export is available on paid plans. Free plan results are viewable in-app and saved to analysis history.',
         tags: ['export', 'download', 'share', 'report'],
       },
       {
@@ -4798,7 +4798,7 @@ export default function HelpCenter() {
                       </h3>
                       <div className="space-y-4">
                         <GuideBlock number={1} heading="Score gap analysis">
-                          Compare your scores across the ten avs-v3 scoring families against competitors&rsquo; scores. The
+                          Compare your scores across the ten scoring families against competitors&rsquo; scores. The
                           dimensions where the gap is largest are your highest-leverage fix
                           opportunities &mdash; not necessarily the ones where your absolute score
                           is lowest, but the ones where competitors have figured something out that
@@ -4838,7 +4838,7 @@ export default function HelpCenter() {
                           },
                           {
                             step: '2',
-                            title: 'Read the 10-dimension (avs-v3) score comparison',
+                            title: 'Read the 10-dimension score comparison',
                             detail:
                               'Focus on the families where the competitor beats you by 15+ points. Small gaps (under 10 points) may be noise. Large gaps almost always have a specific traceable cause.',
                           },

@@ -153,7 +153,7 @@ const PITFALLS = [
   { title: 'Over-optimizing for AI at the expense of DX', detail: 'Developer experience comes first. Content that\'s genuinely useful to humans gets cited by AI. Gaming patterns that degrade readability do the opposite.' },
   { title: 'Outdated benchmarks or comparisons', detail: 'Stale numbers are worse than no numbers — AI engines cross-reference dates. Add "Last tested: [date]" to every benchmark and update quarterly.' },
   { title: 'Ignoring self-hosted and open-source angles', detail: 'Huge citation share lives in self-hosted queries. If your product has an open-source tier or can be self-hosted, create explicit content for that path.' },
-  { title: 'Mock / demo data in the platform UI', detail: 'All CITE LEDGER scores, citation metrics, and SoV numbers shown to users must be tenant-scoped real data. Demo values erode trust.' },
+  { title: 'Mock / demo data in the product UI', detail: 'All visibility scores, citation metrics, and SoV numbers shown to users must be tenant-scoped real data. Demo values erode trust.' },
   { title: 'Missing llms.txt', detail: 'Low effort, high leverage for technical docs-heavy sites. Point AI crawlers directly to your changelog, comparison tables, and benchmark pages.' },
 ];
 
@@ -180,7 +180,7 @@ const FAQ = [
   },
   {
     question: 'How fast should I expect AEO results for a SaaS product?',
-    answer: 'Technical foundations (schema, entity markup, llms.txt) can produce measurable CITE LEDGER score changes within 1–2 weeks. Content changes (comparison pages, integration guides) typically show citation lift in 4–8 weeks as AI crawlers re-index and update their retrieval pools. Authority signals (HN mentions, G2 reviews, community benchmarks) compound over 2–6 months. The 90-day glidepath in this playbook targets 35%+ Citation SoV by week 12 for a site starting with strong technical foundations.',
+    answer: 'Technical foundations (schema, entity markup, llms.txt) can produce measurable visibility score changes within 1-2 weeks. Content changes (comparison pages, integration guides) typically show citation lift in 4-8 weeks as AI crawlers re-index and update their retrieval pools. Authority signals (HN mentions, G2 reviews, community benchmarks) compound over 2-6 months. The 90-day glidepath in this playbook targets 35%+ Citation SoV by week 12 for a site starting with strong technical foundations.',
   },
 ];
 

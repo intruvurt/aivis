@@ -130,7 +130,7 @@ const METRICS = [
   { label: 'Citation Rate', desc: 'Percentage of relevant queries where your site is cited', icon: BarChart2, color: 'text-cyan-400' },
   { label: 'Share of Voice', desc: 'Your citation share vs. competitors on a given topic or query cluster', icon: Gauge, color: 'text-violet-400' },
   { label: 'Citation Depth', desc: 'How much of the cited material is accurate, detailed, and attributed correctly', icon: BookOpen, color: 'text-emerald-400' },
-  { label: 'CITE LEDGER Score', desc: 'AiVIS.biz\'s 0–100 composite pre-citation readiness score across 10 weighted families', icon: Sparkles, color: 'text-[#f4b860]' },
+  { label: 'Visibility Score', desc: 'AiVIS.biz\'s 0-100 composite pre-citation readiness score across 10 weighted families', icon: Sparkles, color: 'text-[#f4b860]' },
 ];
 
 const AEO_VS_SEO = [
@@ -170,8 +170,8 @@ const FAQ: FaqItem[] = [
     answer: 'Yes. If you block AI crawlers (GPTBot, ClaudeBot, PerplexityBot, PerplexityBot, GoogleBot-Extended) in your robots.txt, those platforms cannot index your content for citation. The default recommendation is to allow all major AI bots unless you have a specific legal or content protection reason to block them. Check your current robots.txt — many sites block these bots unintentionally through wildcard deny rules.',
   },
   {
-    question: 'What is the CITE LEDGER Score?',
-    answer: 'The CITE LEDGER Score is AiVIS.biz\'s 0–100 composite pre-citation readiness score. It combines ten evidence-backed scoring families: Schema & Structured Data (18%), Entity & Headings (14%), Authority / E-E-A-T (12%), Content Depth & Readability (12%), Technical Trust (11%), AI Interpretability (10%), Prompt Fit (9%), Citation Signals (8%), Meta & Open Graph (4%), and External Authority (2%). Hard-blocker caps apply when critical signals are missing.',
+    question: 'What is the visibility score?',
+    answer: 'The visibility score is AiVIS.biz\'s 0-100 composite pre-citation readiness score. It combines ten evidence-backed scoring families: Schema & Structured Data (18%), Entity & Headings (14%), Authority / E-E-A-T (12%), Content Depth & Readability (12%), Technical Trust (11%), AI Interpretability (10%), Prompt Fit (9%), Citation Signals (8%), Meta & Open Graph (4%), and External Authority (2%). Hard-blocker caps apply when critical signals are missing.',
   },
   {
     question: 'How does AiVIS.biz fit into an AEO workflow?',

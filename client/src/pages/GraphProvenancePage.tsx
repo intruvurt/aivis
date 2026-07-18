@@ -26,7 +26,7 @@ const STAGE_LABELS: Record<string, string> = {
   'extract:done': 'Signals extracted',
   evidence: 'Building evidence ledger',
   'evidence:done': 'Evidence built',
-  score: 'Computing CITE LEDGER score',
+  score: 'Computing visibility score',
   'score:done': 'Score computed',
   graphrag: 'Indexing knowledge graph',
   'graphrag:done': 'Graph indexed',

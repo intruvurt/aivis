@@ -199,7 +199,7 @@ const interfaces: InterfaceSpec[] = [
           },
         ],
         returns: 'The newly created client plus a one-time client_secret value.',
-        errors: ['400 Invalid client metadata', '403 Alignment tier required'],
+        errors: ['400 Invalid client metadata', '403 Higher paid plan required'],
       },
       {
         method: 'GET',
@@ -276,7 +276,7 @@ const interfaces: InterfaceSpec[] = [
           },
         ],
         returns: 'A redirect URL containing either code + state or an access_denied error.',
-        errors: ['400 redirect_uri mismatch', '403 Alignment tier required'],
+        errors: ['400 redirect_uri mismatch', '403 Higher paid plan required'],
       },
       {
         method: 'POST',

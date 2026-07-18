@@ -129,7 +129,7 @@ const pipelineSteps = [
   },
   {
     title: 'AI model analysis',
-    text: 'Paid tiers send the extraction baseline through the AI analysis pipeline. Starter and Alignment tiers receive single-model analysis. Signal tier activates a triple-model score consensus: Claude Sonnet 4.5, Gemini 2.5 Flash Lite, and Claude Haiku 4.5 score the same extraction baseline in parallel. The final value is a weighted score consensus with divergence metadata.',
+    text: 'Paid plans send the extraction baseline through the AI analysis pipeline. Entry and core paid plans receive single-model analysis. Advanced plans activate a triple-model score consensus: Claude Sonnet 4.5, Gemini 2.5 Flash Lite, and Claude Haiku 4.5 score the same extraction baseline in parallel. The final value is a weighted score consensus with divergence metadata.',
   },
   {
     title: 'Confidence classification',
@@ -190,8 +190,8 @@ const citeLedgerPrinciples = [
 
 const methodologyFaq = [
   {
-    question: 'What does the AiVIS Cite Ledger score actually measure?',
-    answer: `The AiVIS Cite Ledger score measures how confidently AI answer engines can parse, trust, extract from, and cite a page. It is a weighted composite across ten evidence-backed scoring families: ${CITE_LEDGER_WEIGHT_SUMMARY}. The score is not a generic SEO grade, it is specific to AI extraction fidelity.`,
+    question: 'What does the visibility score actually measure?',
+    answer: `The visibility score measures how confidently AI answer engines can parse, trust, extract from, and cite a page. It is a weighted composite across ten evidence-backed scoring families: ${CITE_LEDGER_WEIGHT_SUMMARY}. The score is not a generic SEO grade, it is specific to AI extraction fidelity.`,
   },
   {
     question: `What is the ${BRAG_TRAIL_LABEL}?`,
@@ -249,7 +249,7 @@ const METHODOLOGY_TOPIC_CLUSTERS = [
     summary: 'Move from methodology understanding into implementation and monitoring.',
     links: [
       { label: 'Run an audit', to: '/app/analyze', context: 'capture live baseline' },
-      { label: 'Score Fix remediation', to: '/score-fix', context: 'fix loop from BRAG findings' },
+      { label: 'Score Fix remediation', to: '/score-fix', context: 'fix loop from evidence-backed findings' },
       { label: 'Integrations', to: '/integrations', context: 'automation and alert routing' },
     ],
   },
@@ -261,7 +261,7 @@ const METHODOLOGY_COPY = {
     frameTitle: 'How AiVIS Cite Ledger audits AI answer readiness',
     frameSubtitle:
       'Scoring methodology, evidence protocol, and the pipeline that turns extraction analysis into actionable fixes.',
-    whatMeasures: 'What the AiVIS Cite Ledger score measures',
+    whatMeasures: 'What the visibility score measures',
     aggregateData: 'Platform aggregate data',
     composite: 'Composite scoring formula',
     failures: 'The 7 most common extraction failures',
@@ -481,7 +481,7 @@ const METHODOLOGY_LONGFORM_SECTIONS = [
     title:
       'How teams should use the score after the audit instead of treating it like a vanity number',
     paragraphs: [
-      'The right way to use the AiVIS Cite Ledger score is as a triage tool. A blocked page should trigger structural repair before any promotional work. A partial page should trigger evidence-led content improvement and schema reinforcement. A ready page should trigger monitoring, cluster expansion, and comparative testing against adjacent query families. The score becomes useful when it helps a team choose the next corrective action with less debate and less wasted motion. It becomes misleading only when it is detached from the remediation path that created it.',
+      'The right way to use the visibility score is as a triage tool. A blocked page should trigger structural repair before any promotional work. A partial page should trigger evidence-led content improvement and schema reinforcement. A ready page should trigger monitoring, cluster expansion, and comparative testing against adjacent query families. The score becomes useful when it helps a team choose the next corrective action with less debate and less wasted motion. It becomes misleading only when it is detached from the remediation path that created it.',
       'That is why the methodology emphasizes bands, failure patterns, and explicit fix guidance alongside the formula. Teams need to know what a low score usually means in practice. Does it mean the page is inaccessible to crawlers? Does it mean the entity graph is inconsistent? Does it mean the topic is underdeveloped, the headings are flat, or the page reads like narrative rather than extractable answers? Those distinctions change what should happen in the next sprint. A methodology page that only shows weights is incomplete because it does not help teams interpret the result as an action plan.',
       'The deeper explanation also reduces a common misuse: comparing scores across unrelated page types without context. A homepage, an about page, a knowledge article, and a product comparison page serve different roles. The methodology is most useful when users compare like with like, monitor deltas over time, and read the evidence behind each deduction. This page should keep reinforcing that disciplined interpretation so the score remains a decision tool rather than a vanity KPI.',
     ],
@@ -636,7 +636,7 @@ export default function MethodologyPage() {
           },
           {
             name: 'Implement corrective actions',
-            text: 'Apply fixes mapped to BRAG evidence IDs so every change has a traceable rationale.',
+            text: 'Apply fixes mapped to evidence IDs so every change has a traceable rationale.',
           },
           {
             name: 'Re-audit and compare',
@@ -1158,7 +1158,7 @@ export default function MethodologyPage() {
               AI and traditional search indexing are not the same pipeline. AI answer engines
               compress pages into internal representations and reconstruct answers from those
               representations, they do not surface links to keyword-matched pages. Each step below
-              is a failure point the AiVIS Cite Ledger score is designed to detect.
+              is a failure point the visibility score is designed to detect.
             </p>
             <div className="grid gap-4 sm:grid-cols-2">
               <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
@@ -1276,7 +1276,7 @@ export default function MethodologyPage() {
             <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
               <h3 className="text-base font-semibold text-white/80">Not a backlink tool</h3>
               <p className="mt-2 text-sm leading-6 text-white/56">
-                Backlink volume and domain authority are not inputs to the AiVIS Cite Ledger score.
+                Backlink volume and domain authority are not inputs to the visibility score.
                 A page with zero backlinks but excellent structured data and clear claims will
                 outscore a page with strong backlinks but invisible content.
               </p>

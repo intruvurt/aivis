@@ -16,7 +16,7 @@ const DICTIONARY_TERMS: DictionaryTerm[] = [
     example: "It's like a friendly detective who looks at your toy box and tells you exactly which toys the other kids can see and talk about.",
   },
   {
-    term: 'CITE LEDGER Score',
+    term: 'Visibility Score',
     definition: 'A big number from 0 to 100 that shows how easy it is for smart computers to notice and talk about your website.',
     example: 'It\'s like a report card for your website! 100 means "Everyone can see and talk about my cool stuff!" 0 means "Nobody can find it."',
   },

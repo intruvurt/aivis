@@ -13,7 +13,7 @@ import {
 const PATH = '/research/ai-citation-patterns-2026';
 const TITLE = 'Original Research: AI Citation Readiness Outcomes 2026';
 const DESCRIPTION =
-  'AiVIS Cite Ledger original dataset: real before/after CITE LEDGER scores from completed remediation jobs, score distribution across audited sites, and the structural blockers that most often prevent AI citation. Methodology documented to OMB M-19-15 standards.';
+  'AiVIS Cite Ledger original dataset: real before/after visibility scores from completed remediation jobs, score distribution across audited sites, and the structural blockers that most often prevent AI citation. Methodology documented to OMB M-19-15 standards.';
 const BASE_URL = 'https://aivis.biz';
 
 // ─── Types (mirror server payloads) ───────────────────────────────────────────
@@ -62,7 +62,7 @@ const RESEARCH_FAQ = [
   {
     question: 'What does this dataset measure?',
     answer:
-      'It measures real CITE LEDGER score changes from completed AiVIS remediation jobs (before vs after a verified rescan), plus the score distribution across all audited sites. Every statistic is labelled with its sample size, date range, and computation method.',
+      'It measures real visibility score changes from completed remediation jobs (before vs after a verified rescan), plus the score distribution across all audited sites. Every statistic is labelled with its sample size, date range, and computation method.',
   },
   {
     question: 'How is the data collected?',
@@ -89,14 +89,14 @@ function buildDatasetSchema(study: FixOutcomeStudy | null, benchmarks: Benchmark
     license: 'https://creativecommons.org/licenses/by/4.0/',
     creator: { '@type': 'Organization', name: 'AiVIS Cite Ledger', url: BASE_URL },
     isAccessibleForFree: true,
-    keywords: ['AI citation readiness', 'answer engine optimization', 'CITE LEDGER score', 'before after remediation', 'ChatGPT citation', 'Perplexity citation'],
+    keywords: ['AI citation readiness', 'answer engine optimization', 'visibility score', 'before after remediation', 'ChatGPT citation', 'Perplexity citation'],
     variableMeasured: [
-      'CITE LEDGER score (0-100)',
+      'Visibility score (0-100)',
       'score delta after remediation',
       'days to verified result',
       'score distribution across audited sites',
     ],
-    measurementTechnique: 'Deterministic evidence-based scoring across ten scoring families (avs-v3) applied to live page DOM.',
+    measurementTechnique: 'Deterministic evidence-based scoring across ten scoring families applied to live page DOM.',
     ...(benchmarks ? { size: `${benchmarks.total_audits} audited sites` } : {}),
     ...(study?.latest_job_at ? { dateModified: study.latest_job_at } : {}),
     distribution: [

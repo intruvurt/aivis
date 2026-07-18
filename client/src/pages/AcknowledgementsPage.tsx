@@ -156,7 +156,7 @@ const providers = [
   },
   {
     name: 'OpenRouter',
-    role: 'Provides free AI models for the free Observer tier',
+    role: 'Provides free AI models for the free plan',
     url: 'https://openrouter.ai',
   },
   {

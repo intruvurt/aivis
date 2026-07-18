@@ -132,61 +132,128 @@ const PHASES = [
 ];
 
 const GLIDEPATH = [
-  { week: '1',    focus: 'Baseline',      deliverable: 'Audits + tech prompt library',            target: 'Baseline SoV documented' },
-  { week: '2–3',  focus: 'Technical',     deliverable: 'Schema, llms.txt, entity markup',          target: '+25–45 CITE LEDGER pts' },
-  { week: '4–6',  focus: 'Content',       deliverable: '3–5 comparison / benchmark guides',        target: '3× citations on target prompts' },
-  { week: '7–8',  focus: 'Authority',     deliverable: 'Community + earned mentions campaign',     target: 'SoV lift in core category' },
-  { week: '9–12', focus: 'Scale & Iterate', deliverable: 'Re-audits + changelog-driven updates',  target: '35%+ Citation SoV' },
+  {
+    week: '1',
+    focus: 'Baseline',
+    deliverable: 'Audits + tech prompt library',
+    target: 'Baseline SoV documented',
+  },
+  {
+    week: '2–3',
+    focus: 'Technical',
+    deliverable: 'Schema, llms.txt, entity markup',
+    target: '+25–45 CITE LEDGER pts',
+  },
+  {
+    week: '4–6',
+    focus: 'Content',
+    deliverable: '3–5 comparison / benchmark guides',
+    target: '3× citations on target prompts',
+  },
+  {
+    week: '7–8',
+    focus: 'Authority',
+    deliverable: 'Community + earned mentions campaign',
+    target: 'SoV lift in core category',
+  },
+  {
+    week: '9–12',
+    focus: 'Scale & Iterate',
+    deliverable: 'Re-audits + changelog-driven updates',
+    target: '35%+ Citation SoV',
+  },
 ];
 
 const SCHEMAS = [
-  { name: 'SoftwareApplication', use: 'Main product page — version, pricing, operating system, features', priority: 'critical' },
-  { name: 'TechArticle',         use: 'Technical blog posts, tutorials, architecture guides',              priority: 'critical' },
-  { name: 'APIReference',        use: 'API docs, endpoint pages, SDK reference',                          priority: 'high' },
-  { name: 'HowTo',               use: 'Step-by-step integration guides, setup tutorials',                 priority: 'high' },
-  { name: 'FAQPage',             use: 'Pricing FAQ, integration FAQ, limits & quotas Q&A',               priority: 'high' },
-  { name: 'Dataset',             use: 'Benchmark results, performance comparisons, public datasets',      priority: 'medium' },
-  { name: 'BreadcrumbList',      use: 'All docs + blog pages — enforces nav hierarchy for AI parsers',   priority: 'medium' },
+  {
+    name: 'SoftwareApplication',
+    use: 'Main product page — version, pricing, operating system, features',
+    priority: 'critical',
+  },
+  {
+    name: 'TechArticle',
+    use: 'Technical blog posts, tutorials, architecture guides',
+    priority: 'critical',
+  },
+  { name: 'APIReference', use: 'API docs, endpoint pages, SDK reference', priority: 'high' },
+  { name: 'HowTo', use: 'Step-by-step integration guides, setup tutorials', priority: 'high' },
+  { name: 'FAQPage', use: 'Pricing FAQ, integration FAQ, limits & quotas Q&A', priority: 'high' },
+  {
+    name: 'Dataset',
+    use: 'Benchmark results, performance comparisons, public datasets',
+    priority: 'medium',
+  },
+  {
+    name: 'BreadcrumbList',
+    use: 'All docs + blog pages — enforces nav hierarchy for AI parsers',
+    priority: 'medium',
+  },
 ];
 
 const PITFALLS = [
-  { title: 'Over-optimizing for AI at the expense of DX', detail: 'Developer experience comes first. Content that\'s genuinely useful to humans gets cited by AI. Gaming patterns that degrade readability do the opposite.' },
-  { title: 'Outdated benchmarks or comparisons', detail: 'Stale numbers are worse than no numbers — AI engines cross-reference dates. Add "Last tested: [date]" to every benchmark and update quarterly.' },
-  { title: 'Ignoring self-hosted and open-source angles', detail: 'Huge citation share lives in self-hosted queries. If your product has an open-source tier or can be self-hosted, create explicit content for that path.' },
-  { title: 'Mock / demo data in the product UI', detail: 'All visibility scores, citation metrics, and SoV numbers shown to users must be tenant-scoped real data. Demo values erode trust.' },
-  { title: 'Missing llms.txt', detail: 'Low effort, high leverage for technical docs-heavy sites. Point AI crawlers directly to your changelog, comparison tables, and benchmark pages.' },
+  {
+    title: 'Over-optimizing for AI at the expense of DX',
+    detail:
+      "Developer experience comes first. Content that's genuinely useful to humans gets cited by AI. Gaming patterns that degrade readability do the opposite.",
+  },
+  {
+    title: 'Outdated benchmarks or comparisons',
+    detail:
+      'Stale numbers are worse than no numbers — AI engines cross-reference dates. Add "Last tested: [date]" to every benchmark and update quarterly.',
+  },
+  {
+    title: 'Ignoring self-hosted and open-source angles',
+    detail:
+      'Huge citation share lives in self-hosted queries. If your product has an open-source tier or can be self-hosted, create explicit content for that path.',
+  },
+  {
+    title: 'Mock / demo data in the product UI',
+    detail:
+      'All visibility scores, citation metrics, and SoV numbers shown to users must be tenant-scoped real data. Demo values erode trust.',
+  },
+  {
+    title: 'Missing llms.txt',
+    detail:
+      'Low effort, high leverage for technical docs-heavy sites. Point AI crawlers directly to your changelog, comparison tables, and benchmark pages.',
+  },
 ];
 
 const FAQ = [
   {
     question: 'Why is AEO more important for Tech/SaaS than other verticals?',
-    answer: 'Developers, CTOs, and technical buyers use AI answer engines as a primary research channel — often before visiting any website. Queries like "best vector database for production RAG" or "self-hosted Notion alternative in 2026" are answered directly by AI, with no click required. If your product is not cited, you are invisible to a high-intent buyer at the moment of decision.',
+    answer:
+      'Developers, CTOs, and technical buyers use AI answer engines as a primary research channel — often before visiting any website. Queries like "best vector database for production RAG" or "self-hosted Notion alternative in 2026" are answered directly by AI, with no click required. If your product is not cited, you are invisible to a high-intent buyer at the moment of decision.',
   },
   {
     question: 'Which schema types matter most for SaaS products?',
-    answer: 'SoftwareApplication and TechArticle are the two highest-impact schemas for SaaS. SoftwareApplication lets AI engines extract your product name, version, pricing tier, and operating system in a structured way. TechArticle signals that a page is a technical reference rather than a marketing page, which boosts extraction likelihood for tutorials and guides. Layer in APIReference, HowTo, and FAQPage on the appropriate pages.',
+    answer:
+      'SoftwareApplication and TechArticle are the two highest-impact schemas for SaaS. SoftwareApplication lets AI engines extract your product name, version, pricing tier, and operating system in a structured way. TechArticle signals that a page is a technical reference rather than a marketing page, which boosts extraction likelihood for tutorials and guides. Layer in APIReference, HowTo, and FAQPage on the appropriate pages.',
   },
   {
     question: 'What should a llms.txt file include for a SaaS product?',
-    answer: 'A llms.txt for SaaS should include: your product name and one-line description, a link to your changelog (with date of last update), links to your top comparison pages, links to integration guides for your most popular stack integrations, links to public benchmark results, and links to your pricing page with tier names and limits. Keep it in Markdown, under 5,000 tokens, and update it each release cycle.',
+    answer:
+      'A llms.txt for SaaS should include: your product name and one-line description, a link to your changelog (with date of last update), links to your top comparison pages, links to integration guides for your most popular stack integrations, links to public benchmark results, and links to your pricing page with tier names and limits. Keep it in Markdown, under 5,000 tokens, and update it each release cycle.',
   },
   {
     question: 'How do I measure Citation Share of Voice for my SaaS category?',
-    answer: 'Build a prompt library of 20–50 category-defining queries (e.g., "best RAG platform 2026", "open-source LLM ops tool", "vector database for enterprise"). Run these queries manually across ChatGPT, Perplexity, Claude, and Gemini, recording which products are cited and in what position. Tools like OtterlyAI automate this at scale. Your SoV = (citations of your product) / (total citations in query set). A 30–55% SoV target is realistic for a well-optimized category leader.',
+    answer:
+      'Build a prompt library of 20–50 category-defining queries (e.g., "best RAG platform 2026", "open-source LLM ops tool", "vector database for enterprise"). Run these queries manually across ChatGPT, Perplexity, Claude, and Gemini, recording which products are cited and in what position. Tools like OtterlyAI automate this at scale. Your SoV = (citations of your product) / (total citations in query set). A 30–55% SoV target is realistic for a well-optimized category leader.',
   },
   {
     question: 'What kind of comparison content performs best for technical AI citations?',
-    answer: 'Comparison content that includes: a direct recommendation in the first sentence, a structured table with objective criteria (performance, pricing, limits, security, self-hosting option), real benchmark numbers with methodology notes, honest assessment of limitations, and last-updated dates. Avoid vague "it depends" framing — AI engines extract concrete conclusions. Include code samples showing the integration so AI can cite the technical specifics.',
+    answer:
+      'Comparison content that includes: a direct recommendation in the first sentence, a structured table with objective criteria (performance, pricing, limits, security, self-hosting option), real benchmark numbers with methodology notes, honest assessment of limitations, and last-updated dates. Avoid vague "it depends" framing — AI engines extract concrete conclusions. Include code samples showing the integration so AI can cite the technical specifics.',
   },
   {
     question: 'How fast should I expect AEO results for a SaaS product?',
-    answer: 'Technical foundations (schema, entity markup, llms.txt) can produce measurable visibility score changes within 1-2 weeks. Content changes (comparison pages, integration guides) typically show citation lift in 4-8 weeks as AI crawlers re-index and update their retrieval pools. Authority signals (HN mentions, G2 reviews, community benchmarks) compound over 2-6 months. The 90-day glidepath in this playbook targets 35%+ Citation SoV by week 12 for a site starting with strong technical foundations.',
+    answer:
+      'Technical foundations (schema, entity markup, llms.txt) can produce measurable visibility score changes within 1-2 weeks. Content changes (comparison pages, integration guides) typically show citation lift in 4-8 weeks as AI crawlers re-index and update their retrieval pools. Authority signals (HN mentions, G2 reviews, community benchmarks) compound over 2-6 months. The 90-day glidepath in this playbook targets 35%+ Citation SoV by week 12 for a site starting with strong technical foundations.',
   },
 ];
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
-function PhaseCard({ phase }: { phase: typeof PHASES[0] }) {
+function PhaseCard({ phase }: { phase: (typeof PHASES)[0] }) {
   const [open, setOpen] = useState(false);
   const Icon = phase.icon;
   return (
@@ -199,24 +266,28 @@ function PhaseCard({ phase }: { phase: typeof PHASES[0] }) {
       >
         <div className="shrink-0 text-center">
           <p className={`text-2xl font-bold font-mono ${phase.color} leading-none`}>{phase.num}</p>
-          <p className="text-[9px] text-white/30 font-medium mt-1 whitespace-nowrap">{phase.label}</p>
+          <p className="text-[9px] text-white/30 font-medium mt-1 whitespace-nowrap">
+            {phase.label}
+          </p>
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <Icon className={`w-4 h-4 ${phase.color} shrink-0`} />
             <h3 className="text-base font-semibold text-white">{phase.title}</h3>
           </div>
-          <p className="text-xs text-white/45 line-clamp-1">
-            {phase.deliverables[0]}
-          </p>
+          <p className="text-xs text-white/45 line-clamp-1">{phase.deliverables[0]}</p>
         </div>
-        <ChevronDown className={`w-4 h-4 text-white/25 shrink-0 mt-1 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown
+          className={`w-4 h-4 text-white/25 shrink-0 mt-1 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+        />
       </button>
 
       {open && (
         <div className="border-t border-white/6 px-5 pb-5 pt-4 space-y-4">
           <div>
-            <p className="text-[9px] uppercase tracking-widest text-white/30 font-bold mb-2">Actions</p>
+            <p className="text-[9px] uppercase tracking-widest text-white/30 font-bold mb-2">
+              Actions
+            </p>
             <ul className="space-y-1.5">
               {phase.deliverables.map((d, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm text-white/70">
@@ -228,10 +299,15 @@ function PhaseCard({ phase }: { phase: typeof PHASES[0] }) {
           </div>
           {phase.prompts.length > 0 && (
             <div>
-              <p className="text-[9px] uppercase tracking-widest text-white/30 font-bold mb-2">Example prompts to test</p>
+              <p className="text-[9px] uppercase tracking-widest text-white/30 font-bold mb-2">
+                Example prompts to test
+              </p>
               <ul className="space-y-1">
                 {phase.prompts.map((p, i) => (
-                  <li key={i} className="text-xs font-mono text-white/55 bg-white/[0.03] border border-white/6 rounded-lg px-3 py-1.5">
+                  <li
+                    key={i}
+                    className="text-xs font-mono text-white/55 bg-white/[0.03] border border-white/6 rounded-lg px-3 py-1.5"
+                  >
                     {p}
                   </li>
                 ))}
@@ -247,11 +323,13 @@ function PhaseCard({ phase }: { phase: typeof PHASES[0] }) {
 function PriorityBadge({ p }: { p: string }) {
   const map: Record<string, string> = {
     critical: 'bg-red-500/10 text-red-300 border-red-500/25',
-    high:     'bg-orange-500/10 text-orange-300 border-orange-500/25',
-    medium:   'bg-amber-500/10 text-amber-300 border-amber-500/25',
+    high: 'bg-orange-500/10 text-orange-300 border-orange-500/25',
+    medium: 'bg-amber-500/10 text-amber-300 border-amber-500/25',
   };
   return (
-    <span className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-widest ${map[p] ?? ''}`}>
+    <span
+      className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-widest ${map[p] ?? ''}`}
+    >
       {p}
     </span>
   );
@@ -268,7 +346,9 @@ function FaqRow({ item }: { item: { question: string; answer: string } }) {
         aria-expanded={open}
       >
         <span className="text-sm font-medium text-white/85">{item.question}</span>
-        <ChevronDown className={`w-4 h-4 text-white/30 shrink-0 mt-0.5 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown
+          className={`w-4 h-4 text-white/30 shrink-0 mt-0.5 transition-transform ${open ? 'rotate-180' : ''}`}
+        />
       </button>
       {open && <p className="pb-4 text-sm text-white/60 leading-relaxed">{item.answer}</p>}
     </div>
@@ -280,20 +360,32 @@ function FaqRow({ item }: { item: { question: string; answer: string } }) {
 export default function AeoSaasPlaybookPage() {
   usePageMeta({
     title: 'AEO Playbook for Tech & SaaS 2026 | AiVIS Cite Ledger',
-    description: 'The AEO playbook adapted for Tech and SaaS companies. Schema types, 90-day glidepath, comparison content strategy, llms.txt, and Citation Share of Voice targets for developer-first products.',
+    description:
+      'The AEO playbook adapted for Tech and SaaS companies. Schema types, 90-day glidepath, comparison content strategy, llms.txt, and Citation Share of Voice targets for developer-first products.',
     path: '/aeo-saas',
     structuredData: [
       buildWebPageSchema({
         path: '/aeo-saas',
         name: 'AEO Playbook for Tech & SaaS 2026',
-        description: 'Answer Engine Optimization playbook for Tech and SaaS companies — schema, content, authority, and measurement strategies for developer-first products.',
+        description:
+          'Answer Engine Optimization playbook for Tech and SaaS companies — schema, content, authority, and measurement strategies for developer-first products.',
       }),
       buildArticleSchema({
         title: 'AEO Playbook for Tech & SaaS 2026',
-        description: 'The AEO playbook for Tech/SaaS: 5-phase framework, 90-day glidepath, schema priority guide, and Citation SoV targets for developer-first products.',
+        description:
+          'The AEO playbook for Tech/SaaS: 5-phase framework, 90-day glidepath, schema priority guide, and Citation SoV targets for developer-first products.',
         path: '/aeo-saas',
         datePublished: '2026-01-01',
-        keywords: ['AEO', 'SaaS AEO', 'tech SEO', 'developer marketing', 'AI citation', 'CITE LEDGER', 'SaaS visibility', 'llms.txt'],
+        keywords: [
+          'AEO',
+          'SaaS AEO',
+          'tech SEO',
+          'developer marketing',
+          'AI citation',
+          'CITE LEDGER',
+          'SaaS visibility',
+          'llms.txt',
+        ],
         mentions: [
           { name: 'AiVIS Cite Ledger', url: 'https://aivis.biz' },
           { name: 'Answer Engine Optimization' },
@@ -312,7 +404,6 @@ export default function AeoSaasPlaybookPage() {
   return (
     <div className="text-white">
       <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8 space-y-16">
-
         {/* ── Hero ────────────────────────────────────────────────────────── */}
         <header className="rounded-[28px] border border-white/10 bg-[linear-gradient(135deg,rgba(56,189,248,0.12),rgba(15,15,15,0.97)_50%)] p-8 sm:p-10">
           <div className="flex flex-wrap items-center gap-2 mb-3">
@@ -353,12 +444,31 @@ export default function AeoSaasPlaybookPage() {
         {/* ── Key numbers ──────────────────────────────────────────────────── */}
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {[
-            { val: '3–6×', label: 'citation lift on high-intent technical prompts', color: 'text-sky-400' },
-            { val: '30–55%', label: 'Citation SoV target in your core category', color: 'text-[#f4b860]' },
-            { val: '+45pts', label: 'CITE LEDGER gain from technical foundations alone', color: 'text-emerald-400' },
-            { val: '12 wks', label: '90-day glidepath to category-leader citation share', color: 'text-violet-400' },
+            {
+              val: '3–6×',
+              label: 'citation lift on high-intent technical prompts',
+              color: 'text-sky-400',
+            },
+            {
+              val: '30–55%',
+              label: 'Citation SoV target in your core category',
+              color: 'text-[#f4b860]',
+            },
+            {
+              val: '+45pts',
+              label: 'CITE LEDGER gain from technical foundations alone',
+              color: 'text-emerald-400',
+            },
+            {
+              val: '12 wks',
+              label: '90-day glidepath to category-leader citation share',
+              color: 'text-violet-400',
+            },
           ].map((s) => (
-            <div key={s.val} className="rounded-2xl border border-white/8 bg-white/[0.03] p-4 text-center">
+            <div
+              key={s.val}
+              className="rounded-2xl border border-white/8 bg-white/[0.03] p-4 text-center"
+            >
               <p className={`text-2xl font-bold ${s.color}`}>{s.val}</p>
               <p className="mt-1 text-xs text-white/45 leading-snug">{s.label}</p>
             </div>
@@ -372,7 +482,9 @@ export default function AeoSaasPlaybookPage() {
             Click any phase to expand actions and example prompts.
           </p>
           <div className="space-y-3">
-            {PHASES.map((p) => <PhaseCard key={p.num} phase={p} />)}
+            {PHASES.map((p) => (
+              <PhaseCard key={p.num} phase={p} />
+            ))}
           </div>
         </section>
 
@@ -387,7 +499,10 @@ export default function AeoSaasPlaybookPage() {
               <thead className="border-b border-white/8 bg-white/[0.02]">
                 <tr>
                   {['Week', 'Focus', 'Key Deliverables', 'Target Improvement'].map((h) => (
-                    <th key={h} className="py-3 pl-4 pr-3 text-left text-[9px] font-bold uppercase tracking-widest text-white/35">
+                    <th
+                      key={h}
+                      className="py-3 pl-4 pr-3 text-left text-[9px] font-bold uppercase tracking-widest text-white/35"
+                    >
                       {h}
                     </th>
                   ))}
@@ -396,10 +511,16 @@ export default function AeoSaasPlaybookPage() {
               <tbody className="divide-y divide-white/5">
                 {GLIDEPATH.map((row) => (
                   <tr key={row.week} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="py-3 pl-4 pr-3 font-mono text-xs text-white/50 whitespace-nowrap">{row.week}</td>
-                    <td className="py-3 pr-3 font-medium text-white/80 whitespace-nowrap">{row.focus}</td>
+                    <td className="py-3 pl-4 pr-3 font-mono text-xs text-white/50 whitespace-nowrap">
+                      {row.week}
+                    </td>
+                    <td className="py-3 pr-3 font-medium text-white/80 whitespace-nowrap">
+                      {row.focus}
+                    </td>
                     <td className="py-3 pr-3 text-white/60">{row.deliverable}</td>
-                    <td className="py-3 pr-4 text-sky-400 font-medium whitespace-nowrap">{row.target}</td>
+                    <td className="py-3 pr-4 text-sky-400 font-medium whitespace-nowrap">
+                      {row.target}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -411,12 +532,15 @@ export default function AeoSaasPlaybookPage() {
         <section>
           <h2 className="text-2xl font-semibold mb-2">Schema Priority Guide</h2>
           <p className="text-white/55 text-sm mb-6">
-            Schema & Structured Data carries 18% of the CITE LEDGER Score — highest single weight.
+            Schema & Structured Data carries 18% of the visibility score, the highest single weight.
             Implement in this order.
           </p>
           <div className="space-y-2">
             {SCHEMAS.map((s) => (
-              <div key={s.name} className="flex items-start gap-3 rounded-xl border border-white/8 bg-white/[0.02] px-4 py-3">
+              <div
+                key={s.name}
+                className="flex items-start gap-3 rounded-xl border border-white/8 bg-white/[0.02] px-4 py-3"
+              >
                 <code className="shrink-0 text-xs font-mono text-sky-300 bg-sky-500/10 border border-sky-500/20 rounded px-1.5 py-0.5 mt-0.5">
                   {s.name}
                 </code>
@@ -434,15 +558,21 @@ export default function AeoSaasPlaybookPage() {
             <div>
               <h2 className="text-lg font-semibold text-white mb-2">Quick Win: Publish llms.txt</h2>
               <p className="text-sm text-white/65 mb-4 leading-relaxed">
-                An <code className="font-mono text-sky-300 text-xs bg-sky-500/10 px-1 rounded">llms.txt</code> file
-                is a Markdown document at <code className="font-mono text-sky-300 text-xs bg-sky-500/10 px-1 rounded">yoursite.com/llms.txt</code> that
-                acts as an AI-friendly sitemap pointing crawlers to your most authoritative content.
-                For Tech/SaaS, include: product name + one-liner, changelog URL, comparison pages,
-                integration guides, benchmark results, pricing page with tier names/limits.
+                An{' '}
+                <code className="font-mono text-sky-300 text-xs bg-sky-500/10 px-1 rounded">
+                  llms.txt
+                </code>{' '}
+                file is a Markdown document at{' '}
+                <code className="font-mono text-sky-300 text-xs bg-sky-500/10 px-1 rounded">
+                  yoursite.com/llms.txt
+                </code>{' '}
+                that acts as an AI-friendly sitemap pointing crawlers to your most authoritative
+                content. For Tech/SaaS, include: product name + one-liner, changelog URL, comparison
+                pages, integration guides, benchmark results, pricing page with tier names/limits.
                 Keep it under 5,000 tokens and update each release cycle.
               </p>
               <div className="rounded-lg border border-white/8 bg-black/30 p-3 font-mono text-xs text-white/55 whitespace-pre-wrap">
-{`# YourProduct
+                {`# YourProduct
 
 > AI-first [category] for [audience]. [One sentence value prop].
 
@@ -485,17 +615,42 @@ export default function AeoSaasPlaybookPage() {
           <h2 className="text-2xl font-semibold mb-6">Recommended Stack</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
-              { tool: 'AiVIS.biz', role: 'CITE LEDGER scoring + Prompt Intelligence', note: 'Start here — fix readiness before monitoring', primary: true, icon: Sparkles },
-              { tool: 'OtterlyAI', role: 'Live prompt-level SoV tracking', note: 'Affordable tier for regular SoV monitoring', primary: false, icon: Search },
-              { tool: 'Omnia', role: 'Competitive citation briefs', note: 'Actionable content gaps vs. competitors', primary: false, icon: BarChart2 },
+              {
+                tool: 'AiVIS.biz',
+                role: 'CITE LEDGER scoring + Prompt Intelligence',
+                note: 'Start here — fix readiness before monitoring',
+                primary: true,
+                icon: Sparkles,
+              },
+              {
+                tool: 'OtterlyAI',
+                role: 'Live prompt-level SoV tracking',
+                note: 'Affordable tier for regular SoV monitoring',
+                primary: false,
+                icon: Search,
+              },
+              {
+                tool: 'Omnia',
+                role: 'Competitive citation briefs',
+                note: 'Actionable content gaps vs. competitors',
+                primary: false,
+                icon: BarChart2,
+              },
             ].map((s) => {
               const Icon = s.icon;
               return (
-                <div key={s.tool} className={`rounded-2xl border p-4 ${s.primary ? 'border-[#f4b860]/25 bg-[#f4b860]/5' : 'border-white/8 bg-white/[0.02]'}`}>
+                <div
+                  key={s.tool}
+                  className={`rounded-2xl border p-4 ${s.primary ? 'border-[#f4b860]/25 bg-[#f4b860]/5' : 'border-white/8 bg-white/[0.02]'}`}
+                >
                   <div className="flex items-center gap-2 mb-1">
                     <Icon className={`w-4 h-4 ${s.primary ? 'text-[#f4b860]' : 'text-white/40'}`} />
                     <p className="font-semibold text-white text-sm">{s.tool}</p>
-                    {s.primary && <span className="text-[8px] font-bold uppercase tracking-widest text-[#f4b860] border border-[#f4b860]/30 bg-[#f4b860]/10 rounded px-1 py-0.5">Start here</span>}
+                    {s.primary && (
+                      <span className="text-[8px] font-bold uppercase tracking-widest text-[#f4b860] border border-[#f4b860]/30 bg-[#f4b860]/10 rounded px-1 py-0.5">
+                        Start here
+                      </span>
+                    )}
                   </div>
                   <p className="text-xs text-white/55 mb-1">{s.role}</p>
                   <p className="text-[11px] text-white/35">{s.note}</p>
@@ -504,15 +659,20 @@ export default function AeoSaasPlaybookPage() {
             })}
           </div>
           <p className="mt-4 text-sm text-white/35">
-            Also layer in: Google Search Console + PostHog / Mixpanel for traffic↔citation correlation
+            Also layer in: Google Search Console + PostHog / Mixpanel for traffic↔citation
+            correlation
           </p>
         </section>
 
         {/* ── FAQ ─────────────────────────────────────────────────────────── */}
         <section>
-          <h2 className="text-2xl font-semibold mb-6">Tech & SaaS AEO: Frequently Asked Questions</h2>
+          <h2 className="text-2xl font-semibold mb-6">
+            Tech & SaaS AEO: Frequently Asked Questions
+          </h2>
           <div className="rounded-2xl border border-white/8 bg-white/[0.02] px-5">
-            {FAQ.map((item) => <FaqRow key={item.question} item={item} />)}
+            {FAQ.map((item) => (
+              <FaqRow key={item.question} item={item} />
+            ))}
           </div>
         </section>
 
@@ -522,8 +682,8 @@ export default function AeoSaasPlaybookPage() {
           <h2 className="text-2xl font-semibold mb-3">Start with docs and pricing</h2>
           <p className="text-white/60 text-sm max-w-xl mx-auto mb-6">
             For Tech/SaaS, docs and pricing pages are the highest-leverage AEO targets — technical
-            buyers search "how to integrate" and "pricing vs competitor" before anything else.
-            Run a CITE LEDGER scan on those two pages first.
+            buyers search "how to integrate" and "pricing vs competitor" before anything else. Run a
+            CITE LEDGER scan on those two pages first.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link
@@ -536,30 +696,45 @@ export default function AeoSaasPlaybookPage() {
               to="/app/prompt-intelligence"
               className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm font-medium text-white hover:bg-white/10 transition"
             >
-              <Search className="w-4 h-4" /> Prompt Intelligence <ArrowRight className="w-3.5 h-3.5" />
+              <Search className="w-4 h-4" /> Prompt Intelligence{' '}
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </section>
 
         {/* ── Footer nav ──────────────────────────────────────────────────── */}
         <nav aria-label="Related pages" className="flex flex-wrap gap-3 text-sm">
-          <Link to="/aeo" className="inline-flex items-center gap-1 text-white/40 hover:text-white/70 transition">
+          <Link
+            to="/aeo"
+            className="inline-flex items-center gap-1 text-white/40 hover:text-white/70 transition"
+          >
             <BookOpen className="w-3.5 h-3.5" /> Full AEO Guide
           </Link>
-          <Link to="/methodology" className="inline-flex items-center gap-1 text-white/40 hover:text-white/70 transition">
+          <Link
+            to="/methodology"
+            className="inline-flex items-center gap-1 text-white/40 hover:text-white/70 transition"
+          >
             <Gauge className="w-3.5 h-3.5" /> CITE LEDGER Methodology
           </Link>
-          <Link to="/aeo-playbook-2026" className="inline-flex items-center gap-1 text-white/40 hover:text-white/70 transition">
+          <Link
+            to="/aeo-playbook-2026"
+            className="inline-flex items-center gap-1 text-white/40 hover:text-white/70 transition"
+          >
             <Globe className="w-3.5 h-3.5" /> General Playbook 2026
           </Link>
-          <Link to="/score-fix" className="inline-flex items-center gap-1 text-white/40 hover:text-white/70 transition">
+          <Link
+            to="/score-fix"
+            className="inline-flex items-center gap-1 text-white/40 hover:text-white/70 transition"
+          >
             <Sparkles className="w-3.5 h-3.5" /> Score Fix Advisor
           </Link>
-          <a href="https://aivis.biz" className="inline-flex items-center gap-1 text-white/40 hover:text-white/70 transition">
+          <a
+            href="https://aivis.biz"
+            className="inline-flex items-center gap-1 text-white/40 hover:text-white/70 transition"
+          >
             <ExternalLink className="w-3.5 h-3.5" /> AiVIS.biz
           </a>
         </nav>
-
       </main>
     </div>
   );

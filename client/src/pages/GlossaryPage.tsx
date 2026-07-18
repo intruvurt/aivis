@@ -320,7 +320,7 @@ const GLOSSARY_TERMS: Term[] = [
   {
     term: 'Evidence-Backed Scoring',
     definition:
-      'A scoring methodology where every point awarded or deducted is linked to a verifiable content signal, schema property, or structural finding. Evidence-backed scoring rejects opaque algorithms in favour of transparent, auditable scoring chains. Each component of the AiVIS Cite Ledger visibility score traces to specific BRAG Evidence IDs, allowing users to understand exactly why they scored what they scored and what to fix.',
+      'A scoring methodology where every point awarded or deducted is linked to a verifiable content signal, schema property, or structural finding. Evidence-backed scoring rejects opaque algorithms in favour of transparent, auditable scoring chains. Each component of the visibility score traces to specific evidence IDs, allowing users to understand exactly why they scored what they scored and what to fix.',
     related: ['BRAG Evidence ID', 'Evidence Layer', 'AI Visibility Score'],
   },
   {

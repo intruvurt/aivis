@@ -74,18 +74,24 @@ export default function CompareSaasHubPage() {
           </h1>
 
           <p className="text-lg text-white/75 mb-8 leading-relaxed">
-            <strong className="text-white">SaaSHub is a software discovery platform where teams find, compare, and review SaaS products.</strong>{' '}
-            <strong className="text-white">AiVIS Cite Ledger is AI Citation Observability Infrastructure that audits whether AI answer engines cite your website.</strong>{' '}
+            <strong className="text-white">
+              SaaSHub is a software discovery platform where teams find, compare, and review SaaS
+              products.
+            </strong>{' '}
+            <strong className="text-white">
+              AiVIS Cite Ledger is AI Citation Observability Infrastructure that audits whether AI
+              answer engines cite your website.
+            </strong>{' '}
             AiVIS Cite Ledger is listed on SaaSHub — they are not competitors.
           </p>
 
           {/* Context card */}
           <div className="rounded-xl border border-amber-400/20 bg-amber-500/[0.05] p-5 mb-10">
             <p className="text-sm text-amber-300/90 leading-relaxed">
-              <strong>Why this page exists:</strong> Users searching "AiVIS vs SaaSHub" are typically
-              trying to understand two things: (1) what AiVIS Cite Ledger actually does versus what
-              SaaSHub is, or (2) whether they can find AI visibility tools on SaaSHub. This page
-              answers both.
+              <strong>Why this page exists:</strong> Users searching "AiVIS vs SaaSHub" are
+              typically trying to understand two things: (1) what AiVIS Cite Ledger actually does
+              versus what SaaSHub is, or (2) whether they can find AI visibility tools on SaaSHub.
+              This page answers both.
             </p>
           </div>
 
@@ -93,15 +99,15 @@ export default function CompareSaasHubPage() {
             <h2 className="text-2xl font-bold mb-3 text-white">What SaaSHub Is</h2>
             <p className="text-white/70 mb-4 leading-relaxed">
               SaaSHub is a software comparison and discovery marketplace. It aggregates listings for
-              thousands of SaaS products across categories — project management, marketing, developer
-              tools, analytics, and more. Users browse alternatives, read community reviews, compare
-              pricing tiers, and track products they are evaluating. SaaSHub is not a software
-              product itself — it is a platform for discovering software products.
+              thousands of SaaS products across categories — project management, marketing,
+              developer tools, analytics, and more. Users browse alternatives, read community
+              reviews, compare pricing tiers, and track products they are evaluating. SaaSHub is not
+              a software product itself — it is a platform for discovering software products.
             </p>
             <p className="text-white/70 leading-relaxed">
               AiVIS Cite Ledger is listed on SaaSHub in the AEO, AI visibility, and citation
-              readiness categories. If you found AiVIS Cite Ledger through SaaSHub, that is
-              SaaSHub doing exactly what it is designed to do.
+              readiness categories. If you found AiVIS Cite Ledger through SaaSHub, that is SaaSHub
+              doing exactly what it is designed to do.
             </p>
           </section>
 
@@ -128,34 +134,122 @@ export default function CompareSaasHubPage() {
               <table className="w-full text-left border-collapse bg-white/[0.03] rounded-lg overflow-hidden">
                 <thead className="bg-white/[0.06]">
                   <tr>
-                    <th className="p-4 border-b border-white/10 font-semibold text-white/80 border-r border-r-white/10">Function</th>
-                    <th className="p-4 border-b border-white/10 font-semibold text-cyan-300 border-r border-r-white/10">AiVIS Cite Ledger</th>
-                    <th className="p-4 border-b border-white/10 font-semibold text-white/70">SaaSHub</th>
+                    <th className="p-4 border-b border-white/10 font-semibold text-white/80 border-r border-r-white/10">
+                      Function
+                    </th>
+                    <th className="p-4 border-b border-white/10 font-semibold text-cyan-300 border-r border-r-white/10">
+                      AiVIS Cite Ledger
+                    </th>
+                    <th className="p-4 border-b border-white/10 font-semibold text-white/70">
+                      SaaSHub
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="text-sm">
                   {[
-                    ['Purpose', 'Audit and fix AI citation readiness', 'Discover and compare SaaS products', false, false],
-                    ['Primary user', 'Marketing, content, and technical teams', 'Buyers evaluating software', false, false],
-                    ['Website audit', 'Structural audit of any URL for AI extractability', 'Not a website auditing tool', true, false],
-                    ['AI citation testing', 'Live verification across ChatGPT, Perplexity, Google', 'Not available', true, false],
-                    ['Schema validation', 'JSON-LD completeness for machine consumption', 'Not available', true, false],
-                    ['Entity clarity scoring', 'Author, org, product entity coherence', 'Not available', true, false],
-                    ['Automated code fixes', 'Score Fix: evidence-linked GitHub PRs', 'Not available', true, false],
-                    ['Software alternatives listing', 'Not a listing platform (check SaaSHub)', 'Aggregates alternatives for any SaaS tool', false, true],
-                    ['User reviews', 'Not a review platform', 'Community reviews and ratings', false, true],
-                    ['Pricing comparison', 'Transparent tier pricing at aivis.biz/pricing', 'Aggregates pricing from vendor pages', true, true],
-                    ['Free tier', 'Observer: 3 audits/mo, full fidelity', 'Free to browse and compare tools', true, true],
-                    ['MCP protocol', 'AI agents can invoke tools programmatically', 'Not available', true, false],
+                    [
+                      'Purpose',
+                      'Audit and fix AI citation readiness',
+                      'Discover and compare SaaS products',
+                      false,
+                      false,
+                    ],
+                    [
+                      'Primary user',
+                      'Marketing, content, and technical teams',
+                      'Buyers evaluating software',
+                      false,
+                      false,
+                    ],
+                    [
+                      'Website audit',
+                      'Structural audit of any URL for AI extractability',
+                      'Not a website auditing tool',
+                      true,
+                      false,
+                    ],
+                    [
+                      'AI citation testing',
+                      'Live verification across ChatGPT, Perplexity, Google',
+                      'Not available',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Schema validation',
+                      'JSON-LD completeness for machine consumption',
+                      'Not available',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Entity clarity scoring',
+                      'Author, org, product entity coherence',
+                      'Not available',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Automated code fixes',
+                      'Score Fix: evidence-linked GitHub PRs',
+                      'Not available',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Software alternatives listing',
+                      'Not a listing platform (check SaaSHub)',
+                      'Aggregates alternatives for any SaaS tool',
+                      false,
+                      true,
+                    ],
+                    [
+                      'User reviews',
+                      'Not a review platform',
+                      'Community reviews and ratings',
+                      false,
+                      true,
+                    ],
+                    [
+                      'Pricing comparison',
+                      'Transparent tier pricing at aivis.biz/pricing',
+                      'Aggregates pricing from vendor pages',
+                      true,
+                      true,
+                    ],
+                    [
+                      'Free tier',
+                      'Observer: 3 audits/mo, full fidelity',
+                      'Free to browse and compare tools',
+                      true,
+                      true,
+                    ],
+                    [
+                      'MCP protocol',
+                      'AI agents can invoke tools programmatically',
+                      'Not available',
+                      true,
+                      false,
+                    ],
                   ].map(([feature, aivis, saashub, aivisYes, saashubYes], i) => (
                     <tr key={i} className="border-b border-white/5 last:border-b-0">
-                      <td className="p-3 border-r border-r-white/10 font-medium text-white/80">{feature as string}</td>
+                      <td className="p-3 border-r border-r-white/10 font-medium text-white/80">
+                        {feature as string}
+                      </td>
                       <td className="p-3 border-r border-r-white/10 text-white/70">
-                        {aivisYes ? <CheckCircle2 className="inline text-emerald-400 mr-1.5 h-4 w-4" /> : <Minus className="inline text-white/30 mr-1.5 h-4 w-4" />}
+                        {aivisYes ? (
+                          <CheckCircle2 className="inline text-emerald-400 mr-1.5 h-4 w-4" />
+                        ) : (
+                          <Minus className="inline text-white/30 mr-1.5 h-4 w-4" />
+                        )}
                         {aivis as string}
                       </td>
                       <td className="p-3 text-white/60">
-                        {saashubYes ? <CheckCircle2 className="inline text-blue-400 mr-1.5 h-4 w-4" /> : <XCircle className="inline text-white/20 mr-1.5 h-4 w-4" />}
+                        {saashubYes ? (
+                          <CheckCircle2 className="inline text-blue-400 mr-1.5 h-4 w-4" />
+                        ) : (
+                          <XCircle className="inline text-white/20 mr-1.5 h-4 w-4" />
+                        )}
                         {saashub as string}
                       </td>
                     </tr>
@@ -166,7 +260,9 @@ export default function CompareSaasHubPage() {
           </section>
 
           <section className="mb-10">
-            <h2 className="text-2xl font-bold mb-4 text-white">Looking for AI Visibility Tools on SaaSHub?</h2>
+            <h2 className="text-2xl font-bold mb-4 text-white">
+              Looking for AI Visibility Tools on SaaSHub?
+            </h2>
             <p className="text-white/70 mb-4 leading-relaxed">
               If you found this page while searching for AI visibility, AEO, or AI citation
               readiness tools, here is a quick orientation. The AI search visibility category
@@ -174,18 +270,35 @@ export default function CompareSaasHubPage() {
             </p>
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="rounded-xl border border-white/10 bg-white/[0.03] p-5">
-                <h3 className="text-sm font-bold text-cyan-300 mb-2 uppercase tracking-wider">Structural Audit</h3>
-                <p className="text-xs text-white/65 leading-relaxed">Audit content extractability, schema, entity clarity, and AI readiness. Fix structural gaps.</p>
-                <p className="text-xs text-cyan-400 mt-2 font-semibold">AiVIS Cite Ledger — this product</p>
+                <h3 className="text-sm font-bold text-cyan-300 mb-2 uppercase tracking-wider">
+                  Structural Audit
+                </h3>
+                <p className="text-xs text-white/65 leading-relaxed">
+                  Audit content extractability, schema, entity clarity, and AI readiness. Fix
+                  structural gaps.
+                </p>
+                <p className="text-xs text-cyan-400 mt-2 font-semibold">
+                  AiVIS Cite Ledger — this product
+                </p>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/[0.03] p-5">
-                <h3 className="text-sm font-bold text-blue-300 mb-2 uppercase tracking-wider">Brand Monitoring</h3>
-                <p className="text-xs text-white/65 leading-relaxed">Track brand mentions and share of voice across AI outputs. Observe competitive visibility.</p>
+                <h3 className="text-sm font-bold text-blue-300 mb-2 uppercase tracking-wider">
+                  Brand Monitoring
+                </h3>
+                <p className="text-xs text-white/65 leading-relaxed">
+                  Track brand mentions and share of voice across AI outputs. Observe competitive
+                  visibility.
+                </p>
                 <p className="text-xs text-white/50 mt-2">Otterly, Peec.ai, Profound</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/[0.03] p-5">
-                <h3 className="text-sm font-bold text-violet-300 mb-2 uppercase tracking-wider">Content Grading</h3>
-                <p className="text-xs text-white/65 leading-relaxed">Grade content for keyword and NLP term coverage. Primarily for traditional search rankings.</p>
+                <h3 className="text-sm font-bold text-violet-300 mb-2 uppercase tracking-wider">
+                  Content Grading
+                </h3>
+                <p className="text-xs text-white/65 leading-relaxed">
+                  Grade content for keyword and NLP term coverage. Primarily for traditional search
+                  rankings.
+                </p>
                 <p className="text-xs text-white/50 mt-2">Clearscope, Surfer SEO, MarketMuse</p>
               </div>
             </div>
@@ -205,7 +318,7 @@ export default function CompareSaasHubPage() {
                 },
                 {
                   q: 'I found AiVIS on SaaSHub. What does it actually do?',
-                  a: 'AiVIS Cite Ledger audits whether AI answer engines (ChatGPT, Perplexity, Claude, Gemini) can read, extract, and cite your website content. It runs eight structural diagnostic dimensions, verifies citations live across AI systems, and generates automated code fixes for structural gaps. The Observer tier is free with 3 audits per month.',
+                  a: 'AiVIS Cite Ledger audits whether AI answer engines (ChatGPT, Perplexity, Claude, Gemini) can read, extract, and cite your website content. It runs eight structural diagnostic dimensions, verifies citations live across AI systems, and generates automated code fixes for structural gaps. The free plan includes 3 audits per month.',
                 },
               ].map((faq, i) => (
                 <div key={i} className="rounded-xl border border-white/10 bg-white/[0.03] p-5">
@@ -220,7 +333,8 @@ export default function CompareSaasHubPage() {
             <h3 className="text-2xl font-bold mb-3 text-white">Try AiVIS Cite Ledger Free</h3>
             <p className="text-white/65 mb-5 max-w-xl mx-auto">
               Three full audits per month, no credit card. See exactly how ChatGPT, Perplexity,
-              Claude, and Gemini read your site — with evidence-linked findings and prioritized fixes.
+              Claude, and Gemini read your site — with evidence-linked findings and prioritized
+              fixes.
             </p>
             <Link
               to="/"
@@ -231,7 +345,9 @@ export default function CompareSaasHubPage() {
           </section>
 
           <section className="mt-10">
-            <h3 className="text-lg font-semibold text-white/80 mb-4">Compare AiVIS Cite Ledger with other tools</h3>
+            <h3 className="text-lg font-semibold text-white/80 mb-4">
+              Compare AiVIS Cite Ledger with other tools
+            </h3>
             <div className="flex flex-wrap gap-3">
               {[
                 ['vs Clearscope', '/compare/aivis-vs-clearscope'],
@@ -243,7 +359,11 @@ export default function CompareSaasHubPage() {
                 ['vs Otterly', '/compare/aivis-vs-otterly'],
                 ['vs RankScale', '/compare/aivis-vs-rankscale'],
               ].map(([label, to]) => (
-                <Link key={label} to={to} className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition">
+                <Link
+                  key={label}
+                  to={to}
+                  className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
+                >
                   {label}
                 </Link>
               ))}

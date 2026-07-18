@@ -150,7 +150,7 @@ export default function AuditDimensionPage({ slug: propSlug }: Props) {
           >
             AiVIS Cite Ledger AI visibility audit methodology
           </Link>{' '}
-         , ten-family (avs-v3) citation readiness framework.
+          through the ten-family citation readiness framework.
         </p>
         {/* Direct answer, 40–60 words for AEO extraction */}
         <p className="text-white text-base font-medium leading-relaxed">{dim.directAnswer}</p>
@@ -275,7 +275,7 @@ export default function AuditDimensionPage({ slug: propSlug }: Props) {
             >
               CITE LEDGER
             </Link>
-           , and returns prioritized fixes backed by evidence.
+            , and returns prioritized fixes backed by evidence.
           </p>
         </div>
         <Link

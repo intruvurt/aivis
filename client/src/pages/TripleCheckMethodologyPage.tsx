@@ -138,7 +138,7 @@ const stages = [
     tone: 'border-emerald-400/20 bg-emerald-400/[0.04]',
     accentText: 'text-emerald-300',
     protocol:
-      "Signal tier activates the three-model score consensus pipeline. Claude Sonnet 4.5, Gemini 2.5 Flash Lite, and Claude Haiku 4.5 score the same evidence manifest. The synthesis computes a weighted mean and divergence label, while evidence gates reject ungrounded findings.",
+      'Signal tier activates the three-model score consensus pipeline. Claude Sonnet 4.5, Gemini 2.5 Flash Lite, and Claude Haiku 4.5 score the same evidence manifest. The synthesis computes a weighted mean and divergence label, while evidence gates reject ungrounded findings.',
     pipelineFunctions: [
       {
         fn: 'buildAuditPeerReviewPrompt()',
@@ -229,12 +229,12 @@ const faqItems = [
   {
     question: 'How does the Triple-Check pipeline differ from single-model analysis?',
     answer:
-      'Single-model analysis (Starter and Alignment tiers) runs one AI model against the extracted evidence. The Triple-Check pipeline (Signal tier) adds two additional model scores against the same evidence manifest. The result is a weighted score consensus with divergence metadata, reducing the probability of model-specific scoring artifacts without claiming claim-level majority voting.',
+      'Single-model analysis on entry and core paid plans runs one AI model against the extracted evidence. The Triple-Check pipeline on advanced plans adds two additional model scores against the same evidence manifest. The result is a weighted score consensus with divergence metadata, reducing the probability of model-specific scoring artifacts without claiming claim-level majority voting.',
   },
   {
     question: 'Which AI models are used in the Triple-Check pipeline?',
     answer:
-      "Stage 2 model scoring uses Claude Sonnet 4.5, Gemini 2.5 Flash Lite, and Claude Haiku 4.5. Each model operates independently on the same evidence manifest; the synthesis layer computes weighted score consensus and divergence metadata.",
+      'Stage 2 model scoring uses Claude Sonnet 4.5, Gemini 2.5 Flash Lite, and Claude Haiku 4.5. Each model operates independently on the same evidence manifest; the synthesis layer computes weighted score consensus and divergence metadata.',
   },
   {
     question: 'What happens if one of the three models fails during analysis?',
@@ -254,7 +254,7 @@ const faqItems = [
   {
     question: 'Is the Triple-Check Methodology available on all plans?',
     answer:
-      'The full three-stage pipeline is available on the Signal tier ($149/mo) and with the Score Fix add-on ($299 one-time). Starter and Alignment tiers receive Stage 1 (Extraction) and Stage 2 (Verification) with single-model AI analysis. All tiers receive deterministic rule scoring and the full evidence manifest, the Triple-Check adds multi-model consensus validation on top of that foundation.',
+      'The full three-stage pipeline is available on advanced plans and with the Score Fix add-on. Entry and core paid plans receive Stage 1 (Extraction) and Stage 2 (Verification) with single-model AI analysis. All plans receive deterministic rule scoring and the full evidence manifest, the Triple-Check adds multi-model consensus validation on top of that foundation.',
   },
   {
     question: 'How does AiVIS Cite Ledger ensure the Triple-Check pipeline is reproducible?',
@@ -331,12 +331,13 @@ export default function TripleCheckMethodologyPage() {
             Protocol definition
           </p>
           <p className="text-base leading-7 text-white/88 font-medium">
-            The AiVIS Cite Ledger Triple-Check Methodology is a three-stage verification protocol that
-            validates every audit finding against crawl-observable evidence. Stage 1 captures
+            The AiVIS Cite Ledger Triple-Check Methodology is a three-stage verification protocol
+            that validates every audit finding against crawl-observable evidence. Stage 1 captures
             signals from the target URL. Stage 2 binds those signals to deterministic rules and AI
             analysis. Stage 3 runs multi-model consensus, three independent AI models score,
             critique, and validate the audit to reduce single-model bias. Each stage maps to named
-            functions in the AiVIS Cite Ledger pipeline and produces independently verifiable outputs.
+            functions in the AiVIS Cite Ledger pipeline and produces independently verifiable
+            outputs.
           </p>
         </div>
 
@@ -450,7 +451,6 @@ export default function TripleCheckMethodologyPage() {
           ))}
         </div>
       </section>
-
 
       {/* ── Tier availability ─────────────────────────────────────── */}
       <section id="tier-availability" className="mt-14">
@@ -580,4 +580,3 @@ export default function TripleCheckMethodologyPage() {
     </PublicPageFrame>
   );
 }
-

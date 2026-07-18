@@ -201,7 +201,7 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong className="text-white">Citation test results</strong> - queries, model
-                responses, and citation verdicts from live AI citation tests (Alignment tier and above).
+                responses, and citation verdicts from live AI citation tests on higher paid plans.
               </li>
               <li>
                 <strong className="text-white">Brand mention results</strong> - publicly available
@@ -373,9 +373,13 @@ export default function PrivacyPage() {
               API terms prohibit training on API-submitted content by default. We do not use your
               submitted URLs, page content, or audit results to train or fine-tune any AI model. If
               you have questions about a specific provider's data use, contact{' '}
-              <a href="mailto:privacy@aivis.biz" className="underline text-white/80 hover:text-white">
+              <a
+                href="mailto:privacy@aivis.biz"
+                className="underline text-white/80 hover:text-white"
+              >
                 privacy@aivis.biz
-              </a>.
+              </a>
+              .
             </p>
           </section>
 

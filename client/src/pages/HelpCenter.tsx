@@ -423,7 +423,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is a findability goal in AiVIS Cite Ledger?',
-        a: 'A natural-language query describing what you want to appear for in AI answers. Example: "best project management tool for remote startups." AiVIS Cite Ledger scores how well your content aligns to each goal you enter, showing a coverage percentage and listing which goals have no matching content on your site.',
+        a: 'A natural-language query describing what you want to appear for in AI answers. Example: "best project management tool for remote startups." The audit scores how well your content aligns to each goal you enter, showing a coverage percentage and listing which goals have no matching content on your site.',
         tags: ['findability', 'goal', 'query', 'coverage', 'alignment'],
       },
       {
@@ -456,12 +456,12 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'How do I add FAQ schema to my website?',
-        a: 'Create a JSON-LD script block with @type FAQPage containing a mainEntity array. Each item needs @type Question with a question name and acceptedAnswer text value. Place it in the page head or before the closing body tag. AiVIS Cite Ledger Score Fix auto-generates ready-to-paste FAQ schema blocks for your existing page content.',
+        a: 'Create a JSON-LD script block with @type FAQPage containing a mainEntity array. Each item needs @type Question with a question name and acceptedAnswer text value. Place it in the page head or before the closing body tag. Score Fix auto-generates ready-to-paste FAQ schema blocks for your existing page content.',
         tags: ['faqpage', 'json-ld', 'implementation', 'mainEntity', 'how to add'],
       },
       {
         q: 'Does my CMS automatically add the right JSON-LD schema?',
-        a: 'Most CMSes do not add Organization or FAQPage schema by default. WordPress requires Yoast or RankMath plugins configured correctly. Webflow and Framer need manual code embeds. Squarespace and Wix have extremely limited schema support. AiVIS Cite Ledger Score Fix generates correct schema blocks tailored to your actual page content for any CMS.',
+        a: 'Most CMSes do not add Organization or FAQPage schema by default. WordPress requires Yoast or RankMath plugins configured correctly. Webflow and Framer need manual code embeds. Squarespace and Wix have extremely limited schema support. Score Fix generates correct schema blocks tailored to your actual page content for any CMS.',
         tags: ['cms', 'wordpress', 'webflow', 'squarespace', 'wix', 'plugin', 'schema'],
       },
       {
@@ -550,7 +550,7 @@ const CATEGORIES: HelpCategory[] = [
         ],
       },
       {
-        q: 'Does page load speed directly affect my AiVIS Cite Ledger score?',
+        q: 'Does page load speed directly affect my visibility score?',
         a: 'Not directly, AiVIS Cite Ledger uses scrape-based evidence, not Lighthouse performance metrics. However, if JavaScript renders your critical content dynamically and the scraper cannot access it, your Content Depth, Heading Structure, and AI Readability scores all drop because those signals simply do not appear in the scraped evidence output.',
         tags: ['page speed', 'lighthouse', 'javascript', 'scraper', 'dynamic content'],
       },
@@ -4798,11 +4798,11 @@ export default function HelpCenter() {
                       </h3>
                       <div className="space-y-4">
                         <GuideBlock number={1} heading="Score gap analysis">
-                          Compare your scores across the ten scoring families against competitors&rsquo; scores. The
-                          dimensions where the gap is largest are your highest-leverage fix
-                          opportunities &mdash; not necessarily the ones where your absolute score
-                          is lowest, but the ones where competitors have figured something out that
-                          you have not.
+                          Compare your scores across the ten scoring families against
+                          competitors&rsquo; scores. The dimensions where the gap is largest are
+                          your highest-leverage fix opportunities &mdash; not necessarily the ones
+                          where your absolute score is lowest, but the ones where competitors have
+                          figured something out that you have not.
                         </GuideBlock>
                         <GuideBlock number={2} heading="Query presence comparison">
                           Which queries is your competitor found for that you are not? These are

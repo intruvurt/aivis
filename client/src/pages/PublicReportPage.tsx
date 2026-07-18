@@ -792,7 +792,7 @@ export default function PublicReportPage() {
                     <div>
                       <p className="text-sm font-medium text-amber-300">
                         {audit.redaction_note ||
-                          'This public snapshot is redacted for Observer tier sharing.'}
+                          'This public snapshot is redacted for free plan sharing.'}
                       </p>
                       <p className="text-xs text-white/50 mt-1">
                         Only 3 recommendations shown with limited detail. Upgrade to Alignment or
@@ -859,7 +859,7 @@ export default function PublicReportPage() {
               </h2>
               <div className="rounded-xl border border-cyan-400/25 bg-cyan-500/10 p-4">
                 <p className="text-xs uppercase tracking-wide text-cyan-200/80 mb-2">
-                  Ten diagnostic families (avs-v3) indicators
+                  Ten diagnostic family indicators
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                   {scoringFamilyDiagnostics.map((metric) => (

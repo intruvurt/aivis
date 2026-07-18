@@ -122,7 +122,9 @@ export default function BadgeEmbedPage() {
           {badgeStyle === 'svg' && (
             <div className="space-y-3">
               <div>
-                <label className="block text-xs text-white/50 mb-1.5">Your domain (optional — shows live score)</label>
+                <label className="block text-xs text-white/50 mb-1.5">
+                  Your domain (optional — shows live score)
+                </label>
                 <input
                   type="text"
                   placeholder="yoursite.com"
@@ -134,10 +136,18 @@ export default function BadgeEmbedPage() {
               <div className="flex items-center justify-start rounded-lg bg-[#0d0d10] border border-white/5 p-4">
                 {/* eslint-disable-next-line react/jsx-no-target-blank */}
                 <a href={clickUrl} target="_blank" rel="dofollow noopener">
-                  <img src={`${svgUrl}&_t=${Date.now()}`} alt="AiVIS CITE LEDGER score" width={220} height={22} style={{ border: 0 }} />
+                  <img
+                    src={`${svgUrl}&_t=${Date.now()}`}
+                    alt="AiVIS visibility score"
+                    width={220}
+                    height={22}
+                    style={{ border: 0 }}
+                  />
                 </a>
               </div>
-              <p className="text-xs text-white/35">Badge updates automatically when your score changes. Cached 6 hours.</p>
+              <p className="text-xs text-white/35">
+                Badge updates automatically when your score changes. Cached 6 hours.
+              </p>
             </div>
           )}
 
@@ -145,7 +155,13 @@ export default function BadgeEmbedPage() {
             <div className="flex items-center justify-start rounded-lg bg-[#0d0d10] border border-white/5 p-6">
               {/* eslint-disable-next-line react/jsx-no-target-blank */}
               <a href={clickUrl} target="_blank" rel="dofollow noopener">
-                <img src="/aivis-footer-badge-dofollow.png" alt="Audited by AiVIS Cite Ledger" width={150} height={42} className="h-auto" />
+                <img
+                  src="/aivis-footer-badge-dofollow.png"
+                  alt="Audited by AiVIS Cite Ledger"
+                  width={150}
+                  height={42}
+                  className="h-auto"
+                />
               </a>
             </div>
           )}
@@ -169,9 +185,9 @@ export default function BadgeEmbedPage() {
             {snippet}
           </pre>
           <p className="mt-3 text-xs text-gray-500">
-            Paste this snippet into your website footer HTML. The badge links back to AiVIS Cite Ledger with
-            a <code className="text-cyan-400/80">rel="dofollow"</code> attribute and includes a 1×1
-            tracking pixel for impression counting.
+            Paste this snippet into your website footer HTML. The badge links back to AiVIS Cite
+            Ledger with a <code className="text-cyan-400/80">rel="dofollow"</code> attribute and
+            includes a 1×1 tracking pixel for impression counting.
           </p>
         </div>
 
@@ -188,7 +204,8 @@ export default function BadgeEmbedPage() {
               <div>
                 <p className="text-sm font-medium text-white">Dofollow Link</p>
                 <p className="text-xs text-gray-400 mt-0.5">
-                  Search engines follow the link, passing authority to your site and AiVIS Cite Ledger.
+                  Search engines follow the link, passing authority to your site and AiVIS Cite
+                  Ledger.
                 </p>
               </div>
             </div>
@@ -295,4 +312,3 @@ function StatCard({ icon, label, value }: { icon: React.ReactNode; label: string
     </div>
   );
 }
-

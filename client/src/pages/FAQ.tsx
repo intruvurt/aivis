@@ -239,7 +239,7 @@ const categories: FAQCategory[] = [
         ],
       },
       {
-        question: 'How does the Python microservice validate BRAG findings?',
+        question: 'How does the validation service verify evidence-backed findings?',
         answer: [
           'AiVIS Cite Ledger uses a Python-based validation microservice that runs parallel to the primary Node.js audit pipeline. When the headless browser crawl completes and the raw HTML is available, the Python service performs structured extraction analysis: it parses JSON-LD blobs, validates schema.org type hierarchies, verifies canonical URL consistency, and checks heading structure against the extracted body text.',
           "The Python service is intentionally separate from the AI model layer. This separation is architectural, it prevents the AI model's inferences from contaminating the evidence record. The Python service reports only what is provably true: schema is present or absent, a specific property exists at a specific path, a heading tag contains a specific string. The AI model then reasons about the significance of those facts and generates recommendations. The evidence and the reasoning are distinct layers.",
@@ -257,7 +257,7 @@ const categories: FAQCategory[] = [
       {
         question: 'What are the ten scoring families and how are they weighted?',
         answer: [
-          'AiVIS Cite Ledger scores every page across ten scoring families, each reflecting a different layer of how AI systems evaluate and use web content.',
+          'The audit scores every page across ten scoring families, each reflecting a different layer of how AI systems evaluate and use web content.',
           `Canonical weighting model: ${CITE_LEDGER_WEIGHT_SUMMARY}. These dimensions map to ${CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY}.`,
           'Schema & Structured Data: Is structured data present and complete? This includes Organization, Article, FAQ, Product, Service, BreadcrumbList, and HowTo types. Partial schema, a block missing required properties, scores lower than complete, valid markup and hard-caps the score at 52 when absent.',
           'Content depth: Does the page provide enough specific, verifiable claims for a model to extract something useful? Thin pages, promotional copy with no factual claims, and pages that restate the same idea multiple times all score poorly here.',
@@ -475,7 +475,7 @@ const categories: FAQCategory[] = [
         answer: [
           "The fundamental difference is what success means. A traditional SEO audit optimizes for Google's ranking algorithm: backlinks, keyword relevance, Core Web Vitals, crawl budget. Success is measured in organic search positions and click-through rates.",
           'An AiVIS Cite Ledger audit optimizes for AI extraction pipelines: crawler access, schema completeness, rendering, entity attribution. Success is measured in extraction probability, the likelihood that an AI answer engine selects your page as a citable source for relevant queries.',
-          'Many SEO best practices carry over (HTTPS, clean URLs, meta descriptions), many do not (backlinks have no effect on AI extraction), and several are actively reversed (some CDN configurations recommended for SEO performance inadvertently block AI crawlers). AiVIS Cite Ledger scores the dimensions that matter specifically for AI extraction, not the signals Google uses for ranking.',
+          'Many SEO best practices carry over (HTTPS, clean URLs, meta descriptions), many do not (backlinks have no effect on AI extraction), and several are actively reversed (some CDN configurations recommended for SEO performance inadvertently block AI crawlers). The audit scores the dimensions that matter specifically for AI extraction, not the signals Google uses for ranking.',
         ],
       },
       {
@@ -624,7 +624,7 @@ const categories: FAQCategory[] = [
         question:
           'Does AiVIS Cite Ledger test whether my site is actually being cited in live AI answers?',
         answer: [
-          'Yes. Citation testing (Alignment tier and above) sends real queries to AI systems for your primary use cases and records which domains appear in responses, in what position, and with what context. This is a live test of AI answer engine output, not an inference about what should appear.',
+          'Yes. Citation testing on higher paid plans sends real queries to AI systems for your primary use cases and records which domains appear in responses, in what position, and with what context. This is a live test of AI answer engine output, not an inference about what should appear.',
           "A citation test might query 'best tools for auditing AI extraction readiness' and record every domain that appears in ChatGPT, Perplexity, and Google AI Overview responses. You can see whether your domain appears, where competitors appear, and how the results change after you implement fixes.",
           'Citation test results are stored in the citation_results table with the query, system, response, appearing domains, and timestamp. This longitudinal record lets you track whether extraction improvements translate into citation improvements over time.',
         ],
@@ -661,7 +661,7 @@ const categories: FAQCategory[] = [
     label: 'Interpreting Your Results',
     items: [
       {
-        question: 'My site ranked #1 on Google last month, why is my AiVIS Cite Ledger score low?',
+        question: 'My site ranked #1 on Google last month, why is my visibility score low?',
         answer: [
           "Google rankings and AI extraction readiness are independent properties of a web page. You can hold position #1 for a competitive keyword and simultaneously be completely inaccessible to AI crawlers. This is not a contradiction, it reflects that Google's ranking algorithm and AI extraction pipelines evaluate completely different signals.",
           'A common example: many high-ranking pages are JavaScript SPAs that Google has rendered and indexed through its deferred rendering pipeline. GPTBot does not use deferred rendering. That same page is invisible to GPTBot, empty HTML at the raw server response layer.',
@@ -727,7 +727,7 @@ const categories: FAQCategory[] = [
       {
         question: 'Why does content depth matter and how is it measured?',
         answer: [
-          "Content depth is a weighted part of the AiVIS Cite Ledger score and measures whether a page provides enough specific, verifiable information for an AI model to extract something genuinely useful. A page that says 'We help businesses grow with AI-powered solutions' gives an extraction pipeline almost nothing: no specific claims, no verifiable facts, no attributable statements.",
+          "Content depth is a weighted part of the visibility score and measures whether a page provides enough specific, verifiable information for an AI model to extract something genuinely useful. A page that says 'We help businesses grow with AI-powered solutions' gives an extraction pipeline almost nothing: no specific claims, no verifiable facts, no attributable statements.",
           'AiVIS Cite Ledger measures content depth by analyzing word count, claim specificity, factual density (ratio of verifiable statements to promotional language), and structural segmentation (whether headings break content into extractable sections). A page scores high on depth if it contains multiple specific, independently verifiable claims organized under clear headings.',
           `The practical improvement is not about writing longer content, it is about writing more specifically. Replace 'Our platform helps you understand your AI visibility' with 'Our audit runs across ten scoring families: ${CITE_LEDGER_WEIGHT_SUMMARY}.' The second version has extractable specificity; the first does not.`,
         ],

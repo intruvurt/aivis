@@ -140,8 +140,8 @@ const TIER_AUDIENCE: Record<string, string> = {
   observer: 'For teams detecting whether AI can cite you at all.',
   starter: 'For teams detecting failures and verifying extraction readiness.',
   alignment: 'For teams verifying citation stability and fixing issues at scale.',
-  signal: 'For teams operating AI Citation Observability Infrastructure.',
-  agency: 'For agencies and VaaS operators running branded multi-client infrastructure.',
+  signal: 'For teams automating citation monitoring and evidence workflows.',
+  agency: 'For agencies and teams managing multiple client workspaces.',
   scorefix: 'For teams automating evidence-backed fixes and verification loops.',
 };
 
@@ -234,9 +234,9 @@ const TIER_COPY: Record<
     body: 'Detect whether AI systems can extract and cite your page. Observer answers the foundational question: is your content structurally extractable by AI models, or are there hidden blockers?',
     includes: [
       '3 audits per month',
-      'All 10 scoring families (avs-v3)',
-      'Composite CITE LEDGER score',
-      'BRAG evidence IDs locked',
+      'All 10 scoring families',
+      'Composite visibility score',
+      'Evidence identifiers locked',
       'Competitor analysis locked',
       'Prioritized fix packs locked',
     ],
@@ -247,7 +247,7 @@ const TIER_COPY: Record<
     body: 'Starter unlocks evidence identifiers, priority-ranked findings, and fix recommendations while advanced multi-model and GitHub remediation remain gated.',
     includes: [
       '30 audits per month',
-      'Full BRAG evidence IDs',
+      'Full evidence identifiers',
       'Priority-ranked findings',
       'Fix recommendations',
       'Multi-model validation locked',
@@ -260,7 +260,7 @@ const TIER_COPY: Record<
     body: 'Alignment unlocks competitor retrieval analysis, historical score movement, and priority fix packs for teams validating citation gaps over time.',
     includes: [
       '100 audits per month',
-      'Full BRAG evidence IDs',
+      'Full evidence identifiers',
       'Competitor retrieval analysis',
       'Historical score tracking',
       'Priority fix packs',
@@ -284,7 +284,7 @@ const TIER_COPY: Record<
   },
   agency: {
     headline: 'Multi-Client VaaS: Built for agencies.',
-    body: 'Agency is built for agencies and VaaS operators. Run the full Detect-Verify-Fix stack across large client portfolios with team seats, custom domain support, and org-level automation controls.',
+    body: 'Agency is built for agencies and multi-client teams. Run the full Detect-Verify-Fix workflow across large client portfolios with team seats, custom domain support, and organization-level controls.',
     includes: [
       '1,500 scans/month with multi-client orchestration',
       '30 team seats for collaboration',
@@ -378,13 +378,13 @@ const TIER_SUMMARY: Record<
     outcome:
       'Runs citation intelligence as a managed multi-client operation with org-level registries.',
     extractability:
-      'Designed for agencies and VaaS operators managing AI visibility across multiple client domains.',
+      'Designed for agencies and teams managing AI visibility across multiple client domains.',
     evidence: [
       'Org-level citation registry aggregates',
       'Bulk scan and competitor tracking across clients',
       'Custom domain and branded ledger report exports',
     ],
-    bestFor: 'Best for digital agencies, consultancies, and VaaS operators.',
+    bestFor: 'Best for digital agencies, consultancies, and multi-client teams.',
   },
   scorefix: {
     label: 'Stage 6: Fix Loop',
@@ -412,7 +412,7 @@ const PRICING_TOPIC_CLUSTERS = [
         to: '/methodology',
         context: 'weight model + evidence gates',
       },
-      { label: 'Execution guide', to: '/guide', context: 'operator workflow by phase' },
+      { label: 'Execution guide', to: '/guide', context: 'workflow by phase' },
       {
         label: 'Compare alternatives',
         to: '/compare',
@@ -553,7 +553,7 @@ const COMPARISON_ROWS: Array<[string, ...(string | boolean)[]]> = [
     String(PRICING.scorefix.credits),
   ],
   ['Visibility score + recs', true, true, true, true, true, true],
-  ['BRAG evidence IDs', true, true, true, true, true, true],
+  ['Evidence identifiers', true, true, true, true, true, true],
   ['Implementation-ready guidance', false, true, true, true, true, true],
   [
     'Shareable report links',
@@ -1151,7 +1151,7 @@ export default function PricingPage() {
     trial: t('pricingPage.trial', '14-day Alignment trial available'),
     evidenceBacked: t(
       'pricingPage.evidenceBacked',
-      `Evidence-backed by CITE LEDGER · scoring contract ${CITE_LEDGER_SCORING_MANIFEST.version}`
+      `Evidence-backed scoring · contract ${CITE_LEDGER_SCORING_MANIFEST.version}`
     ),
     quickAnswerBody: t(
       'pricingPage.quickAnswerBody',
@@ -1324,7 +1324,7 @@ export default function PricingPage() {
             availability: 'https://schema.org/InStock',
             priceValidUntil: rollingPriceValidUntil,
             description:
-              'Free tier with 3 audits per month, ten family scores, and a composite CITE LEDGER score. BRAG evidence IDs remain locked.',
+              'Free tier with 3 audits per month, ten family scores, and a composite visibility score. Evidence identifiers remain locked.',
           },
           {
             '@type': 'Offer',

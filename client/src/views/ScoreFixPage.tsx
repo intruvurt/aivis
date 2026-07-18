@@ -108,7 +108,7 @@ const deliverables = [
 const bestFor = [
   'Agencies running AI visibility operations across multiple client sites',
   'Multi-brand or multi-domain teams that need one remediation layer across several properties',
-  'Operators that need 24/7 Brand Integrity and Protection with self-healing remediation',
+  'Teams that need continuous brand integrity monitoring with self-healing remediation',
   'Teams closing competitor gaps where citation decay, entity drift, and schema regressions cannot sit unresolved',
 ];
 
@@ -154,7 +154,7 @@ const faq = [
   },
   {
     q: 'Who is this for?',
-    a: 'Score Fix is best for agencies, multi-site operators, and teams that need 24/7 Brand Integrity and Protection with self-healing remediation. For a single SaaS site, it is usually more system than you need unless competitor gap closure and continuous repair are business-critical.',
+    a: 'Score Fix is best for agencies, multi-site teams, and organizations that need continuous brand integrity monitoring with self-healing remediation. For a single SaaS site, it is usually more system than you need unless competitor gap closure and continuous repair are business-critical.',
   },
   {
     q: 'Can Score Fix guarantee citations?',
@@ -218,7 +218,7 @@ const scoreFixJsonLd = {
         'USA, Canada, UK, Australia, New Zealand, EU, Singapore, Hong Kong, Japan, South Korea, India, and other English-speaking markets',
       audience: {
         '@type': 'Audience',
-        audienceType: 'Agencies, multi-site operators, dev teams, and service operators',
+        audienceType: 'Agencies, multi-site teams, developer teams, and service teams',
       },
       url: PAGE_URL,
     },
@@ -354,8 +354,8 @@ function AudienceSelectorBlock({
     },
     {
       id: 'multi',
-      title: 'Multi-site operator',
-      desc: 'Portfolio and enterprise multi-domain operations',
+      title: 'Multi-site team',
+      desc: 'Portfolio and enterprise multi-domain workflows',
       Icon: Users,
     },
   ];
@@ -728,7 +728,7 @@ export default function ScoreFixPage() {
           Score Fix
         </h1>
         <p className="text-sm text-slate-400 mt-1">
-          24/7 evidence repair for agencies, multi-site operators, and small teams that need brand
+          24/7 evidence repair for agencies, multi-site teams, and small teams that need brand
           integrity, protection and automatic citation-readiness fixes
         </p>
         <SectionStepper currentStep={currentStep} setCurrentStep={setCurrentStep} />
@@ -1057,7 +1057,7 @@ export default function ScoreFixPage() {
                 patches, content rewrites, and structural fixes. When the automation pipeline is
                 ready, those packages can be opened as GitHub pull requests. Every change references
                 evidence IDs so you can verify exactly which audit signal drove it. It is designed
-                for operators who need an always-on repair loop, not a one-off cleanup page.
+                for teams that need an always-on repair loop, not a one-off cleanup page.
               </p>
 
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -1430,7 +1430,7 @@ export default function ScoreFixPage() {
                     Turn the audit into real page changes
                   </h2>
                   <p className="mt-3 text-sm leading-7 text-slate-200 sm:text-base">
-                    Score Fix is for operators who need stronger machine-readable clarity, trust
+                    Score Fix is for teams that need stronger machine-readable clarity, trust
                     posture, and evidence density maintained continuously. Connect your GitHub repo
                     via MCP and let Score Fix generate the PRs automatically when drift or
                     competitor gaps appear.

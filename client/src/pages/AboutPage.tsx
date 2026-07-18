@@ -1227,27 +1227,27 @@ export default function AboutPage() {
                 back to the original crawl evidence.
               </p>
               <p>
-                The BRAG gate, AiVIS Cite Ledger's zero-hallucination evidence gate, then evaluates
-                the crawl findings against a fixed rubric. The score starts at 100 and decrements
-                for each confirmed gap. Critical findings (missing product schema, absent canonical
-                URL, response time above three seconds) each cost 15 points. High-priority gaps like
-                thin content below 300 words or missing FAQ structure cost 8 points each. Medium
-                findings cost 4 points. The math is transparent and fully reproducible.
+                The verification gate then evaluates the crawl findings against a fixed rubric. The
+                score starts at 100 and decrements for each confirmed gap. Critical findings
+                (missing product schema, absent canonical URL, response time above three seconds)
+                each cost 15 points. High-priority gaps like thin content below 300 words or missing
+                FAQ structure cost 8 points each. Medium findings cost 4 points. The math is
+                transparent and fully reproducible.
               </p>
               <p>
                 The output is a structured JSON report containing the overall visibility score, a
                 per-platform citation readiness score for each AI engine, category grades across ten
-                scoring families (avs-v3) including schema, entity signals, authority, meta tags,
-                content depth, crawlability, renderability, citation quality, indexability, and
-                security), a prioritized list of BRAG deductions with specific remediation steps,
-                and the full CITE LEDGER evidence trail.
+                scoring families including schema, entity signals, authority, meta tags, content
+                depth, crawlability, renderability, citation quality, indexability, and security), a
+                prioritized list of evidence-backed deductions with specific remediation steps, and
+                the full evidence trail.
               </p>
               <p>
-                Remediation paths are tier-gated. Observer and Starter users receive finding
-                descriptions and fix priorities. Alignment and Signal users receive implementation
-                code, diff-ready patches, and workflow automation through the ScoreFix engine.
-                ScoreFix credits can be applied to any URL to generate automated fixes for the top
-                BRAG deductions without manual implementation.
+                Remediation paths are plan-gated. Free and entry plan users receive finding
+                descriptions and fix priorities. Higher plans receive implementation code,
+                diff-ready patches, and workflow automation through the ScoreFix engine. ScoreFix
+                credits can be applied to any URL to generate automated fixes for the top
+                evidence-backed deductions without manual implementation.
               </p>
               <h3 className="text-base font-semibold text-white/80 mt-4">
                 Why citation readiness matters now
@@ -1265,18 +1265,18 @@ export default function AboutPage() {
                 what a page is about. Content depth gives them enough signal to trust and extract
                 specific claims. Entity clarity (clear organization name, product names, service
                 descriptions, authorship) reduces attribution ambiguity. Each of these signals is
-                measurable, fixable, and verifiable, which is exactly what the BRAG protocol
+                measurable, fixable, and verifiable, which is exactly what the evidence protocol
                 enforces.
               </p>
               <h3 className="text-base font-semibold text-white/80 mt-4">
                 Pricing and access tiers
               </h3>
               <p>
-                The Observer tier is permanently free and provides ${observerLimits.auditsPerMonth}{' '}
-                AI visibility scans per month. It is designed for baseline detection: run a scan,
-                see the score, identify the top deductions. The Starter tier increases scan capacity
-                to ${starterLimits.auditsPerMonth} per month and unlocks evidence-linked finding
-                details. The Alignment tier at ${alignmentLimits.auditsPerMonth} scans per month
+                The free plan provides ${observerLimits.auditsPerMonth} AI visibility scans per
+                month. It is designed for baseline detection: run a scan, see the score, identify
+                the top deductions. The starter plan increases scan capacity to $
+                {starterLimits.auditsPerMonth} per month and unlocks evidence-linked finding
+                details. The core paid plan at ${alignmentLimits.auditsPerMonth} scans per month
                 adds SERP enrichment through the SerpAPI integration, which increases entity clarity
                 and authority score accuracy. The Signal tier provides $
                 {signalLimits.auditsPerMonth} scans per month with a triple-model reasoning pipeline

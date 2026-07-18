@@ -33,7 +33,7 @@ const GUIDE_SECTIONS = [
   { id: 'system-definition', label: 'What This System Actually Is' },
   { id: 'start-here', label: 'Start Here – Baseline Setup' },
   { id: 'run-first-audit', label: 'Run Your First Audit' },
-  { id: 'read-results-correctly', label: 'Read Results Like an Operator' },
+  { id: 'read-results-correctly', label: 'Read Results By Evidence' },
   { id: 'execute-fixes', label: 'Execute Fixes in Impact Order' },
   { id: 'retest-and-prove', label: 'Retest & Prove Improvement' },
   { id: 'evidence-clusters', label: 'Evidence Clusters Strategy' },
@@ -50,7 +50,7 @@ const HOW_TO_STEPS = [
   },
   {
     name: 'Run baseline audit',
-    text: 'Capture CITE LEDGER score, dimension grades, and BRAG findings before any edits.',
+    text: 'Capture visibility score, dimension grades, and evidence-backed findings before any edits.',
   },
   {
     name: 'Ship top 3 highest-impact fixes',
@@ -83,7 +83,7 @@ const GUIDE_FLOW_STAGES: GuideFlowStage[] = [
   {
     id: 'flow-audit',
     title: 'Run baseline audit',
-    summary: 'Get your CITE LEDGER score and BRAG evidence before touching content.',
+    summary: 'Get your visibility score and supporting evidence before touching content.',
     eta: '30–60 sec',
     anchorId: 'run-first-audit',
     ctaLabel: 'Run Audit',
@@ -131,7 +131,7 @@ const GUIDE_CHECKLIST_ITEMS: GuideChecklistItem[] = [
   {
     id: 'check-baseline',
     title: 'Run baseline audit',
-    detail: 'Save CITE LEDGER score and BRAG findings before any edits.',
+    detail: 'Save visibility score and evidence-backed findings before any edits.',
     eta: '30-60 sec',
     priority: 'critical',
     anchorId: 'run-first-audit',
@@ -166,7 +166,7 @@ const GUIDE_TOPIC_CLUSTERS = [
     summary: 'Start with structural diagnostics before making any content edits.',
     links: [
       { label: 'Run AI audit', to: '/app/analyze', context: 'baseline extraction state' },
-      { label: 'Methodology model', to: '/methodology', context: 'dimension logic + BRAG' },
+      { label: 'Methodology model', to: '/methodology', context: 'dimension logic + evidence' },
       { label: 'Schema validator', to: '/tools/schema-validator', context: 'fast schema checks' },
     ],
   },
@@ -185,7 +185,7 @@ const PLATFORM_CAPABILITY_COVERAGE = [
   {
     title: 'Audit and scoring core',
     detail:
-      'Run baseline and retest cycles with deterministic scoring across ten scoring families (avs-v3) and evidence-linked findings.',
+      'Run baseline and retest cycles with deterministic scoring across ten scoring families and evidence-linked findings.',
     links: [
       { label: 'Run audit', to: '/app/analyze' },
       { label: 'Methodology', to: '/methodology' },
@@ -214,7 +214,7 @@ const PLATFORM_CAPABILITY_COVERAGE = [
   {
     title: 'Monitoring and operations',
     detail:
-      'Track runtime health, mention signals, and support ticket operations from user-facing surfaces.',
+      'Track score movement, mention signals, and support requests from user-facing surfaces.',
     links: [
       /* System status moved to footer only; remove from guide sidebar to avoid header/menu placement */
       { label: 'Mentions', to: '/mentions' },
@@ -278,7 +278,7 @@ export default function GuidePage() {
         {/* Hero */}
         <div className="pt-16 pb-12 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1 text-xs tracking-widest text-white/70 mb-4">
-            OPERATOR PLAYBOOK
+            EVIDENCE PLAYBOOK
           </div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tighter">
             AI Visibility Execution Guide
@@ -334,9 +334,8 @@ export default function GuidePage() {
               currently find, extract, trust, and cite your content.
             </p>
             <p>
-              Every audit produces a <strong>CITE LEDGER</strong> record and applies the{' '}
-              <strong>BRAG</strong> (Based-Retrieval-Auditable-Grading) zero-hallucination gate. If
-              a claim cannot be traced to observable page evidence, it is marked <em>unknown</em>.
+              Every audit produces a traceable evidence record and applies a verification gate. If a
+              claim cannot be traced to observable page evidence, it is marked <em>unknown</em>.
             </p>
           </div>
         </section>

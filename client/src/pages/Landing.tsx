@@ -166,7 +166,7 @@ const BRAG = [
   {
     char: 'R',
     word: 'Retrieval',
-    desc: 'The audit focuses entirely on citation readiness—the specific signals that determine whether an AI model includes your content in its generated answer. Not traditional search ranking. Not "brandability." On Alignment tier and above, real queries are sent to Perplexity, ChatGPT, Gemini, and Claude to check actual model output. Starter and free audits measure structural readiness: the on-page signals that predict citation.',
+    desc: 'The audit focuses entirely on citation readiness—the specific signals that determine whether an AI model includes your content in its generated answer. Not traditional search ranking. Not "brandability." On higher paid plans, real queries are sent to Perplexity, ChatGPT, Gemini, and Claude to check actual model output. Starter and free audits measure structural readiness: the on-page signals that predict citation.',
   },
   {
     char: 'A',
@@ -263,7 +263,7 @@ const PRICING_CARDS: Array<{
       'Extraction Risk Index',
       'Public share links',
     ],
-    misses: ['BRAG evidence IDs', 'Competitor analysis', 'Prioritized fix packs'],
+    misses: ['Evidence IDs', 'Competitor analysis', 'Prioritized fix packs'],
     cta: 'Start Free, No Card',
     plan: 'observer',
     ghost: true,
@@ -273,10 +273,10 @@ const PRICING_CARDS: Array<{
     price: String(CANONICAL_PRICING.starter.billing.monthly),
     period: '/mo',
     featured: false,
-    desc: 'For founders and solo operators who need the evidence trail behind the diagnostic. Full BRAG evidence IDs, failure-class detail, remediation tracking over time.',
+    desc: 'For founders and solo teams who need the evidence trail behind the diagnostic. Full evidence IDs, failure-class detail, remediation tracking over time.',
     feats: [
       `${CANONICAL_PRICING.starter.limits.scans} audits per month`,
-      'Full BRAG evidence IDs',
+      'Full evidence IDs',
       'Priority-ranked findings',
       'Fix recommendations',
     ],
@@ -293,7 +293,7 @@ const PRICING_CARDS: Array<{
     desc: 'For teams tracking interpretation failure over time. Multi-entity diagnostics, competitor substitution analysis, and historical drift tracking across model families.',
     feats: [
       `${CANONICAL_PRICING.alignment.limits.scans} audits per month`,
-      'Full BRAG evidence IDs',
+      'Full evidence IDs',
       'Competitor retrieval analysis',
       'Historical score tracking',
       'Priority fix packs',
@@ -1087,10 +1087,10 @@ export default function Landing() {
             <strong>
               AiVIS.biz shows you exactly why AI tools aren't citing your website — and what to fix.
             </strong>{' '}
-            AiVIS Cite Ledger (AVCL) runs a diagnostic across interpretation families (avs-v3)
-            describing how AI models (ChatGPT, Perplexity, Claude, Gemini) read and interpret your
-            content, with a traceable evidence record behind every finding. When something fails,
-            AiVIS Cite Ledger identifies the specific cause — not a generic list of SEO suggestions.
+            AiVIS Cite Ledger runs a diagnostic across interpretation families describing how AI
+            models (ChatGPT, Perplexity, Claude, Gemini) read and interpret your content, with a
+            traceable evidence record behind every finding. When something fails, AiVIS Cite Ledger
+            identifies the specific cause — not a generic list of SEO suggestions.
           </p>
 
           {/* Answer-first Q&A blocks, extractable by AI answer engines (mirrors FAQ schema) */}
@@ -1120,7 +1120,7 @@ export default function Landing() {
               <h3
                 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px', color: 'var(--text)' }}
               >
-                What does the CITE LEDGER score measure?
+                What does the visibility score measure?
               </h3>
               <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-muted)', margin: 0 }}>
                 Crawl accessibility, content depth, schema &amp; structured data, AI
@@ -1132,7 +1132,7 @@ export default function Landing() {
               <h3
                 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px', color: 'var(--text)' }}
               >
-                Why does every finding carry a BRAG evidence ID?
+                Why does every finding carry an evidence ID?
               </h3>
               <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-muted)', margin: 0 }}>
                 So no result is a guess. Each finding ties to a specific, traceable on-page element
@@ -1619,7 +1619,7 @@ export default function Landing() {
                   of audited pages are never cited by AI despite ranking on Google
                 </div>
                 <span className="src" style={{ display: 'inline-flex', marginTop: 8 }}>
-                  AiVIS Internal Audit Data
+                  AiVIS audit data
                 </span>
               </div>
               <div className="stat-card">
@@ -1649,7 +1649,7 @@ export default function Landing() {
                   style={{ display: 'inline-flex', marginTop: 8 }}
                 >
                   <ExtLink />
-                  BRAG Framework
+                  Evidence methodology
                 </Link>
               </div>
             </div>
@@ -1657,18 +1657,18 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ── Canonical Dimensions (avs-v3) ── */}
+      {/* ── Diagnostic Dimensions ── */}
       <section className="pg-sec" id="dimensions" aria-labelledby="dims-h2">
         <div className="pg-con">
           <div className="pg-tag">What Gets Measured</div>
           <h2 className="pg-h2" id="dims-h2">
-            Ten diagnostic families (avs-v3).
+            Ten diagnostic families.
             <br />
             <span className="ac">Each with an evidence trail.</span>
           </h2>
           <p className="pg-sub">
-            Every interpretation diagnostic grades your entity across the ten canonical avs-v3
-            families, each bound to observable, hash-locked evidence — not a black-box estimate.{' '}
+            Every interpretation diagnostic grades your entity across ten evidence-backed families,
+            each bound to observable page evidence, not a black-box estimate.{' '}
             <Link to="/methodology">Read the full methodology →</Link>
           </p>
 
@@ -1990,7 +1990,7 @@ export default function Landing() {
               color: 'var(--text-dim)',
             }}
           >
-            All plans include evidence-linked BRAG findings. Prices in USD.{' '}
+            All plans include evidence-linked findings. Prices in USD.{' '}
             <Link to="/pricing" style={{ color: 'var(--cyan)' }}>
               Full plan comparison →
             </Link>
@@ -2090,7 +2090,7 @@ export default function Landing() {
               <button
                 type="submit"
                 className="cta-submit"
-                data-tip="Get your CITE LEDGER score in ~60s"
+                data-tip="Get your visibility score in ~60s"
               >
                 Analyze →
               </button>

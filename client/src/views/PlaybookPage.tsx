@@ -36,7 +36,7 @@ const WORKFLOW = [
   {
     num: '01',
     label: 'Measure',
-    desc: 'Run a CITE LEDGER audit. Get a score across 8 diagnostic dimensions with evidence-backed findings — not a generic health score.',
+    desc: 'Run an AI visibility audit. Get a score across diagnostic dimensions with evidence-backed findings, not a generic health score.',
     action: 'Run Audit',
     href: '/app/scan',
     color: 'var(--signal)',
@@ -44,7 +44,7 @@ const WORKFLOW = [
   {
     num: '02',
     label: 'Explain',
-    desc: 'BRAG evidence shows exactly why your score is what it is. Every finding links back to crawl-observable evidence on your live page.',
+    desc: 'Evidence-backed findings show exactly why your score is what it is. Every finding links back to crawl-observable evidence on your live page.',
     action: 'View Evidence',
     href: '/app/evidence',
     color: '#8b5cf6',
@@ -68,7 +68,7 @@ const WORKFLOW = [
   {
     num: '05',
     label: 'Track',
-    desc: 'CITE LEDGER score history shows which content changes preceded improvements. Six months of history creates a switching-cost moat.',
+    desc: 'Score history shows which content changes preceded improvements. Six months of history creates a defensible before-and-after record.',
     action: 'View History',
     href: '/app/reports',
     color: '#22ff6e',
@@ -146,7 +146,7 @@ const SUBSCRIBE_CHECKLIST = [
   {
     q: "Why isn't my documentation cited?",
     feature:
-      'CITE LEDGER audit pinpoints the exact failing dimension — missing schema, weak entity clarity, thin answer blocks — with BRAG evidence from your live page.',
+      'The audit pinpoints the exact failing dimension, such as missing schema, weak entity clarity, or thin answer blocks, with evidence from your live page.',
     href: '/app/scan',
   },
   {
@@ -164,7 +164,7 @@ const SUBSCRIBE_CHECKLIST = [
   {
     q: 'Which exact changes will increase citation probability?',
     feature:
-      'BRAG evidence links every recommendation to the specific crawl-observable signal that caused the gap — schema missing, heading weak, FAQ absent.',
+      'Each recommendation links to the specific crawl-observable signal that caused the gap, such as missing schema, weak headings, or absent FAQ coverage.',
     href: '/app/evidence',
   },
   {
@@ -182,7 +182,7 @@ const SUBSCRIBE_CHECKLIST = [
   {
     q: 'Which content changes preceded score improvements?',
     feature:
-      'Score history trend in the dashboard shows CITE LEDGER movement over time — building the longitudinal view competitors cannot replicate.',
+      'Score history shows visibility movement over time, building a longitudinal before-and-after record.',
     href: '/app/home',
   },
   {
@@ -205,7 +205,7 @@ const GLIDEPATH = [
     week: 'Weeks 2–3',
     focus: 'Technical Foundation',
     deliverables: 'Schema markup, entity clarity, llms.txt, robots.txt, E-E-A-T signals.',
-    target: '+25–45 CITE LEDGER pts',
+    target: '+25-45 visibility pts',
   },
   {
     week: 'Weeks 4–6',
@@ -345,9 +345,8 @@ export default function PlaybookPage() {
             <div className="mt-5 rounded-2xl border border-[#22ff6e]/20 bg-[#22ff6e]/5 p-4">
               <p className="text-sm leading-6 text-[#22ff6e]/80">
                 <strong className="text-[#22ff6e]">The switching-cost moat:</strong> Once a company
-                has 6–12 months of CITE LEDGER history, switching to another platform means losing
-                that longitudinal view — the data that shows which content changes preceded
-                improvements.
+                has 6-12 months of verified score history, switching tools means losing the
+                before-and-after record that shows which content changes preceded improvements.
               </p>
             </div>
           </CardContent>
@@ -592,7 +591,7 @@ export default function PlaybookPage() {
                 <h2 className="text-2xl font-semibold">Start with your docs and pricing pages</h2>
                 <p className="mt-2 text-sm leading-6 text-slate-300">
                   For Tech & SaaS, documentation and pricing pages are the highest citation-leverage
-                  entry points. Run a CITE LEDGER audit on both before anything else.
+                  entry points. Run an AI visibility audit on both before anything else.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
@@ -601,7 +600,7 @@ export default function PlaybookPage() {
                   className="inline-flex items-center gap-2 rounded-2xl bg-[#22ff6e] px-5 py-3 text-sm font-semibold text-black hover:bg-[#22ff6e]/90 transition"
                 >
                   <Sparkles className="h-4 w-4" />
-                  Run CITE LEDGER audit
+                  Run AI visibility audit
                 </Link>
                 <Link
                   to="/pricing"

@@ -176,7 +176,7 @@ function EvidencePageContent({
               marginBottom: '8px',
             }}
           >
-            Page Summary
+            What This Page Covers
           </h2>
           <p
             style={{
@@ -188,9 +188,6 @@ function EvidencePageContent({
           >
             This page follows a gap, evidence, and fix sequence so each claim can be traced to
             citation state or corrective action.
-          </p>
-          <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', marginTop: '8px' }}>
-            Canonical: https://aivis.biz{basePath}
           </p>
         </section>
 
@@ -350,7 +347,7 @@ function EvidencePageContent({
                 marginBottom: 'var(--space-4)',
               }}
             >
-              Route FAQ
+              Frequently Asked Questions
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
               {mergedFaqs.map((faq, i) => (
@@ -359,32 +356,6 @@ function EvidencePageContent({
             </div>
           </section>
         )}
-
-        <section className="dt-card" style={{ marginBottom: 'var(--space-7)' }}>
-          <h2
-            style={{
-              fontSize: 'var(--text-sm)',
-              fontWeight: 'var(--fw-medium)',
-              color: 'var(--text-primary)',
-              marginBottom: 'var(--space-3)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.06em',
-            }}
-          >
-            Citation Sources
-          </h2>
-          <ul style={{ margin: 0, paddingLeft: '18px', color: 'var(--text-secondary)' }}>
-            {['https://aivis.biz/methodology', 'https://aivis.biz/faq', 'https://schema.org'].map(
-              (source) => (
-                <li key={source} style={{ marginBottom: '6px', fontSize: 'var(--text-sm)' }}>
-                  <a href={source} className="dt-link" target="_blank" rel="noopener noreferrer">
-                    {source}
-                  </a>
-                </li>
-              )
-            )}
-          </ul>
-        </section>
 
         {/* Internal links */}
         {page.internalLinks.length > 0 && (

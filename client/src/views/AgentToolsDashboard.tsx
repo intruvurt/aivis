@@ -37,7 +37,8 @@ const TOOLS: ToolDef[] = [
   {
     name: 'runAivisAudit',
     label: 'Run Audit',
-    description: 'Full CITE LEDGER audit on any public URL. Returns visibility score and BRAG findings.',
+    description:
+      'Full AI visibility audit on any public URL. Returns visibility score and evidence-backed findings.',
     icon: <Zap size={18} />,
     phase: 1,
     endpoint: '/api/webmcp/audit',
@@ -46,7 +47,8 @@ const TOOLS: ToolDef[] = [
   {
     name: 'runCompetitorAnalysis',
     label: 'Competitor Analysis',
-    description: 'Category-level score comparison against tracked competitors. Identifies gap opportunities.',
+    description:
+      'Category-level score comparison against tracked competitors. Identifies gap opportunities.',
     icon: <BarChart2 size={18} />,
     phase: 2,
     endpoint: '/api/webmcp/competitor-analysis',
@@ -113,8 +115,13 @@ export default function AgentToolsDashboard() {
   });
 
   const [consentRequest, setConsentRequest] = useState<ConsentRequest | null>(null);
-  const [pendingCall, setPendingCall] = useState<{ tool: ToolDef; resolve: (v: boolean) => void } | null>(null);
-  const [results, setResults] = useState<Record<string, { ok: boolean; data: unknown; ts: number }>>({});
+  const [pendingCall, setPendingCall] = useState<{
+    tool: ToolDef;
+    resolve: (v: boolean) => void;
+  } | null>(null);
+  const [results, setResults] = useState<
+    Record<string, { ok: boolean; data: unknown; ts: number }>
+  >({});
   const [loading, setLoading] = useState<string | null>(null);
   const [revokedAt, setRevokedAt] = useState<number | null>(null);
 
@@ -139,7 +146,7 @@ export default function AgentToolsDashboard() {
         setPendingCall(null);
       }
     },
-    [pendingCall],
+    [pendingCall]
   );
 
   const handleDeny = useCallback(() => {
@@ -175,13 +182,17 @@ export default function AgentToolsDashboard() {
       } catch (err: any) {
         setResults((prev) => ({
           ...prev,
-          [tool.name]: { ok: false, data: { error: err?.message || 'Network error' }, ts: Date.now() },
+          [tool.name]: {
+            ok: false,
+            data: { error: err?.message || 'Network error' },
+            ts: Date.now(),
+          },
         }));
       } finally {
         setLoading(null);
       }
     },
-    [requestConsent],
+    [requestConsent]
   );
 
   const handleRevokeAll = useCallback(() => {
@@ -226,7 +237,11 @@ export default function AgentToolsDashboard() {
       {revokedAt && (
         <div
           className="flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm"
-          style={{ background: 'rgba(248,113,113,0.08)', color: '#f87171', border: '1px solid rgba(248,113,113,0.2)' }}
+          style={{
+            background: 'rgba(248,113,113,0.08)',
+            color: '#f87171',
+            border: '1px solid rgba(248,113,113,0.2)',
+          }}
         >
           <ShieldOff size={14} />
           All session consents revoked. Agents will re-prompt before their next action.
@@ -235,7 +250,10 @@ export default function AgentToolsDashboard() {
 
       {/* Connected Tools */}
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-widest" style={{ color: 'var(--muted, #888)' }}>
+        <h2
+          className="text-sm font-semibold uppercase tracking-widest"
+          style={{ color: 'var(--muted, #888)' }}
+        >
           Connected Tools ({TOOLS.length})
         </h2>
         <div className="grid gap-3">
@@ -243,7 +261,11 @@ export default function AgentToolsDashboard() {
             const result = results[tool.name];
             const isLoading = loading === tool.name;
             return (
-              <Card key={tool.name} className="border" style={{ borderColor: 'var(--border, #222)' }}>
+              <Card
+                key={tool.name}
+                className="border"
+                style={{ borderColor: 'var(--border, #222)' }}
+              >
                 <CardContent className="p-4">
                   <div className="flex items-start gap-3">
                     {/* Icon + phase badge */}
@@ -265,17 +287,26 @@ export default function AgentToolsDashboard() {
                     {/* Details */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">
-                        <span className="text-sm font-semibold" style={{ color: 'var(--fg, #f0f0f0)' }}>
+                        <span
+                          className="text-sm font-semibold"
+                          style={{ color: 'var(--fg, #f0f0f0)' }}
+                        >
                           {tool.label}
                         </span>
                         <code
                           className="text-[10px] px-1.5 py-0.5 rounded"
-                          style={{ background: 'var(--surface-raised, #1a1a1a)', color: 'var(--muted, #888)' }}
+                          style={{
+                            background: 'var(--surface-raised, #1a1a1a)',
+                            color: 'var(--muted, #888)',
+                          }}
                         >
                           {tool.name}
                         </code>
                       </div>
-                      <p className="text-xs leading-relaxed" style={{ color: 'var(--muted, #888)' }}>
+                      <p
+                        className="text-xs leading-relaxed"
+                        style={{ color: 'var(--muted, #888)' }}
+                      >
                         {tool.description}
                       </p>
 
@@ -347,16 +378,19 @@ export default function AgentToolsDashboard() {
               WebMCP Discovery
             </h3>
             <p className="text-xs leading-relaxed" style={{ color: 'var(--muted, #888)' }}>
-              Compliant browser AI agents (Claude, Cursor, and others supporting the Web MCP spec) discover
-              these tools automatically via{' '}
+              Compliant browser AI agents (Claude, Cursor, and others supporting the Web MCP spec)
+              discover these tools automatically via{' '}
               <code
                 className="px-1 rounded"
-                style={{ background: 'var(--surface-raised, #1a1a1a)', color: 'var(--fg-muted, #ccc)' }}
+                style={{
+                  background: 'var(--surface-raised, #1a1a1a)',
+                  color: 'var(--fg-muted, #ccc)',
+                }}
               >
                 /.well-known/webmcp.json
               </code>
-              . No manual configuration required — tools become available when the agent visits AiVIS.biz
-              while you are signed in.
+              . No manual configuration required — tools become available when the agent visits
+              AiVIS.biz while you are signed in.
             </p>
             <div className="flex flex-wrap gap-2">
               {[
@@ -367,7 +401,10 @@ export default function AgentToolsDashboard() {
                 <div
                   key={label}
                   className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5"
-                  style={{ background: 'var(--surface-raised, #1a1a1a)', border: '1px solid var(--border, #222)' }}
+                  style={{
+                    background: 'var(--surface-raised, #1a1a1a)',
+                    border: '1px solid var(--border, #222)',
+                  }}
                 >
                   <span className="text-[10px] font-medium" style={{ color: 'var(--muted, #888)' }}>
                     {label}

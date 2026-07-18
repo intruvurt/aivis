@@ -521,9 +521,9 @@ const categories: FAQCategory[] = [
       {
         question: 'What does Observer (free) include?',
         answer: [
-          `Observer tier includes ${FAQ_PRICING.observerScans} audits per month at no cost. Each audit produces a full extraction readiness score, identification of your top 3 critical blockers with BRAG evidence IDs, and a verdict-first summary that prioritizes the highest-impact issue on your page.`,
-          'Observer is intentionally scoped to let you verify value before committing. You get enough to understand whether a gating issue exists and whether fixing it is worth investigating on a deeper tier. What Observer does not include: full recommendation lists, implementation code, competitor tracking, or PDF/shareable report exports.',
-          'For individual developers, founders, or anyone who wants to run monthly health checks on a single key page, Observer is a permanent free tool, not a trial.',
+          `The free plan includes ${FAQ_PRICING.observerScans} audits per month at no cost. Each audit produces a full extraction readiness score, identifies your top 3 critical blockers with evidence IDs, and gives a verdict-first summary that prioritizes the highest-impact issue on your page.`,
+          'The free plan is intentionally scoped to let you verify value before committing. You get enough to understand whether a gating issue exists and whether fixing it is worth investigating on a deeper plan. It does not include full recommendation lists, implementation code, competitor tracking, or PDF/shareable report exports.',
+          'For individual developers, founders, or anyone who wants to run monthly health checks on a single key page, the free plan is a permanent tool, not a trial.',
         ],
       },
       {
@@ -531,7 +531,7 @@ const categories: FAQCategory[] = [
         answer: [
           `Starter ($${FAQ_PRICING.starterMonthly}/month) gives you ${FAQ_PRICING.starterScans} audits per month and the full recommendation suite. Every finding includes implementation code tailored to your specific page context, not generic examples but JSON-LD blocks, heading rewrites, and meta tag code generated for your actual domain and content.`,
           'Starter audits use the same two-model pipeline as Alignment (GPT-5 Nano primary, Claude Haiku 4.5 fallback) at approximately $0.002 per audit, a cost structure that allows comprehensive analysis at consumer pricing.',
-          'Shareable public report links and PDF exports are included on Starter. This makes it the practical tier for solo operators reporting to a client or a manager: you can generate an evidence-backed report that looks credible and links directly to the findings.',
+          'Shareable public report links and PDF exports are included on Starter. This makes it practical for solo teams reporting to a client or a manager: you can generate an evidence-backed report that looks credible and links directly to the findings.',
         ],
       },
       {
@@ -553,7 +553,7 @@ const categories: FAQCategory[] = [
       {
         question: 'Can I use AiVIS Cite Ledger for client reporting in an agency context?',
         answer: [
-          'Yes. Alignment and Signal tiers are both designed for agency workflows. Shareable report links can be sent to clients without requiring them to create an AiVIS Cite Ledger account. PDF exports are formatted for client presentation with the BRAG evidence findings summarized in non-technical language.',
+          'Yes. Higher paid plans are designed for agency workflows. Shareable report links can be sent to clients without requiring them to create an AiVIS Cite Ledger account. PDF exports are formatted for client presentation with evidence-backed findings summarized in non-technical language.',
           "The evidence trail architecture is specifically valuable for agencies: when a client asks 'what changed since last month?' or 'why did our AI visibility score drop after the site redesign?', the historical audit comparison shows exactly which evidence IDs appeared or resolved between two audit timestamps.",
           'There is no branded white-label layer currently, reports are AiVIS Cite Ledger-branded. If agency white-labeling is a requirement for your workflow, reach out through the contact form.',
         ],
@@ -569,7 +569,7 @@ const categories: FAQCategory[] = [
       {
         question: 'What data does AiVIS Cite Ledger store from my audits?',
         answer: [
-          'AiVIS Cite Ledger stores the audit output, the score, dimension scores, BRAG findings, and recommendations, associated with your user ID, the target URL, and a timestamp. This is stored in the analysis_cache and audits tables in our PostgreSQL database.',
+          'AiVIS Cite Ledger stores the audit output, the score, dimension scores, evidence-backed findings, and recommendations, associated with your user ID, the target URL, and a timestamp. This is stored in our application database.',
           'The raw HTML crawl response is used during the audit pipeline and is not persisted after analysis completes. We do not store the full page content of audited URLs, only the derived findings.',
           'Audit data is stored to enable history, comparison, and report access. It is not sold, not used to train external AI models, and not shared with third parties. You can delete your account and all associated audit data through Account Settings.',
         ],
@@ -632,7 +632,7 @@ const categories: FAQCategory[] = [
       {
         question: 'Does AiVIS Cite Ledger monitor brand mentions across the web?',
         answer: [
-          'Yes. Brand mention monitoring (Alignment and above) scans supported public web source categories and search operators for brand name appearances as external brand integrity signals.',
+          'Yes. Brand mention monitoring on higher paid plans scans supported public web source categories and query patterns for brand name appearances as external brand integrity signals.',
           'This monitoring requires no API keys for any of the 19 sources, it uses publicly accessible scraping methods with appropriate rate limiting and politeness headers. Mentions are stored in the brand_mentions table with source, URL, context, and timestamp.',
           'This is not sentiment-focused social listening. Its primary purpose is entity visibility and brand integrity tracking: is your brand appearing in the sources AI systems are most likely to use when training or retrieving information about your category?',
         ],

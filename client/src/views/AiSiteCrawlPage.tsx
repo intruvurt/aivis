@@ -420,7 +420,7 @@ export default function AiSiteCrawlPage() {
       setResult(null);
       setLoading(false);
       setError(
-        'Launch is temporarily disabled while QA, rollout hardening, and operator playbooks are finalized.'
+        'Launch is temporarily disabled while QA, rollout hardening, and team playbooks are finalized.'
       );
     },
     [url]

@@ -578,7 +578,7 @@ export default function BrandIntegrityPage() {
     );
   }
 
-  /* ── Upgrade wall for observer tier ── */
+  /* ── Upgrade wall for free plan ── */
   if (!hasAccess) {
     return (
       <div className={`brand-integrity-page ${isLightTheme ? 'brand-integrity-page--light' : ''}`}>

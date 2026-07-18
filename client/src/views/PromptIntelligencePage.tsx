@@ -1290,7 +1290,7 @@ export default function PromptIntelligencePage() {
             <section className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
               <h2 className="text-sm font-bold text-white flex items-center gap-2 uppercase tracking-wider mb-4">
                 <Gauge className="w-4 h-4 ui-accent-text-strong" />
-                CITE LEDGER Score Breakdown
+                Visibility Score Breakdown
               </h2>
               {loading ? (
                 <MetricsBreakdownSkeleton />

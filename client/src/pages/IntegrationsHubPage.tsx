@@ -74,7 +74,7 @@ export default function IntegrationsHubPage() {
   const uiTier = uiTierFromCanonical((user?.tier || 'observer') as any);
   const tierLimits = getClientTierLimits(uiTier);
 
-  // Observer tier gate - integrations are Alignment+ only
+  // Free plan gate - integrations are paid-plan only
   if (!tierLimits.hasApiAccess) {
     return (
       <div className="text-white px-4 py-8 sm:px-6 lg:px-8">

@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, Loader2, Activity, GitBranch, Zap, AlertTriangle } from 'lucide-react';
+import {
+  ArrowLeft,
+  ExternalLink,
+  Loader2,
+  Activity,
+  GitBranch,
+  Zap,
+  AlertTriangle,
+} from 'lucide-react';
 import GraphProvenanceView from '../components/GraphProvenanceView.js';
 import apiFetch from '../utils/api.js';
 
@@ -49,10 +57,16 @@ export default function GraphProvenancePage() {
     let mounted = true;
     apiFetch(`/api/graph/pipeline-status/${encodeURIComponent(auditId)}`)
       .then((r) => r.json().catch(() => null))
-      .then((d) => { if (mounted && d && !d.error) setPipeline(d as PipelineStatus); })
+      .then((d) => {
+        if (mounted && d && !d.error) setPipeline(d as PipelineStatus);
+      })
       .catch(() => undefined)
-      .finally(() => { if (mounted) setPipelineLoading(false); });
-    return () => { mounted = false; };
+      .finally(() => {
+        if (mounted) setPipelineLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
   }, [auditId]);
 
   const totalStageMs = Object.values(pipeline?.stageTimings ?? {}).reduce((a, b) => a + b, 0);
@@ -119,23 +133,36 @@ export default function GraphProvenancePage() {
                   Legacy pipeline
                 </span>
               )}
-              <span className={`text-xs font-medium px-2 py-0.5 rounded ${
-                pipeline.status === 'completed' ? 'text-emerald-300' :
-                pipeline.status === 'failed' ? 'text-red-400' :
-                'text-amber-300'
-              }`}>
+              <span
+                className={`text-xs font-medium px-2 py-0.5 rounded ${
+                  pipeline.status === 'completed'
+                    ? 'text-emerald-300'
+                    : pipeline.status === 'failed'
+                      ? 'text-red-400'
+                      : 'text-amber-300'
+                }`}
+              >
                 {pipeline.status}
               </span>
             </div>
             {/* Graph stats */}
             <div className="flex items-center gap-4 text-xs text-white/50">
-              <span><strong className="text-white/70">{pipeline.graphNodes}</strong> nodes</span>
-              <span><strong className="text-white/70">{pipeline.graphEdges}</strong> edges</span>
+              <span>
+                <strong className="text-white/70">{pipeline.graphNodes}</strong> nodes
+              </span>
+              <span>
+                <strong className="text-white/70">{pipeline.graphEdges}</strong> edges
+              </span>
               {pipeline.visibilityScore !== null && (
-                <span>Score <strong className="text-white/70">{pipeline.visibilityScore}</strong>/100</span>
+                <span>
+                  Score <strong className="text-white/70">{pipeline.visibilityScore}</strong>/100
+                </span>
               )}
               {totalStageMs > 0 && (
-                <span>Pipeline <strong className="text-white/70">{(totalStageMs / 1000).toFixed(1)}s</strong></span>
+                <span>
+                  Pipeline{' '}
+                  <strong className="text-white/70">{(totalStageMs / 1000).toFixed(1)}s</strong>
+                </span>
               )}
             </div>
           </div>
@@ -145,27 +172,33 @@ export default function GraphProvenancePage() {
             <div className="space-y-1.5">
               <p className="text-[10px] uppercase tracking-wider text-white/30">Stage timings</p>
               <div className="flex gap-1 h-3 rounded overflow-hidden">
-                {(['crawl', 'extract', 'evidence', 'score', 'graphrag', 'persist'] as const).map((stage) => {
-                  const ms = pipeline.stageTimings[stage] ?? 0;
-                  const pct = totalStageMs > 0 ? (ms / totalStageMs) * 100 : 0;
-                  const colors: Record<string, string> = {
-                    crawl: '#22d3ee', extract: '#a78bfa', evidence: '#f59e0b',
-                    score: '#22ff6e', graphrag: '#f472b6', persist: '#60a5fa',
-                  };
-                  return pct > 0 ? (
-                    <div
-                      key={stage}
-                      style={{ width: `${pct}%`, background: colors[stage] }}
-                      title={`${stage}: ${ms}ms`}
-                      className="first:rounded-l last:rounded-r"
-                    />
-                  ) : null;
-                })}
+                {(['crawl', 'extract', 'evidence', 'score', 'graphrag', 'persist'] as const).map(
+                  (stage) => {
+                    const ms = pipeline.stageTimings[stage] ?? 0;
+                    const pct = totalStageMs > 0 ? (ms / totalStageMs) * 100 : 0;
+                    const colors: Record<string, string> = {
+                      crawl: '#22d3ee',
+                      extract: '#a78bfa',
+                      evidence: '#f59e0b',
+                      score: '#22ff6e',
+                      graphrag: '#f472b6',
+                      persist: '#60a5fa',
+                    };
+                    return pct > 0 ? (
+                      <div
+                        key={stage}
+                        style={{ width: `${pct}%`, background: colors[stage] }}
+                        title={`${stage}: ${ms}ms`}
+                        className="first:rounded-l last:rounded-r"
+                      />
+                    ) : null;
+                  }
+                )}
               </div>
               <div className="flex flex-wrap gap-x-3 gap-y-0.5">
                 {Object.entries(pipeline.stageTimings).map(([stage, ms]) => (
                   <span key={stage} className="text-[10px] text-white/35">
-                    {stage}: {ms < 1000 ? `${ms}ms` : `${(ms/1000).toFixed(1)}s`}
+                    {stage}: {ms < 1000 ? `${ms}ms` : `${(ms / 1000).toFixed(1)}s`}
                   </span>
                 ))}
               </div>
@@ -176,7 +209,8 @@ export default function GraphProvenancePage() {
           {!pipeline.langsmithEnabled && (
             <div className="flex items-center gap-2 rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-xs text-amber-300/80">
               <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-              Set <code className="font-mono">LANGCHAIN_API_KEY</code> in Railway to enable LangSmith trace linking for full pipeline observability.
+              Set <code className="font-mono">LANGCHAIN_API_KEY</code> in Railway to enable
+              LangSmith trace linking for full pipeline observability.
             </div>
           )}
         </div>

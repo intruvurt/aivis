@@ -2,8 +2,8 @@
  * PublicScanPage, the "first audit, no account" experience.
  *
  * Fulfills the homepage promise: an anonymous visitor pastes a URL, watches the
- * real audit run, and sees their composite CITE LEDGER score + all ten scoring
- * dimension grades, BEFORE any signup wall. Paid-only output (BRAG evidence IDs,
+ * real audit run, and sees their composite visibility score + all ten scoring
+ * dimension grades, BEFORE any signup wall. Paid-only output (evidence IDs,
  * competitor analysis, prioritized fixes) is teased and gated behind a free
  * account. Backed by POST/GET /api/public/scan (one free audit per IP/day).
  */

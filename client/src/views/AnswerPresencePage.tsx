@@ -644,7 +644,7 @@ export default function AnswerPresencePage() {
     [urlInput, userTier]
   );
 
-  /* ── Upgrade wall for observer tier ── */
+  /* ── Upgrade wall for free plan ── */
   if (!hasAccess) {
     return (
       <div className={`answer-presence-page ${isLightTheme ? 'answer-presence-page--light' : ''}`}>
@@ -922,7 +922,7 @@ export default function AnswerPresencePage() {
                     <p className="text-xs text-white/50 mb-3">
                       This is the Answer Presence subscore (6 citation-state dimensions). The
                       canonical platform readiness score remains the CITE LEDGER model across ten
-                      scoring families (avs-v3) on Methodology.
+                      scoring families on Methodology.
                     </p>
                     <div className="space-y-3">
                       {report.dimensions.map((dimension) => (

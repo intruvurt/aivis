@@ -253,7 +253,7 @@ export default function PipelinePage() {
         <UpgradeWall
           requiredTier="alignment"
           feature="System Pipeline / Status"
-          description="Monitor extraction, citation, and remediation operations with deterministic run controls. Alignment tier and above."
+          description="Monitor extraction, citation, and remediation operations with deterministic run controls. Paid-plan access."
         />
       </div>
     );

@@ -152,8 +152,7 @@ function scoreBand(score: number): { label: string; color: string; fill: string 
 
 function platformFill(platform: string): string {
   const palette = PLATFORM_PALETTE[platform as keyof typeof PLATFORM_PALETTE] as
-    | { fill?: string }
-    | undefined;
+    { fill?: string } | undefined;
   return palette?.fill || P.orange;
 }
 
@@ -1510,7 +1509,7 @@ export default function AnalyticsPage() {
                             icon={Layers}
                             label="Free Analyses"
                             value={selectedPlatformMetrics.freeMemberAnalyses}
-                            sub="observer tier"
+                            sub="free plan"
                             accent={P.amber}
                           />
                           <StatCard

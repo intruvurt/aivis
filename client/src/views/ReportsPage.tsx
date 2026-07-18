@@ -741,7 +741,7 @@ export default function ReportsPage() {
   usePageMeta({
     title: 'Your AI Visibility Reports & Score History',
     description:
-      'Track how AI sees your pages over time. Compare CITE LEDGER scores, review what AI understands and misses, and share evidence-backed citation readiness reports.',
+      'Track how AI sees your pages over time. Compare visibility scores, review what AI understands and misses, and share evidence-backed citation readiness reports.',
     path: '/reports',
   });
 
@@ -918,8 +918,7 @@ export default function ReportsPage() {
         const score = entry?.result?.visibility_score ?? 0;
         const createdAt = entry?.result?.analyzed_at || new Date(entry.timestamp).toISOString();
         const seo = entry?.result?.seo_diagnostics as unknown as
-          | Record<string, { status?: 'pass' | 'warn' | 'fail' }>
-          | undefined;
+          Record<string, { status?: 'pass' | 'warn' | 'fail' }> | undefined;
         const seoSummary: Report['seoSummary'] =
           seo && typeof seo === 'object'
             ? Object.values(seo).reduce(
@@ -2290,7 +2289,7 @@ export default function ReportsPage() {
       return;
     }
     if (!canUseQueuedExports) {
-      toast.error('Queued exports require Alignment tier or higher.');
+      toast.error('Queued exports require a paid plan with export access.');
       return;
     }
     if (!queuedExportFormats.length) {

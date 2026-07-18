@@ -637,12 +637,12 @@ export default function EvidenceRegistryPage() {
             </div>
           </section>
 
-          {/* ── SECTION 5: TEN WEIGHTED DIMENSIONS (avs-v3) ──────────────── */}
+          {/* ── SECTION 5: TEN WEIGHTED DIMENSIONS ──────────────── */}
           <section className="rounded-2xl border border-slate-700 bg-slate-900 p-6">
             <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
               Scoring Model
             </p>
-            <h2 className="mb-1 text-xl font-bold text-white">The Ten Scoring Families (avs-v3)</h2>
+            <h2 className="mb-1 text-xl font-bold text-white">The Ten Scoring Families</h2>
             <p className="mb-6 text-sm text-slate-400">Weighted, engineered, and non-negotiable.</p>
             <div className="space-y-3">
               {SEVEN_DIMENSIONS.map((dim) => (

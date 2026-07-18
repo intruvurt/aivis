@@ -253,7 +253,7 @@ export default function SEOAuditPage() {
           </button>
         </div>
         <p className="mt-2 text-xs text-white/30">
-          Observer tier: 6 core checks. Starter+ tier: all 12 checks including robots.txt, sitemap,
+          Free plan: 6 core checks. Paid plans: all 12 checks including robots.txt, sitemap,
           structured data, and Open Graph.
         </p>
       </div>

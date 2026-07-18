@@ -1009,8 +1009,8 @@ export default function BillingPage() {
                 </p>
                 {userTier === 'observer' ? (
                   <p className="text-sm text-white/70 rounded-xl border border-white/10 bg-charcoal-light/45 px-4 py-3">
-                    Observer tier cannot purchase extra audit credits. Upgrade to Alignment, Signal,
-                    or Score Fix to unlock credit packs.
+                    The free plan cannot purchase extra audit credits. Upgrade to a paid plan, or
+                    Score Fix to unlock credit packs.
                   </p>
                 ) : (
                   <>

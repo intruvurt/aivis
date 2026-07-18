@@ -249,7 +249,11 @@ const METHODOLOGY_TOPIC_CLUSTERS = [
     summary: 'Move from methodology understanding into implementation and monitoring.',
     links: [
       { label: 'Run an audit', to: '/app/analyze', context: 'capture live baseline' },
-      { label: 'Score Fix remediation', to: '/score-fix', context: 'fix loop from evidence-backed findings' },
+      {
+        label: 'Score Fix remediation',
+        to: '/score-fix',
+        context: 'fix loop from evidence-backed findings',
+      },
       { label: 'Integrations', to: '/integrations', context: 'automation and alert routing' },
     ],
   },
@@ -1276,9 +1280,9 @@ export default function MethodologyPage() {
             <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
               <h3 className="text-base font-semibold text-white/80">Not a backlink tool</h3>
               <p className="mt-2 text-sm leading-6 text-white/56">
-                Backlink volume and domain authority are not inputs to the visibility score.
-                A page with zero backlinks but excellent structured data and clear claims will
-                outscore a page with strong backlinks but invisible content.
+                Backlink volume and domain authority are not inputs to the visibility score. A page
+                with zero backlinks but excellent structured data and clear claims will outscore a
+                page with strong backlinks but invisible content.
               </p>
             </article>
             <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">

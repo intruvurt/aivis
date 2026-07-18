@@ -458,7 +458,7 @@ export default function Dashboard() {
           headline="How the AI Command Center works"
           steps={[
             "Click 'New audit' to scan any URL. The scoring engine evaluates ten weighted scoring families: schema, content, trust, readability, security, and more.",
-            'Each audit maps findings to BRAG Evidence IDs, traceable proof of what AI answer engines see (and miss) on your page.',
+            'Each audit maps findings to evidence IDs, traceable proof of what AI answer engines see (and miss) on your page.',
             'Hard-blocker caps flag critical gaps: missing robots.txt, blocked AI crawlers, or absent schema that prevent citation.',
             'Apply fixes directly from the report, or use Score Fix to generate automated pull requests with code patches.',
           ]}
@@ -529,7 +529,7 @@ export default function Dashboard() {
           <section className="reveal rounded-3xl border ui-accent-border-soft ui-accent-bg-soft p-5 sm:p-6">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] ui-accent-text-soft mb-4">
               Latest verdict{' '}
-              <InfoTip text="Your most recent CITE LEDGER score across ten weighted scoring families. Hard-blocker caps flag critical gaps that prevent AI citation." />
+              <InfoTip text="Your most recent visibility score across ten weighted scoring families. Hard-blocker caps flag critical gaps that prevent AI citation." />
             </p>
 
             <div className="flex flex-col gap-6 sm:flex-row sm:items-start">

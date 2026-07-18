@@ -333,7 +333,7 @@ const DEMO_BASELINE_STORAGE_KEY = 'aivis.demo.beforeBaseline.v1';
 const AUDIT_EXPECTATIONS: AuditExpectation[] = [
   {
     icon: AuditEngineIcon,
-    label: 'CITE LEDGER Score',
+    label: 'Visibility Score',
     detail:
       'A 0–100 composite across 10 weighted AEO families — Schema, Entity, Authority, Content, Technical, and more.',
   },
@@ -603,7 +603,7 @@ const AnalyzePage: React.FC = () => {
   usePageMeta({
     title: 'Run an AI Visibility Audit',
     description:
-      'See how AI sees any website. Run an evidence-backed audit for a 0-100 CITE LEDGER score, ten family scores, and prioritized fixes for what AI misses.',
+      'See how AI sees any website. Run an evidence-backed audit for a 0-100 visibility score, ten family scores, and prioritized fixes for what AI misses.',
     path: '/analyze',
     structuredData: [
       buildWebPageSchema({

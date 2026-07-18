@@ -28,7 +28,11 @@ import toast from 'react-hot-toast';
 import { apiFetch } from '../utils/api.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
-import { ALOE_SEED_PROMPTS, ALOE_INTENT_COLORS, ALOE_GAP_META } from '../constants/aloeSeedPrompts.js';
+import {
+  ALOE_SEED_PROMPTS,
+  ALOE_INTENT_COLORS,
+  ALOE_GAP_META,
+} from '../constants/aloeSeedPrompts.js';
 import {
   LineChart,
   Line,
@@ -140,29 +144,59 @@ function scoreTextClass(score: number) {
 }
 
 function ScoreRing({ score, size = 88 }: { score: number; size?: number }) {
-  const r = (size / 2) - 7;
+  const r = size / 2 - 7;
   const circ = 2 * Math.PI * r;
   const offset = circ * (1 - Math.max(0, Math.min(100, score)) / 100);
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-label={`Cite score ${score} out of 100`} role="img">
-      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="var(--border)" strokeWidth="7" />
+    <svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      aria-label={`Cite score ${score} out of 100`}
+      role="img"
+    >
       <circle
-        cx={size/2} cy={size/2} r={r}
+        cx={size / 2}
+        cy={size / 2}
+        r={r}
+        fill="none"
+        stroke="var(--border)"
+        strokeWidth="7"
+      />
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={r}
         fill="none"
         stroke={scoreColor(score)}
         strokeWidth="7"
         strokeDasharray={circ}
         strokeDashoffset={offset}
         strokeLinecap="round"
-        transform={`rotate(-90 ${size/2} ${size/2})`}
+        transform={`rotate(-90 ${size / 2} ${size / 2})`}
         style={{ transition: 'stroke-dashoffset 0.8s ease' }}
       />
-      <text x={size/2} y={size/2 + 6} textAnchor="middle" fontSize="20" fontWeight="500" fill="var(--text)">{score}</text>
+      <text
+        x={size / 2}
+        y={size / 2 + 6}
+        textAnchor="middle"
+        fontSize="20"
+        fontWeight="500"
+        fill="var(--text)"
+      >
+        {score}
+      </text>
     </svg>
   );
 }
 
-function Card({ title, badge, action, children, className = '' }: {
+function Card({
+  title,
+  badge,
+  action,
+  children,
+  className = '',
+}: {
   title?: string;
   badge?: React.ReactNode;
   action?: React.ReactNode;
@@ -170,12 +204,18 @@ function Card({ title, badge, action, children, className = '' }: {
   className?: string;
 }) {
   return (
-    <div className={`rounded-2xl border border-[color:var(--border)] bg-[color:var(--bg-elevated)] ${className}`}>
+    <div
+      className={`rounded-2xl border border-[color:var(--border)] bg-[color:var(--bg-elevated)] ${className}`}
+    >
       {title && (
         <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3 border-b border-[color:var(--border)]">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="text-sm font-medium text-[color:var(--text)] truncate">{title}</span>
-            {badge && <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[color:var(--amber-dim)] text-[color:var(--amber)] flex-shrink-0">{badge}</span>}
+            {badge && (
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[color:var(--amber-dim)] text-[color:var(--amber)] flex-shrink-0">
+                {badge}
+              </span>
+            )}
           </div>
           {action && <div className="flex-shrink-0">{action}</div>}
         </div>
@@ -185,13 +225,25 @@ function Card({ title, badge, action, children, className = '' }: {
   );
 }
 
-function MetricPill({ label, value, delta, deltaUp }: { label: string; value: string | number; delta?: string; deltaUp?: boolean }) {
+function MetricPill({
+  label,
+  value,
+  delta,
+  deltaUp,
+}: {
+  label: string;
+  value: string | number;
+  delta?: string;
+  deltaUp?: boolean;
+}) {
   return (
     <div className="rounded-xl bg-[color:var(--bg-panel)] border border-[color:var(--border)] p-4">
       <p className="text-xs text-[color:var(--text-dim)] mb-1.5">{label}</p>
       <p className="text-2xl font-medium text-[color:var(--text)]">{value}</p>
       {delta && (
-        <p className={`text-[11px] mt-1 flex items-center gap-1 ${deltaUp ? 'text-[color:var(--signal)]' : 'text-red-400'}`}>
+        <p
+          className={`text-[11px] mt-1 flex items-center gap-1 ${deltaUp ? 'text-[color:var(--signal)]' : 'text-red-400'}`}
+        >
           {deltaUp ? <TrendingUp className="w-3 h-3" /> : <AlertTriangle className="w-3 h-3" />}
           {delta}
         </p>
@@ -205,30 +257,60 @@ function DimBar({ name, score, weight }: DimRow) {
   const color = pct >= 70 ? 'var(--signal)' : pct >= 40 ? 'var(--amber)' : '#e24b4a';
   return (
     <div className="flex items-center gap-3">
-      <span className="text-xs text-[color:var(--text-dim)] w-[152px] flex-shrink-0 truncate" title={name}>{name}</span>
+      <span
+        className="text-xs text-[color:var(--text-dim)] w-[152px] flex-shrink-0 truncate"
+        title={name}
+      >
+        {name}
+      </span>
       <div className="flex-1 h-1.5 rounded-full bg-[color:var(--bg-panel)] overflow-hidden">
-        <div className="h-1.5 rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: color }} />
+        <div
+          className="h-1.5 rounded-full transition-all duration-500"
+          style={{ width: `${pct}%`, background: color }}
+        />
       </div>
-      <span className="text-xs font-medium text-[color:var(--text)] w-7 text-right flex-shrink-0">{score}</span>
-      <span className="text-[10px] text-[color:var(--text-muted)] w-7 flex-shrink-0">{weight}%</span>
+      <span className="text-xs font-medium text-[color:var(--text)] w-7 text-right flex-shrink-0">
+        {score}
+      </span>
+      <span className="text-[10px] text-[color:var(--text-muted)] w-7 flex-shrink-0">
+        {weight}%
+      </span>
     </div>
   );
 }
 
-function EvBadge({ icon: Icon, label, evId, conf, tone }: {
+function EvBadge({
+  icon: Icon,
+  label,
+  evId,
+  conf,
+  tone,
+}: {
   icon: React.ElementType;
   label: string;
   evId: string;
   conf: string;
   tone: 'ok' | 'warn' | 'bad';
 }) {
-  const iconClass = tone === 'ok' ? 'text-[color:var(--signal)]' : tone === 'warn' ? 'text-[color:var(--amber)]' : 'text-red-400';
-  const confClass = tone === 'ok' ? 'text-[color:var(--signal)]' : tone === 'warn' ? 'text-[color:var(--amber)]' : 'text-red-400';
+  const iconClass =
+    tone === 'ok'
+      ? 'text-[color:var(--signal)]'
+      : tone === 'warn'
+        ? 'text-[color:var(--amber)]'
+        : 'text-red-400';
+  const confClass =
+    tone === 'ok'
+      ? 'text-[color:var(--signal)]'
+      : tone === 'warn'
+        ? 'text-[color:var(--amber)]'
+        : 'text-red-400';
   return (
     <div className="flex items-center gap-2.5 py-2 border-b border-[color:var(--border)] last:border-0">
       <Icon className={`w-3.5 h-3.5 flex-shrink-0 ${iconClass}`} />
       <span className="text-xs text-[color:var(--text-dim)] flex-1 min-w-0 truncate">{label}</span>
-      <span className="font-mono text-[10px] text-[color:var(--text-muted)] flex-shrink-0">{evId}</span>
+      <span className="font-mono text-[10px] text-[color:var(--text-muted)] flex-shrink-0">
+        {evId}
+      </span>
       <span className={`text-[11px] font-medium flex-shrink-0 ${confClass}`}>{conf}</span>
     </div>
   );
@@ -292,10 +374,18 @@ export default function ALOEDashboardPage() {
     setLoading(true);
     apiFetch('/api/aloe/dashboard')
       .then((r) => r.json())
-      .then((res) => { if (!cancelled) setData(res); })
-      .catch(() => { if (!cancelled) setError('Could not load dashboard data.'); })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
+      .then((res) => {
+        if (!cancelled) setData(res);
+      })
+      .catch(() => {
+        if (!cancelled) setError('Could not load dashboard data.');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [token]);
 
   useEffect(() => {
@@ -311,7 +401,9 @@ export default function ALOEDashboardPage() {
         ]);
         if (notificationsRes.status === 'fulfilled' && notificationsRes.value.ok && !cancelled) {
           const payload = await notificationsRes.value.json().catch(() => ({}) as any);
-          setLiveNotifications(Array.isArray(payload?.data?.notifications) ? payload.data.notifications : []);
+          setLiveNotifications(
+            Array.isArray(payload?.data?.notifications) ? payload.data.notifications : []
+          );
         }
         if (alertsRes.status === 'fulfilled' && alertsRes.value.ok && !cancelled) {
           const payload = await alertsRes.value.json().catch(() => ({}) as any);
@@ -331,18 +423,24 @@ export default function ALOEDashboardPage() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ url: normalizedUrl }),
           }),
-          apiFetch(`/api/citations/prompt-ledger?url=${encodeURIComponent(normalizedUrl)}&limit=120`),
+          apiFetch(
+            `/api/citations/prompt-ledger?url=${encodeURIComponent(normalizedUrl)}&limit=120`
+          ),
         ]);
         if (queriesRes.status !== 'fulfilled' || !queriesRes.value.ok || cancelled) return;
         const queryPayload = await queriesRes.value.json().catch(() => ({}) as any);
-        const mapping = Array.isArray(queryPayload?.prompt_mapping) ? queryPayload.prompt_mapping : [];
+        const mapping = Array.isArray(queryPayload?.prompt_mapping)
+          ? queryPayload.prompt_mapping
+          : [];
         const queries = Array.isArray(queryPayload?.queries) ? queryPayload.queries : [];
         const ledgerState = new Map<string, boolean>();
         if (ledgerRes.status === 'fulfilled' && ledgerRes.value.ok) {
           const ledgerPayload = await ledgerRes.value.json().catch(() => ({}) as any);
           const prompts = Array.isArray(ledgerPayload?.prompts) ? ledgerPayload.prompts : [];
           for (const entry of prompts) {
-            const key = String(entry?.query || '').trim().toLowerCase();
+            const key = String(entry?.query || '')
+              .trim()
+              .toLowerCase();
             if (!key) continue;
             const mentioned = Boolean(entry?.mentioned);
             const prior = ledgerState.get(key);
@@ -353,14 +451,17 @@ export default function ALOEDashboardPage() {
         const rows: PromptRow[] = mapping.slice(0, 3).map((row: any, idx: number) => {
           const prompt = String(row?.prompt || '').trim();
           const state = ledgerState.get(prompt.toLowerCase());
-          const status: PromptRow['status'] = state === true ? 'top' : state === false ? 'missing' : 'partial';
+          const status: PromptRow['status'] =
+            state === true ? 'top' : state === false ? 'missing' : 'partial';
           return {
             id: `live-${idx}`,
             prompt: prompt || String(queries[idx]?.query || queries[idx] || `Prompt ${idx + 1}`),
             status,
             position: status === 'top' ? '#1' : status === 'partial' ? '#3' : '–',
             competitors: 0,
-            action: String(row?.reason || row?.recommended_block || 'Generate answer block and schema alignment'),
+            action: String(
+              row?.reason || row?.recommended_block || 'Generate answer block and schema alignment'
+            ),
           };
         });
         if (!cancelled && rows.length > 0) setLivePromptRows(rows);
@@ -369,7 +470,9 @@ export default function ALOEDashboardPage() {
       }
     };
     void fetchLiveCards();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [token]);
 
   useEffect(() => {
@@ -384,13 +487,19 @@ export default function ALOEDashboardPage() {
         const parsed: DimRow[] = ev
           .map((e: any) => {
             const m = String(e?.finding ?? '').match(/score (\d+)\/100 at weight (\d+)/);
-            return { name: String(e?.category ?? ''), score: m ? parseInt(m[1]) : 0, weight: m ? parseInt(m[2]) : 0 };
+            return {
+              name: String(e?.category ?? ''),
+              score: m ? parseInt(m[1]) : 0,
+              weight: m ? parseInt(m[2]) : 0,
+            };
           })
           .filter((d: DimRow) => d.name && d.score > 0);
         if (!cancelled && parsed.length >= 1) setDims(parsed.slice(0, 7));
       })
       .catch(() => {});
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [token]);
 
   const handleRunAll = async () => {
@@ -405,11 +514,16 @@ export default function ALOEDashboardPage() {
       const job: RunAllJob & { remediation_wizard?: { path?: string } } = await r.json();
       setRunJob(job);
       const wizardPath = job?.remediation_wizard?.path;
-      if (wizardPath) { window.location.assign(wizardPath); return; }
+      if (wizardPath) {
+        window.location.assign(wizardPath);
+        return;
+      }
     } catch (err: any) {
       const msg = err?.message || 'Auto-fix pipeline failed to start';
       const isQueueDown = /503|queue unavailable|redis/i.test(msg);
-      toast.error(isQueueDown ? 'Fix queue is offline. Try again in a moment.' : msg, { duration: 6000 });
+      toast.error(isQueueDown ? 'Fix queue is offline. Try again in a moment.' : msg, {
+        duration: 6000,
+      });
     } finally {
       setRunning(false);
     }
@@ -423,7 +537,9 @@ export default function ALOEDashboardPage() {
         const body = await r.json().catch(() => ({}));
         const msg = body?.error || `Fix failed (${r.status})`;
         if (r.status === 503) {
-          toast.error('Fix queue is offline — Redis may be down. Try again shortly.', { duration: 6000 });
+          toast.error('Fix queue is offline — Redis may be down. Try again shortly.', {
+            duration: 6000,
+          });
         } else {
           toast.error(msg, { duration: 5000 });
         }
@@ -435,9 +551,16 @@ export default function ALOEDashboardPage() {
     }
   };
 
-  const hero = data?.hero ?? { visibility_score: 0, citation_rate: 0, missed_prompts: 0, fixes_applied: 0 };
+  const hero = data?.hero ?? {
+    visibility_score: 0,
+    citation_rate: 0,
+    missed_prompts: 0,
+    fixes_applied: 0,
+  };
   const trend = data?.trend ?? [];
-  const opportunities = data?.opportunities?.length ? data.opportunities : buildDefaultOpportunities();
+  const opportunities = data?.opportunities?.length
+    ? data.opportunities
+    : buildDefaultOpportunities();
 
   const displayTrend = useMemo(() => {
     if (trend.length > 0) return trend;
@@ -467,7 +590,8 @@ export default function ALOEDashboardPage() {
 
   const gapBreakdown = useMemo(() => {
     const totals = new Map<string, number>();
-    for (const item of opportunities) totals.set(item.gap_type, (totals.get(item.gap_type) || 0) + 1);
+    for (const item of opportunities)
+      totals.set(item.gap_type, (totals.get(item.gap_type) || 0) + 1);
     return [
       { key: 'structure_missing', label: 'Structure issues' },
       { key: 'weak_claims', label: 'Weak claims' },
@@ -480,9 +604,15 @@ export default function ALOEDashboardPage() {
     if (liveForensicAlerts.length > 0 || liveNotifications.length > 0) {
       const forensicMapped = liveForensicAlerts.slice(0, 2).map((alert) => ({
         id: alert.alert_id,
-        title: String(alert.trigger_type || 'ALERT').replace(/_/g, ' ').toLowerCase(),
+        title: String(alert.trigger_type || 'ALERT')
+          .replace(/_/g, ' ')
+          .toLowerCase(),
         detail: alert.payload?.diff_reason || `Module: ${alert.payload?.module || 'core pipeline'}`,
-        tone: (alert.severity === 'CRITICAL' ? 'critical' : alert.severity === 'WARNING' ? 'warning' : 'positive') as DashboardAlert['tone'],
+        tone: (alert.severity === 'CRITICAL'
+          ? 'critical'
+          : alert.severity === 'WARNING'
+            ? 'warning'
+            : 'positive') as DashboardAlert['tone'],
         href: '/app/notifications',
       }));
       const unread = liveNotifications.filter((item) => !item.is_read);
@@ -496,17 +626,45 @@ export default function ALOEDashboardPage() {
       return [...forensicMapped, ...notifMapped].slice(0, 3);
     }
     const items: DashboardAlert[] = [];
-    if (hero.missed_prompts > 0) items.push({ id: 'citation-loss', title: 'Citation share loss detected', detail: `${hero.missed_prompts} tracked prompts are uncited or displaced.`, tone: 'critical', href: '/app/notifications?type=citation-loss' });
-    if (opportunities.some((i) => i.competitor_present)) items.push({ id: 'competitor', title: 'Competitor winning your prompts', detail: 'Open Prompt Intelligence to see which competitor language is being cited.', tone: 'warning', href: '/app/prompt-intelligence' });
-    items.push({ id: 'opportunity', title: 'New citation opportunity', detail: 'Deploy an answer block and FAQ schema to recover extractability.', tone: hero.fixes_applied > 0 ? 'positive' : 'warning', href: '/app/aloe/gaps' });
+    if (hero.missed_prompts > 0)
+      items.push({
+        id: 'citation-loss',
+        title: 'Citation share loss detected',
+        detail: `${hero.missed_prompts} tracked prompts are uncited or displaced.`,
+        tone: 'critical',
+        href: '/app/notifications?type=citation-loss',
+      });
+    if (opportunities.some((i) => i.competitor_present))
+      items.push({
+        id: 'competitor',
+        title: 'Competitor winning your prompts',
+        detail: 'Open Prompt Intelligence to see which competitor language is being cited.',
+        tone: 'warning',
+        href: '/app/prompt-intelligence',
+      });
+    items.push({
+      id: 'opportunity',
+      title: 'New citation opportunity',
+      detail: 'Deploy an answer block and FAQ schema to recover extractability.',
+      tone: hero.fixes_applied > 0 ? 'positive' : 'warning',
+      href: '/app/aloe/gaps',
+    });
     return items.slice(0, 3);
   }, [hero, opportunities, liveForensicAlerts, liveNotifications]);
 
-  const pageAverage = pageSummaries.length > 0
-    ? Math.round(pageSummaries.reduce((acc, p) => acc + Number(p.extractability_score || 0), 0) / pageSummaries.length)
-    : Math.max(48, hero.visibility_score - 6);
-  const ignoredSections = pageSummaries.length > 0 ? pageSummaries.reduce((acc, p) => acc + Number(p.sections_ignored || 0), 0) : null;
-  const schemaMissing = pageSummaries.length > 0 ? pageSummaries.filter((p) => !p.has_schema).length : null;
+  const pageAverage =
+    pageSummaries.length > 0
+      ? Math.round(
+          pageSummaries.reduce((acc, p) => acc + Number(p.extractability_score || 0), 0) /
+            pageSummaries.length
+        )
+      : Math.max(48, hero.visibility_score - 6);
+  const ignoredSections =
+    pageSummaries.length > 0
+      ? pageSummaries.reduce((acc, p) => acc + Number(p.sections_ignored || 0), 0)
+      : null;
+  const schemaMissing =
+    pageSummaries.length > 0 ? pageSummaries.filter((p) => !p.has_schema).length : null;
   const topOpportunity = opportunities[0];
   const displayDims = dims.length >= 1 ? dims : CANONICAL_DIMS;
   const hasDimData = dims.length >= 1;
@@ -554,7 +712,9 @@ export default function ALOEDashboardPage() {
           <span className="text-sm text-[color:var(--text-dim)]">
             Pipeline started · run{' '}
             <code className="font-mono text-[color:var(--amber)]">{runJob.pipeline_run_id}</code>
-            {runJob.stages?.length > 0 && <span className="ml-1">· {runJob.stages.join(' → ')}</span>}
+            {runJob.stages?.length > 0 && (
+              <span className="ml-1">· {runJob.stages.join(' → ')}</span>
+            )}
           </span>
         </div>
       )}
@@ -585,24 +745,25 @@ export default function ALOEDashboardPage() {
           delta={hero.fixes_applied > 0 ? 'this cycle' : undefined}
           deltaUp
         />
-        <MetricPill
-          label="Page extractability"
-          value={`${pageAverage}/100`}
-        />
+        <MetricPill label="Page extractability" value={`${pageAverage}/100`} />
       </div>
 
       {/* Main grid */}
       <div className="grid gap-5 xl:grid-cols-[1.7fr_1fr]">
-
         {/* ── Left column ───────────────────────────────────────────────────── */}
         <div className="space-y-5 min-w-0">
-
           {/* Score overview */}
-          <Card title="Visibility overview" action={
-            <Link to="/app/scan" className="text-xs text-[color:var(--signal)] hover:opacity-80 flex items-center gap-1">
-              New audit <ArrowRight className="h-3 w-3" />
-            </Link>
-          }>
+          <Card
+            title="Visibility overview"
+            action={
+              <Link
+                to="/app/scan"
+                className="text-xs text-[color:var(--signal)] hover:opacity-80 flex items-center gap-1"
+              >
+                New audit <ArrowRight className="h-3 w-3" />
+              </Link>
+            }
+          >
             <div className="grid sm:grid-cols-2 gap-5">
               {/* Ring */}
               <div className="flex items-center gap-4">
@@ -614,7 +775,11 @@ export default function ALOEDashboardPage() {
                     <span className="text-base text-[color:var(--text-muted)]">/100</span>
                   </p>
                   <p className="text-xs text-[color:var(--text-muted)] mt-1">
-                    {hero.visibility_score >= 70 ? 'Highly visible' : hero.visibility_score >= 40 ? 'Partial visibility' : 'Low visibility'}
+                    {hero.visibility_score >= 70
+                      ? 'Highly visible'
+                      : hero.visibility_score >= 40
+                        ? 'Partial visibility'
+                        : 'Low visibility'}
                     {' · '}
                     {loading ? 'loading…' : data ? 'live data' : 'no data yet'}
                   </p>
@@ -624,16 +789,40 @@ export default function ALOEDashboardPage() {
               <div>
                 <p className="text-xs text-[color:var(--text-dim)] mb-2">Score trend</p>
                 <ResponsiveContainer width="100%" height={100}>
-                  <LineChart data={displayTrend} margin={{ top: 4, right: 4, left: -22, bottom: 0 }}>
+                  <LineChart
+                    data={displayTrend}
+                    margin={{ top: 4, right: 4, left: -22, bottom: 0 }}
+                  >
                     <CartesianGrid strokeDasharray="2 2" stroke="var(--border)" />
-                    <XAxis dataKey="date" tick={{ fill: 'var(--text-muted)', fontSize: 10 }} tickLine={false} axisLine={false} />
-                    <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 10 }} tickLine={false} axisLine={false} domain={[0, 100]} />
+                    <XAxis
+                      dataKey="date"
+                      tick={{ fill: 'var(--text-muted)', fontSize: 10 }}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <YAxis
+                      tick={{ fill: 'var(--text-muted)', fontSize: 10 }}
+                      tickLine={false}
+                      axisLine={false}
+                      domain={[0, 100]}
+                    />
                     <Tooltip
-                      contentStyle={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 12, fontSize: 12 }}
+                      contentStyle={{
+                        background: 'var(--bg-elevated)',
+                        border: '1px solid var(--border)',
+                        borderRadius: 12,
+                        fontSize: 12,
+                      }}
                       labelStyle={{ color: 'var(--text-dim)' }}
                       itemStyle={{ color: 'var(--signal)' }}
                     />
-                    <Line type="monotone" dataKey="score" stroke="var(--signal)" strokeWidth={2.5} dot={false} />
+                    <Line
+                      type="monotone"
+                      dataKey="score"
+                      stroke="var(--signal)"
+                      strokeWidth={2.5}
+                      dot={false}
+                    />
                   </LineChart>
                 </ResponsiveContainer>
                 <div className="grid grid-cols-3 gap-2 mt-3">
@@ -657,7 +846,10 @@ export default function ALOEDashboardPage() {
             title="Fix opportunities"
             badge={`${opportunities.slice(0, 5).length} pending`}
             action={
-              <Link to="/app/aloe/gaps" className="text-xs text-[color:var(--signal)] hover:opacity-80">
+              <Link
+                to="/app/aloe/gaps"
+                className="text-xs text-[color:var(--signal)] hover:opacity-80"
+              >
                 All gaps
               </Link>
             }
@@ -671,18 +863,52 @@ export default function ALOEDashboardPage() {
               <div className="space-y-2.5">
                 {opportunities.slice(0, 4).map((op) => {
                   const gapMeta = ALOE_GAP_META[op.gap_type];
-                  const sevColor = op.impact === 'high' ? 'var(--border)' : op.impact === 'medium' ? 'var(--amber)' : 'var(--signal)';
-                  const sevBg = op.impact === 'high' ? 'border-red-500/20 bg-red-500/5' : op.impact === 'medium' ? 'border-[color:var(--amber-dim)] bg-[color:var(--amber-dim)]' : 'border-[color:var(--signal-dim)] bg-[color:var(--signal-glow)]';
+                  const sevColor =
+                    op.impact === 'high'
+                      ? 'var(--border)'
+                      : op.impact === 'medium'
+                        ? 'var(--amber)'
+                        : 'var(--signal)';
+                  const sevBg =
+                    op.impact === 'high'
+                      ? 'border-red-500/20 bg-red-500/5'
+                      : op.impact === 'medium'
+                        ? 'border-[color:var(--amber-dim)] bg-[color:var(--amber-dim)]'
+                        : 'border-[color:var(--signal-dim)] bg-[color:var(--signal-glow)]';
                   return (
-                    <div key={op.prompt_id} className={`rounded-xl border px-4 py-3 transition-colors hover:border-[color:var(--border-bright)] ${sevBg}`}>
+                    <div
+                      key={op.prompt_id}
+                      className={`rounded-xl border px-4 py-3 transition-colors hover:border-[color:var(--border-bright)] ${sevBg}`}
+                    >
                       <div className="flex items-start gap-3">
-                        <div className="w-1 rounded-full flex-shrink-0 mt-0.5" style={{ height: 36, background: op.impact === 'high' ? '#e24b4a' : op.impact === 'medium' ? 'var(--amber)' : 'var(--signal)' }} />
+                        <div
+                          className="w-1 rounded-full flex-shrink-0 mt-0.5"
+                          style={{
+                            height: 36,
+                            background:
+                              op.impact === 'high'
+                                ? '#e24b4a'
+                                : op.impact === 'medium'
+                                  ? 'var(--amber)'
+                                  : 'var(--signal)',
+                          }}
+                        />
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-[color:var(--text)] truncate">"{op.prompt_text}"</p>
+                          <p className="text-sm font-medium text-[color:var(--text)] truncate">
+                            "{op.prompt_text}"
+                          </p>
                           <p className="text-xs text-[color:var(--text-dim)] mt-0.5">
                             {op.competitor_present ? (
-                              <>Competitor: <span className="text-[color:var(--signal)]">{op.competitor_present}</span> · </>
-                            ) : 'Open field · '}
+                              <>
+                                Competitor:{' '}
+                                <span className="text-[color:var(--signal)]">
+                                  {op.competitor_present}
+                                </span>{' '}
+                                ·{' '}
+                              </>
+                            ) : (
+                              'Open field · '
+                            )}
                             {op.fix_strategy}
                           </p>
                         </div>
@@ -691,7 +917,11 @@ export default function ALOEDashboardPage() {
                           disabled={fixingId === op.prompt_id}
                           className="flex-shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[color:var(--border)] bg-[color:var(--bg-elevated)] px-2.5 py-1.5 text-xs font-medium text-[color:var(--text-dim)] hover:text-[color:var(--text)] transition disabled:opacity-50"
                         >
-                          {fixingId === op.prompt_id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Zap className="h-3 w-3" />}
+                          {fixingId === op.prompt_id ? (
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                          ) : (
+                            <Zap className="h-3 w-3" />
+                          )}
                           Fix
                         </button>
                       </div>
@@ -704,12 +934,14 @@ export default function ALOEDashboardPage() {
 
           {/* Bottom 2-col */}
           <div className="grid sm:grid-cols-2 gap-5">
-
             {/* Prompt Intelligence */}
             <Card
               title="Prompt intelligence"
               action={
-                <Link to="/app/prompt-intelligence" className="text-xs text-[color:var(--signal)] hover:opacity-80 flex items-center gap-1">
+                <Link
+                  to="/app/prompt-intelligence"
+                  className="text-xs text-[color:var(--signal)] hover:opacity-80 flex items-center gap-1"
+                >
                   Full view <ChevronRight className="h-3 w-3" />
                 </Link>
               }
@@ -721,9 +953,20 @@ export default function ALOEDashboardPage() {
                   <span>Pos.</span>
                 </div>
                 {promptRows.map((row) => (
-                  <div key={row.id} className="grid grid-cols-[1fr_auto_auto] gap-2 items-center border-t border-[color:var(--border)] px-3 py-2.5 text-xs">
+                  <div
+                    key={row.id}
+                    className="grid grid-cols-[1fr_auto_auto] gap-2 items-center border-t border-[color:var(--border)] px-3 py-2.5 text-xs"
+                  >
                     <span className="text-[color:var(--text-dim)] truncate">{row.prompt}</span>
-                    <span className={row.status === 'missing' ? 'text-red-400' : row.status === 'partial' ? 'text-[color:var(--amber)]' : 'text-[color:var(--signal)]'}>
+                    <span
+                      className={
+                        row.status === 'missing'
+                          ? 'text-red-400'
+                          : row.status === 'partial'
+                            ? 'text-[color:var(--amber)]'
+                            : 'text-[color:var(--signal)]'
+                      }
+                    >
                       {row.status}
                     </span>
                     <span className="text-[color:var(--text-muted)]">{row.position}</span>
@@ -736,53 +979,74 @@ export default function ALOEDashboardPage() {
             <Card
               title="Gap intelligence"
               action={
-                <Link to="/app/aloe/gaps" className="text-xs text-[color:var(--signal)] hover:opacity-80 flex items-center gap-1">
+                <Link
+                  to="/app/aloe/gaps"
+                  className="text-xs text-[color:var(--signal)] hover:opacity-80 flex items-center gap-1"
+                >
                   Inspect <ChevronRight className="h-3 w-3" />
                 </Link>
               }
             >
               <div className="grid grid-cols-2 gap-2">
                 {gapBreakdown.map((item) => (
-                  <div key={item.key} className="rounded-xl border border-[color:var(--border)] bg-[color:var(--bg-panel)] px-3 py-2.5">
+                  <div
+                    key={item.key}
+                    className="rounded-xl border border-[color:var(--border)] bg-[color:var(--bg-panel)] px-3 py-2.5"
+                  >
                     <p className="text-[10px] text-[color:var(--text-muted)]">{item.label}</p>
-                    <p className="text-2xl font-medium text-[color:var(--text)] mt-1">{item.count}</p>
+                    <p className="text-2xl font-medium text-[color:var(--text)] mt-1">
+                      {item.count}
+                    </p>
                   </div>
                 ))}
               </div>
               <div className="mt-3 rounded-xl border border-[color:var(--amber-dim)] bg-[color:var(--amber-dim)] p-3">
                 <p className="text-[10px] font-semibold text-[color:var(--amber)] mb-1">Insight</p>
-                <p className="text-xs text-[color:var(--text-dim)]">Your page lacks a direct answer in the first 100 words. Insert a definition block and summary bullets to lift extractability.</p>
+                <p className="text-xs text-[color:var(--text-dim)]">
+                  Your page lacks a direct answer in the first 100 words. Insert a definition block
+                  and summary bullets to lift extractability.
+                </p>
               </div>
             </Card>
-
           </div>
         </div>
 
         {/* ── Right column ──────────────────────────────────────────────────── */}
         <div className="space-y-5 min-w-0">
-
           {/* Dimension breakdown */}
           <Card
-            title="Scoring family breakdown (avs-v3)"
+            title="Scoring family breakdown"
             badge={hasDimData ? 'Live' : 'Run audit'}
             action={
-              <Link to="/app/scan" className="text-xs text-[color:var(--text-dim)] hover:text-[color:var(--text)] flex items-center gap-1">
+              <Link
+                to="/app/scan"
+                className="text-xs text-[color:var(--text-dim)] hover:text-[color:var(--text)] flex items-center gap-1"
+              >
                 <RefreshCw className="h-3 w-3" />
               </Link>
             }
           >
             {hasDimData ? (
               <div className="space-y-2.5">
-                {displayDims.map((d) => <DimBar key={d.name} {...d} />)}
+                {displayDims.map((d) => (
+                  <DimBar key={d.name} {...d} />
+                ))}
               </div>
             ) : (
               <div>
                 <div className="space-y-2.5 opacity-40 pointer-events-none select-none">
-                  {CANONICAL_DIMS.map((d) => <DimBar key={d.name} name={d.name} score={0} weight={d.weight} />)}
+                  {CANONICAL_DIMS.map((d) => (
+                    <DimBar key={d.name} name={d.name} score={0} weight={d.weight} />
+                  ))}
                 </div>
                 <div className="mt-4 rounded-xl border border-[color:var(--border)] bg-[color:var(--bg-panel)] p-3 text-center">
-                  <p className="text-xs text-[color:var(--text-dim)] mb-2">Run an audit to see your ten scoring family scores</p>
-                  <Link to="/app/scan" className="inline-flex items-center gap-1.5 rounded-lg bg-[color:var(--signal)] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 transition">
+                  <p className="text-xs text-[color:var(--text-dim)] mb-2">
+                    Run an audit to see your ten scoring family scores
+                  </p>
+                  <Link
+                    to="/app/scan"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[color:var(--signal)] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 transition"
+                  >
                     <Search className="h-3 w-3" /> Run audit
                   </Link>
                 </div>
@@ -795,36 +1059,77 @@ export default function ALOEDashboardPage() {
             title="Evidence ledger"
             badge="Live"
             action={
-              <Link to="/app/evidence" className="text-xs text-[color:var(--signal)] hover:opacity-80">
+              <Link
+                to="/app/evidence"
+                className="text-xs text-[color:var(--signal)] hover:opacity-80"
+              >
                 All records
               </Link>
             }
           >
-            <EvBadge icon={ShieldCheck} label="Wikidata entity anchor" evId="EV-3a8f" conf="0.98" tone="ok" />
-            <EvBadge icon={ShieldCheck} label="Organization JSON-LD" evId="EV-9c12" conf="0.94" tone="ok" />
-            <EvBadge icon={AlertCircle} label="FAQ schema markup" evId="EV-7b44" conf="0.71" tone="warn" />
-            <EvBadge icon={AlertCircle} label="robots.txt AI-access" evId="EV-2e91" conf="0.65" tone="warn" />
-            <EvBadge icon={XIcon} label="sameAs Publisher link" evId="EV-5d03" conf="missing" tone="bad" />
+            <EvBadge
+              icon={ShieldCheck}
+              label="Wikidata entity anchor"
+              evId="EV-3a8f"
+              conf="0.98"
+              tone="ok"
+            />
+            <EvBadge
+              icon={ShieldCheck}
+              label="Organization JSON-LD"
+              evId="EV-9c12"
+              conf="0.94"
+              tone="ok"
+            />
+            <EvBadge
+              icon={AlertCircle}
+              label="FAQ schema markup"
+              evId="EV-7b44"
+              conf="0.71"
+              tone="warn"
+            />
+            <EvBadge
+              icon={AlertCircle}
+              label="robots.txt AI-access"
+              evId="EV-2e91"
+              conf="0.65"
+              tone="warn"
+            />
+            <EvBadge
+              icon={XIcon}
+              label="sameAs Publisher link"
+              evId="EV-5d03"
+              conf="missing"
+              tone="bad"
+            />
           </Card>
 
           {/* Alerts */}
           <Card
             title="Alerts"
             action={
-              <Link to="/app/notifications" className="text-xs text-[color:var(--text-dim)] hover:text-[color:var(--text)]">
+              <Link
+                to="/app/notifications"
+                className="text-xs text-[color:var(--text-dim)] hover:text-[color:var(--text)]"
+              >
                 <Bell className="h-3.5 w-3.5" />
               </Link>
             }
           >
             <div className="space-y-2">
               {alerts.map((alert) => {
-                const cls = alert.tone === 'critical'
-                  ? 'border-red-500/20 bg-red-500/5 text-red-300'
-                  : alert.tone === 'positive'
-                    ? 'border-[color:var(--signal-dim)] bg-[color:var(--signal-glow)] text-[color:var(--signal)]'
-                    : 'border-[color:var(--amber-dim)] bg-[color:var(--amber-dim)] text-[color:var(--amber)]';
+                const cls =
+                  alert.tone === 'critical'
+                    ? 'border-red-500/20 bg-red-500/5 text-red-300'
+                    : alert.tone === 'positive'
+                      ? 'border-[color:var(--signal-dim)] bg-[color:var(--signal-glow)] text-[color:var(--signal)]'
+                      : 'border-[color:var(--amber-dim)] bg-[color:var(--amber-dim)] text-[color:var(--amber)]';
                 return (
-                  <Link key={alert.id} to={alert.href} className={`block rounded-xl border px-3 py-2.5 transition hover:border-[color:var(--border-bright)] ${cls}`}>
+                  <Link
+                    key={alert.id}
+                    to={alert.href}
+                    className={`block rounded-xl border px-3 py-2.5 transition hover:border-[color:var(--border-bright)] ${cls}`}
+                  >
                     <p className="text-xs font-medium">{alert.title}</p>
                     <p className="text-[11px] opacity-80 mt-0.5 leading-relaxed">{alert.detail}</p>
                   </Link>
@@ -843,15 +1148,29 @@ export default function ALOEDashboardPage() {
                 { label: 'AnswerPacks', val: 'On', ok: true },
                 { label: 'Edge deploy', val: 'On', ok: true },
                 { label: 'Weekly re-test', val: 'Active', ok: true },
-                { label: 'System state', val: data?.loop_status ?? 'Awaiting first run', ok: !!data?.loop_status },
+                {
+                  label: 'System state',
+                  val: data?.loop_status ?? 'Awaiting first run',
+                  ok: !!data?.loop_status,
+                },
               ].map(({ label, val, ok }) => (
-                <div key={label} className="flex items-center justify-between rounded-lg border border-[color:var(--border)] bg-[color:var(--bg-panel)] px-3 py-2">
+                <div
+                  key={label}
+                  className="flex items-center justify-between rounded-lg border border-[color:var(--border)] bg-[color:var(--bg-panel)] px-3 py-2"
+                >
                   <span className="text-xs text-[color:var(--text-dim)]">{label}</span>
-                  <span className={`text-xs font-medium ${ok ? 'text-[color:var(--signal)]' : 'text-[color:var(--amber)]'}`}>{val}</span>
+                  <span
+                    className={`text-xs font-medium ${ok ? 'text-[color:var(--signal)]' : 'text-[color:var(--amber)]'}`}
+                  >
+                    {val}
+                  </span>
                 </div>
               ))}
             </div>
-            <Link to="/app/aloe/gaps" className="inline-flex items-center gap-1.5 text-xs font-medium text-[color:var(--signal)] hover:opacity-80">
+            <Link
+              to="/app/aloe/gaps"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[color:var(--signal)] hover:opacity-80"
+            >
               View citation gaps <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </Card>
@@ -860,7 +1179,10 @@ export default function ALOEDashboardPage() {
           <Card
             title="Page extractability"
             action={
-              <Link to="/app/aloe/pages" className="text-xs text-[color:var(--signal)] hover:opacity-80">
+              <Link
+                to="/app/aloe/pages"
+                className="text-xs text-[color:var(--signal)] hover:opacity-80"
+              >
                 Review pages
               </Link>
             }
@@ -869,19 +1191,31 @@ export default function ALOEDashboardPage() {
               <ScoreRing score={pageAverage} size={64} />
               <div>
                 <p className="text-xs text-[color:var(--text-dim)] mb-1">Avg. extractability</p>
-                <p className={`text-2xl font-medium ${scoreTextClass(pageAverage)}`}>{pageAverage}<span className="text-sm text-[color:var(--text-muted)]">/100</span></p>
+                <p className={`text-2xl font-medium ${scoreTextClass(pageAverage)}`}>
+                  {pageAverage}
+                  <span className="text-sm text-[color:var(--text-muted)]">/100</span>
+                </p>
               </div>
             </div>
             <div className="space-y-1.5 text-xs text-[color:var(--text-dim)]">
-              {ignoredSections !== null
-                ? <p>Ignored sections: <span className="text-[color:var(--text)]">{ignoredSections}</span></p>
-                : <p>Pricing tables without extraction context detected</p>}
-              {schemaMissing !== null
-                ? <p>Pages missing schema: <span className="text-[color:var(--text)]">{schemaMissing}</span></p>
-                : <p>FAQ and comparison tables missing schema</p>}
+              {ignoredSections !== null ? (
+                <p>
+                  Ignored sections:{' '}
+                  <span className="text-[color:var(--text)]">{ignoredSections}</span>
+                </p>
+              ) : (
+                <p>Pricing tables without extraction context detected</p>
+              )}
+              {schemaMissing !== null ? (
+                <p>
+                  Pages missing schema:{' '}
+                  <span className="text-[color:var(--text)]">{schemaMissing}</span>
+                </p>
+              ) : (
+                <p>FAQ and comparison tables missing schema</p>
+              )}
             </div>
           </Card>
-
         </div>
       </div>
     </AppPageFrame>

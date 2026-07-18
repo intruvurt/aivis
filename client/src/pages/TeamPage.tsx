@@ -409,7 +409,7 @@ export default function TeamPage() {
 
   /* ── Render ─────────────────────────────── */
 
-  // Observer tier gate - personal workspace only
+  // Free plan gate - personal workspace only
   if (!hasTeamAccess) {
     return (
       <div className="px-4 py-8">

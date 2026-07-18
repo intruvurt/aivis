@@ -3307,7 +3307,7 @@ export default function ReverseEngineerPage() {
                     ? userTier === 'scorefix'
                       ? 'Score Fix advanced workflows'
                       : 'Signal advanced workflows'
-                    : 'Alignment tier access'}
+                    : 'Paid-plan access'}
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   <div className="rounded-xl border border-white/10 bg-charcoal-deep p-4">

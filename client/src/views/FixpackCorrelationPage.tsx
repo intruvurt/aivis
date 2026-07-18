@@ -3,7 +3,7 @@
  *
  * Visualizes the BRAG rule → score delta correlation model.
  * Shows which structural blockers produce the most citation movement when fixed.
- * Requires Alignment tier or higher.
+ * Requires a paid plan with remediation access.
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';

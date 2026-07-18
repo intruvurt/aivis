@@ -45,7 +45,7 @@ import { getDisplayAvatarUrl, getIdentityInitials } from '../utils/userIdentity.
 import { useSettingsStore } from '../stores/settingsStore.js';
 import { useResolvedTheme } from '../hooks/useResolvedTheme.js';
 
-const LOGO_URL = '/full-logo-stripe.png';
+const LOGO_URL = '/topnavlogo-nav.webp';
 
 type ToolTier = 'observer' | 'starter' | 'alignment' | 'signal' | 'scorefix';
 type ToolLink = {
@@ -725,8 +725,8 @@ export default function TopNav() {
               <img
                 src={LOGO_URL}
                 alt="AiVIS Cite Ledger AI Visibility Audits banner logo"
-                width={360}
-                height={164}
+                width={720}
+                height={308}
                 className="logo-image relative h-[40px] w-full shrink-0 rounded-md object-contain object-left max-[390px]:h-[34px] sm:h-[46px] lg:h-[52px] transition-[filter,transform] duration-300 group-hover:drop-shadow-[0_0_14px_rgba(34,255,110,0.28)] group-hover:scale-[1.018]"
               />
             </span>

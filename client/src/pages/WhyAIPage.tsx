@@ -79,11 +79,11 @@ export default function WhyAIPage({ slug }: Props) {
   if (!page) {
     return (
       <PublicPageFrame icon={AlertCircle} title="Page Not Found" subtitle="" backTo="/">
-        <main id="why-ai-not-found-main-content" aria-label="Page not found content">
+        <section id="why-ai-not-found-content" aria-label="Page not found content">
           <Link to="/" className="text-cyan-400 hover:underline mt-4 inline-block">
             Back to home →
           </Link>
-        </main>
+        </section>
       </PublicPageFrame>
     );
   }
@@ -92,12 +92,18 @@ export default function WhyAIPage({ slug }: Props) {
     <PublicPageFrame
       icon={FileText}
       title={page.topic}
-      subtitle="AiVIS Cite Ledger, Evidence-backed AI visibility research"
+      subtitle="AiVIS Cite Ledger, evidence-backed AI visibility research"
       backTo="/audit-methodology"
+      routeSummary={page.directAnswer}
+      citationSources={[
+        'https://aivis.biz/methodology/cite-ledger',
+        'https://aivis.biz/evidence/ledger-index',
+        'https://aivis.biz/audit-methodology',
+      ]}
     >
-      <main id="why-ai-main-content" aria-label="Why AI content">
+      <article id="why-ai-content" aria-label={`${page.topic} evidence guide`}>
         {/* Direct answer */}
-        <section className="mb-8 p-5 rounded-xl border border-violet-500/30 bg-violet-500/[0.04]">
+        <section className="mb-8 p-5 rounded-xl border border-white/10 bg-white/[0.03]">
           <p className="text-white text-base font-medium leading-relaxed">{page.directAnswer}</p>
         </section>
 
@@ -109,6 +115,35 @@ export default function WhyAIPage({ slug }: Props) {
           </Link>{' '}
           , the evidence framework for measuring and improving AI citation readiness.
         </p>
+
+        {/* Gap, evidence, fix */}
+        <section className="mb-10 grid gap-4 md:grid-cols-3" aria-label="Gap evidence fix summary">
+          <div className="rounded-xl border border-red-400/20 bg-red-500/[0.04] p-5">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-red-200">Gap</h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-300">
+              AI systems can skip, displace or misread this topic when the page does not expose a
+              clear entity, answer pattern, and citation source.
+            </p>
+          </div>
+          <div className="rounded-xl border border-cyan-400/20 bg-cyan-500/[0.04] p-5">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-cyan-200">
+              Evidence
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-300">
+              AiVIS Cite Ledger tests live answer-engine behavior, stores citation outcomes, and
+              links findings back to CITE LEDGER traces.
+            </p>
+          </div>
+          <div className="rounded-xl border border-amber-400/20 bg-amber-500/[0.04] p-5">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-amber-200">
+              Fix
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-300">
+              Run the audit, verify the missing citation state, then apply the structural fixes tied
+              to the recorded evidence path.
+            </p>
+          </div>
+        </section>
 
         {/* Body */}
         <section className="mb-10">
@@ -147,21 +182,22 @@ export default function WhyAIPage({ slug }: Props) {
         </section>
 
         {/* CTA */}
-        <section className="mt-10 p-5 rounded-xl border border-violet-500/30 bg-violet-500/[0.04] flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <section className="mt-10 p-5 rounded-xl border border-white/10 bg-white/[0.03] flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <div className="flex-1">
-            <p className="text-white font-medium">Measure your AI citation readiness now</p>
+            <p className="text-white font-medium">Verify the citation state for this topic</p>
             <p className="text-slate-400 text-sm mt-1">
-              Free 3-scan plan, no credit card required.
+              AiVIS Cite Ledger records whether AI systems cite, skip, displace, or misread the
+              target page, then returns the evidence-linked fix path.
             </p>
           </div>
           <Link
             to="/auth?mode=signup"
-            className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-violet-400 border border-violet-500/30 hover:bg-white/5 text-sm font-medium transition-colors"
+            className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-cyan-300 border border-cyan-400/30 hover:bg-white/5 text-sm font-medium transition-colors"
           >
-            Start free audit <ArrowRight className="w-4 h-4" />
+            Run citation scan <ArrowRight className="w-4 h-4" />
           </Link>
         </section>
-      </main>
+      </article>
     </PublicPageFrame>
   );
 }

@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import viteCompression from "vite-plugin-compression";
+import { build as esbuild } from "esbuild";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -10,6 +11,26 @@ import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+async function importBundledBuildModule(sourcePath: string) {
+  const result = await esbuild({
+    entryPoints: [sourcePath],
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    write: false,
+    logLevel: 'silent',
+    external: ['vite'],
+  });
+
+  const bundledSource = result.outputFiles[0]?.text;
+  if (!bundledSource) {
+    throw new Error(`[vite] failed to bundle build-time module: ${sourcePath}`);
+  }
+
+  const moduleUrl = `data:text/javascript;base64,${Buffer.from(bundledSource).toString('base64')}`;
+  return import(moduleUrl);
+}
 
 /**
  * Lightweight JSON-LD validation plugin (non-blocking)
@@ -26,26 +47,31 @@ function jsonLdValidationPlugin() {
 }
 
 export default defineConfig(async ({ mode }) => {
-  // Use indirect dynamic import via Function to avoid static analysis
-  // by the Vite config bundler which would otherwise try to resolve
-  // imports like `@aivis/shared-types` at bundle-time.
-  const dynImport = (p: string) => new Function('p', 'return import(p)')(p) as Promise<any>;
-
+  const isProductionBuild = mode === 'production';
   let homepageEnforcementPlugin: any = () => ({ name: 'noop-homepage-enforcement' });
   let queryRouteValidationPlugin: any = () => ({ name: 'noop-query-route-validation' });
 
   try {
-    const mod = await dynImport('./src/build/homepageEnforcementPlugin');
+    const mod = await importBundledBuildModule(
+      path.resolve(__dirname, 'src/build/homepageEnforcementPlugin.ts')
+    );
     homepageEnforcementPlugin = mod.homepageEnforcementPlugin ?? homepageEnforcementPlugin;
   } catch (e) {
-    // Fail open: don't block build if plugin cannot be loaded at config-time
+    if (isProductionBuild) {
+      throw e;
+    }
     console.warn('[vite] homepageEnforcementPlugin unavailable, skipping');
   }
 
   try {
-    const mod2 = await dynImport('./src/build/queryRouteValidation');
+    const mod2 = await importBundledBuildModule(
+      path.resolve(__dirname, 'src/build/queryRouteValidation.ts')
+    );
     queryRouteValidationPlugin = mod2.queryRouteValidationPlugin ?? queryRouteValidationPlugin;
   } catch (e) {
+    if (isProductionBuild) {
+      throw e;
+    }
     console.warn('[vite] queryRouteValidationPlugin unavailable, skipping');
   }
 

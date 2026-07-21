@@ -7,13 +7,13 @@ import { join } from 'node:path';
 
 export interface ValidationViolation {
   type:
-    | 'DUPLICATE_SLUG'
-    | 'DUPLICATE_CANONICAL'
-    | 'INVALID_CANONICAL_FORMAT'
-    | 'PRIVATE_URL'
-    | 'MISSING_CANONICAL'
-    | 'MISSING_QUERIES_JSON'
-    | 'INVALID_QUERY_SCHEMA';
+  | 'DUPLICATE_SLUG'
+  | 'DUPLICATE_CANONICAL'
+  | 'INVALID_CANONICAL_FORMAT'
+  | 'PRIVATE_URL'
+  | 'MISSING_CANONICAL'
+  | 'MISSING_QUERIES_JSON'
+  | 'INVALID_QUERY_SCHEMA';
   message: string;
   details?: Record<string, unknown>;
 }
@@ -43,9 +43,7 @@ function loadQueriesJson(): QueryPage[] {
     return Array.isArray(parsed) ? parsed : [];
   } catch (err) {
     throw new Error(
-      `Failed to load queries.json, ensure build generates it first: ${
-        (err as Error).message
-      }`
+      `Failed to load queries.json, ensure build generates it first: ${(err as Error).message}`
     );
   }
 }
@@ -155,13 +153,16 @@ export function queryRouteValidationPlugin(): Plugin {
         if (violations.length > 0) {
           throw new Error(
             `\n[Query Route Validation] ${violations.length} violation(s):\n` +
-              formatViolations(violations) +
-              `\n\nFix src/generated/queries.json before building.\n`
+            formatViolations(violations) +
+            `\n\nFix src/generated/queries.json before building.\n`
           );
         }
 
         console.log('[Query Route Validation] All query canonicals valid');
       } catch (err) {
+        if (process.env.NODE_ENV === 'production') {
+          throw err;
+        }
         console.warn(`[Query Route Validation] ${(err as Error).message}`);
       }
     },

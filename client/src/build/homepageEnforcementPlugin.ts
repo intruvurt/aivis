@@ -1,7 +1,6 @@
 import type { Plugin } from "vite";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import {
     META,
@@ -38,9 +37,7 @@ function normalizeUrl(url: string | null): string | null {
 function validateHomepageStaticShell(): any[] {
     const errors: any[] = [];
 
-    // IMPORTANT: resolve ONLY inside function (no module scope execution)
-    const currentDir = path.dirname(fileURLToPath(import.meta.url));
-    const indexPath = path.resolve(currentDir, "../../index.html");
+    const indexPath = path.resolve(process.cwd(), "index.html");
 
     if (!fs.existsSync(indexPath)) {
         errors.push({

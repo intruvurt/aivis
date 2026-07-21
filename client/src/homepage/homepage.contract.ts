@@ -128,9 +128,9 @@ export const SCORE_RANGE = { min: 0, max: 100 } as const;
 
 export const META = {
     // Title optimized for CTR + clarity
-    title: 'AiVIS Cite Ledger | AI Citation Diagnostics',
-    // 155 chars — within 155-160 SERP range (the same standard AiVIS grades sites against).
-    description: 'AiVIS Cite Ledger shows if ChatGPT, Perplexity, and Google AI can find and cite your site, then tells you what to fix, why it matters, and where to start.',
+    title: 'AiVIS Cite Ledger: AI Citation Audit Tool for Websites',
+    // 159 chars — within 155-160 SERP range (the same standard AiVIS grades sites against).
+    description: 'AiVIS Cite Ledger shows if ChatGPT, Perplexity, and Google AI can find and cite your site, then tells you what to fix, why it matters, and where to start next.',
     // NOTE: description must include CITE_LEDGER_DEFINITION and diagnostic framing verbatim, enforced at build time.
     keywords: `AI citation diagnostics, Why AI ignores your website, Competitor content retrieval analysis, Semantic bridge failure, ChatGPT citation logic, AEO scoring, AI visibility dashboard, ${getLongTailKeywordString(10)}`,
     author: BRAND.name,

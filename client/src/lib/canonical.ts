@@ -11,9 +11,8 @@ const REMOVE_PARAMS = [
 
 export function normalizeCanonicalUrl(input?: string): string {
     const base = BASE_URL;
-    // Ensure we have an absolute URL to parse
-    const maybe = input && !input.startsWith('http') ? `${base}${input}` : input || base;
-    const url = new URL(maybe, base);
+    // Use URL(input, base) so both relative paths and full URLs parse correctly
+    const url = input ? new URL(input, base) : new URL('/', base);
 
     // enforce apex host + https
     url.hostname = 'aivis.biz';

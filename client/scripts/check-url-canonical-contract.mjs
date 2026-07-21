@@ -8,8 +8,7 @@ const REMOVE_PARAMS = ['section', 'tag', 'search', 'utm_source', 'utm_medium', '
 
 function normalizeCanonicalUrl(input) {
   const base = BASE_URL;
-  const maybe = input && !input.startsWith('http') ? `${base}${input}` : input || base;
-  const url = new URL(maybe, base);
+  const url = input ? new URL(input, base) : new URL('/', base);
   url.hostname = 'aivis.biz';
   url.protocol = 'https:';
   for (const p of REMOVE_PARAMS) url.searchParams.delete(p);

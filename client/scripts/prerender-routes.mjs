@@ -4130,14 +4130,12 @@ const indexableSitemapPaths = Array.from(
   )
 );
 
-// Use toCanonicalUrl() so every sitemap entry matches the URL form Cloudflare
-// Pages actually serves (trailing slash for routes, raw path for files with
-// extensions). The previous no-slash form caused 305 sitemap URLs to 308-
-// redirect, wasting Google's crawl budget and tripping "non-indexable
-// canonical" because canonical href ≠ served URL ≠ sitemap loc.
+// Ensure sitemap entries use the normalized canonical form (no queries,
+// apex host, https, consistent trailing slash policy). Use buildCanonicalUrl
+// which now delegates to normalizeCanonicalUrl for definitive normalization.
 const sitemapEntries = indexableSitemapPaths.map((routePath) => {
   const { changefreq } = sitemapMeta(routePath);
-  const loc = toCanonicalUrl(routePath);
+  const loc = buildCanonicalUrl(routePath);
   return `  <url><loc>${loc}</loc><lastmod>${randomizedLastmod(loc)}</lastmod><changefreq>${changefreq}</changefreq><priority>${randomizedPriority(loc)}</priority></url>`;
 });
 

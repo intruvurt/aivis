@@ -43,6 +43,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "analyze:routes": "node ./scripts/validate-route-intelligence.mjs",
     "analyze:seo": "node ./scripts/analyze-cite-graph.mjs",
+    "validate:canonical": "node ./scripts/check-url-canonical-contract.mjs",
     "test:lighthouse": "playwright test --config playwright.config.ts",
     "test:lighthouse:report": "playwright test --config playwright.config.ts --reporter=html && playwright show-report playwright-report",
     "audit:full": "npm run typecheck && npm run lint && npm run test:run && npm run build",

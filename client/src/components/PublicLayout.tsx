@@ -105,6 +105,17 @@ export default function PublicLayout() {
       target.setAttribute('rel', 'canonical');
       target.setAttribute('href', canonicalUrl);
       if (!canonicalEl) document.head.appendChild(target);
+    } else {
+      // Defensive: if an existing canonical is present but non-canonical,
+      // replace it with the normalized canonical form to avoid leaking
+      // query params or host variants into the DOM.
+      try {
+        const existing = canonicalEl.getAttribute('href') || '';
+        const normalized = buildCanonicalUrl(existing);
+        if (existing !== normalized) canonicalEl.setAttribute('href', normalized);
+      } catch (e) {
+        // If normalization fails, prefer leaving existing tag to avoid breaking runtime
+      }
     }
 
     const main = mainRef.current;

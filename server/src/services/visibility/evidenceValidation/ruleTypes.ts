@@ -1,4 +1,4 @@
-import type { EvidenceItem } from './types.js';
+import type { EvidenceItem, FindingRecord, FindingStatus } from './types.js';
 
 export interface AuditContext {
     industry?: string;
@@ -29,16 +29,8 @@ export interface EvidenceRule {
     evaluate(evidence: EvidenceItem[], context: AuditContext, conflicts?: any): FindingRecord[];
 }
 
-export interface FindingRecord {
-    id: string;
-    key: string;
-    status: FindingDecision['status'];
-    severity?: FindingDecision['severity'];
-    evidence: any[];
-    confidence?: number;
-    reason?: string;
-    createdAt: string;
-    updatedAt: string;
-}
+// Re-export canonical domain types from `types.ts` so rule implementors use the
+// single source-of-truth for `EvidenceItem`, `FindingRecord` and `FindingStatus`.
+export type { EvidenceItem, FindingRecord, FindingStatus };
 
 export default {};

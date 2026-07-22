@@ -38,7 +38,30 @@ export interface EvidenceItem {
     timestamp?: string;
 }
 
-export type FindingStatus = 'DISCOVERED' | 'VALIDATING' | 'VERIFIED' | 'FAILED' | 'IMPACT_ANALYZED' | 'RECOMMENDED' | 'FIX_VERIFIED';
+export enum FindingStatus {
+    CONFIRMED = 'CONFIRMED',
+    REJECTED = 'REJECTED',
+    NEEDS_REVIEW = 'NEEDS_REVIEW',
+    NO_EVIDENCE = 'NO_EVIDENCE',
+}
+
+export function mapLegacyFindingStatus(input?: string | null): FindingStatus {
+    if (!input) return FindingStatus.NO_EVIDENCE;
+    const n = String(input).toUpperCase();
+    switch (n) {
+        case 'VERIFIED':
+        case 'CONFIRMED':
+            return FindingStatus.CONFIRMED;
+        case 'FAILED':
+        case 'REJECTED':
+            return FindingStatus.REJECTED;
+        case 'NEEDS_REVIEW':
+            return FindingStatus.NEEDS_REVIEW;
+        case 'NO_EVIDENCE':
+        default:
+            return FindingStatus.NO_EVIDENCE;
+    }
+}
 
 export interface FindingRecord {
     id: string;

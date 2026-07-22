@@ -22,6 +22,8 @@ import * as Sentry from '@sentry/node';
 import { startAuditWorkerLoop, stopAuditWorkerLoop } from './auditWorker.js';
 import { startPaidAuditWorker, stopPaidAuditWorker } from './paidAuditWorker.js';
 import { startPaidJobsRecoveryWorker, stopPaidJobsRecoveryWorker } from './paidJobsRecoveryWorker.js';
+import startEmbeddingEnrichmentWorker from './embeddingEnrichmentWorker.js';
+let _embeddingWorker: ReturnType<typeof startEmbeddingEnrichmentWorker> | null = null;
 import { startScheduler } from '../services/scheduler.js';
 
 // ── Sentry ────────────────────────────────────────────────────────────────────
@@ -61,6 +63,12 @@ startScheduler();
 startAuditWorkerLoop();
 startPaidAuditWorker();
 startPaidJobsRecoveryWorker();
+// optional embedding enrichment worker
+try {
+    _embeddingWorker = startEmbeddingEnrichmentWorker();
+} catch (err) {
+    console.warn('[queue-entry] embedding enrichment worker failed to start:', (err as Error)?.message || err);
+}
 
 // ── Graceful shutdown ─────────────────────────────────────────────────────────
 const gracefulShutdown = (signal: string) => {
@@ -69,7 +77,9 @@ const gracefulShutdown = (signal: string) => {
         stopAuditWorkerLoop(JOB_TIMEOUT_MS),
         stopPaidAuditWorker(JOB_TIMEOUT_MS),
         stopPaidJobsRecoveryWorker(),
-    ])
+    ]).then(() => {
+        try { _embeddingWorker?.close?.(); } catch { };
+    })
         .then(() => process.exit(0))
         .catch(() => process.exit(1));
 };

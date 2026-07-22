@@ -258,7 +258,7 @@ export async function extendJobLock(jobId: string): Promise<boolean> {
          RETURNING id`,
         [jobId],
     );
-    const ok = res.rowCount > 0;
+    const ok = (res.rowCount ?? 0) > 0;
     if (ok) console.log('[PaidJobsService] Extended lock for job', { jobId });
     return ok;
 }

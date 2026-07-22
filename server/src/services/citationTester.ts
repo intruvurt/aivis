@@ -7,6 +7,8 @@ import { modelShortName } from './citationRankingEngine.js';
 import { checkWebSearchPresence, checkBingSearchPresence, checkBraveSearchPresence, checkYahooSearchPresence, scrapeBingRaw } from './webSearch.js';
 import { checkWikipediaPresence } from './wikipediaSearch.js';
 import httpFetch from '../lib/httpClient.js';
+import { evaluateEmbeddingConsensus } from './embeddingEnsemble.js';
+import { enqueueEmbeddingEnrichment } from '../infra/queues/embeddingEnrichmentQueue.js';
 
 type ModelRole = 'primary' | 'fallback';
 type CitationPlatform = 'chatgpt' | 'perplexity' | 'claude' | 'google_ai';
@@ -76,33 +78,33 @@ const DEFAULT_FALLBACK_EXCERPT_LENGTH = 200;
 const EXTENDED_FALLBACK_EXCERPT_LENGTH = 300;
 const MIN_SUBSTANTIVE_EXCERPT_LENGTH = 20;
 
+// Platform model candidates — pinned, evaluation-safe set.
+// Separate the reasoning (Auto Router) pool used for citation evaluation
+// from the fixed measurement engines (embeddings/search) used for scoring.
+// This avoids routing surprises from OpenRouter changing its routing behavior.
 const PLATFORM_MODEL_CANDIDATES: Record<CitationPlatform, ProviderCandidate[]> = {
+  // ChatGPT platform: prefer stable OpenAI models for answer-style evaluation
   chatgpt: [
-    { provider: 'openrouter', model: 'openai/gpt-5-nano', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'google/gemma-3-27b-it', endpoint: OPENROUTER_ENDPOINT },
+    { provider: 'openrouter', model: 'openai/gpt-5-mini', endpoint: OPENROUTER_ENDPOINT },
+    { provider: 'openrouter', model: 'openai/gpt-4o', endpoint: OPENROUTER_ENDPOINT },
   ],
+
+  // Perplexity: use the search-grounded sonar models for real-web grounding
   perplexity: [
-    // perplexity/sonar-pro blocked by OpenRouter data policy; use perplexity/sonar (search-grounded)
     { provider: 'openrouter', model: 'perplexity/sonar', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'deepseek/deepseek-v3.2', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'openai/gpt-5-nano', endpoint: OPENROUTER_ENDPOINT },
-    // 4th model: sonar-reasoning — search-grounded + chain-of-thought; complements sonar's
-    // raw retrieval with explicit reasoning steps for stronger citation signal.
     { provider: 'openrouter', model: 'perplexity/sonar-reasoning', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct', endpoint: OPENROUTER_ENDPOINT },
   ],
+
+  // Claude: restrict to curated Sonnet variants for consistent scoring
   claude: [
-    { provider: 'openrouter', model: 'anthropic/claude-sonnet-4-5', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'mistralai/mistral-small-3.2-24b-instruct', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'mistralai/mistral-small-3.2-24b-instruct', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct', endpoint: OPENROUTER_ENDPOINT },
+    { provider: 'openrouter', model: 'anthropic/claude-sonnet-5', endpoint: OPENROUTER_ENDPOINT },
+    { provider: 'openrouter', model: 'anthropic/claude-sonnet-4.5', endpoint: OPENROUTER_ENDPOINT },
   ],
+
+  // Google AI: prefer pinned Gemini 2.5-series reasoning models
   google_ai: [
     { provider: 'openrouter', model: 'google/gemini-2.5-flash', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'google/gemma-3-27b-it', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'openai/gpt-5-nano', endpoint: OPENROUTER_ENDPOINT },
+    { provider: 'openrouter', model: 'google/gemini-2.5-pro', endpoint: OPENROUTER_ENDPOINT },
   ],
 };
 
@@ -1098,6 +1100,29 @@ async function testSinglePlatform(
   // Fetch actual web search results for this query
   const searchResults = await fetchWebSearchResults(query);
 
+  // Non-blocking embedding ensemble enrichment (feature-flag gated)
+  let embeddingSignalResult: {
+    ecsScore: number;
+    modelScores?: Record<string, number>;
+    modelsUsed?: string[];
+    agreement?: number;
+    semanticAlignment?: number;
+  } = { ecsScore: 0 };
+  try {
+    const r = await evaluateEmbeddingConsensus({ query, brandName, url, searchResults });
+    embeddingSignalResult = {
+      ecsScore: r.ecsScore,
+      modelScores: r.modelScores,
+      modelsUsed: r.modelsUsed,
+      agreement: r.agreement,
+      semanticAlignment: r.semanticAlignment,
+    };
+  } catch (e) {
+    // swallow errors — embedding subsystem must not block citation testing
+    console.warn(`[CitationTester] embeddingEnsemble failed: ${e instanceof Error ? e.message : String(e)}`);
+    embeddingSignalResult = { ecsScore: 0 };
+  }
+
   // First-party direct measurement priority order:
   //   perplexity → sonar via OpenRouter (real web search, returns citations[])
   //   chatgpt    → gpt-4o-search-preview Responses API (returns url_citation annotations)
@@ -1116,6 +1141,40 @@ async function testSinglePlatform(
     try {
       const direct = await directCaller();
       const result = buildDirectCitationResult(query, platform, direct, brandName, url, competitorUrls, entityAliases);
+      // attach embedding consensus as non-blocking enrichment (typed)
+      (result as AICitationResult).embedding_consensus = {
+        consensusScore: embeddingSignalResult.ecsScore,
+        modelScores: embeddingSignalResult.modelScores ?? {},
+        modelsUsed: embeddingSignalResult.modelsUsed ?? [],
+        semanticAlignment: embeddingSignalResult.semanticAlignment ?? 0,
+        disagreementPenalty: Math.max(0, 1 - (embeddingSignalResult.agreement ?? 0)),
+      };
+
+      // enqueue persistence to embedding enrichment queue (best-effort)
+      try {
+        const crypto = await import('crypto');
+        const qhash = crypto.createHash('sha256').update(query || '').digest('hex');
+        await enqueueEmbeddingEnrichment({
+          audit_id: undefined,
+          brand_id: undefined,
+          query_hash: qhash,
+          query_text: query,
+          source_url: (result as any).citation_urls?.[0] ?? url,
+          source_domain: (result as any).citation_urls?.[0] ? new URL((result as any).citation_urls[0]).hostname : undefined,
+          content_hash: (result as any).id ?? undefined,
+          payload: {
+            ecs_score: embeddingSignalResult.ecsScore,
+            model_scores: embeddingSignalResult.modelScores,
+            models_used: embeddingSignalResult.modelsUsed,
+            semantic_alignment: embeddingSignalResult.semanticAlignment,
+            vectors: embeddingSignalResult.vectors,
+            citation_found: !!(result as any).mentioned,
+            citation_position: (result as any).position ?? null,
+          },
+        });
+      } catch (err) {
+        // degrade silently — queue missing or URL parsing failed
+      }
       if (direct.citedUrls?.length) {
         result.citation_urls = direct.citedUrls;
         // Enqueue async verification — non-blocking, retryable, deduplicated
@@ -1236,6 +1295,13 @@ async function testSinglePlatform(
       model_short: usedModel ? modelShortName(usedModel) : undefined,
       model_role: usedModel ? usedModelRole : undefined,
       source_type: 'direct',
+      embedding_consensus: {
+        consensusScore: embeddingSignalResult.ecsScore,
+        modelScores: embeddingSignalResult.modelScores ?? {},
+        modelsUsed: embeddingSignalResult.modelsUsed ?? [],
+        semanticAlignment: embeddingSignalResult.semanticAlignment ?? 0,
+        disagreementPenalty: Math.max(0, 1 - (embeddingSignalResult.agreement ?? 0)),
+      },
     };
   }
 
@@ -1255,6 +1321,13 @@ async function testSinglePlatform(
     model_short: usedModel ? modelShortName(usedModel) : undefined,
     model_role: usedModel ? usedModelRole : undefined,
     source_type: 'direct',
+    embedding_consensus: {
+      consensusScore: embeddingSignalResult.ecsScore,
+      modelScores: embeddingSignalResult.modelScores ?? {},
+      modelsUsed: embeddingSignalResult.modelsUsed ?? [],
+      semanticAlignment: embeddingSignalResult.semanticAlignment ?? 0,
+      disagreementPenalty: Math.max(0, 1 - (embeddingSignalResult.agreement ?? 0)),
+    },
   };
 }
 

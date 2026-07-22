@@ -2,19 +2,19 @@ Developer notes — server
 
 Windows / CI notes
 
-- On Windows use `cmd` with `npm.cmd` to avoid PowerShell variable interpolation issues caused by usernames containing `$`.
+- On Windows use `cmd` with `npm` to avoid PowerShell variable interpolation issues caused by usernames containing `$`.
 
 Build (Windows CMD):
 
 ```
-cmd /c npm.cmd --prefix server install
-cmd /c npm.cmd --prefix server run build:server
+cmd /c npm --prefix server install
+cmd /c npm --prefix server run build:server
 ```
 
 Typecheck:
 
 ```
-cmd /c npm.cmd --prefix server run typecheck
+cmd /c npm --prefix server run typecheck
 ```
 
 Tests (integration-heavy):
@@ -23,7 +23,7 @@ Tests (integration-heavy):
 - Example (run single test):
 
 ```
-cmd /c npm.cmd --prefix server run test -- src/tests/smallUnitTest.test.ts
+cmd /c npm --prefix server run test -- src/tests/smallUnitTest.test.ts
 ```
 
 `@google/genai` typings:

@@ -9,7 +9,7 @@ import { testCitation } from './evaluators/citationTester.js';
 import { analyzeAnswerPresence } from './evaluators/answerPresence.js';
 import { analyzeEntityAssociation } from './evaluators/entityAssociation.js';
 import { detectMisconceptions } from './evaluators/misconceptionDetector.js';
-import { verifyDetection } from '../../visibility/evidenceValidation/FindingVerifier.js';
+import { verifyDetection } from '../../visibility/evidenceValidation/verifyDetection.js';
 import { recordFinding } from '../../visibility/evidenceValidation/evidenceLedger.js';
 
 /**

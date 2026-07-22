@@ -13,19 +13,19 @@ What this covers
 
 Quick commands
 - Typecheck:
-  - `npm.cmd --prefix server run typecheck`
+  - `npm --prefix server run typecheck`
 - Lint (server):
-  - `npm.cmd --prefix server run lint`
+  - `npm --prefix server run lint`
 - Build server and client:
-  - `npm.cmd --prefix server run build`
-  - `npm.cmd --prefix client run build`
+  - `npm --prefix server run build`
+  - `npm --prefix client run build`
 - Run migration dry-run:
-  - `npm.cmd --prefix server run db:migrate:canonical:dry`
+  - `npm --prefix server run db:migrate:canonical:dry`
 - Verify determinism:
-  - `npm.cmd --prefix server run verify:determinism`
-  - `npm.cmd --prefix server run verify:audit-trace-determinism`
+  - `npm --prefix server run verify:determinism`
+  - `npm --prefix server run verify:audit-trace-determinism`
 - Smoke analyze:
-  - `npm.cmd --prefix server run smoke:analyze:e2e`
+  - `npm --prefix server run smoke:analyze:e2e`
 
 Optional automated flow (Windows PowerShell)
 - Use `server/scripts/prod_readiness_audit.ps1` to run the checks and optionally run the re-scan + compare flow. The script will:

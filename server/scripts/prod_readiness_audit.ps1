@@ -7,9 +7,9 @@ param(
   [string]$OutDir = '.'
 )
 
-function Run-Command($cmd, $args) {
-  Write-Output "Running: $cmd $args"
-  $p = Start-Process -FilePath $cmd -ArgumentList $args -NoNewWindow -PassThru -Wait -RedirectStandardOutput stdout.txt -RedirectStandardError stderr.txt
+function Invoke-ExternalCommand($cmd, $arguments) {
+  Write-Output "Running: $cmd $arguments"
+  $p = Start-Process -FilePath $cmd -ArgumentList $arguments -NoNewWindow -PassThru -Wait -RedirectStandardOutput stdout.txt -RedirectStandardError stderr.txt
   $out = Get-Content stdout.txt -Raw -ErrorAction SilentlyContinue
   $err = Get-Content stderr.txt -Raw -ErrorAction SilentlyContinue
   Remove-Item stdout.txt, stderr.txt -ErrorAction SilentlyContinue
@@ -17,33 +17,30 @@ function Run-Command($cmd, $args) {
 }
 
 Write-Output "1) Typecheck (server)"
-$r = Run-Command 'npm.cmd' '--prefix server run typecheck'
+$r = Invoke-ExternalCommand 'npm' '--prefix server run typecheck'
 if ($r.exit -ne 0) { Write-Error "Typecheck failed:\n$r.err"; exit 1 }
 Write-Output "Typecheck OK"
 
 Write-Output "2) Lint (server)"
-$r = Run-Command 'npm.cmd' '--prefix server run lint'
+$r = Invoke-ExternalCommand 'npm' '--prefix server run lint'
 if ($r.exit -ne 0) { Write-Warning "Lint reported issues:\n$r.err" } else { Write-Output "Lint OK" }
 
-Write-Output "3) Build server and client"
-$r = Run-Command 'npm.cmd' '--prefix server run build'
+$r = Invoke-ExternalCommand 'npm' '--prefix server run build'
 if ($r.exit -ne 0) { Write-Error "Server build failed:\n$r.err"; exit 1 }
-$r = Run-Command 'npm.cmd' '--prefix client run build'
+$r = Invoke-ExternalCommand 'npm' '--prefix client run build'
 if ($r.exit -ne 0) { Write-Error "Client build failed:\n$r.err"; exit 1 }
 Write-Output "Builds OK"
 
 Write-Output "4) Migration dry-run"
-$r = Run-Command 'npm.cmd' '--prefix server run db:migrate:canonical:dry'
+$r = Invoke-ExternalCommand 'npm' '--prefix server run db:migrate:canonical:dry'
 if ($r.exit -ne 0) { Write-Warning "Migration dry-run reported issues:\n$r.err" } else { Write-Output "Migration dry-run OK" }
 
-Write-Output "5) Determinism checks"
-$r = Run-Command 'npm.cmd' '--prefix server run verify:determinism'
+$r = Invoke-ExternalCommand 'npm' '--prefix server run verify:determinism'
 if ($r.exit -ne 0) { Write-Warning "verify:determinism reported issues:\n$r.err" } else { Write-Output "verify:determinism OK" }
-$r = Run-Command 'npm.cmd' '--prefix server run verify:audit-trace-determinism'
+$r = Invoke-ExternalCommand 'npm' '--prefix server run verify:audit-trace-determinism'
 if ($r.exit -ne 0) { Write-Warning "verify:audit-trace-determinism reported issues:\n$r.err" } else { Write-Output "verify:audit-trace-determinism OK" }
 
-Write-Output "6) Smoke analyze (non-destructive)"
-$r = Run-Command 'npm.cmd' '--prefix server run smoke:analyze:e2e'
+$r = Invoke-ExternalCommand 'npm' '--prefix server run smoke:analyze:e2e'
 if ($r.exit -ne 0) { Write-Warning "Smoke analyze reported issues:\n$r.err" } else { Write-Output "Smoke analyze OK" }
 
 if ($RunDeployAndRescan) {

@@ -19,7 +19,7 @@ import {
   REQUIRED_FORENSIC_COMPONENTS,
   SYNTHETIC_LABELS,
   type AuditProvenance,
-  type EvidenceProvenance,
+  type EvidenceProvenanceTag,
   type ForensicComponent,
   type ForensicStatus,
 } from '@aivis/shared-types';
@@ -85,7 +85,7 @@ export function buildAuditProvenance(input: {
   const isNonForensic = status === 'NON_FORENSIC';
   const isSynthetic = Boolean(input.synthetic) || sourceSynthetic || isNonForensic;
 
-  const provenance: EvidenceProvenance = isSynthetic ? 'SYNTHETIC' : 'PRODUCTION';
+  const provenance: EvidenceProvenanceTag = isSynthetic ? 'SYNTHETIC' : 'PRODUCTION';
 
   let syntheticReason: string | null = input.syntheticReason ?? null;
   if (!syntheticReason) {

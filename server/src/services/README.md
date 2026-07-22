@@ -232,20 +232,20 @@ Security invariants:
 
 ## Development Setup
 
-> **Windows note:** This workspace path contains `$` in the username. Always use `npm.cmd` and `npx.cmd`, never `npm` or `npx`, to avoid PowerShell variable interpolation failures.
+-> **Windows note:** This workspace path contains `$` in the username. Use `cmd` or ensure your PowerShell session runs with `-NoProfile -ExecutionPolicy RemoteSigned` if you encounter variable interpolation; prefer invoking `npm`/`npx` directly where possible.
 
 ```bash
 # Install dependencies
-npm.cmd install
+npm install
 
 # Run server typecheck
-npm.cmd --prefix server run typecheck
+npm --prefix server run typecheck
 
 # Build client
-npm.cmd --prefix client run build
+npm --prefix client run build
 
 # Start development server
-npm.cmd --prefix server run dev
+npm --prefix server run dev
 ```
 
 Environment variables required: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET`, `FRONTEND_URL`, `OPENAI_API_KEY` (or `OPENROUTER_API_KEY` for Observer tier).

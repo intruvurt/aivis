@@ -1,4 +1,4 @@
-import type { CitationEvaluation } from '../../visibility/scoring/types.js';
+import type { CitationEvaluation } from '../../scoring/types.js';
 import type { AnswerPresenceResult } from './evaluators/answerPresence.js';
 import type { AssociationResult } from './evaluators/entityAssociation.js';
 import type { MisconceptionSignal } from './evaluators/misconceptionDetector.js';
@@ -22,6 +22,12 @@ export interface PromptSpec {
     promptVersion: string; // version of prompt template, e.g. 'v1' or 'v2'
     variables?: PromptVariables; // values used to render the template
     intent?: string;
+}
+
+export interface PromptCandidate {
+    prompt: string;
+    intent?: string;
+    confidence?: number; // 0..1
 }
 
 export interface EntityNode {

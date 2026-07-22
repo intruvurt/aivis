@@ -834,7 +834,7 @@ export declare const REQUIRED_FORENSIC_COMPONENTS: readonly ["audit_id", "eviden
 export type ForensicComponent = (typeof REQUIRED_FORENSIC_COMPONENTS)[number];
 export type ForensicStatus = 'FORENSIC' | 'NON_FORENSIC';
 /** PRODUCTION = real captured audit. SYNTHETIC = fallback/mock/simulated. */
-export type EvidenceProvenance = 'PRODUCTION' | 'SYNTHETIC';
+export type EvidenceProvenanceTag = 'PRODUCTION' | 'SYNTHETIC';
 /**
  * Canonical, verbatim labels that MUST accompany any synthetic result in every
  * surface (UI, API, exports, PDFs). Do not paraphrase — these strings are the
@@ -847,7 +847,7 @@ export declare const SYNTHETIC_LABELS: readonly ["SYNTHETIC", "NOT SUITABLE FOR 
  * is synthetic or non-forensic — downstream scoring/ledger writes MUST honor them.
  */
 export interface AuditProvenance {
-    provenance: EvidenceProvenance;
+    provenance: EvidenceProvenanceTag;
     forensic_status: ForensicStatus;
     /** Components from REQUIRED_FORENSIC_COMPONENTS that were absent (drives NON_FORENSIC). */
     missing_components: ForensicComponent[];
@@ -1532,6 +1532,16 @@ export interface AICitationResult {
     model_short?: string;
     model_role?: 'primary' | 'fallback';
     source_type?: 'direct' | 'simulated';
+    embedding_consensus?: EmbeddingConsensusSignal;
+}
+
+export interface EmbeddingConsensusSignal {
+    consensusScore: number;
+    modelScores?: Record<string, number>;
+    modelsUsed?: string[];
+    semanticAlignment?: number;
+    disagreementPenalty?: number;
+    [key: string]: any;
 }
 export interface CitationTest {
     id: string;

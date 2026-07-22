@@ -5,7 +5,7 @@ async function tableExists(client: Client, table: string) {
         `SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name=$1 LIMIT 1`,
         [table]
     )
-    return res.rowCount > 0
+    return (res.rowCount ?? 0) > 0
 }
 
 async function columnExists(client: Client, table: string, column: string) {
@@ -13,7 +13,7 @@ async function columnExists(client: Client, table: string, column: string) {
         `SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name=$1 AND column_name=$2 LIMIT 1`,
         [table, column]
     )
-    return res.rowCount > 0
+    return (res.rowCount ?? 0) > 0
 }
 
 async function hasIndex(client: Client, table: string) {

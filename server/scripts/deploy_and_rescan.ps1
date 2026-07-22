@@ -10,8 +10,8 @@ if (-not $AuditUrl) {
 }
 
 Write-Output "Building server and client..."
-npm.cmd --prefix server run build
-npm.cmd --prefix client run build
+npm --prefix server run build
+npm --prefix client run build
 
 Write-Output "NOTE: Please restart your server process/service now to pick up the build changes. Press Enter when ready to continue..."
 [void][System.Console]::ReadLine()
@@ -45,6 +45,7 @@ if ($status -ne 'completed') {
 } else {
   Write-Output "Audit completed (score: $($check.data?.overallScore)). Saving cohort snapshot..."
   $publicReportUrl = "$($ApiBase -replace '/api$','')/reports/public/citation-readiness-audit-for-$(($AuditUrl -replace '^https?://','') -replace '/','-' )"
+  Write-Output "Public report URL: $publicReportUrl"
   # Save cohort as URL snapshot
   $saveBody = @{ name = "audit-snapshot-$((Get-Date).ToString('yyyyMMdd-HHmm'))"; description = 'Auto-saved before/after snapshot'; urls = @($AuditUrl) } | ConvertTo-Json -Depth 5
   $saveRes = Invoke-RestMethod -Method Post -Uri "$ApiBase/api/benchmarks/cohorts" -Headers @{ Authorization = "Bearer $ApiToken"; 'Content-Type' = 'application/json' } -Body $saveBody -ErrorAction Stop

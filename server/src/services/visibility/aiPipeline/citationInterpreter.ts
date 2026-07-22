@@ -1,4 +1,4 @@
-import type { CitationEvaluation, AttributionReason, MentionType } from '../../visibility/scoring/types.js';
+import type { CitationEvaluation, AttributionReason, MentionType } from '../../scoring/types.js';
 
 export interface ModelAnswerSnippet {
     text: string;

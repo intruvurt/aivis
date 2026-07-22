@@ -11,16 +11,17 @@ try {
 
 const inMemoryStore: { findings: FindingRecord[]; events: any[] } = { findings: [], events: [] };
 
-export async function recordFinding(rec: FindingRecord) {
+export async function recordFinding(rec: FindingRecord, opts?: { auditId?: string | null }) {
     if (isDatabaseAvailable() && dbLedger && dbLedger.recordFinding) {
         try {
-            return await dbLedger.recordFinding(rec as any);
+            // forward optional opts to DB-backed ledger implementation
+            return await dbLedger.recordFinding(rec as any, opts as any);
         } catch (err) {
             console.warn('[evidenceLedger] DB recordFinding failed, falling back to memory:', (err as Error).message);
         }
     }
     inMemoryStore.findings.push(rec);
-    inMemoryStore.events.push({ type: 'finding_recorded', timestamp: new Date().toISOString(), payload: rec });
+    inMemoryStore.events.push({ type: 'finding_recorded', timestamp: new Date().toISOString(), payload: { rec, opts } });
     return { id: rec.id };
 }
 

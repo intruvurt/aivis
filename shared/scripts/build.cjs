@@ -32,7 +32,7 @@ console.log("[shared] Copying runtime sources to dist");
 copyRecursive(src, dist);
 
 console.log("[shared] Running TypeScript to emit declaration files");
-const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm";
+const npmCmd = "npm";
 // Use `npm exec` to run tsc so we rely on npm's exec resolution which is
 // robust across Windows and CI environments.
 try {

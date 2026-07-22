@@ -20,6 +20,6 @@
     "emitDeclarationOnly": true,
     "skipLibCheck": true
   },
-  "include": ["src/**/*", "types/**/*", "*.ts"],
+  "include": ["types/**/*", "src/**/*.ts", "*.ts"],
   "exclude": ["dist", "node_modules", "types/client"]
 }

@@ -1,6 +1,6 @@
 import type { AuditSnapshot } from '../aiPipeline/types.js';
 import { createEvidenceItem } from './evidenceFactory.js';
-import cheerio from 'cheerio';
+import { load } from 'cheerio';
 import { analyzeSchemaInventory } from './SchemaEvidenceValidator.js';
 
 const COLLECTOR = 'HtmlEvidenceValidator';
@@ -10,7 +10,7 @@ export function validateH1(snapshot: AuditSnapshot): EvidenceItem {
     const html = (snapshot.html || '').toString();
     let texts: string[] = [];
     try {
-        const $ = (cheerio as any).load ? (cheerio as any).load(html) : cheerio.load(html);
+        const $ = load(html);
         const h1s = $('h1');
         h1s.each((i: number, el: any) => texts.push($(el).text().trim()));
     } catch (err) {

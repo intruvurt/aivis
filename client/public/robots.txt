@@ -1,6 +1,6 @@
 # AiVIS Cite Ledger, AI Visibility Audit | Evidence-Backed Findings
 # https://aivis.biz
-# Auto-generated 2026-07-21, 434 public routes
+# Auto-generated 2026-07-22, 434 public routes
 
 User-agent: *
 # Content usage preferences (https://contentsignals.org/):

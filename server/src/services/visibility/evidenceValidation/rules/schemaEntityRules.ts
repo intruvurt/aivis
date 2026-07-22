@@ -1,5 +1,6 @@
 import type { EvidenceItem } from '../types.js';
 import type { EvidenceRule, AuditContext, FindingRecord } from '../ruleTypes.js';
+import { FindingStatus } from '../types.js';
 
 const SOFTWARE_KEYWORDS = ['platform', 'api', 'dashboard', 'software', 'app', 'saas', 'service', 'tool'];
 
@@ -16,13 +17,13 @@ export const softwareIdentityRule: EvidenceRule = {
         const isSoftware = Boolean(context.isSoftwareEntity) || Boolean(context.industry && context.industry.toLowerCase() === 'saas') || keywordsSuggestsSoftware(context.keywords);
 
         if (!isSoftware) {
-            return [{ id: `${this.id}:NA:${now}`, key: this.id, status: 'VERIFIED', evidence: [], confidence: 1, createdAt: now, updatedAt: now }];
+            return [{ id: `${this.id}:NA:${now}`, key: this.id, status: FindingStatus.CONFIRMED, evidence: [], confidence: 1, createdAt: now, updatedAt: now }];
         }
 
         // find schema parser evidence
         const schema = evidence.find(e => e.source === 'schema_parser');
         if (!schema || !schema.result) {
-            return [{ id: `${this.id}:NO_EVIDENCE:${now}`, key: this.id, status: 'VALIDATING', evidence: [], confidence: 0, reason: 'No schema parser evidence collected for this page.', createdAt: now, updatedAt: now }];
+            return [{ id: `${this.id}:NO_EVIDENCE:${now}`, key: this.id, status: FindingStatus.NEEDS_REVIEW, evidence: [], confidence: 0, reason: 'No schema parser evidence collected for this page.', createdAt: now, updatedAt: now }];
         }
 
         // inventory entities may live at result.inventory.entities or result.entities
@@ -36,13 +37,13 @@ export const softwareIdentityRule: EvidenceRule = {
         const missingExpected = expected.filter(x => !entities.includes(x));
 
         if (missingExpected.length === 0) {
-            return [{ id: `${this.id}:OK:${now}`, key: this.id, status: 'VERIFIED', evidence: [schema], confidence: 0.98, createdAt: now, updatedAt: now }];
+            return [{ id: `${this.id}:OK:${now}`, key: this.id, status: FindingStatus.CONFIRMED, evidence: [schema], confidence: 0.98, createdAt: now, updatedAt: now }];
         }
 
         const record: FindingRecord = {
             id: `${this.id}:MISSING:${now}`,
             key: this.id,
-            status: 'VERIFIED',
+            status: FindingStatus.CONFIRMED,
             severity: 'medium',
             evidence: [schema],
             confidence: 0.92,

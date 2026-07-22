@@ -1,4 +1,4 @@
-import type { CitationEvaluation } from '../../visibility/scoring/types.js';
+import type { CitationEvaluation } from '../../scoring/types.js';
 import { parseCitationEvaluation } from '../schemas/citationEvaluation.schema.js';
 import type { LLMProvider, LLMRequest } from '../providers/types.js';
 

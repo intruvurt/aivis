@@ -135,7 +135,7 @@ function normalizeCandidateUrl(input: string): URL {
   let url: URL;
   try {
     url = new URL(candidate);
-  } catch (error) {
+  } catch {
     throw new Error("Malformed URL");
   }
 
@@ -432,10 +432,11 @@ export async function scrapeWebsite(inputUrl: string): Promise<ScrapeResult> {
     }
 
     // Determine final URL after redirects
-    const finalUrl =
-      (response.request as any)?.res?.responseUrl ||
-      (response.request as any)?.responseUrl ||
+    const finalUrlCandidate =
+      ((response.request as Record<string, unknown>)?.res as Record<string, unknown>)?.responseUrl ||
+      (response.request as Record<string, unknown>)?.responseUrl ||
       requestedUrl;
+    const finalUrl = String(finalUrlCandidate);
 
     // Parse HTML with cheerio
     let $: cheerio.CheerioAPI;

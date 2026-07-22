@@ -23,6 +23,7 @@
     "start:automation": "node ./startup/entry.mjs dist/server/src/workers/automationEntry.js",
     "typecheck": "npm run check:esm && npm --prefix ../shared run build && npm run check:shared-contract && tsc --noEmit -p tsconfig.json",
     "build:tools": "tsc -p tsconfig.tools.json",
+    "retrieval:contract": "node ../../tools/check-retrieval-contract.mjs",
     "lint": "eslint \"src/**/*.ts\" \"tools/**/*.ts\"",
     "lint:errors": "eslint \"src/**/*.ts\" \"tools/**/*.ts\" --quiet",
     "test": "vitest run",

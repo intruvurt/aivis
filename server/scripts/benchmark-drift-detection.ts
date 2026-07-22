@@ -684,24 +684,24 @@ async function exportResults(options: RuntimeOptions, evaluations: ScenarioEvalu
       evaluations,
     };
     await fs.writeFile(jsonPath, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
-    console.log(`JSON export: ${jsonPath}`);
+    console.warn(`JSON export: ${jsonPath}`);
   }
 
   if (options.exportMode === 'csv' || options.exportMode === 'both') {
     const csvPath = `${base}.csv`;
     const csv = flattenForCsv(evaluations);
     await fs.writeFile(csvPath, csv, 'utf8');
-    console.log(`CSV export: ${csvPath}`);
+    console.warn(`CSV export: ${csvPath}`);
   }
 }
 
 async function runBenchmark(): Promise<void> {
   const options = parseRuntimeOptions(process.argv.slice(2));
 
-  console.log('');
-  console.log('AiVIS Cite Ledger Drift Detection Benchmark');
-  console.log('================================');
-  console.log(`Mode: ${options.mode}`);
+  console.warn('');
+  console.warn('AiVIS Cite Ledger Drift Detection Benchmark');
+  console.warn('================================');
+  console.warn(`Mode: ${options.mode}`);
 
   const methods: DriftMethod[] = [
     { name: 'Jaccard (Existing)', create: () => new JaccardFingerprintDrift() },
@@ -720,7 +720,7 @@ async function runBenchmark(): Promise<void> {
     try {
       const dbScenarios = await loadDbScenarios(options);
       scenarios.push(...dbScenarios);
-      console.log(`Loaded ${dbScenarios.length} DB-backed stream scenario(s).`);
+      console.warn(`Loaded ${dbScenarios.length} DB-backed stream scenario(s).`);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       const missingDbUrl = /DATABASE_URL not configured/i.test(message);
@@ -742,36 +742,36 @@ async function runBenchmark(): Promise<void> {
   }
 
   if (scenarios.length === 0) {
-    console.log('No scenarios to evaluate. Adjust --mode or DB filters.');
+    console.warn('No scenarios to evaluate. Adjust --mode or DB filters.');
     return;
   }
 
   const evaluations: ScenarioEvaluation[] = [];
 
   for (const scenario of scenarios) {
-    console.log('');
-    console.log(`Scenario: ${scenario.name}`);
+    console.warn('');
+    console.warn(`Scenario: ${scenario.name}`);
     if (scenario.metadata?.source === 'db') {
-      console.log(
+      console.warn(
         `Source: db | user=${scenario.metadata.userId} | tier=${scenario.metadata.tier} | points=${scenario.metadata.points}`,
       );
     }
-    console.log('-'.repeat(40));
+    console.warn('-'.repeat(40));
 
     const rows = methods.map((method) => evaluateScenario(method, scenario));
-    console.table(rows);
+    console.warn(rows);
     evaluations.push({ scenario: scenario.name, rows, metadata: scenario.metadata });
   }
 
   await exportResults(options, evaluations);
 
-  console.log('');
-  console.log('Benchmark complete.');
-  console.log('Interpretation hints:');
-  console.log('- Stable: lower false positives is better.');
-  console.log('- Drift scenarios: lower firstDelay with solid precision/recall is better.');
-  console.log('DB mode flags: --user <uuid> --tier <tier> --vertical <vertical> --from <iso> --to <iso>');
-  console.log('Export flags: --export none|csv|json|both --out-dir <path>');
+  console.warn('');
+  console.warn('Benchmark complete.');
+  console.warn('Interpretation hints:');
+  console.warn('- Stable: lower false positives is better.');
+  console.warn('- Drift scenarios: lower firstDelay with solid precision/recall is better.');
+  console.warn('DB mode flags: --user <uuid> --tier <tier> --vertical <vertical> --from <iso> --to <iso>');
+  console.warn('Export flags: --export none|csv|json|both --out-dir <path>');
 
 }
 

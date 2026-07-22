@@ -1,4 +1,4 @@
-declare module '*shared/src/types/retrieval.js' {
+declare module '@aivis/shared-types/types/retrieval.js' {
     export interface RetrievalSignal {
         provider: string;
         query: string;
@@ -20,7 +20,7 @@ declare module '*shared/src/types/retrieval.js' {
     export default _default;
 }
 
-declare module '*shared/dist/types/retrieval.js' {
+declare module '@aivis/shared-types/dist/types/retrieval.js' {
     export interface RetrievalSignal {
         provider: string;
         query: string;

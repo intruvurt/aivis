@@ -43,6 +43,7 @@ declare global {
       };
       usageSkipIncrement?: boolean;
       usageGateCacheHit?: boolean;
+      usageReservationId?: string;
       preloadedAnalysisCache?: Record<string, any> | null;
       tenantId?: string;
       runtimeCtx?: RuntimeContext;

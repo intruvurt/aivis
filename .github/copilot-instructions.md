@@ -14,8 +14,6 @@ Non-negotiable requirements from that file:
 - Every page must satisfy the citation authority checklist
 - CTAs must be outcome-linked and evidence-tied
 
-If any local wording conflicts with the unified foundation prompt, the unified foundation prompt is the source of truth.
-
 0. SYSTEM DEFINITION (READ FIRST)
 
 This is not a dashboard application.
@@ -39,7 +37,7 @@ Every insight must connect to either a citation state OR a corrective action pat
    POST /api/analyze
    → authRequired
    → usageGate
-   → incrementUsage
+   → reserveUsage
    → scraper.ts (Puppeteer extraction)
    → queryGenerator.ts (AI query expansion)
    → citationTester.ts (multi-engine verification)
@@ -100,14 +98,14 @@ OpenRouter :free models only
 zero-cost execution
 optimized for structured JSON output (no reasoning verbosity)
 Starter / Alignment
-GPT-5 Nano primary
-Claude Haiku 4.5 fallback
+GPT-5 mini primary
+Claude Sonnet 4.5 fallback
 lightweight deterministic responses
 Signal (advanced)
 
 Triple-check pipeline:
 
-GPT-5 Mini → Claude Sonnet 4.6 → Grok 4.1 Fast
+GPT-5 Mini → Claude Sonnet 4.6 → Gemini 2.5 Flash Lite
 peer validation stage
 score adjustment layer
 final reconciliation gate 5. CITATION ENGINE (CORE SYSTEM)
@@ -130,7 +128,7 @@ A claim is invalid unless it can be traced to at least one citation source OR ex
    Middleware chain (required order)
    authRequired →
    usageGate →
-   incrementUsage →
+   reserveUsage →
    handler
    Security invariants
    /api/analyze NEVER accepts client API keys
@@ -139,10 +137,10 @@ A claim is invalid unless it can be traced to at least one citation source OR ex
    SSR payloads protected via escapeBootstrapState()
    CSP nonce enforced per request
    Helmet always enabled globally
-7. DATABASE MODEL (SUPABASE POSTGRES)
+7. DATABASE MODEL (Railway POSTGRES)
    Storage system
-   Primary DB: Supabase Postgres (PgBouncer pooler)
-   Server uses service-role credentials (RLS bypassed intentionally)
+   Primary DB: Railway Postgres (PgBouncer pooler)
+   Server uses service-role credentials (RLS policy)
    Client uses anon key only
    Core tables
    users
@@ -176,7 +174,7 @@ Twitter/X
 Bluesky
 Lemmy
 Google News
-others (19 total)
+others (see server/src/services/mentionTracker.ts for the full canonical list of 19 sources)
 SERP enrichment (tier gated)
 
 serpService.ts:
@@ -186,6 +184,33 @@ Alignment+ only
 improves:
 entity_clarity_score
 authority_score 9. ROUTE SYSTEM
+
+KEEP SERP API WHEN THE PLATFORM IS AN "AI VISIBILITY INTELLIGENCE" PRODUCT
+
+For AiVIS (an AI visibility intelligence platform), SERP data is a required baseline signal. Keep the `SERP_API_KEY` integration enabled for Alignment+ tiers and treat SERP results as a complementary ground-truth to AI citation checks. SERP data provides:
+
+- Traditional ranking position
+- Keyword competitiveness
+- Search demand
+- Organic visibility comparison
+- Ground truth against AI citations
+
+Architecture summary:
+
+```
+SEO Visibility
+   +
+SERP Data
+   +
+AI Citation Data
+   +
+Entity Recognition
+   +
+Retrieval Testing
+   =
+AI Search Visibility Intelligence
+```
+
 Core API
 Route Auth Purpose
 /api/analyze yes primary visibility engine
@@ -202,7 +227,7 @@ Extended systems
 /api/analyze must always execute in this order:
 authRequired
 → usageGate
-→ incrementUsage
+→ reserveUsage
 → scraper
 → query expansion
 → citation verification
@@ -210,14 +235,46 @@ authRequired
 → ledger persistence
 → scoring engine
 → cached response
+→ commitUsage
 FAILURE HANDLING RULE
 
 If any stage fails:
 
 preserve prior valid outputs
 degrade gracefully
-never return partial schema
+preserve response integrity: do not return malformed or invalid schema. If a stage fails, return the complete response shape while indicating degradation with an explicit `degraded: true` flag and a `missingStages` array describing omitted stages.
 never break response shape 11. OUTPUT CONTRACT RULE
+
+If any stage after `reserveUsage` fails and no valid citation state or action graph can be produced, the usage reservation must be released or credited to prevent charging users for zero-value scans.
+
+Prefer a reservation-based usage pattern instead of a one-way increment: reserve usage units prior to executing billable pipeline stages, run the audit pipeline, then commit the usage charge only after durable success. A simple usage ledger model looks like:
+
+UsageEvent {
+id
+userId
+auditId
+amount
+status: RESERVED | COMMITTED | RELEASED
+createdAt
+}
+
+Flow:
+
+1. Reserve usage: create a `UsageEvent` with `status: RESERVED`.
+2. Run the audit pipeline (retrieval, evidence validation, scoring, persistence).
+3. On durable success commit the reservation (`status: COMMITTED`).
+4. On failure release the reservation (`status: RELEASED`) or issue an equivalent credit.
+
+Distinguish failure types and handling:
+
+- Transient failures: retry the failed stage up to 3 times with exponential backoff (1s, 2s, 4s). If all retries fail, treat as a permanent failure and release the reservation.
+- Permanent failures: release the reservation and credit the user.
+- Partial success: preserve any completed evidence and only charge for completed billable stages; release or partially credit the remainder.
+  Billable stages are defined as: scraper completion + at least one citation engine returning a result. All earlier or later stages are non-billable. Partial credit is calculated as: (number of billable stages completed / total billable stages) * scan cost.
+
+Stronger pipeline rule:
+
+"Any stage failure after usage reservation must either release the reservation or issue an equivalent credit. Usage charges must only become final after the billable pipeline stage completes successfully."
 
 Every analysis MUST produce:
 

@@ -1,5 +1,5 @@
-import embedAll, { CitationEmbeddingSet, EmbeddingProvider } from '../../../shared/dist/services/embedAll.js';
-import { MODEL_REGISTRY } from '../../../shared/dist/services/embedAll.js';
+import embedAll, { CitationEmbeddingSet, EmbeddingProvider } from '@aivis/shared-types/services/embedAll.js';
+import { MODEL_REGISTRY } from '@aivis/shared-types/services/embedAll.js';
 
 export interface EmbeddingConsensusResult {
     vectors: CitationEmbeddingSet;

@@ -1,10 +1,1 @@
-
-> @aivis/shared-types@1.0.0 build
-> node ./scripts/build.cjs
-
-[shared] Cleaning dist directory
-[shared] Copying runtime sources to dist
-[shared] Running TypeScript to emit declaration files
-types/index.ts(64,25): error TS2484: Export declaration conflicts with exported declaration of 'EvidenceProvenance'.
-types/index.ts(1252,15): error TS4033: Property 'provenance' of exported interface has or is using private name 'EvidenceProvenance'.
-[shared] tsc failed: Command failed: npm.cmd exec -- tsc -p tsconfig.types.json
+InvalidOperation: The variable '$e' cannot be retrieved because it has not been set.

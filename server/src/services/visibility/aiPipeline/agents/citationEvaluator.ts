@@ -1,4 +1,4 @@
-import type { CitationEvaluation } from '../../scoring/types.js';
+import type { CitationEvaluation, AttributionReason } from '../../scoring/types.js';
 import { parseCitationEvaluation } from '../schemas/citationEvaluation.schema.js';
 import type { LLMProvider, LLMRequest } from '../providers/types.js';
 
@@ -49,7 +49,7 @@ export class CitationEvaluationAdapter implements CitationEvaluator {
             entityDetected: modelAnswer.toLowerCase().includes((entity.label || '').toLowerCase()),
             mentionType: modelAnswer.toLowerCase().includes((entity.label || '').toLowerCase()) ? 'incidental' : 'absent',
             position: modelAnswer.toLowerCase().indexOf((entity.label || '').toLowerCase()) === 0 ? 1 : undefined,
-            attributionReasons: [],
+            attributionReasons: [] as AttributionReason[],
             confidence: modelAnswer.toLowerCase().includes(entity.label?.toLowerCase() || '') ? 0.85 : 0.2,
             model: modelInfo,
             promptVersion: this.promptVersionDefault,

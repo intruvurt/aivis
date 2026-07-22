@@ -70,7 +70,7 @@ export async function runAIPipeline(snapshot: AuditSnapshot): Promise<AIPipeline
 
     const findings = [] as any[];
     for (const d of discovered) {
-        const verified = verifyDetection(d, snapshot);
+        const verified = await verifyDetection(d, snapshot);
         // persist to ledger (in-memory for now)
         recordFinding(verified);
         findings.push(verified);

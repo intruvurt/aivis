@@ -9,10 +9,11 @@ type JobData = Parameters<typeof getEmbeddingEnrichmentQueue>[0] extends undefin
 export default function startEmbeddingEnrichmentWorker(): Worker | null {
     const connection = getBullMQConnection();
     if (!connection) return null;
+    const workerId = `embedding-worker-${process.pid}`;
 
     const worker = new Worker<unknown>(EMBEDDING_ENRICHMENT_QUEUE, async (job: Job) => {
         const data = job.data as any;
-        observeQueueJobStart(EMBEDDING_ENRICHMENT_QUEUE, job.id, job.attemptsMade);
+        observeQueueJobStart(EMBEDDING_ENRICHMENT_QUEUE, workerId, job);
         try {
             await withDatabaseGuard(async () => {
                 const pool = getPool();
@@ -54,13 +55,12 @@ export default function startEmbeddingEnrichmentWorker(): Worker | null {
                 );
             });
 
-            observeQueueJobCompleted(EMBEDDING_ENRICHMENT_QUEUE, job.id);
+            observeQueueJobCompleted(EMBEDDING_ENRICHMENT_QUEUE, workerId, job);
         } catch (err) {
-            observeQueueJobFailed(EMBEDDING_ENRICHMENT_QUEUE, job.id, String((err as Error)?.message || err));
+            observeQueueJobFailed(EMBEDDING_ENRICHMENT_QUEUE, workerId, String((err as Error)?.message || err), job);
             throw err;
         }
     }, { connection });
-
-    markQueueHeartbeat(EMBEDDING_ENRICHMENT_QUEUE);
+    markQueueHeartbeat(EMBEDDING_ENRICHMENT_QUEUE, workerId);
     return worker;
 }

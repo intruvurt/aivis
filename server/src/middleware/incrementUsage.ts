@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { executeTransaction } from '../services/postgresql.js';
 import { IS_PRODUCTION } from '../config/runtime.js';
+import { reserveUsage } from '../services/usageLedger.js';
 
 function getUserId(req: Request): string | null {
   return req.user?.id || req.userId || null;
@@ -23,6 +24,45 @@ export async function incrementUsage(req: Request, res: Response, next: NextFunc
     userId === '00000000-0000-0000-0000-000000000000'
   ) {
     return next();
+  }
+
+  // If ledger reservation is enabled, create a reserved UsageEvent and attach
+  // the reservation id to the request so the pipeline/workers can commit/release
+  // explicitly. This avoids one-way side-effects for long-running jobs.
+  const ledgerEnabled = String(process.env.USAGE_LEDGER_RESERVATION ?? 'false').toLowerCase() === 'true';
+  if (ledgerEnabled) {
+    try {
+      const headerName = (process.env.USAGE_REQUEST_ID_HEADER || 'x-aivis-request-id').toLowerCase();
+      const requestId = (req.headers as any)[headerName] || (req as any).traceId || undefined;
+      const finalRequestId = requestId || (globalThis as any).crypto?.randomUUID?.() || String(Date.now()) + '-' + Math.random().toString(36).slice(2, 8);
+
+      const reservation = await reserveUsage({
+        userId,
+        organizationId: (req.organization && req.organization.id) || undefined,
+        requestId: finalRequestId,
+        feature: 'visibility_audit',
+        units: 1,
+        metadata: { route: req.path },
+      });
+
+      if (reservation && reservation.id) {
+        (req as any).usageReservationId = reservation.id;
+      }
+      return next();
+    } catch (err: any) {
+      console.error('[incrementUsage] ledger reservation failed:', err?.message || err);
+      const failClosed = String(
+        process.env.USAGE_METERING_FAIL_CLOSED ?? (IS_PRODUCTION ? 'true' : 'false')
+      ).toLowerCase() === 'true';
+
+      if (failClosed) {
+        return res.status(503).json({
+          error: 'Usage metering is temporarily unavailable',
+          code: 'USAGE_METERING_UNAVAILABLE',
+        });
+      }
+      return next();
+    }
   }
 
   try {

@@ -4,7 +4,7 @@
     "lib": ["ES2022", "DOM"],
     "module": "nodenext",
     "moduleResolution": "nodenext",
-    "rootDir": ".",
+    "rootDir": "src",
     "outDir": "dist",
     "noEmit": false,
     "jsx": "react-jsx",
@@ -28,11 +28,13 @@
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": true
   },
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "../shared/dist/**/*.ts"],
+  "include": ["src/**/*.ts", "src/**/*.d.ts"],
   "exclude": [
     "tools",
     "node_modules",
     "dist",
+    "../shared",
+    "../shared/**/*",
     "src/tests/vitest.setup.ts",
     "**/*.test.ts",
     "**/*.spec.ts",

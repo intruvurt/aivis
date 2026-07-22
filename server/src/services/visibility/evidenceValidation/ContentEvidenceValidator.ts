@@ -1,5 +1,6 @@
 import type { AuditSnapshot } from '../aiPipeline/types.js';
 import { createEvidenceItem } from './evidenceFactory.js';
+import type { EvidenceItem } from './types.js';
 
 export function extractHeadingHierarchy(snapshot: AuditSnapshot): EvidenceItem {
     const html = (snapshot.html || '').toString();

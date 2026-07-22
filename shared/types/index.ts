@@ -62,7 +62,8 @@ export * from "../extension.js";
 export * from "./plans.js";
 export { BILLING_FEATURE_REQUIRED_PLAN } from "../src/billing.js";
 export * from "../queryTrustTypes.js";
-export type { Evidence, RawEvidence, ScoredEvidence, EvidenceDomain, EvidencePolarity, EvidenceContext, EvidenceType, EvidenceExtraction } from "./evidence.js";
+// evidence types are declared inline in this aggregated types file; avoid re-exporting
+// from the runtime JS barrel to prevent duplicate type declarations.
 export type { AuditFinding } from "./audit.js";
 export type { ObservabilityEvent } from "../auditObservability.js";
 export type { RedisClient as CacheRedisClient } from "../serviceAvailability.js";

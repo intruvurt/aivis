@@ -70,6 +70,12 @@ npm --prefix server run worker:agency  # agency automation worker
 - OpenRouter key aliased once in `bootstrapEnv.ts` — don't re-patch per-site
 - Real LLM probing is double-gated: `AUDIT_AUTO_CITATION_TEST=true` env + tier check
 
+### SERP Boundary
+
+- SERP data improves context and competitive intelligence. It is not an authentication mechanism and must never be treated as user-owned data access.
+- Purpose: enrich AI visibility analysis with search signals (ranking, demand, competitiveness) using platform-owned credentials only.
+- Failure behavior: SERP outages must not block core citation analysis; cache and mark unavailable signals explicitly.
+
 ### Key Server Services
 
 - `answerPresenceService.ts` — disambiguation pipeline, entity profiling, query generation, presence testing

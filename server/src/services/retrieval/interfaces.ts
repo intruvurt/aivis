@@ -1,4 +1,4 @@
-import type { RetrievalSignal } from '../../../../shared/dist/types/retrieval.js';
+import type { RetrievalSignal } from '@aivis/shared-types/types/retrieval.js';
 
 export interface RetrievalAdapter {
     provider: string;

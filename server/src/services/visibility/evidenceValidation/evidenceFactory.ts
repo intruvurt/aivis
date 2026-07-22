@@ -28,7 +28,7 @@ export function createEvidenceItem(input: CreateEvidenceInput): EvidenceItem {
         targetUrl,
         collector: input.collector,
         collectorVersion: input.collectorVersion,
-        selector: input.selector ?? null,
+            selector: input.selector ?? undefined,
         status,
         collectedAt: new Date().toISOString(),
         result: input.result,

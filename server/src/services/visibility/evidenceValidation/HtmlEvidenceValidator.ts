@@ -1,5 +1,6 @@
 import type { AuditSnapshot } from '../aiPipeline/types.js';
 import { createEvidenceItem } from './evidenceFactory.js';
+import type { EvidenceItem } from './types.js';
 import { load } from 'cheerio';
 import { analyzeSchemaInventory } from './SchemaEvidenceValidator.js';
 
@@ -32,7 +33,7 @@ export function validateH1(snapshot: AuditSnapshot): EvidenceItem {
             totalTextLength: texts.reduce((s, t) => s + t.length, 0),
         },
         status: texts.length > 0 ? 'VALID' : 'NO_EVIDENCE',
-    }) as any as import('./types.js').EvidenceItem;
+    }) as EvidenceItem;
 }
 
 // Delegates to SchemaEvidenceValidator to avoid duplicate schema parsing
@@ -52,7 +53,7 @@ export function validateStructuredData(snapshot: AuditSnapshot): EvidenceItem {
         collectorVersion: COLLECTOR_VERSION,
         result: schemaEvidence,
         status: entities.length > 0 ? 'VALID' : 'NO_EVIDENCE',
-    }) as any as import('./types.js').EvidenceItem;
+    }) as EvidenceItem;
 }
 
 export default { validateH1, validateStructuredData };

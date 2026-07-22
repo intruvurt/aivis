@@ -3,7 +3,7 @@ import { validateAll } from './EvidenceValidator.js';
 import crypto from 'crypto';
 import { FindingStatus } from './types.js';
 
-export function verifyDetection(detection: RawDetection, snapshot: any): FindingRecord {
+export async function verifyDetection(detection: RawDetection, snapshot: any): Promise<FindingRecord> {
     const now = new Date().toISOString();
     const validation = await validateAll(snapshot);
     const evidenceSet = validation.evidence;

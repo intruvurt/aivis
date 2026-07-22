@@ -17,6 +17,10 @@ function copyRecursive(src, dest) {
       copyRecursive(path.join(src, entry), path.join(dest, entry));
     }
   } else {
+    // Skip copying TypeScript source files into dist to avoid exposing
+    // .ts files to downstream TypeScript projects that consume the package
+    // (they should use the emitted .js and .d.ts files instead).
+    if (src.endsWith('.ts')) return;
     fs.copyFileSync(src, dest);
   }
 }

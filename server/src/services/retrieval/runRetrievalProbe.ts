@@ -5,7 +5,7 @@ import { GeminiAdapter } from './adapters/geminiAdapter.js';
 import { ExaAdapter } from './adapters/exaAdapter.js';
 import { YouAdapter } from './adapters/youAdapter.js';
 import { SerpAdapter } from './adapters/serpAdapter.js';
-import type { RetrievalSignal, RetrievalGap } from '../../../../shared/src/types/retrieval.js';
+import type { RetrievalSignal, RetrievalGap } from '../../../../shared/dist/types/retrieval.js';
 
 export interface RunProbeOptions {
     timeoutMs?: number; // overall timeout for the probe aggregator

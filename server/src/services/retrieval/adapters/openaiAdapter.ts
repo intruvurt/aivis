@@ -1,5 +1,5 @@
 import type { RetrievalAdapter } from '../interfaces.js';
-import type { RetrievalSignal } from '../../../../../shared/src/types/retrieval.js';
+import type { RetrievalSignal } from '../../../../../shared/dist/types/retrieval.js';
 import OpenRouterClient from '../../providers/openrouterClient.js';
 
 export class OpenAIAdapter implements RetrievalAdapter {

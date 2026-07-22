@@ -1,5 +1,5 @@
 import type { RetrievalAdapter } from '../interfaces.js';
-import type { RetrievalSignal } from '../../../../../shared/src/types/retrieval.js';
+import type { RetrievalSignal } from '../../../../../shared/dist/types/retrieval.js';
 import { fetch as nodeFetch } from 'node-fetch';
 
 export class SerpAdapter implements RetrievalAdapter {

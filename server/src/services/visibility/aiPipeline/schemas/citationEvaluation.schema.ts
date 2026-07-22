@@ -4,7 +4,7 @@ export const CitationEvaluationSchema = z.object({
     entityDetected: z.boolean(),
     mentionType: z.enum(['primary', 'secondary', 'incidental', 'negative', 'absent']),
     position: z.number().int().positive().optional(),
-    attributionReasons: z.array(z.string()).optional(),
+    attributionReasons: z.array(z.string()),
     confidence: z.number().min(0).max(1),
     model: z.object({ provider: z.string(), model: z.string() }).optional(),
     promptVersion: z.string().optional(),

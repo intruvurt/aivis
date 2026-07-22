@@ -1,5 +1,5 @@
-import embedAll, { CitationEmbeddingSet, EmbeddingProvider } from '../../../shared/src/services/embedAll.js';
-import { MODEL_REGISTRY } from '../../../shared/src/services/embedAll.js';
+import embedAll, { CitationEmbeddingSet, EmbeddingProvider } from '../../../shared/dist/services/embedAll.js';
+import { MODEL_REGISTRY } from '../../../shared/dist/services/embedAll.js';
 
 export interface EmbeddingConsensusResult {
     vectors: CitationEmbeddingSet;

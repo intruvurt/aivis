@@ -1,5 +1,5 @@
 import type { RetrievalAdapter } from '../interfaces.js';
-import type { RetrievalSignal } from '../../../../../shared/src/types/retrieval.js';
+import type { RetrievalSignal } from '../../../../../shared/dist/types/retrieval.js';
 
 export class YouAdapter implements RetrievalAdapter {
     provider = 'you';

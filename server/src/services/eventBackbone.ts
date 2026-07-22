@@ -6,6 +6,8 @@ import { OBSERVABILITY, SYSTEM_CONFIG } from '../config/runtime.system.config.js
 type BackboneEventName =
     | 'bix.tick.started'
     | 'bix.scan.enqueued'
+    | 'bix.insights.generated'
+    | 'bix.insights.error'
     | 'bix.error'
     | 'citation.job.started'
     | 'citation.job.completed'

@@ -163,6 +163,7 @@ Reddit
 Hacker News
 Mastodon
 GitHub
+GitHub Discussions
 Quora
 Product Hunt
 Wikipedia
@@ -174,7 +175,9 @@ Twitter/X
 Bluesky
 Lemmy
 Google News
-others (see server/src/services/mentionTracker.ts for the full canonical list of 19 sources)
+Lobsters
+Web dork (general web search dorks)
+Bing dork (Bing web dork searches)
 SERP enrichment (tier gated)
 
 serpService.ts:
@@ -267,10 +270,35 @@ Flow:
 
 Distinguish failure types and handling:
 
-- Transient failures: retry the failed stage up to 3 times with exponential backoff (1s, 2s, 4s). If all retries fail, treat as a permanent failure and release the reservation.
+- Transient failures:
+  - Retry the failed stage up to 3 times with exponential backoff (1s, 2s, 4s).
+  - If retries are exhausted, release the reservation for this execution attempt.
+  - Record the failure classification as TRANSIENT.
+  - Do not convert transient failures into permanent failures.
 - Permanent failures: release the reservation and credit the user.
 - Partial success: preserve any completed evidence and only charge for completed billable stages; release or partially credit the remainder.
   Billable stages are defined as: scraper completion + at least one citation engine returning a result. All earlier or later stages are non-billable. Partial credit is calculated as: (number of billable stages completed / total billable stages) * scan cost.
+
+Metering and migration guidance:
+
+- New metered workflows MUST use the reservation pattern:
+  - `reserveUsage()` — reserve units prior to billable stages
+  - execute operation
+  - `commitUsage()` — commit on durable success
+
+- Existing workflows using `incrementUsage` must migrate gradually. Before changing runtime code, audit charge points (for example via `grep -R "incrementUsage" server/src`, `grep -R "usage_daily" server/src`, and `grep -R "usage" server/src/services server/src/routes server/src/workers`), classify each charge point as:
+  1.  synchronous API request
+  2.  async worker job
+  3.  scheduled task
+  4.  internal/admin operation
+
+  Prioritize migrating expensive customer-facing paths first in this order:
+  1.  `/api/analyze`
+  2.  visibility audits
+  3.  retrieval scans
+  4.  AI enrichment workers
+
+  Do not migrate simple counters or internal-only metrics until the ledger and reservation flows have been validated in production.
 
 Stronger pipeline rule:
 

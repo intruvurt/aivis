@@ -2,6 +2,7 @@ import type { EvidenceRule } from './ruleTypes.js';
 import type { EvidenceItem, FindingRecord } from './types.js';
 import type { AuditContext } from './ruleTypes.js';
 import crypto from 'crypto';
+import { FindingStatus } from './types.js';
 
 export function deterministicFindingId(parts: string[]) {
     const h = crypto.createHash('sha256').update(parts.join('|')).digest('hex');
@@ -26,7 +27,7 @@ export function executeRule(
                 id: fid,
                 key: rule.id,
                 ruleId: rule.id,
-                status: 'FAILED',
+                status: FindingStatus.REJECTED,
                 severity: 'high',
                 evidence: evidence || [],
                 evidenceIds: (evidence || []).map(e => e.id || e.hash).filter(Boolean),

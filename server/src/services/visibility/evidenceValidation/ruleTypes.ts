@@ -1,4 +1,5 @@
-import type { EvidenceItem, FindingRecord, FindingStatus } from './types.js';
+import type { EvidenceItem, FindingRecord } from './types.js';
+import { FindingStatus } from './types.js';
 
 export interface AuditContext {
     industry?: string;
@@ -8,16 +9,12 @@ export interface AuditContext {
     isSoftwareEntity?: boolean;
 }
 
-export enum FindingDecisionEnum {
-    CONFIRMED = 'CONFIRMED',
-    REJECTED = 'REJECTED',
-    NEEDS_REVIEW = 'NEEDS_REVIEW',
-    NO_EVIDENCE = 'NO_EVIDENCE',
-}
+// Reuse the canonical FindingStatus enum from types.ts for decision values.
+export const FindingDecisionEnum = FindingStatus;
 
 export interface FindingDecision {
     id: string;
-    status: FindingDecisionEnum;
+    status: FindingStatus;
     confidence?: number; // 0..1
     severity?: 'low' | 'medium' | 'high';
     evidence?: any; // machine-consumable snippet

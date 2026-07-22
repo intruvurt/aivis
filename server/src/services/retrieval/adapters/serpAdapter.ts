@@ -1,6 +1,6 @@
 import type { RetrievalAdapter } from '../interfaces.js';
 import type { RetrievalSignal } from '../../../../../shared/dist/types/retrieval.js';
-import { fetch as nodeFetch } from 'node-fetch';
+import fetch from 'node-fetch';
 
 export class SerpAdapter implements RetrievalAdapter {
     provider = 'serp';
@@ -12,7 +12,7 @@ export class SerpAdapter implements RetrievalAdapter {
         const serpUrl = process.env.SERP_PROXY_URL;
         if (!serpUrl) return [];
         try {
-            const res = await nodeFetch(`${serpUrl.replace(/\/$/, '')}/search?q=${encodeURIComponent(query)}`, { timeout: 2500 } as any);
+            const res = await fetch(`${serpUrl.replace(/\/$/, '')}/search?q=${encodeURIComponent(query)}`, { timeout: 2500 } as any);
             if (!res.ok) return [];
             const body = await res.json();
             const urls: string[] = Array.isArray(body?.results) ? body.results.map((r: any) => r.url).filter(Boolean) : [];

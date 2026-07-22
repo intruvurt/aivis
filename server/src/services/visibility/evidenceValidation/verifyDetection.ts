@@ -5,7 +5,8 @@ import { FindingStatus } from './types.js';
 
 export function verifyDetection(detection: RawDetection, snapshot: any): FindingRecord {
     const now = new Date().toISOString();
-    const evidenceSet = validateAll(snapshot).evidence;
+    const validation = await validateAll(snapshot);
+    const evidenceSet = validation.evidence;
 
     // simple rules: for missing_h1, we want evidence 'h1' missing from raw_html and empty headings
     let status: FindingRecord['status'] = FindingStatus.REJECTED;

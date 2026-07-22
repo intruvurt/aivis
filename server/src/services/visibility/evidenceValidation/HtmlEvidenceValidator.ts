@@ -12,7 +12,7 @@ export function validateH1(snapshot: AuditSnapshot): EvidenceItem {
     try {
         const $ = load(html);
         const h1s = $('h1');
-        h1s.each((i: number, el: any) => texts.push($(el).text().trim()));
+        h1s.each((i: number, el: any) => { texts.push($(el).text().trim()); });
     } catch (err) {
         // fallback simple regex extraction when cheerio is unavailable in test environment
         const matches = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/ig)];

@@ -20,7 +20,7 @@ export function evaluateAll(evidence: EvidenceItem[], context: AuditContext) {
             const d = r.evaluate(evidence, context);
             decisions.push(d);
         } catch (e) {
-            decisions.push({ id: r.id, status: 'FAILED', reason: (e as Error).message });
+            decisions.push({ id: r.id, status: 'REJECTED', reason: (e as Error).message });
         }
     }
     return decisions;

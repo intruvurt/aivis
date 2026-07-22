@@ -39,6 +39,11 @@ export function validateH1(snapshot: AuditSnapshot): EvidenceItem {
 export function validateStructuredData(snapshot: AuditSnapshot): EvidenceItem {
     const schemaEvidence = analyzeSchemaInventory(snapshot as any);
     const targetUrl = (snapshot as any).url || (snapshot as any).sourceUrl || null;
+    const invRes = schemaEvidence && schemaEvidence.result && typeof schemaEvidence.result === 'object'
+        ? (schemaEvidence.result as Record<string, unknown>)
+        : {};
+    const entities = Array.isArray(invRes.entities) ? (invRes.entities as string[]) : [];
+
     return createEvidenceItem({
         type: 'Schema',
         source: 'schema_parser',
@@ -46,7 +51,7 @@ export function validateStructuredData(snapshot: AuditSnapshot): EvidenceItem {
         collector: COLLECTOR,
         collectorVersion: COLLECTOR_VERSION,
         result: schemaEvidence,
-        status: schemaEvidence && (schemaEvidence.result && (schemaEvidence.result.entities || []).length > 0) ? 'VALID' : 'NO_EVIDENCE',
+        status: entities.length > 0 ? 'VALID' : 'NO_EVIDENCE',
     }) as any as import('./types.js').EvidenceItem;
 }
 

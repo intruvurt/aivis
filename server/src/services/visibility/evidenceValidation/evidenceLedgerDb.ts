@@ -76,7 +76,13 @@ export async function recordEvent(opts: {
         opts.evidence.id = makeEvidenceIdFromHash(h);
     }
 
-    const targetUrl = opts.evidence.targetUrl ?? (((opts.evidence.result as any) && typeof (opts.evidence.result as any).url === 'string') ? (opts.evidence.result as any).url : null);
+    function extractEvidenceUrl(result: unknown, fallback?: string | null): string | null {
+        if (!result || typeof result !== 'object') return fallback ?? null;
+        const value = (result as Record<string, unknown>).url;
+        return typeof value === 'string' ? value : fallback ?? null;
+    }
+
+    const targetUrl = extractEvidenceUrl(opts.evidence.result, opts.evidence.targetUrl ?? null);
     const vals = [
         opts.findingId ?? null,
         opts.auditId ?? null,

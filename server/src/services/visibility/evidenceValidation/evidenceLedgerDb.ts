@@ -75,13 +75,6 @@ export async function recordEvent(opts: {
         opts.evidence.hash = h;
         opts.evidence.id = makeEvidenceIdFromHash(h);
     }
-
-    function extractEvidenceUrl(result: unknown, fallback?: string | null): string | null {
-        if (!result || typeof result !== 'object') return fallback ?? null;
-        const value = (result as Record<string, unknown>).url;
-        return typeof value === 'string' ? value : fallback ?? null;
-    }
-
     const targetUrl = extractEvidenceUrl(opts.evidence.result, opts.evidence.targetUrl ?? null);
     const vals = [
         opts.findingId ?? null,
@@ -103,6 +96,12 @@ export async function recordEvent(opts: {
   `;
     const res = await withDatabaseGuard(() => tenantQuery(q, vals));
     return res.rows[0];
+}
+
+export function extractEvidenceUrl(result: unknown, fallback?: string | null): string | null {
+    if (!result || typeof result !== 'object') return fallback ?? null;
+    const value = (result as Record<string, unknown>).url;
+    return typeof value === 'string' ? value : fallback ?? null;
 }
 
 export async function recordFinding(rec: FindingRecord, opts?: { auditId?: string | null }) {

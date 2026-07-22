@@ -1,0 +1,6 @@
+{
+  "entity": "Notion",
+  "category": "note taking",
+  "knownAssociations": ["notes", "documents", "wiki"],
+  "knownNonAssociations": ["cdn", "payments"]
+}

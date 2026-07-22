@@ -1,0 +1,8 @@
+{
+  "name": "Cloudflare",
+  "domain": "cloudflare.com",
+  "category": "edge_security",
+  "description": "Cloudflare provides CDN, edge security, and performance services.",
+  "aliases": ["Cloudflare", "cloudflare"],
+  "competitors": ["fastly.com", "akamai.com"]
+}

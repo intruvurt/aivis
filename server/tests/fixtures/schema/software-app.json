@@ -1,0 +1,10 @@
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Example App",
+  "applicationCategory": "Analytics",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Example Inc"
+  }
+}

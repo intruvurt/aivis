@@ -1,0 +1,6 @@
+{
+  "entity": "Cloudflare",
+  "category": "edge network",
+  "knownAssociations": ["cdn", "dns", "edge security"],
+  "knownNonAssociations": ["payments", "note taking"]
+}

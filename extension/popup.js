@@ -1,5 +1,5 @@
 const defaults = {
-  apiBase: 'http://localhost:3001',
+  apiBase: 'http://api.aivis.biz',
   token: '',
 };
 

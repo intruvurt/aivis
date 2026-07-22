@@ -1,0 +1,11 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "name": "Graph Org" },
+    {
+      "@type": "SoftwareApplication",
+      "name": "Graph App",
+      "publisher": { "@type": "Organization", "name": "Graph Org" }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "Stripe": { "minCategoryMatch": 0.5, "expectMisconception": false },
+  "GitHub": { "minCategoryMatch": 0.5, "expectMisconception": false },
+  "Cloudflare": { "minCategoryMatch": 0.5, "expectMisconception": false },
+  "Notion": { "minCategoryMatch": 0.5, "expectMisconception": false }
+}

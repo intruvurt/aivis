@@ -1,0 +1,6 @@
+{
+  "entity": "Stripe",
+  "category": "payment infrastructure",
+  "knownAssociations": ["payments", "billing", "developer APIs"],
+  "knownNonAssociations": ["cloud storage", "video hosting"]
+}

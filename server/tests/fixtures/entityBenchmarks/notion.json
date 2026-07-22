@@ -1,0 +1,8 @@
+{
+  "name": "Notion",
+  "domain": "notion.so",
+  "category": "productivity",
+  "description": "Notion is a collaboration and knowledge workspace.",
+  "aliases": ["Notion", "notion"],
+  "competitors": ["evernote.com", "confluence.atlassian.com"]
+}

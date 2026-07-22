@@ -8,7 +8,7 @@
 
 ## Setup
 1. Open extension popup.
-2. Set **AiVIS API Base URL** (example: `http://localhost:3001` or production URL).
+2. Set **AiVIS API Base URL** (example: `http://api.aivis.biz` or production URL).
 3. Paste user JWT token.
 4. Click **Save Connection**.
 

@@ -1,0 +1,67 @@
+export type EvidenceType =
+    | 'Schema'
+    | 'HTML'
+    | 'Robots'
+    | 'Canonical'
+    | 'Metadata'
+    | 'LinkGraph'
+    | 'Citation'
+    | 'Entity'
+    | 'Content'
+    | 'Unknown';
+
+export type EvidenceSource = 'raw_html' | 'rendered_dom' | 'content_extractor' | 'schema_parser' | 'header' | string;
+
+export interface EvidenceItem {
+    id: string; // deterministic, derived from hash
+    hash: string; // sha256:... canonical hash of normalized payload
+
+    type: EvidenceType;
+    source: EvidenceSource;
+
+    targetUrl: string | null;
+
+    collector: string; // which validator produced this
+    collectorVersion: string;
+
+    selector?: string;
+
+    // normalized status of the observation
+    status: 'VALID' | 'INVALID' | 'PARTIAL' | 'NO_EVIDENCE';
+
+    // ISO timestamp string when collected
+    collectedAt: string;
+
+    result: unknown;
+
+    // backward-compatible fields (some callers may still reference)
+    timestamp?: string;
+}
+
+export type FindingStatus = 'DISCOVERED' | 'VALIDATING' | 'VERIFIED' | 'FAILED' | 'IMPACT_ANALYZED' | 'RECOMMENDED' | 'FIX_VERIFIED';
+
+export interface FindingRecord {
+    id: string;
+    key: string; // canonical finding key, e.g. 'missing_h1'
+    status: FindingStatus;
+    severity?: 'low' | 'medium' | 'high' | string;
+    reason?: string;
+    evidence: EvidenceItem[];
+    // optional structured decision for conflict findings
+    ruleId?: string;
+    decision?: string;
+    evidenceIds?: string[];
+    confidence: number; // 0..1 derived from evidence
+    impact?: string;
+    recommendation?: string;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export interface RawDetection {
+    key: string;
+    message?: string;
+    data?: any;
+}
+
+export default {};

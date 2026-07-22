@@ -1,0 +1,14 @@
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is AiVIS?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "AiVIS is an evidence-first AI visibility engine."
+      }
+    }
+  ]
+}

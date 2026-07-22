@@ -1,0 +1,10 @@
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "AiVIS Example",
+  "url": "https://aivis.biz",
+  "publisher": {
+    "@type": "Organization",
+    "name": "AiVIS LLC"
+  }
+}

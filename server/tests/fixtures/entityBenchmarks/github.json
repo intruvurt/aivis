@@ -1,0 +1,8 @@
+{
+  "name": "GitHub",
+  "domain": "github.com",
+  "category": "developer_platform",
+  "description": "GitHub is a platform for hosting and collaborating on code.",
+  "aliases": ["GitHub", "github"],
+  "competitors": ["gitlab.com", "bitbucket.org"]
+}

@@ -1,0 +1,6 @@
+{
+  "entity": "GitHub",
+  "category": "developer collaboration",
+  "knownAssociations": ["repositories", "pull requests", "git"],
+  "knownNonAssociations": ["payment", "cdn"]
+}

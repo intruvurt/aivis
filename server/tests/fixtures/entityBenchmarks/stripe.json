@@ -1,0 +1,8 @@
+{
+  "name": "Stripe",
+  "domain": "stripe.com",
+  "category": "payments",
+  "description": "Stripe provides payment infrastructure for the internet.",
+  "aliases": ["Stripe", "stripe"],
+  "competitors": ["paypal.com", "checkout.com"]
+}

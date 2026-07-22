@@ -7,9 +7,9 @@ param(
   [string]$OutDir = '.'
 )
 
-function Invoke-ExternalCommand($cmd, $arguments) {
-  Write-Output "Running: $cmd $arguments"
-  $p = Start-Process -FilePath $cmd -ArgumentList $arguments -NoNewWindow -PassThru -Wait -RedirectStandardOutput stdout.txt -RedirectStandardError stderr.txt
+function Invoke-ExternalCommand($cmd, $cmdArgs) {
+  Write-Output "Running: $cmd $cmdArgs"
+  $p = Start-Process -FilePath $cmd -ArgumentList $cmdArgs -NoNewWindow -PassThru -Wait -RedirectStandardOutput stdout.txt -RedirectStandardError stderr.txt
   $out = Get-Content stdout.txt -Raw -ErrorAction SilentlyContinue
   $err = Get-Content stderr.txt -Raw -ErrorAction SilentlyContinue
   Remove-Item stdout.txt, stderr.txt -ErrorAction SilentlyContinue

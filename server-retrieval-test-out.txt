@@ -1,0 +1,13 @@
+
+> aivis-server@1.0.0 test
+> vitest run server/src/services/retrieval/__tests__/runRetrievalProbe.test.ts
+
+
+ RUN  v4.1.9 C:/Users/Ma$e/Desktop/aivis/aivis/server
+
+No test files found, exiting with code 1
+
+filter: server/src/services/retrieval/__tests__/runRetrievalProbe.test.ts
+include: src/tests/**/*.test.ts
+exclude:  **/node_modules/**, **/dist/**
+

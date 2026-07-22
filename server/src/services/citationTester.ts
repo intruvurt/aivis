@@ -1107,7 +1107,8 @@ async function testSinglePlatform(
     modelsUsed?: string[];
     agreement?: number;
     semanticAlignment?: number;
-  } = { ecsScore: 0 };
+    vectors?: Record<string, number[]> | null;
+  } = { ecsScore: 0, vectors: null };
   try {
     const r = await evaluateEmbeddingConsensus({ query, brandName, url, searchResults });
     embeddingSignalResult = {
@@ -1121,6 +1122,24 @@ async function testSinglePlatform(
     // swallow errors — embedding subsystem must not block citation testing
     console.warn(`[CitationTester] embeddingEnsemble failed: ${e instanceof Error ? e.message : String(e)}`);
     embeddingSignalResult = { ecsScore: 0 };
+  }
+
+  // Start retrieval probe (enrichment-only). Feature-flag gated and fail-silent.
+  let retrievalSignals: any[] = [];
+  let retrievalGap: any = null;
+  const probeEnabled = process.env.RETRIEVAL_PROBE_ENABLED === 'true';
+  if (probeEnabled) {
+    try {
+      const { runRetrievalProbe } = await import('./retrieval/runRetrievalProbe.js');
+      const probeResult = await runRetrievalProbe(query, url, { timeoutMs: 3000 });
+      retrievalSignals = probeResult.signals ?? [];
+      retrievalGap = probeResult.gap ?? null;
+    } catch (err) {
+      // degrade silently — retrieval enrichment must not block
+      console.warn(`[CitationTester] runRetrievalProbe failed: ${err instanceof Error ? err.message : String(err)}`);
+      retrievalSignals = [];
+      retrievalGap = null;
+    }
   }
 
   // First-party direct measurement priority order:
@@ -1149,6 +1168,14 @@ async function testSinglePlatform(
         semanticAlignment: embeddingSignalResult.semanticAlignment ?? 0,
         disagreementPenalty: Math.max(0, 1 - (embeddingSignalResult.agreement ?? 0)),
       };
+
+      // Attach retrieval probe enrichment (non-blocking; does not affect citation decision)
+      try {
+        (result as any).retrieval_signals = retrievalSignals;
+        (result as any).retrieval_gap = retrievalGap;
+      } catch {
+        // ignore
+      }
 
       // enqueue persistence to embedding enrichment queue (best-effort)
       try {

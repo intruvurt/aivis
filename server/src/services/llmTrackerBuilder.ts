@@ -44,12 +44,13 @@ interface RawRow {
 const POSITIVE = [
   'best', 'leading', 'top', 'trusted', 'recommended', 'excellent', 'popular',
   'reliable', 'strong', 'preferred', 'authoritative', 'reputable', 'award',
-  'innovative', 'high-quality', 'well-regarded', 'go-to', 'standout',
+  'innovative', 'high-quality', 'well-regarded', 'go-to', 'emerging', 'unique', 'standout',
 ];
 const NEGATIVE = [
   'worst', 'poor', 'unreliable', 'avoid', 'lacking', 'limited', 'outdated',
   'weak', 'concern', 'criticized', 'controversial', 'declined', 'problem',
-  'complaint', 'disappointing', 'inferior', 'questionable',
+  'complaint', 'disappointing', 'inferior', 'questionable', 
+  
 ];
 
 function deriveSentiment(cited: boolean, excerpt: string | null): TrackerSentiment {

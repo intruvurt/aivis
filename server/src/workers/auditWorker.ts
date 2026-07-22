@@ -1444,10 +1444,25 @@ async function runSingleJobInner(
         .catch(() => null)
       : Promise.resolve(null);
 
-    const scraped = await Promise.race([
-      scrapeWebsite(job.payload.url, { tier: auditTier }),
-      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Audit worker timeout')), JOB_TIMEOUT_MS)),
-    ]);
+    // Emit an intermediate progress update before the potentially long-running
+    // scrape so the client doesn't stay stuck at 20% while Playwright/HTTP runs.
+    await updateAuditJobProgress(job.id, 'crawl:fetch', 30, ['Fetching and rendering page (this may take a few seconds)']);
+    const scrapeStart = Date.now();
+    let scraped: Awaited<ReturnType<typeof scrapeWebsite>>;
+    try {
+      scraped = await Promise.race([
+        scrapeWebsite(job.payload.url, { tier: auditTier }),
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Audit worker timeout')), JOB_TIMEOUT_MS)),
+      ]);
+      const scrapeMs = Date.now() - scrapeStart;
+      console.log(`[audit-worker] scrape completed for ${job.id} in ${scrapeMs}ms`);
+      // Small bump on success to indicate progress beyond fetch
+      await updateAuditJobProgress(job.id, 'crawl:rendered', 40, [`Page fetched and rendered in ${scrapeMs}ms`]);
+    } catch (scrapeErr: any) {
+      const scrapeMs = Date.now() - scrapeStart;
+      console.warn(`[audit-worker] scrape failed/timeout for ${job.id} after ${scrapeMs}ms:`, scrapeErr?.message || scrapeErr);
+      throw scrapeErr;
+    }
 
     // ── Fail fast: no blank results ──────────────────────────────────────────
     // If the scrape produced nothing usable (page blocked to crawlers, JS-only

@@ -4,7 +4,9 @@ import { getEmbeddingEnrichmentQueue, EMBEDDING_ENRICHMENT_QUEUE } from '../infr
 import { withDatabaseGuard, getPool } from '../services/postgresql.js';
 import { markQueueHeartbeat, observeQueueJobStart, observeQueueJobCompleted, observeQueueJobFailed } from '../services/queueObservability.js';
 
-type JobData = Parameters<typeof getEmbeddingEnrichmentQueue>[0] extends undefined ? any : any;
+// Queue job data typing is unstable across infra changes; use `any` until the
+// queue contract is stabilized to avoid brittle conditional Typescript tuples.
+type JobData = any;
 
 export default function startEmbeddingEnrichmentWorker(): Worker | null {
     const connection = getBullMQConnection();

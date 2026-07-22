@@ -1014,6 +1014,38 @@ const ALL_SOURCES = [
 
 export type MentionSource = typeof ALL_SOURCES[number]['name'];
 
+// Lightweight fallback scanner that uses Bing site dork to find pages on a host.
+async function scanDorkFallback(brand: string, host: string): Promise<MentionRow[]> {
+  const rows: MentionRow[] = [];
+  const query = `site:${host} "${brand}"`;
+  const url = `https://www.bing.com/search?q=${encodeURIComponent(query)}&count=12`;
+  const res = await fetchWithTimeout(url);
+  if (!res?.ok) return rows;
+  try {
+    const html = await res.text();
+    const blockRegex = /<li\s+class="b_algo"[^>]*>([\s\S]*?)<\/li>/gi;
+    let block: RegExpExecArray | null;
+    const seen = new Set<string>();
+    while ((block = blockRegex.exec(html)) !== null && rows.length < 12) {
+      const inner = block[1];
+      const linkMatch = inner.match(/<a[^>]*href="(https?:\/\/[^\"]+)"[^>]*>([\s\S]*?)<\/a>/i);
+      if (!linkMatch) continue;
+      const href = linkMatch[1];
+      if (seen.has(href)) continue;
+      seen.add(href);
+      const snippetMatch = inner.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+      rows.push({
+        source: host.replace(/https?:\/\//, '').replace(/[^a-z0-9_]+/gi, '_'),
+        url: href,
+        title: truncate(stripHtml(linkMatch[2]), 200),
+        snippet: truncate(stripHtml(snippetMatch?.[1] || ''), 300),
+        detected_at: new Date().toISOString(),
+      });
+    }
+  } catch { /* skip */ }
+  return rows;
+}
+
 /**
  * Check if a mention result is genuinely about the brand.
  * Uses word-boundary matching and compound-word rejection from searchDisambiguation.
@@ -1336,7 +1368,9 @@ export async function computeMentionKPIs(userId: string, brand: string, workspac
   const volumeIndex = volume > 0 ? Math.min((Math.log10(volume + 1) / Math.log10(501)) * 100, 100) : 0;
 
   // Source diversity: out of 17 known sources
-  const diversityScore = Math.min((sourceCount / 17) * 100, 100);
+  // Source diversity: out of ALL_SOURCES length
+  const totalKnownSources = ALL_SOURCES.length;
+  const diversityScore = Math.min((sourceCount / totalKnownSources) * 100, 100);
 
   // Brand health composite
   const nssNorm = (nss + 100) / 2; // map -100..100 to 0..100

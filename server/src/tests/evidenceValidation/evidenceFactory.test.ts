@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { createEvidenceItem } from '../../../services/visibility/evidenceValidation/evidenceFactory.js';
-import { computeEvidenceHash } from '../../../services/visibility/evidenceValidation/evidenceUtils.js';
+import { createEvidenceItem } from '../../../services/visibility/evidenceValidation/evidenceFactory';
+import { computeEvidenceHash } from '../../../services/visibility/evidenceValidation/evidenceUtils';
 
 describe('createEvidenceItem', () => {
     it('creates deterministic ids and hashes for identical input', () => {

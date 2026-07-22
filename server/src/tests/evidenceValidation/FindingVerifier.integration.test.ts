@@ -1,6 +1,6 @@
-import FindingVerifier from '../../../services/visibility/evidenceValidation/FindingVerifier.js';
-import ledger from '../../../services/visibility/evidenceValidation/evidenceLedger.js';
-import { resolveEvidenceConflicts } from '../../../services/visibility/evidenceValidation/evidenceConflictResolver.js';
+import FindingVerifier from '../../../services/visibility/evidenceValidation/FindingVerifier';
+import ledger from '../../../services/visibility/evidenceValidation/evidenceLedger';
+import { resolveEvidenceConflicts } from '../../../services/visibility/evidenceValidation/evidenceConflictResolver';
 
 // simple good rule
 const goodRule = {

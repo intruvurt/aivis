@@ -770,9 +770,9 @@ export default function TopNav() {
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${researchOpen ? 'rotate-180' : ''}`}
                 />
               </button>
-                {researchOpen && (
-                  <AnimatePresence>
-                    <motion.div
+              {researchOpen && (
+                <AnimatePresence>
+                  <motion.div
                     role="menu"
                     aria-hidden={researchOpen ? false : true}
                     initial={{ opacity: 0, y: -6, scale: 0.98 }}
@@ -783,55 +783,55 @@ export default function TopNav() {
                   >
                     <div className={`w-72 ${menuPanelClass}`}>
                       <div className={`p-1.5 ${dropdownScrollClass}`}>
-                    {localizedResearchGroups.map((group, gi) => (
-                      <div key={group.heading}>
-                        {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
-                        <p
-                          className={`px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider ${group.accent}`}
-                        >
-                          {group.heading}
-                        </p>
-                        {group.links.map((link) => {
-                          const Icon = link.icon;
-                          const isGated = isToolLocked(link);
-                          const isActive = location.pathname === link.to;
-                          return (
-                            <Link
-                              key={link.to}
-                              to={link.to}
-                              className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 ${isActive && !isGated ? navActiveClass : isGated ? 'text-white/45 hover:text-white/70 hover:bg-charcoal-light' : 'text-white/75 hover:text-white hover:bg-charcoal-light'}`}
-                              title={isGated ? `${link.label}: Upgrade required` : undefined}
+                        {localizedResearchGroups.map((group, gi) => (
+                          <div key={group.heading}>
+                            {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
+                            <p
+                              className={`px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider ${group.accent}`}
                             >
-                              <div
-                                className={`p-1.5 social-icon-chip transition-colors ${isActive && !isGated ? 'bg-charcoal text-white' : isGated ? 'bg-charcoal-light text-white/45' : `bg-charcoal-light ${link.color} group-hover:bg-charcoal group-hover:text-white`}`}
-                              >
-                                <Icon className="w-8 h-8" />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                  <span className="text-sm font-medium text-inherit">
-                                    {link.label}
-                                  </span>
-                                  {isGated && (
-                                    <span className="inline-flex items-center rounded-full border border-amber-300/35 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-amber-200">
-                                      Locked
-                                    </span>
-                                  )}
-                                </div>
-                                <p className="text-[11px] text-white/50 leading-tight">
-                                  {link.desc}
-                                </p>
-                              </div>
-                            </Link>
-                          );
-                        })}
+                              {group.heading}
+                            </p>
+                            {group.links.map((link) => {
+                              const Icon = link.icon;
+                              const isGated = isToolLocked(link);
+                              const isActive = location.pathname === link.to;
+                              return (
+                                <Link
+                                  key={link.to}
+                                  to={link.to}
+                                  className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 ${isActive && !isGated ? navActiveClass : isGated ? 'text-white/45 hover:text-white/70 hover:bg-charcoal-light' : 'text-white/75 hover:text-white hover:bg-charcoal-light'}`}
+                                  title={isGated ? `${link.label}: Upgrade required` : undefined}
+                                >
+                                  <div
+                                    className={`p-1.5 social-icon-chip transition-colors ${isActive && !isGated ? 'bg-charcoal text-white' : isGated ? 'bg-charcoal-light text-white/45' : `bg-charcoal-light ${link.color} group-hover:bg-charcoal group-hover:text-white`}`}
+                                  >
+                                    <Icon className="w-8 h-8" />
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="text-sm font-medium text-inherit">
+                                        {link.label}
+                                      </span>
+                                      {isGated && (
+                                        <span className="inline-flex items-center rounded-full border border-amber-300/35 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-amber-200">
+                                          Locked
+                                        </span>
+                                      )}
+                                    </div>
+                                    <p className="text-[11px] text-white/50 leading-tight">
+                                      {link.desc}
+                                    </p>
+                                  </div>
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                </div>
-                    </motion.div>
-                  </AnimatePresence>
-                )}
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              )}
             </div>
 
             {/* AI Tools cascade */}
@@ -853,9 +853,9 @@ export default function TopNav() {
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${aiToolsOpen ? 'rotate-180' : ''}`}
                 />
               </button>
-                {aiToolsOpen && (
-                  <AnimatePresence>
-                    <motion.div
+              {aiToolsOpen && (
+                <AnimatePresence>
+                  <motion.div
                     role="menu"
                     aria-hidden={aiToolsOpen ? false : true}
                     initial={{ opacity: 0, y: -6, scale: 0.98 }}
@@ -866,55 +866,55 @@ export default function TopNav() {
                   >
                     <div className={`w-72 ${menuPanelClass}`}>
                       <div className={`p-1.5 ${dropdownScrollClass}`}>
-                    {localizedAiToolGroups.map((group, gi) => (
-                      <div key={group.heading}>
-                        {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
-                        <p
-                          className={`px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider ${group.accent}`}
-                        >
-                          {group.heading}
-                        </p>
-                        {group.links.map((link) => {
-                          const Icon = link.icon;
-                          const isGated = isToolLocked(link);
-                          const isActive = location.pathname === link.to;
-                          return (
-                            <Link
-                              key={link.to}
-                              to={link.to}
-                              className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 ${isActive && !isGated ? navActiveClass : isGated ? 'text-white/45 hover:text-white/70 hover:bg-charcoal-light' : 'text-white/75 hover:text-white hover:bg-charcoal-light'}`}
-                              title={isGated ? `${link.label}: Upgrade required` : undefined}
+                        {localizedAiToolGroups.map((group, gi) => (
+                          <div key={group.heading}>
+                            {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
+                            <p
+                              className={`px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider ${group.accent}`}
                             >
-                              <div
-                                className={`p-1.5 social-icon-chip transition-colors ${isActive && !isGated ? 'bg-charcoal text-white' : isGated ? 'bg-charcoal-light text-white/45' : `bg-charcoal-light ${link.color} group-hover:bg-charcoal group-hover:text-white`}`}
-                              >
-                                <Icon className="w-8 h-8" />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                  <span className="text-sm font-medium text-inherit">
-                                    {link.label}
-                                  </span>
-                                  {isGated && (
-                                    <span className="inline-flex items-center rounded-full border border-amber-300/35 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-amber-200">
-                                      Locked
-                                    </span>
-                                  )}
-                                </div>
-                                <p className="text-[11px] text-white/50 leading-tight">
-                                  {link.desc}
-                                </p>
-                              </div>
-                            </Link>
-                          );
-                        })}
+                              {group.heading}
+                            </p>
+                            {group.links.map((link) => {
+                              const Icon = link.icon;
+                              const isGated = isToolLocked(link);
+                              const isActive = location.pathname === link.to;
+                              return (
+                                <Link
+                                  key={link.to}
+                                  to={link.to}
+                                  className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 ${isActive && !isGated ? navActiveClass : isGated ? 'text-white/45 hover:text-white/70 hover:bg-charcoal-light' : 'text-white/75 hover:text-white hover:bg-charcoal-light'}`}
+                                  title={isGated ? `${link.label}: Upgrade required` : undefined}
+                                >
+                                  <div
+                                    className={`p-1.5 social-icon-chip transition-colors ${isActive && !isGated ? 'bg-charcoal text-white' : isGated ? 'bg-charcoal-light text-white/45' : `bg-charcoal-light ${link.color} group-hover:bg-charcoal group-hover:text-white`}`}
+                                  >
+                                    <Icon className="w-8 h-8" />
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="text-sm font-medium text-inherit">
+                                        {link.label}
+                                      </span>
+                                      {isGated && (
+                                        <span className="inline-flex items-center rounded-full border border-amber-300/35 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-amber-200">
+                                          Locked
+                                        </span>
+                                      )}
+                                    </div>
+                                    <p className="text-[11px] text-white/50 leading-tight">
+                                      {link.desc}
+                                    </p>
+                                  </div>
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                </div>
-                    </motion.div>
-                  </AnimatePresence>
-                )}
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              )}
             </div>
 
             {/* Docs cascade */}
@@ -936,9 +936,9 @@ export default function TopNav() {
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${docsOpen ? 'rotate-180' : ''}`}
                 />
               </button>
-                {docsOpen && (
-                  <AnimatePresence>
-                    <motion.div
+              {docsOpen && (
+                <AnimatePresence>
+                  <motion.div
                     role="menu"
                     aria-hidden={docsOpen ? false : true}
                     initial={{ opacity: 0, y: -6, scale: 0.98 }}
@@ -949,35 +949,35 @@ export default function TopNav() {
                   >
                     <div className={`w-64 ${menuPanelClass}`}>
                       <div className="p-1.5">
-                    {DOCS_GROUPS.map((group, gi) => (
-                      <div key={group.heading}>
-                        {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
-                        <p className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-white/35">
-                          {group.heading}
-                        </p>
-                        {group.links.map((link) => {
-                          const Icon = link.icon;
-                          const isActive = location.pathname === link.to;
-                          return (
-                            <Link
-                              key={link.to}
-                              to={link.to}
-                              className={`group flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${isActive ? navActiveClass : 'text-white/75 hover:text-white hover:bg-charcoal-light'}`}
-                            >
-                              <Icon
-                                className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-white' : link.color}`}
-                              />
-                              {link.label}
-                            </Link>
-                          );
-                        })}
+                        {DOCS_GROUPS.map((group, gi) => (
+                          <div key={group.heading}>
+                            {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
+                            <p className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-white/35">
+                              {group.heading}
+                            </p>
+                            {group.links.map((link) => {
+                              const Icon = link.icon;
+                              const isActive = location.pathname === link.to;
+                              return (
+                                <Link
+                                  key={link.to}
+                                  to={link.to}
+                                  className={`group flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${isActive ? navActiveClass : 'text-white/75 hover:text-white hover:bg-charcoal-light'}`}
+                                >
+                                  <Icon
+                                    className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-white' : link.color}`}
+                                  />
+                                  {link.label}
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                </div>
-                    </motion.div>
-                  </AnimatePresence>
-                )}
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              )}
             </div>
 
             {/* Free Tools moved to footer only (removed from top nav to reduce header crowding) */}
@@ -1040,8 +1040,7 @@ export default function TopNav() {
                 </span>
               </div>
             </div>
-              </motion.div>
-            )}
+          )}
 
           <button
             type="button"

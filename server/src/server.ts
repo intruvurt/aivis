@@ -448,6 +448,7 @@ import { startAnalyzeCompilerWorker } from "./workers/analyzeCompilerWorker.js";
 import { startDatasetVisibilityWorker } from "./workers/datasetVisibilityWorker.js";
 import { startGraphRagWorker, stopGraphRagWorker } from "./workers/graphRagWorker.js";
 import { startCitationWorker } from "./workers/citationWorker.js";
+import { startGscPullWorker, stopGscPullWorker } from "./workers/gscPullWorker.js";
 import { getCitationProbeChainHealth } from "./services/auditCitationMeasurement.js";
 import { runCategoryOwnershipAnalysis } from "./services/categoryOwnershipEngine.js";
 import { computeCitationPersistence } from "./services/citationPersistenceService.js";
@@ -25263,6 +25264,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       startGraphRagWorker();
       startCiteLedgerWorker();
       startCitationWorker();
+      startGscPullWorker();
       startRescanQueueWorker(analyzeInternally);
       startDomainAuditWorker();
       console.log('[Workers] Queue workers started (audit/tracking/competitor-fix/raw/compiler/dataset/graphrag/citation/cite-ledger/rescan/domain-audit)');

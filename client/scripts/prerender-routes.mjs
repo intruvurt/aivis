@@ -478,10 +478,9 @@ const routes = [
     description:
       'Model Context Protocol console. Connect AiVIS Cite Ledger audits to your development workflow via MCP integration.',
   },
-  {
-    /* Removed: GSC Console is user-facing only (app shell `/app/gsc`) and
-       must not be prerendered into the public site. This entry was removed
-       to prevent the page from being platform-facing. */
+  // Removed: GSC Console is user-facing only (app shell `/app/gsc`) and
+  // must not be prerendered into the public site. This entry was removed
+  // to prevent the page from being platform-facing.
   {
     path: '/referrals',
     title: 'Referral Program | AiVIS Cite Ledger',
@@ -4438,3 +4437,11 @@ fs.writeFileSync(distRobotsPath, robotsTxt, 'utf8');
 console.log(
   `[prerender] generated robots.txt (${publicRoutes.length} Allow, ${ROBOTS_DISALLOW.length} Disallow)`
 );
+
+// Export routes for external validation tooling (do not modify runtime behavior)
+try {
+  // eslint-disable-next-line no-undef
+  export { routes };
+} catch (e) {
+  // If exports are not supported in this runtime, ignore.
+}

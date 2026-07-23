@@ -206,7 +206,7 @@ function loadKeywordPageMap() {
       `[prerender] duplicate keyword routes detected: ${Array.from(duplicates).slice(0, 20).join(', ')}`
     );
   }
-  console.log(`[prerender] Loaded ${map.size} keyword pages for content enrichment`);
+  console.warn(`[prerender] Loaded ${map.size} keyword pages for content enrichment`);
   return map;
 }
 
@@ -4434,7 +4434,7 @@ const publicRobotsPath = path.resolve(process.cwd(), 'public', 'robots.txt');
 const distRobotsPath = path.join(distDir, 'robots.txt');
 fs.writeFileSync(publicRobotsPath, robotsTxt, 'utf8');
 fs.writeFileSync(distRobotsPath, robotsTxt, 'utf8');
-console.log(
+console.warn(
   `[prerender] generated robots.txt (${publicRoutes.length} Allow, ${ROBOTS_DISALLOW.length} Disallow)`
 );
 

@@ -991,6 +991,12 @@ export async function testQueryCitations(
       })),
       tested_at: new Date().toISOString(),
     };
+    // Attach llm probe diagnostics for visibility in callers/UI
+    (suppressedResult as any).llm_probe = {
+      available: Boolean(process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || process.env.OPENAI_API_KEY || process.env.GEMINI_API_KEY || process.env.ANTHROPIC_API_KEY),
+      attempted: false,
+      error: null,
+    };
     return suppressedResult;
   }
 
@@ -1064,7 +1070,13 @@ export async function testQueryCitations(
     yahooPromise,
   ]);
 
-  return {
+  // LLM probe diagnostics: did we even have provider keys configured and
+  // did the platform probing run (attempted) or fail (error message)?
+  const llmAvailable = Boolean(
+    process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || process.env.OPENAI_API_KEY || process.env.GEMINI_API_KEY || process.env.ANTHROPIC_API_KEY,
+  );
+
+  const finalResult: CitationTestResult = {
     query: config.query,
     results,
     tested_at: new Date().toISOString(),
@@ -1075,6 +1087,14 @@ export async function testQueryCitations(
     wikipedia_search: wikiResult ?? undefined,
     yahoo_search: yahooResult ?? undefined,
   };
+
+  (finalResult as any).llm_probe = {
+    available: llmAvailable,
+    attempted: results.some((r) => Boolean((r as any).model_used)),
+    error: null,
+  };
+
+  return finalResult;
 }
 
 async function fetchWebSearchResults(query: string, maxResults = 10): Promise<Array<{ url: string; title: string; snippet: string }>> {

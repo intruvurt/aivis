@@ -39,32 +39,61 @@ for (; i < len; i++) {
     continue;
   }
   if (inBlockComment) {
-    if (ch === '*' && next === '/') { inBlockComment = false; i++; }
+    if (ch === '*' && next === '/') {
+      inBlockComment = false;
+      i++;
+    }
     continue;
   }
   if (inSingle) {
-    if (ch === "\\") { i++; continue; }
+    if (ch === '\\') {
+      i++;
+      continue;
+    }
     if (ch === "'") inSingle = false;
     continue;
   }
   if (inDouble) {
-    if (ch === "\\") { i++; continue; }
+    if (ch === '\\') {
+      i++;
+      continue;
+    }
     if (ch === '"') inDouble = false;
     continue;
   }
   if (inTemplate) {
-    if (ch === "\\") { i++; continue; }
+    if (ch === '\\') {
+      i++;
+      continue;
+    }
     if (ch === '`') inTemplate = false;
     continue;
   }
 
-  if (ch === '/' && next === '/') { inLineComment = true; i++; continue; }
-  if (ch === '/' && next === '*') { inBlockComment = true; i++; continue; }
-  if (ch === "'") { inSingle = true; continue; }
-  if (ch === '"') { inDouble = true; continue; }
-  if (ch === '`') { inTemplate = true; continue; }
+  if (ch === '/' && next === '/') {
+    inLineComment = true;
+    i++;
+    continue;
+  }
+  if (ch === '/' && next === '*') {
+    inBlockComment = true;
+    i++;
+    continue;
+  }
+  if (ch === "'") {
+    inSingle = true;
+    continue;
+  }
+  if (ch === '"') {
+    inDouble = true;
+    continue;
+  }
+  if (ch === '`') {
+    inTemplate = true;
+    continue;
+  }
 
-  if (ch === '[' || ch === '{' ) {
+  if (ch === '[' || ch === '{') {
     stack.push(ch);
     continue;
   }
@@ -99,7 +128,11 @@ for (; i < len; i++) {
           process.exit(1);
         }
       }
-      console.log('[validate-routes] OK: routes array appears syntactically balanced and has', paths.length, 'path entries');
+      console.log(
+        '[validate-routes] OK: routes array appears syntactically balanced and has',
+        paths.length,
+        'path entries'
+      );
       process.exit(0);
     }
   }

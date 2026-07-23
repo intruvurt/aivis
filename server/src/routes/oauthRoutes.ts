@@ -17,8 +17,10 @@ import { Router, Request, Response } from 'express';
 import crypto from 'crypto';
 import { getPool } from '../services/postgresql.js';
 import { authRequired } from '../middleware/authRequired.js';
+import { logInvalidApiKey, logMalformedPayload, sanitizeAndLogError, logExternalServiceError } from '../lib/securityEventLogger.js';
 import { TIER_LIMITS, uiTierFromCanonical, meetsMinimumTier } from '@aivis/shared-types/server';
 import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
+import { oauthRateLimiter } from '../middleware/oauthRateLimiter.js';
 
 const router = Router();
 
@@ -245,7 +247,18 @@ router.post('/authorize', authRequired, async (req: Request, res: Response) => {
 
 // ── Token Exchange ───────────────────────────────────────────────────────────
 
-router.post('/token', async (req: Request, res: Response) => {
+router.post('/token', oauthRateLimiter({ ipLimit: 30, clientLimit: 60, windowMs: 60_000 }), async (req: Request, res: Response) => {
+  // Enforce correct Content-Type per RFC 6749 (application/x-www-form-urlencoded)
+  const contentType = String(req.headers['content-type'] ?? '');
+  if (!contentType.startsWith('application/x-www-form-urlencoded')) {
+    return res.status(400).json({
+      error: 'invalid_request',
+      error_description: 'Content-Type must be application/x-www-form-urlencoded',
+    });
+  }
+
+  const pool = getPool();
+  const clientConn = await pool.connect();
   try {
     const { grant_type, code, redirect_uri, client_id, client_secret } = req.body || {};
 
@@ -257,48 +270,62 @@ router.post('/token', async (req: Request, res: Response) => {
     }
 
     // Verify client credentials
-    const pool = getPool();
     const clientSecretHash = hashSecret(client_secret);
-    const { rows: clientRows } = await pool.query(
+    const { rows: clientRows } = await clientConn.query(
       `SELECT id, client_id FROM oauth_clients WHERE client_id = $1 AND client_secret_hash = $2 AND enabled = TRUE`,
       [client_id, clientSecretHash]
     );
     if (!clientRows.length) {
+      logInvalidApiKey(req, client_id);
       return res.status(401).json({ error: 'invalid_client' });
     }
 
-    // Verify authorization code
+    // Atomic redemption + token issuance inside a transaction to avoid race conditions
+    await clientConn.query('BEGIN');
+
     const codeHash = hashSecret(code);
-    const { rows: codeRows } = await pool.query(
+    const { rows: codeRows } = await clientConn.query(
       `SELECT id, user_id, redirect_uri, scopes, expires_at, redeemed
        FROM oauth_authorization_codes
-       WHERE code_hash = $1 AND client_id = $2`,
+       WHERE code_hash = $1 AND client_id = $2
+       FOR UPDATE`,
       [codeHash, client_id]
     );
+
     if (!codeRows.length) {
+      await clientConn.query('ROLLBACK');
+      logMalformedPayload(req, undefined, 'Authorization code not found');
       return res.status(400).json({ error: 'invalid_grant', error_description: 'Authorization code not found' });
     }
 
     const authCode = codeRows[0];
     if (authCode.redeemed) {
+      await clientConn.query('ROLLBACK');
+      logMalformedPayload(req, undefined, 'Authorization code already redeemed');
       return res.status(400).json({ error: 'invalid_grant', error_description: 'Authorization code already used' });
     }
     if (new Date(authCode.expires_at) < new Date()) {
+      await clientConn.query('ROLLBACK');
+      logMalformedPayload(req, undefined, 'Authorization code expired');
       return res.status(400).json({ error: 'invalid_grant', error_description: 'Authorization code expired' });
     }
     if (authCode.redirect_uri !== redirect_uri) {
+      await clientConn.query('ROLLBACK');
+      logMalformedPayload(req, undefined, 'redirect_uri mismatch');
       return res.status(400).json({ error: 'invalid_grant', error_description: 'redirect_uri mismatch' });
     }
 
     // Verify user's tier still has API access at token exchange time
-    const { rows: userRows } = await pool.query(`SELECT tier FROM users WHERE id = $1`, [authCode.user_id]);
+    const { rows: userRows } = await clientConn.query(`SELECT tier FROM users WHERE id = $1`, [authCode.user_id]);
     const tokenTier = uiTierFromCanonical(((userRows[0]?.tier || 'observer') as CanonicalTier | LegacyTier));
     if (!TIER_LIMITS[tokenTier]?.hasApiAccess) {
+      await clientConn.query('ROLLBACK');
+      logMalformedPayload(req, authCode.user_id, 'User plan does not include API access');
       return res.status(403).json({ error: 'invalid_grant', error_description: 'User plan does not include API access' });
     }
 
     // Mark code as redeemed
-    await pool.query(`UPDATE oauth_authorization_codes SET redeemed = TRUE WHERE id = $1`, [authCode.id]);
+    await clientConn.query(`UPDATE oauth_authorization_codes SET redeemed = TRUE WHERE id = $1`, [authCode.id]);
 
     // Issue access token
     const accessToken = `avist_${generateSecret(32)}`;
@@ -306,11 +333,13 @@ router.post('/token', async (req: Request, res: Response) => {
     const expiresAt = new Date(new Date().getTime() + ACCESS_TOKEN_TTL_MS);
     const scopes: string[] = typeof authCode.scopes === 'string' ? JSON.parse(authCode.scopes) : authCode.scopes;
 
-    await pool.query(
+    await clientConn.query(
       `INSERT INTO oauth_tokens (token_hash, client_id, user_id, scopes, expires_at)
        VALUES ($1, $2, $3, $4, $5)`,
       [tokenHash, client_id, authCode.user_id, JSON.stringify(scopes), expiresAt]
     );
+
+    await clientConn.query('COMMIT');
 
     return res.json({
       access_token: accessToken,
@@ -319,13 +348,17 @@ router.post('/token', async (req: Request, res: Response) => {
       scope: scopes.join(' '),
     });
   } catch (err: any) {
+    try { await clientConn.query('ROLLBACK'); } catch (_) { /* ignore */ }
+    sanitizeAndLogError('[OAuth Token] Token exchange failed', err, req);
     return res.status(500).json({ error: 'server_error', error_description: 'Internal error' });
+  } finally {
+    clientConn.release();
   }
 });
 
 // ── Token Revocation ─────────────────────────────────────────────────────────
 
-router.post('/revoke', async (req: Request, res: Response) => {
+router.post('/revoke', oauthRateLimiter({ ipLimit: 30, clientLimit: 60, windowMs: 60_000 }), async (req: Request, res: Response) => {
   try {
     const { token } = req.body || {};
     if (!token) return res.status(400).json({ error: 'Token required' });

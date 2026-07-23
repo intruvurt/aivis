@@ -770,9 +770,9 @@ export default function TopNav() {
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${researchOpen ? 'rotate-180' : ''}`}
                 />
               </button>
-              <AnimatePresence>
                 {researchOpen && (
-                  <motion.div
+                  <AnimatePresence>
+                    <motion.div
                     role="menu"
                     aria-hidden={researchOpen ? false : true}
                     initial={{ opacity: 0, y: -6, scale: 0.98 }}
@@ -829,8 +829,9 @@ export default function TopNav() {
                     ))}
                   </div>
                 </div>
+                    </motion.div>
+                  </AnimatePresence>
                 )}
-              </AnimatePresence>
             </div>
 
             {/* AI Tools cascade */}
@@ -852,9 +853,9 @@ export default function TopNav() {
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${aiToolsOpen ? 'rotate-180' : ''}`}
                 />
               </button>
-              <AnimatePresence>
                 {aiToolsOpen && (
-                  <motion.div
+                  <AnimatePresence>
+                    <motion.div
                     role="menu"
                     aria-hidden={aiToolsOpen ? false : true}
                     initial={{ opacity: 0, y: -6, scale: 0.98 }}
@@ -911,8 +912,9 @@ export default function TopNav() {
                     ))}
                   </div>
                 </div>
+                    </motion.div>
+                  </AnimatePresence>
                 )}
-              </AnimatePresence>
             </div>
 
             {/* Docs cascade */}
@@ -934,9 +936,9 @@ export default function TopNav() {
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${docsOpen ? 'rotate-180' : ''}`}
                 />
               </button>
-              <AnimatePresence>
                 {docsOpen && (
-                  <motion.div
+                  <AnimatePresence>
+                    <motion.div
                     role="menu"
                     aria-hidden={docsOpen ? false : true}
                     initial={{ opacity: 0, y: -6, scale: 0.98 }}
@@ -973,7 +975,9 @@ export default function TopNav() {
                     ))}
                   </div>
                 </div>
-              </div>
+                    </motion.div>
+                  </AnimatePresence>
+                )}
             </div>
 
             {/* Free Tools moved to footer only (removed from top nav to reduce header crowding) */}
@@ -1036,7 +1040,8 @@ export default function TopNav() {
                 </span>
               </div>
             </div>
-          )}
+              </motion.div>
+            )}
 
           <button
             type="button"

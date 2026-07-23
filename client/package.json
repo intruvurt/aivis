@@ -13,7 +13,7 @@
     "audit:content": "node ./scripts/audit-content-standards.mjs",
     "optimize:images": "node ./scripts/optimize-images.mjs",
     "build:app": "node ../tools/build-step-runner.mjs vite.build \"vite build\"",
-    "build:prerender": "node ../tools/build-step-runner.mjs prerender.routes \"node ./scripts/prerender-routes.mjs\"",
+    "build:prerender": "node ./scripts/validate-prerender-routes.mjs && node ../tools/build-step-runner.mjs prerender.routes \"node ./scripts/prerender-routes.mjs\"",
     "build": "node ../tools/build-step-runner.mjs build.validate \"npm run build:validate\" && node ../tools/build-step-runner.mjs build.app \"npm run build:app\" && node ../tools/build-step-runner.mjs build.prerender \"npm run build:prerender\" && cp public/_headers dist/_headers && cp public/_redirects dist/_redirects",
     "preview": "vite preview",
     "blog:sync": "node ./scripts/sync-blog-ready.mjs",

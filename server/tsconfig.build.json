@@ -18,6 +18,7 @@
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "typeRoots": ["src/types", "node_modules/@types"],
+    "types": ["node"],
     "declarationDir": "./dist/types",
     "useUnknownInCatchVariables": false,
     "downlevelIteration": true,

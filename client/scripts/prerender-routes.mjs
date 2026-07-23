@@ -4439,9 +4439,4 @@ console.log(
 );
 
 // Export routes for external validation tooling (do not modify runtime behavior)
-try {
-  // eslint-disable-next-line no-undef
-  export { routes };
-} catch (e) {
-  // If exports are not supported in this runtime, ignore.
-}
+export { routes };

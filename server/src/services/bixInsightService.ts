@@ -161,9 +161,10 @@ function generateRecoveryActions(insight: BixInsight) {
 }
 
 async function deliverInsight(userId: string | null, insight: BixInsight) {
+  if (!userId) return false;
   try {
     await createUserNotification({
-      userId: userId ?? undefined,
+      userId,
       eventType: insight.type === 'citation_loss' ? 'citation_loss' : 'audit_completed',
       title: insight.type === 'citation_loss' ? `⚠️ Citation lost in ${ENGINE_LABELS[insight.engine]}` : `🚀 ${ENGINE_LABELS[insight.engine]} cited your website`,
       message: insight.type === 'citation_loss'
@@ -229,9 +230,9 @@ export async function generateBixInsights(userId: string | null, url: string): P
       });
 
       if (!existing && upserted) {
-        emitBackboneEvent('bix.insight.created', { source: 'bix', userId, domain: url, insightKey: insight.insightKey });
+        emitBackboneEvent('bix.insight.created', { source: 'bix', userId: userId ?? undefined, domain: url, insightKey: insight.insightKey });
       } else if (existing && upserted) {
-        emitBackboneEvent('bix.insight.updated', { source: 'bix', userId, domain: url, insightKey: insight.insightKey });
+        emitBackboneEvent('bix.insight.updated', { source: 'bix', userId: userId ?? undefined, domain: url, insightKey: insight.insightKey });
       }
 
       // delivery: only send if not recently delivered (simple rate limit)
@@ -239,7 +240,7 @@ export async function generateBixInsights(userId: string | null, url: string): P
         const ok = await deliverInsight(userId, insight);
         if (ok) {
           summary.delivered++;
-          emitBackboneEvent('bix.insight.actioned', { source: 'bix', userId, domain: url, insightKey: insight.insightKey });
+          emitBackboneEvent('bix.insight.actioned', { source: 'bix', userId: userId ?? undefined, domain: url, insightKey: insight.insightKey });
         } else {
           summary.failed++;
         }
@@ -247,10 +248,10 @@ export async function generateBixInsights(userId: string | null, url: string): P
     }
 
     if (summary.detected) {
-      emitBackboneEvent('bix.insights.generated', { source: 'bix', userId, domain: url, detected: summary.detected, delivered: summary.delivered });
+      emitBackboneEvent('bix.insights.generated', { source: 'bix', userId: userId ?? undefined, domain: url, detected: summary.detected, delivered: summary.delivered });
     }
   } catch (err) {
-    emitBackboneEvent('bix.insights.error', { source: 'bix', userId, domain: url, error: err instanceof Error ? err.message : String(err) });
+    emitBackboneEvent('bix.insights.error', { source: 'bix', userId: userId ?? undefined, domain: url, error: err instanceof Error ? err.message : String(err) });
   }
 
   return summary;

@@ -155,6 +155,22 @@ const DIMS: Array<{
     desc: 'Semantic coherence of your entity across the query contexts where it appears. Poor grounding means AI answers about adjacent topics omit your entity even when it is directly relevant—context blindness.',
     bar: 45,
   },
+  {
+    color: '#06b6d4',
+    icon: '🛡️',
+    wt: 'Supporting diagnostic',
+    name: 'Technical Trust',
+    desc: 'Low-level technical signals (HTTPS, HSTS, canonical URLs, structured headers, and crawlability) that allow automated agents to fetch and trust your content. Technical failures block many models from using your page even when content is correct.',
+    bar: 60,
+  },
+  {
+    color: '#7c3aed',
+    icon: '🧾',
+    wt: 'Supporting diagnostic',
+    name: 'Structured Data Coverage',
+    desc: 'Completeness and correctness of schema.org and JSON-LD blocks that make entity attributes machine-readable. Rich, consistent structured data increases the chance an LLM will surface and attribute facts to your entity.',
+    bar: 70,
+  },
 ];
 
 const BRAG = [

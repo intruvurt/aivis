@@ -24,7 +24,7 @@ type BackboneEventName =
 type BaseBackbonePayload = {
     userId?: string;
     domain?: string;
-    source: 'scheduler' | 'citation' | 'heatmap' | 'queue';
+    source: 'scheduler' | 'citation' | 'heatmap' | 'queue' | 'bix';
     [key: string]: unknown;
 };
 

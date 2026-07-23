@@ -88,6 +88,11 @@
       "import": "./dist/*.js",
       "require": "./dist/*.js",
       "types": "./dist/index.d.ts"
+    },
+    "./services/embedAll.js": {
+      "import": "./dist/services/embedAll.js",
+      "node": "./dist/services/embedAll.js",
+      "types": "./dist/services/embedAll.d.ts"
     }
   },
   "main": "./dist/index.js",

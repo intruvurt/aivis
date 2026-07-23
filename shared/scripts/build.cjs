@@ -20,7 +20,7 @@ function copyRecursive(src, dest) {
     // Skip copying TypeScript source files into dist to avoid exposing
     // .ts files to downstream TypeScript projects that consume the package
     // (they should use the emitted .js and .d.ts files instead).
-    if (src.endsWith('.ts')) return;
+    if (src.endsWith(".ts")) return;
     fs.copyFileSync(src, dest);
   }
 }
@@ -46,6 +46,25 @@ try {
     cwd: root,
     shell: true,
   });
+  // Also compile critical runtime TS files to JS so downstream consumers
+  // (server, Docker) can import them from the packaged dist. We specifically
+  // compile `src/services/embedAll.ts` to `dist/services/embedAll.js`.
+  try {
+    console.log("[shared] Compiling embedAll runtime JS");
+    execSync(
+      `${npmCmd} exec -- tsc src/services/embedAll.ts --outDir dist/services --module ES2022 --target ES2022 --moduleResolution node`,
+      {
+        stdio: "inherit",
+        cwd: root,
+        shell: true,
+      },
+    );
+  } catch (e) {
+    console.warn(
+      "[shared] embedAll JS compile failed (non-fatal):",
+      e && e.message ? e.message : e,
+    );
+  }
 } catch (err) {
   console.error("[shared] tsc failed:", err && err.message ? err.message : err);
   process.exit(1);

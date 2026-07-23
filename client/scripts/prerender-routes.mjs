@@ -6,7 +6,9 @@ import { build } from 'esbuild';
 import { htmlToMarkdown } from './lib/html-to-markdown.mjs';
 
 /* eslint-env node */
-/* eslint-disable no-unused-vars, no-useless-escape */
+/* eslint-disable no-unused-vars -- generated route metadata helpers */
+// Note: `no-useless-escape` is intentionally left enabled to catch
+// accidental/over-escaped regex or string literals in the template helpers.
 
 const distDir = path.resolve(process.cwd(), 'dist');
 const indexPath = path.join(distDir, 'index.html');

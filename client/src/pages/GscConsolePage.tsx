@@ -108,14 +108,14 @@ export default function GscConsolePage() {
   usePageMeta({
     title: 'Search Console Intelligence | AiVIS Cite Ledger',
     description: 'Connect Google Search Console and analyze AI visibility signals.',
-    path: '/gsc',
+    path: '/app/gsc',
     structuredData: [
       buildWebPageSchema({
-        path: '/gsc',
+        path: '/app/gsc',
         name: 'Search Console Intelligence',
         description: 'AI visibility + GSC fusion layer',
       }),
-      buildFaqSchema(GSC_FAQ, { path: '/gsc' }),
+      buildFaqSchema(GSC_FAQ, { path: '/app/gsc' }),
     ],
   });
 

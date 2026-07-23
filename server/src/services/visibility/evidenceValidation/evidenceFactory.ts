@@ -17,7 +17,7 @@ export function createEvidenceItem(input: CreateEvidenceInput): EvidenceItem {
     const status = input.status ?? (input.result ? 'VALID' : 'NO_EVIDENCE');
 
     // compute hash from stable fields only
-    const hash = computeEvidenceHash({ type: input.type, source: input.source, targetUrl, result: input.result });
+    const hash = computeEvidenceHash({ type: input.type as any as import('./types.js').EvidenceType, source: input.source, targetUrl, result: input.result });
     const id = makeEvidenceIdFromHash(hash);
 
     const item: EvidenceItem = {
@@ -28,7 +28,7 @@ export function createEvidenceItem(input: CreateEvidenceInput): EvidenceItem {
         targetUrl,
         collector: input.collector,
         collectorVersion: input.collectorVersion,
-            selector: input.selector ?? undefined,
+        selector: input.selector ?? undefined,
         status,
         collectedAt: new Date().toISOString(),
         result: input.result,

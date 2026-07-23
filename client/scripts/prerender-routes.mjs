@@ -479,11 +479,9 @@ const routes = [
       'Model Context Protocol console. Connect AiVIS Cite Ledger audits to your development workflow via MCP integration.',
   },
   {
-    path: '/gsc',
-    title: 'Google Search Console Analysis | AiVIS Cite Ledger',
-    description:
-      'Analyze your Google Search Console data through an AI visibility lens. Identify gaps between traditional SEO and AI readiness.',
-  },
+    /* Removed: GSC Console is user-facing only (app shell `/app/gsc`) and
+       must not be prerendered into the public site. This entry was removed
+       to prevent the page from being platform-facing. */
   {
     path: '/referrals',
     title: 'Referral Program | AiVIS Cite Ledger',

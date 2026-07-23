@@ -1448,6 +1448,20 @@ async function runSingleJobInner(
     // scrape so the client doesn't stay stuck at 20% while Playwright/HTTP runs.
     await updateAuditJobProgress(job.id, 'crawl:fetch', 30, ['Fetching and rendering page (this may take a few seconds)']);
     const scrapeStart = Date.now();
+    // Start a lightweight heartbeat that refreshes the progress hint every 5s
+    // while the scraper runs so the UI doesn't appear stalled.
+    let fetchHeartbeat: ReturnType<typeof setInterval> | null = null;
+    try {
+      fetchHeartbeat = setInterval(() => {
+        try {
+          void updateAuditJobProgress(job.id, 'crawl:fetch', 30, [`Fetching and rendering page (this may take a few seconds)`, `elapsed_ms:${Date.now() - scrapeStart}`]);
+        } catch (e) {
+          /* non-fatal: best-effort heartbeat */
+        }
+      }, 5000);
+    } catch {
+      fetchHeartbeat = null;
+    }
     let scraped: Awaited<ReturnType<typeof scrapeWebsite>>;
     try {
       scraped = await Promise.race([
@@ -1456,11 +1470,19 @@ async function runSingleJobInner(
       ]);
       const scrapeMs = Date.now() - scrapeStart;
       console.log(`[audit-worker] scrape completed for ${job.id} in ${scrapeMs}ms`);
-      // Small bump on success to indicate progress beyond fetch
+      // Clear heartbeat and small bump on success to indicate progress beyond fetch
+      if (fetchHeartbeat) {
+        clearInterval(fetchHeartbeat);
+        fetchHeartbeat = null;
+      }
       await updateAuditJobProgress(job.id, 'crawl:rendered', 40, [`Page fetched and rendered in ${scrapeMs}ms`]);
     } catch (scrapeErr: any) {
       const scrapeMs = Date.now() - scrapeStart;
       console.warn(`[audit-worker] scrape failed/timeout for ${job.id} after ${scrapeMs}ms:`, scrapeErr?.message || scrapeErr);
+      if (fetchHeartbeat) {
+        clearInterval(fetchHeartbeat);
+        fetchHeartbeat = null;
+      }
       throw scrapeErr;
     }
 

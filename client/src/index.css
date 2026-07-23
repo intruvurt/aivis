@@ -78,6 +78,18 @@
   --accent-bg-bar: color-mix(in srgb, var(--accent-gold) 70%, transparent);
 }
 
+/* Ensure the preloaded DM Sans font in /public/fonts is actually referenced
+   by the app's CSS so the browser consumes the preload. This mirrors the
+   self-hosted font strategy used alongside @fontsource imports. */
+@font-face {
+  font-family: 'DM Sans Variable';
+  src: url('/fonts/dm-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+
 /* ── Light Mode Overrides (Improved Accessibility) ── */
 html:not(.dark) {
   --bg: #ffffff;

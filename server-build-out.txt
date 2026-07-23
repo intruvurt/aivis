@@ -1,1 +1,8 @@
-InvalidOperation: The variable '$e' cannot be retrieved because it has not been set.
+
+> aivis-server@1.0.0 build:server
+> tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json
+
+src/services/embeddingEnsemble.ts(1,10): error TS2305: Module '"@aivis/shared-types/services/embedAll.js"' has no exported member 'embedAll'.
+src/services/embeddingEnsemble.ts(1,20): error TS2305: Module '"@aivis/shared-types/services/embedAll.js"' has no exported member 'CitationEmbeddingSet'.
+src/services/embeddingEnsemble.ts(1,42): error TS2305: Module '"@aivis/shared-types/services/embedAll.js"' has no exported member 'EmbeddingProvider'.
+src/services/embeddingEnsemble.ts(1,61): error TS2305: Module '"@aivis/shared-types/services/embedAll.js"' has no exported member 'MODEL_REGISTRY'.

@@ -6,7 +6,7 @@ import { build } from 'esbuild';
 import { htmlToMarkdown } from './lib/html-to-markdown.mjs';
 
 /* eslint-env node */
-/* eslint-disable no-unused-vars -- generated route metadata helpers */
+// generated route metadata helpers (removed temporary `no-unused-vars` suppression)
 // Note: `no-useless-escape` is intentionally left enabled to catch
 // accidental/over-escaped regex or string literals in the template helpers.
 

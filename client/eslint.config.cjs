@@ -16,7 +16,7 @@ module.exports = [
       'node_modules/**',
       '*.config.ts',
       '*.config.cjs',
-      'scripts/**',
+      // scripts are linted via a script-specific override below
       'public/assets/**',
       '.tmp_*',
     ],
@@ -110,6 +110,18 @@ module.exports = [
       'no-var': 'error',
     },
   },
+    {
+      files: ['scripts/**/*.mjs'],
+      rules: {
+        'no-unused-vars': [
+          'error',
+          {
+            argsIgnorePattern: '^_',
+            varsIgnorePattern: '^_',
+          },
+        ],
+      },
+    },
   {
     files: ['src/views/Dashboard.tsx'],
     rules: {

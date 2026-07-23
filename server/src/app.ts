@@ -237,7 +237,26 @@ app.get('/dataset', (_req, res) => {
   renderWithSchema(res, 'dataset', schema);
 });
 
-// Catch‑all 404 for any undefined route
+// SPA fallback: serve client `index.html` for non-API GET requests so the
+// client-side router (React Router) can handle paths like `/auth`.
+app.use((req, res, next) => {
+  // Only handle GET requests that accept HTML and are not API or asset paths
+  if (
+    req.method === 'GET' &&
+    req.headers.accept &&
+    req.headers.accept.indexOf('text/html') !== -1 &&
+    !req.path.startsWith('/api') &&
+    !req.path.startsWith('/.well-known')
+  ) {
+    const indexPath = path.join(__dirname, '..', 'client', 'dist', 'index.html');
+    return res.sendFile(indexPath, (err) => {
+      if (err) return next(err);
+    });
+  }
+  return next();
+});
+
+// Catch‑all 404 for any other undefined route (non-HTML / API fallback)
 app.use((_req, res) => {
   res.status(404).json({ error: 'Not found' });
 });

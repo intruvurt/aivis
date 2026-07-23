@@ -4,7 +4,7 @@
     "research": "調査",
     "aiTools": "AIツール",
     "docs": "ドキュメント",
-    "pricing": "料金",
+    "pricing": "アップグレード",
     "signIn": "サインイン",
     "signUp": "登録",
     "signOut": "サインアウト",
@@ -121,4 +121,3 @@
     "copyright": "© {{year}} AiVIS Cite Ledger. All rights reserved."
   }
 }
-

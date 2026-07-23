@@ -770,13 +770,19 @@ export default function TopNav() {
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${researchOpen ? 'rotate-180' : ''}`}
                 />
               </button>
-              <div
-                role="menu"
-                aria-hidden={researchOpen ? 'false' : 'true'}
-                className={`absolute left-0 top-full pt-1.5 z-[200] transition-all duration-200 origin-top ${researchOpen ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto' : 'opacity-0 scale-95 -translate-y-1 pointer-events-none'}`}
-              >
-                <div className={`w-72 ${menuPanelClass}`}>
-                  <div className={`p-1.5 ${dropdownScrollClass}`}>
+              <AnimatePresence>
+                {researchOpen && (
+                  <motion.div
+                    role="menu"
+                    aria-hidden={researchOpen ? false : true}
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                    className={`absolute left-0 top-full pt-1.5 z-[200] origin-top`}
+                  >
+                    <div className={`w-72 ${menuPanelClass}`}>
+                      <div className={`p-1.5 ${dropdownScrollClass}`}>
                     {localizedResearchGroups.map((group, gi) => (
                       <div key={group.heading}>
                         {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
@@ -823,7 +829,8 @@ export default function TopNav() {
                     ))}
                   </div>
                 </div>
-              </div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* AI Tools cascade */}
@@ -845,13 +852,19 @@ export default function TopNav() {
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${aiToolsOpen ? 'rotate-180' : ''}`}
                 />
               </button>
-              <div
-                role="menu"
-                aria-hidden={aiToolsOpen ? 'false' : 'true'}
-                className={`absolute left-0 top-full pt-1.5 z-[200] transition-all duration-200 origin-top ${aiToolsOpen ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto' : 'opacity-0 scale-95 -translate-y-1 pointer-events-none'}`}
-              >
-                <div className={`w-72 ${menuPanelClass}`}>
-                  <div className={`p-1.5 ${dropdownScrollClass}`}>
+              <AnimatePresence>
+                {aiToolsOpen && (
+                  <motion.div
+                    role="menu"
+                    aria-hidden={aiToolsOpen ? false : true}
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                    className={`absolute left-0 top-full pt-1.5 z-[200] origin-top`}
+                  >
+                    <div className={`w-72 ${menuPanelClass}`}>
+                      <div className={`p-1.5 ${dropdownScrollClass}`}>
                     {localizedAiToolGroups.map((group, gi) => (
                       <div key={group.heading}>
                         {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
@@ -898,7 +911,8 @@ export default function TopNav() {
                     ))}
                   </div>
                 </div>
-              </div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Docs cascade */}
@@ -920,13 +934,19 @@ export default function TopNav() {
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${docsOpen ? 'rotate-180' : ''}`}
                 />
               </button>
-              <div
-                role="menu"
-                aria-hidden={docsOpen ? 'false' : 'true'}
-                className={`absolute right-0 top-full pt-1.5 z-[200] transition-all duration-200 origin-top ${docsOpen ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto' : 'opacity-0 scale-95 -translate-y-1 pointer-events-none'}`}
-              >
-                <div className={`w-64 ${menuPanelClass}`}>
-                  <div className="p-1.5">
+              <AnimatePresence>
+                {docsOpen && (
+                  <motion.div
+                    role="menu"
+                    aria-hidden={docsOpen ? false : true}
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                    className={`absolute right-0 top-full pt-1.5 z-[200] origin-top`}
+                  >
+                    <div className={`w-64 ${menuPanelClass}`}>
+                      <div className="p-1.5">
                     {DOCS_GROUPS.map((group, gi) => (
                       <div key={group.heading}>
                         {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}

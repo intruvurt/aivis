@@ -4,7 +4,7 @@
     "research": "Pesquisa",
     "aiTools": "Ferramentas IA",
     "docs": "Docs",
-    "pricing": "Preços",
+    "pricing": "Atualizar",
     "signIn": "Entrar",
     "signUp": "Criar conta",
     "signOut": "Sair",
@@ -127,4 +127,3 @@
     "copyright": "© {{year}} AiVIS Cite Ledger. Todos os direitos reservados."
   }
 }
-

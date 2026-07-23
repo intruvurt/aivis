@@ -5,7 +5,7 @@
     "research": "Investigación",
     "aiTools": "Herramientas IA",
     "docs": "Documentación",
-    "pricing": "Precios",
+    "pricing": "Actualizar",
     "methodology": "Metodología",
     "guide": "Guía",
     "about": "Acerca de",
@@ -378,4 +378,3 @@
     "quickAnswerBody": "Si se necesita probar si la IA puede citar una página, empieza con Observer. Para remediación estructurada y ciclos repetibles, usa Starter o Alignment. Para validación multimodelo, automatización y reparación continua, usa Signal o Score Fix."
   }
 }
-

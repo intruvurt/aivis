@@ -5,6 +5,9 @@ import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { htmlToMarkdown } from './lib/html-to-markdown.mjs';
 
+/* eslint-env node */
+/* eslint-disable no-unused-vars, no-useless-escape */
+
 const distDir = path.resolve(process.cwd(), 'dist');
 const indexPath = path.join(distDir, 'index.html');
 const methodologyTemplatePath = path.resolve(

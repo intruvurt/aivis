@@ -175,3 +175,9 @@ WEB_BOT_AUTH_PRIVATE_KEY.local.json
 # Python bytecode
 __pycache__/
 *.pyc
+
+# Additional log/archive patterns to avoid committing stale failure dumps
+*.dump
+*.trace
+failure-*.log
+*.log.gz

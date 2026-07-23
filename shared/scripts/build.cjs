@@ -50,9 +50,9 @@ try {
   // (server, Docker) can import them from the packaged dist. We specifically
   // compile `src/services/embedAll.ts` to `dist/services/embedAll.js`.
   try {
-    console.log("[shared] Compiling embedAll runtime JS");
+    console.log("[shared] Compiling embedAll runtime JS and declarations");
     execSync(
-      `${npmCmd} exec -- tsc src/services/embedAll.ts --outDir dist/services --module ES2022 --target ES2022 --moduleResolution node`,
+      `${npmCmd} exec -- tsc src/services/embedAll.ts --outDir dist/services --declaration --module ES2022 --target ES2022 --moduleResolution node`,
       {
         stdio: "inherit",
         cwd: root,
@@ -62,6 +62,21 @@ try {
   } catch (e) {
     console.warn(
       "[shared] embedAll JS compile failed (non-fatal):",
+      e && e.message ? e.message : e,
+    );
+  }
+  // Emit fallback JS/d.ts if the above tsc call didn't produce outputs
+  try {
+    const emitScript = path.join(__dirname, "emit-embedAll.cjs");
+    console.log("[shared] Running embedAll emitter fallback");
+    execSync(`node "${emitScript}"`, {
+      stdio: "inherit",
+      cwd: root,
+      shell: true,
+    });
+  } catch (e) {
+    console.warn(
+      "[shared] embedAll emitter failed (non-fatal):",
       e && e.message ? e.message : e,
     );
   }

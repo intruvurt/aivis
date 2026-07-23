@@ -23742,14 +23742,21 @@ app.get("/r/:domain/:findingSlug", async (req: Request, res: Response, next: Nex
 });
 
 // SPA fallback - serves HTML with CSP nonce injected into <script> tags
-app.use((req, res) => {
-  if (req.path.startsWith("/api/") || req.path.startsWith("/licenses")) {
-    return res.status(404).json({
-      error: "Endpoint not found",
-      code: "NOT_FOUND",
-      path: req.path,
-      method: req.method,
-    });
+// NOTE: This must not swallow API or asset routes. Explicitly exclude
+// known non-page paths so the fallback only handles navigational GETs.
+app.use((req, res, next) => {
+  // Fast-path: only consider GET requests that accept HTML
+  if (req.method !== "GET" || !req.headers.accept || req.headers.accept.indexOf("text/html") === -1) {
+    return next();
+  }
+
+  // Explicit exclusions: API, license endpoints, well-known metadata, asset roots,
+  // and common static files that should never return the SPA shell.
+  const excludedPrefixes = ["/api/", "/licenses", "/.well-known/", "/assets/", "/_next/", "/static/"];
+  const excludedExact = ["/favicon.ico", "/robots.txt", "/sitemap.xml", "/sitemap-core.xml", "/sitemap-blogs.xml", "/sitemap-keywords.xml"];
+
+  if (excludedPrefixes.some((p) => req.path.startsWith(p)) || excludedExact.includes(req.path)) {
+    return next();
   }
 
   const userAgent = String(req.get("user-agent") || "").toLowerCase();
@@ -23766,15 +23773,8 @@ app.use((req, res) => {
     if (servePrerenderRoute) {
       const normalizedPath = req.path.replace(/^\/+/, "").replace(/\/+$/, "");
       if (normalizedPath) {
-        const routeIndexPath = path.resolve(
-          clientDist,
-          normalizedPath,
-          "index.html",
-        );
-        if (
-          routeIndexPath.startsWith(path.resolve(clientDist)) &&
-          existsSync(routeIndexPath)
-        ) {
+        const routeIndexPath = path.resolve(clientDist, normalizedPath, "index.html");
+        if (routeIndexPath.startsWith(path.resolve(clientDist)) && existsSync(routeIndexPath)) {
           return sendHtmlWithNonce(res, routeIndexPath, req);
         }
       }
@@ -23783,7 +23783,7 @@ app.use((req, res) => {
 
   const rootIndex = path.join(clientDist, "index.html");
   if (existsSync(rootIndex)) return sendHtmlWithNonce(res, rootIndex, req);
-  return res.status(404).json({ error: "Not found", code: "NOT_FOUND" });
+  return next();
 });
 
 // Module-level ref so shutdown() can close the HTTP server before draining the pool.

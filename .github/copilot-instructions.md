@@ -37,7 +37,7 @@ Every insight must connect to either a citation state OR a corrective action pat
    POST /api/analyze
    → authRequired
    → usageGate
-   → reserveUsage
+   → incrementUsage
    → scraper.ts (Puppeteer extraction)
    → queryGenerator.ts (AI query expansion)
    → citationTester.ts (multi-engine verification)
@@ -128,7 +128,7 @@ A claim is invalid unless it can be traced to at least one citation source OR ex
    Middleware chain (required order)
    authRequired →
    usageGate →
-   reserveUsage →
+   incrementUsage →
    handler
    Security invariants
    /api/analyze NEVER accepts client API keys
@@ -163,7 +163,6 @@ Reddit
 Hacker News
 Mastodon
 GitHub
-GitHub Discussions
 Quora
 Product Hunt
 Wikipedia
@@ -175,9 +174,7 @@ Twitter/X
 Bluesky
 Lemmy
 Google News
-Lobsters
-Web dork (general web search dorks)
-Bing dork (Bing web dork searches)
+others (see server/src/services/mentionTracker.ts for the full canonical list of 19 sources)
 SERP enrichment (tier gated)
 
 serpService.ts:
@@ -230,7 +227,7 @@ Extended systems
 /api/analyze must always execute in this order:
 authRequired
 → usageGate
-→ reserveUsage
+→ incrementUsage
 → scraper
 → query expansion
 → citation verification
@@ -238,7 +235,6 @@ authRequired
 → ledger persistence
 → scoring engine
 → cached response
-→ commitUsage
 FAILURE HANDLING RULE
 
 If any stage fails:
@@ -248,7 +244,7 @@ degrade gracefully
 preserve response integrity: do not return malformed or invalid schema. If a stage fails, return the complete response shape while indicating degradation with an explicit `degraded: true` flag and a `missingStages` array describing omitted stages.
 never break response shape 11. OUTPUT CONTRACT RULE
 
-If any stage after `reserveUsage` fails and no valid citation state or action graph can be produced, the usage reservation must be released or credited to prevent charging users for zero-value scans.
+If any stage after `incrementUsage` fails and no valid citation state or action graph can be produced, the usage increment must be rolled back or credited to prevent charging users for zero-value scans.
 
 Prefer a reservation-based usage pattern instead of a one-way increment: reserve usage units prior to executing billable pipeline stages, run the audit pipeline, then commit the usage charge only after durable success. A simple usage ledger model looks like:
 
@@ -270,35 +266,10 @@ Flow:
 
 Distinguish failure types and handling:
 
-- Transient failures:
-  - Retry the failed stage up to 3 times with exponential backoff (1s, 2s, 4s).
-  - If retries are exhausted, release the reservation for this execution attempt.
-  - Record the failure classification as TRANSIENT.
-  - Do not convert transient failures into permanent failures.
+- Transient failures: retry the failed stage and keep the reservation.
 - Permanent failures: release the reservation and credit the user.
 - Partial success: preserve any completed evidence and only charge for completed billable stages; release or partially credit the remainder.
-  Billable stages are defined as: scraper completion + at least one citation engine returning a result. All earlier or later stages are non-billable. Partial credit is calculated as: (number of billable stages completed / total billable stages) * scan cost.
-
-Metering and migration guidance:
-
-- New metered workflows MUST use the reservation pattern:
-  - `reserveUsage()` — reserve units prior to billable stages
-  - execute operation
-  - `commitUsage()` — commit on durable success
-
-- Existing workflows using `incrementUsage` must migrate gradually. Before changing runtime code, audit charge points (for example via `grep -R "incrementUsage" server/src`, `grep -R "usage_daily" server/src`, and `grep -R "usage" server/src/services server/src/routes server/src/workers`), classify each charge point as:
-  1.  synchronous API request
-  2.  async worker job
-  3.  scheduled task
-  4.  internal/admin operation
-
-  Prioritize migrating expensive customer-facing paths first in this order:
-  1.  `/api/analyze`
-  2.  visibility audits
-  3.  retrieval scans
-  4.  AI enrichment workers
-
-  Do not migrate simple counters or internal-only metrics until the ledger and reservation flows have been validated in production.
+   Billable stages are defined as: scraper completion + at least one citation engine returning a result. All earlier or later stages are non-billable. Partial credit is calculated as: (number of billable stages completed / total billable stages) * scan cost.
 
 Stronger pipeline rule:
 

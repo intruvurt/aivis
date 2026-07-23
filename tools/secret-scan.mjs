@@ -115,7 +115,9 @@ function scanFile(path) {
 const files = gitFileList().filter(shouldScan);
 // Warn about any allowlisted files that exist on disk so operators know
 // the scanner intentionally skipped them (audit blind spot).
-const existingAllowlisted = Array.from(PATH_ALLOWLIST).filter((p) => existsSync(p));
+const existingAllowlisted = Array.from(PATH_ALLOWLIST).filter((p) =>
+  existsSync(p),
+);
 if (existingAllowlisted.length > 0) {
   console.warn(
     `[secret-scan] WARNING: ${existingAllowlisted.length} allowlisted file(s) present and skipped:`,

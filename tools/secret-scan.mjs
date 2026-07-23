@@ -24,6 +24,11 @@ const INCLUDE_EXT = new Set([
 
 const BINARY_MAX_BYTES = 2 * 1024 * 1024;
 
+// Files in this allowlist are intentionally skipped by the scanner because
+// they contain example/private-key templates or benign-looking secrets that
+// would otherwise produce false positives. NOTE: this is a permanent blind
+// spot for the scanner — if a real credential is ever pasted into any of
+// these files the scanner will not catch it. Review these paths periodically.
 const PATH_ALLOWLIST = new Set([
   "scripts/restore-to-supabase.mjs",
   "server/src/lib/safeLogging.ts",
@@ -108,6 +113,18 @@ function scanFile(path) {
 }
 
 const files = gitFileList().filter(shouldScan);
+// Warn about any allowlisted files that exist on disk so operators know
+// the scanner intentionally skipped them (audit blind spot).
+const existingAllowlisted = Array.from(PATH_ALLOWLIST).filter((p) => existsSync(p));
+if (existingAllowlisted.length > 0) {
+  console.warn(
+    `[secret-scan] WARNING: ${existingAllowlisted.length} allowlisted file(s) present and skipped:`,
+  );
+  for (const p of existingAllowlisted) console.warn(`  - ${p}`);
+  console.warn(
+    `[secret-scan] NOTE: these paths are a permanent blind spot for the scanner — do not paste real credentials into them.`,
+  );
+}
 const violations = [];
 
 for (const file of files) {

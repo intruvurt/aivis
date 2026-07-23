@@ -32,6 +32,7 @@
     "verify:deployment:prod": "AIVIS_API_URL=https://api.aivis.biz node tools/verify-deployment.mjs"
   },
   "devDependencies": {
-    "@types/node": "^26.1.0"
+    "@types/node": "^26.1.0",
+    "@types/jest": "^29.5.3"
   }
 }

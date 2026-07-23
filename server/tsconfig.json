@@ -71,7 +71,7 @@
     "resolveJsonModule": true,
     "forceConsistentCasingInFileNames": true,
     "typeRoots": ["./node_modules/@types", "./src/types"],
-    "types": ["node"],
+    "types": ["node", "jest"],
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": true
   },

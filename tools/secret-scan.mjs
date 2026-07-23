@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 
 const args = new Set(process.argv.slice(2));
 const stagedOnly = args.has("--staged");
+const strictAllowlist = args.has("--strict-allowlist");
 
 const INCLUDE_EXT = new Set([
   ".ts",
@@ -34,6 +35,35 @@ const PATH_ALLOWLIST = new Set([
   "server/src/lib/safeLogging.ts",
 ]);
 
+// Load optional policy file to make allowlist and CI requirements explicit
+const POLICY_PATH = "tools/secret-scan-policy.json";
+let policy = null;
+if (existsSync(POLICY_PATH)) {
+  try {
+    policy = JSON.parse(readFileSync(POLICY_PATH, "utf8"));
+    if (Array.isArray(policy.allowlistedPaths)) {
+      for (const p of policy.allowlistedPaths) PATH_ALLOWLIST.add(p);
+    }
+  } catch (e) {
+    console.warn(
+      `[secret-scan] Warning: failed to parse ${POLICY_PATH}: ${e instanceof Error ? e.message : String(e)}`,
+    );
+  }
+}
+
+// If CI requires strict scanning of allowlisted paths, enforce it (fail-fast)
+if (
+  process.env.CI &&
+  policy &&
+  policy.requireStrictCiScan &&
+  !strictAllowlist
+) {
+  console.error(
+    "[secret-scan] CI policy requires running with --strict-allowlist. Failing build.",
+  );
+  process.exit(1);
+}
+
 const rules = [
   { name: "neon-password-token", re: /\bnpg_[A-Za-z0-9]{8,}\b/g },
   { name: "aws-access-key", re: /\bAKIA[0-9A-Z]{16}\b/g },
@@ -48,6 +78,16 @@ const rules = [
     re: /postgres(?:ql)?:\/\/[^\s:@]+:[^\s@]+@[^\s]+/gi,
   },
 ];
+
+// Severity mapping for rules (used to classify findings)
+const SEVERITY = {
+  "private-key-block": "critical",
+  "postgres-credential-url": "high",
+  "neon-password-token": "high",
+  "aws-access-key": "high",
+  "github-token": "high",
+  "github-finegrained-token": "high",
+};
 
 function isPlaceholderUrl(text) {
   return /postgres(?:ql)?:\/\/(?:user|username|postgres)\:(?:pass|password|example|your_password|\.{3})@/i.test(
@@ -112,13 +152,14 @@ function scanFile(path) {
   return findings;
 }
 
-const files = gitFileList().filter(shouldScan);
+let files = gitFileList().filter(shouldScan);
 // Warn about any allowlisted files that exist on disk so operators know
-// the scanner intentionally skipped them (audit blind spot).
+// the scanner intentionally skipped them (audit blind spot) unless running
+// in strict mode where we'll include them in scanning.
 const existingAllowlisted = Array.from(PATH_ALLOWLIST).filter((p) =>
   existsSync(p),
 );
-if (existingAllowlisted.length > 0) {
+if (existingAllowlisted.length > 0 && !strictAllowlist) {
   console.warn(
     `[secret-scan] WARNING: ${existingAllowlisted.length} allowlisted file(s) present and skipped:`,
   );
@@ -127,11 +168,24 @@ if (existingAllowlisted.length > 0) {
     `[secret-scan] NOTE: these paths are a permanent blind spot for the scanner — do not paste real credentials into them.`,
   );
 }
+
+// If strict allowlist scanning is requested, explicitly add allowlisted paths
+// into the scan set so CI can verify they contain no real secrets.
+if (strictAllowlist) {
+  for (const p of existingAllowlisted) {
+    if (!files.includes(p) && existsSync(p)) files.push(p);
+  }
+}
+
 const violations = [];
 
 for (const file of files) {
-  if (PATH_ALLOWLIST.has(file)) continue;
-  const findings = scanFile(file);
+  // When not in strict mode, skip allowlisted paths; otherwise include them.
+  if (!strictAllowlist && PATH_ALLOWLIST.has(file)) continue;
+  const findings = scanFile(file).map((f) => ({
+    ...f,
+    severity: SEVERITY[f.rule] || "medium",
+  }));
   if (findings.length) violations.push({ file, findings });
 }
 
@@ -141,8 +195,8 @@ if (violations.length > 0) {
   );
   for (const v of violations) {
     console.error(`- ${v.file}`);
-    for (const f of v.findings.slice(0, 4)) {
-      console.error(`  • ${f.rule}: ${f.value}`);
+    for (const f of v.findings.slice(0, 8)) {
+      console.error(`  • ${f.rule} [${f.severity || "medium"}]: ${f.value}`);
     }
   }
   process.exit(1);

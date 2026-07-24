@@ -10,13 +10,8 @@
  * All events are indexed by auditId + stageName for replay/verification.
  */
 
-// Generic Redis-like interface to avoid ioredis dependency in shared
-export interface RedisClient {
-  xadd(key: string, id: string, ...args: any[]): Promise<string>;
-  xrange(key: string, start: string, end: string): Promise<Array<[string, string[]]>>;
-  expire(key: string, seconds: number): Promise<any>;
-  keys(pattern: string): Promise<string[]>;
-}
+import type { RedisClient } from './types/redis.js';
+export type { RedisClient } from './types/redis.js';
 
 export interface AuditEvent {
   auditId: string;

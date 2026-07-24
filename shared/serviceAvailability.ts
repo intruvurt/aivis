@@ -7,14 +7,7 @@
  */
 
 import { ServiceName, ServiceDegradation } from './auditDegradation.js';
-
-// Generic Redis-like interface to avoid ioredis dependency in shared
-export interface RedisClient {
-  hset(key: string, ...args: any[]): Promise<any>;
-  hgetall(key: string): Promise<Record<string, string>>;
-  del(key: string): Promise<any>;
-  expire(key: string, seconds: number): Promise<any>;
-}
+import type { RedisClient } from './types/redis.js';
 
 export class ServiceAvailabilityTracker {
   private redis: RedisClient;

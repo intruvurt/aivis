@@ -89,6 +89,9 @@ pnpm-lock.yaml
 .env.*.local
 .env.production
 
+# Ignore test smoke env files containing local secrets
+client/__tests__/.env*
+
 # Logs
 logs/
 *.log

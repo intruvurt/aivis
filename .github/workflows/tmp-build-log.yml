@@ -1,0 +1,37 @@
+name: Capture Server Build Log
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-server-and-upload-log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Use Node.js 22.22.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.0
+
+      - name: Install server deps
+        run: npm --prefix server ci --no-audit --fund false
+
+      - name: Build server (capture log)
+        run: |
+          set -euo pipefail
+          npm --prefix server run build:server > server-build.log 2>&1 || true
+          # print top of log to Actions log for quick glance
+          head -n 200 server-build.log || true
+          # Fail the job to ensure upload step runs if you prefer; otherwise keep success
+          # exit 1
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-build-log
+          path: server-build.log

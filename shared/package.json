@@ -93,6 +93,11 @@
       "import": "./dist/services/embedAll.js",
       "node": "./dist/services/embedAll.js",
       "types": "./dist/services/embedAll.d.ts"
+    },
+    "./services/embedAll": {
+      "import": "./dist/services/embedAll.js",
+      "node": "./dist/services/embedAll.js",
+      "types": "./dist/services/embedAll.d.ts"
     }
   },
   "main": "./dist/index.js",
@@ -104,7 +109,8 @@
     "*": {
       "*": [
         "dist/types/*",
-        "dist/*.d.ts"
+        "dist/*.d.ts",
+        "dist/services/*"
       ]
     }
   },

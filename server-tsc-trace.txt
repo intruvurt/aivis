@@ -1,0 +1,2 @@
+npm warn Unknown cli config "--traceResolution". This will stop working in the next major version of npm.
+npm warn Unknown cli config "--noEmit". This will stop working in the next major version of npm.

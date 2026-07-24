@@ -87,7 +87,7 @@
       "node": "./dist/*.js",
       "import": "./dist/*.js",
       "require": "./dist/*.js",
-      "types": "./dist/*.d.ts"
+      "types": "./dist/types/*.d.ts"
     },
     "./services/embedAll.js": {
       "import": "./dist/services/embedAll.js",

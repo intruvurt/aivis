@@ -29,26 +29,28 @@
     // Railway (copied dist) builds.
     "paths": {
       "@aivis/shared-types": ["../shared/dist/index.d.ts"],
-      "@aivis/shared-types/*": ["../shared/dist/*"],
+      "@aivis/shared-types/*": ["../shared/dist/types/*"],
       "@aivis/shared-types/services/*": ["../shared/dist/services/*"],
       "@aivis/shared-types/server": ["../shared/dist/index.d.ts"],
-      "@aivis/shared-types/scoring": ["../shared/dist/scoring.d.ts"],
-      "@aivis/shared-types/audit": ["../shared/dist/audit.d.ts"],
-      "@aivis/shared-types/evidence": ["../shared/dist/evidence.d.ts"],
-      "@aivis/shared-types/analytics": ["../shared/dist/analytics.d.ts"],
-      "@aivis/shared-types/bragContract": ["../shared/dist/bragContract.d.ts"],
-      "@aivis/shared-types/plans": ["../shared/dist/plans.d.ts"],
+      "@aivis/shared-types/scoring": ["../shared/dist/types/scoring.d.ts"],
+      "@aivis/shared-types/audit": ["../shared/dist/types/audit.d.ts"],
+      "@aivis/shared-types/evidence": ["../shared/dist/types/evidence.d.ts"],
+      "@aivis/shared-types/analytics": ["../shared/dist/types/analytics.d.ts"],
+      "@aivis/shared-types/bragContract": [
+        "../shared/dist/types/bragContract.d.ts"
+      ],
+      "@aivis/shared-types/plans": ["../shared/dist/types/plans.d.ts"],
       "@aivis/shared-types/telemetry/types": [
-        "../shared/dist/telemetry/types.d.ts"
+        "../shared/dist/types/telemetry.d.ts"
       ],
       "@aivis/shared-types/entityTemplates": [
-        "../shared/dist/entityTemplates.d.ts"
+        "../shared/dist/types/entityTemplates.d.ts"
       ],
       "@aivis/shared-types/queryTrustTypes": [
-        "../shared/dist/queryTrustTypes.d.ts"
+        "../shared/dist/types/queryTrustTypes.d.ts"
       ],
       "@aivis/shared-types/auditObservability": [
-        "../shared/dist/auditObservability.d.ts"
+        "../shared/dist/types/auditObservability.d.ts"
       ],
       "@aivis/billing": ["../shared/dist/index.d.ts"],
       "@aivis/billing/*": ["../shared/dist/*"]

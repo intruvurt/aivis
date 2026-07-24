@@ -131,5 +131,13 @@ export interface SystemMetrics {
 /**
  * Collect system-wide metrics from Redis
  */
-export declare function collectSystemMetrics(redis: RedisClient, period?: 'last_hour' | 'last_24h'): Promise<SystemMetrics>;
+export declare function collectSystemMetrics(redis: RedisClient, period?: 'last_hour' | 'last_24h', opts?: {
+    /** Optional provider that returns aggregated queue metrics (BullMQ or other queueing system) */
+    queueStats?: () => Promise<{
+        pending: number;
+        processing: number;
+        failed: number;
+        avgQueueTime: number;
+    }>;
+}): Promise<SystemMetrics>;
 //# sourceMappingURL=auditObservability.d.ts.map

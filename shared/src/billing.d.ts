@@ -114,4 +114,21 @@ export interface InvoiceEventPayload extends WebhookEventPayload {
 }
 declare const _default: {};
 export default _default;
+export declare const BILLING_FEATURE_REQUIRED_PLAN: {
+    readonly fullEvidence: "starter";
+    readonly competitorTracking: "starter";
+    readonly citationTracking: "signal";
+    readonly history: "starter";
+    readonly alerts: "starter";
+    readonly fixVerification: "alignment";
+    readonly apiAccess: "alignment";
+    readonly whiteLabel: "agency";
+    readonly scheduledRescans: "starter";
+    readonly teamWorkspace: "alignment";
+    readonly tripleCheck: "alignment";
+    readonly autoFixPR: "alignment";
+    readonly continuousLedgerRepair: "scorefix";
+    readonly ledgerWatchMode: "scorefix";
+    readonly evidenceDeltaTracking: "scorefix";
+};
 //# sourceMappingURL=billing.d.ts.map

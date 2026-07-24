@@ -24,7 +24,7 @@ export type {
     SSFREvidenceItem,
     SSFRFixpackAsset,
     DatasetVertical,
-} from '../types/index';
+} from './types/index.js';
 
 // Re-export missing types that consumers import from the package root
 // so runtime consumers (and the contract checker) can resolve them.
@@ -37,4 +37,4 @@ export type {
     MilestoneKey,
     MilestoneDefinition,
     ToolAction,
-} from '../types/index';
+} from './types/index.js';

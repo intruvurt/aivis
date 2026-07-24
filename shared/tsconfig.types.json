@@ -1,10 +1,10 @@
 {
   "compilerOptions": {
-    "composite": true,
+    "composite": false,
     "declaration": true,
     "declarationMap": true,
 
-    "rootDir": "types",
+    "rootDir": ".",
     "baseUrl": ".",
     "paths": {
       "@aivis/shared-types": ["types/index.ts"],
@@ -20,6 +20,6 @@
     "emitDeclarationOnly": true,
     "skipLibCheck": true
   },
-  "include": ["types/**/*.ts"],
+  "include": ["**/*.ts"],
   "exclude": ["dist", "node_modules", "types/client"]
 }

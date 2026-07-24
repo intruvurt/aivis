@@ -1,7 +1,8 @@
+Moved from /typecheck-out.txt on 2026-07-23
+-------------------------------------------------
 
 > aivis-server@1.0.0 typecheck
 > npm.cmd --prefix ../shared run build && tsc --noEmit -p tsconfig.json
-
 
 > @aivis/shared-types@1.0.0 build
 > node ./scripts/build.cjs

@@ -45,24 +45,33 @@ if (existsSync(POLICY_PATH)) {
       for (const p of policy.allowlistedPaths) PATH_ALLOWLIST.add(p);
     }
   } catch (e) {
-    console.warn(
-      `[secret-scan] Warning: failed to parse ${POLICY_PATH}: ${e instanceof Error ? e.message : String(e)}`,
+    console.error(
+      `[secret-scan] ERROR: failed to parse ${POLICY_PATH}: ${e instanceof Error ? e.message : String(e)}`,
     );
+    // Fail closed — policy parse errors must not allow CI to continue silently
+    process.exit(1);
   }
 }
 
 // If CI requires strict scanning of allowlisted paths, enforce it (fail-fast)
+// Determine strict mode: CLI flag, explicit environment variable, or CI policy
+const envStrict =
+  (process.env.SECRET_SCAN_STRICT || "").toLowerCase() === "1" ||
+  (process.env.SECRET_SCAN_STRICT || "").toLowerCase() === "true";
+const strictEffective = strictAllowlist || envStrict;
 if (
   process.env.CI &&
   policy &&
   policy.requireStrictCiScan &&
-  !strictAllowlist
+  !strictEffective
 ) {
   console.error(
-    "[secret-scan] CI policy requires running with --strict-allowlist. Failing build.",
+    "[secret-scan] CI policy requires running with --strict-allowlist or SECRET_SCAN_STRICT=true. Failing build.",
   );
   process.exit(1);
 }
+
+const jsonOutput = args.has("--json");
 
 const rules = [
   { name: "neon-password-token", re: /\bnpg_[A-Za-z0-9]{8,}\b/g },
@@ -79,14 +88,38 @@ const rules = [
   },
 ];
 
-// Severity mapping for rules (used to classify findings)
-const SEVERITY = {
-  "private-key-block": "critical",
-  "postgres-credential-url": "high",
-  "neon-password-token": "high",
-  "aws-access-key": "high",
-  "github-token": "high",
-  "github-finegrained-token": "high",
+// Rule metadata for classification and remediation guidance
+const RULE_META = {
+  "private-key-block": {
+    severity: "critical",
+    confidence: "high",
+    remediation: "Rotate private keys and remove from repo",
+  },
+  "postgres-credential-url": {
+    severity: "high",
+    confidence: "high",
+    remediation: "Rotate DB credentials and remove URL from repo",
+  },
+  "neon-password-token": {
+    severity: "high",
+    confidence: "medium",
+    remediation: "Rotate token and verify usage",
+  },
+  "aws-access-key": {
+    severity: "high",
+    confidence: "high",
+    remediation: "Rotate AWS keys and remove from repo",
+  },
+  "github-token": {
+    severity: "high",
+    confidence: "high",
+    remediation: "Revoke token and rotate if it's in use",
+  },
+  "github-finegrained-token": {
+    severity: "high",
+    confidence: "high",
+    remediation: "Revoke token and rotate if it's in use",
+  },
 };
 
 function isPlaceholderUrl(text) {
@@ -159,7 +192,7 @@ let files = gitFileList().filter(shouldScan);
 const existingAllowlisted = Array.from(PATH_ALLOWLIST).filter((p) =>
   existsSync(p),
 );
-if (existingAllowlisted.length > 0 && !strictAllowlist) {
+if (existingAllowlisted.length > 0 && !strictEffective) {
   console.warn(
     `[secret-scan] WARNING: ${existingAllowlisted.length} allowlisted file(s) present and skipped:`,
   );
@@ -171,7 +204,7 @@ if (existingAllowlisted.length > 0 && !strictAllowlist) {
 
 // If strict allowlist scanning is requested, explicitly add allowlisted paths
 // into the scan set so CI can verify they contain no real secrets.
-if (strictAllowlist) {
+if (strictEffective) {
   for (const p of existingAllowlisted) {
     if (!files.includes(p) && existsSync(p)) files.push(p);
   }
@@ -181,11 +214,16 @@ const violations = [];
 
 for (const file of files) {
   // When not in strict mode, skip allowlisted paths; otherwise include them.
-  if (!strictAllowlist && PATH_ALLOWLIST.has(file)) continue;
-  const findings = scanFile(file).map((f) => ({
-    ...f,
-    severity: SEVERITY[f.rule] || "medium",
-  }));
+  if (!strictEffective && PATH_ALLOWLIST.has(file)) continue;
+  const findings = scanFile(file).map((f) => {
+    const meta = RULE_META[f.rule] || {};
+    return {
+      ...f,
+      severity: meta.severity || "medium",
+      confidence: meta.confidence || "medium",
+      remediation: meta.remediation || null,
+    };
+  });
   if (findings.length) violations.push({ file, findings });
 }
 
@@ -199,9 +237,21 @@ if (violations.length > 0) {
       console.error(`  • ${f.rule} [${f.severity || "medium"}]: ${f.value}`);
     }
   }
+  if (jsonOutput) {
+    const out = {
+      status: "failed",
+      filesScanned: files.length,
+      findings: violations,
+    };
+    console.log(JSON.stringify(out, null, 2));
+  }
   process.exit(1);
 }
-
-console.log(
-  `[secret-scan] OK (${files.length} files scanned, mode=${stagedOnly ? "staged" : "all"})`,
-);
+const okMsg = `[secret-scan] OK (${files.length} files scanned, mode=${stagedOnly ? "staged" : "all"})`;
+if (jsonOutput) {
+  console.log(
+    JSON.stringify({ status: "ok", filesScanned: files.length }, null, 2),
+  );
+} else {
+  console.log(okMsg);
+}

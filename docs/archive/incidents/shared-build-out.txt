@@ -1,0 +1,4 @@
+Moved from /shared-build-out.txt on 2026-07-23
+-------------------------------------------------
+
+InvalidOperation: The variable '$e' cannot be retrieved because it has not been set.

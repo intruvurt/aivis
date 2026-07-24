@@ -1,0 +1,15 @@
+Moved from /client-lint.txt on 2026-07-23
+-------------------------------------------------
+
+> aivis-cite-ledger@1.0.0 lint
+> eslint . --config eslint.config.cjs --ext .ts,.tsx
+
+[BABEL] Note: The code generator has deoptimised the styling of C:\Users\Ma$e\Desktop\aivis\aivis\client\dist\assets\blogs-B3yVYB_w.js as it exceeds the max of 500KB.
+[BABEL] Note: The code generator has deoptimised the styling of C:\Users\Ma$e\Desktop\aivis\aivis\client\dist\assets\index-Csj9ooBU.js as it exceeds the max of 500KB.
+(node:9160) ESLintEnvWarning: /* eslint-env */ comments are no longer recognized when linting with flat config and will be reported as errors as of v10.0.0. Replace them with /* global */ comments or define globals in your config file. See https://eslint.org/docs/latest/use/configure/migration-guide#eslint-env-configuration-comments for details. Found in C:\Users\Ma$e\Desktop\aivis\aivis\client\scripts\prerender-routes.mjs at line 8.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+C:\Users\Ma$e\Desktop\aivis\aivis\client\.tmp_server_headers_head.tsx
+  233:20  error  Parsing error: Expected corresponding JSX closing tag for 'div'
+
+...(truncated)

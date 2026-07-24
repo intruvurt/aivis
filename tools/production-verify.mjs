@@ -82,13 +82,39 @@ async function main() {
   }
 
   // Secret scan
-  const secrets = scanForSecrets(root);
-  if (secrets.length > 0) {
-    pushCheck("secret-scan", "FAIL", "Found probable secrets in repository", {
-      findings: secrets.slice(0, 20),
+  // Run the enhanced secret scanner in strict+json mode and capture structured output
+  try {
+    const sc = run(process.execPath, [
+      path.join(root, "tools", "secret-scan.mjs"),
+      "--strict-allowlist",
+      "--json",
+    ]);
+    if (sc.status !== 0) {
+      // try to parse JSON output if present
+      try {
+        const parsed = JSON.parse(sc.stdout || sc.stderr || "{}");
+        pushCheck("secret-scan", "FAIL", "Secret scan found issues", {
+          parsed,
+        });
+      } catch (e) {
+        pushCheck("secret-scan", "FAIL", "Secret scan failed or found issues", {
+          stdout: sc.stdout.slice(0, 8 * 1024),
+          stderr: sc.stderr.slice(0, 8 * 1024),
+        });
+      }
+    } else {
+      // success, try parse
+      try {
+        const parsed = JSON.parse(sc.stdout || "{}");
+        pushCheck("secret-scan", "PASS", "Secret scan passed", { parsed });
+      } catch (e) {
+        pushCheck("secret-scan", "PASS", "Secret scan passed (no JSON)", {});
+      }
+    }
+  } catch (e) {
+    pushCheck("secret-scan", "BLOCKED", "Secret scan invocation failed", {
+      error: String(e),
     });
-  } else {
-    pushCheck("secret-scan", "PASS", "No obvious secret patterns found", {});
   }
 
   // CI contract

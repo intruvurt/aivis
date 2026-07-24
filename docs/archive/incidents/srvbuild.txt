@@ -1,0 +1,10 @@
+Moved from /srvbuild.txt on 2026-07-23
+-------------------------------------------------
+
+npx.cmd : npm warn config ignoring workspace config at C:\Users\Ma$e\Desktop\aivis\aivis\server/.npmrc
+At line:1 char:23
++ ... ion server; & npx.cmd tsc -p tsconfig.build.json --noEmit 2>&1 | Out- ...
+    +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        + CategoryInfo          : NotSpecified: (npm warn config...s\server/.npmrc:String) [], RemoteExceptio 
+       n
+        + FullyQualifiedErrorId : NativeCommandError

@@ -101,8 +101,15 @@ export default function AuthPage() {
   const [searchParams] = useSearchParams();
   const effectiveTheme = useEffectiveTheme();
   const isLightTheme = effectiveTheme === 'light';
-  const requestedInitialMode = String(searchParams.get('mode') || '').trim().toLowerCase();
-  const authMode = requestedInitialMode === 'signup' ? 'signup' : requestedInitialMode === 'reset' ? 'reset' : 'login';
+  const requestedInitialMode = String(searchParams.get('mode') || '')
+    .trim()
+    .toLowerCase();
+  const authMode =
+    requestedInitialMode === 'signup'
+      ? 'signup'
+      : requestedInitialMode === 'reset'
+        ? 'reset'
+        : 'login';
   const redirectTo = safeRedirect(searchParams.get('redirect') || '/app/scan');
   const isSignup = authMode === 'signup';
   const initialMode: AuthMode = authMode;
@@ -220,7 +227,9 @@ export default function AuthPage() {
   }, [resendCooldown]);
 
   React.useEffect(() => {
-    const requestedMode = String(searchParams.get('mode') || '').trim().toLowerCase();
+    const requestedMode = String(searchParams.get('mode') || '')
+      .trim()
+      .toLowerCase();
     const normalizedMode: AuthMode =
       requestedMode === 'login' || requestedMode === 'signup' || requestedMode === 'reset'
         ? (requestedMode as AuthMode)
@@ -901,7 +910,7 @@ export default function AuthPage() {
                   className={`space-y-3 rounded-xl border p-4 ${isLightTheme ? 'border-slate-300/70 bg-slate-100/40' : 'border-white/10 bg-charcoal-light/60'}`}
                 >
                   <label
-                    className={`flex items-start gap-3 text-sm ${isLightTheme ? 'text-slate-800' : 'text-black/85'}`}
+                    className={`flex items-start gap-3 text-sm ${isLightTheme ? 'text-slate-800' : 'text-white/85'}`}
                   >
                     <input
                       name="termsAccepted"
@@ -923,7 +932,7 @@ export default function AuthPage() {
                     </span>
                   </label>
                   <label
-                    className={`flex items-start gap-3 text-sm ${isLightTheme ? 'text-slate-800' : 'text-black/85'}`}
+                    className={`flex items-start gap-3 text-sm ${isLightTheme ? 'text-slate-800' : 'text-white/85'}`}
                   >
                     <input
                       name="privacyAccepted"
@@ -945,7 +954,7 @@ export default function AuthPage() {
                     </span>
                   </label>
                   <label
-                    className={`flex items-start gap-3 text-sm ${isLightTheme ? 'text-slate-700' : 'text-black/75'}`}
+                    className={`flex items-start gap-3 text-sm ${isLightTheme ? 'text-slate-700' : 'text-white/75'}`}
                   >
                     <input
                       name="marketingOptIn"
@@ -1041,18 +1050,28 @@ export default function AuthPage() {
             {mode === 'reset' && resetSent && (
               <div className="text-center space-y-4 py-2">
                 <div className="flex justify-center">
-                  <div className={`w-14 h-14 rounded-full flex items-center justify-center ${isLightTheme ? 'bg-amber-50' : 'bg-white/[0.07]'}`}>
-                    <Mail className={`w-7 h-7 ${isLightTheme ? 'text-[#ff7a45]' : 'text-[#ff9a64]'}`} />
+                  <div
+                    className={`w-14 h-14 rounded-full flex items-center justify-center ${isLightTheme ? 'bg-amber-50' : 'bg-white/[0.07]'}`}
+                  >
+                    <Mail
+                      className={`w-7 h-7 ${isLightTheme ? 'text-[#ff7a45]' : 'text-[#ff9a64]'}`}
+                    />
                   </div>
                 </div>
                 <div>
-                  <p className={`font-semibold text-base mb-1 ${isLightTheme ? 'text-slate-900' : 'text-white'}`}>
+                  <p
+                    className={`font-semibold text-base mb-1 ${isLightTheme ? 'text-slate-900' : 'text-white'}`}
+                  >
                     {t('auth.checkYourEmail', 'Check your email')}
                   </p>
                   <p className={`text-sm ${isLightTheme ? 'text-slate-600' : 'text-white/65'}`}>
                     {t('auth.resetSentTo', 'We sent reset instructions to')}{' '}
-                    <span className={`font-medium ${isLightTheme ? 'text-slate-800' : 'text-white/85'}`}>{email}</span>.{' '}
-                    {t('auth.checkSpam', 'Check your spam folder if you don\'t see it.')}
+                    <span
+                      className={`font-medium ${isLightTheme ? 'text-slate-800' : 'text-white/85'}`}
+                    >
+                      {email}
+                    </span>
+                    . {t('auth.checkSpam', "Check your spam folder if you don't see it.")}
                   </p>
                 </div>
               </div>

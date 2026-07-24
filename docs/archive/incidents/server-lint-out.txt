@@ -1,0 +1,11 @@
+Moved from /server-lint-out.txt on 2026-07-23
+-------------------------------------------------
+
+> aivis-server@1.0.0 lint:errors
+> eslint "src/**/*.ts" "tools/**/*.ts" --quiet
+
+C:\Users\Ma$e\Desktop\aivis\aivis\server\src\agents\strategy\ContentExtractor.ts
+  29:27  error  Unnecessary escape character: \.  no-useless-escape
+  29:29  error  Unnecessary escape character: \)  no-useless-escape
+
+...(truncated)

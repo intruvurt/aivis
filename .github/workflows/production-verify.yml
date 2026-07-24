@@ -2,9 +2,11 @@ name: Production Verification
 
 on:
   pull_request:
-    branches: [main]
+    branches:
+      - main
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   production-verify:
@@ -34,3 +36,4 @@ jobs:
         with:
           name: production-status
           path: docs/production-status.json
+          if-no-files-found: warn

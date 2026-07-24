@@ -1,3 +1,6 @@
+Moved from /git_status.txt on 2026-07-23
+-------------------------------------------------
+
  M client/public/feed.xml
  M client/public/rss.xml
  M client/public/sitemap-blogs.xml

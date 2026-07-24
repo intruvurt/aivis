@@ -15,8 +15,8 @@
 
     "paths": {
       "@aivis/shared-types": ["../shared/dist/index.d.ts"],
-      "@aivis/shared-types/*": ["../shared/dist/*"],
-      "@aivis/shared-types/services/*": ["../shared/dist/services/*"],
+      "@aivis/shared-types/*": ["../shared/dist/*.d.ts"],
+      "@aivis/shared-types/services/*": ["../shared/dist/services/*.d.ts"],
       "@aivis/shared-types/server": ["../shared/dist/index.d.ts"],
       "@aivis/shared-types/scoring": ["../shared/dist/scoring.d.ts"],
       "@aivis/shared-types/audit": ["../shared/dist/audit.d.ts"],

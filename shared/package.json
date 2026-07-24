@@ -108,9 +108,9 @@
   "typesVersions": {
     "*": {
       "*": [
-        "dist/types/*",
+        "dist/services/*",
         "dist/*.d.ts",
-        "dist/services/*"
+        "dist/types/*"
       ]
     }
   },

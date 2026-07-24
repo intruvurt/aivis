@@ -13,8 +13,37 @@
     "declarationMap": true,
     "sourceMap": true,
 
+    "paths": {
+      "@aivis/shared-types": ["../shared/dist/index.d.ts"],
+      "@aivis/shared-types/*": ["../shared/dist/*"],
+      "@aivis/shared-types/services/*": ["../shared/dist/services/*"],
+      "@aivis/shared-types/server": ["../shared/dist/index.d.ts"],
+      "@aivis/shared-types/scoring": ["../shared/dist/scoring.d.ts"],
+      "@aivis/shared-types/audit": ["../shared/dist/audit.d.ts"],
+      "@aivis/shared-types/evidence": ["../shared/dist/evidence.d.ts"],
+      "@aivis/shared-types/analytics": ["../shared/dist/analytics.d.ts"],
+      "@aivis/shared-types/bragContract": ["../shared/dist/bragContract.d.ts"],
+      "@aivis/shared-types/plans": ["../shared/dist/plans.d.ts"],
+      "@aivis/shared-types/telemetry/types": [
+        "../shared/dist/telemetry/types.d.ts"
+      ],
+      "@aivis/shared-types/entityTemplates": [
+        "../shared/dist/entityTemplates.d.ts"
+      ],
+      "@aivis/shared-types/queryTrustTypes": [
+        "../shared/dist/queryTrustTypes.d.ts"
+      ],
+      "@aivis/shared-types/auditObservability": [
+        "../shared/dist/auditObservability.d.ts"
+      ],
+      "@aivis/billing": ["../shared/dist/index.d.ts"],
+      "@aivis/billing/*": ["../shared/dist/*"]
+    },
+
     "strict": true,
-    "forceConsistentCasingInFileNames": true,
+    "declaration": true,
+    "declarationMap": true,
+    "useUnknownInCatchVariables": false,
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "typeRoots": ["src/types", "node_modules/@types"],
@@ -23,14 +52,12 @@
     "useUnknownInCatchVariables": false,
     "downlevelIteration": true,
 
-    // Enable Node-style ESM import extension rewriting so emitted JS imports
-    // include ".js" file extensions. Also allow importing .ts extensions in
-    // source while we use rewrite to emit runtime .js specifiers.
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": true
   },
   "include": ["src/**/*.ts", "src/**/*.d.ts"],
   "exclude": [
+    "src/tests",
     "tools",
     "node_modules",
     "dist",

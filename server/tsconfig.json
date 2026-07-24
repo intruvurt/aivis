@@ -28,37 +28,30 @@
     // so the paths below resolve identically in local (workspace symlink) and
     // Railway (copied dist) builds.
     "paths": {
-      "@aivis/shared-types": ["../shared/dist/types/types/index.d.ts"],
-      "@aivis/shared-types/server": ["../shared/dist/types/types/index.d.ts"],
-      "@aivis/shared-types/scoring": [
-        "../shared/dist/types/types/scoring.d.ts"
-      ],
-      "@aivis/shared-types/audit": ["../shared/dist/types/types/audit.d.ts"],
-      "@aivis/shared-types/evidence": [
-        "../shared/dist/types/types/evidence.d.ts"
-      ],
-      "@aivis/shared-types/analytics": [
-        "../shared/dist/types/types/analytics.d.ts"
-      ],
-      "@aivis/shared-types/bragContract": [
-        "../shared/dist/types/types/bragContract.d.ts"
-      ],
-      "@aivis/shared-types/plans": ["../shared/dist/types/types/plans.d.ts"],
+      "@aivis/shared-types": ["../shared/dist/index.d.ts"],
+      "@aivis/shared-types/*": ["../shared/dist/*"],
+      "@aivis/shared-types/services/*": ["../shared/dist/services/*"],
+      "@aivis/shared-types/server": ["../shared/dist/index.d.ts"],
+      "@aivis/shared-types/scoring": ["../shared/dist/scoring.d.ts"],
+      "@aivis/shared-types/audit": ["../shared/dist/audit.d.ts"],
+      "@aivis/shared-types/evidence": ["../shared/dist/evidence.d.ts"],
+      "@aivis/shared-types/analytics": ["../shared/dist/analytics.d.ts"],
+      "@aivis/shared-types/bragContract": ["../shared/dist/bragContract.d.ts"],
+      "@aivis/shared-types/plans": ["../shared/dist/plans.d.ts"],
       "@aivis/shared-types/telemetry/types": [
-        "../shared/dist/types/types/telemetry/types.d.ts"
+        "../shared/dist/telemetry/types.d.ts"
       ],
       "@aivis/shared-types/entityTemplates": [
-        "../shared/dist/types/entityTemplates.d.ts"
+        "../shared/dist/entityTemplates.d.ts"
       ],
       "@aivis/shared-types/queryTrustTypes": [
-        "../shared/dist/types/queryTrustTypes.d.ts"
+        "../shared/dist/queryTrustTypes.d.ts"
       ],
       "@aivis/shared-types/auditObservability": [
-        "../shared/dist/types/auditObservability.d.ts"
+        "../shared/dist/auditObservability.d.ts"
       ],
-      "@aivis/shared-types/*": ["../shared/dist/types/types/index.d.ts"],
-      "@aivis/billing": ["../shared/dist/types/types/index.d.ts"],
-      "@aivis/billing/*": ["../shared/dist/types/types/index.d.ts"]
+      "@aivis/billing": ["../shared/dist/index.d.ts"],
+      "@aivis/billing/*": ["../shared/dist/*"]
     },
 
     "strict": true,

@@ -4,13 +4,13 @@
     "declaration": true,
     "declarationMap": true,
 
-    "rootDir": ".",
+    "rootDir": "types",
     "baseUrl": ".",
     "paths": {
       "@aivis/shared-types": ["types/index.ts"],
       "@aivis/shared-types/*": ["types/*"]
     },
-    "outDir": "./dist/types",
+    "outDir": "./dist",
 
     "strict": true,
     "module": "ES2022",
@@ -20,6 +20,6 @@
     "emitDeclarationOnly": true,
     "skipLibCheck": true
   },
-  "include": ["**/*.ts"],
+  "include": ["types/**/*.ts"],
   "exclude": ["dist", "node_modules", "types/client"]
 }

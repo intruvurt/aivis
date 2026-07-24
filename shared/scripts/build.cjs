@@ -46,6 +46,81 @@ try {
     cwd: root,
     shell: true,
   });
+  // After emitting declarations into ./dist/types, flatten the structure so
+  // declarations sit next to runtime JS files in ./dist. This keeps the
+  // package layout consistent for consumers (dist/index.d.ts, dist/tiers.d.ts,
+  // dist/services/*.d.ts) rather than nested under dist/types/src/...
+  try {
+    const typesOut = path.join(dist, "types");
+    const srcTypes = path.join(typesOut, "src");
+    if (fs.existsSync(srcTypes)) {
+      console.log(
+        "[shared] Flattening emitted types from dist/types/src into dist/",
+      );
+      for (const entry of fs.readdirSync(srcTypes)) {
+        const from = path.join(srcTypes, entry);
+        const to = path.join(dist, entry);
+        try {
+          fs.mkdirSync(path.dirname(to), { recursive: true });
+          fs.renameSync(from, to);
+        } catch (e) {
+          console.warn(
+            "[shared] Failed to move type file",
+            from,
+            e && e.message,
+          );
+        }
+      }
+    }
+    // Move service-level d.ts files
+    const typesServices = path.join(typesOut, "services");
+    const distServices = path.join(dist, "services");
+    if (fs.existsSync(typesServices)) {
+      if (!fs.existsSync(distServices))
+        fs.mkdirSync(distServices, { recursive: true });
+      for (const f of fs.readdirSync(typesServices)) {
+        const from = path.join(typesServices, f);
+        const to = path.join(distServices, f);
+        try {
+          fs.renameSync(from, to);
+        } catch (e) {
+          console.warn(
+            "[shared] Failed to move service type",
+            from,
+            e && e.message,
+          );
+        }
+      }
+    }
+    // Clean up the intermediate types folder
+    rimraf(typesOut);
+
+    // Rewrite any lingering '../types/...' references in emitted declaration
+    // files to point to './types/...', which matches the flattened layout.
+    try {
+      const indexDts = path.join(dist, "index.d.ts");
+      if (fs.existsSync(indexDts)) {
+        let content = fs.readFileSync(indexDts, "utf8");
+        const updated = content.replace(/\.\.\/types\//g, "./types/");
+        if (updated !== content) {
+          fs.writeFileSync(indexDts, updated, "utf8");
+          console.log(
+            "[shared] Rewrote ../types -> ./types in dist/index.d.ts",
+          );
+        }
+      }
+    } catch (e) {
+      console.warn(
+        "[shared] Failed to rewrite type import paths:",
+        e && e.message ? e.message : e,
+      );
+    }
+  } catch (e) {
+    console.warn(
+      "[shared] Post-process types flattening failed:",
+      e && e.message ? e.message : e,
+    );
+  }
   // Also compile critical runtime TS files to JS so downstream consumers
   // (server, Docker) can import them from the packaged dist. We specifically
   // compile `src/services/embedAll.ts` to `dist/services/embedAll.js`.

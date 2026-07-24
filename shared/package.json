@@ -41,7 +41,7 @@
     "./telemetry/types": {
       "node": "./dist/telemetry.js",
       "import": "./dist/telemetry.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/telemetry.d.ts"
     },
     "./queryTrustTypes": {
       "node": "./dist/queryTrustTypes.js",
@@ -71,7 +71,7 @@
     "./analytics": {
       "node": "./dist/analytics.js",
       "import": "./dist/analytics.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/analytics.d.ts"
     },
     "./billing": {
       "node": "./dist/billing.js",
@@ -87,7 +87,7 @@
       "node": "./dist/*.js",
       "import": "./dist/*.js",
       "require": "./dist/*.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/*.d.ts"
     },
     "./services/embedAll.js": {
       "import": "./dist/services/embedAll.js",
@@ -104,15 +104,6 @@
   "types": "./dist/index.d.ts",
   "dependencies": {
     "zod": "^4.4.3"
-  },
-  "typesVersions": {
-    "*": {
-      "*": [
-        "dist/services/*",
-        "dist/*.d.ts",
-        "dist/types/*"
-      ]
-    }
   },
   "devDependencies": {
     "typescript": "^5.9.3",

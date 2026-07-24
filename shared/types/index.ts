@@ -60,7 +60,9 @@ export * from "../entitlements.js";
 export * from "../entityTemplates.js";
 export * from "../extension.js";
 export * from "./plans.js";
-export { BILLING_FEATURE_REQUIRED_PLAN } from "../src/billing.js";
+// Re-export billing constants from the package runtime location.
+// Use ../billing.js so emitted declarations reference `dist/billing.js`.
+export { BILLING_FEATURE_REQUIRED_PLAN } from "../billing.js";
 export * from "../queryTrustTypes.js";
 // evidence types are declared inline in this aggregated types file; avoid re-exporting
 // from the runtime JS barrel to prevent duplicate type declarations.

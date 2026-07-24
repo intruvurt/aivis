@@ -9,4 +9,5 @@ export * from './queryTrustTypes.js';
 export * from './auditObservability.js';
 export * from './serviceAvailability.js';
 
-export { BILLING_FEATURE_REQUIRED_PLAN } from './src/billing.js';
+// Re-export billing constant from runtime file (dist/billing.js after build)
+export { BILLING_FEATURE_REQUIRED_PLAN } from './billing.js';

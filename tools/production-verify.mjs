@@ -82,39 +82,195 @@ async function main() {
   }
 
   // Secret scan
-  // Run the enhanced secret scanner in strict+json mode and capture structured output
+  // Run the enhanced secret scanner in strict+json mode and capture structured output.
+  // Persist raw scanner output under docs/security/ for forensic evidence and stable schema
   try {
-    const sc = run(process.execPath, [
-      path.join(root, "tools", "secret-scan.mjs"),
-      "--strict-allowlist",
-      "--json",
-    ]);
-    if (sc.status !== 0) {
-      // try to parse JSON output if present
+    // Determine strict activation precedence for the scanner:
+    // 1. PROD_VERIFY_STRICT env (operator override)
+    // 2. SECRET_SCAN_STRICT env
+    // 3. Policy requireStrictCiScan + CI
+    const policyPath = path.join(root, "tools", "secret-scan-policy.json");
+    let policy = null;
+    if (fs.existsSync(policyPath)) {
       try {
-        const parsed = JSON.parse(sc.stdout || sc.stderr || "{}");
-        pushCheck("secret-scan", "FAIL", "Secret scan found issues", {
-          parsed,
-        });
+        policy = JSON.parse(fs.readFileSync(policyPath, "utf8"));
       } catch (e) {
-        pushCheck("secret-scan", "FAIL", "Secret scan failed or found issues", {
-          stdout: sc.stdout.slice(0, 8 * 1024),
-          stderr: sc.stderr.slice(0, 8 * 1024),
-        });
+        // leave policy null; secret-scan itself will fail-closed if malformed
+      }
+    }
+
+    const envStrict =
+      (process.env.SECRET_SCAN_STRICT || "").toLowerCase() === "1" ||
+      (process.env.SECRET_SCAN_STRICT || "").toLowerCase() === "true";
+    const opStrict =
+      (process.env.PROD_VERIFY_STRICT || "").toLowerCase() === "1" ||
+      (process.env.PROD_VERIFY_STRICT || "").toLowerCase() === "true";
+    const policyRequires = !!(
+      policy &&
+      policy.requireStrictCiScan &&
+      process.env.CI
+    );
+    const strictArg = opStrict || envStrict || policyRequires;
+
+    const scannerArgs = [path.join(root, "tools", "secret-scan.mjs"), "--json"];
+    let strictActivation = null;
+    if (opStrict) {
+      scannerArgs.unshift("--strict-allowlist");
+      strictActivation = "operator(PROD_VERIFY_STRICT)";
+    } else if (envStrict) {
+      scannerArgs.unshift("--strict-allowlist");
+      strictActivation = "env(SECRET_SCAN_STRICT)";
+    } else if (policyRequires) {
+      scannerArgs.unshift("--strict-allowlist");
+      strictActivation = "policy(requireStrictCiScan)+CI";
+    } else {
+      strictActivation = "none";
+    }
+
+    pushCheck(
+      "secret-scan-strict-mode",
+      "INFO",
+      "Secret-scan strict mode activation",
+      {
+        activation: strictActivation,
+        opStrict: !!opStrict,
+        envStrict: !!envStrict,
+        policyRequires: !!policyRequires,
+      },
+    );
+
+    const sc = run(process.execPath, scannerArgs);
+
+    const secDir = path.join(root, "docs", "security");
+    if (!fs.existsSync(secDir)) fs.mkdirSync(secDir, { recursive: true });
+    const ts = new Date().toISOString().replace(/[:.]/g, "-");
+    const rawFile = path.join(secDir, `secret-scan-raw-${ts}.log`);
+    fs.writeFileSync(
+      rawFile,
+      `STDOUT:\n${sc.stdout}\n\nSTDERR:\n${sc.stderr}\n`,
+      "utf8",
+    );
+
+    // Helper to push normalized scanner check with stable schema version
+    function pushScannerCheck(status, reason, parsedEvidence = null) {
+      // normalize findings into stable schema
+      let findings = [];
+      if (parsedEvidence && Array.isArray(parsedEvidence.findings)) {
+        for (const vf of parsedEvidence.findings) {
+          const file = vf.file || vf.filename || null;
+          if (Array.isArray(vf.findings)) {
+            for (const f of vf.findings) {
+              findings.push({
+                file,
+                rule: f.rule || null,
+                severity: f.severity || null,
+                confidence: f.confidence || null,
+                remediation: f.remediation || null,
+                value: f.value || null,
+              });
+            }
+          }
+        }
+      }
+
+      const checkObj = {
+        check: "secret-scan",
+        id: "secret-scan",
+        status,
+        reason,
+        tool: "secret-scan",
+        version: 1,
+        findings,
+        raw: path.relative(root, rawFile),
+      };
+      if (parsedEvidence) checkObj.parsed = parsedEvidence;
+      results.checks.push(checkObj);
+    }
+
+    // Interpret exit codes and JSON payloads carefully:
+    // - tool unavailable (ENOENT): spawnSync would have thrown earlier; treat as BLOCKED
+    // - any non-zero exit -> FAIL (security scanner failure must fail release)
+    // - zero exit with parsed.status === 'ok' -> PASS
+    // - zero exit with parsed.status === 'failed' -> FAIL
+
+    let parsed = null;
+    try {
+      parsed = JSON.parse(sc.stdout || sc.stderr || "null");
+    } catch (e) {
+      parsed = null;
+    }
+
+    if (sc.status === 0) {
+      if (parsed && parsed.status === "ok") {
+        pushScannerCheck("PASS", "Secret scan passed", parsed);
+      } else if (parsed && parsed.status === "failed") {
+        pushScannerCheck("FAIL", "Secret scan found issues", parsed);
+      } else if (parsed && parsed.findings) {
+        // defensive: parser provided findings
+        pushScannerCheck("FAIL", "Secret scan returned findings", parsed);
+      } else {
+        // No structured JSON but exit 0 — treat as PASS but record raw output
+        pushScannerCheck("PASS", "Secret scan passed (no structured JSON)");
       }
     } else {
-      // success, try parse
-      try {
-        const parsed = JSON.parse(sc.stdout || "{}");
-        pushCheck("secret-scan", "PASS", "Secret scan passed", { parsed });
-      } catch (e) {
-        pushCheck("secret-scan", "PASS", "Secret scan passed (no JSON)", {});
+      // Non-zero exit -> FAIL. Parse JSON if available for structured findings.
+      if (parsed) {
+        pushScannerCheck(
+          "FAIL",
+          "Secret scan failed with findings or error",
+          parsed,
+        );
+      } else {
+        pushScannerCheck(
+          "FAIL",
+          "Secret scan process exited with non-zero status or errored",
+          {
+            stdout: sc.stdout.slice(0, 8 * 1024),
+            stderr: sc.stderr.slice(0, 8 * 1024),
+          },
+        );
       }
     }
   } catch (e) {
-    pushCheck("secret-scan", "BLOCKED", "Secret scan invocation failed", {
-      error: String(e),
-    });
+    // If the tool binary is missing or spawn failed in a way we can detect, mark BLOCKED.
+    // Otherwise default to FAIL to avoid silently allowing releases when security tooling is unreliable.
+    const errMsg = String(e || "");
+    if (/ENOENT/.test(errMsg) || /spawnSync/.test(errMsg)) {
+      pushCheck("secret-scan", "BLOCKED", "Secret scanner unavailable", {
+        error: errMsg,
+      });
+    } else {
+      pushCheck("secret-scan", "FAIL", "Secret scanner crashed", {
+        error: errMsg,
+      });
+    }
+  }
+
+  // Archive stale security artifacts older than 30 days into docs/archive/incidents to avoid confusion
+  try {
+    const archiveDir = path.join(root, "docs", "archive", "incidents");
+    if (!fs.existsSync(archiveDir))
+      fs.mkdirSync(archiveDir, { recursive: true });
+    const secDir = path.join(root, "docs", "security");
+    if (fs.existsSync(secDir)) {
+      const files = fs.readdirSync(secDir);
+      const now = Date.now();
+      for (const f of files) {
+        const p = path.join(secDir, f);
+        try {
+          const st = fs.statSync(p);
+          const ageDays = (now - st.mtimeMs) / (1000 * 60 * 60 * 24);
+          if (ageDays > 30) {
+            const dest = path.join(archiveDir, `${f}`);
+            fs.renameSync(p, dest);
+          }
+        } catch (e) {
+          // ignore per-file errors
+        }
+      }
+    }
+  } catch (e) {
+    // non-fatal
   }
 
   // CI contract

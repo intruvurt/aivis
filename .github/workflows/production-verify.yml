@@ -30,6 +30,27 @@ jobs:
       - name: Run production verifier
         run: npm run production:verify
 
+      - name: Run theme contrast scan
+        run: node tools/detect-dark-black.mjs --report --json
+
+      - name: Upload security evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-scan-report
+          path: |
+            docs/security/**
+          if-no-files-found: warn
+
+      - name: Upload theme contrast report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: theme-contrast-report
+          path: |
+            docs/theme-contrast.*
+          if-no-files-found: warn
+
       - name: Upload verification artifact
         if: always()
         uses: actions/upload-artifact@v4

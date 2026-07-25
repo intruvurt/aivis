@@ -66,6 +66,5 @@ export function getTierAudience(tier: CanonicalTier): string {
 
 export default {
     CANONICAL_TIERS,
-    TIER_LIMITS,
     uiTierFromCanonical,
 };

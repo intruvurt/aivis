@@ -9,14 +9,9 @@ export const CANONICAL_TIERS = [
 
 export type CanonicalTier = (typeof CANONICAL_TIERS)[number];
 
-export const TIER_LIMITS: Record<CanonicalTier, { scansPerMonth: number }> = {
-    observer: { scansPerMonth: 3 },
-    starter: { scansPerMonth: 15 },
-    alignment: { scansPerMonth: 60 },
-    signal: { scansPerMonth: 200 },
-    agency: { scansPerMonth: 1000 },
-    scorefix: { scansPerMonth: 250 },
-};
+// TIER_LIMITS is defined in shared/types/index.ts (the canonical source of truth).
+// This file no longer exports a stale TIER_LIMITS object.
+// Server consumers get the correct TIER_LIMITS via @aivis/shared-types/server → types/index.ts.
 
 export function uiTierFromCanonical(tier: string): CanonicalTier | 'unknown' {
     if ((CANONICAL_TIERS as readonly string[]).includes(tier)) return tier as CanonicalTier;

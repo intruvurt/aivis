@@ -4,7 +4,6 @@
  */
 
 export * from "./index.js";
-export * from "./plans.js";
 export * from "./billing.js";
 export { BILLING_FEATURE_REQUIRED_PLAN } from "./billing.js";
 export * from "./scoring.js";

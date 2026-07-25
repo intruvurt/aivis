@@ -54,7 +54,7 @@ describe('Immutable Remediation Audit Log', () => {
       'fix_dismissed',
       'user-789',
       { title: 'Add meta description' },
-      { status: 'skipped', message: 'User dismissed' },
+      { status: 'error', message: 'User dismissed' },
       entry1,
     );
 
@@ -116,7 +116,7 @@ describe('Immutable Remediation Audit Log', () => {
       'fix_dismissed',
       'user-789',
       { title: 'Add meta' },
-      { status: 'skipped', message: 'Dismissed' },
+      { status: 'error', message: 'Dismissed' },
       entry1,
     );
 

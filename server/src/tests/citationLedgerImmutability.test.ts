@@ -5,8 +5,8 @@
  *   1. AuditEvidenceEntry shape has all required fields (type contract)
  *   2. Ledger hash is computed and stable across identical inputs
  *   3. source_type is restricted to the canonical set
- *   4. No score without a source_url (evidence anchor rule)
- *   5. CiteEntry type has required citation_id and created_at
+ *   4. No score without a url (evidence anchor rule)
+ *   5. CiteEntry type has required id and timestamp fields
  */
 
 import { describe, expect, it } from 'vitest';
@@ -17,19 +17,19 @@ import type { AuditEvidenceEntry, CiteEntry } from '@aivis/shared-types';
 
 describe('AuditEvidenceEntry, truth contract', () => {
     const VALID_SOURCE_TYPES: AuditEvidenceEntry['source_type'][] = [
-        'citation_tester',
-        'web_search',
-        'serp_service',
+        'citation_engine',
+        'trust_layer',
+        'entity_graph',
+        'ai_provider',
         'mention_tracker',
-        'scraper',
-        'ai_inference',
-        'manual',
+        'serp_service',
+        'rule_engine',
     ];
 
     it('valid source_type values match the canonical set', () => {
         // Ensures nobody adds ad-hoc source types without updating the type
         const testEntry: Partial<AuditEvidenceEntry> = {
-            source_type: 'citation_tester',
+            source_type: 'citation_engine',
         };
         expect(VALID_SOURCE_TYPES).toContain(testEntry.source_type);
     });
@@ -44,93 +44,92 @@ describe('AuditEvidenceEntry, truth contract', () => {
         // This acts as a compile-time + runtime shape contract
         const entry: AuditEvidenceEntry = {
             id: 'entry_001',
-            audit_id: 'audit_001',
-            entity_id: 'entity_001',
-            source_type: 'citation_tester',
-            source_url: 'https://example.com',
-            claim_text: 'Brand appears in AI answers.',
-            evidence_value: { cited: true, platform: 'chatgpt', confidence: 0.85 },
-            confidence_score: 85,
-            validity_class: 'CONFIRMED',
             raw_evidence_hash: 'abc123hash',
-            chain_sequence: 1,
             ledger_hash: 'ledger_hash_abc',
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
+            url: 'https://example.com',
+            audit_id: 'audit_001',
+            source_type: 'citation_engine',
+            source_metadata: { section: 'hero' },
+            raw_evidence: 'Brand appears in AI answers.',
+            extracted_signal: 'brand_cited',
+            confidence_score: 0.85,
+            confidence_basis: 'Direct mention in AI answer',
+            interpretation: 'Target brand was cited by the AI model',
+            entity_refs: [{ name: 'AcmeCorp', type: 'organization' }],
+            tags: ['trust_signal'],
         };
 
         expect(entry.id).toBeTruthy();
         expect(entry.audit_id).toBeTruthy();
         expect(entry.source_type).toBeTruthy();
-        expect(entry.source_url).toBeTruthy();
+        expect(entry.url).toBeTruthy();
         expect(typeof entry.confidence_score).toBe('number');
         expect(entry.ledger_hash).toBeTruthy();
     });
 
-    it('confidence_score is within valid 0–100 range', () => {
-        const scores = [0, 1, 50, 99, 100];
+    it('confidence_score is within valid 0–1 range', () => {
+        const scores = [0, 0.01, 0.5, 0.99, 1];
         for (const score of scores) {
             expect(score).toBeGreaterThanOrEqual(0);
-            expect(score).toBeLessThanOrEqual(100);
+            expect(score).toBeLessThanOrEqual(1);
         }
     });
 
-    it('entry with score > 0 must have a source_url (No-Score-Without-Evidence rule)', () => {
-        // Compliant: score > 0 AND source_url present
+    it('entry with score > 0 must have a url (No-Score-Without-Evidence rule)', () => {
+        // Compliant: score > 0 AND url present
         const compliantEntry: Partial<AuditEvidenceEntry> = {
-            confidence_score: 75,
-            source_url: 'https://example.com',
+            confidence_score: 0.75,
+            url: 'https://example.com',
         };
-        expect(compliantEntry.source_url).toBeDefined();
+        expect(compliantEntry.url).toBeDefined();
         expect((compliantEntry.confidence_score ?? 0)).toBeGreaterThan(0);
 
-        // Zero score without source_url is valid (gap/uncited tracking)
+        // Zero score without url is valid (gap/uncited tracking)
         const gapEntry: Partial<AuditEvidenceEntry> = {
             confidence_score: 0,
-            source_url: undefined,
+            url: undefined,
         };
         expect(gapEntry.confidence_score).toBe(0);
     });
 });
 
 describe('CiteEntry, citation stream contract', () => {
-    it('CiteEntry has required citation_id and created_at fields', () => {
+    it('CiteEntry has required id and timestamp fields', () => {
         const cite: CiteEntry = {
-            citation_id: 'cite_abc',
-            audit_id: 'audit_001',
-            query_text: 'best project management tools',
-            platform: 'chatgpt',
-            cited: true,
-            confidence: 0.9,
-            excerpt: 'AcmeCorp is recommended.',
-            source_url: 'https://acmecorp.com',
-            entity_id: 'entity_001',
-            created_at: new Date().toISOString(),
+            id: 'cite_abc',
+            raw_evidence: 'AcmeCorp is recommended.',
+            extracted_signal: 'brand_mentioned',
+            evidence_key: 'schema_org',
+            timestamp: Date.now(),
+            reliability_score: 0.9,
+            citation_handle: 'handle_abc',
+            source_html_hash: 'html_hash_abc',
         };
 
-        expect(cite.citation_id).toBeTruthy();
-        expect(cite.created_at).toBeTruthy();
-        expect(typeof cite.cited).toBe('boolean');
-        expect(cite.confidence).toBeGreaterThanOrEqual(0);
-        expect(cite.confidence).toBeLessThanOrEqual(1);
+        expect(cite.id).toBeTruthy();
+        expect(cite.timestamp).toBeGreaterThan(0);
+        expect(typeof cite.reliability_score).toBe('number');
+        expect(cite.reliability_score).toBeGreaterThanOrEqual(0);
+        expect(cite.reliability_score).toBeLessThanOrEqual(1);
     });
 
-    it('cited=false entries are valid (uncited is tracked in ledger, not suppressed)', () => {
+    it('low-reliability entries are valid (uncited is tracked in ledger, not suppressed)', () => {
         const uncitedEntry: CiteEntry = {
-            citation_id: 'cite_uncited_001',
-            audit_id: 'audit_001',
-            query_text: 'best crm software',
-            platform: 'perplexity',
-            cited: false,
-            confidence: 0.85,
-            excerpt: undefined,
-            source_url: undefined,
-            entity_id: null,
-            created_at: new Date().toISOString(),
+            id: 'cite_uncited_001',
+            raw_evidence: 'No mention of brand found.',
+            extracted_signal: 'brand_absent',
+            evidence_key: 'meta_description',
+            timestamp: Date.now(),
+            reliability_score: 0.1,
+            citation_handle: null,
+            source_html_hash: 'html_hash_def',
         };
-        // Uncited entries MUST be persisted (they represent gaps)
-        expect(uncitedEntry.cited).toBe(false);
-        expect(uncitedEntry.citation_id).toBeTruthy();
+        // Low-reliability entries MUST be persisted (they represent gaps)
+        expect(uncitedEntry.reliability_score).toBeLessThan(0.5);
+        expect(uncitedEntry.citation_handle).toBeNull();
+        expect(uncitedEntry.id).toBeTruthy();
     });
 });
 
@@ -138,9 +137,9 @@ describe('Ledger hash stability', () => {
     it('produces identical hash for identical evidence content', () => {
         const content = JSON.stringify({
             audit_id: 'audit_001',
-            source_url: 'https://example.com',
-            claim_text: 'Brand appears in AI answers.',
-            confidence_score: 85,
+            url: 'https://example.com',
+            raw_evidence: 'Brand appears in AI answers.',
+            confidence_score: 0.85,
         });
         const hash1 = createHash('sha256').update(content).digest('hex');
         const hash2 = createHash('sha256').update(content).digest('hex');
@@ -148,8 +147,8 @@ describe('Ledger hash stability', () => {
     });
 
     it('produces different hash for different evidence content', () => {
-        const content1 = JSON.stringify({ confidence_score: 85 });
-        const content2 = JSON.stringify({ confidence_score: 86 });
+        const content1 = JSON.stringify({ confidence_score: 0.85 });
+        const content2 = JSON.stringify({ confidence_score: 0.86 });
         const hash1 = createHash('sha256').update(content1).digest('hex');
         const hash2 = createHash('sha256').update(content2).digest('hex');
         expect(hash1).not.toBe(hash2);

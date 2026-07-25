@@ -96,7 +96,7 @@ describe('canonical billing plan contract', () => {
 
     expect(plan.observer.auditLimit).toBe(3);
     expect(plan.observer.features.bragEvidenceIds).toBe(false);
-    expect(plan.observer.features.competitorAnalysis).toBe(false);
+    expect(plan.observer.features.competitorRetrievalAnalysis).toBe(false);
     expect(plan.observer.features.priorityFixPacks).toBe(false);
 
     expect(plan.starter.auditLimit).toBe(30);

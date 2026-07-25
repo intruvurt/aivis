@@ -11,7 +11,39 @@
  * automated reporting and compliance auditing.
  */
 
-import type { RegressionResult } from '../tests/syntheticRegression.golden.js';
+/**
+ * Audit snapshot shape for regression testing.
+ * Captures the state of a single audit run for comparison.
+ */
+export interface AuditSnapshot {
+  captured_at: string;
+  final_score: number;
+  evidence_count: number;
+  root_hash: string;
+  category_scores: Record<string, number>;
+  evidence_keys: string[];
+  description: string;
+  drift_notes?: string;
+}
+
+/**
+ * Regression analysis result — what changed between baseline and current run.
+ * Consumers (typically tests) provide this data directly.
+ */
+export interface RegressionResult {
+  url: string;
+  baseline: AuditSnapshot;
+  current: AuditSnapshot;
+  score_delta: number;
+  evidence_count_delta: number;
+  root_hash_changed: boolean;
+  category_deltas: Record<string, number>;
+  new_evidence_keys: string[];
+  missing_evidence_keys: string[];
+  is_regression: boolean;
+  severity: 'none' | 'low' | 'medium' | 'high' | 'critical';
+  reason: string;
+}
 
 export interface ChangeNarrative {
   period: string; // "week of 2026-06-06" or similar

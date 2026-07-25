@@ -147,3 +147,48 @@ export const BILLING_FEATURE_REQUIRED_PLAN = {
     ledgerWatchMode: 'scorefix',
     evidenceDeltaTracking: 'scorefix',
 } as const;
+
+// Citation schedule preset intervals (hours)
+export const CITATION_PRESET_HOURS = {
+    '2x_month': 360,
+    '4x_month': 180,
+    weekly: 168,
+    daily: 24,
+    custom: 0,
+} as const;
+
+export type CitationPresetHours = keyof typeof CITATION_PRESET_HOURS;
+
+// Dataset vertical definitions
+export const DATASET_VERTICALS = {
+    ai_governance: {
+        name: 'AI Governance',
+        description:
+            'AI-related torts, regulations, insurance acts, and compliance frameworks',
+        primarySources: ['justia.com', 'law.cornell.edu', 'eur-lex.europa.eu'],
+        schemaType: 'LegalDocument',
+    },
+    incident_response: {
+        name: 'Incident Response',
+        description:
+            'Annotated telemetry from data breaches and cybersecurity incidents',
+        primarySources: ['nvd.nist.gov', 'cve.mitre.org', 'cisa.gov'],
+        schemaType: 'SecurityIncident',
+    },
+    agentic_interaction: {
+        name: 'Agentic Interaction',
+        description:
+            'Logs of human-LLM interaction patterns for trust and verification research',
+        primarySources: ['arxiv.org', 'dl.acm.org', 'openreview.net'],
+        schemaType: 'InteractionLog',
+    },
+    citation_remediation: {
+        name: 'Citation Remediation',
+        description:
+            'Validated fixes for structured data, JSON-LD schema, entity clarity, and AI citation probability, seeded from production audit evidence',
+        primarySources: ['schema.org', 'google.com/search/docs', 'aivis.biz'],
+        schemaType: 'HowTo',
+    },
+} as const;
+
+export type DatasetVertical = keyof typeof DATASET_VERTICALS;

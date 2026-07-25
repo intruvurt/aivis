@@ -1,6 +1,0 @@
-npm warn config ignoring workspace config at c:\Users\Ma$e\Desktop\aivis\aivis\server/.npmrc
-
-> aivis-server@1.0.0 build:server
-> tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json
-
-EXIT_0 

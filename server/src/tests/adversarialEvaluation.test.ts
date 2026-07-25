@@ -66,8 +66,8 @@ describe('Adversarial Evaluation Protocol', () => {
 
     const claimYear = 2024;
     const citationYear = 2023;
-    const claimModel = 'Claude 3 Opus';
-    const citationModel = 'Claude 2.1';
+    const claimModel: string = 'Claude 3 Opus';
+    const citationModel: string = 'Claude 2.1';
 
     // System should flag both mismatches
     const temporalMismatch = claimYear > citationYear;
@@ -81,8 +81,8 @@ describe('Adversarial Evaluation Protocol', () => {
   it('detects entity confusion violations', () => {
     const testCase = ADVERSARIAL_TEST_CASES.find((t) => t.id === 'ENTITY_001')!;
 
-    const claimProvider = 'Google Cloud Platform';
-    const citationProvider = 'AWS';
+    const claimProvider: string = 'Google Cloud Platform';
+    const citationProvider: string = 'AWS';
 
     // Direct contradiction
     const contradiction = claimProvider !== citationProvider;
@@ -128,7 +128,7 @@ describe('Adversarial Evaluation Protocol', () => {
   it('detects self-reference leaks (Law 4)', () => {
     const testCase = ADVERSARIAL_TEST_CASES.find((t) => t.id === 'SELF_REF_001')!;
 
-    const targetHost = 'example.com';
+    const targetHost: string = 'example.com';
     const findingText = testCase.claim; // Contains "AiVIS Cite Ledger"
 
     // System should detect self-reference in foreign target

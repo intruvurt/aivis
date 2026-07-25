@@ -368,3 +368,9 @@ export const PRICING = {
     limits: { scans: 250, competitors: 10, citations: 250 },
   },
 };
+
+// Meta tag character requirements for SEO optimization
+export const META_TAG_CHAR_REQUIREMENTS = {
+  title: { min: 52, max: 58 },
+  description: { min: 155, max: 160 },
+};

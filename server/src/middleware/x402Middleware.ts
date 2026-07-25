@@ -87,9 +87,9 @@ export function buildX402Middleware(toolName: keyof typeof TOOL_PRICES) {
         // server stays up and the route handler can still be reached for non-paid
         // flows (or returns a clear error to callers).
         console.error('[x402] buildX402Middleware fallback due to init error:', err?.message || err);
-        return function _x402Fallback(_req, res, _next) {
+        return function _x402Fallback(_req: import('express').Request, res: import('express').Response, _next: import('express').NextFunction) {
             res.status(503).json({ error: 'payment_gate_unavailable', message: 'Payment facilitator unavailable or misconfigured' });
-        } as any;
+        };
     }
 }
 

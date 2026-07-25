@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
-import { BILLING_FEATURE_REQUIRED_PLAN } from '@aivis/shared-types/server';
-import type { BillingFeatureKey } from '@aivis/shared-types';
+import { getRequiredPlanForBillingFeature, meetsMinimumTier } from '@aivis/shared-types/server';
+import type { BillingFeatureKey, CanonicalTier } from '@aivis/shared-types';
 import {
   assertAnyFeature,
   assertFeature,
@@ -9,8 +9,6 @@ import {
   entitlementErrorResponse,
   getWorkspaceEntitlements,
 } from '../services/entitlements.js';
-import { meetsMinimumTier } from '@aivis/shared-types/server';
-import type { CanonicalTier } from '@aivis/shared-types';
 
 function workspaceIdFromRequest(req: Request): string | null {
   return String((req as any).workspace?.id || req.headers['x-workspace-id'] || '').trim() || null;
@@ -32,7 +30,7 @@ function testModeTierCheck(req: Request, res: Response, next: NextFunction, feat
 
   const effectiveTier: CanonicalTier = requestedTier ?? userTier ?? 'observer';
 
-  const requiredPlan = featureKeys.map((k) => BILLING_FEATURE_REQUIRED_PLAN[k]).find(Boolean) || 'observer';
+  const requiredPlan = featureKeys.map((k) => getRequiredPlanForBillingFeature(k)).find(Boolean) || 'observer';
 
   if (meetsMinimumTier(effectiveTier, requiredPlan as CanonicalTier)) {
     next();

@@ -243,7 +243,7 @@ function meetsMinimumTier(userTier: string, requiredTier: string) {
     return userRank >= reqRank;
 }
 
-const LEGACY_FEATURE_MIN_TIER: Record<string, CanonicalTier> = {
+export const LEGACY_FEATURE_MIN_TIER: Readonly<Record<string, CanonicalTier>> = {
     dimensionScores: 'observer',
     citeLedgerScore: 'observer',
     bragEvidenceIds: 'starter',
@@ -265,6 +265,10 @@ const LEGACY_FEATURE_MIN_TIER: Record<string, CanonicalTier> = {
     reAuditIncluded: 'scorefix',
     priorityRankedFindings: 'starter',
 };
+
+export function getRequiredPlanForBillingFeature(featureKey: string): CanonicalTier | undefined {
+    return LEGACY_FEATURE_MIN_TIER[featureKey];
+}
 
 export function hasPlanFeature(planKey: string, featureKey: string): boolean {
     const plan = (CANONICAL_BILLING_PLANS as Record<string, any>)[planKey];

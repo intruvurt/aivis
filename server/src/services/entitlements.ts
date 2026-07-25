@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import { getPool } from './postgresql.js';
 import { ensureDefaultWorkspaceForUser } from './tenantService.js';
-import { BILLING_FEATURE_REQUIRED_PLAN, CANONICAL_BILLING_PLANS } from '@aivis/shared-types/server';
+import { CANONICAL_BILLING_PLANS, getRequiredPlanForBillingFeature } from '@aivis/shared-types/server';
 import type { BillingFeatureKey, BillingFeatures, BillingInterval, PlanKey } from '@aivis/shared-types';
 
 export const AUDIT_USAGE_KEY = 'audits';
@@ -309,7 +309,7 @@ export async function getWorkspaceEntitlements(workspaceId: string): Promise<Wor
 export async function assertFeature(workspaceId: string, featureKey: BillingFeatureKey): Promise<void> {
   const entitlements = await getWorkspaceEntitlements(workspaceId);
   if (!entitlements.features[featureKey]) {
-    const requiredPlan = BILLING_FEATURE_REQUIRED_PLAN[featureKey];
+    const requiredPlan = getRequiredPlanForBillingFeature(featureKey) ?? 'observer';
     throw new EntitlementError(403, 'FEATURE_LOCKED', 'Feature requires an upgraded plan', {
       featureKey,
       currentPlan: entitlements.planKey,
@@ -322,7 +322,7 @@ export async function assertFeature(workspaceId: string, featureKey: BillingFeat
 export async function assertAnyFeature(workspaceId: string, featureKeys: BillingFeatureKey[]): Promise<void> {
   const entitlements = await getWorkspaceEntitlements(workspaceId);
   if (!featureKeys.some((key) => entitlements.features[key])) {
-    const requiredPlan = featureKeys.map((key) => BILLING_FEATURE_REQUIRED_PLAN[key]).find(Boolean) || 'signal';
+    const requiredPlan = featureKeys.map((key) => getRequiredPlanForBillingFeature(key)).find(Boolean) || 'signal';
     throw new EntitlementError(403, 'FEATURE_LOCKED', 'Feature requires an upgraded plan', {
       featureKey: featureKeys.join('|'),
       currentPlan: entitlements.planKey,

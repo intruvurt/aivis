@@ -167,7 +167,7 @@ try {
   try {
     console.log("[shared] Compiling embedAll runtime JS and declarations");
     execSync(
-      `${npmCmd} exec -- tsc src/services/embedAll.ts --outDir dist/services --declaration --module ES2022 --target ES2022 --moduleResolution node`,
+      `${npmCmd} exec -- tsc src/services/embedAll.ts --outDir dist/services --declaration --module ES2022 --target ES2022 --moduleResolution node --esModuleInterop --skipLibCheck`,
       {
         stdio: "inherit",
         cwd: root,

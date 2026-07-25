@@ -1,5 +1,7 @@
 // Minimal runtime shims for declared-but-missing exports.
 // These provide safe defaults so consumers importing from the package root won't crash.
+// NOTE: CITATION_PRESET_HOURS, DATASET_VERTICALS, and META_TAG_CHAR_REQUIREMENTS are
+// exported from billing.js and plans.js - do NOT add shim versions here.
 
 export const AIVIS_POSITIONING = { core_statement: "AIVIS Cite Ledger" };
 export const BRAG_ACRONYM = "BRAG";
@@ -7,16 +9,8 @@ export const BRAG_EXPANSION = {};
 export const BRAG_TRAIL_LABEL = "brag-trail";
 export const CITATION_ENGINES = [];
 export const CITATION_LEVELS = {};
-export const CITATION_PRESET_HOURS = {
-  "2x_month": 360,
-  "4x_month": 180,
-  weekly: 168,
-  daily: 24,
-  custom: 0,
-};
 export const CLIENT_TIER_LIMITS = {};
 export const COMMON_FIELDS = [];
-export const DATASET_VERTICALS = {};
 export const DEFAULT_PLANS = {};
 export const DEFAULT_SITE_PROFILE = {};
 export const DISALLOWED_PHRASES = [];
@@ -25,10 +19,6 @@ export const ERROR_STATUS_CODES = {};
 export const EXAMPLE_INSTANCES = {};
 export const EXTENSION_API_ROUTES = [];
 export const GLOBAL_RULES = {};
-export const META_TAG_CHAR_REQUIREMENTS = {
-  title: { min: 52, max: 58 },
-  description: { min: 155, max: 160 },
-};
 export const PROMPT_GENERATION_RULES = {};
 export const REQUIRED_FORENSIC_COMPONENTS = [];
 export const SCRAPE_METHOD_BADGE_COLORS = {};

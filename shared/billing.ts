@@ -5,5 +5,5 @@
  * (tsconfig.types.json compiles every .ts file under shared/, including root).
  */
 export * from './src/billing.js';
-export { BILLING_FEATURE_REQUIRED_PLAN } from './src/billing.js';
+export { BILLING_FEATURE_REQUIRED_PLAN, CITATION_PRESET_HOURS, DATASET_VERTICALS } from './src/billing.js';
 export default {};

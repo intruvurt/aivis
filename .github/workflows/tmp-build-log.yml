@@ -12,10 +12,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Use Node.js 22.22.0
+      - name: Use Node.js 22.22.3
         uses: actions/setup-node@v4
         with:
-          node-version: 22.22.0
+          node-version: 22.22.3
 
       - name: Install server deps
         run: npm --prefix server ci --no-audit --fund false

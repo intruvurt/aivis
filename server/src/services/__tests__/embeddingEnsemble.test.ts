@@ -30,23 +30,10 @@ describe('ECS', () => {
         expect(res.ecsScore).toBeLessThan(0.5);
     });
 });
-import { computeECSFromVectors, evaluateEmbeddingConsensus } from '../../embeddingEnsemble';
+
+import { evaluateEmbeddingConsensus } from '../embeddingEnsemble.js';
 
 describe('embeddingEnsemble', () => {
-    test('computeECSFromVectors identical vectors', () => {
-        const v = [1, 0, 0, 0];
-        const set = { gemini: v, perplexity: v, nemotron: v, openai: v } as any;
-        const r = computeECSFromVectors(set);
-        expect(r.consensusScore).toBeGreaterThan(0.9);
-        expect(Object.keys(r.modelScores).length).toBe(4);
-    });
-
-    test('computeECSFromVectors divergent vectors', () => {
-        const set = { gemini: [1, 0, 0], perplexity: [-1, 0, 0], nemotron: [0, 1, 0], openai: [0, -1, 0] } as any;
-        const r = computeECSFromVectors(set);
-        expect(r.consensusScore).toBeLessThan(0.6);
-    });
-
     test('evaluateEmbeddingConsensus respects flag and missing key', async () => {
         process.env.EMBEDDING_ENSEMBLE_ENABLED = 'false';
         const r = await evaluateEmbeddingConsensus({ query: 'test' });

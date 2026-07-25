@@ -8,8 +8,8 @@ export const BRAG_TRAIL_LABEL = "brag-trail";
 export const CITATION_ENGINES = [];
 export const CITATION_LEVELS = {};
 export const CITATION_PRESET_HOURS = {
-  '2x_month': 360,
-  '4x_month': 180,
+  "2x_month": 360,
+  "4x_month": 180,
   weekly: 168,
   daily: 24,
   custom: 0,

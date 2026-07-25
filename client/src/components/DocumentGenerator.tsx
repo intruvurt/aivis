@@ -882,6 +882,7 @@ function generateHTMLReport(
     </table>
   </div>
 
+  \`
   <div class="footer">
     ${enterpriseLogoFooterHTML}
     <p><strong>${brandName}</strong> - Professional SEO & AI Search Analysis</p>
@@ -890,7 +891,7 @@ function generateHTMLReport(
   </div>
 </body>
 </html>
-  `.trim();
+  \`.trim();
 }
 
 function getScoreStatus(score: number): string {

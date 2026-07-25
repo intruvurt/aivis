@@ -1,5 +1,7 @@
 export declare const CANONICAL_DIMENSIONS: readonly ["schema_structured_data", "entity_heading_signals", "authority_eeat", "meta_tags_open_graph", "content_depth", "crawlability_bot_access", "renderability_page_speed", "citation_signal_quality", "indexability_link_graph", "security_trust_signals"];
 export type CanonicalDimension = (typeof CANONICAL_DIMENSIONS)[number];
+/** Per-dimension numeric score map keyed by the canonical avs-v3 dimensions. */
+export type AiVisDimensions = Record<CanonicalDimension, number>;
 export declare const CANONICAL_WEIGHTS: Record<CanonicalDimension, number>;
 export declare const TOTAL_WEIGHT_SUM: number;
 export declare const CANONICAL_DIMENSION_META: {

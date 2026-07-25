@@ -2,7 +2,7 @@
  * User-related types
  */
 
-import type { CanonicalTier } from './index';
+import type { CanonicalTier } from '../../types/index.js';
 
 export interface User {
     id: string;

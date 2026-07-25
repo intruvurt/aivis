@@ -35,7 +35,7 @@
  *   - Market demand or idea validation
  */
 /**
- * Canonical positioning constants for AIVIS.
+ * Canonical positioning constants for AiVIS Cite Ledger.
  * These are the source-of-truth strings used across marketing, API responses,
  * and system prompts. Do not duplicate or redefine elsewhere.
  */
@@ -58,8 +58,8 @@ export * from "../entitlements.js";
 export * from "../entityTemplates.js";
 export * from "../extension.js";
 export * from "./plans.js";
+export { BILLING_FEATURE_REQUIRED_PLAN } from "../billing.js";
 export * from "../queryTrustTypes.js";
-export type { Evidence } from "./evidence.js";
 export type { AuditFinding } from "./audit.js";
 export type { ObservabilityEvent } from "../auditObservability.js";
 export type { RedisClient as CacheRedisClient } from "../serviceAvailability.js";
@@ -310,19 +310,6 @@ export interface TierPricing {
     billingModel: TierBillingModel;
 }
 export declare const CANONICAL_TIER_PRICING: Readonly<Record<CanonicalTier, TierPricing>>;
-export type BillingPlanIds = {
-    priceMonthly?: string | null;
-    priceYearly?: string | null;
-    priceOneTime?: string | null;
-};
-export declare const CANONICAL_BILLING_PLANS: Readonly<Record<CanonicalTier, BillingPlanIds & {
-    id: string;
-}>>;
-export declare function getPlanPriceId(tier: CanonicalTier, mode?: 'monthly' | 'yearly' | 'one_time' | 'oneTime'): string | null;
-export declare function findPlanByStripePriceId(priceId: string): {
-    tier: CanonicalTier;
-    mode: 'monthly' | 'yearly' | 'one_time';
-} | null;
 export type AnalysisExecutionClass = 'LIVE' | 'DETERMINISTIC_FALLBACK' | 'SCRAPE_ONLY' | 'UPLOAD';
 export declare function getAnalysisExecutionClass(result: AnalysisResponse): AnalysisExecutionClass;
 export type ToolAction = 'citation_query' | 'reverse_engineer' | 'mention_scan' | 'competitor_scan' | 'mention_juice';
@@ -1534,7 +1521,6 @@ export interface AICitationResult {
     source_type?: 'direct' | 'simulated';
     embedding_consensus?: EmbeddingConsensusSignal;
 }
-
 export interface EmbeddingConsensusSignal {
     consensusScore: number;
     modelScores?: Record<string, number>;
@@ -3062,6 +3048,8 @@ export interface ScoringResult {
     score_cap: number | null;
     score_cap_reason: string | null;
     citation_reason_codes?: string[];
+    /** Optional human-readable/metadata field denoting the scoring methodology version */
+    methodologyVersion?: string;
     guidance_references?: Array<{
         id: string;
         title: string;

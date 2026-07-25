@@ -20,7 +20,8 @@ function copyRecursive(src, dest) {
     // Skip copying TypeScript source files into dist to avoid exposing
     // .ts files to downstream TypeScript projects that consume the package
     // (they should use the emitted .js and .d.ts files instead).
-    if (src.endsWith(".ts")) return;
+    // Exception: .d.ts declaration files must be copied.
+    if (src.endsWith(".ts") && !src.endsWith(".d.ts")) return;
     fs.copyFileSync(src, dest);
   }
 }
@@ -46,23 +47,50 @@ try {
     cwd: root,
     shell: true,
   });
-  // After emitting declarations into ./dist/types, flatten the structure so
-  // declarations sit next to runtime JS files in ./dist. This keeps the
-  // package layout consistent for consumers (dist/index.d.ts, dist/tiers.d.ts,
-  // dist/services/*.d.ts) rather than nested under dist/types/src/...
+  // After emitting declarations into ./dist, flatten the structure so
+  // declarations sit next to runtime JS files in ./dist. tsc with rootDir "."
+  // and outDir "./dist" emits shared/src/* -> dist/src/* and shared/types/*
+  // -> dist/types/*. We move dist/src/* and dist/types/* up one level into
+  // dist/ so consumers get dist/index.d.ts, dist/tiers.d.ts, etc.
   try {
-    const typesOut = path.join(dist, "types");
-    const srcTypes = path.join(typesOut, "src");
-    if (fs.existsSync(srcTypes)) {
-      console.log(
-        "[shared] Flattening emitted types from dist/types/src into dist/",
-      );
-      for (const entry of fs.readdirSync(srcTypes)) {
-        const from = path.join(srcTypes, entry);
+    // Flatten dist/src/* into dist/ (tsc emits shared/src/* -> dist/src/*)
+    // The src/ tree contains minimal runtime stubs; the root shared/*.ts and
+    // shared/types/*.ts files contain the comprehensive type definitions.
+    // When flattening, prefer the existing (root/types) .d.ts over the src .d.ts
+    // to avoid replacing comprehensive declarations with minimal stubs.
+    const distSrc = path.join(dist, "src");
+    if (fs.existsSync(distSrc)) {
+      console.log("[shared] Flattening emitted types from dist/src into dist/");
+      for (const entry of fs.readdirSync(distSrc)) {
+        const from = path.join(distSrc, entry);
         const to = path.join(dist, entry);
+        // Skip dist/src/types/ — dist/types/ already has the comprehensive
+        // declarations from shared/types/*.ts. The src/types/*.ts files are
+        // minimal stubs that would overwrite the comprehensive versions.
+        if (entry === "types") {
+          rimraf(from);
+          continue;
+        }
         try {
           fs.mkdirSync(path.dirname(to), { recursive: true });
-          fs.renameSync(from, to);
+          if (fs.existsSync(to)) {
+            // Merge directories recursively
+            if (fs.statSync(from).isDirectory()) {
+              copyRecursive(from, to);
+              rimraf(from);
+            } else {
+              // For files: prefer existing .d.ts (from root/types) over src .d.ts.
+              // Always copy .js and .d.ts.map from src (runtime shims).
+              if (entry.endsWith(".d.ts") && !entry.endsWith(".d.ts.map")) {
+                // Skip: keep the comprehensive root/types declaration
+              } else {
+                fs.copyFileSync(from, to);
+              }
+              rimraf(from);
+            }
+          } else {
+            fs.renameSync(from, to);
+          }
         } catch (e) {
           console.warn(
             "[shared] Failed to move type file",
@@ -71,15 +99,20 @@ try {
           );
         }
       }
+      rimraf(distSrc);
     }
-    // Move service-level d.ts files
-    const typesServices = path.join(typesOut, "services");
+    // NOTE: dist/types/* is intentionally NOT flattened. The root barrel
+    // (dist/index.d.ts) references './types/index.js', and the types barrel
+    // lives at dist/types/index.d.ts. Flattening it would overwrite the root
+    // index.d.ts and break the package's exports map.
+    // Move service-level d.ts files if they landed under a nested services dir
+    const nestedServices = path.join(dist, "src", "services");
     const distServices = path.join(dist, "services");
-    if (fs.existsSync(typesServices)) {
+    if (fs.existsSync(nestedServices)) {
       if (!fs.existsSync(distServices))
         fs.mkdirSync(distServices, { recursive: true });
-      for (const f of fs.readdirSync(typesServices)) {
-        const from = path.join(typesServices, f);
+      for (const f of fs.readdirSync(nestedServices)) {
+        const from = path.join(nestedServices, f);
         const to = path.join(distServices, f);
         try {
           fs.renameSync(from, to);
@@ -92,23 +125,30 @@ try {
         }
       }
     }
-    // Clean up the intermediate types folder
-    rimraf(typesOut);
 
-    // Rewrite any lingering '../types/...' references in emitted declaration
-    // files to point to './types/...', which matches the flattened layout.
+    // Rewrite '../types/...' and '../../types/...' references in flattened
+    // top-level declaration files (dist/*.d.ts) to point to './types/...' so
+    // they resolve correctly after the dist/src/* -> dist/* move. Files that
+    // were at dist/src/index.d.ts referenced ../types/index.js; after moving
+    // to dist/index.d.ts they must reference ./types/index.js. We only touch
+    // top-level dist/*.d.ts files to avoid corrupting dist/types/*.d.ts which
+    // may legitimately use ../types/ paths.
     try {
-      const indexDts = path.join(dist, "index.d.ts");
-      if (fs.existsSync(indexDts)) {
-        let content = fs.readFileSync(indexDts, "utf8");
-        const updated = content.replace(/\.\.\/types\//g, "./types/");
-        if (updated !== content) {
-          fs.writeFileSync(indexDts, updated, "utf8");
-          console.log(
-            "[shared] Rewrote ../types -> ./types in dist/index.d.ts",
-          );
+      for (const entry of fs.readdirSync(dist, { withFileTypes: true })) {
+        if (entry.isFile() && entry.name.endsWith(".d.ts")) {
+          const full = path.join(dist, entry.name);
+          let content = fs.readFileSync(full, "utf8");
+          const updated = content
+            .replace(/\.\.\/\.\.\/types\//g, "./types/")
+            .replace(/\.\.\/types\//g, "./types/");
+          if (updated !== content) {
+            fs.writeFileSync(full, updated, "utf8");
+          }
         }
       }
+      console.log(
+        "[shared] Rewrote ../types -> ./types in top-level dist declarations",
+      );
     } catch (e) {
       console.warn(
         "[shared] Failed to rewrite type import paths:",

@@ -303,3 +303,4 @@ export function getPromptVersion(registry, promptName, version) {
         return entry.versions.find(v => v.version === entry.latest);
     return entry.versions.find(v => v.version === version);
 }
+//# sourceMappingURL=entityTemplates.js.map

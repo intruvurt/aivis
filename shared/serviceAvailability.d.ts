@@ -6,12 +6,8 @@
  * Final audit response includes complete degradation state for transparency.
  */
 import { ServiceName } from './auditDegradation.js';
-export interface RedisClient {
-    hset(key: string, ...args: any[]): Promise<any>;
-    hgetall(key: string): Promise<Record<string, string>>;
-    del(key: string): Promise<any>;
-    expire(key: string, seconds: number): Promise<any>;
-}
+import type { RedisClient } from './types/redis.js';
+export type { RedisClient } from './types/redis.js';
 export declare class ServiceAvailabilityTracker {
     private redis;
     private auditId;

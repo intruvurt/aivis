@@ -8,6 +8,11 @@
 
 import { ServiceName, ServiceDegradation } from './auditDegradation.js';
 import type { RedisClient } from './types/redis.js';
+// Re-export the unified RedisClient type so consumers that import it from
+// this module (e.g. `shared/types/index.ts` aliases it as CacheRedisClient)
+// keep resolving. This is a type-only re-export and does not conflict with
+// `auditObservability.ts` because both point at the same canonical source.
+export type { RedisClient } from './types/redis.js';
 
 export class ServiceAvailabilityTracker {
   private redis: RedisClient;

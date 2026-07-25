@@ -403,7 +403,7 @@ export function annualMonthlyPrice(tier: 'starter' | 'alignment' | 'signal'): nu
 
 export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
   observer: {
-    scansPerMonth: PRICING.observer.limits.scans, pagesPerScan: 2, competitors: PRICING.observer.limits.competitors, cacheDays: 7,
+    scansPerMonth: 3, pagesPerScan: 2, competitors: 0, cacheDays: 7,
     hasExports: false, hasForceRefresh: false, hasApiAccess: false, hasWhiteLabel: false,
     hasScheduledRescans: false, hasReportHistory: false, hasShareableLink: true,
     hasMentionDigests: false, hasNicheDiscovery: false, hasTripleCheck: false,
@@ -420,7 +420,7 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
     dailyAiTokenLimit: 50_000,
   },
   starter: {
-    scansPerMonth: PRICING.starter.limits.scans, pagesPerScan: 8, competitors: PRICING.starter.limits.competitors, cacheDays: 14,
+    scansPerMonth: 15, pagesPerScan: 8, competitors: 0, cacheDays: 14,
     hasExports: true, hasForceRefresh: true, hasApiAccess: false, hasWhiteLabel: false,
     hasScheduledRescans: true, hasReportHistory: true, hasShareableLink: true,
     hasMentionDigests: true, hasNicheDiscovery: true, hasTripleCheck: false,
@@ -437,7 +437,7 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
     dailyAiTokenLimit: 500_000,
   },
   alignment: {
-    scansPerMonth: PRICING.alignment.limits.scans, pagesPerScan: 35, competitors: PRICING.alignment.limits.competitors, cacheDays: 30,
+    scansPerMonth: 60, pagesPerScan: 35, competitors: 1, cacheDays: 30,
     hasExports: true, hasForceRefresh: true, hasApiAccess: true, hasWhiteLabel: false,
     hasScheduledRescans: true, hasReportHistory: true, hasShareableLink: true,
     hasMentionDigests: true, hasNicheDiscovery: true, hasTripleCheck: false,
@@ -454,7 +454,7 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
     dailyAiTokenLimit: 2_000_000,
   },
   signal: {
-    scansPerMonth: PRICING.signal.limits.scans, pagesPerScan: 100, competitors: PRICING.signal.limits.competitors, cacheDays: 90,
+    scansPerMonth: 200, pagesPerScan: 100, competitors: 10, cacheDays: 90,
     hasExports: true, hasForceRefresh: true, hasApiAccess: true, hasWhiteLabel: true,
     hasScheduledRescans: true, hasReportHistory: true, hasShareableLink: true,
     hasMentionDigests: true, hasNicheDiscovery: true, hasTripleCheck: true,
@@ -471,7 +471,7 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
     dailyAiTokenLimit: 5_000_000,
   },
   agency: {
-    scansPerMonth: PRICING.agency.limits.scans, pagesPerScan: 200, competitors: PRICING.agency.limits.competitors, cacheDays: 90,
+    scansPerMonth: 1000, pagesPerScan: 200, competitors: 50, cacheDays: 90,
     hasExports: true, hasForceRefresh: true, hasApiAccess: true, hasWhiteLabel: false,
     hasScheduledRescans: true, hasReportHistory: true, hasShareableLink: true,
     hasMentionDigests: true, hasNicheDiscovery: true, hasTripleCheck: true,
@@ -488,7 +488,7 @@ export const TIER_LIMITS: Readonly<Record<CanonicalTier, TierLimits>> = {
     dailyAiTokenLimit: -1,
   },
   scorefix: {
-    scansPerMonth: PRICING.scorefix.limits.scans, pagesPerScan: 220, competitors: PRICING.scorefix.limits.competitors, cacheDays: 90,
+    scansPerMonth: 250, pagesPerScan: 220, competitors: 10, cacheDays: 90,
     hasExports: true, hasForceRefresh: true, hasApiAccess: true, hasWhiteLabel: false,
     hasScheduledRescans: true, hasReportHistory: true, hasShareableLink: true,
     hasMentionDigests: true, hasNicheDiscovery: true, hasTripleCheck: true,

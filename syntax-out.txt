@@ -1,0 +1,9 @@
+FOUND_1_ERRORS
+---
+FILE: C:\Users\Ma$e\Desktop\aivis\aivis\server\dist\tests\e2e.audit.test.js
+ERR: C:\Users\Ma$e\Desktop\aivis\aivis\server\dist\tests\e2e.audit.test.js:21
+    export {};
+    ^^^^^^
+
+SyntaxError: Unexpected token 'export'
+EXIT_0 

@@ -1,0 +1,11 @@
+FOUND_2_ERRORS
+---
+FILE: C:\Users\Ma$e\Desktop\aivis\aivis\server\dist\server\src\routes\paymentRoutes.js
+ERR: spawnSync C:\WINDOWS\system32\cmd.exe ETIMEDOUT
+---
+FILE: C:\Users\Ma$e\Desktop\aivis\aivis\server\dist\tests\e2e.audit.test.js
+ERR: C:\Users\Ma$e\Desktop\aivis\aivis\server\dist\tests\e2e.audit.test.js:21
+    export {};
+    ^^^^^^
+
+SyntaxError: Unexpected token 'export'

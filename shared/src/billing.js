@@ -68,4 +68,38 @@ export const DATASET_VERTICALS = {
     schemaType: "HowTo",
   },
 };
+
+// ── Canonical tier + billing feature gate (runtime) ─────────────────────────
+// Mirrors the type-only `getRequiredPlanForBillingFeature` in
+// `shared/types/plans.ts` so server runtime code importing from
+// `@aivis/shared-types/server` resolves a real JS export at runtime (the
+// types barrel only emits .d.ts, not .js). Keep this mapping in sync with
+// `LEGACY_FEATURE_MIN_TIER` in `shared/types/plans.ts`.
+
+export const LEGACY_FEATURE_MIN_TIER = {
+  dimensionScores: "observer",
+  citeLedgerScore: "observer",
+  bragEvidenceIds: "starter",
+  competitorAnalysis: "alignment",
+  priorityFixPacks: "alignment",
+  fixRecommendations: "starter",
+  multiModelValidation: "agency",
+  githubPrGeneration: "agency",
+  competitorRetrievalAnalysis: "alignment",
+  historicalScoreTracking: "alignment",
+  tripleCheckConsensus: "signal",
+  tripleCheckPipeline: "signal",
+  multiModelConsensus: "signal",
+  whiteLabelReports: "signal",
+  apiAccess: "alignment",
+  singleUrlDeepAudit: "scorefix",
+  githubAutofixPr: "scorefix",
+  schemaPatchFiles: "scorefix",
+  reAuditIncluded: "scorefix",
+  priorityRankedFindings: "starter",
+};
+
+export function getRequiredPlanForBillingFeature(featureKey) {
+  return LEGACY_FEATURE_MIN_TIER[featureKey];
+}
 //# sourceMappingURL=billing.js.map

@@ -1,0 +1,10 @@
+
+> @aivis/shared-types@1.0.0 build
+> node ./scripts/build.cjs
+
+[shared] Cleaning dist directory
+[shared] Copying runtime sources to dist
+[shared] Running TypeScript to emit declaration files
+[shared] Flattening emitted types from dist/src into dist/
+[shared] Rewrote ../types -> ./types in top-level dist declarations
+[shared] Compiling embedAll runtime JS and declarations

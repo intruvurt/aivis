@@ -192,3 +192,47 @@ export const DATASET_VERTICALS = {
 } as const;
 
 export type DatasetVertical = keyof typeof DATASET_VERTICALS;
+
+// ── Canonical tier + billing feature gate (runtime) ─────────────────────────
+// Mirrors the type-only `getRequiredPlanForBillingFeature` in
+// `shared/types/plans.ts` so server runtime code importing from
+// `@aivis/shared-types/server` resolves a real JS export at runtime (the
+// types barrel only emits .d.ts, not .js). Keep this mapping in sync with
+// `LEGACY_FEATURE_MIN_TIER` in `shared/types/plans.ts`.
+
+export type CanonicalTier =
+    | 'observer'
+    | 'starter'
+    | 'alignment'
+    | 'signal'
+    | 'agency'
+    | 'scorefix';
+
+export const LEGACY_FEATURE_MIN_TIER: Readonly<Record<string, CanonicalTier>> = {
+    dimensionScores: 'observer',
+    citeLedgerScore: 'observer',
+    bragEvidenceIds: 'starter',
+    competitorAnalysis: 'alignment',
+    priorityFixPacks: 'alignment',
+    fixRecommendations: 'starter',
+    multiModelValidation: 'agency',
+    githubPrGeneration: 'agency',
+    competitorRetrievalAnalysis: 'alignment',
+    historicalScoreTracking: 'alignment',
+    tripleCheckConsensus: 'signal',
+    tripleCheckPipeline: 'signal',
+    multiModelConsensus: 'signal',
+    whiteLabelReports: 'signal',
+    apiAccess: 'alignment',
+    singleUrlDeepAudit: 'scorefix',
+    githubAutofixPr: 'scorefix',
+    schemaPatchFiles: 'scorefix',
+    reAuditIncluded: 'scorefix',
+    priorityRankedFindings: 'starter',
+};
+
+export function getRequiredPlanForBillingFeature(
+    featureKey: string,
+): CanonicalTier | undefined {
+    return LEGACY_FEATURE_MIN_TIER[featureKey];
+}

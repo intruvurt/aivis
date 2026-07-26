@@ -74,10 +74,15 @@ function shouldRuntimeCache(request) {
 }
 
 function offlineResponse(message = 'Offline or unavailable') {
-  return new Response(message, {
-    status: 503,
-    statusText: 'Offline',
-    headers: { 'Content-Type': 'text/plain' },
+  // Return a friendly offline HTML response with 200 so browsers don't
+  // render the navigation as a hard 503 page. Prefer cached offline.html
+  // when available; otherwise return a minimal HTML fallback.
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AiVIS - Offline</title></head><body><main style="font-family:system-ui,Segoe UI,Roboto,sans-serif;padding:24px;background:#0b0f14;color:#e8eef4"><h1>You are offline</h1><p>${message}</p></main></body></html>`;
+
+  return new Response(html, {
+    status: 200,
+    statusText: 'OK',
+    headers: { 'Content-Type': 'text/html; charset=utf-8' },
   });
 }
 

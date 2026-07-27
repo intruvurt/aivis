@@ -12,7 +12,11 @@
 // exposes the full type + runtime surface. The scoring default export is
 // preserved for legacy consumers.
 
+// Re-export the compiled types barrel and an explicit compatibility
+// surface for named types the server imports directly. Keep the
+// compatibility barrel minimal and additive only.
 export * from '../types/index.js';
+export * from '../types/index-exports.js';
 
 // Default export for legacy consumers
 export { default as scoring } from './scoring.js';

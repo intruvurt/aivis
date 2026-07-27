@@ -13,7 +13,7 @@
       // repository source during downstream builds. Consumers must build
       // the shared package first so ./shared/dist/index.d.ts exists.
       "@aivis/shared-types": ["./shared/dist/index.d.ts"],
-      "@aivis/shared-types/*": ["./shared/dist/*"]
+      "@aivis/shared-types/*": ["./shared/dist/types/*"]
     }
   }
 }

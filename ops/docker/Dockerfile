@@ -1,7 +1,7 @@
 # =========================
 # Builder
 # =========================
-FROM node:22-bookworm-slim AS builder
+FROM node:22.22.3-bookworm-slim AS builder
 
 WORKDIR /workspace
 
@@ -93,7 +93,7 @@ RUN echo "===== SERVER ARTIFACTS =====" && \
 # Runtime
 # =========================
 
-FROM node:22-bookworm-slim AS runtime
+FROM node:22.22.3-bookworm-slim AS runtime
 
 WORKDIR /app
 

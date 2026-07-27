@@ -19,7 +19,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      RUN_BACKGROUND_LOOPS: "false"
+      RUN_BACKGROUND_LOOPS: "true"
       DATABASE_URL: ${DATABASE_URL?DATABASE_URL is required}
       REDIS_URL: ${REDIS_URL?REDIS_URL is required}
       JWT_SECRET: ${JWT_SECRET?JWT_SECRET is required}

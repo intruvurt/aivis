@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import { buildEvidence } from './evidenceUtils.js';
+import parseJSON from '../../ingestion/parsers/jsonParser.js';
 
 type EvidenceItem = ReturnType<typeof buildEvidence>;
 
@@ -134,10 +135,38 @@ export const extractContent = (html: string, url: string) => {
       const raw = ($(elem).html() || '').trim();
       if (!raw) return;
       try {
-        _ingestLd(JSON.parse(raw));
-      } catch {
+        // Use hardened parser at ingestion boundary to avoid prototype pollution,
+        // excessive depth/size, and to provide better diagnostics for malformed JSON-LD.
+        const parsed = parseJSON(raw, { maxSize: 256 * 1024, maxDepth: 1000, source: url });
+        _ingestLd(parsed);
+      } catch (err: any) {
+        // Record parse failure as evidence and attempt a conservative fallback that
+        // extracts first object-shaped substring and reparses with the hardened parser.
+        evidence.push(
+          buildEvidence({
+            proof: `JSON-LD parse failure: ${String(err?.message || err)}`,
+            source: url,
+            verifiedBy: 'JSON Parser',
+            description: 'Failed to parse JSON-LD block from HTML',
+          })
+        );
         const objMatch = raw.match(/(\{[\s\S]*\})/);
-        if (objMatch) { try { _ingestLd(JSON.parse(objMatch[1])); } catch { /* skip */ } }
+        if (objMatch) {
+          try {
+            const parsed2 = parseJSON(objMatch[1], { maxSize: 256 * 1024, maxDepth: 1000, source: url });
+            _ingestLd(parsed2);
+            evidence.push(
+              buildEvidence({
+                proof: 'Recovered JSON-LD via object-substring fallback',
+                source: url,
+                verifiedBy: 'JSON Parser',
+                description: 'Parsed inner JSON object after initial failure',
+              })
+            );
+          } catch {
+            // irrecoverable; skip this block
+          }
+        }
       }
     });
 

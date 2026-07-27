@@ -4,6 +4,7 @@ import { chromium, type Browser, type Page } from 'playwright';
 import fs from 'fs';
 import { URL } from 'url';
 import { randomUUID } from 'crypto';
+import parseJSON from '../ingestion/parsers/jsonParser.js';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { isCfBrowserRunAvailable, cfFetchContent } from './cfBrowserRun.js';
 import { scrapeGeekflare, isGeekflareAvailable } from './geekflareService.js';
@@ -1415,12 +1416,12 @@ function parseJsonLdStrings(raws: string[]): StructuredData {
   for (const s of raws) {
     let parsedOk = false;
     try {
-      ingestValue(JSON.parse(s));
+      ingestValue(parseJSON(s, { maxSize: 256 * 1024, maxDepth: 1000 }));
       parsedOk = true;
     } catch {
       const objMatch = s.match(/(\{[\s\S]*\})/);
       if (objMatch) {
-        try { ingestValue(JSON.parse(objMatch[1])); parsedOk = true; } catch (e: any) { /* JSON-LD object extraction partial failure — expected for malformed blocks */ }
+        try { ingestValue(parseJSON(objMatch[1], { maxSize: 256 * 1024, maxDepth: 1000 })); parsedOk = true; } catch (e: any) { /* JSON-LD object extraction partial failure — expected for malformed blocks */ }
       }
     }
     if (!parsedOk) malformedJsonLdCount += 1;

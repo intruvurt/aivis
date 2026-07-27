@@ -64,9 +64,11 @@ function buildProvenanceJsonLd(
     };
 }
 
+import parseJSON from '../ingestion/parsers/jsonParser.js';
+
 function safeParseJson(raw: string): Record<string, unknown> | null {
     try {
-        const parsed = JSON.parse(raw);
+        const parsed = parseJSON(raw, { maxSize: 256 * 1024, maxDepth: 1000 });
         if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
             return parsed as Record<string, unknown>;
         }

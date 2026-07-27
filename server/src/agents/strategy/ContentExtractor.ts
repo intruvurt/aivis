@@ -79,11 +79,13 @@ function extractFaqs($: cheerio.CheerioAPI): Array<{ question: string; answer: s
 
 // ─── JSON-LD extraction ───────────────────────────────────────────────────────
 
+import parseJSON from '../../ingestion/parsers/jsonParser.js';
+
 function extractJsonLd($: cheerio.CheerioAPI): Array<Record<string, unknown>> {
     const blocks: Array<Record<string, unknown>> = [];
     $('script[type="application/ld+json"]').each((_, el) => {
         try {
-            const parsed = JSON.parse($(el).html() ?? '');
+            const parsed = parseJSON($(el).html() ?? '', { maxSize: 256 * 1024, maxDepth: 1000 });
             if (Array.isArray(parsed)) blocks.push(...parsed);
             else if (parsed && typeof parsed === 'object') blocks.push(parsed as Record<string, unknown>);
         } catch { /* malformed JSON-LD */ }
@@ -157,10 +159,10 @@ function extractEntities(
 
         const entityType: EntitySnapshot['type'] =
             types.some(t => /organization|company|corp/i.test(t)) ? 'Organization' :
-            types.some(t => /person|author/i.test(t)) ? 'Person' :
-            types.some(t => /software|webapp|app/i.test(t)) ? 'SoftwareApplication' :
-            types.some(t => /product/i.test(t)) ? 'Product' :
-            types.some(t => /place|local/i.test(t)) ? 'Place' : 'Unknown';
+                types.some(t => /person|author/i.test(t)) ? 'Person' :
+                    types.some(t => /software|webapp|app/i.test(t)) ? 'SoftwareApplication' :
+                        types.some(t => /product/i.test(t)) ? 'Product' :
+                            types.some(t => /place|local/i.test(t)) ? 'Place' : 'Unknown';
 
         if (name) upsert(name, entityType, 'json-ld', { sameAs: sameAs.length ? sameAs : undefined });
 

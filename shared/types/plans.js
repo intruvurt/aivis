@@ -163,7 +163,7 @@ function meetsMinimumTier(userTier, requiredTier) {
     const reqRank = TIER_HIERARCHY[requiredTier] ?? 0;
     return userRank >= reqRank;
 }
-const LEGACY_FEATURE_MIN_TIER = {
+export const LEGACY_FEATURE_MIN_TIER = {
     dimensionScores: 'observer',
     citeLedgerScore: 'observer',
     bragEvidenceIds: 'starter',
@@ -185,6 +185,9 @@ const LEGACY_FEATURE_MIN_TIER = {
     reAuditIncluded: 'scorefix',
     priorityRankedFindings: 'starter',
 };
+export function getRequiredPlanForBillingFeature(featureKey) {
+    return LEGACY_FEATURE_MIN_TIER[featureKey];
+}
 export function hasPlanFeature(planKey, featureKey) {
     const plan = CANONICAL_BILLING_PLANS[planKey];
     if (plan && plan.features && Object.prototype.hasOwnProperty.call(plan.features, featureKey)) {

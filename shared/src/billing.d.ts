@@ -131,4 +131,41 @@ export declare const BILLING_FEATURE_REQUIRED_PLAN: {
     readonly ledgerWatchMode: "scorefix";
     readonly evidenceDeltaTracking: "scorefix";
 };
-//# sourceMappingURL=billing.d.ts.map
+export declare const CITATION_PRESET_HOURS: {
+    readonly '2x_month': 360;
+    readonly '4x_month': 180;
+    readonly weekly: 168;
+    readonly daily: 24;
+    readonly custom: 0;
+};
+export type CitationPresetHours = keyof typeof CITATION_PRESET_HOURS;
+export declare const DATASET_VERTICALS: {
+    readonly ai_governance: {
+        readonly name: "AI Governance";
+        readonly description: "AI-related torts, regulations, insurance acts, and compliance frameworks";
+        readonly primarySources: readonly ["justia.com", "law.cornell.edu", "eur-lex.europa.eu"];
+        readonly schemaType: "LegalDocument";
+    };
+    readonly incident_response: {
+        readonly name: "Incident Response";
+        readonly description: "Annotated telemetry from data breaches and cybersecurity incidents";
+        readonly primarySources: readonly ["nvd.nist.gov", "cve.mitre.org", "cisa.gov"];
+        readonly schemaType: "SecurityIncident";
+    };
+    readonly agentic_interaction: {
+        readonly name: "Agentic Interaction";
+        readonly description: "Logs of human-LLM interaction patterns for trust and verification research";
+        readonly primarySources: readonly ["arxiv.org", "dl.acm.org", "openreview.net"];
+        readonly schemaType: "InteractionLog";
+    };
+    readonly citation_remediation: {
+        readonly name: "Citation Remediation";
+        readonly description: "Validated fixes for structured data, JSON-LD schema, entity clarity, and AI citation probability, seeded from production audit evidence";
+        readonly primarySources: readonly ["schema.org", "google.com/search/docs", "aivis.biz"];
+        readonly schemaType: "HowTo";
+    };
+};
+export type DatasetVertical = keyof typeof DATASET_VERTICALS;
+export type CanonicalTier = 'observer' | 'starter' | 'alignment' | 'signal' | 'agency' | 'scorefix';
+export declare const LEGACY_FEATURE_MIN_TIER: Readonly<Record<string, CanonicalTier>>;
+export declare function getRequiredPlanForBillingFeature(featureKey: string): CanonicalTier | undefined;

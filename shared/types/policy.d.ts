@@ -20,4 +20,3 @@ export interface RolePolicy {
     policies: string[];
 }
 export declare function hasPermission(userPolicies: Policy[], resource: ResourceType, action: ActionType): boolean;
-//# sourceMappingURL=policy.d.ts.map

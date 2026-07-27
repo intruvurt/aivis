@@ -28,4 +28,3 @@ export interface ShareableReport {
     view_count: number;
     max_views?: number;
 }
-//# sourceMappingURL=report.d.ts.map

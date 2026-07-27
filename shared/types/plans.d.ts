@@ -31,6 +31,8 @@ export interface LegacyPlanShape extends BillingPlanIds {
     reAuditWindowDays?: number;
 }
 export declare const CANONICAL_BILLING_PLANS: Readonly<Record<CanonicalTier, LegacyPlanShape>>;
+export declare const LEGACY_FEATURE_MIN_TIER: Readonly<Record<string, CanonicalTier>>;
+export declare function getRequiredPlanForBillingFeature(featureKey: string): CanonicalTier | undefined;
 export declare function hasPlanFeature(planKey: string, featureKey: string): boolean;
 export declare function findPlanByStripePriceId(priceId: string): {
     planKey: string;
@@ -38,4 +40,3 @@ export declare function findPlanByStripePriceId(priceId: string): {
 } | null;
 export declare function getPlanPriceId(tier: string, mode?: 'monthly' | 'yearly' | 'one_time'): string | null;
 export declare function getPlan(planKey: string): LegacyPlanShape | null;
-//# sourceMappingURL=plans.d.ts.map

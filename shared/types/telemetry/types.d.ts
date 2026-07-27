@@ -4,33 +4,125 @@ export declare const BRAGChainSchema: z.ZodObject<{
     based: z.ZodObject<{
         source: z.ZodRecord<z.ZodString, z.ZodAny>;
         fingerprint: z.ZodUnion<[z.ZodNumber, z.ZodString]>;
-    }, z.core.$strip>;
+    }, "strip", z.ZodTypeAny, {
+        fingerprint: string | number;
+        source: Record<string, any>;
+    }, {
+        fingerprint: string | number;
+        source: Record<string, any>;
+    }>;
     retrieval: z.ZodObject<{
         query: z.ZodRecord<z.ZodString, z.ZodAny>;
         model_response_raw: z.ZodString;
         parsed: z.ZodRecord<z.ZodString, z.ZodAny>;
         telemetry_id: z.ZodString;
-    }, z.core.$strip>;
+    }, "strip", z.ZodTypeAny, {
+        query: Record<string, any>;
+        model_response_raw: string;
+        parsed: Record<string, any>;
+        telemetry_id: string;
+    }, {
+        query: Record<string, any>;
+        model_response_raw: string;
+        parsed: Record<string, any>;
+        telemetry_id: string;
+    }>;
     auditable: z.ZodObject<{
         timestamp: z.ZodString;
         provider: z.ZodString;
         prompt_version: z.ZodString;
         hash: z.ZodString;
-    }, z.core.$strip>;
+    }, "strip", z.ZodTypeAny, {
+        provider: string;
+        timestamp: string;
+        hash: string;
+        prompt_version: string;
+    }, {
+        provider: string;
+        timestamp: string;
+        hash: string;
+        prompt_version: string;
+    }>;
     grading: z.ZodObject<{
         presence_score: z.ZodNumber;
         confidence: z.ZodNumber;
         explanation: z.ZodString;
-    }, z.core.$strip>;
-    remediation: z.ZodOptional<z.ZodArray<z.ZodString>>;
-}, z.core.$strip>;
+    }, "strip", z.ZodTypeAny, {
+        presence_score: number;
+        confidence: number;
+        explanation: string;
+    }, {
+        presence_score: number;
+        confidence: number;
+        explanation: string;
+    }>;
+    remediation: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+}, "strip", z.ZodTypeAny, {
+    based: {
+        fingerprint: string | number;
+        source: Record<string, any>;
+    };
+    retrieval: {
+        query: Record<string, any>;
+        model_response_raw: string;
+        parsed: Record<string, any>;
+        telemetry_id: string;
+    };
+    auditable: {
+        provider: string;
+        timestamp: string;
+        hash: string;
+        prompt_version: string;
+    };
+    grading: {
+        presence_score: number;
+        confidence: number;
+        explanation: string;
+    };
+    remediation?: string[] | undefined;
+}, {
+    based: {
+        fingerprint: string | number;
+        source: Record<string, any>;
+    };
+    retrieval: {
+        query: Record<string, any>;
+        model_response_raw: string;
+        parsed: Record<string, any>;
+        telemetry_id: string;
+    };
+    auditable: {
+        provider: string;
+        timestamp: string;
+        hash: string;
+        prompt_version: string;
+    };
+    grading: {
+        presence_score: number;
+        confidence: number;
+        explanation: string;
+    };
+    remediation?: string[] | undefined;
+}>;
 export declare const ProbeResponseSchema: z.ZodObject<{
     raw_content: z.ZodString;
     parsed: z.ZodRecord<z.ZodString, z.ZodAny>;
     usage: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodAny>>;
     finish_reason: z.ZodString;
     telemetry_id: z.ZodString;
-}, z.core.$strip>;
+}, "strip", z.ZodTypeAny, {
+    parsed: Record<string, any>;
+    telemetry_id: string;
+    raw_content: string;
+    finish_reason: string;
+    usage?: Record<string, any> | undefined;
+}, {
+    parsed: Record<string, any>;
+    telemetry_id: string;
+    raw_content: string;
+    finish_reason: string;
+    usage?: Record<string, any> | undefined;
+}>;
 export declare const ProbeResultSchema: z.ZodObject<{
     telemetry_id: z.ZodString;
     model: z.ZodString;
@@ -43,38 +135,204 @@ export declare const ProbeResultSchema: z.ZodObject<{
         usage: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodAny>>;
         finish_reason: z.ZodString;
         telemetry_id: z.ZodString;
-    }, z.core.$strip>;
+    }, "strip", z.ZodTypeAny, {
+        parsed: Record<string, any>;
+        telemetry_id: string;
+        raw_content: string;
+        finish_reason: string;
+        usage?: Record<string, any> | undefined;
+    }, {
+        parsed: Record<string, any>;
+        telemetry_id: string;
+        raw_content: string;
+        finish_reason: string;
+        usage?: Record<string, any> | undefined;
+    }>;
     timestamp: z.ZodDate;
     brag: z.ZodObject<{
         based: z.ZodObject<{
             source: z.ZodRecord<z.ZodString, z.ZodAny>;
             fingerprint: z.ZodUnion<[z.ZodNumber, z.ZodString]>;
-        }, z.core.$strip>;
+        }, "strip", z.ZodTypeAny, {
+            fingerprint: string | number;
+            source: Record<string, any>;
+        }, {
+            fingerprint: string | number;
+            source: Record<string, any>;
+        }>;
         retrieval: z.ZodObject<{
             query: z.ZodRecord<z.ZodString, z.ZodAny>;
             model_response_raw: z.ZodString;
             parsed: z.ZodRecord<z.ZodString, z.ZodAny>;
             telemetry_id: z.ZodString;
-        }, z.core.$strip>;
+        }, "strip", z.ZodTypeAny, {
+            query: Record<string, any>;
+            model_response_raw: string;
+            parsed: Record<string, any>;
+            telemetry_id: string;
+        }, {
+            query: Record<string, any>;
+            model_response_raw: string;
+            parsed: Record<string, any>;
+            telemetry_id: string;
+        }>;
         auditable: z.ZodObject<{
             timestamp: z.ZodString;
             provider: z.ZodString;
             prompt_version: z.ZodString;
             hash: z.ZodString;
-        }, z.core.$strip>;
+        }, "strip", z.ZodTypeAny, {
+            provider: string;
+            timestamp: string;
+            hash: string;
+            prompt_version: string;
+        }, {
+            provider: string;
+            timestamp: string;
+            hash: string;
+            prompt_version: string;
+        }>;
         grading: z.ZodObject<{
             presence_score: z.ZodNumber;
             confidence: z.ZodNumber;
             explanation: z.ZodString;
-        }, z.core.$strip>;
-        remediation: z.ZodOptional<z.ZodArray<z.ZodString>>;
-    }, z.core.$strip>;
-    probe_type: z.ZodEnum<{
-        combined: "combined";
-        presence: "presence";
-        persistence: "persistence";
+        }, "strip", z.ZodTypeAny, {
+            presence_score: number;
+            confidence: number;
+            explanation: string;
+        }, {
+            presence_score: number;
+            confidence: number;
+            explanation: string;
+        }>;
+        remediation: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    }, "strip", z.ZodTypeAny, {
+        based: {
+            fingerprint: string | number;
+            source: Record<string, any>;
+        };
+        retrieval: {
+            query: Record<string, any>;
+            model_response_raw: string;
+            parsed: Record<string, any>;
+            telemetry_id: string;
+        };
+        auditable: {
+            provider: string;
+            timestamp: string;
+            hash: string;
+            prompt_version: string;
+        };
+        grading: {
+            presence_score: number;
+            confidence: number;
+            explanation: string;
+        };
+        remediation?: string[] | undefined;
+    }, {
+        based: {
+            fingerprint: string | number;
+            source: Record<string, any>;
+        };
+        retrieval: {
+            query: Record<string, any>;
+            model_response_raw: string;
+            parsed: Record<string, any>;
+            telemetry_id: string;
+        };
+        auditable: {
+            provider: string;
+            timestamp: string;
+            hash: string;
+            prompt_version: string;
+        };
+        grading: {
+            presence_score: number;
+            confidence: number;
+            explanation: string;
+        };
+        remediation?: string[] | undefined;
     }>;
-}, z.core.$strip>;
+    probe_type: z.ZodEnum<["presence", "persistence", "combined"]>;
+}, "strip", z.ZodTypeAny, {
+    provider: "perplexity" | "openrouter";
+    timestamp: Date;
+    telemetry_id: string;
+    prompt_version: string;
+    model: string;
+    input_hash: number;
+    response: {
+        parsed: Record<string, any>;
+        telemetry_id: string;
+        raw_content: string;
+        finish_reason: string;
+        usage?: Record<string, any> | undefined;
+    };
+    brag: {
+        based: {
+            fingerprint: string | number;
+            source: Record<string, any>;
+        };
+        retrieval: {
+            query: Record<string, any>;
+            model_response_raw: string;
+            parsed: Record<string, any>;
+            telemetry_id: string;
+        };
+        auditable: {
+            provider: string;
+            timestamp: string;
+            hash: string;
+            prompt_version: string;
+        };
+        grading: {
+            presence_score: number;
+            confidence: number;
+            explanation: string;
+        };
+        remediation?: string[] | undefined;
+    };
+    probe_type: "presence" | "persistence" | "combined";
+}, {
+    provider: "perplexity" | "openrouter";
+    timestamp: Date;
+    telemetry_id: string;
+    prompt_version: string;
+    model: string;
+    input_hash: number;
+    response: {
+        parsed: Record<string, any>;
+        telemetry_id: string;
+        raw_content: string;
+        finish_reason: string;
+        usage?: Record<string, any> | undefined;
+    };
+    brag: {
+        based: {
+            fingerprint: string | number;
+            source: Record<string, any>;
+        };
+        retrieval: {
+            query: Record<string, any>;
+            model_response_raw: string;
+            parsed: Record<string, any>;
+            telemetry_id: string;
+        };
+        auditable: {
+            provider: string;
+            timestamp: string;
+            hash: string;
+            prompt_version: string;
+        };
+        grading: {
+            presence_score: number;
+            confidence: number;
+            explanation: string;
+        };
+        remediation?: string[] | undefined;
+    };
+    probe_type: "presence" | "persistence" | "combined";
+}>;
 export type ProbeResult = z.infer<typeof ProbeResultSchema>;
 export type ProbeResponse = z.infer<typeof ProbeResponseSchema>;
 export type BRAGChain = z.infer<typeof BRAGChainSchema>;
@@ -144,4 +402,3 @@ export interface GraphEdge {
     type: 'mentions' | 'co_occurs' | 'competes';
     weight: number;
 }
-//# sourceMappingURL=types.d.ts.map

@@ -27,4 +27,3 @@ export interface RefreshTokenPayload {
     session_id: string;
     user_id: string;
 }
-//# sourceMappingURL=session.d.ts.map

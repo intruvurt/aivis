@@ -29,4 +29,3 @@ export interface IntegrationWebhookPayload {
     timestamp: string;
     data: Record<string, unknown>;
 }
-//# sourceMappingURL=integration.d.ts.map

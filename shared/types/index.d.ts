@@ -5101,4 +5101,3 @@ export interface FullAnalysisResult {
     topRecommendations: AgentRecommendation[];
     aggregateForecast?: AgentForecast;
 }
-//# sourceMappingURL=index.d.ts.map

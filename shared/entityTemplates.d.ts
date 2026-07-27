@@ -168,4 +168,3 @@ export interface PromptRegistryEntry {
  * Returns `undefined` if name or version not found.
  */
 export declare function getPromptVersion(registry: PromptRegistryEntry[], promptName: string, version?: SemVer): VersionedPrompt | undefined;
-//# sourceMappingURL=entityTemplates.d.ts.map

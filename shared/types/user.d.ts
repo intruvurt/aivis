@@ -33,4 +33,3 @@ export interface UpdateUserRequest {
     website?: string;
     avatar_url?: string;
 }
-//# sourceMappingURL=user.d.ts.map

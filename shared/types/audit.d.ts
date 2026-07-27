@@ -100,4 +100,3 @@ export interface AuditModuleResult {
     confidence: number;
     constraints: string[];
 }
-//# sourceMappingURL=audit.d.ts.map

@@ -30,4 +30,3 @@ export interface LinkedAccount {
     email: string;
     linked_at: string;
 }
-//# sourceMappingURL=oauth.d.ts.map

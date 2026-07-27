@@ -9,4 +9,3 @@ export interface RedisClient {
 }
 declare const _default: {};
 export default _default;
-//# sourceMappingURL=redis.d.ts.map

@@ -63,4 +63,3 @@ export declare function getServiceHealthSummary(): {
         critical_total: number;
     };
 };
-//# sourceMappingURL=serviceAvailability.d.ts.map

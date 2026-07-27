@@ -23,4 +23,3 @@ declare const _default: {
     }[];
 };
 export default _default;
-//# sourceMappingURL=scoring.d.ts.map

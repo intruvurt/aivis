@@ -28,4 +28,3 @@ export declare function getEntitlements(): Readonly<Record<Plan, PlanEntitlement
 export declare const ENTITLEMENTS: Readonly<Record<Plan, PlanEntitlements>>;
 export declare function normalizePlan(plan: CanonicalTier | LegacyTier): Plan;
 export declare function canAccess(feature: EntitlementKey, plan: CanonicalTier | LegacyTier): AccessLevel;
-//# sourceMappingURL=entitlements.d.ts.map

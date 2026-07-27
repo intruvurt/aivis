@@ -27,4 +27,3 @@ export interface AnalyticsSummary {
     monthly_active_users: number;
     total_analyses: number;
 }
-//# sourceMappingURL=analytics.d.ts.map

@@ -34,4 +34,3 @@ export type AuditReport = {
     createdAt: string;
 };
 export declare function toAuditReport(result: AnalysisResponse): AuditReport;
-//# sourceMappingURL=domain.d.ts.map

@@ -136,4 +136,3 @@ export declare function collectSystemMetrics(redis: RedisClient, period?: 'last_
         avgQueueTime: number;
     }>;
 }): Promise<SystemMetrics>;
-//# sourceMappingURL=auditObservability.d.ts.map

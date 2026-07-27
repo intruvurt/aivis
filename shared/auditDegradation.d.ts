@@ -43,4 +43,3 @@ export declare function shouldFlagAsIncomplete(state: AuditDegradationState): bo
  * Generate a user-friendly warning message
  */
 export declare function generateQualityWarning(state: AuditDegradationState): string;
-//# sourceMappingURL=auditDegradation.d.ts.map

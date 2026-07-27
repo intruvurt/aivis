@@ -49,7 +49,7 @@ RUN rm -rf \
 # Build shared
 # -------------------------
 
-RUN npm --prefix shared run build
+RUN npm --workspace shared run build
 
 
 # -------------------------

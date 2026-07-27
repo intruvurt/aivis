@@ -9,9 +9,11 @@
     "forceConsistentCasingInFileNames": true,
     "baseUrl": ".",
     "paths": {
-      "@aivis/shared-types": ["./shared/types/index.ts"],
-      "@aivis/shared-types/*": ["./shared/types/*"]
-     
+      // Resolve shared-types to the built declarations to prevent consuming
+      // repository source during downstream builds. Consumers must build
+      // the shared package first so ./shared/dist/index.d.ts exists.
+      "@aivis/shared-types": ["./shared/dist/index.d.ts"],
+      "@aivis/shared-types/*": ["./shared/dist/*"]
     }
   }
 }

@@ -36,4 +36,3 @@ export interface InviteMemberRequest {
     email: string;
     role: OrganizationRole;
 }
-//# sourceMappingURL=organization.d.ts.map

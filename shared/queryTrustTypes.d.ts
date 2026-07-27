@@ -101,4 +101,3 @@ export interface AuditConfidence {
         brandRelativeVisibility: number;
     };
 }
-//# sourceMappingURL=queryTrustTypes.d.ts.map

@@ -14,4 +14,3 @@ export interface ExtensionPageSignals {
     schemaCount?: number;
     linkCount?: number;
 }
-//# sourceMappingURL=extension.d.ts.map

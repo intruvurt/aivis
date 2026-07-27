@@ -32,4 +32,3 @@ export interface GoogleUserProfile {
     picture?: string;
     locale?: string;
 }
-//# sourceMappingURL=googleAuth.d.ts.map

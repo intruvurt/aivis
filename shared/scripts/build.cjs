@@ -37,12 +37,21 @@ console.log("[shared] Copying runtime sources to dist");
 copyRecursive(src, dist);
 
 console.log("[shared] Running TypeScript to emit declaration files");
-const npmCmd = "npm";
-// Use `npm exec` to run tsc so we rely on npm's exec resolution which is
-// robust across Windows and CI environments.
+// Resolve local TypeScript binary deterministically from shared/node_modules
+const { execSync } = require("child_process");
+let tscPath;
 try {
-  const { execSync } = require("child_process");
-  execSync(`${npmCmd} exec -- tsc -p tsconfig.types.json`, {
+  tscPath = require.resolve("typescript/bin/tsc", { paths: [root] });
+} catch (e) {
+  console.error(
+    "[shared] Failed to resolve local typescript binary. Install 'typescript' in shared package.",
+  );
+  console.error(e && e.message ? e.message : e);
+  process.exit(1);
+}
+try {
+  // Run the resolved tsc via node to avoid npm/npx resolution issues
+  execSync(`node "${tscPath}" -p tsconfig.types.json`, {
     stdio: "inherit",
     cwd: root,
     shell: true,
@@ -166,8 +175,9 @@ try {
   // compile `src/services/embedAll.ts` to `dist/services/embedAll.js`.
   try {
     console.log("[shared] Compiling embedAll runtime JS and declarations");
+    // Use resolved tsc binary
     execSync(
-      `${npmCmd} exec -- tsc src/services/embedAll.ts --outDir dist/services --declaration --module ES2022 --target ES2022 --moduleResolution node --esModuleInterop --skipLibCheck`,
+      `node "${tscPath}" src/services/embedAll.ts --outDir dist/services --declaration --module ES2022 --target ES2022 --moduleResolution node --esModuleInterop --skipLibCheck`,
       {
         stdio: "inherit",
         cwd: root,

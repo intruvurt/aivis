@@ -88,11 +88,11 @@ MAX_PAGES_PER_JOB        = "500"
 # No payment keys. No MCP routes.
 [services.automation-worker]
 startCommand     = "npm --prefix server run start:automation"
-numReplicas      = 1
+numReplicas      = 3
 sleepApplication = false
 
 [services.automation-worker.variables]
 WORKER_ROLE              = "automation"
 RUN_BACKGROUND_LOOPS     = "true"
-ENABLE_MCP               = "false"
-ENABLE_X402              = "false"
+ENABLE_MCP               = "true"
+ENABLE_X402              = "true"

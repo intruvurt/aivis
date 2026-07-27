@@ -80,10 +80,10 @@ RUN npm --prefix server run build:server
 # -------------------------
 
 RUN echo "===== SERVER ARTIFACTS =====" && \
-    find server/dist -type f -name "*.js" | sort && \
+    find /workspace/server/dist -type f -name "*.js" | sort && \
     echo "===== NODE CHECK =====" && \
-    node --check server/dist/server.js && \
-    sha256sum server/dist/server.js
+    node --check /workspace/server/dist/server.js && \
+    sha256sum /workspace/server/dist/server.js
 
 
 # =========================
@@ -100,9 +100,16 @@ ENV PORT=3000
 ENV HTTP_PORT=3000
 
 
-COPY --from=builder /workspace/server ./server
 COPY --from=builder /workspace/client/dist ./client/dist
 COPY --from=builder /workspace/shared/dist ./shared/dist
+
+COPY --from=builder /workspace/server ./server
+
+# Final runtime artifact fingerprint (verify artifact preserved after copy)
+RUN echo "=== FINAL RUNTIME ARTIFACT ===" && \
+    ls -lh /app/server/dist/server.js && \
+    node --check /app/server/dist/server.js && \
+    sha256sum /app/server/dist/server.js
 
 
 RUN groupadd --system aivis && \

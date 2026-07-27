@@ -1,76 +1,11 @@
 {
-  "extends": "./tsconfig.json",
+  "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    "lib": ["ES2022", "DOM"],
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "rootDir": "src",
-    "outDir": "dist",
-    "noEmit": false,
-    "jsx": "react-jsx",
-    "noImplicitAny": false,
+    "rootDir": "./src",
+    "outDir": "./dist",
     "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true,
-
-    "paths": {
-      "@aivis/shared-types": ["../shared/dist/index.d.ts"],
-      "@aivis/shared-types/*": ["../shared/dist/types/*.d.ts"],
-      "@aivis/shared-types/services/*": ["../shared/dist/services/*.d.ts"],
-      "@aivis/shared-types/server": ["../shared/dist/index.d.ts"],
-      "@aivis/shared-types/scoring": ["../shared/dist/types/scoring.d.ts"],
-      "@aivis/shared-types/audit": ["../shared/dist/types/audit.d.ts"],
-      "@aivis/shared-types/evidence": ["../shared/dist/types/evidence.d.ts"],
-      "@aivis/shared-types/analytics": ["../shared/dist/types/analytics.d.ts"],
-      "@aivis/shared-types/bragContract": [
-        "../shared/dist/types/bragContract.d.ts"
-      ],
-      "@aivis/shared-types/plans": ["../shared/dist/types/plans.d.ts"],
-      "@aivis/shared-types/telemetry/types": [
-        "../shared/dist/types/telemetry/types.d.ts"
-      ],
-      "@aivis/shared-types/entityTemplates": [
-        "../shared/dist/entityTemplates.d.ts"
-      ],
-      "@aivis/shared-types/queryTrustTypes": [
-        "../shared/dist/queryTrustTypes.d.ts"
-      ],
-      "@aivis/shared-types/auditObservability": [
-        "../shared/dist/auditObservability.d.ts"
-      ],
-      "@aivis/billing": ["../shared/dist/index.d.ts"],
-      "@aivis/billing/*": ["../shared/dist/*"]
-    },
-
-    "strict": true,
-    "declaration": true,
-    "declarationMap": true,
-    "useUnknownInCatchVariables": false,
-    "skipLibCheck": true,
-    "skipDefaultLibCheck": true,
-    "typeRoots": ["src/types", "node_modules/@types"],
-    "types": ["node"],
-    "declarationDir": "./dist/types",
-    "useUnknownInCatchVariables": false,
-    "downlevelIteration": true,
-
-    "allowImportingTsExtensions": true,
-    "rewriteRelativeImportExtensions": true
+    "sourceMap": true
   },
-  "include": ["src/**/*.ts", "src/**/*.d.ts"],
-  "exclude": [
-    "src/tests",
-    "tools",
-    "node_modules",
-    "dist",
-    "../shared",
-    "../shared/**/*",
-    "src/tests/vitest.setup.ts",
-    "**/*.test.ts",
-    "**/*.spec.ts",
-    "src/vite.config.ts",
-    "src/vitest.config.ts",
-    "src/vitest.setup.ts",
-    "src/tailwind.config.ts"
-  ]
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
 }

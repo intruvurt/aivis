@@ -1,4 +1,4 @@
-FROM node:22-alpine AS builder
+FROM node:22.22.3-bookworm-slim AS builder
 
 WORKDIR /app
 
@@ -15,11 +15,11 @@ RUN npm prune --omit=dev
 
 # ----------------------------
 
-FROM node:22-alpine
+FROM node:22.22.3-bookworm-slim
 
 WORKDIR /app
 
-RUN apk add --no-cache dumb-init wget
+RUN apt-get update && apt-get install -y --no-install-recommends dumb-init wget ca-certificates && rm -rf /var/lib/apt/lists/*
 
 RUN addgroup -S nodejs -g 1001 && \
     adduser -S nodejs -u 1001
@@ -36,6 +36,6 @@ USER nodejs
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
   CMD wget --spider -q /api/health || exit 1
 
-ENTRYPOINT ["dumb-init", "--"]
+ENTRYPOINT ["/usr/bin/dumb-init", "--"]
 
 CMD ["node", "index.js"]

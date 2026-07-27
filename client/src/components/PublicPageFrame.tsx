@@ -59,35 +59,54 @@ export default function PublicPageFrame({
 
         {/* Answer-first, page-specific lead. Derived from this page's own title +
             summary so it is unique per page (no shared "Start Here" boilerplate). */}
-        <section
-          id="public-page-lead"
-          data-ui-block="answer-first-explainer"
-          className="mb-6 rounded-xl border border-white/10 bg-[#141417] p-5 sm:p-6"
-        >
-          <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-[#c8a96e]">
-            {startHere?.heading || `What ${title} does`}
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-white/75">
-            {startHere?.answer ||
+        {(() => {
+          const leadHeading = startHere?.heading || `What ${title} does`;
+          const leadText =
+            startHere?.answer ||
+            routeSummary ||
+            subtitle ||
+            `${title} shows what AI answer engines extract, trust, and cite for this topic, and the exact gaps to fix.`;
+
+          return (
+            <section
+              id="public-page-lead"
+              data-ui-block="answer-first-explainer"
+              className="mb-6 rounded-xl border border-white/10 bg-[#141417] p-5 sm:p-6"
+            >
+              <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-[#c8a96e]">
+                {leadHeading}
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-white/75">{leadText}</p>
+            </section>
+          );
+        })()}
+
+        {showStandardBlocks &&
+          (() => {
+            const pageSummaryText =
               routeSummary ||
               subtitle ||
-              `${title} shows what AI answer engines extract, trust, and cite for this topic, and the exact gaps to fix.`}
-          </p>
-        </section>
+              `${title} defines this page's purpose and expected audit outcome.`;
+            // Avoid rendering a duplicated paragraph when the lead already shows the same text
+            const leadText =
+              startHere?.answer ||
+              routeSummary ||
+              subtitle ||
+              `${title} shows what AI answer engines extract, trust, and cite for this topic, and the exact gaps to fix.`;
+            if (pageSummaryText.trim() === (leadText || '').trim()) {
+              return null;
+            }
 
-        {showStandardBlocks && (
-          <section className="mb-8 rounded-xl border border-white/10 bg-[#141417] p-5 sm:p-6">
-            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-[#c8a96e]">
-              Page Summary
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-white/75">
-              {routeSummary ||
-                subtitle ||
-                `${title} defines this page's purpose and expected audit outcome.`}
-            </p>
-            <p className="mt-2 text-xs text-white/45">Canonical reference: {canonical}</p>
-          </section>
-        )}
+            return (
+              <section className="mb-8 rounded-xl border border-white/10 bg-[#141417] p-5 sm:p-6">
+                <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-[#c8a96e]">
+                  Page Summary
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-white/75">{pageSummaryText}</p>
+                <p className="mt-2 text-xs text-white/45">Canonical reference: {canonical}</p>
+              </section>
+            );
+          })()}
 
         {children}
 

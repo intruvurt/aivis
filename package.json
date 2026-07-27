@@ -6,12 +6,11 @@
     "client",
     "server",
     "shared",
-    "workers/*",
-    "python"
+    "workers/*"
   ],
   "engines": {
     "node": "22.22.3",
-    "npm": ">=10"
+    "npm": ">=10.9.0 <12"
   },
   "scripts": {
     "dev": "concurrently \"npm run dev -w server\" \"npm run dev -w client\"",
@@ -34,8 +33,9 @@
     "production:verify": "node tools/production-verify.mjs"
   },
   "devDependencies": {
+    "@types/jest": "^29.5.3",
     "@types/node": "^26.1.0",
-    "@types/jest": "^29.5.3"
+    "eslint": "^9.7.0"
   },
   "overrides": {
     "yargs-parser": "^21.0.1"

@@ -38,8 +38,13 @@ USER aivis
 # Health check:
 #   api mode   → HTTP probe against /health
 #   worker mode → verify Python + Redis import
+# NOTE: python/ops/healthcheck.py is not present in the repo — use a lightweight
+# HTTP probe against the FastAPI /health endpoint so the container healthcheck
+# does not depend on a missing helper file. Honor PORT env when set.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-  CMD python /app/python/ops/healthcheck.py || exit 1
+  CMD ["sh", "-c", "python -c \"import urllib.request,sys,os; port=os.getenv('PORT','3002'); url=f'http://127.0.0.1:{port}/health';\
+try: r=urllib.request.urlopen(url, timeout=5); sys.exit(0)\
+except Exception: sys.exit(1)\" || exit 1"]
 
 # Default: FastAPI API service (Railway sets PORT automatically)
 ENV WORKER=api

@@ -20,7 +20,10 @@ COPY server/package*.json ./server/
 COPY client/package*.json ./client/
 COPY shared/package*.json ./shared/
 
-RUN npm install
+# Use npm ci to install exact lockfile-resolved dependency tree in CI/production
+# Ensure package-lock.json is present in the build context for reproducible installs
+COPY package-lock.json ./
+RUN npm ci
 
 
 # -------------------------

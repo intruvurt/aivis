@@ -38,6 +38,7 @@
     "eslint": "^9.7.0"
   },
   "overrides": {
-    "yargs-parser": "^21.0.1"
+    "yargs-parser": "^21.0.1",
+    "eslint": "^9.7.0"
   }
 }

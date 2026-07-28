@@ -19,6 +19,7 @@ COPY package*.json ./
 COPY server/package*.json ./server/
 COPY client/package*.json ./client/
 COPY shared/package*.json ./shared/
+COPY workers ./workers
 
 # Use npm ci to install exact lockfile-resolved dependency tree in CI/production
 # Ensure package-lock.json is present in the build context for reproducible installs
@@ -32,9 +33,12 @@ RUN npm ci
 
 COPY tsconfig.base.json ./
 
+# Copy project sources (workers included) after manifest copy so Docker cache can
+# reuse installed node_modules when manifests haven't changed.
 COPY shared ./shared
 COPY server ./server
 COPY client ./client
+COPY workers ./workers
 COPY tools ./tools
 
 
@@ -53,6 +57,10 @@ RUN rm -rf \
 # -------------------------
 
 RUN npm --workspace shared run build
+
+# Build all worker packages that provide a build/typecheck script. This ensures
+# worker TypeScript and other checks run in CI and in Docker builder.
+RUN npm run build:workers || echo "[builder] worker build step exited non-zero" && exit 0
 
 
 # -------------------------

@@ -86,6 +86,12 @@ const rules = [
     name: "postgres-credential-url",
     re: /postgres(?:ql)?:\/\/[^\s:@]+:[^\s@]+@[^\s]+/gi,
   },
+  // Additional common provider patterns (Stripe, OpenAI, Google, Slack, Anthropic)
+  { name: "stripe-secret-key", re: /\bsk_(test|live)_[A-Za-z0-9]{24,}\b/g },
+  { name: "openai-secret-key", re: /\bsk-[A-Za-z0-9]{24,}\b/g },
+  { name: "anthropic-api-key", re: /\bsk-ant-[A-Za-z0-9-_]{20,}\b/g },
+  { name: "google-api-key", re: /\bAIza[0-9A-Za-z-_]{35}\b/g },
+  { name: "slack-token", re: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g },
 ];
 
 // Rule metadata for classification and remediation guidance
@@ -133,15 +139,61 @@ function gitFileList() {
     ? ["diff", "--cached", "--name-only", "--diff-filter=ACMR"]
     : ["ls-files"];
   const res = spawnSync("git", cmd, { encoding: "utf8" });
-  if (res.status !== 0) {
-    console.error("[secret-scan] Unable to read git file list");
-    process.exit(res.status || 1);
+  if (res.status === 0 && res.stdout) {
+    return res.stdout
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .filter((p) => existsSync(p));
   }
-  return res.stdout
-    .split("\n")
-    .map((s) => s.trim())
-    .filter(Boolean)
-    .filter((p) => existsSync(p));
+
+  // Git failed or is unavailable (shallow clone/CI). Fall back to filesystem walk.
+  console.warn(
+    "[secret-scan] Warning: git ls-files failed or returned no output — falling back to filesystem walk",
+  );
+  return walkWorkspaceFiles();
+}
+
+function walkWorkspaceFiles() {
+  const root = process.cwd();
+  const results = [];
+  const ignoredDirs = new Set([
+    "node_modules",
+    "dist",
+    ".git",
+    "coverage",
+    ".cache",
+  ]);
+
+  function walk(dir) {
+    let list = [];
+    try {
+      list = readFileSync
+        ? require("fs").readdirSync(dir, { withFileTypes: true })
+        : [];
+    } catch (e) {
+      return;
+    }
+    for (const entry of list) {
+      const name = entry.name || entry;
+      const full = require("path").join(dir, name);
+      if (entry.isDirectory && ignoredDirs.has(name)) continue;
+      try {
+        const stat = require("fs").statSync(full);
+        if (stat.isDirectory()) {
+          if (ignoredDirs.has(name)) continue;
+          walk(full);
+        } else if (stat.isFile()) {
+          results.push(full);
+        }
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  walk(root);
+  return results;
 }
 
 function extensionOf(path) {

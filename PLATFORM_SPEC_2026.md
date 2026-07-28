@@ -686,4 +686,3 @@ Categorized remediation action: SCHEMA_INSERT, CONTENT_REWRITE, META_REWRITE, et
 **End of Platform Specification**  
 **Last Updated:** May 7, 2026  
 **Next Review:** August 2026
-

@@ -111,85 +111,109 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         } catch {
-          const cached = await caches.match(request);
-          if (cached instanceof Response) return cached;
+          /* Service Worker (lightweight, portable) — activation patch
+             This service worker aims to:
+             - use a versioned cache name so new deployments don't get served by old SWs
+             - clear old caches on activate
+             - claim clients immediately
+             - respond to navigation requests with network-first then fallback to /index.html
+             - provide a simple cache-first strategy for static assets
+             NOTE: This file is intentionally conservative and avoids aggressive caching of dynamic APIs.
+          */
 
-          const cachedIgnoringSearch = await caches.match(request, { ignoreSearch: true });
-          if (cachedIgnoringSearch instanceof Response) return cachedIgnoringSearch;
+          const CACHE_VERSION = 'v1';
+          const CACHE_NAME = `aivis-static-${CACHE_VERSION}`;
+          const CORE_ASSETS = [
+            '/index.html',
+            '/offline.html'
+          ];
 
-          const home = await caches.match('/');
-          if (home instanceof Response) return home;
+          self.addEventListener('install', (event) => {
+            // Ensure the new SW activates as soon as possible
+            self.skipWaiting();
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => {
+                return cache.addAll(CORE_ASSETS.map((p) => new Request(p, { cache: 'reload' }))).catch(() => {
+                  // If addAll fails, that's okay — we'll still try network first later.
+                  return Promise.resolve();
+                });
+              })
+            );
+          });
 
-          const offline = await caches.match('/offline.html');
-          if (offline instanceof Response) return offline;
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(
+              (async () => {
+                // Delete old caches
+                const keys = await caches.keys();
+                await Promise.all(
+                  keys.map((k) => {
+                    if (k !== CACHE_NAME) return caches.delete(k);
+                    return Promise.resolve();
+                  })
+                );
+                // Take control of all clients immediately
+                await self.clients.claim();
+              })()
+            );
+          });
 
-          return offlineResponse('Offline');
-        }
-      })()
-    );
-    return;
-  }
+          // Message handler for skipWaiting from the page
+          self.addEventListener('message', (event) => {
+            if (!event.data) return;
+            if (event.data.type === 'SKIP_WAITING') {
+              self.skipWaiting();
+            }
+          });
 
-  // Hashed JS/CSS chunks (/assets/*.js, /assets/*.css) → network-first.
-  // The content hash guarantees uniqueness: a stale cache entry for the
-  // same URL is always the same bytes, but after a deploy the URL changes.
-  // Serving a cached *old* URL that no longer exists on the CDN causes
-  // "Failed to fetch dynamically imported module" errors. Go to the network
-  // first and only fall back to cache when offline.
-  const isHashedAsset = /\/assets\/[^/]+-[A-Za-z0-9]{8,}\.(js|css)$/.test(
-    new URL(request.url).pathname
-  );
+          self.addEventListener('fetch', (event) => {
+            const req = event.request;
 
-  event.respondWith(
-    (async () => {
-      if (isHashedAsset) {
-        try {
-          const response = await fetch(request);
-          if (!(response instanceof Response)) {
-            return new Response('Invalid service worker response', { status: 502 });
+            // Only handle GET requests
+            if (req.method !== 'GET') return;
+
+            // Navigation requests: try network first, then cache -> fallback to index.html
+            if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
+              event.respondWith(
+                fetch(req)
+                  .then((res) => {
+                    // If we get a valid response, optionally update cache
+                    if (res && res.status === 200) {
+                      const copy = res.clone();
+                      caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy)).catch(() => {});
+                    }
+                    return res;
+                  })
+                  .catch(() => caches.match('/index.html'))
+              );
+              return;
+            }
+
+            // For other requests, try cache-first then network
+            event.respondWith(
+              caches.match(req).then((cached) => {
+                if (cached) return cached;
+                return fetch(req)
+                  .then((res) => {
+                    // Save a copy of static assets (basic heuristic)
+                    const shouldCache = req.url.includes('/assets/') || req.destination === 'script' || req.destination === 'style' || req.destination === 'image';
+                    if (shouldCache && res && res.status === 200) {
+                      const copy = res.clone();
+                      caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+                    }
+                    return res;
+                  })
+                  .catch(() => {
+                    // Optional offline fallback for images
+                    if (req.destination === 'image') return new Response('', { status: 503 });
+                    return new Response('', { status: 503 });
+                  });
+              })
+            );
+          });
+
+          // Small helper to clear all caches (can be invoked by sending a message from the page)
+          async function clearAllCaches() {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((k) => caches.delete(k)));
           }
-          if (response.status < 400) {
-            const clone = response.clone();
-            caches
-              .open(RUNTIME_CACHE)
-              .then((cache) => cache.put(request, clone))
-              .catch(() => undefined);
-          }
-          return response;
-        } catch {
-          const cached = await caches.match(request);
-          if (cached instanceof Response) return cached;
-          return offlineResponse();
-        }
-      }
-
-      // Images, fonts, manifests → cache-first (stable, large, rarely change)
-      const cached = await caches.match(request);
-
-      const fetchPromise = fetch(request)
-        .then((response) => {
-          if (!(response instanceof Response)) {
-            return new Response('Invalid service worker response', { status: 502 });
-          }
-
-          if (response.status < 400 && shouldRuntimeCache(request)) {
-            const clone = response.clone();
-            caches
-              .open(RUNTIME_CACHE)
-              .then((cache) => cache.put(request, clone))
-              .catch(() => undefined);
-          }
-
-          return response;
-        })
-        .catch(async () => {
-          if (cached instanceof Response) return cached;
-          const offline = await caches.match('/offline.html');
-          if (offline instanceof Response) return offline;
-          return offlineResponse();
-        });
-
-      return cached instanceof Response ? cached : fetchPromise;
-    })()
-  );
-});

@@ -1,7 +1,9 @@
 # Agent-discovery docs served by the API origin (must precede the SPA catch-all).
+
 /openapi.json https://api.aivis.biz/openapi.json 302
 
 # ── Sitemap files — serve static assets directly, skip SPA catch-all ────────
+
 /sitemap.xml /sitemap.xml 200
 /sitemap-index.xml /sitemap-index.xml 200
 /sitemap-core.xml /sitemap-core.xml 200
@@ -9,11 +11,13 @@
 /sitemap-keywords.xml /sitemap-keywords.xml 200
 
 # ── /blogs/* → /blog/ (old flat path, migrated to /blog/category/slug/) ─────
+
 /blogs /blog/ 301
 /blogs/ /blog/ 301
 /blogs/* /blog/ 301
 
 # ── Compare short aliases → canonical aivis-vs-X pages ──────────────────────
+
 /compare/otterly /compare/aivis-vs-otterly/ 301
 /compare/profound /compare/aivis-vs-profound/ 301
 /compare/rankscale /compare/aivis-vs-rankscale/ 301
@@ -23,6 +27,7 @@
 /compare/vs-hubspot-seo /compare/ 301
 
 # ── Old / removed paths → nearest live page ──────────────────────────────────
+
 /observer /observer-tier/ 301
 /observer/ /observer-tier/ 301
 /reports /app/reports 302
@@ -86,6 +91,7 @@
 /sonar-benchmark/ /methodology/ 301
 
 # ── Audience-specific audit pages → base audit page ────────────────────────
+
 /ai-parsability-audit-for-* /ai-parsability-audit/ 301
 /citation-likelihood-audit-for-* /citation-likelihood-audit/ 301
 /distributed-signals-audit-for-* /distributed-signals-audit/ 301
@@ -108,10 +114,19 @@
 /why-ai-visibility/ /what-is-ai-visibility/ 301
 
 # ── Deprecated /evidence/* paths → app ─────────────────────────────────────
+
 /evidence/* /app/ 301
 
 # ── Removed /methodology/* sub-pages → /methodology/ ───────────────────────
+
 /methodology/:page /methodology/ 301
 
-# ── SPA Fallback (MUST BE THE VERY LAST RULE) ──────────────────────────────
-/* /index.html 200
+# ── SPA Fallback handled via Pages 404 → index.html copy (avoid infinite-loop rules)
+
+# NOTE: Cloudflare Pages copies index.html → 404.html for SPA fallback. Removing the
+
+# splat rewrite avoids Pages "infinite loop" detection when other redirect rules
+
+# may strip `.html` or `/index`. If you prefer an explicit rewrite, ensure no
+
+# earlier rule rewrites to a path that will re-trigger this rule.

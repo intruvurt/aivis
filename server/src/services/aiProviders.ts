@@ -147,12 +147,12 @@ export const aiModels = {
   // Haiku is explicitly banned on this platform (too weak for citation quality).
   // claude-sonnet-4.5/4.6 exhibit 40s+ timeouts via OpenRouter on this account,
   // so Sonnet runs as a second-pass fallback rather than primary.
-  primary: "google/gemini-2.5-flash",
+  primary: "anthropic/claude-sonnet-4.5",
   gemini: "google/gemini-2.5-flash-lite",
   // OpenRouter native fallback: Mistral Small is fast, cheap, and reliable.
-  openrouterFallback: "mistralai/mistral-small-3.2-24b-instruct",
+  openrouterFallback: "google/gemini-2.5-flash-lite",
   // Sonnet as high-quality fallback — slower but strong citation reasoning.
-  fallback: "anthropic/claude-sonnet-4.5",
+  fallback: "",
   // GLM-5.2: ZhipuAI MoE, strong multilingual + citation extraction.
   glm: "z-ai/glm-5.2",
   // Grok: xAI frontier model for diverse perspective in citation consensus.
@@ -162,13 +162,12 @@ export const aiModels = {
 } as const;
 
 export const modelWeights = {
-  "google/gemini-2.5-flash": 1.05,
-  "anthropic/claude-sonnet-4.5": 1.00,
-  "x-ai/grok-4": 0.98,
-  "z-ai/glm-5.2": 0.92,
-  "mistralai/mistral-small-3.2-24b-instruct": 0.88,
-  "google/gemini-2.5-flash-lite": 0.90,
-  "openai/gpt-5-nano": 0.75,
+  "google/gemini-2.5-flash": 0.98,
+  "anthropic/claude-sonnet-4.5": 1.05,
+  "perplexity/sonar": 0.90,
+  "deepseek/deepseek-v4-flash": 0.78,
+  "openai/gpt-5-mini": 1.00,
+  "x-ai/grok-4": 0.75,
 } as const;
 
 export type ModelKey = keyof typeof modelWeights;

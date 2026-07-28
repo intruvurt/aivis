@@ -94,6 +94,7 @@ import entityCopyRoutes from "./routes/entityCopyRoutes.js";
 import workerProgressRoutes from "./routes/workerProgressRoutes.js";
 import traceRoutes from "./routes/traceRoutes.js";
 import publicMetricsRoutes from "./routes/publicMetricsRoutes.js";
+import quickSnapshotRoutes from "./routes/quickSnapshotRoutes.js";
 import {
   startExportQueueWorker,
   stopExportQueueWorker,
@@ -144,6 +145,8 @@ import { safeJsonParse } from "./lib/jsonUtils.js";
 import { parseBoundedPagination } from "./lib/pagination.js";
 import { reportAsyncError } from "./lib/asyncRuntime.js";
 import { AnalysisCacheService } from "./services/cacheService.js";
+// mount quick snapshot route
+app.use('/api/quick-snapshot', quickSnapshotRoutes);
 import { getPublicBenchmarkPayload, type FixOutcomeStudy } from "./services/publicBenchmarkService.js";
 import { renderPrompt } from "./services/promptRegistry.js";
 import { validateAuditResponseStrict } from "./services/auditResponseValidator.js";

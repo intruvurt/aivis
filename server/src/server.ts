@@ -145,6 +145,12 @@ import { safeJsonParse } from "./lib/jsonUtils.js";
 import { parseBoundedPagination } from "./lib/pagination.js";
 import { reportAsyncError } from "./lib/asyncRuntime.js";
 import { AnalysisCacheService } from "./services/cacheService.js";
+// Temporary: respond to favicon requests to prevent Cloudflare 502 noise
+app.get('/favicon.ico', (_req, res) => {
+  // Return no content so gateways get a valid origin response while static file is resolved later
+  res.sendStatus(204);
+});
+console.log('[routes] mounted /favicon.ico -> 204');
 // mount quick snapshot route
 app.use('/api/quick-snapshot', quickSnapshotRoutes);
 import { getPublicBenchmarkPayload, type FixOutcomeStudy } from "./services/publicBenchmarkService.js";

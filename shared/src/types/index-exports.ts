@@ -5,7 +5,8 @@
 
 export type { AuditEvidence, AuditFinding, AuditFix, AuditScoreBreakdown, AuditModuleResult } from './audit';
 export type { Evidence, RawEvidence, ScoredEvidence } from './evidence';
-export type { ProbeResult, ProbePersistenceInput, ProbePresenceInput } from './aiResponse';
+// Probe types live under telemetry/types.ts
+export type { ProbeResult, ProbePersistenceInput, ProbePresenceInput } from './telemetry/types';
 export type { TelemetryEvent, EntityNode, GraphEdge } from './telemetry/types';
 export type { BragContext, BragValidatedFinding, AutofixInput } from './bragContract';
 

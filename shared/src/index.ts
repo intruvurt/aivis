@@ -16,7 +16,11 @@
 // surface for named types the server imports directly. Keep the
 // compatibility barrel minimal and additive only.
 export * from '../types/index.js';
-export * from '../types/index-exports.js';
+// NOTE: compatibility barrel `src/types/index-exports.ts` contained named-type
+// re-exports that are already exported by ../types/index.ts. Re-exporting it
+// here causes duplicate-export errors during declaration emit. If additional
+// compatibility-only names are required in future, add explicit named exports
+// below instead of `export *` to avoid collisions.
 
 // Default export for legacy consumers
 export { default as scoring } from './scoring.js';

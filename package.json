@@ -18,7 +18,7 @@
     "build:shared": "npm run build -w shared",
     "build:client": "npm run build -w client",
     "build:server": "npm run build -w server",
-    "build": "npm run build:shared && npm run verify:shared-contract && npm run build:client && npm run build:server",
+    "build": "npm run build:shared && npm run verify:shared-contract && npm run build:client && npm run build:server && node ./tools/copy-public-assets.mjs",
     "verify:shared-contract": "node tools/check-shared-runtime-contract.mjs && node tools/check-shared-consumer-contract.mjs",
     "verify:shared-declarations": "node tools/check-shared-declaration-vs-runtime.mjs",
     "start": "node server/startup/entry.mjs server/dist/server/src/server.js",

@@ -47,7 +47,12 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
 # Default: FastAPI API service (Railway sets PORT automatically)
 ENV WORKER=api
 
-COPY entrypoint.sh /entrypoint.sh
+# Ensure entrypoint is copied from the repository path. When Railway builds
+# using the repo root as the build context but the Dockerfile lives under
+# `python/`, a plain `COPY entrypoint.sh` will fail because the file is at
+# `python/entrypoint.sh` in the context. Use the explicit path so the COPY
+# succeeds regardless of build-context root selection.
+COPY python/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
 CMD ["sh", "-c", \

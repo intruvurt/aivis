@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
+COPY python/reranker/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Pre-download the default model into the HF cache so the runtime image never

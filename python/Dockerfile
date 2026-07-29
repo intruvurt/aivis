@@ -9,7 +9,7 @@
 #
 # Railway deployment: set WORKER=api and PORT will be injected automatically.
 
-FROM python:3.12-slim
+FROM python:3.12-slim-bookworm
 
 LABEL service="aivis-analysis-api"
 LABEL architecture="ledger-pipeline"

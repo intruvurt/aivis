@@ -1,0 +1,51 @@
+Docker Inventory Report
+Generated: 2026-07-29T22:50:10.029Z
+
+ops\docker\Dockerfile
+  Base: node:22.22.3-bookworm-slim
+  Status: tagged
+
+  Base: node:22.22.3-bookworm-slim
+  Status: tagged
+
+ops\docker\python\Dockerfile
+  Base: python:3.11-slim-bookworm
+  Status: tagged
+
+python\Dockerfile
+  Base: python:3.12-slim-bookworm
+  Status: tagged
+
+python\reranker\Dockerfile
+  Base: python:3.11-slim-bookworm
+  Status: tagged
+
+  Base: python:3.11-slim-bookworm
+  Status: tagged
+
+workers\entity-worker\Dockerfile
+  Base: node:22.22.3-bookworm-slim
+  Status: tagged
+
+  Base: node:22.22.3-bookworm-slim
+  Status: tagged
+
+workers\feedback-loop-worker\Dockerfile
+  Base: node:22.22.3-bookworm-slim
+  Status: tagged
+
+workers\gap-worker\Dockerfile
+  Base: node:22.22.3-bookworm-slim
+  Status: tagged
+
+workers\page-worker\Dockerfile
+  Base: node:22.22.3-bookworm-slim
+  Status: tagged
+
+workers\publish-worker\Dockerfile
+  Base: node:22.22.3-bookworm-slim
+  Status: tagged
+
+workers\scan-worker\Dockerfile
+  Base: node:22.22.3-bookworm-slim
+  Status: tagged

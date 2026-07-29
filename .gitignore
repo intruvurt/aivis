@@ -72,7 +72,9 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
-package-lock.json
+# root package-lock.json should be tracked for deterministic Docker builds
+# keep client/server package-lock.json exemptions below
+# (do not ignore root package-lock.json)
 yarn.lock
 pnpm-lock.yaml
 !client/package-lock.json

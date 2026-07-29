@@ -9,6 +9,7 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y \
     build-essential \
     curl \
+    && apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/*
 
 COPY python/reranker/requirements.txt .
@@ -28,6 +29,7 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y \
     libgomp1 \
     curl \
+    && apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Installed packages + pre-warmed model cache from the builder stage.

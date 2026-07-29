@@ -20,15 +20,20 @@ RUN groupadd -r aivis && useradd -r -g aivis aivis
 WORKDIR /app
 
 # Install dependencies first (layer cache optimization)
-COPY requirements.txt .
+# When the build context is the repository root (Railway default) the
+# Dockerfile lives in `python/`, so reference files with the `python/`
+# prefix to ensure they exist in the build context.
+COPY python/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && \
-    python -m spacy download en_core_web_sm --quiet || true
+  python -m spacy download en_core_web_sm --quiet || true
 
 # Copy worker source AS the `python` package: app.py and the workers use
 # relative imports (from .nlp_analyzer import …), so they must be imported as
 # python.app / python.<worker>, never as top-level modules (run.py documents
 # the same: uvicorn target is "python.app:app").
-COPY . python/
+# Copy only the `python/` directory from the repo into the image so the
+# build context root does not accidentally include unrelated files.
+COPY python/ /app/python/
 
 # Remove write permissions from app files (security hardening)
 RUN chown -R aivis:aivis /app

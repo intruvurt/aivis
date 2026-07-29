@@ -14,7 +14,8 @@ if (!GITHUB_CLIENT_ID || !GITHUB_CLIENT_SECRET) {
   console.warn('[OAuth] GitHub OAuth not configured - set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET');
 }
 
-const CALLBACK_URL = process.env.VITE_API_URL ?? process.env.API_URL ?? 'https://api.aivis.biz';
+// Derive callback base URL from explicit env if provided, else fall back to API_URL/VITE_API_URL or default
+const CALLBACK_URL = String(process.env.API_URL || process.env.VITE_API_URL || process.env.VITE_API_BASE_URL || '').replace(/\/+$/, '') || 'https://api.aivis.biz';
 
 type OAuthUser = {
   provider: 'google' | 'github';
@@ -31,7 +32,8 @@ export const configureOAuth = (): void => {
       {
         clientID: GOOGLE_CLIENT_ID,
         clientSecret: GOOGLE_CLIENT_SECRET,
-        callbackURL: `${CALLBACK_URL}/auth/google/callback`,
+        // Note: authRoutes uses /api/auth/google/callback - passport strategies often mount under the same path
+        callbackURL: `${CALLBACK_URL}/api/auth/google/callback`,
       },
       (
         _accessToken: string,
@@ -55,7 +57,7 @@ export const configureOAuth = (): void => {
       {
         clientID: GITHUB_CLIENT_ID,
         clientSecret: GITHUB_CLIENT_SECRET,
-        callbackURL: `${CALLBACK_URL}/auth/github/callback`,
+        callbackURL: `${CALLBACK_URL}/api/auth/github/callback`,
       },
       (
         _accessToken: string,

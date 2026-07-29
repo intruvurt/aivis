@@ -1338,7 +1338,12 @@ app.use((req: Request, res: Response, next: NextFunction) => {
         res.setHeader("Access-Control-Allow-Origin", "*");
       } else {
         res.setHeader("Access-Control-Allow-Origin", origin);
+        // Ensure credentials header is set for cross-site cookie flows
         res.setHeader("Access-Control-Allow-Credentials", "true");
+        // Expose cookies to client JavaScript for debug in non-production only
+        if (process.env.NODE_ENV !== 'production') {
+          res.setHeader('Access-Control-Expose-Headers', 'Set-Cookie');
+        }
       }
       res.setHeader("Vary", "Origin");
 

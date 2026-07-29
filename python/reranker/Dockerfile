@@ -35,7 +35,7 @@ COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/pytho
 COPY --from=builder /usr/local/bin /usr/local/bin
 COPY --from=builder /opt/hf-cache /opt/hf-cache
 
-COPY app/ ./app/
+COPY python/reranker/app/ ./app/
 
 # Non-root user owns the model cache so warmup-on-start can write if needed.
 RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /opt/hf-cache

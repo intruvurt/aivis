@@ -13,7 +13,7 @@ function getCookieDomain(): string | undefined {
 }
 
 function getCookieSecurityOptions(): { secure: boolean; sameSite: 'none' | 'lax' } {
-    const secure = process.env.NODE_ENV === 'production';
+    const secure = process.env.NODE_ENV === 'production' || String(process.env.FORCE_COOKIE_SECURE || '').toLowerCase() === 'true';
     // Cross-origin app/api deployments require SameSite=None + Secure.
     // Keep Lax for local HTTP development where Secure cookies are ignored.
     return {
@@ -106,7 +106,7 @@ export function setSessionCookie(res: Response, token: string): void {
 
     if (refreshToken) {
         res.cookie(AUTH_REFRESH_COOKIE, refreshToken, {
-        domain,
+            domain,
             httpOnly: true,
             sameSite: cookieSecurity.sameSite,
             secure: cookieSecurity.secure,

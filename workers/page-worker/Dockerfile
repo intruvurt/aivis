@@ -8,7 +8,7 @@ COPY workers/page-worker/package-lock.json .
 # Use npm ci to install exactly the lockfile tree for reproducible builds
 RUN npm ci
 
-COPY index.ts ./
+COPY workers/page-worker/index.ts ./
 
 USER node
 

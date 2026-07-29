@@ -177,15 +177,26 @@ router.get('/google', async (req, res) => {
   const mode = String(req.query.mode || 'signin') === 'signup' ? 'signup' : 'signin';
   const redirect = String(req.query.redirect || '').trim();
   const ref = normalizeReferralCodeInput(String(req.query.ref || ''));
-  const state = encodeOAuthState({
-    mode,
-    ref: ref || undefined,
-    redirect: redirect || undefined,
-    nonce: randomBytes(12).toString('hex'),
-    ts: new Date().getTime(),
-  });
+  let state: string;
+  try {
+    state = encodeOAuthState({
+      mode,
+      ref: ref || undefined,
+      redirect: redirect || undefined,
+      nonce: randomBytes(12).toString('hex'),
+      ts: new Date().getTime(),
+    });
+  } catch (err: any) {
+    console.error('[AUTH] provider=google stage=state_encode_failed', err?.message || err);
+    return res.redirect(
+      buildFrontendAuthRedirect(req, {
+        oauth_error: 'OAuth state generation failed. Contact support.',
+      })
+    );
+  }
 
-  const callbackUrl = `${getApiBase(req)}/api/auth/google/callback`;
+  // Prefer explicit redirect URI env (set in provider console) if available, else derive from request
+  const callbackUrl = String(process.env.GOOGLE_REDIRECT_URI || `${getApiBase(req)}/api/auth/google/callback`).trim();
   const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
   url.searchParams.set('client_id', clientId);
   url.searchParams.set('redirect_uri', callbackUrl);
@@ -199,6 +210,7 @@ router.get('/google', async (req, res) => {
 
 router.get('/google/callback', async (req, res) => {
   try {
+    console.log('[AUTH] provider=google stage=callback_received');
     const code = String(req.query.code || '').trim();
     const stateRaw = String(req.query.state || '').trim();
     const state = decodeOAuthState(stateRaw);
@@ -252,6 +264,7 @@ router.get('/google/callback', async (req, res) => {
     const emailVerified = Boolean(profile?.verified_email);
 
     if (!email || !emailVerified) {
+      console.warn('[AUTH] provider=google stage=email_missing_or_unverified', { email });
       return res.redirect(
         buildFrontendAuthRedirect(req, {
           oauth_error: 'Google account email is missing or not verified',
@@ -265,6 +278,7 @@ router.get('/google/callback', async (req, res) => {
     if (!user) {
       // createOAuthUser creates with is_verified=TRUE atomically, no race condition
       user = await createOAuthUser({ email, name: displayName });
+      console.log('[AUTH] provider=google stage=user_created', { userId: user.id, email: user.email });
 
       const referralCode = normalizeReferralCodeInput(String(state.ref || ''));
       if (state.mode === 'signup' && referralCode) {
@@ -287,6 +301,7 @@ router.get('/google/callback', async (req, res) => {
 
     const token = signUserToken({ userId: user.id, tier: user.tier || 'observer' });
     setSessionCookie(res, token);
+    console.log('[AUTH] provider=google stage=session_created', { userId: user.id });
 
     return res.redirect(
       buildFrontendAuthRedirect(req, {
@@ -319,15 +334,25 @@ router.get('/github', async (req, res) => {
   const mode = String(req.query.mode || 'signin') === 'signup' ? 'signup' : 'signin';
   const redirect = String(req.query.redirect || '').trim();
   const ref = normalizeReferralCodeInput(String(req.query.ref || ''));
-  const state = encodeOAuthState({
-    mode,
-    ref: ref || undefined,
-    redirect: redirect || undefined,
-    nonce: randomBytes(12).toString('hex'),
-    ts: new Date().getTime(),
-  });
+  let state: string;
+  try {
+    state = encodeOAuthState({
+      mode,
+      ref: ref || undefined,
+      redirect: redirect || undefined,
+      nonce: randomBytes(12).toString('hex'),
+      ts: new Date().getTime(),
+    });
+  } catch (err: any) {
+    console.error('[AUTH] provider=github stage=state_encode_failed', err?.message || err);
+    return res.redirect(
+      buildFrontendAuthRedirect(req, {
+        oauth_error: 'OAuth state generation failed. Contact support.',
+      })
+    );
+  }
 
-  const callbackUrl = `${getApiBase(req)}/api/auth/github/callback`;
+  const callbackUrl = String(process.env.GITHUB_REDIRECT_URI || `${getApiBase(req)}/api/auth/github/callback`).trim();
   const url = new URL('https://github.com/login/oauth/authorize');
   url.searchParams.set('client_id', clientId);
   url.searchParams.set('redirect_uri', callbackUrl);
@@ -376,6 +401,7 @@ router.get('/github/connect', authRequired, async (req, res) => {
 
 router.get('/github/callback', async (req, res) => {
   try {
+    console.log('[AUTH] provider=github stage=callback_received');
     const code = String(req.query.code || '').trim();
     const stateRaw = String(req.query.state || '').trim();
     const state = decodeOAuthState(stateRaw);
@@ -466,6 +492,7 @@ router.get('/github/callback', async (req, res) => {
     const displayName = String(profile?.name || profile?.login || email.split('@')[0] || 'User').trim();
 
     if (!email) {
+      console.warn('[AUTH] provider=github stage=email_missing', { profile });
       return res.redirect(
         buildFrontendAuthRedirect(req, {
           oauth_error: 'GitHub account email is missing or not verified',
@@ -479,6 +506,7 @@ router.get('/github/callback', async (req, res) => {
     if (!user) {
       // createOAuthUser creates with is_verified=TRUE atomically, no race condition
       user = await createOAuthUser({ email, name: displayName });
+      console.log('[AUTH] provider=github stage=user_created', { userId: user.id, email: user.email });
 
       const referralCode = normalizeReferralCodeInput(String(state.ref || ''));
       if (state.mode === 'signup' && referralCode) {
@@ -501,6 +529,7 @@ router.get('/github/callback', async (req, res) => {
 
     const token = signUserToken({ userId: user.id, tier: user.tier || 'observer' });
     setSessionCookie(res, token);
+    console.log('[AUTH] provider=github stage=session_created', { userId: user.id });
 
     return res.redirect(
       buildFrontendAuthRedirect(req, {

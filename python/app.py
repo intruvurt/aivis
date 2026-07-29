@@ -15,6 +15,7 @@ import json
 import logging
 import os
 import re
+import sys
 import time
 from datetime import datetime, timezone
 from typing import Any, Optional
@@ -102,6 +103,8 @@ app.add_middleware(
     allow_headers=["Content-Type", "X-Internal-Key"],
 )
 
+# Ensure logs go to stdout so container platforms capture them
+logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("aivis.python")
 
 # Shared service instances

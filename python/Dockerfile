@@ -42,16 +42,17 @@ USER aivis
 # HTTP probe against the FastAPI /health endpoint so the container healthcheck
 # does not depend on a missing helper file. Honor PORT env when set.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-  CMD ["sh", "-c", "python -c \"import urllib.request,sys,os; port=os.getenv('PORT','3002'); url=f'http://127.0.0.1:{port}/health';\
-try: r=urllib.request.urlopen(url, timeout=5); sys.exit(0)\
-except Exception: sys.exit(1)\" || exit 1"]
+  CMD ["sh", "-c", "python -c \"import urllib.request,sys,os; port=os.getenv('PORT','3002'); url=f'http://127.0.0.1:{port}/health';\\\ntry: r=urllib.request.urlopen(url, timeout=5); sys.exit(0)\\\nexcept Exception: sys.exit(1)\" || exit 1"]
 
 # Default: FastAPI API service (Railway sets PORT automatically)
 ENV WORKER=api
 
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
 CMD ["sh", "-c", \
   "if [ \"$WORKER\" = 'api' ]; then \
-     uvicorn python.app:app --host 0.0.0.0 --port ${PORT:-3002} --workers 1 --log-level info; \
+     /entrypoint.sh; \
    else \
      python -m python.${WORKER}; \
    fi"]

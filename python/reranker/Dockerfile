@@ -1,15 +1,14 @@
 # ====================== STAGE 1: Builder ======================
-FROM python:3.11-slim AS builder
+FROM python:3.11-slim-bookworm AS builder
 
 LABEL service="aivis-reranker"
 LABEL architecture="ml-inference"
 
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     curl \
-    && apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/*
 
 COPY python/reranker/requirements.txt .
@@ -22,14 +21,13 @@ ENV HF_HOME=/opt/hf-cache
 RUN python -c "from sentence_transformers import CrossEncoder; CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2', max_length=512)"
 
 # ====================== STAGE 2: Runtime ======================
-FROM python:3.11-slim AS runtime
+FROM python:3.11-slim-bookworm AS runtime
 
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     libgomp1 \
     curl \
-    && apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Installed packages + pre-warmed model cache from the builder stage.

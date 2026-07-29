@@ -1,0 +1,39 @@
+name: Reranker Image Security Scan
+
+on:
+  push:
+    paths:
+      - "python/reranker/**"
+      - ".github/workflows/reranker-security.yml"
+  pull_request:
+    paths:
+      - "python/reranker/**"
+      - ".github/workflows/reranker-security.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  trivy:
+    name: Build and scan reranker image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build image
+        run: |
+          docker build \
+            -f python/reranker/Dockerfile \
+            -t aivis-reranker:${{ github.sha }} \
+            .
+
+      - name: Scan image
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: aivis-reranker:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: 1
+          format: table

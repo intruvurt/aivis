@@ -24,7 +24,11 @@ COPY workers ./workers
 # Use npm ci to install exact lockfile-resolved dependency tree in CI/production
 # Ensure package-lock.json is present in the build context for reproducible installs
 COPY package-lock.json ./
-RUN npm ci
+# Ensure platform-specific optional native packages (eg. rollup linux binaries)
+# are installed inside the Linux builder. This preserves lockfile determinism
+# while forcing npm to also install optional dependencies that may be
+# required when the lockfile was generated on Windows but built on Linux.
+RUN npm ci --include=optional
 
 
 # -------------------------

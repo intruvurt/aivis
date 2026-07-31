@@ -2,14 +2,15 @@
 import fs from 'fs';
 import path from 'path';
 
-function collectDeps(tree, map = new Map()) {
-  if (!tree || !tree.dependencies) return map;
-  for (const [name, info] of Object.entries(tree.dependencies)) {
-    if (info && info.version) {
-      // record first seen version
-      if (!map.has(name)) map.set(name, info.version);
+function collectDeps(tree, map = new Map(), prefix = '') {
+  if (!tree) return map;
+  if (tree.dependencies && typeof tree.dependencies === 'object') {
+    for (const [name, info] of Object.entries(tree.dependencies)) {
+      if (info && info.version) {
+        if (!map.has(name)) map.set(name, info.version);
+      }
+      collectDeps(info, map, `${prefix}${name}/`);
     }
-    collectDeps(info, map);
   }
   return map;
 }
@@ -42,7 +43,7 @@ const versionChanged = [];
 const added = [];
 
 for (const [name, ver] of beforeMap.entries()) {
-  if (!afterMap.has(name)) removed.push(name);
+  if (!afterMap.has(name)) removed.push({ name, version: ver });
   else if (afterMap.get(name) !== ver) versionChanged.push({ name, before: ver, after: afterMap.get(name) });
 }
 
@@ -57,33 +58,45 @@ const allowedPatterns = [
   /^esbuild(-|@|$)/,
 ];
 
-const unexpectedAdds = added.filter(a => !allowedPatterns.some(r => r.test(a.name)));
-const allowedAdds = added.filter(a => allowedPatterns.some(r => r.test(a.name)));
+const addedAllowed = added.filter(a => allowedPatterns.some(r => r.test(a.name)));
+const addedBlocked = added.filter(a => !allowedPatterns.some(r => r.test(a.name)));
 
 let failed = false;
+
+if (removed.length) failed = true;
+if (versionChanged.length) failed = true;
+if (addedBlocked.length) failed = true;
+
+console.log('\n=== Dependency comparison summary ===\n');
+
 if (removed.length) {
-  console.error('ERROR: Packages removed between before and after:');
-  console.error(removed.join('\n'));
-  failed = true;
-}
-if (versionChanged.length) {
-  console.error('ERROR: Package versions changed:');
-  for (const v of versionChanged) console.error(`${v.name}: ${v.before} -> ${v.after}`);
-  failed = true;
-}
-if (unexpectedAdds.length) {
-  console.error('ERROR: Unexpected new packages added:');
-  for (const a of unexpectedAdds) console.error(`${a.name}@${a.version}`);
-  failed = true;
+  console.error('REMOVED:');
+  for (const r of removed) console.error(`  ${r.name}@${r.version}`);
+  console.error('');
 }
 
-console.log('Allowed new platform packages (if any):');
-for (const a of allowedAdds) console.log(`${a.name}@${a.version}`);
+if (versionChanged.length) {
+  console.error('VERSION CHANGES:');
+  for (const v of versionChanged) console.error(`  ${v.name} ${v.before} -> ${v.after}`);
+  console.error('');
+}
+
+if (addedAllowed.length) {
+  console.log('ADDED ALLOWED:');
+  for (const a of addedAllowed) console.log(`  ${a.name}@${a.version}`);
+  console.log('');
+}
+
+if (addedBlocked.length) {
+  console.error('ADDED BLOCKED:');
+  for (const a of addedBlocked) console.error(`  ${a.name}@${a.version}`);
+  console.error('');
+}
 
 if (failed) {
-  console.error('\nDependency resolution changed unexpectedly. Aborting.');
+  console.error('Dependency resolution changed unexpectedly. Aborting.');
   process.exit(1);
 }
 
-console.log('\nDependency graph preserved (no unexpected adds/removals/version changes).');
+console.log('Dependency graph preserved (no unexpected adds/removals/version changes).');
 process.exit(0);

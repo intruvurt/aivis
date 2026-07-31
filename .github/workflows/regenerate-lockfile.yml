@@ -72,6 +72,27 @@ jobs:
             echo "lines=0" >> $GITHUB_OUTPUT
           fi
 
+      - name: Validate regenerated lockfile is installable
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          echo "Validating package-lock.json with npm ci --package-lock-only"
+          npm ci --package-lock-only --no-audit --no-fund
+
+      - name: Inspect lockfile metadata changes
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          git diff -- package-lock.json > lockfile-diff.txt || true
+          grep -E '^[+-].*("version"|"resolved"|"integrity")' lockfile-diff.txt | grep -vE '^[+-]{3}' > suspicious-lock-changes.txt || true
+          if [ -s suspicious-lock-changes.txt ]; then
+            echo "Unexpected lockfile metadata changes:" 
+            cat suspicious-lock-changes.txt
+            exit 1
+          else
+            echo "No suspicious lockfile metadata changes detected"
+          fi
+
       - name: Fail on unexpected dependency version changes
         if: steps.check.outputs.changed == 'true'
         run: |

@@ -33,7 +33,10 @@ jobs:
         run: |
           set -euo pipefail
           echo "Running npm install --include=optional --package-lock-only (preserve package-lock.json shape)"
+          npm ls --all --json > before-deps.json || true
           npm install --include=optional --package-lock-only --no-audit --no-fund
+          npm ls --all --json > after-deps.json || true
+          node scripts/compare-lock-deps.mjs before-deps.json after-deps.json
 
       - name: Install optional packages (populate node_modules)
         env:

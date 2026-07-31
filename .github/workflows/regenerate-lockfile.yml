@@ -1,0 +1,90 @@
+name: Regenerate Linux package-lock
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  regen-lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Use Node.js 22 (bookworm)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.3'
+          cache: 'npm'
+
+      - name: Verify node & npm
+        run: |
+          node --version
+          npm --version
+
+      - name: Remove installed artifacts (keep lockfile)
+        run: |
+          rm -rf node_modules || true
+
+      - name: Regenerate lockfile platform metadata (package-lock-only)
+        env:
+          CI: 'true'
+        run: |
+          set -euo pipefail
+          echo "Running npm install --include=optional --package-lock-only (preserve package-lock.json shape)"
+          npm install --include=optional --package-lock-only --no-audit --no-fund
+
+      - name: Install optional packages (populate node_modules)
+        env:
+          CI: 'true'
+        run: |
+          set -euo pipefail
+          echo "Installing optional packages on Linux (will respect package-lock.json)"
+          npm install --include=optional --no-audit --no-fund
+
+      - name: Check for rollup linux optional package
+        id: rollupcheck
+        run: |
+          set -euo pipefail
+          echo "Checking npm ls for @rollup/rollup-linux-x64-gnu"
+          if npm ls @rollup/rollup-linux-x64-gnu >/dev/null 2>&1; then
+            echo "found=true" >> $GITHUB_OUTPUT
+            npm ls @rollup/rollup-linux-x64-gnu || true
+          else
+            echo "found=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Capture package-lock diff
+        id: check
+        run: |
+          set -euo pipefail
+          git --no-pager diff -- package-lock.json > lock-diff.txt || true
+          if [ -s lock-diff.txt ]; then
+            echo "changed=true" >> $GITHUB_OUTPUT
+            LINES=$(wc -l < lock-diff.txt || true)
+            echo "lines=$LINES" >> $GITHUB_OUTPUT
+          else
+            echo "changed=false" >> $GITHUB_OUTPUT
+            echo "lines=0" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Summary
+        run: |
+          echo "@rollup/rollup-linux-x64-gnu present: ${{ steps.rollupcheck.outputs.found }}"
+          echo "package-lock.json changed: ${{ steps.check.outputs.changed }}"
+          echo "lock diff lines: ${{ steps.check.outputs.lines }}"
+          if [ "${{ steps.check.outputs.changed }}" = "true" ]; then
+            echo "---- lock diff (first 200 lines) ----"
+            head -n 200 lock-diff.txt || true
+          fi
+
+      - name: Upload lockfile artifact if changed
+        if: steps.check.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: regenerated-lockfile
+          path: |
+            package-lock.json
+            lock-diff.txt
+

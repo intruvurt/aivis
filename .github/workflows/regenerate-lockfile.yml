@@ -69,6 +69,21 @@ jobs:
             echo "lines=0" >> $GITHUB_OUTPUT
           fi
 
+      - name: Fail on unexpected dependency version changes
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          echo "Verifying that package-lock.json did not change dependency versions"
+          # If any added/removed/changed 'version' lines exist in the diff (excluding diff headers), fail
+          if grep -E "^[+-].*\"version\":" lock-diff.txt | grep -v "^[+-]{3}" ; then
+            echo "Unexpected version changes detected in package-lock.json"
+            echo "---- lock-diff ----"
+            sed -n '1,200p' lock-diff.txt || true
+            exit 1
+          else
+            echo "No dependency version changes detected"
+          fi
+
       - name: Summary
         run: |
           echo "@rollup/rollup-linux-x64-gnu present: ${{ steps.rollupcheck.outputs.found }}"

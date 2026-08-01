@@ -17,4 +17,6 @@ export interface EntityEvidence extends Evidence {
     citations?: CitationEvidence[];
 }
 
+export type { Evidence as SharedEvidence, RawEvidence, ScoredEvidence, EvidenceContext, EvidenceType, EvidenceDomain, EvidencePolarity, EvidenceProvenance, CitationEvidence as SharedCitationEvidence, EvidenceExtraction, EntityEvidence as SharedEntityEvidence } from '../types/evidence.js';
+
 // No runtime default export — this module only provides types.

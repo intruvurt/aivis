@@ -1,2 +1,2 @@
-export {};
-// No runtime default export — this module only provides types.
+export * from "../../types/evidence.js";
+export default undefined;

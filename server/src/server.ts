@@ -6584,6 +6584,7 @@ app.get("/api/contacts", authRequired, async (req: Request, res: Response) => {
 // Health check with caching (5s) to prevent polling storms
 // ─────────────────────────────────────────────────────────────────────────────
 const DEPLOY_VERSION = "2026-03-19_credit-gate-fix";
+const RUNTIME_BOOT_VERSION = "aivis-runtime-2026-08-01-model-routing-v2";
 
 interface HealthCacheEntry {
   timestamp: number;
@@ -24437,6 +24438,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     const pythonConfig = getPythonEngineConfig();
     console.info(
       {
+        runtimeBootVersion: RUNTIME_BOOT_VERSION,
         build: process.env.RAILWAY_GIT_COMMIT_SHA || process.env.GIT_SHA || 'unknown',
         models: {
           ranking: RUNTIME_MODEL_PROFILE.ranking,

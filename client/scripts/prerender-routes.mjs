@@ -3805,6 +3805,44 @@ function validateCiteLedgerPresence(html, routePath) {
   };
 }
 
+function auditImageSemantics(html, routePath) {
+  const imgTags = [...html.matchAll(/<img\b[^>]*>/gi)].map((match) => match[0]);
+  const figureBlocks = [...html.matchAll(/<figure\b[\s\S]*?<\/figure>/gi)].map((match) => match[0]);
+
+  let missingAltCount = 0;
+  let missingDimensionCount = 0;
+
+  for (const tag of imgTags) {
+    const altMatch = tag.match(/\salt=(['"])(.*?)\1/i);
+    if (!altMatch) {
+      missingAltCount += 1;
+    }
+
+    const hasWidth = /\swidth=(['"])?[^\s>]+\1?/i.test(tag);
+    const hasHeight = /\sheight=(['"])?[^\s>]+\1?/i.test(tag);
+    if (!hasWidth || !hasHeight) {
+      missingDimensionCount += 1;
+    }
+  }
+
+  let figureWithoutCaptionCount = 0;
+  for (const figure of figureBlocks) {
+    if (!/<img\b/i.test(figure)) continue;
+    if (!/<figcaption\b/i.test(figure)) {
+      figureWithoutCaptionCount += 1;
+    }
+  }
+
+  return {
+    routePath,
+    imageCount: imgTags.length,
+    figureCount: figureBlocks.length,
+    missingAltCount,
+    missingDimensionCount,
+    figureWithoutCaptionCount,
+  };
+}
+
 function validateCitableRouteSchema(html, routePath) {
   const errors = [];
 
@@ -3965,6 +4003,7 @@ let totalJsonLdBlocks = 0;
 let routesWithJsonLd = 0;
 let routesWithoutJsonLd = 0;
 let citableRoutesChecked = 0;
+const imageAuditResults = [];
 
 for (const route of routes) {
   if (PRERENDER_SKIP.has(route.path)) continue;
@@ -3995,6 +4034,8 @@ for (const route of routes) {
   if (!citableSchemaValidation.valid) {
     validationErrors.push(...citableSchemaValidation.errors);
   }
+
+  imageAuditResults.push(auditImageSemantics(html, route.path));
 
   // Store for canonical validation
   htmlByRoute.set(route.path, html);
@@ -4064,6 +4105,44 @@ console.log('[prerender] ✅ copied index.html → 404.html (CF Pages SPA fallba
 console.log(
   `\n✅ VALIDATION PASSED: ${htmlByRoute.size} routes processed; ${routesWithJsonLd} routes include JSON-LD (${totalJsonLdBlocks} total blocks), ${routesWithoutJsonLd} routes include no JSON-LD; ${citableRoutesChecked} citable routes passed schema/canonical/cite-ledger checks.\n`
 );
+
+const imageAuditSummary = imageAuditResults.reduce(
+  (acc, row) => {
+    acc.imageCount += row.imageCount;
+    acc.figureCount += row.figureCount;
+    acc.missingAltCount += row.missingAltCount;
+    acc.missingDimensionCount += row.missingDimensionCount;
+    acc.figureWithoutCaptionCount += row.figureWithoutCaptionCount;
+    return acc;
+  },
+  {
+    imageCount: 0,
+    figureCount: 0,
+    missingAltCount: 0,
+    missingDimensionCount: 0,
+    figureWithoutCaptionCount: 0,
+  }
+);
+
+const imageAuditWarnings = imageAuditResults
+  .filter(
+    (row) =>
+      row.missingAltCount > 0 || row.missingDimensionCount > 0 || row.figureWithoutCaptionCount > 0
+  )
+  .slice(0, 25)
+  .map(
+    (row) =>
+      `  ${row.routePath}: missingAlt=${row.missingAltCount}, missingDimensions=${row.missingDimensionCount}, figureWithoutCaption=${row.figureWithoutCaptionCount}`
+  );
+
+console.log(
+  `[prerender] image audit → images=${imageAuditSummary.imageCount}, figures=${imageAuditSummary.figureCount}, missingAlt=${imageAuditSummary.missingAltCount}, missingDimensions=${imageAuditSummary.missingDimensionCount}, figureWithoutCaption=${imageAuditSummary.figureWithoutCaptionCount}`
+);
+
+if (imageAuditWarnings.length > 0) {
+  console.warn('[prerender] image audit warnings (sample):');
+  imageAuditWarnings.forEach((warning) => console.warn(warning));
+}
 
 // ── Sitemap auto-generation ────────────────────────────────────────────────
 // Generates sitemap.xml from the routes array so it is always in sync with

@@ -1,0 +1,19 @@
+ M server/package.json
+ M server/src/db/migration/postflight.ts
+ M server/src/db/migration/preflight.ts
+ M server/src/server.ts
+ M server/src/services/quickSnapshot/quickSnapshot.service.ts
+ M server/tsconfig.json
+ M shared/package.json
+ M tsconfig.base.json
+?? gitstatus-final.txt
+?? server/server-build-verify.txt
+?? server/shared-build-verify.txt
+?? server/tsc-build-verify.txt
+?? server/tsc-errors-audit2.txt
+?? shared/src/bragContract.ts
+?? shared/src/evidence.ts
+?? shared/src/telemetry.ts
+---UNTRACKED_TEMP---  
+_srvcheck.cmd
+server-build-out.txt

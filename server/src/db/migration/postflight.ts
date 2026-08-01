@@ -68,7 +68,8 @@ async function main() {
     }
 }
 
-main().catch((e) => {
-    console.error(e)
+main().catch((e: unknown) => {
+    const message = e instanceof Error ? e.message : String(e)
+    console.error(message)
     process.exit(10)
 })

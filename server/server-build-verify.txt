@@ -1,0 +1,15 @@
+npm warn config ignoring workspace config at c:\Users\Ma$e\Desktop\aivis\aivis\server/.npmrc
+
+> aivis-server@1.0.0 build:server
+> rimraf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json
+
+src/services/solanaPaymentService.ts(19,39): error TS7016: Could not find a declaration file for module '@solana/web3.js'. 'c:/Users/Ma$e/Desktop/aivis/aivis/node_modules/@solana/web3.js/lib/index.cjs.js' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/solana__web3.js` if it exists or add a new declaration (.d.ts) file containing `declare module '@solana/web3.js';`
+npm error Lifecycle script `build:server` failed with error:
+npm error code 2
+npm error path c:\Users\Ma$e\Desktop\aivis\aivis\server
+npm error workspace aivis-server@1.0.0
+npm error location c:\Users\Ma$e\Desktop\aivis\aivis\server
+npm error command failed
+npm error command C:\WINDOWS\system32\cmd.exe /d /s /c rimraf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json
+EXIT_0 

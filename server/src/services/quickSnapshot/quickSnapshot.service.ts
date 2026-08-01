@@ -5,6 +5,7 @@ import { AnalysisCacheService } from '../cacheService.js';
 import { reserveUsage, commitUsage, releaseUsage } from '../usageLedger.js';
 import { scrapeWebsite } from '../scraper.js';
 import { extractEvidenceFromScrapedData } from '../audit/evidenceLedger.js';
+import { computeScore, evaluateRules } from '../audit/ruleEngine.js';
 import { generateQueries } from '../queryGenerator.js';
 import { testMultipleQueries, calculateCitationSummary } from '../citationTester.js';
 import { computeGapDiagnostic } from '../audit/gapDiagnostic.js';
@@ -67,7 +68,12 @@ export async function runQuickSnapshot(input: QuickSnapshotRequest): Promise<Qui
         const providers = mapCitationSummaryToProviders(citationResults);
         const platformScores = calculateCitationSummary(citationResults as any);
 
-        const structural = 50;
+        const ruleResults = evaluateRules(evidenceLedger.items, evidenceLedger.contradictions.length);
+        const structural = computeScore(
+            ruleResults,
+            evidenceLedger.items,
+            evidenceLedger.contradictions.length,
+        ).structural_score;
 
         const citationCoverage = (platformScores && platformScores.mention_rate) ? Math.round(platformScores.mention_rate) : null;
         const gap = computeGapDiagnostic({ structural_score: structural, citation_coverage: citationCoverage, citation_basis: citationCoverage ? 'measured' : 'unavailable', evidence: evidenceLedger.items, ruleResults: [] });

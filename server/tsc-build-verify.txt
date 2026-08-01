@@ -1,0 +1,3 @@
+'\\ c:\Users\Ma\Desktop\aivis\aivis\server\ ; npx.cmd tsc -p tsconfig.build.json --pretty false  ;'
+CMD does not support UNC paths as current directories.
+EXIT_0

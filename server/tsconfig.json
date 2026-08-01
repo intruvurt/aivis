@@ -41,7 +41,7 @@
       ],
       "@aivis/shared-types/plans": ["../shared/dist/types/plans.d.ts"],
       "@aivis/shared-types/telemetry/types": [
-        "../shared/dist/types/telemetry/types.d.ts"
+        "../shared/dist/telemetry/types.d.ts"
       ],
       "@aivis/shared-types/entityTemplates": [
         "../shared/dist/types/entityTemplates.d.ts"

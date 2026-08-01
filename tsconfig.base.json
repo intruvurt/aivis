@@ -9,11 +9,9 @@
     "forceConsistentCasingInFileNames": true,
     "baseUrl": ".",
     "paths": {
-      // Resolve shared-types to the built declarations to prevent consuming
-      // repository source during downstream builds. Consumers must build
-      // the shared package first so ./shared/dist/index.d.ts exists.
       "@aivis/shared-types": ["./shared/dist/index.d.ts"],
-      "@aivis/shared-types/*": ["./shared/dist/types/*"]
+      "@aivis/shared-types/*": ["./shared/dist/types/*"],
+      "@aivis/shared-types/telemetry/types": ["./shared/dist/telemetry/types.d.ts"]
     }
   }
-          "@aivis/shared-types/telemetry/types": ["./shared/dist/telemetry/types.d.ts"],
+}

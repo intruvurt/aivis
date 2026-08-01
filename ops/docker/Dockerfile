@@ -118,7 +118,6 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 ENV PORT=3000
-ENV HTTP_PORT=3000
 
 
 COPY --from=builder /workspace/client/dist ./client/dist
@@ -151,7 +150,7 @@ EXPOSE 3000
 
 
 HEALTHCHECK --interval=30s --timeout=5s \
- CMD curl -fsS http://localhost:3000/api/health || exit 1
+ CMD sh -c 'curl -fsS "http://127.0.0.1:${HTTP_PORT:-${PORT:-3000}}/api/health" || exit 1'
 
 
 CMD ["node","server/startup/entry.mjs"]

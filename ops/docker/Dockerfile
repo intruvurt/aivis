@@ -29,6 +29,10 @@ COPY package-lock.json ./
 # while forcing npm to also install optional dependencies that may be
 # required when the lockfile was generated on Windows but built on Linux.
 RUN npm ci --include=optional
+# Some npm versions skip installing optional native binaries for workspace builds
+# in this monorepo even though the lockfile references them. Install the Linux
+# Rollup binary explicitly so Vite can compile in Railway's Linux builder.
+RUN npm install --no-save --include=optional --workspace client @rollup/rollup-linux-x64-gnu@4.62.3
 
 
 # -------------------------

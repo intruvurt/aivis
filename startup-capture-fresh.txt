@@ -1,0 +1,185 @@
+◇ injected env (30) from .env.local // tip: ◈ secrets for agents [www.dotenvx.com]
+[bootstrapEnv] loaded env from C:\Users\Ma$e\Desktop\aivis\aivis\.env.local
+[bootstrapEnv] DATAFORSEO_LOGIN/DATAFORSEO_PASSWORD not set — backlink signals will use free fallback only
+[bootstrapEnv] GOOGLE_KG_KEY not set — Google Knowledge Graph entity linking will be skipped
+[bootstrapEnv] A2A_OWN_ISSUER not set — A2A agent JWT issuer will fall back to hardcoded default
+[Sentry] Initialized via --import (ESM instrumentation)
+[startup] Imported: C:\Users\Ma$e\Desktop\aivis\aivis\server\dist\instrument.js
+[Email] FROM: \"AiVIS Cite Ledger - AI Search Visibility Optimization | Mailer\"<hello@aivis.biz> | FRONTEND_URL: https://aivis.biz | DEV_MODE: false | API_KEY_SET: true
+[urlscan.io]  API key configured
+[AI Providers]  OpenRouter API key configured
+[AI Providers]  DeepSeek native API key configured
+[AI Providers]  Ollama base URL not configured
+[embedAll] CITE_LEDGER_KEY loaded
+[PromptRegistry] Registered v20260607_presence_sonar for model perplexity-sonar-pro
+[PromptRegistry] Registered v20260607_persistence_sonar for model perplexity-sonar-pro
+[PromptRegistry] Registered v20260607_combined_sonar for model perplexity-sonar-pro
+[x402] buildX402Middleware fallback due to init error: x402 configuration mismatch: EVM 'exact' scheme cannot be used with network='eip155:8453'
+[graphIngestion] Python ingest endpoint: https://${{Python-Citation-Service.RAILWAY_PRIVATE_DOMAIN}}/ingest
+[Analytics] PostHog initialized
+[routes] mounted /favicon.ico -> 204
+[CORS] Startup diagnostics: {"frontend_url_env_raw":"https://aivis.biz","extra_cors_origins_env_raw":"","env_origins_sanitized":["https://aivis.biz"],"env_origins_normalized":["https://aivis.biz"],"allowed_origins_normalized":["https://aivis.biz","https://www.aivis.biz","https://api.aivis.biz"],"raw_has_trailing_slash":false,"raw_trailing_slash_entries":[],"normalized_has_trailing_slash":false,"normalized_trailing_slash_entries":[]}
+[DB SSL] Using CA certificate for connection
+[DB Pool] Config min=2 max=20 idleTimeoutMillis=45000 connectionTimeoutMillis=30000
+[ConfigValidation] Runtime config presence summary {
+  database: true,
+  auth: true,
+  internal: true,
+  ai: true,
+  payments: true,
+  redis: true,
+  observability: true
+}
+[x402] X402_ENABLED is true but X402_PAY_TO is missing; x402 middleware disabled.
+[Redis] connection error: getaddrinfo ENOTFOUND redis.railway.internal
+[routes] /api/v1 canonical alias overlap detected for: audit. Handled by collision-safe mappings.
+[Startup] Worker role: all (queue=true automation=true fix=true)
+[Startup] Scoring model configured: openrouter/claude-sonnet-4.5
+[Startup] Scoring provider config healthy {
+  modelPresent: true,
+  timeoutMs: 45000,
+  scoringEnabled: true,
+  fallbackMode: true
+}
+[startup] Imported: C:\Users\Ma$e\Desktop\aivis\aivis\server\dist\server.js
+[ConfigValidation] Runtime config presence summary {
+  database: true,
+  auth: true,
+  internal: true,
+  ai: true,
+  payments: true,
+  redis: true,
+  observability: true
+}
+[ExecutionTraces] Startup prune failed (non-fatal): The server does not support SSL connections
+[DB Pool] Warmup failed: The server does not support SSL connections
+[Startup] shared-types exports verified {
+  available: 94,
+  details: [
+    'dist_sha256=3bdfbac92b50a3499d9d07badd3475f69bebd046c3622788ab34d2565e4806d4'
+  ]
+}
+[Startup] HTTP timeouts set for reverse proxy compatibility
+Server running on http://0.0.0.0:3000 (production)
+[DB] Migration error on attempt 1/3: The server does not support SSL connections
+[DB] Retrying in 1000ms...
+[Stripe] Configuration validated ✓
+[DB] Migration error on attempt 2/3: The server does not support SSL connections
+[DB] Retrying in 2000ms...
+[Redis] gave up after 4 failed attempt(s) - running without Redis
+[DB] Migration error on attempt 3/3: The server does not support SSL connections
+[DB] Migration failed after all retries: The server does not support SSL connections
+[Startup] Database unavailable; continuing in degraded mode: The server does not support SSL connections
+[Startup] Determinism gate unavailable; continuing in degraded mode: The server does not support SSL connections
+[Startup] Schema readiness gate skipped because database is unavailable
+[Startup] SonarBenchmark source table: none (database unavailable)
+[Startup] Citation scheduler bootstrap skipped because database is unavailable
+[Startup] Export queue worker skipped (database unavailable)
+[Startup] Extraction cache cleanup skipped (database unavailable)
+[Startup] Supervisor bootstrap skipped (database unavailable)
+[Startup] Skipping DB-backed worker loops because database is unavailable
+[StartupObservability] Phase timings: [{"phase":"shared_types_verification","started_at":"2026-08-01T11:12:56.887Z","duration_ms":150,"status":"completed"},{"phase":"http_bind","started_at":"2026-08-01T11:12:57.038Z","duration_ms":2,"status":"completed"},{"phase":"database_init","started_at":"2026-08-01T11:12:57.040Z","duration_ms":3262,"status":"completed","detail":"database_ready=false"},{"phase":"determinism_gate","started_at":"2026-08-01T11:13:00.302Z","duration_ms":1137,"status":"completed","detail":"status=unavailable"},{"phase":"schema_readiness_gate","started_at":"2026-08-01T11:13:01.439Z","duration_ms":1,"status":"completed","detail":"schema_ready=false"}]
+[WorkerCapabilities] Snapshot: [{"worker":"background_runtime","role":"all","enabled":false,"capabilities":{"db":false,"redis":false,"schemaReady":false,"loopScheduling":false},"metadata":{"reason":"database_unavailable","components":"default"},"captured_at":"2026-08-01T11:13:01.441Z"}]
+[Startup] Bootstrap complete in 4558ms , background initialization complete
+[DB] Migration error on attempt 1/3: The server does not support SSL connections
+[DB] Retrying in 1000ms...
+[DB] Migration error on attempt 2/3: The server does not support SSL connections
+[DB] Retrying in 2000ms...
+[DB] Migration error on attempt 3/3: The server does not support SSL connections
+[DB] Migration failed after all retries: The server does not support SSL connections
+[DB] Migration error on attempt 1/3: The server does not support SSL connections
+[DB] Retrying in 1000ms...
+[DB] Migration error on attempt 2/3: The server does not support SSL connections
+[DB] Retrying in 2000ms...
+[DB] Migration error on attempt 3/3: The server does not support SSL connections
+[DB] Migration failed after all retries: The server does not support SSL connections
+[DB] Migration error on attempt 1/3: The server does not support SSL connections
+[DB] Retrying in 1000ms...
+[DB] Migration error on attempt 2/3: The server does not support SSL connections
+[DB] Retrying in 2000ms...
+[DB] Migration error on attempt 3/3: The server does not support SSL connections
+[DB] Migration failed after all retries: The server does not support SSL connections
+[DB] Migration error on attempt 1/3: The server does not support SSL connections
+[DB] Retrying in 1000ms...
+[DB] Migration error on attempt 2/3: The server does not support SSL connections
+[DB] Retrying in 2000ms...
+[DB] Migration error on attempt 3/3: The server does not support SSL connections
+[DB] Migration failed after all retries: The server does not support SSL connections
+[DB] Migration error on attempt 1/3: The server does not support SSL connections
+[DB] Retrying in 1000ms...
+[DB] Migration error on attempt 2/3: The server does not support SSL connections
+[DB] Retrying in 2000ms...
+[DB] Migration error on attempt 3/3: The server does not support SSL connections
+[DB] Migration failed after all retries: The server does not support SSL connections
+[DB] Migration error on attempt 1/3: The server does not support SSL connections
+[DB] Retrying in 1000ms...
+[DB] Migration error on attempt 2/3: The server does not support SSL connections
+[DB] Retrying in 2000ms...
+[DB] Migration error on attempt 3/3: The server does not support SSL connections
+[DB] Migration failed after all retries: The server does not support SSL connections
+[DB] Migration error on attempt 1/3: The server does not support SSL connections
+[DB] Retrying in 1000ms...
+[DB] Migration error on attempt 2/3: The server does not support SSL connections
+[DB] Retrying in 2000ms...
+[DB] Migration error on attempt 3/3: The server does not support SSL connections
+[DB] Migration failed after all retries: The server does not support SSL connections
+[DB] Migration error on attempt 1/3: The server does not support SSL connections
+[DB] Retrying in 1000ms...
+[DB] Migration error on attempt 2/3: The server does not support SSL connections
+[DB] Retrying in 2000ms...
+[DB] Migration error on attempt 3/3: The server does not support SSL connections
+[DB] Migration failed after all retries: The server does not support SSL connections
+[DB] Migration error on attempt 1/3: The server does not support SSL connections
+[DB] Retrying in 1000ms...
+[DB] Migration error on attempt 2/3: The server does not support SSL connections
+[DB] Retrying in 2000ms...
+[DB] Migration error on attempt 3/3: The server does not support SSL connections
+[DB] Migration failed after all retries: The server does not support SSL connections
+[DB] Migration error on attempt 1/3: The server does not support SSL connections
+[DB] Retrying in 1000ms...
+[DB] Migration error on attempt 2/3: The server does not support SSL connections
+[DB] Retrying in 2000ms...
+[DB] Migration error on attempt 3/3: The server does not support SSL connections
+[DB] Migration failed after all retries: The server does not support SSL connections
+[DB] Migration error on attempt 1/3: The server does not support SSL connections
+[DB] Retrying in 1000ms...
+[DB] Migration error on attempt 2/3: The server does not support SSL connections
+[DB] Retrying in 2000ms...
+[DB] Migration error on attempt 3/3: The server does not support SSL connections
+[DB] Migration failed after all retries: The server does not support SSL connections
+[DB] Migration error on attempt 1/3: The server does not support SSL connections
+[DB] Retrying in 1000ms...
+[DB] Migration error on attempt 2/3: The server does not support SSL connections
+[DB] Retrying in 2000ms...
+[DB] Migration error on attempt 3/3: The server does not support SSL connections
+[DB] Migration failed after all retries: The server does not support SSL connections
+[DB] Migration error on attempt 1/3: The server does not support SSL connections
+[DB] Retrying in 1000ms...
+[DB] Migration error on attempt 2/3: The server does not support SSL connections
+[DB] Retrying in 2000ms...
+[DB] Migration error on attempt 3/3: The server does not support SSL connections
+[DB] Migration failed after all retries: The server does not support SSL connections
+[DB] Migration error on attempt 1/3: The server does not support SSL connections
+[DB] Retrying in 1000ms...
+[DB] Migration error on attempt 2/3: The server does not support SSL connections
+[DB] Retrying in 2000ms...
+[DB] Migration error on attempt 3/3: The server does not support SSL connections
+[DB] Migration failed after all retries: The server does not support SSL connections
+[DB] Migration error on attempt 1/3: The server does not support SSL connections
+[DB] Retrying in 1000ms...
+[DB] Migration error on attempt 2/3: The server does not support SSL connections
+[DB] Retrying in 2000ms...
+[DB] Migration error on attempt 3/3: The server does not support SSL connections
+[DB] Migration failed after all retries: The server does not support SSL connections
+[DB] Migration error on attempt 1/3: The server does not support SSL connections
+[DB] Retrying in 1000ms...
+[DB] Migration error on attempt 2/3: The server does not support SSL connections
+[DB] Retrying in 2000ms...
+[DB] Migration error on attempt 3/3: The server does not support SSL connections
+[DB] Migration failed after all retries: The server does not support SSL connections
+[DB] Migration error on attempt 1/3: The server does not support SSL connections
+[DB] Retrying in 1000ms...
+[DB] Migration error on attempt 2/3: The server does not support SSL connections
+[DB] Retrying in 2000ms...
+[DB] Migration error on attempt 3/3: The server does not support SSL connections
+[DB] Migration failed after all retries: The server does not support SSL connections

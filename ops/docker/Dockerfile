@@ -31,8 +31,9 @@ COPY package-lock.json ./
 RUN npm ci --include=optional
 # Some npm versions skip installing optional native binaries for workspace builds
 # in this monorepo even though the lockfile references them. Install the Linux
-# Rollup binary explicitly so Vite can compile in Railway's Linux builder.
-RUN npm install --no-save --include=optional --workspace client @rollup/rollup-linux-x64-gnu@4.62.3
+# Rollup binary explicitly at the repo root so the hoisted Rollup package under
+# /workspace/node_modules can resolve it at runtime during the client build.
+RUN npm install --no-save --include=optional @rollup/rollup-linux-x64-gnu@4.62.3
 
 
 # -------------------------

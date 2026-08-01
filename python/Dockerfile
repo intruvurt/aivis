@@ -9,10 +9,14 @@
 #
 # Railway deployment: set WORKER=api and PORT will be injected automatically.
 
-FROM python:3.12-slim-bookworm
+ARG PYTHON_BASE_IMAGE=python:3.12-slim-trixie
+FROM ${PYTHON_BASE_IMAGE}
 
 LABEL service="aivis-analysis-api"
 LABEL architecture="ledger-pipeline"
+
+# Apply latest security patches from Debian repositories at build time.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 
 # Security: run as non-root
 RUN groupadd -r aivis && useradd -r -g aivis aivis

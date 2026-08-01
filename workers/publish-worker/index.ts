@@ -12,7 +12,7 @@
  *   - userId + scanId enforced (multitenancy)
  *   - DB writes scoped to user_id always
  */
-import Redis from "ioredis";
+import { Redis } from "ioredis";
 import { handleDeliveryFailure, registerShutdownHandlers } from "../shared/deadLetter.js";
 
 // ── Config ────────────────────────────────────────────────────────────────────

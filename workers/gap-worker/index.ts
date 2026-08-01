@@ -13,7 +13,7 @@
  *   - Per-userId rate limit: max 1 gap scan per 60s
  *   - Response content capped; no raw AI output logged
  */
-import Redis from "ioredis";
+import { Redis } from "ioredis";
 import { handleDeliveryFailure, registerShutdownHandlers } from "../shared/deadLetter.js";
 
 // ── Config ────────────────────────────────────────────────────────────────────

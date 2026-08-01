@@ -12,7 +12,7 @@
  *   - userId as PostHog distinctId (never email or PII in event properties)
  *   - All Redis keys namespaced by userId+url hash
  */
-import Redis from "ioredis";
+import { Redis } from "ioredis";
 import { handleDeliveryFailure, registerShutdownHandlers } from "../shared/deadLetter.js";
 import * as crypto from "crypto";
 

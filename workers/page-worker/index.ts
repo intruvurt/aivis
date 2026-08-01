@@ -14,7 +14,7 @@
  *   - userId + scanId on all events (multitenancy)
  *   - Generated content length capped at 2000 chars per item
  */
-import Redis from "ioredis";
+import { Redis } from "ioredis";
 import { handleDeliveryFailure, registerShutdownHandlers } from "../shared/deadLetter.js";
 
 // ── Config ────────────────────────────────────────────────────────────────────

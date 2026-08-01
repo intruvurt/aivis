@@ -12,7 +12,7 @@
  *   - userId + scanId enforced on all events (multitenancy)
  *   - No storing of raw HTML; entity hints only
  */
-import Redis from "ioredis";
+import { Redis } from "ioredis";
 import { handleDeliveryFailure, registerShutdownHandlers } from "../shared/deadLetter.js";
 
 // ── Config ────────────────────────────────────────────────────────────────────

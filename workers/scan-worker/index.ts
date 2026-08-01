@@ -15,7 +15,7 @@
  *   - Raw HTML capped at 500 chars in any log output
  *   - Consumer group semantics: messages only acked on success
  */
-import Redis from "ioredis";
+import { Redis } from "ioredis";
 import { handleDeliveryFailure, registerShutdownHandlers } from "../shared/deadLetter.js";
 import { WorkerInstrumentation } from "../shared/workerInstrumentation.js";
 import * as https from "https";

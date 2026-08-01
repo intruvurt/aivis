@@ -16,7 +16,7 @@
  * the bug by re-publishing them to aivis_stream.
  */
 
-import type Redis from 'ioredis';
+import type { Redis } from 'ioredis';
 
 // ── Graceful shutdown ────────────────────────────────────────────────────────
 

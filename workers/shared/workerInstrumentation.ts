@@ -266,6 +266,7 @@ export async function verifyWorkerConfiguration(
 
   const envMap: Record<ServiceName, string[]> = {
     openrouter_lm: ['OPENROUTER_API_KEY', 'OPEN_ROUTER_API_KEY'],
+    openai_embedding: ['OPENAI_API_KEY'],
     cloudflare_browser_run: ['CF_API_TOKEN', 'CF_BROWSER_RUN_API_TOKEN'],
     geekflare_metrics: ['GEEKFLARE_API_KEY', 'GF_API_KEY'],
     serp_api: ['SERP_API_KEY', 'SERPAPI_KEY'],

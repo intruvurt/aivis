@@ -39,7 +39,7 @@ const MINIMUM_TIER_FEATURES: Array<{ feature: GatedFeature; minimumTier: Canonic
   { feature: 'documentUpload', minimumTier: 'alignment' },
   { feature: 'reverseEngineer', minimumTier: 'alignment' },
   { feature: 'authorityCheck', minimumTier: 'alignment' },
-  { feature: 'citationTesting', minimumTier: 'signal' },
+  { feature: 'citationTesting', minimumTier: 'alignment' },
 ];
 
 describe('featureGate contract', () => {

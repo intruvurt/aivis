@@ -41,7 +41,7 @@ This file maps components, purpose, runtime, dependencies, DB usage, external se
 
 - Components: `server/src/workers/*` and `workers/*`
   - Purpose: queue consumers (audit, citation verification, dataset visibility, scoring, export, fix, etc.)
-  - Runtime: started via `node ./startup/entry.mjs dist/server/src/workers/*.js` or via `WORKER_ROLE` and `RUN_WORKERS` env
+  - Runtime: started via `node ./startup/entry.mjs dist/workers/*.js` or via `WORKER_ROLE` and `RUN_WORKERS` env
   - Dependencies: BullMQ, Redis, Postgres
   - Failure impact: degraded background processing, stuck audits, missed exports
   - Production risks: idempotency, DLQ handling, resource exhaustion

@@ -3,7 +3,7 @@
  * This ensures Sentry can monkey-patch http/express before they're imported.
  *
  * Usage:
- *   node --import ./dist/server/src/instrument.js dist/server/src/server.js
+ *   node --import ./dist/instrument.js ./dist/server.js
  */
 // Normalize env var aliases (e.g. OPENROUTER_API_KEY ↔ OPENROUTER_API_KEY)
 // before ANY module reads process.env. --import runs this ahead of the app.

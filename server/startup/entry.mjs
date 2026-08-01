@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-import path from 'node:path';
-import {fileURLToPath, pathToFileURL} from 'node:url';
-import {existsSync} from 'node:fs';
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { existsSync } from "node:fs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const serverRoot = path.resolve(__dirname, '..'); // server/
+const serverRoot = path.resolve(__dirname, ".."); // server/
 
 function abs(p) {
   return path.resolve(serverRoot, p);
@@ -26,9 +26,9 @@ async function tryImport(filePath) {
 async function main() {
   // Candidate instrumentation paths (relative to server root)
   const instrCandidates = [
-    'dist/server/src/instrument.js',
-    'dist/instrument.js',
-    'dist/server/instrument.js',
+    "dist/instrument.js",
+    "dist/server/instrument.js",
+    "dist/server/src/instrument.js",
   ];
 
   // If caller provided a specific instrumentation path as ENV, prefer it
@@ -49,11 +49,7 @@ async function main() {
   const argMain = process.argv[2];
   const serverCandidates = argMain
     ? [argMain]
-    : [
-        'dist/server/src/server.js',
-        'dist/server/server.js',
-        'dist/server.js',
-      ];
+    : ["dist/server.js", "dist/server/server.js", "dist/server/src/server.js"];
 
   for (const rel of serverCandidates) {
     const p = abs(rel);
@@ -66,7 +62,10 @@ async function main() {
     }
   }
 
-  console.error('[startup] No server entry point found. Tried:', serverCandidates.join(', '));
+  console.error(
+    "[startup] No server entry point found. Tried:",
+    serverCandidates.join(", "),
+  );
   process.exit(1);
 }
 

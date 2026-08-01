@@ -3,17 +3,17 @@ import { BRAG_ACRONYM, BRAG_EXPANSION } from '@aivis/shared-types';
 export const CANONICAL_MODELS = {
   observerPrimary: 'Gemma 4 31B',
   observerFallback: 'Gemma 4 26B MoE',
-  alignmentPrimary: 'GPT-5 Nano',
+  alignmentPrimary: 'Claude Sonnet 4.5',
   signalPrimary: 'Claude Sonnet 4.5',
-  signalSecondary: 'Gemini 2.5 Flash Lite',
-  signalBackstop: 'Claude Haiku 4.5',
+  signalSecondary: 'Grok 4',
+  signalBackstop: 'GLM 5.2',
 } as const;
 
 export const MARKETING_CLAIMS = {
   methodology:
     `${BRAG_ACRONYM} (${BRAG_EXPANSION}): every score is grounded in scraped, evidence-linked source IDs -- not model opinion. Outputs are independently validated before publication.`,
   modelAllocation:
-    `Observer uses free-model routing across a 6-model fallback chain (${CANONICAL_MODELS.observerPrimary} primary -> ${CANONICAL_MODELS.observerFallback} -> Nemotron 3 Super 120B -> MiniMax M2.5 -> Nemotron 3 Nano 30B -> GPT-OSS 120B). Alignment runs on ${CANONICAL_MODELS.alignmentPrimary}. Signal and Score Fix use triple-model weighted score consensus: ${CANONICAL_MODELS.signalPrimary} -> ${CANONICAL_MODELS.signalSecondary} -> ${CANONICAL_MODELS.signalBackstop}.`,
+    `Observer uses free-model routing across a 6-model fallback chain (${CANONICAL_MODELS.observerPrimary} primary -> ${CANONICAL_MODELS.observerFallback} -> Nemotron 3 Super 120B -> MiniMax M2.5 -> Nemotron 3 Nano 30B -> GPT-OSS 120B). Alignment uses ${CANONICAL_MODELS.alignmentPrimary} as primary reasoning path. Signal and Score Fix use a triple-check chain: ${CANONICAL_MODELS.signalPrimary} -> ${CANONICAL_MODELS.signalSecondary} -> ${CANONICAL_MODELS.signalBackstop}.`,
   modelTruthUrl: '/methodology',
   compareRole:
     `Compare is a positioning snapshot for category fit. It shows where a brand ranks relative to AI-cited competitors -- it is not an independent benchmark publication.`,

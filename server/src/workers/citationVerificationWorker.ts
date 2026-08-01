@@ -89,7 +89,7 @@ async function processCitationVerificationJob(
 
   console.log(
     `${logPrefix} done verdict=${result.overall_verdict} problem=${result.problem_type}` +
-      ` support=${result.support_level ?? 'n/a'} relevance=${result.relevance_score ?? 'n/a'}`,
+    ` support=${result.support_level ?? 'n/a'} relevance=${result.relevance_score ?? 'n/a'}`,
   );
 
   markQueueHeartbeat('citation-verification', 'cite-verify-worker');
@@ -147,7 +147,7 @@ export async function stopCitationVerificationWorker(timeoutMs = 30_000): Promis
 
 // ─── Standalone entry point ───────────────────────────────────────────────────
 // Run: tsx src/workers/citationVerificationWorker.ts
-// OR:  node dist/server/src/workers/citationVerificationWorker.js
+// OR:  node dist/workers/citationVerificationWorker.js
 
 import { pathToFileURL } from 'url';
 const isMainModule = (() => {

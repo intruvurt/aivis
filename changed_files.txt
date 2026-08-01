@@ -1,6 +1,0 @@
-client/public/feed.xml
-client/public/rss.xml
-client/public/sitemap-blogs.xml
-client/public/sitemap-core.xml
-client/public/sitemap-keywords.xml
-client/public/sitemap.xml

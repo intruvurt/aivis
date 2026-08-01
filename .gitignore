@@ -186,3 +186,14 @@ __pycache__/
 *.trace
 failure-*.log
 *.log.gz
+
+# Generated local verification artifacts (non-source)
+*contract-out*.txt
+*check-syntax-*.txt
+*typecheck-out*.txt
+*typecheck-output*.txt
+*tsc-out*.txt
+*tsc-errors*.txt
+*lint-out*.txt
+*capture*.txt
+shared-build-*.txt

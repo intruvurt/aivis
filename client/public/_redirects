@@ -2,6 +2,13 @@
 
 /openapi.json https://api.aivis.biz/openapi.json 302
 
+# ── SPA auth entry points (must resolve with 200, not edge 404) ─────────────
+
+/auth /index.html 200
+/auth/* /index.html 200
+/login /index.html 200
+/register /index.html 200
+
 # ── Sitemap files — serve static assets directly, skip SPA catch-all ────────
 
 /sitemap.xml /sitemap.xml 200

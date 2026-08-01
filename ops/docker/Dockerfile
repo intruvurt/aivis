@@ -71,6 +71,11 @@ RUN npm --workspace shared run build
 # worker TypeScript and other checks run in CI and in Docker builder.
 RUN npm run build:workers || echo "[builder] worker build step exited non-zero" && exit 0
 
+# Worker-local npm install workarounds can prune extraneous root packages from
+# /workspace/node_modules. Re-assert the hoisted Rollup Linux binding here so
+# the subsequent client Vite build can resolve Rollup's native package.
+RUN npm install --no-save --include=optional @rollup/rollup-linux-x64-gnu@4.62.3
+
 
 # -------------------------
 # Link shared package

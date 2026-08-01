@@ -1888,8 +1888,8 @@ function buildHomepageCoreSchemas(canonicalUrl) {
     url: 'https://aivis.biz',
     logo: {
       '@type': 'ImageObject',
-      url: 'https://aivis.biz/aivis-logo.png',
-      contentUrl: 'https://aivis.biz/aivis-logo.png',
+      url: 'https://aivis.biz/aivis-logo.webp',
+      contentUrl: 'https://aivis.biz/aivis-logo.webp',
       width: 512,
       height: 512,
     },
@@ -2006,8 +2006,8 @@ function buildRouteIdentitySchemas() {
     url: 'https://aivis.biz',
     logo: {
       '@type': 'ImageObject',
-      url: 'https://aivis.biz/aivis-logo.png',
-      contentUrl: 'https://aivis.biz/aivis-logo.png',
+      url: 'https://aivis.biz/aivis-logo.webp',
+      contentUrl: 'https://aivis.biz/aivis-logo.webp',
       width: 512,
       height: 512,
     },

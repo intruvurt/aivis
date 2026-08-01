@@ -21,7 +21,7 @@
     "organization": "AiVIS Cite Ledger",
     "url": "https://aivis.biz"
   },
-  "iconUrl": "https://aivis.biz/aivis-logo.png",
+  "iconUrl": "https://aivis.biz/aivis-logo.webp",
   "documentationUrl": "https://aivis.biz/api-docs",
   "capabilities": {
     "streaming": false,

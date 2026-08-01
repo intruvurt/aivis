@@ -41,7 +41,7 @@ import { useWorkspaceStore } from '../stores/workspaceStore.js';
 import { getDisplayAvatarUrl, getDisplayName, getIdentityInitials } from '../utils/userIdentity.js';
 import { meetsMinimumTier, type CanonicalTier, uiTierFromCanonical } from '@aivis/shared-types';
 import { APP_NAV_GROUPS, formatTierGateLabel, type NavItem } from '../config/routeIntelligence.js';
-const LOGO_URL = '/aivis-logo.png';
+const LOGO_URL = '/aivis-logo.webp';
 
 interface AppSidebarProps {
   isOpen?: boolean;

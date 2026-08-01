@@ -9,7 +9,7 @@ const CACHE_BUST = '20260510-branding-v1';
 const BRAND_ASSETS = [
   {
     name: 'AiVIS Cite Ledger Primary Logo',
-    src: `/aivis-logo.png?v=${CACHE_BUST}`,
+    src: `/aivis-logo.webp?v=${CACHE_BUST}`,
     note: 'Primary horizontal lockup for docs, profile headers, and partner references.',
   },
   {

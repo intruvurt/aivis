@@ -808,7 +808,7 @@ export default function PartnershipAgreementPage() {
                   className="flex items-center gap-3 group"
                 >
                   <img
-                    src="/aivis-logo.png"
+                    src="/aivis-logo.webp"
                     alt="AiVIS Cite Ledger"
                     width="40"
                     height="40"

@@ -97,8 +97,8 @@ export const landingSchema = {
         'AiVIS Cite Ledger is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™, a structured attribution layer that records parsing, validation, and citation behavior across answer engines, and BRAG, the zero-hallucination evidence gate that marks unverified claims unknown and ties each audit finding to verifiable on-page signals.',
       logo: {
         '@type': 'ImageObject',
-        url: `${BASE_URL}/aivis-logo.png`,
-        contentUrl: `${BASE_URL}/aivis-logo.png`,
+        url: `${BASE_URL}/aivis-logo.webp`,
+        contentUrl: `${BASE_URL}/aivis-logo.webp`,
       },
       founder: {
         '@type': 'Person',

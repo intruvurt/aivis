@@ -588,7 +588,7 @@ export default function AuthPage() {
         <div className="flex items-center justify-center mb-8">
           <div className="flex items-center gap-3">
             <img
-              src="/aivis-logo.png"
+              src="/aivis-logo.webp"
               alt="AiVIS Cite Ledger"
               width={36}
               height={36}

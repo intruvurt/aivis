@@ -37,7 +37,7 @@ interface Branding {
 }
 
 const DEFAULT_EXPORT_BRAND_NAME = 'AiVIS Cite Ledger';
-const DEFAULT_EXPORT_LOGO_URL = '/aivis-logo.png';
+const DEFAULT_EXPORT_LOGO_URL = '/aivis-logo.webp';
 const ENTERPRISE_EXPORT_LOGO_URL = '/full-logo.png';
 const BRANDED_EXPORT_CREDIT_COST = 1;
 

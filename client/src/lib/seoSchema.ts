@@ -88,8 +88,8 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     ],
     logo: {
       '@type': 'ImageObject',
-      url: `${BASE_URL}/aivis-logo.png`,
-      contentUrl: `${BASE_URL}/aivis-logo.png`,
+      url: `${BASE_URL}/aivis-logo.webp`,
+      contentUrl: `${BASE_URL}/aivis-logo.webp`,
     },
     foundingDate: '2026-03-14',
     address: {
@@ -788,7 +788,7 @@ export function buildSharedProductSchema(): Record<string, unknown> {
     description:
       'AiVIS Cite Ledger measures how AI answer engines interpret, extract, trust and cite your web content. Produces a 0-100 citation readiness score backed by CITE LEDGER evidence, BRAG gate deductions and per platform visibility scores for ChatGPT, Perplexity, Google AI and Claude. Get a verifiable record of how your brand is cited in AI-generated answers, with evidence-linked fixes to improve your AI search presence and trust alignment. Survive the answer.',
     url: `${BASE_URL}/`,
-    image: `${BASE_URL}/aivis-logo.png`,
+    image: `${BASE_URL}/aivis-logo.webp`,
     brand: 'AiVIS Cite Ledger',
     offers: [
       {

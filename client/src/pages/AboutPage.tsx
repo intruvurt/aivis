@@ -245,7 +245,7 @@ const ABOUT_STRUCTURED_DATA = [
     description:
       'AiVIS Cite Ledger measures how AI answer engines interpret, extract, trust, and cite your web content. Produces a 0-100 citation readiness score backed by CITE LEDGER evidence, BRAG gate deductions, and per-platform visibility scores for ChatGPT, Perplexity, Google AI, and Claude.',
     url: `${BASE_URL}/`,
-    image: `${BASE_URL}/aivis-logo.png`,
+    image: `${BASE_URL}/aivis-logo.webp`,
     brand: 'AiVIS Cite Ledger',
     offers: [
       {
@@ -382,7 +382,7 @@ export default function AboutPage() {
             <FadeUp>
               <div className="flex items-center justify-center gap-3 mb-4">
                 <img
-                  src="/aivis-logo.png"
+                  src="/aivis-logo.webp"
                   alt="AiVIS Cite Ledger"
                   width={36}
                   height={36}

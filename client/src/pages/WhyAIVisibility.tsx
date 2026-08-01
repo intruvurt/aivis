@@ -49,7 +49,7 @@ const WhyAIVisibility = () => {
           url: 'https://aivis.biz/',
           logo: {
             '@type': 'ImageObject',
-            url: 'https://aivis.biz/aivis-logo.png',
+            url: 'https://aivis.biz/aivis-logo.webp',
           },
         },
         datePublished: '2026-03-02T00:00:00.000Z',

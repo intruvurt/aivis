@@ -164,10 +164,10 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
         url: BRAND.domain,
         logo: {
             '@type': 'ImageObject',
-            url: `${BASE_URL}/aivis-logo.png`,
-            contentUrl: `${BASE_URL}/aivis-logo.png`,
+            url: `${BASE_URL}/aivis-logo.webp`,
+            contentUrl: `${BASE_URL}/aivis-logo.webp`,
         },
-        image: `${BASE_URL}/aivis-logo.png`,
+        image: `${BASE_URL}/aivis-logo.webp`,
         description:
             'AiVIS Cite Ledger audits whether ChatGPT, Perplexity, Claude, and Google AI can cite your website. Get a 0-to-100 score with evidence-backed fixes to improve AI citation readiness.',
         founder: {
@@ -228,7 +228,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
         name: 'AiVIS Cite Ledger',
         alternateName: 'AiVIS Cite Ledger',
         url: 'https://aivis.biz',
-        image: `${BASE_URL}/aivis-logo.png`,
+        image: `${BASE_URL}/aivis-logo.webp`,
         description:
             'AiVIS Cite Ledger audits citation readiness for answer engines using observable retrieval behavior and verifiable on-page evidence. Scores are derived through CITE LEDGER and BRAG validation, then mapped to prioritized fixes across structure, entity consistency, schema, metadata, and readability.',
         applicationCategory: 'BusinessApplication',
@@ -270,7 +270,7 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
         operatingSystem: 'Web',
         applicationCategory: 'UtilitiesApplication',
         url: 'https://aivis.biz',
-        image: `${BASE_URL}/aivis-logo.png`,
+        image: `${BASE_URL}/aivis-logo.webp`,
         description:
             'AI citation-readiness auditing tool that estimates retrieval and citation probability from verifiable web evidence, then prioritizes evidence-linked fixes.',
         datePublished: publishedAt,

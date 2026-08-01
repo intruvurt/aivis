@@ -47,7 +47,6 @@ import { readFile } from "fs/promises";
 import { resolve as dnsResolve, lookup as dnsLookup } from "dns/promises";
 import * as cheerio from "cheerio";
 import mammoth from "mammoth";
-import { PDFParse } from "pdf-parse";
 import Tesseract from "tesseract.js";
 import { createHash, timingSafeEqual, randomUUID } from "crypto";
 import cors from "cors";
@@ -9623,6 +9622,17 @@ function tryParseUploadedAuditPayload(text: string): Record<string, unknown> | n
 const OCR_TIMEOUT_MS = 45_000;
 const PDF_TEXT_WORD_FLOOR = 24;
 const OCR_MAX_PDF_IMAGES = 8;
+let cachedPDFParseCtor: any = null;
+
+async function getPDFParseCtor(): Promise<any> {
+  if (cachedPDFParseCtor) return cachedPDFParseCtor;
+  const mod = await import("pdf-parse");
+  if (!mod || typeof (mod as any).PDFParse !== "function") {
+    throw new Error("pdf-parse loader did not expose PDFParse constructor");
+  }
+  cachedPDFParseCtor = (mod as any).PDFParse;
+  return cachedPDFParseCtor;
+}
 
 async function runOcrOnBuffer(raw: Uint8Array): Promise<string> {
   let timeoutId: NodeJS.Timeout | null = null;
@@ -9680,7 +9690,34 @@ async function extractUploadData(
   }
 
   if (kind === "pdf") {
-    const parser = new PDFParse({ data: rawContent });
+    let parser: any;
+    try {
+      const PDFParseCtor = await getPDFParseCtor();
+      parser = new PDFParseCtor({ data: rawContent });
+    } catch (error: any) {
+      // Keep server startup/runtime stable when optional native canvas bindings are unavailable.
+      console.warn(
+        "[upload] PDF parser unavailable; returning empty PDF extraction",
+        error?.message || error,
+      );
+      return {
+        title: safeName,
+        body: "",
+        html: "",
+        meta: {
+          description: "",
+          keywords: "",
+          ogTitle: "",
+          ogDescription: "",
+        },
+        headings: { h1: [], h2: [], h3: [] },
+        canonical: "",
+        links: { internal: 0, external: 0 },
+        images: 0,
+        wordCount: 0,
+      };
+    }
+
     let body = "";
     let parsedTitle = "";
     let imageCount = 0;
@@ -9728,7 +9765,9 @@ async function extractUploadData(
         }
       }
     } finally {
-      await parser.destroy();
+      if (parser && typeof parser.destroy === "function") {
+        await parser.destroy();
+      }
     }
 
     return {

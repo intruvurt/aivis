@@ -31,7 +31,12 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePageMeta } from '../hooks/usePageMeta.js';
-import { buildBreadcrumbSchema, buildOrganizationRef, buildWebPageSchema } from '../lib/seoSchema.js';
+import {
+  buildBreadcrumbSchema,
+  buildOrganizationRef,
+  buildWebPageSchema,
+} from '../lib/seoSchema.js';
+import OptimizedImage from '../components/OptimizedImage.js';
 
 /* ─── Workflow steps ─── */
 const steps = [
@@ -336,6 +341,108 @@ const fadeUp = {
   }),
 } satisfies import('motion/react').Variants;
 
+type WorkflowVisual = {
+  src: string;
+  srcSet: string;
+  alt: string;
+  width: number;
+  height: number;
+  caption: string;
+};
+
+const visuals: Record<string, WorkflowVisual> = {
+  dashboard: {
+    src: '/images/platform/aivis-cite-ledger-dashboard.webp',
+    srcSet:
+      '/images/platform/aivis-cite-ledger-dashboard-960.webp 960w, /images/platform/aivis-cite-ledger-dashboard.webp 1200w',
+    alt: 'AiVIS Cite Ledger dashboard showing visibility metrics and citation tracking signals.',
+    width: 930,
+    height: 674,
+    caption: 'Live dashboard evidence layer',
+  },
+  auditPipeline: {
+    src: '/images/platform/audit-pipeline-flow.webp',
+    srcSet:
+      '/images/platform/audit-pipeline-flow-960.webp 960w, /images/platform/audit-pipeline-flow.webp 1200w',
+    alt: 'Audit pipeline flow diagram from input scan to citation-backed output.',
+    width: 916,
+    height: 820,
+    caption: 'Pipeline anatomy: extraction, testing, scoring, remediation',
+  },
+  scrapeData: {
+    src: '/images/platform/aivis-biz-scrape-data.webp',
+    srcSet:
+      '/images/platform/aivis-biz-scrape-data-960.webp 960w, /images/platform/aivis-biz-scrape-data.webp 1200w',
+    alt: 'Scrape data visualization showing source coverage and collection breadth.',
+    width: 1024,
+    height: 1024,
+    caption: 'Raw evidence ingestion before scoring',
+  },
+  entityClarity: {
+    src: '/images/platform/aivis-cite-ledger-entity-clarity.webp',
+    srcSet:
+      '/images/platform/aivis-cite-ledger-entity-clarity-960.webp 960w, /images/platform/aivis-cite-ledger-entity-clarity.webp 1200w',
+    alt: 'Entity clarity score strip showing model-resolved identity confidence tiers.',
+    width: 1079,
+    height: 236,
+    caption: 'Entity clarity confidence as a scoring gate',
+  },
+  seoAeoGeo: {
+    src: '/images/platform/aivis-cite-ledger-seo-aeo-geo-focused.webp',
+    srcSet:
+      '/images/platform/aivis-cite-ledger-seo-aeo-geo-focused-960.webp 960w, /images/platform/aivis-cite-ledger-seo-aeo-geo-focused.webp 1200w',
+    alt: 'SEO, AEO, and GEO focus map showing overlap and execution priorities.',
+    width: 1168,
+    height: 784,
+    caption: 'SEO to AEO/GEO translation layer',
+  },
+  webPresence: {
+    src: '/images/platform/aivis-cite-ledger-web-presence.webp',
+    srcSet:
+      '/images/platform/aivis-cite-ledger-web-presence-960.webp 960w, /images/platform/aivis-cite-ledger-web-presence.webp 1200w',
+    alt: 'Web presence matrix indicating content surface strength across channels.',
+    width: 1168,
+    height: 784,
+    caption: 'Cross-surface web presence diagnostics',
+  },
+  mcpTools: {
+    src: '/images/platform/aivis-cite-ledger-mcp-server-tools.webp',
+    srcSet:
+      '/images/platform/aivis-cite-ledger-mcp-server-tools-960.webp 960w, /images/platform/aivis-cite-ledger-mcp-server-tools.webp 1200w',
+    alt: 'MCP server tool console preview for connected agent workflows.',
+    width: 1024,
+    height: 1024,
+    caption: 'MCP-connected automation surface',
+  },
+  dataAggregation: {
+    src: '/images/platform/data-aggregation.webp',
+    srcSet:
+      '/images/platform/data-aggregation-960.webp 960w, /images/platform/data-aggregation.webp 1200w',
+    alt: 'Data aggregation chart blending multi-source audit telemetry.',
+    width: 1024,
+    height: 1024,
+    caption: 'Unified aggregation across evidence streams',
+  },
+  compression: {
+    src: '/images/platform/invisible-visibility-content-compression.webp',
+    srcSet:
+      '/images/platform/invisible-visibility-content-compression-960.webp 960w, /images/platform/invisible-visibility-content-compression.webp 1200w',
+    alt: 'Content compression map showing invisible visibility bottlenecks and extraction loss.',
+    width: 1024,
+    height: 1024,
+    caption: 'Compression bottleneck and extraction loss map',
+  },
+  scorefix: {
+    src: '/images/platform/scorefix-remediation.webp',
+    srcSet:
+      '/images/platform/scorefix-remediation-960.webp 960w, /images/platform/scorefix-remediation.webp 1200w',
+    alt: 'ScoreFix remediation workflow from failed audit signal to fix path.',
+    width: 1024,
+    height: 1024,
+    caption: 'ScoreFix remediation decision lane',
+  },
+};
+
 export default function PlatformWorkflowPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
@@ -422,6 +529,26 @@ export default function PlatformWorkflowPage() {
               View Plans
             </Link>
           </motion.div>
+          <motion.figure
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.45, duration: 0.45 }}
+            className="mt-10 mx-auto max-w-4xl rounded-2xl border border-cyan-400/20 bg-white/[0.02] p-2"
+          >
+            <OptimizedImage
+              src={visuals.dashboard.src}
+              srcSet={visuals.dashboard.srcSet}
+              sizes="(max-width: 768px) 92vw, 930px"
+              width={visuals.dashboard.width}
+              height={visuals.dashboard.height}
+              alt={visuals.dashboard.alt}
+              className="w-full h-auto rounded-xl"
+              priority
+            />
+            <figcaption className="pt-2.5 text-xs text-white/45 text-left px-1">
+              {visuals.dashboard.caption}
+            </figcaption>
+          </motion.figure>
         </div>
       </section>
 
@@ -469,6 +596,36 @@ export default function PlatformWorkflowPage() {
             );
           })}
         </div>
+        <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <figure className="rounded-2xl border border-white/10 bg-white/[0.02] p-2.5">
+            <OptimizedImage
+              src={visuals.auditPipeline.src}
+              srcSet={visuals.auditPipeline.srcSet}
+              sizes="(max-width: 1024px) 94vw, 560px"
+              width={visuals.auditPipeline.width}
+              height={visuals.auditPipeline.height}
+              alt={visuals.auditPipeline.alt}
+              className="w-full h-auto rounded-xl"
+            />
+            <figcaption className="pt-2 text-xs text-white/45 px-1">
+              {visuals.auditPipeline.caption}
+            </figcaption>
+          </figure>
+          <figure className="rounded-2xl border border-white/10 bg-white/[0.02] p-2.5">
+            <OptimizedImage
+              src={visuals.scrapeData.src}
+              srcSet={visuals.scrapeData.srcSet}
+              sizes="(max-width: 1024px) 94vw, 560px"
+              width={visuals.scrapeData.width}
+              height={visuals.scrapeData.height}
+              alt={visuals.scrapeData.alt}
+              className="w-full h-auto rounded-xl"
+            />
+            <figcaption className="pt-2 text-xs text-white/45 px-1">
+              {visuals.scrapeData.caption}
+            </figcaption>
+          </figure>
+        </div>
       </section>
       <section className="py-16 px-4 sm:px-6 lg:px-8 bg-white/[0.02]">
         <div>
@@ -507,6 +664,52 @@ export default function PlatformWorkflowPage() {
                 </motion.div>
               );
             })}
+          </div>
+          <div className="mt-8 space-y-4">
+            <figure className="rounded-2xl border border-white/10 bg-white/[0.02] p-2.5">
+              <OptimizedImage
+                src={visuals.entityClarity.src}
+                srcSet={visuals.entityClarity.srcSet}
+                sizes="(max-width: 1280px) 94vw, 1079px"
+                width={visuals.entityClarity.width}
+                height={visuals.entityClarity.height}
+                alt={visuals.entityClarity.alt}
+                className="w-full h-auto rounded-xl"
+              />
+              <figcaption className="pt-2 text-xs text-white/45 px-1">
+                {visuals.entityClarity.caption}
+              </figcaption>
+            </figure>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <figure className="rounded-2xl border border-white/10 bg-white/[0.02] p-2.5">
+                <OptimizedImage
+                  src={visuals.seoAeoGeo.src}
+                  srcSet={visuals.seoAeoGeo.srcSet}
+                  sizes="(max-width: 1024px) 94vw, 560px"
+                  width={visuals.seoAeoGeo.width}
+                  height={visuals.seoAeoGeo.height}
+                  alt={visuals.seoAeoGeo.alt}
+                  className="w-full h-auto rounded-xl"
+                />
+                <figcaption className="pt-2 text-xs text-white/45 px-1">
+                  {visuals.seoAeoGeo.caption}
+                </figcaption>
+              </figure>
+              <figure className="rounded-2xl border border-white/10 bg-white/[0.02] p-2.5">
+                <OptimizedImage
+                  src={visuals.webPresence.src}
+                  srcSet={visuals.webPresence.srcSet}
+                  sizes="(max-width: 1024px) 94vw, 560px"
+                  width={visuals.webPresence.width}
+                  height={visuals.webPresence.height}
+                  alt={visuals.webPresence.alt}
+                  className="w-full h-auto rounded-xl"
+                />
+                <figcaption className="pt-2 text-xs text-white/45 px-1">
+                  {visuals.webPresence.caption}
+                </figcaption>
+              </figure>
+            </div>
           </div>
         </div>
       </section>
@@ -814,6 +1017,20 @@ export default function PlatformWorkflowPage() {
                 Connect your AI assistant tools to AiVIS Cite Ledger for automated audit-and-fix
                 cycles.
               </p>
+              <figure className="mb-4 rounded-xl border border-white/10 bg-white/[0.03] p-2">
+                <OptimizedImage
+                  src={visuals.mcpTools.src}
+                  srcSet={visuals.mcpTools.srcSet}
+                  sizes="(max-width: 1024px) 94vw, 560px"
+                  width={visuals.mcpTools.width}
+                  height={visuals.mcpTools.height}
+                  alt={visuals.mcpTools.alt}
+                  className="w-full h-auto rounded-lg"
+                />
+                <figcaption className="pt-1.5 text-[11px] text-white/45 px-1">
+                  {visuals.mcpTools.caption}
+                </figcaption>
+              </figure>
               <div className="space-y-2">
                 {[
                   {
@@ -883,6 +1100,20 @@ export default function PlatformWorkflowPage() {
                 Build a complete picture of your brand's authority across AI platforms, web
                 mentions, and entity associations.
               </p>
+              <figure className="mb-4 rounded-xl border border-white/10 bg-white/[0.03] p-2">
+                <OptimizedImage
+                  src={visuals.scorefix.src}
+                  srcSet={visuals.scorefix.srcSet}
+                  sizes="(max-width: 1024px) 94vw, 560px"
+                  width={visuals.scorefix.width}
+                  height={visuals.scorefix.height}
+                  alt={visuals.scorefix.alt}
+                  className="w-full h-auto rounded-lg"
+                />
+                <figcaption className="pt-1.5 text-[11px] text-white/45 px-1">
+                  {visuals.scorefix.caption}
+                </figcaption>
+              </figure>
               <div className="space-y-2">
                 {[
                   {
@@ -1052,6 +1283,37 @@ export default function PlatformWorkflowPage() {
                 </motion.div>
               );
             })}
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <figure className="rounded-2xl border border-white/10 bg-white/[0.02] p-2.5">
+              <OptimizedImage
+                src={visuals.dataAggregation.src}
+                srcSet={visuals.dataAggregation.srcSet}
+                sizes="(max-width: 1024px) 94vw, 560px"
+                width={visuals.dataAggregation.width}
+                height={visuals.dataAggregation.height}
+                alt={visuals.dataAggregation.alt}
+                className="w-full h-auto rounded-xl"
+              />
+              <figcaption className="pt-2 text-xs text-white/45 px-1">
+                {visuals.dataAggregation.caption}
+              </figcaption>
+            </figure>
+            <figure className="rounded-2xl border border-white/10 bg-white/[0.02] p-2.5">
+              <OptimizedImage
+                src={visuals.compression.src}
+                srcSet={visuals.compression.srcSet}
+                sizes="(max-width: 1024px) 94vw, 560px"
+                width={visuals.compression.width}
+                height={visuals.compression.height}
+                alt={visuals.compression.alt}
+                className="w-full h-auto rounded-xl"
+              />
+              <figcaption className="pt-2 text-xs text-white/45 px-1">
+                {visuals.compression.caption}
+              </figcaption>
+            </figure>
           </div>
 
           {/* Webhook providers row */}

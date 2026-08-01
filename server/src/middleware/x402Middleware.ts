@@ -13,7 +13,11 @@ import {
     X402_SCHEME,
     validateX402ConfigOrThrow,
 } from '../mcp/paymentConfig.js';
-import type { Router } from 'express';
+import type { NextFunction, Request, RequestHandler, Response, Router } from 'express';
+
+function isTruthy(value: unknown): boolean {
+    return ['1', 'true', 'yes', 'on'].includes(String(value || '').trim().toLowerCase());
+}
 
 function buildResourceServer() {
     // Validate config early to avoid registering a scheme against an incompatible network.
@@ -57,35 +61,72 @@ function buildResourceServer() {
  */
 export function buildX402Middleware(toolName: keyof typeof TOOL_PRICES) {
     const price = TOOL_PRICES[toolName] ?? '$0.08';
-    try {
-        const rs = buildResourceServer();
-        return paymentMiddleware(
-            {
-                [`POST /mcp/tools/${toolName}`]: {
-                    accepts: [
-                        {
-                            scheme: 'exact',
-                            price,
-                            network: X402_NETWORK,
-                            payTo: AIVIS_WALLET,
+    let cachedHandler: RequestHandler | null = null;
+    let initPromise: Promise<RequestHandler> | null = null;
+
+    async function resolveHandler(): Promise<RequestHandler> {
+        if (cachedHandler) return cachedHandler;
+        if (initPromise) return initPromise;
+
+        initPromise = (async () => {
+            if (!isTruthy(process.env.X402_ENABLED)) {
+                return function _x402Disabled(_req: Request, res: Response) {
+                    res.status(503).json({ error: 'payment_gate_disabled', message: 'x402 payment membrane disabled' });
+                };
+            }
+
+            if (!AIVIS_WALLET) {
+                return function _x402MissingWallet(_req: Request, res: Response) {
+                    res.status(503).json({ error: 'payment_gate_unavailable', message: 'Payment wallet not configured' });
+                };
+            }
+
+            try {
+                const rs = buildResourceServer();
+                return paymentMiddleware(
+                    {
+                        [`POST /mcp/tools/${toolName}`]: {
+                            accepts: [
+                                {
+                                    scheme: 'exact',
+                                    price,
+                                    network: X402_NETWORK,
+                                    payTo: AIVIS_WALLET,
+                                },
+                            ],
+                            description: `AiVIS Cite Ledger — ${toolName}`,
+                            mimeType: 'application/json',
                         },
-                    ],
-                    description: `AiVIS Cite Ledger — ${toolName}`,
-                    mimeType: 'application/json',
-                },
-            },
-            rs,
-        );
-    } catch (err: any) {
-        // If the facilitator registration failed (e.g. unsupported scheme/network),
-        // return a safe fallback middleware that rejects requests with 503 so the
-        // server stays up and the route handler can still be reached for non-paid
-        // flows (or returns a clear error to callers).
-        console.error('[x402] buildX402Middleware fallback due to init error:', err?.message || err);
-        return function _x402Fallback(_req: import('express').Request, res: import('express').Response, _next: import('express').NextFunction) {
-            res.status(503).json({ error: 'payment_gate_unavailable', message: 'Payment facilitator unavailable or misconfigured' });
-        };
+                    },
+                    rs,
+                );
+            } catch (err: any) {
+                console.error('[x402] buildX402Middleware fallback due to init error:', err?.message || err);
+                return function _x402Fallback(_req: Request, res: Response) {
+                    res.status(503).json({ error: 'payment_gate_unavailable', message: 'Payment facilitator unavailable or misconfigured' });
+                };
+            }
+        })()
+            .then((handler) => {
+                cachedHandler = handler;
+                return handler;
+            })
+            .finally(() => {
+                initPromise = null;
+            });
+
+        return initPromise;
     }
+
+    return async function x402LazyMiddleware(req: Request, res: Response, next: NextFunction) {
+        try {
+            const handler = await resolveHandler();
+            return handler(req, res, next);
+        } catch (err: any) {
+            console.error('[x402] lazy middleware execution failed:', err?.message || err);
+            return res.status(503).json({ error: 'payment_gate_unavailable', message: 'Payment facilitator unavailable or misconfigured' });
+        }
+    };
 }
 
 export default buildX402Middleware;

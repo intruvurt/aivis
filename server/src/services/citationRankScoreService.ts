@@ -25,6 +25,7 @@
 import crypto from 'crypto';
 import { callAIProvider } from './aiProviders.js';
 import { getPool } from './postgresql.js';
+import { RUNTIME_MODEL_PROFILE } from '../config/runtimeModelProfile.js';
 
 const CITATION_RANK_SNAPSHOT_COLUMNS = `brand, url, citation_rank_score, model_coverage, evidence_results, queries_tested, models_tested, found_count, computed_at`;
 
@@ -70,14 +71,14 @@ interface RankModel {
 }
 
 const RANK_MODELS_SIGNAL: RankModel[] = [
-    { model: 'openai/gpt-5-mini', shortName: 'GPT-5 Mini', platform: 'chatgpt' },
+    { model: RUNTIME_MODEL_PROFILE.ranking, shortName: 'GPT-5 Mini', platform: 'chatgpt' },
     { model: 'anthropic/claude-sonnet-4.5', shortName: 'Claude Sonnet 4.5', platform: 'claude' },
     { model: 'google/gemini-2.5-flash', shortName: 'Gemini 2.5 Flash', platform: 'google_ai' },
 ];
 
 // Alignment uses only the primary model
 const RANK_MODELS_ALIGNMENT: RankModel[] = [
-    { model: 'openai/gpt-5-mini', shortName: 'GPT-5 Mini', platform: 'chatgpt' },
+    { model: RUNTIME_MODEL_PROFILE.ranking, shortName: 'GPT-5 Mini', platform: 'chatgpt' },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -578,6 +578,10 @@ function validateEntityPreflight(
     issues.push('brand_contains_domain_artifacts');
   }
 
+  if (/\b(www\.|\.com|\.net|\.org|\.io|\.ai|\.app|\.co|\.biz|\.dev)\b/i.test(brandLower)) {
+    issues.push('brand_contains_domain_token');
+  }
+
   const malformedBrandQuery = queries.some((q) => {
     const text = q.text.toLowerCase();
     return /\bwhat is\b/.test(text) && /\b\w+\s+com\s+\w+\s+com\b/.test(text);
@@ -2917,39 +2921,7 @@ export async function runAnswerPresenceAnalysis(
   const preflight = validateEntityPreflight(resolvedBrand, queryContext.canonicalDomain, queries);
   if (!preflight.ok) {
     console.warn(`[AnswerPresence] Preflight blocked probe execution for "${resolvedBrand}": ${preflight.issues.join(', ')}`);
-    const blockedGaps: GapItem[] = [
-      {
-        type: 'entity_clarity',
-        cause: 'resolution_failure',
-        findingReliability: 0.95,
-        description: `Audit blocked: Entity normalization failed (${preflight.issues.join(', ')})`,
-        action: 'Repair entity/domain separation, regenerate queries, then rerun citation probes.',
-      },
-    ];
-    const blockedScores = computeScores([], blockedGaps, identity);
-    const blockedSynthesis = computeSynthesisInclusionMetrics([], queries.length, 0);
-    const blockedResult = buildFinalAnswerPresenceResult({
-      resolvedBrand,
-      identity,
-      queries,
-      evidence: [],
-      gaps: blockedGaps,
-      scores: blockedScores,
-      synthesis: blockedSynthesis,
-      spaReport: undefined,
-      synthesisOutcome,
-      entityProfile,
-      tier,
-    });
-    blockedResult.audit_confidence = {
-      score: 20,
-      human_readable: 'Entity preflight failed — citation probe execution blocked.',
-      warnings: [
-        `entity_preflight_failed:${preflight.issues.join(',')}`,
-        'No expensive AI/Web citation probes were executed for this audit run.',
-      ],
-    } as any;
-    return blockedResult;
+    throw new Error(`Invalid entity normalization: domain leaked into brand name (${preflight.issues.join(',')})`);
   }
 
   const CONCURRENCY = Math.max(1, parseInt(process.env.ANSWER_PRESENCE_CONCURRENCY ?? '6', 10) || 6);

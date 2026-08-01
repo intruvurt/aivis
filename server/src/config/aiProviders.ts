@@ -9,6 +9,7 @@ import {
   getCitationGuideReferences,
   mapEvidenceKeyToCitationReason,
 } from '../constants/citationGuideRegistry.js';
+import { RUNTIME_MODEL_PROFILE } from './runtimeModelProfile.js';
 
 // Uses env vars already loaded by server.ts (import 'dotenv/config')
 // Railway uses OPENROUTER_API_KEY; legacy code used OPENROUTER_API_KEY — accept both.
@@ -451,7 +452,7 @@ export const openrouterPrompt = async (
   promptTemplate: string | any,
   input: any,
   retryCount = 0,
-  model = 'google/gemini-2.5-flash-lite',
+  model = RUNTIME_MODEL_PROFILE.extraction,
   maxTokens = 1500,
   systemPrompt?: string,
   temperature?: number,

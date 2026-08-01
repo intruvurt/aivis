@@ -5,6 +5,8 @@
  * Versions map to specific BRAG provenance chains.
  */
 
+import { RUNTIME_MODEL_PROFILE } from '../config/runtimeModelProfile.js';
+
 export interface PromptVersion {
   version: string;
   systemPrompt: string;
@@ -68,7 +70,7 @@ Analyze the provided content and respond ONLY with valid JSON matching this exac
 
 promptRegistry.register('v20260607_presence_sonar', {
   version: 'v20260607_presence_sonar',
-  model: 'perplexity/sonar',
+  model: RUNTIME_MODEL_PROFILE.presence,
   systemPrompt: PRESENCE_SYSTEM_PROMPT,
   temperature: 0.0,
   maxTokens: 1200,
@@ -137,7 +139,7 @@ Respond ONLY with valid JSON:
 
 promptRegistry.register('v20260607_persistence_sonar', {
   version: 'v20260607_persistence_sonar',
-  model: 'perplexity/sonar',
+  model: RUNTIME_MODEL_PROFILE.presence,
   systemPrompt: PERSISTENCE_SYSTEM_PROMPT,
   temperature: 0.0,
   maxTokens: 1500,
@@ -192,7 +194,7 @@ Prioritize web-grounded reasoning since you are Perplexity/Sonar-tuned.
 
 promptRegistry.register('v20260607_combined_sonar', {
   version: 'v20260607_combined_sonar',
-  model: 'perplexity/sonar',
+  model: RUNTIME_MODEL_PROFILE.presence,
   systemPrompt: COMBINED_SYSTEM_PROMPT,
   temperature: 0.0,
   maxTokens: 2000,

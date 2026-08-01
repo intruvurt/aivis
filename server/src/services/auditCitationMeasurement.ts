@@ -24,6 +24,7 @@ import {
 } from './deterministicCitationRateMeasurement.js';
 import { getDiscoveryContext, intentToPainStatement } from './discoveryContextStore.js';
 import { recordCitationObservations } from './citationPersistenceService.js';
+import { RUNTIME_MODEL_PROFILE } from '../config/runtimeModelProfile.js';
 import { computeEvidenceMetrics, type EvidenceMetrics } from './audit/evidenceMetrics.js';
 import type { EvidenceLedger } from './audit/evidenceLedger.js';
 import { meetsMinimumTier } from '@aivis/shared-types/server';
@@ -413,7 +414,14 @@ async function _triggerMultiModelMeasurement(args: {
     observations: measurement.queries.flatMap((qr) =>
       qr.modelResults
         .filter((mr) => mr.status === 'cited' || mr.status === 'not_cited')
-        .map((mr) => ({ query: qr.query, model: mr.model, cited: mr.mentioned, excerpt: mr.excerpt ?? undefined })),
+        .map((mr) => ({
+          query: qr.query,
+          model: mr.model,
+          provider: String(mr.via || 'openrouter'),
+          promptVersion: RUNTIME_MODEL_PROFILE.promptVersion,
+          cited: mr.mentioned,
+          excerpt: mr.excerpt ?? undefined,
+        })),
     ),
   }).catch(() => undefined);
 

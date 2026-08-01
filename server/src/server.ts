@@ -349,6 +349,8 @@ import {
   sendMeasurementEvent,
 } from "./services/googleMeasurement.js";
 import { IS_PRODUCTION, NODE_ENV } from "./config/runtime.js";
+import { getPythonEngineConfig } from "./config/pythonEngine.js";
+import { RUNTIME_MODEL_PROFILE } from "./config/runtimeModelProfile.js";
 import { validateRuntimeEnvironment, isPlaceholderValue } from "./config/envValidation.js";
 import { evaluateStartupCapabilities, verifySharedTypesExports, verifyRequiredEnvVars } from "./lib/startupChecks.js";
 import {
@@ -671,7 +673,7 @@ app.get("/api/cors-check", (req: Request, res: Response) => {
 // /ready    → readiness for traffic (liveness only, not dependency checks)
 // /live     → basic liveness
 app.get('/health', (_req: Request, res: Response) => {
-  res.status(200).json(DEPLOYMENT_FINGERPRINT);
+  res.status(200).json(buildHealthPayload());
 });
 
 app.get('/ready', async (_req: Request, res: Response) => {
@@ -695,7 +697,7 @@ app.get('/live', (_req: Request, res: Response) => {
 // Many deployment platforms probe `/api/health`, `/api/ready`, `/api/live`.
 // Provide lightweight aliases that mirror the root-level endpoints above.
 app.get('/api/health', (_req: Request, res: Response) => {
-  return res.status(200).json(DEPLOYMENT_FINGERPRINT);
+  return res.status(200).json(buildHealthPayload());
 });
 
 app.get('/api/ready', async (_req: Request, res: Response) => {
@@ -1409,6 +1411,19 @@ const DEPLOYMENT_FINGERPRINT = {
   railway: Boolean(process.env.RAILWAY_ENVIRONMENT),
   timestamp: new Date().toISOString(),
 };
+
+let STARTUP_CAPABILITY_SUMMARY: Awaited<ReturnType<typeof evaluateStartupCapabilities>> | null = null;
+
+function buildHealthPayload() {
+  const missingOptional = (STARTUP_CAPABILITY_SUMMARY?.capabilities || [])
+    .filter((cap) => !cap.required && !cap.available)
+    .map((cap) => cap.name);
+  return {
+    ...DEPLOYMENT_FINGERPRINT,
+    degraded: Boolean(STARTUP_CAPABILITY_SUMMARY?.degraded),
+    missingOptional,
+  };
+}
 let PUBLIC_REPORT_SIGNING_SECRET =
   process.env.PUBLIC_REPORT_SIGNING_SECRET || process.env.JWT_SECRET || "";
 if (!PUBLIC_REPORT_SIGNING_SECRET && process.env.NODE_ENV === "production") {
@@ -24409,6 +24424,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     }
     try {
       const capabilitySummary = await evaluateStartupCapabilities();
+      STARTUP_CAPABILITY_SUMMARY = capabilitySummary;
       if (capabilitySummary.degraded) {
         console.warn('[Startup] Running in degraded mode due to missing required capabilities', {
           requiredFailures: capabilitySummary.requiredFailures,
@@ -24417,6 +24433,23 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     } catch (err: any) {
       console.warn('[Startup] capability matrix check failed (non-fatal)', err?.message || err);
     }
+
+    const pythonConfig = getPythonEngineConfig();
+    console.info(
+      {
+        build: process.env.RAILWAY_GIT_COMMIT_SHA || process.env.GIT_SHA || 'unknown',
+        models: {
+          ranking: RUNTIME_MODEL_PROFILE.ranking,
+          simulation: RUNTIME_MODEL_PROFILE.simulation,
+          presence: RUNTIME_MODEL_PROFILE.presence,
+          reasoning: RUNTIME_MODEL_PROFILE.reasoning,
+          extraction: RUNTIME_MODEL_PROFILE.extraction,
+        },
+        promptVersion: RUNTIME_MODEL_PROFILE.promptVersion,
+        pythonUrl: pythonConfig.baseUrl,
+      },
+      'AiVIS runtime configuration',
+    );
     return { ok: true };
   });
 

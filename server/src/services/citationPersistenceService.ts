@@ -31,6 +31,9 @@ export interface CitationObservationInput {
   query: string;
   model: string;
   cited: boolean;
+  provider?: string;
+  promptVersion?: string;
+  observedAt?: string | Date;
   /** Model response excerpt; embedded for semantic persistence when non-empty. */
   excerpt?: string;
 }
@@ -60,17 +63,37 @@ export async function recordCitationObservations(args: {
 
     let observationId: string | null = null;
     try {
+      const providerName = (obs.provider || inferProviderFromModel(model)).slice(0, 80);
+      const promptVersion = (obs.promptVersion || 'unknown').slice(0, 80);
+      const observedAt = normalizeObservedAt(obs.observedAt);
       const { rows } = await pool.query<{ id: string }>(
         `INSERT INTO citation_observations
-           (user_id, domain, measurement_id, query, model_name, citation_detected, excerpt)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
+           (user_id, domain, measurement_id, query, model_name, provider_name, prompt_version, citation_detected, excerpt, observed_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          RETURNING id`,
-        [args.userId, domain, args.measurementId, query, model, obs.cited, (obs.excerpt || '').slice(0, 4000)],
+        [args.userId, domain, args.measurementId, query, model, providerName, promptVersion, obs.cited, (obs.excerpt || '').slice(0, 4000), observedAt],
       );
       observationId = rows[0]?.id ?? null;
     } catch (err) {
-      console.warn('[citation-persistence] observation insert failed:', err instanceof Error ? err.message : String(err));
-      continue;
+      const message = err instanceof Error ? err.message : String(err);
+      if (/provider_name|prompt_version|observed_at/i.test(message)) {
+        try {
+          const { rows } = await pool.query<{ id: string }>(
+            `INSERT INTO citation_observations
+               (user_id, domain, measurement_id, query, model_name, citation_detected, excerpt)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)
+             RETURNING id`,
+            [args.userId, domain, args.measurementId, query, model, obs.cited, (obs.excerpt || '').slice(0, 4000)],
+          );
+          observationId = rows[0]?.id ?? null;
+        } catch (legacyErr) {
+          console.warn('[citation-persistence] observation insert failed:', legacyErr instanceof Error ? legacyErr.message : String(legacyErr));
+          continue;
+        }
+      } else {
+        console.warn('[citation-persistence] observation insert failed:', message);
+        continue;
+      }
     }
 
     // Embed cited responses only (uncited responses carry no attribution signal
@@ -95,6 +118,24 @@ export async function recordCitationObservations(args: {
       console.warn('[citation-persistence] embedding store failed:', err instanceof Error ? err.message : String(err));
     }
   }
+}
+
+function inferProviderFromModel(model: string): string {
+  const raw = String(model || '').toLowerCase();
+  const provider = raw.includes('/') ? raw.split('/')[0] : raw;
+  if (provider === 'openai' || provider === 'google' || provider === 'anthropic' || provider === 'perplexity' || provider === 'x-ai' || provider === 'meta-llama' || provider === 'mistralai') {
+    return provider;
+  }
+  return provider || 'unknown';
+}
+
+function normalizeObservedAt(value?: string | Date): string {
+  if (value instanceof Date && Number.isFinite(value.getTime())) return value.toISOString();
+  if (typeof value === 'string') {
+    const parsed = new Date(value);
+    if (Number.isFinite(parsed.getTime())) return parsed.toISOString();
+  }
+  return new Date().toISOString();
 }
 
 // ── Metrics ───────────────────────────────────────────────────────────────────

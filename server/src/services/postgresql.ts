@@ -5052,6 +5052,47 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 053 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 053a: citation observation metadata columns ──
+        // Adds provider_name + prompt_version so model/provider drift is auditable
+        // across historical runs even after model upgrades.
+        try {
+          const inc053a: string[] = [
+            `ALTER TABLE citation_observations ADD COLUMN IF NOT EXISTS provider_name TEXT NOT NULL DEFAULT 'unknown'`,
+            `ALTER TABLE citation_observations ADD COLUMN IF NOT EXISTS prompt_version TEXT NOT NULL DEFAULT 'unknown'`,
+            `CREATE INDEX IF NOT EXISTS idx_citation_obs_model_provider ON citation_observations(model_name, provider_name, observed_at DESC)`,
+          ];
+
+          await ensurePatchVersionTable(client);
+          const inc053aHash = computePatchHash(inc053a);
+          const inc053aApplied = await isPatchVersionApplied(client, inc053aHash);
+
+          if (inc053aApplied) {
+            console.log(`[DB] Incremental patch 053a skipped, already applied`);
+          } else {
+            let ok053a = 0;
+            let fail053a = 0;
+            for (const stmt of inc053a) {
+              try {
+                await client.query(stmt);
+                ok053a++;
+              } catch (stmtErr: any) {
+                fail053a++;
+                console.warn(`[DB] Inc053a stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            if (fail053a === 0) {
+              await recordPatchVersion(client, inc053aHash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc053aHash} NOT recorded: ${fail053a} statement(s) failed - will retry on next boot`,
+              );
+            }
+            console.log(`[DB] Incremental patch 053a complete: ${ok053a} applied, ${fail053a} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 053a skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         // ── Incremental patch 054: fix_pattern_registry table + citation_ledger columns ──
         // fix_pattern_registry was added to the initial DDL but never backfilled via a patch,
         // so it never existed on already-initialized databases.

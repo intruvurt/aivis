@@ -26,6 +26,7 @@
 
 import { callAIProvider, SIGNAL_AI1, SIGNAL_AI2, SIGNAL_AI3, ALIGNMENT_PRIMARY, normalizeAiProvider, AiProviderConfig } from './aiProviders.js';
 import { getPool } from './postgresql.js';
+import { RUNTIME_MODEL_PROFILE } from '../config/runtimeModelProfile.js';
 import type {
     ModelSimulationOutput,
     QuerySimulationResult,
@@ -51,9 +52,9 @@ const FREE_MODEL: ProviderRef = normalizeAiProvider({
 
 const OPENAI_GPT5_PRIMARY: ProviderRef = normalizeAiProvider({
     provider: 'openrouter',
-    model: 'openai/gpt-5-mini',
+    model: RUNTIME_MODEL_PROFILE.simulation,
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    label: 'GPT-5 Mini',
+    label: 'Simulation Primary',
 });
 
 // Perplexity Sonar: search-grounded LLM — answers with real-time web context,

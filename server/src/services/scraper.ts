@@ -1119,7 +1119,9 @@ export async function prewarmBrowser(): Promise<boolean> {
       const dir = '/ms-playwright';
       if (!fs.existsSync(dir) || fs.readdirSync(dir).length === 0) {
         playwrightBinaryMissing = true;
-        console.warn('[Scraper] Playwright browsers not present at /ms-playwright; skipping prewarm.');
+        // Expected on images built without bundled Playwright artifacts.
+        // Use stdout so log aggregators do not classify this graceful skip as an error.
+        console.log('[Scraper] Playwright browsers not present at /ms-playwright; skipping prewarm.');
         return false;
       }
     } catch (e) {

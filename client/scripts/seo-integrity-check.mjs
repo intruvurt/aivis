@@ -613,6 +613,7 @@ function buildImageAudit(routeGraphRows) {
   const imageRows = [];
   const perRoute = [];
   const globalSrcMap = new Map();
+  const ogImageAssets = new Map();
 
   for (const row of routeGraphRows) {
     const imageNodes = parseImageNodes(row.rawHtml || '');
@@ -695,6 +696,11 @@ function buildImageAudit(routeGraphRows) {
       }
     }
 
+    if (row.ogImage) {
+      if (!ogImageAssets.has(row.ogImage)) ogImageAssets.set(row.ogImage, []);
+      ogImageAssets.get(row.ogImage).push(row.routePath);
+    }
+
     const missingCaptions =
       row.figureWithoutCaptionCount > 0
         ? [{ routePath: row.routePath, count: row.figureWithoutCaptionCount }]
@@ -726,6 +732,10 @@ function buildImageAudit(routeGraphRows) {
     .filter(([, routes]) => routes.length > 1)
     .map(([src, routes]) => ({ src, routes }));
 
+  const duplicateOgImages = [...ogImageAssets.entries()]
+    .filter(([, routes]) => routes.length > 1)
+    .map(([src, routes]) => ({ src, routes }));
+
   const missingOgImages = routeGraphRows
     .filter((row) => !/noindex/i.test(row.robots) && row.routePath !== '/' && !row.ogImage)
     .map((row) => row.routePath);
@@ -737,8 +747,23 @@ function buildImageAudit(routeGraphRows) {
       duplicateSourcesOnPage: row.duplicateSourcesOnPage,
     }));
 
+  const routesWithInlineImages = perRoute.filter((row) => row.imageCount > 0).length;
+  const routesWithOgImage = routeGraphRows.filter((row) => !!row.ogImage).length;
+  const inlineImageTotal = imageRows.reduce((sum, row) => sum + row.imageCount, 0);
+  const coverage = {
+    routesAudited: routeGraphRows.length,
+    routesWithInlineImages,
+    routesWithOgImage,
+    inlineImageTotal,
+    mode: inlineImageTotal > 0 ? 'inline-image-audit' : 'og-image-only',
+    note:
+      inlineImageTotal > 0
+        ? 'Inline image checks (alt, dimensions, loading, decoding, filename, format) were applied.'
+        : 'No inline <img> tags were detected in prerendered HTML. Alt and dimension checks are not currently applicable for this build output.',
+  };
+
   return {
-    total: imageRows.reduce((sum, row) => sum + row.imageCount, 0),
+    total: inlineImageTotal,
     missingAlt: perRoute.flatMap((row) => row.missingAlt),
     lowQualityAlt: perRoute.flatMap((row) => row.lowQualityAlt),
     badFilenames: perRoute.flatMap((row) => row.badFilenames),
@@ -750,7 +775,10 @@ function buildImageAudit(routeGraphRows) {
     missingDecoding: perRoute.flatMap((row) => row.missingDecoding),
     missingFetchPriority: perRoute.flatMap((row) => row.missingFetchPriority),
     duplicateImageSources,
+    duplicateOgImages,
+    ogImageAssets: [...ogImageAssets.entries()].map(([src, routes]) => ({ src, routes })),
     duplicateImageRoutes,
+    coverage,
     priorities: [
       {
         label: 'OpenGraph image coverage',
@@ -813,11 +841,149 @@ function buildImageAudit(routeGraphRows) {
       },
       {
         label: 'Duplicate image sources',
-        count: duplicateImageSources.length + duplicateImageRoutes.length,
+        count:
+          duplicateImageSources.length + duplicateImageRoutes.length + duplicateOgImages.length,
         routes: [...duplicateImageRoutes.slice(0, 20).map((row) => row.routePath)],
+      },
+      {
+        label: 'Inline image audit coverage',
+        count: inlineImageTotal > 0 ? 0 : routeGraphRows.length,
+        routes: inlineImageTotal > 0 ? [] : routeGraphRows.slice(0, 20).map((row) => row.routePath),
       },
     ],
     routes: perRoute,
+  };
+}
+
+function listSourceFiles(rootDir) {
+  const files = [];
+  const stack = [rootDir];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      const absolute = path.join(current, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name === '.git')
+          continue;
+        stack.push(absolute);
+        continue;
+      }
+      if (!entry.isFile()) continue;
+      if (!/\.(ts|tsx|js|jsx|md|mdx)$/i.test(entry.name)) continue;
+      files.push(absolute);
+    }
+  }
+  return files;
+}
+
+function detectSourceImageMetadata(sourceRoot) {
+  const sourceFiles = listSourceFiles(sourceRoot);
+  const imgRecords = [];
+  const featuredImageRecords = [];
+
+  for (const filePath of sourceFiles) {
+    const text = readText(filePath);
+    const relPath = path.relative(clientRoot, filePath).split(path.sep).join('/');
+
+    for (const match of text.matchAll(/<img\b[\s\S]*?>/gi)) {
+      const tag = match[0];
+      const attrValue = (name) => {
+        const quoted = tag.match(new RegExp(`\\b${name}\\s*=\\s*(['\"])(.*?)\\1`, 'i'));
+        if (quoted?.[2]) return quoted[2].trim();
+        const expr = tag.match(new RegExp(`\\b${name}\\s*=\\s*\\{([^}]*)\\}`, 'i'));
+        if (expr?.[1]) return `{${expr[1].trim()}}`;
+        return '';
+      };
+      const hasAttr = (name) => new RegExp(`\\b${name}\\s*=`, 'i').test(tag);
+
+      const src = attrValue('src');
+      const alt = attrValue('alt');
+      const width = attrValue('width');
+      const height = attrValue('height');
+      const loading = attrValue('loading');
+      const decoding = attrValue('decoding');
+      const fetchpriority = attrValue('fetchpriority');
+      const filenameMeta = checkImageFilename(src);
+      const format = inferImageFormat(src);
+
+      imgRecords.push({
+        filePath: relPath,
+        src,
+        alt,
+        width,
+        height,
+        loading,
+        decoding,
+        fetchpriority,
+        filename: filenameMeta.filename,
+        optimizedFilename: filenameMeta.optimized,
+        format,
+        altScore: scoreAltText(alt),
+        hasAltAttribute: hasAttr('alt'),
+        hasWidthAttribute: hasAttr('width'),
+        hasHeightAttribute: hasAttr('height'),
+      });
+    }
+
+    for (const block of text.matchAll(/featuredImage\s*:\s*\{([\s\S]*?)\}/gi)) {
+      const payload = block[1];
+      const fieldValue = (field) => {
+        const quoted = payload.match(new RegExp(`${field}\\s*:\\s*(['\"])(.*?)\\1`, 'i'));
+        if (quoted?.[2]) return quoted[2].trim();
+        const numberValue = payload.match(new RegExp(`${field}\\s*:\\s*(\\d+)`, 'i'));
+        if (numberValue?.[1]) return numberValue[1];
+        return '';
+      };
+      const url = fieldValue('url');
+      const alt = fieldValue('alt');
+      const width = fieldValue('width');
+      const height = fieldValue('height');
+      const filenameMeta = checkImageFilename(url);
+      featuredImageRecords.push({
+        filePath: relPath,
+        url,
+        alt,
+        width,
+        height,
+        filename: filenameMeta.filename,
+        optimizedFilename: filenameMeta.optimized,
+        format: inferImageFormat(url),
+        altScore: scoreAltText(alt),
+        hasAltAttribute: Boolean(alt),
+        hasWidthAttribute: Boolean(width),
+        hasHeightAttribute: Boolean(height),
+      });
+    }
+  }
+
+  const combined = [
+    ...imgRecords.map((row) => ({ type: 'img', ...row })),
+    ...featuredImageRecords.map((row) => ({ type: 'featuredImage', src: row.url, ...row })),
+  ];
+
+  const missingAlt = combined.filter((row) => !row.hasAltAttribute);
+  const lowQualityAlt = combined.filter(
+    (row) => row.hasAltAttribute && row.alt && !row.alt.startsWith('{') && row.altScore < 70
+  );
+  const missingDimensions = combined.filter(
+    (row) => !row.hasWidthAttribute || !row.hasHeightAttribute
+  );
+  const badFilenames = combined.filter((row) => row.src && !row.optimizedFilename);
+  const nonOptimizedFormats = combined.filter(
+    (row) =>
+      row.src && !isOptimizedImageFormat((row.format || '').toLowerCase(), row.filename || '')
+  );
+
+  return {
+    filesScanned: sourceFiles.length,
+    imgTagCount: imgRecords.length,
+    featuredImageCount: featuredImageRecords.length,
+    totalImageDefinitions: combined.length,
+    missingAlt: missingAlt.slice(0, 500),
+    lowQualityAlt: lowQualityAlt.slice(0, 500),
+    missingDimensions: missingDimensions.slice(0, 500),
+    badFilenames: badFilenames.slice(0, 500),
+    nonOptimizedFormats: nonOptimizedFormats.slice(0, 500),
   };
 }
 
@@ -1005,6 +1171,7 @@ async function main() {
   const routeGraphRows = buildInternalLinkGraph(routeMetrics, routePaths);
   const duplicateContent = detectDuplicateContent(routeGraphRows);
   const imageAudit = buildImageAudit(routeGraphRows);
+  const sourceImageAudit = detectSourceImageMetadata(path.join(clientRoot, 'src'));
   const imageAuditByRoute = new Map(imageAudit.routes.map((row) => [row.routePath, row]));
 
   const liveProbeRoutes = liveFetchEnabled
@@ -1224,6 +1391,12 @@ async function main() {
     .filter((row) => row.issues.length > 0)
     .map(({ rawHtml, similarityTokens, ...row }) => row);
 
+  if (sourceImageAudit.totalImageDefinitions > 0) {
+    console.log(
+      `[seo-integrity] source-image-audit total=${sourceImageAudit.totalImageDefinitions} missingAlt=${sourceImageAudit.missingAlt.length} lowQualityAlt=${sourceImageAudit.lowQualityAlt.length} missingDimensions=${sourceImageAudit.missingDimensions.length}`
+    );
+  }
+
   const report = {
     generatedAt: new Date().toISOString(),
     distDir,
@@ -1259,6 +1432,7 @@ async function main() {
     graph,
     liveProbe: liveProbeSummary,
     images: imageAudit,
+    sourceImages: sourceImageAudit,
     routeIssues: routeIssueReport,
     routes: routeSnapshots,
   };

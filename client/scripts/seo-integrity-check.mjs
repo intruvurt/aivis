@@ -620,6 +620,7 @@ function buildImageAudit(routeGraphRows) {
     const seenSources = new Set();
     const routeIssues = [];
     const missingAlt = [];
+    const lowQualityAlt = [];
     const badFilenames = [];
     const nonOptimizedFormats = [];
     const missingDimensions = [];
@@ -638,6 +639,11 @@ function buildImageAudit(routeGraphRows) {
       if (!image.alt) {
         missingAlt.push({ routePath: row.routePath, src: image.src || '' });
       } else if (image.altScore < 70) {
+        lowQualityAlt.push({
+          routePath: row.routePath,
+          src: image.src || '',
+          altScore: image.altScore,
+        });
         routeIssues.push(`low quality alt text (${image.altScore})`);
       }
 
@@ -699,6 +705,7 @@ function buildImageAudit(routeGraphRows) {
       imageCount: imageNodes.length,
       duplicateSourcesOnPage: [...duplicateSourcesOnPage],
       missingAlt,
+      lowQualityAlt,
       badFilenames,
       nonOptimizedFormats,
       missingDimensions,
@@ -733,6 +740,7 @@ function buildImageAudit(routeGraphRows) {
   return {
     total: imageRows.reduce((sum, row) => sum + row.imageCount, 0),
     missingAlt: perRoute.flatMap((row) => row.missingAlt),
+    lowQualityAlt: perRoute.flatMap((row) => row.lowQualityAlt),
     badFilenames: perRoute.flatMap((row) => row.badFilenames),
     missingDimensions: perRoute.flatMap((row) => row.missingDimensions),
     missingCaptions: perRoute.flatMap((row) => row.missingCaptions),
@@ -743,6 +751,72 @@ function buildImageAudit(routeGraphRows) {
     missingFetchPriority: perRoute.flatMap((row) => row.missingFetchPriority),
     duplicateImageSources,
     duplicateImageRoutes,
+    priorities: [
+      {
+        label: 'OpenGraph image coverage',
+        count: missingOgImages.length,
+        routes: missingOgImages.slice(0, 20),
+      },
+      {
+        label: 'Alt quality',
+        count: perRoute.reduce(
+          (sum, row) => sum + row.lowQualityAlt.length + row.missingAlt.length,
+          0
+        ),
+        routes: perRoute
+          .filter((row) => row.lowQualityAlt.length > 0 || row.missingAlt.length > 0)
+          .slice(0, 20)
+          .map((row) => row.routePath),
+      },
+      {
+        label: 'Missing dimensions',
+        count: perRoute.reduce((sum, row) => sum + row.missingDimensions.length, 0),
+        routes: perRoute
+          .filter((row) => row.missingDimensions.length > 0)
+          .slice(0, 20)
+          .map((row) => row.routePath),
+      },
+      {
+        label: 'Filename cleanup',
+        count: perRoute.reduce((sum, row) => sum + row.badFilenames.length, 0),
+        routes: perRoute
+          .filter((row) => row.badFilenames.length > 0)
+          .slice(0, 20)
+          .map((row) => row.routePath),
+      },
+      {
+        label: 'WebP/AVIF migration',
+        count: perRoute.reduce((sum, row) => sum + row.nonOptimizedFormats.length, 0),
+        routes: perRoute
+          .filter((row) => row.nonOptimizedFormats.length > 0)
+          .slice(0, 20)
+          .map((row) => row.routePath),
+      },
+      {
+        label: 'Captions / figures',
+        count: perRoute.reduce((sum, row) => sum + row.missingCaptions.length, 0),
+        routes: perRoute
+          .filter((row) => row.missingCaptions.length > 0)
+          .slice(0, 20)
+          .map((row) => row.routePath),
+      },
+      {
+        label: 'Lazy loading / decoding',
+        count: perRoute.reduce(
+          (sum, row) => sum + row.missingLazyLoading.length + row.missingDecoding.length,
+          0
+        ),
+        routes: perRoute
+          .filter((row) => row.missingLazyLoading.length > 0 || row.missingDecoding.length > 0)
+          .slice(0, 20)
+          .map((row) => row.routePath),
+      },
+      {
+        label: 'Duplicate image sources',
+        count: duplicateImageSources.length + duplicateImageRoutes.length,
+        routes: [...duplicateImageRoutes.slice(0, 20).map((row) => row.routePath)],
+      },
+    ],
     routes: perRoute,
   };
 }

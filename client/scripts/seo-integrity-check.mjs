@@ -507,6 +507,246 @@ function detectDuplicateContent(routeGraphRows) {
   };
 }
 
+function checkImageFilename(src) {
+  const filename =
+    String(src || '')
+      .split('/')
+      .pop()
+      ?.split('?')[0]
+      ?.split('#')[0] || '';
+
+  const badPatterns = [/^img\d+/i, /^image\d+/i, /^screenshot\d+/i, /^[a-f0-9]{20,}$/i];
+
+  return {
+    filename,
+    optimized: filename ? !badPatterns.some((pattern) => pattern.test(filename)) : false,
+  };
+}
+
+function scoreAltText(alt) {
+  if (!alt) return 0;
+
+  let score = 100;
+
+  if (alt.length < 20) score -= 30;
+  if (alt.length > 150) score -= 20;
+  if (/image|photo|picture|graphic/i.test(alt)) score -= 30;
+
+  return Math.max(score, 0);
+}
+
+function inferImageFormat(src) {
+  const filename = checkImageFilename(src).filename.toLowerCase();
+  const extension = filename.split('.').pop() || '';
+  return extension;
+}
+
+function checkLoadingAttributes(image) {
+  const src = image.src || '';
+  const isHero = /(?:hero|banner|cover|lead|open-graph|og-image)/i.test(src);
+  const expectedLoading = isHero ? 'eager' : 'lazy';
+  const expectedDecoding = 'async';
+  const expectedFetchPriority = isHero ? 'high' : 'auto';
+
+  return {
+    isHero,
+    expectedLoading,
+    expectedDecoding,
+    expectedFetchPriority,
+  };
+}
+
+function parseImageNodes(html) {
+  const nodes = [];
+  for (const match of html.matchAll(/<img\b[^>]*>/gi)) {
+    const tag = match[0];
+    const getAttr = (name) =>
+      (tag.match(new RegExp(`\\b${name}=(['\"])(.*?)\\1`, 'i')) || [])[2] || '';
+    const src = getAttr('src');
+    const alt = getAttr('alt');
+    const loading = getAttr('loading');
+    const decoding = getAttr('decoding');
+    const fetchpriority = getAttr('fetchpriority');
+    const width = getAttr('width');
+    const height = getAttr('height');
+    const { filename, optimized } = checkImageFilename(src);
+    const format = inferImageFormat(src);
+    const altScore = scoreAltText(alt);
+    const loadingRules = checkLoadingAttributes({ src });
+
+    nodes.push({
+      tag,
+      src,
+      alt,
+      loading,
+      decoding,
+      fetchpriority,
+      width,
+      height,
+      filename,
+      format,
+      optimizedFilename: optimized,
+      altScore,
+      loadingRules,
+    });
+  }
+
+  return nodes;
+}
+
+function isOptimizedImageFormat(format, filename) {
+  if (!format) return false;
+  if (['webp', 'avif', 'svg'].includes(format)) return true;
+  if (['png'].includes(format)) {
+    return (
+      /logo|icon|favicon|mask|transparent/i.test(filename) ||
+      /original|source|master/i.test(filename)
+    );
+  }
+  if (['jpg', 'jpeg', 'gif'].includes(format)) {
+    return /original|source|master/i.test(filename);
+  }
+  return false;
+}
+
+function buildImageAudit(routeGraphRows) {
+  const imageRows = [];
+  const perRoute = [];
+  const globalSrcMap = new Map();
+
+  for (const row of routeGraphRows) {
+    const imageNodes = parseImageNodes(row.rawHtml || '');
+    const duplicateSourcesOnPage = new Set();
+    const seenSources = new Set();
+    const routeIssues = [];
+    const missingAlt = [];
+    const badFilenames = [];
+    const nonOptimizedFormats = [];
+    const missingDimensions = [];
+    const missingLazyLoading = [];
+    const missingDecoding = [];
+    const missingFetchPriority = [];
+
+    for (const image of imageNodes) {
+      if (image.src) {
+        if (seenSources.has(image.src)) duplicateSourcesOnPage.add(image.src);
+        seenSources.add(image.src);
+        if (!globalSrcMap.has(image.src)) globalSrcMap.set(image.src, []);
+        globalSrcMap.get(image.src).push(row.routePath);
+      }
+
+      if (!image.alt) {
+        missingAlt.push({ routePath: row.routePath, src: image.src || '' });
+      } else if (image.altScore < 70) {
+        routeIssues.push(`low quality alt text (${image.altScore})`);
+      }
+
+      if (!image.filename || !image.optimizedFilename) {
+        badFilenames.push({
+          routePath: row.routePath,
+          src: image.src || '',
+          filename: image.filename,
+        });
+      }
+
+      const format = (image.format || '').toLowerCase();
+      if (!isOptimizedImageFormat(format, image.filename || '')) {
+        nonOptimizedFormats.push({
+          routePath: row.routePath,
+          src: image.src || '',
+          format: format || 'unknown',
+        });
+      }
+
+      if (!image.width || !image.height) {
+        missingDimensions.push({ routePath: row.routePath, src: image.src || '' });
+      }
+
+      const expected = image.loadingRules;
+      if (image.loading !== expected.expectedLoading) {
+        missingLazyLoading.push({
+          routePath: row.routePath,
+          src: image.src || '',
+          expected: expected.expectedLoading,
+          actual: image.loading || '',
+        });
+      }
+      if (image.decoding !== expected.expectedDecoding) {
+        missingDecoding.push({
+          routePath: row.routePath,
+          src: image.src || '',
+          expected: expected.expectedDecoding,
+          actual: image.decoding || '',
+        });
+      }
+      if (expected.expectedFetchPriority === 'high' && image.fetchpriority !== 'high') {
+        missingFetchPriority.push({
+          routePath: row.routePath,
+          src: image.src || '',
+          expected: 'high',
+          actual: image.fetchpriority || '',
+        });
+      }
+    }
+
+    const missingCaptions =
+      row.figureWithoutCaptionCount > 0
+        ? [{ routePath: row.routePath, count: row.figureWithoutCaptionCount }]
+        : [];
+
+    perRoute.push({
+      routePath: row.routePath,
+      imageCount: imageNodes.length,
+      duplicateSourcesOnPage: [...duplicateSourcesOnPage],
+      missingAlt,
+      badFilenames,
+      nonOptimizedFormats,
+      missingDimensions,
+      missingCaptions,
+      missingLazyLoading,
+      missingDecoding,
+      missingFetchPriority,
+    });
+
+    imageRows.push({
+      routePath: row.routePath,
+      imageCount: imageNodes.length,
+      images: imageNodes,
+    });
+  }
+
+  const duplicateImageSources = [...globalSrcMap.entries()]
+    .filter(([, routes]) => routes.length > 1)
+    .map(([src, routes]) => ({ src, routes }));
+
+  const missingOgImages = routeGraphRows
+    .filter((row) => !/noindex/i.test(row.robots) && row.routePath !== '/' && !row.ogImage)
+    .map((row) => row.routePath);
+
+  const duplicateImageRoutes = perRoute
+    .filter((row) => row.duplicateSourcesOnPage.length > 0)
+    .map((row) => ({
+      routePath: row.routePath,
+      duplicateSourcesOnPage: row.duplicateSourcesOnPage,
+    }));
+
+  return {
+    total: imageRows.reduce((sum, row) => sum + row.imageCount, 0),
+    missingAlt: perRoute.flatMap((row) => row.missingAlt),
+    badFilenames: perRoute.flatMap((row) => row.badFilenames),
+    missingDimensions: perRoute.flatMap((row) => row.missingDimensions),
+    missingCaptions: perRoute.flatMap((row) => row.missingCaptions),
+    nonOptimizedFormats: perRoute.flatMap((row) => row.nonOptimizedFormats),
+    missingOgImages,
+    missingLazyLoading: perRoute.flatMap((row) => row.missingLazyLoading),
+    missingDecoding: perRoute.flatMap((row) => row.missingDecoding),
+    missingFetchPriority: perRoute.flatMap((row) => row.missingFetchPriority),
+    duplicateImageSources,
+    duplicateImageRoutes,
+    routes: perRoute,
+  };
+}
+
 function countMatches(text, regex) {
   return (text.match(regex) || []).length;
 }
@@ -606,9 +846,12 @@ function parseRobotsFile() {
 function parseSitemapInventory() {
   const sitemapPath = path.join(distDir, 'sitemap.xml');
   const sitemapIndexPath = path.join(distDir, 'sitemap-index.xml');
-  const childPaths = ['sitemap-core.xml', 'sitemap-blogs.xml', 'sitemap-keywords.xml'].map((name) =>
-    path.join(distDir, name)
-  );
+  const childPaths = [
+    'sitemap-core.xml',
+    'sitemap-blogs.xml',
+    'sitemap-keywords.xml',
+    'sitemap-images.xml',
+  ].map((name) => path.join(distDir, name));
 
   const sitemapUrls = new Set();
   const childStatuses = [];
@@ -687,6 +930,8 @@ async function main() {
 
   const routeGraphRows = buildInternalLinkGraph(routeMetrics, routePaths);
   const duplicateContent = detectDuplicateContent(routeGraphRows);
+  const imageAudit = buildImageAudit(routeGraphRows);
+  const imageAuditByRoute = new Map(imageAudit.routes.map((row) => [row.routePath, row]));
 
   const liveProbeRoutes = liveFetchEnabled
     ? selectLiveProbeRoutes(routeGraphRows, sourceRoutes)
@@ -778,8 +1023,33 @@ async function main() {
     if (row.figureWithoutCaptionCount > 0) {
       issues.push(`figure without caption (${row.figureWithoutCaptionCount})`);
     }
-    if (!row.ogImage && row.routePath !== '/robots.txt') {
+    if (!row.ogImage && !/noindex/i.test(row.robots) && row.routePath !== '/') {
       issues.push('missing og:image');
+    }
+
+    const imageRoute = imageAuditByRoute.get(row.routePath);
+    if (imageRoute) {
+      if (imageRoute.missingAlt.length > 0)
+        issues.push(`missing alt text on ${imageRoute.missingAlt.length} image(s)`);
+      if (imageRoute.badFilenames.length > 0)
+        issues.push(`bad image filenames (${imageRoute.badFilenames.length})`);
+      if (imageRoute.nonOptimizedFormats.length > 0)
+        issues.push(`non-optimized image formats (${imageRoute.nonOptimizedFormats.length})`);
+      if (imageRoute.missingDimensions.length > 0)
+        issues.push(`missing image dimensions (${imageRoute.missingDimensions.length})`);
+      if (imageRoute.missingCaptions.length > 0)
+        issues.push(`missing figure captions (${imageRoute.missingCaptions[0].count || 0})`);
+      if (imageRoute.missingLazyLoading.length > 0)
+        issues.push(`loading attribute mismatch (${imageRoute.missingLazyLoading.length})`);
+      if (imageRoute.missingDecoding.length > 0)
+        issues.push(`decoding attribute mismatch (${imageRoute.missingDecoding.length})`);
+      if (imageRoute.missingFetchPriority.length > 0)
+        issues.push(`fetchpriority mismatch (${imageRoute.missingFetchPriority.length})`);
+      if (imageRoute.duplicateSourcesOnPage.length > 0) {
+        issues.push(
+          `duplicate image sources on page (${imageRoute.duplicateSourcesOnPage.length})`
+        );
+      }
     }
     if (routeDuplicateNotes.has(row.routePath)) {
       issues.push(...routeDuplicateNotes.get(row.routePath));
@@ -914,6 +1184,7 @@ async function main() {
     },
     graph,
     liveProbe: liveProbeSummary,
+    images: imageAudit,
     routeIssues: routeIssueReport,
     routes: routeSnapshots,
   };

@@ -4317,6 +4317,15 @@ function buildUrlset(urlLines) {
   ].join('\n');
 }
 
+function buildImageUrlset(urlLines) {
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+    ...urlLines,
+    '</urlset>',
+  ].join('\n');
+}
+
 function buildSitemapIndex(sitemapLines) {
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -4330,6 +4339,70 @@ function toSitemapEntry(r) {
   const { changefreq } = sitemapMeta(r.path);
   const loc = toCanonicalUrl(r.path);
   return `  <url><loc>${loc}</loc><lastmod>${randomizedLastmod(loc)}</lastmod><changefreq>${changefreq}</changefreq><priority>${randomizedPriority(loc)}</priority></url>`;
+}
+
+function isImageSitemapEligiblePath(routePath) {
+  if (!routePath || routePath === '/') return true;
+  return [
+    '/landing',
+    '/pricing',
+    '/guide',
+    '/methodology',
+    '/white-paper',
+    '/scan',
+    '/compare',
+    '/insights',
+    '/blog',
+    '/blogs',
+    '/tools',
+    '/reports',
+    '/sample-report',
+    '/sample-reports',
+    '/case-studies',
+    '/platforms',
+    '/problems',
+    '/signals',
+    '/industries',
+    '/citation-readiness',
+    '/authority-signals',
+    '/ai-visibility-engineering',
+  ].some((prefix) => routePath === prefix || routePath.startsWith(`${prefix}/`));
+}
+
+function extractImageSitemapEntries(routePath, html) {
+  if (!html || !isImageSitemapEligiblePath(routePath)) return [];
+
+  const pageLoc = buildCanonicalUrl(routePath);
+  const candidates = [];
+  const seen = new Set();
+
+  for (const match of html.matchAll(
+    /<meta\s+property=["']og:image["']\s+content=["']([^"']+)["']/gi
+  )) {
+    candidates.push(match[1]);
+  }
+
+  for (const match of html.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)) {
+    candidates.push(match[1]);
+  }
+
+  const imageEntries = [];
+  for (const src of candidates) {
+    if (!src || /^data:/i.test(src)) continue;
+    let imageLoc = src;
+    try {
+      imageLoc = new URL(src, SITEMAP_BASE).toString();
+    } catch {
+      continue;
+    }
+    if (seen.has(imageLoc)) continue;
+    seen.add(imageLoc);
+    imageEntries.push(
+      `  <url><loc>${pageLoc}</loc><image:image><image:loc>${imageLoc}</image:loc></image:image></url>`
+    );
+  }
+
+  return imageEntries;
 }
 
 const sitemapXml = buildUrlset([...sitemapEntries, ...assetSitemapEntries]);
@@ -4354,11 +4427,17 @@ const coreSitemapXml = buildUrlset([
 ]);
 const blogSitemapXml = buildUrlset(_blogSitemapRoutes.map(toSitemapEntry));
 const keywordSitemapXml = buildUrlset(_keywordSitemapRoutes.map(toSitemapEntry));
+const imageSitemapEntries = routes
+  .filter((route) => htmlByRoute.has(route.path))
+  .filter((route) => isAllowlistedIndexPath(route.path) && !shouldNoindexPath(route.path))
+  .flatMap((route) => extractImageSitemapEntries(route.path, htmlByRoute.get(route.path) || ''));
+const imageSitemapXml = buildImageUrlset(imageSitemapEntries);
 
 const sitemapIndexXml = buildSitemapIndex([
   `  <sitemap><loc>${SITEMAP_BASE}/sitemap-core.xml</loc><lastmod>${today}</lastmod></sitemap>`,
   `  <sitemap><loc>${SITEMAP_BASE}/sitemap-blogs.xml</loc><lastmod>${today}</lastmod></sitemap>`,
   `  <sitemap><loc>${SITEMAP_BASE}/sitemap-keywords.xml</loc><lastmod>${today}</lastmod></sitemap>`,
+  `  <sitemap><loc>${SITEMAP_BASE}/sitemap-images.xml</loc><lastmod>${today}</lastmod></sitemap>`,
 ]);
 
 const _splitFiles = [
@@ -4366,6 +4445,7 @@ const _splitFiles = [
   ['sitemap-core.xml', coreSitemapXml],
   ['sitemap-blogs.xml', blogSitemapXml],
   ['sitemap-keywords.xml', keywordSitemapXml],
+  ['sitemap-images.xml', imageSitemapXml],
   ['sitemap-index.xml', sitemapIndexXml],
 ];
 for (const [name, xml] of _splitFiles) {
@@ -4373,7 +4453,7 @@ for (const [name, xml] of _splitFiles) {
   fs.writeFileSync(path.join(distDir, name), xml, 'utf8');
 }
 console.log(
-  `[prerender] generated sitemap index → core(${_coreSitemapRoutes.length}) + blogs(${_blogSitemapRoutes.length}) + keywords(${_keywordSitemapRoutes.length}) + entities(dynamic)`
+  `[prerender] generated sitemap index → core(${_coreSitemapRoutes.length}) + blogs(${_blogSitemapRoutes.length}) + keywords(${_keywordSitemapRoutes.length}) + images(${imageSitemapEntries.length}) + entities(dynamic)`
 );
 
 // ── RSS feed auto-generation ───────────────────────────────────────────────

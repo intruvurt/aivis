@@ -186,7 +186,6 @@ const TripleCheckMethodologyPage = React.lazy(
 );
 const InviteAcceptPage = React.lazy(() => import('./pages/InviteAcceptPage.js'));
 const AgencyPage = React.lazy(() => import('./pages/AgencyPage.js'));
-const DriftAgentPage = React.lazy(() => import('./pages/DriftAgentPage.js'));
 const SnapshotPage = React.lazy(() => import('./pages/SnapshotPage.js'));
 const KeywordPageTemplate = React.lazy(() => import('./pages/KeywordPageTemplate.js'));
 const KeywordClusterIndex = React.lazy(() => import('./pages/KeywordClusterIndex.js'));
@@ -507,7 +506,6 @@ export default function App() {
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/rag-internals" element={<RagInternalsPage />} />
             <Route path="/support" element={<Navigate to="/contact" replace />} />
-            <Route path="/drift-agent" element={<DriftAgentPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/webmcp-policy" element={<WebMcpPolicyPage />} />
@@ -915,7 +913,6 @@ export default function App() {
             <Route path="admin" element={<AdminGuardedRoute />} />
             <Route path="team" element={<TeamPage />} />
             <Route path="agency" element={<AgencyPage />} />
-            <Route path="drift-agent" element={<DriftAgentPage />} />
             <Route path="badge" element={<BadgeEmbedPage />} />
             <Route path="api-docs" element={<ApiDocsPage />} />
             <Route path="docs" element={<Navigate to="/api-docs" replace />} />

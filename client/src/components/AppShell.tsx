@@ -37,10 +37,18 @@ function AppFooter({ compact = false }: { compact?: boolean }) {
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[color:var(--text-muted)]">
           <p>© {year} AiVIS Cite Ledger. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <Link to="/privacy" className="hover:text-[color:var(--text)] transition-colors">Privacy</Link>
-            <Link to="/terms" className="hover:text-[color:var(--text)] transition-colors">Terms</Link>
-            <Link to="/webmcp-policy" className="hover:text-[color:var(--text)] transition-colors">Agent Policy</Link>
-            <Link to="/contact" className="hover:text-[color:var(--text)] transition-colors">Support</Link>
+            <Link to="/privacy" className="hover:text-[color:var(--text)] transition-colors">
+              Privacy
+            </Link>
+            <Link to="/terms" className="hover:text-[color:var(--text)] transition-colors">
+              Terms
+            </Link>
+            <Link to="/webmcp-policy" className="hover:text-[color:var(--text)] transition-colors">
+              Agent Policy
+            </Link>
+            <Link to="/contact" className="hover:text-[color:var(--text)] transition-colors">
+              Support
+            </Link>
           </div>
         </div>
       </footer>
@@ -65,11 +73,27 @@ function AppFooter({ compact = false }: { compact?: boolean }) {
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[color:var(--text-muted)]">
-            <NavLink to="/privacy" className="hover:text-[color:var(--text)] transition-colors">Privacy Policy</NavLink>
-            <NavLink to="/terms" className="hover:text-[color:var(--text)] transition-colors">Terms of Service</NavLink>
-            <NavLink to="/webmcp-policy" className="hover:text-[color:var(--text)] transition-colors">Agent Policy</NavLink>
-            <NavLink to="/app/compliance-dashboard" className="hover:text-[color:var(--text)] transition-colors">Compliance</NavLink>
-            <NavLink to="/contact" className="hover:text-[color:var(--text)] transition-colors">support@aivis.biz</NavLink>
+            <NavLink to="/privacy" className="hover:text-[color:var(--text)] transition-colors">
+              Privacy Policy
+            </NavLink>
+            <NavLink to="/terms" className="hover:text-[color:var(--text)] transition-colors">
+              Terms of Service
+            </NavLink>
+            <NavLink
+              to="/webmcp-policy"
+              className="hover:text-[color:var(--text)] transition-colors"
+            >
+              Agent Policy
+            </NavLink>
+            <NavLink
+              to="/app/compliance-dashboard"
+              className="hover:text-[color:var(--text)] transition-colors"
+            >
+              Compliance
+            </NavLink>
+            <NavLink to="/contact" className="hover:text-[color:var(--text)] transition-colors">
+              support@aivis.biz
+            </NavLink>
             <span>© {year} AiVIS Cite Ledger</span>
           </div>
         </div>
@@ -349,7 +373,6 @@ export default function AppShell() {
               <NavPill to="/app/competitors">Competitors</NavPill>
               <NavPill to="/app/tam">TAM</NavPill>
               <NavPill to="/app/gsc">GSC</NavPill>
-              <NavPill to="/app/drift-agent">Drift</NavPill>
             </nav>
 
             {/* Right, utility pills — LanguageSwitcher always visible regardless of nav mode */}
@@ -513,7 +536,6 @@ export default function AppShell() {
         </main>
 
         <AppFooter />
-
       </div>
 
       <GlobalCommandPalette />

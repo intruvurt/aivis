@@ -12,6 +12,7 @@
 
 import type { AuthState } from '../stores/authStore.js';
 import { useWorkspaceStore } from '../stores/workspaceStore.js';
+import { resolveRouteVisibility } from './routeVisibility.js';
 
 type WorkspaceStore = ReturnType<typeof useWorkspaceStore.getState>;
 
@@ -130,6 +131,16 @@ export async function checkRouteGuards(
   context: GuardContext
 ): Promise<GuardResult> {
   const pathname = url.pathname;
+  const visibility = resolveRouteVisibility(pathname);
+
+  // Internal routes are never customer accessible.
+  if (visibility === 'internal') {
+    return {
+      allowed: false,
+      reason: 'route_disabled',
+      redirectTo: pathname.startsWith('/app/') ? '/app/home' : '/',
+    };
+  }
 
   // Public routes - always allowed
   if (isPublicRoute(pathname)) {

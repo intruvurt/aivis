@@ -1,6 +1,6 @@
 # AiVIS Cite Ledger, AI Visibility Audit | Evidence-Backed Findings
 # https://aivis.biz
-# Auto-generated 2026-08-01, 544 public routes
+# Auto-generated 2026-08-01, 543 public routes
 
 User-agent: *
 # Content usage preferences (https://contentsignals.org/):
@@ -82,7 +82,6 @@ Allow: /distributed-signals-audit-for-saas-companies
 Allow: /docs
 Allow: /does-google-indexing-affect-ai-visibility
 Allow: /domain-rating
-Allow: /drift-agent
 Allow: /entity-resolution-audit
 Allow: /entity-resolution-audit-for-agencies
 Allow: /entity-resolution-audit-for-brands

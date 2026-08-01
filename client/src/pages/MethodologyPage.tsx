@@ -290,8 +290,7 @@ const METHODOLOGY_COPY = {
       'La puntuacion de AiVIS Cite Ledger mide si un motor de respuestas con IA puede acceder, interpretar, confiar y citar una pagina a nivel estructural. No es una puntuacion SEO. No mide rankings, backlinks ni densidad de keywords. Mide fidelidad de extraccion: si un modelo de IA puede reproducir tu contenido con precision al reconstruir una respuesta.',
     introP1:
       'Los motores de respuesta de IA no posicionan paginas: extraen fragmentos, los comprimen en representaciones internas y reconstruyen respuestas. Una pagina que rankea #1 en Google puede puntuar por debajo de 30 en AiVIS Cite Ledger si el pipeline de extraccion falla en silencio.',
-    introP2:
-      'Cada hallazgo de AiVIS Cite Ledger se rastrea a una senal observable en el rastreo: elemento HTML, bloque JSON-LD, meta tag o header del servidor. La puntuacion de auditoria es un compuesto ponderado de siete dimensiones, cada una enfocada en un punto de fallo distinto del pipeline de extraccion.',
+    introP2: `Cada hallazgo de AiVIS Cite Ledger se rastrea a una senal observable en el rastreo: elemento HTML, bloque JSON-LD, meta tag o header del servidor. La puntuacion de auditoria es un compuesto ponderado de ${CITE_LEDGER_SCORING_MANIFEST.dimensionCount} dimensiones, cada una enfocada en un punto de fallo distinto del pipeline de extraccion.`,
     faqHeading: 'FAQ de metodologia',
   },
   de: {
@@ -308,8 +307,7 @@ const METHODOLOGY_COPY = {
       'Der AiVIS Cite Ledger-Score misst, ob eine KI-Antwortmaschine eine Seite strukturell zugreifen, parsen, vertrauen und zitieren kann. Das ist kein SEO-Score. Er misst weder Rankings noch Backlinks oder Keyword-Dichte. Er misst Extraktionsfidelitaet: Kann ein KI-Modell deinen Inhalt beim Rekonstruieren einer Antwort korrekt wiedergeben?',
     introP1:
       'KI-Antwortsysteme ranken Seiten nicht - sie extrahieren Fragmente, komprimieren sie in interne Repräsentationen und rekonstruieren Antworten. Eine Seite mit Platz 1 bei Google kann in AiVIS Cite Ledger unter 30 liegen, wenn die Extraktionspipeline still scheitert.',
-    introP2:
-      'Jeder AiVIS Cite Ledger-Befund laesst sich auf ein crawlbares Signal zurueckfuehren: HTML-Element, JSON-LD-Block, Meta-Tag oder Server-Header. Der Audit-Score ist ein gewichteter Composite ueber sieben Dimensionen, die jeweils einen eigenen Fehlerpunkt in der KI-Extraktion adressieren.',
+    introP2: `Jeder AiVIS Cite Ledger-Befund laesst sich auf ein crawlbares Signal zurueckfuehren: HTML-Element, JSON-LD-Block, Meta-Tag oder Server-Header. Der Audit-Score ist ein gewichteter Composite ueber ${CITE_LEDGER_SCORING_MANIFEST.dimensionCount} Dimensionen, die jeweils einen eigenen Fehlerpunkt in der KI-Extraktion adressieren.`,
     faqHeading: 'Methodik-FAQ',
   },
   uk: {
@@ -326,8 +324,7 @@ const METHODOLOGY_COPY = {
       'Оцінка AiVIS Cite Ledger вимірює, чи може AI-движок відповідей структурно отримати доступ до сторінки, розпарсити, довіряти та цитувати її. Це не SEO-оцінка. Вона не вимірює ранжування, backlinks або щільність ключових слів. Вона вимірює точність екстракції: чи може AI-модель коректно відтворити ваш контент під час реконструкції відповіді.',
     introP1:
       'AI-движки відповідей не ранжують сторінки - вони витягують фрагменти, стискають їх у внутрішні репрезентації та реконструюють відповіді. Сторінка з #1 у Google може мати нижче 30 в AiVIS Cite Ledger, якщо pipeline екстракції тихо ламається.',
-    introP2:
-      'Кожен інсайт AiVIS Cite Ledger привязаний до crawl-спостережуваного сигналу: HTML-елемент, блок JSON-LD, meta tag або server header. Підсумковий бал - це зважений композит із семи вимірів, кожен з яких відповідає окремій точці відмови в pipeline екстракції AI.',
+    introP2: `Кожен інсайт AiVIS Cite Ledger привязаний до crawl-спостережуваного сигналу: HTML-елемент, блок JSON-LD, meta tag або server header. Підсумковий бал - це зважений композит із ${CITE_LEDGER_SCORING_MANIFEST.dimensionCount} вимірів, кожен з яких відповідає окремій точці відмови в pipeline екстракції AI.`,
     faqHeading: 'FAQ методології',
   },
 } as const;
@@ -467,7 +464,7 @@ const METHODOLOGY_LONGFORM_SECTIONS = [
     title: 'Why the methodology measures extractability instead of generic website quality',
     paragraphs: [
       'AiVIS Cite Ledger does not try to be a universal website grader. The methodology is intentionally narrow: it measures whether an answer engine can reach a page, identify the publishing entity, segment the content into extractable sections, and trust the result enough to cite it. That focus matters because a page can be beautiful, fast, and commercially persuasive while still failing the machine path that governs answer inclusion. The scoring system is designed to surface those hidden failure points rather than reward general polish.',
-      'That is why the weighted dimensions are evidence-backed and operationally distinct. Schema & Structured Data measures whether the page exposes a machine-readable identity. Content Depth measures whether the topic is developed enough to become a strong source representation. Technical Trust measures whether access and governance are in place. Meta Tags & Open Graph checks whether page identity and intent are declared consistently. AI Readability measures whether claims are surfaced in bounded, quotable sections. Heading Structure validates extraction-safe section hierarchy. Security & Trust confirms baseline safety and legitimacy signals. Each dimension exists because it corresponds to a different place where citation probability can break.',
+      `That is why the weighted dimensions are evidence-backed and operationally distinct. The ${CITE_LEDGER_SCORING_MANIFEST.dimensionCount} families cover schema structure, entity clarity, authority signals, metadata quality, content depth, crawler access, renderability, citation signal quality, indexability, and trust/security. Each family exists because citation probability fails at different points in the extraction chain, and each one isolates a distinct failure class that teams can verify and fix.`,
       'A methodology page should state that plainly. The score is not a moral judgment about content and it is not a promise of future ranking. It is a structural estimate of answer-era readiness based on observable evidence. The more clearly this page explains that contract, the easier it is for users to interpret the number correctly and the less likely they are to confuse an extractability score with a full-funnel performance metric.',
     ],
   },
@@ -860,10 +857,11 @@ export default function MethodologyPage() {
             <p className="mt-4 text-sm leading-7 text-white/54">
               Each dimension is scored independently from 0 to 100 before weighting is applied.
               Weights are calibrated from aggregate patterns across {calibrationAuditCountText} and
-              reflect each dimension's measured impact on AI extraction fidelity. Schema and content
-              carry the highest influence, with Technical Trust and Meta Tags &amp; Open Graph
-              reinforcing machine trust, and AI Readability, Heading Structure, and Security &amp;
-              Trust controlling extraction stability at answer time.
+              reflect each dimension's measured impact on AI extraction fidelity. The highest-weight
+              families are Schema &amp; Structured Data, Entity &amp; Heading Signals, and Authority
+              &amp; E-E-A-T. The remaining families cover metadata, depth, crawlability,
+              renderability, citation signal quality, indexability, and trust/security stability at
+              answer time.
             </p>
             <p className="mt-3 text-xs leading-6 text-cyan-200/75">
               Methodology is the definitive public scoring contract. If any older page copy differs,
@@ -1223,13 +1221,11 @@ export default function MethodologyPage() {
               </article>
             </div>
             <p className="text-sm leading-7 text-white/50">
-              Every AiVIS Cite Ledger scoring dimension maps to a specific failure point in this
-              extraction chain. Content Depth affects compression quality (step 4). Schema &amp;
-              Structured Data affects entity disambiguation (step 3). AI Readability affects
-              reconstruction fidelity (step 5). Technical Trust affects access (step 1). Meta Tags
-              &amp; Open Graph affects classification (step 2). Heading Structure affects extraction
-              segmentation (step 4). Security &amp; Trust supports source legitimacy checks during
-              retrieval.
+              Every AiVIS Cite Ledger scoring family maps to a specific failure point in this
+              extraction chain. Schema, entity, and metadata shape interpretation early; content,
+              renderability, and heading signals affect compression quality; crawlability controls
+              access; citation and indexability signals influence attribution; and trust/security
+              supports source legitimacy checks during retrieval.
             </p>
           </div>
         </section>

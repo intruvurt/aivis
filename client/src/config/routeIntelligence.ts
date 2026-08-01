@@ -66,7 +66,6 @@ export const APP_NAV_GROUPS: NavGroup[] = [
             { to: "/app/evidence", labelKey: "sidebar.evidenceRegistry", iconName: "Database", tooltipKey: "sidebar.tip.evidenceRegistry", minTier: "alignment" },
             { to: "/app/seo-audit", labelKey: "sidebar.seoInsights", iconName: "FileSearch", tooltipKey: "sidebar.tip.seoInsights", minTier: "alignment" },
             { to: "/app/ai-site-crawl", labelKey: "sidebar.aiSiteCrawl", iconName: "Globe", tooltipKey: "sidebar.tip.aiSiteCrawl", minTier: "alignment" },
-            { to: "/app/drift-agent", labelKey: "sidebar.driftSignals", iconName: "Activity", tooltipKey: "sidebar.tip.driftSignals", minTier: "alignment" },
         ],
     },
     // ── 2. GROWTH: find growth opportunities ──────────────────────────────

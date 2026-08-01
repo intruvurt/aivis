@@ -1,7 +1,7 @@
 /* eslint-disable no-restricted-globals */
 // AiVIS PWA service worker — robust, minimal, and safe
 
-const SW_VERSION = 'aivis-sw-v18';
+const SW_VERSION = 'aivis-sw-v19';
 const PRECACHE_NAME = `${SW_VERSION}-precache`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 const PRECACHE_URLS = [
@@ -76,6 +76,8 @@ function shouldRuntimeCache(request) {
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return false;
     if (url.pathname.startsWith('/api/')) return false;
+    // Keep high-churn flow routes fully network-driven.
+    if (url.pathname === '/scan' || url.pathname.startsWith('/auth')) return false;
     if (request.destination === 'document') return true;
     return ['script', 'style', 'image', 'font', 'manifest'].includes(request.destination);
   } catch {

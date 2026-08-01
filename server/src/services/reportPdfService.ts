@@ -1,7 +1,7 @@
 import type { UserBranding } from './brandingService.js';
 
 const DEFAULT_BRAND_NAME = 'AiVIS Cite Ledger';
-const DEFAULT_LOGO_URL = 'https://aivis.biz/aivis-logo.png';
+const DEFAULT_LOGO_URL = 'https://aivis.biz/aivis-logo.webp';
 
 function escapeHtml(value: unknown): string {
   return String(value ?? '')

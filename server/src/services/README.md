@@ -279,7 +279,7 @@ docs/          Architecture and integration documentation
       "@id": "https://aivis.biz/#org",
       "name": "AiVIS Cite Ledger",
       "url": "https://aivis.biz",
-      "logo": "https://aivis.biz/aivis-logo.png",
+      "logo": "https://aivis.biz/aivis-logo.webp",
       "sameAs": [
         "https://aivis.biz",
         "https://twitter.com/aivis_biz",

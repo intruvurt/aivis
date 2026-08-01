@@ -4312,7 +4312,7 @@ app.get("/.well-known/agent-card.json", (_req, res) => {
     supportedInterfaces: [{ url: mcpUrl, transport: "JSONRPC" }],
     additionalInterfaces: [{ url: mcpUrl, transport: "JSONRPC" }],
     provider: { organization: "AiVIS Cite Ledger", url: "https://aivis.biz" },
-    iconUrl: "https://aivis.biz/aivis-logo.png",
+    iconUrl: "https://aivis.biz/aivis-logo.webp",
     documentationUrl: "https://aivis.biz/api-docs",
     capabilities: { streaming: false, pushNotifications: false, stateTransitionHistory: false },
     defaultInputModes: ["text/plain", "application/json"],

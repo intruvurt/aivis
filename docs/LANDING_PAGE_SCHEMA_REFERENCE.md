@@ -22,7 +22,7 @@
       "description": "AiVIS Cite Ledger measures whether AI answer engines can read, trust, cite your website.",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://aivis.biz/aivis-logo.png"
+        "url": "https://aivis.biz/aivis-logo.webp"
       },
       "foundingDate": "2025-12-01",
       "address": {

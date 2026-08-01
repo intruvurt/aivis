@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="client/public/aivis-logo.png" alt="AiVIS Cite Ledger" width="72" height="72" />
+<img src="client/public/aivis-logo.webp" alt="AiVIS Cite Ledger" width="72" height="72" />
 
 # AiVIS Cite Ledger
 

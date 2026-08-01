@@ -1,7 +1,7 @@
 export const EMAIL_BRAND = {
   name: 'AiVIS Cite Ledger',
   tagline: 'CITE LEDGER - BRAG Evidence-Linked Scores',
-  logoUrl: 'https://aivis.biz/aivis-logo.png',
+  logoUrl: 'https://aivis.biz/aivis-logo.webp',
   siteUrl: 'https://aivis.biz',
   supportEmail: 'support@aivis.biz',
   company: 'AiVIS Cite Ledger',

@@ -14,8 +14,8 @@ export const SCHEMA_ENTITIES = {
       'AiVIS Cite Ledger is the first platform built specifically to measure and improve whether AI answer engines can read, trust, and cite your website. Built for AI visibility audits, answer-engine readiness, and evidence-backed optimization workflows.',
     logo: {
       '@type': 'ImageObject',
-      url: `${BASE_URL}/aivis-logo.png`,
-      contentUrl: `${BASE_URL}/aivis-logo.png`,
+      url: `${BASE_URL}/aivis-logo.webp`,
+      contentUrl: `${BASE_URL}/aivis-logo.webp`,
     },
     foundingDate: '2025-12-01',
     address: {

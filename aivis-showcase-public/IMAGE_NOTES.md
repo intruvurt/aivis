@@ -3,7 +3,8 @@
 OCR tooling is not installed in this environment (`tesseract` unavailable), so image interpretation is curated from visual context and filenames.
 
 ## Included assets and mapped use
-- `lux-aivis-logo.png` → primary hero lockup and brand identity
+
+- `lux-aivis-logo.webp` → primary hero lockup and brand identity
 - `slatesetting.png` → settings/workflow UI reference
 - `3dretrologo.png` → alternate logo concept
 - `intruvurt-master-agent.png` → AI orchestration concept visual

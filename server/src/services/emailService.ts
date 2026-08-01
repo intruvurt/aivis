@@ -15,7 +15,7 @@ const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL 
 const BRAND = {
   name: 'AiVIS Cite Ledger | Get Cited In AI Answers',
   tagline: 'CITE LEDGER, BRAG Evidence-Linked Scores',
-  logoUrl: 'https://aivis.biz/aivis-logo.png',
+  logoUrl: 'https://aivis.biz/aivis-logo.webp',
   siteUrl: 'https://aivis.biz',
   supportEmail: 'support@aivis.biz',
   company: 'AiVIS Cite Ledger',

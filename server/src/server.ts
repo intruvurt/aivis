@@ -1175,7 +1175,9 @@ async function configureX402Middleware(app: express.Express): Promise<void> {
     return;
   }
 
-  const facilitatorUrl = String(process.env.X402_FACILITATOR_URL || "https://facilitator.x402.org").trim();
+  const facilitatorUrl = String(
+    process.env.X402_FACILITATOR_URL || "https://api.cdp.coinbase.com/platform/v2/x402",
+  ).trim();
   type X402Network = `${string}:${string}`;
   const defaultNetwork: X402Network = "eip155:84532";
   const networkInput = String(process.env.X402_NETWORK || defaultNetwork).trim();

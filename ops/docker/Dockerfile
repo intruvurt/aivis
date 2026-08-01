@@ -132,7 +132,8 @@ ENV NPM_CONFIG_CACHE=/home/aivis/.npm
 RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/* && \
     groupadd --system aivis && \
     useradd --system --create-home --home-dir /home/aivis --gid aivis aivis && \
-    mkdir -p /home/aivis/.npm
+    mkdir -p /home/aivis/.npm && \
+    chown -R aivis:aivis /home/aivis
 
 
 COPY --from=builder --chown=aivis:aivis /workspace/client/dist ./client/dist

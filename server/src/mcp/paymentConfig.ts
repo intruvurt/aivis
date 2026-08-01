@@ -9,7 +9,9 @@ export const X402_NETWORK = (
 
 export const X402_SCHEME = (process.env.X402_SCHEME || 'exact').trim();
 
-export const X402_FACILITATOR_URL = (process.env.X402_FACILITATOR_URL || 'https://x402.org/facilitator').trim();
+export const X402_FACILITATOR_URL = (
+    process.env.X402_FACILITATOR_URL || 'https://api.cdp.coinbase.com/platform/v2/x402'
+).trim();
 
 export const AIVIS_WALLET = (process.env.AIVIS_WALLET || '').trim();
 

@@ -48,13 +48,22 @@ sleepApplication = false
 
 [services.web.variables]
 WORKER_ROLE   = "api"
+RUN_WORKERS   = "false"
+RUN_BACKGROUND_LOOPS = "false"
+ENABLE_QUEUE  = "false"
 # MCP discovery enabled; x402 payment gate enabled when wallet is configured.
 ENABLE_MCP    = "true"
-ENABLE_X402   = "true"
+ENABLE_X402   = "false"
 # Stabilize production rollout: keep x402 disabled by default until facilitator
 # alignment is verified. Set X402_ENABLED=true in the Railway dashboard to
 # re-enable payments after verification.
 X402_ENABLED = "false"
+# Facilitator authority: Coinbase Developer Platform (CDP)
+X402_FACILITATOR_URL = "https://api.cdp.coinbase.com/platform/v2/x402"
+# Keep exact EVM scheme + Base Sepolia by default; promote to eip155:8453 only
+# after facilitator + scheme support is confirmed in production.
+X402_SCHEME = "exact"
+AIVIS_X402_NETWORK = "eip155:84532"
 # x402 payment vars — set AIVIS_WALLET + AIVIS_X402_SIGNING_KEY in dashboard.
 # X402_FACILITATOR_URL defaults to https://x402.org/facilitator (testnet).
 # Set to https://api.cdp.coinbase.com/platform/v2/x402 for mainnet.
@@ -95,4 +104,4 @@ sleepApplication = false
 WORKER_ROLE              = "automation"
 RUN_BACKGROUND_LOOPS     = "true"
 ENABLE_MCP               = "true"
-ENABLE_X402              = "true"
+ENABLE_X402              = "false"

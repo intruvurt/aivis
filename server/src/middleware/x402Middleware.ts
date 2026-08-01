@@ -15,11 +15,6 @@ import {
 } from '../mcp/paymentConfig.js';
 import type { Router } from 'express';
 
-// Testnet facilitator — swap to CDP URL for mainnet:
-//   https://api.cdp.coinbase.com/platform/v2/x402
-const FACILITATOR_URL =
-    process.env.X402_FACILITATOR_URL || 'https://x402.org/facilitator';
-
 function buildResourceServer() {
     // Validate config early to avoid registering a scheme against an incompatible network.
     validateX402ConfigOrThrow();

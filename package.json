@@ -23,6 +23,8 @@
     "verify:shared-contract": "node tools/check-shared-runtime-contract.mjs && node tools/check-shared-consumer-contract.mjs",
     "verify:shared-declarations": "node tools/check-shared-declaration-vs-runtime.mjs",
     "start": "node server/startup/entry.mjs",
+    "migrate": "npm --prefix server run db:migrate:canonical",
+    "migrate:dry": "npm --prefix server run db:migrate:canonical:dry",
     "link-shared-local": "node ./tools/link-shared-local.js",
     "prepare-local": "npm run build:shared && npm run link-shared-local",
     "docker:build": "echo \"Docker build is optional for local dev. See ops/docker/README.md\"",

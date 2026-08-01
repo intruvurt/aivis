@@ -105,6 +105,19 @@ function parseLocs(xml) {
   return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 }
 
+function parseImageSitemapEntries(xml) {
+  const entries = [];
+  for (const match of xml.matchAll(/<url\b[\s\S]*?<\/url>/gi)) {
+    const block = match[0];
+    const pageLoc = (block.match(/<loc>([^<]+)<\/loc>/i) || [])[1] || '';
+    const imageLocs = [...block.matchAll(/<image:loc>([^<]+)<\/image:loc>/gi)].map(
+      (item) => item[1]
+    );
+    entries.push({ pageLoc, imageLocs });
+  }
+  return entries;
+}
+
 function canonicalPathFromUrl(url) {
   try {
     const parsed = new URL(url);
@@ -1095,6 +1108,14 @@ function parseSitemapInventory() {
 
   const sitemapUrls = new Set();
   const childStatuses = [];
+  let imageSitemap = {
+    path: path.join(distDir, 'sitemap-images.xml'),
+    exists: false,
+    urlEntryCount: 0,
+    totalImageCount: 0,
+    routesWithImages: [],
+    entries: [],
+  };
 
   if (fs.existsSync(sitemapPath)) {
     for (const loc of parseLocs(readText(sitemapPath))) {
@@ -1110,10 +1131,81 @@ function parseSitemapInventory() {
     });
   }
 
+  const imageSitemapPath = path.join(distDir, 'sitemap-images.xml');
+  if (fs.existsSync(imageSitemapPath)) {
+    const imageSitemapXml = readText(imageSitemapPath);
+    const imageEntries = parseImageSitemapEntries(imageSitemapXml);
+    imageSitemap = {
+      path: imageSitemapPath,
+      exists: true,
+      urlEntryCount: imageEntries.length,
+      totalImageCount: imageEntries.reduce((sum, row) => sum + row.imageLocs.length, 0),
+      routesWithImages: uniqueSorted(
+        imageEntries
+          .filter((row) => row.imageLocs.length > 0)
+          .map((row) => canonicalPathFromUrl(row.pageLoc))
+          .filter(Boolean)
+      ),
+      entries: imageEntries
+        .filter((row) => row.pageLoc)
+        .map((row) => ({
+          routePath: canonicalPathFromUrl(row.pageLoc),
+          imageLocs: row.imageLocs,
+        })),
+    };
+  }
+
   return {
     sitemapUrls: [...sitemapUrls].sort(),
     indexLocs,
     childStatuses,
+    imageSitemap,
+  };
+}
+
+function buildImageSitemapValidation(routeGraphRows, sitemapInventory) {
+  const imageSitemap = sitemapInventory.imageSitemap || {
+    exists: false,
+    routesWithImages: [],
+    urlEntryCount: 0,
+    totalImageCount: 0,
+  };
+  const routesWithImages = new Set(imageSitemap.routesWithImages || []);
+
+  const candidateRoutes = routeGraphRows
+    .filter((row) => !/noindex/i.test(row.robots))
+    .filter((row) => row.routePath !== '/');
+
+  const highValuePatterns = [
+    /^\/tools(?:\/|$)/i,
+    /^\/reports(?:\/|$)/i,
+    /^\/landing(?:\/|$)/i,
+    /^\/guide(?:\/|$)/i,
+  ];
+
+  const highValueRoutes = candidateRoutes
+    .filter((row) => highValuePatterns.some((pattern) => pattern.test(row.routePath)))
+    .map((row) => row.routePath);
+
+  const missingHighValueRoutes = highValueRoutes.filter(
+    (routePath) => !routesWithImages.has(routePath)
+  );
+
+  return {
+    exists: imageSitemap.exists,
+    urlEntryCount: imageSitemap.urlEntryCount || 0,
+    totalImageCount: imageSitemap.totalImageCount || 0,
+    highValueRoutes,
+    missingHighValueRoutes,
+    coveragePct:
+      highValueRoutes.length > 0
+        ? Number(
+            (
+              (highValueRoutes.length - missingHighValueRoutes.length) /
+              highValueRoutes.length
+            ).toFixed(4)
+          )
+        : 1,
   };
 }
 
@@ -1185,6 +1277,7 @@ async function main() {
 
   const robots = parseRobotsFile();
   const sitemap = parseSitemapInventory();
+  const imageSitemapValidation = buildImageSitemapValidation(routeGraphRows, sitemap);
   const sitemapPathSet = new Set(sitemap.sitemapUrls);
 
   const sourceWithoutPrerender = sourceRoutes
@@ -1420,6 +1513,7 @@ async function main() {
     sitemap: {
       indexLocs: sitemap.indexLocs,
       childStatuses: sitemap.childStatuses,
+      imageSitemap: sitemap.imageSitemap,
     },
     drift: {
       missingFromSitemap,
@@ -1431,7 +1525,10 @@ async function main() {
     },
     graph,
     liveProbe: liveProbeSummary,
-    images: imageAudit,
+    images: {
+      ...imageAudit,
+      sitemapValidation: imageSitemapValidation,
+    },
     sourceImages: sourceImageAudit,
     routeIssues: routeIssueReport,
     routes: routeSnapshots,

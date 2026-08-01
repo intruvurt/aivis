@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-08-01T17:03:45.218Z",
+  "generatedAt": "2026-08-01T18:22:57.190Z",
   "distDir": "C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\client\\dist",
   "publicDir": "C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\client\\public",
   "totals": {
@@ -1902,7 +1902,2201 @@
         "filePath": "C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\client\\dist\\sitemap-images.xml",
         "exists": true
       }
-    ]
+    ],
+    "imageSitemap": {
+      "path": "C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\client\\dist\\sitemap-images.xml",
+      "exists": true,
+      "urlEntryCount": 312,
+      "totalImageCount": 312,
+      "routesWithImages": [
+        "/ai-visibility-engineering",
+        "/ai-visibility-engineering/cms-to-ai-automation",
+        "/ai-visibility-engineering/crawl-blocked-knowledge-audit",
+        "/ai-visibility-engineering/internal-dashboard",
+        "/ai-visibility-engineering/prompt-pack-strategy",
+        "/ai-visibility-engineering/the-aivis-workflow",
+        "/authority-signals",
+        "/authority-signals/defining-ai-authority",
+        "/authority-signals/domain-authority-vs-ai-trust",
+        "/authority-signals/entity-mapping-framework",
+        "/authority-signals/fixing-entity-drift",
+        "/authority-signals/social-proof-as-ai-signal",
+        "/blog",
+        "/blog/aeo/aeo-geo-checklist-2026-citation-ready-websites",
+        "/blog/aeo/ai-citation-tracking-real-probabilistic-fix-2026",
+        "/blog/aeo/answer-engine-optimization-2026-why-citation-readiness-matters",
+        "/blog/aeo/how-to-get-ai-to-cite-your-website",
+        "/blog/aeo/how-to-optimize-ai-citations",
+        "/blog/aeo/mention-juice-score-source-credibility-ai-visibility-2026",
+        "/blog/aeo/sonar-benchmark-2026-citation-velocity-across-industries",
+        "/blog/aeo/ten-ways-to-get-cited-by-ai-systems",
+        "/blog/aeo/the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy",
+        "/blog/aeo/the-quiet-shift-why-websites-now-need-to-be-read-by-ai",
+        "/blog/aeo/what-answer-shaped-content-actually-means-and-how-to-audit-yours",
+        "/blog/aeo/what-is-a-deterministic-semantic-telemetry-ai-visibility-and-citation-readiness-platform",
+        "/blog/aeo/what-is-llms-txt-does-your-site-need-one",
+        "/blog/aeo/why-ai-doesnt-cite-websites",
+        "/blog/aeo/why-saas-products-get-skipped-in-ai-tool-recommendations",
+        "/blog/aeo/your-website-can-rank-and-still-disappear",
+        "/blog/aeo/your-website-is-not-competing-for-clicks-anymore",
+        "/blog/aeo/zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site",
+        "/blog/ai-search/how-chatgpt-perplexity-claude-and-google-ai-answer-differently",
+        "/blog/ai-search/the-river-changed-direction-why-ai-answer-engines-rewrote-the-web",
+        "/blog/case-study/from-invisible-to-cited-case-study-brand-citation-growth",
+        "/blog/case-study/the-hallucination-gap-why-your-brand-isnt-being-cited",
+        "/blog/case-study/why-big-brands-fail-ai-visibility-audits-more-than-small-ones",
+        "/blog/comparison/hubspot-ops-to-aivis-verification-loop-migration-map",
+        "/blog/comparison/hubspot-vs-aivis-citation-infrastructure-for-ai-answer-era",
+        "/blog/comparison/top-multi-model-citation-readiness-platforms-2026",
+        "/blog/eeat/building-author-authority-for-citations-e-e-a-t-in-ai-era",
+        "/blog/eeat/eeat-blueprint-17-trust-signals-google-ai-citation",
+        "/blog/eeat/google-doesnt-trust-you-yet-heres-the-eeat-blueprint-that-changes-that",
+        "/blog/founder-notes/why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai",
+        "/blog/founder-notes/your-content-is-being-cited-your-competitors-are-getting-the-credit",
+        "/blog/geo/best-generative-engine-optimization-tools-2026-evidence-matrix",
+        "/blog/geo/geo-adaptive-ai-ranking-location-intelligence-shapes-answers",
+        "/blog/implementation/7-step-implementation-roadmap-audit-to-live-citations-30-days",
+        "/blog/implementation/agent-economy-mcp-monetization-playbook-2026",
+        "/blog/implementation/aivis-api-access-explained-build-on-the-visibility-layer",
+        "/blog/implementation/citation-content-scoring-rubric-weighted-15-criteria",
+        "/blog/implementation/citation-optimized-content-checklist-ai-retrieval-extractability",
+        "/blog/implementation/citation-quick-audit-5-minute-page-review",
+        "/blog/implementation/citation-testing-explained-how-to-verify-ai-models-can-find-you",
+        "/blog/implementation/documentation-page-templates-for-ai-citation",
+        "/blog/implementation/entity-graph-semantic-telemetry-citation-checklist-additions",
+        "/blog/implementation/free-tools-schema-validator-robots-checker-content-extractability",
+        "/blog/implementation/gap-evidence-fix-answer-compression-playbook",
+        "/blog/implementation/google-search-console-data-ai-visibility-monitoring",
+        "/blog/implementation/google-search-operators-citation-discovery-instruments",
+        "/blog/implementation/how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation",
+        "/blog/implementation/how-to-get-cited-by-chatgpt-perplexity-gemini-ai-citation-guide",
+        "/blog/implementation/how-to-run-a-geo-audit-checklist-citation-first",
+        "/blog/implementation/mcp-query-validation-evidence-id-extraction-ai-rank-2026",
+        "/blog/implementation/scheduled-rescans-and-autopilot-monitoring-set-it-and-track-it",
+        "/blog/implementation/stop-optimizing-for-keywords-start-engineering-for-entities",
+        "/blog/implementation/team-workspace-aivis-the-shared-audit-layer-builders-have-been-missing",
+        "/blog/implementation/team-workspaces-how-aivis-handles-multi-client-agency-operations",
+        "/blog/infrastructure/brag-evidence-gates-how-aivis-cite-ledger-uses-proof-first-citation-filtering",
+        "/blog/methodology/answer-compression-why-pages-lose-citations-even-when-retrieved",
+        "/blog/methodology/what-is-ai-search-visibility-audit",
+        "/blog/playbook/authority-first-social-operating-set-for-ai-citation-teams",
+        "/blog/seo/faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it",
+        "/blog/seo/organization-schema-the-minimum-viable-json-ld-for-ai-citation",
+        "/blog/seo/ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation",
+        "/blog/seo/why-traditional-seo-tactics-fail-for-ai-visibility",
+        "/blog/seo/your-robots-txt-is-blocking-chatgpt-claude-perplexity",
+        "/blog/strategy/ai-domain-authority-vs-traditional-seo-authority",
+        "/blog/strategy/ai-seo-is-not-ai-transparency-what-buyers-actually-mean-by-visibility",
+        "/blog/strategy/ai-visibility-tools-2026-what-semrush-ahrefs-moz-cant-measure",
+        "/blog/strategy/aivis-starter-tier-evidence-backed-ai-audits-from-15",
+        "/blog/strategy/answer-engine-optimization-is-not-the-new-seo-its-the-big-brother",
+        "/blog/strategy/before-you-build-another-saas-run-this-30-second-reality-check",
+        "/blog/strategy/brand-authority-mention-tracking-entity-clarity-ai",
+        "/blog/strategy/brand-mention-tracking-where-ai-discovers-new-sources",
+        "/blog/strategy/choosing-the-right-ai-visibility-plan-observer-vs-starter-vs-alignment",
+        "/blog/strategy/citation-velocity-the-new-kpi-beyond-organic-traffic",
+        "/blog/strategy/competitor-tracking-find-the-structural-gaps-and-win",
+        "/blog/strategy/fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores",
+        "/blog/strategy/geo-vs-aeo-vs-seo-which-layer-controls-citations",
+        "/blog/strategy/google-business-profile-topical-authority-and-ai-answer-inclusion",
+        "/blog/strategy/google-rank-vs-ai-citation",
+        "/blog/strategy/google-search-console-2026-what-actually-matters-now",
+        "/blog/strategy/inbound-marketing-for-ai-citation-readiness-why-automation-still-needs-an-aivis-layer",
+        "/blog/strategy/meet-aivisbiz-the-first-ai-visibility-platform-that-audits-your-code-for-secret-leakage",
+        "/blog/strategy/reverse-engineering-competitors-decompile-ghost-audit-simulate",
+        "/blog/strategy/share-of-voice-vs-true-ai-visibility-do-you-need-it-to-measure-citation-reality",
+        "/blog/strategy/startups-seoaeo-in-2026-a-strategic-guide-for-the-ai-first-era",
+        "/blog/strategy/the-old-saas-model-was-simple",
+        "/blog/strategy/when-ai-speaks-are-you-inside-the-answer",
+        "/blog/strategy/why-agencies-and-smbs-are-switching-to-aivis-for-real-visibility",
+        "/blog/strategy/why-aivis-is-built-on-evidence-not-opinions",
+        "/blog/strategy/why-aivis-is-different-from-every-other-seo-aeo-platform",
+        "/blog/strategy/your-real-competitors-arent-who-you-think",
+        "/blog/strategy/zero-click-decoupling-ai-citation-readiness-2026",
+        "/blog/technology/aivis-platform-source-of-truth-every-feature-and-tool-explained",
+        "/blog/technology/bix-boundaries-in-excess-how-guidebot-redefines-ai-platform-assistants",
+        "/blog/technology/cannot-access-before-initialization-react-vite-production-tdz-fix",
+        "/blog/technology/from-schema-to-answer-mapping-the-entity-journey",
+        "/blog/technology/google-crawler-ip-ranges-moved-what-broke-and-how-to-fix-it",
+        "/blog/technology/how-aivis-works-under-the-hood-full-technical-breakdown",
+        "/blog/technology/how-llms-harvest-knowledge-from-the-web-discovery-entities-citations",
+        "/blog/technology/how-llms-parse-your-content-technical-breakdown",
+        "/blog/technology/how-mcp-audit-workflows-change-everything-for-dev-teams",
+        "/blog/technology/rag-internals-how-llms-retrieve-and-cite-web-pages",
+        "/blog/technology/score-fix-autopr-how-ai-opens-pull-requests-to-fix-your-visibility",
+        "/blog/technology/ssfr-evidence-framework-the-scoring-engine-behind-aivis",
+        "/blog/technology/the-visibility-ledger-every-ai-answer-is-a-data-point",
+        "/blog/technology/truth-about-ai-training-opt-in-llm-data",
+        "/blog/technology/webmcp-is-the-protocol-seo-aeo-geo-never-had",
+        "/blog/technology/webmcp-third-party-tool-calling-aivis-the-headless-audit-engine",
+        "/blog/technology/why-every-ai-visibility-audit-needs-an-evidence-trail",
+        "/blog/visibility-systems/ai-citation-score-decay-why-a-cited-page-gets-ignored-later",
+        "/blog/visibility-systems/ai-content-compression-invisible-visibility",
+        "/blog/visibility-systems/cited-in-chatgpt-but-not-claude-perplexity-gemini",
+        "/blog/visibility-systems/the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you",
+        "/case-studies/m3-mobile-mechanic-gainesville",
+        "/citation-readiness",
+        "/citation-readiness/ai-hallucination-audit",
+        "/citation-readiness/ai-ready-faq-block",
+        "/citation-readiness/data-structure-for-ai-citation",
+        "/citation-readiness/schema-vs-semantic-markup",
+        "/citation-readiness/what-is-citation-readiness",
+        "/compare",
+        "/compare/ai-visibility-platform-benchmark-2026",
+        "/compare/aivis-vs-ahrefs",
+        "/compare/aivis-vs-alli-ai",
+        "/compare/aivis-vs-analyze-ai",
+        "/compare/aivis-vs-athenahq",
+        "/compare/aivis-vs-botify",
+        "/compare/aivis-vs-brightedge",
+        "/compare/aivis-vs-chatgpt-search",
+        "/compare/aivis-vs-clearscope",
+        "/compare/aivis-vs-conductor",
+        "/compare/aivis-vs-elmo",
+        "/compare/aivis-vs-frase",
+        "/compare/aivis-vs-hubspot",
+        "/compare/aivis-vs-lumar",
+        "/compare/aivis-vs-mangools",
+        "/compare/aivis-vs-marketmuse",
+        "/compare/aivis-vs-moz",
+        "/compare/aivis-vs-omnia",
+        "/compare/aivis-vs-otterly",
+        "/compare/aivis-vs-peec-ai",
+        "/compare/aivis-vs-perplexity-pages",
+        "/compare/aivis-vs-profound",
+        "/compare/aivis-vs-rankscale",
+        "/compare/aivis-vs-reaudit",
+        "/compare/aivis-vs-saashub",
+        "/compare/aivis-vs-screaming-frog",
+        "/compare/aivis-vs-se-ranking",
+        "/compare/aivis-vs-searchmetrics",
+        "/compare/aivis-vs-semrush",
+        "/compare/aivis-vs-seo-powersuite",
+        "/compare/aivis-vs-serpstat",
+        "/compare/aivis-vs-sitebulb",
+        "/compare/aivis-vs-spyfu",
+        "/compare/aivis-vs-surfer",
+        "/compare/aivis-vs-ubersuggest",
+        "/compare/aivis-vs-xseek",
+        "/compare/methodology-benchmark-2026",
+        "/guide",
+        "/industries",
+        "/industries/agencies",
+        "/industries/automotive",
+        "/industries/consulting",
+        "/industries/crypto",
+        "/industries/ecommerce",
+        "/industries/education",
+        "/industries/finance",
+        "/industries/fitness",
+        "/industries/healthcare",
+        "/industries/insurance",
+        "/industries/legal",
+        "/industries/local-business",
+        "/industries/manufacturing",
+        "/industries/media",
+        "/industries/nonprofit",
+        "/industries/real-estate",
+        "/industries/recruitment",
+        "/industries/restaurants",
+        "/industries/saas",
+        "/industries/travel",
+        "/insights",
+        "/landing",
+        "/methodology",
+        "/methodology/brag-evidence-trails",
+        "/methodology/cite-ledger",
+        "/methodology/entity-resolution-model",
+        "/methodology/triple-check-protocol",
+        "/platforms",
+        "/platforms/bigcommerce",
+        "/platforms/bubble",
+        "/platforms/cargo",
+        "/platforms/carrd",
+        "/platforms/drupal",
+        "/platforms/framer",
+        "/platforms/gatsby",
+        "/platforms/ghost",
+        "/platforms/hubspot",
+        "/platforms/joomla",
+        "/platforms/magento",
+        "/platforms/next-js",
+        "/platforms/notion-sites",
+        "/platforms/react-spa",
+        "/platforms/shopify",
+        "/platforms/squarespace",
+        "/platforms/webflow",
+        "/platforms/weebly",
+        "/platforms/wix",
+        "/platforms/wordpress",
+        "/pricing",
+        "/problems",
+        "/problems/ai-hallucinating-about-my-brand",
+        "/problems/ai-ignores-my-website-content",
+        "/problems/ai-not-picking-up-my-pages",
+        "/problems/ai-summarizing-my-site-incorrectly",
+        "/problems/blocked-by-robots-txt",
+        "/problems/broken-internal-links",
+        "/problems/broken-open-graph",
+        "/problems/chatgpt-gets-my-site-wrong",
+        "/problems/chatgpt-not-mentioning-my-website",
+        "/problems/content-not-used-by-ai",
+        "/problems/duplicate-content",
+        "/problems/how-ai-models-read-websites",
+        "/problems/how-ai-tools-choose-sources",
+        "/problems/how-chatgpt-decides-what-websites-to-use",
+        "/problems/how-to-audit-ai-answer-readiness",
+        "/problems/how-to-fix-ai-extraction-failures",
+        "/problems/how-to-fix-ai-search-visibility",
+        "/problems/how-to-fix-content-ai-misunderstands",
+        "/problems/how-to-fix-entity-confusion-in-ai",
+        "/problems/how-to-get-cited-by-ai-models",
+        "/problems/how-to-get-site-mentioned-in-chatgpt",
+        "/problems/how-to-improve-ai-citation-readiness",
+        "/problems/how-to-know-if-ai-can-read-my-website",
+        "/problems/how-to-make-ai-cite-my-website",
+        "/problems/how-to-make-content-show-in-ai-results",
+        "/problems/how-to-make-website-ai-readable",
+        "/problems/how-to-optimize-for-ai-answer-engines",
+        "/problems/how-to-structure-content-for-ai-models",
+        "/problems/how-to-test-if-ai-can-extract-your-content",
+        "/problems/images-without-alt-text",
+        "/problems/javascript-rendering-blocks-ai",
+        "/problems/missing-faq-schema",
+        "/problems/missing-meta-descriptions",
+        "/problems/missing-sitemap",
+        "/problems/missing-structured-data",
+        "/problems/no-author-attribution",
+        "/problems/no-canonical-urls",
+        "/problems/no-hreflang-tags",
+        "/problems/no-llms-txt",
+        "/problems/no-schema-markup",
+        "/problems/poor-heading-structure",
+        "/problems/saas-show-up-in-chatgpt",
+        "/problems/seo-vs-ai-search-difference",
+        "/problems/site-not-showing-in-chatgpt",
+        "/problems/slow-page-load",
+        "/problems/startup-not-mentioned-in-ai-answers",
+        "/problems/thin-content",
+        "/problems/website-never-appears-in-ai-answers",
+        "/problems/what-makes-website-visible-to-ai-search",
+        "/problems/why-ai-answers-ignore-small-businesses",
+        "/problems/why-ai-attributes-my-content-to-competitors",
+        "/problems/why-ai-cant-read-my-site",
+        "/problems/why-ai-doesnt-cite-my-website",
+        "/problems/why-ai-gives-wrong-information-about-my-company",
+        "/problems/why-ai-misquotes-my-content",
+        "/problems/why-ai-rewrites-instead-of-linking",
+        "/problems/why-ai-search-gives-outdated-information",
+        "/problems/why-ai-search-replacing-google-clicks",
+        "/problems/why-chatgpt-ignores-my-site",
+        "/problems/why-chatgpt-uses-some-sites-not-mine",
+        "/problems/why-claude-cant-find-my-website",
+        "/problems/why-google-ai-overview-skips-my-content",
+        "/problems/why-perplexity-doesnt-mention-my-brand",
+        "/problems/why-some-sites-get-cited-not-mine",
+        "/problems/why-structured-data-matters-for-ai-citations",
+        "/sample-report",
+        "/sample-reports",
+        "/scan",
+        "/signals",
+        "/signals/alt-text",
+        "/signals/author-entity",
+        "/signals/breadcrumb-schema",
+        "/signals/canonical-urls",
+        "/signals/content-freshness",
+        "/signals/content-length",
+        "/signals/faq-schema",
+        "/signals/heading-hierarchy",
+        "/signals/hreflang",
+        "/signals/internal-linking",
+        "/signals/json-ld",
+        "/signals/llms-txt",
+        "/signals/meta-descriptions",
+        "/signals/mobile-responsiveness",
+        "/signals/open-graph",
+        "/signals/page-speed",
+        "/signals/robots-txt",
+        "/signals/schema-org",
+        "/signals/sitemap-xml",
+        "/signals/trust-signals",
+        "/white-paper"
+      ],
+      "entries": [
+        {
+          "routePath": "/landing",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/pricing",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png?v=20260321b"
+          ]
+        },
+        {
+          "routePath": "/guide",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/methodology",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png?v=20260321b"
+          ]
+        },
+        {
+          "routePath": "/white-paper",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/insights",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/scan",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/wordpress",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/shopify",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/wix",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/squarespace",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/webflow",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/next-js",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/gatsby",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/drupal",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/ghost",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/hubspot",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/framer",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/bubble",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/weebly",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/joomla",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/magento",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/bigcommerce",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/cargo",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/notion-sites",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/carrd",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms/react-spa",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/why-ai-cant-read-my-site",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/missing-structured-data",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/javascript-rendering-blocks-ai",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/no-schema-markup",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/broken-open-graph",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/missing-meta-descriptions",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/thin-content",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/duplicate-content",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/slow-page-load",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/blocked-by-robots-txt",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/no-canonical-urls",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/missing-sitemap",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/no-llms-txt",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/poor-heading-structure",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/images-without-alt-text",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/no-author-attribution",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/missing-faq-schema",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/broken-internal-links",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/no-hreflang-tags",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/ai-hallucinating-about-my-brand",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/why-ai-doesnt-cite-my-website",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/how-to-fix-ai-search-visibility",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/why-chatgpt-ignores-my-site",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/why-perplexity-doesnt-mention-my-brand",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/how-to-get-cited-by-ai-models",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/why-ai-gives-wrong-information-about-my-company",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/how-to-audit-ai-answer-readiness",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/why-google-ai-overview-skips-my-content",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/how-to-make-website-ai-readable",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/why-ai-misquotes-my-content",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/how-to-fix-entity-confusion-in-ai",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/why-ai-attributes-my-content-to-competitors",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/how-to-optimize-for-ai-answer-engines",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/why-structured-data-matters-for-ai-citations",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/how-to-test-if-ai-can-extract-your-content",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/why-ai-search-gives-outdated-information",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/how-to-fix-ai-extraction-failures",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/why-claude-cant-find-my-website",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/how-to-improve-ai-citation-readiness",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/why-ai-answers-ignore-small-businesses",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/site-not-showing-in-chatgpt",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/chatgpt-not-mentioning-my-website",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/ai-ignores-my-website-content",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/website-never-appears-in-ai-answers",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/content-not-used-by-ai",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/chatgpt-gets-my-site-wrong",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/ai-summarizing-my-site-incorrectly",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/ai-not-picking-up-my-pages",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/how-chatgpt-decides-what-websites-to-use",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/how-ai-tools-choose-sources",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/why-some-sites-get-cited-not-mine",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/what-makes-website-visible-to-ai-search",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/how-ai-models-read-websites",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/how-to-get-site-mentioned-in-chatgpt",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/how-to-make-ai-cite-my-website",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/how-to-make-content-show-in-ai-results",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/how-to-structure-content-for-ai-models",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/seo-vs-ai-search-difference",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/why-ai-search-replacing-google-clicks",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/saas-show-up-in-chatgpt",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/startup-not-mentioned-in-ai-answers",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/why-chatgpt-uses-some-sites-not-mine",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/how-to-know-if-ai-can-read-my-website",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/why-ai-rewrites-instead-of-linking",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems/how-to-fix-content-ai-misunderstands",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/json-ld",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/open-graph",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/meta-descriptions",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/canonical-urls",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/robots-txt",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/sitemap-xml",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/llms-txt",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/schema-org",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/heading-hierarchy",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/page-speed",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/mobile-responsiveness",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/internal-linking",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/content-freshness",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/author-entity",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/faq-schema",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/breadcrumb-schema",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/alt-text",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/hreflang",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/content-length",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals/trust-signals",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/saas",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/ecommerce",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/healthcare",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/legal",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/real-estate",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/finance",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/education",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/restaurants",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/travel",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/automotive",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/insurance",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/consulting",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/nonprofit",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/manufacturing",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/recruitment",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/media",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/fitness",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/crypto",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/agencies",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries/local-business",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-moz",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-surfer",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-clearscope",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-marketmuse",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-frase",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-brightedge",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-conductor",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-searchmetrics",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-botify",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-lumar",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-sitebulb",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-screaming-frog",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-serpstat",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-se-ranking",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-mangools",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-ubersuggest",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-chatgpt-search",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-perplexity-pages",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-alli-ai",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-seo-powersuite",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/methodology/cite-ledger",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/methodology/triple-check-protocol",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/methodology/brag-evidence-trails",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/methodology/entity-resolution-model",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/ai-search/the-river-changed-direction-why-ai-answer-engines-rewrote-the-web",
+          "imageLocs": [
+            "https://aivis.biz/full-logo-stripe.png"
+          ]
+        },
+        {
+          "routePath": "/blog/eeat/eeat-blueprint-17-trust-signals-google-ai-citation",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/google-search-operators-citation-discovery-instruments",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/visibility-systems/the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/google-business-profile-topical-authority-and-ai-answer-inclusion",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/case-study/the-hallucination-gap-why-your-brand-isnt-being-cited",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/founder-notes/why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/citation-velocity-the-new-kpi-beyond-organic-traffic",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/technology/from-schema-to-answer-mapping-the-entity-journey",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/stop-optimizing-for-keywords-start-engineering-for-entities",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/before-you-build-another-saas-run-this-30-second-reality-check",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/eeat/google-doesnt-trust-you-yet-heres-the-eeat-blueprint-that-changes-that",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/aeo/answer-engine-optimization-2026-why-citation-readiness-matters",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/seo/why-traditional-seo-tactics-fail-for-ai-visibility",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/eeat/building-author-authority-for-citations-e-e-a-t-in-ai-era",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/technology/how-llms-parse-your-content-technical-breakdown",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/geo/geo-adaptive-ai-ranking-location-intelligence-shapes-answers",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/case-study/from-invisible-to-cited-case-study-brand-citation-growth",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/google-search-console-data-ai-visibility-monitoring",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/7-step-implementation-roadmap-audit-to-live-citations-30-days",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/google-search-console-2026-what-actually-matters-now",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/technology/webmcp-is-the-protocol-seo-aeo-geo-never-had",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/aivis-api-access-explained-build-on-the-visibility-layer",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/technology/aivis-platform-source-of-truth-every-feature-and-tool-explained",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/why-aivis-is-different-from-every-other-seo-aeo-platform",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/ai-visibility-tools-2026-what-semrush-ahrefs-moz-cant-measure",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/how-to-get-cited-by-chatgpt-perplexity-gemini-ai-citation-guide",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/technology/how-aivis-works-under-the-hood-full-technical-breakdown",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/aeo/what-is-a-deterministic-semantic-telemetry-ai-visibility-and-citation-readiness-platform",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/share-of-voice-vs-true-ai-visibility-do-you-need-it-to-measure-citation-reality",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/infrastructure/brag-evidence-gates-how-aivis-cite-ledger-uses-proof-first-citation-filtering",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/citation-optimized-content-checklist-ai-retrieval-extractability",
+          "imageLocs": [
+            "https://aivis.biz/full-logo-stripe.png"
+          ]
+        },
+        {
+          "routePath": "/blog/founder-notes/your-content-is-being-cited-your-competitors-are-getting-the-credit",
+          "imageLocs": [
+            "https://aivis.biz/full-logo-stripe.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/citation-content-scoring-rubric-weighted-15-criteria",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/citation-quick-audit-5-minute-page-review",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/documentation-page-templates-for-ai-citation",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/entity-graph-semantic-telemetry-citation-checklist-additions",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/technology/how-llms-harvest-knowledge-from-the-web-discovery-entities-citations",
+          "imageLocs": [
+            "https://aivis.biz/full-logo-stripe.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/why-agencies-and-smbs-are-switching-to-aivis-for-real-visibility",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/team-workspaces-how-aivis-handles-multi-client-agency-operations",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/citation-testing-explained-how-to-verify-ai-models-can-find-you",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/competitor-tracking-find-the-structural-gaps-and-win",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/brand-mention-tracking-where-ai-discovers-new-sources",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/technology/ssfr-evidence-framework-the-scoring-engine-behind-aivis",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/technology/score-fix-autopr-how-ai-opens-pull-requests-to-fix-your-visibility",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/reverse-engineering-competitors-decompile-ghost-audit-simulate",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/free-tools-schema-validator-robots-checker-content-extractability",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/scheduled-rescans-and-autopilot-monitoring-set-it-and-track-it",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/technology/cannot-access-before-initialization-react-vite-production-tdz-fix",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/technology/bix-boundaries-in-excess-how-guidebot-redefines-ai-platform-assistants",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/technology/how-mcp-audit-workflows-change-everything-for-dev-teams",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/team-workspace-aivis-the-shared-audit-layer-builders-have-been-missing",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/technology/webmcp-third-party-tool-calling-aivis-the-headless-audit-engine",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/aeo/your-website-is-not-competing-for-clicks-anymore",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/aeo/your-website-can-rank-and-still-disappear",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/aivis-starter-tier-evidence-backed-ai-audits-from-15",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/technology/why-every-ai-visibility-audit-needs-an-evidence-trail",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/choosing-the-right-ai-visibility-plan-observer-vs-starter-vs-alignment",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/aeo/the-quiet-shift-why-websites-now-need-to-be-read-by-ai",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/brand-authority-mention-tracking-entity-clarity-ai",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/aeo/zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/aeo/why-ai-doesnt-cite-websites",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/aeo/ai-citation-tracking-real-probabilistic-fix-2026",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/aeo/mention-juice-score-source-credibility-ai-visibility-2026",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/mcp-query-validation-evidence-id-extraction-ai-rank-2026",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/technology/google-crawler-ip-ranges-moved-what-broke-and-how-to-fix-it",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/why-aivis-is-built-on-evidence-not-opinions",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/when-ai-speaks-are-you-inside-the-answer",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/aeo/ten-ways-to-get-cited-by-ai-systems",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/aeo/sonar-benchmark-2026-citation-velocity-across-industries",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/technology/the-visibility-ledger-every-ai-answer-is-a-data-point",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/ai-seo-is-not-ai-transparency-what-buyers-actually-mean-by-visibility",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/inbound-marketing-for-ai-citation-readiness-why-automation-still-needs-an-aivis-layer",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/comparison/hubspot-vs-aivis-citation-infrastructure-for-ai-answer-era",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/playbook/authority-first-social-operating-set-for-ai-citation-teams",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/comparison/hubspot-ops-to-aivis-verification-loop-migration-map",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/geo/best-generative-engine-optimization-tools-2026-evidence-matrix",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/how-to-run-a-geo-audit-checklist-citation-first",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/geo-vs-aeo-vs-seo-which-layer-controls-citations",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/methodology/answer-compression-why-pages-lose-citations-even-when-retrieved",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/gap-evidence-fix-answer-compression-playbook",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/zero-click-decoupling-ai-citation-readiness-2026",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/aeo/aeo-geo-checklist-2026-citation-ready-websites",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/implementation/agent-economy-mcp-monetization-playbook-2026",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/seo/your-robots-txt-is-blocking-chatgpt-claude-perplexity",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/aeo/what-is-llms-txt-does-your-site-need-one",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/aeo/the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/seo/ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/seo/faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/seo/organization-schema-the-minimum-viable-json-ld-for-ai-citation",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/aeo/why-saas-products-get-skipped-in-ai-tool-recommendations",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/ai-search/how-chatgpt-perplexity-claude-and-google-ai-answer-differently",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/visibility-systems/ai-citation-score-decay-why-a-cited-page-gets-ignored-later",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/aeo/what-answer-shaped-content-actually-means-and-how-to-audit-yours",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/case-study/why-big-brands-fail-ai-visibility-audits-more-than-small-ones",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/technology/rag-internals-how-llms-retrieve-and-cite-web-pages",
+          "imageLocs": [
+            "https://aivis.biz/full-logo-stripe.png"
+          ]
+        },
+        {
+          "routePath": "/blog/aeo/how-to-optimize-ai-citations",
+          "imageLocs": [
+            "https://aivis.biz/full-logo-stripe.png"
+          ]
+        },
+        {
+          "routePath": "/blog/visibility-systems/cited-in-chatgpt-but-not-claude-perplexity-gemini",
+          "imageLocs": [
+            "https://aivis.biz/full-logo-stripe.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/ai-domain-authority-vs-traditional-seo-authority",
+          "imageLocs": [
+            "https://aivis.biz/full-logo-stripe.png"
+          ]
+        },
+        {
+          "routePath": "/blog/visibility-systems/ai-content-compression-invisible-visibility",
+          "imageLocs": [
+            "https://aivis.biz/full-logo-stripe.png"
+          ]
+        },
+        {
+          "routePath": "/blog/aeo/how-to-get-ai-to-cite-your-website",
+          "imageLocs": [
+            "https://aivis.biz/full-logo-stripe.png"
+          ]
+        },
+        {
+          "routePath": "/blog/comparison/top-multi-model-citation-readiness-platforms-2026",
+          "imageLocs": [
+            "https://aivis.biz/full-logo-stripe.png"
+          ]
+        },
+        {
+          "routePath": "/blog/methodology/what-is-ai-search-visibility-audit",
+          "imageLocs": [
+            "https://aivis.biz/full-logo-stripe.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/google-rank-vs-ai-citation",
+          "imageLocs": [
+            "https://aivis.biz/full-logo-stripe.png"
+          ]
+        },
+        {
+          "routePath": "/blog/technology/truth-about-ai-training-opt-in-llm-data",
+          "imageLocs": [
+            "https://aivis.biz/full-logo-stripe.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/answer-engine-optimization-is-not-the-new-seo-its-the-big-brother",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/startups-seoaeo-in-2026-a-strategic-guide-for-the-ai-first-era",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/the-old-saas-model-was-simple",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/meet-aivisbiz-the-first-ai-visibility-platform-that-audits-your-code-for-secret-leakage",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog/strategy/your-real-competitors-arent-who-you-think",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/blog",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/citation-readiness/what-is-citation-readiness",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/citation-readiness/data-structure-for-ai-citation",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/citation-readiness/schema-vs-semantic-markup",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/citation-readiness/ai-ready-faq-block",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/citation-readiness/ai-hallucination-audit",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/authority-signals/defining-ai-authority",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/authority-signals/domain-authority-vs-ai-trust",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/authority-signals/entity-mapping-framework",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/authority-signals/social-proof-as-ai-signal",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/authority-signals/fixing-entity-drift",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/ai-visibility-engineering/the-aivis-workflow",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/ai-visibility-engineering/internal-dashboard",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/ai-visibility-engineering/crawl-blocked-knowledge-audit",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/ai-visibility-engineering/prompt-pack-strategy",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/ai-visibility-engineering/cms-to-ai-automation",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/sample-report",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/case-studies/m3-mobile-mechanic-gainesville",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-otterly",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-reaudit",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-profound",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-semrush",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-ahrefs",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-rankscale",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-peec-ai",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-hubspot",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-saashub",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-omnia",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-athenahq",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-analyze-ai",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-xseek",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-elmo",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/aivis-vs-spyfu",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/ai-visibility-platform-benchmark-2026",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/compare/methodology-benchmark-2026",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/sample-reports",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/platforms",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/problems",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/signals",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/industries",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/citation-readiness",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/authority-signals",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        },
+        {
+          "routePath": "/ai-visibility-engineering",
+          "imageLocs": [
+            "https://aivis.biz/og-image.png"
+          ]
+        }
+      ]
+    }
   },
   "drift": {
     "missingFromSitemap": [],
@@ -31305,7 +33499,18 @@
         "missingDecoding": [],
         "missingFetchPriority": []
       }
-    ]
+    ],
+    "sitemapValidation": {
+      "exists": true,
+      "urlEntryCount": 312,
+      "totalImageCount": 312,
+      "highValueRoutes": [
+        "/guide",
+        "/landing"
+      ],
+      "missingHighValueRoutes": [],
+      "coveragePct": 1
+    }
   },
   "sourceImages": {
     "filesScanned": 586,

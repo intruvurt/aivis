@@ -56,14 +56,14 @@ export interface ClusterMeta {
 export const CLUSTER_META: Record<KeywordCluster, ClusterMeta> = {
   platforms: {
     cluster: "platforms",
-    label: "Platform Audits",
+    label: "Citation Readiness Audits",
     description:
-      "Why can't AI answer engines cite my site? Platform-specific audits for WordPress, Shopify, Wix, and 17 more.",
+      "Why can't AI answer engines cite my website? Platform-specific audits for WordPress, Shopify, Wix, and 17 more.",
     basePath: "/platforms",
   },
   problems: {
     cluster: "problems",
-    label: "Problem Diagnosis",
+    label: "Gap, Evidence, Fix",
     description:
       "Why is AI ignoring my website? Diagnose the most common AI visibility failures and get actionable fixes.",
     basePath: "/problems",
@@ -72,42 +72,42 @@ export const CLUSTER_META: Record<KeywordCluster, ClusterMeta> = {
     cluster: "signals",
     label: "Signal Audits",
     description:
-      "What technical signals do AI answer engines look for? Deep dives into JSON-LD, robots.txt, llms.txt, and more.",
+      "What technical SEO signals do AI answer engines look for? Deep dives into JSON-LD, robots.txt, llms.txt and more.",
     basePath: "/signals",
   },
   industries: {
     cluster: "industries",
-    label: "Industry Audits",
+    label: "Industry and Niche specific Competitor Tracking",
     description:
-      "How does my industry get cited by AI answer engines? Tailored guidance for SaaS, healthcare, e-commerce, and more.",
+      "How are my competitors getting attributed by LLMs 2026? Tailored guidance for SaaS, healthcare, e-commerce and more.",
     basePath: "/industries",
   },
   "platform-signals": {
     cluster: "platform-signals",
     label: "Platform × Signal Guides",
     description:
-      "How do I configure a specific AI visibility signal on my platform? Step-by-step guides for every platform and signal combination.",
+      "How do I configure a specific AI answer visibility signal on my platform? Step-by-step guides for every platform and signal combination.",
     basePath: "/platform-signals",
   },
   models: {
     cluster: "models",
     label: "AI Model Guides",
     description:
-      "How does each AI model decide what to cite? Model-specific guides for ChatGPT, Claude, Perplexity, Gemini, and more.",
+      "How does each AI model decide what to cite? Model-specific guides for ChatGPT, Claude, Perplexity, Gemini and more.",
     basePath: "/models",
   },
   questions: {
     cluster: "questions",
-    label: "AI Visibility Questions",
+    label: "AI Search Visibility Questions",
     description:
-      "Answers to every question about AI answer engine visibility, citation readiness, and structured data best practices.",
+      "Answers to every question about LLM answer reconstrcution or AI search visibility, citation readiness and structured data best practices.",
     basePath: "/questions",
   },
   "how-to": {
     cluster: "how-to",
     label: "How-To Guides",
     description:
-      "Step-by-step implementation guides for making your website visible and citable by AI answer engines.",
+      "Step-by-step implementation guides for making your content and website visible, agent-to-agent ready and citable by AI frontier models.",
     basePath: "/how-to",
   },
 };

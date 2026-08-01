@@ -218,6 +218,62 @@ function loadKeywordPageMap() {
 const blogContentMap = await loadBlogContentMap();
 const keywordPageMap = loadKeywordPageMap();
 
+async function loadEvidencePageMap() {
+  const entryPath = path.resolve(process.cwd(), 'src/data/evidenceClusters/index.ts');
+  if (!fs.existsSync(entryPath)) {
+    throw new Error(`[prerender] evidence cluster source not found at ${entryPath}`);
+  }
+
+  const result = await build({
+    entryPoints: [entryPath],
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    write: false,
+    logLevel: 'silent',
+  });
+
+  const tmpFile = path.join(os.tmpdir(), `aivis-evidence-pages-${process.pid}-${Date.now()}.mjs`);
+  fs.writeFileSync(tmpFile, result.outputFiles[0].text, 'utf8');
+
+  try {
+    const mod = await import(pathToFileURL(tmpFile).href);
+    const pages = Array.isArray(mod.ALL_EVIDENCE_PAGES) ? mod.ALL_EVIDENCE_PAGES : [];
+    const clusterMeta = mod.EVIDENCE_CLUSTER_META || {};
+    const map = new Map();
+
+    for (const page of pages) {
+      const meta = clusterMeta[page.cluster];
+      if (!meta?.basePath || !page?.slug) continue;
+      map.set(`${meta.basePath}/${page.slug}`, page);
+    }
+
+    console.log(`[prerender] Loaded ${map.size} evidence pages for content enrichment`);
+    return map;
+  } finally {
+    fs.rmSync(tmpFile, { force: true });
+  }
+}
+
+function loadQueryPageMap() {
+  const filePath = path.resolve(process.cwd(), 'src/generated/queries.json');
+  if (!fs.existsSync(filePath)) {
+    throw new Error(`[prerender] query source not found at ${filePath}`);
+  }
+
+  const rows = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  const map = new Map();
+  for (const row of rows) {
+    if (!row?.slug) continue;
+    map.set(`/query/${row.slug}`, row);
+  }
+  console.log(`[prerender] Loaded ${map.size} query pages for prerender routing`);
+  return map;
+}
+
+const evidencePageMap = await loadEvidencePageMap();
+const queryPageMap = loadQueryPageMap();
+
 if (!fs.existsSync(indexPath)) {
   console.error('[prerender] dist/index.html not found');
   process.exit(1);
@@ -1540,6 +1596,26 @@ if (!existingPaths.has('/blog')) {
   });
 }
 
+for (const [routePath, page] of evidencePageMap.entries()) {
+  if (existingPaths.has(routePath)) continue;
+  routes.push({
+    path: routePath,
+    title: page.metaTitle || page.title,
+    description: page.metaDescription || page.gapStatement || page.hook,
+  });
+  existingPaths.add(routePath);
+}
+
+for (const [routePath, query] of queryPageMap.entries()) {
+  if (existingPaths.has(routePath)) continue;
+  routes.push({
+    path: routePath,
+    title: `${humanizeSlug(query.slug)} | AiVIS Query`,
+    description: `Focused AI visibility diagnostics for: ${query.rawText || query.intent || humanizeSlug(query.slug)}.`,
+  });
+  existingPaths.add(routePath);
+}
+
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -1675,61 +1751,7 @@ function isSpaRoute(pathname) {
 }
 
 const ENABLE_STRICT_INDEX_ALLOWLIST = true;
-const INDEX_ALLOWLIST_PATTERNS = [
-  '/',
-  '/landing',
-  '/pricing',
-  '/analyze',
-  '/faq',
-  '/guide',
-  '/workflow',
-  '/methodology',
-  '/white-paper',
-  '/insights',
-  '/blog',
-  '/blog/*',
-  '/blogs',
-  '/blogs/*',
-  '/compare',
-  '/compare/*',
-  '/platforms',
-  '/platforms/*',
-  '/problems',
-  '/problems/*',
-  '/signals',
-  '/signals/*',
-  '/industries',
-  '/industries/*',
-  '/about',
-  '/press',
-  '/audit-methodology',
-  '/entity-resolution-audit',
-  '/indexation-audit',
-  '/semantic-consistency-audit',
-  '/citation-likelihood-audit',
-  '/structured-data-audit',
-  '/distributed-signals-audit',
-  '/ai-parsability-audit',
-  '/trust-vectors-audit',
-  '/what-is-*',
-  '/observer-tier',
-  '/starter-tier',
-  '/alignment-tier',
-  '/signal-tier',
-  '/scorefix-tier',
-  '/dataset',
-  '/tools/schema-validator',
-  '/tools/robots-checker',
-  '/tools/content-extractability',
-  '/tools/language-checker',
-  '/tools/server-headers',
-  '/changelog',
-  '/privacy',
-  '/terms',
-  '/disclosures',
-  '/security',
-  '/trust',
-];
+let INDEX_ALLOWLIST_PATHS = new Set();
 
 function normalizeRoutePath(pathname) {
   if (!pathname || pathname === '/') return '/';
@@ -1748,10 +1770,8 @@ function wildcardPatternToRegExp(pattern) {
 
 function isAllowlistedIndexPath(pathname) {
   if (!ENABLE_STRICT_INDEX_ALLOWLIST) return true;
-  const normalizedPath = normalizeRoutePath(pathname);
-  return INDEX_ALLOWLIST_PATTERNS.some((pattern) =>
-    wildcardPatternToRegExp(pattern).test(normalizedPath)
-  );
+  const normalizedPath = resolveCanonicalPath(normalizeRoutePath(pathname));
+  return INDEX_ALLOWLIST_PATHS.has(normalizedPath);
 }
 
 function isVariantPath(pathname) {
@@ -3935,6 +3955,10 @@ if (supplementalRoutes.length > 0) {
   );
 }
 
+INDEX_ALLOWLIST_PATHS = new Set(
+  routes.map((route) => resolveCanonicalPath(normalizeRoutePath(route.path))).filter(Boolean)
+);
+
 const htmlByRoute = new Map(); // For canonical dedup check
 let validationErrors = [];
 let totalJsonLdBlocks = 0;
@@ -4097,8 +4121,14 @@ function sitemapMeta(p) {
     return { priority: '0.9', changefreq: 'weekly' };
   if (['/insights', '/blog', '/blogs', '/changelog', '/press'].includes(p))
     return { priority: '0.8', changefreq: 'weekly' };
-  if (/^\/(platforms|problems|signals|industries)$/.test(p))
+  if (
+    /^\/(platforms|problems|signals|industries|query|citation-readiness|authority-signals|ai-visibility-engineering)$/.test(
+      p
+    )
+  )
     return { priority: '0.7', changefreq: 'weekly' };
+  if (/^\/(query|citation-readiness|authority-signals|ai-visibility-engineering)\//.test(p))
+    return { priority: '0.8', changefreq: 'weekly' };
   if (p.startsWith('/blog/') || p.startsWith('/blogs/'))
     return { priority: '0.8', changefreq: 'monthly' };
   if (['/privacy', '/terms', '/disclosures', '/trust'].includes(p))
@@ -4201,7 +4231,9 @@ const _blogSitemapRoutes = _sitemapRoutes.filter(
   (r) => r.path === '/blog' || r.path.startsWith('/blog/')
 );
 const _keywordSitemapRoutes = _sitemapRoutes.filter((r) =>
-  /^\/(compare|platforms|problems|signals|industries)(\/|$)/.test(r.path)
+  /^\/(compare|platforms|problems|signals|industries|query|citation-readiness|authority-signals|ai-visibility-engineering)(\/|$)/.test(
+    r.path
+  )
 );
 const _coreSitemapRoutes = _sitemapRoutes.filter(
   (r) => !_blogSitemapRoutes.includes(r) && !_keywordSitemapRoutes.includes(r)

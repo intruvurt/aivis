@@ -507,6 +507,98 @@ function sanitizeName(raw: string): string {
     .slice(0, 60);
 }
 
+function titleCaseWord(word: string): string {
+  if (!word) return word;
+  return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+}
+
+/**
+ * Separate brand identity from domain artifacts before any query generation.
+ * Example: "Nike com nike. com" + nike.com => "Nike"
+ */
+export function normalizeEntityName(brand: string, urlOrDomain: string): string {
+  const sanitized = sanitizeName(brand);
+  const host = extractHost(urlOrDomain) || extractHost(`https://${urlOrDomain}`);
+  const rootDomain = toRootDomain(host || urlOrDomain || '').toLowerCase();
+  const domainLabel = rootDomain.split('.')[0] || '';
+  const tldNoise = ['com', 'net', 'org', 'io', 'ai', 'app', 'biz', 'co', 'dev'];
+
+  let candidate = sanitized;
+  if (rootDomain) {
+    const escapedDomain = rootDomain.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const escapedLabel = domainLabel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    candidate = candidate
+      .replace(new RegExp(`\\b${escapedDomain}\\b`, 'ig'), ' ')
+      .replace(new RegExp(`\\bwww\\s*${escapedLabel}\\b`, 'ig'), ' ')
+      .replace(new RegExp(`\\b${escapedLabel}\\s+(?:${tldNoise.join('|')})\\b`, 'ig'), ' ');
+  }
+
+  const tokens = candidate
+    .split(/\s+/)
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .filter((t) => !tldNoise.includes(t.toLowerCase()));
+
+  const deduped: string[] = [];
+  const seen = new Set<string>();
+  for (const token of tokens) {
+    const lower = token.toLowerCase();
+    if (seen.has(lower)) continue;
+    seen.add(lower);
+    deduped.push(token);
+  }
+
+  const collapsed = deduped.join(' ').trim();
+  if (collapsed) return collapsed;
+  if (domainLabel) return titleCaseWord(domainLabel);
+  return sanitized;
+}
+
+interface EntityPreflightCheck {
+  ok: boolean;
+  issues: string[];
+}
+
+function validateEntityPreflight(
+  brand: string,
+  canonicalDomain: string,
+  queries: Array<{ text: string; intent: string }>,
+): EntityPreflightCheck {
+  const issues: string[] = [];
+  const domainRoot = toRootDomain(canonicalDomain).toLowerCase();
+  const domainLabel = domainRoot.split('.')[0] || '';
+  const brandLower = brand.toLowerCase();
+
+  if (!brand || brand.length < 2) {
+    issues.push('brand_empty');
+  }
+
+  if (domainLabel && /\b(com|net|org|io|ai|app|co|biz|dev)\b/i.test(brand) && brandLower.includes(domainLabel)) {
+    issues.push('brand_contains_domain_artifacts');
+  }
+
+  const malformedBrandQuery = queries.some((q) => {
+    const text = q.text.toLowerCase();
+    return /\bwhat is\b/.test(text) && /\b\w+\s+com\s+\w+\s+com\b/.test(text);
+  });
+  if (malformedBrandQuery) {
+    issues.push('malformed_direct_query');
+  }
+
+  const hasDirect = queries.some((q) => q.intent === 'direct' && /\bwhat is\b/i.test(q.text));
+  if (!hasDirect) {
+    issues.push('missing_direct_query');
+  }
+
+  const hasDomainProbe = queries.some((q) => q.text.toLowerCase().includes(`site:${domainRoot}`));
+  if (!hasDomainProbe) {
+    issues.push('missing_domain_probe');
+  }
+
+  return { ok: issues.length === 0, issues };
+}
+
 function sanitizeQueryPhrase(raw: string, protectedBrand?: string): string {
   let s = raw
     .replace(/([a-z])([A-Z])/g, '$1 $2')  // camelCase split (brand tokens repaired below)
@@ -2759,11 +2851,11 @@ function buildFinalAnswerPresenceResult(
 export async function runAnswerPresenceAnalysis(
   opts: AnswerPresenceOpts,
 ): Promise<AnswerPresenceResult & { spa_visibility_report?: Record<string, unknown> }> {
-  const { domain, html, brandName, scrapeResult, tier, apiKey, auditId } = opts;
+  const { domain, html, brandName, scrapeResult, tier, apiKey, auditId, url } = opts;
 
   // STEP 1: Identity extraction
   const identity = extractIdentity(html, domain);
-  const rawBrand = brandName ? sanitizeName(brandName) : identity.primaryEntity;
+  const rawBrand = brandName ? normalizeEntityName(brandName, url || domain) : identity.primaryEntity;
   const synthIdentity = { ...identity, primaryEntity: rawBrand };
   // STEP 2: Policy + query generation
   const canonicalName = buildCanonicalName(synthIdentity);
@@ -2821,6 +2913,44 @@ export async function runAnswerPresenceAnalysis(
       console.warn(`[AnswerPresence] 0 queries after synthesis for "${resolvedBrand}" — injecting fallback probes`);
       return injectFallbackQueries(resolvedBrand, domain);
     })();
+
+  const preflight = validateEntityPreflight(resolvedBrand, queryContext.canonicalDomain, queries);
+  if (!preflight.ok) {
+    console.warn(`[AnswerPresence] Preflight blocked probe execution for "${resolvedBrand}": ${preflight.issues.join(', ')}`);
+    const blockedGaps: GapItem[] = [
+      {
+        type: 'entity_clarity',
+        cause: 'resolution_failure',
+        findingReliability: 0.95,
+        description: `Audit blocked: Entity normalization failed (${preflight.issues.join(', ')})`,
+        action: 'Repair entity/domain separation, regenerate queries, then rerun citation probes.',
+      },
+    ];
+    const blockedScores = computeScores([], blockedGaps, identity);
+    const blockedSynthesis = computeSynthesisInclusionMetrics([], queries.length, 0);
+    const blockedResult = buildFinalAnswerPresenceResult({
+      resolvedBrand,
+      identity,
+      queries,
+      evidence: [],
+      gaps: blockedGaps,
+      scores: blockedScores,
+      synthesis: blockedSynthesis,
+      spaReport: undefined,
+      synthesisOutcome,
+      entityProfile,
+      tier,
+    });
+    blockedResult.audit_confidence = {
+      score: 20,
+      human_readable: 'Entity preflight failed — citation probe execution blocked.',
+      warnings: [
+        `entity_preflight_failed:${preflight.issues.join(',')}`,
+        'No expensive AI/Web citation probes were executed for this audit run.',
+      ],
+    } as any;
+    return blockedResult;
+  }
 
   const CONCURRENCY = Math.max(1, parseInt(process.env.ANSWER_PRESENCE_CONCURRENCY ?? '6', 10) || 6);
   const evidence: QueryEvidence[] = [];

@@ -24,9 +24,14 @@ export function registerServiceWorkerSafe(): void {
     waiting.postMessage({ type: "SKIP_WAITING" });
   };
 
+  // Keep this aligned with client/public/sw.js SW_VERSION so registration uses
+  // a cache-busted script URL on every release.
+  const swScriptVersion = "aivis-sw-v20";
+  const swScriptUrl = `/sw.js?v=${encodeURIComponent(swScriptVersion)}`;
+
   window.addEventListener("load", () => {
     navigator.serviceWorker
-      .register("/sw.js", { scope: "/" })
+      .register(swScriptUrl, { scope: "/" })
       .then((registration) => {
         if (registration.waiting) {
           promptToReload(registration);

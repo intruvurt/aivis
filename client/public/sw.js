@@ -1,7 +1,7 @@
 /* eslint-disable no-restricted-globals */
 // AiVIS PWA service worker — robust, minimal, and safe
 
-const SW_VERSION = 'aivis-sw-v19';
+const SW_VERSION = 'aivis-sw-v20';
 const PRECACHE_NAME = `${SW_VERSION}-precache`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 const PRECACHE_URLS = [
@@ -131,26 +131,27 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static resources: cache-first then network
+  // Static resources: cache-first then network, never throw from SW fetch handler
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request)
-        .then((res) => {
-          if (!res || !res.ok) return res;
-          if (shouldRuntimeCache(request)) {
-            const copy = res.clone();
-            caches
-              .open(RUNTIME_CACHE)
-              .then((c) => c.put(request, copy))
-              .catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => {
-          if (request.destination === 'image') return new Response('', { status: 503 });
-          return new Response('', { status: 503 });
-        });
-    })
+    (async () => {
+      try {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+
+        const res = await fetch(request);
+        if (!res || !res.ok) return res;
+
+        if (shouldRuntimeCache(request)) {
+          const copy = res.clone();
+          caches
+            .open(RUNTIME_CACHE)
+            .then((c) => c.put(request, copy))
+            .catch(() => {});
+        }
+        return res;
+      } catch {
+        return new Response('', { status: 503 });
+      }
+    })()
   );
 });

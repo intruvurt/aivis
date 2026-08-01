@@ -143,15 +143,13 @@ export type AiProvider = AiProviderConfig;
 // `anthropic/claude-sonnet-latest` slug returns a 400 invalid-model error.
 // Keep the runtime default pinned so scan outputs remain reproducible.
 export const aiModels = {
-  // Gemini 2.5 Flash is fast, reliable, and capable — primary audit model.
+  // Primary audit model (pinned for reproducible scans).
   // Haiku is explicitly banned on this platform (too weak for citation quality).
-  // claude-sonnet-4.5/4.6 exhibit 40s+ timeouts via OpenRouter on this account,
-  // so Sonnet runs as a second-pass fallback rather than primary.
   primary: "anthropic/claude-sonnet-4.5",
   gemini: "google/gemini-2.5-flash-lite",
-  // OpenRouter native fallback: Mistral Small is fast, cheap, and reliable.
+  // OpenRouter fallback model.
   openrouterFallback: "google/gemini-2.5-flash-lite",
-  // Sonnet as high-quality fallback — slower but strong citation reasoning.
+  // Optional fallback slot; empty means disabled.
   fallback: "",
   // GLM-5.2: ZhipuAI MoE, strong multilingual + citation extraction.
   glm: "z-ai/glm-5.2",
@@ -173,15 +171,16 @@ export const modelWeights = {
 export type ModelKey = keyof typeof modelWeights;
 
 /**
- * High-class tiers that are entitled to the real first-party Anthropic API
- * (ANTHROPIC_API_KEY) instead of the shared OpenRouter chain.
+ * High-class tiers eligible for modules that route through first-party
+ * Anthropic paths (when available). The generic `callAIProvider` router in
+ * this file still dispatches via OpenRouter/DeepSeek/Ollama only.
  */
 export function isHighClassTier(tier?: string | null): boolean {
   const t = String(tier || '').toLowerCase().trim();
   return t === 'signal' || t === 'agency' || t === 'scorefix';
 }
 
-export const auditModelChain = [
+const rawAuditModelChain = [
   aiModels.primary,
   aiModels.grok,
   aiModels.glm,
@@ -190,6 +189,10 @@ export const auditModelChain = [
   aiModels.fallback,
   aiModels.observer,
 ];
+
+export const auditModelChain = rawAuditModelChain.filter(
+  (entry) => entry.trim().length > 0,
+) as Array<Exclude<(typeof rawAuditModelChain)[number], ''>>;
 
 export const auditRoles = {
   primary: aiModels.primary,
@@ -207,10 +210,17 @@ export const auditRoles = {
 // Re-export existing constants that are missing
 export const PROVIDERS: AiProvider[] = auditModelChain.map(normalizeAiProvider);
 
-// Add the missing SIGNAL_* constants (they seem to be referenced everywhere)
-export const SIGNAL_AI1 = normalizeAiProvider(auditModelChain[0]);
-export const SIGNAL_AI2 = normalizeAiProvider(auditModelChain[1]);
-export const SIGNAL_AI3 = normalizeAiProvider(auditModelChain[2]);
+// Signal triple-check models are intentionally decoupled from auditModelChain
+// ordering to avoid accidental ensemble drift when the audit chain changes.
+export const SIGNAL_MODELS = Object.freeze({
+  AI1: aiModels.primary,
+  AI2: aiModels.grok,
+  AI3: aiModels.glm,
+});
+
+export const SIGNAL_AI1 = normalizeAiProvider(SIGNAL_MODELS.AI1);
+export const SIGNAL_AI2 = normalizeAiProvider(SIGNAL_MODELS.AI2);
+export const SIGNAL_AI3 = normalizeAiProvider(SIGNAL_MODELS.AI3);
 
 export const SCOREFIX_AI1 = normalizeAiProvider(auditModelChain[0]);
 export const SCOREFIX_AI2 = normalizeAiProvider(auditModelChain[1]);

@@ -68,7 +68,7 @@ Analyze the provided content and respond ONLY with valid JSON matching this exac
 
 promptRegistry.register('v20260607_presence_sonar', {
   version: 'v20260607_presence_sonar',
-  model: 'perplexity-sonar-pro',
+  model: 'perplexity/sonar',
   systemPrompt: PRESENCE_SYSTEM_PROMPT,
   temperature: 0.0,
   maxTokens: 1200,
@@ -137,7 +137,7 @@ Respond ONLY with valid JSON:
 
 promptRegistry.register('v20260607_persistence_sonar', {
   version: 'v20260607_persistence_sonar',
-  model: 'perplexity-sonar-pro',
+  model: 'perplexity/sonar',
   systemPrompt: PERSISTENCE_SYSTEM_PROMPT,
   temperature: 0.0,
   maxTokens: 1500,
@@ -192,7 +192,7 @@ Prioritize web-grounded reasoning since you are Perplexity/Sonar-tuned.
 
 promptRegistry.register('v20260607_combined_sonar', {
   version: 'v20260607_combined_sonar',
-  model: 'perplexity-sonar-pro',
+  model: 'perplexity/sonar',
   systemPrompt: COMBINED_SYSTEM_PROMPT,
   temperature: 0.0,
   maxTokens: 2000,

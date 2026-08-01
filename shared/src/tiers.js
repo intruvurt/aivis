@@ -1,6 +1,7 @@
 import {
   TIER_LIMITS as CANONICAL_TIER_LIMITS,
   TRIAL_LIMIT_MODIFIER as CANONICAL_TRIAL_LIMIT_MODIFIER,
+  UI_DISPLAY_NAMES,
   uiTierFromCanonical as canonicalUiTierFromCanonical,
   getTierDisplayName,
   getTierPositioning,
@@ -31,6 +32,7 @@ export function uiTierFromCanonical(tier) {
 }
 
 export {
+  UI_DISPLAY_NAMES,
   getTierDisplayName,
   getTierPositioning,
   getTierAudience,

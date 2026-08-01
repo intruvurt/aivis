@@ -142,7 +142,7 @@ const LEGACY_TO_UI_TIER: Readonly<Record<CanonicalTier | LegacyTier, UiTier>> = 
   premium: 'signal',
 };
 
-const UI_DISPLAY_NAMES: Readonly<Record<UiTier, string>> = {
+export const UI_DISPLAY_NAMES: Readonly<Record<UiTier, string>> = {
   observer: 'Observer (Free)',
   starter: 'Starter',
   alignment: 'Alignment (Core)',

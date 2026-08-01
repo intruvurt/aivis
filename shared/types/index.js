@@ -118,7 +118,7 @@ const LEGACY_TO_UI_TIER = {
   core: "alignment",
   premium: "signal",
 };
-const UI_DISPLAY_NAMES = {
+export const UI_DISPLAY_NAMES = {
   observer: "Observer (Free)",
   starter: "Starter",
   alignment: "Alignment (Core)",

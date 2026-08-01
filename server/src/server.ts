@@ -350,7 +350,7 @@ import {
 } from "./services/googleMeasurement.js";
 import { IS_PRODUCTION, NODE_ENV } from "./config/runtime.js";
 import { validateRuntimeEnvironment, isPlaceholderValue } from "./config/envValidation.js";
-import { verifySharedTypesExports, verifyRequiredEnvVars } from "./lib/startupChecks.js";
+import { evaluateStartupCapabilities, verifySharedTypesExports, verifyRequiredEnvVars } from "./lib/startupChecks.js";
 import {
   normalizeAndResolvePublicHttpUrl,
   normalizePublicHttpUrl,
@@ -24406,6 +24406,16 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
         console.error('[Startup] FATAL: shared-types contract verification failed. Refusing to start server.');
         process.exit(1);
       }
+    }
+    try {
+      const capabilitySummary = await evaluateStartupCapabilities();
+      if (capabilitySummary.degraded) {
+        console.warn('[Startup] Running in degraded mode due to missing required capabilities', {
+          requiredFailures: capabilitySummary.requiredFailures,
+        });
+      }
+    } catch (err: any) {
+      console.warn('[Startup] capability matrix check failed (non-fatal)', err?.message || err);
     }
     return { ok: true };
   });

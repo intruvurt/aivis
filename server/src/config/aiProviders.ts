@@ -451,7 +451,7 @@ export const openrouterPrompt = async (
   promptTemplate: string | any,
   input: any,
   retryCount = 0,
-  model = 'openai/gpt-5-nano',
+  model = 'google/gemini-2.5-flash-lite',
   maxTokens = 1500,
   systemPrompt?: string,
   temperature?: number,

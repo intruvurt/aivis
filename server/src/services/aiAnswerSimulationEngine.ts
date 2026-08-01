@@ -49,11 +49,11 @@ const FREE_MODEL: ProviderRef = normalizeAiProvider({
     label: 'Llama 3.1 8B',
 });
 
-const OPENAI_GPT5_NANO: ProviderRef = normalizeAiProvider({
+const OPENAI_GPT5_PRIMARY: ProviderRef = normalizeAiProvider({
     provider: 'openrouter',
-    model: 'openai/gpt-5-nano',
+    model: 'openai/gpt-5-mini',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    label: 'GPT-5 Nano',
+    label: 'GPT-5 Mini',
 });
 
 // Perplexity Sonar: search-grounded LLM — answers with real-time web context,
@@ -93,7 +93,7 @@ const TIER_MODELS: Record<SimulationTier, ProviderRef[]> = {
         label: ALIGNMENT_PRIMARY.displayName ?? 'GPT-5 Nano',
     })],
     alignment: [
-        OPENAI_GPT5_NANO,
+        OPENAI_GPT5_PRIMARY,
         PERPLEXITY_SONAR_LITE,
         GLM,
         normalizeAiProvider({
@@ -104,7 +104,7 @@ const TIER_MODELS: Record<SimulationTier, ProviderRef[]> = {
         }),
     ],
     signal: [
-        OPENAI_GPT5_NANO,
+        OPENAI_GPT5_PRIMARY,
         PERPLEXITY_SONAR,
         GROK,
         GLM,

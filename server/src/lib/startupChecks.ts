@@ -3,6 +3,125 @@ import path from 'node:path';
 import { promises as fs } from 'fs';
 import { createHash } from 'crypto';
 
+export interface StartupCapabilityStatus {
+    name: string;
+    required: boolean;
+    available: boolean;
+    detail?: string;
+}
+
+export interface StartupCapabilitySummary {
+    healthy: boolean;
+    degraded: boolean;
+    requiredFailures: string[];
+    capabilities: StartupCapabilityStatus[];
+}
+
+function hasValue(value: string | undefined): boolean {
+    return Boolean(String(value || '').trim());
+}
+
+async function probeRedisAvailability(): Promise<{ available: boolean; detail: string }> {
+    try {
+        const { getRedis } = await import('../infra/redis.js');
+        const redis = getRedis();
+        if (!redis) {
+            return { available: false, detail: 'REDIS_URL/REDIS_HOST missing or Redis client unavailable' };
+        }
+        const pong = await redis.ping();
+        return {
+            available: String(pong).toUpperCase() === 'PONG',
+            detail: `ping=${String(pong)}`,
+        };
+    } catch (err: any) {
+        return { available: false, detail: err?.message || String(err) };
+    }
+}
+
+async function probeDatabaseAvailability(): Promise<{ available: boolean; detail: string }> {
+    try {
+        const { getPool } = await import('../services/postgresql.js');
+        const pool = getPool();
+        const result = await pool.query('SELECT 1 as ok');
+        const ok = Number(result?.rows?.[0]?.ok || 0) === 1;
+        return { available: ok, detail: ok ? 'query=ok' : 'query returned unexpected payload' };
+    } catch (err: any) {
+        return { available: false, detail: err?.message || String(err) };
+    }
+}
+
+export async function evaluateStartupCapabilities(): Promise<StartupCapabilitySummary> {
+    const db = await probeDatabaseAvailability();
+    const redis = await probeRedisAvailability();
+
+    const capabilities: StartupCapabilityStatus[] = [
+        {
+            name: 'database',
+            required: true,
+            available: db.available,
+            detail: db.detail,
+        },
+        {
+            name: 'redis',
+            required: true,
+            available: redis.available,
+            detail: redis.detail,
+        },
+        {
+            name: 'openrouter',
+            required: false,
+            available: hasValue(process.env.OPENROUTER_API_KEY) || hasValue(process.env.OPEN_ROUTER_API_KEY),
+            detail: 'OPENROUTER_API_KEY/OPEN_ROUTER_API_KEY',
+        },
+        {
+            name: 'openai_embeddings',
+            required: false,
+            available: hasValue(process.env.OPENAI_API_KEY),
+            detail: 'OPENAI_API_KEY',
+        },
+        {
+            name: 'perplexity',
+            required: false,
+            available: hasValue(process.env.PERPLEXITY_API_KEY),
+            detail: 'PERPLEXITY_API_KEY',
+        },
+        {
+            name: 'anthropic',
+            required: false,
+            available: hasValue(process.env.ANTHROPIC_API_KEY) || hasValue(process.env.CLAUDE_API_KEY),
+            detail: 'ANTHROPIC_API_KEY/CLAUDE_API_KEY',
+        },
+        {
+            name: 'google_ai',
+            required: false,
+            available: hasValue(process.env.GOOGLE_API_KEY) || hasValue(process.env.GEMINI_API_KEY),
+            detail: 'GOOGLE_API_KEY/GEMINI_API_KEY',
+        },
+    ];
+
+    const requiredFailures = capabilities
+        .filter((cap) => cap.required && !cap.available)
+        .map((cap) => cap.name);
+
+    const degraded = requiredFailures.length > 0;
+    const healthy = !degraded;
+
+    const logPayload = {
+        healthy,
+        degraded,
+        requiredFailures,
+        capabilities,
+    };
+
+    if (degraded) {
+        console.warn('[Startup][capability-matrix] required dependency degradation detected', logPayload);
+    } else {
+        console.log('[Startup][capability-matrix] required dependencies healthy', logPayload);
+    }
+
+    return { healthy, degraded, requiredFailures, capabilities };
+}
+
 export async function verifySharedTypesExports(requiredExports?: string[]) {
     const req = createRequire(import.meta.url);
     const defaults = [

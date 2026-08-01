@@ -57,8 +57,8 @@ ENV WORKER=api
 # `python/`, a plain `COPY entrypoint.sh` will fail because the file is at
 # `python/entrypoint.sh` in the context. Use the explicit path so the COPY
 # succeeds regardless of build-context root selection.
-COPY python/entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+# Set executable permission at copy time to avoid chmod under non-root user.
+COPY --chmod=755 python/entrypoint.sh /entrypoint.sh
 
 CMD ["sh", "-c", \
   "if [ \"$WORKER\" = 'api' ]; then \

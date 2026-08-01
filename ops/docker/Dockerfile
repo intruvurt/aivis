@@ -41,6 +41,7 @@ RUN npm install --no-save --include=optional @rollup/rollup-linux-x64-gnu@4.62.3
 # -------------------------
 
 COPY tsconfig.base.json ./
+COPY tsconfig.json ./
 
 # Copy project sources (workers included) after manifest copy so Docker cache can
 # reuse installed node_modules when manifests haven't changed.
@@ -127,32 +128,27 @@ ENV PORT=3000
 ENV NPM_CONFIG_CACHE=/home/aivis/.npm
 
 
-COPY --from=builder /workspace/client/dist ./client/dist
-COPY --from=builder /workspace/shared/dist ./shared/dist
-COPY --from=builder /workspace/package.json ./package.json
-COPY --from=builder /workspace/package-lock.json ./package-lock.json
+RUN groupadd --system aivis && \
+    useradd --system --create-home --home-dir /home/aivis --gid aivis aivis && \
+    mkdir -p /home/aivis/.npm
+
+
+COPY --from=builder --chown=aivis:aivis /workspace/client/dist ./client/dist
+COPY --from=builder --chown=aivis:aivis /workspace/shared/dist ./shared/dist
+COPY --from=builder --chown=aivis:aivis /workspace/package.json ./package.json
+COPY --from=builder --chown=aivis:aivis /workspace/package-lock.json ./package-lock.json
 
 # npm workspaces installs runtime deps at repo root (/workspace/node_modules).
 # Copy root node_modules so server dist imports resolve in runtime container.
-COPY --from=builder /workspace/node_modules ./node_modules
+COPY --from=builder --chown=aivis:aivis /workspace/node_modules ./node_modules
 
-COPY --from=builder /workspace/server ./server
+COPY --from=builder --chown=aivis:aivis /workspace/server ./server
 
 # Final runtime artifact fingerprint (verify artifact preserved after copy)
 RUN echo "=== FINAL RUNTIME ARTIFACT ===" && \
     ls -lh /app/server/dist/server.js && \
     node --check /app/server/dist/server.js && \
     sha256sum /app/server/dist/server.js
-
-
-RUN groupadd --system aivis && \
-    useradd --system --create-home --home-dir /home/aivis --gid aivis aivis
-
-
-RUN mkdir -p /home/aivis/.npm
-
-
-RUN chown -R aivis:aivis /app /home/aivis
 
 
 USER aivis

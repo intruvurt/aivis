@@ -29,12 +29,16 @@ function copyRecursive(src, dest) {
 const root = path.resolve(__dirname, "..");
 const dist = path.join(root, "dist");
 const src = path.join(root, "src");
+const types = path.join(root, "types");
 
 console.log("[shared] Cleaning dist directory");
 rimraf(dist);
 
 console.log("[shared] Copying runtime sources to dist");
 copyRecursive(src, dist);
+
+console.log("[shared] Copying runtime type shims to dist/types");
+copyRecursive(types, path.join(dist, "types"));
 
 console.log("[shared] Running TypeScript to emit declaration files");
 // Resolve local TypeScript binary deterministically from shared/node_modules

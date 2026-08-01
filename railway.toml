@@ -41,7 +41,7 @@ INSTALL_PLAYWRIGHT = "false"
 
 # ── Web / HTTP + MCP/x402 gateway ────────────────────────────────────────────
 [services.web]
-startCommand     = "npm --prefix server run start:web"
+startCommand     = "node server/startup/entry.mjs"
 healthcheckPath  = "/api/health"
 numReplicas      = 1
 sleepApplication = false
@@ -65,7 +65,7 @@ X402_ASSET    = "USDC"
 #       cite-ledger, citation, export-queue workers.
 # No payment keys. No MCP routes. No HTTP public traffic.
 [services.queue-worker]
-startCommand     = "npm --prefix server run start:queue"
+startCommand     = "node server/startup/entry.mjs dist/workers/queueEntry.js"
 numReplicas      = 1
 sleepApplication = false
 
@@ -87,7 +87,7 @@ MAX_PAGES_PER_JOB        = "500"
 #       self-healing, citation-revalidation, scheduler, agency automation.
 # No payment keys. No MCP routes.
 [services.automation-worker]
-startCommand     = "npm --prefix server run start:automation"
+startCommand     = "node server/startup/entry.mjs dist/workers/automationEntry.js"
 numReplicas      = 3
 sleepApplication = false
 

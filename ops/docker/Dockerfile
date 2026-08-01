@@ -124,10 +124,13 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 ENV PORT=3000
+ENV NPM_CONFIG_CACHE=/home/aivis/.npm
 
 
 COPY --from=builder /workspace/client/dist ./client/dist
 COPY --from=builder /workspace/shared/dist ./shared/dist
+COPY --from=builder /workspace/package.json ./package.json
+COPY --from=builder /workspace/package-lock.json ./package-lock.json
 
 # npm workspaces installs runtime deps at repo root (/workspace/node_modules).
 # Copy root node_modules so server dist imports resolve in runtime container.
@@ -143,10 +146,13 @@ RUN echo "=== FINAL RUNTIME ARTIFACT ===" && \
 
 
 RUN groupadd --system aivis && \
-    useradd --system --gid aivis aivis
+    useradd --system --create-home --home-dir /home/aivis --gid aivis aivis
 
 
-RUN chown -R aivis:aivis /app
+RUN mkdir -p /home/aivis/.npm
+
+
+RUN chown -R aivis:aivis /app /home/aivis
 
 
 USER aivis

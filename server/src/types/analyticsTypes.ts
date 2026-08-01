@@ -1,5 +1,10 @@
 // Re-export canonical analytics types from shared
-export * from '@aivis/shared-types/analytics';
+export type {
+    AnalyticsEvent,
+    AnalyticsMetrics,
+    AnalyticsSummary,
+    PageViewEvent,
+} from '@aivis/shared-types/analytics';
 
 /**
  * Server-local PostHog analytics + feature-flag client types.

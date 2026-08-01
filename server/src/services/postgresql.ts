@@ -2767,8 +2767,9 @@ export async function runMigrations(): Promise<void> {
                 try {
                   const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'raw_url');
                   await client.query(sql);
-                } catch (e) {
-                  console.error('[DB] Failed to set NOT NULL on analysis_cache.raw_url:', String(e?.message || e).slice(0, 200));
+                } catch (e: unknown) {
+                  const message = e instanceof Error ? e.message : String(e);
+                  console.error('[DB] Failed to set NOT NULL on analysis_cache.raw_url:', message.slice(0, 200));
                 }
               }
               const chkUrlHash = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE url_hash IS NULL`);
@@ -2776,8 +2777,9 @@ export async function runMigrations(): Promise<void> {
                 try {
                   const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'url_hash');
                   await client.query(sql);
-                } catch (e) {
-                  console.error('[DB] Failed to set NOT NULL on analysis_cache.url_hash:', String(e?.message || e).slice(0, 200));
+                } catch (e: unknown) {
+                  const message = e instanceof Error ? e.message : String(e);
+                  console.error('[DB] Failed to set NOT NULL on analysis_cache.url_hash:', message.slice(0, 200));
                 }
               }
               const chkAnalyzedAt = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE analyzed_at IS NULL`);
@@ -2785,8 +2787,9 @@ export async function runMigrations(): Promise<void> {
                 try {
                   const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'analyzed_at');
                   await client.query(sql);
-                } catch (e) {
-                  console.error('[DB] Failed to set NOT NULL on analysis_cache.analyzed_at:', String(e?.message || e).slice(0, 200));
+                } catch (e: unknown) {
+                  const message = e instanceof Error ? e.message : String(e);
+                  console.error('[DB] Failed to set NOT NULL on analysis_cache.analyzed_at:', message.slice(0, 200));
                 }
               }
               const chkExpiresAt = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE expires_at IS NULL`);
@@ -2794,8 +2797,9 @@ export async function runMigrations(): Promise<void> {
                 try {
                   const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'expires_at');
                   await client.query(sql);
-                } catch (e) {
-                  console.error('[DB] Failed to set NOT NULL on analysis_cache.expires_at:', String(e?.message || e).slice(0, 200));
+                } catch (e: unknown) {
+                  const message = e instanceof Error ? e.message : String(e);
+                  console.error('[DB] Failed to set NOT NULL on analysis_cache.expires_at:', message.slice(0, 200));
                 }
               }
             } catch (err) {

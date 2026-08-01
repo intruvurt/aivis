@@ -1,4 +1,4 @@
-import type { Evidence } from '@aivis/shared-types/evidence';
+import type { ScoringEvidence } from '../../types/scoringEvidence.js';
 import { scoreEvidence } from '../../services/scoringEngine.js';
 
 export interface ScoreComponents {
@@ -20,7 +20,7 @@ export interface LegacyScoreResult {
  * Compatibility computeScores adapter — delegates to canonical `scoreEvidence`.
  */
 export function computeScores(
-    evidence: Evidence[],
+    evidence: ScoringEvidence[],
     _discoveryData: any,
     _technicalData: any,
     _contentData: any,

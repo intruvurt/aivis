@@ -1,1 +1,5 @@
-export * from '@aivis/shared-types/bragContract';
+export type {
+    AutofixInput,
+    BragContext,
+    BragValidatedFinding,
+} from '@aivis/shared-types/bragContract';

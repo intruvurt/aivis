@@ -61,12 +61,13 @@ export async function runQuickSnapshot(input: QuickSnapshotRequest): Promise<Qui
         const queries = (gen && gen.queries && gen.queries.length > 0) ? gen.queries.slice(0, 5) : [`what is ${scrapeResult.data.title || 'this site'}`];
 
         const platforms = ['chatgpt', 'claude', 'perplexity'];
-        const citationResults = await testMultipleQueries(queries, scrapeResult.data.meta?.ogSiteName || '', urlRaw, platforms as any, gen?.competitorPages || [], process.env.OPENROUTER_API_KEY || '', undefined, { brandName: scrapeResult.data.meta?.ogSiteName }, []);
+        const brandName = String((scrapeResult.data.meta as any)?.ogSiteName || scrapeResult.data.meta?.ogTitle || scrapeResult.data.title || '');
+        const citationResults = await testMultipleQueries(queries, brandName, urlRaw, platforms as any, gen?.competitorPages || [], process.env.OPENROUTER_API_KEY || '', undefined, { brandName }, []);
 
         const providers = mapCitationSummaryToProviders(citationResults);
         const platformScores = calculateCitationSummary(citationResults as any);
 
-        const structural = (await import('../audit/ruleEngine.js')).computeStructuralScore ? await Promise.resolve(50) : 50;
+        const structural = 50;
 
         const citationCoverage = (platformScores && platformScores.mention_rate) ? Math.round(platformScores.mention_rate) : null;
         const gap = computeGapDiagnostic({ structural_score: structural, citation_coverage: citationCoverage, citation_basis: citationCoverage ? 'measured' : 'unavailable', evidence: evidenceLedger.items, ruleResults: [] });

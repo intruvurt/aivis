@@ -9,9 +9,10 @@
   },
   "scripts": {
     "dev": "vite",
-    "build:validate": "node ../tools/build-step-runner.mjs route.validate \"node ./scripts/validate-route-intelligence.mjs\" && node ../tools/build-step-runner.mjs pwa.validate \"node ./scripts/validate-pwa.mjs\"",
+    "build:validate": "node ../tools/build-step-runner.mjs route.validate \"node ./scripts/validate-route-intelligence.mjs\" && node ../tools/build-step-runner.mjs route.exposure \"node ./scripts/audit-route-exposure.mjs\" && node ../tools/build-step-runner.mjs pwa.validate \"node ./scripts/validate-pwa.mjs\"",
     "audit:content": "node ./scripts/audit-content-standards.mjs",
     "audit:seo:integrity": "node ./scripts/seo-integrity-check.mjs",
+    "audit:routes": "node ./scripts/audit-route-exposure.mjs",
     "optimize:images": "node ./scripts/optimize-images.mjs",
     "build:app": "node ../tools/build-step-runner.mjs vite.build \"vite build\"",
     "build:prerender": "node ./scripts/validate-prerender-routes.mjs && node ../tools/build-step-runner.mjs prerender.routes \"node ./scripts/prerender-routes.mjs\"",

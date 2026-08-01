@@ -13,6 +13,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { Card, CardContent } from '../components/ui/Card.js';
+import OptimizedImage from '../components/OptimizedImage.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   AgentConsentModal,
@@ -247,6 +248,44 @@ export default function AgentToolsDashboard() {
           All session consents revoked. Agents will re-prompt before their next action.
         </div>
       )}
+
+      <section className="grid gap-3 md:grid-cols-2">
+        <figure
+          className="rounded-xl border p-2.5"
+          style={{ borderColor: 'var(--border, #222)', background: 'var(--surface, #111)' }}
+        >
+          <OptimizedImage
+            src="/images/platform/aivis-cite-ledger-mcp-server-tools.webp"
+            srcSet="/images/platform/aivis-cite-ledger-mcp-server-tools-960.webp 960w, /images/platform/aivis-cite-ledger-mcp-server-tools.webp 1200w"
+            sizes="(max-width: 768px) 94vw, 48vw"
+            width={1024}
+            height={1024}
+            alt="MCP server tools panel used by browser agents."
+            className="w-full h-auto rounded-lg"
+          />
+          <figcaption className="pt-2 text-[11px]" style={{ color: 'var(--muted, #888)' }}>
+            MCP tool surface
+          </figcaption>
+        </figure>
+
+        <figure
+          className="rounded-xl border p-2.5"
+          style={{ borderColor: 'var(--border, #222)', background: 'var(--surface, #111)' }}
+        >
+          <OptimizedImage
+            src="/images/platform/scorefix-remediation.webp"
+            srcSet="/images/platform/scorefix-remediation-960.webp 960w, /images/platform/scorefix-remediation.webp 1200w"
+            sizes="(max-width: 768px) 94vw, 48vw"
+            width={1024}
+            height={1024}
+            alt="ScoreFix remediation flow from issue detection to automated PR suggestions."
+            className="w-full h-auto rounded-lg"
+          />
+          <figcaption className="pt-2 text-[11px]" style={{ color: 'var(--muted, #888)' }}>
+            Automated remediation path
+          </figcaption>
+        </figure>
+      </section>
 
       {/* Connected Tools */}
       <section className="space-y-3">

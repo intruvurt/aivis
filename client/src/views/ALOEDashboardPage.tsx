@@ -24,6 +24,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import AppPageFrame from '../components/AppPageFrame.js';
+import OptimizedImage from '../components/OptimizedImage.js';
 import toast from 'react-hot-toast';
 import { apiFetch } from '../utils/api.js';
 import { useAuthStore } from '../stores/authStore.js';
@@ -746,6 +747,53 @@ export default function ALOEDashboardPage() {
           deltaUp
         />
         <MetricPill label="Page extractability" value={`${pageAverage}/100`} />
+      </div>
+
+      <div className="grid gap-3 lg:grid-cols-3 mb-5">
+        <figure className="rounded-2xl border border-[color:var(--border)] bg-[color:var(--bg-elevated)] p-2.5">
+          <OptimizedImage
+            src="/images/platform/audit-pipeline-flow.webp"
+            srcSet="/images/platform/audit-pipeline-flow-960.webp 960w, /images/platform/audit-pipeline-flow.webp 1200w"
+            sizes="(max-width: 1024px) 94vw, 32vw"
+            width={916}
+            height={820}
+            alt="Audit pipeline flow from ingestion to scoring and remediation."
+            className="w-full h-auto rounded-xl"
+          />
+          <figcaption className="pt-2 text-[11px] text-[color:var(--text-muted)] px-1">
+            Pipeline trace view
+          </figcaption>
+        </figure>
+
+        <figure className="rounded-2xl border border-[color:var(--border)] bg-[color:var(--bg-elevated)] p-2.5">
+          <OptimizedImage
+            src="/images/platform/data-aggregation.webp"
+            srcSet="/images/platform/data-aggregation-960.webp 960w, /images/platform/data-aggregation.webp 1200w"
+            sizes="(max-width: 1024px) 94vw, 32vw"
+            width={1024}
+            height={1024}
+            alt="Data aggregation surface combining cross-model evidence streams."
+            className="w-full h-auto rounded-xl"
+          />
+          <figcaption className="pt-2 text-[11px] text-[color:var(--text-muted)] px-1">
+            Aggregation layer
+          </figcaption>
+        </figure>
+
+        <figure className="rounded-2xl border border-[color:var(--border)] bg-[color:var(--bg-elevated)] p-2.5">
+          <OptimizedImage
+            src="/images/platform/invisible-visibility-content-compression.webp"
+            srcSet="/images/platform/invisible-visibility-content-compression-960.webp 960w, /images/platform/invisible-visibility-content-compression.webp 1200w"
+            sizes="(max-width: 1024px) 94vw, 32vw"
+            width={1024}
+            height={1024}
+            alt="Content compression diagnostic map for extractability bottlenecks."
+            className="w-full h-auto rounded-xl"
+          />
+          <figcaption className="pt-2 text-[11px] text-[color:var(--text-muted)] px-1">
+            Compression diagnostics
+          </figcaption>
+        </figure>
       </div>
 
       {/* Main grid */}

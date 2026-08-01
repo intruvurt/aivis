@@ -22,6 +22,7 @@ import Spinner from '../components/Spinner.js';
 import AppPageFrame from '../components/AppPageFrame.js';
 import ConversionCTA from '../components/ConversionCTA.js';
 import FeatureInstruction, { InfoTip } from '../components/FeatureInstruction.js';
+import OptimizedImage from '../components/OptimizedImage.js';
 import { useAuthStore } from '../stores/authStore.js';
 import useFeatureStatus from '../hooks/useFeatureStatus.js';
 import { useScrollReveal } from '../hooks/useScrollReveal.js';
@@ -63,6 +64,36 @@ const DASHBOARD_FAQ = [
     question: 'Where can I find my past audit results?',
     answer:
       'Your audit history appears in the Recent Audits section of the dashboard and in the full Audit History view (linked from the sidebar). Each audit shows the URL, the date analyzed, and the visibility score at the time of the scan. Clicking into any past audit opens the full report with the original analysis, recommendations, and evidence breakdown \u2014 even if the page has changed since. Report history retention depends on your plan tier.',
+  },
+];
+
+const DASHBOARD_VISUALS = [
+  {
+    src: '/images/platform/aivis-cite-ledger-dashboard.webp',
+    srcSet:
+      '/images/platform/aivis-cite-ledger-dashboard-960.webp 960w, /images/platform/aivis-cite-ledger-dashboard.webp 1200w',
+    alt: 'AiVIS dashboard evidence overview with visibility diagnostics.',
+    width: 930,
+    height: 674,
+    label: 'Command center snapshot',
+  },
+  {
+    src: '/images/platform/aivis-cite-ledger-entity-clarity.webp',
+    srcSet:
+      '/images/platform/aivis-cite-ledger-entity-clarity-960.webp 960w, /images/platform/aivis-cite-ledger-entity-clarity.webp 1200w',
+    alt: 'Entity clarity confidence bar used for citation readiness scoring.',
+    width: 1079,
+    height: 236,
+    label: 'Entity clarity lane',
+  },
+  {
+    src: '/images/platform/aivis-cite-ledger-web-presence.webp',
+    srcSet:
+      '/images/platform/aivis-cite-ledger-web-presence-960.webp 960w, /images/platform/aivis-cite-ledger-web-presence.webp 1200w',
+    alt: 'Web presence matrix used to identify weak citation surfaces.',
+    width: 1168,
+    height: 784,
+    label: 'Web presence evidence map',
   },
 ];
 
@@ -465,6 +496,28 @@ export default function Dashboard() {
           benefit="The AI Command Center connects audits, citations, competitors, and fixes into one evidence-backed pipeline."
           defaultCollapsed
         />
+
+        <section className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {DASHBOARD_VISUALS.map((visual) => (
+            <figure
+              key={visual.src}
+              className="rounded-2xl border border-slate-700 bg-slate-900/80 p-2.5"
+            >
+              <OptimizedImage
+                src={visual.src}
+                srcSet={visual.srcSet}
+                sizes="(max-width: 1024px) 94vw, 30vw"
+                width={visual.width}
+                height={visual.height}
+                alt={visual.alt}
+                className="w-full h-auto rounded-xl"
+              />
+              <figcaption className="pt-2 text-[11px] text-white/45 px-1">
+                {visual.label}
+              </figcaption>
+            </figure>
+          ))}
+        </section>
 
         {/* ── First-run empty state — no audits at all ─────────────────── */}
         {!loading && audits.length === 0 && <EmptyStateDashboard className="mb-6" />}

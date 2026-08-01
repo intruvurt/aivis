@@ -67,6 +67,9 @@ try {
     // shared/types/*.ts files contain the comprehensive type definitions.
     // When flattening, prefer the existing (root/types) .d.ts over the src .d.ts
     // to avoid replacing comprehensive declarations with minimal stubs.
+    // Also preserve root-level subpath entrypoints such as dist/audit.d.ts,
+    // dist/evidence.d.ts, and dist/bragContract.d.ts by copying them from the
+    // emitted dist/src tree when they are present.
     const distSrc = path.join(dist, "src");
     if (fs.existsSync(distSrc)) {
       console.log("[shared] Flattening emitted types from dist/src into dist/");
@@ -91,7 +94,16 @@ try {
               // For files: prefer existing .d.ts (from root/types) over src .d.ts.
               // Always copy .js and .d.ts.map from src (runtime shims).
               if (entry.endsWith(".d.ts") && !entry.endsWith(".d.ts.map")) {
-                // Skip: keep the comprehensive root/types declaration
+                // Skip: keep the comprehensive root/types declaration unless the
+                // target is a subpath entrypoint that doesn't exist yet.
+                const subpathEntryPoints = [
+                  "audit.d.ts",
+                  "evidence.d.ts",
+                  "bragContract.d.ts",
+                ];
+                if (subpathEntryPoints.includes(entry) && !fs.existsSync(to)) {
+                  fs.copyFileSync(from, to);
+                }
               } else {
                 fs.copyFileSync(from, to);
               }

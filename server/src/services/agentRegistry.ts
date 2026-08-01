@@ -116,9 +116,10 @@ export async function loadAgentDefinitions(): Promise<AgentDefinition[]> {
             const title = fm.title || fm.name || folder;
             const description = fm.description || extractBriefFromBody(content) || '';
             defs.push({ id, name: id, title, description, skillPath: f, sha256, tags: [] });
-        } catch (err) {
+        } catch (err: unknown) {
             // skip on error
-            console.warn('[agentRegistry] failed to read skill:', f, err?.message || err);
+            const message = err instanceof Error ? err.message : String(err);
+            console.warn('[agentRegistry] failed to read skill:', f, message);
         }
     }
 

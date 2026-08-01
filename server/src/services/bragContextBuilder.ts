@@ -95,7 +95,7 @@ export function buildAutofixContext(brag: BragContext): AutofixInput {
   }
 
   // Freeze the gaps array entries
-  const validatedGaps = (brag.gaps ?? []).map((g) =>
+  const validatedGaps = (brag.gaps ?? []).map((g: BragContext['gaps'][number]) =>
     Object.freeze({ ...g })
   );
 

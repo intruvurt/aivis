@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-env node */
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { existsSync } from "node:fs";

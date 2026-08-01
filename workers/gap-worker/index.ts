@@ -32,9 +32,9 @@ registerShutdownHandlers(redis, 'gap-worker');
 // ── Probe models ──────────────────────────────────────────────────────────────
 // These are the citation engines AiVIS Cite Ledger tests against, maps to HeatmapSurface engines
 const PROBE_MODELS: { engine: string; modelId: string }[] = [
-  { engine: "chatgpt",   modelId: "openai/gpt-4o-mini" },
+  { engine: "chatgpt", modelId: "openai/gpt-4o-mini" },
   { engine: "perplexity", modelId: "perplexity/sonar" },
-  { engine: "claude",    modelId: "anthropic/claude-3-haiku" },
+  { engine: "claude", modelId: "anthropic/claude-3-haiku" },
   { engine: "google_ai", modelId: "google/gemini-flash-1.5" },
 ];
 
@@ -195,7 +195,7 @@ async function probeModel(
     // Confidence based on specificity
     const confidence: "high" | "medium" | "low" =
       content.includes(entityName) ? "high" :
-      cited ? "medium" : "low";
+        cited ? "medium" : "low";
 
     return {
       engine,

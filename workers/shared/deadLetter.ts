@@ -38,7 +38,7 @@ export function registerShutdownHandlers(redis: Redis, workerName: string): void
   };
 
   process.once('SIGTERM', () => shutdown('SIGTERM'));
-  process.once('SIGINT',  () => shutdown('SIGINT'));
+  process.once('SIGINT', () => shutdown('SIGINT'));
 
   process.on('unhandledRejection', (reason) => {
     console.error(`[${workerName}] unhandledRejection — crashing so orchestrator restarts:`, reason);

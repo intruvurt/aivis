@@ -15,10 +15,16 @@
  */
 
 import { ServiceName } from '../../shared/auditDegradation.js';
-import type { RedisClient } from '../../shared/auditObservability.js';
+
+type InstrumentationRedisClient = {
+  hset: (...args: any[]) => Promise<unknown>;
+  xadd: (...args: any[]) => Promise<string | null>;
+  expire: (...args: any[]) => Promise<unknown>;
+  hgetall: (key: string) => Promise<Record<string, string>>;
+};
 
 export class WorkerInstrumentation {
-  private redis: RedisClient;
+  private redis: InstrumentationRedisClient;
   private auditId: string;
   private workerName: string;
   private stageName: string;
@@ -26,7 +32,7 @@ export class WorkerInstrumentation {
   private serviceTrackerHashKey: string;
   private stageStartTime: number = 0;
 
-  constructor(redis: RedisClient, auditId: string, workerName: string, stageName?: string) {
+  constructor(redis: InstrumentationRedisClient, auditId: string, workerName: string, stageName?: string) {
     this.redis = redis;
     this.auditId = auditId;
     this.workerName = workerName;

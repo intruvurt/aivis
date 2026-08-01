@@ -174,14 +174,6 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
     }
   }
 
-    if (result.ok && result.data) {
-      const rowId = String((result.data as Record<string, unknown>).id ?? "");
-      if (rowId) dbRowIds.push(rowId);
-    } else if (result.error) {
-      errors.push(result.error);
-    }
-  }
-
   // Write brand mention record (entityName matches server contract)
   const mentionResult = await callInternalAPI("/api/internal/worker/brand-mention", {
     userId,

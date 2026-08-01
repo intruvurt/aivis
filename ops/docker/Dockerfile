@@ -1,11 +1,12 @@
 # =========================
 # Builder
 # =========================
-FROM node:22.22.3-bookworm-slim AS builder
+ARG NODE_BASE_IMAGE=node:22-trixie-slim
+FROM ${NODE_BASE_IMAGE} AS builder
 
 WORKDIR /workspace
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
     && rm -rf /var/lib/apt/lists/*
@@ -118,7 +119,7 @@ RUN echo "===== SERVER ARTIFACTS =====" && \
 # Runtime
 # =========================
 
-FROM node:22.22.3-bookworm-slim AS runtime
+FROM ${NODE_BASE_IMAGE} AS runtime
 
 WORKDIR /app
 
@@ -128,7 +129,8 @@ ENV PORT=3000
 ENV NPM_CONFIG_CACHE=/home/aivis/.npm
 
 
-RUN groupadd --system aivis && \
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/* && \
+    groupadd --system aivis && \
     useradd --system --create-home --home-dir /home/aivis --gid aivis aivis && \
     mkdir -p /home/aivis/.npm
 

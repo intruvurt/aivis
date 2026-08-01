@@ -236,7 +236,7 @@ async function runPromptWithModel(prompt: string, model: string, domain: string,
     provider: 'openrouter',
     model,
     prompt: finalPrompt,
-    apiKey: process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || '',
+    apiKey: process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '',
     opts: { temperature: 0.2, max_tokens: 500, timeoutMs: 16_000 },
   });
 

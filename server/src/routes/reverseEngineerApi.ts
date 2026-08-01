@@ -26,7 +26,7 @@ router.use(usageGate);
 
 // Provider preflight so users get explicit errors instead of opaque 500s.
 router.use((_req: Request, res: Response, next) => {
-  const hasProviderKey = !!(process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY);
+  const hasProviderKey = !!(process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY);
   const enforceInThisEnv = process.env.NODE_ENV === 'production';
   if (enforceInThisEnv && !hasProviderKey) {
     return res.status(503).json({

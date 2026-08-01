@@ -291,7 +291,7 @@ function competitorMentions(text: string, urls: string[], competitors: string[])
 }
 
 async function runOpenRouterModel(query: string, model: string, modelLabel: string): Promise<TrackingModelResponse> {
-  const key = process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY;
+  const key = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY;
   if (!key) {
     throw new Error('OPENROUTER_API_KEY is not configured');
   }
@@ -1079,7 +1079,7 @@ type EntityExtraction = {
 };
 
 async function callExtractionLLM(prompt: string): Promise<string> {
-  const key = process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY;
+  const key = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY;
   if (!key) throw new Error('OPENROUTER_API_KEY not configured');
 
   const controller = new AbortController();

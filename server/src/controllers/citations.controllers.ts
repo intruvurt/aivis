@@ -3826,7 +3826,7 @@ export async function runExistenceMap(req: Request, res: Response) {
     return res.status(400).json({ error: normalized.error ?? 'Invalid URL', code: 'INVALID_URL' });
   }
 
-  const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY;
+  const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY;
   if (!apiKey) {
     return res.status(503).json({ error: 'AI provider not configured', code: 'NO_API_KEY' });
   }

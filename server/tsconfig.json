@@ -71,7 +71,8 @@
     "rewriteRelativeImportExtensions": true
   },
 
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/types/**/*.d.ts"]
+  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/types/**/*.d.ts"],
+  "exclude": ["src/tests", "src/**/__tests__", "**/*.test.ts", "**/*.spec.ts"]
 
   // Intentionally do NOT reference the shared composite project here.
   // The server build should consume the pre-built `@aivis/shared-types` package

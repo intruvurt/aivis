@@ -41,6 +41,8 @@ export const AgentRegistry = {
         const agent = registry.get(agentId);
         if (!agent) throw new Error(`Unknown agent: ${agentId}`);
 
+        const tier = context.tier?.toLowerCase?.() ?? 'observer';
+
         // Validate minimumTier at runtime — a misspelled tier string silently falls through
         // meetsMinimumTier because TIER_HIERARCHY returns undefined (treated as 0 = everyone passes).
         if (!(agent.minimumTier in TIER_HIERARCHY)) {

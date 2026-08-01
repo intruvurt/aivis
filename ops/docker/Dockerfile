@@ -77,7 +77,9 @@ RUN npm run build:workers || echo "[builder] worker build step exited non-zero" 
 
 RUN mkdir -p server/node_modules/@aivis/shared-types && \
     cp -R shared/dist server/node_modules/@aivis/shared-types/dist && \
-    cp shared/package.json server/node_modules/@aivis/shared-types/package.json
+    cp shared/package.json server/node_modules/@aivis/shared-types/package.json && \
+    cp shared/src/server-index.js server/node_modules/@aivis/shared-types/server-index.js && \
+    cp shared/src/index.js server/node_modules/@aivis/shared-types/index.js
 
 
 # -------------------------

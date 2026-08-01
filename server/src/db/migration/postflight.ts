@@ -32,7 +32,8 @@ async function main() {
     try {
         await client.connect()
     } catch (e) {
-        console.error('Cannot connect to database:', e.message || e)
+        const message = e instanceof Error ? e.message : String(e)
+        console.error('Cannot connect to database:', message)
         process.exit(3)
     }
 
@@ -60,7 +61,8 @@ async function main() {
         await client.end()
         process.exit(0)
     } catch (e) {
-        console.error('Postflight queries failed:', e.message || e)
+        const message = e instanceof Error ? e.message : String(e)
+        console.error('Postflight queries failed:', message)
         await client.end()
         process.exit(6)
     }

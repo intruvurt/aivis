@@ -16,7 +16,8 @@ async function main() {
     try {
         await client.connect()
     } catch (e) {
-        console.error('Cannot connect to database:', e.message || e)
+        const message = e instanceof Error ? e.message : String(e)
+        console.error('Cannot connect to database:', message)
         process.exit(3)
     }
 
@@ -38,7 +39,8 @@ async function main() {
         const files = fs.readdirSync(migrationsDir)
         sqlFilesCount = files.filter((f) => f.endsWith('.sql')).length
     } catch (e) {
-        console.warn('Could not read migration directory:', e.message || e)
+        const message = e instanceof Error ? e.message : String(e)
+        console.warn('Could not read migration directory:', message)
     }
 
     let appliedCount = 0
@@ -48,7 +50,8 @@ async function main() {
             const cnt = await client.query(`SELECT count(*)::int as c FROM ${migrationTables[0]}`)
             appliedCount = cnt.rows[0].c
         } catch (e) {
-            console.warn('Could not read migration table rows:', e.message || e)
+            const message = e instanceof Error ? e.message : String(e)
+            console.warn('Could not read migration table rows:', message)
         }
     }
 
@@ -69,7 +72,8 @@ async function main() {
             if (ageHours <= 24) hasRecentBackup = true
         }
     } catch (e) {
-        console.warn('Could not inspect backups directory:', e.message || e)
+        const message = e instanceof Error ? e.message : String(e)
+        console.warn('Could not inspect backups directory:', message)
     }
 
     // As an alternative to local filesystem, check backup_audit_log table if present

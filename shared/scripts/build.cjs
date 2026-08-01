@@ -43,6 +43,29 @@ function verifyRuntimeShimPaths(distDir) {
   console.log("[shared] Runtime path verification passed");
 }
 
+function copyRootRuntimeModules(rootDir, distDir) {
+  // Some canonical runtime modules live at shared/*.js (not shared/src/*.js).
+  // Preserve package-boundary invariants by ensuring they exist in dist when
+  // dist consumers re-export them from dist/types/*.js.
+  for (const entry of fs.readdirSync(rootDir, { withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    if (!entry.name.endsWith(".js")) continue;
+
+    const from = path.join(rootDir, entry.name);
+    const to = path.join(distDir, entry.name);
+    if (!fs.existsSync(to)) {
+      fs.copyFileSync(from, to);
+    }
+
+    const mapFrom = `${from}.map`;
+    const mapTo = `${to}.map`;
+    if (fs.existsSync(mapFrom) && !fs.existsSync(mapTo)) {
+      fs.copyFileSync(mapFrom, mapTo);
+    }
+  }
+  console.log("[shared] Copied root runtime modules into dist");
+}
+
 const root = path.resolve(__dirname, "..");
 const dist = path.join(root, "dist");
 const src = path.join(root, "src");
@@ -53,6 +76,8 @@ rimraf(dist);
 
 console.log("[shared] Copying runtime sources to dist");
 copyRecursive(src, dist);
+
+copyRootRuntimeModules(root, dist);
 
 console.log("[shared] Copying runtime type shims to dist/types");
 copyRecursive(types, path.join(dist, "types"));
@@ -252,6 +277,24 @@ try {
   verifyRuntimeShimPaths(dist);
 } catch (err) {
   console.error(err && err.message ? err.message : err);
+  process.exit(1);
+}
+
+try {
+  const verifyRuntimeImportsScript = path.join(
+    __dirname,
+    "verify-runtime-imports.mjs",
+  );
+  execSync(`node "${verifyRuntimeImportsScript}"`, {
+    stdio: "inherit",
+    cwd: root,
+    shell: true,
+  });
+} catch (err) {
+  console.error(
+    "[shared] Runtime import resolver verification failed:",
+    err && err.message ? err.message : err,
+  );
   process.exit(1);
 }
 

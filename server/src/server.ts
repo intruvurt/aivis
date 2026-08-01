@@ -9740,8 +9740,14 @@ async function extractUploadData(
           .catch(() => null);
         if (imageResult?.pages?.length) {
           const embeddedImages = imageResult.pages
-            .flatMap((page) => page.images || [])
-            .sort((a, b) => b.width * b.height - a.width * a.height)
+            .flatMap(
+              (page: { images?: Array<{ width: number; height: number; data?: Buffer }> }) =>
+                page.images || [],
+            )
+            .sort(
+              (a: { width: number; height: number }, b: { width: number; height: number }) =>
+                b.width * b.height - a.width * a.height,
+            )
             .slice(0, OCR_MAX_PDF_IMAGES);
 
           imageCount = embeddedImages.length;

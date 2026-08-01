@@ -20,7 +20,7 @@ import { textContainsBrand } from './entityResolver.js';
 import type { CanonicalPageIdentity } from './entityResolver.js';
 
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
-const PROBE_ANALYSIS_MODEL = 'openai/gpt-5-nano';
+const PROBE_ANALYSIS_MODEL = 'google/gemini-2.5-flash-lite';
 const PROBE_MAX_TOKENS = 600;
 const PROBE_TEMPERATURE = 0.2;
 
@@ -46,7 +46,7 @@ const PROBE_PROVIDERS: ProbeProviderSlot[] = [
     { engineLabel: 'claude', modelId: 'anthropic/claude-sonnet-4.5', directKeyEnv: 'ANTHROPIC_API_KEY', openRouterModel: 'anthropic/claude-sonnet-4.5', timeoutMs: 25_000 },
     { engineLabel: 'google_ai', modelId: 'google/gemini-2.5-flash', directKeyEnv: 'GEMINI_API_KEY', openRouterModel: 'google/gemini-2.5-flash', timeoutMs: 25_000 },
     { engineLabel: 'perplexity', modelId: 'perplexity/sonar', directKeyEnv: null, openRouterModel: 'perplexity/sonar', timeoutMs: 30_000 },
-    { engineLabel: 'xai', modelId: 'x-ai/grok-4', directKeyEnv: null, openRouterModel: 'x-ai/grok-4', timeoutMs: 25_000 },
+    { engineLabel: 'xai', modelId: 'x-ai/grok-4.3', directKeyEnv: null, openRouterModel: 'x-ai/grok-4.3', timeoutMs: 25_000 },
     { engineLabel: 'glm', modelId: 'z-ai/glm-5.2', directKeyEnv: null, openRouterModel: 'z-ai/glm-5.2', timeoutMs: 25_000 },
 ];
 

@@ -25,14 +25,14 @@ export const TOOL_PRICES: Record<string, string> = {
 
 // Helpers
 export function isEvmNetwork(n: string): boolean {
-    return /^eip155:\\d+/i.test(String(n));
+    return /^eip155:\d+/i.test(String(n));
 }
 
 export function validateX402ConfigOrThrow(): void {
     // If caller intends to use the EVM Exact scheme, ensure the configured
     // network is an EVM network. This prevents mixing ExactEvmScheme() with
     // a Solana CAIP value which would produce confusing runtime errors.
-    if (X402_SCHEME === 'exact' && !isEvmNetwork(X402_NETWORK)) {
+    if (X402_SCHEME.toLowerCase() === 'exact' && !isEvmNetwork(X402_NETWORK)) {
         throw new Error(`x402 configuration mismatch: EVM 'exact' scheme cannot be used with network='${X402_NETWORK}'`);
     }
 }

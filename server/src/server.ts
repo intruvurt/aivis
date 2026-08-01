@@ -25326,6 +25326,12 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       startGraphRagWorker();
       startCiteLedgerWorker();
       startCitationWorker();
+      try {
+        const { startCitationVerificationWorker } = await import('./workers/citationVerificationWorker.js');
+        startCitationVerificationWorker();
+      } catch (err: any) {
+        console.warn('[Workers] citation verification worker failed to start (non-fatal):', err?.message || err);
+      }
       startGscPullWorker();
       startRescanQueueWorker(analyzeInternally);
       startDomainAuditWorker();

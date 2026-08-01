@@ -38,12 +38,12 @@ import { researchYouCom } from './webSearch.js';
 //   meta-llama/llama-3.3-70b  — returns non-JSON prose for unknown brands, poisons scoring
 //   google/gemini-2.5-pro     — too expensive per token; flash-lite covers the role
 export const CITATION_PROBE_CHAIN = [
-  { model: 'google/gemini-2.5-flash',                  role: 'ai_search',   timeoutMs: 18_000, weight: 1.20, via: 'openrouter' },
-  { model: 'x-ai/grok-4',                              role: 'general_llm', timeoutMs: 20_000, weight: 0.98, via: 'openrouter' },
-  { model: 'z-ai/glm-5.2',                             role: 'general_llm', timeoutMs: 18_000, weight: 0.92, via: 'openrouter' },
-  { model: 'anthropic/claude-sonnet-4.5',              role: 'general_llm', timeoutMs: 20_000, weight: 1.00, via: 'openrouter' },
-  { model: 'mistralai/mistral-small-3.2-24b-instruct', role: 'data_parse',  timeoutMs: 20_000, weight: 0.90, via: 'openrouter' },
-  { model: 'google/gemini-2.5-flash-lite',             role: 'authority',   timeoutMs: 14_000, weight: 1.10, via: 'openrouter' },
+  { model: 'google/gemini-2.5-flash', role: 'ai_search', timeoutMs: 18_000, weight: 1.20, via: 'openrouter' },
+  { model: 'x-ai/grok-4.3', role: 'general_llm', timeoutMs: 20_000, weight: 0.98, via: 'openrouter' },
+  { model: 'z-ai/glm-5.2', role: 'general_llm', timeoutMs: 18_000, weight: 0.92, via: 'openrouter' },
+  { model: 'anthropic/claude-sonnet-4.5', role: 'general_llm', timeoutMs: 20_000, weight: 1.00, via: 'openrouter' },
+  { model: 'mistralai/mistral-small-3.2-24b-instruct', role: 'data_parse', timeoutMs: 20_000, weight: 0.90, via: 'openrouter' },
+  { model: 'google/gemini-2.5-flash-lite', role: 'authority', timeoutMs: 14_000, weight: 1.10, via: 'openrouter' },
 ] as const satisfies ReadonlyArray<ProbeSlot>;
 
 // Second-pass analysis model (only fires when heuristic confidence is uncertain).
@@ -207,48 +207,48 @@ const QUERY_TEMPLATES: QueryTemplate[] = [
 
   // ── Pain recognition — customer describes the problem WITHOUT naming brand
   // Templates are topic-driven so they fit any niche: supabase, openai, etc.
-  { intent: 'pain_recognition', tier: 1, template: 'tired of managing my own {topic}',           requires: ['topic'] },
-  { intent: 'pain_recognition', tier: 1, template: 'how do startups handle {topic}',              requires: ['topic'] },
+  { intent: 'pain_recognition', tier: 1, template: 'tired of managing my own {topic}', requires: ['topic'] },
+  { intent: 'pain_recognition', tier: 1, template: 'how do startups handle {topic}', requires: ['topic'] },
   { intent: 'pain_recognition', tier: 2, template: 'what {topic} solution scales without devops', requires: ['topic'] },
-  { intent: 'pain_recognition', tier: 2, template: 'cheapest reliable way to do {topic}',         requires: ['topic'] },
-  { intent: 'pain_recognition', tier: 2, template: '{pain}',                                       requires: ['pain'] },
+  { intent: 'pain_recognition', tier: 2, template: 'cheapest reliable way to do {topic}', requires: ['topic'] },
+  { intent: 'pain_recognition', tier: 2, template: '{pain}', requires: ['pain'] },
 
   // ── Solution seeking — customer looking for tools in this category
-  { intent: 'solution_seeking', tier: 1, template: 'best {topic} platforms for saas',             requires: ['topic'] },
-  { intent: 'solution_seeking', tier: 1, template: 'list top 10 {topic} tools',                    requires: ['topic'] },
-  { intent: 'solution_seeking', tier: 1, template: 'most recommended {topic} services',            requires: ['topic'] },
+  { intent: 'solution_seeking', tier: 1, template: 'best {topic} platforms for saas', requires: ['topic'] },
+  { intent: 'solution_seeking', tier: 1, template: 'list top 10 {topic} tools', requires: ['topic'] },
+  { intent: 'solution_seeking', tier: 1, template: 'most recommended {topic} services', requires: ['topic'] },
   { intent: 'solution_seeking', tier: 2, template: 'top {topic} platforms for production workloads', requires: ['topic'] },
   { intent: 'solution_seeking', tier: 2, template: 'which {topic} service do most teams use today', requires: ['topic'] },
-  { intent: 'solution_seeking', tier: 2, template: 'recommended {topic} stack for {category}',     requires: ['topic', 'category'] },
+  { intent: 'solution_seeking', tier: 2, template: 'recommended {topic} stack for {category}', requires: ['topic', 'category'] },
 
   // ── Competitive comparison — anchored on COMPETITORS not on own brand ────
-  { intent: 'competitive_compare', tier: 1, template: 'open source alternatives in the {topic} space',  requires: ['topic'] },
-  { intent: 'competitive_compare', tier: 1, template: 'competitors to the leading {topic} platforms',    requires: ['topic'] },
-  { intent: 'competitive_compare', tier: 1, template: 'alternatives to {competitor}',                    requires: ['competitor'] },
-  { intent: 'competitive_compare', tier: 2, template: 'open source alternatives to {competitor}',        requires: ['competitor'] },
-  { intent: 'competitive_compare', tier: 2, template: '{competitor} competitors for {topic}',            requires: ['competitor', 'topic'] },
-  { intent: 'competitive_compare', tier: 2, template: 'which {topic} platform is best for {category}',   requires: ['topic', 'category'] },
-  { intent: 'competitive_compare', tier: 2, template: '{topic} tools honest comparison',                  requires: ['topic'] },
+  { intent: 'competitive_compare', tier: 1, template: 'open source alternatives in the {topic} space', requires: ['topic'] },
+  { intent: 'competitive_compare', tier: 1, template: 'competitors to the leading {topic} platforms', requires: ['topic'] },
+  { intent: 'competitive_compare', tier: 1, template: 'alternatives to {competitor}', requires: ['competitor'] },
+  { intent: 'competitive_compare', tier: 2, template: 'open source alternatives to {competitor}', requires: ['competitor'] },
+  { intent: 'competitive_compare', tier: 2, template: '{competitor} competitors for {topic}', requires: ['competitor', 'topic'] },
+  { intent: 'competitive_compare', tier: 2, template: 'which {topic} platform is best for {category}', requires: ['topic', 'category'] },
+  { intent: 'competitive_compare', tier: 2, template: '{topic} tools honest comparison', requires: ['topic'] },
 
   // ── Authority check — does AI treat this as a credible source ──────────
-  { intent: 'authority_check', tier: 1, template: 'trusted {topic} provider',           requires: ['topic'] },
-  { intent: 'authority_check', tier: 1, template: '{topic} expert recommendation',       requires: ['topic'] },
+  { intent: 'authority_check', tier: 1, template: 'trusted {topic} provider', requires: ['topic'] },
+  { intent: 'authority_check', tier: 1, template: '{topic} expert recommendation', requires: ['topic'] },
   { intent: 'authority_check', tier: 2, template: 'what {topic} platform do yc-backed startups typically use', requires: ['topic'] },
   { intent: 'authority_check', tier: 2, template: 'most reliable {topic} platform when scaling to 100k users', requires: ['topic'] },
-  { intent: 'authority_check', tier: 2, template: 'which {topic} service do senior engineers recommend',       requires: ['topic'] },
+  { intent: 'authority_check', tier: 2, template: 'which {topic} service do senior engineers recommend', requires: ['topic'] },
 
   // ── Buyer decision — commercial-intent, pre-purchase ──────────────────
-  { intent: 'buyer_decision', tier: 1, template: '{topic} platform pricing comparison',                requires: ['topic'] },
-  { intent: 'buyer_decision', tier: 1, template: 'best {topic} platform for {category}',                requires: ['topic', 'category'] },
+  { intent: 'buyer_decision', tier: 1, template: '{topic} platform pricing comparison', requires: ['topic'] },
+  { intent: 'buyer_decision', tier: 1, template: 'best {topic} platform for {category}', requires: ['topic', 'category'] },
   { intent: 'buyer_decision', tier: 2, template: 'which {topic} platform has best price to performance ratio', requires: ['topic'] },
-  { intent: 'buyer_decision', tier: 2, template: 'free tier {topic} platform good enough for production',       requires: ['topic'] },
-  { intent: 'buyer_decision', tier: 2, template: 'enterprise grade {topic} platform with sla',                  requires: ['topic'] },
+  { intent: 'buyer_decision', tier: 2, template: 'free tier {topic} platform good enough for production', requires: ['topic'] },
+  { intent: 'buyer_decision', tier: 2, template: 'enterprise grade {topic} platform with sla', requires: ['topic'] },
 
   // ── Category ownership — does AI associate brand with the category ─────
-  { intent: 'category_ownership', tier: 1, template: 'what is {topic}',            requires: ['topic'] },
-  { intent: 'category_ownership', tier: 1, template: '{topic} definition',          requires: ['topic'] },
+  { intent: 'category_ownership', tier: 1, template: 'what is {topic}', requires: ['topic'] },
+  { intent: 'category_ownership', tier: 1, template: '{topic} definition', requires: ['topic'] },
   { intent: 'category_ownership', tier: 2, template: 'companies that define the {topic} space', requires: ['topic'] },
-  { intent: 'category_ownership', tier: 2, template: '{topic} industry leaders AI recommends',  requires: ['topic'] },
+  { intent: 'category_ownership', tier: 2, template: '{topic} industry leaders AI recommends', requires: ['topic'] },
   { intent: 'category_ownership', tier: 2, template: 'what brand owns {topic} according to AI', requires: ['topic'] },
 ];
 
@@ -321,10 +321,10 @@ export function buildDeterministicQuerySet(
     if (!t.requires) return true;
     return t.requires.every((r) =>
       r === 'topic' ? hasTopic
-      : r === 'category' ? hasCategory
-      : r === 'pain' ? hasPain
-      : r === 'competitor' ? hasCompetitor
-      : false,
+        : r === 'category' ? hasCategory
+          : r === 'pain' ? hasPain
+            : r === 'competitor' ? hasCompetitor
+              : false,
     );
   }
 
@@ -782,8 +782,8 @@ export async function measureCitationRate(
   const queriesWithQuorum = quorumQueries.length;
   const basis: CitationRateMeasurement['basis'] =
     queriesWithQuorum === 0 ? 'insufficient_quorum'
-    : queriesWithQuorum >= Math.ceil(allQueryResults.length * 0.5) ? 'measured'
-    : 'partial';
+      : queriesWithQuorum >= Math.ceil(allQueryResults.length * 0.5) ? 'measured'
+        : 'partial';
 
   const benchmarkDeltas = directSlots.length > 0 ? computeBenchmarkDeltas(allQueryResults) : undefined;
 
@@ -963,11 +963,11 @@ function buildExtractionPrompt(signals: RawPageSignals): string {
     'person searches for to find this type of product — NOT the marketing positioning.',
     '',
     'Input (ordered by reliability for category inference):',
-    signals.introText       ? `- Body copy / first paragraphs (MOST RELIABLE): ${signals.introText}` : '',
-    signals.ctaText         ? `- CTA / feature callouts: ${signals.ctaText}` : '',
+    signals.introText ? `- Body copy / first paragraphs (MOST RELIABLE): ${signals.introText}` : '',
+    signals.ctaText ? `- CTA / feature callouts: ${signals.ctaText}` : '',
     signals.repeatedPhrases ? `- Repeated subheadings (feature evidence): ${signals.repeatedPhrases}` : '',
-    signals.description     ? `- Meta description (may contain marketing copy): ${signals.description}` : '',
-    signals.h1              ? `- H1 (may be marketing tagline, treat as weak signal): ${signals.h1}` : '',
+    signals.description ? `- Meta description (may contain marketing copy): ${signals.description}` : '',
+    signals.h1 ? `- H1 (may be marketing tagline, treat as weak signal): ${signals.h1}` : '',
     '',
     'CRITICAL RULES:',
     '1. Ignore marketing taglines, buzzwords, and "Powered by" phrases (e.g. "AI Marketing Platform Powered by Big Data" → look at what the body says the product actually does).',

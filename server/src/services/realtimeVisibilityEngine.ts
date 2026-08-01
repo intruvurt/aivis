@@ -52,9 +52,9 @@ type RunState = {
 const RUN_TTL_SECONDS = 60 * 60;
 const CACHE_TTL_SECONDS = 60 * 60 * 8;
 const ALL_MODELS = [
-  'openai/gpt-5-nano',
+  'google/gemini-2.5-flash-lite',
   'google/gemini-2.5-flash',
-  'x-ai/grok-4',
+  'x-ai/grok-4.3',
   'z-ai/glm-5.2',
   'anthropic/claude-sonnet-4.5',
   'mistralai/mistral-small-3.2-24b-instruct',

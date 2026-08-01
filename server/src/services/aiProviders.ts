@@ -154,18 +154,20 @@ export const aiModels = {
   // GLM-5.2: ZhipuAI MoE, strong multilingual + citation extraction.
   glm: "z-ai/glm-5.2",
   // Grok: xAI frontier model for diverse perspective in citation consensus.
-  // Note: may 404 under strict OpenRouter privacy settings; circuit-breaker handles gracefully.
-  grok: "x-ai/grok-4",
-  observer: "openai/gpt-5-nano",
+  // Use 4.3 because grok-4 is deprecated on OpenRouter.
+  grok: "x-ai/grok-4.3",
+  // Observer chain prefers stable JSON emitters over reasoning-only responses.
+  observer: "google/gemini-2.5-flash-lite",
 } as const;
 
 export const modelWeights = {
   "google/gemini-2.5-flash": 0.98,
+  "google/gemini-2.5-flash-lite": 0.96,
   "anthropic/claude-sonnet-4.5": 1.05,
   "perplexity/sonar": 0.90,
   "deepseek/deepseek-v4-flash": 0.78,
   "openai/gpt-5-mini": 1.00,
-  "x-ai/grok-4": 0.75,
+  "x-ai/grok-4.3": 0.75,
 } as const;
 
 export type ModelKey = keyof typeof modelWeights;

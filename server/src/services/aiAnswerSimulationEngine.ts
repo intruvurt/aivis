@@ -60,9 +60,9 @@ const OPENAI_GPT5_NANO: ProviderRef = normalizeAiProvider({
 // making it the gold standard for model presence checks (does AI search know your brand?).
 const PERPLEXITY_SONAR: ProviderRef = normalizeAiProvider({
     provider: 'openrouter',
-    model: 'perplexity/sonar-pro',
+    model: 'perplexity/sonar',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    label: 'Perplexity Sonar Pro',
+    label: 'Perplexity Sonar',
 });
 
 const PERPLEXITY_SONAR_LITE: ProviderRef = normalizeAiProvider({
@@ -81,9 +81,9 @@ const GLM: ProviderRef = normalizeAiProvider({
 
 const GROK: ProviderRef = normalizeAiProvider({
     provider: 'openrouter',
-    model: 'x-ai/grok-4',
+    model: 'x-ai/grok-4.3',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    label: 'Grok 4',
+    label: 'Grok 4.3',
 });
 
 const TIER_MODELS: Record<SimulationTier, ProviderRef[]> = {

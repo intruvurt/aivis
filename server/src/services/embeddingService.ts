@@ -19,6 +19,15 @@ const OPENROUTER_BASE_URL = (process.env.OPENROUTER_BASE_URL || 'https://openrou
 // may be blocked on project-scoped keys. Mistral on OpenRouter satisfies no-training data policies.
 const OPENAI_EMBEDDING_MODEL = process.env.OPENAI_EMBEDDING_MODEL || 'text-embedding-3-small';
 const OPENROUTER_EMBEDDING_MODEL = process.env.OPENROUTER_EMBEDDING_MODEL || 'openai/text-embedding-3-small';
+const OPENAI_MODEL_DENIED_BACKOFF_MS = 15 * 60_000;
+
+let openAiEmbeddingDisabledUntil = 0;
+
+function isOpenAiModelAccessDenied(error: unknown): boolean {
+    const message = String((error as Error)?.message || '').toLowerCase();
+    return message.includes('model_not_found') ||
+        (message.includes('does not have access to model') && message.includes('embedding'));
+}
 
 function isFiniteVector(value: unknown): value is number[] {
     return Array.isArray(value) && value.length > 0 && value.every((item) => typeof item === 'number' && Number.isFinite(item));
@@ -134,10 +143,14 @@ export async function embedText(text: string): Promise<EmbeddingResult> {
         };
     }
 
-    if (OPENAI_KEY) {
+    if (OPENAI_KEY && Date.now() >= openAiEmbeddingDisabledUntil) {
         try {
             return await embedViaOpenAI(trimmed);
         } catch (err) {
+            if (isOpenAiModelAccessDenied(err)) {
+                openAiEmbeddingDisabledUntil = Date.now() + OPENAI_MODEL_DENIED_BACKOFF_MS;
+                console.warn('[EmbeddingService] OpenAI embedding model access denied; temporarily disabling direct OpenAI embedding attempts for 15 minutes.');
+            }
             console.warn('[EmbeddingService] OpenAI embedding failed, attempting fallback provider:', (err as Error).message);
         }
     }

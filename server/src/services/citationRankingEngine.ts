@@ -131,7 +131,7 @@ const RANKING_MODEL_CHAIN: Array<{ model: string; role: ModelRole }> = [
 const CITATION_VERIFY_CHAIN: Array<{ model: string; role: ModelRole; platform: string }> = [
   { model: 'openai/gpt-5-nano', role: 'primary', platform: 'chatgpt' },
   { model: 'google/gemini-2.5-flash', role: 'primary', platform: 'google_ai' },
-  { model: 'x-ai/grok-4', role: 'primary', platform: 'xai' },
+  { model: 'x-ai/grok-4.3', role: 'primary', platform: 'xai' },
   { model: 'z-ai/glm-5.2', role: 'primary', platform: 'glm' },
   { model: 'anthropic/claude-sonnet-4.5', role: 'primary', platform: 'claude' },
   { model: 'mistralai/mistral-small-3.2-24b-instruct', role: 'fallback', platform: 'claude' },

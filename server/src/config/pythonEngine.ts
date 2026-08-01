@@ -27,7 +27,15 @@ if (!process.env.PYTHON_SERVICE_URL && isProduction()) {
 }
 
 function normalizeUrl(url: string): string {
-  return String(url || '').trim().replace(/\/+$/, '');
+  const raw = String(url || '').trim().replace(/\/+$/, '');
+  if (!raw) return '';
+
+  // Railway internal hostnames are often configured without a scheme.
+  // Normalize to an absolute HTTP URL so downstream fetch calls never fail
+  // with "Only absolute URLs are supported".
+  if (/^https?:\/\//i.test(raw)) return raw;
+  if (raw.startsWith('//')) return `http:${raw}`;
+  return `http://${raw}`;
 }
 
 function pushCandidate(target: string[], candidate: string): void {

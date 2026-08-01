@@ -26,13 +26,13 @@ export function normalizeCanonicalUrl(input?: string): string {
         if (!url.searchParams.get(key)) url.searchParams.delete(key);
     }
 
-    // normalize pathname: collapse multiple slashes, trim trailing slash
-    url.pathname = url.pathname.replace(/\/{2,}/g, '/').replace(/\/+$/g, '');
+    // normalize pathname: collapse multiple slashes and preserve the served
+    // trailing-slash form for non-root routes so canonical targets do not 308
+    // redirect when Cloudflare serves /route/ from /route/index.html.
+    url.pathname = url.pathname.replace(/\/{2,}/g, '/');
     if (!url.pathname) url.pathname = '/';
-
-    // For canonical form prefer no trailing slash for non-root
-    if (url.pathname !== '/' && url.pathname.endsWith('/')) {
-        url.pathname = url.pathname.replace(/\/+$/g, '');
+    if (url.pathname !== '/' && !url.pathname.endsWith('/')) {
+        url.pathname += '/';
     }
 
     // strip hash/fragments for canonical

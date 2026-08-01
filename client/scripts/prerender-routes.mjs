@@ -3975,9 +3975,39 @@ function loadStaticPublicPathsFromApp() {
   });
 }
 
+async function loadGeneratedRouteManifestPaths() {
+  const manifestPath = path.resolve(process.cwd(), 'src', 'config', 'generatedRouteManifest.ts');
+  if (!fs.existsSync(manifestPath)) return [];
+
+  const result = await build({
+    entryPoints: [manifestPath],
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    write: false,
+    logLevel: 'silent',
+  });
+
+  const tmpFile = path.join(os.tmpdir(), `aivis-route-manifest-${process.pid}-${Date.now()}.mjs`);
+  fs.writeFileSync(tmpFile, result.outputFiles[0].text, 'utf8');
+
+  try {
+    const mod = await import(pathToFileURL(tmpFile).href);
+    const manifest = Array.isArray(mod.GENERATED_ROUTE_MANIFEST)
+      ? mod.GENERATED_ROUTE_MANIFEST
+      : [];
+    return [...new Set(manifest.map((routePath) => normalizeRoutePath(routePath)))].filter(Boolean);
+  } finally {
+    fs.rmSync(tmpFile, { force: true });
+  }
+}
+
 const existingRoutePaths = new Set(routes.map((r) => r.path));
 const appPublicPaths = loadStaticPublicPathsFromApp();
-const supplementalRoutes = appPublicPaths.filter((p) => !existingRoutePaths.has(p));
+const generatedManifestPaths = await loadGeneratedRouteManifestPaths();
+const supplementalRoutes = [...new Set([...appPublicPaths, ...generatedManifestPaths])].filter(
+  (p) => !existingRoutePaths.has(p)
+);
 
 for (const path of supplementalRoutes) {
   routes.push({

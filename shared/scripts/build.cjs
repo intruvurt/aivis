@@ -52,6 +52,14 @@ function copyRootRuntimeModules(rootDir, distDir) {
     if (!entry.name.endsWith(".js")) continue;
 
     const from = path.join(rootDir, entry.name);
+    const source = fs.readFileSync(from, "utf8");
+    // Skip legacy workspace redirect wrappers like:
+    // export * from '../../../shared/dist/...'
+    // They are valid in source workspace context but invalid once copied to dist.
+    if (source.includes("../../../shared/dist/")) {
+      continue;
+    }
+
     const to = path.join(distDir, entry.name);
     if (!fs.existsSync(to)) {
       fs.copyFileSync(from, to);

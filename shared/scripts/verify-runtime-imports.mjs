@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const distRoot = path.resolve(process.cwd(), "dist");
+const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+const distRoot = path.resolve(scriptDir, "..", "dist");
 
 function listFiles(dir) {
   const out = [];
@@ -19,7 +20,9 @@ function listFiles(dir) {
 }
 
 if (!fs.existsSync(distRoot)) {
-  console.error(`[shared] Runtime import verification failed: dist directory missing at ${distRoot}`);
+  console.error(
+    `[shared] Runtime import verification failed: dist directory missing at ${distRoot}`,
+  );
   process.exit(1);
 }
 

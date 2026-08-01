@@ -44,6 +44,18 @@ function normalizeUrl(raw: string): string | null {
   }
 }
 
+async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return await Promise.race([
+    promise,
+    new Promise<T>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`${label} timed out after ${timeoutMs}ms`)), timeoutMs);
+    }),
+  ]).finally(() => {
+    if (timer) clearTimeout(timer);
+  });
+}
+
 router.post('/scan', async (req: Request, res: Response) => {
   try {
     const url = normalizeUrl((req.body as { url?: string })?.url || '');
@@ -52,7 +64,10 @@ router.post('/scan', async (req: Request, res: Response) => {
     }
 
     const ip = clientIp(req);
-    const quota = await consumeGuestQuota(ip);
+    const [quota, guest] = await Promise.all([
+      withTimeout(consumeGuestQuota(ip), 2500, 'guest quota check'),
+      withTimeout(ensureGuestContext(), 5000, 'guest bootstrap'),
+    ]);
     if (!quota.allowed) {
       return res.status(429).json({
         error: "You've used your free audit. Create a free account to run more, no card required.",
@@ -62,8 +77,7 @@ router.post('/scan', async (req: Request, res: Response) => {
       });
     }
 
-    const guest = await ensureGuestContext();
-    const sessionId = await enqueueAuditJob({
+    const sessionId = await withTimeout(enqueueAuditJob({
       url,
       userId: guest.userId,
       workspaceId: guest.workspaceId,
@@ -75,7 +89,7 @@ router.post('/scan', async (req: Request, res: Response) => {
       // `${userId}:${url}` idempotency key would collide and dedupe concurrent
       // guest scans of the same URL into one job (the 2nd getting a blank result).
       idempotencyKey: `guest:${randomUUID()}`,
-    });
+    }), 5000, 'audit queue enqueue');
 
     const token = mintGuestScanToken(sessionId);
     return res.status(202).json({
@@ -85,8 +99,12 @@ router.post('/scan', async (req: Request, res: Response) => {
       remainingFreeScans: Math.max(0, quota.limit - quota.used),
     });
   } catch (err: any) {
-    console.error('[public-scan] enqueue failed:', err?.message || err);
-    return res.status(500).json({ error: 'Could not start the audit. Please try again.', code: 'GUEST_SCAN_FAILED' });
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[public-scan] enqueue failed:', message);
+    return res.status(503).json({
+      error: 'The free audit service is temporarily unavailable. Please try again in a moment.',
+      code: 'GUEST_SCAN_UNAVAILABLE',
+    });
   }
 });
 

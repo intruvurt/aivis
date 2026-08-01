@@ -29,6 +29,7 @@ function guestScansPerDay(): number {
 }
 
 let cachedGuestContext: { userId: string; workspaceId: string } | null = null;
+let cachedGuestContextPromise: Promise<{ userId: string; workspaceId: string }> | null = null;
 
 /**
  * Seed (once) and return the shared guest user + workspace. The guest user is
@@ -36,21 +37,30 @@ let cachedGuestContext: { userId: string; workspaceId: string } | null = null;
  */
 export async function ensureGuestContext(): Promise<{ userId: string; workspaceId: string }> {
   if (cachedGuestContext) return cachedGuestContext;
-  const pool = getPool();
-  // password_hash is NOT NULL but the guest can never log in (no auth route uses it).
-  const { rows } = await pool.query(
-    `INSERT INTO users (email, password_hash, tier, is_verified)
+  if (cachedGuestContextPromise) return cachedGuestContextPromise;
+
+  cachedGuestContextPromise = (async () => {
+    const pool = getPool();
+    // password_hash is NOT NULL but the guest can never log in (no auth route uses it).
+    const { rows } = await pool.query(
+      `INSERT INTO users (email, password_hash, tier, is_verified)
      VALUES ($1, 'GUEST_NO_LOGIN_DISABLED', 'observer', TRUE)
      ON CONFLICT (email) DO UPDATE SET updated_at = NOW()
      RETURNING id::text AS id`,
-    [GUEST_EMAIL],
-  );
-  const userId = String(rows[0].id);
-  // Best-effort flag as test account (column added by patch 043).
-  await pool.query(`UPDATE users SET is_test = TRUE WHERE id = $1`, [userId]).catch(() => undefined);
-  const ws = await ensureDefaultWorkspaceForUser(userId, 'Guest Scans');
-  cachedGuestContext = { userId, workspaceId: ws.workspaceId };
-  return cachedGuestContext;
+      [GUEST_EMAIL],
+    );
+    const userId = String(rows[0].id);
+    // Best-effort flag as test account (column added by patch 043).
+    await pool.query(`UPDATE users SET is_test = TRUE WHERE id = $1`, [userId]).catch(() => undefined);
+    const ws = await ensureDefaultWorkspaceForUser(userId, 'Guest Scans');
+    cachedGuestContext = { userId, workspaceId: ws.workspaceId };
+    return cachedGuestContext;
+  })().catch((err) => {
+    cachedGuestContextPromise = null;
+    throw err;
+  });
+
+  return cachedGuestContextPromise;
 }
 
 export interface GuestQuotaResult {

@@ -268,7 +268,7 @@ const METHODOLOGY_COPY = {
     whatMeasures: 'What the visibility score measures',
     aggregateData: 'Platform aggregate data',
     composite: 'Composite scoring formula',
-    failures: 'The 7 most common extraction failures',
+    failures: '7 failure modes (separate from 10 scoring dimensions)',
     weights: 'Dimension weights',
     introDefinition:
       'AiVIS scores are not model opinions. They are the output of a multi-stage retrieval and validation pipeline designed so you can trace every finding back to its source.',
@@ -284,7 +284,7 @@ const METHODOLOGY_COPY = {
     whatMeasures: 'Que mide la puntuacion de AiVIS Cite Ledger',
     aggregateData: 'Datos agregados de la plataforma',
     composite: 'Formula compuesta de puntuacion',
-    failures: 'Las 7 fallas de extraccion mas comunes',
+    failures: '7 fallas de extraccion (separadas de 10 dimensiones de puntuacion)',
     weights: 'Pesos por dimension',
     introDefinition:
       'La puntuacion de AiVIS Cite Ledger mide si un motor de respuestas con IA puede acceder, interpretar, confiar y citar una pagina a nivel estructural. No es una puntuacion SEO. No mide rankings, backlinks ni densidad de keywords. Mide fidelidad de extraccion: si un modelo de IA puede reproducir tu contenido con precision al reconstruir una respuesta.',
@@ -301,7 +301,7 @@ const METHODOLOGY_COPY = {
     whatMeasures: 'Was der AiVIS Cite Ledger-Score misst',
     aggregateData: 'Aggregierte Plattformdaten',
     composite: 'Zusammengesetzte Score-Formel',
-    failures: 'Die 7 haeufigsten Extraktionsfehler',
+    failures: '7 Extraktionsfehler (getrennt von 10 Scoring-Dimensionen)',
     weights: 'Gewichtung der Dimensionen',
     introDefinition:
       'Der AiVIS Cite Ledger-Score misst, ob eine KI-Antwortmaschine eine Seite strukturell zugreifen, parsen, vertrauen und zitieren kann. Das ist kein SEO-Score. Er misst weder Rankings noch Backlinks oder Keyword-Dichte. Er misst Extraktionsfidelitaet: Kann ein KI-Modell deinen Inhalt beim Rekonstruieren einer Antwort korrekt wiedergeben?',
@@ -318,7 +318,7 @@ const METHODOLOGY_COPY = {
     whatMeasures: 'Що вимірює оцінка AiVIS Cite Ledger',
     aggregateData: 'Агреговані дані платформи',
     composite: 'Композитна формула оцінки',
-    failures: '7 найпоширеніших збоїв екстракції',
+    failures: '7 збоїв екстракції (окремо від 10 вимірів скорингу)',
     weights: 'Ваги вимірів',
     introDefinition:
       'Оцінка AiVIS Cite Ledger вимірює, чи може AI-движок відповідей структурно отримати доступ до сторінки, розпарсити, довіряти та цитувати її. Це не SEO-оцінка. Вона не вимірює ранжування, backlinks або щільність ключових слів. Вона вимірює точність екстракції: чи може AI-модель коректно відтворити ваш контент під час реконструкції відповіді.',

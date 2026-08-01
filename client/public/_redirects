@@ -96,6 +96,10 @@
 /domain-rating/ /methodology/ 301
 /sonar-benchmark /methodology/ 301
 /sonar-benchmark/ /methodology/ 301
+/drift-agent / 301
+/drift-agent/ / 301
+/app/drift-agent /app/home 302
+/app/drift-agent/ /app/home 302
 
 # ── Audience-specific audit pages → base audit page ────────────────────────
 

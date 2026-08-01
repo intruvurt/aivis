@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkRouteGuards } from './routeGuards.js';
-import { isInternalRoute, resolveRouteVisibility } from './routeVisibility.js';
+import { isDisabledRoute, isInternalRoute, resolveRouteVisibility } from './routeVisibility.js';
 
 const baseContext = {
     auth: {
@@ -18,11 +18,18 @@ const baseContext = {
 };
 
 describe('internal route visibility boundary', () => {
-    it('classifies drift-agent paths as internal', () => {
-        expect(isInternalRoute('/drift-agent')).toBe(true);
-        expect(isInternalRoute('/app/drift-agent')).toBe(true);
-        expect(resolveRouteVisibility('/drift-agent')).toBe('internal');
-        expect(resolveRouteVisibility('/app/drift-agent')).toBe('internal');
+    it('classifies drift-agent paths as disabled', () => {
+        expect(isDisabledRoute('/drift-agent')).toBe(true);
+        expect(isDisabledRoute('/app/drift-agent')).toBe(true);
+        expect(resolveRouteVisibility('/drift-agent')).toBe('disabled');
+        expect(resolveRouteVisibility('/app/drift-agent')).toBe('disabled');
+    });
+
+    it('classifies /internal paths as internal', () => {
+        expect(isInternalRoute('/internal/diagnostics')).toBe(true);
+        expect(isInternalRoute('/app/internal/probe')).toBe(true);
+        expect(resolveRouteVisibility('/internal/diagnostics')).toBe('internal');
+        expect(resolveRouteVisibility('/app/internal/probe')).toBe('internal');
     });
 
     it('does not classify core customer routes as internal', () => {

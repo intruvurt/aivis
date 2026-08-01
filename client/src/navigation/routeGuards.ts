@@ -133,8 +133,8 @@ export async function checkRouteGuards(
   const pathname = url.pathname;
   const visibility = resolveRouteVisibility(pathname);
 
-  // Internal routes are never customer accessible.
-  if (visibility === 'internal') {
+  // Internal and disabled routes are never customer accessible.
+  if (visibility === 'internal' || visibility === 'disabled') {
     return {
       allowed: false,
       reason: 'route_disabled',

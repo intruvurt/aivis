@@ -41,6 +41,7 @@ import { useWorkspaceStore } from '../stores/workspaceStore.js';
 import { getDisplayAvatarUrl, getDisplayName, getIdentityInitials } from '../utils/userIdentity.js';
 import { meetsMinimumTier, type CanonicalTier, uiTierFromCanonical } from '@aivis/shared-types';
 import { APP_NAV_GROUPS, formatTierGateLabel, type NavItem } from '../config/routeIntelligence.js';
+import { isRouteNavigable } from '../navigation/routeVisibility.js';
 const LOGO_URL = '/aivis-logo.webp';
 
 interface AppSidebarProps {
@@ -104,46 +105,48 @@ function NavSection({
   return (
     <div className={`aurora-sidebar-section aurora-sidebar-section--${sectionKey}`}>
       <p className="aurora-sidebar-heading">{title}</p>
-      {items.map((item) => {
-        const locked = item.minTier ? !meetsMinimumTier(tier, item.minTier) : false;
-        const Icon = ICON_BY_NAME[item.iconName];
-        return (
-          <NavLink
-            key={item.to}
-            to={locked ? '#' : item.to}
-            end={item.to === '/app'}
-            title={
-              locked
-                ? `${t(item.labelKey)} — requires ${item.minTier ? formatTierGateLabel(item.minTier) : 'higher tier'}`
-                : item.tooltipKey
-                  ? t(item.tooltipKey)
-                  : t(item.labelKey)
-            }
-            onClick={(e) => {
-              if (locked) {
-                e.preventDefault();
-                return;
+      {items
+        .filter((item) => isRouteNavigable(item.to))
+        .map((item) => {
+          const locked = item.minTier ? !meetsMinimumTier(tier, item.minTier) : false;
+          const Icon = ICON_BY_NAME[item.iconName];
+          return (
+            <NavLink
+              key={item.to}
+              to={locked ? '#' : item.to}
+              end={item.to === '/app'}
+              title={
+                locked
+                  ? `${t(item.labelKey)} — requires ${item.minTier ? formatTierGateLabel(item.minTier) : 'higher tier'}`
+                  : item.tooltipKey
+                    ? t(item.tooltipKey)
+                    : t(item.labelKey)
               }
-              onClose?.();
-            }}
-            aria-disabled={locked || undefined}
-            tabIndex={locked ? -1 : undefined}
-            className={({ isActive }) =>
-              `aurora-sidebar-link ${isActive ? 'is-active' : ''} ${locked ? 'pointer-events-none opacity-40' : ''}`
-            }
-          >
-            <span className="aurora-nav-icon">
-              <Icon className={`w-[15px] h-[15px] ${iconClass}`} />
-            </span>
-            <span className="aurora-nav-label">{t(item.labelKey)}</span>
-            {locked && (
-              <span className="aurora-sidebar-lock">
-                {item.minTier ? formatTierGateLabel(item.minTier) : null}
+              onClick={(e) => {
+                if (locked) {
+                  e.preventDefault();
+                  return;
+                }
+                onClose?.();
+              }}
+              aria-disabled={locked || undefined}
+              tabIndex={locked ? -1 : undefined}
+              className={({ isActive }) =>
+                `aurora-sidebar-link ${isActive ? 'is-active' : ''} ${locked ? 'pointer-events-none opacity-40' : ''}`
+              }
+            >
+              <span className="aurora-nav-icon">
+                <Icon className={`w-[15px] h-[15px] ${iconClass}`} />
               </span>
-            )}
-          </NavLink>
-        );
-      })}
+              <span className="aurora-nav-label">{t(item.labelKey)}</span>
+              {locked && (
+                <span className="aurora-sidebar-lock">
+                  {item.minTier ? formatTierGateLabel(item.minTier) : null}
+                </span>
+              )}
+            </NavLink>
+          );
+        })}
     </div>
   );
 }

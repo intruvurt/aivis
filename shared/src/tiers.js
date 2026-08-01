@@ -8,6 +8,10 @@ import {
   getTierLimitsForUser,
   getTierLimits,
 } from "../types/index.js";
+// Runtime JS from shared/src is copied directly into dist/, where type shims live
+// at dist/types/*. Top-level runtime shims must therefore import ./types/*.
+// The TypeScript source keeps source-tree-relative imports separately.
+} from "./types/index.js";
 
 // Keep legacy surface area while sourcing values from the canonical contract.
 export const CANONICAL_TIERS = [

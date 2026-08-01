@@ -26,6 +26,23 @@ function copyRecursive(src, dest) {
   }
 }
 
+function verifyRuntimeShimPaths(distDir) {
+  // Top-level package subpath shims (dist/*.js) must reference ./types/*,
+  // not ../types/*, otherwise they resolve outside dist at runtime.
+  const badPattern = /\.\.\/types\//g;
+  for (const entry of fs.readdirSync(distDir, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith(".js")) continue;
+    const full = path.join(distDir, entry.name);
+    const content = fs.readFileSync(full, "utf8");
+    if (badPattern.test(content)) {
+      throw new Error(
+        `[shared] Invalid runtime shim path detected in ${full}: contains '../types/'`,
+      );
+    }
+  }
+  console.log("[shared] Runtime path verification passed");
+}
+
 const root = path.resolve(__dirname, "..");
 const dist = path.join(root, "dist");
 const src = path.join(root, "src");
@@ -228,6 +245,13 @@ try {
   }
 } catch (err) {
   console.error("[shared] tsc failed:", err && err.message ? err.message : err);
+  process.exit(1);
+}
+
+try {
+  verifyRuntimeShimPaths(dist);
+} catch (err) {
+  console.error(err && err.message ? err.message : err);
   process.exit(1);
 }
 

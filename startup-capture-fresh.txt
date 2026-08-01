@@ -3,3 +3,5 @@
 [bootstrapEnv] DATAFORSEO_LOGIN/DATAFORSEO_PASSWORD not set — backlink signals will use free fallback only
 [bootstrapEnv] GOOGLE_KG_KEY not set — Google Knowledge Graph entity linking will be skipped
 [bootstrapEnv] A2A_OWN_ISSUER not set — A2A agent JWT issuer will fall back to hardcoded default
+[Sentry] Initialized via --import (ESM instrumentation)
+[startup] Imported: C:\Users\Ma$e\Desktop\aivis\aivis\server\dist\instrument.js

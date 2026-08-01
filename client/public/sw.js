@@ -1,7 +1,7 @@
 /* eslint-disable no-restricted-globals */
 // AiVIS PWA service worker — robust, minimal, and safe
 
-const SW_VERSION = 'aivis-sw-v20';
+const SW_VERSION = 'aivis-sw-v21';
 const PRECACHE_NAME = `${SW_VERSION}-precache`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 const PRECACHE_URLS = [
@@ -99,12 +99,25 @@ self.addEventListener('fetch', (event) => {
   if (!isSameOrigin(request.url)) return;
   if (isApiUrl(request.url)) return;
 
+  let requestUrl;
+  try {
+    requestUrl = new URL(request.url);
+  } catch {
+    return;
+  }
+
+  // Keep auth/session navigations fully browser-driven so redirect handling
+  // stays consistent with the browser's navigation redirect contract.
+  if (request.mode === 'navigate' && requestUrl.pathname.startsWith('/auth')) return;
+
   // Navigation requests (SPA) — network-first with cache fallback
   if (request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
       (async () => {
         try {
-          const netRes = await fetch(request);
+          const navigationRequest =
+            request.mode === 'navigate' ? new Request(request, { redirect: 'follow' }) : request;
+          const netRes = await fetch(navigationRequest);
           if (netRes && netRes.ok) {
             if (shouldRuntimeCache(request)) {
               const copy = netRes.clone();

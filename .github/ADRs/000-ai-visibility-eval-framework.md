@@ -7,9 +7,9 @@ Status: Proposed
 ---
 
 AiVIS Cite Ledger is a deterministic citation and visibility engine. We need to augment
-the pipeline with AI-driven signals (prompt generation, answer simulation,
-citation interpretation, and misunderstanding detection) while preserving
-existing audit engines, scoring, ledger, and worker systems.
+the pipeline with AI-driven signals (prompt generation, retrieval-backed
+answer evaluation, citation interpretation, and misunderstanding detection)
+while preserving existing audit engines, scoring, ledger, and worker systems.
 
 ### Decision
 
@@ -20,7 +20,7 @@ existing audit engines, scoring, ledger, and worker systems.
    it does not replace the audit engine or scoring engine.
 
 2. Components added:
-   - Prompt Generation Service (generates human-like queries)
+   - Prompt Generation Service (generates deterministic, audit-aligned queries)
    - Entity Graph Builder (small, deterministic graph scaffolding)
    - Citation Interpreter (maps model answers to `CitationEvaluation`)
    - Misunderstanding Detector (classifies model errors)
@@ -30,9 +30,11 @@ existing audit engines, scoring, ledger, and worker systems.
    `CitationScoreResult` types and consumed by the server scoring engine
    (no duplicate scoring logic).
 
-4. Model calls are routed by job: small models for HTML/entity extraction,
-   Sonnet/GPT class for interpretation, and reconciliatory evaluation agents
-   for citation reasoning. Real LLM calls are gated by tier and test flags.
+4. Model calls are routed by job and canonical tier policy: small models for
+   HTML/entity extraction, tier-configured Sonnet/GPT-class models for
+   interpretation, and reconciliation evaluators for citation reasoning.
+   Real LLM calls remain gated by tier and test flags and use real retrieval
+   inputs for citation evaluation.
 
 ### Consequences
 

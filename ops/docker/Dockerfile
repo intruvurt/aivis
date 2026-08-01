@@ -124,6 +124,10 @@ ENV HTTP_PORT=3000
 COPY --from=builder /workspace/client/dist ./client/dist
 COPY --from=builder /workspace/shared/dist ./shared/dist
 
+# npm workspaces installs runtime deps at repo root (/workspace/node_modules).
+# Copy root node_modules so server dist imports resolve in runtime container.
+COPY --from=builder /workspace/node_modules ./node_modules
+
 COPY --from=builder /workspace/server ./server
 
 # Final runtime artifact fingerprint (verify artifact preserved after copy)

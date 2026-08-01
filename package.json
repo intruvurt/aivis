@@ -22,7 +22,7 @@
     "build": "npm run build:shared && npm run verify:shared-contract && npm run build:workers && npm run build:client && npm run build:server && node ./tools/copy-public-assets.mjs",
     "verify:shared-contract": "node tools/check-shared-runtime-contract.mjs && node tools/check-shared-consumer-contract.mjs",
     "verify:shared-declarations": "node tools/check-shared-declaration-vs-runtime.mjs",
-    "start": "node server/startup/entry.mjs server/dist/server/src/server.js",
+    "start": "node server/startup/entry.mjs",
     "link-shared-local": "node ./tools/link-shared-local.js",
     "prepare-local": "npm run build:shared && npm run link-shared-local",
     "docker:build": "echo \"Docker build is optional for local dev. See ops/docker/README.md\"",

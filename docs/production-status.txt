@@ -1,0 +1,78 @@
+AIVis Production Readiness
+
+Infrastructure       FAIL
+Build                FAIL
+Database             FAIL
+Tenant Isolation     FAIL
+Authorization        FAIL
+Billing Lifecycle    FAIL
+Worker Recovery      FAIL
+Score Provenance     FAIL
+Security             FAIL
+SEO/AEO Output       FAIL
+User Funnel          FAIL
+
+Launch Decision:
+
+NOT READY
+
+Blockers:
+
+- Infrastructure :: ci-contract
+  remediation: Fix CI contract mismatches in tools/check-ci-contract.mjs and workflow definitions.
+- Infrastructure :: env-contract
+  remediation: Populate missing critical environment variables before release.
+- Build :: build-server
+  remediation: Fix server TypeScript build failures and rebuild server artifacts.
+- Build :: typecheck-monorepo
+  remediation: Resolve TypeScript diagnostics in client/server before release.
+- Database :: migration-integrity
+  remediation: Fix migration drift and database bootstrap inconsistencies.
+- Database :: db-audit-access
+  remediation: Fix DB ownership predicates in server/src/services/auditAccess.ts and related schema wiring.
+- Database :: db-adversarial-tenant-suite
+  remediation: Fix cross-tenant persistence leakage in routes/services and rerun adversarial DB suite.
+- Tenant Isolation :: tenant-route-isolation
+  remediation: Fix route-level tenant guards to prevent cross-tenant read/export access.
+- Tenant Isolation :: tenant-db-adversarial
+  remediation: Fix DB-level tenant predicates and side-channel leakage paths.
+- Authorization :: route-protection-matrix
+  remediation: Fix route role/tier protections and expected status contracts.
+- Authorization :: api-protection
+  remediation: Fix auth middleware behavior for missing/invalid/expired credentials.
+- Authorization :: e2e-auth-invalid-token
+  remediation: Fix token validation and authorization handling in auth flows.
+- Billing Lifecycle :: billing-lifecycle-simulation
+  remediation: Fix Stripe lifecycle transitions, entitlement state, and downgrade handling.
+- Billing Lifecycle :: webhook-replay-invariant
+  remediation: Fix webhook idempotency to prevent duplicate subscription, entitlement, or credit writes.
+- Billing Lifecycle :: billing-reconciliation
+  remediation: Fix billing reconciliation and webhook ledger consistency paths.
+- Worker Recovery :: worker-recovery-semantics
+  remediation: Fix worker crash/retry/recovery semantics in paidJobsService and workers.
+- Worker Recovery :: worker-idempotency-integration
+  remediation: Fix idempotency and stale lock recovery in paid_jobs persistence and claim logic.
+- Worker Recovery :: queue-observability
+  remediation: Fix queue observability, replay markers, and worker event contracts.
+- Score Provenance :: audit-response-ancestry
+  remediation: Fix generated_from provenance payload and deterministic hash generation.
+- Score Provenance :: score-ancestry-verification
+  remediation: Fix verifyScoreAncestry tamper detection for evidence, metadata, and score inputs.
+- Score Provenance :: audit-grounding
+  remediation: Fix grounding contract to ensure score claims remain evidence-backed.
+- Security :: secret-scan
+  remediation: Remove secrets and fix allowlist policy violations reported by tools/secret-scan.mjs.
+- Security :: auth-token-matrix
+  remediation: Fix expired/invalid token handling and auth failure responses.
+- Security :: authorization-matrix
+  remediation: Fix role-action authorization matrix regressions and privilege escalation protections.
+- SEO/AEO Output :: ai-crawler-policy
+  remediation: Declare User-agent sections for all required AI crawlers and ensure they are not globally blocked.
+- SEO/AEO Output :: canonical-contract
+  remediation: Fix canonical URL violations reported by client/scripts/check-url-canonical-contract.mjs.
+- User Funnel :: quick-snapshot-smoke
+  remediation: Fix quick snapshot funnel regression in scan, result rendering, or recommendations path.
+- User Funnel :: e2e-audit-flow
+  remediation: Fix signup/scan/persist/report flow regressions in end-to-end audit pipeline.
+- User Funnel :: export-smoke
+  remediation: Fix paid funnel/export capability regressions for starter/alignment/signal flows.

@@ -84,8 +84,8 @@ export default function InsightsPage() {
                 </h1>
                 <p className="text-white/65 text-sm leading-relaxed mb-6 max-w-lg">
                   Evidence-based strategies for answer engine optimization, citation readiness, and
-                  geo-adaptive ranking. Every playbook is grounded in real audit data from the
-                  AiVIS Cite Ledger platform.
+                  geo-adaptive ranking. Every playbook is grounded in real audit data from the AiVIS
+                  Cite Ledger platform.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {(['Strategy', 'AEO', 'Geo AI', 'Conversational'] as const).map((cat) => {
@@ -235,7 +235,7 @@ export default function InsightsPage() {
               Platform benchmark
             </Link>
             <Link
-              to="/blogs"
+              to="/blog"
               className="inline-flex items-center rounded-full border border-white/10 px-4 py-2 text-sm font-semibold text-white/85 hover:bg-charcoal-light transition-colors"
             >
               Read Our Blog
@@ -276,4 +276,3 @@ export default function InsightsPage() {
     </PublicPageFrame>
   );
 }
-

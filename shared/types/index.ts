@@ -4347,7 +4347,20 @@ export interface AuditEvidenceEntry {
   /** audit_id from the audit store (foreign key) */
   audit_id: string;
   /** Which engine produced this entry */
-  source_type: 'citation_engine' | 'trust_layer' | 'entity_graph' | 'ai_provider' | 'mention_tracker' | 'serp_service' | 'rule_engine';
+  source_type:
+  | 'citation_engine'
+  | 'trust_layer'
+  | 'entity_graph'
+  | 'ai_provider'
+  | 'mention_tracker'
+  | 'serp_service'
+  | 'rule_engine'
+  | 'pdf'
+  | 'image'
+  | 'video'
+  | 'audio'
+  | 'ocr_text'
+  | 'transcript';
   /** Engine-specific metadata (e.g. section heading, signal name) */
   source_metadata: Record<string, unknown>;
   /** Verbatim text or JSON that was observed , immutable after write */
@@ -4512,7 +4525,17 @@ export interface PublicLedgerView {
  * Canonical source-type discriminator for cite ledger entries.
  * Matches the scoring layers in the citation engine.
  */
-export type CiteSourceType = 'crawl' | 'semantic' | 'authority' | 'entity';
+export type CiteSourceType =
+  | 'crawl'
+  | 'semantic'
+  | 'authority'
+  | 'entity'
+  | 'pdf'
+  | 'image'
+  | 'video'
+  | 'audio'
+  | 'ocr_text'
+  | 'transcript';
 
 /** A single cite-ledger entry streamed during a live scan */
 export interface CiteEntry {

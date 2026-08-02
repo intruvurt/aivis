@@ -1431,7 +1431,7 @@ async function handleSubscriptionCreated(subscription: any, _client?: StripeWebh
 /**
  * Handle subscription updates (upgrade, downgrade, status change)
  */
-async function handleSubscriptionUpdated(subscription: any, _client?: StripeWebhookLedgerClient) {
+export async function handleSubscriptionUpdated(subscription: any, _client?: StripeWebhookLedgerClient) {
   console.log(`[Subscription Updated] ID: ${subscription.id}, Status: ${subscription.status}`);
   const db = _client ?? getPool();
 
@@ -1582,7 +1582,7 @@ async function handleSubscriptionTrialWillEnd(subscription: any, _client?: Strip
 /**
  * Handle subscription deletion/cancellation
  */
-async function handleSubscriptionDeleted(subscription: any, _client?: StripeWebhookLedgerClient) {
+export async function handleSubscriptionDeleted(subscription: any, _client?: StripeWebhookLedgerClient) {
   console.log(`[Subscription Deleted] ID: ${subscription.id}`);
   const db = _client ?? getPool();
 
@@ -1790,7 +1790,7 @@ export async function handleInvoicePaid(invoice: any, _client?: StripeWebhookLed
 /**
  * Handle failed invoice payment
  */
-async function handleInvoicePaymentFailed(invoice: any, _client?: StripeWebhookLedgerClient) {
+export async function handleInvoicePaymentFailed(invoice: any, _client?: StripeWebhookLedgerClient) {
   console.log(`[Invoice Payment Failed] ID: ${invoice.id}, Subscription: ${invoice.subscription}`);
 
   const subscriptionId = invoice.subscription;

@@ -1,1175 +1,990 @@
 {
-  "timestamp": "2026-08-02T06:11:36.463Z",
-  "commit": "a527a532e571fca0d4d1f147fc232729501728aa",
-  "node": "v22.22.3",
-  "checks": [
+  "generatedAt": "2026-08-02T08:02:16.224Z",
+  "launchDecision": "NOT READY",
+  "domains": [
     {
-      "id": "secret-scan-strict-mode",
-      "status": "INFO",
-      "reason": "Secret-scan strict mode activation",
-      "evidence": {
-        "activation": "none",
-        "opStrict": false,
-        "envStrict": false,
-        "policyRequires": false
-      }
-    },
-    {
-      "check": "secret-scan",
-      "id": "secret-scan",
-      "status": "PASS",
-      "reason": "Secret scan passed",
-      "tool": "secret-scan",
-      "version": 1,
-      "findings": [],
-      "raw": "docs\\security\\secret-scan-raw-2026-08-02T06-11-39-998Z.log",
-      "parsed": {
-        "status": "ok",
-        "filesScanned": 2593
-      }
-    },
-    {
-      "id": "ci-contract",
+      "name": "Infrastructure",
       "status": "FAIL",
-      "reason": "CI contract check failed",
-      "evidence": {
-        "stdout": "",
-        "stderr": "CI contract validation FAILED. The following npm scripts are referenced by workflows but missing from package.json:\n  - deps:integrity\n  - deps:peer-audit\n  - scoring:contract:validate\n  - quality:format:check\n  - quality:lint:errors\n  - lint:no-placeholders\n  - quality:typecheck\n  - verify:production\n"
-      }
+      "checks": [
+        {
+          "id": "ci-contract",
+          "status": "FAIL",
+          "reason": "CI contract failed",
+          "remediation": "Fix CI contract mismatches in tools/check-ci-contract.mjs and workflow definitions.",
+          "evidence": {
+            "stdout": "",
+            "stderr": "'C:\\Program' is not recognized as an internal or external command,\r\noperable program or batch file.\r\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "env-contract",
+          "status": "FAIL",
+          "reason": "Critical environment keys missing",
+          "remediation": "Populate missing critical environment variables before release.",
+          "evidence": {
+            "missing": [
+              "FRONTEND_URL",
+              "DATABASE_URL",
+              "JWT_SECRET",
+              "OPENROUTER_API_KEY",
+              "STRIPE_PUBLISHABLE_KEY",
+              "STRIPE_SECRET_KEY",
+              "STRIPE_WEBHOOK_SECRET",
+              "STRIPE_MODE",
+              "STRIPE_STARTER_MONTHLY_PRICE_ID",
+              "STRIPE_STARTER_YEARLY_PRICE_ID",
+              "STRIPE_ALIGNMENT_MONTHLY_PRICE_ID",
+              "STRIPE_ALIGNMENT_YEARLY_PRICE_ID",
+              "STRIPE_SIGNAL_MONTHLY_PRICE_ID",
+              "STRIPE_SIGNAL_YEARLY_PRICE_ID",
+              "STRIPE_AGENCY_MONTHLY_PRICE_ID",
+              "STRIPE_AGENCY_YEARLY_PRICE_ID",
+              "STRIPE_SCOREFIX_PRICE_ID",
+              "STRIPE_SCOREFIX_MONTHLY_PRICE_ID",
+              "STRIPE_SCOREFIX_YEARLY_PRICE_ID",
+              "ENABLE_STRIPE_AGENCY_CHECKOUT",
+              "ENABLE_STRIPE_SCOREFIX_CHECKOUT",
+              "STRIPE_SCAN_PACK_25_PRICE_ID",
+              "STRIPE_SCAN_PACK_100_PRICE_ID",
+              "STRIPE_SCAN_PACK_115_PRICE_ID",
+              "STRIPE_SCAN_PACK_120_PRICE_ID",
+              "STRIPE_SCAN_PACK_275_PRICE_ID",
+              "STRIPE_SCAN_PACK_400_PRICE_ID",
+              "STRIPE_PRO_PRICE_ID",
+              "STRIPE_BUSINESS_PRICE_ID",
+              "STRIPE_ENTERPRISE_PRICE_ID"
+            ],
+            "present": []
+          }
+        }
+      ],
+      "evidence": [
+        "ci-contract: FAIL",
+        "env-contract: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "ci-contract",
+          "remediation": "Fix CI contract mismatches in tools/check-ci-contract.mjs and workflow definitions.",
+          "details": "CI contract failed"
+        },
+        {
+          "check": "env-contract",
+          "remediation": "Populate missing critical environment variables before release.",
+          "details": "Critical environment keys missing"
+        }
+      ]
     },
     {
-      "id": "build-shared",
+      "name": "Build",
       "status": "FAIL",
-      "reason": "Shared build failed",
-      "evidence": {
-        "stdout": "",
-        "stderr": ""
-      }
+      "checks": [
+        {
+          "id": "build-shared",
+          "status": "PASS",
+          "reason": "Shared build passed",
+          "remediation": "Fix shared package compile/runtime contract errors and rerun build:shared.",
+          "evidence": {
+            "stdout": "\n> build:shared\n> npm run build -w shared\n\n\n> @aivis/shared-types@1.0.0 build\n> node ./scripts/build.cjs\n\n[shared] Cleaning dist directory\n[shared] Copying runtime sources to dist\n[shared] Copied root runtime modules into dist\n[shared] Copying runtime type shims to dist/types\n[shared] Running TypeScript to emit declaration files\n[shared] Flattening emitted types from dist/src into dist/\n[shared] Rewrote ../types -> ./types in top-level dist declarations\n[shared] Compiling embedAll runtime JS and declarations\n[shared] Runtime path verification passed\n[shared] Runtime import resolver verification passed\n[shared] Build complete\n",
+            "stderr": "",
+            "exitCode": 0,
+            "error": null
+          }
+        },
+        {
+          "id": "build-workers",
+          "status": "PASS",
+          "reason": "Workers build passed",
+          "remediation": "Fix worker build errors in workers/* and tools/build-workers.cjs.",
+          "evidence": {
+            "stdout": "\n> build:workers\n> node ./tools/build-workers.cjs\n\n[build-workers] Running browser-worker Rolldown binding guard\n[build-workers] Executing npm run build in browser-worker\n\n> browser-worker@0.1.0 build\n> node ./scripts/ensure-rolldown-binding.cjs && tsc -b && vite build\n\n\u001b[36mvite v8.1.5 \u001b[32mbuilding browser_worker environment for production...\u001b[36m\u001b[39m\n\u001b[2K\rtransforming...✓ 4 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/browser_worker/.vite/manifest.json   0.15 kB │ gzip: 0.11 kB\ndist/browser_worker/wrangler.json         1.56 kB │ gzip: 0.80 kB\ndist/browser_worker/index.js             10.66 kB │ gzip: 3.72 kB\n\n\u001b[32m✓ built in 770ms\u001b[39m\n\u001b[36mvite v8.1.5 \u001b[32mbuilding client environment for production...\u001b[36m\u001b[39m\n\u001b[2K\rtransforming...✓ 21 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/client/.assetsignore                0.02 kB\ndist/client/index.html                   0.46 kB │ gzip:  0.29 kB\ndist/client/assets/react-CHdo91hT.svg    4.12 kB │ gzip:  2.06 kB\ndist/client/assets/vite-BF8QNONU.svg     8.70 kB │ gzip:  1.60 kB\ndist/client/assets/hero-5sT3BiRD.png    44.91 kB\ndist/client/assets/index-D64VDMd1.css    4.10 kB │ gzip:  1.47 kB\ndist/client/assets/index-y8ixKv6p.js   195.41 kB │ gzip: 61.68 kB\n\n\u001b[32m✓ built in 5.30s\u001b[39m\n[build-workers] Executing npm run typecheck in cors-shield-worker\n\n> cors-shield-worker@0.0.1 typecheck\n> tsc --noEmit\n\n[build-workers] Executing npm run typecheck in entity-worker\n\n> entity-worker@1.0.0 typecheck\n> tsc -p tsconfig.json\n\n[build-workers] Executing npm run typecheck in feedback-loop-worker\n\n> feedback-loop-worker@1.0.0 typecheck\n> tsc -p tsconfig.json\n\n[build-workers] Executing npm run typecheck in gap-worker\n\n> gap-worker@1.0.0 typecheck\n> tsc -p tsconfig.json\n\n[build-workers] Executing npm run typecheck in page-worker\n\n> page-worker@1.0.0 typecheck\n> tsc -p tsconfig.json\n\n[build-workers] Executing npm run typecheck in publish-worker\n\n> publish-worker@1.0.0 typecheck\n> tsc -p tsconfig.json\n\n[build-workers] Executing npm run typecheck in scan-worker\n\n> scan-worker@1.0.0 typecheck\n> tsc -p tsconfig.json\n\n[build-workers] Skipping shared (no package.json)\n[build-workers] No build/typecheck script for visibility-worker; skipping.\n[skilled-workers] All workers processed successfully.\n",
+            "stderr": "\u001b[33mYou or a plugin you are using have set `optimizeDeps.esbuildOptions` but this option is now deprecated. Vite now uses Rolldown to optimize the dependencies. Please use `optimizeDeps.rolldownOptions` instead.\u001b[39m\n\u001b[33mYou or a plugin you are using have set `optimizeDeps.esbuildOptions` but this option is now deprecated. Vite now uses Rolldown to optimize the dependencies. Please use `optimizeDeps.rolldownOptions` instead.\u001b[39m\n\u001b[33mYou or a plugin you are using have set `optimizeDeps.esbuildOptions` but this option is now deprecated. Vite now uses Rolldown to optimize the dependencies. Please use `optimizeDeps.rolldownOptions` instead.\u001b[39m\n\u001b[33m\u001b[33m[PLUGIN_TIMINGS] \u001b[0mYour build spent significant time in plugin `vite:css-post`. See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.\n\u001b[39m\n",
+            "exitCode": 0,
+            "error": null
+          }
+        },
+        {
+          "id": "build-client",
+          "status": "PASS",
+          "reason": "Client build passed",
+          "remediation": "Fix client compile errors and route intelligence validation failures.",
+          "evidence": {
+            "stdout": "\n> aivis-cite-ledger@1.0.0 build\n> node ../tools/build-step-runner.mjs build.validate \"npm run build:validate\" && node ../tools/build-step-runner.mjs build.app \"npm run build:app\" && node ../tools/build-step-runner.mjs build.prerender \"npm run build:prerender\" && node ./scripts/copy-build-static.mjs\n\n[build][2026-08-02T08:07:28.363Z] build.validate:start\n\n> aivis-cite-ledger@1.0.0 build:validate\n> node ../tools/build-step-runner.mjs route.validate \"node ./scripts/validate-route-intelligence.mjs\" && node ../tools/build-step-runner.mjs route.exposure \"node ./scripts/audit-route-exposure.mjs\" && node ../tools/build-step-runner.mjs pwa.validate \"node ./scripts/validate-pwa.mjs\"\n\n[build][2026-08-02T08:07:41.433Z] route.validate:start\n[route-intelligence] Coverage OK for 76 app/tools routes.\n[build][2026-08-02T08:07:45.263Z] route.validate:end:ok\n[build][2026-08-02T08:07:46.318Z] route.exposure:start\n[route-exposure] PASS: no forbidden drift-agent route exposure in nav or route wiring\n[build][2026-08-02T08:07:48.466Z] route.exposure:end:ok\n[build][2026-08-02T08:07:49.496Z] pwa.validate:start\n[pwa] manifest, icons, HTML metadata, and service worker contract passed\n[build][2026-08-02T08:07:51.665Z] pwa.validate:end:ok\n[build][2026-08-02T08:07:52.116Z] build.validate:end:ok\n[build][2026-08-02T08:07:52.767Z] build.app:start\n\n> aivis-cite-ledger@1.0.0 build:app\n> node ../tools/build-step-runner.mjs vite.build \"vite build\"\n\n[build][2026-08-02T08:08:07.387Z] vite.build:start\n\u001b[36mvite v7.3.6 \u001b[32mbuilding client environment for production...\u001b[36m\u001b[39m\n[Query Route Validation] All query canonicals valid\ntransforming...\n\u001b[32m✓\u001b[39m 3695 modules transformed.\nrendering chunks...\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-greek-400-normal-C190GLew.woff2        \u001b[39m\u001b[1m\u001b[2m    4.23 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-greek-500-normal-JpySY46c.woff2        \u001b[39m\u001b[1m\u001b[2m    4.28 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-cyrillic-400-normal-BEIGL1Tu.woff2     \u001b[39m\u001b[1m\u001b[2m    5.33 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-cyrillic-500-normal-DmUKJPL_.woff2     \u001b[39m\u001b[1m\u001b[2m    5.36 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-vietnamese-400-normal-CqNFfHCs.woff    \u001b[39m\u001b[1m\u001b[2m    5.37 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-vietnamese-500-normal-DNRqzVM1.woff    \u001b[39m\u001b[1m\u001b[2m    5.48 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-greek-400-normal-B9oWc5Lo.woff         \u001b[39m\u001b[1m\u001b[2m    5.66 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-greek-500-normal-D7SFKleX.woff         \u001b[39m\u001b[1m\u001b[2m    5.72 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/space-grotesk-vietnamese-wght-normal-D0rl6rjA.woff2   \u001b[39m\u001b[1m\u001b[2m    6.71 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-cyrillic-400-normal-ugxPyKxw.woff      \u001b[39m\u001b[1m\u001b[2m    6.98 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-cyrillic-500-normal-DJqRU3vO.woff      \u001b[39m\u001b[1m\u001b[2m    7.02 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-ext-400-normal-Bc8Ftmh3.woff2    \u001b[39m\u001b[1m\u001b[2m    7.34 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-ext-500-normal-Cut-4mMH.woff2    \u001b[39m\u001b[1m\u001b[2m    7.53 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-ext-400-normal-fXTG6kC5.woff     \u001b[39m\u001b[1m\u001b[2m   10.13 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-ext-500-normal-ckzbgY84.woff     \u001b[39m\u001b[1m\u001b[2m   10.34 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/syne-greek-wght-normal-5tOOQDeJ.woff2                 \u001b[39m\u001b[1m\u001b[2m   11.20 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/syne-latin-ext-wght-normal-JjI8ZrW1.woff2             \u001b[39m\u001b[1m\u001b[2m   14.72 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/dm-sans-latin-ext-wght-normal-BOFOeGcA.woff2          \u001b[39m\u001b[1m\u001b[2m   18.23 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/space-grotesk-latin-ext-wght-normal-D9tNdqV9.woff2    \u001b[39m\u001b[1m\u001b[2m   18.94 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-400-normal-V6pRDFza.woff2        \u001b[39m\u001b[1m\u001b[2m   21.17 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2        \u001b[39m\u001b[1m\u001b[2m   21.83 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/space-grotesk-latin-wght-normal-BhU9QXUp.woff2        \u001b[39m\u001b[1m\u001b[2m   22.29 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-400-normal-6-qcROiO.woff         \u001b[39m\u001b[1m\u001b[2m   27.50 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-500-normal-CJOVTJB7.woff         \u001b[39m\u001b[1m\u001b[2m   28.21 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/syne-latin-wght-normal-BVsvWWA4.woff2                 \u001b[39m\u001b[1m\u001b[2m   34.61 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2              \u001b[39m\u001b[1m\u001b[2m   36.93 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                                                   \u001b[39m\u001b[1m\u001b[2m   43.86 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/RouteGuideBar-CmpwDO7d.css                            \u001b[39m\u001b[1m\u001b[2m    1.64 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/ServerHeadersPage-9jhAhQzo.css                        \u001b[39m\u001b[1m\u001b[2m    2.25 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/DebuggerPage-y7YeNO-D.css                             \u001b[39m\u001b[1m\u001b[2m    6.61 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/AnalyzeCognitionView-VOfdbRyX.css                     \u001b[39m\u001b[1m\u001b[2m   18.33 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/index-DFOEg7Y0.css                                    \u001b[39m\u001b[1m\u001b[2m  377.22 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/constants-KSro2cul.js                                 \u001b[39m\u001b[1m\u001b[2m    0.14 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/brandAssets-B1B9dzso.js                               \u001b[39m\u001b[1m\u001b[2m    0.20 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/shareEventTracker-D63mA0ak.js                         \u001b[39m\u001b[1m\u001b[2m    0.22 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/OptimizedImage-CvR9Viqz.js                            \u001b[39m\u001b[1m\u001b[2m    0.26 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/posthog-DqhxjReH.js                                   \u001b[39m\u001b[1m\u001b[2m    0.26 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/LegacyBlogPostRedirectPage-DRSVEFgh.js                \u001b[39m\u001b[1m\u001b[2m    0.29 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/onboardingTour-B8A6cjjX.js                            \u001b[39m\u001b[1m\u001b[2m    0.31 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/safeHref-D-0Mbtdj.js                                  \u001b[39m\u001b[1m\u001b[2m    0.31 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/ThemeScope-1qNjHtXl.js                                \u001b[39m\u001b[1m\u001b[2m    0.35 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/Card-BFkimbHD.js                                      \u001b[39m\u001b[1m\u001b[2m    0.35 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/analysisResult-CvZbQgWA.js                            \u001b[39m\u001b[1m\u001b[2m    0.40 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/userIdentity-CoMQFKrK.js                              \u001b[39m\u001b[1m\u001b[2m    0.47 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/useResolvedTheme-0eEgFFip.js                          \u001b[39m\u001b[1m\u001b[2m    0.53 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/ResetAuth-CaGiL0Cz.js                                 \u001b[39m\u001b[1m\u001b[2m    0.61 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/useSwipeGesture-DD2Zl79Q.js                           \u001b[39m\u001b[1m\u001b[2m    0.62 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/SemanticQueryLibraryPage-DmARcjym.js                  \u001b[39m\u001b[1m\u001b[2m    0.68 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/usePageVisible-B4rAKBC3.js                            \u001b[39m\u001b[1m\u001b[2m    0.70 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/UrlInputWithPaste-ADOQ8KRV.js                         \u001b[39m\u001b[1m\u001b[2m    0.80 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/platformNarrative-yH6UGPcA.js                         \u001b[39m\u001b[1m\u001b[2m    0.81 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/ScrollToTopButton-DoDKacOr.js                         \u001b[39m\u001b[1m\u001b[2m    0.81 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/sentry-t2JpKIxe.js                                    \u001b[39m\u001b[1m\u001b[2m    0.84 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/ForensicPrimitives-CDO6-r2J.js                        \u001b[39m\u001b[1m\u001b[2m    0.87 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/ReferralRedirect-B5f6uGG1.js                          \u001b[39m\u001b[1m\u001b[2m    1.01 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/Button-UfsD8eCC.js                                    \u001b[39m\u001b[1m\u001b[2m    1.01 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/DocsPolicyTooltipRail-C3WnUqh4.js                     \u001b[39m\u001b[1m\u001b[2m    1.13 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/referralShare-Bax1RDvw.js                             \u001b[39m\u001b[1m\u001b[2m    1.13 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/auditService-B8u5rF5k.js                              \u001b[39m\u001b[1m\u001b[2m    1.20 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/PaymentCanceledPage-DmplLl2j.js                       \u001b[39m\u001b[1m\u001b[2m    1.42 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/clientTierLimits-C_3Erdfu.js                          \u001b[39m\u001b[1m\u001b[2m    1.60 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/NotFound-BMxcbrnq.js                                  \u001b[39m\u001b[1m\u001b[2m    1.65 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/CohortsPage-CqJ2QrHW.js                               \u001b[39m\u001b[1m\u001b[2m    1.97 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/useFeatureStatus-QWaFlSIY.js                          \u001b[39m\u001b[1m\u001b[2m    1.98 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/scoreUtils-D63cBgyn.js                                \u001b[39m\u001b[1m\u001b[2m    2.02 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/uiPalette-BLZPc61a.js                                 \u001b[39m\u001b[1m\u001b[2m    2.04 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/KeywordClusterIndex-BIBC0RjM.js                       \u001b[39m\u001b[1m\u001b[2m    2.11 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/TopicClusterRail-Bqetid6L.js                          \u001b[39m\u001b[1m\u001b[2m    2.12 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/SubtlePagination-CP_oUNZZ.js                          \u001b[39m\u001b[1m\u001b[2m    2.12 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/RouteGuideBar-DzrQs_hv.js                             \u001b[39m\u001b[1m\u001b[2m    2.16 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/PaymentSuccessPage-C1FlmndE.js                        \u001b[39m\u001b[1m\u001b[2m    2.30 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/LanguageSwitcher-CyuYbvrW.js                          \u001b[39m\u001b[1m\u001b[2m    2.3",
+            "stderr": "npm warn config ignoring workspace config at C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\client/.npmrc\n[build][2026-08-02T08:07:43.672Z] build.validate:warning: no logs for 15s\nnpm warn config ignoring workspace config at C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\client/.npmrc\n[build][2026-08-02T08:08:07.988Z] build.app:warning: no logs for 15s\n[vite] JSON-LD validation skipped (ajv not loaded in Vite config context)\n[build][2026-08-02T08:08:22.524Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:08:23.056Z] build.app:warning: no logs for 15s\n[build][2026-08-02T08:08:37.636Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:08:38.149Z] build.app:warning: no logs for 15s\n[build][2026-08-02T08:08:52.810Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:08:53.292Z] build.app:warning: no logs for 15s\n[build][2026-08-02T08:09:07.953Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:09:08.370Z] build.app:warning: no logs for 15s\n[build][2026-08-02T08:09:23.046Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:09:23.473Z] build.app:warning: no logs for 15s\n\u001b[33m[plugin vite:resolve] Module \"node:fs\" has been externalized for browser compatibility, imported by \"C:/Users/Ma$e/Desktop/aivis/aivis/client/src/homepage/homepage.validate.ts\". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.\u001b[39m\n\u001b[33m[plugin vite:resolve] Module \"node:path\" has been externalized for browser compatibility, imported by \"C:/Users/Ma$e/Desktop/aivis/aivis/client/src/homepage/homepage.validate.ts\". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.\u001b[39m\n\u001b[33m[plugin vite:resolve] Module \"node:url\" has been externalized for browser compatibility, imported by \"C:/Users/Ma$e/Desktop/aivis/aivis/client/src/homepage/homepage.validate.ts\". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.\u001b[39m\n[build][2026-08-02T08:09:38.101Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:09:38.529Z] build.app:warning: no logs for 15s\n[build][2026-08-02T08:09:53.218Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:09:53.596Z] build.app:warning: no logs for 15s\n[build][2026-08-02T08:10:08.297Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:10:08.706Z] build.app:warning: no logs for 15s\n\u001b[33m\n(!) Some chunks are larger than 400 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m\n[build][2026-08-02T08:10:23.488Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:10:23.890Z] build.app:warning: no logs for 15s\n[build][2026-08-02T08:10:38.713Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:10:39.131Z] build.app:warning: no logs for 15s\nnpm warn config ignoring workspace config at C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\client/.npmrc\n[prerender] Loaded 125 keyword pages for content enrichment\n[prerender] generated robots.txt (543 Allow, 13 Disallow)\n[build][2026-08-02T08:11:08.489Z] build.prerender:warning: no logs for 15s\n",
+            "exitCode": 0,
+            "error": null
+          }
+        },
+        {
+          "id": "build-server",
+          "status": "FAIL",
+          "reason": "Server build failed",
+          "remediation": "Fix server TypeScript build failures and rebuild server artifacts.",
+          "evidence": {
+            "stdout": "\n> aivis-server@1.0.0 build\n> npm run build:server\n\n\n> aivis-server@1.0.0 build:server\n> rimraf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json\n\nsrc/routes/auditTraceRoutes.ts(142,24): error TS2304: Cannot find name 'verifyAuditOwnership'.\r\nsrc/routes/exportRoutes.ts(256,27): error TS2304: Cannot find name 'loadOwnedAudit'.\r\nsrc/routes/exportRoutes.ts(297,27): error TS2304: Cannot find name 'loadOwnedAudit'.\r\nsrc/routes/exportRoutes.ts(485,27): error TS2304: Cannot find name 'loadOwnedAudit'.\r\nsrc/routes/exportRoutes.ts(509,27): error TS2304: Cannot find name 'loadOwnedAudit'.\r\nsrc/routes/exportRoutes.ts(539,27): error TS2304: Cannot find name 'loadOwnedAudit'.\r\nsrc/routes/exportRoutes.ts(649,27): error TS2304: Cannot find name 'loadOwnedAudit'.\r\nsrc/routes/exportRoutes.ts(748,25): error TS2304: Cannot find name 'loadOwnedAudit'.\r\n",
+            "stderr": "npm warn config ignoring workspace config at C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\server/.npmrc\nnpm error Lifecycle script `build:server` failed with error:\nnpm error code 2\nnpm error path C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\server\nnpm error workspace aivis-server@1.0.0\nnpm error location C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\server\nnpm error command failed\nnpm error command C:\\WINDOWS\\system32\\cmd.exe /d /s /c rimraf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json\n",
+            "exitCode": 2,
+            "error": null
+          }
+        },
+        {
+          "id": "typecheck-monorepo",
+          "status": "FAIL",
+          "reason": "Monorepo typecheck failed",
+          "remediation": "Resolve TypeScript diagnostics in client/server before release.",
+          "evidence": {
+            "stdout": "\n> typecheck\n> npm run typecheck -w client && npm run typecheck -w server\n\n\n> aivis-cite-ledger@1.0.0 typecheck\n> tsc --noEmit -p tsconfig.json\n\nsrc/components/DocumentGenerator.tsx(963,25): error TS1005: ':' expected.\r\nsrc/components/DocumentGenerator.tsx(963,47): error TS1005: ';' expected.\r\nsrc/components/DocumentGenerator.tsx(963,104): error TS1005: ';' expected.\r\nsrc/components/DocumentGenerator.tsx(963,144): error TS1128: Declaration or statement expected.\r\nsrc/components/DocumentGenerator.tsx(963,148): error TS1443: Module declaration names may only use ' or \" quoted strings.\r\nsrc/components/DocumentGenerator.tsx(979,24): error TS1127: Invalid character.\r\nsrc/components/DocumentGenerator.tsx(979,24): error TS1128: Declaration or statement expected.\r\nsrc/components/DocumentGenerator.tsx(979,26): error TS1434: Unexpected keyword or identifier.\r\nsrc/components/DocumentGenerator.tsx(1009,35): error TS1005: ';' expected.\r\nsrc/components/DocumentGenerator.tsx(1013,41): error TS1005: ';' expected.\r\nsrc/components/DocumentGenerator.tsx(1013,48): error TS1434: Unexpected keyword or identifier.\r\nsrc/components/DocumentGenerator.tsx(1037,24): error TS1005: ';' expected.\r\nsrc/components/DocumentGenerator.tsx(1037,38): error TS1005: ';' expected.\r\nsrc/components/DocumentGenerator.tsx(1037,48): error TS1005: ';' expected.\r\nsrc/components/DocumentGenerator.tsx(1037,54): error TS1128: Declaration or statement expected.\r\nsrc/components/DocumentGenerator.tsx(1037,58): error TS1443: Module declaration names may only use ' or \" quoted strings.\r\nsrc/components/DocumentGenerator.tsx(1045,14): error TS1434: Unexpected keyword or identifier.\r\nsrc/components/DocumentGenerator.tsx(1045,22): error TS1434: Unexpected keyword or identifier.\r\nsrc/components/DocumentGenerator.tsx(1045,40): error TS1005: ';' expected.\r\nsrc/components/DocumentGenerator.tsx(1045,80): error TS1434: Unexpected keyword or identifier.\r\nsrc/components/DocumentGenerator.tsx(1045,91): error TS1443: Module declaration names may only use ' or \" quoted strings.\r\nsrc/components/DocumentGenerator.tsx(1129,20): error TS1435: Unknown keyword or identifier. Did you mean 'export'?\r\nsrc/components/DocumentGenerator.tsx(1129,27): error TS1434: Unexpected keyword or identifier.\r\nsrc/components/DocumentGenerator.tsx(1129,39): error TS1127: Invalid character.\r\nsrc/components/DocumentGenerator.tsx(1129,41): error TS1434: Unexpected keyword or identifier.\r\nsrc/components/DocumentGenerator.tsx(1190,1): error TS1160: Unterminated template literal.\r\n",
+            "stderr": "npm error Lifecycle script `typecheck` failed with error:\nnpm error code 1\nnpm error path C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\client\nnpm error workspace aivis-cite-ledger@1.0.0\nnpm error location C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\client\nnpm error command failed\nnpm error command C:\\WINDOWS\\system32\\cmd.exe /d /s /c tsc --noEmit -p tsconfig.json\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "build-shared: PASS",
+        "build-workers: PASS",
+        "build-client: PASS",
+        "build-server: FAIL",
+        "typecheck-monorepo: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "build-server",
+          "remediation": "Fix server TypeScript build failures and rebuild server artifacts.",
+          "details": "Server build failed"
+        },
+        {
+          "check": "typecheck-monorepo",
+          "remediation": "Resolve TypeScript diagnostics in client/server before release.",
+          "details": "Monorepo typecheck failed"
+        }
+      ]
     },
     {
-      "id": "build-client",
+      "name": "Database",
       "status": "FAIL",
-      "reason": "Client build failed",
-      "evidence": {
-        "stdout": "",
-        "stderr": ""
-      }
+      "checks": [
+        {
+          "id": "migration-integrity",
+          "status": "FAIL",
+          "reason": "Migration integrity failed",
+          "remediation": "Fix migration drift and database bootstrap inconsistencies.",
+          "evidence": {
+            "stdout": "\n> aivis-server@1.0.0 check:migration\n> tsx tools/check-migration-integrity.ts\n\n",
+            "stderr": "[migration-integrity] DATABASE_URL not set — skipping (use --offline to suppress)\n",
+            "exitCode": 2,
+            "error": null
+          }
+        },
+        {
+          "id": "db-audit-access",
+          "status": "FAIL",
+          "reason": "db-audit-access failed",
+          "remediation": "Fix DB ownership predicates in server/src/services/auditAccess.ts and related schema wiring.",
+          "evidence": {
+            "files": [
+              "server/src/tests/auditAccess.db.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/auditAccess.db.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/auditAccess.db.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "db-adversarial-tenant-suite",
+          "status": "FAIL",
+          "reason": "db-adversarial-tenant-suite failed",
+          "remediation": "Fix cross-tenant persistence leakage in routes/services and rerun adversarial DB suite.",
+          "evidence": {
+            "files": [
+              "server/src/tests/tenantIsolationAdversarial.db.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/tenantIsolationAdversarial.db.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/tenantIsolationAdversarial.db.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "migration-integrity: FAIL",
+        "db-audit-access: FAIL",
+        "db-adversarial-tenant-suite: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "migration-integrity",
+          "remediation": "Fix migration drift and database bootstrap inconsistencies.",
+          "details": "Migration integrity failed"
+        },
+        {
+          "check": "db-audit-access",
+          "remediation": "Fix DB ownership predicates in server/src/services/auditAccess.ts and related schema wiring.",
+          "details": "db-audit-access failed"
+        },
+        {
+          "check": "db-adversarial-tenant-suite",
+          "remediation": "Fix cross-tenant persistence leakage in routes/services and rerun adversarial DB suite.",
+          "details": "db-adversarial-tenant-suite failed"
+        }
+      ]
     },
     {
-      "id": "build-server",
+      "name": "Tenant Isolation",
       "status": "FAIL",
-      "reason": "Server build failed",
-      "evidence": {
-        "stdout": "",
-        "stderr": ""
-      }
+      "checks": [
+        {
+          "id": "tenant-route-isolation",
+          "status": "FAIL",
+          "reason": "tenant-route-isolation failed",
+          "remediation": "Fix route-level tenant guards to prevent cross-tenant read/export access.",
+          "evidence": {
+            "files": [
+              "server/src/tests/tenantIsolationRoutes.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/tenantIsolationRoutes.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/tenantIsolationRoutes.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "tenant-db-adversarial",
+          "status": "FAIL",
+          "reason": "tenant-db-adversarial failed",
+          "remediation": "Fix DB-level tenant predicates and side-channel leakage paths.",
+          "evidence": {
+            "files": [
+              "server/src/tests/tenantIsolationAdversarial.db.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/tenantIsolationAdversarial.db.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/tenantIsolationAdversarial.db.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "tenant-route-isolation: FAIL",
+        "tenant-db-adversarial: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "tenant-route-isolation",
+          "remediation": "Fix route-level tenant guards to prevent cross-tenant read/export access.",
+          "details": "tenant-route-isolation failed"
+        },
+        {
+          "check": "tenant-db-adversarial",
+          "remediation": "Fix DB-level tenant predicates and side-channel leakage paths.",
+          "details": "tenant-db-adversarial failed"
+        }
+      ]
     },
     {
-      "id": "migration-check",
+      "name": "Authorization",
       "status": "FAIL",
-      "reason": "Migration integrity check failed",
-      "evidence": {
-        "stdout": "",
-        "stderr": ""
-      }
+      "checks": [
+        {
+          "id": "route-protection-matrix",
+          "status": "FAIL",
+          "reason": "route-protection-matrix failed",
+          "remediation": "Fix route role/tier protections and expected status contracts.",
+          "evidence": {
+            "files": [
+              "server/src/tests/routeProtectionMatrix.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/routeProtectionMatrix.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/routeProtectionMatrix.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "api-protection",
+          "status": "FAIL",
+          "reason": "api-protection failed",
+          "remediation": "Fix auth middleware behavior for missing/invalid/expired credentials.",
+          "evidence": {
+            "files": [
+              "server/src/tests/apiProtection.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/apiProtection.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/apiProtection.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "e2e-auth-invalid-token",
+          "status": "FAIL",
+          "reason": "e2e-auth-invalid-token failed",
+          "remediation": "Fix token validation and authorization handling in auth flows.",
+          "evidence": {
+            "files": [
+              "server/src/tests/e2e_auth.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/e2e_auth.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/e2e_auth.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "route-protection-matrix: FAIL",
+        "api-protection: FAIL",
+        "e2e-auth-invalid-token: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "route-protection-matrix",
+          "remediation": "Fix route role/tier protections and expected status contracts.",
+          "details": "route-protection-matrix failed"
+        },
+        {
+          "check": "api-protection",
+          "remediation": "Fix auth middleware behavior for missing/invalid/expired credentials.",
+          "details": "api-protection failed"
+        },
+        {
+          "check": "e2e-auth-invalid-token",
+          "remediation": "Fix token validation and authorization handling in auth flows.",
+          "details": "e2e-auth-invalid-token failed"
+        }
+      ]
     },
     {
-      "id": "typecheck",
+      "name": "Billing Lifecycle",
       "status": "FAIL",
-      "reason": "Typecheck failed",
-      "evidence": {
-        "stdout": "",
-        "stderr": ""
-      }
+      "checks": [
+        {
+          "id": "billing-lifecycle-simulation",
+          "status": "FAIL",
+          "reason": "billing-lifecycle-simulation failed",
+          "remediation": "Fix Stripe lifecycle transitions, entitlement state, and downgrade handling.",
+          "evidence": {
+            "files": [
+              "server/src/tests/billingLifecycleSimulation.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/billingLifecycleSimulation.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/billingLifecycleSimulation.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "webhook-replay-invariant",
+          "status": "FAIL",
+          "reason": "webhook-replay-invariant failed",
+          "remediation": "Fix webhook idempotency to prevent duplicate subscription, entitlement, or credit writes.",
+          "evidence": {
+            "files": [
+              "server/src/tests/webhook-replay-invariant.test.ts",
+              "server/src/tests/paymentWebhookReplay.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/webhook-replay-invariant.test.ts server/src/tests/paymentWebhookReplay.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/webhook-replay-invariant.test.ts\u001b[2m, \u001b[22mserver/src/tests/paymentWebhookReplay.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "billing-reconciliation",
+          "status": "FAIL",
+          "reason": "billing-reconciliation failed",
+          "remediation": "Fix billing reconciliation and webhook ledger consistency paths.",
+          "evidence": {
+            "files": [
+              "server/src/tests/billingReconciliation.test.ts",
+              "server/src/tests/stripeWebhookLedger.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/billingReconciliation.test.ts server/src/tests/stripeWebhookLedger.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/billingReconciliation.test.ts\u001b[2m, \u001b[22mserver/src/tests/stripeWebhookLedger.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "billing-lifecycle-simulation: FAIL",
+        "webhook-replay-invariant: FAIL",
+        "billing-reconciliation: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "billing-lifecycle-simulation",
+          "remediation": "Fix Stripe lifecycle transitions, entitlement state, and downgrade handling.",
+          "details": "billing-lifecycle-simulation failed"
+        },
+        {
+          "check": "webhook-replay-invariant",
+          "remediation": "Fix webhook idempotency to prevent duplicate subscription, entitlement, or credit writes.",
+          "details": "webhook-replay-invariant failed"
+        },
+        {
+          "check": "billing-reconciliation",
+          "remediation": "Fix billing reconciliation and webhook ledger consistency paths.",
+          "details": "billing-reconciliation failed"
+        }
+      ]
     },
     {
-      "id": "proof-tests",
+      "name": "Worker Recovery",
       "status": "FAIL",
-      "reason": "Production proof tests failed",
-      "evidence": {
-        "stdout": "",
-        "stderr": ""
-      }
+      "checks": [
+        {
+          "id": "worker-recovery-semantics",
+          "status": "FAIL",
+          "reason": "worker-recovery-semantics failed",
+          "remediation": "Fix worker crash/retry/recovery semantics in paidJobsService and workers.",
+          "evidence": {
+            "files": [
+              "server/src/tests/paidJobsWorkerRecovery.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/paidJobsWorkerRecovery.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/paidJobsWorkerRecovery.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "worker-idempotency-integration",
+          "status": "FAIL",
+          "reason": "worker-idempotency-integration failed",
+          "remediation": "Fix idempotency and stale lock recovery in paid_jobs persistence and claim logic.",
+          "evidence": {
+            "files": [
+              "server/src/tests/paidJobs.integration.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/paidJobs.integration.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/paidJobs.integration.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "queue-observability",
+          "status": "FAIL",
+          "reason": "queue-observability failed",
+          "remediation": "Fix queue observability, replay markers, and worker event contracts.",
+          "evidence": {
+            "files": [
+              "server/src/tests/queueObservability.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/queueObservability.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/queueObservability.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "worker-recovery-semantics: FAIL",
+        "worker-idempotency-integration: FAIL",
+        "queue-observability: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "worker-recovery-semantics",
+          "remediation": "Fix worker crash/retry/recovery semantics in paidJobsService and workers.",
+          "details": "worker-recovery-semantics failed"
+        },
+        {
+          "check": "worker-idempotency-integration",
+          "remediation": "Fix idempotency and stale lock recovery in paid_jobs persistence and claim logic.",
+          "details": "worker-idempotency-integration failed"
+        },
+        {
+          "check": "queue-observability",
+          "remediation": "Fix queue observability, replay markers, and worker event contracts.",
+          "details": "queue-observability failed"
+        }
+      ]
     },
     {
-      "id": "route-collision",
+      "name": "Score Provenance",
       "status": "FAIL",
-      "reason": "Duplicate routes detected",
-      "evidence": {
-        "duplicates": [
-          {
-            "route": "GET /.well-known/app-info",
-            "files": [
-              "server\\src\\app.ts",
-              "server\\src\\server.ts"
-            ]
-          },
-          {
-            "route": "GET /",
-            "files": [
-              "server\\src\\app.ts",
-              "server\\src\\routes\\agentRoutes.ts",
-              "server\\src\\routes\\auditRoutes.ts",
-              "server\\src\\routes\\brand.ts",
-              "server\\src\\routes\\competitors.ts",
-              "server\\src\\routes\\domainAuditRoutes.ts",
-              "server\\src\\routes\\heatmapRoutes.ts",
-              "server\\src\\routes\\llmTrackerRoutes.ts",
-              "server\\src\\routes\\mcpServer.ts",
-              "server\\src\\routes\\orgRoutes.ts",
-              "server\\src\\routes\\pipelineRoutes.ts",
-              "server\\src\\routes\\seoAuditRoutes.ts",
-              "server\\src\\routes\\traceRoutes.ts",
-              "server\\src\\routes\\workspaceRoutes.ts",
-              "server\\src\\server.ts"
-            ]
-          },
-          {
-            "route": "POST https://openrouter.ai/api/v1/chat/completions",
-            "files": [
-              "server\\src\\config\\aiProviders.ts",
-              "server\\src\\config\\aiProviders.ts",
-              "server\\src\\services\\imageGenerationService.ts"
-            ]
-          },
-          {
-            "route": "POST ${OLLAMA_BASE_URL}/api/generate",
-            "files": [
-              "server\\src\\config\\aiProviders.ts",
-              "server\\src\\config\\aiProviders.ts"
-            ]
-          },
-          {
-            "route": "POST ${OLLAMA_FALLBACK_BASE_URL}/api/generate",
-            "files": [
-              "server\\src\\config\\aiProviders.ts",
-              "server\\src\\config\\aiProviders.ts"
-            ]
-          },
-          {
-            "route": "GET host",
-            "files": [
-              "server\\src\\controllers\\assistantController.ts",
-              "server\\src\\modules\\gsc-intelligence\\gsc.oauth.ts",
-              "server\\src\\modules\\gsc-intelligence\\gsc.oauth.ts",
-              "server\\src\\routes\\authRoutes.ts",
-              "server\\src\\routes\\exportRoutes.ts",
-              "server\\src\\routes\\exportRoutes.ts",
-              "server\\src\\server.ts"
-            ]
-          },
-          {
-            "route": "GET content-type",
-            "files": [
-              "server\\src\\controllers\\assistantController.ts",
-              "server\\src\\node-workers\\urlIngestWorker.ts",
-              "server\\src\\services\\mentionTracker.ts",
-              "server\\src\\services\\ocrService.ts",
-              "server\\src\\services\\privateExposureScanService.ts",
-              "server\\src\\services\\scraper.ts",
-              "server\\src\\services\\screenshotArtifactStore.ts",
-              "server\\src\\services\\siteCrawl\\pageHealthExtractor.ts",
-              "server\\src\\services\\siteCrawl\\urlDiscovery.ts",
-              "server\\src\\tests\\e2e-user-flows.test.ts",
-              "server\\src\\tests\\e2e-user-flows.test.ts",
-              "server\\src\\tests\\e2e_railway_smoke.test.ts",
-              "server\\src\\workers\\auditWorker.ts"
-            ]
-          },
-          {
-            "route": "POST /verify",
-            "files": [
-              "server\\src\\licensing\\verification-api.ts",
-              "server\\src\\routes\\autoVisibilityFixRoutes.ts",
-              "server\\src\\routes\\citations.ts"
-            ]
-          },
-          {
-            "route": "POST /analyze",
-            "files": [
-              "server\\src\\middleware\\agentMeteringGate.ts",
-              "server\\src\\routes\\aiOrchestratorRoutes.ts",
-              "server\\src\\routes\\aiRoutes.ts"
-            ]
-          },
-          {
-            "route": "GET content-length",
-            "files": [
-              "server\\src\\middleware\\requestLogger.ts",
-              "server\\src\\middleware\\requestLogger.ts"
-            ]
-          },
-          {
-            "route": "GET user-agent",
-            "files": [
-              "server\\src\\middleware\\securityMiddleware.ts",
-              "server\\src\\middleware\\securityMiddleware.ts",
-              "server\\src\\routes\\paymentRoutes.ts",
-              "server\\src\\server.ts",
-              "server\\src\\server.ts",
-              "server\\src\\server.ts"
-            ]
-          },
-          {
-            "route": "GET x-forwarded-proto",
-            "files": [
-              "server\\src\\modules\\gsc-intelligence\\gsc.oauth.ts",
-              "server\\src\\modules\\gsc-intelligence\\gsc.oauth.ts"
-            ]
-          },
-          {
-            "route": "GET x-forwarded-host",
-            "files": [
-              "server\\src\\modules\\gsc-intelligence\\gsc.oauth.ts",
-              "server\\src\\modules\\gsc-intelligence\\gsc.oauth.ts"
-            ]
-          },
-          {
-            "route": "GET /agents",
-            "files": [
-              "server\\src\\routes\\a2aAnalysisRoutes.ts",
-              "server\\src\\routes\\analysisAgentRoutes.ts"
-            ]
-          },
-          {
-            "route": "POST /agents/:agentId",
-            "files": [
-              "server\\src\\routes\\a2aAnalysisRoutes.ts",
-              "server\\src\\routes\\analysisAgentRoutes.ts"
-            ]
-          },
-          {
-            "route": "POST /full",
-            "files": [
-              "server\\src\\routes\\a2aAnalysisRoutes.ts",
-              "server\\src\\routes\\analysisAgentRoutes.ts"
-            ]
-          },
-          {
-            "route": "GET /.well-known/oauth-protected-resource",
-            "files": [
-              "server\\src\\routes\\a2aOAuthRoutes.ts",
-              "server\\src\\server.ts"
-            ]
-          },
-          {
-            "route": "GET /.well-known/oauth-authorization-server",
-            "files": [
-              "server\\src\\routes\\a2aOAuthRoutes.ts",
-              "server\\src\\server.ts"
-            ]
-          },
-          {
-            "route": "GET /status",
-            "files": [
-              "server\\src\\routes\\agentCrewRoutes.ts",
-              "server\\src\\routes\\autoScoreFixRoutes.ts",
-              "server\\src\\routes\\featureRoutes.ts",
-              "server\\src\\routes\\githubAppRoutes.ts",
-              "server\\src\\routes\\paypalRoutes.ts",
-              "server\\src\\routes\\trialRoutes.ts",
-              "server\\src\\routes\\webhookStagingRoutes.ts"
-            ]
-          },
-          {
-            "route": "POST /deploy",
-            "files": [
-              "server\\src\\routes\\agentRoutes.ts",
-              "server\\src\\routes\\v1WebhookRoutes.ts"
-            ]
-          },
-          {
-            "route": "GET /tasks",
-            "files": [
-              "server\\src\\routes\\agentRoutes.ts",
-              "server\\src\\routes\\portfolioRoutes.ts"
-            ]
-          },
-          {
-            "route": "GET /:id",
-            "files": [
-              "server\\src\\routes\\agentRoutes.ts",
-              "server\\src\\routes\\auditRoutes.ts",
-              "server\\src\\routes\\domainAuditRoutes.ts",
-              "server\\src\\routes\\pipelineRoutes.ts",
-              "server\\src\\routes\\traceRoutes.ts"
-            ]
-          },
-          {
-            "route": "GET /health",
-            "files": [
-              "server\\src\\routes\\analyticsRoutes.ts",
-              "server\\src\\server.ts"
-            ]
-          },
-          {
-            "route": "POST /audit",
-            "files": [
-              "server\\src\\routes\\auditQueueRoutes.ts",
-              "server\\src\\routes\\externalApiV1.ts",
-              "server\\src\\routes\\v1Routes.ts",
-              "server\\src\\routes\\webMcp.ts"
-            ]
-          },
-          {
-            "route": "POST /",
-            "files": [
-              "server\\src\\routes\\auditRoutes.ts",
-              "server\\src\\routes\\brand.ts",
-              "server\\src\\routes\\competitors.ts",
-              "server\\src\\routes\\contactRoute.ts",
-              "server\\src\\routes\\domainAuditRoutes.ts",
-              "server\\src\\routes\\knowledgeManifest.ts",
-              "server\\src\\routes\\quickSnapshotRoutes.ts",
-              "server\\src\\routes\\simulationRoutes.ts",
-              "server\\src\\routes\\workspaceRoutes.ts"
-            ]
-          },
-          {
-            "route": "POST /plan",
-            "files": [
-              "server\\src\\routes\\autoVisibilityFixRoutes.ts",
-              "server\\src\\routes\\gscRoutes.ts"
-            ]
-          },
-          {
-            "route": "GET /entities",
-            "files": [
-              "server\\src\\routes\\citeLedger.ts",
-              "server\\src\\routes\\citeLedgerRoutes.ts"
-            ]
-          },
-          {
-            "route": "GET /drift/:entityId",
-            "files": [
-              "server\\src\\routes\\citeLedger.ts",
-              "server\\src\\routes\\citeLedgerRoutes.ts"
-            ]
-          },
-          {
-            "route": "GET /entity/:entityId/summary",
-            "files": [
-              "server\\src\\routes\\citeLedger.ts",
-              "server\\src\\routes\\citeLedgerRoutes.ts"
-            ]
-          },
-          {
-            "route": "POST /pipeline/run",
-            "files": [
-              "server\\src\\routes\\citeLedgerRoutes.ts",
-              "server\\src\\routes\\visibilityIntelligenceRoutes.ts"
-            ]
-          },
-          {
-            "route": "POST /ingest",
-            "files": [
-              "server\\src\\routes\\cloudflareRoutes.ts",
-              "server\\src\\routes\\datasetRoutes.ts",
-              "server\\src\\routes\\entity.ts"
-            ]
-          },
-          {
-            "route": "GET /history",
-            "files": [
-              "server\\src\\routes\\cloudflareRoutes.ts",
-              "server\\src\\routes\\mcpServer.ts",
-              "server\\src\\routes\\mentions.ts",
-              "server\\src\\routes\\realtimeVisibilityRoutes.ts",
-              "server\\src\\routes\\simulationRoutes.ts"
-            ]
-          },
-          {
-            "route": "POST /generate-fix",
-            "files": [
-              "server\\src\\routes\\competitors.ts",
-              "server\\src\\routes\\contentRoutes.ts"
-            ]
-          },
-          {
-            "route": "POST /generate",
-            "files": [
-              "server\\src\\routes\\entityCopyRoutes.ts",
-              "server\\src\\routes\\schemaGeneratorRoutes.ts"
-            ]
-          },
-          {
-            "route": "GET /usage",
-            "files": [
-              "server\\src\\routes\\externalApiV1.ts",
-              "server\\src\\routes\\mcpServer.ts"
-            ]
-          },
-          {
-            "route": "GET /benchmarks",
-            "files": [
-              "server\\src\\routes\\externalApiV1.ts",
-              "server\\src\\routes\\orgRoutes.ts"
-            ]
-          },
-          {
-            "route": "GET /benchmarks/compare",
-            "files": [
-              "server\\src\\routes\\externalApiV1.ts",
-              "server\\src\\routes\\orgRoutes.ts"
-            ]
-          },
-          {
-            "route": "GET /notifications",
-            "files": [
-              "server\\src\\routes\\featureRoutes.ts",
-              "server\\src\\routes\\selfHealingRoutes.ts"
-            ]
-          },
-          {
-            "route": "GET /overview",
-            "files": [
-              "server\\src\\routes\\forensicWorkbenchRoutes.ts",
-              "server\\src\\routes\\portfolioRoutes.ts"
-            ]
-          },
-          {
-            "route": "POST /webhook",
-            "files": [
-              "server\\src\\routes\\githubAppRoutes.ts",
-              "server\\src\\routes\\paymentRoutes.ts",
-              "server\\src\\routes\\paypalRoutes.ts"
-            ]
-          },
-          {
-            "route": "POST /create-pr",
-            "files": [
-              "server\\src\\routes\\githubAppRoutes.ts",
-              "server\\src\\routes\\webMcp.ts"
-            ]
-          },
-          {
-            "route": "POST /scan",
-            "files": [
-              "server\\src\\routes\\internalCompilerRoutes.ts",
-              "server\\src\\routes\\mentions.ts",
-              "server\\src\\routes\\publicScanRoutes.ts"
-            ]
-          },
-          {
-            "route": "GET /projects",
-            "files": [
-              "server\\src\\routes\\knowledgeManifest.ts",
-              "server\\src\\routes\\portfolioRoutes.ts",
-              "server\\src\\routes\\v1Routes.ts"
-            ]
-          },
-          {
-            "route": "GET /tools",
-            "files": [
-              "server\\src\\routes\\mcpServer.ts",
-              "server\\src\\routes\\webMcp.ts"
-            ]
-          },
-          {
-            "route": "POST /citation-test",
-            "files": [
-              "server\\src\\routes\\mcpServer.ts",
-              "server\\src\\routes\\webMcp.ts"
-            ]
-          },
-          {
-            "route": "GET /timeline",
-            "files": [
-              "server\\src\\routes\\mentions.ts",
-              "server\\src\\routes\\selfHealingRoutes.ts"
-            ]
-          },
-          {
-            "route": "GET /openapi.json",
-            "files": [
-              "server\\src\\routes\\openApiSpec.ts",
-              "server\\src\\server.ts"
-            ]
-          },
-          {
-            "route": "POST /stripe",
-            "files": [
-              "server\\src\\routes\\paymentRoutes.ts",
-              "server\\src\\routes\\webhooks.ts",
-              "server\\src\\routes\\webhooksPublic.ts"
-            ]
-          },
-          {
-            "route": "POST /checkout",
-            "files": [
-              "server\\src\\routes\\paymentRoutes.ts",
-              "server\\src\\routes\\paypalRoutes.ts"
-            ]
-          },
-          {
-            "route": "POST /run",
-            "files": [
-              "server\\src\\routes\\pipelineRoutes.ts",
-              "server\\src\\routes\\probeLabRoutes.ts",
-              "server\\src\\routes\\scoreFixRoutes.ts"
-            ]
-          },
-          {
-            "route": "POST /:id/approve",
-            "files": [
-              "server\\src\\routes\\pipelineRoutes.ts",
-              "server\\src\\tests\\pipelineRoutesSmokeTest.test.ts"
-            ]
-          },
-          {
-            "route": "POST /projects",
-            "files": [
-              "server\\src\\routes\\portfolioRoutes.ts",
-              "server\\src\\routes\\trackingRoutes.ts",
-              "server\\src\\routes\\v1Routes.ts"
-            ]
-          },
-          {
-            "route": "POST /start",
-            "files": [
-              "server\\src\\routes\\realtimeVisibilityRoutes.ts",
-              "server\\src\\routes\\siteCrawlRouter.ts",
-              "server\\src\\routes\\trialRoutes.ts"
-            ]
-          },
-          {
-            "route": "GET /live",
-            "files": [
-              "server\\src\\routes\\workerProgressRoutes.ts",
-              "server\\src\\server.ts"
-            ]
-          },
-          {
-            "route": "GET /api/health",
-            "files": [
-              "server\\src\\server.ts",
-              "server\\src\\server.ts",
-              "server\\src\\server.ts",
-              "server\\src\\tests\\apiProtection.test.ts",
-              "server\\src\\tests\\apiProtection.test.ts",
-              "server\\src\\tests\\e2e_auth.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/ready",
-            "files": [
-              "server\\src\\server.ts",
-              "server\\src\\server.ts"
-            ]
-          },
-          {
-            "route": "GET /api/health/workers",
-            "files": [
-              "server\\src\\server.ts",
-              "server\\src\\server.ts",
-              "server\\src\\tests\\e2e.audit.test.ts"
-            ]
-          },
-          {
-            "route": "GET authorization",
-            "files": [
-              "server\\src\\server.ts",
-              "server\\src\\server.ts",
-              "server\\src\\server.ts",
-              "server\\src\\server.ts"
-            ]
-          },
-          {
-            "route": "GET referer",
-            "files": [
-              "server\\src\\server.ts",
-              "server\\src\\server.ts"
-            ]
-          },
-          {
-            "route": "POST /api/analyze",
-            "files": [
-              "server\\src\\server.ts",
-              "server\\src\\server.ts",
-              "server\\src\\tests\\analyzeRouteContract.test.ts",
-              "server\\src\\tests\\analyzeRouteContract.test.ts",
-              "server\\src\\tests\\analyzeRouteContract.test.ts",
-              "server\\src\\tests\\analyzeRouteContract.test.ts",
-              "server\\src\\tests\\e2e.audit.test.ts",
-              "server\\src\\tests\\e2e.audit.test.ts",
-              "server\\src\\tests\\e2e.audit.test.ts",
-              "server\\src\\tests\\e2e.audit.test.ts",
-              "server\\src\\tests\\e2e.audit.test.ts",
-              "server\\src\\tests\\e2e.audit.test.ts",
-              "server\\src\\tests\\e2e.audit.test.ts",
-              "server\\src\\tests\\e2e.audit.test.ts",
-              "server\\src\\tests\\e2e.audit.test.ts",
-              "server\\src\\tests\\e2e.audit.test.ts",
-              "server\\src\\tests\\e2e.audit.test.ts",
-              "server\\src\\tests\\e2e.audit.test.ts",
-              "server\\src\\tests\\e2e.audit.test.ts",
-              "server\\src\\tests\\e2e.audit.test.ts"
-            ]
-          },
-          {
-            "route": "GET meta_description",
-            "files": [
-              "server\\src\\services\\audit\\evidenceLedger.ts",
-              "server\\src\\services\\audit\\fixpackGenerator.ts",
-              "server\\src\\services\\audit\\gapDiagnostic.ts"
-            ]
-          },
-          {
-            "route": "GET structured_data",
-            "files": [
-              "server\\src\\services\\audit\\evidenceLedger.ts",
-              "server\\src\\services\\audit\\ruleEngine.ts",
-              "server\\src\\services\\audit\\ruleEngine.ts",
-              "server\\src\\services\\audit\\ruleEngine.ts",
-              "server\\src\\services\\audit\\ruleEngine.ts",
-              "server\\src\\services\\audit\\ruleEngine.ts"
-            ]
-          },
-          {
-            "route": "GET word_count",
-            "files": [
-              "server\\src\\services\\audit\\fixpackGenerator.ts",
-              "server\\src\\services\\audit\\fixpackGenerator.ts",
-              "server\\src\\services\\audit\\gapDiagnostic.ts",
-              "server\\src\\services\\audit\\gapDiagnostic.ts"
-            ]
-          },
-          {
-            "route": "GET sitemap",
-            "files": [
-              "server\\src\\services\\audit\\ruleEngine.ts",
-              "server\\src\\services\\audit\\ruleEngine.ts"
-            ]
-          },
-          {
-            "route": "GET ecommerce_platform",
-            "files": [
-              "server\\src\\services\\audit\\ruleEngine.ts",
-              "server\\src\\services\\audit\\ruleEngine.ts",
-              "server\\src\\services\\audit\\ruleEngine.ts",
-              "server\\src\\services\\audit\\ruleEngine.ts",
-              "server\\src\\services\\audit\\ruleEngine.ts"
-            ]
-          },
-          {
-            "route": "GET https://api.etherscan.io/api",
-            "files": [
-              "server\\src\\services\\cryptoScanner.ts",
-              "server\\src\\services\\cryptoScanner.ts",
-              "server\\src\\services\\cryptoScanner.ts"
-            ]
-          },
-          {
-            "route": "DELETE sslmode",
-            "files": [
-              "server\\src\\services\\postgresql.ts",
-              "server\\src\\utils\\dbDiagnostic.ts"
-            ]
-          },
-          {
-            "route": "DELETE ssl",
-            "files": [
-              "server\\src\\services\\postgresql.ts",
-              "server\\src\\utils\\dbDiagnostic.ts"
-            ]
-          },
-          {
-            "route": "GET ai_crawler_access",
-            "files": [
-              "server\\src\\services\\scoringEngine.ts",
-              "server\\src\\services\\scoringEngine.ts"
-            ]
-          },
-          {
-            "route": "GET title_tag",
-            "files": [
-              "server\\src\\services\\scoringEngine.ts",
-              "server\\src\\services\\scoringEngine.ts"
-            ]
-          },
-          {
-            "route": "GET h1_heading",
-            "files": [
-              "server\\src\\services\\scoringEngine.ts",
-              "server\\src\\services\\scoringEngine.ts"
-            ]
-          },
-          {
-            "route": "GET https_enabled",
-            "files": [
-              "server\\src\\services\\scoringEngine.ts",
-              "server\\src\\services\\scoringEngine.ts"
-            ]
-          },
-          {
-            "route": "GET /api/workers/:workerId/progress",
-            "files": [
-              "server\\src\\services\\workerProgressSSE.ts",
-              "server\\src\\services\\workerProgressSSE.ts"
-            ]
-          },
-          {
-            "route": "POST ${API_URL}/api/analyze",
-            "files": [
-              "server\\src\\test-analyze.ts",
-              "server\\src\\tests\\test-analyze.ts"
-            ]
-          },
-          {
-            "route": "GET /api/mentions/timeline?brand=Acme",
-            "files": [
-              "server\\src\\tests\\alignmentRouteParity.test.ts",
-              "server\\src\\tests\\alignmentRouteParity.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/brand-integrity/config",
-            "files": [
-              "server\\src\\tests\\alignmentRouteParity.test.ts",
-              "server\\src\\tests\\alignmentRouteParity.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/cite-ledger/audit/${auditId}/projection",
-            "files": [
-              "server\\src\\tests\\alignmentRouteParity.test.ts",
-              "server\\src\\tests\\alignmentRouteParity.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/private-surface",
-            "files": [
-              "server\\src\\tests\\apiProtection.test.ts",
-              "server\\src\\tests\\apiProtection.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/private-surface",
-            "files": [
-              "server\\src\\tests\\apiProtection.test.ts",
-              "server\\src\\tests\\apiProtection.test.ts",
-              "server\\src\\tests\\apiProtection.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/audit",
-            "files": [
-              "server\\src\\tests\\auditQueueRoutes.test.ts",
-              "server\\src\\tests\\auditQueueRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/citations/generate-queries",
-            "files": [
-              "server\\src\\tests\\citationsRoutes.test.ts",
-              "server\\src\\tests\\citationsRoutes.test.ts",
-              "server\\src\\tests\\citationsRoutes.test.ts",
-              "server\\src\\tests\\citationsRoutes.test.ts",
-              "server\\src\\tests\\citationsRoutes.test.ts",
-              "server\\src\\tests\\citationsRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/citations/tests",
-            "files": [
-              "server\\src\\tests\\citationsRoutes.test.ts",
-              "server\\src\\tests\\citationsRoutes.test.ts",
-              "server\\src\\tests\\citationsRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/citations/test",
-            "files": [
-              "server\\src\\tests\\citationsRoutes.test.ts",
-              "server\\src\\tests\\citationsRoutes.test.ts",
-              "server\\src\\tests\\citationsRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/citations/rank-score",
-            "files": [
-              "server\\src\\tests\\citationsRoutes.test.ts",
-              "server\\src\\tests\\citationsRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/competitors/",
-            "files": [
-              "server\\src\\tests\\competitorsRoutes.test.ts",
-              "server\\src\\tests\\competitorsRoutes.test.ts",
-              "server\\src\\tests\\competitorsRoutes.test.ts",
-              "server\\src\\tests\\competitorsRoutes.test.ts",
-              "server\\src\\tests\\competitorsRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/competitors/",
-            "files": [
-              "server\\src\\tests\\competitorsRoutes.test.ts",
-              "server\\src\\tests\\competitorsRoutes.test.ts",
-              "server\\src\\tests\\competitorsRoutes.test.ts",
-              "server\\src\\tests\\competitorsRoutes.test.ts",
-              "server\\src\\tests\\competitorsRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/compliance/consent",
-            "files": [
-              "server\\src\\tests\\complianceRoutes.test.ts",
-              "server\\src\\tests\\complianceRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/compliance/consent",
-            "files": [
-              "server\\src\\tests\\complianceRoutes.test.ts",
-              "server\\src\\tests\\complianceRoutes.test.ts",
-              "server\\src\\tests\\complianceRoutes.test.ts",
-              "server\\src\\tests\\complianceRoutes.test.ts",
-              "server\\src\\tests\\complianceRoutes.test.ts",
-              "server\\src\\tests\\complianceRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/content/generate-fix",
-            "files": [
-              "server\\src\\tests\\contentRoutes.test.ts",
-              "server\\src\\tests\\contentRoutes.test.ts",
-              "server\\src\\tests\\contentRoutes.test.ts",
-              "server\\src\\tests\\contentRoutes.test.ts",
-              "server\\src\\tests\\contentRoutes.test.ts",
-              "server\\src\\tests\\contentRoutes.test.ts",
-              "server\\src\\tests\\contentRoutes.test.ts",
-              "server\\src\\tests\\contentRoutes.test.ts",
-              "server\\src\\tests\\contentRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/dataset/visibility/record",
-            "files": [
-              "server\\src\\tests\\datasetRoutesServiceKey.test.ts",
-              "server\\src\\tests\\datasetRoutesServiceKey.test.ts",
-              "server\\src\\tests\\datasetRoutesServiceKey.test.ts",
-              "server\\src\\tests\\datasetRoutesServiceKey.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/audits/${auditId}",
-            "files": [
-              "server\\src\\tests\\e2e.audit.test.ts",
-              "server\\src\\tests\\e2e.audit.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/audits/${auditId}/trace",
-            "files": [
-              "server\\src\\tests\\e2e.audit.test.ts",
-              "server\\src\\tests\\e2e.audit.test.ts",
-              "server\\src\\tests\\e2e.audit.test.ts",
-              "server\\src\\tests\\e2e.audit.test.ts",
-              "server\\src\\tests\\e2e.audit.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/auth/register",
-            "files": [
-              "server\\src\\tests\\e2e_auth.test.ts",
-              "server\\src\\tests\\e2e_auth.test.ts",
-              "server\\src\\tests\\e2e_auth.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/auth/login",
-            "files": [
-              "server\\src\\tests\\e2e_auth.test.ts",
-              "server\\src\\tests\\e2e_auth.test.ts",
-              "server\\src\\tests\\e2e_auth.test.ts",
-              "server\\src\\tests\\e2e_auth.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/auth/profile",
-            "files": [
-              "server\\src\\tests\\e2e_auth.test.ts",
-              "server\\src\\tests\\e2e_auth.test.ts",
-              "server\\src\\tests\\e2e_auth.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/v1/usage",
-            "files": [
-              "server\\src\\tests\\externalApiV1Auth.test.ts",
-              "server\\src\\tests\\externalApiV1Auth.test.ts",
-              "server\\src\\tests\\externalApiV1Auth.test.ts",
-              "server\\src\\tests\\externalApiV1Auth.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/features/scheduled-rescans",
-            "files": [
-              "server\\src\\tests\\featureRoutesAccess.test.ts",
-              "server\\src\\tests\\featureRoutesAccess.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/features/analytics/measurement-event",
-            "files": [
-              "server\\src\\tests\\featureRoutesAccess.test.ts",
-              "server\\src\\tests\\featureRoutesAccess.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/features/exports/generate-pdf",
-            "files": [
-              "server\\src\\tests\\featureRoutesAccess.test.ts",
-              "server\\src\\tests\\featureRoutesAccess.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/features/status",
-            "files": [
-              "server\\src\\tests\\featureStatusRoute.test.ts",
-              "server\\src\\tests\\featureStatusRoute.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/mcp/tools",
-            "files": [
-              "server\\src\\tests\\mcpServerRoutes.test.ts",
-              "server\\src\\tests\\mcpServerRoutes.test.ts",
-              "server\\src\\tests\\mcpServerRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/mcp/call",
-            "files": [
-              "server\\src\\tests\\mcpServerRoutes.test.ts",
-              "server\\src\\tests\\mcpServerRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/features/niche-discovery",
-            "files": [
-              "server\\src\\tests\\nicheDiscovery.test.ts",
-              "server\\src\\tests\\nicheDiscovery.test.ts",
-              "server\\src\\tests\\nicheDiscovery.test.ts",
-              "server\\src\\tests\\nicheDiscovery.test.ts",
-              "server\\src\\tests\\nicheDiscovery.test.ts",
-              "server\\src\\tests\\nicheDiscovery.test.ts",
-              "server\\src\\tests\\nicheDiscovery.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/features/niche-discovery/job_1/schedule",
-            "files": [
-              "server\\src\\tests\\nicheDiscovery.test.ts",
-              "server\\src\\tests\\nicheDiscovery.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/oauth/token",
-            "files": [
-              "server\\src\\tests\\oauth.replay.spec.ts",
-              "server\\src\\tests\\oauth.replay.spec.ts",
-              "server\\src\\tests\\oauth.replay.spec.ts",
-              "server\\src\\tests\\oauth.replay.spec.ts",
-              "server\\src\\tests\\oauth.replay.spec.ts",
-              "server\\src\\tests\\oauth.token.spec.ts",
-              "server\\src\\tests\\oauth.token.spec.ts"
-            ]
-          },
-          {
-            "route": "POST /api/payment/webhook",
-            "files": [
-              "server\\src\\tests\\paymentWebhookReplay.test.ts",
-              "server\\src\\tests\\paymentWebhookReplay.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/pipeline/run_1/approve",
-            "files": [
-              "server\\src\\tests\\pipelineRoutesSmokeTest.test.ts",
-              "server\\src\\tests\\pipelineRoutesSmokeTest.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/portfolio/bulk-fix",
-            "files": [
-              "server\\src\\tests\\portfolioRoutes.test.ts",
-              "server\\src\\tests\\portfolioRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/reverse-engineer/decompile",
-            "files": [
-              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
-              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
-              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
-              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
-              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
-              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
-              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
-              "server\\src\\tests\\reverseEngineerRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/reverse-engineer/ghost",
-            "files": [
-              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
-              "server\\src\\tests\\reverseEngineerRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/reverse-engineer/simulate",
-            "files": [
-              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
-              "server\\src\\tests\\reverseEngineerRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/reverse-engineer/rewrite",
-            "files": [
-              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
-              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
-              "server\\src\\tests\\reverseEngineerRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/schema-generator/generate",
-            "files": [
-              "server\\src\\tests\\schemaGeneratorRoutes.test.ts",
-              "server\\src\\tests\\schemaGeneratorRoutes.test.ts",
-              "server\\src\\tests\\schemaGeneratorRoutes.test.ts",
-              "server\\src\\tests\\schemaGeneratorRoutes.test.ts",
-              "server\\src\\tests\\schemaGeneratorRoutes.test.ts",
-              "server\\src\\tests\\schemaGeneratorRoutes.test.ts",
-              "server\\src\\tests\\schemaGeneratorRoutes.test.ts",
-              "server\\src\\tests\\schemaGeneratorRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/citations/prompt-ledger?url=https://example.com",
-            "files": [
-              "server\\src\\tests\\signalRouteParity.test.ts",
-              "server\\src\\tests\\signalRouteParity.test.ts"
-            ]
-          },
-          {
-            "route": "POST /api/citations/query-packs",
-            "files": [
-              "server\\src\\tests\\signalRouteParity.test.ts",
-              "server\\src\\tests\\signalRouteParity.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/citations/schedule",
-            "files": [
-              "server\\src\\tests\\signalRouteParity.test.ts",
-              "server\\src\\tests\\signalRouteParity.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/citations/co-occurrences?url=https://example.com",
-            "files": [
-              "server\\src\\tests\\signalRouteParity.test.ts",
-              "server\\src\\tests\\signalRouteParity.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/citations/rank-score/snapshot?url=https://example.com",
-            "files": [
-              "server\\src\\tests\\signalRouteParity.test.ts",
-              "server\\src\\tests\\signalRouteParity.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/dataset/summary",
-            "files": [
-              "server\\src\\tests\\signalRouteParity.test.ts",
-              "server\\src\\tests\\signalRouteParity.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/dataset/visibility/heat",
-            "files": [
-              "server\\src\\tests\\signalRouteParity.test.ts",
-              "server\\src\\tests\\signalRouteParity.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/dataset/verticals",
-            "files": [
-              "server\\src\\tests\\signalRouteParity.test.ts",
-              "server\\src\\tests\\signalRouteParity.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/audits/audit-a",
-            "files": [
-              "server\\src\\tests\\tenantIsolationRoutes.test.ts",
-              "server\\src\\tests\\tenantIsolationRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/export/html/audit-a",
-            "files": [
-              "server\\src\\tests\\tenantIsolationRoutes.test.ts",
-              "server\\src\\tests\\tenantIsolationRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/cite-ledger/audit/audit-a/projection",
-            "files": [
-              "server\\src\\tests\\tenantIsolationRoutes.test.ts",
-              "server\\src\\tests\\tenantIsolationRoutes.test.ts"
-            ]
-          },
-          {
-            "route": "GET /api/audits/audit-a/trace",
-            "files": [
-              "server\\src\\tests\\tenantIsolationRoutes.test.ts",
-              "server\\src\\tests\\tenantIsolationRoutes.test.ts"
+      "checks": [
+        {
+          "id": "audit-response-ancestry",
+          "status": "FAIL",
+          "reason": "audit-response-ancestry failed",
+          "remediation": "Fix generated_from provenance payload and deterministic hash generation.",
+          "evidence": {
+            "files": [
+              "server/src/tests/auditResponseAncestry.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/auditResponseAncestry.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/auditResponseAncestry.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "score-ancestry-verification",
+          "status": "FAIL",
+          "reason": "score-ancestry-verification failed",
+          "remediation": "Fix verifyScoreAncestry tamper detection for evidence, metadata, and score inputs.",
+          "evidence": {
+            "files": [
+              "server/src/tests/scoreAncestry.verify.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/scoreAncestry.verify.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/scoreAncestry.verify.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "audit-grounding",
+          "status": "FAIL",
+          "reason": "audit-grounding failed",
+          "remediation": "Fix grounding contract to ensure score claims remain evidence-backed.",
+          "evidence": {
+            "files": [
+              "server/src/tests/auditGrounding.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/auditGrounding.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/auditGrounding.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "audit-response-ancestry: FAIL",
+        "score-ancestry-verification: FAIL",
+        "audit-grounding: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "audit-response-ancestry",
+          "remediation": "Fix generated_from provenance payload and deterministic hash generation.",
+          "details": "audit-response-ancestry failed"
+        },
+        {
+          "check": "score-ancestry-verification",
+          "remediation": "Fix verifyScoreAncestry tamper detection for evidence, metadata, and score inputs.",
+          "details": "score-ancestry-verification failed"
+        },
+        {
+          "check": "audit-grounding",
+          "remediation": "Fix grounding contract to ensure score claims remain evidence-backed.",
+          "details": "audit-grounding failed"
+        }
+      ]
+    },
+    {
+      "name": "Security",
+      "status": "FAIL",
+      "checks": [
+        {
+          "id": "secret-scan",
+          "status": "FAIL",
+          "reason": "Secret scan failed",
+          "remediation": "Remove secrets and fix allowlist policy violations reported by tools/secret-scan.mjs.",
+          "evidence": {
+            "stdout": "",
+            "stderr": "'C:\\Program' is not recognized as an internal or external command,\r\noperable program or batch file.\r\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "auth-token-matrix",
+          "status": "FAIL",
+          "reason": "auth-token-matrix failed",
+          "remediation": "Fix expired/invalid token handling and auth failure responses.",
+          "evidence": {
+            "files": [
+              "server/src/tests/e2e_auth.test.ts",
+              "server/src/tests/apiProtection.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/e2e_auth.test.ts server/src/tests/apiProtection.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/e2e_auth.test.ts\u001b[2m, \u001b[22mserver/src/tests/apiProtection.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "authorization-matrix",
+          "status": "FAIL",
+          "reason": "authorization-matrix failed",
+          "remediation": "Fix role-action authorization matrix regressions and privilege escalation protections.",
+          "evidence": {
+            "files": [
+              "server/src/tests/featureRoutesAccess.test.ts",
+              "server/src/tests/routeProtectionMatrix.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/featureRoutesAccess.test.ts server/src/tests/routeProtectionMatrix.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/featureRoutesAccess.test.ts\u001b[2m, \u001b[22mserver/src/tests/routeProtectionMatrix.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "secret-scan: FAIL",
+        "auth-token-matrix: FAIL",
+        "authorization-matrix: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "secret-scan",
+          "remediation": "Remove secrets and fix allowlist policy violations reported by tools/secret-scan.mjs.",
+          "details": "Secret scan failed"
+        },
+        {
+          "check": "auth-token-matrix",
+          "remediation": "Fix expired/invalid token handling and auth failure responses.",
+          "details": "auth-token-matrix failed"
+        },
+        {
+          "check": "authorization-matrix",
+          "remediation": "Fix role-action authorization matrix regressions and privilege escalation protections.",
+          "details": "authorization-matrix failed"
+        }
+      ]
+    },
+    {
+      "name": "SEO/AEO Output",
+      "status": "FAIL",
+      "checks": [
+        {
+          "id": "public-artifacts",
+          "status": "PASS",
+          "reason": "Required sitemap/robots files exist",
+          "remediation": "Generate and commit sitemap.xml, sitemap-index.xml, and robots.txt in client/public.",
+          "evidence": {
+            "missing": [],
+            "requiredFiles": [
+              "sitemap.xml",
+              "sitemap-index.xml",
+              "robots.txt"
             ]
           }
-        ]
-      }
+        },
+        {
+          "id": "ai-crawler-policy",
+          "status": "FAIL",
+          "reason": "Missing crawler declarations in robots.txt",
+          "remediation": "Declare User-agent sections for all required AI crawlers and ensure they are not globally blocked.",
+          "evidence": {
+            "missingCrawlers": [
+              "Googlebot"
+            ]
+          }
+        },
+        {
+          "id": "canonical-contract",
+          "status": "FAIL",
+          "reason": "Canonical URL contract failed",
+          "remediation": "Fix canonical URL violations reported by client/scripts/check-url-canonical-contract.mjs.",
+          "evidence": {
+            "stdout": "\n> aivis-cite-ledger@1.0.0 validate:canonical\n> node ./scripts/check-url-canonical-contract.mjs\n\n",
+            "stderr": "NON-CANONICAL URL: https://aivis.biz/landing/ -> https://aivis.biz/landing\nNON-CANONICAL URL: https://aivis.biz/pricing/ -> https://aivis.biz/pricing\nNON-CANONICAL URL: https://aivis.biz/analyze/ -> https://aivis.biz/analyze\nNON-CANONICAL URL: https://aivis.biz/faq/ -> https://aivis.biz/faq\nNON-CANONICAL URL: https://aivis.biz/guide/ -> https://aivis.biz/guide\nNON-CANONICAL URL: https://aivis.biz/workflow/ -> https://aivis.biz/workflow\nNON-CANONICAL URL: https://aivis.biz/methodology/ -> https://aivis.biz/methodology\nNON-CANONICAL URL: https://aivis.biz/white-paper/ -> https://aivis.biz/white-paper\nNON-CANONICAL URL: https://aivis.biz/insights/ -> https://aivis.biz/insights\nNON-CANONICAL URL: https://aivis.biz/conversational-query-playbook-2026/ -> https://aivis.biz/conversational-query-playbook-2026\nNON-CANONICAL URL: https://aivis.biz/voice-search-ai-answer-optimization-2026/ -> https://aivis.biz/voice-search-ai-answer-optimization-2026\nNON-CANONICAL URL: https://aivis.biz/scan/ -> https://aivis.biz/scan\nNON-CANONICAL URL: https://aivis.biz/compare/ -> https://aivis.biz/compare\nNON-CANONICAL URL: https://aivis.biz/about/ -> https://aivis.biz/about\nNON-CANONICAL URL: https://aivis.biz/trust/ -> https://aivis.biz/trust\nNON-CANONICAL URL: https://aivis.biz/terms/ -> https://aivis.biz/terms\nNON-CANONICAL URL: https://aivis.biz/privacy/ -> https://aivis.biz/privacy\nNON-CANONICAL URL: https://aivis.biz/disclosures/ -> https://aivis.biz/disclosures\nNON-CANONICAL URL: https://aivis.biz/niche-discovery/ -> https://aivis.biz/niche-discovery\nNON-CANONICAL URL: https://aivis.biz/platforms/wordpress/ -> https://aivis.biz/platforms/wordpress\nNON-CANONICAL URL: https://aivis.biz/platforms/shopify/ -> https://aivis.biz/platforms/shopify\nNON-CANONICAL URL: https://aivis.biz/platforms/wix/ -> https://aivis.biz/platforms/wix\nNON-CANONICAL URL: https://aivis.biz/platforms/squarespace/ -> https://aivis.biz/platforms/squarespace\nNON-CANONICAL URL: https://aivis.biz/platforms/webflow/ -> https://aivis.biz/platforms/webflow\nNON-CANONICAL URL: https://aivis.biz/platforms/next-js/ -> https://aivis.biz/platforms/next-js\nNON-CANONICAL URL: https://aivis.biz/platforms/gatsby/ -> https://aivis.biz/platforms/gatsby\nNON-CANONICAL URL: https://aivis.biz/platforms/drupal/ -> https://aivis.biz/platforms/drupal\nNON-CANONICAL URL: https://aivis.biz/platforms/ghost/ -> https://aivis.biz/platforms/ghost\nNON-CANONICAL URL: https://aivis.biz/platforms/hubspot/ -> https://aivis.biz/platforms/hubspot\nNON-CANONICAL URL: https://aivis.biz/platforms/framer/ -> https://aivis.biz/platforms/framer\nNON-CANONICAL URL: https://aivis.biz/platforms/bubble/ -> https://aivis.biz/platforms/bubble\nNON-CANONICAL URL: https://aivis.biz/platforms/weebly/ -> https://aivis.biz/platforms/weebly\nNON-CANONICAL URL: https://aivis.biz/platforms/joomla/ -> https://aivis.biz/platforms/joomla\nNON-CANONICAL URL: https://aivis.biz/platforms/magento/ -> https://aivis.biz/platforms/magento\nNON-CANONICAL URL: https://aivis.biz/platforms/bigcommerce/ -> https://aivis.biz/platforms/bigcommerce\nNON-CANONICAL URL: https://aivis.biz/platforms/cargo/ -> https://aivis.biz/platforms/cargo\nNON-CANONICAL URL: https://aivis.biz/platforms/notion-sites/ -> https://aivis.biz/platforms/notion-sites\nNON-CANONICAL URL: https://aivis.biz/platforms/carrd/ -> https://aivis.biz/platforms/carrd\nNON-CANONICAL URL: https://aivis.biz/platforms/react-spa/ -> https://aivis.biz/platforms/react-spa\nNON-CANONICAL URL: https://aivis.biz/problems/why-ai-cant-read-my-site/ -> https://aivis.biz/problems/why-ai-cant-read-my-site\nNON-CANONICAL URL: https://aivis.biz/problems/missing-structured-data/ -> https://aivis.biz/problems/missing-structured-data\nNON-CANONICAL URL: https://aivis.biz/problems/javascript-rendering-blocks-ai/ -> https://aivis.biz/problems/javascript-rendering-blocks-ai\nNON-CANONICAL URL: https://aivis.biz/problems/no-schema-markup/ -> https://aivis.biz/problems/no-schema-markup\nNON-CANONICAL URL: https://aivis.biz/problems/broken-open-graph/ -> https://aivis.biz/problems/broken-open-graph\nNON-CANONICAL URL: https://aivis.biz/problems/missing-meta-descriptions/ -> https://aivis.biz/problems/missing-meta-descriptions\nNON-CANONICAL URL: https://aivis.biz/problems/thin-content/ -> https://aivis.biz/problems/thin-content\nNON-CANONICAL URL: https://aivis.biz/problems/duplicate-content/ -> https://aivis.biz/problems/duplicate-content\nNON-CANONICAL URL: https://aivis.biz/problems/slow-page-load/ -> https://aivis.biz/problems/slow-page-load\nNON-CANONICAL URL: https://aivis.biz/problems/blocked-by-robots-txt/ -> https://aivis.biz/problems/blocked-by-robots-txt\nNON-CANONICAL URL: https://aivis.biz/problems/no-canonical-urls/ -> https://aivis.biz/problems/no-canonical-urls\nNON-CANONICAL URL: https://aivis.biz/problems/missing-sitemap/ -> https://aivis.biz/problems/missing-sitemap\nNON-CANONICAL URL: https://aivis.biz/problems/no-llms-txt/ -> https://aivis.biz/problems/no-llms-txt\nNON-CANONICAL URL: https://aivis.biz/problems/poor-heading-structure/ -> https://aivis.biz/problems/poor-heading-structure\nNON-CANONICAL URL: https://aivis.biz/problems/images-without-alt-text/ -> https://aivis.biz/problems/images-without-alt-text\nNON-CANONICAL URL: https://aivis.biz/problems/no-author-attribution/ -> https://aivis.biz/problems/no-author-attribution\nNON-CANONICAL URL: https://aivis.biz/problems/missing-faq-schema/ -> https://aivis.biz/problems/missing-faq-schema\nNON-CANONICAL URL: https://aivis.biz/problems/broken-internal-links/ -> https://aivis.biz/problems/broken-internal-links\nNON-CANONICAL URL: https://aivis.biz/problems/no-hreflang-tags/ -> https://aivis.biz/problems/no-hreflang-tags\nNON-CANONICAL URL: https://aivis.biz/problems/ai-hallucinating-about-my-brand/ -> https://aivis.biz/problems/ai-hallucinating-about-my-brand\nNON-CANONICAL URL: https://aivis.biz/problems/why-ai-doesnt-cite-my-website/ -> https://aivis.biz/problems/why-ai-doesnt-cite-my-website\nNON-CANONICAL URL: https://aivis.biz/problems/how-to-fix-ai-search-visibility/ -> https://aivis.biz/problems/how-to-fix-ai-search-visibility\nNON-CANONICAL URL: https://aivis.biz/problems/why-chatgpt-ignores-my-site/ -> https://aivis.biz/problems/why-chatgpt-ignores-my-site\nNON-CANONICAL URL: https://aivis.biz/problems/why-perplexity-doesnt-mention-my-brand/ -> https://aivis.biz/problems/why-perplexity-doesnt-mention-my-brand\nNON-CANONICAL URL: https://aivis.biz/problems/how-to-get-cited-by-ai-models/ -> https://aivis.biz/problems/how-to-get-cited-by-ai-models\nNON-CANONICAL URL: https://aivis.biz/problems/why-ai-gives-wrong-information-about-my-company/ -> https://aivis.biz/problems/why-ai-gives-wrong-information-about-my-company\nNON-CANONICAL URL: https://aivis.biz/problems/how-to-audit-ai-answer-readiness/ -> https://aivis.biz/problems/how-to-audit-ai-answer-readiness\nNON-CANONICAL URL: https://aivis.biz/problems/why-google-ai-overview-skips-my-content/ -> https://aivis.biz/problems/why-google-ai-overview-skips-my-content\nNON-CANONICAL URL: https://aivis.biz/problems/how-to-make-website-ai-readable/ -> https://aivis.biz/problems/how-to-make-website-ai-readable\nNON-CANONICAL URL: https://aivis.biz/problems/why-ai-misquotes-my-content/ -> https://aivis.biz/problems/why-ai-misquotes-my-content\nNON-CANONICAL URL: https://aivis.biz/problems/how-to-fix-entity-confusion-in-ai/ -> https://aivis.biz/problems/how-to-fix-entity-confusion-in-ai\nNON-CANONICAL URL: https://aivis.biz/problems/why-ai-attributes-my-content-to-competitors/ -> https://aivis.biz/problems/why-ai-attributes-my-content-to-competitors\nNON-CANONICAL URL: https://aivis.biz/problems/how-to-optimize-for-ai-answer-engines/ -> https://aivis.biz/problems/how-to-optimize-for-ai-answer-engines\nNON-CANONICAL URL: https://aivis.biz/problems/why-structured-data-matters-for-ai-citations/ -> https://aivis.biz/problems/why-structured-data-matters-for-ai-citations\nNON-CANONICAL URL: https://aivis.biz/problems/how-to-test-if-ai-can-extract-your-content/ -> https://aivis.biz/problems/how-to-test-if-ai-can-extract-your-content\nNON-CANONICAL URL: https://aivis.biz/problems/why-ai-search-gives-outdated-information/ -> https://aivis.biz/problems/why-ai-search-gives-outdated-information\nNON-CANONICAL URL: https://aivis.biz/problems/how-to-fix-ai-extraction-failures/ -> https://aivis.biz/problems/how-to-fix-ai-extraction-failures\nNON-CANONICAL URL: https://aivis.biz/problems/why-claude-cant-find-my-website/ -> https://aivis.biz/problems/why-claude-cant-find-my-website\nNON-CANONICAL URL: https://aivis.biz/problems/how-to-improve-ai-citation-readiness/ -> https://aivis.biz/problems/how-to-improve-ai-citation-readiness\nNON-CANONICAL URL: https://aivis.biz/problems/why-ai-answers-ignore-small-businesses/ -> https://aivis.biz/problems/why-ai-answers-ignore-small-businesses\nNON-CANONICAL URL: https://aivis.biz/problems/site-not-showing-in-chatgpt/ -> https://aivis.biz/problems/site-not-showing-in-chatgpt\nNON-CANONICAL URL: https://aivis.biz/problems/chatgpt-not-mentioning-my-website/ -> https://aivis.biz/problems/chatgpt-not-mentioning-my-website\nNON-CANONICAL URL: https://aivis.biz/problems/ai-ignores-my-website-content/ -> https://aivis.biz/problems/ai-ignores-my-website-content\nNON-CANONICAL URL: https://aivis.biz/problems/website-never-appears-in-ai-answers/ -> https://aivis.biz/problems/website-never-appears-in-ai-answers\nNON-CANONICAL URL: https://aivis.biz/problems/content-not-used-by-ai/ -> https://aivis.biz/problems/content-not-used-by-ai\nNON-CANONICAL URL: https://aivis.biz/problems/chatgpt-gets-my-site-wrong/ -> https://aivis.biz/problems/chatgpt-gets-my-site-wrong\nNON-CANONICAL URL: https://aivis.biz/problems/ai-summarizing-my-site-incorrectly/ -> https://aivis.biz/problems/ai-summarizing-my-site-incorrectly\nNON-CANONICAL URL: https://aivis.biz/problems/ai-not-picking-up-my-pages/ -> https://aivis.biz/problems/ai-not-picking-up-my-pages\nNON-CANONICAL URL: https://aivis.biz/problems/how-chatgpt-decides-what-websites-to-use/ -> https://aivis.biz/problems/how-chatgpt-decides-what-websites-to-use\nNON-CANONICAL URL: https://aivis.biz/problems/how-ai-tools-choose-sources/ -> https://aivis.biz/problems/how-ai-tools-choose-sources\nNON-CANONICAL URL: https://ai",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "structured-data",
+          "status": "PASS",
+          "reason": "Structured data validation passed",
+          "remediation": "Fix JSON-LD/schema.org validation errors in homepage and content routes.",
+          "evidence": {
+            "stdout": "\n> aivis-cite-ledger@1.0.0 validate:jsonld\n> node ./scripts/validate-jsonld.mjs\n\nJSON-LD validation passed across 563 prerendered HTML files.\n",
+            "stderr": "",
+            "exitCode": 0,
+            "error": null
+          }
+        },
+        {
+          "id": "sitemap-validity",
+          "status": "PASS",
+          "reason": "Sitemap validation passed",
+          "remediation": "Regenerate sitemap entries and resolve malformed or missing URL entries.",
+          "evidence": {
+            "stdout": "\n> aivis-cite-ledger@1.0.0 validate:sitemap\n> node ./scripts/validate-sitemap.mjs\n\nSitemap validation passed.\n",
+            "stderr": "",
+            "exitCode": 0,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "public-artifacts: PASS",
+        "ai-crawler-policy: FAIL",
+        "canonical-contract: FAIL",
+        "structured-data: PASS",
+        "sitemap-validity: PASS"
+      ],
+      "blockers": [
+        {
+          "check": "ai-crawler-policy",
+          "remediation": "Declare User-agent sections for all required AI crawlers and ensure they are not globally blocked.",
+          "details": "Missing crawler declarations in robots.txt"
+        },
+        {
+          "check": "canonical-contract",
+          "remediation": "Fix canonical URL violations reported by client/scripts/check-url-canonical-contract.mjs.",
+          "details": "Canonical URL contract failed"
+        }
+      ]
     },
     {
-      "id": "env-contract",
-      "status": "PASS",
-      "reason": "Environment contract satisfied for critical keys",
-      "evidence": {
-        "checked": 0
-      }
-    },
-    {
-      "id": "runtime-health",
-      "status": "BLOCKED",
-      "reason": "Built server entry not found",
-      "evidence": {
-        "expected": "C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\server\\dist\\server\\src\\server.js"
-      }
-    },
-    {
-      "id": "docker-build",
-      "status": "SKIP",
-      "reason": "Docker build gate skipped (set PROD_VERIFY_DOCKER=1 or run in CI to enable)",
-      "evidence": {}
-    },
-    {
-      "id": "server-tests",
+      "name": "User Funnel",
       "status": "FAIL",
-      "reason": "Server tests failed",
-      "evidence": {
-        "stdout": "",
-        "stderr": ""
-      }
+      "checks": [
+        {
+          "id": "quick-snapshot-smoke",
+          "status": "FAIL",
+          "reason": "quick-snapshot-smoke failed",
+          "remediation": "Fix quick snapshot funnel regression in scan, result rendering, or recommendations path.",
+          "evidence": {
+            "files": [
+              "server/src/tests/quickSnapshot.spec.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/quickSnapshot.spec.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/quickSnapshot.spec.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "e2e-audit-flow",
+          "status": "FAIL",
+          "reason": "e2e-audit-flow failed",
+          "remediation": "Fix signup/scan/persist/report flow regressions in end-to-end audit pipeline.",
+          "evidence": {
+            "files": [
+              "server/src/tests/e2e-audit-flow.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/e2e-audit-flow.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/e2e-audit-flow.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "export-smoke",
+          "status": "FAIL",
+          "reason": "export-smoke failed",
+          "remediation": "Fix paid funnel/export capability regressions for starter/alignment/signal flows.",
+          "evidence": {
+            "files": [
+              "__tests__/export.smoke.ts",
+              "__tests__/stripe.smoke.ts"
+            ],
+            "stdout": "\n> aivis-cite-ledger@1.0.0 test\n> vitest run __tests__/export.smoke.ts __tests__/stripe.smoke.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/client\u001b[39m\n\n",
+            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33m__tests__/export.smoke.ts\u001b[2m, \u001b[22m__tests__/stripe.smoke.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33m**/*.{test,spec}.?(c|m)[jt]s?(x)\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[2m, \u001b[22m**/.{idea,git,cache,output,temp}/**\u001b[39m\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "quick-snapshot-smoke: FAIL",
+        "e2e-audit-flow: FAIL",
+        "export-smoke: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "quick-snapshot-smoke",
+          "remediation": "Fix quick snapshot funnel regression in scan, result rendering, or recommendations path.",
+          "details": "quick-snapshot-smoke failed"
+        },
+        {
+          "check": "e2e-audit-flow",
+          "remediation": "Fix signup/scan/persist/report flow regressions in end-to-end audit pipeline.",
+          "details": "e2e-audit-flow failed"
+        },
+        {
+          "check": "export-smoke",
+          "remediation": "Fix paid funnel/export capability regressions for starter/alignment/signal flows.",
+          "details": "export-smoke failed"
+        }
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "domain": "Infrastructure",
+      "check": "ci-contract",
+      "remediation": "Fix CI contract mismatches in tools/check-ci-contract.mjs and workflow definitions.",
+      "details": "CI contract failed"
     },
     {
-      "id": "migrations",
-      "status": "PASS",
-      "reason": "Migrations folder exists",
-      "evidence": {}
+      "domain": "Infrastructure",
+      "check": "env-contract",
+      "remediation": "Populate missing critical environment variables before release.",
+      "details": "Critical environment keys missing"
+    },
+    {
+      "domain": "Build",
+      "check": "build-server",
+      "remediation": "Fix server TypeScript build failures and rebuild server artifacts.",
+      "details": "Server build failed"
+    },
+    {
+      "domain": "Build",
+      "check": "typecheck-monorepo",
+      "remediation": "Resolve TypeScript diagnostics in client/server before release.",
+      "details": "Monorepo typecheck failed"
+    },
+    {
+      "domain": "Database",
+      "check": "migration-integrity",
+      "remediation": "Fix migration drift and database bootstrap inconsistencies.",
+      "details": "Migration integrity failed"
+    },
+    {
+      "domain": "Database",
+      "check": "db-audit-access",
+      "remediation": "Fix DB ownership predicates in server/src/services/auditAccess.ts and related schema wiring.",
+      "details": "db-audit-access failed"
+    },
+    {
+      "domain": "Database",
+      "check": "db-adversarial-tenant-suite",
+      "remediation": "Fix cross-tenant persistence leakage in routes/services and rerun adversarial DB suite.",
+      "details": "db-adversarial-tenant-suite failed"
+    },
+    {
+      "domain": "Tenant Isolation",
+      "check": "tenant-route-isolation",
+      "remediation": "Fix route-level tenant guards to prevent cross-tenant read/export access.",
+      "details": "tenant-route-isolation failed"
+    },
+    {
+      "domain": "Tenant Isolation",
+      "check": "tenant-db-adversarial",
+      "remediation": "Fix DB-level tenant predicates and side-channel leakage paths.",
+      "details": "tenant-db-adversarial failed"
+    },
+    {
+      "domain": "Authorization",
+      "check": "route-protection-matrix",
+      "remediation": "Fix route role/tier protections and expected status contracts.",
+      "details": "route-protection-matrix failed"
+    },
+    {
+      "domain": "Authorization",
+      "check": "api-protection",
+      "remediation": "Fix auth middleware behavior for missing/invalid/expired credentials.",
+      "details": "api-protection failed"
+    },
+    {
+      "domain": "Authorization",
+      "check": "e2e-auth-invalid-token",
+      "remediation": "Fix token validation and authorization handling in auth flows.",
+      "details": "e2e-auth-invalid-token failed"
+    },
+    {
+      "domain": "Billing Lifecycle",
+      "check": "billing-lifecycle-simulation",
+      "remediation": "Fix Stripe lifecycle transitions, entitlement state, and downgrade handling.",
+      "details": "billing-lifecycle-simulation failed"
+    },
+    {
+      "domain": "Billing Lifecycle",
+      "check": "webhook-replay-invariant",
+      "remediation": "Fix webhook idempotency to prevent duplicate subscription, entitlement, or credit writes.",
+      "details": "webhook-replay-invariant failed"
+    },
+    {
+      "domain": "Billing Lifecycle",
+      "check": "billing-reconciliation",
+      "remediation": "Fix billing reconciliation and webhook ledger consistency paths.",
+      "details": "billing-reconciliation failed"
+    },
+    {
+      "domain": "Worker Recovery",
+      "check": "worker-recovery-semantics",
+      "remediation": "Fix worker crash/retry/recovery semantics in paidJobsService and workers.",
+      "details": "worker-recovery-semantics failed"
+    },
+    {
+      "domain": "Worker Recovery",
+      "check": "worker-idempotency-integration",
+      "remediation": "Fix idempotency and stale lock recovery in paid_jobs persistence and claim logic.",
+      "details": "worker-idempotency-integration failed"
+    },
+    {
+      "domain": "Worker Recovery",
+      "check": "queue-observability",
+      "remediation": "Fix queue observability, replay markers, and worker event contracts.",
+      "details": "queue-observability failed"
+    },
+    {
+      "domain": "Score Provenance",
+      "check": "audit-response-ancestry",
+      "remediation": "Fix generated_from provenance payload and deterministic hash generation.",
+      "details": "audit-response-ancestry failed"
+    },
+    {
+      "domain": "Score Provenance",
+      "check": "score-ancestry-verification",
+      "remediation": "Fix verifyScoreAncestry tamper detection for evidence, metadata, and score inputs.",
+      "details": "score-ancestry-verification failed"
+    },
+    {
+      "domain": "Score Provenance",
+      "check": "audit-grounding",
+      "remediation": "Fix grounding contract to ensure score claims remain evidence-backed.",
+      "details": "audit-grounding failed"
+    },
+    {
+      "domain": "Security",
+      "check": "secret-scan",
+      "remediation": "Remove secrets and fix allowlist policy violations reported by tools/secret-scan.mjs.",
+      "details": "Secret scan failed"
+    },
+    {
+      "domain": "Security",
+      "check": "auth-token-matrix",
+      "remediation": "Fix expired/invalid token handling and auth failure responses.",
+      "details": "auth-token-matrix failed"
+    },
+    {
+      "domain": "Security",
+      "check": "authorization-matrix",
+      "remediation": "Fix role-action authorization matrix regressions and privilege escalation protections.",
+      "details": "authorization-matrix failed"
+    },
+    {
+      "domain": "SEO/AEO Output",
+      "check": "ai-crawler-policy",
+      "remediation": "Declare User-agent sections for all required AI crawlers and ensure they are not globally blocked.",
+      "details": "Missing crawler declarations in robots.txt"
+    },
+    {
+      "domain": "SEO/AEO Output",
+      "check": "canonical-contract",
+      "remediation": "Fix canonical URL violations reported by client/scripts/check-url-canonical-contract.mjs.",
+      "details": "Canonical URL contract failed"
+    },
+    {
+      "domain": "User Funnel",
+      "check": "quick-snapshot-smoke",
+      "remediation": "Fix quick snapshot funnel regression in scan, result rendering, or recommendations path.",
+      "details": "quick-snapshot-smoke failed"
+    },
+    {
+      "domain": "User Funnel",
+      "check": "e2e-audit-flow",
+      "remediation": "Fix signup/scan/persist/report flow regressions in end-to-end audit pipeline.",
+      "details": "e2e-audit-flow failed"
+    },
+    {
+      "domain": "User Funnel",
+      "check": "export-smoke",
+      "remediation": "Fix paid funnel/export capability regressions for starter/alignment/signal flows.",
+      "details": "export-smoke failed"
     }
   ]
 }

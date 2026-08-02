@@ -44,8 +44,9 @@ import { useTranslation } from 'react-i18next';
 import { getDisplayAvatarUrl, getIdentityInitials } from '../utils/userIdentity.js';
 import { useSettingsStore } from '../stores/settingsStore.js';
 import { useResolvedTheme } from '../hooks/useResolvedTheme.js';
+import { BRAND_LOCKUP_ALT, BRAND_LOCKUP_WEBP } from '../lib/brandAssets.js';
 
-const LOGO_URL = '/topnavlogo-nav.webp';
+const LOGO_URL = BRAND_LOCKUP_WEBP;
 
 type ToolTier = 'observer' | 'starter' | 'alignment' | 'signal' | 'scorefix';
 type ToolLink = {
@@ -724,7 +725,7 @@ export default function TopNav() {
             <span className="logo-shimmer relative inline-block rounded-md overflow-visible">
               <img
                 src={LOGO_URL}
-                alt="AiVIS Cite Ledger AI Visibility Audits banner logo"
+                alt={BRAND_LOCKUP_ALT}
                 width={720}
                 height={308}
                 className="logo-image relative h-[40px] w-full shrink-0 rounded-md object-contain object-left max-[390px]:h-[34px] sm:h-[46px] lg:h-[52px] transition-[filter,transform] duration-300 group-hover:drop-shadow-[0_0_14px_rgba(34,255,110,0.28)] group-hover:scale-[1.018]"

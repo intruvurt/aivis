@@ -666,6 +666,12 @@ function sourceTypeDomainAuthority(
         trust_layer: 0.78,
         entity_graph: 0.75,
         mention_tracker: 0.65,
+        pdf: 0.86,
+        image: 0.74,
+        video: 0.72,
+        audio: 0.72,
+        ocr_text: 0.76,
+        transcript: 0.79,
     };
     return map[sourceType] ?? 0.60;
 }

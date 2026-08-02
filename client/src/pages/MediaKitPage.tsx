@@ -2,27 +2,46 @@ import React from 'react';
 import { Download, Palette } from 'lucide-react';
 import PublicPageFrame from '../components/PublicPageFrame.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
-import { buildBreadcrumbSchema, buildWebPageSchema, buildSharedProductSchema } from '../lib/seoSchema.js';
+import {
+  buildBreadcrumbSchema,
+  buildWebPageSchema,
+  buildSharedProductSchema,
+} from '../lib/seoSchema.js';
+import {
+  BRAND_ASSET_VERSION,
+  BRAND_FULL_LOGO_PNG,
+  BRAND_LOCKUP_WEBP,
+  BRAND_SYMBOL_WEBP,
+} from '../lib/brandAssets.js';
 
-const CACHE_BUST = '20260508-logo-v1';
+const CACHE_BUST = BRAND_ASSET_VERSION;
 
 const MEDIA_ASSETS = [
+  {
+    id: 'primary-lockup',
+    label: 'Canonical Lockup',
+    usage:
+      'Primary logo for public pages, docs headers, landing sections, and editorial brand references.',
+    preview: BRAND_LOCKUP_WEBP,
+    downloads: [{ label: 'WEBP', href: BRAND_LOCKUP_WEBP }],
+  },
   {
     id: 'primary-symbol',
     label: 'Primary Symbol (High Visibility)',
     usage: 'Favicons, app icon surfaces, social avatars, and low-size placements.',
-    preview: `/aivis-symbol.png?v=${CACHE_BUST}`,
+    preview: BRAND_SYMBOL_WEBP,
     downloads: [
-      { label: 'PNG', href: `/aivis-symbol.png?v=${CACHE_BUST}` },
+      { label: 'WEBP', href: BRAND_SYMBOL_WEBP },
       { label: 'ICO', href: `/favicon.ico?v=${CACHE_BUST}` },
     ],
   },
   {
-    id: 'legacy-logo',
-    label: 'Legacy Full Logo',
-    usage: 'Press stories, partner collateral, and legacy brand continuity placements.',
-    preview: `/full-logo.png?v=${CACHE_BUST}`,
-    downloads: [{ label: 'PNG', href: `/full-logo.png?v=${CACHE_BUST}` }],
+    id: 'editorial-logo',
+    label: 'Editorial Full Logo',
+    usage:
+      'Long-form collateral, media kits, and placements where the full composition needs to remain visible on light backgrounds.',
+    preview: BRAND_FULL_LOGO_PNG,
+    downloads: [{ label: 'PNG', href: BRAND_FULL_LOGO_PNG }],
   },
   {
     id: 'contrast-symbol',
@@ -66,13 +85,15 @@ export default function MediaKitPage() {
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 md:p-8">
           <h2 className="text-2xl font-semibold text-white">Brand Asset Policy</h2>
           <p className="mt-3 text-sm leading-relaxed text-white/70">
-            AiVIS Cite Ledger uses a dual-logo policy to preserve historical recognition while improving icon clarity
-            in constrained UI surfaces. Use the primary symbol for icon-sized placements and use the
-            legacy full logo for long-form collateral and press references.
+            AiVIS Cite Ledger uses a canonical lockup for public-facing brand recognition and a
+            compact symbol for icon-sized placements. Use the lockup anywhere the brand is being
+            introduced. Use the symbol only when the layout cannot support readable wordmark
+            treatment.
           </p>
           <ul className="mt-4 space-y-2 list-disc pl-5 text-sm text-white/70">
+            <li>Canonical lockup is the default for public pages, docs, and partner references.</li>
             <li>Primary symbol is mandatory for favicon, PWA icons, and small avatar contexts.</li>
-            <li>Legacy full logo remains approved for editorial and marketing continuity.</li>
+            <li>Editorial full logo is approved for light-background collateral and press kits.</li>
             <li>Do not stretch logos. Preserve clear space and native aspect ratio.</li>
           </ul>
         </div>
@@ -86,12 +107,15 @@ export default function MediaKitPage() {
               className="rounded-2xl border border-white/10 bg-white/[0.03] p-5"
             >
               <div className="mb-4 flex h-36 items-center justify-center rounded-xl border border-white/10 bg-charcoal-deep p-4">
-                <img
-                  src={asset.preview}
-                  alt={asset.label}
-                  className="max-h-full max-w-full object-contain"
-                  loading="lazy"
-                />
+                <figure className="flex h-full w-full flex-col items-center justify-center">
+                  <img
+                    src={asset.preview}
+                    alt={asset.label}
+                    className="max-h-full max-w-full object-contain"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </figure>
               </div>
               <h3 className="text-base font-semibold text-white">{asset.label}</h3>
               <p className="mt-2 text-sm text-white/65">{asset.usage}</p>
@@ -114,4 +138,3 @@ export default function MediaKitPage() {
     </PublicPageFrame>
   );
 }
-

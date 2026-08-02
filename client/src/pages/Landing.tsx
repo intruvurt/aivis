@@ -5,6 +5,13 @@ import { generateHomepageMeta } from '../homepage/index.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { landingSchema } from '../seo/schemaRegistry.js';
 import { PRICING as CANONICAL_PRICING, type CanonicalTier } from '@aivis/shared-types';
+import { BRAND_LOCKUP_ALT, BRAND_LOCKUP_WEBP } from '../lib/brandAssets.js';
+
+const LANDING_BRAND_IMAGES = {
+  mockup: '/images/brand/customer-audit-mockup.webp',
+  explain: '/images/brand/explain-results.webp',
+  aesthetic: '/images/brand/cite-ledger-aesthetic.webp',
+};
 
 /* ─────────────────────────────────────────────
    DATA
@@ -533,9 +540,7 @@ export default function Landing() {
     .pg-nav.scrolled{background:rgba(5,7,15,.9);backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
     .pg-nav-inner{width:100%;max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:28px}
     .pg-logo{display:flex;align-items:center;gap:9px;flex-shrink:0}
-    .pg-logo-img{width:30px;height:30px;border-radius:7px}
-    .pg-logo-text{font-family:var(--fd);font-size:14.5px;font-weight:700;color:var(--text);letter-spacing:-.01em}
-    .pg-logo-text span{color:var(--cyan)}
+    .pg-logo-img{height:34px;width:auto;display:block;object-fit:contain;object-position:left center}
     .pg-nav-links{display:flex;align-items:center;gap:22px;margin-left:auto}
     .pg-nav-link{font-size:13px;font-weight:500;color:var(--text-muted);transition:color .2s}
     .pg-nav-link:hover{color:var(--text)}
@@ -621,6 +626,33 @@ export default function Landing() {
     .ac-dim-row:last-child{margin-bottom:0}
     .ac-dim-bar-wrap{grid-column:1/-1;height:2px;background:rgba(255,255,255,.05);border-radius:1px;overflow:hidden;margin-top:1px}
     .ac-dim-bar{height:100%;border-radius:1px;transition:width 1.3s ease}
+
+    .cust-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(22px,4vw,42px);align-items:center;margin-top:34px}
+    .cust-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.28)}
+    .cust-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0))}
+    .cust-title{font-family:var(--fd);font-size:16px;font-weight:700;color:var(--text)}
+    .cust-kicker{font-family:var(--fm);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+    .cust-body{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;padding:18px}
+    .cust-shot{border:1px solid rgba(255,255,255,.1);border-radius:14px;overflow:hidden;background:rgba(10,16,24,.82);margin-bottom:12px}
+    .cust-shot img{display:block;width:100%;height:auto}
+    .cust-card{border:1px solid var(--border);border-radius:14px;background:var(--surface-2);padding:14px}
+    .cust-site{font-family:var(--fm);font-size:11px;color:var(--text-dim);margin-bottom:8px}
+    .cust-head{font-family:var(--fd);font-size:18px;font-weight:800;line-height:1.1;margin-bottom:8px}
+    .cust-copy{font-size:12px;line-height:1.65;color:var(--text-muted)}
+    .cust-metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+    .cust-metric{border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px;background:rgba(255,255,255,.02)}
+    .cust-metric-label{font-family:var(--fm);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:5px}
+    .cust-metric-value{font-family:var(--fd);font-size:22px;font-weight:800;color:var(--text)}
+    .cust-list{display:grid;gap:8px}
+    .cust-list-row{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:start;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+    .cust-list-badge{font-family:var(--fm);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#f59e0b;background:rgba(245,158,11,.12);padding:2px 6px;border-radius:999px}
+    .cust-list-copy{font-size:11.5px;line-height:1.5;color:var(--text-muted)}
+    .cust-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+    .cust-strip-card{border:1px solid rgba(255,255,255,.08);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.02)}
+    .cust-strip-card img{display:block;width:100%;height:88px;object-fit:cover}
+    .cust-strip-label{display:block;padding:7px 8px;font-family:var(--fm);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim)}
+    .cust-caption{margin-top:12px;font-size:11px;line-height:1.6;color:var(--text-dim)}
+    @media(max-width:900px){.cust-grid{grid-template-columns:1fr}.cust-body{grid-template-columns:1fr}}
     .ac-dim-name{font-family:var(--fm);font-size:9.5px;color:var(--text-muted)}
     .ac-dim-score{font-family:var(--fm);font-size:9.5px;font-weight:600}
 
@@ -819,17 +851,14 @@ export default function Landing() {
         <div className="pg-nav-inner">
           <Link to="/" className="pg-logo" aria-label="AiVIS Cite Ledger home">
             <img
-              src="/aivis-logo.webp"
-              alt=""
+              src={BRAND_LOCKUP_WEBP}
+              alt={BRAND_LOCKUP_ALT}
               className="pg-logo-img"
-              width={30}
-              height={30}
+              width={168}
+              height={34}
               fetchPriority="high"
               decoding="async"
             />
-            <span className="pg-logo-text">
-              AiVIS <span>Cite Ledger</span>
-            </span>
           </Link>
 
           <div className={`pg-nav-links${navOpen ? ' open' : ''}`} id="pg-nav-links">
@@ -845,7 +874,7 @@ export default function Landing() {
             <Link to="/compare" className="pg-nav-link">
               Compare
             </Link>
-            <Link to="/blogs" className="pg-nav-link">
+            <Link to="/blog" className="pg-nav-link">
               Blog
             </Link>
             <Link to="/faq" className="pg-nav-link">
@@ -1156,6 +1185,119 @@ export default function Landing() {
                 a fix. Uncited claims are labeled as gaps, never fabricated scores.
               </p>
             </div>
+          </div>
+
+          <div className="cust-grid" aria-labelledby="customer-mockup-title">
+            <div>
+              <div className="pg-tag">Customer Mockup</div>
+              <h3
+                className="pg-h2"
+                id="customer-mockup-title"
+                style={{ fontSize: 'clamp(24px,3.2vw,34px)' }}
+              >
+                What a real team sees
+                <br />
+                <span className="ac">after the first scan.</span>
+              </h3>
+              <p className="pg-sub">
+                This is the moment that should convert: a named domain, a visible risk state, the
+                exact blockers suppressing citation, and the next action tied to evidence instead of
+                generic SEO advice.
+              </p>
+            </div>
+
+            <figure className="cust-panel">
+              <div className="cust-top">
+                <div>
+                  <div className="cust-kicker">First audit · founder team</div>
+                  <div className="cust-title">Acme Security Systems</div>
+                </div>
+                <div className="src">Evidence-linked report</div>
+              </div>
+              <div
+                className="cust-body"
+                role="img"
+                aria-label="Customer mockup showing a first audit report with risk score, citation share, blockers, and evidence-linked next steps for a live business site."
+              >
+                <div>
+                  <div className="cust-shot">
+                    <img
+                      src={LANDING_BRAND_IMAGES.mockup}
+                      alt="Customer-facing AiVIS audit panel with extraction risk, citation share, and blocker stack."
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="cust-card">
+                    <div className="cust-site">acmesecuritysystems.com · Homepage audit</div>
+                    <div className="cust-head">
+                      AI can crawl the site. It still cannot explain the brand correctly.
+                    </div>
+                    <div className="cust-copy">
+                      Entity extraction is partial, schema is thin, and answer-engine summaries
+                      substitute category-level language instead of naming the company directly.
+                    </div>
+                    <div className="cust-metric-grid">
+                      <div className="cust-metric">
+                        <div className="cust-metric-label">Extraction risk</div>
+                        <div className="cust-metric-value">62</div>
+                      </div>
+                      <div className="cust-metric">
+                        <div className="cust-metric-label">Citation share</div>
+                        <div className="cust-metric-value">28%</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="cust-list">
+                  <div className="cust-list-row">
+                    <span className="cust-list-badge">D</span>
+                    <div className="cust-list-copy">
+                      Organization entity missing linked identity references, so answer engines
+                      cannot confidently tie product claims back to the brand.
+                    </div>
+                  </div>
+                  <div className="cust-list-row">
+                    <span className="cust-list-badge">C</span>
+                    <div className="cust-list-copy">
+                      Service pages explain the offer, but they do not expose concise answer-first
+                      blocks that models can compress into citations.
+                    </div>
+                  </div>
+                  <div className="cust-list-row">
+                    <span className="cust-list-badge">Fix</span>
+                    <div className="cust-list-copy">
+                      Add canonical Organization and Service schema, then surface one extractable
+                      outcome statement per service page before rerunning the audit.
+                    </div>
+                  </div>
+                  <div
+                    className="cust-strip"
+                    aria-label="Evidence visuals from live audit artifacts"
+                  >
+                    <figure className="cust-strip-card">
+                      <img
+                        src={LANDING_BRAND_IMAGES.explain}
+                        alt="AiVIS explain-results visual showing evidence-backed diagnostics and action ordering."
+                        loading="lazy"
+                      />
+                      <figcaption className="cust-strip-label">Explain Results</figcaption>
+                    </figure>
+                    <figure className="cust-strip-card">
+                      <img
+                        src={LANDING_BRAND_IMAGES.aesthetic}
+                        alt="AiVIS Cite Ledger interface aesthetic representing citation intelligence evidence flow."
+                        loading="lazy"
+                      />
+                      <figcaption className="cust-strip-label">Citation Layer</figcaption>
+                    </figure>
+                  </div>
+                </div>
+              </div>
+              <figcaption className="cust-caption">
+                Mock customer report panel: a first-run business audit showing visible risk, missing
+                entity grounding, evidence-ranked blockers, and the highest-leverage next fix.
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>
@@ -2213,7 +2355,7 @@ export default function Landing() {
                 </Link>
               </li>
               <li>
-                <Link to="/blogs" className="f-link">
+                <Link to="/blog" className="f-link">
                   Blog
                 </Link>
               </li>

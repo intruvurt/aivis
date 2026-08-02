@@ -10,6 +10,7 @@
  */
 
 import { Router } from "express";
+import multer from 'multer';
 import {
   getCiteLedgerForRun,
   getCiteLedgerRunEntryCount,
@@ -20,12 +21,21 @@ import {
 } from "../services/citeLedgerService.js";
 import { userCanAccessAudit } from "../services/auditAccess.js";
 import { userOwnsEntity, getUserEntities, getDriftHistory, getLatestDriftScore } from "../services/entityService.js";
+import { ingestMultimodalEvidence, type MultimodalInputKind } from '../services/multimodalIngestionService.js';
 import { authRequired } from "../middleware/authRequired.js";
 import { parseBoundedPagination } from "../lib/pagination.js";
 import { meetsMinimumTier } from '@aivis/shared-types/server';
 import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 
 export const citeLedgerRoutes = Router();
+
+const multimodalUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    files: 1,
+    fileSize: 15 * 1024 * 1024,
+  },
+});
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -330,6 +340,72 @@ citeLedgerRoutes.get(
     } catch (err) {
       console.error("[cite-ledger] GET /drift error:", err instanceof Error ? err.message : err);
       res.status(500).json({ error: "Failed to fetch drift history" });
+    }
+  },
+);
+
+// ── POST /api/cite-ledger/multimodal/ingest ─────────────────────────────────
+// Authenticated OCR/PDF intake path that writes immutable evidence rows and
+// enqueues extracted text into the raw-document processing queue.
+citeLedgerRoutes.post(
+  '/multimodal/ingest',
+  authRequired,
+  requireAlignmentOrHigher,
+  multimodalUpload.single('file'),
+  async (req, res) => {
+    try {
+      const userId = String((req as any).user?.id || '').trim();
+      if (!userId) return res.status(401).json({ error: 'Authentication required' });
+
+      const auditId = String(req.body?.auditId || '').trim();
+      const targetUrl = String(req.body?.url || '').trim();
+      const kindRaw = String(req.body?.kind || '').trim().toLowerCase();
+      const brandTerm = String(req.body?.brandTerm || '').trim();
+      const file = req.file;
+
+      if (!auditId) return res.status(400).json({ error: 'auditId is required' });
+      if (!targetUrl) return res.status(400).json({ error: 'url is required' });
+      if (!file?.buffer) {
+        return res.status(400).json({ error: 'file is required (multipart field name: file)' });
+      }
+
+      if (!(await userCanAccessAudit(auditId, userId))) {
+        return res.status(403).json({ error: 'You do not have access to this audit run' });
+      }
+
+      const inferredKind: MultimodalInputKind =
+        kindRaw === 'pdf' || file.mimetype === 'application/pdf'
+          ? 'pdf'
+          : kindRaw === 'image'
+            ? 'image'
+            : 'screenshot';
+
+      const result = await ingestMultimodalEvidence({
+        userId,
+        auditId,
+        targetUrl,
+        kind: inferredKind,
+        fileName: file.originalname || 'upload',
+        mimeType: file.mimetype || 'application/octet-stream',
+        fileBuffer: file.buffer,
+        brandTerm: brandTerm || undefined,
+      });
+
+      return res.json({
+        success: true,
+        auditId,
+        source_type: result.evidenceSourceType,
+        queue_job_id: result.queueJobId,
+        evidence_entry_id: result.evidenceEntryId,
+        extracted_text_length: result.extractedTextLength,
+        mention: result.mention,
+      });
+    } catch (err: any) {
+      console.error('[cite-ledger] multimodal ingest failed:', err?.message || err);
+      const message = String(err?.message || 'Failed to ingest multimodal evidence');
+      const isClientError =
+        /required|invalid|not allowed|unable to extract/i.test(message);
+      return res.status(isClientError ? 400 : 500).json({ error: message });
     }
   },
 );

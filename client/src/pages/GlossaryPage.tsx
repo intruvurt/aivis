@@ -627,7 +627,7 @@ export default function GlossaryPage() {
                 Why AI Visibility?
               </Link>
               <Link
-                to="/blogs"
+                to="/blog"
                 className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
               >
                 Blog

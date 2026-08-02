@@ -19,7 +19,13 @@ export type CiteSourceType =
     | "ai_extraction" // AI model interpretation
     | "server_metadata" // HTTP headers, response codes
     | "entity_reference" // Cross-entity link
-    | "audit_comparison"; // Before/after evidence
+    | "audit_comparison" // Before/after evidence
+    | "pdf" // Parsed PDF source
+    | "image" // Image source (non-OCR metadata)
+    | "video" // Video source
+    | "audio" // Audio source
+    | "ocr_text" // OCR-derived textual evidence
+    | "transcript"; // Transcript-derived textual evidence
 
 /**
  * CITE ENTRY - Atomic unit of verifiable evidence

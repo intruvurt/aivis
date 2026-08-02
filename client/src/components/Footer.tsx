@@ -4,6 +4,7 @@ import { Lock, Shield, ExternalLink, Mail, Globe, Phone, Zap } from 'lucide-reac
 import { CloudflareBadge } from './CloudflareBadge.js';
 import LanguageSwitcher from './LanguageSwitcher.js';
 import footerLinksData from '../data/publicFooterLinks.json';
+import { BRAND_LOCKUP_ALT, BRAND_LOCKUP_WEBP } from '../lib/brandAssets.js';
 
 type FooterLink = {
   label: string;
@@ -34,17 +35,14 @@ export default function Footer() {
           <div className="col-span-1 sm:col-span-4 lg:col-span-2 lg:pr-8">
             <div className="mb-4 flex items-center gap-2.5">
               <img
-                src="/aivis-logo.webp"
-                alt="AiVIS Cite Ledger"
-                width="32"
-                height="32"
+                src={BRAND_LOCKUP_WEBP}
+                alt={BRAND_LOCKUP_ALT}
+                width="180"
+                height="52"
                 loading="lazy"
                 decoding="async"
-                className="h-8 w-8 rounded-lg object-contain"
+                className="h-10 w-auto object-contain object-left"
               />
-              <span className="text-lg font-bold tracking-tight text-[color:var(--text)]">
-                AiVIS <span className="text-[#22ff6e]">Cite Ledger</span>
-              </span>
             </div>
             <p className="mb-5 max-w-xs text-[13px] leading-relaxed text-[color:var(--text-dim)]">
               AiVIS Cite Ledger is an AI visibility and entity authority system founded in 2026 that
@@ -52,7 +50,7 @@ export default function Footer() {
               CITE LEDGER and BRAG, the zero-hallucination evidence gate, producing a verifiable
               record of how a brand is extracted, attributed, and cited within AI-generated answers.
             </p>
-            <p className="mb-5 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#22ff6e]">
+            <p className="mb-5 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#d6aa52]">
               Survive the answer.
             </p>
             <div className="flex flex-col gap-2 text-xs text-[color:var(--text-muted)]">
@@ -224,8 +222,8 @@ export default function Footer() {
             >
               Active Search Results (ASR)
             </a>{' '}
-            is an independent Internet Search Engine using a proprietary page ranking
-            technology with Millions of popular Web sites indexed.
+            is an independent Internet Search Engine using a proprietary page ranking technology
+            with Millions of popular Web sites indexed.
           </p>
         </div>
       </div>

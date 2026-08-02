@@ -187,6 +187,45 @@ export async function ocrImageFromUrl(
 }
 
 /**
+ * OCR a single image from an in-memory buffer.
+ * Used by authenticated upload flows (forensic screenshot analysis).
+ */
+export async function ocrImageFromBuffer(
+  imageBuffer: Buffer,
+  existingAlt: string = '',
+): Promise<OcrImageResult | null> {
+  try {
+    if (!imageBuffer || imageBuffer.length < MIN_IMAGE_BYTES) return null;
+
+    const result = await withTimeout(
+      Tesseract.recognize(imageBuffer, 'eng', { logger: () => { } }),
+      OCR_TIMEOUT_MS,
+      'OCR uploaded-image',
+    );
+
+    const text = (result.data.text || '').trim();
+    const confidence = result.data.confidence ?? 0;
+    const wordCount = text.split(/\s+/).filter(Boolean).length;
+
+    if (wordCount < MIN_OCR_WORD_COUNT || confidence < 30) return null;
+
+    return {
+      src: 'uploaded://image',
+      alt: existingAlt,
+      ocrText: text.substring(0, 2000),
+      confidence: Math.round(confidence),
+      wordCount,
+      contextAlt: deriveContextAlt(text),
+      citableSnippet: deriveCitableSnippet(text),
+    };
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn(`[OCR] Uploaded buffer failed: ${msg}`);
+    return null;
+  }
+}
+
+/**
  * OCR all qualifying images from a scraped page.
  *
  * @param images - Array of `{ src, alt }` objects extracted during scrape

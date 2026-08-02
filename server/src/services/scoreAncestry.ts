@@ -15,6 +15,15 @@ export interface ScoreAncestry {
     score_ancestry_hash: string;
 }
 
+export interface VerifyScoreAncestryInput {
+    ancestry: ScoreAncestry;
+    score: number | null;
+    evidenceBundle: unknown;
+    sourceSnapshot: unknown;
+}
+
+export type ScoreAncestryVerificationResult = 'PASS' | 'PROVENANCE_INVALID';
+
 function toRecord(value: unknown): Record<string, unknown> {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
     return value as Record<string, unknown>;
@@ -96,4 +105,35 @@ export function buildScoreAncestry(normalized: Record<string, unknown>, fallback
         source_snapshot_hash: sourceSnapshotHash,
         score_ancestry_hash: scoreAncestryHash,
     };
+}
+
+export function verifyScoreAncestry(input: VerifyScoreAncestryInput): ScoreAncestryVerificationResult {
+    const { ancestry, score, evidenceBundle, sourceSnapshot } = input;
+
+    const expectedEvidenceBundleHash = stableHash(evidenceBundle);
+    if (expectedEvidenceBundleHash !== ancestry.evidence_bundle_hash) {
+        return 'PROVENANCE_INVALID';
+    }
+
+    const expectedSourceSnapshotHash = stableHash(sourceSnapshot);
+    if (expectedSourceSnapshotHash !== ancestry.source_snapshot_hash) {
+        return 'PROVENANCE_INVALID';
+    }
+
+    const expectedAncestryHash = stableHash({
+        audit_id: ancestry.audit_id,
+        score,
+        evidence_bundle_hash: ancestry.evidence_bundle_hash,
+        source_snapshot_hash: ancestry.source_snapshot_hash,
+        calculation_version: ancestry.calculation_version,
+        model_version: ancestry.model_version,
+        pipeline_version: ancestry.pipeline_version,
+        created_at: ancestry.created_at,
+    });
+
+    if (expectedAncestryHash !== ancestry.score_ancestry_hash) {
+        return 'PROVENANCE_INVALID';
+    }
+
+    return 'PASS';
 }

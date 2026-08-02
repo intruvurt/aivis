@@ -1600,14 +1600,6 @@ async function runSingleJobInner(
       await markIngestionParsed(ingestionJobId, ingestionUrlHash, scraped, ingestionSnapshotId);
     }
 
-    await safeUpdateAuditJobProgress(job.id, 'extract', 48, ['Extracting page signals', 'Compiling structure + trust data'], buildAuditArtifactSnapshot({
-      stage: 'extract',
-      scraped,
-      entityDiscovery: entityDiscoveryReport || undefined,
-      cmsDetection: cmsProfile || undefined,
-      discoverySelection,
-      diff: { pageChecks: diff.pageChecks },
-    }));
     // Broadcast fetch + parse stages to realtime subscribers
     if (ingestionJobId) {
       try {
@@ -2337,13 +2329,21 @@ async function runSingleJobInner(
           'Before asking whether AI recommends you, we first determine whether AI understands what you are.',
         report_sections: [
           'entity_discovery',
-          'platform_detection',
-          'ai_understanding_score',
-          'ai_visibility_testing',
-          'citation_analysis',
-          'fix_recommendations',
+          'niche_classification',
+          'platform_intelligence',
+          'ai_readiness',
+          'llm_visibility',
+          'competitive_gap',
+          'fix_roadmap',
         ],
         entity_discovery: entityDiscoveryReport,
+        niche_classification: entityDiscoveryReport?.identityGraph
+          ? {
+            industry: entityDiscoveryReport.identityGraph.industry,
+            niche: entityDiscoveryReport.identityGraph.niche,
+            service_categories: entityDiscoveryReport.identityGraph.serviceCategories,
+          }
+          : null,
         platform_detection: cmsProfile
           ? {
             cms: cmsProfile.cms,
@@ -2352,11 +2352,24 @@ async function runSingleJobInner(
             plugins: cmsProfile.plugins,
             risk: cmsProfile.risk,
             signals: cmsProfile.signals,
+            adapter: cmsProfile.adapter,
+            seo_signals: cmsProfile.seoSignals,
+            ai_readiness_signals: cmsProfile.aiReadinessSignals,
+            findings: cmsProfile.findings,
+          }
+          : null,
+        platform_intelligence: cmsProfile
+          ? {
+            cms: cmsProfile.cms,
+            adapter: cmsProfile.adapter,
+            risk: cmsProfile.risk,
+            findings: cmsProfile.findings,
           }
           : null,
         wordpress_ai_readiness: cmsProfile?.wordpressReadiness || null,
         ai_understanding_score: entityDiscoveryReport?.aiUnderstandingScore || null,
         entity_health_score: entityDiscoveryReport?.entityHealthScore || null,
+        ai_entity_confusion: entityDiscoveryReport?.confusion || null,
         visibility_score: finalScore,
         ...(auditScreenshotUrl ? { screenshot_url: auditScreenshotUrl } : {}),
         // Law 1: forensic provenance built from the real audit bundle. If any
@@ -2491,17 +2504,34 @@ async function runSingleJobInner(
           'Before asking whether AI recommends you, we first determine whether AI understands what you are.',
         report_sections: [
           'entity_discovery',
-          'platform_detection',
-          'ai_understanding_score',
-          'ai_visibility_testing',
-          'citation_analysis',
-          'fix_recommendations',
+          'niche_classification',
+          'platform_intelligence',
+          'ai_readiness',
+          'llm_visibility',
+          'competitive_gap',
+          'fix_roadmap',
         ],
         entity_discovery: entityDiscoveryReport,
         platform_detection: cmsProfile,
+        niche_classification: entityDiscoveryReport?.identityGraph
+          ? {
+            industry: entityDiscoveryReport.identityGraph.industry,
+            niche: entityDiscoveryReport.identityGraph.niche,
+            service_categories: entityDiscoveryReport.identityGraph.serviceCategories,
+          }
+          : null,
+        platform_intelligence: cmsProfile
+          ? {
+            cms: cmsProfile.cms,
+            adapter: cmsProfile.adapter,
+            risk: cmsProfile.risk,
+            findings: cmsProfile.findings,
+          }
+          : null,
         wordpress_ai_readiness: cmsProfile?.wordpressReadiness || null,
         ai_understanding_score: entityDiscoveryReport?.aiUnderstandingScore || null,
         entity_health_score: entityDiscoveryReport?.entityHealthScore || null,
+        ai_entity_confusion: entityDiscoveryReport?.confusion || null,
         error: pipelineErr?.message || 'Pipeline execution failed',
         url: scraped.url,
         analyzed_at: new Date().toISOString(),

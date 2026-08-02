@@ -13,7 +13,7 @@ import type {
     ProbeRunRecord,
 } from '@aivis/shared-types/probeLab';
 import { detectPromptEntities } from '../services/probeLab/entityDetector.js';
-import { buildLeakageFlags } from '../services/probeLab/leakageDetector.js';
+import { buildLeakageFlagsWithNormalization } from '../services/probeLab/leakageDetector.js';
 import {
     executeProbe,
     toProbeResultRecord,
@@ -21,6 +21,7 @@ import {
 } from '../services/probeLab/probeExecutor.js';
 import {
     normalizePromptForProbeLab,
+    normalizePromptForProbeLabDetailed,
     PROBE_NORMALIZATION_VERSION,
 } from '../services/probeLab/promptNormalizer.js';
 
@@ -116,8 +117,9 @@ router.post('/run', async (req: Request, res: Response) => {
         : [];
 
     const detection = detectPromptEntities(prompt, brandHints);
-    const leakageFlags = buildLeakageFlags(detection);
+    const normalization = normalizePromptForProbeLabDetailed(prompt, detection);
     const normalizedPrompt = normalizePromptForProbeLab(prompt, detection);
+    const leakageFlags = buildLeakageFlagsWithNormalization(detection, normalization);
     const originalPromptEncrypted = encryptOriginalPrompt(prompt);
 
     try {

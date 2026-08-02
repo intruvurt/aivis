@@ -11,6 +11,9 @@ export interface ProbeLeakageFlags {
     detectedBrandTerms: string[];
     detectedDomains: string[];
     detectedUrls: string[];
+    removedEntities: string[];
+    leakageScore: number;
+    intentPreserved: boolean;
     contaminationRisk: ProbeContaminationRisk;
 }
 

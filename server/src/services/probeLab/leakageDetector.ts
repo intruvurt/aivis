@@ -1,5 +1,6 @@
 import type { ProbeContaminationRisk, ProbeLeakageFlags } from '@aivis/shared-types/probeLab';
 import type { PromptEntityDetection } from './entityDetector.js';
+import type { ProbeNormalizationResult } from './promptNormalizer.js';
 
 function computeRiskScore(detection: PromptEntityDetection): number {
     return (
@@ -17,11 +18,26 @@ function toContaminationRisk(score: number): ProbeContaminationRisk {
 }
 
 export function buildLeakageFlags(detection: PromptEntityDetection): ProbeLeakageFlags {
+    return buildLeakageFlagsWithNormalization(detection, {
+        normalizedPrompt: '',
+        removedEntities: [],
+        leakageScore: 0,
+        intentPreserved: true,
+    });
+}
+
+export function buildLeakageFlagsWithNormalization(
+    detection: PromptEntityDetection,
+    normalization: ProbeNormalizationResult,
+): ProbeLeakageFlags {
     const score = computeRiskScore(detection);
     return {
         detectedBrandTerms: detection.detectedBrandTerms,
         detectedDomains: detection.detectedDomains,
         detectedUrls: detection.detectedUrls,
+        removedEntities: normalization.removedEntities,
+        leakageScore: normalization.leakageScore,
+        intentPreserved: normalization.intentPreserved,
         contaminationRisk: toContaminationRisk(score),
     };
 }

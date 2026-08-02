@@ -56,7 +56,27 @@ export type CmsDetectionResult = {
     risk: 'low' | 'medium' | 'high';
     signals: string[];
     wordpressReadiness?: WordPressReadiness;
+    adapter: string;
+    seoSignals: string[];
+    aiReadinessSignals: string[];
+    findings: string[];
 };
+
+export type DetectionResult = {
+    matched: boolean;
+    confidence: number;
+    signals: string[];
+    theme?: string | null;
+    plugins?: string[];
+};
+
+export interface CMSAuditAdapter {
+    name: PlatformKind;
+    detect(html: string, scrape: ScrapeResult): DetectionResult;
+    analyzeSEO(scrape: ScrapeResult, detection: DetectionResult): string[];
+    analyzeAIReadiness(scrape: ScrapeResult, detection: DetectionResult): string[];
+    analyzeRisks(scrape: ScrapeResult, detection: DetectionResult): string[];
+}
 
 type Candidate = {
     cms: PlatformKind;
@@ -167,6 +187,21 @@ function detectSquarespace(html: string): Candidate {
     return { cms: 'squarespace', confidence: clampScore(score), signals };
 }
 
+function buildFindings(args: {
+    cms: PlatformKind;
+    confidence: number;
+    readiness?: WordPressReadiness;
+}): string[] {
+    if (args.cms !== 'wordpress' || !args.readiness) return [];
+    const findings: string[] = [];
+    if (!args.readiness.technical.xmlSitemap) findings.push('Missing XML sitemap limits crawler path discovery.');
+    if (!args.readiness.technical.canonicalUrls) findings.push('Canonical URL signal is missing or weak.');
+    if (args.readiness.technical.indexingControls === 'noindex') findings.push('Noindex controls can suppress retrieval visibility.');
+    if (args.readiness.technical.javascriptRendering === 'csr_heavy') findings.push('CSR-heavy rendering may reduce deterministic extraction quality.');
+    if (args.readiness.technical.coreWebVitals === 'poor') findings.push('Poor web vitals can impact crawl reliability and content completeness.');
+    return findings;
+}
+
 function extractWordPressTheme(html: string): string | null {
     const matches = findAll(html, /\/wp-content\/themes\/([a-z0-9_-]+)/i);
     return matches.length ? matches[0] : null;
@@ -224,7 +259,7 @@ function buildWordPressReadiness(scrape: ScrapeResult, plugins: string[]): WordP
                     ? 'moderate'
                     : 'poor';
 
-    const jsClassification = lower(data.javascriptDetection?.siteClassification || '');
+    const jsClassification = lower(data.javascriptDetection?.classification || '');
     const javascriptRendering: 'ssr_or_static' | 'csr_heavy' | 'unknown' =
         jsClassification.includes('csr') || jsClassification.includes('spa')
             ? 'csr_heavy'
@@ -294,29 +329,117 @@ function buildWordPressReadiness(scrape: ScrapeResult, plugins: string[]): WordP
 export function detectCmsProfile(scrape: ScrapeResult): CmsDetectionResult {
     const html = String(scrape.data?.html || '');
 
-    const candidates = [
-        detectWordPress(html),
-        detectShopify(html),
-        detectWebflow(html),
-        detectWix(html),
-        detectSquarespace(html),
-    ].sort((a, b) => b.confidence - a.confidence);
+    const wordpressAdapter: CMSAuditAdapter = {
+        name: 'wordpress',
+        detect(inputHtml: string): DetectionResult {
+            const candidate = detectWordPress(inputHtml);
+            return {
+                matched: candidate.confidence >= 45,
+                confidence: candidate.confidence,
+                signals: candidate.signals,
+                theme: extractWordPressTheme(inputHtml),
+                plugins: extractWordPressPlugins(inputHtml),
+            };
+        },
+        analyzeSEO(_scrape, detection): string[] {
+            const plugins = detection.plugins || [];
+            const signals: string[] = [];
+            if (plugins.some((plugin) => /yoast|wordpress seo/i.test(plugin))) signals.push('Yoast SEO plugin detected');
+            if (plugins.some((plugin) => /rank math/i.test(plugin))) signals.push('Rank Math plugin detected');
+            if (detection.theme) signals.push(`Theme footprint: ${detection.theme}`);
+            return signals;
+        },
+        analyzeAIReadiness(_scrape, detection): string[] {
+            const plugins = detection.plugins || [];
+            const readiness = buildWordPressReadiness(scrape, plugins);
+            const out: string[] = [];
+            if (readiness.technical.xmlSitemap) out.push('XML sitemap discovered');
+            if (readiness.technical.robotsTxt) out.push('robots.txt reachable');
+            if (readiness.aiDiscoverySignals.articleStructure.faqBlocks) out.push('FAQ-style extractable sections detected');
+            if (readiness.aiDiscoverySignals.authorCredibility.hasBioSignals) out.push('Author credibility cues detected');
+            return out;
+        },
+        analyzeRisks(_scrape, detection): string[] {
+            const readiness = buildWordPressReadiness(scrape, detection.plugins || []);
+            return buildFindings({ cms: 'wordpress', confidence: detection.confidence, readiness });
+        },
+    };
 
-    const winner = candidates[0];
-    const isCustom = !winner || winner.confidence < 45;
-    const cms: PlatformKind = isCustom ? 'custom' : winner.cms;
-    const confidence = isCustom ? 35 : winner.confidence;
-    const theme = cms === 'wordpress' ? extractWordPressTheme(html) : null;
-    const plugins = cms === 'wordpress' ? extractWordPressPlugins(html) : [];
+    const genericAdapterFactory = (name: PlatformKind, detector: (html: string) => Candidate): CMSAuditAdapter => ({
+        name,
+        detect(inputHtml: string): DetectionResult {
+            const candidate = detector(inputHtml);
+            return {
+                matched: candidate.confidence >= 45,
+                confidence: candidate.confidence,
+                signals: candidate.signals,
+            };
+        },
+        analyzeSEO(): string[] {
+            return [];
+        },
+        analyzeAIReadiness(): string[] {
+            return [];
+        },
+        analyzeRisks(): string[] {
+            return [];
+        },
+    });
+
+    const customAdapter: CMSAuditAdapter = {
+        name: 'custom',
+        detect(): DetectionResult {
+            return {
+                matched: true,
+                confidence: 35,
+                signals: ['No strong managed CMS fingerprint detected'],
+            };
+        },
+        analyzeSEO(): string[] {
+            return [];
+        },
+        analyzeAIReadiness(): string[] {
+            return ['Custom stack requires direct signal instrumentation checks'];
+        },
+        analyzeRisks(): string[] {
+            return [];
+        },
+    };
+
+    const adapters: CMSAuditAdapter[] = [
+        wordpressAdapter,
+        genericAdapterFactory('shopify', detectShopify),
+        genericAdapterFactory('webflow', detectWebflow),
+        genericAdapterFactory('wix', detectWix),
+        genericAdapterFactory('squarespace', detectSquarespace),
+    ];
+
+    const detections = adapters
+        .map((adapter) => ({ adapter, detection: adapter.detect(html, scrape) }))
+        .sort((a, b) => b.detection.confidence - a.detection.confidence);
+
+    const winner = detections[0];
+    const selected = winner?.detection?.matched ? winner : { adapter: customAdapter, detection: customAdapter.detect(html, scrape) };
+
+    const cms = selected.adapter.name;
+    const confidence = selected.detection.confidence;
+    const plugins = selected.detection.plugins || [];
     const wordpressReadiness = cms === 'wordpress' ? buildWordPressReadiness(scrape, plugins) : undefined;
+    const seoSignals = selected.adapter.analyzeSEO(scrape, selected.detection);
+    const aiReadinessSignals = selected.adapter.analyzeAIReadiness(scrape, selected.detection);
+    const findings = selected.adapter.analyzeRisks(scrape, selected.detection);
 
     return {
         cms,
         confidence,
-        theme,
+        theme: selected.detection.theme || null,
         plugins,
         risk: inferRisk(confidence, wordpressReadiness),
-        signals: isCustom ? ['No strong managed CMS fingerprint detected'] : winner.signals,
+        signals: selected.detection.signals,
         wordpressReadiness,
+        adapter: selected.adapter.name,
+        seoSignals,
+        aiReadinessSignals,
+        findings,
     };
 }

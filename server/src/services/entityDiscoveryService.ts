@@ -25,20 +25,60 @@ type EntityHealthComponents = {
     semanticCoverage: number;
 };
 
+type AIUnderstandingComponents = {
+    entityRecognition: number;
+    categoryClarity: number;
+    audienceUnderstanding: number;
+    authoritySignals: number;
+    semanticConsistency: number;
+};
+
+type AIUnderstandingWeights = {
+    entityRecognition: number;
+    categoryClarity: number;
+    audienceUnderstanding: number;
+    authoritySignals: number;
+    semanticConsistency: number;
+};
+
+type EntityConfusionReport = {
+    ambiguous: boolean;
+    interpretations: string[];
+    confidenceLoss: number;
+    conflictingSignals: string[];
+};
+
 export type EntityDiscoveryResult = {
     profile: {
         detectedEntity: string;
+        entityType: 'organization' | 'product' | 'person' | 'unknown';
         websiteType: string;
+        industry: string;
         primaryNiche: string;
         secondaryTopics: string[];
         targetAudience: string[];
+        serviceCategories: string[];
         entityConfidence: number;
+    };
+    identityGraph: {
+        entityName: string;
+        entityType: 'organization' | 'product' | 'person' | 'unknown';
+        industry: string;
+        niche: string;
+        audience: string[];
+        serviceCategories: string[];
+        confidenceScore: number;
     };
     discoverySignals: {
         structuredData: DiscoverySchemaSignal;
         pageSignals: DiscoveryPageSignals;
         contentGraph: ContentGraph;
+        evidenceSources: string[];
+        schemaSignals: Record<string, unknown>;
+        contentSignals: Record<string, unknown>;
+        navigationSignals: Record<string, unknown>;
     };
+    confusion: EntityConfusionReport;
     entityHealthScore: {
         score: number;
         components: EntityHealthComponents;
@@ -46,6 +86,11 @@ export type EntityDiscoveryResult = {
     };
     aiUnderstandingScore: {
         score: number;
+        components: AIUnderstandingComponents;
+        weights: AIUnderstandingWeights;
+        recognizedAs: string;
+        weakness: string | null;
+        evidence: string[];
         schema: number;
         semanticClarity: number;
         knowledgeGraphSignals: number;
@@ -153,6 +198,75 @@ function detectAudience(corpus: string): string[] {
     return matches.slice(0, 6);
 }
 
+function deriveEntityType(schemaTypes: string[]): 'organization' | 'product' | 'person' | 'unknown' {
+    const normalized = schemaTypes.map((item) => item.toLowerCase());
+    if (normalized.some((item) => item.includes('organization'))) return 'organization';
+    if (normalized.some((item) => item.includes('softwareapplication') || item.includes('product'))) return 'product';
+    if (normalized.some((item) => item.includes('person'))) return 'person';
+    return 'unknown';
+}
+
+function deriveIndustry(primaryNiche: string, topics: string[]): string {
+    const corpus = `${primaryNiche} ${topics.join(' ')}`.toLowerCase();
+    if (/ecommerce|shop|retail/.test(corpus)) return 'Ecommerce';
+    if (/saas|software|platform|ai/.test(corpus)) return 'Software';
+    if (/local business|restaurant|plumber|dentist|law firm|near me/.test(corpus)) return 'Local Business';
+    if (/health|medical|clinic/.test(corpus)) return 'Healthcare';
+    if (/finance|bank|fintech|insurance/.test(corpus)) return 'Finance';
+    if (/agency|consult/.test(corpus)) return 'Professional Services';
+    return 'General';
+}
+
+function inferServiceCategories(topics: string[], repeatedConcepts: string[]): string[] {
+    const source = [...topics, ...repeatedConcepts].join(' ').toLowerCase();
+    const catalog: Array<{ category: string; pattern: RegExp }> = [
+        { category: 'Analytics', pattern: /analytics|insight|reporting|dashboard/ },
+        { category: 'Monitoring', pattern: /monitor|tracking|observability|audit/ },
+        { category: 'SEO', pattern: /seo|search|ranking|serp|citation/ },
+        { category: 'Automation', pattern: /automation|autofix|workflow|agent/ },
+        { category: 'Content Optimization', pattern: /content|schema|markup|entity/ },
+    ];
+    return catalog
+        .filter((entry) => entry.pattern.test(source))
+        .map((entry) => entry.category)
+        .slice(0, 6);
+}
+
+function detectEntityConfusion(args: {
+    title: string;
+    metaDescription: string;
+    body: string;
+    schemaTypes: string[];
+    primaryNiche: string;
+    secondaryTopics: string[];
+}): EntityConfusionReport {
+    const interpretations = new Set<string>();
+    const conflicts: string[] = [];
+    const corpus = `${args.title} ${args.metaDescription} ${args.primaryNiche} ${args.secondaryTopics.join(' ')}`.toLowerCase();
+
+    if (/seo|search|rank|serp|citation/.test(corpus)) interpretations.add('SEO SaaS');
+    if (/security|vulnerability|threat|scanner/.test(corpus)) interpretations.add('Security SaaS');
+    if (/marketing|demand gen|campaign|growth/.test(corpus)) interpretations.add('Marketing Automation');
+    if (/ecommerce|shop|catalog|merchant/.test(corpus)) interpretations.add('Ecommerce Platform');
+
+    const schemaLower = args.schemaTypes.map((item) => item.toLowerCase());
+    const hasSoftwareApp = schemaLower.some((item) => item.includes('softwareapplication'));
+    const hasArticle = schemaLower.some((item) => item.includes('article'));
+    const hasProduct = schemaLower.some((item) => item.includes('product'));
+
+    if (hasSoftwareApp && hasArticle) conflicts.push('Schema mixes SoftwareApplication and Article emphasis');
+    if (hasProduct && /agency|consult/i.test(args.body)) conflicts.push('Product schema conflicts with service-led copy');
+    if (interpretations.size >= 3) conflicts.push('Multiple business interpretations detected across content signals');
+
+    const confidenceLoss = clampScore(Math.max(0, (interpretations.size - 1) * 9 + conflicts.length * 6));
+    return {
+        ambiguous: interpretations.size >= 2 || conflicts.length > 0,
+        interpretations: Array.from(interpretations).slice(0, 5),
+        confidenceLoss,
+        conflictingSignals: conflicts,
+    };
+}
+
 function mapWebsiteType(pageClass: string): string {
     if (pageClass === 'saas_tool') return 'SaaS / AI Analytics Platform';
     if (pageClass === 'ecommerce') return 'Ecommerce Platform';
@@ -226,7 +340,10 @@ export async function buildEntityDiscoveryReport(scrape: ScrapeResult): Promise<
     const targetAudience = detectAudience([title, metaDescription, body.slice(0, 4000)].join(' '));
     const secondaryTopics = entityProfile.topics.slice(0, 7);
     const primaryNiche = entityProfile.niche || topicProfile.primaryTopic || 'General software';
+    const industry = deriveIndustry(primaryNiche, secondaryTopics);
     const structuredData = buildStructuredDataSignal(scrape);
+    const entityType = deriveEntityType(Array.isArray(data.structuredData?.uniqueTypes) ? data.structuredData.uniqueTypes.map((v) => String(v)) : []);
+    const serviceCategories = inferServiceCategories(secondaryTopics, repeatedConcepts);
 
     const schemaClarity = clampScore(30 + Math.min(70, structuredData.count * 14));
     const brandConsistency = brandConsistencyScore(scrape, detectedEntity);
@@ -259,18 +376,75 @@ export async function buildEntityDiscoveryReport(scrape: ScrapeResult): Promise<
         (confidenceSignals.reduce((sum, value) => sum + value, 0) / confidenceSignals.length) * 100,
     );
 
+    const confusion = detectEntityConfusion({
+        title,
+        metaDescription,
+        body,
+        schemaTypes: Array.isArray(data.structuredData?.uniqueTypes) ? data.structuredData.uniqueTypes.map((v) => String(v)) : [],
+        primaryNiche,
+        secondaryTopics,
+    });
+
+    const understandingWeights: AIUnderstandingWeights = {
+        entityRecognition: 0.25,
+        categoryClarity: 0.25,
+        audienceUnderstanding: 0.2,
+        authoritySignals: 0.15,
+        semanticConsistency: 0.15,
+    };
+
+    const understandingComponents: AIUnderstandingComponents = {
+        entityRecognition: clampScore((schemaClarity * 0.5) + (brandConsistency * 0.5)),
+        categoryClarity: clampScore((topicAuthority * 0.6) + (semanticCoverage * 0.4)),
+        audienceUnderstanding: clampScore(40 + Math.min(60, targetAudience.length * 14)),
+        authoritySignals: clampScore((brandConsistency * 0.6) + (contentDepth * 0.4)),
+        semanticConsistency: clampScore(Math.max(0, semanticCoverage - Math.round(confusion.confidenceLoss * 0.5))),
+    };
+
     const aiUnderstandingScore = clampScore(
-        schemaClarity * 0.35 + semanticCoverage * 0.35 + topicAuthority * 0.3,
+        understandingComponents.entityRecognition * understandingWeights.entityRecognition +
+        understandingComponents.categoryClarity * understandingWeights.categoryClarity +
+        understandingComponents.audienceUnderstanding * understandingWeights.audienceUnderstanding +
+        understandingComponents.authoritySignals * understandingWeights.authoritySignals +
+        understandingComponents.semanticConsistency * understandingWeights.semanticConsistency,
     );
+
+    const weakness = targetAudience.length === 0
+        ? 'Homepage copy does not clearly define buyer persona.'
+        : confusion.ambiguous
+            ? 'Conflicting category signals reduce interpretation confidence.'
+            : null;
+
+    const evidence = [
+        structuredData.count > 0 ? 'Structured data types detected' : null,
+        title ? 'Homepage title signal' : null,
+        metaDescription ? 'Meta description signal' : null,
+        secondaryTopics.length ? 'Topic classification profile' : null,
+        targetAudience.length ? 'Audience cues in content' : null,
+    ].filter((item): item is string => Boolean(item));
+
+    const recognizedAs = [industry, primaryNiche].filter(Boolean).join(' / ');
 
     return {
         profile: {
             detectedEntity,
+            entityType,
             websiteType: mapWebsiteType(topicProfile.pageClass),
+            industry,
             primaryNiche,
             secondaryTopics,
             targetAudience,
+            serviceCategories,
             entityConfidence,
+        },
+        identityGraph: {
+            entityName: detectedEntity,
+            entityType,
+            industry,
+            niche: primaryNiche,
+            audience: targetAudience,
+            serviceCategories,
+            confidenceScore: entityConfidence,
         },
         discoverySignals: {
             structuredData,
@@ -282,7 +456,34 @@ export async function buildEntityDiscoveryReport(scrape: ScrapeResult): Promise<
                 root: detectedEntity,
                 branches: [primaryNiche, ...secondaryTopics.slice(0, 5)],
             },
+            evidenceSources: [
+                'title',
+                'meta_description',
+                'structured_data',
+                'heading_hierarchy',
+                'body_content',
+                'navigation_signals',
+            ],
+            schemaSignals: {
+                uniqueTypes: Array.isArray(data.structuredData?.uniqueTypes) ? data.structuredData.uniqueTypes : [],
+                entitiesCount: Array.isArray(data.structuredData?.entities) ? data.structuredData.entities.length : 0,
+                detectedEntityTypes: structuredData.detected,
+            },
+            contentSignals: {
+                wordCount: Number(data.wordCount || 0),
+                repeatedConcepts,
+                secondaryTopics,
+                title,
+                metaDescription,
+            },
+            navigationSignals: {
+                hasRobots: Boolean(data.robots?.fetched),
+                hasSitemap: Boolean(data.sitemap?.present),
+                canonical: String(data.canonical || ''),
+                linkCount: Number(Array.isArray(data.links) ? data.links.length : 0),
+            },
         },
+        confusion,
         entityHealthScore: {
             score: clampScore(entityHealthRaw),
             components: {
@@ -296,6 +497,11 @@ export async function buildEntityDiscoveryReport(scrape: ScrapeResult): Promise<
         },
         aiUnderstandingScore: {
             score: aiUnderstandingScore,
+            components: understandingComponents,
+            weights: understandingWeights,
+            recognizedAs,
+            weakness,
+            evidence,
             schema: schemaClarity,
             semanticClarity: semanticCoverage,
             knowledgeGraphSignals: topicAuthority,

@@ -8,6 +8,7 @@ import type { ContradictionReport, GeoSignalProfile } from '@aivis/shared-types'
 import { trackScoreImprovement } from './benchmarkService.js';
 import { generateDatasetEntriesFromAudit } from './datasetPipeline.js';
 import { computeGoogleSchemaComplianceFromResult } from './schemaComplianceService.js';
+import { persistEntityDiscoveryRun } from './entityDiscoveryPersistenceService.js';
 
 function extractExecutionClass(result: Record<string, unknown>): string | null {
   const integrity = result.analysis_integrity;
@@ -65,6 +66,14 @@ export async function persistAuditRecord(args: {
   const contradictionReport = extractContradictionReport(enrichedResult);
   const googleAiOptimizationChecklist = extractGoogleAiOptimizationChecklist(enrichedResult);
   const projectId = args.workspaceId ? await ensureWorkspaceProjectForUrl(args.workspaceId, args.url) : null;
+
+  const entityDiscovery = enrichedResult.entity_discovery;
+  const identityGraph = entityDiscovery && typeof entityDiscovery === 'object'
+    ? (entityDiscovery as Record<string, unknown>).identityGraph
+    : null;
+  const discoverySignals = entityDiscovery && typeof entityDiscovery === 'object'
+    ? (entityDiscovery as Record<string, unknown>).discoverySignals
+    : null;
 
   // --- Step 1: Insert the audit row with content hash (CRITICAL - must not be blocked by snapshot logic) ---
   const contentHash = computeContentHash(enrichedResult);
@@ -244,6 +253,48 @@ export async function persistAuditRecord(args: {
     } else {
       console.warn('[persistAudit] dataset generation failed (non-fatal):', datasetErr?.message);
     }
+  }
+
+  try {
+    if (identityGraph && typeof identityGraph === 'object') {
+      const graph = identityGraph as Record<string, unknown>;
+      const signals = discoverySignals && typeof discoverySignals === 'object'
+        ? (discoverySignals as Record<string, unknown>)
+        : {};
+      const parsedDomain = (() => {
+        try {
+          return new URL(args.url).hostname.replace(/^www\./i, '');
+        } catch {
+          return args.url;
+        }
+      })();
+
+      await persistEntityDiscoveryRun({
+        auditId,
+        domain: parsedDomain,
+        entityName: String(graph.entityName || ''),
+        entityType: String(graph.entityType || 'unknown'),
+        industry: String(graph.industry || 'General'),
+        niche: String(graph.niche || ''),
+        audience: Array.isArray(graph.audience) ? graph.audience.map((v) => String(v)) : [],
+        serviceCategories: Array.isArray(graph.serviceCategories) ? graph.serviceCategories.map((v) => String(v)) : [],
+        confidenceScore: Number(graph.confidenceScore || 0),
+        evidenceSources: {
+          sources: Array.isArray(signals.evidenceSources) ? signals.evidenceSources : [],
+        },
+        schemaSignals: (signals.schemaSignals && typeof signals.schemaSignals === 'object')
+          ? (signals.schemaSignals as Record<string, unknown>)
+          : {},
+        contentSignals: (signals.contentSignals && typeof signals.contentSignals === 'object')
+          ? (signals.contentSignals as Record<string, unknown>)
+          : {},
+        navigationSignals: (signals.navigationSignals && typeof signals.navigationSignals === 'object')
+          ? (signals.navigationSignals as Record<string, unknown>)
+          : {},
+      });
+    }
+  } catch (entityDiscoveryErr: any) {
+    console.warn('[persistAudit] entity discovery artifact persistence failed (non-fatal):', entityDiscoveryErr?.message);
   }
 
   // Phase 4: Populate score_trends for decay forecasting

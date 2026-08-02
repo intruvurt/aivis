@@ -3,6 +3,9 @@ export interface PromptEntityDetection {
     detectedDomains: string[];
     detectedUrls: string[];
     detectedProductNames: string[];
+    detectedFounderNames: string[];
+    detectedSlogans: string[];
+    detectedUniquePhrases: string[];
     detectedSelfReferences: string[];
 }
 
@@ -24,6 +27,24 @@ function extractProductLikeTerms(input: string): string[] {
     return unique(matches);
 }
 
+function extractFounderNames(input: string): string[] {
+    const matches = input.match(/\b(?:founded by|by)\s+([A-Z][a-z]+\s+[A-Z][a-z]+)\b/g) || [];
+    return unique(matches.map((value) => value.replace(/^(founded by|by)\s+/i, '').trim()));
+}
+
+function extractSlogans(input: string): string[] {
+    const quoted = input.match(/["'“”]([^"'“”]{12,120})["'“”]/g) || [];
+    const cleaned = quoted
+        .map((value) => value.replace(/^["'“”]|["'“”]$/g, '').trim())
+        .filter((value) => value.split(/\s+/).length >= 4);
+    return unique(cleaned);
+}
+
+function extractUniquePhrases(input: string): string[] {
+    const candidates = input.match(/\b(?:[A-Z][a-z0-9]+(?:\s+[A-Z][a-z0-9]+){1,4})\b/g) || [];
+    return unique(candidates).slice(0, 20);
+}
+
 export function detectPromptEntities(prompt: string, brandHints: string[] = []): PromptEntityDetection {
     const normalizedPrompt = String(prompt || '');
     const urls = unique(normalizedPrompt.match(URL_REGEX) || []);
@@ -39,6 +60,9 @@ export function detectPromptEntities(prompt: string, brandHints: string[] = []):
         detectedDomains: domains,
         detectedUrls: urls,
         detectedProductNames: extractProductLikeTerms(normalizedPrompt),
+        detectedFounderNames: extractFounderNames(normalizedPrompt),
+        detectedSlogans: extractSlogans(normalizedPrompt),
+        detectedUniquePhrases: extractUniquePhrases(normalizedPrompt),
         detectedSelfReferences: selfReferences,
     };
 }

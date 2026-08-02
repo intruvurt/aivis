@@ -25,6 +25,8 @@ const EXPLICIT_PUBLIC_ALLOWLIST_REASON: Record<string, string> = {
     'internalCompilerRoutes.ts': 'internal service key checks outside user auth boundary',
     'a2aOAuthRoutes.ts': 'A2A OAuth uses RFC 9728 JWT-bearer verification with trusted-issuer allowlist, not user session auth',
     'publicScanRoutes.ts': 'anonymous first-audit flow protected by per-IP quota enforcement and scan-scoped short-lived tokens',
+    'publicMetricsRoutes.ts': 'anonymous read-only public metrics surface',
+    'quickSnapshotRoutes.ts': 'anonymous quick snapshot flow is intentionally public with request-scoped usage handling',
 };
 
 const EXPLICIT_PUBLIC_ALLOWLIST = new Set(Object.keys(EXPLICIT_PUBLIC_ALLOWLIST_REASON));
@@ -42,6 +44,7 @@ const PROTECTION_MARKERS = [
     'verifyUserToken',
     'validateApiKey',
     'requireAdminKey',
+    'buildX402Middleware',
 ];
 
 describe('route protection matrix', () => {

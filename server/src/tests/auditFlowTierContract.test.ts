@@ -328,10 +328,11 @@ describe('Tier audit flow — observer', () => {
 
 describe('Tier audit flow — starter', () => {
     const tier = 'starter' as CanonicalTier;
+    const limit = TIER_LIMITS.starter.scansPerMonth;
 
-    it('can run scans within monthly quota (15/month)', () => {
-        expect(canScan({ tier, scansThisMonth: 14 }).allowed).toBe(true);
-        expect(canScan({ tier, scansThisMonth: 15 }).allowed).toBe(false);
+    it(`can run scans within monthly quota (${limit}/month)`, () => {
+        expect(canScan({ tier, scansThisMonth: limit - 1 }).allowed).toBe(true);
+        expect(canScan({ tier, scansThisMonth: limit }).allowed).toBe(false);
     });
 
     it('can export reports and share results', () => {
@@ -354,17 +355,18 @@ describe('Tier audit flow — starter', () => {
     });
 
     it('quota exhaustion suggests alignment', () => {
-        const decision = canScan({ tier, scansThisMonth: 15 });
+        const decision = canScan({ tier, scansThisMonth: limit });
         expect(decision.suggestedTier).toBe('alignment');
     });
 });
 
 describe('Tier audit flow — alignment', () => {
     const tier = 'alignment' as CanonicalTier;
+    const limit = TIER_LIMITS.alignment.scansPerMonth;
 
-    it('can run up to 60 scans per month', () => {
-        expect(canScan({ tier, scansThisMonth: 59 }).allowed).toBe(true);
-        expect(canScan({ tier, scansThisMonth: 60 }).allowed).toBe(false);
+    it(`can run up to ${limit} scans per month`, () => {
+        expect(canScan({ tier, scansThisMonth: limit - 1 }).allowed).toBe(true);
+        expect(canScan({ tier, scansThisMonth: limit }).allowed).toBe(false);
     });
 
     it('can access citation verification at all levels', () => {
@@ -402,10 +404,11 @@ describe('Tier audit flow — alignment', () => {
 
 describe('Tier audit flow — signal', () => {
     const tier = 'signal' as CanonicalTier;
+    const limit = TIER_LIMITS.signal.scansPerMonth;
 
-    it('can run up to 200 scans per month', () => {
-        expect(canScan({ tier, scansThisMonth: 199 }).allowed).toBe(true);
-        expect(canScan({ tier, scansThisMonth: 200 }).allowed).toBe(false);
+    it(`can run up to ${limit} scans per month`, () => {
+        expect(canScan({ tier, scansThisMonth: limit - 1 }).allowed).toBe(true);
+        expect(canScan({ tier, scansThisMonth: limit }).allowed).toBe(false);
     });
 
     it('can access triple-check and multi-model simulation', () => {
@@ -434,9 +437,9 @@ describe('Tier audit flow — signal', () => {
     });
 
     it('AI token exhaustion blocks further consumption with upgrade suggestion', () => {
-        const limit = TIER_LIMITS.signal.dailyAiTokenLimit; // 5_000_000
+        const tokenLimit = TIER_LIMITS.signal.dailyAiTokenLimit;
         // At-limit: used < limit is false → blocked
-        const decision = canConsumeAiTokens({ tier, aiTokensToday: limit });
+        const decision = canConsumeAiTokens({ tier, aiTokensToday: tokenLimit });
         expect(decision.allowed).toBe(false);
         expect(decision.code).toBe('AI_TOKEN_LIMIT_EXCEEDED');
         expect(decision.suggestedTier).toBe('agency');
@@ -445,10 +448,11 @@ describe('Tier audit flow — signal', () => {
 
 describe('Tier audit flow — agency', () => {
     const tier = 'agency' as CanonicalTier;
+    const limit = TIER_LIMITS.agency.scansPerMonth;
 
-    it('can run up to 1000 scans per month', () => {
-        expect(canScan({ tier, scansThisMonth: 999 }).allowed).toBe(true);
-        expect(canScan({ tier, scansThisMonth: 1000 }).allowed).toBe(false);
+    it(`can run up to ${limit} scans per month`, () => {
+        expect(canScan({ tier, scansThisMonth: limit - 1 }).allowed).toBe(true);
+        expect(canScan({ tier, scansThisMonth: limit }).allowed).toBe(false);
     });
 
     it('can access agency dashboard and auto-fix', () => {

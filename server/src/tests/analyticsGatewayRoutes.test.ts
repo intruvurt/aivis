@@ -1,12 +1,15 @@
 import express from 'express';
 import request from 'supertest';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockGetEventCounts = vi.fn();
 const mockValidateEventPayload = vi.fn();
 
 vi.mock('../middleware/authRequired.js', () => ({
-  authRequired: (_req: any, _res: any, next: any) => next(),
+  authRequired: (req: any, _res: any, next: any) => {
+    req.user = { email: 'admin@example.com' };
+    next();
+  },
 }));
 
 vi.mock('../middleware/workspaceRequired.js', () => ({
@@ -31,8 +34,13 @@ function makeApp() {
 describe('analytics gateway route contract', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    process.env.ELEVATED_TIER_ALLOWLIST_EMAILS = 'admin@example.com';
     mockValidateEventPayload.mockReturnValue({ ok: true });
     mockGetEventCounts.mockResolvedValue({ ok: true, data: { count: 1 } });
+  });
+
+  afterEach(() => {
+    delete process.env.ELEVATED_TIER_ALLOWLIST_EMAILS;
   });
 
   it('accepts canonical timeRangeMs query parameter', async () => {

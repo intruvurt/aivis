@@ -4,6 +4,9 @@ import { getRedis } from '../infra/redis.js';
 import { executeTransaction, getPool } from './postgresql.js';
 
 export type CreditLedgerEventType =
+    | 'purchase'
+    | 'grant'
+    | 'consume'
     | 'subscription_grant'
     | 'topup'
     | 'usage'
@@ -64,7 +67,8 @@ export async function appendCreditLedgerEvent(args: {
 }): Promise<{ inserted: boolean }> {
     const queryable = args.client || getPool();
     const delta = Math.round(Number(args.delta || 0) * 100) / 100;
-    if (!Number.isFinite(delta) || delta === 0) {
+    const allowZeroDelta = args.type === 'purchase';
+    if (!Number.isFinite(delta) || (delta === 0 && !allowZeroDelta)) {
         return { inserted: false };
     }
 

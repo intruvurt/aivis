@@ -3815,7 +3815,7 @@ export async function runExistenceMap(req: Request, res: Response) {
   const user = (req as any).user;
   if (!user?.id) return res.status(401).json({ error: 'Unauthorized' });
 
-  const { url, brandName, niche, queryCount, auditId, workspaceId: bodyWorkspaceId } = req.body ?? {};
+  const { url, brandName, niche, queryCount, auditId } = req.body ?? {};
 
   if (!url || typeof url !== 'string') {
     return res.status(400).json({ error: 'url is required', code: 'MISSING_URL' });
@@ -3840,7 +3840,7 @@ export async function runExistenceMap(req: Request, res: Response) {
   // Load the workspace's site_profile if a workspaceId was supplied.
   // This lets users pre-configure brand name, query families, and exclude terms
   // that override auto-detection inside the existence-mapping pipeline.
-  const workspaceId = getWorkspaceId(req) ?? (typeof bodyWorkspaceId === 'string' ? bodyWorkspaceId : null);
+  const workspaceId = getWorkspaceId(req);
   let siteProfile: SiteProfile | null = null;
   if (workspaceId) {
     try {

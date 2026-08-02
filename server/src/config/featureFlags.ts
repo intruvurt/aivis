@@ -3,6 +3,9 @@
  * Control experimental and beta features without code changes
  */
 
+import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types/server';
+import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
+
 interface FeatureFlag {
   enabled: boolean;
   beta: boolean;
@@ -90,11 +93,10 @@ export function hasFeatureAccess(flagKey: string, userTier: string): boolean {
   const flag = FEATURE_FLAGS[flagKey];
   if (!flag?.requiredTierOrBetter) return true; // No tier restriction
 
-  const tierHierarchy = ['observer', 'starter', 'alignment', 'signal', 'scorefix'];
-  const userTierIndex = tierHierarchy.indexOf(userTier);
-  const requiredIndex = tierHierarchy.indexOf(flag.requiredTierOrBetter);
+  const normalizedUserTier = uiTierFromCanonical((String(userTier || 'observer').toLowerCase() as CanonicalTier | LegacyTier));
+  const requiredTier = uiTierFromCanonical((String(flag.requiredTierOrBetter || 'observer').toLowerCase() as CanonicalTier | LegacyTier));
 
-  return userTierIndex >= requiredIndex;
+  return meetsMinimumTier(normalizedUserTier, requiredTier);
 }
 
 /**

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
+import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { meetsMinimumTier } from '@aivis/shared-types/server';
 import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 import type { Request, Response, NextFunction } from 'express';
@@ -22,6 +23,7 @@ const router = Router();
 
 // All mention routes require authentication
 router.use(authRequired);
+router.use(workspaceRequired);
 
 // Tier gate: Alignment or higher
 const requireAlignmentOrHigher = (req: Request, res: Response, next: NextFunction) => {

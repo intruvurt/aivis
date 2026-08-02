@@ -10,6 +10,7 @@
  */
 
 import { Router } from "express";
+import { createHash } from 'crypto';
 import multer from 'multer';
 import {
   getCiteLedgerForRun,
@@ -19,7 +20,7 @@ import {
   getEntityCiteLedgerSummary,
   runCiteLedgerPipeline,
 } from "../services/citeLedgerService.js";
-import { userCanAccessAudit } from "../services/auditAccess.js";
+import { loadAccessibleAudit, userCanAccessAudit } from "../services/auditAccess.js";
 import { userOwnsEntity, getUserEntities, getDriftHistory, getLatestDriftScore } from "../services/entityService.js";
 import {
   ingestMultimodalEvidence,
@@ -27,9 +28,10 @@ import {
   type MultimodalInputKind,
 } from '../services/multimodalIngestionService.js';
 import {
-  consumeEvidenceCredits,
+  commitEvidenceCreditReservation,
   getDefaultWorkspaceIdForUser,
-  releaseEvidenceCredits,
+  releaseEvidenceCreditReservation,
+  reserveEvidenceCredits,
 } from '../services/entitlements.js';
 import { authRequired } from "../middleware/authRequired.js";
 import { parseBoundedPagination } from "../lib/pagination.js";
@@ -77,8 +79,15 @@ function requireAlignmentOrHigher(req: any, res: any, next: any) {
   next();
 }
 
-function resolveWorkspaceId(req: any): string | null {
-  return String(req?.workspace?.id || req?.headers?.['x-workspace-id'] || '').trim() || null;
+function maxPdfPagesForTier(tier: string): number {
+  switch (String(tier || 'observer').toLowerCase()) {
+    case 'starter': return 100;
+    case 'alignment': return 300;
+    case 'signal': return 1000;
+    case 'agency': return 5000;
+    case 'scorefix': return 500;
+    default: return 0;
+  }
 }
 
 // ── GET /api/cite-ledger/audit/:auditRunId ────────────────────────────────────
@@ -366,11 +375,10 @@ citeLedgerRoutes.post(
   requireAlignmentOrHigher,
   multimodalUpload.single('file'),
   async (req, res) => {
-    let precharged = false;
-    let prechargedCredits = 0;
+    let reserved = false;
+    let committed = false;
     let workspaceId: string | null = null;
-    let prechargedMeter: 'html_extraction' | 'image_ocr' | 'pdf_page' | 'video_minute' | undefined;
-    let prechargedUnits = 0;
+    let reservationKey = '';
     try {
       const userId = String((req as any).user?.id || '').trim();
       if (!userId) return res.status(401).json({ error: 'Authentication required' });
@@ -379,6 +387,7 @@ citeLedgerRoutes.post(
       const targetUrl = String(req.body?.url || '').trim();
       const kindRaw = String(req.body?.kind || '').trim().toLowerCase();
       const brandTerm = String(req.body?.brandTerm || '').trim();
+      const explicitIdempotencyKey = String(req.body?.idempotencyKey || req.headers['x-idempotency-key'] || '').trim();
       const file = req.file;
 
       if (!auditId) return res.status(400).json({ error: 'auditId is required' });
@@ -387,7 +396,8 @@ citeLedgerRoutes.post(
         return res.status(400).json({ error: 'file is required (multipart field name: file)' });
       }
 
-      if (!(await userCanAccessAudit(auditId, userId))) {
+      const accessibleAudit = await loadAccessibleAudit(auditId, userId);
+      if (!accessibleAudit) {
         return res.status(403).json({ error: 'You do not have access to this audit run' });
       }
 
@@ -402,20 +412,39 @@ citeLedgerRoutes.post(
         kind: inferredKind,
         fileBuffer: file.buffer,
       });
-
-      workspaceId = resolveWorkspaceId(req);
-      if (!workspaceId) {
-        workspaceId = await getDefaultWorkspaceIdForUser(userId);
+      if (inferredKind === 'pdf') {
+        const pdfPageCap = maxPdfPagesForTier(String((req as any).user?.tier || 'observer'));
+        if (estimatedCredits.units > pdfPageCap) {
+          return res.status(403).json({
+            error: `PDF exceeds page cap for current tier (${pdfPageCap} pages max).`,
+            code: 'PDF_PAGE_CAP_EXCEEDED',
+            maxPages: pdfPageCap,
+            requestedPages: estimatedCredits.units,
+          });
+        }
       }
 
-      const chargeResult = await consumeEvidenceCredits(workspaceId, estimatedCredits.total, {
+      const requestFingerprint = explicitIdempotencyKey || createHash('sha256')
+        .update(file.buffer)
+        .update(`:${targetUrl}:${inferredKind}:${file.originalname || 'upload'}`)
+        .digest('hex');
+      reservationKey = `evidence:${auditId}:${requestFingerprint}`;
+
+      workspaceId = String((accessibleAudit as any)?.workspace_id || '').trim() || null;
+      if (!workspaceId) workspaceId = await getDefaultWorkspaceIdForUser(userId);
+
+      await reserveEvidenceCredits({
+        workspaceId,
+        userId,
+        auditId,
         meter: estimatedCredits.meter,
-        units: estimatedCredits.units,
+        quantity: estimatedCredits.units,
+        multiplier: estimatedCredits.multiplier,
+        finalCost: estimatedCredits.total,
+        reservationKey,
+        idempotencyKey: `${reservationKey}:reserve`,
       });
-      precharged = true;
-      prechargedCredits = estimatedCredits.total;
-      prechargedMeter = estimatedCredits.meter;
-      prechargedUnits = estimatedCredits.units;
+      reserved = true;
 
       const result = await ingestMultimodalEvidence({
         userId,
@@ -426,7 +455,19 @@ citeLedgerRoutes.post(
         mimeType: file.mimetype || 'application/octet-stream',
         fileBuffer: file.buffer,
         brandTerm: brandTerm || undefined,
+        creditReservationKey: reservationKey,
       });
+
+      const chargeResult = await commitEvidenceCreditReservation({
+        workspaceId,
+        userId,
+        auditId,
+        evidenceEntryId: result.evidenceEntryId,
+        reservationKey,
+        idempotencyKey: `${reservationKey}:commit`,
+      });
+      committed = true;
+      const entitlements = chargeResult.entitlements;
 
       return res.json({
         success: true,
@@ -435,17 +476,26 @@ citeLedgerRoutes.post(
         queue_job_id: result.queueJobId,
         evidence_entry_id: result.evidenceEntryId,
         extracted_text_length: result.extractedTextLength,
+        provenance: {
+          audit_id: auditId,
+          evidence_credit_reservation_key: reservationKey,
+          evidence_credit_commit_id: chargeResult.commitEntry.id,
+          generated_from: {
+            evidence_entry_id: result.evidenceEntryId,
+            credit_ledger_event_id: chargeResult.commitEntry.id,
+          },
+        },
         plan: {
           audits: {
-            used: chargeResult.usedAudits,
-            limit: chargeResult.auditLimit,
-            remaining: chargeResult.remainingAudits,
+            used: entitlements.usedAudits,
+            limit: entitlements.auditLimit,
+            remaining: entitlements.remainingAudits,
           },
           evidence_credits: {
-            used: chargeResult.usedEvidenceCredits,
-            limit: chargeResult.evidenceCreditLimit,
-            remaining: chargeResult.remainingEvidenceCredits,
-            usage_breakdown: chargeResult.evidenceUsageBreakdown,
+            used: entitlements.usedEvidenceCredits,
+            limit: entitlements.evidenceCreditLimit,
+            remaining: entitlements.remainingEvidenceCredits,
+            usage_breakdown: entitlements.evidenceUsageBreakdown,
           },
         },
         evidence_credits: {
@@ -453,18 +503,22 @@ citeLedgerRoutes.post(
           units: result.evidenceCredits.units,
           multiplier: result.evidenceCredits.multiplier,
           consumed: result.evidenceCredits.total,
-          remaining: chargeResult.remainingEvidenceCredits,
-          limit: chargeResult.evidenceCreditLimit,
-          used: chargeResult.usedEvidenceCredits,
+          remaining: entitlements.remainingEvidenceCredits,
+          limit: entitlements.evidenceCreditLimit,
+          used: entitlements.usedEvidenceCredits,
         },
         mention: result.mention,
       });
     } catch (err: any) {
-      if (precharged && workspaceId && prechargedCredits > 0) {
+      if (reserved && workspaceId && reservationKey) {
         try {
-          await releaseEvidenceCredits(workspaceId, prechargedCredits, {
-            meter: prechargedMeter,
-            units: prechargedUnits,
+          await releaseEvidenceCreditReservation({
+            workspaceId,
+            userId: String((req as any).user?.id || '').trim(),
+            auditId: String(req.body?.auditId || '').trim() || null,
+            reservationKey,
+            idempotencyKey: committed ? `${reservationKey}:refund` : `${reservationKey}:release`,
+            eventType: committed ? 'REFUND' : 'RELEASE',
           });
         } catch (releaseErr: any) {
           console.error('[cite-ledger] multimodal credit rollback failed:', releaseErr?.message || releaseErr);

@@ -1516,6 +1516,49 @@ export async function runMigrations(): Promise<void> {
             `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS agreement_label VARCHAR(20)`,
             `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS per_model_scores JSONB`,
             `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS scored_at TIMESTAMPTZ`,
+            `DO $$ BEGIN
+              IF NOT EXISTS (
+                SELECT 1 FROM pg_constraint WHERE conname = 'fk_audit_score_snapshots_audit_id'
+              ) THEN
+                ALTER TABLE audit_score_snapshots
+                  ADD CONSTRAINT fk_audit_score_snapshots_audit_id
+                  FOREIGN KEY (audit_id) REFERENCES audits(id) ON DELETE CASCADE NOT VALID;
+              END IF;
+            END $$`,
+            `CREATE OR REPLACE FUNCTION enforce_audit_score_snapshot_ownership()
+             RETURNS trigger AS $$
+             DECLARE
+               audit_owner UUID;
+               audit_workspace UUID;
+             BEGIN
+               SELECT a.user_id, a.workspace_id
+                 INTO audit_owner, audit_workspace
+                 FROM audits a
+                WHERE a.id = NEW.audit_id;
+
+               IF audit_owner IS NULL THEN
+                 RAISE EXCEPTION 'audit % not found for score snapshot', NEW.audit_id;
+               END IF;
+
+               IF NEW.user_id IS DISTINCT FROM audit_owner THEN
+                 RAISE EXCEPTION 'score snapshot owner mismatch for audit %', NEW.audit_id;
+               END IF;
+
+               IF NEW.workspace_id IS NULL THEN
+                 NEW.workspace_id := audit_workspace;
+               ELSIF NEW.workspace_id IS DISTINCT FROM audit_workspace THEN
+                 RAISE EXCEPTION 'score snapshot workspace mismatch for audit %', NEW.audit_id;
+               END IF;
+
+               RETURN NEW;
+             END;
+             $$ LANGUAGE plpgsql`,
+            `DROP TRIGGER IF EXISTS trg_enforce_audit_score_snapshot_ownership ON audit_score_snapshots`,
+            `CREATE TRIGGER trg_enforce_audit_score_snapshot_ownership
+             BEFORE INSERT OR UPDATE OF audit_id, user_id, workspace_id
+             ON audit_score_snapshots
+             FOR EACH ROW
+             EXECUTE FUNCTION enforce_audit_score_snapshot_ownership()`,
 
             // ── Ensure audit_score_snapshots has pkey (may be missing after restore) ──
             // Dedup first: keep the row with the latest created_at per audit_id before
@@ -2655,6 +2698,32 @@ export async function runMigrations(): Promise<void> {
             `CREATE INDEX IF NOT EXISTS idx_ascr_audit_layer ON audit_score_citation_refs(audit_id, layer)`,
             `CREATE INDEX IF NOT EXISTS idx_ascr_cite_ledger ON audit_score_citation_refs(cite_ledger_id)`,
             `CREATE INDEX IF NOT EXISTS idx_ascr_evidence_hash ON audit_score_citation_refs(evidence_hash)`,
+            `CREATE OR REPLACE FUNCTION enforce_audit_score_cite_ref_lineage()
+             RETURNS trigger AS $$
+             DECLARE
+               lineage_ok BOOLEAN;
+             BEGIN
+               SELECT EXISTS(
+                 SELECT 1
+                 FROM citation_ledger cl
+                 JOIN scan_runs sr ON sr.id = cl.scan_id
+                 WHERE cl.id = NEW.cite_ledger_id
+                   AND (sr.audit_id = NEW.audit_id OR sr.id = NEW.audit_id)
+               ) INTO lineage_ok;
+
+               IF NOT lineage_ok THEN
+                 RAISE EXCEPTION 'audit_score_citation_refs lineage mismatch for audit % and cite_ledger %', NEW.audit_id, NEW.cite_ledger_id;
+               END IF;
+
+               RETURN NEW;
+             END;
+             $$ LANGUAGE plpgsql`,
+            `DROP TRIGGER IF EXISTS trg_enforce_audit_score_cite_ref_lineage ON audit_score_citation_refs`,
+            `CREATE TRIGGER trg_enforce_audit_score_cite_ref_lineage
+             BEFORE INSERT OR UPDATE OF audit_id, cite_ledger_id
+             ON audit_score_citation_refs
+             FOR EACH ROW
+             EXECUTE FUNCTION enforce_audit_score_cite_ref_lineage()`,
             `CREATE OR REPLACE FUNCTION enforce_audit_score_citation_refs()
              RETURNS trigger AS $$
              DECLARE
@@ -4129,6 +4198,100 @@ export async function runMigrations(): Promise<void> {
           }
         } catch (err: any) {
           console.warn(`[DB] Incremental patch 043 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
+        // ── Incremental patch 043e: evidence credit ledger ───────────────────
+        // Immutable reserve/commit/release ledger for Evidence Credits. This is
+        // the billing-grade trace surface for multimodal extraction metering.
+        try {
+          const inc043e: string[] = [
+            `CREATE TABLE IF NOT EXISTS evidence_credit_ledger (
+               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+               workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+               audit_id UUID REFERENCES audits(id) ON DELETE SET NULL,
+               evidence_entry_id UUID,
+               event_type TEXT NOT NULL CHECK (event_type IN ('RESERVE', 'COMMIT', 'RELEASE', 'REFUND', 'ADJUSTMENT')),
+               source_type TEXT NOT NULL CHECK (source_type IN ('HTML_EXTRACTION', 'IMAGE_OCR', 'PDF_PAGE', 'VIDEO_MINUTE', 'AUDIO_TRANSCRIPT')),
+               quantity INTEGER NOT NULL DEFAULT 0,
+               multiplier INTEGER NOT NULL DEFAULT 1,
+               final_cost INTEGER NOT NULL DEFAULT 0,
+              included_credit_amount INTEGER NOT NULL DEFAULT 0,
+              purchased_credit_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+              purchased_credit_reservation_id UUID,
+              funding_source TEXT,
+               billing_period TEXT NOT NULL,
+               idempotency_key TEXT NOT NULL,
+               reservation_key TEXT NOT NULL,
+               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+               UNIQUE (workspace_id, idempotency_key)
+             )`,
+            `CREATE INDEX IF NOT EXISTS idx_evidence_credit_ledger_reservation ON evidence_credit_ledger(workspace_id, reservation_key, created_at ASC)`,
+            `CREATE INDEX IF NOT EXISTS idx_evidence_credit_ledger_billing_period ON evidence_credit_ledger(workspace_id, billing_period, event_type, created_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_evidence_credit_ledger_audit ON evidence_credit_ledger(audit_id, created_at DESC)`,
+            `CREATE INDEX IF NOT EXISTS idx_evidence_credit_ledger_evidence_entry ON evidence_credit_ledger(evidence_entry_id, created_at DESC)`,
+          ];
+          const inc043eHash = computePatchHash(inc043e);
+          const inc043eApplied = await isPatchVersionApplied(client, inc043eHash);
+          if (inc043eApplied) {
+            console.log(`[DB] Incremental patch 043e skipped, already applied`);
+          } else {
+            let ok043e = 0;
+            let fail043e = 0;
+            for (const stmt of inc043e) {
+              try {
+                await client.query(stmt);
+                ok043e++;
+              } catch (stmtErr: any) {
+                fail043e++;
+                console.warn(`[DB] Inc043e stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            if (fail043e === 0) {
+              await recordPatchVersion(client, inc043eHash);
+            } else {
+              console.error(
+                `[DB] Patch ${inc043eHash} NOT recorded: ${fail043e} statement(s) failed - will retry on next boot`,
+              );
+            }
+            console.log(`[DB] Incremental patch 043e complete: ${ok043e} applied, ${fail043e} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 043e skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
+        try {
+          const inc043f: string[] = [
+            `ALTER TABLE evidence_credit_ledger ADD COLUMN IF NOT EXISTS included_credit_amount INTEGER NOT NULL DEFAULT 0`,
+            `ALTER TABLE evidence_credit_ledger ADD COLUMN IF NOT EXISTS purchased_credit_amount NUMERIC(12,2) NOT NULL DEFAULT 0`,
+            `ALTER TABLE evidence_credit_ledger ADD COLUMN IF NOT EXISTS purchased_credit_reservation_id UUID`,
+            `ALTER TABLE evidence_credit_ledger ADD COLUMN IF NOT EXISTS funding_source TEXT`,
+          ];
+          const inc043fHash = computePatchHash(inc043f);
+          const inc043fApplied = await isPatchVersionApplied(client, inc043fHash);
+          if (inc043fApplied) {
+            console.log(`[DB] Incremental patch 043f skipped, already applied`);
+          } else {
+            let ok043f = 0;
+            let fail043f = 0;
+            for (const stmt of inc043f) {
+              try {
+                await client.query(stmt);
+                ok043f++;
+              } catch (stmtErr: any) {
+                fail043f++;
+                console.warn(`[DB] Inc043f stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              }
+            }
+            if (fail043f === 0) {
+              await recordPatchVersion(client, inc043fHash);
+            } else {
+              console.error(`[DB] Patch ${inc043fHash} NOT recorded: ${fail043f} statement(s) failed - will retry on next boot`);
+            }
+            console.log(`[DB] Incremental patch 043f complete: ${ok043f} applied, ${fail043f} skipped`);
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 043f skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
         // ── Incremental patch 044: multi-agent teams orchestration traceability ──
@@ -6478,6 +6641,10 @@ export async function runMigrations(): Promise<void> {
     `);
       _q(
         `CREATE INDEX IF NOT EXISTS idx_citation_results_test_id ON citation_results(citation_test_id)`,
+      );
+      _q(
+        `CREATE UNIQUE INDEX IF NOT EXISTS idx_citation_results_test_query_platform_unique
+         ON citation_results(citation_test_id, query, platform)`,
       );
 
       // ── Visibility event lineage (Sonar + forensic benchmark sources) ──────
@@ -9745,6 +9912,37 @@ export async function runMigrations(): Promise<void> {
       _q(`CREATE INDEX IF NOT EXISTS idx_dv_user       ON dataset_visibility(user_id, last_seen DESC)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_dv_score      ON dataset_visibility(visibility_score DESC)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_dv_supervisor ON dataset_visibility(supervisor_run_id) WHERE supervisor_run_id IS NOT NULL`);
+      _q(`
+      CREATE OR REPLACE FUNCTION enforce_dataset_visibility_owner_match()
+      RETURNS trigger AS $$
+      DECLARE
+        entry_owner UUID;
+      BEGIN
+        SELECT de.user_id
+          INTO entry_owner
+          FROM dataset_entries de
+         WHERE de.id = NEW.dataset_entry_id;
+
+        IF entry_owner IS NULL THEN
+          RAISE EXCEPTION 'dataset entry % not found', NEW.dataset_entry_id;
+        END IF;
+
+        IF NEW.user_id IS DISTINCT FROM entry_owner THEN
+          RAISE EXCEPTION 'dataset visibility owner mismatch for entry %', NEW.dataset_entry_id;
+        END IF;
+
+        RETURN NEW;
+      END;
+      $$ LANGUAGE plpgsql
+      `);
+      _q(`DROP TRIGGER IF EXISTS trg_enforce_dataset_visibility_owner_match ON dataset_visibility`);
+      _q(`
+      CREATE TRIGGER trg_enforce_dataset_visibility_owner_match
+      BEFORE INSERT OR UPDATE OF dataset_entry_id, user_id
+      ON dataset_visibility
+      FOR EACH ROW
+      EXECUTE FUNCTION enforce_dataset_visibility_owner_match()
+      `);
       _q(`
       CREATE TABLE IF NOT EXISTS dataset_citations (
         id                  UUID         PRIMARY KEY DEFAULT gen_random_uuid(),

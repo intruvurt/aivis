@@ -1,0 +1,66 @@
+[
+  {
+    "source": ".env.local",
+    "exists": true,
+    "hasDatabaseUrl": true,
+    "inspected": {
+      "placeholder": false,
+      "parsed": {
+        "protocol": "postgresql:",
+        "username": "aivis_user",
+        "host": "localhost",
+        "port": "5432",
+        "database": "aivis_db",
+        "passwordLength": 14,
+        "passwordHasReservedDecoded": false
+      },
+      "parseError": null,
+      "rawPasswordLength": 14,
+      "rawPasswordHasUnencodedReserved": false
+    },
+    "probe": {
+      "ok": false,
+      "error": "password authentication failed for user \"aivis_user\"",
+      "code": "28P01"
+    }
+  },
+  {
+    "source": ".env",
+    "exists": true,
+    "hasDatabaseUrl": true,
+    "inspected": {
+      "placeholder": true,
+      "parsed": null,
+      "parseError": "Invalid URL",
+      "rawPasswordLength": 0,
+      "rawPasswordHasUnencodedReserved": false
+    },
+    "probe": null
+  },
+  {
+    "source": "server/.env.local",
+    "exists": true,
+    "hasDatabaseUrl": true,
+    "inspected": {
+      "placeholder": true,
+      "parsed": {
+        "protocol": "postgresql:",
+        "username": "postgres",
+        "host": "postgres-wve9.railway.internal",
+        "port": "5432",
+        "database": "railway",
+        "passwordLength": 32,
+        "passwordHasReservedDecoded": false
+      },
+      "parseError": null,
+      "rawPasswordLength": 32,
+      "rawPasswordHasUnencodedReserved": false
+    },
+    "probe": null
+  },
+  {
+    "source": "server/.env",
+    "exists": true,
+    "hasDatabaseUrl": false
+  }
+]

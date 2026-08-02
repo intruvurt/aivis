@@ -671,6 +671,44 @@ export async function getAnalyzeCompilerJob(jobId: string): Promise<Record<strin
     };
 }
 
+export async function getAnalyzeCompilerJobScoped(args: {
+    jobId: string;
+    userId: string;
+    workspaceId?: string | null;
+}): Promise<Record<string, unknown> | null> {
+    const pool = getPool();
+    const workspaceId = String(args.workspaceId || '').trim();
+    const params: unknown[] = [args.jobId, args.userId];
+    const workspacePredicate = workspaceId ? ` AND COALESCE(workspace_id::text, '') = $3` : '';
+    if (workspaceId) params.push(workspaceId);
+
+    const job = await pool.query(
+        `SELECT id, source_type, source_input, mode, depth, state, attempt_count, failure_reason, created_at, updated_at, completed_at
+           FROM analyze_jobs
+          WHERE id = $1 AND user_id = $2${workspacePredicate}`,
+        params,
+    );
+
+    if (!job.rows.length) return null;
+
+    const [events, specs, pages, links, artifacts] = await Promise.all([
+        pool.query(`SELECT sequence, stage, event_type, payload, state_delta, parent_hash, event_hash, created_at FROM analyze_job_events WHERE job_id = $1 ORDER BY sequence ASC LIMIT 300`, [args.jobId]),
+        pool.query(`SELECT id, entity_key, intent, title, slug, priority, schema_type FROM page_specs WHERE job_id = $1 ORDER BY priority DESC`, [args.jobId]),
+        pool.query(`SELECT id, page_spec_id, title, slug, sections, claims, internal_links, updated_at FROM page_builds WHERE job_id = $1 ORDER BY created_at ASC`, [args.jobId]),
+        pool.query(`SELECT from_page_build_id, to_page_build_id, reason FROM page_link_graph WHERE job_id = $1 ORDER BY created_at ASC`, [args.jobId]),
+        pool.query(`SELECT page_build_id, format, artifact_path, is_indexable, published_at FROM publish_artifacts WHERE job_id = $1 ORDER BY created_at ASC`, [args.jobId]),
+    ]);
+
+    return {
+        ...job.rows[0],
+        events: events.rows,
+        page_specs: specs.rows,
+        pages: pages.rows,
+        links: links.rows,
+        artifacts: artifacts.rows,
+    };
+}
+
 export async function publishAnalyzeCompilerJob(jobId: string): Promise<void> {
     const pool = getPool();
     const pages = await pool.query(
@@ -705,6 +743,27 @@ export async function publishAnalyzeCompilerJob(jobId: string): Promise<void> {
     await appendEvent(jobId, 'PUBLISHED', EVENT_TYPES.PAGE_PUBLISHED, { pageCount: pages.rows.length }, { published: true });
 }
 
+export async function publishAnalyzeCompilerJobScoped(args: {
+    jobId: string;
+    userId: string;
+    workspaceId?: string | null;
+}): Promise<boolean> {
+    const pool = getPool();
+    const workspaceId = String(args.workspaceId || '').trim();
+    const params: unknown[] = [args.jobId, args.userId];
+    const workspacePredicate = workspaceId ? ` AND COALESCE(workspace_id::text, '') = $3` : '';
+    if (workspaceId) params.push(workspaceId);
+
+    const owned = await pool.query(
+        `SELECT id FROM analyze_jobs WHERE id = $1 AND user_id = $2${workspacePredicate} LIMIT 1`,
+        params,
+    );
+    if (!owned.rows.length) return false;
+
+    await publishAnalyzeCompilerJob(args.jobId);
+    return true;
+}
+
 export async function rescanAnalyzeCompilerJob(jobId: string): Promise<Record<string, unknown>> {
     const pool = getPool();
     const pages = await pool.query(`SELECT id FROM page_builds WHERE job_id = $1`, [jobId]);
@@ -735,4 +794,24 @@ export async function rescanAnalyzeCompilerJob(jobId: string): Promise<Record<st
         citations_found: citationsFound,
         ai_answer_presence: pages.rows.length > 0,
     };
+}
+
+export async function rescanAnalyzeCompilerJobScoped(args: {
+    jobId: string;
+    userId: string;
+    workspaceId?: string | null;
+}): Promise<Record<string, unknown> | null> {
+    const pool = getPool();
+    const workspaceId = String(args.workspaceId || '').trim();
+    const params: unknown[] = [args.jobId, args.userId];
+    const workspacePredicate = workspaceId ? ` AND COALESCE(workspace_id::text, '') = $3` : '';
+    if (workspaceId) params.push(workspaceId);
+
+    const owned = await pool.query(
+        `SELECT id FROM analyze_jobs WHERE id = $1 AND user_id = $2${workspacePredicate} LIMIT 1`,
+        params,
+    );
+    if (!owned.rows.length) return null;
+
+    return rescanAnalyzeCompilerJob(args.jobId);
 }

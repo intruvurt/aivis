@@ -14,6 +14,22 @@ import { runProvenanceCheck } from "./checks/provenance.check.mjs";
 import { runSecurityCheck } from "./checks/security.check.mjs";
 import { runSeoCheck } from "./checks/seo.check.mjs";
 import { runFunnelCheck } from "./checks/funnel.check.mjs";
+import { runEvidenceMeteringCheck } from "./checks/evidence-metering.check.mjs";
+import { runCreditLedgerCheck } from "./checks/credit-ledger.check.mjs";
+import { runBillingAlignmentCheck } from "./checks/billing-alignment.check.mjs";
+import { runExtractionIdempotencyCheck } from "./checks/extraction-idempotency.check.mjs";
+import { runEvidenceBillingCheck } from "./checks/evidence-billing.check.mjs";
+import { runCreditPurchaseFlowCheck } from "./checks/credit-purchase-flow.check.mjs";
+import { runRefundHandlingCheck } from "./checks/refund-handling.check.mjs";
+import { runUsageAnalyticsCheck } from "./checks/usage-analytics.check.mjs";
+import { runExtractionAbuseControlsCheck } from "./checks/extraction-abuse-controls.check.mjs";
+import { runTierContractParityCheck } from "./checks/tier-contract-parity.check.mjs";
+import { runCitationReproducibilityCheck } from "./checks/citation-reproducibility.check.mjs";
+import { runEmbeddingIntegrityCheck } from "./checks/embedding-integrity.check.mjs";
+import { runUiLanguageLeakageCheck } from "./checks/ui-language-leakage.check.mjs";
+import { runAnalyzeRuntimeChainCheck } from "./checks/analyze-runtime-chain.check.mjs";
+import { runTenantBoundaryCheck } from "./checks/tenant-boundary.check.mjs";
+import { runCitationIntegrityCheck } from "./checks/citation-integrity.check.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -59,10 +75,26 @@ async function main() {
     runBuildCheck,
     runDatabaseCheck,
     runTenancyCheck,
+    runTenantBoundaryCheck,
+    runAnalyzeRuntimeChainCheck,
     runAuthorizationCheck,
     runBillingCheck,
     runWorkersCheck,
     runProvenanceCheck,
+    runEvidenceMeteringCheck,
+    runCreditLedgerCheck,
+    runBillingAlignmentCheck,
+    runExtractionIdempotencyCheck,
+    runEvidenceBillingCheck,
+    runCreditPurchaseFlowCheck,
+    runRefundHandlingCheck,
+    runUsageAnalyticsCheck,
+    runExtractionAbuseControlsCheck,
+    runTierContractParityCheck,
+    runCitationReproducibilityCheck,
+    runCitationIntegrityCheck,
+    runEmbeddingIntegrityCheck,
+    runUiLanguageLeakageCheck,
     runSecurityCheck,
     runSeoCheck,
     runFunnelCheck,

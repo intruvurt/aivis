@@ -25,6 +25,7 @@ export type BillingFeatures = PlanFeatures;
 export interface LegacyPlanShape extends BillingPlanIds {
     id: string;
     auditLimit: number;
+    evidenceCreditLimit: number;
     features: PlanFeatures;
     purchaseType?: 'subscription' | 'one_time';
     trialDays?: number;

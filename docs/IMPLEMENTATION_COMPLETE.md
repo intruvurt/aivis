@@ -263,7 +263,7 @@ recordEvidenceLedger(params: {
 **Canonical Tiers:**
 
 ```typescript
-type CanonicalTier = 'observer' | 'starter' | 'alignment' | 'signal' | 'scorefix';
+type CanonicalTier = 'observer' | 'starter' | 'alignment' | 'signal' | 'agency' | 'scorefix';
 
 interface TierLimits {
   scansPerMonth: number;
@@ -278,9 +278,10 @@ interface TierLimits {
 
 const TIER_LIMITS: Record<UiTier, TierLimits> = {
   observer: { scansPerMonth: 3, hasReports: true, ... },
-  starter: { scansPerMonth: 15, hasExports: true, ... },
-  alignment: { scansPerMonth: 60, hasCompetitors: true, ... },
-  signal: { scansPerMonth: 110, hasTripleCheck: true, ... },
+  starter: { scansPerMonth: 30, hasExports: true, ... },
+  alignment: { scansPerMonth: 100, hasCompetitors: true, ... },
+  signal: { scansPerMonth: 400, hasTripleCheck: true, ... },
+  agency: { scansPerMonth: 1500, hasAgencyDashboard: true, ... },
   scorefix: { type: 'one-time', credits: 250, ... },
 };
 ```
@@ -392,7 +393,7 @@ npx vitest run e2e-integration.test.ts
 
 ## HOW TO USE
 
-### For Users:
+### For Users
 
 1. **Create audit:** Go to `/app/analyze` → enter URL → click Analyze
 2. **View result:** Redirects to `/app/result/:auditId`
@@ -404,7 +405,7 @@ npx vitest run e2e-integration.test.ts
    - Real Evidence Snippets (top 3 with sources)
    - Re-analyze button (force refresh)
 
-### For Developers:
+### For Developers
 
 ```typescript
 // Import and use EvidenceFirstReportCard
@@ -420,7 +421,7 @@ import EvidenceFirstReportCard from '@/components/EvidenceFirstReportCard';
 />
 ```
 
-### For API Consumers:
+### For API Consumers
 
 ```bash
 # Create audit

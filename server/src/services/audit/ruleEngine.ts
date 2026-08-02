@@ -1381,6 +1381,22 @@ export async function persistScoreSnapshot(
   ];
 
   try {
+    const ownership = await client.query<{ user_id: string; workspace_id: string | null }>(
+      `SELECT user_id, workspace_id
+         FROM audits
+        WHERE id = $1
+        LIMIT 1`,
+      [auditRunId],
+    );
+    const owner = ownership.rows[0];
+    if (!owner) {
+      throw new Error(`audit ${auditRunId} not found for score snapshot`);
+    }
+    if (String(owner.user_id) !== String(userId)) {
+      throw new Error('audit ownership mismatch for score snapshot');
+    }
+    const workspaceId = owner.workspace_id ?? null;
+
     // NOTE: must stay INSIDE the try. Acquiring the client (pool.connect) and
     // then running any query before the try begins leaks the connection if that
     // query throws — the finally{ client.release() } below would never run.
@@ -1392,7 +1408,7 @@ export async function persistScoreSnapshot(
 
     await client.query(
       `INSERT INTO audit_score_snapshots
-         (audit_id, user_id, url, normalized_url,
+         (audit_id, user_id, workspace_id, url, normalized_url,
           visibility_score,
           crawlability_score, indexability_score, renderability_score,
           metadata_score, schema_score, entity_score,
@@ -1400,9 +1416,10 @@ export async function persistScoreSnapshot(
           blocker_count, score_cap, final_score,
           score_version, framework_detected,
           structural_score, authority_score)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)
        ON CONFLICT (audit_id)
        DO UPDATE SET
+         workspace_id = EXCLUDED.workspace_id,
          normalized_url = EXCLUDED.normalized_url,
          visibility_score = EXCLUDED.visibility_score,
          crawlability_score = EXCLUDED.crawlability_score,
@@ -1422,7 +1439,7 @@ export async function persistScoreSnapshot(
          structural_score = EXCLUDED.structural_score,
          authority_score = EXCLUDED.authority_score`,
       [
-        auditRunId, userId, url, normalizedUrl,
+        auditRunId, userId, workspaceId, url, normalizedUrl,
         snapshot.finalScore,
         fs.crawlability, fs.indexability, fs.renderability,
         fs.metadata, fs.schema, fs.entity,

@@ -104,6 +104,9 @@ router.get('/audit/:id', async (req: Request, res: Response) => {
   // First check the queue (in-progress)
   const queueJob = await getAuditJob(auditId);
   if (queueJob) {
+    if (!userId || String((queueJob as any).payload?.userId || '') !== userId) {
+      return res.status(403).json({ error: 'Forbidden' });
+    }
     return res.json({
       id: queueJob.id,
       status: queueJob.state,
@@ -154,6 +157,11 @@ router.get('/audit/progress/:id', async (req: Request, res: Response) => {
   const send = async () => {
     const latest = await getAuditJob(jobId);
     if (!latest) return;
+    if (!userId || String((latest as any).payload?.userId || '') !== userId) {
+      clearInterval(tick);
+      res.status(403).json({ error: 'Forbidden' });
+      return;
+    }
 
     const event = latest.stage || latest.state;
     const payload = {

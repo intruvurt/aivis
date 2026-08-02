@@ -1,0 +1,5 @@
+
+> aivis-server@1.0.0 db:invariant-drift:guard:prod
+> tsx tools/checkInvariantDriftTarget.ts --context=production-verify --disallow-localhost --show-db-target
+
+[db:invariant-drift:guard] FAIL: DATABASE_URL is missing for this execution context

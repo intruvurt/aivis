@@ -253,7 +253,7 @@ router.get(
       const auditId = String(req.params.auditId || "").trim();
       const userId = (req as any).user?.id ?? '';
 
-      const audit = await loadOwnedAudit(auditId, userId);
+      const audit = await loadAccessibleAudit(auditId, userId);
       if (!audit) {
         return res.status(404).json({
           success: false,
@@ -294,7 +294,7 @@ router.get(
       const userId = (req as any).user?.id ?? '';
       const kind = String(req.query.kind || "recommendations").toLowerCase();
 
-      const audit = await loadOwnedAudit(auditId, userId);
+      const audit = await loadAccessibleAudit(auditId, userId);
       if (!audit) {
         return res.status(404).json({
           success: false,
@@ -482,7 +482,7 @@ router.get(
     try {
       const auditId = String(req.params.auditId || "").trim();
       const userId = (req as any).user?.id ?? '';
-      const audit = await loadOwnedAudit(auditId, userId);
+      const audit = await loadAccessibleAudit(auditId, userId);
       if (!audit) return res.status(404).json({ success: false, error: "Audit not found", statusCode: 404 });
 
       const md = buildMarkdownReport(safeAuditPayload(audit));
@@ -506,7 +506,7 @@ router.get(
     try {
       const auditId = String(req.params.auditId || "").trim();
       const userId = (req as any).user?.id ?? '';
-      const audit = await loadOwnedAudit(auditId, userId);
+      const audit = await loadAccessibleAudit(auditId, userId);
       if (!audit) return res.status(404).json({ success: false, error: "Audit not found", statusCode: 404 });
 
       const rtf = buildRtfReport(safeAuditPayload(audit));
@@ -536,7 +536,7 @@ router.get(
     try {
       const auditId = String(req.params.auditId || "").trim();
       const userId = (req as any).user?.id ?? '';
-      const audit = await loadOwnedAudit(auditId, userId);
+      const audit = await loadAccessibleAudit(auditId, userId);
       if (!audit) return res.status(404).json({ success: false, error: "Audit not found", statusCode: 404 });
 
       const payload = safeAuditPayload(audit);
@@ -646,7 +646,7 @@ router.post(
       const auditId = String(req.params.auditId || "").trim();
       const userId = (req as any).user?.id ?? '';
 
-      const audit = await loadOwnedAudit(auditId, userId);
+      const audit = await loadAccessibleAudit(auditId, userId);
       if (!audit) {
         return res.status(404).json({
           success: false,
@@ -745,7 +745,7 @@ router.get("/shared/:token", async (req, res) => {
       });
     }
 
-    const audit = await loadOwnedAudit(auditId, userId);
+    const audit = await loadAccessibleAudit(auditId, userId);
     if (!audit) {
       return res.status(404).json({
         success: false,

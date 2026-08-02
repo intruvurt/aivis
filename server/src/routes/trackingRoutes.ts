@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
+import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { getPool } from '../services/postgresql.js';
 import {
     TRACKING_MAX_QUERIES,
@@ -18,6 +19,7 @@ import { recordWorkflowInvocation } from '../services/llmVisibilitySupervisor.js
 
 const router = Router();
 router.use(authRequired);
+router.use(workspaceRequired);
 
 /**
  * POST /api/tracking/query-plan
@@ -60,7 +62,6 @@ async function injectTenantContext(req: Request, res: Response, next: NextFuncti
         (req as any).workspace?.id ||
         (req as any).user?.tenantId ||
         (req as any).user?.tenant_id ||
-        String(req.headers['x-workspace-id'] || '').trim() ||
         (req as any).user?.id;
     if (!tenantId) return res.status(401).json({ error: 'Tenant context missing' });
     try {

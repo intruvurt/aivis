@@ -139,7 +139,7 @@ router.get('/audits/:auditId/degradation', protect, async (req: Request, res: Re
     }
 
     // Verify ownership
-    const owns = await verifyAuditOwnership(auditId, userId);
+    const owns = await userCanAccessAudit(auditId, userId);
     if (!owns) {
       return res.status(403).json({ error: 'Not authorized to access this audit' });
     }

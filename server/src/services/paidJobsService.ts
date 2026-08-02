@@ -57,6 +57,7 @@ export interface PaidJob {
     resultPayload?: unknown;
     // legacy / descriptive error field (some callers expect `errorMessage`)
     errorMessage?: string | null;
+    transactionHash?: string | null;
     // Limits applied to this paid job (used by workers and creation helpers)
     limits?: {
         maxPages?: number;
@@ -354,6 +355,7 @@ export async function getPaidJob(jobId: string): Promise<PaidJob | null> {
             pj.error AS "error",
             pj.error AS "errorMessage",
             p.tool_name AS "toolName",
+            p.transaction_hash AS "transactionHash",
             pj.created_at AS "createdAt",
             pj.started_at AS "startedAt",
             pj.completed_at AS "completedAt",

@@ -113,6 +113,10 @@ const notificationsCache = new Map<string, CacheEntry>();
 const FEATURE_CACHE_TTL = 60_000; // 60 s
 const NOTIF_CACHE_TTL = 8_000;   // 8 s
 
+function featureCacheKey(userId: string, workspaceId?: string | null): string {
+  return `${userId}:${String(workspaceId || '')}`;
+}
+
 function readCache<T>(cache: Map<string, CacheEntry>, key: string, ttl: number): T | null {
   const entry = cache.get(key);
   if (!entry) return null;
@@ -126,8 +130,16 @@ function writeCache<T>(cache: Map<string, CacheEntry>, key: string, data: T): vo
 
 /** Call after mutations that invalidate a user's cached data */
 export function clearUserFeatureCaches(userId: string): void {
-  featureStatusCache.delete(userId);
-  notificationsCache.delete(userId);
+  for (const key of featureStatusCache.keys()) {
+    if (key === userId || key.startsWith(`${userId}:`)) {
+      featureStatusCache.delete(key);
+    }
+  }
+  for (const key of notificationsCache.keys()) {
+    if (key === userId || key.startsWith(`${userId}:`)) {
+      notificationsCache.delete(key);
+    }
+  }
 }
 
 function internalServerError(res: Response, fallback: string) {
@@ -238,8 +250,9 @@ router.use(workspaceRequired);
 router.get('/status', async (req: Request, res: Response) => {
   try {
     const userId = req.user?.id;
+    const workspaceId = req.workspace?.id;
     if (userId) {
-      const cached = readCache(featureStatusCache, userId, FEATURE_CACHE_TTL);
+      const cached = readCache(featureStatusCache, featureCacheKey(userId, workspaceId), FEATURE_CACHE_TTL);
       if (cached) return res.json(cached);
     }
 
@@ -452,7 +465,7 @@ router.get('/status', async (req: Request, res: Response) => {
       },
     };
 
-    if (userId) writeCache(featureStatusCache, userId, responsePayload);
+    if (userId) writeCache(featureStatusCache, featureCacheKey(userId, workspaceId), responsePayload);
     res.json(responsePayload);
   } catch (err: any) {
     console.error('[features/status] Unhandled error — returning 500:', err?.message ?? err, err?.stack);
@@ -620,8 +633,9 @@ router.get('/truth-history', async (req: Request, res: Response) => {
 router.get('/notifications', async (req: Request, res: Response) => {
   try {
     const userId = req.user?.id;
+    const workspaceId = req.workspace?.id;
     if (userId) {
-      const cached = readCache<{ unreadCount: number; notifications: unknown[] }>(notificationsCache, userId, NOTIF_CACHE_TTL);
+      const cached = readCache<{ unreadCount: number; notifications: unknown[] }>(notificationsCache, featureCacheKey(userId, workspaceId), NOTIF_CACHE_TTL);
       if (cached) return res.json({ success: true, data: cached });
     }
 
@@ -630,7 +644,7 @@ router.get('/notifications', async (req: Request, res: Response) => {
     const unreadCount = await getUnreadNotificationCount(req.user!.id);
 
     const payload = { unreadCount, notifications };
-    if (userId) writeCache(notificationsCache, userId, payload);
+    if (userId) writeCache(notificationsCache, featureCacheKey(userId, workspaceId), payload);
 
     return res.json({ success: true, data: payload });
   } catch (err: any) {
@@ -649,7 +663,7 @@ router.post('/notifications/:id/read', async (req: Request, res: Response) => {
     const updated = await markNotificationReadForUser(req.user!.id, id);
     if (!updated) return res.status(404).json({ success: false, error: 'Notification not found' });
 
-    notificationsCache.delete(req.user!.id);
+    notificationsCache.delete(featureCacheKey(req.user!.id, req.workspace?.id));
     const unreadCount = await getUnreadNotificationCount(req.user!.id);
     return res.json({ success: true, data: { unreadCount } });
   } catch (err: any) {
@@ -668,7 +682,7 @@ router.post('/notifications/:id/read', async (req: Request, res: Response) => {
 router.post('/notifications/read-all', async (req: Request, res: Response) => {
   try {
     const updated = await markAllNotificationsReadForUser(req.user!.id);
-    notificationsCache.delete(req.user!.id);
+    notificationsCache.delete(featureCacheKey(req.user!.id, req.workspace?.id));
     return res.json({ success: true, data: { updated, unreadCount: 0 } });
   } catch (err: any) {
     if (isTransientDbDisconnect(err)) {

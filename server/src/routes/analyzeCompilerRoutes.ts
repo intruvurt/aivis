@@ -8,8 +8,11 @@ import { enqueueAnalyzeCompilerJob } from '../infra/queues/analyzeCompilerQueue.
 import {
     createAnalyzeCompilerJob,
     getAnalyzeCompilerJob,
+    getAnalyzeCompilerJobScoped,
     publishAnalyzeCompilerJob,
+    publishAnalyzeCompilerJobScoped,
     rescanAnalyzeCompilerJob,
+    rescanAnalyzeCompilerJobScoped,
 } from '../services/pageCompiler/compilerService.js';
 
 const router = Router();
@@ -64,7 +67,13 @@ router.get(
     authRequired,
     workspaceRequired,
     async (req: Request, res: Response) => {
-        const job = await getAnalyzeCompilerJob(String(req.params.jobId || ''));
+        const userId = String((req as any).user?.id || '').trim();
+        const workspaceId = String((req as any).workspace?.id || '').trim();
+        const job = await getAnalyzeCompilerJobScoped({
+            jobId: String(req.params.jobId || ''),
+            userId,
+            workspaceId: workspaceId || null,
+        });
         if (!job) return res.status(404).json({ error: 'Job not found' });
         return res.json(job);
     },
@@ -76,8 +85,19 @@ router.post(
     workspaceRequired,
     async (req: Request, res: Response) => {
         const jobId = String(req.params.jobId || '');
-        await publishAnalyzeCompilerJob(jobId);
-        const job = await getAnalyzeCompilerJob(jobId);
+        const userId = String((req as any).user?.id || '').trim();
+        const workspaceId = String((req as any).workspace?.id || '').trim();
+        const updated = await publishAnalyzeCompilerJobScoped({
+            jobId,
+            userId,
+            workspaceId: workspaceId || null,
+        });
+        if (!updated) return res.status(404).json({ error: 'Job not found' });
+        const job = await getAnalyzeCompilerJobScoped({
+            jobId,
+            userId,
+            workspaceId: workspaceId || null,
+        });
         return res.json({ success: true, job });
     },
 );
@@ -87,7 +107,14 @@ router.post(
     authRequired,
     workspaceRequired,
     async (req: Request, res: Response) => {
-        const result = await rescanAnalyzeCompilerJob(String(req.params.jobId || ''));
+        const userId = String((req as any).user?.id || '').trim();
+        const workspaceId = String((req as any).workspace?.id || '').trim();
+        const result = await rescanAnalyzeCompilerJobScoped({
+            jobId: String(req.params.jobId || ''),
+            userId,
+            workspaceId: workspaceId || null,
+        });
+        if (!result) return res.status(404).json({ error: 'Job not found' });
         return res.json({ success: true, ...result });
     },
 );

@@ -27,7 +27,7 @@ vi.mock('../middleware/authRequired.js', () => ({
 
 vi.mock('../middleware/workspaceRequired.js', () => ({
   workspaceRequired: (req: any, _res: any, next: any) => {
-    req.workspace = { id: 'ws_123' };
+    req.workspace = { id: String(req.headers['x-workspace-id'] || 'ws_123') };
     next();
   },
 }));
@@ -294,5 +294,35 @@ describe('GET /api/features/status', () => {
     expect(mockGetScheduledRescans).not.toHaveBeenCalled();
     expect(mockListApiKeys).not.toHaveBeenCalled();
     expect(mockListWebhooks).not.toHaveBeenCalled();
+  });
+
+  it('does not reuse status cache across different workspaces for the same user', async () => {
+    const apiKeysState = { value: [{ id: 'k_ws_1' }] as any[] };
+
+    mockListApiKeys.mockImplementation(async () => apiKeysState.value);
+    mockListWebhooks.mockResolvedValue([]);
+    mockListDeployVerificationJobs.mockResolvedValue([]);
+    mockCountScheduledRescans.mockResolvedValue(0);
+    mockListReportDeliveries.mockResolvedValue([]);
+    mockUsageQuery
+      .mockResolvedValue({ rows: [{ total_requests: 1 }] })
+      .mockResolvedValue({ rows: [{ total_audits: 1, total_pages: 1 }] })
+      .mockResolvedValue({ rows: [{ credits_remaining: 0 }] })
+      .mockResolvedValue({ rows: [{ total_earned: 0 }] })
+      .mockResolvedValue({ rows: [{ trial_ends_at: null, trial_used: false }] });
+
+    const app = express();
+    app.use(express.json());
+    app.use('/api/features', featureRoutes);
+
+    apiKeysState.value = [{ id: 'k_ws_1' }];
+    const first = await request(app).get('/api/features/status').set('x-workspace-id', 'ws_1');
+    expect(first.status).toBe(200);
+    expect(first.body.data.features.apiAccess.keyCount).toBe(1);
+
+    apiKeysState.value = [{ id: 'k_ws_2' }, { id: 'k_ws_2_b' }];
+    const second = await request(app).get('/api/features/status').set('x-workspace-id', 'ws_2');
+    expect(second.status).toBe(200);
+    expect(second.body.data.features.apiAccess.keyCount).toBe(2);
   });
 });

@@ -60,9 +60,13 @@ async function processFixJob(data: LegacyFixJobData): Promise<void> {
   const { rows: issueRows } = await pool.query(
     `SELECT i.*, e.url AS evidence_url, e.message AS evidence_message, e.raw AS evidence_raw
      FROM v1_issues i
+     JOIN v1_audits a ON a.id = i.audit_id
+     JOIN v1_projects p ON p.id = a.project_id
      LEFT JOIN v1_evidence e ON e.issue_id = i.id
-     WHERE i.id = $1`,
-    [data.issueId],
+     WHERE i.id = $1
+       AND p.org_id = $2
+       AND a.project_id = $3`,
+    [data.issueId, data.orgId, data.projectId],
   );
   if (!issueRows.length) throw new Error(`Issue ${data.issueId} not found`);
 
@@ -70,7 +74,12 @@ async function processFixJob(data: LegacyFixJobData): Promise<void> {
   const evidenceContext = await buildEvidenceContext(pool, issue, data);
   const targetUrl = resolveTargetUrl(issue);
   const issueFingerprint = deriveIssueFingerprint(issue, targetUrl);
-  const citeRow = await resolveCitationLedgerRow(pool, issue, targetUrl);
+  const citeRow = await resolveCitationLedgerRow(
+    pool,
+    issue,
+    targetUrl,
+    data.userId,
+  );
   if (!citeRow)
     throw new Error(`[fixWorker] No cite row for fix job ${data.issueId}`);
   const fixJobId = await ensureFixJobRecord(
@@ -217,6 +226,7 @@ async function resolveCitationLedgerRow(
   pool: ReturnType<typeof getPool>,
   issue: any,
   targetUrl: string,
+  userId: string,
 ): Promise<CiteLedgerPatchRow | null> {
   const raw = extractRawObject(issue.evidence_raw);
   const explicitId =
@@ -228,10 +238,13 @@ async function resolveCitationLedgerRow(
   if (isUuid(explicitId)) {
     const byId = await pool.query(
       `SELECT id, raw_evidence, extracted_signal, evidence_hash
-         FROM citation_ledger
-        WHERE id = $1
+         FROM citation_ledger cl
+         JOIN scan_runs sr ON sr.id = cl.scan_id
+         JOIN audits a ON a.id = sr.audit_id
+        WHERE cl.id = $1
+          AND a.user_id = $2
         LIMIT 1`,
-      [explicitId],
+      [explicitId, userId],
     );
     if (byId.rows[0]) return byId.rows[0];
   }
@@ -241,11 +254,14 @@ async function resolveCitationLedgerRow(
   if (explicitHash) {
     const byHash = await pool.query(
       `SELECT id, raw_evidence, extracted_signal, evidence_hash
-         FROM citation_ledger
-        WHERE evidence_hash = $1 OR ledger_hash = $1
-        ORDER BY created_at DESC
+         FROM citation_ledger cl
+         JOIN scan_runs sr ON sr.id = cl.scan_id
+         JOIN audits a ON a.id = sr.audit_id
+        WHERE (cl.evidence_hash = $1 OR cl.ledger_hash = $1)
+          AND a.user_id = $2
+        ORDER BY cl.created_at DESC
         LIMIT 1`,
-      [explicitHash],
+      [explicitHash, userId],
     );
     if (byHash.rows[0]) return byHash.rows[0];
   }
@@ -255,10 +271,13 @@ async function resolveCitationLedgerRow(
       `SELECT cl.id, cl.raw_evidence, cl.extracted_signal, cl.evidence_hash
          FROM citation_ledger cl
          JOIN sources s ON s.id = cl.source_id
+         JOIN scan_runs sr ON sr.id = cl.scan_id
+         JOIN audits a ON a.id = sr.audit_id
         WHERE s.url = $1
+          AND a.user_id = $2
         ORDER BY cl.created_at DESC
         LIMIT 1`,
-      [targetUrl],
+      [targetUrl, userId],
     );
     if (bySource.rows[0]) return bySource.rows[0];
   }
@@ -267,11 +286,14 @@ async function resolveCitationLedgerRow(
   if (evidenceMessage && evidenceMessage.length >= 12) {
     const byEvidence = await pool.query(
       `SELECT id, raw_evidence, extracted_signal, evidence_hash
-         FROM citation_ledger
+         FROM citation_ledger cl
+         JOIN scan_runs sr ON sr.id = cl.scan_id
+         JOIN audits a ON a.id = sr.audit_id
         WHERE raw_evidence ILIKE $1 OR context ILIKE $1
-        ORDER BY created_at DESC
+          AND a.user_id = $2
+        ORDER BY cl.created_at DESC
         LIMIT 1`,
-      [`%${evidenceMessage.slice(0, 120).replace(/[%_]/g, "")}%`],
+      [`%${evidenceMessage.slice(0, 120).replace(/[%_]/g, "")}%`, userId],
     );
     if (byEvidence.rows[0]) return byEvidence.rows[0];
   }
@@ -699,8 +721,9 @@ async function buildEvidenceContext(
       `SELECT id, url, visibility_score, result, updated_at
          FROM audits
         WHERE id = $1
+          AND user_id = $2
         LIMIT 1`,
-      [explicitAuditId],
+      [explicitAuditId, data.userId],
     );
     auditRow = byId.rows[0] || null;
   }
@@ -710,9 +733,10 @@ async function buildEvidenceContext(
       `SELECT id, url, visibility_score, result, updated_at
          FROM audits
         WHERE url = $1
+          AND user_id = $2
         ORDER BY updated_at DESC
         LIMIT 1`,
-      [sourceUrl],
+      [sourceUrl, data.userId],
     );
     auditRow = byUrl.rows[0] || null;
   }

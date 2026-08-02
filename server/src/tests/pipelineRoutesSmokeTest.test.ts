@@ -30,6 +30,13 @@ vi.mock('../middleware/featureGate.js', () => ({
   enforceFeatureGate: () => (_req: any, _res: any, next: any) => next(),
 }));
 
+vi.mock('../middleware/workspaceRequired.js', () => ({
+  workspaceRequired: (req: any, _res: any, next: any) => {
+    req.workspace = { id: '33333333-3333-4333-8333-333333333333', role: 'owner' };
+    next();
+  },
+}));
+
 // ─── DB and service stubs ─────────────────────────────────────────────────────
 
 const mockGetPool = vi.fn();
@@ -152,6 +159,43 @@ describe('POST /api/pipeline/:id/approve', () => {
       .send();
 
     expect(res.status).toBe(401);
+  });
+});
+
+describe('POST /api/pipeline/run workspace binding', () => {
+  let app: express.Express;
+
+  beforeEach(async () => {
+    vi.resetModules();
+    mockExecutePipeline.mockReset();
+    mockScrapeWebsite.mockReset();
+    app = await buildApp();
+  });
+
+  it('ignores forged body workspace_id and uses resolved workspace context', async () => {
+    mockScrapeWebsite.mockResolvedValue({ html: '<html></html>' });
+    mockExecutePipeline.mockResolvedValue({
+      run: { id: 'run_1' },
+      scoring: { overall: 75 },
+      classification: { findings: [] },
+      fixpacks: [],
+    });
+
+    const res = await request(app)
+      .post('/api/pipeline/run')
+      .send({
+        url: 'https://example.com',
+        mode: 'advisory',
+        workspace_id: 'ws_forged',
+      });
+
+    expect(res.status).toBe(200);
+    expect(mockExecutePipeline).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: '33333333-3333-4333-8333-333333333333',
+        userId: authState.userId,
+      }),
+    );
   });
 });
 

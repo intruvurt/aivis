@@ -8,7 +8,7 @@
  * POST /api/tools/robots-checker         - AI crawler access audit (GPTBot, ClaudeBot, etc.)
  * POST /api/tools/content-extractability  - Content structure grading for AI answer extraction
  */
-import { randomBytes } from 'node:crypto';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { Router, Request, Response } from 'express';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { cleanupAIFilesJob, createAIFilesJob, getAIFilesJob, updateAIFilesJob } from '../services/aiGeneratorJobs.js';
@@ -16,6 +16,38 @@ import { parseStringPromise } from 'xml2js';
 import { FrontierQueue } from '../infra/queues/frontierQueue.js';
 
 const router = Router();
+const aiFilesJobAccessTokens = new Map<string, string>();
+
+function issueAIFilesJobToken(jobId: string): string {
+  const token = randomBytes(24).toString('hex');
+  aiFilesJobAccessTokens.set(jobId, token);
+  setTimeout(() => {
+    if (aiFilesJobAccessTokens.get(jobId) === token) {
+      aiFilesJobAccessTokens.delete(jobId);
+    }
+  }, 1000 * 60 * 5);
+  return token;
+}
+
+function clearAIFilesJobToken(jobId: string): void {
+  aiFilesJobAccessTokens.delete(jobId);
+}
+
+function readAIFilesJobToken(req: Request): string {
+  const headerToken = String(req.headers['x-job-access-token'] || '').trim();
+  const queryToken = String(req.query.accessToken || '').trim();
+  return headerToken || queryToken;
+}
+
+function verifyAIFilesJobToken(jobId: string, provided: string): boolean {
+  const expected = aiFilesJobAccessTokens.get(jobId) || '';
+  if (!expected || !provided || expected.length !== provided.length) return false;
+  try {
+    return timingSafeEqual(Buffer.from(expected, 'utf8'), Buffer.from(provided, 'utf8'));
+  } catch {
+    return false;
+  }
+}
 
 // ── Shared helpers ──────────────────────────────────────────────
 
@@ -757,17 +789,28 @@ router.post('/ai-files-generator', async (req: Request, res: Response) => {
 
   const jobId = `job_${Date.now()}_${randomBytes(8).toString('hex')}`;
   createAIFilesJob(jobId);
+  const accessToken = issueAIFilesJobToken(jobId);
 
   void runAIFilesGenerationJob(jobId, check.url);
-  return res.json({ success: true, jobId });
+  return res.json({ success: true, jobId, accessToken });
 });
 
 router.get('/ai-files-generator', (req: Request, res: Response) => {
   const jobId = String(req.query.jobId || '').trim();
   if (!jobId) return res.status(400).json({ success: false, error: 'Job ID required' });
 
+  const providedToken = readAIFilesJobToken(req);
+  if (!providedToken) return res.status(403).json({ success: false, error: 'access token required' });
+  if (!verifyAIFilesJobToken(jobId, providedToken)) {
+    return res.status(403).json({ success: false, error: 'invalid access token' });
+  }
+
   const job = getAIFilesJob(jobId);
   if (!job) return res.status(404).json({ success: false, error: 'Job not found' });
+
+  if (job.status === 'completed' || job.status === 'error') {
+    clearAIFilesJobToken(jobId);
+  }
 
   return res.json({ success: true, job });
 });
@@ -873,8 +916,6 @@ async function runAIFilesGenerationJob(jobId: string, validatedUrl: string): Pro
   }
 }
 
-export default router;
-
 async function parseXmlSafe(xml: string): Promise<any | null> {
   try {
     return await parseStringPromise(xml, { explicitArray: false, trim: true });
@@ -930,3 +971,5 @@ function generateLlmstxtFull(
   }
   return content;
 }
+
+export default router;

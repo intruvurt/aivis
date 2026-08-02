@@ -75,6 +75,7 @@ import llmTrackerRoutes from "./routes/llmTrackerRoutes.js";
 import mentionRoutes from "./routes/mentions.js";
 import entityRoutes from "./routes/entity.js";
 import citeLedgerRoutes from "./routes/citeLedgerRoutes.js";
+import evidenceRoutes from './routes/evidenceRoutes.js';
 import brandIntegrityRoutes from "./routes/brandIntegrityRoutes.js";
 import graphRoutes from "./routes/graphRoutes.js";
 import a2aOAuthRoutes from "./routes/a2aOAuthRoutes.js";
@@ -730,34 +731,24 @@ Sitemap: https://aivis.biz/sitemap-core.xml
 Sitemap: https://aivis.biz/sitemap-blogs.xml
 Sitemap: https://aivis.biz/sitemap-keywords.xml
 `);
+});
 
-  // Public app metadata for OAuth / crawler verification.
-  // This endpoint is intentionally unauthenticated and minimal to make it
-  // easy for verification systems (Google) and crawlers to validate app details.
-  app.get('/.well-known/app-info', (_req, res) => {
-    const siteUrl = String(process.env.FRONTEND_URL || 'https://aivis.biz').replace(/\/+$/, '');
-    res.setHeader('Cache-Control', 'public, max-age=3600');
-    return res.json({
-      name: 'AiVIS Cite Ledger',
-      homepage: siteUrl + '/',
-      privacy: siteUrl + '/privacy',
-      terms: siteUrl + '/terms',
-      description: 'AiVIS Cite Ledger — evidence-backed AI visibility and citation analysis platform',
-    });
+// Public app metadata for OAuth / crawler verification.
+// This endpoint is intentionally unauthenticated and minimal to make it
+// easy for verification systems (Google) and crawlers to validate app details.
+app.get('/.well-known/app-info', (_req, res) => {
+  const siteUrl = String(process.env.FRONTEND_URL || 'https://aivis.biz').replace(/\/+$/, '');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  return res.json({
+    name: 'AiVIS Cite Ledger',
+    homepage: siteUrl + '/',
+    privacy: siteUrl + '/privacy',
+    terms: siteUrl + '/terms',
+    description: 'AiVIS Cite Ledger — evidence-backed AI visibility and citation analysis platform',
   });
 });
 
 // Detailed API health endpoints (legacy + new specialized checks)
-app.get("/api/health", (_req: Request, res: Response) => {
-  res.status(200).json({
-    success: true,
-    status: "alive",
-    ready: true,
-    timestamp: new Date().toISOString(),
-  });
-});
-
-
 app.get("/api/health/scoring", (_req: Request, res: Response) => {
   const llmKey = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY;
   const llmModel =
@@ -4061,6 +4052,7 @@ app.use("/api/llm-tracker", llmTrackerRoutes);
 app.use("/api/mentions", mentionRoutes);
 app.use("/api/entity", entityRoutes);
 app.use("/api/cite-ledger", citeLedgerRoutes);
+app.use('/api/evidence', evidenceRoutes);
 const ENABLE_DEPRECATED_INSTANT_AUDIT_V1 = ["1", "true", "yes", "on"].includes(
   String(process.env.ENABLE_DEPRECATED_INSTANT_AUDIT_V1 || "").trim().toLowerCase(),
 );
@@ -13519,6 +13511,7 @@ async function ensureAuditExportOpsTables(): Promise<void> {
       CREATE TABLE IF NOT EXISTS audit_export_events (
         id TEXT PRIMARY KEY,
         user_id TEXT NOT NULL,
+        workspace_id TEXT,
         audit_id TEXT NOT NULL,
         format TEXT NOT NULL,
         delivery_mode TEXT NOT NULL DEFAULT 'download',
@@ -13532,11 +13525,15 @@ async function ensureAuditExportOpsTables(): Promise<void> {
     await pool.query(
       "CREATE INDEX IF NOT EXISTS idx_audit_export_events_user_created ON audit_export_events(user_id, created_at DESC)",
     );
+    await pool.query(
+      "CREATE INDEX IF NOT EXISTS idx_audit_export_events_workspace_created ON audit_export_events(workspace_id, created_at DESC)",
+    );
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS audit_export_jobs (
         id TEXT PRIMARY KEY,
         user_id TEXT NOT NULL,
+        workspace_id TEXT,
         audit_id TEXT NOT NULL,
         status TEXT NOT NULL DEFAULT 'queued',
         cadence TEXT NOT NULL DEFAULT 'manual',
@@ -13555,6 +13552,9 @@ async function ensureAuditExportOpsTables(): Promise<void> {
       "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_user_created ON audit_export_jobs(user_id, created_at DESC)",
     );
     await pool.query(
+      "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_workspace_created ON audit_export_jobs(workspace_id, created_at DESC)",
+    );
+    await pool.query(
       "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_user_status ON audit_export_jobs(user_id, status)",
     );
     // Add retry columns to pre-existing tables (idempotent)
@@ -13562,11 +13562,87 @@ async function ensureAuditExportOpsTables(): Promise<void> {
       "ALTER TABLE audit_export_jobs ADD COLUMN IF NOT EXISTS retry_count INTEGER NOT NULL DEFAULT 0",
     );
     await pool.query(
+      "ALTER TABLE audit_export_jobs ADD COLUMN IF NOT EXISTS workspace_id TEXT",
+    );
+    await pool.query(
       "ALTER TABLE audit_export_jobs ADD COLUMN IF NOT EXISTS next_retry_at TIMESTAMPTZ",
+    );
+    await pool.query(
+      "ALTER TABLE audit_export_events ADD COLUMN IF NOT EXISTS workspace_id TEXT",
     );
     await pool.query(
       "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_retry ON audit_export_jobs(status, next_retry_at) WHERE status IN ('queued','retry')",
     );
+    await pool.query(`
+      CREATE OR REPLACE FUNCTION enforce_audit_export_ownership()
+      RETURNS trigger AS $$
+      DECLARE
+        audit_owner UUID;
+        audit_workspace UUID;
+      BEGIN
+        IF NEW.audit_id IS NULL OR length(trim(NEW.audit_id)) = 0 THEN
+          RAISE EXCEPTION 'audit_id required for audit export rows';
+        END IF;
+
+        BEGIN
+          SELECT a.user_id, a.workspace_id
+            INTO audit_owner, audit_workspace
+            FROM audits a
+           WHERE a.id = NEW.audit_id::uuid;
+        EXCEPTION WHEN invalid_text_representation THEN
+          RAISE EXCEPTION 'invalid audit_id format for audit export rows: %', NEW.audit_id;
+        END;
+
+        IF audit_owner IS NULL THEN
+          RAISE EXCEPTION 'audit % not found for export row', NEW.audit_id;
+        END IF;
+
+        BEGIN
+          IF NEW.user_id::uuid IS DISTINCT FROM audit_owner THEN
+            RAISE EXCEPTION 'audit export owner mismatch for audit %', NEW.audit_id;
+          END IF;
+        EXCEPTION WHEN invalid_text_representation THEN
+          RAISE EXCEPTION 'invalid user_id format for audit export rows: %', NEW.user_id;
+        END;
+
+        IF NEW.workspace_id IS NULL THEN
+          IF audit_workspace IS NOT NULL THEN
+            RAISE EXCEPTION 'audit export workspace mismatch for audit %', NEW.audit_id;
+          END IF;
+        ELSE
+          BEGIN
+            IF NEW.workspace_id::uuid IS DISTINCT FROM audit_workspace THEN
+              RAISE EXCEPTION 'audit export workspace mismatch for audit %', NEW.audit_id;
+            END IF;
+          EXCEPTION WHEN invalid_text_representation THEN
+            RAISE EXCEPTION 'invalid workspace_id format for audit export rows: %', NEW.workspace_id;
+          END;
+        END IF;
+
+        RETURN NEW;
+      END;
+      $$ LANGUAGE plpgsql
+    `);
+    await pool.query(
+      "DROP TRIGGER IF EXISTS trg_enforce_audit_export_ownership_jobs ON audit_export_jobs",
+    );
+    await pool.query(`
+      CREATE TRIGGER trg_enforce_audit_export_ownership_jobs
+      BEFORE INSERT OR UPDATE OF audit_id, user_id, workspace_id
+      ON audit_export_jobs
+      FOR EACH ROW
+      EXECUTE FUNCTION enforce_audit_export_ownership()
+    `);
+    await pool.query(
+      "DROP TRIGGER IF EXISTS trg_enforce_audit_export_ownership_events ON audit_export_events",
+    );
+    await pool.query(`
+      CREATE TRIGGER trg_enforce_audit_export_ownership_events
+      BEFORE INSERT OR UPDATE OF audit_id, user_id, workspace_id
+      ON audit_export_events
+      FOR EACH ROW
+      EXECUTE FUNCTION enforce_audit_export_ownership()
+    `);
   })();
 
   try {
@@ -13584,6 +13660,7 @@ function getAuditExportFilenameBase(auditId: string): string {
 
 async function writeAuditExportEvent(params: {
   userId: string;
+  workspaceId?: string | null;
   auditId: string;
   format: AuditExportFormat;
   deliveryMode?: AuditExportDestination;
@@ -13596,11 +13673,12 @@ async function writeAuditExportEvent(params: {
     const pool = getPool();
     await pool.query(
       `INSERT INTO audit_export_events
-        (id, user_id, audit_id, format, delivery_mode, status, file_name, schema_version, metadata)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb)`,
+        (id, user_id, workspace_id, audit_id, format, delivery_mode, status, file_name, schema_version, metadata)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb)`,
       [
         randomUUID(),
         params.userId,
+        params.workspaceId || null,
         params.auditId,
         params.format,
         params.deliveryMode || "download",
@@ -13834,6 +13912,7 @@ app.get(
   async (req: Request, res: Response) => {
     try {
       const userId = (req as any).user?.id;
+      const workspaceId = req.workspace?.id || null;
       const auditId = String((req.params as any).id || "").trim();
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (!auditId) return res.status(400).json({ error: "Missing audit id" });
@@ -13867,8 +13946,8 @@ app.get(
 
       const pool = getPool();
       const { rows } = await pool.query(
-        "SELECT id, url, visibility_score, result, scan_id, created_at, updated_at FROM audits WHERE id = $1 AND user_id = $2",
-        [auditId, userId],
+        "SELECT id, url, visibility_score, result, scan_id, created_at, updated_at FROM audits WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3",
+        [auditId, userId, workspaceId],
       );
       if (!rows.length) {
         return res.status(404).json({ error: "Audit not found" });
@@ -13881,6 +13960,7 @@ app.get(
         const fileName = `${filenameBase}.json`;
         await writeAuditExportEvent({
           userId,
+          workspaceId,
           auditId,
           format,
           fileName,
@@ -13899,6 +13979,7 @@ app.get(
         const fileName = `${filenameBase}.csv`;
         await writeAuditExportEvent({
           userId,
+          workspaceId,
           auditId,
           format,
           fileName,
@@ -13917,6 +13998,7 @@ app.get(
         const fileName = `${filenameBase}.md`;
         await writeAuditExportEvent({
           userId,
+          workspaceId,
           auditId,
           format,
           fileName,
@@ -13935,6 +14017,7 @@ app.get(
         const fileName = `${filenameBase}.txt`;
         await writeAuditExportEvent({
           userId,
+          workspaceId,
           auditId,
           format,
           fileName,
@@ -13958,6 +14041,7 @@ app.get(
       const fileName = `${filenameBase}.pdf`;
       await writeAuditExportEvent({
         userId,
+        workspaceId,
         auditId,
         format,
         fileName,
@@ -13983,6 +14067,7 @@ app.post(
   async (req: Request, res: Response) => {
     try {
       const userId = String((req as any).user?.id || "").trim();
+      const workspaceId = req.workspace?.id || null;
       const auditId = String((req.params as any).id || "").trim();
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (!auditId) return res.status(400).json({ error: "Missing audit id" });
@@ -14048,8 +14133,8 @@ app.post(
 
       const pool = getPool();
       const { rows } = await pool.query(
-        "SELECT id FROM audits WHERE id = $1 AND user_id = $2",
-        [auditId, userId],
+        "SELECT id FROM audits WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3",
+        [auditId, userId, workspaceId],
       );
       if (!rows.length) {
         return res.status(404).json({ error: "Audit not found" });
@@ -14061,11 +14146,12 @@ app.post(
 
       await pool.query(
         `INSERT INTO audit_export_jobs
-          (id, user_id, audit_id, status, cadence, destination, webhook_url, formats, schema_version, created_at, updated_at)
-         VALUES ($1, $2, $3, 'queued', $4, $5, $6, $7::jsonb, $8, $9, $9)`,
+          (id, user_id, workspace_id, audit_id, status, cadence, destination, webhook_url, formats, schema_version, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, 'queued', $5, $6, $7, $8::jsonb, $9, $10, $10)`,
         [
           jobId,
           userId,
+          workspaceId,
           auditId,
           cadence,
           destination,
@@ -14104,6 +14190,7 @@ app.get(
   async (req: Request, res: Response) => {
     try {
       const userId = String((req as any).user?.id || "").trim();
+      const workspaceId = req.workspace?.id || null;
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
       const auditUser = (req as any).user;
@@ -14126,9 +14213,10 @@ app.get(
         `SELECT id, audit_id, status, cadence, destination, webhook_url, formats, schema_version, created_at, updated_at, last_error
          FROM audit_export_jobs
          WHERE user_id = $1
+           AND workspace_id IS NOT DISTINCT FROM $2
          ORDER BY created_at DESC
-         LIMIT $2`,
-        [userId, limit],
+         LIMIT $3`,
+        [userId, workspaceId, limit],
       );
 
       return res.json({ success: true, jobs: rows });
@@ -14145,6 +14233,7 @@ app.get(
   async (req: Request, res: Response) => {
     try {
       const userId = String((req as any).user?.id || "").trim();
+      const workspaceId = req.workspace?.id || null;
       const jobId = String((req.params as any).id || "").trim();
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (!jobId) return res.status(400).json({ error: "Missing job id" });
@@ -14167,8 +14256,8 @@ app.get(
       const { rows } = await pool.query(
         `SELECT id, audit_id, status, cadence, destination, webhook_url, formats, schema_version, created_at, updated_at, last_error
          FROM audit_export_jobs
-         WHERE id = $1 AND user_id = $2`,
-        [jobId, userId],
+         WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3`,
+        [jobId, userId, workspaceId],
       );
       if (!rows.length) {
         return res.status(404).json({ error: "Export job not found" });
@@ -14188,6 +14277,7 @@ app.get(
   async (req: Request, res: Response) => {
     try {
       const userId = String((req as any).user?.id || "").trim();
+      const workspaceId = req.workspace?.id || null;
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
       const auditUser = (req as any).user;
@@ -14210,9 +14300,10 @@ app.get(
         `SELECT id, audit_id, format, delivery_mode, status, file_name, schema_version, metadata, created_at
          FROM audit_export_events
          WHERE user_id = $1
+           AND workspace_id IS NOT DISTINCT FROM $2
          ORDER BY created_at DESC
-         LIMIT $2`,
-        [userId, limit],
+         LIMIT $3`,
+        [userId, workspaceId, limit],
       );
 
       return res.json({ success: true, events: rows });
@@ -14230,6 +14321,7 @@ app.post(
   async (req: Request, res: Response) => {
     try {
       const userId = String((req as any).user?.id || "").trim();
+      const workspaceId = req.workspace?.id || null;
       const jobId = String((req.params as any).id || "").trim();
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (!jobId) return res.status(400).json({ error: "Missing job id" });
@@ -14246,7 +14338,7 @@ app.post(
         });
       }
 
-      const requeued = await requeueDeadLetterJob(jobId, userId);
+      const requeued = await requeueDeadLetterJob(jobId, userId, workspaceId);
       if (!requeued) {
         return res.status(404).json({
           error: "Job not found or not in dead_letter state",
@@ -16216,13 +16308,13 @@ app.get(
 app.post(
   "/api/analyze",
   authRequired,
-  usageGate,
-  incrementUsage,
   workspaceRequired,
   requireWorkspacePermission("audit:run"),
   tieredRateLimit("analyze"),
   heavyActionLimiter,
   enforceDeterminismGate,
+  usageGate,
+  incrementUsage,
   async (req: Request, res: Response) => {
     const startTime = new Date().getTime();
     let analyzeLockKey = "";
@@ -20526,142 +20618,6 @@ For each recommendation:
       });
     } finally {
       releaseAnalyzeLock(analyzeLockKey);
-    }
-  },
-);
-
-/**
- * POST /api/analyze - URL audit endpoint
- *
- * Accepts a URL, enqueues an audit job, waits for completion, and returns the full AnalysisResponse.
- * This is a synchronous blocking endpoint with a 55-second timeout (Railway proxy limit).
- */
-app.post(
-  "/api/analyze",
-  authRequired,
-  workspaceRequired,
-  requireWorkspacePermission("audit:run"),
-  tieredRateLimit("analyze"),
-  usageGate,
-  incrementUsage,
-  async (req: Request, res: Response) => {
-    const startTime = new Date().getTime();
-    const requestId =
-      ((req.body as any)?.requestId as string) ||
-      (req.headers["x-request-id"] as string) ||
-      `req_${new Date().getTime()}_${randomUUID().replace(/-/g, '').slice(0, 8)}`;
-
-    req.setTimeout(ANALYZE_ROUTE_TIMEOUT_MS);
-    res.setTimeout(ANALYZE_ROUTE_TIMEOUT_MS, () => {
-      if (res.headersSent) return;
-      return res.status(408).json({
-        error: "Analysis timed out before completion",
-        code: "ANALYZE_TIMEOUT",
-        request_id: requestId,
-      });
-    });
-
-    try {
-      const userId = String((req as any).user?.id || "").trim();
-      const url = String((req.body as any)?.url || "").trim();
-      const forceRefresh = (req.body as any)?.forceRefresh === true;
-
-      if (!userId) {
-        return res.status(401).json({
-          error: "Unauthorized",
-          code: "NO_USER",
-          request_id: requestId,
-        });
-      }
-
-      if (!url) {
-        return res.status(400).json({
-          error: "URL is required",
-          code: "INVALID_URL",
-          request_id: requestId,
-        });
-      }
-
-      // Validate and normalize URL
-      const normalized = normalizePublicHttpUrl(url);
-      if (!normalized.ok) {
-        return res.status(400).json({
-          error: normalized.error || "Invalid URL format",
-          code: "INVALID_URL",
-          request_id: requestId,
-        });
-      }
-
-      if (IS_PRODUCTION && isPrivateOrLocalHost(normalized.hostname)) {
-        return res.status(400).json({
-          error: "Private and localhost URLs are not allowed",
-          code: "INVALID_URL",
-          request_id: requestId,
-        });
-      }
-
-      // Enqueue audit job
-      const jobId = await enqueueAuditJob({
-        url: normalized.url,
-        userId,
-        workspaceId: (req as any).workspace?.id,
-        priority: "high",
-      });
-
-      // Poll for job completion with timeout
-      const POLL_INTERVAL_MS = 500;
-      const MAX_WAIT_MS = ANALYZE_ROUTE_TIMEOUT_MS - 5000; // Leave 5s buffer for response
-      const pollStartTime = Date.now();
-
-      let lastKnownJob = await getAuditJob(jobId);
-      while (Date.now() - pollStartTime < MAX_WAIT_MS) {
-        const job = await getAuditJob(jobId);
-        lastKnownJob = job;
-
-        if (!job) {
-          // Job completed and moved to DB
-          const pool = getPool();
-          const { rows } = await pool.query(
-            `SELECT result FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1`,
-            [jobId, userId]
-          );
-          if (rows.length && rows[0].result) {
-            return res.json(rows[0].result);
-          }
-          // Wait a bit longer in case DB write is still in flight
-          await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
-          continue;
-        }
-
-        if (job.result && Object.keys(job.result).length > 0) {
-          return res.json(job.result);
-        }
-
-        // Job still running, wait and retry
-        await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
-      }
-
-      // Timeout: return current state or error
-      if (lastKnownJob?.result && Object.keys(lastKnownJob.result).length > 0) {
-        return res.json(lastKnownJob.result);
-      }
-
-      // Still in progress after timeout
-      return res.status(408).json({
-        error: "Analysis is still processing. Check back in a moment.",
-        code: "ANALYZE_TIMEOUT",
-        request_id: requestId,
-        jobId,
-      });
-    } catch (err: any) {
-      console.error(`[${requestId}] Analyze error:`, err);
-      const code = err.code || "INTERNAL_ERROR";
-      const status = Number(err?.status) || 500;
-      return res.status(status).json({
-        error: "Analysis failed. Please try again.",
-        code,
-        request_id: requestId,
-      });
     }
   },
 );

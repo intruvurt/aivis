@@ -49,6 +49,8 @@ describe('audit response ancestry', () => {
             calculation_version: 'calc-v2',
             model_version: 'gpt-5-mini',
             pipeline_version: 'pipe-v3',
+            evidence_credit_total: null,
+            evidence_credit_event_ids: undefined,
             evidence_bundle_hash: evidenceBundleHash,
             source_snapshot_hash: sourceSnapshotHash,
             score_ancestry_hash: stableHash({

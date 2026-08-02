@@ -11,6 +11,7 @@
 
 import { Router, type Request, type Response } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
+import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { enforceFeatureGate } from '../middleware/featureGate.js';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import {
@@ -26,6 +27,7 @@ const VALID_MODES = new Set<RemediationMode>(['advisory', 'assisted', 'autonomou
 
 const router = Router();
 router.use(authRequired);
+router.use(workspaceRequired);
 // Pipeline requires at least Alignment tier
 router.use(enforceFeatureGate('alignment'));
 
@@ -38,7 +40,7 @@ router.post('/run', async (req: Request, res: Response) => {
   const rawUrl = req.body?.url;
   const mode = String(req.body?.mode || 'advisory') as RemediationMode;
   const auditId = req.body?.audit_id ? String(req.body.audit_id) : undefined;
-  const workspaceId = req.body?.workspace_id ? String(req.body.workspace_id) : undefined;
+  const workspaceId = String((req as any).workspace?.id || '').trim() || undefined;
 
   if (!rawUrl || typeof rawUrl !== 'string') {
     return res.status(400).json({ error: 'url is required' });

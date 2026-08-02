@@ -3,10 +3,12 @@ import express from "express";
 import { Router } from "express";
 import { body } from "express-validator";
 import {
+  createEvidenceCreditPackCheckout,
   createStripeCheckout,
   createScanPackCheckout,
   createAgentSuiteCheckout,
   createCustomerPortal,
+  getEvidenceCreditPackStatus,
   getCurrentSubscription,
   getScanPackStatus,
   handleStripeWebhook,
@@ -113,8 +115,10 @@ router.post(
 );
 router.post("/checkout", authRequired, checkoutValidation, createStripeCheckout); // Alias
 router.post('/scan-pack/checkout', authRequired, createScanPackCheckout);
+router.post('/evidence-pack/checkout', authRequired, createEvidenceCreditPackCheckout);
 router.post('/agent-suite/checkout', authRequired, createAgentSuiteCheckout);
 router.get('/scan-pack/status', authRequired, getScanPackStatus);
+router.get('/evidence-pack/status', authRequired, getEvidenceCreditPackStatus);
 
 // Create Stripe Customer Portal session (for managing subscriptions)
 router.post("/portal", authRequired, createCustomerPortal);

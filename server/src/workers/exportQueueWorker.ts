@@ -38,6 +38,7 @@ type AuditExportFormat = "json" | "csv" | "md" | "txt" | "pdf";
 interface ExportJob {
   id: string;
   user_id: string;
+  workspace_id: string | null;
   audit_id: string;
   status: string;
   cadence: string;
@@ -74,6 +75,7 @@ async function ensureTableReady(): Promise<void> {
     CREATE TABLE IF NOT EXISTS audit_export_jobs (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL,
+      workspace_id TEXT,
       audit_id TEXT NOT NULL,
       status TEXT NOT NULL DEFAULT 'queued',
       cadence TEXT NOT NULL DEFAULT 'manual',
@@ -92,10 +94,19 @@ async function ensureTableReady(): Promise<void> {
     "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_user_created ON audit_export_jobs(user_id, created_at DESC)",
   );
   await pool.query(
+    "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_workspace_created ON audit_export_jobs(workspace_id, created_at DESC)",
+  );
+  await pool.query(
     "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_user_status ON audit_export_jobs(user_id, status)",
   );
   await pool.query(
     "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_retry ON audit_export_jobs(status, next_retry_at) WHERE status IN ('queued','retry')",
+  );
+  await pool.query(
+    "ALTER TABLE audit_export_jobs ADD COLUMN IF NOT EXISTS workspace_id TEXT",
+  );
+  await pool.query(
+    "ALTER TABLE audit_export_events ADD COLUMN IF NOT EXISTS workspace_id TEXT",
   );
   _tableReady = true;
 }
@@ -372,8 +383,8 @@ async function executeJob(job: ExportJob): Promise<void> {
   const { rows } = await pool.query(
     `SELECT id, url, visibility_score, result, scan_id, created_at, updated_at
        FROM audits
-      WHERE id = $1 AND user_id = $2`,
-    [job.audit_id, job.user_id],
+      WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3`,
+    [job.audit_id, job.user_id, job.workspace_id],
   );
   if (!rows.length) {
     throw new Error(`Audit ${job.audit_id} not found for user ${job.user_id}`);
@@ -401,11 +412,12 @@ async function executeJob(job: ExportJob): Promise<void> {
     try {
       await pool.query(
         `INSERT INTO audit_export_events
-          (id, user_id, audit_id, format, delivery_mode, status, file_name, schema_version, metadata)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb)`,
+          (id, user_id, workspace_id, audit_id, format, delivery_mode, status, file_name, schema_version, metadata)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb)`,
         [
           randomUUID(),
           job.user_id,
+          job.workspace_id,
           job.audit_id,
           format,
           job.destination,
@@ -521,6 +533,7 @@ export function stopExportQueueWorker(): void {
 export async function requeueDeadLetterJob(
   jobId: string,
   userId: string,
+  workspaceId: string | null = null,
 ): Promise<boolean> {
   const pool = getPool();
   const { rowCount } = await pool.query(
@@ -530,8 +543,11 @@ export async function requeueDeadLetterJob(
             next_retry_at = NULL,
             last_error = NULL,
             updated_at = $1
-      WHERE id = $2 AND user_id = $3 AND status = 'dead_letter'`,
-    [new Date().toISOString(), jobId, userId],
+      WHERE id = $2
+        AND user_id = $3
+        AND workspace_id IS NOT DISTINCT FROM $4
+        AND status = 'dead_letter'`,
+    [new Date().toISOString(), jobId, userId, workspaceId],
   );
   return (rowCount ?? 0) > 0;
 }

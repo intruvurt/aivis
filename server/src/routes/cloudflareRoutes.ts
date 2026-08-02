@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
+import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import {
   deriveAiTrustScore,
   getLatestCloudflareSignal,
@@ -10,6 +11,11 @@ import { submitBrandProtectionUrls } from '../services/cloudflareBrandProtection
 
 const router = Router();
 router.use(authRequired);
+router.use(workspaceRequired);
+
+function resolvedWorkspaceId(req: Request): string | null {
+  return String((req as any).workspace?.id || '').trim() || null;
+}
 
 router.post('/ingest', async (req: Request, res: Response) => {
   try {
@@ -17,7 +23,7 @@ router.post('/ingest', async (req: Request, res: Response) => {
     if (!userId) return res.status(401).json({ success: false, error: 'Unauthorized' });
 
     const url = String(req.body?.url || '').trim();
-    const workspaceId = req.body?.workspace_id ? String(req.body.workspace_id) : null;
+    const workspaceId = resolvedWorkspaceId(req);
     const lookbackMinutes = Number(req.body?.lookback_minutes || 60);
 
     if (!url) return res.status(400).json({ success: false, error: 'url is required' });
@@ -39,7 +45,7 @@ router.post('/ingest', async (req: Request, res: Response) => {
 router.get('/signals', async (req: Request, res: Response) => {
   try {
     const url = String(req.query.url || '').trim();
-    const workspaceId = req.query.workspace_id ? String(req.query.workspace_id) : null;
+    const workspaceId = resolvedWorkspaceId(req);
     if (!url) return res.status(400).json({ success: false, error: 'url is required' });
 
     const signal = await getLatestCloudflareSignal(url, workspaceId);
@@ -55,7 +61,7 @@ router.get('/signals', async (req: Request, res: Response) => {
 router.get('/history', async (req: Request, res: Response) => {
   try {
     const url = String(req.query.url || '').trim();
-    const workspaceId = req.query.workspace_id ? String(req.query.workspace_id) : null;
+    const workspaceId = resolvedWorkspaceId(req);
     const limit = Number(req.query.limit || 24);
 
     if (!url) return res.status(400).json({ success: false, error: 'url is required' });
@@ -71,7 +77,7 @@ router.get('/history', async (req: Request, res: Response) => {
 router.get('/trust', async (req: Request, res: Response) => {
   try {
     const url = String(req.query.url || '').trim();
-    const workspaceId = req.query.workspace_id ? String(req.query.workspace_id) : null;
+    const workspaceId = resolvedWorkspaceId(req);
     const refresh = String(req.query.refresh || '').toLowerCase() === 'true';
     if (!url) return res.status(400).json({ success: false, error: 'url is required' });
 

@@ -25,6 +25,10 @@ import {
 import { gateToolAction } from '../services/toolCreditGate.js';
 import { buildBrandMentionQueryBlocks } from '../services/searchOperatorIntelligence.js';
 
+function resolvedWorkspaceId(req: Request): string | null {
+  return String((req as any).workspace?.id || '').trim() || null;
+}
+
 /**
  * POST /api/mentions/scan
  * Run a live mention scan across all free public sources.
@@ -111,7 +115,7 @@ export async function runMentionScan(req: Request, res: Response) {
     const cleanBrand = brand.trim().slice(0, 100);
     const cleanDomain = (domain || '').trim().slice(0, 200).replace(/^https?:\/\//, '').replace(/\/+$/, '');
 
-    const workspaceId = String(req.headers['x-workspace-id'] || '').trim() || null;
+    const workspaceId = resolvedWorkspaceId(req);
 
     const result = await trackBrandMentions(cleanBrand, cleanDomain, undefined, safeOperatorConfig);
     const queryBlocks = buildBrandMentionQueryBlocks({
@@ -179,7 +183,7 @@ export async function getMentionHistoryHandler(req: Request, res: Response) {
 
     const limit = Math.min(Math.max(parseInt(String(req.query.limit || '100'), 10) || 100, 1), 500);
     const offset = Math.max(parseInt(String(req.query.offset || '0'), 10) || 0, 0);
-    const workspaceId = String(req.headers['x-workspace-id'] || '').trim() || null;
+    const workspaceId = resolvedWorkspaceId(req);
 
     const [history, breakdown] = await Promise.all([
       getMentionHistory(userId, brand, limit, offset, workspaceId),
@@ -211,7 +215,7 @@ export async function getMentionTimelineHandler(req: Request, res: Response) {
     if (!brand) return res.status(400).json({ error: 'brand query param is required' });
 
     const days = Math.min(Math.max(parseInt(String(req.query.days || '30'), 10) || 30, 1), 365);
-    const workspaceId = String(req.headers['x-workspace-id'] || '').trim() || null;
+    const workspaceId = resolvedWorkspaceId(req);
 
     const timeline = await getMentionTimeline(userId, brand, days, workspaceId);
 
@@ -240,7 +244,7 @@ export async function getMentionKPIHandler(req: Request, res: Response) {
     const brand = String(req.query.brand || '').trim();
     if (!brand) return res.status(400).json({ error: 'brand query param is required' });
 
-    const workspaceId = String(req.headers['x-workspace-id'] || '').trim() || null;
+    const workspaceId = resolvedWorkspaceId(req);
 
     const kpis = await computeMentionKPIs(userId, brand, workspaceId);
 

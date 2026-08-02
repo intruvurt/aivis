@@ -20,15 +20,42 @@ let workerInstance: Worker<PRJobData> | null = null;
 
 async function processPRJob(data: PRJobData): Promise<void> {
   const pool = getPool();
+  const ownership = await pool.query(
+    `SELECT f.id
+       FROM v1_fixes f
+       JOIN v1_issues i ON i.id = f.issue_id
+       JOIN v1_audits va ON va.id = i.audit_id
+       JOIN v1_projects p ON p.id = va.project_id
+      WHERE (f.id = $1 OR f.issue_id = $1)
+        AND p.id = $2
+        AND p.org_id = $3
+      LIMIT 1`,
+    [data.fixId, data.projectId, data.orgId],
+  );
+  if (!ownership.rows.length) {
+    throw new Error('PR job ownership mismatch for fix/project/org');
+  }
+
   const evidenceBlock = data.evidenceContext
     ? `\n\n### Worker Handoff Evidence Context\n- handoff_trace: ${data.evidenceContext.handoffTraceId || 'unknown'}\n- audit_id: ${data.evidenceContext.auditId || 'unknown'}\n- source_url: ${data.evidenceContext.sourceUrl || 'unknown'}\n- visibility_score: ${data.evidenceContext.visibilityScore ?? 'unknown'}\n- evidence_count: ${data.evidenceContext.evidenceCount ?? 'unknown'}\n- evidence_present_count: ${data.evidenceContext.evidencePresentCount ?? 'unknown'}\n- contradiction_count: ${data.evidenceContext.contradictionCount ?? 'unknown'}\n- reliability_drift: ${data.evidenceContext.reliabilityDrift ?? 'unknown'}\n- normalized_from_legacy: ${data.evidenceContext.normalizedFromLegacy ?? false}\n- BRAG findings/rejected: ${data.evidenceContext.bragFindingsCount ?? 'unknown'} / ${data.evidenceContext.bragRejectedCount ?? 'unknown'}\n- BRAG coverage_ratio: ${data.evidenceContext.bragCoverageRatio ?? 'unknown'}\n- cite_ledger_entries: ${data.evidenceContext.citeLedgerCount ?? 'unknown'}\n- root_hash: ${data.evidenceContext.rootHash || 'unknown'}\n- gate_version: ${data.evidenceContext.gateVersion || 'unknown'}\n- recommendation_count: ${data.evidenceContext.recommendationCount ?? 'unknown'}\n${data.evidenceContext.topFindingIds?.length ? `- top_finding_ids: ${data.evidenceContext.topFindingIds.slice(0, 5).join(', ')}\n` : ''}${data.evidenceContext.topFindingTitles?.length ? `- top_finding_titles: ${data.evidenceContext.topFindingTitles.slice(0, 3).join(' | ')}\n` : ''}${data.evidenceContext.topRecommendationTitles?.length ? `- top_recommendations: ${data.evidenceContext.topRecommendationTitles.slice(0, 3).join(' | ')}\n` : ''}`
     : '';
 
   if (!isGitHubAppConfigured()) {
     await pool.query(
-      `UPDATE v1_fixes SET status = 'failed', updated_at = NOW()
-       WHERE issue_id = $1 AND status = 'pr_queued'`,
-      [data.fixId]
+      `UPDATE v1_fixes f
+          SET status = 'failed', updated_at = NOW()
+        WHERE status = 'pr_queued'
+          AND (f.id = $1 OR f.issue_id = $1)
+          AND EXISTS (
+            SELECT 1
+              FROM v1_issues i
+              JOIN v1_audits va ON va.id = i.audit_id
+              JOIN v1_projects p ON p.id = va.project_id
+             WHERE i.id = f.issue_id
+               AND p.id = $2
+               AND p.org_id = $3
+          )`,
+      [data.fixId, data.projectId, data.orgId]
     );
     throw new Error('GitHub App not configured');
   }
@@ -53,9 +80,20 @@ async function processPRJob(data: PRJobData): Promise<void> {
 
   // Update fix status
   await pool.query(
-    `UPDATE v1_fixes SET status = 'pr_open', updated_at = NOW()
-     WHERE issue_id = $1 AND status = 'pr_queued'`,
-    [data.fixId]
+    `UPDATE v1_fixes f
+        SET status = 'pr_open', updated_at = NOW()
+      WHERE status = 'pr_queued'
+        AND (f.id = $1 OR f.issue_id = $1)
+        AND EXISTS (
+          SELECT 1
+            FROM v1_issues i
+            JOIN v1_audits va ON va.id = i.audit_id
+            JOIN v1_projects p ON p.id = va.project_id
+           WHERE i.id = f.issue_id
+             AND p.id = $2
+             AND p.org_id = $3
+        )`,
+    [data.fixId, data.projectId, data.orgId]
   );
 }
 

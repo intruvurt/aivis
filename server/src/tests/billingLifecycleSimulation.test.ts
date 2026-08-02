@@ -290,6 +290,7 @@ vi.mock('../services/emailService.js', () => ({
 
 vi.mock('../services/creditLedger.js', () => ({
     appendCreditLedgerEvent: vi.fn(async () => ({ inserted: true })),
+    getCreditLedgerBalance: vi.fn(async () => 0),
 }));
 
 vi.mock('../services/paymentStateLedger.js', () => ({

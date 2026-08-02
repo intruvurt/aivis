@@ -1,6 +1,8 @@
 import { randomUUID } from 'crypto';
-import { getPool } from './postgresql.js';
+import type { PoolClient } from 'pg';
+import { executeTransaction, getPool } from './postgresql.js';
 import { ensureDefaultWorkspaceForUser } from './tenantService.js';
+import { appendCreditLedgerEvent, getCreditLedgerBalance } from './creditLedger.js';
 import { CANONICAL_BILLING_PLANS, getRequiredPlanForBillingFeature } from '@aivis/shared-types/server';
 import type { BillingFeatureKey, BillingFeatures, BillingInterval, PlanKey } from '@aivis/shared-types';
 
@@ -10,12 +12,72 @@ const EVIDENCE_METER_PREFIX = 'evidence_meter:';
 
 export type EvidenceCreditMeter = 'html_extraction' | 'image_ocr' | 'pdf_page' | 'video_minute';
 
+const EVIDENCE_CONCURRENCY_LIMIT_BY_TIER: Record<string, number> = {
+  observer: 0,
+  starter: 2,
+  alignment: 10,
+  signal: 25,
+  agency: 100,
+  scorefix: 10,
+};
+
+const EVIDENCE_RATE_LIMIT_PER_HOUR_BY_TIER: Record<string, number> = {
+  observer: 0,
+  starter: 20,
+  alignment: 100,
+  signal: 500,
+  agency: 2000,
+  scorefix: 250,
+};
+
 export type EvidenceUsageBreakdown = {
   html_extraction: number;
   image_ocr: number;
   pdf_page: number;
   video_minute: number;
 };
+
+export type EvidenceCreditLedgerEventType = 'RESERVE' | 'COMMIT' | 'RELEASE' | 'REFUND' | 'ADJUSTMENT';
+export type EvidenceCreditLedgerSourceType = 'HTML_EXTRACTION' | 'IMAGE_OCR' | 'PDF_PAGE' | 'VIDEO_MINUTE' | 'AUDIO_TRANSCRIPT';
+
+export interface EvidenceCreditLedgerEntry {
+  id: string;
+  workspace_id: string;
+  user_id: string;
+  audit_id: string | null;
+  evidence_entry_id: string | null;
+  event_type: EvidenceCreditLedgerEventType;
+  source_type: EvidenceCreditLedgerSourceType;
+  quantity: number;
+  multiplier: number;
+  final_cost: number;
+  billing_period: string;
+  idempotency_key: string;
+  reservation_key: string;
+  included_credit_amount?: number;
+  purchased_credit_amount?: number;
+  purchased_credit_reservation_id?: string | null;
+  funding_source?: 'included' | 'purchased' | 'mixed';
+  created_at: string;
+}
+
+export interface EvidenceCreditReservation {
+  reservationKey: string;
+  reserveEntry: EvidenceCreditLedgerEntry;
+  entitlements: WorkspaceEntitlements;
+}
+
+export interface EvidenceCreditCommitResult {
+  reservationKey: string;
+  commitEntry: EvidenceCreditLedgerEntry;
+  entitlements: WorkspaceEntitlements;
+}
+
+export interface EvidenceCreditReleaseResult {
+  reservationKey: string;
+  releaseEntry: EvidenceCreditLedgerEntry;
+  entitlements: WorkspaceEntitlements;
+}
 
 export class EntitlementError extends Error {
   status: number;
@@ -50,6 +112,7 @@ export interface WorkspaceEntitlements {
   evidenceCreditLimit: number;
   usedEvidenceCredits: number;
   remainingEvidenceCredits: number;
+  purchasedEvidenceCreditsRemaining: number;
   evidenceUsageBreakdown: EvidenceUsageBreakdown;
   resetAt: string;
   features: BillingFeatures;
@@ -266,6 +329,300 @@ async function getEvidenceUsageBreakdown(args: {
   return breakdown;
 }
 
+function buildBillingPeriodKey(period: BillingPeriod): string {
+  return `${period.start.toISOString()}__${period.end.toISOString()}`;
+}
+
+function meterToLedgerSourceType(meter: EvidenceCreditMeter): EvidenceCreditLedgerSourceType {
+  switch (meter) {
+    case 'image_ocr':
+      return 'IMAGE_OCR';
+    case 'pdf_page':
+      return 'PDF_PAGE';
+    case 'video_minute':
+      return 'VIDEO_MINUTE';
+    case 'html_extraction':
+    default:
+      return 'HTML_EXTRACTION';
+  }
+}
+
+function ledgerSourceTypeToMeter(sourceType: EvidenceCreditLedgerSourceType): EvidenceCreditMeter {
+  switch (sourceType) {
+    case 'IMAGE_OCR':
+      return 'image_ocr';
+    case 'PDF_PAGE':
+      return 'pdf_page';
+    case 'VIDEO_MINUTE':
+      return 'video_minute';
+    case 'AUDIO_TRANSCRIPT':
+    case 'HTML_EXTRACTION':
+    default:
+      return 'html_extraction';
+  }
+}
+
+async function lockEvidenceCreditLedger(client: PoolClient, workspaceId: string): Promise<void> {
+  await client.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`evidence-credit:${workspaceId}`]);
+}
+
+async function reservePurchasedCreditsInTransaction(args: {
+  client: PoolClient;
+  userId: string;
+  amount: number;
+  requestId: string;
+}): Promise<{ reserved: boolean; reservationId?: string; availableBalance: number }> {
+  const amount = Math.max(0, Number(args.amount || 0));
+  if (amount <= 0) {
+    const balance = await getCreditLedgerBalance(args.userId, args.client);
+    return { reserved: false, availableBalance: balance };
+  }
+
+  const existing = await args.client.query(
+    `SELECT id, amount, status
+       FROM credit_reservations
+      WHERE user_id = $1 AND request_id = $2
+      LIMIT 1`,
+    [args.userId, args.requestId],
+  );
+  if (existing.rows[0]?.id) {
+    const balance = await getCreditLedgerBalance(args.userId, args.client);
+    return { reserved: true, reservationId: String(existing.rows[0].id), availableBalance: balance };
+  }
+
+  const balance = await getCreditLedgerBalance(args.userId, args.client);
+  const reserveAgg = await args.client.query(
+    `SELECT COALESCE(SUM(amount), 0) AS reserved
+       FROM credit_reservations
+      WHERE user_id = $1
+        AND status = 'reserved'
+        AND expires_at > NOW()`,
+    [args.userId],
+  );
+  const reserved = Math.max(0, Number(reserveAgg.rows?.[0]?.reserved || 0));
+  const spendable = Math.max(0, balance - reserved);
+  if (spendable < amount) {
+    return { reserved: false, availableBalance: spendable };
+  }
+
+  const reservationId = randomUUID();
+  await args.client.query(
+    `INSERT INTO credit_reservations
+       (id, user_id, amount, request_id, source, status, expires_at)
+     VALUES ($1, $2, $3, $4, 'evidence', 'reserved', NOW() + ('300 seconds')::interval)`,
+    [reservationId, args.userId, amount, args.requestId],
+  );
+
+  return { reserved: true, reservationId, availableBalance: Math.max(0, spendable - amount) };
+}
+
+async function commitPurchasedReservationInTransaction(args: {
+  client: PoolClient;
+  reservationId: string;
+  userId: string;
+  requestId: string;
+  metadata?: Record<string, unknown>;
+}): Promise<void> {
+  const lock = await args.client.query(
+    `SELECT id, amount, status
+       FROM credit_reservations
+      WHERE id = $1 AND user_id = $2
+      FOR UPDATE`,
+    [args.reservationId, args.userId],
+  );
+  const row = lock.rows[0];
+  if (!row) return;
+  if (String(row.status) === 'committed') return;
+  if (String(row.status) !== 'reserved') {
+    throw new Error(`Purchased credit reservation ${args.reservationId} is not reservable`);
+  }
+
+  const amount = Math.max(0, Number(row.amount || 0));
+  if (amount > 0) {
+    await appendCreditLedgerEvent({
+      userId: args.userId,
+      type: 'consume',
+      delta: -amount,
+      source: 'gateway',
+      requestId: args.requestId,
+      metadata: args.metadata || {},
+      client: args.client,
+    });
+  }
+
+  await args.client.query(
+    `UPDATE credit_reservations
+        SET status = 'committed', committed_at = NOW(), updated_at = NOW()
+      WHERE id = $1`,
+    [args.reservationId],
+  );
+}
+
+async function releasePurchasedReservationInTransaction(args: {
+  client: PoolClient;
+  reservationId: string;
+}): Promise<void> {
+  await args.client.query(
+    `UPDATE credit_reservations
+        SET status = 'released', released_at = NOW(), updated_at = NOW()
+      WHERE id = $1 AND status = 'reserved'`,
+    [args.reservationId],
+  );
+}
+
+async function insertEvidenceCreditLedgerEntry(
+  client: PoolClient,
+  input: Omit<EvidenceCreditLedgerEntry, 'id' | 'created_at'>,
+): Promise<EvidenceCreditLedgerEntry> {
+  const insert = await client.query(
+    `INSERT INTO evidence_credit_ledger (
+       workspace_id,
+       user_id,
+       audit_id,
+       evidence_entry_id,
+       event_type,
+       source_type,
+       quantity,
+       multiplier,
+       final_cost,
+       included_credit_amount,
+       purchased_credit_amount,
+       purchased_credit_reservation_id,
+       funding_source,
+       billing_period,
+       idempotency_key,
+       reservation_key
+     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
+     ON CONFLICT (workspace_id, idempotency_key) DO NOTHING
+     RETURNING *`,
+    [
+      input.workspace_id,
+      input.user_id,
+      input.audit_id,
+      input.evidence_entry_id,
+      input.event_type,
+      input.source_type,
+      input.quantity,
+      input.multiplier,
+      input.final_cost,
+      input.included_credit_amount ?? null,
+      input.purchased_credit_amount ?? null,
+      input.purchased_credit_reservation_id ?? null,
+      input.funding_source ?? null,
+      input.billing_period,
+      input.idempotency_key,
+      input.reservation_key,
+    ],
+  );
+
+  if (insert.rows[0]) {
+    const row = insert.rows[0];
+    return {
+      ...row,
+      created_at: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+    } as EvidenceCreditLedgerEntry;
+  }
+
+  const existing = await client.query(
+    `SELECT *
+       FROM evidence_credit_ledger
+      WHERE workspace_id = $1 AND idempotency_key = $2
+      LIMIT 1`,
+    [input.workspace_id, input.idempotency_key],
+  );
+  const row = existing.rows[0];
+  if (!row) {
+    throw new Error(`Failed to persist evidence credit ledger entry for ${input.idempotency_key}`);
+  }
+  return {
+    ...row,
+    created_at: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+  } as EvidenceCreditLedgerEntry;
+}
+
+async function getOutstandingReservedEvidenceCredits(args: {
+  workspaceId: string;
+  billingPeriod: string;
+  client: PoolClient;
+}): Promise<number> {
+  const { rows } = await args.client.query(
+    `SELECT COALESCE(SUM(COALESCE(r.included_credit_amount, r.final_cost)), 0)::int AS reserved
+       FROM evidence_credit_ledger r
+      WHERE r.workspace_id = $1
+        AND r.billing_period = $2
+        AND r.event_type = 'RESERVE'
+        AND NOT EXISTS (
+          SELECT 1
+            FROM evidence_credit_ledger x
+           WHERE x.workspace_id = r.workspace_id
+             AND x.reservation_key = r.reservation_key
+             AND x.event_type IN ('COMMIT', 'RELEASE', 'REFUND')
+        )`,
+    [args.workspaceId, args.billingPeriod],
+  );
+  return Math.max(0, Number(rows[0]?.reserved || 0));
+}
+
+async function getOpenEvidenceReservationCount(args: {
+  workspaceId: string;
+  client: PoolClient;
+}): Promise<number> {
+  const { rows } = await args.client.query(
+    `SELECT COUNT(*)::int AS count
+       FROM evidence_credit_ledger r
+      WHERE r.workspace_id = $1
+        AND r.event_type = 'RESERVE'
+        AND NOT EXISTS (
+          SELECT 1
+            FROM evidence_credit_ledger x
+           WHERE x.workspace_id = r.workspace_id
+             AND x.reservation_key = r.reservation_key
+             AND x.event_type IN ('COMMIT', 'RELEASE', 'REFUND')
+        )`,
+    [args.workspaceId],
+  );
+  return Math.max(0, Number(rows[0]?.count || 0));
+}
+
+async function getEvidenceRequestsLastHour(args: {
+  workspaceId: string;
+  client: PoolClient;
+}): Promise<number> {
+  const { rows } = await args.client.query(
+    `SELECT COUNT(*)::int AS count
+       FROM evidence_credit_ledger
+      WHERE workspace_id = $1
+        AND event_type = 'RESERVE'
+        AND created_at >= NOW() - INTERVAL '1 hour'`,
+    [args.workspaceId],
+  );
+  return Math.max(0, Number(rows[0]?.count || 0));
+}
+
+async function getLedgerEntryByReservation(args: {
+  workspaceId: string;
+  reservationKey: string;
+  eventType: EvidenceCreditLedgerEventType;
+  client: PoolClient;
+}): Promise<EvidenceCreditLedgerEntry | null> {
+  const { rows } = await args.client.query(
+    `SELECT *
+       FROM evidence_credit_ledger
+      WHERE workspace_id = $1
+        AND reservation_key = $2
+        AND event_type = $3
+      ORDER BY created_at ASC
+      LIMIT 1`,
+    [args.workspaceId, args.reservationKey, args.eventType],
+  );
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    ...row,
+    created_at: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+  } as EvidenceCreditLedgerEntry;
+}
+
 async function syncUsageBucket(args: {
   workspaceId: string;
   usageKey: string;
@@ -369,12 +726,13 @@ export async function getWorkspaceEntitlements(workspaceId: string): Promise<Wor
   const plan = CANONICAL_BILLING_PLANS[planKey] ?? CANONICAL_BILLING_PLANS.observer;
   const period = deriveUsagePeriod(periodArgs);
   const usedAudits = await countAuditsInPeriod(ownerUserId, period);
-  const evidenceCreditLimit = plan.auditLimit;
+  const evidenceCreditLimit = Number((plan as any).evidenceCreditLimit ?? plan.auditLimit ?? 0);
   const usedEvidenceCredits = await countWorkspaceUsageInPeriod({
     workspaceId,
     usageKey: EVIDENCE_CREDIT_USAGE_KEY,
     period,
   });
+  const purchasedEvidenceCreditsRemaining = await getCreditLedgerBalance(ownerUserId);
   await syncUsageBucket({ workspaceId, usageKey: AUDIT_USAGE_KEY, period, limit: plan.auditLimit, usedCount: usedAudits, planKey });
   await syncUsageBucket({
     workspaceId,
@@ -399,6 +757,7 @@ export async function getWorkspaceEntitlements(workspaceId: string): Promise<Wor
     evidenceCreditLimit,
     usedEvidenceCredits,
     remainingEvidenceCredits: Math.max(0, evidenceCreditLimit - usedEvidenceCredits),
+    purchasedEvidenceCreditsRemaining,
     evidenceUsageBreakdown,
     resetAt: period.end.toISOString(),
     features: plan.features,
@@ -483,39 +842,286 @@ export async function assertEvidenceCreditQuota(workspaceId: string, amount = 1)
   }
 }
 
-export async function consumeEvidenceCredits(
-  workspaceId: string,
-  amount = 1,
-  opts?: { meter?: EvidenceCreditMeter; units?: number },
-): Promise<WorkspaceEntitlements> {
-  const needed = Math.max(1, Math.ceil(Number(amount) || 1));
-  await assertEvidenceCreditQuota(workspaceId, needed);
+export async function reserveEvidenceCredits(args: {
+  workspaceId: string;
+  userId: string;
+  auditId?: string | null;
+  evidenceEntryId?: string | null;
+  meter: EvidenceCreditMeter;
+  quantity: number;
+  multiplier: number;
+  finalCost?: number;
+  reservationKey: string;
+  idempotencyKey: string;
+}): Promise<EvidenceCreditReservation> {
+  const quantity = Math.max(1, Math.ceil(Number(args.quantity) || 1));
+  const multiplier = Math.max(1, Math.ceil(Number(args.multiplier) || 1));
+  const finalCost = Math.max(1, Math.ceil(Number(args.finalCost ?? quantity * multiplier) || 1));
+  const entitlementsBefore = await getWorkspaceEntitlements(args.workspaceId);
+  const period: BillingPeriod = {
+    start: new Date(entitlementsBefore.periodStart),
+    end: new Date(entitlementsBefore.periodEnd),
+    interval: entitlementsBefore.billingInterval,
+    source: 'subscription_period',
+  };
+  const billingPeriod = buildBillingPeriodKey(period);
 
-  const entitlements = await getWorkspaceEntitlements(workspaceId);
-  await getPool().query(
-    `INSERT INTO workspace_usage (id, workspace_id, usage_key, period_start, period_end, used_count, limit_count, source_plan_key)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-     ON CONFLICT (workspace_id, usage_key, period_start, period_end)
-     DO UPDATE SET used_count = workspace_usage.used_count + EXCLUDED.used_count,
-                   limit_count = EXCLUDED.limit_count,
-                   source_plan_key = EXCLUDED.source_plan_key,
-                   updated_at = NOW()`,
-    [
-      randomUUID(),
-      workspaceId,
-      EVIDENCE_CREDIT_USAGE_KEY,
-      entitlements.periodStart,
-      entitlements.periodEnd,
-      needed,
-      entitlements.evidenceCreditLimit,
-      entitlements.planKey,
-    ],
-  );
+  const reserveEntry = await executeTransaction(async (client) => {
+    await lockEvidenceCreditLedger(client, args.workspaceId);
 
-  if (opts?.meter) {
-    const meterUnits = Math.max(1, Math.ceil(Number(opts.units || 1)));
-    const meterUsageKey = `${EVIDENCE_METER_PREFIX}${opts.meter}`;
-    await getPool().query(
+    const existingReserve = await getLedgerEntryByReservation({
+      workspaceId: args.workspaceId,
+      reservationKey: args.reservationKey,
+      eventType: 'RESERVE',
+      client,
+    });
+    const existingRefund = await getLedgerEntryByReservation({
+      workspaceId: args.workspaceId,
+      reservationKey: args.reservationKey,
+      eventType: 'REFUND',
+      client,
+    });
+    const existingRelease = await getLedgerEntryByReservation({
+      workspaceId: args.workspaceId,
+      reservationKey: args.reservationKey,
+      eventType: 'RELEASE',
+      client,
+    });
+    if (existingRefund) {
+      throw new EntitlementError(409, 'FEATURE_LOCKED', 'Reservation key is closed after refund; retry with a new idempotency key', {
+        reservationKey: args.reservationKey,
+        refundedAt: existingRefund.created_at,
+      });
+    }
+    if (existingRelease) {
+      throw new EntitlementError(409, 'FEATURE_LOCKED', 'Reservation key is closed after release; retry with a new idempotency key', {
+        reservationKey: args.reservationKey,
+        releasedAt: existingRelease.created_at,
+      });
+    }
+    if (existingReserve) {
+      return existingReserve;
+    }
+
+    const usedCommitted = await countWorkspaceUsageInPeriod({
+      workspaceId: args.workspaceId,
+      usageKey: EVIDENCE_CREDIT_USAGE_KEY,
+      period,
+      db: client,
+    });
+    const openReservations = await getOpenEvidenceReservationCount({ workspaceId: args.workspaceId, client });
+    const requestsLastHour = await getEvidenceRequestsLastHour({ workspaceId: args.workspaceId, client });
+    const concurrencyLimit = EVIDENCE_CONCURRENCY_LIMIT_BY_TIER[entitlementsBefore.planKey] ?? 0;
+    const hourlyLimit = EVIDENCE_RATE_LIMIT_PER_HOUR_BY_TIER[entitlementsBefore.planKey] ?? 0;
+    if (concurrencyLimit > 0 && openReservations >= concurrencyLimit) {
+      throw new EntitlementError(429, 'FEATURE_LOCKED', 'Concurrent evidence extraction limit reached', {
+        workspaceId: args.workspaceId,
+        currentPlan: entitlementsBefore.planKey,
+        concurrentOpenJobs: openReservations,
+        concurrencyLimit,
+      });
+    }
+    if (hourlyLimit > 0 && requestsLastHour >= hourlyLimit) {
+      throw new EntitlementError(429, 'FEATURE_LOCKED', 'Hourly evidence extraction rate limit reached', {
+        workspaceId: args.workspaceId,
+        currentPlan: entitlementsBefore.planKey,
+        requestsLastHour,
+        hourlyLimit,
+      });
+    }
+    const reservedOpen = await getOutstandingReservedEvidenceCredits({
+      workspaceId: args.workspaceId,
+      billingPeriod,
+      client,
+    });
+
+    const remainingIncluded = Math.max(0, entitlementsBefore.evidenceCreditLimit - usedCommitted - reservedOpen);
+    const includedCreditAmount = Math.min(finalCost, remainingIncluded);
+    const purchasedCreditAmount = Math.max(0, finalCost - includedCreditAmount);
+    let purchasedReservationId: string | null = null;
+
+    if (purchasedCreditAmount > 0) {
+      const purchasedReservation = await reservePurchasedCreditsInTransaction({
+        client,
+        userId: args.userId,
+        amount: purchasedCreditAmount,
+        requestId: `${args.reservationKey}:purchased`,
+      });
+      if (!purchasedReservation.reserved || !purchasedReservation.reservationId) {
+        throw new EntitlementError(402, 'QUOTA_EXCEEDED', 'Evidence credit quota exceeded', {
+          metric: 'evidence_credits_monthly',
+          currentPlan: entitlementsBefore.planKey,
+          limit: entitlementsBefore.evidenceCreditLimit,
+          used: usedCommitted,
+          reserved: reservedOpen,
+          requested: finalCost,
+          remaining: Math.max(0, entitlementsBefore.evidenceCreditLimit - usedCommitted - reservedOpen),
+          purchasedCreditsRemaining: purchasedReservation.availableBalance,
+          resetAt: entitlementsBefore.resetAt,
+        });
+      }
+      purchasedReservationId = purchasedReservation.reservationId;
+    }
+
+    if (includedCreditAmount <= 0 && purchasedCreditAmount <= 0) {
+      throw new EntitlementError(402, 'QUOTA_EXCEEDED', 'Evidence credit quota exceeded', {
+        metric: 'evidence_credits_monthly',
+        currentPlan: entitlementsBefore.planKey,
+        limit: entitlementsBefore.evidenceCreditLimit,
+        used: usedCommitted,
+        reserved: reservedOpen,
+        requested: finalCost,
+        remaining: Math.max(0, entitlementsBefore.evidenceCreditLimit - usedCommitted - reservedOpen),
+        resetAt: entitlementsBefore.resetAt,
+      });
+    }
+
+    return insertEvidenceCreditLedgerEntry(client, {
+      workspace_id: args.workspaceId,
+      user_id: args.userId,
+      audit_id: args.auditId ?? null,
+      evidence_entry_id: args.evidenceEntryId ?? null,
+      event_type: 'RESERVE',
+      source_type: meterToLedgerSourceType(args.meter),
+      quantity,
+      multiplier,
+      final_cost: finalCost,
+      included_credit_amount: includedCreditAmount,
+      purchased_credit_amount: purchasedCreditAmount,
+      purchased_credit_reservation_id: purchasedReservationId,
+      funding_source:
+        includedCreditAmount > 0 && purchasedCreditAmount > 0
+          ? 'mixed'
+          : purchasedCreditAmount > 0
+            ? 'purchased'
+            : 'included',
+      billing_period: billingPeriod,
+      idempotency_key: args.idempotencyKey,
+      reservation_key: args.reservationKey,
+    });
+  });
+
+  return {
+    reservationKey: args.reservationKey,
+    reserveEntry,
+    entitlements: await getWorkspaceEntitlements(args.workspaceId),
+  };
+}
+
+export async function commitEvidenceCreditReservation(args: {
+  workspaceId: string;
+  userId: string;
+  reservationKey: string;
+  idempotencyKey: string;
+  evidenceEntryId?: string | null;
+  auditId?: string | null;
+}): Promise<EvidenceCreditCommitResult> {
+  const entitlementsBefore = await getWorkspaceEntitlements(args.workspaceId);
+  const commitEntry = await executeTransaction(async (client) => {
+    await lockEvidenceCreditLedger(client, args.workspaceId);
+
+    const reserveEntry = await getLedgerEntryByReservation({
+      workspaceId: args.workspaceId,
+      reservationKey: args.reservationKey,
+      eventType: 'RESERVE',
+      client,
+    });
+    if (!reserveEntry) {
+      throw new Error(`No RESERVE entry found for reservation ${args.reservationKey}`);
+    }
+
+    const existingCommit = await getLedgerEntryByReservation({
+      workspaceId: args.workspaceId,
+      reservationKey: args.reservationKey,
+      eventType: 'COMMIT',
+      client,
+    });
+    const existingRefund = await getLedgerEntryByReservation({
+      workspaceId: args.workspaceId,
+      reservationKey: args.reservationKey,
+      eventType: 'REFUND',
+      client,
+    });
+    const existingRelease = await getLedgerEntryByReservation({
+      workspaceId: args.workspaceId,
+      reservationKey: args.reservationKey,
+      eventType: 'RELEASE',
+      client,
+    });
+    if (existingRefund) {
+      throw new EntitlementError(409, 'FEATURE_LOCKED', 'Reservation key was already refunded and cannot be committed again', {
+        reservationKey: args.reservationKey,
+        refundedAt: existingRefund.created_at,
+      });
+    }
+    if (existingRelease) {
+      throw new EntitlementError(409, 'FEATURE_LOCKED', 'Reservation key was already released and cannot be committed again', {
+        reservationKey: args.reservationKey,
+        releasedAt: existingRelease.created_at,
+      });
+    }
+    if (existingCommit) {
+      return existingCommit;
+    }
+
+    const commitEntry = await insertEvidenceCreditLedgerEntry(client, {
+      workspace_id: args.workspaceId,
+      user_id: args.userId,
+      audit_id: args.auditId ?? reserveEntry.audit_id ?? null,
+      evidence_entry_id: args.evidenceEntryId ?? reserveEntry.evidence_entry_id ?? null,
+      event_type: 'COMMIT',
+      source_type: reserveEntry.source_type,
+      quantity: reserveEntry.quantity,
+      multiplier: reserveEntry.multiplier,
+      final_cost: reserveEntry.final_cost,
+      billing_period: reserveEntry.billing_period,
+      idempotency_key: args.idempotencyKey,
+      reservation_key: args.reservationKey,
+    });
+
+    const [periodStart, periodEnd] = reserveEntry.billing_period.split('__');
+    const includedCreditAmount = Math.max(0, Number(reserveEntry.included_credit_amount ?? reserveEntry.final_cost ?? 0));
+    const purchasedCreditAmount = Math.max(0, Number(reserveEntry.purchased_credit_amount ?? 0));
+
+    if (includedCreditAmount > 0) {
+      await client.query(
+        `INSERT INTO workspace_usage (id, workspace_id, usage_key, period_start, period_end, used_count, limit_count, source_plan_key)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         ON CONFLICT (workspace_id, usage_key, period_start, period_end)
+         DO UPDATE SET used_count = workspace_usage.used_count + EXCLUDED.used_count,
+                       limit_count = EXCLUDED.limit_count,
+                       source_plan_key = EXCLUDED.source_plan_key,
+                       updated_at = NOW()`,
+        [
+          randomUUID(),
+          args.workspaceId,
+          EVIDENCE_CREDIT_USAGE_KEY,
+          periodStart,
+          periodEnd,
+          includedCreditAmount,
+          entitlementsBefore.evidenceCreditLimit,
+          entitlementsBefore.planKey,
+        ],
+      );
+    }
+
+    if (purchasedCreditAmount > 0 && reserveEntry.purchased_credit_reservation_id) {
+      await commitPurchasedReservationInTransaction({
+        client,
+        reservationId: reserveEntry.purchased_credit_reservation_id,
+        userId: args.userId,
+        requestId: `${args.reservationKey}:purchased:commit`,
+        metadata: {
+          workspaceId: args.workspaceId,
+          auditId: args.auditId ?? reserveEntry.audit_id ?? null,
+          evidenceEntryId: args.evidenceEntryId ?? reserveEntry.evidence_entry_id ?? null,
+          reservationKey: args.reservationKey,
+        },
+      });
+    }
+
+    const meterUsageKey = `${EVIDENCE_METER_PREFIX}${ledgerSourceTypeToMeter(reserveEntry.source_type)}`;
+    await client.query(
       `INSERT INTO workspace_usage (id, workspace_id, usage_key, period_start, period_end, used_count, limit_count, source_plan_key)
        VALUES ($1, $2, $3, $4, $5, $6, 0, $7)
        ON CONFLICT (workspace_id, usage_key, period_start, period_end)
@@ -524,69 +1130,203 @@ export async function consumeEvidenceCredits(
                      updated_at = NOW()`,
       [
         randomUUID(),
-        workspaceId,
+        args.workspaceId,
         meterUsageKey,
-        entitlements.periodStart,
-        entitlements.periodEnd,
-        meterUnits,
-        entitlements.planKey,
+        entitlementsBefore.periodStart,
+        entitlementsBefore.periodEnd,
+        reserveEntry.quantity,
+        entitlementsBefore.planKey,
       ],
     );
-  }
 
-  return getWorkspaceEntitlements(workspaceId);
+    return commitEntry;
+  });
+
+  return {
+    reservationKey: args.reservationKey,
+    commitEntry,
+    entitlements: await getWorkspaceEntitlements(args.workspaceId),
+  };
+}
+
+export async function releaseEvidenceCreditReservation(args: {
+  workspaceId: string;
+  userId: string;
+  reservationKey: string;
+  idempotencyKey: string;
+  eventType?: 'RELEASE' | 'REFUND';
+  auditId?: string | null;
+  evidenceEntryId?: string | null;
+}): Promise<EvidenceCreditReleaseResult> {
+  const releaseEventType = args.eventType ?? 'RELEASE';
+  const entitlementsBefore = await getWorkspaceEntitlements(args.workspaceId);
+  const releaseEntry = await executeTransaction(async (client) => {
+    await lockEvidenceCreditLedger(client, args.workspaceId);
+
+    const reserveEntry = await getLedgerEntryByReservation({
+      workspaceId: args.workspaceId,
+      reservationKey: args.reservationKey,
+      eventType: 'RESERVE',
+      client,
+    });
+    if (!reserveEntry) {
+      throw new Error(`No RESERVE entry found for reservation ${args.reservationKey}`);
+    }
+
+    const existing = await getLedgerEntryByReservation({
+      workspaceId: args.workspaceId,
+      reservationKey: args.reservationKey,
+      eventType: releaseEventType,
+      client,
+    });
+    if (existing) {
+      return existing;
+    }
+
+    const releaseEntry = await insertEvidenceCreditLedgerEntry(client, {
+      workspace_id: args.workspaceId,
+      user_id: args.userId,
+      audit_id: args.auditId ?? reserveEntry.audit_id ?? null,
+      evidence_entry_id: args.evidenceEntryId ?? reserveEntry.evidence_entry_id ?? null,
+      event_type: releaseEventType,
+      source_type: reserveEntry.source_type,
+      quantity: reserveEntry.quantity,
+      multiplier: reserveEntry.multiplier,
+      final_cost: reserveEntry.final_cost,
+      billing_period: reserveEntry.billing_period,
+      idempotency_key: args.idempotencyKey,
+      reservation_key: args.reservationKey,
+    });
+
+    if (releaseEventType === 'REFUND') {
+      const includedCreditAmount = Math.max(0, Number(reserveEntry.included_credit_amount ?? reserveEntry.final_cost ?? 0));
+      const purchasedCreditAmount = Math.max(0, Number(reserveEntry.purchased_credit_amount ?? 0));
+
+      if (includedCreditAmount > 0) {
+        await client.query(
+          `INSERT INTO workspace_usage (id, workspace_id, usage_key, period_start, period_end, used_count, limit_count, source_plan_key)
+         VALUES ($1, $2, $3, $4, $5, 0, $6, $7)
+         ON CONFLICT (workspace_id, usage_key, period_start, period_end)
+         DO UPDATE SET used_count = GREATEST(workspace_usage.used_count - $8, 0),
+                       limit_count = EXCLUDED.limit_count,
+                       source_plan_key = EXCLUDED.source_plan_key,
+                       updated_at = NOW()`,
+          [
+            randomUUID(),
+            args.workspaceId,
+            EVIDENCE_CREDIT_USAGE_KEY,
+            entitlementsBefore.periodStart,
+            entitlementsBefore.periodEnd,
+            entitlementsBefore.evidenceCreditLimit,
+            entitlementsBefore.planKey,
+            includedCreditAmount,
+          ],
+        );
+      }
+
+      if (purchasedCreditAmount > 0) {
+        await appendCreditLedgerEvent({
+          userId: args.userId,
+          type: 'refund',
+          delta: purchasedCreditAmount,
+          source: 'stripe',
+          requestId: `${args.reservationKey}:purchased:refund`,
+          metadata: {
+            workspaceId: args.workspaceId,
+            auditId: args.auditId ?? reserveEntry.audit_id ?? null,
+            evidenceEntryId: args.evidenceEntryId ?? reserveEntry.evidence_entry_id ?? null,
+            reservationKey: args.reservationKey,
+            reason: 'evidence_credit_refund',
+          },
+          client,
+        });
+      }
+
+      await client.query(
+        `INSERT INTO workspace_usage (id, workspace_id, usage_key, period_start, period_end, used_count, limit_count, source_plan_key)
+         VALUES ($1, $2, $3, $4, $5, 0, 0, $6)
+         ON CONFLICT (workspace_id, usage_key, period_start, period_end)
+         DO UPDATE SET used_count = GREATEST(workspace_usage.used_count - $7, 0),
+                       source_plan_key = EXCLUDED.source_plan_key,
+                       updated_at = NOW()`,
+        [
+          randomUUID(),
+          args.workspaceId,
+          `${EVIDENCE_METER_PREFIX}${ledgerSourceTypeToMeter(reserveEntry.source_type)}`,
+          entitlementsBefore.periodStart,
+          entitlementsBefore.periodEnd,
+          entitlementsBefore.planKey,
+          reserveEntry.quantity,
+        ],
+      );
+    } else if (releaseEventType === 'RELEASE' && reserveEntry.purchased_credit_reservation_id) {
+      await releasePurchasedReservationInTransaction({
+        client,
+        reservationId: reserveEntry.purchased_credit_reservation_id,
+      });
+    }
+
+    return releaseEntry;
+  });
+
+  return {
+    reservationKey: args.reservationKey,
+    releaseEntry,
+    entitlements: await getWorkspaceEntitlements(args.workspaceId),
+  };
+}
+
+export async function consumeEvidenceCredits(
+  workspaceId: string,
+  amount = 1,
+  opts?: { meter?: EvidenceCreditMeter; units?: number; userId?: string; auditId?: string | null; reservationKey?: string; idempotencyKey?: string },
+): Promise<WorkspaceEntitlements> {
+  const meter = opts?.meter ?? 'html_extraction';
+  const quantity = Math.max(1, Math.ceil(Number(opts?.units || amount) || 1));
+  const multiplier = quantity > 0 ? Math.max(1, Math.ceil((Number(amount) || 1) / quantity)) : 1;
+  const reservationKey = opts?.reservationKey || `legacy:${workspaceId}:${meter}:${randomUUID()}`;
+  const userId = String(opts?.userId || await resolveWorkspaceOwner(workspaceId) || '').trim();
+  if (!userId) throw new EntitlementError(401, 'AUTH_REQUIRED', 'Workspace owner not found');
+  const reserve = await reserveEvidenceCredits({
+    workspaceId,
+    userId,
+    auditId: opts?.auditId ?? null,
+    meter,
+    quantity,
+    multiplier,
+    finalCost: Math.max(1, Math.ceil(Number(amount) || 1)),
+    reservationKey,
+    idempotencyKey: opts?.idempotencyKey || `${reservationKey}:reserve`,
+  });
+  const commit = await commitEvidenceCreditReservation({
+    workspaceId,
+    userId,
+    reservationKey: reserve.reservationKey,
+    auditId: opts?.auditId ?? null,
+    idempotencyKey: `${reserve.reservationKey}:commit`,
+  });
+  return commit.entitlements;
 }
 
 export async function releaseEvidenceCredits(
   workspaceId: string,
   amount = 1,
-  opts?: { meter?: EvidenceCreditMeter; units?: number },
+  opts?: { meter?: EvidenceCreditMeter; units?: number; userId?: string; auditId?: string | null; reservationKey?: string; idempotencyKey?: string; eventType?: 'RELEASE' | 'REFUND' },
 ): Promise<WorkspaceEntitlements> {
-  const creditDelta = Math.max(1, Math.ceil(Number(amount) || 1));
-  const entitlements = await getWorkspaceEntitlements(workspaceId);
-  await getPool().query(
-    `INSERT INTO workspace_usage (id, workspace_id, usage_key, period_start, period_end, used_count, limit_count, source_plan_key)
-     VALUES ($1, $2, $3, $4, $5, 0, $6, $7)
-     ON CONFLICT (workspace_id, usage_key, period_start, period_end)
-     DO UPDATE SET used_count = GREATEST(workspace_usage.used_count - $8, 0),
-                   limit_count = EXCLUDED.limit_count,
-                   source_plan_key = EXCLUDED.source_plan_key,
-                   updated_at = NOW()`,
-    [
-      randomUUID(),
-      workspaceId,
-      EVIDENCE_CREDIT_USAGE_KEY,
-      entitlements.periodStart,
-      entitlements.periodEnd,
-      entitlements.evidenceCreditLimit,
-      entitlements.planKey,
-      creditDelta,
-    ],
-  );
-
-  if (opts?.meter) {
-    const meterUnits = Math.max(1, Math.ceil(Number(opts.units || 1)));
-    const meterUsageKey = `${EVIDENCE_METER_PREFIX}${opts.meter}`;
-    await getPool().query(
-      `INSERT INTO workspace_usage (id, workspace_id, usage_key, period_start, period_end, used_count, limit_count, source_plan_key)
-       VALUES ($1, $2, $3, $4, $5, 0, 0, $6)
-       ON CONFLICT (workspace_id, usage_key, period_start, period_end)
-       DO UPDATE SET used_count = GREATEST(workspace_usage.used_count - $7, 0),
-                     source_plan_key = EXCLUDED.source_plan_key,
-                     updated_at = NOW()`,
-      [
-        randomUUID(),
-        workspaceId,
-        meterUsageKey,
-        entitlements.periodStart,
-        entitlements.periodEnd,
-        entitlements.planKey,
-        meterUnits,
-      ],
-    );
+  const userId = String(opts?.userId || await resolveWorkspaceOwner(workspaceId) || '').trim();
+  if (!userId) throw new EntitlementError(401, 'AUTH_REQUIRED', 'Workspace owner not found');
+  if (!opts?.reservationKey) {
+    return getWorkspaceEntitlements(workspaceId);
   }
-
-  return getWorkspaceEntitlements(workspaceId);
+  const released = await releaseEvidenceCreditReservation({
+    workspaceId,
+    userId,
+    reservationKey: opts.reservationKey,
+    auditId: opts?.auditId ?? null,
+    idempotencyKey: opts?.idempotencyKey || `${opts.reservationKey}:${opts?.eventType || 'RELEASE'}`.toLowerCase(),
+    eventType: opts?.eventType || 'RELEASE',
+  });
+  return released.entitlements;
 }
 
 export async function resetUsageIfNeeded(workspaceId: string): Promise<WorkspaceEntitlements> {

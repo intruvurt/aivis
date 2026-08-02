@@ -11,7 +11,9 @@ import {
 } from '../services/entitlements.js';
 
 function workspaceIdFromRequest(req: Request): string | null {
-  return String((req as any).workspace?.id || req.headers['x-workspace-id'] || '').trim() || null;
+  // Never trust caller-supplied workspace headers for billing or entitlement scope.
+  // Workspace context must come from workspaceRequired membership resolution.
+  return String((req as any).workspace?.id || '').trim() || null;
 }
 
 function testModeTierCheck(req: Request, res: Response, next: NextFunction, featureKeys: BillingFeatureKey[]): boolean {

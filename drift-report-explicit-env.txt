@@ -1,0 +1,12 @@
+
+> aivis-server@1.0.0 db:invariant-drift
+> tsx tools/reportInvariantDrift.ts --show-db-target --sample-limit=25
+
+[db:invariant-drift] Database target:
+[db:invariant-drift] host=localhost
+[db:invariant-drift] port=5432
+[db:invariant-drift] database=aivis_db
+[db:invariant-drift] user=aivis_user
+[db:invariant-drift] password=********
+[DB Pool] Config min=2 max=10 idleTimeoutMillis=45000 connectionTimeoutMillis=30000
+[db:invariant-drift] FAIL: password authentication failed for user "aivis_user"

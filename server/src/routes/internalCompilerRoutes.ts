@@ -8,7 +8,7 @@ const router = Router();
 
 function authorizeInternal(req: Request): boolean {
     const required = String(process.env.INTERNAL_PIPELINE_KEY || '').trim();
-    if (!required) return true;
+    if (!required) return false;
     const provided = String(req.headers['x-internal-key'] || '').trim();
     return provided.length > 0 && provided === required;
 }

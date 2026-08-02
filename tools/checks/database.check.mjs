@@ -11,6 +11,28 @@ export async function runDatabaseCheck({ root }) {
   const npm = npmCommand();
   const checks = [];
 
+  const dbTargetGuard = runCommand(
+    npm,
+    ["--prefix", "server", "run", "db:invariant-drift:guard:prod"],
+    {
+      cwd: root,
+      env: {
+        AIVIS_DB_GUARD_DISALLOW_LOCALHOST: "true",
+      },
+    },
+  );
+  checks.push({
+    id: "db-target-guard",
+    status: normalizeStatus(dbTargetGuard),
+    reason:
+      dbTargetGuard.status === 0
+        ? "DB target guard passed"
+        : "DB target guard failed",
+    remediation:
+      "Set authoritative DATABASE_URL and expected DB identity (AIVIS_EXPECTED_DB_USER, AIVIS_EXPECTED_DB_NAME) for production verification.",
+    evidence: makeEvidence(dbTargetGuard),
+  });
+
   const migration = runCommand(
     npm,
     ["--prefix", "server", "run", "check:migration"],

@@ -144,6 +144,7 @@ export const CANONICAL_BILLING_PLANS = {
   observer: {
     id: "observer",
     auditLimit: AUDIT_LIMITS.observer,
+    evidenceCreditLimit: AUDIT_LIMITS.observer,
     features: buildFeaturesFor("observer"),
     purchaseType: "subscription",
     priceMonthly: null,
@@ -152,6 +153,7 @@ export const CANONICAL_BILLING_PLANS = {
   starter: {
     id: "starter",
     auditLimit: AUDIT_LIMITS.starter,
+    evidenceCreditLimit: AUDIT_LIMITS.starter,
     features: buildFeaturesFor("starter"),
     purchaseType: "subscription",
     priceMonthly: PRICE_FROM_ENV.starter.priceMonthly ?? null,
@@ -160,6 +162,7 @@ export const CANONICAL_BILLING_PLANS = {
   alignment: {
     id: "alignment",
     auditLimit: AUDIT_LIMITS.alignment,
+    evidenceCreditLimit: AUDIT_LIMITS.alignment,
     features: buildFeaturesFor("alignment"),
     trialDays: 14,
     purchaseType: "subscription",
@@ -169,6 +172,7 @@ export const CANONICAL_BILLING_PLANS = {
   signal: {
     id: "signal",
     auditLimit: AUDIT_LIMITS.signal,
+    evidenceCreditLimit: AUDIT_LIMITS.signal,
     features: buildFeaturesFor("signal"),
     purchaseType: "subscription",
     priceMonthly: PRICE_FROM_ENV.signal.priceMonthly ?? null,
@@ -177,6 +181,7 @@ export const CANONICAL_BILLING_PLANS = {
   agency: {
     id: "agency",
     auditLimit: AUDIT_LIMITS.agency,
+    evidenceCreditLimit: AUDIT_LIMITS.agency,
     features: buildFeaturesFor("agency"),
     purchaseType: "subscription",
     priceMonthly: PRICE_FROM_ENV.agency.priceMonthly ?? null,
@@ -185,6 +190,7 @@ export const CANONICAL_BILLING_PLANS = {
   scorefix: {
     id: "scorefix",
     auditLimit: AUDIT_LIMITS.scorefix,
+    evidenceCreditLimit: AUDIT_LIMITS.scorefix,
     features: buildFeaturesFor("scorefix"),
     purchaseType: "one_time",
     reAuditWindowDays: 30,

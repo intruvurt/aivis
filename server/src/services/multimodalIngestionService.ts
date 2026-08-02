@@ -26,6 +26,7 @@ export interface IngestMultimodalEvidenceInput {
     mimeType: string;
     fileBuffer: Buffer;
     brandTerm?: string;
+    creditReservationKey?: string;
 }
 
 export interface IngestMultimodalEvidenceResult {
@@ -199,6 +200,7 @@ export async function ingestMultimodalEvidence(input: IngestMultimodalEvidenceIn
             file_name: input.fileName,
             mime_type: input.mimeType,
             extraction_mode: kind === 'pdf' ? 'pdf_text_parse' : 'image_ocr',
+            evidence_credit_reservation_key: input.creditReservationKey || null,
             evidence_credit_meter: creditEstimate.meter,
             evidence_credit_units: creditEstimate.units,
             evidence_credit_multiplier: creditEstimate.multiplier,

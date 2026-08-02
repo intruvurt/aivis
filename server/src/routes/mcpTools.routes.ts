@@ -19,6 +19,7 @@
  */
 
 import express from 'express';
+import crypto from 'crypto';
 import { buildX402Middleware } from '../middleware/x402Middleware.js';
 import { X402_NETWORK, AIVIS_WALLET } from '../mcp/paymentConfig.js';
 import {
@@ -81,6 +82,34 @@ function extractX402Context(req: express.Request): {
         transactionHash: payment.transactionHash || payment.txHash || `pending:${Date.now()}`,
         rawHeader: rawHeader.slice(0, 4096),
     };
+}
+
+function resolveAccessSecret(): string {
+    return String(process.env.PAID_JOB_ACCESS_SECRET || process.env.JWT_SECRET || '').trim();
+}
+
+function buildJobAccessToken(jobId: string, transactionHash: string): string {
+    const payload = `${jobId}:${transactionHash}`;
+    const secret = resolveAccessSecret();
+    if (secret) {
+        return crypto.createHmac('sha256', secret).update(payload).digest('hex');
+    }
+    return crypto.createHash('sha256').update(payload).digest('hex');
+}
+
+function readJobAccessToken(req: express.Request): string {
+    const headerToken = String(req.headers['x-job-access-token'] || '').trim();
+    const queryToken = String((req.query as any)?.access_token || '').trim();
+    return headerToken || queryToken;
+}
+
+function timingSafeEqualHex(a: string, b: string): boolean {
+    if (!a || !b || a.length !== b.length) return false;
+    try {
+        return crypto.timingSafeEqual(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+    } catch {
+        return false;
+    }
 }
 
 const router = express.Router();
@@ -159,10 +188,13 @@ router.post(
                 },
             });
 
+            const accessToken = buildJobAccessToken(jobId, ctx.transactionHash);
+
             res.status(202).json({
                 payment_verified: true,
                 job_id: jobId,
                 payment_id: paymentId,
+                access_token: accessToken,
                 status: 'queued',
                 estimated_completion: '60s',
                 result_url: `/api/mcp/tools/get_audit_result/${jobId}`,
@@ -187,6 +219,18 @@ router.get('/mcp/tools/get_audit_result/:jobId', async (req, res) => {
         const job = await getPaidJob(jobId);
         if (!job) {
             res.status(404).json({ error: 'job_not_found', job_id: jobId });
+            return;
+        }
+
+        const providedToken = readJobAccessToken(req);
+        if (!providedToken) {
+            res.status(403).json({ error: 'access_token_required' });
+            return;
+        }
+        const txHash = String(job.transactionHash || '').trim();
+        const expectedToken = txHash ? buildJobAccessToken(job.id, txHash) : '';
+        if (!expectedToken || !timingSafeEqualHex(providedToken, expectedToken)) {
+            res.status(403).json({ error: 'access_token_invalid' });
             return;
         }
 
@@ -224,6 +268,18 @@ router.get('/mcp/jobs/:jobId', async (req, res) => {
         const job = await getPaidJob(jobId);
         if (!job) {
             res.status(404).json({ error: 'job_not_found', job_id: jobId });
+            return;
+        }
+
+        const providedToken = readJobAccessToken(req);
+        if (!providedToken) {
+            res.status(403).json({ error: 'access_token_required' });
+            return;
+        }
+        const txHash = String(job.transactionHash || '').trim();
+        const expectedToken = txHash ? buildJobAccessToken(job.id, txHash) : '';
+        if (!expectedToken || !timingSafeEqualHex(providedToken, expectedToken)) {
+            res.status(403).json({ error: 'access_token_invalid' });
             return;
         }
 

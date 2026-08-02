@@ -17,8 +17,10 @@ async function readRepoFile(...parts: string[]) {
 function checkTierLimits(): CheckResult[] {
   const expected = {
     observer: { scansPerMonth: 3, hasApiAccess: false, hasScheduledRescans: false },
-    alignment: { scansPerMonth: 60, hasApiAccess: false, hasScheduledRescans: true },
-    signal: { scansPerMonth: 110, hasApiAccess: true, hasScheduledRescans: true },
+    starter: { scansPerMonth: 30, hasApiAccess: false, hasScheduledRescans: true },
+    alignment: { scansPerMonth: 100, hasApiAccess: true, hasScheduledRescans: true },
+    signal: { scansPerMonth: 400, hasApiAccess: true, hasScheduledRescans: true },
+    agency: { scansPerMonth: 1500, hasApiAccess: true, hasScheduledRescans: true },
     scorefix: { scansPerMonth: 250, hasApiAccess: true, hasScheduledRescans: true },
   } as const;
 
@@ -43,34 +45,73 @@ function hasPattern(source: string, pattern: RegExp): boolean {
   return pattern.test(source);
 }
 
+function extractRouteChain(source: string, routePath: string): string {
+  const routeStartPattern = new RegExp(`app\\.post\\(\\s*["']${routePath.replace(/\//g, '\\/')}["']\\s*,`, 'g');
+  const match = routeStartPattern.exec(source);
+  if (!match || typeof match.index !== 'number') return '';
+
+  const handlerStart = source.indexOf('async (req: Request, res: Response) => {', match.index);
+  if (handlerStart <= match.index) return '';
+  return source.slice(match.index, handlerStart);
+}
+
+function hasOrderedTokens(source: string, tokens: string[]): boolean {
+  let from = 0;
+  for (const token of tokens) {
+    const idx = source.indexOf(token, from);
+    if (idx === -1) return false;
+    from = idx + token.length;
+  }
+  return true;
+}
+
 async function checkRouteWiring(): Promise<CheckResult[]> {
   const serverTs = await readRepoFile('server', 'src', 'server.ts');
   const competitors = await readRepoFile('server', 'src', 'routes', 'competitors.ts');
   const citations = await readRepoFile('server', 'src', 'routes', 'citations.ts');
   const reverseEngineer = await readRepoFile('server', 'src', 'routes', 'reverseEngineerApi.ts');
   const featureRoutes = await readRepoFile('server', 'src', 'routes', 'featureRoutes.ts');
+  const analyzeChain = extractRouteChain(serverTs, '/api/analyze');
+  const analyzeUploadChain = extractRouteChain(serverTs, '/api/analyze/upload');
+  const analyzeIntelligenceChain = extractRouteChain(serverTs, '/api/analyze/intelligence');
 
   return [
     {
       name: 'route:/api/analyze middleware chain',
-      ok: hasPattern(
-        serverTs,
-        /app\.post\('\/api\/analyze',\s*authRequired,\s*workspaceRequired,\s*heavyActionLimiter,\s*usageGate,\s*incrementUsage,/
-      ),
+      ok: hasOrderedTokens(analyzeChain, [
+        'authRequired,',
+        'workspaceRequired,',
+        'requireWorkspacePermission("audit:run"),',
+        'tieredRateLimit("analyze"),',
+        'heavyActionLimiter,',
+        'enforceDeterminismGate,',
+        'usageGate,',
+        'incrementUsage,',
+      ]),
     },
     {
       name: 'route:/api/analyze/upload middleware chain',
-      ok: hasPattern(
-        serverTs,
-        /app\.post\('\/api\/analyze\/upload',\s*authRequired,\s*workspaceRequired,\s*heavyActionLimiter,\s*usageGate,\s*incrementUsage,/
-      ),
+      ok: hasOrderedTokens(analyzeUploadChain, [
+        'authRequired,',
+        'workspaceRequired,',
+        'requireWorkspacePermission("audit:run"),',
+        'tieredRateLimit("analyze"),',
+        'heavyActionLimiter,',
+        'usageGate,',
+        'incrementUsage,',
+      ]),
     },
     {
       name: 'route:/api/analyze/intelligence middleware chain',
-      ok: hasPattern(
-        serverTs,
-        /app\.post\('\/api\/analyze\/intelligence',\s*authRequired,\s*workspaceRequired,\s*heavyActionLimiter,\s*usageGate,\s*incrementUsage,/
-      ),
+      ok: hasOrderedTokens(analyzeIntelligenceChain, [
+        'authRequired,',
+        'workspaceRequired,',
+        'requireWorkspacePermission("audit:run"),',
+        'heavyActionLimiter,',
+        'enforceDeterminismGate,',
+        'usageGate,',
+        'incrementUsage,',
+      ]),
     },
     {
       name: 'competitors gated alignment+',

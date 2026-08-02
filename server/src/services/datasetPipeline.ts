@@ -163,6 +163,17 @@ export async function recordVisibilityObservation(
         supervisorRunId?: string;
     },
 ): Promise<DatasetVisibility> {
+    const ownership = await pool.query(
+        `SELECT id
+         FROM dataset_entries
+         WHERE id = $1 AND user_id = $2
+         LIMIT 1`,
+        [entryId, userId],
+    );
+    if (!ownership.rows[0]) {
+        throw new Error('dataset entry ownership mismatch');
+    }
+
     const { rows } = await pool.query(
         `INSERT INTO dataset_visibility
            (dataset_entry_id, user_id, visibility_score, drift_index, brag_confidence,
@@ -266,6 +277,17 @@ export async function recordCitation(
         vertical?: DatasetVertical;
     },
 ): Promise<DatasetCitation | null> {
+    const ownership = await pool.query(
+        `SELECT id
+         FROM dataset_entries
+         WHERE id = $1 AND user_id = $2
+         LIMIT 1`,
+        [entryId, userId],
+    );
+    if (!ownership.rows[0]) {
+        throw new Error('dataset entry ownership mismatch');
+    }
+
     const hash = computeCitationHash(entryId, opts.sourceUrl, opts.query);
     try {
         const { rows } = await pool.query(

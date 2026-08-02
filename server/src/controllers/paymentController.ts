@@ -15,12 +15,18 @@ import {
 import { CANONICAL_TIER_PRICING, TIER_LIMITS, meetsMinimumTier } from '@aivis/shared-types/server';
 import type { CanonicalTier, LegacyTier, TierBillingModel } from '@aivis/shared-types';
 import {
+  EVIDENCE_CREDIT_PACKS,
   SCAN_PACKS,
   getAvailablePackCredits,
+  getAvailablePurchasedEvidenceCredits,
+  getEvidenceCreditPackByKey,
+  getEvidenceCreditPacksForTier,
   getEffectivePackScans,
   getPackBonusPercentForTier,
   getScanPackByKey,
   getScanPacksForTier,
+  grantEvidenceCreditPackFromCheckoutSession,
+  isTierEligibleForEvidenceCreditPack,
   isTierEligibleForPack,
   grantPackCreditsFromCheckoutSession,
 } from '../services/scanPackCredits.js';
@@ -692,6 +698,102 @@ export const createScanPackCheckout = async (req: Request, res: Response) => {
   }
 };
 
+export const createEvidenceCreditPackCheckout = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    const userEmail = req.user?.email;
+    const userTier = String(req.user?.tier || 'observer');
+    const normalizedTier = String(userTier || 'observer').trim().toLowerCase();
+    const packKey = String((req.body as any)?.packKey || '').trim().toLowerCase();
+
+    if (!userId) {
+      return res.status(401).json({ success: false, error: 'Unauthorized', statusCode: 401 });
+    }
+
+    if (!meetsMinimumTier(normalizedTier as any, 'starter')) {
+      return res.status(403).json({
+        success: false,
+        error: 'Observer tier is not eligible to purchase Evidence Credit packs',
+        code: 'OBSERVER_EVIDENCE_PACK_BLOCKED',
+        statusCode: 403,
+      });
+    }
+
+    const pack = getEvidenceCreditPackByKey(packKey);
+    if (!pack) {
+      return res.status(400).json({ success: false, error: 'Invalid evidence credit pack', statusCode: 400 });
+    }
+
+    if (!isTierEligibleForEvidenceCreditPack(normalizedTier, packKey)) {
+      return res.status(403).json({
+        success: false,
+        error: `The ${pack.key} pack is not available for your current tier. Upgrade to access this pack.`,
+        code: 'EVIDENCE_PACK_TIER_INELIGIBLE',
+        statusCode: 403,
+      });
+    }
+    if (!pack.priceId) {
+      return res.status(500).json({ success: false, error: `Stripe price ID not configured for ${pack.key}`, statusCode: 500 });
+    }
+
+    const stripe = getStripeInstance();
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ['card'],
+      mode: 'payment',
+      line_items: [{ price: pack.priceId, quantity: 1 }],
+      success_url: `${FRONTEND_URL}/billing?evidence_pack=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${FRONTEND_URL}/billing?evidence_pack=cancel`,
+      customer_email: userEmail,
+      client_reference_id: userId,
+      metadata: {
+        userId,
+        purchase_type: 'evidence_credit_pack',
+        pack_key: pack.key,
+        evidence_credits_added: String(pack.credits),
+      },
+    });
+
+    await executeTransaction(async (client) => {
+      await upsertPaymentBySessionIdTransactional(client, {
+        userId,
+        tier: 'evidence_credit_pack',
+        sessionId: session.id,
+        customerId: null,
+        subscriptionId: null,
+        amountCents: pack.amountCents,
+        currency: 'usd',
+        status: 'pending',
+      });
+
+      await recordPaymentMutation(client, {
+        userId,
+        mutationType: 'evidence_credit_pack_checkout_recorded',
+        source: 'checkout',
+        stripeSessionId: session.id,
+        newStatus: 'pending',
+        newTier: 'evidence_credit_pack',
+        metadata: {
+          purchase_type: 'evidence_credit_pack',
+          pack_key: pack.key,
+          evidence_credits_added: pack.credits,
+          amountCents: pack.amountCents,
+          currency: 'usd',
+        },
+      });
+    });
+
+    return res.json({ success: true, data: session.url, sessionId: session.id, pack: { key: pack.key, credits: pack.credits } });
+  } catch (error: any) {
+    logStripeError('Stripe evidence credit pack checkout error:', error, { checkoutType: 'evidence_credit_pack' });
+    return res.status(500).json({
+      success: false,
+      error: 'Failed to create evidence credit pack checkout session',
+      details: process.env.NODE_ENV === 'development' ? error.message : undefined,
+      statusCode: 500,
+    });
+  }
+};
+
 export const createAgentSuiteCheckout = async (req: Request, res: Response) => {
   try {
     const userId = req.user?.id;
@@ -812,6 +914,7 @@ export const getCurrentSubscription = async (req: Request, res: Response) => {
     const payment = await Payment.findLatestByUser(userId!);
 
     const packCredits = userId ? await getAvailablePackCredits(userId) : 0;
+    const purchasedEvidenceCredits = userId ? await getAvailablePurchasedEvidenceCredits(userId) : 0;
     const usage = userId ? await getUsageSnapshot(userId, normalizedTier) : { monthlyLimit: 0, usedThisMonth: 0, remainingThisMonth: 0 };
     const referralCreditsEarnedTotal = userId ? await getReferralCreditsEarnedTotal(userId) : 0;
     const scanPackBonusPercent = getPackBonusPercentForTier(userTier);
@@ -852,6 +955,13 @@ export const getCurrentSubscription = async (req: Request, res: Response) => {
         effectiveScans: getEffectivePackScans(pack.scans, scanPackBonusPercent),
       }))
       : [];
+    const evidenceCreditPacks = getEvidenceCreditPacksForTier(normalizedTier).map((pack) => ({
+      key: pack.key,
+      credits: pack.credits,
+      amountCents: pack.amountCents,
+      amountUsd: pack.amountCents / 100,
+      stripeConfigured: Boolean(pack.priceId),
+    }));
 
     const canonicalUsage = entitlements
       ? {
@@ -863,11 +973,27 @@ export const getCurrentSubscription = async (req: Request, res: Response) => {
           limit: entitlements.evidenceCreditLimit,
           used: entitlements.usedEvidenceCredits,
           remaining: entitlements.remainingEvidenceCredits,
+          purchasedRemaining: purchasedEvidenceCredits,
           usageBreakdown: entitlements.evidenceUsageBreakdown,
         },
       }
       : usage;
     const totalAuditCreditsAvailable = Math.max(0, Number(canonicalUsage.remainingThisMonth || 0) + Number(packCredits || 0));
+    const entitlementSummary = entitlements
+      ? {
+        audits: {
+          used: entitlements.usedAudits,
+          limit: entitlements.auditLimit,
+          remaining: entitlements.remainingAudits,
+        },
+        evidenceCredits: {
+          used: entitlements.usedEvidenceCredits,
+          limit: entitlements.evidenceCreditLimit,
+          remaining: entitlements.remainingEvidenceCredits,
+          resetDate: entitlements.resetAt,
+        },
+      }
+      : null;
 
     const initialTierBonus = latestInitialBonusGrant
       ? {
@@ -894,10 +1020,13 @@ export const getCurrentSubscription = async (req: Request, res: Response) => {
         packCreditsRemaining: packCredits,
         referralCreditsEarnedTotal,
         totalAuditCreditsAvailable,
+        entitlementSummary,
         usage: canonicalUsage,
+        purchasedEvidenceCreditsRemaining: purchasedEvidenceCredits,
         creditBonusPolicy,
         initialTierBonus,
         scanPacks: scanPacksWithBoost,
+        evidenceCreditPacks,
         trial: {
           active: trialActive,
           endsAt: trialEndsAt,
@@ -922,10 +1051,13 @@ export const getCurrentSubscription = async (req: Request, res: Response) => {
       packCreditsRemaining: packCredits,
       referralCreditsEarnedTotal,
       totalAuditCreditsAvailable,
+      entitlementSummary,
       usage: canonicalUsage,
+      purchasedEvidenceCreditsRemaining: purchasedEvidenceCredits,
       creditBonusPolicy,
       initialTierBonus,
       scanPacks: scanPacksWithBoost,
+      evidenceCreditPacks,
       trial: {
         active: trialActive,
         endsAt: trialEndsAt,
@@ -1214,6 +1346,23 @@ async function handleCheckoutCompleted(session: any, _client?: StripeWebhookLedg
 
     console.log(
       `[Checkout Completed] Scan pack processed for user ${userId}: granted=${grant.granted} +${grant.creditsAdded}, remaining=${grant.totalRemaining}`
+    );
+    return;
+  }
+
+  if (purchaseType === 'evidence_credit_pack') {
+    const packKey = String(session.metadata?.pack_key || '');
+    const grant = await grantEvidenceCreditPackFromCheckoutSession({
+      userId,
+      packKey,
+      stripeSessionId: session.id,
+      stripePaymentIntentId: session.payment_intent || null,
+      amountCents: typeof session.amount_total === 'number' ? session.amount_total : null,
+      currency: session.currency || 'usd',
+    }, _client as any);
+
+    console.log(
+      `[Checkout Completed] Evidence credit pack processed for user ${userId}: granted=${grant.granted} +${grant.creditsAdded}, remaining=${grant.totalRemaining}`,
     );
     return;
   }
@@ -1948,6 +2097,76 @@ async function handleChargeRefunded(charge: any, _client?: StripeWebhookLedgerCl
       metadata: { reason: 'charge_refunded', chargeId, amountRefunded },
     }).catch((err: any) => { console.warn('[Charge Refunded] Notification failed:', err?.message); });
   }
+
+  if (fullyRefunded && tierKey === 'evidence_credit_pack') {
+    const tx = await db.query(
+      `SELECT user_id, pack_key, credits_added
+         FROM scan_pack_transactions
+        WHERE stripe_payment_intent_id = $1
+        ORDER BY created_at DESC
+        LIMIT 1`,
+      [piId],
+    );
+    const row = tx.rows[0];
+    if (!row) return;
+
+    const purchasedBalance = await getAvailablePurchasedEvidenceCredits(userId);
+    const grantedCredits = Math.max(0, Number(row.credits_added || 0));
+    const removableCredits = Math.min(purchasedBalance, grantedCredits);
+    const shortfall = Math.max(0, grantedCredits - removableCredits);
+
+    if (removableCredits > 0) {
+      await db.query(
+        `INSERT INTO scan_pack_credits (user_id, credits_remaining)
+         VALUES ($1, 0)
+         ON CONFLICT (user_id) DO NOTHING`,
+        [userId],
+      );
+      await db.query(
+        `UPDATE scan_pack_credits
+            SET credits_remaining = ROUND((GREATEST(credits_remaining - $2, 0))::numeric, 2),
+                updated_at = NOW()
+          WHERE user_id = $1`,
+        [userId, removableCredits],
+      );
+      await appendCreditLedgerEvent({
+        userId,
+        type: 'refund',
+        delta: -removableCredits,
+        source: 'stripe',
+        requestId: `evidence-pack:refund:${piId}`,
+        metadata: {
+          event: 'REFUND',
+          chargeId,
+          paymentIntentId: piId,
+          packKey: String(row.pack_key || ''),
+          grantedCredits,
+          refundedCredits: removableCredits,
+          shortfallAdjustment: shortfall,
+        },
+        client: db as any,
+      });
+    }
+
+    if (shortfall > 0) {
+      await appendCreditLedgerEvent({
+        userId,
+        type: 'adjustment',
+        delta: 0,
+        source: 'stripe',
+        requestId: `evidence-pack:adjustment:${piId}`,
+        metadata: {
+          event: 'ADJUSTMENT',
+          reason: 'refund_exceeded_unused_purchased_credits',
+          chargeId,
+          paymentIntentId: piId,
+          packKey: String(row.pack_key || ''),
+          shortfall,
+        },
+        client: db as any,
+      }).catch(() => ({ inserted: false }));
+    }
+  }
 }
 
 /**
@@ -2670,6 +2889,13 @@ export const getPricingInfo = async (req: Request, res: Response) => {
         amount_usd: pack.amountCents / 100,
         stripe_configured: Boolean(pack.priceId),
       })),
+      evidence_credit_packs: Object.values(EVIDENCE_CREDIT_PACKS).map((pack) => ({
+        key: pack.key,
+        credits: pack.credits,
+        amount_cents: pack.amountCents,
+        amount_usd: pack.amountCents / 100,
+        stripe_configured: Boolean(pack.priceId),
+      })),
     });
   } catch (error) {
     res.status(500).json({
@@ -2709,6 +2935,37 @@ export const getScanPackStatus = async (req: Request, res: Response) => {
     return res.status(500).json({
       success: false,
       error: 'Failed to fetch scan pack status',
+      statusCode: 500,
+    });
+  }
+};
+
+export const getEvidenceCreditPackStatus = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    const userTier = String(req.user?.tier || 'observer');
+    if (!userId) {
+      return res.status(401).json({ success: false, error: 'Unauthorized', statusCode: 401 });
+    }
+
+    const remaining = await getAvailablePurchasedEvidenceCredits(userId);
+    const packs = getEvidenceCreditPacksForTier(userTier);
+    return res.json({
+      success: true,
+      purchasedEvidenceCreditsRemaining: remaining,
+      evidenceCreditPacks: packs.map((pack) => ({
+        key: pack.key,
+        credits: pack.credits,
+        amountCents: pack.amountCents,
+        amountUsd: pack.amountCents / 100,
+        stripeConfigured: Boolean(pack.priceId),
+      })),
+    });
+  } catch (error: any) {
+    console.error('Get evidence credit pack status error:', error);
+    return res.status(500).json({
+      success: false,
+      error: 'Failed to fetch evidence credit pack status',
       statusCode: 500,
     });
   }

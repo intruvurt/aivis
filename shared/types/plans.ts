@@ -14,10 +14,10 @@ export interface PlanRecord {
 
 export const DEFAULT_PLANS: PlanRecord[] = [
     { id: 'observer', name: 'Observer (Free)', tier: 'observer', monthlyLimit: 3 },
-    { id: 'starter', name: 'Starter', tier: 'starter', monthlyLimit: 15 },
-    { id: 'alignment', name: 'Alignment', tier: 'alignment', monthlyLimit: 60 },
-    { id: 'signal', name: 'Signal', tier: 'signal', monthlyLimit: 200 },
-    { id: 'agency', name: 'Agency', tier: 'agency', monthlyLimit: 1000 },
+    { id: 'starter', name: 'Starter', tier: 'starter', monthlyLimit: 30 },
+    { id: 'alignment', name: 'Alignment', tier: 'alignment', monthlyLimit: 100 },
+    { id: 'signal', name: 'Signal', tier: 'signal', monthlyLimit: 400 },
+    { id: 'agency', name: 'Agency', tier: 'agency', monthlyLimit: 1500 },
     { id: 'scorefix', name: 'Scorefix', tier: 'scorefix', monthlyLimit: 250 },
 ];
 
@@ -79,6 +79,7 @@ export type BillingFeatures = PlanFeatures;
 export interface LegacyPlanShape extends BillingPlanIds {
     id: string;
     auditLimit: number;
+    evidenceCreditLimit: number;
     features: PlanFeatures;
     purchaseType?: 'subscription' | 'one_time';
     trialDays?: number;
@@ -179,12 +180,14 @@ export const CANONICAL_BILLING_PLANS: Readonly<Record<CanonicalTier, LegacyPlanS
     observer: {
         id: 'observer',
         auditLimit: AUDIT_LIMITS.observer,
+        evidenceCreditLimit: AUDIT_LIMITS.observer,
         features: buildFeaturesFor('observer'),
         purchaseType: 'subscription',
     },
     starter: {
         id: 'starter',
         auditLimit: AUDIT_LIMITS.starter,
+        evidenceCreditLimit: AUDIT_LIMITS.starter,
         features: buildFeaturesFor('starter'),
         purchaseType: 'subscription',
         priceMonthly: PRICE_FROM_ENV.starter.priceMonthly ?? null,
@@ -193,6 +196,7 @@ export const CANONICAL_BILLING_PLANS: Readonly<Record<CanonicalTier, LegacyPlanS
     alignment: {
         id: 'alignment',
         auditLimit: AUDIT_LIMITS.alignment,
+        evidenceCreditLimit: AUDIT_LIMITS.alignment,
         features: buildFeaturesFor('alignment'),
         trialDays: 14,
         purchaseType: 'subscription',
@@ -202,6 +206,7 @@ export const CANONICAL_BILLING_PLANS: Readonly<Record<CanonicalTier, LegacyPlanS
     signal: {
         id: 'signal',
         auditLimit: AUDIT_LIMITS.signal,
+        evidenceCreditLimit: AUDIT_LIMITS.signal,
         features: buildFeaturesFor('signal'),
         purchaseType: 'subscription',
         priceMonthly: PRICE_FROM_ENV.signal.priceMonthly ?? null,
@@ -210,6 +215,7 @@ export const CANONICAL_BILLING_PLANS: Readonly<Record<CanonicalTier, LegacyPlanS
     agency: {
         id: 'agency',
         auditLimit: AUDIT_LIMITS.agency,
+        evidenceCreditLimit: AUDIT_LIMITS.agency,
         features: buildFeaturesFor('agency'),
         purchaseType: 'subscription',
         priceMonthly: PRICE_FROM_ENV.agency.priceMonthly ?? null,
@@ -218,6 +224,7 @@ export const CANONICAL_BILLING_PLANS: Readonly<Record<CanonicalTier, LegacyPlanS
     scorefix: {
         id: 'scorefix',
         auditLimit: AUDIT_LIMITS.scorefix,
+        evidenceCreditLimit: AUDIT_LIMITS.scorefix,
         features: buildFeaturesFor('scorefix'),
         purchaseType: 'one_time',
         reAuditWindowDays: 30,

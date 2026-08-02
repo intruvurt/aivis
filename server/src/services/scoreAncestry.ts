@@ -13,6 +13,8 @@ export interface ScoreAncestry {
     evidence_bundle_hash: string;
     source_snapshot_hash: string;
     score_ancestry_hash: string;
+    evidence_credit_event_ids?: string[];
+    evidence_credit_total?: number | null;
 }
 
 export interface VerifyScoreAncestryInput {
@@ -91,6 +93,14 @@ export function buildScoreAncestry(normalized: Record<string, unknown>, fallback
         created_at: timestamp,
     });
 
+    const evidenceCreditEventIds = Array.isArray(normalized.evidence_credit_event_ids)
+        ? normalized.evidence_credit_event_ids.map((value) => String(value || '').trim()).filter(Boolean)
+        : Array.isArray(normalized.credit_ledger_event_ids)
+            ? normalized.credit_ledger_event_ids.map((value) => String(value || '').trim()).filter(Boolean)
+            : [];
+    const evidenceCreditTotalRaw = normalized.evidence_credit_total ?? toRecord(normalized.evidence_credit_summary).consumed ?? null;
+    const evidenceCreditTotal = evidenceCreditTotalRaw == null ? null : Number(evidenceCreditTotalRaw);
+
     return {
         audit_id: auditId || 'unknown',
         evidence_version: evidenceVersion,
@@ -104,6 +114,8 @@ export function buildScoreAncestry(normalized: Record<string, unknown>, fallback
         evidence_bundle_hash: evidenceBundleHash,
         source_snapshot_hash: sourceSnapshotHash,
         score_ancestry_hash: scoreAncestryHash,
+        evidence_credit_event_ids: evidenceCreditEventIds.length > 0 ? evidenceCreditEventIds : undefined,
+        evidence_credit_total: Number.isFinite(evidenceCreditTotal) ? evidenceCreditTotal : null,
     };
 }
 

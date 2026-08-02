@@ -1,0 +1,14 @@
+
+> aivis-server@1.0.0 db:invariant-drift
+> tsx tools/reportInvariantDrift.ts --show-db-target --sample-limit=25
+
+[db:invariant-drift] Database target:
+[db:invariant-drift] host=postgres-wve9.railway.internal
+[db:invariant-drift] port=5432
+[db:invariant-drift] database=railway
+[db:invariant-drift] user=postgres
+[db:invariant-drift] password=********
+[DB SSL] Internal Railway Postgres, connecting without SSL (private network)
+[DB Pool] Config min=2 max=10 idleTimeoutMillis=45000 connectionTimeoutMillis=30000
+[DB Pool] Warmup failed: getaddrinfo ENOTFOUND postgres-wve9.railway.internal
+[db:invariant-drift] FAIL: getaddrinfo ENOTFOUND postgres-wve9.railway.internal

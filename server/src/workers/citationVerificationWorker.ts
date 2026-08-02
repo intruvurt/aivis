@@ -69,15 +69,19 @@ async function processCitationVerificationJob(
   if (data.ledger_id) {
     await getPool()
       .query(
-        `UPDATE citation_results
+        `UPDATE citation_results cr
             SET verified_at         = NOW(),
                 verification_status = $2,
                 verification_score  = $3
-          WHERE id = $1`,
+          FROM citation_tests ct
+          WHERE cr.id = $1
+            AND cr.citation_test_id = ct.id
+            AND ($4::uuid IS NULL OR ct.user_id = $4::uuid)`,
         [
           data.ledger_id,
           result.overall_verdict,
           result.support_confidence ?? null,
+          data.user_id ?? null,
         ],
       )
       .catch((err: Error) => {

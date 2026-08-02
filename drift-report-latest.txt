@@ -1,0 +1,7 @@
+
+> aivis-server@1.0.0 db:invariant-drift
+> tsx tools/reportInvariantDrift.ts --sample-limit=25
+
+[DB Pool] Config min=2 max=10 idleTimeoutMillis=45000 connectionTimeoutMillis=30000
+[DB Pool] Warmup failed: password authentication failed for user "aivis_user"
+[db:invariant-drift] FAIL: password authentication failed for user "aivis_user"

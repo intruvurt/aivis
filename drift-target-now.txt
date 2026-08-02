@@ -1,0 +1,7 @@
+
+> aivis-server@1.0.0 db:invariant-drift:target
+> tsx tools/reportInvariantDrift.ts --show-db-target --report-only
+
+[db:invariant-drift] Database target:
+[db:invariant-drift] host=(missing DATABASE_URL)
+[db:invariant-drift] FAIL: DATABASE_URL not configured

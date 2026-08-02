@@ -853,7 +853,20 @@ export const getCurrentSubscription = async (req: Request, res: Response) => {
       }))
       : [];
 
-    const canonicalUsage = entitlements ? { monthlyLimit: entitlements.auditLimit, usedThisMonth: entitlements.usedAudits, remainingThisMonth: entitlements.remainingAudits, resetAt: entitlements.resetAt } : usage;
+    const canonicalUsage = entitlements
+      ? {
+        monthlyLimit: entitlements.auditLimit,
+        usedThisMonth: entitlements.usedAudits,
+        remainingThisMonth: entitlements.remainingAudits,
+        resetAt: entitlements.resetAt,
+        evidenceCredits: {
+          limit: entitlements.evidenceCreditLimit,
+          used: entitlements.usedEvidenceCredits,
+          remaining: entitlements.remainingEvidenceCredits,
+          usageBreakdown: entitlements.evidenceUsageBreakdown,
+        },
+      }
+      : usage;
     const totalAuditCreditsAvailable = Math.max(0, Number(canonicalUsage.remainingThisMonth || 0) + Number(packCredits || 0));
 
     const initialTierBonus = latestInitialBonusGrant

@@ -369,6 +369,8 @@ citeLedgerRoutes.post(
     let precharged = false;
     let prechargedCredits = 0;
     let workspaceId: string | null = null;
+    let prechargedMeter: 'html_extraction' | 'image_ocr' | 'pdf_page' | 'video_minute' | undefined;
+    let prechargedUnits = 0;
     try {
       const userId = String((req as any).user?.id || '').trim();
       if (!userId) return res.status(401).json({ error: 'Authentication required' });
@@ -406,9 +408,14 @@ citeLedgerRoutes.post(
         workspaceId = await getDefaultWorkspaceIdForUser(userId);
       }
 
-      const chargeResult = await consumeEvidenceCredits(workspaceId, estimatedCredits.total);
+      const chargeResult = await consumeEvidenceCredits(workspaceId, estimatedCredits.total, {
+        meter: estimatedCredits.meter,
+        units: estimatedCredits.units,
+      });
       precharged = true;
       prechargedCredits = estimatedCredits.total;
+      prechargedMeter = estimatedCredits.meter;
+      prechargedUnits = estimatedCredits.units;
 
       const result = await ingestMultimodalEvidence({
         userId,
@@ -428,6 +435,19 @@ citeLedgerRoutes.post(
         queue_job_id: result.queueJobId,
         evidence_entry_id: result.evidenceEntryId,
         extracted_text_length: result.extractedTextLength,
+        plan: {
+          audits: {
+            used: chargeResult.usedAudits,
+            limit: chargeResult.auditLimit,
+            remaining: chargeResult.remainingAudits,
+          },
+          evidence_credits: {
+            used: chargeResult.usedEvidenceCredits,
+            limit: chargeResult.evidenceCreditLimit,
+            remaining: chargeResult.remainingEvidenceCredits,
+            usage_breakdown: chargeResult.evidenceUsageBreakdown,
+          },
+        },
         evidence_credits: {
           meter: result.evidenceCredits.meter,
           units: result.evidenceCredits.units,
@@ -442,7 +462,10 @@ citeLedgerRoutes.post(
     } catch (err: any) {
       if (precharged && workspaceId && prechargedCredits > 0) {
         try {
-          await releaseEvidenceCredits(workspaceId, prechargedCredits);
+          await releaseEvidenceCredits(workspaceId, prechargedCredits, {
+            meter: prechargedMeter,
+            units: prechargedUnits,
+          });
         } catch (releaseErr: any) {
           console.error('[cite-ledger] multimodal credit rollback failed:', releaseErr?.message || releaseErr);
         }

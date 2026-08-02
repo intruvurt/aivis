@@ -385,6 +385,11 @@ describe('billing lifecycle simulation', () => {
         expect(entitlements.planKey).toBe('starter');
         expect(entitlements.auditLimit).toBe(CANONICAL_BILLING_PLANS.starter.auditLimit);
         expect(entitlements.remainingAudits).toBe(CANONICAL_BILLING_PLANS.starter.auditLimit);
+        expect(entitlements.evidenceCreditLimit).toBe(CANONICAL_BILLING_PLANS.starter.auditLimit);
+        expect(entitlements.usedEvidenceCredits).toBe(0);
+        expect(entitlements.remainingEvidenceCredits).toBe(CANONICAL_BILLING_PLANS.starter.auditLimit);
+        expect(entitlements.evidenceUsageBreakdown.image_ocr).toBe(0);
+        expect(entitlements.evidenceUsageBreakdown.pdf_page).toBe(0);
         expect(state.subscriptions.get('sub_123')?.status).toBe('active');
         expect(state.payments.get('sub_123')?.subscription_status).toBe('active');
     });

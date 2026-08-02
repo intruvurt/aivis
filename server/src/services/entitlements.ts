@@ -6,6 +6,16 @@ import type { BillingFeatureKey, BillingFeatures, BillingInterval, PlanKey } fro
 
 export const AUDIT_USAGE_KEY = 'audits';
 export const EVIDENCE_CREDIT_USAGE_KEY = 'evidence_credits';
+const EVIDENCE_METER_PREFIX = 'evidence_meter:';
+
+export type EvidenceCreditMeter = 'html_extraction' | 'image_ocr' | 'pdf_page' | 'video_minute';
+
+export type EvidenceUsageBreakdown = {
+  html_extraction: number;
+  image_ocr: number;
+  pdf_page: number;
+  video_minute: number;
+};
 
 export class EntitlementError extends Error {
   status: number;
@@ -40,6 +50,7 @@ export interface WorkspaceEntitlements {
   evidenceCreditLimit: number;
   usedEvidenceCredits: number;
   remainingEvidenceCredits: number;
+  evidenceUsageBreakdown: EvidenceUsageBreakdown;
   resetAt: string;
   features: BillingFeatures;
   subscription: {
@@ -214,6 +225,47 @@ async function countWorkspaceUsageInPeriod(args: {
   return Math.max(0, Number(rows[0]?.used_count || 0));
 }
 
+async function getEvidenceUsageBreakdown(args: {
+  workspaceId: string;
+  period: BillingPeriod;
+  db?: Db;
+}): Promise<EvidenceUsageBreakdown> {
+  const db = args.db ?? getPool();
+  const { rows } = await db.query(
+    `SELECT usage_key, used_count
+       FROM workspace_usage
+      WHERE workspace_id = $1
+        AND period_start = $2::timestamptz
+        AND period_end = $3::timestamptz
+        AND usage_key LIKE $4`,
+    [
+      args.workspaceId,
+      args.period.start.toISOString(),
+      args.period.end.toISOString(),
+      `${EVIDENCE_METER_PREFIX}%`,
+    ],
+  );
+
+  const breakdown: EvidenceUsageBreakdown = {
+    html_extraction: 0,
+    image_ocr: 0,
+    pdf_page: 0,
+    video_minute: 0,
+  };
+
+  for (const row of rows) {
+    const key = String(row.usage_key || '');
+    const meter = key.startsWith(EVIDENCE_METER_PREFIX)
+      ? key.slice(EVIDENCE_METER_PREFIX.length)
+      : '';
+    if (meter === 'html_extraction' || meter === 'image_ocr' || meter === 'pdf_page' || meter === 'video_minute') {
+      breakdown[meter] = Math.max(0, Number(row.used_count || 0));
+    }
+  }
+
+  return breakdown;
+}
+
 async function syncUsageBucket(args: {
   workspaceId: string;
   usageKey: string;
@@ -332,6 +384,7 @@ export async function getWorkspaceEntitlements(workspaceId: string): Promise<Wor
     usedCount: usedEvidenceCredits,
     planKey,
   });
+  const evidenceUsageBreakdown = await getEvidenceUsageBreakdown({ workspaceId, period });
 
   return {
     workspaceId,
@@ -346,6 +399,7 @@ export async function getWorkspaceEntitlements(workspaceId: string): Promise<Wor
     evidenceCreditLimit,
     usedEvidenceCredits,
     remainingEvidenceCredits: Math.max(0, evidenceCreditLimit - usedEvidenceCredits),
+    evidenceUsageBreakdown,
     resetAt: period.end.toISOString(),
     features: plan.features,
     subscription: subscriptionView,
@@ -429,7 +483,11 @@ export async function assertEvidenceCreditQuota(workspaceId: string, amount = 1)
   }
 }
 
-export async function consumeEvidenceCredits(workspaceId: string, amount = 1): Promise<WorkspaceEntitlements> {
+export async function consumeEvidenceCredits(
+  workspaceId: string,
+  amount = 1,
+  opts?: { meter?: EvidenceCreditMeter; units?: number },
+): Promise<WorkspaceEntitlements> {
   const needed = Math.max(1, Math.ceil(Number(amount) || 1));
   await assertEvidenceCreditQuota(workspaceId, needed);
 
@@ -454,10 +512,36 @@ export async function consumeEvidenceCredits(workspaceId: string, amount = 1): P
     ],
   );
 
+  if (opts?.meter) {
+    const meterUnits = Math.max(1, Math.ceil(Number(opts.units || 1)));
+    const meterUsageKey = `${EVIDENCE_METER_PREFIX}${opts.meter}`;
+    await getPool().query(
+      `INSERT INTO workspace_usage (id, workspace_id, usage_key, period_start, period_end, used_count, limit_count, source_plan_key)
+       VALUES ($1, $2, $3, $4, $5, $6, 0, $7)
+       ON CONFLICT (workspace_id, usage_key, period_start, period_end)
+       DO UPDATE SET used_count = workspace_usage.used_count + EXCLUDED.used_count,
+                     source_plan_key = EXCLUDED.source_plan_key,
+                     updated_at = NOW()`,
+      [
+        randomUUID(),
+        workspaceId,
+        meterUsageKey,
+        entitlements.periodStart,
+        entitlements.periodEnd,
+        meterUnits,
+        entitlements.planKey,
+      ],
+    );
+  }
+
   return getWorkspaceEntitlements(workspaceId);
 }
 
-export async function releaseEvidenceCredits(workspaceId: string, amount = 1): Promise<WorkspaceEntitlements> {
+export async function releaseEvidenceCredits(
+  workspaceId: string,
+  amount = 1,
+  opts?: { meter?: EvidenceCreditMeter; units?: number },
+): Promise<WorkspaceEntitlements> {
   const creditDelta = Math.max(1, Math.ceil(Number(amount) || 1));
   const entitlements = await getWorkspaceEntitlements(workspaceId);
   await getPool().query(
@@ -479,6 +563,28 @@ export async function releaseEvidenceCredits(workspaceId: string, amount = 1): P
       creditDelta,
     ],
   );
+
+  if (opts?.meter) {
+    const meterUnits = Math.max(1, Math.ceil(Number(opts.units || 1)));
+    const meterUsageKey = `${EVIDENCE_METER_PREFIX}${opts.meter}`;
+    await getPool().query(
+      `INSERT INTO workspace_usage (id, workspace_id, usage_key, period_start, period_end, used_count, limit_count, source_plan_key)
+       VALUES ($1, $2, $3, $4, $5, 0, 0, $6)
+       ON CONFLICT (workspace_id, usage_key, period_start, period_end)
+       DO UPDATE SET used_count = GREATEST(workspace_usage.used_count - $7, 0),
+                     source_plan_key = EXCLUDED.source_plan_key,
+                     updated_at = NOW()`,
+      [
+        randomUUID(),
+        workspaceId,
+        meterUsageKey,
+        entitlements.periodStart,
+        entitlements.periodEnd,
+        entitlements.planKey,
+        meterUnits,
+      ],
+    );
+  }
 
   return getWorkspaceEntitlements(workspaceId);
 }

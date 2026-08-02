@@ -21,7 +21,16 @@ import {
 } from "../services/citeLedgerService.js";
 import { userCanAccessAudit } from "../services/auditAccess.js";
 import { userOwnsEntity, getUserEntities, getDriftHistory, getLatestDriftScore } from "../services/entityService.js";
-import { ingestMultimodalEvidence, type MultimodalInputKind } from '../services/multimodalIngestionService.js';
+import {
+  ingestMultimodalEvidence,
+  estimateEvidenceCreditsForUpload,
+  type MultimodalInputKind,
+} from '../services/multimodalIngestionService.js';
+import {
+  consumeEvidenceCredits,
+  getDefaultWorkspaceIdForUser,
+  releaseEvidenceCredits,
+} from '../services/entitlements.js';
 import { authRequired } from "../middleware/authRequired.js";
 import { parseBoundedPagination } from "../lib/pagination.js";
 import { meetsMinimumTier } from '@aivis/shared-types/server';
@@ -66,6 +75,10 @@ function requireAlignmentOrHigher(req: any, res: any, next: any) {
     });
   }
   next();
+}
+
+function resolveWorkspaceId(req: any): string | null {
+  return String(req?.workspace?.id || req?.headers?.['x-workspace-id'] || '').trim() || null;
 }
 
 // ── GET /api/cite-ledger/audit/:auditRunId ────────────────────────────────────
@@ -353,6 +366,9 @@ citeLedgerRoutes.post(
   requireAlignmentOrHigher,
   multimodalUpload.single('file'),
   async (req, res) => {
+    let precharged = false;
+    let prechargedCredits = 0;
+    let workspaceId: string | null = null;
     try {
       const userId = String((req as any).user?.id || '').trim();
       if (!userId) return res.status(401).json({ error: 'Authentication required' });
@@ -380,6 +396,20 @@ citeLedgerRoutes.post(
             ? 'image'
             : 'screenshot';
 
+      const estimatedCredits = await estimateEvidenceCreditsForUpload({
+        kind: inferredKind,
+        fileBuffer: file.buffer,
+      });
+
+      workspaceId = resolveWorkspaceId(req);
+      if (!workspaceId) {
+        workspaceId = await getDefaultWorkspaceIdForUser(userId);
+      }
+
+      const chargeResult = await consumeEvidenceCredits(workspaceId, estimatedCredits.total);
+      precharged = true;
+      prechargedCredits = estimatedCredits.total;
+
       const result = await ingestMultimodalEvidence({
         userId,
         auditId,
@@ -398,14 +428,36 @@ citeLedgerRoutes.post(
         queue_job_id: result.queueJobId,
         evidence_entry_id: result.evidenceEntryId,
         extracted_text_length: result.extractedTextLength,
+        evidence_credits: {
+          meter: result.evidenceCredits.meter,
+          units: result.evidenceCredits.units,
+          multiplier: result.evidenceCredits.multiplier,
+          consumed: result.evidenceCredits.total,
+          remaining: chargeResult.remainingEvidenceCredits,
+          limit: chargeResult.evidenceCreditLimit,
+          used: chargeResult.usedEvidenceCredits,
+        },
         mention: result.mention,
       });
     } catch (err: any) {
+      if (precharged && workspaceId && prechargedCredits > 0) {
+        try {
+          await releaseEvidenceCredits(workspaceId, prechargedCredits);
+        } catch (releaseErr: any) {
+          console.error('[cite-ledger] multimodal credit rollback failed:', releaseErr?.message || releaseErr);
+        }
+      }
       console.error('[cite-ledger] multimodal ingest failed:', err?.message || err);
       const message = String(err?.message || 'Failed to ingest multimodal evidence');
+      const statusFromError = Number(err?.status || err?.statusCode || 0);
       const isClientError =
-        /required|invalid|not allowed|unable to extract/i.test(message);
-      return res.status(isClientError ? 400 : 500).json({ error: message });
+        /required|invalid|not allowed|unable to extract|quota|credit/i.test(message);
+      const status = Number.isFinite(statusFromError) && statusFromError >= 400 && statusFromError < 600
+        ? statusFromError
+        : isClientError
+          ? 400
+          : 500;
+      return res.status(status).json({ error: message });
     }
   },
 );

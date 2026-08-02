@@ -5,6 +5,7 @@ import { CANONICAL_BILLING_PLANS, getRequiredPlanForBillingFeature } from '@aivi
 import type { BillingFeatureKey, BillingFeatures, BillingInterval, PlanKey } from '@aivis/shared-types';
 
 export const AUDIT_USAGE_KEY = 'audits';
+export const EVIDENCE_CREDIT_USAGE_KEY = 'evidence_credits';
 
 export class EntitlementError extends Error {
   status: number;
@@ -36,6 +37,9 @@ export interface WorkspaceEntitlements {
   periodEnd: string;
   usedAudits: number;
   remainingAudits: number;
+  evidenceCreditLimit: number;
+  usedEvidenceCredits: number;
+  remainingEvidenceCredits: number;
   resetAt: string;
   features: BillingFeatures;
   subscription: {
@@ -185,6 +189,31 @@ async function countAuditsInPeriod(ownerUserId: string, period: BillingPeriod, d
   return Math.max(0, Number(rows[0]?.used || 0));
 }
 
+async function countWorkspaceUsageInPeriod(args: {
+  workspaceId: string;
+  usageKey: string;
+  period: BillingPeriod;
+  db?: Db;
+}): Promise<number> {
+  const db = args.db ?? getPool();
+  const { rows } = await db.query(
+    `SELECT used_count
+       FROM workspace_usage
+      WHERE workspace_id = $1
+        AND usage_key = $2
+        AND period_start = $3::timestamptz
+        AND period_end = $4::timestamptz
+      LIMIT 1`,
+    [
+      args.workspaceId,
+      args.usageKey,
+      args.period.start.toISOString(),
+      args.period.end.toISOString(),
+    ],
+  );
+  return Math.max(0, Number(rows[0]?.used_count || 0));
+}
+
 async function syncUsageBucket(args: {
   workspaceId: string;
   usageKey: string;
@@ -288,7 +317,21 @@ export async function getWorkspaceEntitlements(workspaceId: string): Promise<Wor
   const plan = CANONICAL_BILLING_PLANS[planKey] ?? CANONICAL_BILLING_PLANS.observer;
   const period = deriveUsagePeriod(periodArgs);
   const usedAudits = await countAuditsInPeriod(ownerUserId, period);
+  const evidenceCreditLimit = plan.auditLimit;
+  const usedEvidenceCredits = await countWorkspaceUsageInPeriod({
+    workspaceId,
+    usageKey: EVIDENCE_CREDIT_USAGE_KEY,
+    period,
+  });
   await syncUsageBucket({ workspaceId, usageKey: AUDIT_USAGE_KEY, period, limit: plan.auditLimit, usedCount: usedAudits, planKey });
+  await syncUsageBucket({
+    workspaceId,
+    usageKey: EVIDENCE_CREDIT_USAGE_KEY,
+    period,
+    limit: evidenceCreditLimit,
+    usedCount: usedEvidenceCredits,
+    planKey,
+  });
 
   return {
     workspaceId,
@@ -300,6 +343,9 @@ export async function getWorkspaceEntitlements(workspaceId: string): Promise<Wor
     periodEnd: period.end.toISOString(),
     usedAudits,
     remainingAudits: Math.max(0, plan.auditLimit - usedAudits),
+    evidenceCreditLimit,
+    usedEvidenceCredits,
+    remainingEvidenceCredits: Math.max(0, evidenceCreditLimit - usedEvidenceCredits),
     resetAt: period.end.toISOString(),
     features: plan.features,
     subscription: subscriptionView,
@@ -362,6 +408,78 @@ export async function consumeAuditUsage(workspaceId: string, _auditType = AUDIT_
       [ownerUserId],
     );
   }
+  return getWorkspaceEntitlements(workspaceId);
+}
+
+export async function assertEvidenceCreditQuota(workspaceId: string, amount = 1): Promise<void> {
+  const needed = Math.max(1, Math.ceil(Number(amount) || 1));
+  const entitlements = await getWorkspaceEntitlements(workspaceId);
+  if (entitlements.usedEvidenceCredits + needed > entitlements.evidenceCreditLimit) {
+    throw new EntitlementError(402, 'QUOTA_EXCEEDED', 'Evidence credit quota exceeded', {
+      metric: 'evidence_credits_monthly',
+      currentPlan: entitlements.planKey,
+      limit: entitlements.evidenceCreditLimit,
+      used: entitlements.usedEvidenceCredits,
+      requested: needed,
+      remaining: entitlements.remainingEvidenceCredits,
+      resetAt: entitlements.resetAt,
+      requiredPlan: entitlements.planKey === 'observer' ? 'starter' : entitlements.planKey === 'starter' ? 'alignment' : 'signal',
+      upgradeUrl: upgradeUrl(entitlements.planKey === 'observer' ? 'starter' : entitlements.planKey === 'starter' ? 'alignment' : 'signal'),
+    });
+  }
+}
+
+export async function consumeEvidenceCredits(workspaceId: string, amount = 1): Promise<WorkspaceEntitlements> {
+  const needed = Math.max(1, Math.ceil(Number(amount) || 1));
+  await assertEvidenceCreditQuota(workspaceId, needed);
+
+  const entitlements = await getWorkspaceEntitlements(workspaceId);
+  await getPool().query(
+    `INSERT INTO workspace_usage (id, workspace_id, usage_key, period_start, period_end, used_count, limit_count, source_plan_key)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+     ON CONFLICT (workspace_id, usage_key, period_start, period_end)
+     DO UPDATE SET used_count = workspace_usage.used_count + EXCLUDED.used_count,
+                   limit_count = EXCLUDED.limit_count,
+                   source_plan_key = EXCLUDED.source_plan_key,
+                   updated_at = NOW()`,
+    [
+      randomUUID(),
+      workspaceId,
+      EVIDENCE_CREDIT_USAGE_KEY,
+      entitlements.periodStart,
+      entitlements.periodEnd,
+      needed,
+      entitlements.evidenceCreditLimit,
+      entitlements.planKey,
+    ],
+  );
+
+  return getWorkspaceEntitlements(workspaceId);
+}
+
+export async function releaseEvidenceCredits(workspaceId: string, amount = 1): Promise<WorkspaceEntitlements> {
+  const creditDelta = Math.max(1, Math.ceil(Number(amount) || 1));
+  const entitlements = await getWorkspaceEntitlements(workspaceId);
+  await getPool().query(
+    `INSERT INTO workspace_usage (id, workspace_id, usage_key, period_start, period_end, used_count, limit_count, source_plan_key)
+     VALUES ($1, $2, $3, $4, $5, 0, $6, $7)
+     ON CONFLICT (workspace_id, usage_key, period_start, period_end)
+     DO UPDATE SET used_count = GREATEST(workspace_usage.used_count - $8, 0),
+                   limit_count = EXCLUDED.limit_count,
+                   source_plan_key = EXCLUDED.source_plan_key,
+                   updated_at = NOW()`,
+    [
+      randomUUID(),
+      workspaceId,
+      EVIDENCE_CREDIT_USAGE_KEY,
+      entitlements.periodStart,
+      entitlements.periodEnd,
+      entitlements.evidenceCreditLimit,
+      entitlements.planKey,
+      creditDelta,
+    ],
+  );
+
   return getWorkspaceEntitlements(workspaceId);
 }
 

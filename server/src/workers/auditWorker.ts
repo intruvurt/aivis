@@ -126,6 +126,22 @@ async function ensureCitationLedgerRowsForAudit(
     });
   }
 
+  const { rows } = await getPool().query<CiteLedgerRow>(
+    `SELECT cl.*
+       FROM citation_ledger cl
+       JOIN scan_runs sr ON sr.id = cl.scan_id
+      WHERE sr.audit_id = $1 OR sr.id = $1
+      ORDER BY cl.created_at ASC`,
+    [auditRunId],
+  );
+
+  if (rows.length === 0) {
+    throw new Error(`[graphIngestion] No citation_ledger rows available for graph ingestion (audit ${auditRunId})`);
+  }
+
+  return { scanId: rows[0].scan_id, citeRows: rows };
+}
+
 function collectSuccessfulScrapeMethods(scraped: Awaited<ReturnType<typeof scrapeWebsite>>): string[] {
   const pipeline = Array.isArray(scraped?.bragInfo?.pipeline)
     ? scraped.bragInfo.pipeline
@@ -148,20 +164,234 @@ function collectAttemptedScrapeMethods(scraped: Awaited<ReturnType<typeof scrape
   return Array.from(new Set(attempted));
 }
 
-  const { rows } = await getPool().query<CiteLedgerRow>(
-    `SELECT cl.*
-       FROM citation_ledger cl
-       JOIN scan_runs sr ON sr.id = cl.scan_id
-      WHERE sr.audit_id = $1 OR sr.id = $1
-      ORDER BY cl.created_at ASC`,
-    [auditRunId],
+type ExtractionConfidenceDecision = 'PASS' | 'WARN' | 'FAIL';
+
+type ExtractionConfidenceReport = {
+  decision: ExtractionConfidenceDecision;
+  confidence_score: number;
+  score_commit_allowed: boolean;
+  preliminary_only: boolean;
+  reasons: string[];
+  missing_requirements: string[];
+  policy: {
+    tier: CanonicalTier;
+    required_confidence_score: number;
+    required_successful_sources: number;
+    required_renderer_count: number;
+  };
+  components: {
+    scrape_health: number;
+    renderer_agreement: number;
+    evidence_confidence: number;
+  };
+  signals: {
+    successful_sources: number;
+    attempted_sources: number;
+    successful_methods: string[];
+    attempted_methods: string[];
+    renderer_count: number;
+    renderers: string[];
+  };
+};
+
+function toPercent(value: number): number {
+  return Math.round(clamp01(value) * 100);
+}
+
+function normalizeConfidenceUnit(value: unknown): number {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return 0;
+  if (numeric <= 0) return 0;
+  if (numeric <= 1) return clamp01(numeric);
+  if (numeric <= 100) return clamp01(numeric / 100);
+  return 0;
+}
+
+function rendererForMethod(method: string): string {
+  const normalized = String(method || '').trim().toLowerCase();
+  if (normalized === 'http_fetch') return 'http';
+  if (normalized === 'playwright') return 'browser_playwright';
+  if (normalized === 'browser_worker' || normalized === 'cf_browser_run') return 'browser_runtime';
+  if (normalized === 'geekflare_scrape' || normalized === 'firecrawl') return 'third_party_fetcher';
+  return normalized || 'unknown';
+}
+
+function computeExtractionConfidence(input: {
+  tier: CanonicalTier;
+  scraped: Awaited<ReturnType<typeof scrapeWebsite>>;
+  evidence: ReturnType<typeof extractEvidenceFromScrapedData>;
+  successfulMethods: string[];
+  attemptedMethods: string[];
+}): ExtractionConfidenceReport {
+  const data = input.scraped?.data || {};
+  const successfulMethods = Array.from(new Set(input.successfulMethods));
+  const attemptedMethods = Array.from(new Set(input.attemptedMethods));
+  const renderers = Array.from(new Set(successfulMethods.map(rendererForMethod)));
+  const successfulCount = successfulMethods.length;
+  const attemptedCount = attemptedMethods.length;
+  const rendererCount = renderers.length;
+  const tier = input.tier;
+  const strictThreeSourceTier = tier === 'agency' || tier === 'scorefix';
+  const paidTier = tier !== 'observer';
+  const requiredConfidence = paidTier ? 80 : 0;
+  const requiredSources = paidTier ? (strictThreeSourceTier ? 3 : 2) : 1;
+  const requiredRenderers = paidTier ? 2 : 1;
+
+  const methodSuccessRatio = attemptedCount > 0 ? successfulCount / attemptedCount : 0;
+  const contentSignals = [
+    Number(data?.wordCount || 0) >= 200,
+    String(data?.title || '').trim().length >= 10,
+    String(data?.meta?.description || '').trim().length >= 40,
+    Number(data?.structuredData?.jsonLdCount || 0) > 0,
+    Boolean(data?.robots?.fetched || data?.llmsTxt?.present || data?.sitemap?.present),
+    Number(data?.headings?.h1?.length || 0) + Number(data?.headings?.h2?.length || 0) >= 2,
+  ];
+  const contentSignalRatio = contentSignals.filter(Boolean).length / contentSignals.length;
+  const scrapeHealth = toPercent(methodSuccessRatio * 0.6 + contentSignalRatio * 0.4);
+
+  const rendererAgreementRaw = successfulCount === 0
+    ? 0
+    : rendererCount === 1
+      ? 0.55
+      : rendererCount === 2
+        ? 0.85
+        : 0.95;
+  const rendererAgreement = toPercent(rendererAgreementRaw);
+
+  const weightedEvidence = input.evidence.items.map((item) => {
+    const base = normalizeConfidenceUnit(item.confidence);
+    const statusWeight = item.status === 'present'
+      ? 1
+      : item.status === 'partial'
+        ? 0.8
+        : item.status === 'absent'
+          ? 0.6
+          : 0.7;
+    return { base, weight: statusWeight };
+  });
+  const evidenceConfidenceRaw = weightedEvidence.length > 0
+    ? weightedEvidence.reduce((acc, item) => acc + (item.base * item.weight), 0) /
+    weightedEvidence.reduce((acc, item) => acc + item.weight, 0)
+    : 0;
+  const evidenceConfidence = toPercent(evidenceConfidenceRaw);
+
+  const confidenceScore = Math.round(
+    scrapeHealth * 0.35 + rendererAgreement * 0.20 + evidenceConfidence * 0.45,
   );
 
-  if (rows.length === 0) {
-    throw new Error(`[graphIngestion] No citation_ledger rows available for graph ingestion (audit ${auditRunId})`);
+  const hasRequiredSources = successfulCount >= requiredSources;
+  const hasRequiredRenderers = rendererCount >= requiredRenderers;
+  const hasRequiredConfidence = confidenceScore >= requiredConfidence;
+
+  let decision: ExtractionConfidenceDecision;
+  if (!paidTier) {
+    decision = confidenceScore >= 65 && hasRequiredSources ? 'PASS' : 'WARN';
+  } else if (hasRequiredSources && hasRequiredRenderers && hasRequiredConfidence) {
+    decision = 'PASS';
+  } else {
+    const nearConfidence = confidenceScore >= 70;
+    const nearSources = successfulCount === requiredSources - 1;
+    decision = nearConfidence || nearSources ? 'WARN' : 'FAIL';
   }
 
-  return { scanId: rows[0].scan_id, citeRows: rows };
+  const missingRequirements: string[] = [];
+  if (paidTier && !hasRequiredConfidence) {
+    missingRequirements.push(`confidence_score>=${requiredConfidence}`);
+  }
+  if (!hasRequiredSources) {
+    missingRequirements.push(`successful_sources>=${requiredSources}`);
+  }
+  if (paidTier && !hasRequiredRenderers) {
+    missingRequirements.push(`renderer_count>=${requiredRenderers}`);
+  }
+
+  const reasons: string[] = [];
+  reasons.push(`scrape_health=${scrapeHealth}`);
+  reasons.push(`renderer_agreement=${rendererAgreement}`);
+  reasons.push(`evidence_confidence=${evidenceConfidence}`);
+  if (strictThreeSourceTier) {
+    reasons.push('three_source_agreement_required=true');
+  }
+
+  const scoreCommitAllowed = paidTier ? decision === 'PASS' : false;
+  const preliminaryOnly = !scoreCommitAllowed;
+
+  return {
+    decision,
+    confidence_score: confidenceScore,
+    score_commit_allowed: scoreCommitAllowed,
+    preliminary_only: preliminaryOnly,
+    reasons,
+    missing_requirements: missingRequirements,
+    policy: {
+      tier,
+      required_confidence_score: requiredConfidence,
+      required_successful_sources: requiredSources,
+      required_renderer_count: requiredRenderers,
+    },
+    components: {
+      scrape_health: scrapeHealth,
+      renderer_agreement: rendererAgreement,
+      evidence_confidence: evidenceConfidence,
+    },
+    signals: {
+      successful_sources: successfulCount,
+      attempted_sources: attemptedCount,
+      successful_methods: successfulMethods,
+      attempted_methods: attemptedMethods,
+      renderer_count: rendererCount,
+      renderers,
+    },
+  };
+}
+
+function buildSignalProvenance(input: {
+  scraped: Awaited<ReturnType<typeof scrapeWebsite>>;
+  evidence: ReturnType<typeof extractEvidenceFromScrapedData>;
+  successfulMethods: string[];
+}): Record<string, unknown> {
+  const generatedAt = new Date().toISOString();
+  const data = input.scraped?.data || {};
+  const methodProvenance = input.successfulMethods.map((method) => ({
+    source: method,
+    renderer: rendererForMethod(method),
+    timestamp: generatedAt,
+  }));
+
+  return {
+    title: {
+      source: 'scrape_page_title',
+      renderer: methodProvenance[0]?.renderer || 'unknown',
+      timestamp: generatedAt,
+      confidence: String(data?.title || '').trim().length > 0 ? 0.95 : 0.2,
+    },
+    meta_description: {
+      source: 'scrape_meta_description',
+      renderer: methodProvenance[0]?.renderer || 'unknown',
+      timestamp: generatedAt,
+      confidence: String(data?.meta?.description || '').trim().length > 0 ? 0.9 : 0.2,
+    },
+    structured_data: {
+      source: 'scrape_json_ld',
+      renderer: methodProvenance[0]?.renderer || 'unknown',
+      timestamp: generatedAt,
+      confidence: Number(data?.structuredData?.jsonLdCount || 0) > 0 ? 0.93 : 0.25,
+    },
+    robots_and_discovery_files: {
+      source: 'robots_llms_sitemap',
+      renderer: methodProvenance[0]?.renderer || 'unknown',
+      timestamp: generatedAt,
+      confidence: (data?.robots?.fetched || data?.llmsTxt?.present || data?.sitemap?.present) ? 0.92 : 0.25,
+    },
+    evidence_ledger: {
+      source: 'extractEvidenceFromScrapedData',
+      renderer: methodProvenance.map((entry) => entry.renderer),
+      timestamp: generatedAt,
+      confidence: input.evidence.items.length > 0 ? 0.94 : 0.2,
+      item_count: input.evidence.items.length,
+    },
+    extraction_methods: methodProvenance,
+  };
 }
 
 async function ensureAuditRunRecordForLedger(input: {
@@ -822,6 +1052,7 @@ function buildAuditArtifactSnapshot(input: {
   diff?: { pageChecks?: Array<Record<string, unknown>> };
   evidence?: ReturnType<typeof extractEvidenceFromScrapedData>;
   gateReport?: { ok: boolean; checks: Record<string, unknown> };
+  evidenceHealth?: ExtractionConfidenceReport;
   finalScore?: number;
   scoring_status?: 'pending' | 'partial' | 'completed';
   bragValidation?: { findings?: Array<{ brag_id: string; title: string; severity: string; confidence: number }>; rejected_count?: number; root_hash?: string; gate_version?: string };
@@ -954,6 +1185,16 @@ function buildAuditArtifactSnapshot(input: {
       : undefined,
     score: typeof input.finalScore === 'number' ? input.finalScore : undefined,
     scoring_status: input.scoring_status,
+    evidenceHealth: input.evidenceHealth
+      ? {
+        decision: input.evidenceHealth.decision,
+        confidence_score: input.evidenceHealth.confidence_score,
+        score_commit_allowed: input.evidenceHealth.score_commit_allowed,
+        preliminary_only: input.evidenceHealth.preliminary_only,
+        missing_requirements: input.evidenceHealth.missing_requirements,
+        components: input.evidenceHealth.components,
+      }
+      : undefined,
     entityDiscovery,
     cmsDetection,
     artifactEvents,
@@ -1657,6 +1898,9 @@ async function runSingleJobInner(
     let finalResult: Record<string, unknown> = {};
     let entityDiscoveryReport: EntityDiscoveryResult | null = null;
     let cmsProfile: CmsDetectionResult | null = null;
+    let extractionConfidence: ExtractionConfidenceReport | null = null;
+    let signalProvenance: Record<string, unknown> | null = null;
+    let scoringStatus: 'pending' | 'completed' | 'partial' = 'pending';
 
     try {
       await safeUpdateAuditJobProgress(job.id, 'entity_discovery', 44, [
@@ -1769,6 +2013,29 @@ async function runSingleJobInner(
         });
       }
 
+      extractionConfidence = computeExtractionConfidence({
+        tier: auditTier,
+        scraped,
+        evidence,
+        successfulMethods: successfulScrapeMethods,
+        attemptedMethods: attemptedScrapeMethods,
+      });
+      signalProvenance = buildSignalProvenance({
+        scraped,
+        evidence,
+        successfulMethods: successfulScrapeMethods,
+      });
+      auditTrace('EXTRACTION_CONFIDENCE_EVALUATED', {
+        tier: auditTier,
+        decision: extractionConfidence.decision,
+        confidenceScore: extractionConfidence.confidence_score,
+        scoreCommitAllowed: extractionConfidence.score_commit_allowed,
+        preliminaryOnly: extractionConfidence.preliminary_only,
+        missingRequirements: extractionConfidence.missing_requirements,
+        components: extractionConfidence.components,
+        signals: extractionConfidence.signals,
+      });
+
       await safeUpdateAuditJobProgress(job.id, 'evidence', 56, [
         'Extracted evidence ledger entries',
         `${evidence.items.length} evidence items tracked`,
@@ -1780,6 +2047,7 @@ async function runSingleJobInner(
         discoverySelection,
         diff: { pageChecks: diff.pageChecks },
         evidence,
+        evidenceHealth: extractionConfidence,
       }));
 
       // 2. Evaluate rules against evidence
@@ -1824,7 +2092,9 @@ async function runSingleJobInner(
 
       await safeUpdateAuditJobProgress(job.id, 'score', 64, [
         'Scoring page readiness',
-        `Computed score ${finalScore}/100 from real evidence`,
+        extractionConfidence?.score_commit_allowed === false
+          ? `Computed preliminary score ${finalScore}/100 (commit held by confidence gate)`
+          : `Computed score ${finalScore}/100 from real evidence`,
       ], buildAuditArtifactSnapshot({
         stage: 'score',
         scraped,
@@ -1833,6 +2103,7 @@ async function runSingleJobInner(
         discoverySelection,
         diff: { pageChecks: diff.pageChecks },
         evidence,
+        evidenceHealth: extractionConfidence || undefined,
         finalScore,
       }));
 
@@ -1857,7 +2128,6 @@ async function runSingleJobInner(
       // 4. Signal scoring enhancement (non-blocking for deterministic pipeline)
       let tripleCheckMeta: Record<string, unknown> | null = null;
       let tripleCheckSnapshot: ReturnType<typeof computeTripleCheck> | null = null;
-      let scoringStatus: 'pending' | 'completed' | 'partial' = 'pending';
       if (auditTier === 'signal' || auditTier === 'agency' || auditTier === 'scorefix') {
         console.log(`[audit-worker] Triple-Check ENABLED for tier: ${auditTier}`);
         try {
@@ -2031,6 +2301,7 @@ async function runSingleJobInner(
               discoverySelection,
               diff: { pageChecks: diff.pageChecks },
               evidence,
+              evidenceHealth: extractionConfidence || undefined,
               finalScore,
               scoring_status: scoringStatus,
             }),
@@ -2358,6 +2629,12 @@ async function runSingleJobInner(
         new Promise<null>((r) => setTimeout(() => r(null), 3_000)),
       ]);
 
+      const scoreCommitAllowed = extractionConfidence?.score_commit_allowed ?? (auditTier !== 'observer');
+      const canonicalVisibilityScore = scoreCommitAllowed ? finalScore : null;
+      const scoreDecision = extractionConfidence?.decision ?? 'PASS';
+      const scoreCommitExpected = auditTier !== 'observer';
+      const missingStages = scoreCommitExpected && !scoreCommitAllowed ? ['score_commitment'] : [];
+
       finalResult = {
         success: true,
         audit_id: auditRunId,
@@ -2372,6 +2649,7 @@ async function runSingleJobInner(
         report_narrative:
           'Before asking whether AI recommends you, we first determine whether AI understands what you are.',
         report_sections: [
+          'evidence_health',
           'entity_discovery',
           'niche_classification',
           'platform_intelligence',
@@ -2414,7 +2692,21 @@ async function runSingleJobInner(
         ai_understanding_score: entityDiscoveryReport?.aiUnderstandingScore || null,
         entity_health_score: entityDiscoveryReport?.entityHealthScore || null,
         ai_entity_confusion: entityDiscoveryReport?.confusion || null,
+        evidence_health: extractionConfidence,
+        signal_provenance: signalProvenance,
         visibility_score: finalScore,
+        canonical_visibility_score: canonicalVisibilityScore,
+        visibility_score_preliminary: finalScore,
+        visibility_score_is_preliminary: !scoreCommitAllowed,
+        score_commit: {
+          allowed: scoreCommitAllowed,
+          decision: scoreDecision,
+          tier: auditTier,
+          reasons: extractionConfidence?.reasons || [],
+          missing_requirements: extractionConfidence?.missing_requirements || [],
+        },
+        scoring_status: scoreCommitExpected ? (!scoreCommitAllowed ? 'partial' : scoringStatus) : 'completed',
+        ...(missingStages.length > 0 ? { degraded: true, missingStages } : {}),
         ...(auditScreenshotUrl ? { screenshot_url: auditScreenshotUrl } : {}),
         // Law 1: forensic provenance built from the real audit bundle. If any
         // required component is absent the stamp becomes NON_FORENSIC and is
@@ -2445,6 +2737,7 @@ async function runSingleJobInner(
           diff: { pageChecks: diff.pageChecks },
           evidence: evidence || undefined,
           gateReport,
+          evidenceHealth: extractionConfidence || undefined,
           finalScore,
           bragValidation,
           bragCoverageRatio,
@@ -2553,6 +2846,7 @@ async function runSingleJobInner(
         report_narrative:
           'Before asking whether AI recommends you, we first determine whether AI understands what you are.',
         report_sections: [
+          'evidence_health',
           'entity_discovery',
           'niche_classification',
           'platform_intelligence',
@@ -2582,10 +2876,32 @@ async function runSingleJobInner(
         ai_understanding_score: entityDiscoveryReport?.aiUnderstandingScore || null,
         entity_health_score: entityDiscoveryReport?.entityHealthScore || null,
         ai_entity_confusion: entityDiscoveryReport?.confusion || null,
+        evidence_health: extractionConfidence,
+        signal_provenance: signalProvenance,
         error: pipelineErr?.message || 'Pipeline execution failed',
         url: scraped.url,
         analyzed_at: new Date().toISOString(),
         visibility_score: finalScore,
+        canonical_visibility_score: extractionConfidence?.score_commit_allowed ? finalScore : null,
+        visibility_score_preliminary: finalScore,
+        visibility_score_is_preliminary: extractionConfidence?.score_commit_allowed === false,
+        score_commit: {
+          allowed: extractionConfidence?.score_commit_allowed ?? false,
+          decision: extractionConfidence?.decision || 'FAIL',
+          tier: auditTier,
+          reasons: extractionConfidence?.reasons || [],
+          missing_requirements: extractionConfidence?.missing_requirements || [],
+        },
+        scoring_status:
+          auditTier === 'observer'
+            ? 'completed'
+            : extractionConfidence?.score_commit_allowed
+              ? scoringStatus
+              : 'partial',
+        missingStages:
+          auditTier !== 'observer' && extractionConfidence?.score_commit_allowed === false
+            ? ['score_commitment']
+            : undefined,
         ai_platform_scores: {
           chatgpt: Math.round(Math.max(0, Math.min(100, finalScore * 0.95))),
           perplexity: Math.round(Math.max(0, Math.min(100, finalScore * 0.80))),
@@ -2756,6 +3072,7 @@ async function runSingleJobInner(
       diff: { pageChecks: diff.pageChecks },
       evidence: evidence || undefined,
       gateReport,
+      evidenceHealth: extractionConfidence || undefined,
       finalScore,
     }));
     // Broadcast completion to realtime subscribers

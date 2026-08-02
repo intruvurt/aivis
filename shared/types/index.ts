@@ -55,6 +55,7 @@ export * from "./policy.js";
 export * from "./report.js";
 export * from "./session.js";
 export * from "./user.js";
+export * from "./probeLab.js";
 export * from "../domain.js";
 export * from "../entitlements.js";
 export * from "../entityTemplates.js";

@@ -663,6 +663,52 @@ async function reconcileCriticalTableColumns(client: PoolClient): Promise<void> 
     }
   }
 }
+
+async function ensureProbeLabTables(client: PoolClient): Promise<void> {
+  const statements: string[] = [
+    `CREATE TABLE IF NOT EXISTS probe_runs (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      workspace_id UUID REFERENCES workspaces(id) ON DELETE SET NULL,
+      organization_id UUID REFERENCES organizations(id) ON DELETE SET NULL,
+      mode TEXT NOT NULL,
+      probe_type TEXT NOT NULL,
+      original_prompt_encrypted TEXT,
+      normalized_prompt TEXT NOT NULL,
+      normalization_version TEXT NOT NULL,
+      model_provider TEXT NOT NULL,
+      model_name TEXT NOT NULL,
+      model_snapshot JSONB NOT NULL DEFAULT '{}'::jsonb,
+      leakage_flags JSONB NOT NULL DEFAULT '{}'::jsonb,
+      why_this_model_was_selected TEXT NOT NULL,
+      benchmark_eligible BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      CHECK (benchmark_eligible = FALSE),
+      CHECK (mode IN ('STANDARD_AUDIT', 'LLM_PROBE_LAB')),
+      CHECK (probe_type IN ('BLIND_DISCOVERY', 'ASSISTED_EVALUATION', 'USER_SCENARIO'))
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_probe_runs_user_created ON probe_runs(user_id, created_at DESC)`,
+    `CREATE INDEX IF NOT EXISTS idx_probe_runs_workspace_created ON probe_runs(workspace_id, created_at DESC)`,
+    `CREATE INDEX IF NOT EXISTS idx_probe_runs_probe_type ON probe_runs(probe_type, created_at DESC)`,
+    `CREATE TABLE IF NOT EXISTS probe_results (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      probe_run_id UUID NOT NULL REFERENCES probe_runs(id) ON DELETE CASCADE,
+      response_text TEXT NOT NULL,
+      mentions JSONB NOT NULL DEFAULT '[]'::jsonb,
+      citations JSONB NOT NULL DEFAULT '[]'::jsonb,
+      rank_position INTEGER,
+      visibility_signals JSONB NOT NULL DEFAULT '{}'::jsonb,
+      benchmark_eligible BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      CHECK (benchmark_eligible = FALSE)
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_probe_results_run_created ON probe_results(probe_run_id, created_at DESC)`,
+  ];
+
+  for (const statement of statements) {
+    await client.query(statement);
+  }
+}
 // ─────────────────────────────────────────────────────────────────────────────
 
 function assertLegacySnapshotRetired(): void {
@@ -5575,6 +5621,12 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 062 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        try {
+          await ensureProbeLabTables(client);
+        } catch (err: any) {
+          console.error(`[DB] Probe Lab table bootstrap failed: ${err?.message || 'unknown error'}`);
+        }
+
         // ── Self-healing reconciler: converge critical tables to canonical
         // columns every boot (un-gated; ~no-op when schema is already correct).
         try {
@@ -10424,6 +10476,12 @@ export async function runMigrations(): Promise<void> {
           `[DB] Executing ${_ddl.length} DDL statements in single batch...`,
         );
         await client.query(_ddl.join(";\n"));
+      }
+
+      try {
+        await ensureProbeLabTables(client);
+      } catch (err: any) {
+        console.error(`[DB] Probe Lab table bootstrap failed: ${err?.message || 'unknown error'}`);
       }
 
       // Migration complete

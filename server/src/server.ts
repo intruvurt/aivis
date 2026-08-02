@@ -1171,9 +1171,13 @@ function parseBooleanFlag(value: unknown): boolean {
 async function configureX402Middleware(app: express.Express): Promise<void> {
   if (!envFlagEnabled(process.env.X402_ENABLED)) return;
 
-  const payTo = String(process.env.X402_PAY_TO || "").trim();
+  const payTo = String(
+    process.env.X402_PAY_TO || process.env.X402_WALLET_ADDRESS || process.env.AIVIS_WALLET || "",
+  ).trim();
   if (!payTo) {
-    console.warn("[x402] X402_ENABLED is true but X402_PAY_TO is missing; x402 middleware disabled.");
+    console.warn(
+      "[x402] X402_ENABLED is true but no pay-to wallet is configured (X402_PAY_TO / X402_WALLET_ADDRESS / AIVIS_WALLET); x402 middleware disabled.",
+    );
     return;
   }
 

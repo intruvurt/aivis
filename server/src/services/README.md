@@ -56,6 +56,22 @@ No stage can be skipped. No output can be fabricated. The ledger is written befo
 
 ---
 
+## Operator Note, Citation Query Reality Tester
+
+`citationQueryRealityTester.ts` executes a grounded citation-discoverability test in four steps:
+
+1. Generate 3-5 category queries without seeding the target brand name.
+2. Run each query across grounded engines and read structured `url_citation` annotations.
+3. Repeat runs per query/engine to reduce stochastic noise and report citation rates.
+4. Diagnose uncited queries using embedding similarity against brand page chunks.
+
+Interpretation guardrails:
+
+- This is directional measurement across comparable grounded LLM surfaces, not a byte-identical replay of any single consumer product retrieval stack.
+- `contentGapThreshold` (default `0.35`) is a starting heuristic and should be calibrated on known covered/uncovered queries for your chunking/model mix.
+
+---
+
 ## The CITE LEDGER
 
 The CITE LEDGER is the ground-truth evidence store for every scan. It records:

@@ -9,7 +9,12 @@
 
 import { Request, Response, NextFunction } from "express";
 import httpFetch from "../lib/httpClient.js";
-import { X402_NETWORK, AIVIS_WALLET } from "../mcp/paymentConfig.js";
+import {
+  X402_NETWORK,
+  X402_FACILITATOR_URL,
+  AIVIS_WALLET,
+  validateX402ConfigOrThrow,
+} from "../mcp/paymentConfig.js";
 
 export interface X402PaymentConfig {
   enabled: boolean;
@@ -22,11 +27,26 @@ export interface X402PaymentConfig {
 // Configuration from environment / canonical payment config
 const x402Config: X402PaymentConfig = {
   enabled: process.env.X402_ENABLED === "true",
-  facilitatorUrl: process.env.X402_FACILITATOR_URL || "https://x402.io/facilitator",
+  facilitatorUrl: process.env.X402_FACILITATOR_URL || X402_FACILITATOR_URL,
   walletAddress: process.env.X402_WALLET_ADDRESS || process.env.PAYMENT_WALLET_ADDRESS || AIVIS_WALLET,
-  supportedChains: (process.env.X402_SUPPORTED_CHAINS || "evm,svm").split(",") as ("evm" | "svm")[],
+  supportedChains: (process.env.X402_SUPPORTED_CHAINS || "evm,svm")
+    .split(",")
+    .map((chain) => chain.trim().toLowerCase())
+    .filter((chain): chain is "evm" | "svm" => chain === "evm" || chain === "svm"),
   costPerRequest: parseInt(process.env.X402_COST_PER_REQUEST || "100", 10),
 };
+
+if (!x402Config.supportedChains.length) {
+  x402Config.supportedChains = ["evm", "svm"];
+}
+
+if (x402Config.enabled) {
+  try {
+    validateX402ConfigOrThrow();
+  } catch (err: any) {
+    console.error("[x402] canonical config validation failed:", err?.message || err);
+  }
+}
 
 /**
  * Check if request has valid payment or payment exemption.
@@ -46,7 +66,7 @@ function hasValidPayment(req: Request): boolean {
  * Build x402 payment requirement response
  */
 function buildPaymentRequirement(req: Request, config: X402PaymentConfig) {
-  const facilitator = config.facilitatorUrl || "https://x402.io/facilitator";
+  const facilitator = config.facilitatorUrl || X402_FACILITATOR_URL;
   const wallet = config.walletAddress || AIVIS_WALLET || "unknown";
   const chains = config.supportedChains.join(",");
 

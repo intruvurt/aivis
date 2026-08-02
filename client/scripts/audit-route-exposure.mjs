@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const clientRoot = path.resolve(scriptDir, '..');
 const srcRoot = path.join(clientRoot, 'src');
+const redirectsPath = path.join(clientRoot, 'public', '_redirects');
 
 const FORBIDDEN_ROUTES = ['/drift-agent', '/app/drift-agent'];
 
@@ -33,6 +34,15 @@ const FORBIDDEN_WIRING_PATTERNS = [
     name: 'forbidden explicit route',
     regex: /<Route\s+path=['\"][^'\"]*\/drift-agent[^'\"]*['\"]/i,
   },
+];
+
+const REQUIRED_REDIRECT_RULE_SNIPPETS = [
+  '/drift-agent / 301',
+  '/drift-agent/ / 301',
+  '/drift-agent* / 301',
+  '/app/drift-agent /app/home 302',
+  '/app/drift-agent/ /app/home 302',
+  '/app/drift-agent* /app/home 302',
 ];
 
 function readIfExists(filePath) {
@@ -65,6 +75,19 @@ function main() {
     for (const pattern of FORBIDDEN_WIRING_PATTERNS) {
       if (pattern.regex.test(source)) {
         violations.push(`[route-exposure] ${pattern.name} detected in ${toRelative(filePath)}`);
+      }
+    }
+  }
+
+  const redirectsSource = readIfExists(redirectsPath);
+  if (!redirectsSource) {
+    violations.push('[route-exposure] Missing client/public/_redirects file');
+  } else {
+    for (const requiredRule of REQUIRED_REDIRECT_RULE_SNIPPETS) {
+      if (!redirectsSource.includes(requiredRule)) {
+        violations.push(
+          `[route-exposure] Missing required redirect guard in public/_redirects: ${requiredRule}`
+        );
       }
     }
   }

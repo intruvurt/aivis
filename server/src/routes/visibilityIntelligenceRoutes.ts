@@ -2,6 +2,7 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { authRequired } from '../middleware/authRequired.js';
+import { tieredRateLimit } from '../middleware/tieredRateLimiter.js';
 import {
   buildQuerySensors,
   runVisibilityProbe,
@@ -86,7 +87,7 @@ router.post('/query-engine/sensors', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/pipeline/run', async (req: Request, res: Response) => {
+router.post('/pipeline/run', tieredRateLimit('api_default'), async (req: Request, res: Response) => {
   try {
     const domain = String(req.body?.domain || '').trim();
     const brand = String(req.body?.brand || '').trim();
@@ -116,7 +117,7 @@ router.post('/pipeline/run', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/probe/run', async (req: Request, res: Response) => {
+router.post('/probe/run', tieredRateLimit('api_default'), async (req: Request, res: Response) => {
   try {
     const domain = String(req.body?.domain || '').trim();
     const brand = String(req.body?.brand || '').trim();
@@ -143,7 +144,7 @@ router.post('/probe/run', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/ingest/extraction', async (req: Request, res: Response) => {
+router.post('/ingest/extraction', tieredRateLimit('api_default'), async (req: Request, res: Response) => {
   try {
     const parsed = extractionIngestSchema.safeParse(req.body || {});
     if (!parsed.success) {

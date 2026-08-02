@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.1] - 2026-08-01
+
+### ✨ Added
+
+#### Grounded Citation Query Reality Tester
+
+- **New citation query reality testing service** at `server/src/services/citationQueryRealityTester.ts`
+- **Brand-agnostic query generation** for category discoverability testing (`generateNicheQueries`)
+- **Structured citation extraction** via OpenRouter `message.annotations` (`url_citation`) instead of prose-only inference
+- **Uncited query diagnosis** using embedding similarity against page chunks (`diagnoseUncitedQueries`)
+
+#### Model and Embedding Fallback Configuration
+
+- **Central fallback module** at `server/src/config/aiFallbacks.ts`
+- **Per-model fallback chains** for OpenAI, Anthropic, Google, Perplexity, DeepSeek, and xAI model families
+- **Embedding fallback chain** with cross-provider redundancy and similarity helpers
+
+### 🔄 Changed
+
+- **Citation tester model candidates** now derive from centralized fallback chains
+- **Embedding service OpenRouter path** now retries across embedding fallback models before local fallback
+- **Help Center citation testing documentation** updated to reflect grounded annotation-based citation checks and current engine set
+
+### 🛡️ Hardened
+
+- **Route exposure audit** (`audit:routes`) added and wired into CI/build validation
+- **Drift-agent route boundary hardening** expanded in redirects with wildcard guards
+- **Scraper prewarm missing-browser log** downgraded from warning to info for expected no-binary startup cases
+
 ## [2.1.0] - 2025-12-18
 
 ### ✨ Added

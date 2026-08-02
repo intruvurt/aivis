@@ -1,5 +1,6 @@
 import { createHash } from 'crypto';
 import httpFetch from '../lib/httpClient.js';
+import { EMBEDDING_FALLBACK_CHAIN } from '../config/aiFallbacks.js';
 
 export interface EmbeddingResult {
     embedding: number[];
@@ -18,7 +19,11 @@ const OPENROUTER_BASE_URL = (process.env.OPENROUTER_BASE_URL || 'https://openrou
 // text-embedding-3-small is the current default on all OpenAI projects; ada-002 is legacy and
 // may be blocked on project-scoped keys. Mistral on OpenRouter satisfies no-training data policies.
 const OPENAI_EMBEDDING_MODEL = process.env.OPENAI_EMBEDDING_MODEL || 'text-embedding-3-small';
-const OPENROUTER_EMBEDDING_MODEL = process.env.OPENROUTER_EMBEDDING_MODEL || 'openai/text-embedding-3-small';
+const OPENROUTER_EMBEDDING_MODEL = process.env.OPENROUTER_EMBEDDING_MODEL || EMBEDDING_FALLBACK_CHAIN[0] || 'openai/text-embedding-3-small';
+const OPENROUTER_EMBEDDING_FALLBACK_MODELS = [
+    OPENROUTER_EMBEDDING_MODEL,
+    ...EMBEDDING_FALLBACK_CHAIN.filter((model) => model !== OPENROUTER_EMBEDDING_MODEL),
+];
 const OPENAI_MODEL_DENIED_BACKOFF_MS = 15 * 60_000;
 
 let openAiEmbeddingDisabledUntil = 0;
@@ -87,41 +92,54 @@ async function embedViaOpenAI(text: string): Promise<EmbeddingResult> {
 }
 
 async function embedViaOpenRouter(text: string): Promise<EmbeddingResult> {
-    const response = await httpFetch(`${OPENROUTER_BASE_URL}/embeddings`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${OPENROUTER_KEY}`,
-            'HTTP-Referer': process.env.FRONTEND_URL || 'https://aivis.biz',
-            'X-Title': 'AiVIS Cite Ledger EntityOS',
-        },
-        body: JSON.stringify({
-            model: OPENROUTER_EMBEDDING_MODEL,
-            input: text,
-            // Prefer Azure (ZDR-compliant); fall back to first-party OpenAI if Azure is unavailable.
-            provider: { order: ['Azure', 'OpenAI'], allow_fallbacks: true },
-        }),
-        timeoutMs: 20_000,
-        attempts: 2,
-    } as any);
+    const errors: string[] = [];
 
-    if (!response.ok) {
-        const message = await response.text().catch(() => 'Failed to read error body');
-        throw new Error(`OpenRouter embeddings failed (${response.status}): ${message.slice(0, 240)}`);
+    for (const model of OPENROUTER_EMBEDDING_FALLBACK_MODELS) {
+        const response = await httpFetch(`${OPENROUTER_BASE_URL}/embeddings`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${OPENROUTER_KEY}`,
+                'HTTP-Referer': process.env.FRONTEND_URL || 'https://aivis.biz',
+                'X-Title': 'AiVIS Cite Ledger EntityOS',
+            },
+            body: JSON.stringify({
+                model,
+                input: text,
+                // Prefer Azure (ZDR-compliant); fall back to first-party OpenAI if Azure is unavailable.
+                provider: { order: ['Azure', 'OpenAI'], allow_fallbacks: true },
+            }),
+            timeoutMs: 20_000,
+            attempts: 2,
+        } as any);
+
+        if (!response.ok) {
+            const message = await response.text().catch(() => 'Failed to read error body');
+            errors.push(`${model}: (${response.status}) ${message.slice(0, 140)}`);
+            continue;
+        }
+
+        const json = await response.json() as { data?: Array<{ embedding?: unknown }>; model?: string };
+        const embedding = json?.data?.[0]?.embedding;
+        if (!isFiniteVector(embedding)) {
+            errors.push(`${model}: response missing valid embedding vector`);
+            continue;
+        }
+
+        if (model !== OPENROUTER_EMBEDDING_MODEL) {
+            console.warn(`[EmbeddingService] OpenRouter embedding fallback engaged: ${OPENROUTER_EMBEDDING_MODEL} -> ${model}`);
+        }
+
+        return {
+            embedding,
+            model: String(json.model || model),
+            provider: 'openrouter',
+            dimensions: embedding.length,
+            fromFallback: model !== OPENROUTER_EMBEDDING_MODEL,
+        };
     }
 
-    const json = await response.json() as { data?: Array<{ embedding?: unknown }>; model?: string };
-    const embedding = json?.data?.[0]?.embedding;
-    if (!isFiniteVector(embedding)) {
-        throw new Error('OpenRouter embeddings response did not include a valid embedding vector');
-    }
-
-    return {
-        embedding,
-        model: String(json.model || OPENROUTER_EMBEDDING_MODEL),
-        provider: 'openrouter',
-        dimensions: embedding.length,
-    };
+    throw new Error(`OpenRouter embeddings failed across fallback chain: ${errors.join(' | ')}`);
 }
 
 /**

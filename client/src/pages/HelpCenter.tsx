@@ -219,7 +219,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is citation testing?',
-        a: 'Available on Starter and higher. Generates realistic search queries, then tests them across ChatGPT, Perplexity, Claude, and Google AI to see if your brand is mentioned in the responses.',
+        a: 'Available on Starter and higher. Generates realistic, brand-agnostic category queries, runs them across grounded engines (Perplexity, Gemini, GPT-5 mini, Claude, and Grok), and tracks both mention and citation outcomes separately.',
         tags: ['citation', 'test', 'signal', 'scorefix', 'chatgpt', 'perplexity'],
       },
       {
@@ -575,7 +575,7 @@ const CATEGORIES: HelpCategory[] = [
     articles: [
       {
         q: 'How does the AiVIS Cite Ledger citation test actually work under the hood?',
-        a: 'AiVIS Cite Ledger generates 3-5 natural-language search queries from your URL and industry, submits each query to ChatGPT, Perplexity, Claude, and Google AI in parallel, parses the AI-generated responses for brand mentions and excerpts, then stores results with mention quality scores and a per-platform breakdown for trend analysis.',
+        a: 'AiVIS Cite Ledger generates 3-5 natural-language category queries without seeding your brand name, runs each query across grounded engines in repeated passes, and reads structured citation metadata (`url_citation`) from model annotations. It stores both mention and citation signals with per-platform rates so trend analysis reflects discoverability, not one-off model noise.',
         tags: ['citation test', 'how it works', 'queries', 'platforms', 'parallel', 'mention'],
       },
       {
@@ -612,7 +612,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What AI platforms does AiVIS Cite Ledger test citations against?',
-        a: 'ChatGPT via the OpenAI API, Perplexity via its live retrieval API, Claude via the Anthropic API, and Google AI Overview via a simulated query path. Each platform produces different citation behavior and mention patterns, which is why AiVIS Cite Ledger tests all four separately and reports per-platform rather than averaging results.',
+        a: 'The default engine set includes Perplexity Sonar plus native-web grounded runs on Gemini, GPT-5 mini, Claude Sonnet, and Grok through OpenRouter. Results are reported per engine and per query because retrieval behavior differs across model families and over time.',
         tags: ['chatgpt', 'perplexity', 'claude', 'google', 'platforms', 'api', 'per-platform'],
       },
       {

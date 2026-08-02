@@ -16,26 +16,35 @@ export interface EvidenceValidationResult {
 
 export async function validateAll(snapshot: AuditSnapshot): Promise<EvidenceValidationResult> {
     const evidence: EvidenceItem[] = [];
+    const auditId = (snapshot as any).auditId ?? 'unknown';
 
     try {
         const h1 = validateH1(snapshot);
         if (h1) evidence.push(h1);
-    } catch (e) { /* ignore */ }
+    } catch (e) {
+        console.warn('[EvidenceValidator] validateH1 failed:', (e as Error)?.message || e, { auditId });
+    }
 
     try {
         const sd = validateStructuredData(snapshot);
         if (sd) evidence.push(sd);
-    } catch (e) { /* ignore */ }
+    } catch (e) {
+        console.warn('[EvidenceValidator] validateStructuredData failed:', (e as Error)?.message || e, { auditId });
+    }
 
     try {
         const schemaInv = analyzeSchemaInventory(snapshot);
         if (schemaInv) evidence.push(schemaInv);
-    } catch (e) { /* ignore */ }
+    } catch (e) {
+        console.warn('[EvidenceValidator] analyzeSchemaInventory failed:', (e as Error)?.message || e, { auditId });
+    }
 
     try {
         const hh = extractHeadingHierarchy(snapshot);
         if (hh) evidence.push(hh);
-    } catch (e) { /* ignore */ }
+    } catch (e) {
+        console.warn('[EvidenceValidator] extractHeadingHierarchy failed:', (e as Error)?.message || e, { auditId });
+    }
 
     // Run FindingVerifier against collected evidence
     // ensure rules are registered (idempotent)

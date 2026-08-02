@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
+import { tieredRateLimit } from '../middleware/tieredRateLimiter.js';
 import {
   getRealtimeVisibilityRun,
   getVisibilityHistory,
@@ -9,7 +10,7 @@ import {
 
 const router = Router();
 
-router.post('/start', authRequired, async (req: Request, res: Response) => {
+router.post('/start', authRequired, tieredRateLimit('api_default'), async (req: Request, res: Response) => {
   try {
     if (!isRealtimeEngineAvailable()) {
       return res.status(503).json({ success: false, error: 'Realtime visibility engine is unavailable (Redis not configured)' });
@@ -36,7 +37,7 @@ router.options('/stream/:runId', (req: Request, res: Response) => {
   res.status(204).end();
 });
 
-router.get('/stream/:runId', authRequired, async (req: Request, res: Response) => {
+router.get('/stream/:runId', authRequired, tieredRateLimit('api_default'), async (req: Request, res: Response) => {
   const runId = String(req.params.runId || '').trim();
   if (!runId) {
     res.setHeader('Access-Control-Allow-Origin', String(req.headers.origin || '*'));
@@ -84,7 +85,7 @@ router.get('/stream/:runId', authRequired, async (req: Request, res: Response) =
   });
 });
 
-router.get('/history', authRequired, async (req: Request, res: Response) => {
+router.get('/history', authRequired, tieredRateLimit('api_default'), async (req: Request, res: Response) => {
   try {
     const domain = String(req.query.domain || '').trim();
     if (!domain) return res.status(400).json({ success: false, error: 'domain is required' });

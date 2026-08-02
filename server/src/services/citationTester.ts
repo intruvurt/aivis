@@ -9,6 +9,7 @@ import { checkWikipediaPresence } from './wikipediaSearch.js';
 import httpFetch from '../lib/httpClient.js';
 import { evaluateEmbeddingConsensus } from './embeddingEnsemble.js';
 import { enqueueEmbeddingEnrichment } from '../infra/queues/embeddingEnrichmentQueue.js';
+import { MODEL_FALLBACK_CHAINS } from '../config/aiFallbacks.js';
 
 type ModelRole = 'primary' | 'fallback';
 type CitationPlatform = 'chatgpt' | 'perplexity' | 'claude' | 'google_ai';
@@ -78,34 +79,31 @@ const DEFAULT_FALLBACK_EXCERPT_LENGTH = 200;
 const EXTENDED_FALLBACK_EXCERPT_LENGTH = 300;
 const MIN_SUBSTANTIVE_EXCERPT_LENGTH = 20;
 
+function openRouterCandidatesFromChain(chainKey: keyof typeof MODEL_FALLBACK_CHAINS, max = 2): ProviderCandidate[] {
+  const chain = MODEL_FALLBACK_CHAINS[chainKey] || [];
+  return chain.slice(0, max).map((model) => ({
+    provider: 'openrouter' as const,
+    model,
+    endpoint: OPENROUTER_ENDPOINT,
+  }));
+}
+
 // Platform model candidates — pinned, evaluation-safe set.
 // Separate the reasoning (Auto Router) pool used for citation evaluation
 // from the fixed measurement engines (embeddings/search) used for scoring.
 // This avoids routing surprises from OpenRouter changing its routing behavior.
 const PLATFORM_MODEL_CANDIDATES: Record<CitationPlatform, ProviderCandidate[]> = {
   // ChatGPT platform: prefer stable OpenAI models for answer-style evaluation
-  chatgpt: [
-    { provider: 'openrouter', model: 'openai/gpt-5-mini', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'openai/gpt-4o', endpoint: OPENROUTER_ENDPOINT },
-  ],
+  chatgpt: openRouterCandidatesFromChain('openai/gpt-5-mini'),
 
   // Perplexity: use the search-grounded sonar models for real-web grounding
-  perplexity: [
-    { provider: 'openrouter', model: 'perplexity/sonar', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'perplexity/sonar-reasoning', endpoint: OPENROUTER_ENDPOINT },
-  ],
+  perplexity: openRouterCandidatesFromChain('perplexity/sonar'),
 
   // Claude: restrict to curated Sonnet variants for consistent scoring
-  claude: [
-    { provider: 'openrouter', model: 'anthropic/claude-sonnet-5', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'anthropic/claude-sonnet-4.5', endpoint: OPENROUTER_ENDPOINT },
-  ],
+  claude: openRouterCandidatesFromChain('anthropic/claude-sonnet-4.5'),
 
   // Google AI: prefer pinned Gemini 2.5-series reasoning models
-  google_ai: [
-    { provider: 'openrouter', model: 'google/gemini-2.5-flash', endpoint: OPENROUTER_ENDPOINT },
-    { provider: 'openrouter', model: 'google/gemini-2.5-pro', endpoint: OPENROUTER_ENDPOINT },
-  ],
+  google_ai: openRouterCandidatesFromChain('google/gemini-2.5-flash'),
 };
 
 // Single evaluator prompt — identical evaluation logic regardless of platform.

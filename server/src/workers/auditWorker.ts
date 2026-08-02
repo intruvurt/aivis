@@ -126,6 +126,28 @@ async function ensureCitationLedgerRowsForAudit(
     });
   }
 
+function collectSuccessfulScrapeMethods(scraped: Awaited<ReturnType<typeof scrapeWebsite>>): string[] {
+  const pipeline = Array.isArray(scraped?.bragInfo?.pipeline)
+    ? scraped.bragInfo.pipeline
+    : [];
+  const successful = pipeline
+    .filter((step) => step && step.success)
+    .map((step) => String(step.method || '').trim())
+    .filter((method) => method.length > 0);
+  return Array.from(new Set(successful));
+}
+
+function collectAttemptedScrapeMethods(scraped: Awaited<ReturnType<typeof scrapeWebsite>>): string[] {
+  const pipeline = Array.isArray(scraped?.bragInfo?.pipeline)
+    ? scraped.bragInfo.pipeline
+    : [];
+  const attempted = pipeline
+    .filter((step) => step && step.attempted)
+    .map((step) => String(step.method || '').trim())
+    .filter((method) => method.length > 0);
+  return Array.from(new Set(attempted));
+}
+
   const { rows } = await getPool().query<CiteLedgerRow>(
     `SELECT cl.*
        FROM citation_ledger cl
@@ -1594,6 +1616,22 @@ async function runSingleJobInner(
       }
     }
 
+    const successfulScrapeMethods = collectSuccessfulScrapeMethods(scraped);
+    const attemptedScrapeMethods = collectAttemptedScrapeMethods(scraped);
+    const strictMultiSourcePaid = String(process.env.AUDIT_STRICT_MULTI_SOURCE_PAID || 'true').toLowerCase() !== 'false';
+    if (strictMultiSourcePaid && auditTier !== 'observer' && successfulScrapeMethods.length < 2) {
+      auditTrace('AUDIT_ABORT', {
+        reason: 'insufficient_multi_source_extraction',
+        tier: auditTier,
+        successfulMethods: successfulScrapeMethods,
+        attemptedMethods: attemptedScrapeMethods,
+        successfulMethodCount: successfulScrapeMethods.length,
+      });
+      throw new Error(
+        `Paid-tier audit requires at least 2 successful extraction methods before scoring. Successful: ${successfulScrapeMethods.length}; attempted: ${attemptedScrapeMethods.join(', ') || 'none'}.`
+      );
+    }
+
     let ingestionSnapshotId: string | null = null;
     if (ingestionJobId && ingestionUrlHash) {
       ingestionSnapshotId = await markIngestionFetched(ingestionJobId, ingestionUrlHash, scraped);
@@ -2325,6 +2363,12 @@ async function runSingleJobInner(
         audit_id: auditRunId,
         url: scraped.url,
         analyzed_at: new Date().toISOString(),
+        extraction_diversity: {
+          strict_policy_active: strictMultiSourcePaid,
+          successful_method_count: successfulScrapeMethods.length,
+          successful_methods: successfulScrapeMethods,
+          attempted_methods: attemptedScrapeMethods,
+        },
         report_narrative:
           'Before asking whether AI recommends you, we first determine whether AI understands what you are.',
         report_sections: [
@@ -2500,6 +2544,12 @@ async function runSingleJobInner(
         success: hadComputedScore,
         degraded: true,
         audit_id: auditRunId,
+        extraction_diversity: {
+          strict_policy_active: strictMultiSourcePaid,
+          successful_method_count: successfulScrapeMethods.length,
+          successful_methods: successfulScrapeMethods,
+          attempted_methods: attemptedScrapeMethods,
+        },
         report_narrative:
           'Before asking whether AI recommends you, we first determine whether AI understands what you are.',
         report_sections: [

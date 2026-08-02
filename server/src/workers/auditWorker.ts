@@ -80,6 +80,8 @@ import { synthesizeResults } from '../services/synthesis.js';
 import { ingestEntityGraph, type CiteLedgerRow } from '../services/graphIngestionService.js';
 import { loadMeasuredPlatformScores, loadEvidenceMetrics, triggerLiveCitationMeasurement } from '../services/auditCitationMeasurement.js';
 import { deriveHeadingStructureScore } from '../services/headingStructureProjection.js';
+import { buildEntityDiscoveryReport, type EntityDiscoveryResult } from '../services/entityDiscoveryService.js';
+import { detectCmsProfile, type CmsDetectionResult } from '../services/cmsDetectorService.js';
 
 
 async function ensureCitationLedgerRowsForAudit(
@@ -792,6 +794,8 @@ function buildArtifactReceiptEvents(input: {
 function buildAuditArtifactSnapshot(input: {
   stage: string;
   scraped?: any;
+  entityDiscovery?: EntityDiscoveryResult;
+  cmsDetection?: CmsDetectionResult;
   discoverySelection?: DiscoverySelection;
   diff?: { pageChecks?: Array<Record<string, unknown>> };
   evidence?: ReturnType<typeof extractEvidenceFromScrapedData>;
@@ -808,6 +812,8 @@ function buildAuditArtifactSnapshot(input: {
   const sitemap = data.sitemap || {};
   const structuredData = data.structuredData || {};
   const evidenceItems = input.evidence?.items || [];
+  const entityDiscovery = input.entityDiscovery;
+  const cmsDetection = input.cmsDetection;
   const retrievalState = buildRetrievalStateModel({
     evidence: input.evidence,
     scraped,
@@ -926,6 +932,8 @@ function buildAuditArtifactSnapshot(input: {
       : undefined,
     score: typeof input.finalScore === 'number' ? input.finalScore : undefined,
     scoring_status: input.scoring_status,
+    entityDiscovery,
+    cmsDetection,
     artifactEvents,
     retrievalState,
     summary: [
@@ -939,6 +947,12 @@ function buildAuditArtifactSnapshot(input: {
       `Sitemap docs visited: ${Number(input.discoverySelection?.sitemapDocumentsVisited || 0)} (indexes: ${Number(input.discoverySelection?.sitemapIndexDocumentsVisited || 0)})`,
       `LLMs: ${llmsTxt.present ? 'present' : 'missing'}`,
       `Structured data items: ${Array.isArray(structuredData?.items) ? structuredData.items.length : 0}`,
+      entityDiscovery
+        ? `Entity discovery: ${entityDiscovery.profile.detectedEntity} (${entityDiscovery.profile.entityConfidence}%)`
+        : 'Entity discovery: pending',
+      cmsDetection
+        ? `Platform: ${cmsDetection.cms} (${cmsDetection.confidence}%)`
+        : 'Platform: pending',
       `Evidence items: ${evidenceItems.length}`,
       input.gateReport ? `Hard checks: ${input.gateReport.ok ? 'pass' : 'fail'}` : 'Hard checks: unavailable',
       typeof input.finalScore === 'number' ? `Score: ${input.finalScore}` : 'Score: pending',
@@ -1589,6 +1603,8 @@ async function runSingleJobInner(
     await safeUpdateAuditJobProgress(job.id, 'extract', 48, ['Extracting page signals', 'Compiling structure + trust data'], buildAuditArtifactSnapshot({
       stage: 'extract',
       scraped,
+      entityDiscovery: entityDiscoveryReport || undefined,
+      cmsDetection: cmsProfile || undefined,
       discoverySelection,
       diff: { pageChecks: diff.pageChecks },
     }));
@@ -1609,8 +1625,30 @@ async function runSingleJobInner(
     const auditRunId = job.id;
     let finalScore = 0;
     let finalResult: Record<string, unknown> = {};
+    let entityDiscoveryReport: EntityDiscoveryResult | null = null;
+    let cmsProfile: CmsDetectionResult | null = null;
 
     try {
+      await safeUpdateAuditJobProgress(job.id, 'entity_discovery', 44, [
+        'Building Entity Discovery Profile',
+        'Determining entity identity, audience, and platform signals',
+      ], buildAuditArtifactSnapshot({
+        stage: 'entity_discovery',
+        scraped,
+        discoverySelection,
+        diff: { pageChecks: diff.pageChecks },
+      }));
+
+      entityDiscoveryReport = await buildEntityDiscoveryReport(scraped);
+      cmsProfile = detectCmsProfile(scraped);
+      auditTrace('ENTITY_DISCOVERY_COMPLETED', {
+        entity: entityDiscoveryReport.profile.detectedEntity,
+        confidence: entityDiscoveryReport.profile.entityConfidence,
+        niche: entityDiscoveryReport.profile.primaryNiche,
+        cms: cmsProfile.cms,
+        cmsConfidence: cmsProfile.confidence,
+      });
+
       // 1. Extract evidence from scraped data (Playwright primary)
       const extractHeartbeatStart = Date.now();
       let extractHeartbeat: ReturnType<typeof setInterval> | null = null;
@@ -1707,6 +1745,8 @@ async function runSingleJobInner(
       ], buildAuditArtifactSnapshot({
         stage: 'evidence',
         scraped,
+        entityDiscovery: entityDiscoveryReport || undefined,
+        cmsDetection: cmsProfile || undefined,
         discoverySelection,
         diff: { pageChecks: diff.pageChecks },
         evidence,
@@ -1758,6 +1798,8 @@ async function runSingleJobInner(
       ], buildAuditArtifactSnapshot({
         stage: 'score',
         scraped,
+        entityDiscovery: entityDiscoveryReport || undefined,
+        cmsDetection: cmsProfile || undefined,
         discoverySelection,
         diff: { pageChecks: diff.pageChecks },
         evidence,
@@ -1954,6 +1996,8 @@ async function runSingleJobInner(
             collected_artifacts: buildAuditArtifactSnapshot({
               stage: 'analyzed',
               scraped,
+              entityDiscovery: entityDiscoveryReport || undefined,
+              cmsDetection: cmsProfile || undefined,
               discoverySelection,
               diff: { pageChecks: diff.pageChecks },
               evidence,
@@ -2289,6 +2333,30 @@ async function runSingleJobInner(
         audit_id: auditRunId,
         url: scraped.url,
         analyzed_at: new Date().toISOString(),
+        report_narrative:
+          'Before asking whether AI recommends you, we first determine whether AI understands what you are.',
+        report_sections: [
+          'entity_discovery',
+          'platform_detection',
+          'ai_understanding_score',
+          'ai_visibility_testing',
+          'citation_analysis',
+          'fix_recommendations',
+        ],
+        entity_discovery: entityDiscoveryReport,
+        platform_detection: cmsProfile
+          ? {
+            cms: cmsProfile.cms,
+            confidence: cmsProfile.confidence,
+            theme: cmsProfile.theme,
+            plugins: cmsProfile.plugins,
+            risk: cmsProfile.risk,
+            signals: cmsProfile.signals,
+          }
+          : null,
+        wordpress_ai_readiness: cmsProfile?.wordpressReadiness || null,
+        ai_understanding_score: entityDiscoveryReport?.aiUnderstandingScore || null,
+        entity_health_score: entityDiscoveryReport?.entityHealthScore || null,
         visibility_score: finalScore,
         ...(auditScreenshotUrl ? { screenshot_url: auditScreenshotUrl } : {}),
         // Law 1: forensic provenance built from the real audit bundle. If any
@@ -2314,6 +2382,8 @@ async function runSingleJobInner(
         artifact_summary: buildAuditArtifactSnapshot({
           stage: 'finalized',
           scraped,
+          entityDiscovery: entityDiscoveryReport || undefined,
+          cmsDetection: cmsProfile || undefined,
           discoverySelection,
           diff: { pageChecks: diff.pageChecks },
           evidence: evidence || undefined,
@@ -2417,6 +2487,21 @@ async function runSingleJobInner(
         success: hadComputedScore,
         degraded: true,
         audit_id: auditRunId,
+        report_narrative:
+          'Before asking whether AI recommends you, we first determine whether AI understands what you are.',
+        report_sections: [
+          'entity_discovery',
+          'platform_detection',
+          'ai_understanding_score',
+          'ai_visibility_testing',
+          'citation_analysis',
+          'fix_recommendations',
+        ],
+        entity_discovery: entityDiscoveryReport,
+        platform_detection: cmsProfile,
+        wordpress_ai_readiness: cmsProfile?.wordpressReadiness || null,
+        ai_understanding_score: entityDiscoveryReport?.aiUnderstandingScore || null,
+        entity_health_score: entityDiscoveryReport?.entityHealthScore || null,
         error: pipelineErr?.message || 'Pipeline execution failed',
         url: scraped.url,
         analyzed_at: new Date().toISOString(),
@@ -2585,6 +2670,8 @@ async function runSingleJobInner(
     await safeUpdateAuditJobProgress(job.id, 'persist', 92, ['Saving audit record', 'Finalizing status'], buildAuditArtifactSnapshot({
       stage: 'persist',
       scraped,
+      entityDiscovery: entityDiscoveryReport || undefined,
+      cmsDetection: cmsProfile || undefined,
       discoverySelection,
       diff: { pageChecks: diff.pageChecks },
       evidence: evidence || undefined,

@@ -194,6 +194,7 @@ describe('tenant boundary enforcement', () => {
 
         expect([403, 404]).toContain(res.status);
         expect(String(res.body?.error ?? '')).toMatch(/not found|not authorized/i);
+        expect(res.body?.data).toBeUndefined();
     });
 
     it('allows the owning tenant to export the audit HTML', async () => {
@@ -210,6 +211,7 @@ describe('tenant boundary enforcement', () => {
 
         expect(res.status).toBe(404);
         expect(res.text).toContain('Audit not found');
+        expect(res.text).not.toContain('tenant-a.example');
     });
 
     it('allows the owning tenant to fetch cite-ledger projection', async () => {
@@ -227,6 +229,7 @@ describe('tenant boundary enforcement', () => {
 
         expect(res.status).toBe(404);
         expect(res.body.error).toBe('Audit not found');
+        expect(res.body.projection).toBeUndefined();
     });
 
     it('allows the owning tenant to read the audit trace', async () => {
@@ -244,5 +247,6 @@ describe('tenant boundary enforcement', () => {
 
         expect(res.status).toBe(403);
         expect(res.body.error).toContain('Not authorized');
+        expect(res.body.events).toBeUndefined();
     });
 });

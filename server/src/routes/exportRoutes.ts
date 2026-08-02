@@ -2,7 +2,7 @@ import express from "express";
 import jwt from "jsonwebtoken";
 import { authRequired } from "../middleware/authRequired.js";
 import enforceFeature from "../middleware/usageEnforcement.js";
-import { getPool } from "../services/postgresql.js";
+import { loadAccessibleAudit } from "../services/auditAccess.js";
 import { buildZip, type ZipEntry } from "../utils/zipStore.js";
 
 const router = express.Router();
@@ -124,15 +124,6 @@ function safeAuditPayload(auditDoc: any): CanonicalAuditPayload {
   };
 }
 
-async function loadOwnedAudit(auditId: string, userId: string): Promise<Record<string, unknown> | null> {
-  const pool = getPool();
-  const { rows } = await pool.query(
-    "SELECT * FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1",
-    [auditId, userId],
-  );
-  return (rows[0] as Record<string, unknown>) || null;
-}
-
 /**
  * POST /export/pdf/:auditId
  * Returns stable info for client-side PDF export.
@@ -150,7 +141,7 @@ router.post(
       const auditId = String(req.params.auditId || "").trim();
       const userId = (req as any).user?.id ?? '';
 
-      const audit = await loadOwnedAudit(auditId, userId);
+      const audit = await loadAccessibleAudit(auditId, userId);
       if (!audit) {
         return res.status(404).json({
           success: false,
@@ -194,7 +185,7 @@ router.get(
       const auditId = String(req.params.auditId || "").trim();
       const userId = (req as any).user?.id ?? '';
 
-      const audit = await loadOwnedAudit(auditId, userId);
+      const audit = await loadAccessibleAudit(auditId, userId);
       if (!audit) {
         return res.status(404).send("Audit not found");
       }

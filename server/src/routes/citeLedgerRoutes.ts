@@ -18,9 +18,9 @@ import {
   getEntityCiteLedgerSummary,
   runCiteLedgerPipeline,
 } from "../services/citeLedgerService.js";
+import { userCanAccessAudit } from "../services/auditAccess.js";
 import { userOwnsEntity, getUserEntities, getDriftHistory, getLatestDriftScore } from "../services/entityService.js";
 import { authRequired } from "../middleware/authRequired.js";
-import { getPool } from "../services/postgresql.js";
 import { parseBoundedPagination } from "../lib/pagination.js";
 import { meetsMinimumTier } from '@aivis/shared-types/server';
 import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
@@ -44,27 +44,6 @@ function logRouteTiming(
     return;
   }
   console.info("[RouteTiming]", payload);
-}
-
-async function userCanAccessAudit(auditId: string, userId: string): Promise<boolean> {
-  const pool = getPool();
-  const { rows } = await pool.query(
-    `SELECT 1
-       FROM audits a
-      WHERE a.id = $1
-        AND (
-          a.user_id = $2
-          OR EXISTS (
-            SELECT 1
-              FROM workspace_members wm
-             WHERE wm.workspace_id = a.workspace_id
-               AND wm.user_id = $2
-          )
-        )
-      LIMIT 1`,
-    [auditId, userId],
-  );
-  return rows.length > 0;
 }
 
 function requireAlignmentOrHigher(req: any, res: any, next: any) {

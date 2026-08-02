@@ -12,6 +12,7 @@ import { Router, Request, Response } from 'express';
 import redis from '../config/redis.js';
 import { protect } from '../middleware/auth.js';
 import { getPool } from '../services/postgresql.js';
+import { userCanAccessAudit } from '../services/auditAccess.js';
 import type { AuditEvent } from '@aivis/shared-types/auditObservability';
 
 const router = Router();
@@ -21,23 +22,6 @@ const router = Router();
  * Retrieve complete execution trace for an audit
  * Auth: Owner only
  */
-/**
- * Helper: Verify user owns the audit
- */
-async function verifyAuditOwnership(auditId: string, userId: string): Promise<boolean> {
-  try {
-    const pool = getPool();
-    const result = await pool.query(
-      'SELECT id FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1',
-      [auditId, userId]
-    );
-    return result.rows.length > 0;
-  } catch (err) {
-    console.error(`[auditTraceRoutes] ownership check error for ${auditId}:`, err);
-    return false;
-  }
-}
-
 router.get('/audits/:auditId/trace', protect, async (req: Request, res: Response) => {
   try {
     const auditId = String(req.params.auditId);
@@ -48,7 +32,7 @@ router.get('/audits/:auditId/trace', protect, async (req: Request, res: Response
     }
 
     // Verify ownership
-    const owns = await verifyAuditOwnership(auditId, userId);
+    const owns = await userCanAccessAudit(auditId, userId);
     if (!owns) {
       return res.status(403).json({ error: 'Not authorized to access this audit' });
     }

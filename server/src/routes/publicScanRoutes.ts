@@ -11,7 +11,8 @@
  */
 import { randomUUID } from 'crypto';
 import { Router, type Request, type Response } from 'express';
-import { enqueueAuditJob, getAuditJob } from '../infra/queues/auditQueue.js';
+import { enqueueAuditJob, getAuditJob, recoverStuckAuditJobs } from '../infra/queues/auditQueue.js';
+import { getPool } from '../services/postgresql.js';
 import {
   ensureGuestContext,
   consumeGuestQuota,
@@ -22,6 +23,10 @@ import {
 import { sendPublicScanReportEmail } from '../services/emailService.js';
 
 const router = Router();
+const STALE_RUNNING_RECOVERY_MS = Math.max(
+  30_000,
+  Number(process.env.PUBLIC_SCAN_STALE_RUNNING_MS || 75_000),
+);
 
 function clientIp(req: Request): string {
   // req.ip is set by Express trust proxy using the rightmost non-trusted entry in
@@ -152,6 +157,50 @@ router.get('/scan/:sessionId', async (req: Request, res: Response) => {
     }
 
     return res.json(response);
+  }
+
+  // Stale-running fallback: if queue state appears stuck, opportunistically
+  // recover stale locks and read authoritative audit state from Postgres.
+  if (job.state === 'running') {
+    const updatedAtMs = Date.parse(String(job.updatedAt || ''));
+    const stale = Number.isFinite(updatedAtMs) && Date.now() - updatedAtMs > STALE_RUNNING_RECOVERY_MS;
+    if (stale) {
+      void recoverStuckAuditJobs().catch(() => undefined);
+      try {
+        const { rows } = await getPool().query<{
+          status: string | null;
+          visibility_score: number | null;
+          result: Record<string, unknown> | null;
+        }>(
+          `SELECT status, visibility_score, result
+             FROM audits
+            WHERE id = $1
+            LIMIT 1`,
+          [sessionId],
+        );
+        const row = rows[0];
+        const dbStatus = String(row?.status || '').toLowerCase();
+        if (dbStatus === 'completed' && row?.result) {
+          const payload = row.result;
+          return res.json({
+            state: 'completed',
+            progress: 100,
+            stage: 'completed',
+            result: payload,
+          });
+        }
+        if (dbStatus === 'failed' || dbStatus === 'error') {
+          return res.json({
+            state: 'failed',
+            progress: Number(job.progress ?? 0),
+            stage: 'failed',
+            error: 'Scan failed during processing. Please retry.',
+          });
+        }
+      } catch {
+        // fall through to queue-backed running response
+      }
+    }
   }
 
   return res.json({

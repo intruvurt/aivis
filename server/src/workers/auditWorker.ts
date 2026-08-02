@@ -189,6 +189,10 @@ async function appendForensicScanEvent(
 
 const JOB_TIMEOUT_MS = 55_000;
 const FAST_FETCH_TIMEOUT_MS = 6_500;
+const PROGRESS_UPDATE_TIMEOUT_MS = Math.max(
+  800,
+  Number(process.env.AUDIT_PROGRESS_UPDATE_TIMEOUT_MS || 2_000),
+);
 const CORE_PATHS = ['/', '/about', '/pricing', '/product', '/services', '/contact'];
 const DISCOVERY_PATHS = [
   '/faq',
@@ -239,6 +243,25 @@ type TripleCheckSnapshot = {
   agreementLabel: 'strong' | 'moderate' | 'weak' | 'contested';
   perModel: ModelResult[];
 };
+
+async function safeUpdateAuditJobProgress(
+  id: string,
+  stage: string,
+  progress: number,
+  hints?: string[],
+  artifacts?: any,
+): Promise<void> {
+  try {
+    await Promise.race([
+      updateAuditJobProgress(id, stage, progress, hints, artifacts),
+      new Promise<void>((resolve) => setTimeout(resolve, PROGRESS_UPDATE_TIMEOUT_MS)),
+    ]);
+  } catch (err: any) {
+    console.warn(
+      `[audit-worker] non-fatal: progress update failed for ${id} stage=${stage}: ${err?.message || err}`,
+    );
+  }
+}
 
 function computeTripleCheck(modelResults: ModelResult[]): TripleCheckSnapshot {
   const synthesis = synthesizeResults(modelResults);
@@ -1254,7 +1277,7 @@ async function runSingleJobInner(
       console.warn(`[audit-worker] ingestion start skipped: ${ingestionStartErr?.message || ingestionStartErr}`);
     }
 
-    await updateAuditJobProgress(job.id, 'incremental_diff', 12, [
+    await safeUpdateAuditJobProgress(job.id, 'incremental_diff', 12, [
       'Discovering domain pages (core + sitemap)',
       `Discovered ${discoverySelection.discoveredTargetCount} URLs, sampling up to ${pageBudget} URLs for real changes`,
     ], buildAuditArtifactSnapshot({
@@ -1264,7 +1287,7 @@ async function runSingleJobInner(
     const diff = await runIncrementalDiff(job.payload.url, discoverySelection.selectedPaths);
 
     if (diff.checked > 0 && diff.changedPages.length === 0) {
-      await updateAuditJobProgress(job.id, 'instant_mode', 70, ['No major changes detected', 'Reusing previous audit result'], buildAuditArtifactSnapshot({
+      await safeUpdateAuditJobProgress(job.id, 'instant_mode', 70, ['No major changes detected', 'Reusing previous audit result'], buildAuditArtifactSnapshot({
         stage: 'instant_mode',
         discoverySelection,
         diff: { pageChecks: diff.pageChecks },
@@ -1412,7 +1435,7 @@ async function runSingleJobInner(
       }
     }
 
-    await updateAuditJobProgress(job.id, 'crawl', 20, ['Running deep crawl', `Changed pages: ${diff.changedPages.length}/${diff.totalTargets}`], buildAuditArtifactSnapshot({
+    await safeUpdateAuditJobProgress(job.id, 'crawl', 20, ['Running deep crawl', `Changed pages: ${diff.changedPages.length}/${diff.totalTargets}`], buildAuditArtifactSnapshot({
       stage: 'crawl',
       discoverySelection,
       diff: { pageChecks: diff.pageChecks },
@@ -1446,7 +1469,7 @@ async function runSingleJobInner(
 
     // Emit an intermediate progress update before the potentially long-running
     // scrape so the client doesn't stay stuck at 20% while Playwright/HTTP runs.
-    await updateAuditJobProgress(job.id, 'crawl:fetch', 30, ['Fetching and rendering page (this may take a few seconds)']);
+    await safeUpdateAuditJobProgress(job.id, 'crawl:fetch', 30, ['Fetching and rendering page (this may take a few seconds)']);
     const scrapeStart = Date.now();
     // Start a lightweight heartbeat that refreshes the progress hint every 5s
     // while the scraper runs so the UI doesn't appear stalled.
@@ -1454,7 +1477,7 @@ async function runSingleJobInner(
     try {
       fetchHeartbeat = setInterval(() => {
         try {
-          void updateAuditJobProgress(job.id, 'crawl:fetch', 30, [`Fetching and rendering page (this may take a few seconds)`, `elapsed_ms:${Date.now() - scrapeStart}`]);
+          void safeUpdateAuditJobProgress(job.id, 'crawl:fetch', 30, [`Fetching and rendering page (this may take a few seconds)`, `elapsed_ms:${Date.now() - scrapeStart}`]);
         } catch (e) {
           /* non-fatal: best-effort heartbeat */
         }
@@ -1475,7 +1498,7 @@ async function runSingleJobInner(
         clearInterval(fetchHeartbeat);
         fetchHeartbeat = null;
       }
-      await updateAuditJobProgress(job.id, 'crawl:rendered', 40, [`Page fetched and rendered in ${scrapeMs}ms`]);
+      await safeUpdateAuditJobProgress(job.id, 'crawl:rendered', 40, [`Page fetched and rendered in ${scrapeMs}ms`]);
     } catch (scrapeErr: any) {
       const scrapeMs = Date.now() - scrapeStart;
       console.warn(`[audit-worker] scrape failed/timeout for ${job.id} after ${scrapeMs}ms:`, scrapeErr?.message || scrapeErr);
@@ -1563,7 +1586,7 @@ async function runSingleJobInner(
       await markIngestionParsed(ingestionJobId, ingestionUrlHash, scraped, ingestionSnapshotId);
     }
 
-    await updateAuditJobProgress(job.id, 'extract', 48, ['Extracting page signals', 'Compiling structure + trust data'], buildAuditArtifactSnapshot({
+    await safeUpdateAuditJobProgress(job.id, 'extract', 48, ['Extracting page signals', 'Compiling structure + trust data'], buildAuditArtifactSnapshot({
       stage: 'extract',
       scraped,
       discoverySelection,
@@ -1589,6 +1612,23 @@ async function runSingleJobInner(
 
     try {
       // 1. Extract evidence from scraped data (Playwright primary)
+      const extractHeartbeatStart = Date.now();
+      let extractHeartbeat: ReturnType<typeof setInterval> | null = null;
+      try {
+        extractHeartbeat = setInterval(() => {
+          const elapsedMs = Date.now() - extractHeartbeatStart;
+          const virtualPct = Math.min(55, 48 + Math.floor(elapsedMs / 8_000));
+          void safeUpdateAuditJobProgress(
+            job.id,
+            'extract:evidence',
+            virtualPct,
+            ['Extracting page signals', `evidence_elapsed_ms:${elapsedMs}`],
+          );
+        }, 4_000);
+      } catch {
+        extractHeartbeat = null;
+      }
+
       evidence = extractEvidenceFromScrapedData(auditRunId, scraped);
 
       // 1b. Cross-reference with GeekFlare independent render to reduce false positives.
@@ -1629,6 +1669,11 @@ async function runSingleJobInner(
         }
       } catch {
         // GF cross-ref is best-effort — never fail the audit over it
+      } finally {
+        if (extractHeartbeat) {
+          clearInterval(extractHeartbeat);
+          extractHeartbeat = null;
+        }
       }
 
       auditTrace('EXTRACTION_COMPLETED', {
@@ -1656,7 +1701,7 @@ async function runSingleJobInner(
         });
       }
 
-      await updateAuditJobProgress(job.id, 'evidence', 56, [
+      await safeUpdateAuditJobProgress(job.id, 'evidence', 56, [
         'Extracted evidence ledger entries',
         `${evidence.items.length} evidence items tracked`,
       ], buildAuditArtifactSnapshot({
@@ -1707,7 +1752,7 @@ async function runSingleJobInner(
         emitTimeline({ type: 'scan:progress', step: 'score', percent: 64, stage: 'scoring', timestamp: new Date().getTime() });
       }
 
-      await updateAuditJobProgress(job.id, 'score', 64, [
+      await safeUpdateAuditJobProgress(job.id, 'score', 64, [
         'Scoring page readiness',
         `Computed score ${finalScore}/100 from real evidence`,
       ], buildAuditArtifactSnapshot({
@@ -2536,8 +2581,8 @@ async function runSingleJobInner(
       await markIngestionCompleted(ingestionJobId, ingestionUrlHash, finalResult, finalScore);
     }
 
-    await updateAuditJobProgress(job.id, 'persist', 92, ['Saving audit record', 'Finalizing status']);
-    await updateAuditJobProgress(job.id, 'persist', 92, ['Saving audit record', 'Finalizing status'], buildAuditArtifactSnapshot({
+    await safeUpdateAuditJobProgress(job.id, 'persist', 92, ['Saving audit record', 'Finalizing status']);
+    await safeUpdateAuditJobProgress(job.id, 'persist', 92, ['Saving audit record', 'Finalizing status'], buildAuditArtifactSnapshot({
       stage: 'persist',
       scraped,
       discoverySelection,

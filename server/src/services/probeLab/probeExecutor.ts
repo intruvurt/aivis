@@ -1,6 +1,7 @@
-import { callAIProvider } from '../aiProviders.js';
+import { callAIProvider, normalizeAiProvider, type AiProviderInput } from '../aiProviders.js';
 import type {
     ModelCapability,
+    ProbeRouter,
     ProbeModelSnapshot,
     ProbeResultRecord,
     ProbeType,
@@ -10,6 +11,7 @@ export interface ProbeModelSelection {
     provider: string;
     model: string;
     temperature?: number;
+    router?: ProbeRouter;
 }
 
 export interface ProbeExecutionInput {
@@ -50,10 +52,12 @@ const CAPABILITY_MAP: Record<ProbeType, ModelCapability> = {
 };
 
 const DEFAULT_MODEL_BY_PROBE: Record<ProbeType, ProbeModelSelection> = {
-    BLIND_DISCOVERY: { provider: 'openai', model: 'gpt-5-mini', temperature: 0.2 },
-    ASSISTED_EVALUATION: { provider: 'anthropic', model: 'claude-sonnet-4.5', temperature: 0.2 },
-    USER_SCENARIO: { provider: 'google', model: 'gemini-2.5-flash', temperature: 0.3 },
+    BLIND_DISCOVERY: { provider: 'openrouter', model: 'openai/gpt-5-mini', temperature: 0.2, router: 'openrouter' },
+    ASSISTED_EVALUATION: { provider: 'openrouter', model: 'anthropic/claude-sonnet-4.5', temperature: 0.2, router: 'openrouter' },
+    USER_SCENARIO: { provider: 'openrouter', model: 'google/gemini-2.5-flash', temperature: 0.3, router: 'openrouter' },
 };
+
+const DIRECT_NATIVE_PROVIDERS = new Set(['deepseek', 'ollama']);
 
 function probeInstruction(probeType: ProbeType): string {
     if (probeType === 'BLIND_DISCOVERY') {
@@ -77,14 +81,44 @@ function buildPrompt(probeType: ProbeType, normalizedPrompt: string): string {
 function selectModel(probeType: ProbeType, requestedModels?: ProbeModelSelection[]): {
     selected: ProbeModelSelection;
     capability: ModelCapability;
+    router: ProbeRouter;
     reason: string;
 } {
     const capability = CAPABILITY_MAP[probeType];
     const selected = requestedModels?.[0] || DEFAULT_MODEL_BY_PROBE[probeType];
+    const router: ProbeRouter = selected.router || 'openrouter';
     const reason = requestedModels?.length
-        ? `User-selected model matched probe capability profile (${probeType}).`
-        : `Default router selected ${selected.provider}/${selected.model} for ${probeType} capability profile.`;
-    return { selected, capability, reason };
+        ? `User-selected model matched probe capability profile (${probeType}) via ${router}.`
+        : `Default OpenRouter router selected ${selected.provider}/${selected.model} for ${probeType} capability profile.`;
+    return { selected, capability, router, reason };
+}
+
+function toProviderInput(selected: ProbeModelSelection, router: ProbeRouter): {
+    providerInput: AiProviderInput;
+    requestedModel: string;
+} {
+    const provider = String(selected.provider || '').trim();
+    const model = String(selected.model || '').trim();
+    const hasNamespacedModel = model.includes('/');
+    const requestedModel = hasNamespacedModel ? model : `${provider}/${model}`;
+
+    if (router === 'direct') {
+        if (!DIRECT_NATIVE_PROVIDERS.has(provider)) {
+            throw new Error(
+                `Direct probe override for provider '${provider}' is not available on this node. Use OpenRouter for this model namespace.`
+            );
+        }
+        return {
+            providerInput: { provider: provider as any, model },
+            requestedModel,
+        };
+    }
+
+    if (provider === 'openrouter') {
+        return { providerInput: requestedModel, requestedModel };
+    }
+
+    return { providerInput: requestedModel, requestedModel };
 }
 
 function extractUrls(text: string): string[] {
@@ -104,12 +138,14 @@ function extractRankPosition(text: string): number | null {
 }
 
 export async function executeProbe(input: ProbeExecutionInput): Promise<ProbeExecutionOutput> {
-    const { selected, capability, reason } = selectModel(input.probeType, input.requestedModels);
-    const modelId = `${selected.provider}/${selected.model}`;
+    const { selected, capability, router, reason } = selectModel(input.probeType, input.requestedModels);
+    const { providerInput, requestedModel } = toProviderInput(selected, router);
+    const normalizedProvider = normalizeAiProvider(providerInput);
     const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
+
     const responseText = await callAIProvider({
         prompt: buildPrompt(input.probeType, input.normalizedPrompt),
-        providerInput: modelId,
+        providerInput,
         apiKey,
         opts: {
             temperature: selected.temperature ?? 0.2,
@@ -124,9 +160,16 @@ export async function executeProbe(input: ProbeExecutionInput): Promise<ProbeExe
 
     return {
         modelSnapshot: {
-            provider: selected.provider,
-            model: selected.model,
+            requestedProvider: selected.provider,
+            provider: normalizedProvider.provider,
+            model: normalizedProvider.model,
             temperature: selected.temperature,
+            resolution: {
+                requestedModel,
+                resolvedProvider: normalizedProvider.provider,
+                resolvedModel: normalizedProvider.model,
+                router,
+            },
             capabilities: [
                 capability.citationExtraction ? 'citationExtraction' : 'noCitationExtraction',
                 capability.structuredOutput ? 'structuredOutput' : 'freeformOutput',

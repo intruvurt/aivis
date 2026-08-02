@@ -7,6 +7,7 @@ import { getPool } from '../services/postgresql.js';
 import { meetsMinimumTier } from '@aivis/shared-types/server';
 import type {
     AuditExecutionMode,
+    ProbeRouter,
     ProbeRunMetadata,
     ProbeType,
     ProbeRunRecord,
@@ -50,9 +51,14 @@ function parseModelSelections(value: unknown): ProbeModelSelection[] {
         const provider = String((item as any).provider || '').trim();
         const model = String((item as any).model || '').trim();
         const temperatureRaw = (item as any).temperature;
+        const routerRaw = String((item as any).router || '').trim().toLowerCase();
+        const router: ProbeRouter | undefined =
+            routerRaw === 'openrouter' || routerRaw === 'direct'
+                ? (routerRaw as ProbeRouter)
+                : undefined;
         const temperature = typeof temperatureRaw === 'number' ? temperatureRaw : undefined;
         if (!provider || !model) continue;
-        out.push({ provider, model, temperature });
+        out.push({ provider, model, temperature, router });
     }
     return out;
 }
@@ -138,24 +144,24 @@ router.post('/run', async (req: Request, res: Response) => {
             created_at: string;
             why_this_model_was_selected: string;
         }>(
-            `INSERT INTO probe_runs (
-         user_id,
-         workspace_id,
-         organization_id,
-         mode,
-         probe_type,
-         original_prompt_encrypted,
-         normalized_prompt,
-         normalization_version,
-         model_provider,
-         model_name,
-         model_snapshot,
-         leakage_flags,
-         why_this_model_was_selected,
-         benchmark_eligible
-       ) VALUES (
-         $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12::jsonb,$13,$14
-       ) RETURNING id, created_at::text, why_this_model_was_selected`,
+            `INSERT INTO probe_lab_runs (
+                user_id,
+                workspace_id,
+                organization_id,
+                mode,
+                probe_type,
+                original_prompt_encrypted,
+                normalized_prompt,
+                normalization_version,
+                model_provider,
+                model_name,
+                model_snapshot,
+                leakage_flags,
+                why_this_model_was_selected,
+                benchmark_eligible
+            ) VALUES (
+                $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12::jsonb,$13,$14
+            ) RETURNING id, created_at::text, why_this_model_was_selected`,
             [
                 userId,
                 workspaceId,
@@ -165,8 +171,8 @@ router.post('/run', async (req: Request, res: Response) => {
                 originalPromptEncrypted || null,
                 normalizedPrompt,
                 PROBE_NORMALIZATION_VERSION,
-                probe.modelSnapshot.provider,
-                probe.modelSnapshot.model,
+                probe.modelSnapshot.resolution.resolvedProvider,
+                probe.modelSnapshot.resolution.resolvedModel,
                 JSON.stringify(probe.modelSnapshot),
                 JSON.stringify(leakageFlags),
                 probe.whyThisModelWasSelected,
@@ -180,17 +186,17 @@ router.post('/run', async (req: Request, res: Response) => {
             id: string;
             created_at: string;
         }>(
-            `INSERT INTO probe_results (
-         probe_run_id,
-         response_text,
-         mentions,
-         citations,
-         rank_position,
-         visibility_signals,
-         benchmark_eligible
-       ) VALUES (
-         $1,$2,$3::jsonb,$4::jsonb,$5,$6::jsonb,$7
-       ) RETURNING id, created_at::text`,
+            `INSERT INTO probe_lab_results (
+                probe_run_id,
+                response_text,
+                mentions,
+                citations,
+                rank_position,
+                visibility_signals,
+                benchmark_eligible
+            ) VALUES (
+                $1,$2,$3::jsonb,$4::jsonb,$5,$6::jsonb,$7
+            ) RETURNING id, created_at::text`,
             [
                 run.id,
                 probe.responseText,
@@ -265,24 +271,24 @@ router.get('/runs/:id', async (req: Request, res: Response) => {
         created_at: string;
     }>(
         `SELECT
-       id,
-       user_id,
-       workspace_id,
-       organization_id,
-       mode,
-       probe_type,
-       original_prompt_encrypted,
-       normalized_prompt,
-       normalization_version,
-       model_snapshot,
-       leakage_flags,
-       benchmark_eligible,
-       why_this_model_was_selected,
-       created_at::text
-     FROM probe_runs
-     WHERE id = $1
-       AND user_id = $2
-     LIMIT 1`,
+            id,
+            user_id,
+            workspace_id,
+            organization_id,
+            mode,
+            probe_type,
+            original_prompt_encrypted,
+            normalized_prompt,
+            normalization_version,
+            model_snapshot,
+            leakage_flags,
+            benchmark_eligible,
+            why_this_model_was_selected,
+            created_at::text
+        FROM probe_lab_runs
+        WHERE id = $1
+            AND user_id = $2
+        LIMIT 1`,
         [runId, userId],
     );
 
@@ -303,7 +309,7 @@ router.get('/runs/:id', async (req: Request, res: Response) => {
     };
 
     const countResult = await pool.query<{ total: string }>(
-        'SELECT COUNT(*)::text AS total FROM probe_results WHERE probe_run_id = $1',
+        'SELECT COUNT(*)::text AS total FROM probe_lab_results WHERE probe_run_id = $1',
         [runId],
     );
 
@@ -346,20 +352,20 @@ router.get('/results/:id', async (req: Request, res: Response) => {
         created_at: string;
     }>(
         `SELECT
-       pr.id,
-       pr.probe_run_id,
-       pr.response_text,
-       pr.mentions,
-       pr.citations,
-       pr.rank_position,
-       pr.visibility_signals,
-       pr.benchmark_eligible,
-       pr.created_at::text
-     FROM probe_results pr
-     JOIN probe_runs r ON r.id = pr.probe_run_id
-     WHERE pr.id = $1
-       AND r.user_id = $2
-     LIMIT 1`,
+            pr.id,
+            pr.probe_run_id,
+            pr.response_text,
+            pr.mentions,
+            pr.citations,
+            pr.rank_position,
+            pr.visibility_signals,
+            pr.benchmark_eligible,
+            pr.created_at::text
+        FROM probe_lab_results pr
+        JOIN probe_lab_runs r ON r.id = pr.probe_run_id
+        WHERE pr.id = $1
+            AND r.user_id = $2
+        LIMIT 1`,
         [resultId, userId],
     );
 

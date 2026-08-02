@@ -666,7 +666,7 @@ async function reconcileCriticalTableColumns(client: PoolClient): Promise<void> 
 
 async function ensureProbeLabTables(client: PoolClient): Promise<void> {
   const statements: string[] = [
-    `CREATE TABLE IF NOT EXISTS probe_runs (
+    `CREATE TABLE IF NOT EXISTS probe_lab_runs (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       workspace_id UUID REFERENCES workspaces(id) ON DELETE SET NULL,
@@ -687,12 +687,12 @@ async function ensureProbeLabTables(client: PoolClient): Promise<void> {
       CHECK (mode IN ('STANDARD_AUDIT', 'LLM_PROBE_LAB')),
       CHECK (probe_type IN ('BLIND_DISCOVERY', 'ASSISTED_EVALUATION', 'USER_SCENARIO'))
     )`,
-    `CREATE INDEX IF NOT EXISTS idx_probe_runs_user_created ON probe_runs(user_id, created_at DESC)`,
-    `CREATE INDEX IF NOT EXISTS idx_probe_runs_workspace_created ON probe_runs(workspace_id, created_at DESC)`,
-    `CREATE INDEX IF NOT EXISTS idx_probe_runs_probe_type ON probe_runs(probe_type, created_at DESC)`,
-    `CREATE TABLE IF NOT EXISTS probe_results (
+    `CREATE INDEX IF NOT EXISTS idx_probe_lab_runs_user_created ON probe_lab_runs(user_id, created_at DESC)`,
+    `CREATE INDEX IF NOT EXISTS idx_probe_lab_runs_workspace_created ON probe_lab_runs(workspace_id, created_at DESC)`,
+    `CREATE INDEX IF NOT EXISTS idx_probe_lab_runs_probe_type ON probe_lab_runs(probe_type, created_at DESC)`,
+    `CREATE TABLE IF NOT EXISTS probe_lab_results (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-      probe_run_id UUID NOT NULL REFERENCES probe_runs(id) ON DELETE CASCADE,
+      probe_run_id UUID NOT NULL REFERENCES probe_lab_runs(id) ON DELETE CASCADE,
       response_text TEXT NOT NULL,
       mentions JSONB NOT NULL DEFAULT '[]'::jsonb,
       citations JSONB NOT NULL DEFAULT '[]'::jsonb,
@@ -702,7 +702,7 @@ async function ensureProbeLabTables(client: PoolClient): Promise<void> {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       CHECK (benchmark_eligible = FALSE)
     )`,
-    `CREATE INDEX IF NOT EXISTS idx_probe_results_run_created ON probe_results(probe_run_id, created_at DESC)`,
+    `CREATE INDEX IF NOT EXISTS idx_probe_lab_results_run_created ON probe_lab_results(probe_run_id, created_at DESC)`,
   ];
 
   for (const statement of statements) {

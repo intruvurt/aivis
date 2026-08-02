@@ -21,10 +21,21 @@ export interface ModelCapability {
     costTier: 'LOW' | 'MEDIUM' | 'HIGH';
 }
 
+export type ProbeRouter = 'openrouter' | 'direct';
+
+export interface ProbeModelResolution {
+    requestedModel: string;
+    resolvedProvider: string;
+    resolvedModel: string;
+    router: ProbeRouter;
+}
+
 export interface ProbeModelSnapshot {
+    requestedProvider?: string;
     provider: string;
     model: string;
     temperature?: number;
+    resolution: ProbeModelResolution;
     capabilities: string[];
 }
 

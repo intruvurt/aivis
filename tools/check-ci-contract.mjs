@@ -1,9 +1,13 @@
 #!/usr/bin/env node
-import { readFile, readdir } from "fs/promises";
-import path from "path";
+import { readFile, readdir } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 async function main() {
-  const repoRoot = path.resolve(new URL(import.meta.url).pathname, "..", "..");
+  const repoRoot = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "..",
+  );
   const pkgPath = path.join(repoRoot, "package.json");
   let pkg;
   try {

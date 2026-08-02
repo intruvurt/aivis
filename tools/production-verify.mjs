@@ -1,20 +1,22 @@
 #!/usr/bin/env node
-import { spawnSync, spawn } from "child_process";
-import fs from "fs";
-import path from "path";
+import { spawnSync, spawn } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 // Deterministic production build gate
-const root = path.resolve(new URL(import.meta.url).pathname, "..", "..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 function run(cmd, args, opts = {}) {
   const proc = spawnSync(cmd, args, {
     stdio: ["ignore", "pipe", "pipe"],
-    shell: false,
+    shell: process.platform === "win32",
     ...opts,
   });
   return {
     status: proc.status,
     stdout: proc.stdout?.toString() || "",
     stderr: proc.stderr?.toString() || "",
+    error: proc.error ? String(proc.error.message || proc.error) : null,
   };
 }
 
@@ -28,7 +30,7 @@ function scanForSecrets(dir) {
     /sk_live_[A-Za-z0-9]/,
     /sk_test_[A-Za-z0-9]/,
     /pk_live_[A-Za-z0-9]/,
-    /-----BEGIN PRIVATE KEY-----/,
+    new RegExp(["-----BEGIN", " PRIVATE KEY-----"].join("")),
   ];
 
   function walk(p) {
@@ -326,6 +328,22 @@ async function main() {
     },
   );
 
+  // Migration integrity
+  const mig = run(npm, ["--prefix", "server", "run", "check:migration"], {
+    cwd: root,
+  });
+  pushCheck(
+    "migration-check",
+    mig.status === 0 ? "PASS" : "FAIL",
+    mig.status === 0
+      ? "Migration integrity check passed"
+      : "Migration integrity check failed",
+    {
+      stdout: mig.stdout.slice(0, 8 * 1024),
+      stderr: mig.stderr.slice(0, 8 * 1024),
+    },
+  );
+
   // Typecheck
   const tc = run(npm, ["run", "typecheck"], { cwd: root });
   pushCheck(
@@ -335,6 +353,34 @@ async function main() {
     {
       stdout: tc.stdout.slice(0, 8 * 1024),
       stderr: tc.stderr.slice(0, 8 * 1024),
+    },
+  );
+
+  // Proof tests: customer-facing boundary and trust contracts
+  const proofTests = [
+    "server/src/tests/tenantIsolationRoutes.test.ts",
+    "server/src/tests/auditResponseAncestry.test.ts",
+    "server/src/tests/routeProtectionMatrix.test.ts",
+    "server/src/tests/analyticsGatewayRoutes.test.ts",
+    "server/src/tests/billingPlans.test.ts",
+    "server/src/tests/stripeWebhookLedger.test.ts",
+    "server/src/tests/queueObservability.test.ts",
+    "server/src/tests/auditFlowTierContract.test.ts",
+  ];
+  const pt = run(
+    npm,
+    ["--prefix", "server", "run", "test", "--", ...proofTests],
+    { cwd: root },
+  );
+  pushCheck(
+    "proof-tests",
+    pt.status === 0 ? "PASS" : "FAIL",
+    pt.status === 0
+      ? "Production proof tests passed"
+      : "Production proof tests failed",
+    {
+      stdout: pt.stdout.slice(0, 8 * 1024),
+      stderr: pt.stderr.slice(0, 8 * 1024),
     },
   );
 
@@ -531,6 +577,36 @@ async function main() {
         proc.kill();
       } catch (e) {}
     }
+  }
+
+  // Optional Docker build gate. Local environments may skip this when Docker is unavailable.
+  const dockerGateEnabled = (
+    process.env.PROD_VERIFY_DOCKER ||
+    process.env.CI ||
+    ""
+  ).toLowerCase();
+  if (dockerGateEnabled === "1" || dockerGateEnabled === "true") {
+    const docker = run(
+      "docker",
+      ["build", "-t", "aivis-production-verify", "."],
+      { cwd: root },
+    );
+    pushCheck(
+      "docker-build",
+      docker.status === 0 ? "PASS" : "FAIL",
+      docker.status === 0 ? "Docker build passed" : "Docker build failed",
+      {
+        stdout: docker.stdout.slice(0, 8 * 1024),
+        stderr: docker.stderr.slice(0, 8 * 1024),
+      },
+    );
+  } else {
+    pushCheck(
+      "docker-build",
+      "SKIP",
+      "Docker build gate skipped (set PROD_VERIFY_DOCKER=1 or run in CI to enable)",
+      {},
+    );
   }
 
   // Server tests (run but mark as PASS/FAIL)

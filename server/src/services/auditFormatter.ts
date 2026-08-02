@@ -35,6 +35,14 @@ export interface CausalContext {
   opportunityFactors: string[];
 }
 
+export interface GeneratedFrom {
+  audit_id: string;
+  evidence_version: string;
+  confidence_gate: 'PASS' | 'WARN' | 'FAIL';
+  sources: string[];
+  timestamp: string;
+}
+
 export interface VoiceSpecificExplanation {
   role: AudienceRole;
   headline: string;
@@ -50,6 +58,7 @@ export interface AuditApiResponse {
   cached: boolean;
   timestamp: string;
   url?: string;
+  generated_from?: GeneratedFrom;
   scores?: Record<string, unknown>;
   categories?: Record<string, unknown>[];
   evidence?: Record<string, unknown>[];
@@ -62,6 +71,20 @@ export interface AuditApiResponse {
 type OutputMode = 'full' | 'summary' | 'scores_only';
 
 const API_VERSION = '2.0';
+
+function toRecord(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return {};
+  }
+  return value as Record<string, unknown>;
+}
+
+function toStringList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((entry) => String(entry ?? '').trim())
+    .filter(Boolean);
+}
 
 // ── Normalization ─────────────────────────────────────────────────────────────
 
@@ -175,6 +198,43 @@ function extractCausalContext(result: Record<string, unknown>): CausalContext {
     activeFixes: fixes.slice(0, 5),
     blockingFactors: [...new Set(blockers)].slice(0, 5),
     opportunityFactors: [...new Set(opportunities)].slice(0, 5),
+  };
+}
+
+function buildGeneratedFrom(normalized: Record<string, unknown>, timestamp: string): GeneratedFrom | undefined {
+  const auditId = String(
+    normalized.audit_id ?? normalized.auditId ?? normalized.id ?? normalized.scan_id ?? '',
+  ).trim();
+  const signalProvenance = toRecord(normalized.signal_provenance);
+  const extractionMethods = Array.isArray(signalProvenance.extraction_methods)
+    ? signalProvenance.extraction_methods.map(toRecord)
+    : [];
+  const sources = [...new Set(extractionMethods.map((entry) => String(entry.source ?? '').trim()).filter(Boolean))];
+
+  const scoreCommit = toRecord(normalized.score_commit);
+  const scoreCommitDecision = String(scoreCommit.decision ?? '').trim().toUpperCase();
+  const preliminary = normalized.visibility_score_is_preliminary === true;
+  const confidenceGate: GeneratedFrom['confidence_gate'] =
+    scoreCommitDecision === 'PASS' || scoreCommitDecision === 'WARN' || scoreCommitDecision === 'FAIL'
+      ? scoreCommitDecision
+      : scoreCommit.allowed === false || preliminary
+        ? 'WARN'
+        : 'PASS';
+
+  if (!auditId && sources.length === 0 && Object.keys(signalProvenance).length === 0) {
+    return undefined;
+  }
+
+  const evidenceVersion = String(
+    normalized.evidence_version ?? signalProvenance.evidence_version ?? signalProvenance.version ?? 'v1',
+  ).trim() || 'v1';
+
+  return {
+    audit_id: auditId || 'unknown',
+    evidence_version: evidenceVersion,
+    confidence_gate: confidenceGate,
+    sources: sources.length > 0 ? sources : toStringList(signalProvenance.sources),
+    timestamp: String(normalized.analyzed_at ?? normalized.timestamp ?? timestamp),
   };
 }
 
@@ -301,14 +361,17 @@ export function buildAuditApiResponse(
 
   const normalized = normalizeFinalAuditSchema(result);
   const causalContext = extractCausalContext(normalized);
+  const responseTimestamp = new Date().toISOString();
 
   const response: AuditApiResponse = {
     ok: true,
     version: API_VERSION,
     cached: fromCache,
-    timestamp: new Date().toISOString(),
+    timestamp: responseTimestamp,
     url: String(normalized.url || normalized.targetUrl || ''),
   };
+
+  response.generated_from = buildGeneratedFrom(normalized, responseTimestamp);
 
   // Scores ALWAYS include causal context
   response.scores = {

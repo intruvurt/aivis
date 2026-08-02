@@ -1,0 +1,1175 @@
+{
+  "timestamp": "2026-08-02T06:11:36.463Z",
+  "commit": "a527a532e571fca0d4d1f147fc232729501728aa",
+  "node": "v22.22.3",
+  "checks": [
+    {
+      "id": "secret-scan-strict-mode",
+      "status": "INFO",
+      "reason": "Secret-scan strict mode activation",
+      "evidence": {
+        "activation": "none",
+        "opStrict": false,
+        "envStrict": false,
+        "policyRequires": false
+      }
+    },
+    {
+      "check": "secret-scan",
+      "id": "secret-scan",
+      "status": "PASS",
+      "reason": "Secret scan passed",
+      "tool": "secret-scan",
+      "version": 1,
+      "findings": [],
+      "raw": "docs\\security\\secret-scan-raw-2026-08-02T06-11-39-998Z.log",
+      "parsed": {
+        "status": "ok",
+        "filesScanned": 2593
+      }
+    },
+    {
+      "id": "ci-contract",
+      "status": "FAIL",
+      "reason": "CI contract check failed",
+      "evidence": {
+        "stdout": "",
+        "stderr": "CI contract validation FAILED. The following npm scripts are referenced by workflows but missing from package.json:\n  - deps:integrity\n  - deps:peer-audit\n  - scoring:contract:validate\n  - quality:format:check\n  - quality:lint:errors\n  - lint:no-placeholders\n  - quality:typecheck\n  - verify:production\n"
+      }
+    },
+    {
+      "id": "build-shared",
+      "status": "FAIL",
+      "reason": "Shared build failed",
+      "evidence": {
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "build-client",
+      "status": "FAIL",
+      "reason": "Client build failed",
+      "evidence": {
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "build-server",
+      "status": "FAIL",
+      "reason": "Server build failed",
+      "evidence": {
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "migration-check",
+      "status": "FAIL",
+      "reason": "Migration integrity check failed",
+      "evidence": {
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "typecheck",
+      "status": "FAIL",
+      "reason": "Typecheck failed",
+      "evidence": {
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "proof-tests",
+      "status": "FAIL",
+      "reason": "Production proof tests failed",
+      "evidence": {
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "route-collision",
+      "status": "FAIL",
+      "reason": "Duplicate routes detected",
+      "evidence": {
+        "duplicates": [
+          {
+            "route": "GET /.well-known/app-info",
+            "files": [
+              "server\\src\\app.ts",
+              "server\\src\\server.ts"
+            ]
+          },
+          {
+            "route": "GET /",
+            "files": [
+              "server\\src\\app.ts",
+              "server\\src\\routes\\agentRoutes.ts",
+              "server\\src\\routes\\auditRoutes.ts",
+              "server\\src\\routes\\brand.ts",
+              "server\\src\\routes\\competitors.ts",
+              "server\\src\\routes\\domainAuditRoutes.ts",
+              "server\\src\\routes\\heatmapRoutes.ts",
+              "server\\src\\routes\\llmTrackerRoutes.ts",
+              "server\\src\\routes\\mcpServer.ts",
+              "server\\src\\routes\\orgRoutes.ts",
+              "server\\src\\routes\\pipelineRoutes.ts",
+              "server\\src\\routes\\seoAuditRoutes.ts",
+              "server\\src\\routes\\traceRoutes.ts",
+              "server\\src\\routes\\workspaceRoutes.ts",
+              "server\\src\\server.ts"
+            ]
+          },
+          {
+            "route": "POST https://openrouter.ai/api/v1/chat/completions",
+            "files": [
+              "server\\src\\config\\aiProviders.ts",
+              "server\\src\\config\\aiProviders.ts",
+              "server\\src\\services\\imageGenerationService.ts"
+            ]
+          },
+          {
+            "route": "POST ${OLLAMA_BASE_URL}/api/generate",
+            "files": [
+              "server\\src\\config\\aiProviders.ts",
+              "server\\src\\config\\aiProviders.ts"
+            ]
+          },
+          {
+            "route": "POST ${OLLAMA_FALLBACK_BASE_URL}/api/generate",
+            "files": [
+              "server\\src\\config\\aiProviders.ts",
+              "server\\src\\config\\aiProviders.ts"
+            ]
+          },
+          {
+            "route": "GET host",
+            "files": [
+              "server\\src\\controllers\\assistantController.ts",
+              "server\\src\\modules\\gsc-intelligence\\gsc.oauth.ts",
+              "server\\src\\modules\\gsc-intelligence\\gsc.oauth.ts",
+              "server\\src\\routes\\authRoutes.ts",
+              "server\\src\\routes\\exportRoutes.ts",
+              "server\\src\\routes\\exportRoutes.ts",
+              "server\\src\\server.ts"
+            ]
+          },
+          {
+            "route": "GET content-type",
+            "files": [
+              "server\\src\\controllers\\assistantController.ts",
+              "server\\src\\node-workers\\urlIngestWorker.ts",
+              "server\\src\\services\\mentionTracker.ts",
+              "server\\src\\services\\ocrService.ts",
+              "server\\src\\services\\privateExposureScanService.ts",
+              "server\\src\\services\\scraper.ts",
+              "server\\src\\services\\screenshotArtifactStore.ts",
+              "server\\src\\services\\siteCrawl\\pageHealthExtractor.ts",
+              "server\\src\\services\\siteCrawl\\urlDiscovery.ts",
+              "server\\src\\tests\\e2e-user-flows.test.ts",
+              "server\\src\\tests\\e2e-user-flows.test.ts",
+              "server\\src\\tests\\e2e_railway_smoke.test.ts",
+              "server\\src\\workers\\auditWorker.ts"
+            ]
+          },
+          {
+            "route": "POST /verify",
+            "files": [
+              "server\\src\\licensing\\verification-api.ts",
+              "server\\src\\routes\\autoVisibilityFixRoutes.ts",
+              "server\\src\\routes\\citations.ts"
+            ]
+          },
+          {
+            "route": "POST /analyze",
+            "files": [
+              "server\\src\\middleware\\agentMeteringGate.ts",
+              "server\\src\\routes\\aiOrchestratorRoutes.ts",
+              "server\\src\\routes\\aiRoutes.ts"
+            ]
+          },
+          {
+            "route": "GET content-length",
+            "files": [
+              "server\\src\\middleware\\requestLogger.ts",
+              "server\\src\\middleware\\requestLogger.ts"
+            ]
+          },
+          {
+            "route": "GET user-agent",
+            "files": [
+              "server\\src\\middleware\\securityMiddleware.ts",
+              "server\\src\\middleware\\securityMiddleware.ts",
+              "server\\src\\routes\\paymentRoutes.ts",
+              "server\\src\\server.ts",
+              "server\\src\\server.ts",
+              "server\\src\\server.ts"
+            ]
+          },
+          {
+            "route": "GET x-forwarded-proto",
+            "files": [
+              "server\\src\\modules\\gsc-intelligence\\gsc.oauth.ts",
+              "server\\src\\modules\\gsc-intelligence\\gsc.oauth.ts"
+            ]
+          },
+          {
+            "route": "GET x-forwarded-host",
+            "files": [
+              "server\\src\\modules\\gsc-intelligence\\gsc.oauth.ts",
+              "server\\src\\modules\\gsc-intelligence\\gsc.oauth.ts"
+            ]
+          },
+          {
+            "route": "GET /agents",
+            "files": [
+              "server\\src\\routes\\a2aAnalysisRoutes.ts",
+              "server\\src\\routes\\analysisAgentRoutes.ts"
+            ]
+          },
+          {
+            "route": "POST /agents/:agentId",
+            "files": [
+              "server\\src\\routes\\a2aAnalysisRoutes.ts",
+              "server\\src\\routes\\analysisAgentRoutes.ts"
+            ]
+          },
+          {
+            "route": "POST /full",
+            "files": [
+              "server\\src\\routes\\a2aAnalysisRoutes.ts",
+              "server\\src\\routes\\analysisAgentRoutes.ts"
+            ]
+          },
+          {
+            "route": "GET /.well-known/oauth-protected-resource",
+            "files": [
+              "server\\src\\routes\\a2aOAuthRoutes.ts",
+              "server\\src\\server.ts"
+            ]
+          },
+          {
+            "route": "GET /.well-known/oauth-authorization-server",
+            "files": [
+              "server\\src\\routes\\a2aOAuthRoutes.ts",
+              "server\\src\\server.ts"
+            ]
+          },
+          {
+            "route": "GET /status",
+            "files": [
+              "server\\src\\routes\\agentCrewRoutes.ts",
+              "server\\src\\routes\\autoScoreFixRoutes.ts",
+              "server\\src\\routes\\featureRoutes.ts",
+              "server\\src\\routes\\githubAppRoutes.ts",
+              "server\\src\\routes\\paypalRoutes.ts",
+              "server\\src\\routes\\trialRoutes.ts",
+              "server\\src\\routes\\webhookStagingRoutes.ts"
+            ]
+          },
+          {
+            "route": "POST /deploy",
+            "files": [
+              "server\\src\\routes\\agentRoutes.ts",
+              "server\\src\\routes\\v1WebhookRoutes.ts"
+            ]
+          },
+          {
+            "route": "GET /tasks",
+            "files": [
+              "server\\src\\routes\\agentRoutes.ts",
+              "server\\src\\routes\\portfolioRoutes.ts"
+            ]
+          },
+          {
+            "route": "GET /:id",
+            "files": [
+              "server\\src\\routes\\agentRoutes.ts",
+              "server\\src\\routes\\auditRoutes.ts",
+              "server\\src\\routes\\domainAuditRoutes.ts",
+              "server\\src\\routes\\pipelineRoutes.ts",
+              "server\\src\\routes\\traceRoutes.ts"
+            ]
+          },
+          {
+            "route": "GET /health",
+            "files": [
+              "server\\src\\routes\\analyticsRoutes.ts",
+              "server\\src\\server.ts"
+            ]
+          },
+          {
+            "route": "POST /audit",
+            "files": [
+              "server\\src\\routes\\auditQueueRoutes.ts",
+              "server\\src\\routes\\externalApiV1.ts",
+              "server\\src\\routes\\v1Routes.ts",
+              "server\\src\\routes\\webMcp.ts"
+            ]
+          },
+          {
+            "route": "POST /",
+            "files": [
+              "server\\src\\routes\\auditRoutes.ts",
+              "server\\src\\routes\\brand.ts",
+              "server\\src\\routes\\competitors.ts",
+              "server\\src\\routes\\contactRoute.ts",
+              "server\\src\\routes\\domainAuditRoutes.ts",
+              "server\\src\\routes\\knowledgeManifest.ts",
+              "server\\src\\routes\\quickSnapshotRoutes.ts",
+              "server\\src\\routes\\simulationRoutes.ts",
+              "server\\src\\routes\\workspaceRoutes.ts"
+            ]
+          },
+          {
+            "route": "POST /plan",
+            "files": [
+              "server\\src\\routes\\autoVisibilityFixRoutes.ts",
+              "server\\src\\routes\\gscRoutes.ts"
+            ]
+          },
+          {
+            "route": "GET /entities",
+            "files": [
+              "server\\src\\routes\\citeLedger.ts",
+              "server\\src\\routes\\citeLedgerRoutes.ts"
+            ]
+          },
+          {
+            "route": "GET /drift/:entityId",
+            "files": [
+              "server\\src\\routes\\citeLedger.ts",
+              "server\\src\\routes\\citeLedgerRoutes.ts"
+            ]
+          },
+          {
+            "route": "GET /entity/:entityId/summary",
+            "files": [
+              "server\\src\\routes\\citeLedger.ts",
+              "server\\src\\routes\\citeLedgerRoutes.ts"
+            ]
+          },
+          {
+            "route": "POST /pipeline/run",
+            "files": [
+              "server\\src\\routes\\citeLedgerRoutes.ts",
+              "server\\src\\routes\\visibilityIntelligenceRoutes.ts"
+            ]
+          },
+          {
+            "route": "POST /ingest",
+            "files": [
+              "server\\src\\routes\\cloudflareRoutes.ts",
+              "server\\src\\routes\\datasetRoutes.ts",
+              "server\\src\\routes\\entity.ts"
+            ]
+          },
+          {
+            "route": "GET /history",
+            "files": [
+              "server\\src\\routes\\cloudflareRoutes.ts",
+              "server\\src\\routes\\mcpServer.ts",
+              "server\\src\\routes\\mentions.ts",
+              "server\\src\\routes\\realtimeVisibilityRoutes.ts",
+              "server\\src\\routes\\simulationRoutes.ts"
+            ]
+          },
+          {
+            "route": "POST /generate-fix",
+            "files": [
+              "server\\src\\routes\\competitors.ts",
+              "server\\src\\routes\\contentRoutes.ts"
+            ]
+          },
+          {
+            "route": "POST /generate",
+            "files": [
+              "server\\src\\routes\\entityCopyRoutes.ts",
+              "server\\src\\routes\\schemaGeneratorRoutes.ts"
+            ]
+          },
+          {
+            "route": "GET /usage",
+            "files": [
+              "server\\src\\routes\\externalApiV1.ts",
+              "server\\src\\routes\\mcpServer.ts"
+            ]
+          },
+          {
+            "route": "GET /benchmarks",
+            "files": [
+              "server\\src\\routes\\externalApiV1.ts",
+              "server\\src\\routes\\orgRoutes.ts"
+            ]
+          },
+          {
+            "route": "GET /benchmarks/compare",
+            "files": [
+              "server\\src\\routes\\externalApiV1.ts",
+              "server\\src\\routes\\orgRoutes.ts"
+            ]
+          },
+          {
+            "route": "GET /notifications",
+            "files": [
+              "server\\src\\routes\\featureRoutes.ts",
+              "server\\src\\routes\\selfHealingRoutes.ts"
+            ]
+          },
+          {
+            "route": "GET /overview",
+            "files": [
+              "server\\src\\routes\\forensicWorkbenchRoutes.ts",
+              "server\\src\\routes\\portfolioRoutes.ts"
+            ]
+          },
+          {
+            "route": "POST /webhook",
+            "files": [
+              "server\\src\\routes\\githubAppRoutes.ts",
+              "server\\src\\routes\\paymentRoutes.ts",
+              "server\\src\\routes\\paypalRoutes.ts"
+            ]
+          },
+          {
+            "route": "POST /create-pr",
+            "files": [
+              "server\\src\\routes\\githubAppRoutes.ts",
+              "server\\src\\routes\\webMcp.ts"
+            ]
+          },
+          {
+            "route": "POST /scan",
+            "files": [
+              "server\\src\\routes\\internalCompilerRoutes.ts",
+              "server\\src\\routes\\mentions.ts",
+              "server\\src\\routes\\publicScanRoutes.ts"
+            ]
+          },
+          {
+            "route": "GET /projects",
+            "files": [
+              "server\\src\\routes\\knowledgeManifest.ts",
+              "server\\src\\routes\\portfolioRoutes.ts",
+              "server\\src\\routes\\v1Routes.ts"
+            ]
+          },
+          {
+            "route": "GET /tools",
+            "files": [
+              "server\\src\\routes\\mcpServer.ts",
+              "server\\src\\routes\\webMcp.ts"
+            ]
+          },
+          {
+            "route": "POST /citation-test",
+            "files": [
+              "server\\src\\routes\\mcpServer.ts",
+              "server\\src\\routes\\webMcp.ts"
+            ]
+          },
+          {
+            "route": "GET /timeline",
+            "files": [
+              "server\\src\\routes\\mentions.ts",
+              "server\\src\\routes\\selfHealingRoutes.ts"
+            ]
+          },
+          {
+            "route": "GET /openapi.json",
+            "files": [
+              "server\\src\\routes\\openApiSpec.ts",
+              "server\\src\\server.ts"
+            ]
+          },
+          {
+            "route": "POST /stripe",
+            "files": [
+              "server\\src\\routes\\paymentRoutes.ts",
+              "server\\src\\routes\\webhooks.ts",
+              "server\\src\\routes\\webhooksPublic.ts"
+            ]
+          },
+          {
+            "route": "POST /checkout",
+            "files": [
+              "server\\src\\routes\\paymentRoutes.ts",
+              "server\\src\\routes\\paypalRoutes.ts"
+            ]
+          },
+          {
+            "route": "POST /run",
+            "files": [
+              "server\\src\\routes\\pipelineRoutes.ts",
+              "server\\src\\routes\\probeLabRoutes.ts",
+              "server\\src\\routes\\scoreFixRoutes.ts"
+            ]
+          },
+          {
+            "route": "POST /:id/approve",
+            "files": [
+              "server\\src\\routes\\pipelineRoutes.ts",
+              "server\\src\\tests\\pipelineRoutesSmokeTest.test.ts"
+            ]
+          },
+          {
+            "route": "POST /projects",
+            "files": [
+              "server\\src\\routes\\portfolioRoutes.ts",
+              "server\\src\\routes\\trackingRoutes.ts",
+              "server\\src\\routes\\v1Routes.ts"
+            ]
+          },
+          {
+            "route": "POST /start",
+            "files": [
+              "server\\src\\routes\\realtimeVisibilityRoutes.ts",
+              "server\\src\\routes\\siteCrawlRouter.ts",
+              "server\\src\\routes\\trialRoutes.ts"
+            ]
+          },
+          {
+            "route": "GET /live",
+            "files": [
+              "server\\src\\routes\\workerProgressRoutes.ts",
+              "server\\src\\server.ts"
+            ]
+          },
+          {
+            "route": "GET /api/health",
+            "files": [
+              "server\\src\\server.ts",
+              "server\\src\\server.ts",
+              "server\\src\\server.ts",
+              "server\\src\\tests\\apiProtection.test.ts",
+              "server\\src\\tests\\apiProtection.test.ts",
+              "server\\src\\tests\\e2e_auth.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/ready",
+            "files": [
+              "server\\src\\server.ts",
+              "server\\src\\server.ts"
+            ]
+          },
+          {
+            "route": "GET /api/health/workers",
+            "files": [
+              "server\\src\\server.ts",
+              "server\\src\\server.ts",
+              "server\\src\\tests\\e2e.audit.test.ts"
+            ]
+          },
+          {
+            "route": "GET authorization",
+            "files": [
+              "server\\src\\server.ts",
+              "server\\src\\server.ts",
+              "server\\src\\server.ts",
+              "server\\src\\server.ts"
+            ]
+          },
+          {
+            "route": "GET referer",
+            "files": [
+              "server\\src\\server.ts",
+              "server\\src\\server.ts"
+            ]
+          },
+          {
+            "route": "POST /api/analyze",
+            "files": [
+              "server\\src\\server.ts",
+              "server\\src\\server.ts",
+              "server\\src\\tests\\analyzeRouteContract.test.ts",
+              "server\\src\\tests\\analyzeRouteContract.test.ts",
+              "server\\src\\tests\\analyzeRouteContract.test.ts",
+              "server\\src\\tests\\analyzeRouteContract.test.ts",
+              "server\\src\\tests\\e2e.audit.test.ts",
+              "server\\src\\tests\\e2e.audit.test.ts",
+              "server\\src\\tests\\e2e.audit.test.ts",
+              "server\\src\\tests\\e2e.audit.test.ts",
+              "server\\src\\tests\\e2e.audit.test.ts",
+              "server\\src\\tests\\e2e.audit.test.ts",
+              "server\\src\\tests\\e2e.audit.test.ts",
+              "server\\src\\tests\\e2e.audit.test.ts",
+              "server\\src\\tests\\e2e.audit.test.ts",
+              "server\\src\\tests\\e2e.audit.test.ts",
+              "server\\src\\tests\\e2e.audit.test.ts",
+              "server\\src\\tests\\e2e.audit.test.ts",
+              "server\\src\\tests\\e2e.audit.test.ts",
+              "server\\src\\tests\\e2e.audit.test.ts"
+            ]
+          },
+          {
+            "route": "GET meta_description",
+            "files": [
+              "server\\src\\services\\audit\\evidenceLedger.ts",
+              "server\\src\\services\\audit\\fixpackGenerator.ts",
+              "server\\src\\services\\audit\\gapDiagnostic.ts"
+            ]
+          },
+          {
+            "route": "GET structured_data",
+            "files": [
+              "server\\src\\services\\audit\\evidenceLedger.ts",
+              "server\\src\\services\\audit\\ruleEngine.ts",
+              "server\\src\\services\\audit\\ruleEngine.ts",
+              "server\\src\\services\\audit\\ruleEngine.ts",
+              "server\\src\\services\\audit\\ruleEngine.ts",
+              "server\\src\\services\\audit\\ruleEngine.ts"
+            ]
+          },
+          {
+            "route": "GET word_count",
+            "files": [
+              "server\\src\\services\\audit\\fixpackGenerator.ts",
+              "server\\src\\services\\audit\\fixpackGenerator.ts",
+              "server\\src\\services\\audit\\gapDiagnostic.ts",
+              "server\\src\\services\\audit\\gapDiagnostic.ts"
+            ]
+          },
+          {
+            "route": "GET sitemap",
+            "files": [
+              "server\\src\\services\\audit\\ruleEngine.ts",
+              "server\\src\\services\\audit\\ruleEngine.ts"
+            ]
+          },
+          {
+            "route": "GET ecommerce_platform",
+            "files": [
+              "server\\src\\services\\audit\\ruleEngine.ts",
+              "server\\src\\services\\audit\\ruleEngine.ts",
+              "server\\src\\services\\audit\\ruleEngine.ts",
+              "server\\src\\services\\audit\\ruleEngine.ts",
+              "server\\src\\services\\audit\\ruleEngine.ts"
+            ]
+          },
+          {
+            "route": "GET https://api.etherscan.io/api",
+            "files": [
+              "server\\src\\services\\cryptoScanner.ts",
+              "server\\src\\services\\cryptoScanner.ts",
+              "server\\src\\services\\cryptoScanner.ts"
+            ]
+          },
+          {
+            "route": "DELETE sslmode",
+            "files": [
+              "server\\src\\services\\postgresql.ts",
+              "server\\src\\utils\\dbDiagnostic.ts"
+            ]
+          },
+          {
+            "route": "DELETE ssl",
+            "files": [
+              "server\\src\\services\\postgresql.ts",
+              "server\\src\\utils\\dbDiagnostic.ts"
+            ]
+          },
+          {
+            "route": "GET ai_crawler_access",
+            "files": [
+              "server\\src\\services\\scoringEngine.ts",
+              "server\\src\\services\\scoringEngine.ts"
+            ]
+          },
+          {
+            "route": "GET title_tag",
+            "files": [
+              "server\\src\\services\\scoringEngine.ts",
+              "server\\src\\services\\scoringEngine.ts"
+            ]
+          },
+          {
+            "route": "GET h1_heading",
+            "files": [
+              "server\\src\\services\\scoringEngine.ts",
+              "server\\src\\services\\scoringEngine.ts"
+            ]
+          },
+          {
+            "route": "GET https_enabled",
+            "files": [
+              "server\\src\\services\\scoringEngine.ts",
+              "server\\src\\services\\scoringEngine.ts"
+            ]
+          },
+          {
+            "route": "GET /api/workers/:workerId/progress",
+            "files": [
+              "server\\src\\services\\workerProgressSSE.ts",
+              "server\\src\\services\\workerProgressSSE.ts"
+            ]
+          },
+          {
+            "route": "POST ${API_URL}/api/analyze",
+            "files": [
+              "server\\src\\test-analyze.ts",
+              "server\\src\\tests\\test-analyze.ts"
+            ]
+          },
+          {
+            "route": "GET /api/mentions/timeline?brand=Acme",
+            "files": [
+              "server\\src\\tests\\alignmentRouteParity.test.ts",
+              "server\\src\\tests\\alignmentRouteParity.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/brand-integrity/config",
+            "files": [
+              "server\\src\\tests\\alignmentRouteParity.test.ts",
+              "server\\src\\tests\\alignmentRouteParity.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/cite-ledger/audit/${auditId}/projection",
+            "files": [
+              "server\\src\\tests\\alignmentRouteParity.test.ts",
+              "server\\src\\tests\\alignmentRouteParity.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/private-surface",
+            "files": [
+              "server\\src\\tests\\apiProtection.test.ts",
+              "server\\src\\tests\\apiProtection.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/private-surface",
+            "files": [
+              "server\\src\\tests\\apiProtection.test.ts",
+              "server\\src\\tests\\apiProtection.test.ts",
+              "server\\src\\tests\\apiProtection.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/audit",
+            "files": [
+              "server\\src\\tests\\auditQueueRoutes.test.ts",
+              "server\\src\\tests\\auditQueueRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/citations/generate-queries",
+            "files": [
+              "server\\src\\tests\\citationsRoutes.test.ts",
+              "server\\src\\tests\\citationsRoutes.test.ts",
+              "server\\src\\tests\\citationsRoutes.test.ts",
+              "server\\src\\tests\\citationsRoutes.test.ts",
+              "server\\src\\tests\\citationsRoutes.test.ts",
+              "server\\src\\tests\\citationsRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/citations/tests",
+            "files": [
+              "server\\src\\tests\\citationsRoutes.test.ts",
+              "server\\src\\tests\\citationsRoutes.test.ts",
+              "server\\src\\tests\\citationsRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/citations/test",
+            "files": [
+              "server\\src\\tests\\citationsRoutes.test.ts",
+              "server\\src\\tests\\citationsRoutes.test.ts",
+              "server\\src\\tests\\citationsRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/citations/rank-score",
+            "files": [
+              "server\\src\\tests\\citationsRoutes.test.ts",
+              "server\\src\\tests\\citationsRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/competitors/",
+            "files": [
+              "server\\src\\tests\\competitorsRoutes.test.ts",
+              "server\\src\\tests\\competitorsRoutes.test.ts",
+              "server\\src\\tests\\competitorsRoutes.test.ts",
+              "server\\src\\tests\\competitorsRoutes.test.ts",
+              "server\\src\\tests\\competitorsRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/competitors/",
+            "files": [
+              "server\\src\\tests\\competitorsRoutes.test.ts",
+              "server\\src\\tests\\competitorsRoutes.test.ts",
+              "server\\src\\tests\\competitorsRoutes.test.ts",
+              "server\\src\\tests\\competitorsRoutes.test.ts",
+              "server\\src\\tests\\competitorsRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/compliance/consent",
+            "files": [
+              "server\\src\\tests\\complianceRoutes.test.ts",
+              "server\\src\\tests\\complianceRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/compliance/consent",
+            "files": [
+              "server\\src\\tests\\complianceRoutes.test.ts",
+              "server\\src\\tests\\complianceRoutes.test.ts",
+              "server\\src\\tests\\complianceRoutes.test.ts",
+              "server\\src\\tests\\complianceRoutes.test.ts",
+              "server\\src\\tests\\complianceRoutes.test.ts",
+              "server\\src\\tests\\complianceRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/content/generate-fix",
+            "files": [
+              "server\\src\\tests\\contentRoutes.test.ts",
+              "server\\src\\tests\\contentRoutes.test.ts",
+              "server\\src\\tests\\contentRoutes.test.ts",
+              "server\\src\\tests\\contentRoutes.test.ts",
+              "server\\src\\tests\\contentRoutes.test.ts",
+              "server\\src\\tests\\contentRoutes.test.ts",
+              "server\\src\\tests\\contentRoutes.test.ts",
+              "server\\src\\tests\\contentRoutes.test.ts",
+              "server\\src\\tests\\contentRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/dataset/visibility/record",
+            "files": [
+              "server\\src\\tests\\datasetRoutesServiceKey.test.ts",
+              "server\\src\\tests\\datasetRoutesServiceKey.test.ts",
+              "server\\src\\tests\\datasetRoutesServiceKey.test.ts",
+              "server\\src\\tests\\datasetRoutesServiceKey.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/audits/${auditId}",
+            "files": [
+              "server\\src\\tests\\e2e.audit.test.ts",
+              "server\\src\\tests\\e2e.audit.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/audits/${auditId}/trace",
+            "files": [
+              "server\\src\\tests\\e2e.audit.test.ts",
+              "server\\src\\tests\\e2e.audit.test.ts",
+              "server\\src\\tests\\e2e.audit.test.ts",
+              "server\\src\\tests\\e2e.audit.test.ts",
+              "server\\src\\tests\\e2e.audit.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/auth/register",
+            "files": [
+              "server\\src\\tests\\e2e_auth.test.ts",
+              "server\\src\\tests\\e2e_auth.test.ts",
+              "server\\src\\tests\\e2e_auth.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/auth/login",
+            "files": [
+              "server\\src\\tests\\e2e_auth.test.ts",
+              "server\\src\\tests\\e2e_auth.test.ts",
+              "server\\src\\tests\\e2e_auth.test.ts",
+              "server\\src\\tests\\e2e_auth.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/auth/profile",
+            "files": [
+              "server\\src\\tests\\e2e_auth.test.ts",
+              "server\\src\\tests\\e2e_auth.test.ts",
+              "server\\src\\tests\\e2e_auth.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/v1/usage",
+            "files": [
+              "server\\src\\tests\\externalApiV1Auth.test.ts",
+              "server\\src\\tests\\externalApiV1Auth.test.ts",
+              "server\\src\\tests\\externalApiV1Auth.test.ts",
+              "server\\src\\tests\\externalApiV1Auth.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/features/scheduled-rescans",
+            "files": [
+              "server\\src\\tests\\featureRoutesAccess.test.ts",
+              "server\\src\\tests\\featureRoutesAccess.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/features/analytics/measurement-event",
+            "files": [
+              "server\\src\\tests\\featureRoutesAccess.test.ts",
+              "server\\src\\tests\\featureRoutesAccess.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/features/exports/generate-pdf",
+            "files": [
+              "server\\src\\tests\\featureRoutesAccess.test.ts",
+              "server\\src\\tests\\featureRoutesAccess.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/features/status",
+            "files": [
+              "server\\src\\tests\\featureStatusRoute.test.ts",
+              "server\\src\\tests\\featureStatusRoute.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/mcp/tools",
+            "files": [
+              "server\\src\\tests\\mcpServerRoutes.test.ts",
+              "server\\src\\tests\\mcpServerRoutes.test.ts",
+              "server\\src\\tests\\mcpServerRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/mcp/call",
+            "files": [
+              "server\\src\\tests\\mcpServerRoutes.test.ts",
+              "server\\src\\tests\\mcpServerRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/features/niche-discovery",
+            "files": [
+              "server\\src\\tests\\nicheDiscovery.test.ts",
+              "server\\src\\tests\\nicheDiscovery.test.ts",
+              "server\\src\\tests\\nicheDiscovery.test.ts",
+              "server\\src\\tests\\nicheDiscovery.test.ts",
+              "server\\src\\tests\\nicheDiscovery.test.ts",
+              "server\\src\\tests\\nicheDiscovery.test.ts",
+              "server\\src\\tests\\nicheDiscovery.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/features/niche-discovery/job_1/schedule",
+            "files": [
+              "server\\src\\tests\\nicheDiscovery.test.ts",
+              "server\\src\\tests\\nicheDiscovery.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/oauth/token",
+            "files": [
+              "server\\src\\tests\\oauth.replay.spec.ts",
+              "server\\src\\tests\\oauth.replay.spec.ts",
+              "server\\src\\tests\\oauth.replay.spec.ts",
+              "server\\src\\tests\\oauth.replay.spec.ts",
+              "server\\src\\tests\\oauth.replay.spec.ts",
+              "server\\src\\tests\\oauth.token.spec.ts",
+              "server\\src\\tests\\oauth.token.spec.ts"
+            ]
+          },
+          {
+            "route": "POST /api/payment/webhook",
+            "files": [
+              "server\\src\\tests\\paymentWebhookReplay.test.ts",
+              "server\\src\\tests\\paymentWebhookReplay.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/pipeline/run_1/approve",
+            "files": [
+              "server\\src\\tests\\pipelineRoutesSmokeTest.test.ts",
+              "server\\src\\tests\\pipelineRoutesSmokeTest.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/portfolio/bulk-fix",
+            "files": [
+              "server\\src\\tests\\portfolioRoutes.test.ts",
+              "server\\src\\tests\\portfolioRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/reverse-engineer/decompile",
+            "files": [
+              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
+              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
+              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
+              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
+              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
+              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
+              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
+              "server\\src\\tests\\reverseEngineerRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/reverse-engineer/ghost",
+            "files": [
+              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
+              "server\\src\\tests\\reverseEngineerRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/reverse-engineer/simulate",
+            "files": [
+              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
+              "server\\src\\tests\\reverseEngineerRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/reverse-engineer/rewrite",
+            "files": [
+              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
+              "server\\src\\tests\\reverseEngineerRoutes.test.ts",
+              "server\\src\\tests\\reverseEngineerRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/schema-generator/generate",
+            "files": [
+              "server\\src\\tests\\schemaGeneratorRoutes.test.ts",
+              "server\\src\\tests\\schemaGeneratorRoutes.test.ts",
+              "server\\src\\tests\\schemaGeneratorRoutes.test.ts",
+              "server\\src\\tests\\schemaGeneratorRoutes.test.ts",
+              "server\\src\\tests\\schemaGeneratorRoutes.test.ts",
+              "server\\src\\tests\\schemaGeneratorRoutes.test.ts",
+              "server\\src\\tests\\schemaGeneratorRoutes.test.ts",
+              "server\\src\\tests\\schemaGeneratorRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/citations/prompt-ledger?url=https://example.com",
+            "files": [
+              "server\\src\\tests\\signalRouteParity.test.ts",
+              "server\\src\\tests\\signalRouteParity.test.ts"
+            ]
+          },
+          {
+            "route": "POST /api/citations/query-packs",
+            "files": [
+              "server\\src\\tests\\signalRouteParity.test.ts",
+              "server\\src\\tests\\signalRouteParity.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/citations/schedule",
+            "files": [
+              "server\\src\\tests\\signalRouteParity.test.ts",
+              "server\\src\\tests\\signalRouteParity.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/citations/co-occurrences?url=https://example.com",
+            "files": [
+              "server\\src\\tests\\signalRouteParity.test.ts",
+              "server\\src\\tests\\signalRouteParity.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/citations/rank-score/snapshot?url=https://example.com",
+            "files": [
+              "server\\src\\tests\\signalRouteParity.test.ts",
+              "server\\src\\tests\\signalRouteParity.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/dataset/summary",
+            "files": [
+              "server\\src\\tests\\signalRouteParity.test.ts",
+              "server\\src\\tests\\signalRouteParity.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/dataset/visibility/heat",
+            "files": [
+              "server\\src\\tests\\signalRouteParity.test.ts",
+              "server\\src\\tests\\signalRouteParity.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/dataset/verticals",
+            "files": [
+              "server\\src\\tests\\signalRouteParity.test.ts",
+              "server\\src\\tests\\signalRouteParity.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/audits/audit-a",
+            "files": [
+              "server\\src\\tests\\tenantIsolationRoutes.test.ts",
+              "server\\src\\tests\\tenantIsolationRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/export/html/audit-a",
+            "files": [
+              "server\\src\\tests\\tenantIsolationRoutes.test.ts",
+              "server\\src\\tests\\tenantIsolationRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/cite-ledger/audit/audit-a/projection",
+            "files": [
+              "server\\src\\tests\\tenantIsolationRoutes.test.ts",
+              "server\\src\\tests\\tenantIsolationRoutes.test.ts"
+            ]
+          },
+          {
+            "route": "GET /api/audits/audit-a/trace",
+            "files": [
+              "server\\src\\tests\\tenantIsolationRoutes.test.ts",
+              "server\\src\\tests\\tenantIsolationRoutes.test.ts"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "env-contract",
+      "status": "PASS",
+      "reason": "Environment contract satisfied for critical keys",
+      "evidence": {
+        "checked": 0
+      }
+    },
+    {
+      "id": "runtime-health",
+      "status": "BLOCKED",
+      "reason": "Built server entry not found",
+      "evidence": {
+        "expected": "C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\server\\dist\\server\\src\\server.js"
+      }
+    },
+    {
+      "id": "docker-build",
+      "status": "SKIP",
+      "reason": "Docker build gate skipped (set PROD_VERIFY_DOCKER=1 or run in CI to enable)",
+      "evidence": {}
+    },
+    {
+      "id": "server-tests",
+      "status": "FAIL",
+      "reason": "Server tests failed",
+      "evidence": {
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "migrations",
+      "status": "PASS",
+      "reason": "Migrations folder exists",
+      "evidence": {}
+    }
+  ]
+}

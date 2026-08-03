@@ -53,6 +53,7 @@ import {
 } from '../services/mcpBillingService.js';
 import { getScoreFixAiGenerationReadiness } from '../services/scoreFixReadiness.js';
 import { generateFixPlan, submitAutoScoreFixJob } from '../services/autoScoreFixService.js';
+import type { AutoScoreFixJobInput } from '../services/autoScoreFixService.js';
 import { getInstallationForUser, getInstallationForWorkspace, listInstallationTree, isGitHubAppConfigured } from '../services/githubAppService.js';
 
 const router = Router();
@@ -1184,7 +1185,7 @@ const executors: Record<string, ToolExecutor> = {
     if (!auditId && !targetUrl) throw new Error('audit_id or url is required');
 
     let auditUrl = targetUrl;
-    let auditEvidence: Record<string, any> | null = null;
+    let auditEvidence: AutoScoreFixJobInput['auditEvidence'] | null = null;
     if (auditId) {
       const pool = getPool();
       const { rows } = await pool.query(

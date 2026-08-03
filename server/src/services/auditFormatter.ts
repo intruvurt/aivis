@@ -62,6 +62,13 @@ export interface AuditApiResponse {
   causalContext?: CausalContext;
   voiceExplanations?: Partial<Record<AudienceRole, VoiceSpecificExplanation>>;
   raw?: Record<string, unknown>;
+  entity_intro?: {
+    text: string;
+    name?: string;
+    niche?: string;
+    audience?: string[];
+    confidence?: number;
+  };
 }
 
 type OutputMode = 'full' | 'summary' | 'scores_only';
@@ -324,6 +331,34 @@ export function buildAuditApiResponse(
     categories: normalized.categories ?? null,
   };
   response.causalContext = causalContext;
+
+  // Generate a concise entity intro when entity discovery info is present.
+  // This provides a short, user-facing paragraph (name, niche, audience, confidence)
+  // which is useful to display above scores in the UI.
+  const entityDiscovery = (result as any).entity_discovery || (result as any).entityDiscovery || (normalized as any).entity_discovery;
+  if (entityDiscovery && typeof entityDiscovery === 'object') {
+    const identity = (entityDiscovery.identityGraph || entityDiscovery.identity_graph || entityDiscovery.profile || {}) as any;
+    const name = String(identity.entityName || identity.detectedEntity || '') || '';
+    const niche = String(identity.niche || identity.primaryNiche || '') || '';
+    const audience = Array.isArray(identity.audience || identity.targetAudience)
+      ? (identity.audience || identity.targetAudience)
+      : [];
+    const confidence = Number(identity.confidenceScore ?? identity.entityConfidence ?? 0);
+    const audienceText = Array.isArray(audience) && audience.length ? audience.slice(0, 3).join(', ') : 'a broad audience';
+    const industry = String(identity.industry || '') || '';
+    const introText = name
+      ? `${name} is ${industry ? `a ${industry.toLowerCase()} ` : ''}${niche ? `in the “${niche}” niche ` : ''}that serves ${audienceText}. Profile confidence: ${Math.round(confidence)}%.`
+      : undefined;
+    if (introText) {
+      response.entity_intro = {
+        text: introText,
+        name: name || undefined,
+        niche: niche || undefined,
+        audience: Array.isArray(audience) ? audience : undefined,
+        confidence: Number.isFinite(confidence) ? Math.round(confidence) : undefined,
+      };
+    }
+  }
 
   if (outputMode === 'scores_only') {
     return response;

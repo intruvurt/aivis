@@ -2596,10 +2596,17 @@ function stripObserverResult(result: any): any {
       // No implementation, no evidence_references, no code examples
     }));
 
+  // Soft upgrade CTA for Observer tier explaining missing citation details
+  const observerCitationNote = {
+    message: 'To view detailed citation evidence, entity discovery details, and full recommendations, upgrade your plan.',
+    upgrade_to: 'starter',
+  };
+
   return {
     ...result,
     recommendations: strippedRecommendations,
     content_highlights: undefined,
+    citation_upgrade_note: observerCitationNote,
     keyword_intelligence: undefined,
     // evidence_manifest kept so Observer users can resolve BRAG evidence IDs
     evidence_fix_plan: undefined,

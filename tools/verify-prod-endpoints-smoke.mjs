@@ -1,8 +1,8 @@
-const apiBase = process.env.AIVIS_BASE_URL || "http://localhost:3001";
+const apiBase = process.env.AIVIS_BASE_URL || "https://api.aivis.biz";
 const webBase =
   process.env.AIVIS_TEST_URL ||
   process.env.FRONTEND_URL ||
-  "http://localhost:5173";
+  "https://aivis.biz";
 const endpoints = [
   { base: apiBase, path: "/api/health", expected: 200 },
   { base: apiBase, path: "/api/pricing", expected: 200 },

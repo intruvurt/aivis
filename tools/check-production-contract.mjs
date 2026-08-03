@@ -405,13 +405,33 @@ async function checkEnvContract() {
   log("Checking required environment variables...");
   const required = [
     "DATABASE_URL",
-    "REDIS_URL",
     "JWT_SECRET",
+    "SESSION_SECRET",
+    "FRONTEND_URL",
     "STRIPE_SECRET_KEY",
+    "STRIPE_WEBHOOK_SECRET",
+    "REDIS_URL",
   ];
   const missing = [];
   for (const k of required) {
     if (!process.env[k]) missing.push(k);
+  }
+
+  const hasAiKey = [
+    "OPENROUTER_API_KEY",
+    "OPEN_ROUTER_API_KEY",
+    "OPENAI_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "CLAUDE_API_KEY",
+    "GOOGLE_API_KEY",
+    "GEMINI_API_KEY",
+    "OLLAMA_BASE_URL",
+  ].some((key) => Boolean(process.env[key]));
+
+  if (!hasAiKey) {
+    missing.push(
+      "AI provider key (OPENROUTER_API_KEY | OPENAI_API_KEY | ANTHROPIC_API_KEY | GOOGLE_API_KEY | GEMINI_API_KEY | OLLAMA_BASE_URL)",
+    );
   }
 
   if (missing.length === 0) {

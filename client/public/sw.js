@@ -1,7 +1,7 @@
 /* eslint-disable no-restricted-globals */
 // AiVIS PWA service worker — robust, minimal, and safe
 
-const SW_VERSION = 'aivis-sw-v21';
+const SW_VERSION = 'aivis-sw-v22';
 const PRECACHE_NAME = `${SW_VERSION}-precache`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 const PRECACHE_URLS = [
@@ -110,14 +110,15 @@ self.addEventListener('fetch', (event) => {
   // stays consistent with the browser's navigation redirect contract.
   if (request.mode === 'navigate' && requestUrl.pathname.startsWith('/auth')) return;
 
-  // Navigation requests (SPA) — network-first with cache fallback
+  // Navigation requests (SPA) — network-first with cache fallback.
+  // Avoid forcing redirect mode on the navigation request, because some
+  // browser navigation fetches arrive with a manual redirect policy and
+  // can fail when cloned with explicit redirect options.
   if (request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
       (async () => {
         try {
-          const navigationRequest =
-            request.mode === 'navigate' ? new Request(request, { redirect: 'follow' }) : request;
-          const netRes = await fetch(navigationRequest);
+          const netRes = await fetch(request);
           if (netRes && netRes.ok) {
             if (shouldRuntimeCache(request)) {
               const copy = netRes.clone();
@@ -144,14 +145,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static resources: cache-first then network, never throw from SW fetch handler
+  // Static resources: cache-first then network, never throw from SW fetch handler.
   event.respondWith(
     (async () => {
       try {
         const cached = await caches.match(request);
         if (cached) return cached;
 
-        const res = await fetch(request, { redirect: 'follow' });
+        const res = await fetch(request);
         if (!res || !res.ok) return res;
 
         if (shouldRuntimeCache(request)) {

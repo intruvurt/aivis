@@ -16,6 +16,10 @@ describe('envValidation', () => {
         delete process.env.DATABASE_URL;
         delete process.env.JWT_SECRET;
         delete process.env.SESSION_SECRET;
+        delete process.env.FRONTEND_URL;
+        delete process.env.STRIPE_SECRET_KEY;
+        delete process.env.STRIPE_WEBHOOK_SECRET;
+        delete process.env.REDIS_URL;
         delete process.env.INTERNAL_API_SECRET;
 
         expect(() => validateRuntimeEnvironment({ failFast: true })).toThrow(/Missing critical environment keys/i);
@@ -25,6 +29,11 @@ describe('envValidation', () => {
         process.env.DATABASE_URL = 'postgres://db';
         process.env.JWT_SECRET = 'jwt';
         process.env.SESSION_SECRET = 'session';
+        process.env.FRONTEND_URL = 'https://aivis.biz';
+        process.env.STRIPE_SECRET_KEY = 'sk_test_123';
+        process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test_123';
+        process.env.REDIS_URL = 'redis://localhost:6379';
+        process.env.OPENAI_API_KEY = 'sk-test-abcdef1234567890abcdef123456';
         delete process.env.INTERNAL_API_SECRET;
 
         expect(() => validateRuntimeEnvironment({ failFast: true })).not.toThrow();
@@ -33,10 +42,27 @@ describe('envValidation', () => {
         ).toThrow(/INTERNAL_API_SECRET/i);
     });
 
+    it('requires REDIS_URL when validating runtime environment', () => {
+        process.env.DATABASE_URL = 'postgres://db';
+        process.env.JWT_SECRET = 'jwt';
+        process.env.SESSION_SECRET = 'session';
+        process.env.FRONTEND_URL = 'https://aivis.biz';
+        process.env.STRIPE_SECRET_KEY = 'sk_test_123';
+        process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test_123';
+        delete process.env.REDIS_URL;
+
+        expect(() => validateRuntimeEnvironment({ failFast: true })).toThrow(/REDIS_URL/i);
+    });
+
     it('returns missing key lists in warning mode', () => {
         process.env.DATABASE_URL = 'postgres://db';
         process.env.JWT_SECRET = 'jwt';
         process.env.SESSION_SECRET = 'session';
+        process.env.FRONTEND_URL = 'https://aivis.biz';
+        process.env.STRIPE_SECRET_KEY = 'sk_test_123';
+        process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test_123';
+        process.env.REDIS_URL = 'redis://localhost:6379';
+        process.env.OPENAI_API_KEY = 'sk-test-abcdef1234567890abcdef123456';
         process.env.INTERNAL_API_SECRET = 'internal';
         delete process.env.SENTRY_DSN;
 

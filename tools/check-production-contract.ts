@@ -124,15 +124,35 @@ async function main() {
     console.log('\nChecking required production env variables...');
     const required = [
         'DATABASE_URL',
-        'REDIS_URL',
         'JWT_SECRET',
+        'SESSION_SECRET',
+        'FRONTEND_URL',
         'STRIPE_SECRET_KEY',
-        'OPENAI_API_KEY'
+        'STRIPE_WEBHOOK_SECRET',
+        'REDIS_URL',
     ];
     const envChecks = await checkEnv(required);
     for (const e of envChecks) {
         console.log(`${e.ok ? '[OK]' : '[FAIL]'} ${e.message}`);
         if (!e.ok) failures.push(e.message);
+    }
+
+    const aiProviderKeys = [
+        'OPENROUTER_API_KEY',
+        'OPEN_ROUTER_API_KEY',
+        'OPENAI_API_KEY',
+        'ANTHROPIC_API_KEY',
+        'CLAUDE_API_KEY',
+        'GOOGLE_API_KEY',
+        'GEMINI_API_KEY',
+        'OLLAMA_BASE_URL',
+    ];
+    const aiProviderConfigured = aiProviderKeys.some((key) => Boolean(process.env[key] && String(process.env[key]).trim()));
+    if (!aiProviderConfigured) {
+        const message =
+            'AI provider key missing (OPENROUTER_API_KEY | OPENAI_API_KEY | ANTHROPIC_API_KEY | GOOGLE_API_KEY | GEMINI_API_KEY | OLLAMA_BASE_URL)';
+        console.log(`[FAIL] ${message}`);
+        failures.push(message);
     }
 
     if (failures.length) {

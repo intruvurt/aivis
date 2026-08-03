@@ -43,6 +43,11 @@ function run() {
     ['/api/growth', 'server growth engine endpoint'],
     ['/api/integrations/gsc', 'server gsc endpoint'],
     ['/api/mcp', 'server mcp endpoint'],
+    ['/api/mcp/scan-url', 'server mcp scan-url endpoint'],
+    ['/api/mcp/run-citation-test', 'server mcp run-citation-test endpoint'],
+    ['/api/mcp/compare-competitors', 'server mcp compare-competitors endpoint'],
+    ['/api/scan', 'server scan endpoint'],
+    
   ];
 
   const mcpChecks = [

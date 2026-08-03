@@ -22,7 +22,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const API_URL = (process.env.AIVIS_API_URL || "http://localhost:3000").replace(
+const API_URL = (process.env.AIVIS_API_URL || "https://api.aivis.biz").replace(
   /\/$/,
   "",
 );

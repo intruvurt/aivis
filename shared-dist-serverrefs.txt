@@ -1,0 +1,2 @@
+shared\dist\types\index.d.ts:366: * via `computeRemediationTier()` (see server/src/services/remediationConfidence.ts).
+shared\dist\types\index.d.ts:3748: * by server/src/services/audit/grounding. Every clause is interpolated from the

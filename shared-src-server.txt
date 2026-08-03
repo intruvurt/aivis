@@ -1,0 +1,29 @@
+shared\src\billing.d.ts:169:export type CanonicalTier = 'observer' | 'starter' | 'alignment' | 'signal' | 'agency' | 'scorefix';
+shared\src\billing.ts:1:/* Billing and Stripe-related domain types shared across server and client */
+shared\src\billing.ts:198:// `shared/types/plans.ts` so server runtime code importing from
+shared\src\billing.ts:199:// `@aivis/shared-types/server` resolves a real JS export at runtime (the
+shared\src\billing.ts:204:    | 'observer'
+shared\src\billing.ts:212:    dimensionScores: 'observer',
+shared\src\billing.ts:213:    citeLedgerScore: 'observer',
+shared\src\entitlements.ts:56:    const isObserver = tier === "observer";
+shared\src\entitlements.ts:60:        ...(isObserver ? { auditsTotal: limits.scansPerMonth } : { auditsMonthly: limits.scansPerMonth }),
+shared\src\entitlements.ts:64:        fullEvidence: isObserver ? false : true,
+shared\src\entitlements.ts:86:        observer: tierEntitlements("observer"),
+shared\src\index.ts:16:// surface for named types the server imports directly. Keep the
+shared\src\plans.d.ts:2:    observer: {
+shared\src\plans.ts:3:// Server consumers get the correct PRICING via @aivis/shared-types/server → types/index.ts.
+shared\src\tiers.d.ts:1:export declare const CANONICAL_TIERS: readonly ["observer", "starter", "alignment", "signal", "agency", "scorefix"];
+shared\src\tiers.d.ts:8:    CANONICAL_TIERS: readonly ["observer", "starter", "alignment", "signal", "agency", "scorefix"];
+shared\src\tiers.ts:14:    'observer',
+shared\src\toolCredits.ts:5:            observer: 0,
+shared\src\toolCredits.ts:16:            observer: 0,
+shared\src\toolCredits.ts:27:            observer: 0,
+shared\src\toolCredits.ts:38:            observer: 0,
+shared\src\toolCredits.ts:49:            observer: 0,
+shared\src\types\auditOutput.ts:5: * Used across server (audit generation) and client (display/export).
+shared\src\types\bragContract.ts:4: * This file mirrors the prior server-local contract and is the canonical
+shared\src\types\citeLedger.ts:20:    | "server_metadata" // HTTP headers, response codes
+shared\src\types\index-exports.ts:2:// This file lists explicit named exports that server expects from the
+shared\src\types\index-exports.ts:13:// Add other compatibility re-exports here if server build reports missing names.
+shared\src\types\plans.ts:15:    { id: 'observer', name: 'Observer (Free)', tier: 'observer', monthlyLimit: 3 },
+shared\src\types\plans.ts:28:    return ['observer', 'starter', 'alignment', 'signal', 'agency', 'scorefix'].includes(t);

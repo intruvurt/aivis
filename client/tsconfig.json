@@ -24,11 +24,14 @@
     "paths": {
       "@/*": ["src/*"],
 
-      // During local development prefer the client-safe types in shared/types/client
-      "@aivis/shared-types": ["../shared/types/client/index.ts"],
-      "@aivis/shared-types/*": ["../shared/types/client/*"],
-      "@shared/types": ["../shared/types/client/index.ts"],
-      "@shared/types/*": ["../shared/types/client/*"],
+      // Prefer published declaration files to avoid pulling shared source into the
+      // client type graph during local builds. This is a controlled experiment —
+      // if you need to iterate on shared types, rebuild `shared` (npm run build:shared)
+      // and re-run the client typecheck.
+      "@aivis/shared-types": ["../shared/dist/index.d.ts"],
+      "@aivis/shared-types/*": ["../shared/dist/types/*"],
+      "@shared/types": ["../shared/dist/index.d.ts"],
+      "@shared/types/*": ["../shared/dist/types/*"],
 
       // Add more later when needed (prefer dist/* .d.ts entries):
       "@aivis/billing": ["../shared/dist/types/types/plans.d.ts"],

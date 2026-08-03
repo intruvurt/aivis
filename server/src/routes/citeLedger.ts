@@ -15,6 +15,7 @@ import {
     getEntityCiteLedgerSummary,
 } from '../services/citeLedgerService.js';
 import { getPool } from '../services/postgresql.js';
+import { loadAccessibleAuditWithColumns } from '../services/auditAccess.js';
 
 const router = Router();
 
@@ -25,20 +26,8 @@ const UUID_RE =
 
 async function userCanAccessAuditRun(auditId: string, userId: string): Promise<boolean> {
     const pool = getPool();
-    const { rows } = await pool.query(
-        'SELECT id FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1',
-        [auditId, userId],
-    );
-    if (rows.length > 0) return true;
-    const workspaceAccess = await pool.query(
-        `SELECT a.id
-           FROM audits a
-           JOIN workspace_members wm ON wm.workspace_id = a.workspace_id
-          WHERE a.id = $1 AND wm.user_id = $2
-          LIMIT 1`,
-        [auditId, userId],
-    );
-    return workspaceAccess.rows.length > 0;
+    const auditRow = await loadAccessibleAuditWithColumns(auditId, userId, 'a.id', pool);
+    return !!auditRow;
 }
 
 const requireAlignmentOrHigher = (req: Request, res: Response, next: NextFunction) => {

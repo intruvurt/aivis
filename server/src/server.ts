@@ -207,6 +207,7 @@ import { authRequired } from "./middleware/authRequired.js";
 import { bindTenantRls } from "./services/requestContext.js";
 import { bindTraceContext, enrichTraceContext, getTraceString, getTraceContext, runWithTraceContext } from "./services/traceContext.js";
 import { requireFeature, attachEntitlements } from "./middleware/featureGate.js";
+import { loadAccessibleAudit, loadAccessibleAuditWithColumns } from "./services/auditAccess.js";
 import { workspaceRequired } from "./middleware/workspaceRequired.js";
 import { requireWorkspacePermission } from "./middleware/workspacePermission.js";
 import { usageGate } from "./middleware/usageGate.js";
@@ -4780,13 +4781,15 @@ app.get(
         return res.status(400).json({ error: "Missing audit ID" });
 
       const pool = getPool();
-      const { rows } = await pool.query(
-        `SELECT result->'deep_analysis' AS deep_analysis FROM audits WHERE id = $1 AND user_id = $2`,
-        [auditId, userId],
+      const auditRow = await loadAccessibleAuditWithColumns(
+        auditId,
+        userId,
+        "result->'deep_analysis' AS deep_analysis",
+        pool,
       );
-      if (!rows[0]) return res.status(404).json({ error: "Audit not found" });
+      if (!auditRow) return res.status(404).json({ error: "Audit not found" });
 
-      const deepAnalysis = rows[0].deep_analysis;
+      const deepAnalysis = auditRow.deep_analysis;
       if (!deepAnalysis) {
         return res.json({
           available: false,
@@ -13945,15 +13948,17 @@ app.get(
         : "json";
 
       const pool = getPool();
-      const { rows } = await pool.query(
-        "SELECT id, url, visibility_score, result, scan_id, created_at, updated_at FROM audits WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3",
-        [auditId, userId, workspaceId],
+      const auditRow = await loadAccessibleAuditWithColumns(
+        auditId,
+        userId,
+        "a.id, a.url, a.visibility_score, a.result, a.scan_id, a.created_at, a.updated_at",
+        pool,
       );
-      if (!rows.length) {
+      if (!auditRow) {
         return res.status(404).json({ error: "Audit not found" });
       }
 
-      const payload = toAuditExportPayload(rows[0]);
+      const payload = toAuditExportPayload(auditRow);
       const filenameBase = getAuditExportFilenameBase(auditId);
 
       if (format === "json") {
@@ -14132,11 +14137,8 @@ app.post(
       }
 
       const pool = getPool();
-      const { rows } = await pool.query(
-        "SELECT id FROM audits WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3",
-        [auditId, userId, workspaceId],
-      );
-      if (!rows.length) {
+      const auditRow = await loadAccessibleAuditWithColumns(auditId, userId, "a.id", pool);
+      if (!auditRow) {
         return res.status(404).json({ error: "Audit not found" });
       }
 
@@ -14435,14 +14437,10 @@ app.get(
       }
 
       const pool = getPool();
-      const { rows } = await pool.query(
-        "SELECT * FROM audits WHERE id = $1 AND user_id = $2",
-        [auditId, userId],
-      );
-      if (!rows.length)
+      const rawRow = await loadAccessibleAuditWithColumns(auditId, userId, 'a.*', pool);
+      if (!rawRow)
         return res.status(404).json({ error: "Audit not found" });
 
-      const rawRow = rows[0];
       const normalizedResult = normalizeAuditResultDimensions(rawRow?.result);
       // Ensure result contains url + analyzed_at (queue-worker audits omit these).
       const enrichedResult = isRecord(normalizedResult) ? {
@@ -14487,9 +14485,14 @@ app.delete(
       }
 
       const pool = getPool();
+      const accessibleAudit = await loadAccessibleAudit(auditId, userId, pool);
+      if (!accessibleAudit) {
+        return res.status(404).json({ error: "Audit not found" });
+      }
+
       const { rowCount } = await pool.query(
-        "DELETE FROM audits WHERE id = $1 AND user_id = $2",
-        [auditId, userId],
+        "DELETE FROM audits WHERE id = $1",
+        [auditId],
       );
 
       if (!rowCount) {
@@ -14572,11 +14575,7 @@ async function loadOwnedAuditWithResult(
   userId: string,
   auditId: string,
 ) {
-  const { rows } = await pool.query(
-    "SELECT id, result FROM audits WHERE id = $1 AND user_id = $2",
-    [auditId, userId],
-  );
-  return rows[0] || null;
+  return loadAccessibleAuditWithColumns(auditId, userId, 'a.id, a.result', pool);
 }
 
 async function seedFixpackLifecycleRows(
@@ -14718,11 +14717,8 @@ app.patch(
       );
 
       if (reAuditId) {
-        const { rows: reAuditRows } = await pool.query(
-          "SELECT id FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1",
-          [reAuditId, userId],
-        );
-        if (!reAuditRows.length) {
+        const reAuditRow = await loadAccessibleAuditWithColumns(reAuditId, userId, 'a.id', pool);
+        if (!reAuditRow) {
           return res
             .status(400)
             .json({ error: "reAuditId must reference one of your audits" });
@@ -14807,12 +14803,8 @@ app.get(
       }
 
       const pool = getPool();
-      // Ensure user owns audit
-      const { rows: auditRows } = await pool.query(
-        "SELECT id FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1",
-        [auditId, userId],
-      );
-      if (!auditRows.length)
+      const auditRow = await loadAccessibleAuditWithColumns(auditId, userId, 'a.id', pool);
+      if (!auditRow)
         return res.status(404).json({ error: "Audit not found" });
 
       const evidence = await loadEvidenceForRun(auditId);
@@ -14838,15 +14830,12 @@ app.get(
       }
 
       const pool = getPool();
-      const { rows: auditRows } = await pool.query(
-        "SELECT id, result FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1",
-        [auditId, userId],
-      );
-      if (!auditRows.length) {
+      const auditRow = await loadAccessibleAuditWithColumns(auditId, userId, 'a.id, a.result', pool);
+      if (!auditRow) {
         return res.status(404).json({ error: "Audit not found" });
       }
 
-      const rawResult = auditRows[0]?.result;
+      const rawResult = auditRow?.result;
       const parsedResult =
         typeof rawResult === "string" ? safeJsonParse<Record<string, unknown>>(rawResult) : rawResult;
       const normalizedResult = normalizeAuditResultDimensions(parsedResult) as
@@ -14891,11 +14880,8 @@ app.get(
       if (!auditId) return res.status(400).json({ error: "Missing audit id" });
 
       const pool = getPool();
-      const { rows: auditRows } = await pool.query(
-        "SELECT id FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1",
-        [auditId, userId],
-      );
-      if (!auditRows.length)
+      const auditRow = await loadAccessibleAuditWithColumns(auditId, userId, 'a.id', pool);
+      if (!auditRow)
         return res.status(404).json({ error: "Audit not found" });
 
       const [ruleResults, scoreSnap, fixpacks, brag] = await Promise.all([

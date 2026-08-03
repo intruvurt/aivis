@@ -6,6 +6,7 @@ import { loadSSFRResults, verifyFixpack, reverifyAudit } from '../services/ssfrV
 import { extractEvidenceFromScrape, enrichEvidenceFromAnalysis } from '../services/evidenceExtractor.js';
 import { evaluateSSFRRules, buildSSFRSummary } from '../services/ssfrRuleEngine.js';
 import { generateFixpacks } from '../services/fixpackGenerator.js';
+import { loadAccessibleAuditWithColumns } from '../services/auditAccess.js';
 
 const router = Router();
 
@@ -20,12 +21,8 @@ router.get('/:auditId', async (req: Request, res: Response) => {
     const auditId = String(req.params.auditId);
     const pool = getPool();
 
-    // Verify audit belongs to user
-    const auditResult = await pool.query(
-      'SELECT id FROM audits WHERE id = $1 AND user_id = $2',
-      [auditId, userId],
-    );
-    if (auditResult.rowCount === 0) {
+    const auditRow = await loadAccessibleAuditWithColumns(auditId, userId, 'a.id', pool);
+    if (!auditRow) {
       return res.status(404).json({ error: 'Audit not found' });
     }
 
@@ -57,11 +54,8 @@ router.get('/:auditId/fixpacks', async (req: Request, res: Response) => {
     const auditId = String(req.params.auditId);
     const pool = getPool();
 
-    const auditResult = await pool.query(
-      'SELECT id FROM audits WHERE id = $1 AND user_id = $2',
-      [auditId, userId],
-    );
-    if (auditResult.rowCount === 0) {
+    const auditRow = await loadAccessibleAuditWithColumns(auditId, userId, 'a.id', pool);
+    if (!auditRow) {
       return res.status(404).json({ error: 'Audit not found' });
     }
 
@@ -90,11 +84,8 @@ router.post('/:auditId/fixpacks/:fixpackId/verify', async (req: Request, res: Re
     const pool = getPool();
 
     // Verify ownership
-    const auditResult = await pool.query(
-      'SELECT id, result FROM audits WHERE id = $1 AND user_id = $2',
-      [auditId, userId],
-    );
-    if (auditResult.rowCount === 0) {
+    const auditRow = await loadAccessibleAuditWithColumns(auditId, userId, 'a.id, a.result', pool);
+    if (!auditRow) {
       return res.status(404).json({ error: 'Audit not found' });
     }
 
@@ -121,11 +112,8 @@ router.post('/:auditId/reverify', async (req: Request, res: Response) => {
     const auditId = String(req.params.auditId);
     const pool = getPool();
 
-    const auditResult = await pool.query(
-      'SELECT id FROM audits WHERE id = $1 AND user_id = $2',
-      [auditId, userId],
-    );
-    if (auditResult.rowCount === 0) {
+    const auditRow = await loadAccessibleAuditWithColumns(auditId, userId, 'a.id', pool);
+    if (!auditRow) {
       return res.status(404).json({ error: 'Audit not found' });
     }
 
@@ -151,11 +139,8 @@ router.get('/:auditId/summary', async (req: Request, res: Response) => {
     const auditId = String(req.params.auditId);
     const pool = getPool();
 
-    const auditResult = await pool.query(
-      'SELECT id FROM audits WHERE id = $1 AND user_id = $2',
-      [auditId, userId],
-    );
-    if (auditResult.rowCount === 0) {
+    const auditRow = await loadAccessibleAuditWithColumns(auditId, userId, 'a.id', pool);
+    if (!auditRow) {
       return res.status(404).json({ error: 'Audit not found' });
     }
 

@@ -1158,8 +1158,14 @@ const executors: Record<string, ToolExecutor> = {
         evidence_ids: Array.isArray(rec.evidence_ids) ? rec.evidence_ids : [],
       }))
       .sort((a: any, b: any) => {
-        const priorityOrder = { high: 3, medium: 2, low: 1 };
-        return (priorityOrder[b.priority] || 1) - (priorityOrder[a.priority] || 1);
+        const priorityOrder: Record<'high' | 'medium' | 'low', number> = {
+          high: 3,
+          medium: 2,
+          low: 1,
+        };
+        const aPriority = String(a.priority).toLowerCase() as 'high' | 'medium' | 'low';
+        const bPriority = String(b.priority).toLowerCase() as 'high' | 'medium' | 'low';
+        return (priorityOrder[bPriority] || 1) - (priorityOrder[aPriority] || 1);
       });
 
     return {

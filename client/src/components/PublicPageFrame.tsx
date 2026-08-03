@@ -40,6 +40,13 @@ export default function PublicPageFrame({
     'https://aivis.biz/faq',
     'https://schema.org',
   ];
+
+  const normalizeSummary = (value: string | undefined) =>
+    String(value || '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/[.?!]+$/u, '')
+      .toLowerCase();
   const sources = (citationSources && citationSources.length > 0 ? citationSources : defaultSources)
     .filter(Boolean)
     .slice(0, 4);
@@ -87,13 +94,14 @@ export default function PublicPageFrame({
               routeSummary ||
               subtitle ||
               `${title} defines this page's purpose and expected audit outcome.`;
-            // Avoid rendering a duplicated paragraph when the lead already shows the same text
             const leadText =
               startHere?.answer ||
               routeSummary ||
               subtitle ||
               `${title} shows what AI answer engines extract, trust, and cite for this topic, and the exact gaps to fix.`;
-            if (pageSummaryText.trim() === (leadText || '').trim()) {
+            const isDuplicateSummary =
+              normalizeSummary(pageSummaryText) === normalizeSummary(leadText);
+            if (isDuplicateSummary) {
               return null;
             }
 

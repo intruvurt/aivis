@@ -31,8 +31,12 @@ const mockComputeDeterministicHash = vi.fn(() => 'payload-hash');
 const mockSupervisorIntercept = vi.fn(async () => ({ approved: true, trustScore: 100 }));
 const mockClient = { query: mockQuery, release: mockReleaseClient };
 
+function forwardMock<T extends (...args: readonly unknown[]) => unknown>(fn: T) {
+  return (...args: Parameters<T>) => fn(...args);
+}
+
 vi.mock('../services/apiKeyService.js', () => ({
-  validateApiKey: (...args: unknown[]) => mockValidateApiKey(...args),
+  validateApiKey: forwardMock(mockValidateApiKey),
 }));
 
 vi.mock('../services/postgresql.js', () => ({
@@ -44,50 +48,50 @@ vi.mock('../lib/authSession.js', () => ({
 }));
 
 vi.mock('../services/agentRequestLog.js', () => ({
-  openAgentRequest: (...args: unknown[]) => mockOpenAgentRequest(...args),
-  closeAgentRequest: (...args: unknown[]) => mockCloseAgentRequest(...args),
-  listAgentRequests: (...args: unknown[]) => mockListAgentRequests(...args),
-  getAgentRequestUsageSummary: (...args: unknown[]) => mockGetAgentRequestUsageSummary(...args),
-  getPlatformAgentRequestUsageSummary: (...args: unknown[]) => mockGetPlatformAgentRequestUsageSummary(...args),
+  openAgentRequest: forwardMock(mockOpenAgentRequest),
+  closeAgentRequest: forwardMock(mockCloseAgentRequest),
+  listAgentRequests: forwardMock(mockListAgentRequests),
+  getAgentRequestUsageSummary: forwardMock(mockGetAgentRequestUsageSummary),
+  getPlatformAgentRequestUsageSummary: forwardMock(mockGetPlatformAgentRequestUsageSummary),
 }));
 
 vi.mock('../services/mcpBillingService.js', () => ({
-  checkMcpCredits: (...args: unknown[]) => mockCheckMcpCredits(...args),
-  deductToolCredits: (...args: unknown[]) => mockDeductToolCredits(...args),
-  getMcpCreditSummary: (...args: unknown[]) => mockGetMcpCreditSummary(...args),
-  getToolCreditCost: (...args: unknown[]) => mockGetToolCreditCost(...args),
+  checkMcpCredits: forwardMock(mockCheckMcpCredits),
+  deductToolCredits: forwardMock(mockDeductToolCredits),
+  getMcpCreditSummary: forwardMock(mockGetMcpCreditSummary),
+  getToolCreditCost: forwardMock(mockGetToolCreditCost),
 }));
 
 vi.mock('../services/scoreFixReadiness.js', () => ({
-  getScoreFixAiGenerationReadiness: (...args: unknown[]) => mockGetScoreFixAiGenerationReadiness(...args),
+  getScoreFixAiGenerationReadiness: forwardMock(mockGetScoreFixAiGenerationReadiness),
 }));
 
 vi.mock('../services/autoScoreFixService.js', () => ({
-  submitAutoScoreFixJob: (...args: unknown[]) => mockSubmitAutoScoreFixJob(...args),
-  generateFixPlan: (...args: unknown[]) => mockGenerateFixPlan(...args),
+  submitAutoScoreFixJob: forwardMock(mockSubmitAutoScoreFixJob),
+  generateFixPlan: forwardMock(mockGenerateFixPlan),
   getVcsToken: vi.fn(),
   decryptVcsToken: vi.fn(),
 }));
 
 vi.mock('../services/githubAppService.js', () => ({
-  isGitHubAppConfigured: (...args: unknown[]) => mockIsGitHubAppConfigured(...args),
-  getInstallationForWorkspace: (...args: unknown[]) => mockGetInstallationForWorkspace(...args),
-  getInstallationForUser: (...args: unknown[]) => mockGetInstallationForUser(...args),
+  isGitHubAppConfigured: forwardMock(mockIsGitHubAppConfigured),
+  getInstallationForWorkspace: forwardMock(mockGetInstallationForWorkspace),
+  getInstallationForUser: forwardMock(mockGetInstallationForUser),
   getInstallationToken: vi.fn(),
 }));
 
 vi.mock('../services/controlPlane.js', () => ({
-  verifyMcpExecutionEnvelope: (...args: unknown[]) => mockVerifyMcpExecutionEnvelope(...args),
-  claimMcpIdempotency: (...args: unknown[]) => mockClaimMcpIdempotency(...args),
-  completeMcpIdempotency: (...args: unknown[]) => mockCompleteMcpIdempotency(...args),
-  failMcpIdempotency: (...args: unknown[]) => mockFailMcpIdempotency(...args),
-  buildQuotaSnapshotHash: (...args: unknown[]) => mockBuildQuotaSnapshotHash(...args),
-  getOrCreateTraceId: (...args: unknown[]) => mockGetOrCreateTraceId(...args),
-  computeDeterministicHash: (...args: unknown[]) => mockComputeDeterministicHash(...args),
+  verifyMcpExecutionEnvelope: forwardMock(mockVerifyMcpExecutionEnvelope),
+  claimMcpIdempotency: forwardMock(mockClaimMcpIdempotency),
+  completeMcpIdempotency: forwardMock(mockCompleteMcpIdempotency),
+  failMcpIdempotency: forwardMock(mockFailMcpIdempotency),
+  buildQuotaSnapshotHash: forwardMock(mockBuildQuotaSnapshotHash),
+  getOrCreateTraceId: forwardMock(mockGetOrCreateTraceId),
+  computeDeterministicHash: forwardMock(mockComputeDeterministicHash),
 }));
 
 vi.mock('../services/executionContract.js', () => ({
-  supervisorIntercept: (...args: unknown[]) => mockSupervisorIntercept(...args),
+  supervisorIntercept: forwardMock(mockSupervisorIntercept),
 }));
 
 vi.mock('../lib/utils/jwt.js', () => ({
@@ -145,6 +149,18 @@ function setupApiKeyAuth(tier: string = 'scorefix') {
     if (normalizedSql.includes('FROM mcp_usage_daily') && normalizedSql.includes('COALESCE(SUM(requests)')) {
       return { rows: [{ total: 0 }], rowCount: 1 };
     }
+    if (normalizedSql.includes('FROM mcp_usage_reservations') && normalizedSql.includes('FOR UPDATE')) {
+      return {
+        rows: [{
+          user_id: 'user_1',
+          workspace_id: 'ws_1',
+          auth_type: 'api_key',
+          api_key_id: 'key_1',
+          status: 'reserved',
+        }],
+        rowCount: 1,
+      };
+    }
     if (normalizedSql.includes('FROM mcp_usage_reservations')) {
       return {
         rows: [{
@@ -165,6 +181,9 @@ function setupApiKeyAuth(tier: string = 'scorefix') {
     }
     if (normalizedSql.startsWith('UPDATE mcp_usage_reservations')) {
       return { rowCount: 1 };
+    }
+    if (normalizedSql.includes('SELECT id FROM users WHERE id = $1 FOR UPDATE')) {
+      return { rows: [{ id: 'user_1' }], rowCount: 1 };
     }
     if (normalizedSql.includes('FROM audits WHERE id = $1')) {
       return {
@@ -359,6 +378,10 @@ describe('mcpServer tool access', () => {
         execution_context: { idempotency_key: 'sf-pr-1' },
       });
 
+    if (res.status !== 200) {
+      console.error('DEBUG scorefix.create_pull_request response:', JSON.stringify(res.body, null, 2));
+    }
+
     expect(res.status).toBe(200);
     expect(res.body.result.repo).toBe('aivis/site');
     expect(res.body.result.submission).toEqual({ submission_id: 'pr_123', status: 'submitted' });
@@ -378,6 +401,10 @@ describe('mcpServer tool access', () => {
         arguments: { repo_owner: 'aivis', repo_name: 'site' },
         execution_context: { idempotency_key: 'sf-scan-1' },
       });
+
+    if (res.status !== 200) {
+      console.error('DEBUG scorefix.scan_repository response:', JSON.stringify(res.body, null, 2));
+    }
 
     expect(res.status).toBe(200);
     expect(res.body.result.repo).toBe('aivis/site');

@@ -1454,6 +1454,7 @@ async function handleCheckoutCompleted(session: any, _client?: StripeWebhookLedg
       title: `Upgraded to ${tierKey.charAt(0).toUpperCase() + tierKey.slice(1)}`,
       message: `Your plan has been upgraded to ${tierKey}. Enjoy your new features!`,
       metadata: { tier: tierKey, stripeSessionId: session.id },
+      referenceId: `checkout.session:${session.id}`,
     }).catch((err: any) => { console.warn('[Checkout] Notification failed:', err?.message); });
 
     trackEvent(
@@ -1481,6 +1482,9 @@ async function handleCheckoutCompleted(session: any, _client?: StripeWebhookLedg
         amountFormatted,
         billingPeriod,
         invoiceUrl: session.invoice ? null : null, // invoice URL not available on checkout session
+        requestId: `checkout.session.completed:${session.id}`,
+        userId,
+        emailType: 'payment_confirmation',
       }).catch((err: any) => {
         console.error('[Checkout Completed] Payment confirmation email failed (non-fatal):', err?.message);
       });
@@ -1583,6 +1587,9 @@ async function handleSubscriptionCreated(subscription: any, _client?: StripeWebh
         userName: user.name,
         tierName: tierLabel,
         features,
+        requestId: `subscription.created:${subscription.id}`,
+        userId,
+        emailType: 'subscription_activated',
       }).catch((err: any) => {
         console.error('[Subscription Created] Activated email failed (non-fatal):', err?.message);
       });
@@ -1656,6 +1663,7 @@ export async function handleSubscriptionUpdated(subscription: any, _client?: Str
       title: `Plan Updated`,
       message: `Your subscription is now active on the ${newTierKey} plan.`,
       metadata: { tier: newTierKey },
+      referenceId: `subscription.updated:${subscription.id}`,
     }).catch((err: any) => { console.warn('[Subscription Updated] Notification failed:', err?.message); });
 
     trackEvent(
@@ -1681,6 +1689,7 @@ export async function handleSubscriptionUpdated(subscription: any, _client?: Str
       title: 'Plan Downgraded',
       message: `Your subscription status changed to ${subscription.status}. You've been moved to the Observer plan.`,
       metadata: { reason: subscription.status },
+      referenceId: `subscription.updated:${subscription.id}:downgrade`,
     }).catch((err: any) => { console.warn('[Subscription Updated] Downgrade notification failed:', err?.message); });
   } else if (subscription.status === 'past_due' && userId) {
     // Grace period: 3 days before downgrade. Notify immediately but don't revoke access yet.
@@ -1703,6 +1712,7 @@ export async function handleSubscriptionUpdated(subscription: any, _client?: Str
         title: 'Plan Downgraded',
         message: 'Your payment is overdue and the grace period has ended. You\'ve been moved to the Observer plan.',
         metadata: { reason: 'past_due_grace_expired' },
+        referenceId: `subscription.updated:${subscription.id}:past_due_downgrade`,
       }).catch((err: any) => { console.warn('[Subscription Updated] Downgrade notification failed:', err?.message); });
     } else {
       // Within grace window — send warning but keep access
@@ -1712,6 +1722,7 @@ export async function handleSubscriptionUpdated(subscription: any, _client?: Str
         title: 'Payment Past Due',
         message: `Your payment failed. Please update your payment method within ${gracePeriodDays} days to keep your plan.`,
         metadata: { reason: 'past_due', grace_period_days: gracePeriodDays },
+        referenceId: `subscription.updated:${subscription.id}:past_due`,
       }).catch((err: any) => { console.warn('[Subscription Updated] Past-due notification failed:', err?.message); });
     }
   }
@@ -1785,6 +1796,7 @@ export async function handleSubscriptionDeleted(subscription: any, _client?: Str
       title: 'Subscription Canceled',
       message: 'Your subscription has been canceled. You\'ve been moved to the free Observer plan.',
       metadata: { subscriptionId: subscription.id },
+      referenceId: `subscription.deleted:${subscription.id}`,
     }).catch((err: any) => { console.warn('[Subscription Deleted] Notification failed:', err?.message); });
 
     // Send cancellation email (non-blocking)
@@ -1796,6 +1808,9 @@ export async function handleSubscriptionDeleted(subscription: any, _client?: Str
         to: user.email,
         userName: user.name,
         tierName: tierLabel,
+        requestId: `subscription.deleted:${subscription.id}`,
+        userId,
+        emailType: 'subscription_cancelled',
       }).catch((err: any) => {
         console.error('[Subscription Deleted] Cancelled email failed (non-fatal):', err?.message);
       });
@@ -1979,6 +1994,7 @@ export async function handleInvoicePaymentFailed(invoice: any, _client?: StripeW
         title: 'Account Downgraded',
         message: 'Your payment has failed multiple times. Your account has been moved to the free Observer plan. Please update your payment method to restore access.',
         metadata: { subscriptionId, invoiceId: invoice.id, attemptCount },
+        referenceId: `invoice.payment_failed:${invoice.id}:downgrade`,
       }).catch((err: any) => { console.warn('[Invoice Failed] Downgrade notification failed:', err?.message); });
     }
 
@@ -1990,6 +2006,9 @@ export async function handleInvoicePaymentFailed(invoice: any, _client?: StripeW
         to: user.email,
         userName: user.name,
         invoiceUrl: hostedInvoiceUrl,
+        requestId: `invoice.payment_failed:${invoice.id}`,
+        userId,
+        emailType: 'payment_failed',
       }).catch((err: any) => {
         console.error('[Invoice Failed] Payment failed email failed (non-fatal):', err?.message);
       });
@@ -2095,6 +2114,7 @@ async function handleChargeRefunded(charge: any, _client?: StripeWebhookLedgerCl
       title: 'Refund Processed',
       message: 'Your refund has been processed. Your account has been moved to the Observer plan.',
       metadata: { reason: 'charge_refunded', chargeId, amountRefunded },
+      referenceId: `charge.refunded:${chargeId}`,
     }).catch((err: any) => { console.warn('[Charge Refunded] Notification failed:', err?.message); });
   }
 

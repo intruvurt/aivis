@@ -1,10 +1,11 @@
 import httpFetch from '../lib/httpClient.js';
 import { redactSensitive } from '../lib/safeLogging.js';
 import { isPlaceholderValue } from '../config/envValidation.js';
+import { getPool } from './postgresql.js';
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const RESEND_KEY_VALID = RESEND_API_KEY.length > 0 && !isPlaceholderValue(RESEND_API_KEY) && RESEND_API_KEY.startsWith('re_');
-const FROM_EMAIL = process.env.FROM_EMAIL || 'AiVIS Cite Ledger <noreply@mailer.aivis.biz>';
+const FROM_EMAIL = process.env.FROM_EMAIL || 'AiVIS Cite Ledger <hello@aivis.biz>';
 // FRONTEND_URL may be comma-separated (dev). Take the first origin for email links.
 const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL || 'https://aivis.biz')
   .split(',')[0]
@@ -29,7 +30,7 @@ const MARKETING_REPLY_TO = 'kimsupport@aivis.biz';
 
 // Only treat as dev mode if explicitly running locally - default to production behavior
 const IS_DEV_MODE =
-  FRONTEND_URL.includes('localhost') || process.env.NODE_ENV === 'development';
+  FRONTEND_URL.includes('https://aivis.biz') || process.env.NODE_ENV === 'production';
 
 export function isEmailDeliveryConfigured(): boolean {
   return RESEND_KEY_VALID;
@@ -160,6 +161,113 @@ export async function sendAuditReportDeliveryEmail(args: {
       ? [{ filename: args.pdfFilename, content: args.pdfBuffer.toString('base64') }]
       : undefined,
   });
+}
+
+async function recordEmailDelivery(args: {
+  requestId: string;
+  emailType: string;
+  userId?: string | null;
+  to: string;
+  stripeEventId?: string | null;
+  metadata?: Record<string, unknown> | null;
+  client?: { query: (text: string, params?: unknown[]) => Promise<{ rows: any[] }> };
+}): Promise<{ id: string; alreadySent: boolean }> {
+  const pool = args.client || getPool();
+  const requestId = String(args.requestId || '').trim();
+  if (!requestId) {
+    throw new Error('Email delivery requestId is required for idempotent billing email sends.');
+  }
+
+  const result = await pool.query(
+    `INSERT INTO email_deliveries (user_id, to_email, email_type, request_id, stripe_event_id, status, metadata)
+     VALUES ($1, $2, $3, $4, NULLIF($5, ''), 'pending', $6)
+     ON CONFLICT (request_id) DO UPDATE SET
+       user_id = COALESCE(email_deliveries.user_id, EXCLUDED.user_id),
+       to_email = COALESCE(email_deliveries.to_email, EXCLUDED.to_email),
+       email_type = COALESCE(email_deliveries.email_type, EXCLUDED.email_type),
+       stripe_event_id = COALESCE(email_deliveries.stripe_event_id, EXCLUDED.stripe_event_id),
+       metadata = COALESCE(email_deliveries.metadata, EXCLUDED.metadata),
+       updated_at = NOW()
+     RETURNING id, status`,
+    [
+      args.userId || null,
+      String(args.to || '').slice(0, 320),
+      String(args.emailType || 'billing'),
+      requestId,
+      args.stripeEventId || null,
+      args.metadata ? JSON.stringify(args.metadata) : null,
+    ],
+  );
+
+  const row = result.rows?.[0];
+  return {
+    id: String(row?.id || ''),
+    alreadySent: String(row?.status || '').toLowerCase() === 'completed',
+  };
+}
+
+async function finalizeEmailDelivery(deliveryId: string, status: 'completed' | 'failed', error?: string, client?: { query: (text: string, params?: unknown[]) => Promise<{ rows: any[] }> }) {
+  const pool = client || getPool();
+  const safeError = error ? String(error).slice(0, 1500) : null;
+  await pool.query(
+    `UPDATE email_deliveries
+     SET status = $2,
+         last_error = $3,
+         updated_at = NOW()
+     WHERE id = $1`,
+    [deliveryId, status, safeError],
+  );
+}
+
+export async function sendEmailIfNotSent(args: {
+  requestId?: string | null;
+  emailType: string;
+  userId?: string | null;
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  stripeEventId?: string | null;
+  metadata?: Record<string, unknown> | null;
+  client?: { query: (text: string, params?: unknown[]) => Promise<{ rows: any[] }> };
+}): Promise<boolean> {
+  if (!args.requestId) {
+    await resendSend({
+      to: args.to,
+      subject: args.subject,
+      html: args.html,
+      text: args.text,
+    });
+    return true;
+  }
+
+  const delivery = await recordEmailDelivery({
+    requestId: args.requestId,
+    emailType: args.emailType,
+    userId: args.userId || null,
+    to: args.to,
+    stripeEventId: args.stripeEventId || null,
+    metadata: args.metadata || null,
+    client: args.client,
+  });
+
+  if (delivery.alreadySent) {
+    return false;
+  }
+
+  try {
+    await resendSend({
+      to: args.to,
+      subject: args.subject,
+      html: args.html,
+      text: args.text,
+    });
+    await finalizeEmailDelivery(delivery.id, 'completed', undefined, args.client);
+    return true;
+  } catch (err: any) {
+    await finalizeEmailDelivery(delivery.id, 'failed', err?.message || String(err), args.client);
+    throw err;
+  }
 }
 
 function escapeEmailHtml(value: unknown): string {
@@ -1345,6 +1453,10 @@ export async function sendPaymentConfirmationEmail(args: {
   amountFormatted: string;
   billingPeriod: string;
   invoiceUrl?: string | null;
+  requestId?: string | null;
+  userId?: string | null;
+  emailType?: string;
+  client?: { query: (text: string, params?: unknown[]) => Promise<{ rows: any[] }> };
 }): Promise<void> {
   const firstName = String(args.userName || '').trim() || 'there';
   const safeFirst = escapeEmailHtml(firstName);
@@ -1383,7 +1495,10 @@ export async function sendPaymentConfirmationEmail(args: {
           </tr>`;
 
   try {
-    await resendSend({
+    await sendEmailIfNotSent({
+      requestId: args.requestId || null,
+      emailType: args.emailType || 'payment_confirmation',
+      userId: args.userId || null,
       to: args.to,
       subject: `${BRAND.name} payment confirmed - ${args.tierName} plan`,
       html: emailWrap(
@@ -1398,6 +1513,7 @@ export async function sendPaymentConfirmationEmail(args: {
         `Dashboard: ${FRONTEND_URL}/`,
         `${BRAND.name} - ${BRAND.tagline}`,
       ].join('\n\n'),
+      client: args.client,
     });
   } catch (err: any) {
     console.error('[Email] Failed to send payment confirmation:', err?.message);
@@ -1409,6 +1525,10 @@ export async function sendSubscriptionActivatedEmail(args: {
   userName?: string;
   tierName: string;
   features: string[];
+  requestId?: string | null;
+  userId?: string | null;
+  emailType?: string;
+  client?: { query: (text: string, params?: unknown[]) => Promise<{ rows: any[] }> };
 }): Promise<void> {
   const firstName = String(args.userName || '').trim() || 'there';
   const safeFirst = escapeEmailHtml(firstName);
@@ -1441,7 +1561,10 @@ export async function sendSubscriptionActivatedEmail(args: {
           </tr>`;
 
   try {
-    await resendSend({
+    await sendEmailIfNotSent({
+      requestId: args.requestId || null,
+      emailType: args.emailType || 'subscription_activated',
+      userId: args.userId || null,
       to: args.to,
       subject: `Your ${args.tierName} subscription is active - ${BRAND.name}`,
       html: emailWrap(
@@ -1457,6 +1580,7 @@ export async function sendSubscriptionActivatedEmail(args: {
         `Dashboard: ${FRONTEND_URL}/`,
         `${BRAND.name} - ${BRAND.tagline}`,
       ].join('\n\n'),
+      client: args.client,
     });
   } catch (err: any) {
     console.error('[Email] Failed to send subscription activated:', err?.message);
@@ -1467,6 +1591,10 @@ export async function sendSubscriptionCancelledEmail(args: {
   to: string;
   userName?: string;
   tierName: string;
+  requestId?: string | null;
+  userId?: string | null;
+  emailType?: string;
+  client?: { query: (text: string, params?: unknown[]) => Promise<{ rows: any[] }> };
 }): Promise<void> {
   const firstName = String(args.userName || '').trim() || 'there';
   const safeFirst = escapeEmailHtml(firstName);
@@ -1505,7 +1633,10 @@ export async function sendSubscriptionCancelledEmail(args: {
           </tr>`;
 
   try {
-    await resendSend({
+    await sendEmailIfNotSent({
+      requestId: args.requestId || null,
+      emailType: args.emailType || 'subscription_cancelled',
+      userId: args.userId || null,
       to: args.to,
       subject: `Your ${BRAND.name} subscription has been cancelled`,
       html: emailWrap(
@@ -1520,6 +1651,7 @@ export async function sendSubscriptionCancelledEmail(args: {
         `Resubscribe: ${FRONTEND_URL}/pricing`,
         `${BRAND.name} - ${BRAND.tagline}`,
       ].join('\n\n'),
+      client: args.client,
     });
   } catch (err: any) {
     console.error('[Email] Failed to send subscription cancelled:', err?.message);
@@ -1530,6 +1662,10 @@ export async function sendPaymentFailedEmail(args: {
   to: string;
   userName?: string;
   invoiceUrl?: string | null;
+  requestId?: string | null;
+  userId?: string | null;
+  emailType?: string;
+  client?: { query: (text: string, params?: unknown[]) => Promise<{ rows: any[] }> };
 }): Promise<void> {
   const firstName = String(args.userName || '').trim() || 'there';
   const safeFirst = escapeEmailHtml(firstName);
@@ -1568,7 +1704,10 @@ export async function sendPaymentFailedEmail(args: {
           </tr>`;
 
   try {
-    await resendSend({
+    await sendEmailIfNotSent({
+      requestId: args.requestId || null,
+      emailType: args.emailType || 'payment_failed',
+      userId: args.userId || null,
       to: args.to,
       subject: `Action required: ${BRAND.name} payment failed`,
       html: emailWrap(
@@ -1584,6 +1723,7 @@ export async function sendPaymentFailedEmail(args: {
         `Questions? ${BRAND.supportEmail}`,
         `${BRAND.name} - ${BRAND.tagline}`,
       ].join('\n\n'),
+      client: args.client,
     });
   } catch (err: any) {
     console.error('[Email] Failed to send payment failed email:', err?.message);

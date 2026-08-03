@@ -150,6 +150,7 @@ export type NotificationItem = {
   title: string;
   message: string;
   metadata: Record<string, unknown> | null;
+  reference_id?: string | null;
   is_read: boolean;
   created_at: string;
   read_at: string | null;
@@ -167,30 +168,36 @@ export async function createUserNotification(args: {
   title: string;
   message: string;
   metadata?: Record<string, unknown>;
+  referenceId?: string | null;
+  client?: { query: (text: string, params?: unknown[]) => Promise<{ rows: any[] }> };
 }): Promise<void> {
   // Check user preferences - skip if in-app disabled or category muted
   const allowed = await shouldCreateNotification(args.userId, args.eventType);
   if (!allowed) return;
 
-  const pool = getPool();
+  const pool = args.client || getPool();
   await pool.query(
-    `INSERT INTO notifications (user_id, scope, event_type, title, message, metadata)
-     VALUES ($1, 'user', $2, $3, $4, $5)`,
+    `INSERT INTO notifications (user_id, scope, event_type, title, message, metadata, reference_id)
+     VALUES ($1, 'user', $2, $3, $4, $5, NULLIF($6, ''))
+     ON CONFLICT (user_id, event_type, reference_id) DO NOTHING`,
     [
       args.userId,
       args.eventType,
       String(args.title || '').slice(0, 140),
       String(args.message || '').slice(0, 500),
       args.metadata ? JSON.stringify(args.metadata) : null,
+      String(args.referenceId || ''),
     ]
   );
 
-  // Push real-time SSE event to connected clients for this user
-  pushToUser(args.userId, 'notification', {
-    eventType: args.eventType,
-    title: String(args.title || '').slice(0, 140),
-    message: String(args.message || '').slice(0, 500),
-  });
+  if (!args.client) {
+    // Push real-time SSE event to connected clients for this user only when not inside a transaction.
+    pushToUser(args.userId, 'notification', {
+      eventType: args.eventType,
+      title: String(args.title || '').slice(0, 140),
+      message: String(args.message || '').slice(0, 500),
+    });
+  }
 }
 
 export async function createPlatformNotification(args: {
@@ -235,6 +242,7 @@ export async function listNotificationsForUser(
        n.title,
        n.message,
        n.metadata,
+       n.reference_id,
        CASE
          WHEN n.scope = 'platform' THEN (nr.notification_id IS NOT NULL)
          ELSE n.is_read

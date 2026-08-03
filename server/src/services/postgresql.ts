@@ -6443,6 +6443,7 @@ export async function runMigrations(): Promise<void> {
         title VARCHAR(140) NOT NULL,
         message VARCHAR(500) NOT NULL,
         metadata JSONB,
+        reference_id TEXT,
         is_read BOOLEAN NOT NULL DEFAULT FALSE,
         read_at TIMESTAMPTZ,
         created_at TIMESTAMPTZ DEFAULT NOW()
@@ -6454,8 +6455,33 @@ export async function runMigrations(): Promise<void> {
       _q(
         `CREATE INDEX IF NOT EXISTS idx_notifications_scope_created ON notifications(scope, created_at DESC)`,
       );
+      _q(`ALTER TABLE notifications ADD COLUMN IF NOT EXISTS reference_id TEXT`);
+      _q(
+        `CREATE UNIQUE INDEX IF NOT EXISTS idx_notifications_user_reference ON notifications(user_id, event_type, reference_id) WHERE reference_id IS NOT NULL`,
+      );
       _q(
         `CREATE INDEX IF NOT EXISTS idx_notifications_unread ON notifications(is_read, created_at DESC)`,
+      );
+      _q(`
+      CREATE TABLE IF NOT EXISTS email_deliveries (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+        to_email VARCHAR(320) NOT NULL,
+        email_type VARCHAR(80) NOT NULL,
+        request_id VARCHAR(255) NOT NULL UNIQUE,
+        stripe_event_id VARCHAR(255),
+        status VARCHAR(20) NOT NULL DEFAULT 'pending',
+        last_error VARCHAR(1500),
+        metadata JSONB,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `);
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_email_deliveries_user_id ON email_deliveries(user_id)`,
+      );
+      _q(
+        `CREATE INDEX IF NOT EXISTS idx_email_deliveries_status ON email_deliveries(status, updated_at DESC)`,
       );
       _q(`
       CREATE TABLE IF NOT EXISTS notification_reads (

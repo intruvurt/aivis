@@ -382,6 +382,9 @@ export default function Landing() {
   const [barWidths, setBarWidths] = useState<number[]>(DIM_DATA.map(() => 0));
   const [dimAnim, setDimAnim] = useState<boolean[]>(DIMS.map(() => false));
   const [fiVis, setFiVis] = useState<Record<string, boolean>>({});
+  const [carouselIndex, setCarouselIndex] = useState(0);
+  const [carouselPaused, setCarouselPaused] = useState(false);
+  const carouselRef = useRef<HTMLDivElement | null>(null);
   const scoreStarted = useRef(false);
   const scoreTarget = useRef(sampleScore());
   const readiness = scoreReadiness(scoreTarget.current);
@@ -477,6 +480,28 @@ export default function Landing() {
     cards.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!carouselRef.current) return;
+    const count = DIMS.filter((d) => !d.beta).length;
+    if (carouselIndex < 0 || carouselIndex >= count) return;
+    const slide = carouselRef.current.querySelector<HTMLElement>(
+      `[data-dim-slide="${carouselIndex}"]`
+    );
+    if (!slide) return;
+    carouselRef.current.scrollTo({ left: slide.offsetLeft, behavior: 'smooth' });
+  }, [carouselIndex]);
+
+  useEffect(() => {
+    if (carouselPaused) return;
+    const interval = window.setInterval(() => {
+      setCarouselIndex((current) => {
+        const count = DIMS.filter((d) => !d.beta).length;
+        return current + 1 >= count ? 0 : current + 1;
+      });
+    }, 6000);
+    return () => window.clearInterval(interval);
+  }, [carouselPaused]);
 
   const fi = (id: string) => ({
     'data-fi': id,
@@ -692,6 +717,19 @@ export default function Landing() {
     .dim-bar{height:2px;background:rgba(255,255,255,.05);border-radius:1px;margin-top:14px;overflow:hidden}
     .dim-bar-fill{height:100%;border-radius:1px;transform:scaleX(0);transform-origin:left;transition:transform 1s ease}
     .dim-anim .dim-bar-fill{transform:scaleX(1)}
+
+    .dims-carousel-wrap{position:relative;margin-top:44px}
+    .dims-carousel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:11px;padding-bottom:8px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+    .dims-carousel::-webkit-scrollbar{display:none}
+    .dims-carousel > article{scroll-snap-align:center;flex:0 0 min(320px,100%);max-width:360px}
+    .dims-carousel-nav{display:flex;justify-content:center;gap:8px;margin-top:18px}
+    .dims-carousel-dot{width:10px;height:10px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:transparent;cursor:pointer;transition:transform .2s,background .2s}
+    .dims-carousel-dot.active{background:var(--cyan);transform:scale(1.05);border-color:var(--cyan)}
+    .dims-carousel-dot:hover{background:rgba(0,230,184,.35)}
+
+    @media(max-width:900px){
+      .dims-carousel > article{flex:0 0 90%;max-width:90%}
+    }
 
     /* HOW IT WORKS */
     .hiw-sec{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
@@ -1830,54 +1868,73 @@ export default function Landing() {
             <Link to="/methodology">Read the full methodology →</Link>
           </p>
 
-          <div className="dims-grid">
-            {DIMS.filter((d) => !d.beta).map((d, i) => (
-              <article
-                key={d.name}
-                className={`dim-card${dimAnim[i] ? ' dim-anim' : ''}`}
-                data-dim-card={i}
-                style={{
-                  ['--dim-color' as string]: d.color,
-                  ...(d.beta
-                    ? { background: '#000', border: '1px solid rgba(236,72,153,0.35)' }
-                    : {}),
-                }}
-              >
-                <style>{`.dim-card:nth-child(${i + 1})::before{background:${d.color}}.dim-card:nth-child(${i + 1}) .dim-icon{background:${d.color}22;color:${d.color}}.dim-card:nth-child(${i + 1}) .dim-bar-fill{background:${d.color}}`}</style>
-                <div className="dim-top">
-                  <div className="dim-icon">{d.icon}</div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-                    <div className="dim-wt">{d.wt}</div>
-                    {d.beta && (
-                      <span
-                        style={{
-                          fontFamily: 'var(--fm)',
-                          fontSize: '9px',
-                          fontWeight: 700,
-                          letterSpacing: '0.14em',
-                          textTransform: 'uppercase',
-                          color: '#ec4899',
-                          border: '1px solid rgba(236,72,153,0.35)',
-                          background: 'rgba(236,72,153,0.08)',
-                          borderRadius: '4px',
-                          padding: '1px 6px',
-                        }}
-                      >
-                        BETA
-                      </span>
-                    )}
+          <div className="dims-carousel-wrap">
+            <div
+              className="dims-carousel"
+              ref={carouselRef}
+              onMouseEnter={() => setCarouselPaused(true)}
+              onMouseLeave={() => setCarouselPaused(false)}
+            >
+              {DIMS.filter((d) => !d.beta).map((d, i) => (
+                <article
+                  key={d.name}
+                  className={`dim-card${dimAnim[i] ? ' dim-anim' : ''}`}
+                  data-dim-card={i}
+                  data-dim-slide={i}
+                  style={{
+                    ['--dim-color' as string]: d.color,
+                    ...(d.beta
+                      ? { background: '#000', border: '1px solid rgba(236,72,153,0.35)' }
+                      : {}),
+                  }}
+                >
+                  <style>{`.dim-card:nth-child(${i + 1})::before{background:${d.color}}.dim-card:nth-child(${i + 1}) .dim-icon{background:${d.color}22;color:${d.color}}.dim-card:nth-child(${i + 1}) .dim-bar-fill{background:${d.color}}`}</style>
+                  <div className="dim-top">
+                    <div className="dim-icon">{d.icon}</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                      <div className="dim-wt">{d.wt}</div>
+                      {d.beta && (
+                        <span
+                          style={{
+                            fontFamily: 'var(--fm)',
+                            fontSize: '9px',
+                            fontWeight: 700,
+                            letterSpacing: '0.14em',
+                            textTransform: 'uppercase',
+                            color: '#ec4899',
+                            border: '1px solid rgba(236,72,153,0.35)',
+                            background: 'rgba(236,72,153,0.08)',
+                            borderRadius: '4px',
+                            padding: '1px 6px',
+                          }}
+                        >
+                          BETA
+                        </span>
+                      )}
+                    </div>
                   </div>
-                </div>
-                <h3 className="dim-name">{d.name}</h3>
-                <p className="dim-desc">{d.desc}</p>
-                <div className="dim-bar">
-                  <div
-                    className="dim-bar-fill"
-                    style={{ width: `${d.bar}%`, background: d.color }}
-                  />
-                </div>
-              </article>
-            ))}
+                  <h3 className="dim-name">{d.name}</h3>
+                  <p className="dim-desc">{d.desc}</p>
+                  <div className="dim-bar">
+                    <div
+                      className="dim-bar-fill"
+                      style={{ width: `${d.bar}%`, background: d.color }}
+                    />
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="dims-carousel-nav">
+              {DIMS.filter((d) => !d.beta).map((d, i) => (
+                <button
+                  key={d.name}
+                  type="button"
+                  className={`dims-carousel-dot${carouselIndex === i ? ' active' : ''}`}
+                  aria-label={`Show ${d.name}`}
+                  onClick={() => setCarouselIndex(i)}
+                />
+              ))}
+            </div>
           </div>
 
           {/* ── RETAIL ENTITY LAYER — hidden until ready for full implementation ── */}

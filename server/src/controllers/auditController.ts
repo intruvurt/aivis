@@ -9,6 +9,7 @@ import { runForensicPipeline } from "../utils/forensicPipeline.js";
 import { TIER_LIMITS, uiTierFromCanonical } from "@aivis/shared-types";
 import { normalizePublicHttpUrl } from "../lib/urlSafety.js";
 import { getPool } from "../services/postgresql.js";
+import { loadAccessibleAudit } from "../services/auditAccess.js";
 
 const Audit = AuditModel as any;
 const Website = WebsiteModel as any;
@@ -247,10 +248,19 @@ export const getAudits = async (req: Request, res: Response) => {
 
 export const getAuditById = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
-    const userId = (req as any).user?.id;
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const userId = typeof (req as any).user?.id === 'string' ? (req as any).user?.id : String((req as any).user?.id ?? '');
 
-    const audit = await Audit.findOne({ _id: id, userId })
+    const accessibleAudit = await loadAccessibleAudit(id, userId);
+    if (!accessibleAudit) {
+      return res.status(404).json({
+        success: false,
+        error: "Audit not found",
+        statusCode: 404
+      });
+    }
+
+    const audit = await Audit.findOne({ _id: id })
       .populate("websiteId", "url domain");
 
     if (!audit) {
@@ -276,12 +286,20 @@ export const getAuditById = async (req: Request, res: Response) => {
 
 export const updateAuditStatus = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
-    const userId = (req as any).user?.id;
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const userId = typeof (req as any).user?.id === 'string' ? (req as any).user?.id : String((req as any).user?.id ?? '');
     const { status, overallScore, visibilityStatus, evidence, summary, aiProvider, processingTime, errorMessage } = req.body;
 
-    // TENANT-SCOPED: find by id AND userId to prevent cross-tenant status mutations
-    const audit = await Audit.findOne({ _id: id, userId });
+    const accessibleAudit = await loadAccessibleAudit(id, userId);
+    if (!accessibleAudit) {
+      return res.status(404).json({
+        success: false,
+        error: "Audit not found",
+        statusCode: 404
+      });
+    }
+
+    const audit = await Audit.findOne({ _id: id });
 
     if (!audit) {
       return res.status(404).json({
@@ -330,17 +348,12 @@ export const updateAuditStatus = async (req: Request, res: Response) => {
 
 export const cancelAudit = async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
-    const userId = (req as any).user?.id;
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const userId = typeof (req as any).user?.id === 'string' ? (req as any).user?.id : String((req as any).user?.id ?? '');
     const pool = getPool();
 
-    // Verify user owns this audit
-    const auditResult = await pool.query(
-      `SELECT id, status FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1`,
-      [id, userId]
-    );
-
-    if (!auditResult.rows.length) {
+    const accessibleAudit = await loadAccessibleAudit(id, userId, pool);
+    if (!accessibleAudit) {
       return res.status(404).json({
         success: false,
         error: "Audit not found",
@@ -348,7 +361,7 @@ export const cancelAudit = async (req: Request, res: Response) => {
       });
     }
 
-    const audit = auditResult.rows[0];
+    const audit = accessibleAudit as Record<string, unknown>;
 
     // Only allow cancelling pending or processing audits
     if (!['pending', 'processing'].includes(String(audit.status).toLowerCase())) {
@@ -359,9 +372,20 @@ export const cancelAudit = async (req: Request, res: Response) => {
       });
     }
 
-    // Mark as cancelled — re-assert user_id to close the SELECT→UPDATE race
+    // Mark as cancelled — re-assert access scope to close the SELECT→UPDATE race
     await pool.query(
-      `UPDATE audits SET status = 'cancelled', updated_at = NOW() WHERE id = $1 AND user_id = $2`,
+      `UPDATE audits
+          SET status = 'cancelled', updated_at = NOW()
+        WHERE id = $1
+          AND (
+            user_id = $2
+            OR EXISTS (
+              SELECT 1
+                FROM workspace_members wm
+               WHERE wm.workspace_id = audits.workspace_id
+                 AND wm.user_id = $2
+            )
+          )`,
       [id, userId]
     );
 

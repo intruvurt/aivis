@@ -4,6 +4,7 @@ import { normalizeEvidenceArray } from "../utils/evidence.js";
 import { sendAiError } from "../utils/aiErrorResponse.js";
 import { validateAuditResponseStrict } from "../services/auditResponseValidator.js";
 import { getPool } from "../services/postgresql.js";
+import { loadAccessibleAudit } from "../services/auditAccess.js";
 
 const pool = getPool();
 
@@ -69,11 +70,7 @@ export const analyzeWebsite = async (req: Request, res: Response) => {
   const userId = (req as any).user?.id;
   const workspaceId = (req as any).workspace?.id ?? null;
   try {
-    const auditResult = await pool.query(
-      `SELECT * FROM audits WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3 LIMIT 1`,
-      [auditId, userId, workspaceId],
-    );
-    const audit = auditResult.rows[0];
+    const audit = await loadAccessibleAudit(auditId, userId, pool);
 
     if (!audit) {
       return res.status(404).json({
@@ -84,8 +81,8 @@ export const analyzeWebsite = async (req: Request, res: Response) => {
     }
 
     await pool.query(
-      `UPDATE audits SET status = 'processing', updated_at = NOW() WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3`,
-      [auditId, userId, workspaceId],
+      `UPDATE audits SET status = 'processing', updated_at = NOW() WHERE id = $1`,
+      [auditId],
     );
 
     const startTime = new Date().getTime();
@@ -245,8 +242,8 @@ Do NOT change canonical weights.`;
        SET status = 'failed',
            error_message = $1,
            updated_at = NOW()
-       WHERE id = $2 AND user_id = $3 AND workspace_id IS NOT DISTINCT FROM $4`,
-      [error instanceof Error ? error.message : String(error), req.body.auditId, userId, workspaceId],
+       WHERE id = $2`,
+      [error instanceof Error ? error.message : String(error), req.body.auditId],
     ).catch(() => undefined);
 
     return sendAiError(

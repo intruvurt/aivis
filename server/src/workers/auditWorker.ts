@@ -2386,7 +2386,7 @@ async function runSingleJobInner(
       // transient DB error) must NEVER reset the score to 0 and blank the result ,
       // which is exactly what the outer catch did before (SCORE_COMPUTED:50 → UI:0).
       try {
-        await persistRuleResults(auditRunId, ruleResults);
+        await persistRuleResults(auditRunId, ruleResults, job.payload.userId);
         await persistScoreSnapshot(
           auditRunId,
           job.payload.userId,

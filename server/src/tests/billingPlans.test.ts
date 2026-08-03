@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CANONICAL_BILLING_PLANS, findPlanByStripePriceId, hasPlanFeature } from '@aivis/shared-types/server';
+import { CANONICAL_BILLING_PLANS, canonicalizeBillingTier, findPlanByStripePriceId, hasPlanFeature } from '@aivis/shared-types/server';
 import { deriveUsagePeriod } from '../services/entitlements.js';
 
 describe('canonical billing plan contract', () => {
@@ -52,6 +52,16 @@ describe('canonical billing plan contract', () => {
     }
   });
 
+  it('normalizes legacy billing aliases to canonical tiers', () => {
+    expect(canonicalizeBillingTier('free')).toBe('observer');
+    expect(canonicalizeBillingTier('core')).toBe('alignment');
+    expect(canonicalizeBillingTier('premium')).toBe('signal');
+    expect(canonicalizeBillingTier('business')).toBe('signal');
+    expect(canonicalizeBillingTier('enterprise')).toBe('signal');
+    expect(canonicalizeBillingTier('whitelabel')).toBe('signal');
+    expect(canonicalizeBillingTier('buyout')).toBe('signal');
+    expect(canonicalizeBillingTier('pro')).toBe('alignment');
+  });
 
   it('accepts legacy Stripe price environment aliases used by production deployment docs', async () => {
     vi.resetModules();

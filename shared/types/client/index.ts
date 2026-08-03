@@ -22,6 +22,7 @@ const LEGACY_TO_UI_TIER: Readonly<Record<CanonicalTier | LegacyTier, UiTier>> = 
     premium: 'signal',
 };
 
+/* ----------------- Broad client-safe aliases for other shared types ----------------- */
 export const TIER_HIERARCHY: Readonly<Record<CanonicalTier | LegacyTier, number>> = {
     observer: 0,
     starter: 1,
@@ -360,6 +361,22 @@ export interface Recommendation {
 export type SimulationRunResult = any;
 export type AnalysisResponse = any;
 export type ScanEvent = any;
+
+/* ----------------- Lightweight citation / entity types (client-safe) ----------------- */
+export type EntityRef = string;
+
+export type CiteSourceType = 'web' | 'upload' | 'dataset' | 'manual' | string;
+
+export interface CiteEntry {
+    id: string; // deterministic citation id / hash
+    url?: string;
+    domain?: string;
+    title?: string;
+    snippet?: string;
+    source?: CiteSourceType;
+    timestamp?: number;
+    [key: string]: any;
+}
 
 /* ----------------- Exports for client convenience ----------------- */
 // Named exports are declared inline above; no additional re-exports required.

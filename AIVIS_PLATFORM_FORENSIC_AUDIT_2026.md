@@ -81,7 +81,7 @@ router.post("/analyze", authRequired, analyzeWebsite);
    - **Models tested**:
      - OpenRouter GPT-5 Nano (primary)
      - Meta Llama 3.3 70B (fallback)
-     - Google Gemma 3 (free fallback)
+   - Google Gemini 3 (free fallback)
    - **Temperature**: 0.4 (deterministic, good)
    - **Max tokens**: 800 (reasonable)
    - **Platforms simulated**: ChatGPT, Perplexity, Claude, Google AI

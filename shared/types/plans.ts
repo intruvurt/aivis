@@ -244,6 +244,29 @@ const TIER_HIERARCHY: Record<string, number> = {
     premium: 3,
 };
 
+const BILLING_TIER_ALIASES: Readonly<Record<string, CanonicalTier>> = {
+    observer: 'observer',
+    starter: 'starter',
+    alignment: 'alignment',
+    signal: 'signal',
+    agency: 'agency',
+    scorefix: 'scorefix',
+    free: 'observer',
+    core: 'alignment',
+    premium: 'signal',
+    business: 'signal',
+    enterprise: 'signal',
+    whitelabel: 'signal',
+    buyout: 'signal',
+    pro: 'alignment',
+};
+
+export function canonicalizeBillingTier(tier: string | null | undefined): CanonicalTier {
+    const normalized = String(tier ?? '').trim().toLowerCase();
+    if (!normalized) return 'observer';
+    return BILLING_TIER_ALIASES[normalized] ?? 'observer';
+}
+
 function meetsMinimumTier(userTier: string, requiredTier: string) {
     const userRank = TIER_HIERARCHY[userTier] ?? 0;
     const reqRank = TIER_HIERARCHY[requiredTier] ?? 0;

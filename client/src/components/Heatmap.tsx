@@ -14,19 +14,19 @@ import '../styles/Heatmap.css';
 const Layer = ({ label, score, refs, explanation, icon = '•' }) => {
   const [expanded, setExpanded] = useState(false);
 
-  const scoreRounded = Math.round(score);
+  const scoreRounded = Math.round(Number(score) || 0);
 
   const evidenceCount = refs?.length || 0;
 
   return (
     <div className="semantic-layer">
-      <div
-        className={`semantic-layer__header ${
-          !evidenceCount ? 'semantic-layer__header--empty' : ''
-        }`}
-        onClick={() => setExpanded(!expanded)}
+      <button
+        type="button"
+        className={`semantic-layer__header ${!evidenceCount ? 'semantic-layer__header--empty' : ''}`}
+        onClick={() => setExpanded((v) => !v)}
+        disabled={!evidenceCount}
       >
-        <div className="semantic-layer__toggle">{evidenceCount ? (expanded ? '▼' : '▶') : ','}</div>
+        <div className="semantic-layer__toggle">{evidenceCount ? (expanded ? '▼' : '▶') : ''}</div>
 
         <div>
           <div className="semantic-layer__label">
@@ -36,16 +36,19 @@ const Layer = ({ label, score, refs, explanation, icon = '•' }) => {
           <div className="semantic-layer__explanation">{explanation}</div>
         </div>
 
-        <div className={`semantic-layer__score ${scoreBand(scoreRounded)}`}>{scoreRounded}</div>
+        <div
+          aria-label={`${label} score ${scoreRounded} out of 100`}
+          className={`semantic-layer__score ${scoreBand(scoreRounded)}`}
+        >
+          {scoreRounded}
+        </div>
 
         {evidenceCount > 0 && (
           <div className="semantic-layer__evidence">
-            {evidenceCount}
-            evidence
-            {evidenceCount !== 1 ? ' items' : ''}
+            {evidenceCount} evidence artifact{evidenceCount !== 1 ? 's' : ''}
           </div>
         )}
-      </div>
+      </button>
 
       {expanded && evidenceCount > 0 && (
         <CiteChain refs={refs} compact label={`${label} Evidence`} />

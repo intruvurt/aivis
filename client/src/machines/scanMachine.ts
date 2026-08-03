@@ -7,7 +7,14 @@
  * Components are dumb renderers; this machine owns every transition.
  */
 
-import type { CiteEntry, EntityRef, CausalityGraph } from '@aivis/shared-types';
+// The full runtime/shared types live in the server bundle and are not all
+// re-exported via the client-safe entrypoint. Use local client-friendly
+// aliases for the few complex types here so the client bundle stays free of
+// server-only declarations. These can be tightened later if the shared
+// client types are extended.
+type CiteEntry = any;
+type EntityRef = any;
+type CausalityGraph = any;
 
 // ── Stage ─────────────────────────────────────────────────────────────────────
 
@@ -75,8 +82,8 @@ export interface ScanResult {
   causality_graph?: CausalityGraph;
   /** Grounded layer, deterministic, target-specific narrative + findings + validation */
   grounded_summary?: string;
-  grounded_findings?: import('@aivis/shared-types').GroundedFinding[];
-  grounding_validation?: import('@aivis/shared-types').GroundingValidation;
+  grounded_findings?: any[];
+  grounding_validation?: any;
 }
 
 // ── Discovery (pre-scan assumption capture) ───────────────────────────────────

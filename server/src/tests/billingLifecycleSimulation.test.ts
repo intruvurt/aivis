@@ -395,6 +395,16 @@ describe('billing lifecycle simulation', () => {
         expect(state.payments.get('sub_123')?.subscription_status).toBe('active');
     });
 
+    it('normalizes legacy owner tiers from the database before deriving entitlements', async () => {
+        state.users.get('user-1')!.tier = 'premium';
+
+        const entitlements = await getWorkspaceEntitlements('ws-1');
+
+        expect(entitlements.planKey).toBe('signal');
+        expect(entitlements.auditLimit).toBe(CANONICAL_BILLING_PLANS.signal.auditLimit);
+        expect(entitlements.remainingAudits).toBe(CANONICAL_BILLING_PLANS.signal.auditLimit);
+    });
+
     it('downgrades to observer on cancellation', async () => {
         await handleSubscriptionUpdated({
             id: 'sub_cancel',

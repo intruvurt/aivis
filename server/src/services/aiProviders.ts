@@ -305,15 +305,15 @@ export const FREE_PROVIDERS: AiProvider[] = [
     provider: 'openrouter',
     model: 'google/gemma-4-31b-it:free',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'Gemma 4 31B (Free)',
-    label: 'Gemma 4 31B',
+    displayName: 'Gemini 4 31B (Free)',
+    label: 'Gemini 4 31B',
   },
   {
     provider: 'openrouter',
     model: 'google/gemma-4-26b-a4b-it:free',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'Gemma 4 26B MoE (Free)',
-    label: 'Gemma 4 26B MoE',
+    displayName: 'Gemini 4 26B MoE (Free)',
+    label: 'Gemini 4 26B MoE',
   },
 ];
 

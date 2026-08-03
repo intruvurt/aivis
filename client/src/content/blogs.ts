@@ -3374,16 +3374,16 @@ Every API request follows the same pattern. Set your Authorization header with y
 To list your recent audits:
 
 GET /api/v1/audits
-Authorization: Bearer avis_sk_live_yourkey
+Authorization: Bearer aivis_yourkey
 
 The response gives you paginated audit records: IDs, URLs, scores, timestamps, status. Each audit ID is your handle into the full result set.
 
 To pull a complete audit:
 
 GET /api/v1/audits/{audit_id}
-Authorization: Bearer avis_sk_live_yourkey
+Authorization: Bearer aivis_yourkey
 
-This returns everything. Visibility score. Category grades across Content, Technical, Schema, Authority, and AI Readability. Full recommendation list with evidence links. Content analysis with word counts and heading structure. Schema markup evaluation with JSON-LD detection. Technical signals including response time, HTTPS status, and crawler access. AI platform scores across ChatGPT, Claude, Perplexity, and Gemini.
+This returns everything. Visibility score. Category grades across Content, Technical, Schema, Authority and AI or machine readability. Full recommendation list with evidence links. Content analysis with word counts and heading structure. Schema markup evaluation with JSON-LD detection. Technical signals including response time, HTTPS status and crawler access. AI platform scores across ChatGPT, Claude, Perplexity, and Gemini.
 
 Same data the dashboard shows. Same evidence chain. Same recommendation depth.
 
@@ -3394,7 +3394,7 @@ Triggering Audits Programmatically
 If your key has write:audits scope, you can trigger new scans:
 
 POST /api/v1/audits
-Authorization: Bearer avis_sk_live_yourkey
+Authorization: Bearer aivis_yourkey
 Content-Type: application/json
 
 { "url": "https://yourdomain.com/landing-page" }
@@ -3491,13 +3491,13 @@ It is infrastructure you build on.`,
       'how-llms-parse-your-content-technical-breakdown',
       '7-step-implementation-roadmap-audit-to-live-citations-30-days',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blogs/',
+    sourceMediumUrl: 'https://aivis.biz/blog/',
     tier: 'free',
     featured: true,
   },
   {
     slug: 'aivis-platform-source-of-truth-every-feature-and-tool-explained',
-    path: '/blogs/aivis-platform-source-of-truth-every-feature-and-tool-explained',
+    path: '/blog/aivis-platform-source-of-truth-every-feature-and-tool-explained',
     title: 'AiVIS Cite Ledger Platform Source of Truth: Every Feature and Tool Explained',
     description:
       'The definitive reference for everything AiVIS Cite Ledger does - every tier, every tool, every pipeline, every integration - explained in operational detail.',
@@ -3547,7 +3547,7 @@ Every audit returns evidence clusters - the terms, themes, and intent patterns A
 
 **AI Model Pipeline**
 
-Observer runs on a free-tier model chain: Gemma 4 31B, Gemma 4 26B MoE, Nemotron 3 Super 120B, MiniMax M2.5, Nemotron 3 Nano 30B, and GPT-OSS 120B. Zero direct model cost. Best-effort fallback through OpenRouter.
+Observer runs on a free-tier model chain: Gemini 4 31B, Gemini 4 26B MoE, Nemotron 3 Super 120B, MiniMax M2.5, Nemotron 3 Nano 30B, and GPT-OSS 120B. Zero direct model cost. Best-effort fallback through OpenRouter.
 
 Alignment uses GPT-5 Nano as the primary model with a paid fallback chain. Target cost around $0.001 per scan. Single-pass analysis with improved output stability.
 

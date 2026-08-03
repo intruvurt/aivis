@@ -121,7 +121,7 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 
 ---
 
-#### **AGENCY (500 scans/month, $999/mo)**
+#### **AGENCY (1000 scans/month, $999/mo)**
 
 | Feature             | Gate                          | Implemented         | Notes                                           |
 | ------------------- | ----------------------------- | ------------------- | ----------------------------------------------- |

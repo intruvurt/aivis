@@ -1,8 +1,8 @@
 import { BRAG_ACRONYM, BRAG_EXPANSION } from '@aivis/shared-types';
 
 export const CANONICAL_MODELS = {
-  observerPrimary: 'Gemma 4 31B',
-  observerFallback: 'Gemma 4 26B MoE',
+  observerPrimary: 'Gemini 4 31B',
+  observerFallback: 'Gemini 4 26B MoE',
   alignmentPrimary: 'Claude Sonnet 4.5',
   signalPrimary: 'Claude Sonnet 4.5',
   signalSecondary: 'Grok 4',
@@ -26,5 +26,5 @@ export const MARKETING_CLAIMS = {
   bragPitch:
     `${BRAG_ACRONYM} means your score isn't a guess -- it's a chain of evidence. Retrieved sources, alignment checks, and a three-model weighted score consensus before any result ships.`,
   differentiator:
-    `Most AI visibility tools tell you if your brand appeared. AiVIS Cite Ledger tells you why -- and what to fix, or explore the ScoreFix add-on tier for actionable automated pull requests.`,
+    `Most AI Search visibility tools tell you if your brand appeared. AiVIS Cite Ledger tells you why -- and what to fix or explore the ScoreFix add-on tier for actionable automated pull requests.`,
 } as const;

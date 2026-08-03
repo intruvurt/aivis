@@ -4776,7 +4776,7 @@ app.get(
   async (req: Request, res: Response) => {
     try {
       const userId = String((req as any).user?.id || "");
-      const auditId = req.params.auditId;
+      const auditId = Array.isArray(req.params.auditId) ? req.params.auditId[0] : req.params.auditId;
       if (!auditId || !userId)
         return res.status(400).json({ error: "Missing audit ID" });
 
@@ -15099,7 +15099,15 @@ app.post(
         }
       }
 
-      const audit = rows[0];
+      const auditRow = rows[0] || null;
+      let audit: Record<string, unknown> | null = null;
+      if (auditRow?.id) {
+        const accessibleAudit = await loadAccessibleAudit(String(auditRow.id), userId, pool);
+        if (accessibleAudit) {
+          audit = { ...auditRow, ...(accessibleAudit as Record<string, unknown>) } as Record<string, unknown>;
+        }
+      }
+
       if (!audit?.id) {
         console.error(
           "[Share-link] Audit NOT FOUND even after all fallbacks. Params:",
@@ -20361,7 +20369,7 @@ For each recommendation:
                   tenant_id: userId,
                   started_at: new Date().toISOString(),
                 }, async () => {
-                  await persistRuleResults(dbAuditId!, ruleResults);
+                  await persistRuleResults(dbAuditId!, ruleResults, userId);
                   await persistScoreSnapshot(
                     dbAuditId!,
                     userId,

@@ -29,6 +29,7 @@ import {
 } from '../services/knowledgeGraphRepository.js';
 import { getPool, dbConfigured } from '../services/postgresql.js';
 import { langsmithEnabled } from '../services/langsmithTrace.js';
+import { userCanAccessAudit } from '../services/auditAccess.js';
 
 const router = Router();
 
@@ -40,9 +41,19 @@ const router = Router();
  * Used by the GraphProvenancePage to show real-time pipeline state.
  */
 router.get('/pipeline-status/:auditId', authRequired, async (req: Request, res: Response) => {
-  const { auditId } = req.params;
+  const auditId = Array.isArray(req.params.auditId) ? req.params.auditId[0] : req.params.auditId;
   if (!auditId) return res.status(400).json({ error: 'auditId required' });
   try {
+    const userId = String((req as any).user?.id || '');
+    if (!userId) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+
+    const canAccess = await userCanAccessAudit(auditId, userId);
+    if (!canAccess) {
+      return res.status(404).json({ error: 'Audit not found' });
+    }
+
     const pool = getPool();
     const { rows } = await pool.query(
       `SELECT
@@ -446,11 +457,8 @@ router.get(
       }
 
       const pool = getPool();
-      const owns = await pool.query(
-        `SELECT 1 FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1`,
-        [auditId, userId],
-      );
-      if (!owns.rows[0]) {
+      const canAccess = await userCanAccessAudit(auditId, userId);
+      if (!canAccess) {
         res.status(404).json({ success: false, error: 'Audit not found' });
         return;
       }

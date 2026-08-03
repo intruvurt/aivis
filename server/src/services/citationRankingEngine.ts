@@ -63,9 +63,9 @@ const MODEL_SHORT_NAME_MAP: Record<string, ModelShortName> = {
   'google/gemini-2.5-flash': 'Gemini 2.5 Flash',
   'google/gemini-2.5-flash:free': 'Gemini 2.5 Flash',
   'google/gemini-2.5-flash-lite': 'Gemini 2.5 Flash Lite',
-  'google/gemma-4-31b-it': 'Gemma 4 31B',
-  'google/gemma-3-27b-it': 'Gemma 3 27B',
-  'google/gemma-3-27b-it:free': 'Gemma 3 27B',
+  'google/gemma-4-31b-it': 'Gemini 4 31B',
+  'google/gemma-3-27b-it': 'Gemini 3 27B',
+  'google/gemma-3-27b-it:free': 'Gemini 3 27B',
   // DeepSeek
   'deepseek/deepseek-v4-pro': 'DeepSeek V4 Pro',
   'deepseek/deepseek-v4-flash': 'DeepSeek V4 Flash',

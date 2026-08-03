@@ -314,7 +314,7 @@ async function persistAll(
   }
 
   try {
-    await persistRuleResults(auditRunId, ruleResults);
+    await persistRuleResults(auditRunId, ruleResults, userId);
   } catch (err: any) {
     console.error(`[DeterministicPipeline] Rule results persist failed:`, err?.message);
   }

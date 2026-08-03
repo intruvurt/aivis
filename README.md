@@ -1,25 +1,18 @@
-<div align="center">
-
-<img src="client/public/aivis-logo.webp" alt="AiVIS Cite Ledger" width="72" height="72" />
+![AiVIS Cite Ledger logo](client/public/aivis-logo.webp)
 
 # AiVIS Cite Ledger
 
-**The forensic AI citation and visibility audit platform**
+The forensic AI citation and visibility audit platform.
 
-When someone asks ChatGPT, Claude, Perplexity, or Google AI about what you do —  
-does your site get cited? If it does, does the AI get you right?
+When someone asks ChatGPT, Claude, Perplexity, or Google AI about what you do — does your site get cited? If it does, does the AI get you right?
 
-[![Live](https://img.shields.io/badge/live-aivis.biz-ff7a45?style=flat-square)](https://aivis.biz)
-[![Stack](https://img.shields.io/badge/stack-React%2019%20%2B%20Express%205%20%2B%20Postgres-3b82f6?style=flat-square)](#stack)
-[![Deploy](https://img.shields.io/badge/deploy-Railway%20%2B%20Cloudflare%20Pages-6366f1?style=flat-square)](#deployment)
-
-</div>
+[Live](https://aivis.biz) • [Stack: React 19 + Express 5 + Postgres](#stack) • [Deploy: Railway + Cloudflare Pages](#deployment)
 
 ---
 
 ## What it does
 
-AiVIS scrapes a live page, scores it across **ten weighted families** (avs-v3), and writes every finding to an **append-only, hash-locked Cite Ledger**. The output is a 0–100 CITE LEDGER score, a letter grade per family, and a prioritized list of fixes — each one tied to a specific piece of on-page evidence so nothing is a black box.
+The engine scrapes a live page, scores it across **ten weighted families** (avs-v3), and writes every finding to an **append-only, hash-locked Cite Ledger**. The output is a 0–100 CITE LEDGER score, a letter grade per family, and a prioritized list of fixes — each one tied to a specific piece of on-page evidence so nothing is a black box.
 
 The score is **deterministic**: the same page evidence always produces the same score, every run.
 
@@ -67,7 +60,7 @@ Every audit scores the same ten families. None are skipped, none are estimated.
 
 ## Citation testing — measured, not guessed
 
-Beyond readiness, AiVIS tests whether real engines actually cite you by querying their APIs directly.
+Beyond readiness, AiVIS Cite Ledger tests whether real engines actually cite you by querying their APIs directly.
 
 | Engine     | Tested via                          | Fallback   |
 | ---------- | ----------------------------------- | ---------- |
@@ -89,7 +82,7 @@ The citation ranking engine detects whether your brand appears in top-N ranked l
 - **OpenAI** — GPT-5 (and variants 5.1–5.5), GPT-5 Mini, GPT-5 Nano
 - **Anthropic** — Claude Haiku 4.5, Claude Sonnet 4.5/4.6, Claude Opus 4.8
 - **xAI** — Grok 4.3, 4.1 Fast, 3, 3 Mini
-- **Google** — Gemini 3.1 Pro, 2.5 Flash, Gemma 4 & 3
+- **Google** — Gemini 3.1 Pro, 2.5 Flash, Gemini 4 & 3
 - **DeepSeek** — V4 Pro/Flash, V3.2, R1
 - **Mistral** — Large, Medium 3.1, Small 3.2, Codestral
 - **Meta** — Llama 4 Scout, Llama 3.3 70B

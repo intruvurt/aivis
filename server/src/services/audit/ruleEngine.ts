@@ -12,6 +12,7 @@
  */
 
 import { getPool } from '../postgresql.js';
+import { loadAccessibleAuditWithColumns } from '../auditAccess.js';
 import type { EvidenceItem } from './evidenceLedger.js';
 import { normalizeTrackedUrl } from '../../utils/normalizeUrl.js';
 import { evaluateAndCreateForensicAlerts } from '../forensicAlertService.js';
@@ -1330,11 +1331,25 @@ export function computeScore(
 export async function persistRuleResults(
   auditRunId: string,
   results: RuleResult[],
+  userId?: string,
 ): Promise<void> {
   const pool = getPool();
 
-  const auditLookup = await pool.query(`SELECT id FROM audits WHERE id = $1 LIMIT 1`, [auditRunId]);
-  const auditId = auditLookup.rows[0]?.id ?? null;
+  if (!userId) {
+    throw new Error('persistRuleResults requires userId for access validation');
+  }
+
+  const accessibleAudit = await loadAccessibleAuditWithColumns(
+    auditRunId,
+    userId,
+    'a.id',
+    pool,
+  );
+  if (!accessibleAudit) {
+    throw new Error('audit access mismatch for rule results');
+  }
+
+  const auditId = accessibleAudit.id ?? auditRunId;
 
   for (const r of results) {
     await pool.query(
@@ -1381,21 +1396,16 @@ export async function persistScoreSnapshot(
   ];
 
   try {
-    const ownership = await client.query<{ user_id: string; workspace_id: string | null }>(
-      `SELECT user_id, workspace_id
-         FROM audits
-        WHERE id = $1
-        LIMIT 1`,
-      [auditRunId],
+    const owner = await loadAccessibleAuditWithColumns(
+      auditRunId,
+      userId,
+      'a.user_id, a.workspace_id',
+      client,
     );
-    const owner = ownership.rows[0];
     if (!owner) {
-      throw new Error(`audit ${auditRunId} not found for score snapshot`);
-    }
-    if (String(owner.user_id) !== String(userId)) {
       throw new Error('audit ownership mismatch for score snapshot');
     }
-    const workspaceId = owner.workspace_id ?? null;
+    const workspaceId = (owner.workspace_id as string | null) ?? null;
 
     // NOTE: must stay INSIDE the try. Acquiring the client (pool.connect) and
     // then running any query before the try begins leaks the connection if that

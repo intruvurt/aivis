@@ -3,7 +3,7 @@ import type { PoolClient } from 'pg';
 import { executeTransaction, getPool } from './postgresql.js';
 import { ensureDefaultWorkspaceForUser } from './tenantService.js';
 import { appendCreditLedgerEvent, getCreditLedgerBalance } from './creditLedger.js';
-import { CANONICAL_BILLING_PLANS, getRequiredPlanForBillingFeature } from '@aivis/shared-types/server';
+import { CANONICAL_BILLING_PLANS, canonicalizeBillingTier, getRequiredPlanForBillingFeature } from '@aivis/shared-types/server';
 import type { BillingFeatureKey, BillingFeatures, BillingInterval, PlanKey } from '@aivis/shared-types';
 
 export const AUDIT_USAGE_KEY = 'audits';
@@ -133,6 +133,11 @@ function upgradeUrl(requiredPlan?: string): string {
   return requiredPlan ? `/pricing?tier=${encodeURIComponent(requiredPlan)}#plans` : '/pricing#plans';
 }
 
+function normalizePlanKey(raw: string | null | undefined): PlanKey {
+  const canonical = canonicalizeBillingTier(raw ?? '');
+  return (canonical in CANONICAL_BILLING_PLANS ? (canonical as PlanKey) : 'observer');
+}
+
 function monthStart(date = new Date()): Date {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1, 0, 0, 0, 0));
 }
@@ -202,7 +207,7 @@ export async function getDefaultWorkspaceIdForUser(userId: string): Promise<stri
 async function resolveOwnerPlanFromTier(ownerUserId: string, db: Db = getPool()): Promise<PlanKey> {
   const { rows } = await db.query(`SELECT tier FROM users WHERE id = $1 LIMIT 1`, [ownerUserId]);
   const raw = String(rows[0]?.tier || 'observer').trim().toLowerCase();
-  return (raw in CANONICAL_BILLING_PLANS ? (raw as PlanKey) : 'observer');
+  return normalizePlanKey(raw);
 }
 
 async function getActiveSubscription(workspaceId: string, ownerUserId: string, db: Db = getPool()) {
@@ -657,8 +662,9 @@ export async function getBillingPeriod(workspaceId: string): Promise<BillingPeri
   }
   const subscription = await getActiveSubscription(workspaceId, ownerUserId);
   if (subscription && isSubscriptionEntitled(String(subscription.status))) {
+    const normalizedPlanKey = normalizePlanKey(subscription.plan_key);
     return deriveUsagePeriod({
-      planKey: String(subscription.plan_key || 'observer') as PlanKey,
+      planKey: normalizedPlanKey,
       interval: String(subscription.billing_interval || 'monthly') as BillingInterval,
       currentPeriodStart: subscription.current_period_start,
       currentPeriodEnd: subscription.current_period_end,
@@ -682,7 +688,7 @@ export async function getWorkspaceEntitlements(workspaceId: string): Promise<Wor
   let subscriptionView: WorkspaceEntitlements['subscription'] = null;
 
   if (subscription && isSubscriptionEntitled(String(subscription.status))) {
-    planKey = String(subscription.plan_key || 'observer') as PlanKey;
+    planKey = normalizePlanKey(subscription.plan_key);
     status = String(subscription.status || 'active');
     billingInterval = String(subscription.billing_interval || 'monthly') as BillingInterval;
     periodArgs = {

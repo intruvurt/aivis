@@ -151,7 +151,7 @@ self.addEventListener('fetch', (event) => {
         const cached = await caches.match(request);
         if (cached) return cached;
 
-        const res = await fetch(request);
+        const res = await fetch(request, { redirect: 'follow' });
         if (!res || !res.ok) return res;
 
         if (shouldRuntimeCache(request)) {

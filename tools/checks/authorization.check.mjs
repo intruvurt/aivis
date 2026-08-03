@@ -1,4 +1,65 @@
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
 import { aggregateChecks, testCheck } from "./utils.mjs";
+
+function auditAccessInvariantCheck(root) {
+  const candidates = [];
+  const scanDir = path.join(root, "server", "src");
+
+  function walk(dir) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (
+          entry.name === "node_modules" ||
+          entry.name === "dist" ||
+          entry.name === ".git"
+        ) {
+          continue;
+        }
+        walk(fullPath);
+      } else if (entry.isFile() && /\.(ts|tsx|js|mjs|cjs)$/.test(entry.name)) {
+        candidates.push(fullPath);
+      }
+    }
+  }
+
+  walk(scanDir);
+
+  const violations = [];
+  const helpers = [
+    "auditAccess",
+    "loadAccessibleAudit",
+    "userCanAccessAudit",
+    "loadAccessibleAuditWithColumns",
+  ];
+
+  for (const file of candidates) {
+    const text = readFileSync(file, "utf8");
+    if (!/\b(audit|audit_id|auditId|auditRunId)\b/.test(text)) {
+      continue;
+    }
+    if (!/FROM\s+audits\b/i.test(text)) {
+      continue;
+    }
+    const usesHelper = helpers.some((helper) => text.includes(helper));
+    if (!usesHelper) {
+      violations.push(path.relative(root, file));
+    }
+  }
+
+  return {
+    id: "audit-access-invariant",
+    status: violations.length === 0 ? "PASS" : "FAIL",
+    reason:
+      violations.length === 0
+        ? "No raw audit-table authorization queries found outside the canonical helper layer."
+        : `Raw audit access queries found without an approved helper: ${violations.join(", ")}`,
+    remediation:
+      "Use loadAccessibleAudit/loadAccessibleAuditWithColumns/userCanAccessAudit for audit access checks and keep workspace membership checks in the canonical helper.",
+    evidence: { violations },
+  };
+}
 
 export async function runAuthorizationCheck({ root }) {
   const checks = [];
@@ -42,6 +103,8 @@ export async function runAuthorizationCheck({ root }) {
       "Fix auth middleware behavior for missing/invalid/expired credentials.",
     ),
   );
+
+  checks.push(auditAccessInvariantCheck(root));
 
   checks.push(
     testCheck(

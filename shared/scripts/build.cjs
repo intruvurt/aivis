@@ -307,3 +307,48 @@ try {
 }
 
 console.log("[shared] Build complete");
+
+// Remove sourceMappingURL references from runtime JS in dist to avoid
+// runtime sourcemap resolution for missing .ts sources while keeping
+// the .map files available for offline debugging. This prevents Node from
+// emitting warnings when maps reference non-distributed .ts files.
+function stripSourceMapComments(distDir) {
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+        continue;
+      }
+      if (!entry.isFile()) continue;
+      if (!full.endsWith(".js")) continue;
+      try {
+        let content = fs.readFileSync(full, "utf8");
+        // remove both //# sourceMappingURL=... and //@ sourceMappingURL=...
+        const updated = content.replace(/\/\/[#@] sourceMappingURL=.*$/gm, "");
+        if (updated !== content) {
+          fs.writeFileSync(full, updated, "utf8");
+        }
+      } catch (e) {
+        console.warn(
+          "[shared] Failed to strip sourceMappingURL in",
+          full,
+          e && e.message,
+        );
+      }
+    }
+  };
+  try {
+    walk(distDir);
+    console.log(
+      "[shared] Stripped sourceMappingURL comments from dist JS files",
+    );
+  } catch (e) {
+    console.warn(
+      "[shared] Error while stripping sourceMappingURL comments:",
+      e && e.message,
+    );
+  }
+}
+
+stripSourceMapComments(dist);

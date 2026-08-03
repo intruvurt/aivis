@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
   "name": "aivis-a2a-discovery",
-  "display_name": "AiVIS Agent-to-Agent Communication",
-  "description": "Agent-to-agent discovery and communication protocol for AiVIS Cite Ledger. Enables autonomous agents to discover, authenticate, and interact with AiVIS services without human intervention.",
+  "display_name": "AiVIS.biz Agent-to-Agent Communication",
+  "description": "Agent-to-agent discovery and communication protocol for AiVIS Cite Ledger. Enables autonomous agents to discover, authenticate and interact with AiVIS.biz services without human intervention.",
   "service_uri": "https://api.aivis.biz",
   "api_base": "https://api.aivis.biz/api",
   "a2a_enabled": true,
@@ -184,7 +184,7 @@
     "github": "https://github.com/intruvurt/aivis"
   },
   "provider": {
-    "organization": "AiVIS",
+    "organization": "AiVIS Cite Ledger",
     "url": "https://aivis.biz",
     "contact": "support@aivis.biz"
   }

@@ -1,5 +1,5 @@
 /**
- * useCiteLedgerStream - SSE hook for real-time cite streaming
+ * useCiteLedgerStream - SSE hook for real-time streaming
  *
  * Connects to backend timeline SSE endpoint and populates store.
  * Enforces ledger-first contract: validates all messages before store update.

@@ -15,7 +15,7 @@ export default function NotFound() {
     <div className="flex flex-1 flex-col items-center justify-center px-6 py-20 text-center">
       <div className="flex flex-col items-center gap-8 max-w-2xl">
         <img
-          src="/diagnostic-pages/404.jpg"
+          src="/public/404.jpg"
           alt="404 Page Not Found"
           className="w-full max-w-lg mx-auto drop-shadow-[0_0_40px_rgba(0,230,184,0.3)]"
           width="512"

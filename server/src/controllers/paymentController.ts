@@ -52,7 +52,7 @@ import {
   type StripeWebhookLedgerClient,
 } from '../services/stripeWebhookLedger.js';
 import { trackEvent } from '../lib/analytics.js';
-import { CANONICAL_BILLING_PLANS, findPlanByStripePriceId, getPlan, getPlanPriceId } from '@aivis/shared-types/server';
+import { CANONICAL_BILLING_PLANS, canonicalizeBillingTier, findPlanByStripePriceId, getPlan, getPlanPriceId } from '@aivis/shared-types/server';
 import type { BillingInterval } from '@aivis/shared-types';
 import { ensureDefaultWorkspaceForUser } from '../services/tenantService.js';
 import { getWorkspaceEntitlements } from '../services/entitlements.js';
@@ -62,7 +62,7 @@ const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL 
   .split(',')[0].trim();
 
 function normalizeCheckoutPlan(body: any): { planKey: string; interval: BillingInterval } {
-  const planKey = String(body?.planKey || body?.tier || '').trim().toLowerCase();
+  const planKey = canonicalizeBillingTier(String(body?.planKey || body?.tier || ''));
   const rawInterval = String(body?.interval || body?.billingPeriod || '').trim().toLowerCase();
   const interval: BillingInterval = rawInterval === 'one_time'
     ? 'one_time'
@@ -2242,27 +2242,7 @@ async function handleConnectPaymentIntentSucceeded(paymentIntent: any, connected
  * Update user's tier in the database
  */
 async function updateUserTier(userId: string, tierKey: string, subscriptionId: string | null, billingPeriod: string | null = null) {
-  // Map Stripe tier keys → canonical tiers stored in the users table.
-  // 'observer' / 'free' → free tier
-  // 'alignment' / 'pro' → alignment (paid, entry)
-  // 'signal' / 'business' / 'enterprise' / 'whitelabel' / 'buyout' → signal
-  // 'scorefix' → scorefix (AutoFix PR remediation tier)
-  const tierMap: Record<string, string> = {
-    free: 'observer',
-    observer: 'observer',
-    starter: 'starter',
-    alignment: 'alignment',
-    pro: 'alignment',
-    signal: 'signal',
-    scorefix: 'scorefix',
-    agency: 'agency',
-    business: 'signal',
-    enterprise: 'signal',
-    whitelabel: 'signal',
-    buyout: 'signal',
-  };
-
-  const canonicalTier = tierMap[tierKey] ?? 'observer';
+  const canonicalTier = canonicalizeBillingTier(tierKey);
   const existingUser = await User.findById(userId);
   const previousTier = String((existingUser as any)?.tier || 'observer').toLowerCase();
   const tierRank: Record<string, number> = {
@@ -2375,22 +2355,7 @@ async function updateUserTierTransactional(
   client?: StripeWebhookLedgerClient,
 ) {
   const db = client ?? getPool();
-  const tierMap: Record<string, string> = {
-    free: 'observer',
-    observer: 'observer',
-    starter: 'starter',
-    alignment: 'alignment',
-    pro: 'alignment',
-    signal: 'signal',
-    scorefix: 'scorefix',
-    agency: 'agency',
-    business: 'signal',
-    enterprise: 'signal',
-    whitelabel: 'signal',
-    buyout: 'signal',
-  };
-
-  const canonicalTier = tierMap[tierKey] ?? 'observer';
+  const canonicalTier = canonicalizeBillingTier(tierKey);
   const userResult = await db.query(
     `SELECT tier FROM users WHERE id = $1 FOR UPDATE`,
     [userId],

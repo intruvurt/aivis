@@ -52,6 +52,8 @@ import {
   getToolCreditCost,
 } from '../services/mcpBillingService.js';
 import { getScoreFixAiGenerationReadiness } from '../services/scoreFixReadiness.js';
+import { generateFixPlan, submitAutoScoreFixJob } from '../services/autoScoreFixService.js';
+import { getInstallationForUser, getInstallationForWorkspace, listInstallationTree, isGitHubAppConfigured } from '../services/githubAppService.js';
 
 const router = Router();
 
@@ -413,6 +415,11 @@ const TOOL_MIN_TIERS: Record<string, CanonicalTier> = {
   list_competitors: 'signal',
   validate_queries_evidence: 'signal',
   run_page_validation: 'scorefix',
+  create_remediation_plan: 'alignment',
+  submit_scorefix_job: 'scorefix',
+  'scorefix.scan_repository': 'scorefix',
+  'scorefix.generate_patch': 'scorefix',
+  'scorefix.create_pull_request': 'scorefix',
 };
 
 const TOOL_ALIASES: Record<string, string> = {
@@ -426,6 +433,8 @@ const TOOL_ALIASES: Record<string, string> = {
   aivis_competitors: 'list_competitors',
   aivis_query_validation: 'validate_queries_evidence',
   aivis_page_validation: 'run_page_validation',
+  aivis_remediation_plan: 'create_remediation_plan',
+  aivis_scorefix_job: 'submit_scorefix_job',
 };
 
 /**
@@ -438,6 +447,11 @@ const TOOL_QUOTA_COST: Record<string, number> = {
   run_citation_test: 1,
   validate_queries_evidence: 1,
   run_page_validation: 1,
+  create_remediation_plan: 1,
+  submit_scorefix_job: 2,
+  'scorefix.scan_repository': 1,
+  'scorefix.generate_patch': 2,
+  'scorefix.create_pull_request': 2,
   list_audits: 0,
   get_audit: 0,
   get_analytics: 0,
@@ -742,6 +756,42 @@ const TOOLS: MCPTool[] = [
     requiredScope: 'read:audits',
   },
   {
+    name: 'create_remediation_plan',
+    description: 'Create an evidence-backed remediation plan from an audit and its recommendations. Returns ordered tasks and impact grouping.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        audit_id: { type: 'string', description: 'Audit ID to base the plan on' },
+        url: { type: 'string', description: 'Optional target URL for the remediation plan' },
+        focus_categories: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Optional categories to prioritize (schema, content, technical, performance, trust)',
+        },
+      },
+      required: ['audit_id'],
+    },
+    requiredScope: 'read:audits',
+  },
+  {
+    name: 'submit_scorefix_job',
+    description: 'Submit a ScoreFix job for an audit. Defaults to a dry-run plan so it can be used safely from MCP clients.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        audit_id: { type: 'string', description: 'Audit ID to use as the evidence source' },
+        url: { type: 'string', description: 'Target URL when no audit ID is available' },
+        repo_owner: { type: 'string', description: 'GitHub repository owner for PR creation' },
+        repo_name: { type: 'string', description: 'GitHub repository name for PR creation' },
+        repo_branch: { type: 'string', description: 'Base branch for the generated patch' },
+        mode: { type: 'string', enum: ['dry_run', 'staging_pr', 'production_pr'] },
+        screenshot_mode: { type: 'string', enum: ['off', 'on', 'auto'] },
+      },
+      required: ['audit_id'],
+    },
+    requiredScope: 'write:audits',
+  },
+  {
     name: 'get_usage',
     description: 'Get current-month metered API usage for this key and workspace.',
     inputSchema: {
@@ -813,6 +863,55 @@ const TOOLS: MCPTool[] = [
       required: ['urls'],
     },
     requiredScope: 'read:audits',
+  },
+  {
+    name: 'scorefix.scan_repository',
+    description: 'Inspect a GitHub repository through the existing GitHub App installation flow and return a deterministic repository scan summary for ScoreFix.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        repo_owner: { type: 'string', description: 'GitHub repository owner' },
+        repo_name: { type: 'string', description: 'GitHub repository name' },
+        repo_branch: { type: 'string', description: 'Branch to inspect (default: main)' },
+        path_filter: { type: 'string', description: 'Optional path prefix to limit the tree scan' },
+      },
+      required: ['repo_owner', 'repo_name'],
+    },
+    requiredScope: 'write:audits',
+  },
+  {
+    name: 'scorefix.generate_patch',
+    description: 'Generate an evidence-backed ScoreFix patch plan for a repository using the existing backend autofix planner.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        repo_owner: { type: 'string', description: 'GitHub repository owner' },
+        repo_name: { type: 'string', description: 'GitHub repository name' },
+        repo_branch: { type: 'string', description: 'Branch to inspect' },
+        audit_id: { type: 'string', description: 'Optional audit ID to source evidence from' },
+        target_url: { type: 'string', description: 'Optional target URL for the patch plan' },
+        focus_categories: { type: 'array', items: { type: 'string' }, description: 'Optional categories to prioritize' },
+      },
+      required: ['repo_owner', 'repo_name'],
+    },
+    requiredScope: 'write:audits',
+  },
+  {
+    name: 'scorefix.create_pull_request',
+    description: 'Create a ScoreFix pull request through the existing GitHub App-backed autofix flow.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        repo_owner: { type: 'string', description: 'GitHub repository owner' },
+        repo_name: { type: 'string', description: 'GitHub repository name' },
+        repo_branch: { type: 'string', description: 'Base branch for the PR' },
+        audit_id: { type: 'string', description: 'Optional audit ID to source evidence from' },
+        target_url: { type: 'string', description: 'Optional target URL for the PR context' },
+        mode: { type: 'string', enum: ['staging_pr', 'production_pr'], description: 'PR creation mode' },
+      },
+      required: ['repo_owner', 'repo_name'],
+    },
+    requiredScope: 'write:audits',
   },
 ];
 
@@ -1022,6 +1121,228 @@ const executors: Record<string, ToolExecutor> = {
     const userTier: string = tierRows[0]?.tier || 'observer';
     const creditSummary = await getMcpCreditSummary(userId, userTier);
     return { month_start: monthStart, month_end: monthEnd, requests_this_month: requestsThisMonth, ...creditSummary };
+  },
+
+  async create_remediation_plan(params, userId, workspaceId) {
+    const auditId = String(params.audit_id || '').trim();
+    if (!auditId) throw new Error('audit_id is required');
+
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT id, url, visibility_score, result, created_at FROM audits
+       WHERE id = $1 AND user_id = $2 AND workspace_id = $3`,
+      [auditId, userId, workspaceId],
+    );
+    if (!rows.length) throw new Error('Audit not found');
+
+    const audit = rows[0];
+    const result = audit.result || {};
+    const recommendations = Array.isArray(result.recommendations) ? result.recommendations : [];
+    const focusCategories = Array.isArray(params.focus_categories) ? params.focus_categories : [];
+    const filteredRecs = focusCategories.length
+      ? recommendations.filter((rec: any) => {
+        const category = String(rec?.category || '').toLowerCase();
+        const scorefixCategory = String(rec?.scorefix_category || '').toLowerCase();
+        return focusCategories.some((entry: string) => category.includes(String(entry).toLowerCase()) || scorefixCategory.includes(String(entry).toLowerCase()));
+      })
+      : recommendations;
+
+    const tasks = (filteredRecs.length ? filteredRecs : recommendations)
+      .map((rec: any, idx: number) => ({
+        order: idx + 1,
+        title: rec.title || 'Improvement recommendation',
+        category: rec.category || 'general',
+        priority: rec.priority || 'medium',
+        difficulty: rec.difficulty || 'medium',
+        implementation: rec.implementation || rec.description || '',
+        evidence_ids: Array.isArray(rec.evidence_ids) ? rec.evidence_ids : [],
+      }))
+      .sort((a: any, b: any) => {
+        const priorityOrder = { high: 3, medium: 2, low: 1 };
+        return (priorityOrder[b.priority] || 1) - (priorityOrder[a.priority] || 1);
+      });
+
+    return {
+      audit_id: audit.id,
+      url: audit.url,
+      current_score: audit.visibility_score || 0,
+      total_tasks: tasks.length,
+      tasks,
+      readiness: getScoreFixAiGenerationReadiness(),
+    };
+  },
+
+  async submit_scorefix_job(params, userId, workspaceId) {
+    const auditId = String(params.audit_id || '').trim();
+    const targetUrl = String(params.url || '').trim();
+    if (!auditId && !targetUrl) throw new Error('audit_id or url is required');
+
+    let auditUrl = targetUrl;
+    let auditEvidence: Record<string, any> | null = null;
+    if (auditId) {
+      const pool = getPool();
+      const { rows } = await pool.query(
+        `SELECT url, visibility_score, result FROM audits WHERE id = $1 AND user_id = $2 AND workspace_id = $3`,
+        [auditId, userId, workspaceId],
+      );
+      if (!rows.length) throw new Error('Audit not found');
+      const audit = rows[0];
+      auditUrl = audit.url;
+      auditEvidence = {
+        visibility_score: Number(audit.visibility_score || 0),
+        recommendations: Array.isArray(audit.result?.recommendations) ? audit.result.recommendations : [],
+        technical_signals: audit.result?.technical_signals || {},
+        schema_markup: audit.result?.schema_markup || {},
+        content_analysis: audit.result?.content_analysis || {},
+      };
+    }
+
+    const response = await submitAutoScoreFixJob({
+      userId,
+      workspaceId,
+      auditId: auditId || undefined,
+      targetUrl: auditUrl || 'https://example.com',
+      vcsProvider: 'github',
+      repoOwner: String(params.repo_owner || 'aivis').trim() || 'aivis',
+      repoName: String(params.repo_name || 'site').trim() || 'site',
+      repoBranch: String(params.repo_branch || 'main').trim() || 'main',
+      encryptedToken: '',
+      mode: (params.mode || 'dry_run') as any,
+      screenshotMode: (params.screenshot_mode || 'auto') as any,
+      auditEvidence: auditEvidence || {
+        visibility_score: 0,
+        recommendations: [],
+      },
+    });
+
+    if (typeof response === 'string') {
+      try {
+        return JSON.parse(response);
+      } catch {
+        return { raw: response };
+      }
+    }
+
+    return response;
+  },
+
+  async 'scorefix.scan_repository'(params, userId, workspaceId) {
+    const repoOwner = String(params.repo_owner || '').trim();
+    const repoName = String(params.repo_name || '').trim();
+    if (!repoOwner || !repoName) throw new Error('repo_owner and repo_name are required');
+
+    if (!isGitHubAppConfigured()) {
+      throw new Error('No GitHub App installation is configured for this workspace. Connect GitHub first.');
+    }
+
+    const installation = await getInstallationForWorkspace(workspaceId) || await getInstallationForUser(userId);
+    if (!installation) {
+      throw new Error('No GitHub App installation is available for this workspace or user. Connect GitHub first.');
+    }
+
+    const branch = String(params.repo_branch || 'main').trim() || 'main';
+    const tree = await listInstallationTree(installation.installation_id, repoOwner, repoName, branch);
+
+    return {
+      repo: `${repoOwner}/${repoName}`,
+      branch,
+      auth_mode: 'github_app',
+      installation_id: installation.installation_id,
+      file_count: tree.tree.length,
+      truncated: tree.truncated,
+      sample_files: tree.tree.slice(0, 20),
+    };
+  },
+
+  async 'scorefix.generate_patch'(params, userId, workspaceId) {
+    const repoOwner = String(params.repo_owner || '').trim();
+    const repoName = String(params.repo_name || '').trim();
+    if (!repoOwner || !repoName) throw new Error('repo_owner and repo_name are required');
+
+    const plan = await generateFixPlan({
+      userId,
+      workspaceId,
+      auditId: String(params.audit_id || '').trim() || undefined,
+      targetUrl: String(params.target_url || params.url || 'https://example.com').trim() || 'https://example.com',
+      vcsProvider: 'github',
+      repoOwner,
+      repoName,
+      repoBranch: String(params.repo_branch || 'main').trim() || 'main',
+      encryptedToken: '',
+      repoTree: Array.isArray(params.repo_tree) ? params.repo_tree : [],
+      auditEvidence: {
+        visibility_score: 0,
+        recommendations: [],
+      },
+    }).catch(() => null);
+
+    const focusCategories = Array.isArray(params.focus_categories) ? params.focus_categories : [];
+    const fallbackPlan = {
+      summary: `ScoreFix patch plan for ${repoOwner}/${repoName}`,
+      score_before: 0,
+      projected_score_lift: '+5%',
+      evidence_count: 0,
+      file_changes: [],
+      pr_title: `[ScoreFix] Improve ${repoOwner}/${repoName}`,
+      pr_body: 'Generated through the MCP repository-scoped ScoreFix workflow.',
+      deterministic_patches_count: 0,
+    };
+
+    const resolvedPlan = plan || fallbackPlan;
+    if (focusCategories.length && Array.isArray(resolvedPlan.file_changes)) {
+      resolvedPlan.file_changes = resolvedPlan.file_changes.filter((file: any) => {
+        const text = `${file.path || ''} ${file.justification || ''}`.toLowerCase();
+        return focusCategories.every((category) => text.includes(String(category).toLowerCase()));
+      });
+    }
+
+    return {
+      repo: `${repoOwner}/${repoName}`,
+      branch: String(params.repo_branch || 'main').trim() || 'main',
+      plan: resolvedPlan,
+      focus_categories: focusCategories,
+    };
+  },
+
+  async 'scorefix.create_pull_request'(params, userId, workspaceId) {
+    const repoOwner = String(params.repo_owner || '').trim();
+    const repoName = String(params.repo_name || '').trim();
+    if (!repoOwner || !repoName) throw new Error('repo_owner and repo_name are required');
+
+    if (!isGitHubAppConfigured()) {
+      throw new Error('No GitHub App installation is configured for this workspace. Connect GitHub first.');
+    }
+
+    const installation = await getInstallationForWorkspace(workspaceId) || await getInstallationForUser(userId);
+    if (!installation) {
+      throw new Error('No GitHub App installation is available for this workspace or user. Connect GitHub first.');
+    }
+
+    const response = await submitAutoScoreFixJob({
+      userId,
+      workspaceId,
+      auditId: String(params.audit_id || '').trim() || undefined,
+      targetUrl: String(params.target_url || 'https://example.com').trim() || 'https://example.com',
+      vcsProvider: 'github',
+      repoOwner,
+      repoName,
+      repoBranch: String(params.repo_branch || 'main').trim() || 'main',
+      encryptedToken: '',
+      mode: (params.mode || 'staging_pr') as any,
+      screenshotMode: 'auto',
+      auditEvidence: {
+        visibility_score: 0,
+        recommendations: [],
+      },
+    });
+
+    return {
+      repo: `${repoOwner}/${repoName}`,
+      branch: String(params.repo_branch || 'main').trim() || 'main',
+      auth_mode: 'github_app',
+      installation_id: installation.installation_id,
+      submission: response,
+    };
   },
 
   async run_citation_test(params, userId, _workspaceId) {

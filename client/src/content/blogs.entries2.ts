@@ -2151,8 +2151,8 @@ AiVIS Cite Ledger uses a 5-tier model designed around usage patterns, not artifi
 | Tier | Price | Scans/mo | AI Model | Key Capability |
 |------|-------|----------|----------|----------------|
 | <a href="/pricing">Observer</a> | Free | 3 | Free models | Score + basic recs |
-| <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> | $15/mo | 15 | GPT-5 Nano | Full recs + code + exports |
-| <a href="/pricing">Alignment</a> | $49/mo | 60 | GPT-5 Nano | Competitors + keywords + crawl |
+| <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> | $15/mo | 15 | GPT-5 Mini | Full recs + code + exports |
+| <a href="/pricing">Alignment</a> | $49/mo | 60 | GPT-5 Mini | Competitors + keywords + crawl |
 | <a href="/pricing">Signal</a> | $149/mo | 200 | Triple-check (3 models) | Citations + multi-model consensus |
 | <a href="/score-fix">Score Fix</a> | $299 one-time | 250 credits | Full pipeline | Automated GitHub PRs |
 
@@ -2160,7 +2160,7 @@ AiVIS Cite Ledger uses a 5-tier model designed around usage patterns, not artifi
 
 **$0/month, 3 scans**
 
-Observer is for evaluation. Run your homepage through an <a href="/app/scan">AI visibility audit</a>, see the score, read the recommendations, and decide whether the structural issues AiVIS Cite Ledger identifies are real. The audit uses free AI models (Gemma 4 via OpenRouter) so there is no cost to AiVIS Cite Ledger per scan.
+Observer is for evaluation. Run your homepage through an <a href="/app/scan">AI visibility audit</a>, see the score, read the recommendations, and decide whether the structural issues AiVIS Cite Ledger identifies are real. The audit uses free AI models (Gemini 4 via OpenRouter) so there is no cost to AiVIS Cite Ledger per scan.
 
 **What you get:**
 - AI visibility score (0–100) across ten scoring families (avs-v3)
@@ -2180,13 +2180,13 @@ Observer is for evaluation. Run your homepage through an <a href="/app/scan">AI 
 
 **$15/month (or $140/year), 15 scans**
 
-<a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> is the first paid tier. It uses the same AI model as Alignment (GPT-5 Nano) and unlocks the full recommendation experience: every recommendation includes implementation code, content highlights surface key structural signals, and you can export, share, and force-refresh results.
+<a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> is the first paid tier. It uses the same AI model as Alignment (GPT-5 Mini) and unlocks the full recommendation experience: every recommendation includes implementation code, content highlights surface key structural signals, and you can export, share, and force-refresh results.
 
 **What you get (everything in Observer, plus):**
-- Paid AI model (GPT-5 Nano), same model as Alignment
+- Paid AI model (GPT-5 Mini), same model as Alignment
 - All recommendations with copy-pasteable implementation code
 - Content highlights (strength/weakness summaries)
-- Full <a href="/blogs/why-every-ai-visibility-audit-needs-an-evidence-trail">evidence manifest</a> (complete evidence record)
+- Full <a href="/blog/why-every-ai-visibility-audit-needs-an-evidence-trail">evidence manifest</a> (complete evidence record)
 - PDF export (branded, shareable)
 - Shareable links (unredacted)
 - Force-refresh (bypass cache)
@@ -2214,7 +2214,7 @@ Alignment is for teams and professionals who need to track competitors, research
 - <a href="/keywords">Evidence Clusters</a> (AI citation gap research)
 - <a href="/brand-integrity">Brand mention scanning</a> (15 free sources)
 - Multi-page crawl (50 pages per domain)
-- <a href="/blogs/scheduled-rescans-and-autopilot-monitoring-set-it-and-track-it">Scheduled rescans</a>
+- <a href="/blog/scheduled-rescans-and-autopilot-monitoring-set-it-and-track-it">Scheduled rescans</a>
 - 90-day report history
 - 100 stored audits
 - Document upload audits (5 files)

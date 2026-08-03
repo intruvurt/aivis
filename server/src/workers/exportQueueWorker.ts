@@ -19,6 +19,7 @@
 
 import { randomUUID, createHmac } from "crypto";
 import { getPool, isDatabaseAvailable } from "../services/postgresql.js";
+import { loadAccessibleAuditWithColumns } from "../services/auditAccess.js";
 import httpFetch from '../lib/httpClient.js';
 import { safeJsonParse } from "../lib/jsonUtils.js";
 
@@ -379,18 +380,19 @@ async function markFailed(
 async function executeJob(job: ExportJob): Promise<void> {
   const pool = getPool();
 
-  // Load audit row
-  const { rows } = await pool.query(
-    `SELECT id, url, visibility_score, result, scan_id, created_at, updated_at
-       FROM audits
-      WHERE id = $1 AND user_id = $2 AND workspace_id IS NOT DISTINCT FROM $3`,
-    [job.audit_id, job.user_id, job.workspace_id],
+  // Load audit row through the canonical audit-access helper so workspace members
+  // resolve the same way as other audit-scoped surfaces.
+  const auditRow = await loadAccessibleAuditWithColumns(
+    job.audit_id,
+    job.user_id,
+    'a.id, a.url, a.visibility_score, a.result, a.scan_id, a.created_at, a.updated_at',
+    pool,
   );
-  if (!rows.length) {
+  if (!auditRow) {
     throw new Error(`Audit ${job.audit_id} not found for user ${job.user_id}`);
   }
 
-  const payload = buildExportPayload(rows[0]);
+  const payload = buildExportPayload(auditRow);
   const _parsedFormats = Array.isArray(job.formats)
     ? null
     : safeJsonParse<AuditExportFormat[]>(String(job.formats));
@@ -536,6 +538,29 @@ export async function requeueDeadLetterJob(
   workspaceId: string | null = null,
 ): Promise<boolean> {
   const pool = getPool();
+  const jobLookup = await pool.query<{ audit_id: string; workspace_id: string | null }>(
+    `SELECT audit_id, workspace_id
+       FROM audit_export_jobs
+      WHERE id = $1
+        AND status = 'dead_letter'`
+    ,
+    [jobId],
+  );
+  const jobRow = jobLookup.rows[0];
+  if (!jobRow) {
+    return false;
+  }
+
+  const hasAuditAccess = await loadAccessibleAuditWithColumns(
+    jobRow.audit_id,
+    userId,
+    'a.id',
+    pool,
+  );
+  if (!hasAuditAccess) {
+    return false;
+  }
+
   const { rowCount } = await pool.query(
     `UPDATE audit_export_jobs
         SET status = 'queued',
@@ -547,7 +572,7 @@ export async function requeueDeadLetterJob(
         AND user_id = $3
         AND workspace_id IS NOT DISTINCT FROM $4
         AND status = 'dead_letter'`,
-    [new Date().toISOString(), jobId, userId, workspaceId],
+    [new Date().toISOString(), jobId, userId, workspaceId ?? jobRow.workspace_id],
   );
   return (rowCount ?? 0) > 0;
 }

@@ -669,7 +669,7 @@ Scores use an A-F grading scale. Most sites score C or D on their first audit.
 Most sites score C or D on their first audit. Do not describe 50 as "average" — it means active blockers.
 
 ## AI Models Used
-- **Free Observer tier:** Gemma 4 31B free (primary), Gemma 4 26B MoE free, Nemotron 3 Super 120B free, MiniMax M2.5 free, Nemotron 3 Nano 30B free, GPT-OSS 120B free. All via OpenRouter :free variants, $0.00/scan.
+- **Free Observer tier:** Gemini 4 31B free (primary), Gemini 4 26B MoE free, Nemotron 3 Super 120B free, MiniMax M2.5 free, Nemotron 3 Nano 30B free, GPT-OSS 120B free. All via OpenRouter :free variants, $0.00/scan.
 - **Alignment tier:** GPT-5 Nano (primary analysis), Claude Haiku 4.5 (fallback)
 - **Signal triple-check pipeline:** Claude Sonnet 4.5 → Gemini 2.5 Flash Lite → Claude Haiku 4.5 weighted score consensus
 - **Score Fix AutoFix PR:** Claude Sonnet 4.5 → Gemini 2.5 Flash Lite → Claude Haiku 4.5 (3 independent model families)

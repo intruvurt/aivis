@@ -23,7 +23,7 @@ const competitors = [
   },
   {
     name: 'Ahrefs',
-    category: 'Backlink + SEO intelligence',
+    category: 'Backlinks + SEO intelligence',
     realTimeAudit: 'Partial',
     multiModelChecks: 'No',
     evidenceLayer: 'Limited',
@@ -102,7 +102,7 @@ const COMPARE_QUERY_CLUSTERS = [
       'Anchors aligned to users comparing AI visibility tooling with transactional purchase intent.',
     links: [
       {
-        label: 'Best AI visibility tool in 2026: AiVIS Cite Ledger vs Semrush',
+        label: 'Best AI Search visibility tool in 2026: AiVIS Cite Ledger vs Semrush',
         to: '/compare/aivis-vs-semrush',
         context: 'legacy SEO vs citation-layer fit',
         promptFamilyId: 'comparison',
@@ -126,24 +126,24 @@ const COMPARE_QUERY_CLUSTERS = [
   },
   {
     title: 'Decision-To-Implementation Queries',
-    summary: 'Anchors aligned to users ready to run audits, validate outcomes, and ship fixes.',
+    summary: 'Anchors aligned to users ready to run audits, validate outcomes and ship fixes.',
     links: [
       {
-        label: 'How to improve AI citation readiness after choosing a tool',
+        label: 'How to improve AI citation readiness after choosing a platform',
         to: '/guide',
         context: 'baseline to retest workflow',
         promptFamilyId: 'implementation',
         telemetryTag: 'compare_cluster_implementation_workflow',
       },
       {
-        label: 'AI visibility benchmark and proof criteria',
+        label: 'AI search visibility benchmark and proof criteria',
         to: '/compare/ai-visibility-platform-benchmark-2026',
         context: 'evidence-led benchmark framing',
         promptFamilyId: 'proof',
         telemetryTag: 'compare_cluster_benchmark_proof',
       },
       {
-        label: 'Run AI citation audit now',
+        label: 'Run AI citation analysis now',
         to: '/app/analyze',
         context: 'fast conversion to live scan',
         promptFamilyId: 'implementation',
@@ -155,9 +155,9 @@ const COMPARE_QUERY_CLUSTERS = [
 
 export default function ComparisonPage() {
   usePageMeta({
-    title: 'AiVIS Cite Ledger vs Alternatives | AI Visibility Tool Comparison',
+    title: 'AiVIS Cite Ledger vs Alternatives | AI Search Visibility Tool Comparison',
     description:
-      'Compare AiVIS Cite Ledger vs Semrush, Ahrefs, Surfer SEO, Clearscope, and MarketMuse for AI citation-readiness and answer engine visibility.',
+      'Compare AiVIS Cite Ledger vs Semrush, Ahrefs, Surfer SEO, Clearscope and MarketMuse for AI citation-readiness and answer engine visibility.',
     path: '/compare',
     structuredData: [
       buildItemListSchema(
@@ -187,7 +187,7 @@ export default function ComparisonPage() {
               AiVIS Cite Ledger vs Top Alternatives
             </h1>
             <p className="text-white/60 text-sm mt-1">
-              See the exact boundary: what AiVIS Cite Ledger audits that traditional SEO suites and
+              See the exact boundary: what AiVIS Cite Ledger checks that traditional SEO suites and
               lighter AI tools usually miss.
             </p>
           </div>
@@ -195,8 +195,8 @@ export default function ComparisonPage() {
           <section className="mb-6 rounded-xl border border-cyan-400/20 bg-cyan-500/[0.08] p-4">
             <h2 className="text-lg font-semibold text-white mb-2">Quick answer</h2>
             <p className="text-sm text-white/75 leading-relaxed">
-              Traditional SEO platforms optimize rank and backlinks. AiVIS Cite Ledger focuses on
-              answer-engine citation readiness: whether AI systems can extract, trust, and cite your
+              Traditional SEO platforms optimize page rank and backlinks. AiVIS Cite Ledger focuses on
+              answer-engine citation readiness: whether AI systems can extract, trust and cite your
               content with evidence-linked corrective actions.
             </p>
           </section>

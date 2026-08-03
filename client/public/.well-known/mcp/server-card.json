@@ -5,7 +5,7 @@
     "name": "aivis",
     "version": "1.0.0",
     "title": "AiVIS Cite Ledger MCP Server",
-    "description": "Evidence-backed site analysis for AI answer visibility, citation testing, and remediation planning."
+    "description": "Evidence-backed site analysis for AI answer visibility, citation testing and remediation planning."
   },
   "transport": {
     "type": "http",

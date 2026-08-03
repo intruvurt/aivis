@@ -20,6 +20,7 @@ import { enqueuePRJob } from '../infra/queues/prQueue.js';
 import { normalizePublicHttpUrl, isPrivateOrLocalHost } from '../lib/urlSafety.js';
 import { IS_PRODUCTION } from '../config/runtime.js';
 import validator from 'validator';
+import { loadAccessibleAuditWithColumns } from '../services/auditAccess.js';
 
 const router = Router();
 
@@ -118,15 +119,14 @@ router.get('/audit/:id', async (req: Request, res: Response) => {
 
   // Then check DB (completed)
   const pool = getPool();
-  const { rows } = await pool.query(
-    `SELECT id, user_id, url, visibility_score, result, status, created_at
-     FROM audits WHERE id = $1 AND user_id = $2`,
-    [auditId, userId]
+  const audit = await loadAccessibleAuditWithColumns(
+    auditId,
+    userId,
+    'a.id, a.user_id, a.url, a.visibility_score, a.result, a.status, a.created_at',
+    pool,
   );
 
-  if (!rows.length) return res.status(404).json({ error: 'Audit not found' });
-
-  const audit = rows[0];
+  if (!audit) return res.status(404).json({ error: 'Audit not found' });
   return res.json({
     id: audit.id,
     status: audit.status || 'completed',

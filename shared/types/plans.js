@@ -211,6 +211,29 @@ const TIER_HIERARCHY = {
   core: 2,
   premium: 3,
 };
+const BILLING_TIER_ALIASES = {
+  observer: "observer",
+  starter: "starter",
+  alignment: "alignment",
+  signal: "signal",
+  agency: "agency",
+  scorefix: "scorefix",
+  free: "observer",
+  core: "alignment",
+  premium: "signal",
+  business: "signal",
+  enterprise: "signal",
+  whitelabel: "signal",
+  buyout: "signal",
+  pro: "alignment",
+};
+export function canonicalizeBillingTier(tier) {
+  const normalized = String(tier ?? "")
+    .trim()
+    .toLowerCase();
+  if (!normalized) return "observer";
+  return BILLING_TIER_ALIASES[normalized] ?? "observer";
+}
 function meetsMinimumTier(userTier, requiredTier) {
   const userRank = TIER_HIERARCHY[userTier] ?? 0;
   const reqRank = TIER_HIERARCHY[requiredTier] ?? 0;

@@ -159,10 +159,10 @@ const CONTENT_TYPE_LABELS: Record<string, string> = {
 
 const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
   const wa = result.writing_audit;
+  const [showFullRewrite, setShowFullRewrite] = React.useState(false);
   if (!wa) return null;
 
   const verdict = VERDICT_CONFIG[wa.verdict] || VERDICT_CONFIG.refresh;
-  const [showFullRewrite, setShowFullRewrite] = React.useState(false);
 
   // Weighted overall rubric score
   const rubricWeighted = wa.rubric_scores
@@ -330,7 +330,7 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
             Fact Integrity ({wa.fact_check_items.length} claims)
           </h4>
           <div className="space-y-2">
-            {wa.fact_check_items.map((item, i) => {
+            {wa.fact_check_items.map((item: any, i: number) => {
               const cfg = FACT_STATUS_CONFIG[item.status] || FACT_STATUS_CONFIG.unverified;
               return (
                 <div key={i} className="rounded-lg border border-white/8 bg-charcoal/40 p-2.5">
@@ -365,7 +365,7 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
                 Freshness Findings
               </h4>
               <ul className="space-y-1.5">
-                {wa.freshness_findings.map((f, i) => (
+                {wa.freshness_findings.map((f: string, i: number) => (
                   <li key={i} className="text-sm text-white/75 flex items-start gap-2">
                     <span className="text-white/30 mt-0.5 shrink-0">-</span>
                     <span>{f}</span>
@@ -380,7 +380,7 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
                 De-AI Findings
               </h4>
               <ul className="space-y-1.5">
-                {wa.de_ai_findings.map((f, i) => (
+                {wa.de_ai_findings.map((f: string, i: number) => (
                   <li key={i} className="text-sm text-white/75 flex items-start gap-2">
                     <span className="text-white/30 mt-0.5 shrink-0">-</span>
                     <span>{f}</span>
@@ -403,7 +403,7 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
             extractability.
           </p>
           <ul className="space-y-1.5">
-            {wa.chunking_issues.map((c, i) => (
+            {wa.chunking_issues.map((c: string, i: number) => (
               <li key={i} className="text-sm text-orange-300/80 flex items-start gap-2">
                 <AlertTriangle className="w-3.5 h-3.5 text-orange-400/60 mt-0.5 shrink-0" />
                 <span>{c}</span>
@@ -430,7 +430,7 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
             </div>
           </div>
           <div className="space-y-2.5">
-            {wa.rewrite.diff.map((d, i) => (
+            {wa.rewrite.diff.map((d: any, i: number) => (
               <div key={i} className="rounded-lg border border-white/8 bg-charcoal/40 p-3">
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-[10px] px-1.5 py-0.5 rounded border border-white/15 bg-white/5 text-white/50 uppercase">

@@ -102,6 +102,7 @@ vi.mock('../config/redis.js', () => ({
 }));
 
 vi.mock('../services/postgresql.js', () => ({
+    dbConfigured: true,
     getPool: () => ({
         query: vi.fn(async (sql: string, params: unknown[] = []) => {
             const [firstParam, secondParam] = params as [string | undefined, string | undefined];
@@ -122,9 +123,17 @@ vi.mock('../services/postgresql.js', () => ({
                 };
             }
 
-            if (sql.includes('FROM audits a') && sql.includes('workspace_members')) {
+            if (sql.includes('SELECT 1 FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1')) {
                 return {
                     rows: firstParam === 'audit-a' && secondParam === testState.ownerId
+                        ? [{ id: 'audit-a' }]
+                        : [],
+                };
+            }
+
+            if (sql.includes('FROM audits a') && sql.includes('workspace_members')) {
+                return {
+                    rows: firstParam === 'audit-a' && (secondParam === testState.ownerId || secondParam === 'workspace-member-user')
                         ? [{ id: 'audit-a' }]
                         : [],
                 };
@@ -140,6 +149,7 @@ vi.mock('../services/postgresql.js', () => ({
 }));
 
 import auditRoutes from '../routes/auditRoutes.js';
+import graphRoutes from '../routes/graphRoutes.js';
 import citeLedgerRoutes from '../routes/citeLedgerRoutes.js';
 import exportRoutes from '../routes/exportRoutes.js';
 import auditTraceRoutes from '../routes/auditTraceRoutes.js';
@@ -172,6 +182,13 @@ function createTraceApp() {
     return app;
 }
 
+function createGraphApp() {
+    const app = express();
+    app.use(express.json());
+    app.use('/api/graph', graphRoutes);
+    return app;
+}
+
 describe('tenant boundary enforcement', () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -185,6 +202,24 @@ describe('tenant boundary enforcement', () => {
         expect(res.status).toBe(200);
         expect(res.body.success).toBe(true);
         expect(res.body.data).toMatchObject({ _id: 'audit-a', userId: testState.ownerId });
+    });
+
+    it('allows a workspace member to fetch an audit in the shared workspace', async () => {
+        testState.userId = 'workspace-member-user';
+
+        const res = await request(createAuditApp()).get('/api/audits/audit-a');
+
+        expect(res.status).toBe(200);
+        expect(res.body.success).toBe(true);
+        expect(res.body.data).toMatchObject({ _id: 'audit-a', userId: testState.ownerId });
+    });
+
+    it('returns a non-leaking 404 for a missing audit', async () => {
+        const res = await request(createAuditApp()).get('/api/audits/missing-audit');
+
+        expect(res.status).toBe(404);
+        expect(res.body.error).toBe('Audit not found');
+        expect(res.body.data).toBeUndefined();
     });
 
     it('blocks another tenant from fetching the audit record', async () => {
@@ -238,6 +273,16 @@ describe('tenant boundary enforcement', () => {
         expect(res.status).toBe(200);
         expect(res.body.auditId).toBe('audit-a');
         expect(res.body.events).toEqual([]);
+    });
+
+    it('allows a workspace member to access audit provenance', async () => {
+        testState.userId = 'workspace-member-user';
+
+        const res = await request(createGraphApp()).get('/api/graph/audit/audit-a');
+
+        expect(res.status).toBe(200);
+        expect(res.body.success).toBe(true);
+        expect(res.body.data.auditId).toBe('audit-a');
     });
 
     it('blocks another tenant from reading the audit trace', async () => {

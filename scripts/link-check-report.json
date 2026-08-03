@@ -1,0 +1,855 @@
+{
+  "checkedAt": "2026-08-03T12:09:44.312Z",
+  "results": [
+    {
+      "url": "http://localhost:4173\\",
+      "ok": false,
+      "error": "fetch failed"
+    },
+    {
+      "url": "https://acmecorp.com",
+      "ok": false,
+      "status": 403,
+      "statusText": "Forbidden"
+    },
+    {
+      "url": "https://acmecorp.com&limit=20",
+      "ok": false,
+      "error": "fetch failed"
+    },
+    {
+      "url": "https://aivis.biz",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz${buildBlogPath(category",
+      "ok": false,
+      "error": "fetch failed"
+    },
+    {
+      "url": "https://aivis.biz/",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/app/team",
+      "ok": false,
+      "status": 404,
+      "statusText": "Not Found"
+    },
+    {
+      "url": "https://aivis.biz/blog/",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/aeo/aeo-geo-checklist-2026-citation-ready-websites",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/aeo/the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/aeo/what-answer-shaped-content-actually-means-and-how-to-audit-yours",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/aeo/what-is-a-deterministic-semantic-telemetry-ai-visibility-and-citation-readiness-platform",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/aeo/what-is-llms-txt-does-your-site-need-one",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/aeo/why-saas-products-get-skipped-in-ai-tool-recommendations",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/ai-search/how-chatgpt-perplexity-claude-and-google-ai-answer-differently",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/case-study/why-big-brands-fail-ai-visibility-audits-more-than-small-ones",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/founder-notes/your-content-is-being-cited-your-competitors-are-getting-the-credit",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/geo/best-generative-engine-optimization-tools-2026-evidence-matrix",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/implementation/agent-economy-mcp-monetization-playbook-2026",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/implementation/citation-content-scoring-rubric-weighted-15-criteria",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/implementation/citation-optimized-content-checklist-ai-retrieval-extractability",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/implementation/citation-quick-audit-5-minute-page-review",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/implementation/documentation-page-templates-for-ai-citation",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/implementation/entity-graph-semantic-telemetry-citation-checklist-additions",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/implementation/how-to-run-a-geo-audit-checklist-citation-first",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/infrastructure/brag-evidence-gates-how-aivis-cite-ledger-uses-proof-first-citation-filtering",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/seo/faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/seo/organization-schema-the-minimum-viable-json-ld-for-ai-citation",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/seo/ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/seo/your-robots-txt-is-blocking-chatgpt-claude-perplexity",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/strategy/geo-vs-aeo-vs-seo-which-layer-controls-citations",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/strategy/share-of-voice-vs-true-ai-visibility-do-you-need-it-to-measure-citation-reality",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/strategy/zero-click-decoupling-ai-citation-readiness-2026",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/technology/how-llms-harvest-knowledge-from-the-web-discovery-entities-citations",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blog/visibility-systems/ai-citation-score-decay-why-a-cited-page-gets-ignored-later",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/2026/04/brand-authority-mention-tracking-entity-clarity-ai.html",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/answer-engine-optimization-aeo-2026",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/before-you-build-another-saas-run-this-30-second-reality-check-af7b1bb30bcc",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/case-study-citation-growth",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/eeat-ai-citations",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/eeat-blueprint-17-trust-signals",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/geo-ai-ranking",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/google-business-profile-topical-authority-and-ai-answer-inclusion",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/google-search-console-2026",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/google-search-operators-citation-discovery-instruments",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/gsc-ai-visibility",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/implementation-roadmap",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/llm-content-extraction-breakdown",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/sonar-benchmark-2026-citation-velocity-across-industries",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/ten-ways-to-get-cited-by-ai-systems",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/the-river-changed-direction-why-ai-answer-engines-rewrote-the-web",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/the-visibility-ledger-every-ai-answer-is-a-data-point",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/when-ai-speaks-are-you-inside-the-answer",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/why-ai-doesnt-cite-websites",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai-ac7ad86ccbf8",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/why-seo-fails-for-ai-visibility",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/blogs/zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/guide",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/help",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/methodology",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/methodology/brag-evidence-trails",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/pricing",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/system-status-pipeline",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.biz/what-is-aivis",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://aivis.ing",
+      "ok": false,
+      "error": "fetch failed"
+    },
+    {
+      "url": "https://aivis.ing/competitors",
+      "ok": false,
+      "error": "fetch failed"
+    },
+    {
+      "url": "https://aivis.ing/reverse-engineer",
+      "ok": false,
+      "error": "fetch failed"
+    },
+    {
+      "url": "https://aivis.ing/tools/content-extractability",
+      "ok": false,
+      "error": "fetch failed"
+    },
+    {
+      "url": "https://aivis.ing/tools/robots-checker",
+      "ok": false,
+      "error": "fetch failed"
+    },
+    {
+      "url": "https://aivis.ing/tools/schema-validator",
+      "ok": false,
+      "error": "fetch failed"
+    },
+    {
+      "url": "https://arxiv.org/abs/2004.04906",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://arxiv.org/abs/2005.11401",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://arxiv.org/abs/2112.09332",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://arxiv.org/abs/2401.18059",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://arxiv.org/abs/2404.16130",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://blog.google/products/search/google-search-update-ai-overviews/",
+      "ok": false,
+      "status": 404,
+      "statusText": "Not Found"
+    },
+    {
+      "url": "https://cacm.acm.org/research/wikidata/",
+      "ok": false,
+      "status": 403,
+      "statusText": "Forbidden"
+    },
+    {
+      "url": "https://cloud.google.com/docs/authentication/api-keys",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://console.cloud.google.com/apis/library/kgsearch.googleapis.com",
+      "ok": false,
+      "error": "fetch failed"
+    },
+    {
+      "url": "https://developers.cloudflare.com",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers#google-extended",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://developers.google.com/knowledge-graph",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://developers.google.com/search/docs",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://developers.google.com/search/docs/appearance/ranking-systems-guide",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data:",
+      "ok": false,
+      "status": 404,
+      "statusText": "Not Found"
+    },
+    {
+      "url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://developers.google.com/search/reference/robots_txt",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://developers.google.com/static/\\",
+      "ok": false,
+      "status": 404,
+      "statusText": "Not Found"
+    },
+    {
+      "url": "https://developers.google.com/static/crawling/ipranges/user-triggered-fetchers.json",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://dobleduche.substack.com/p/the-quiet-shift-why-websites-now",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://dobleduche.substack.com/p/your-website-is-not-competing-for",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Your_Company",
+      "ok": false,
+      "status": 404,
+      "statusText": "Not Found"
+    },
+    {
+      "url": "https://example.com",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://example.com/about",
+      "ok": false,
+      "status": 404,
+      "statusText": "Not Found"
+    },
+    {
+      "url": "https://example.com/docs/api",
+      "ok": false,
+      "status": 404,
+      "statusText": "Not Found"
+    },
+    {
+      "url": "https://example.com/docs/start",
+      "ok": false,
+      "status": 404,
+      "statusText": "Not Found"
+    },
+    {
+      "url": "https://example.com/logo.png",
+      "ok": false,
+      "status": 404,
+      "statusText": "Not Found"
+    },
+    {
+      "url": "https://example.com/pricing",
+      "ok": false,
+      "status": 404,
+      "statusText": "Not Found"
+    },
+    {
+      "url": "https://github.com/dobleduche/brag",
+      "ok": false,
+      "status": 404,
+      "statusText": "Not Found"
+    },
+    {
+      "url": "https://hai.stanford.edu/ai-index/2026-ai-index-report",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://help.duckduckgo.com/duckduckgo-help-pages/results/syntax/",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+      "ok": false,
+      "status": 404,
+      "statusText": "Not Found"
+    },
+    {
+      "url": "https://openai.com/index/introducing-chatgpt-search/",
+      "ok": false,
+      "status": 403,
+      "statusText": "Forbidden"
+    },
+    {
+      "url": "https://platform.openai.com/docs/bots",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://queue.acm.org/detail.cfm?id=2742695",
+      "ok": false,
+      "status": 403,
+      "statusText": "Forbidden"
+    },
+    {
+      "url": "https://schema.org",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://schema.org/Article",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://schema.org/LocalBusiness",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://schema.org/Person",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://searchengineland.com/google-helpful-content-update-2023-392951",
+      "ok": false,
+      "error": "timeout"
+    },
+    {
+      "url": "https://searchengineland.com/google-search-zero-click-study-2024-443869",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://searchengineland.com/google-sge-impact-web-traffic-331823",
+      "ok": false,
+      "status": 429,
+      "statusText": "Too Many Requests"
+    },
+    {
+      "url": "https://searchengineland.com/march-2024-core-update-eeat-322841",
+      "ok": false,
+      "status": 404,
+      "statusText": "Not Found"
+    },
+    {
+      "url": "https://sparktoro.com/blog/2024-zero-click-search-study-for-every-1000-us-google-searches-only-374-clicks-go-to-the-open-web-in-the-eu-its-360/",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://static.googleusercontent.com/media/guidelines.raterhub.com/en//searchqualityevaluatorguidelines.pdf",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://stripe.com/docs/api",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://support.anthropic.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://support.google.com/analytics/answer/9383630",
+      "ok": false,
+      "status": 404,
+      "statusText": "Not Found"
+    },
+    {
+      "url": "https://support.google.com/business",
+      "ok": true,
+      "status": 204,
+      "statusText": "No Content"
+    },
+    {
+      "url": "https://support.google.com/webmasters/answer/7576553",
+      "ok": false,
+      "status": 404,
+      "statusText": "Not Found"
+    },
+    {
+      "url": "https://support.google.com/webmasters/answer/9128668",
+      "ok": false,
+      "status": 404,
+      "statusText": "Not Found"
+    },
+    {
+      "url": "https://support.google.com/webmasters/answer/9217670",
+      "ok": false,
+      "status": 404,
+      "statusText": "Not Found"
+    },
+    {
+      "url": "https://support.google.com/websearch/answer/2466433",
+      "ok": false,
+      "status": 404,
+      "statusText": "Not Found"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/topic/advanced-search-keywords-ea595928-5d63-4a0b-9c6b-0b769865e78a",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://www.cbinsights.com/research/startup-failure-reasons-top/",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://www.crunchbase.com/organization/your-company",
+      "ok": false,
+      "status": 403,
+      "statusText": "Forbidden"
+    },
+    {
+      "url": "https://www.google.com/search/howsearchworks/how-search-works/",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://www.hubspot.com/products",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://www.linkedin.com/company/",
+      "ok": false,
+      "status": 404,
+      "statusText": "Not Found"
+    },
+    {
+      "url": "https://www.linkedin.com/company/your-company",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://www.perplexity.ai/help-center/en/articles/10354969-how-does-perplexity-follow-robots-txt",
+      "ok": false,
+      "status": 403,
+      "statusText": "Forbidden"
+    },
+    {
+      "url": "https://www.perplexity.ai/hub/blog/introducing-perplexity-for-publishers",
+      "ok": false,
+      "status": 403,
+      "statusText": "Forbidden"
+    },
+    {
+      "url": "https://www.perplexity.ai/hub/blog/the-perplexity-effect",
+      "ok": false,
+      "status": 403,
+      "statusText": "Forbidden"
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    },
+    {
+      "url": "https://yourdomain.com",
+      "ok": false,
+      "error": "fetch failed"
+    },
+    {
+      "url": "https://yourdomain.com/landing-page",
+      "ok": false,
+      "error": "fetch failed"
+    },
+    {
+      "url": "https://yourdomain.com/this-page",
+      "ok": false,
+      "error": "fetch failed"
+    },
+    {
+      "url": "https://yoursite.com/llms.txt",
+      "ok": true,
+      "status": 200,
+      "statusText": "OK"
+    }
+  ]
+}

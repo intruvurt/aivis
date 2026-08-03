@@ -9,7 +9,7 @@
 
 import { PRICING, TIER_LIMITS, uiTierFromCanonical } from '@aivis/shared-types/server';
 import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
-import { CANONICAL_BILLING_PLANS, getPlanPriceId, findPlanByStripePriceId } from '@aivis/shared-types/server';
+import { CANONICAL_BILLING_PLANS, canonicalizeBillingTier, getPlanPriceId, findPlanByStripePriceId } from '@aivis/shared-types/server';
 
 // ============================================================================
 // STRIPE PRICE CONFIGURATION  (all amounts derived from PRICING contract)
@@ -179,8 +179,8 @@ export const STRIPE_PRICING = {
  * Get tier configuration by tier key
  */
 export function getTierConfig(tierKey: string): any {
-  const normalizedKey = tierKey?.toLowerCase();
-  return STRIPE_PRICING[normalizedKey as keyof typeof STRIPE_PRICING] || null;
+  const canonicalTier = canonicalizeBillingTier(tierKey);
+  return STRIPE_PRICING[canonicalTier as keyof typeof STRIPE_PRICING] || null;
 }
 
 /**
@@ -237,13 +237,14 @@ export function isOneTimePayment(tierKey: string) {
  * Build line items for Stripe Checkout based on tier
  */
 export function buildLineItems(tierKey: string, billingPeriod = 'monthly') {
-  const config = getTierConfig(tierKey) as any;
+  const canonicalTier = canonicalizeBillingTier(tierKey);
+  const config = getTierConfig(canonicalTier) as any;
   if (!config) {
     throw new Error(`Invalid tier: ${tierKey}`);
   }
 
   // Determine which price ID to use from the canonical billing plan contract.
-  let priceId = getPlanPriceId(tierKey, config.mode === 'one_time' ? 'one_time' : (billingPeriod === 'yearly' ? 'yearly' : 'monthly'));
+  let priceId = getPlanPriceId(canonicalTier, config.mode === 'one_time' ? 'one_time' : (billingPeriod === 'yearly' ? 'yearly' : 'monthly'));
   if (!priceId) {
     priceId = config.mode === 'one_time'
       ? config.priceId
@@ -268,7 +269,8 @@ export function buildLineItems(tierKey: string, billingPeriod = 'monthly') {
  * Build checkout session options
  */
 export function buildCheckoutOptions({ tierKey, userId, customerEmail, brandDomain, successUrl, cancelUrl, billingPeriod = 'monthly' }: { tierKey: string; userId?: string; customerEmail?: string; brandDomain?: string; successUrl?: string; cancelUrl?: string; billingPeriod?: string }) {
-  const config = getTierConfig(tierKey) as any;
+  const canonicalTier = canonicalizeBillingTier(tierKey);
+  const config = getTierConfig(canonicalTier) as any;
   if (!config) {
     throw new Error(`Invalid tier: ${tierKey}`);
   }
@@ -278,7 +280,7 @@ export function buildCheckoutOptions({ tierKey, userId, customerEmail, brandDoma
 
   const options: Record<string, any> = {
     payment_method_types: ['card'],
-    line_items: buildLineItems(tierKey, normalizedBillingPeriod),
+    line_items: buildLineItems(canonicalTier, normalizedBillingPeriod),
     mode: config.mode === 'one_time' ? 'payment' : config.mode,
     success_url: successUrl || `${process.env.FRONTEND_URL}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: cancelUrl || `${process.env.FRONTEND_URL}/payment-canceled`,
@@ -286,10 +288,10 @@ export function buildCheckoutOptions({ tierKey, userId, customerEmail, brandDoma
     metadata: {
       userId: userId,
       workspaceId: undefined,
-      tier: tierKey,
-      tier_key: tierKey,
-      planKey: tierKey,
-      plan_key: tierKey,
+      tier: canonicalTier,
+      tier_key: canonicalTier,
+      planKey: canonicalTier,
+      plan_key: canonicalTier,
       interval: config.mode === 'one_time' ? 'one_time' : normalizedBillingPeriod,
       billing_period: normalizedBillingPeriod,
       purchaseType: config.mode === 'one_time' ? 'one_time' : 'subscription',
@@ -310,10 +312,10 @@ export function buildCheckoutOptions({ tierKey, userId, customerEmail, brandDoma
     options.subscription_data = {
       metadata: {
         userId: userId,
-        tier: tierKey,
-        tier_key: tierKey,
-        planKey: tierKey,
-        plan_key: tierKey,
+        tier: canonicalTier,
+        tier_key: canonicalTier,
+        planKey: canonicalTier,
+        plan_key: canonicalTier,
         interval: normalizedBillingPeriod,
         billing_period: normalizedBillingPeriod,
         purchaseType: 'subscription',

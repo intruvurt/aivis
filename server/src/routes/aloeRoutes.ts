@@ -27,6 +27,7 @@ import { tenantQuery } from '../services/postgresql.js';
 import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { resolveTenantContext } from '../middleware/tenantContext.js';
+import { loadAccessibleAuditWithColumns } from '../services/auditAccess.js';
 import { aloeAutofixRouter } from './aloe/autofix.js';
 import { meetsMinimumTier } from '@aivis/shared-types/server';
 
@@ -596,11 +597,7 @@ router.get('/pages/:pageId', async (req: Request, res: Response) => {
   const pageId = String(req.params.pageId || '');
 
   try {
-    const row = await tenantQuery(
-      `SELECT id, url, visibility_score, result, created_at FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1`,
-      [pageId, uid],
-    )
-      .then((r: any) => r.rows[0] || null);
+    const row = await loadAccessibleAuditWithColumns(pageId, uid, 'a.id, a.url, a.visibility_score, a.result, a.created_at');
 
     if (!row) return res.status(404).json({ success: false, error: 'Page not found' });
 

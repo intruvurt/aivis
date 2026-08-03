@@ -178,8 +178,8 @@ Purpose:
 
 Current free chain:
 
-1. Gemma 4 31B free
-2. Gemma 4 26B MoE free
+1. Gemini 4 31B free
+2. Gemini 4 26B MoE free
 3. Nemotron 3 Super 120B free
 4. MiniMax M2.5 free
 5. Nemotron 3 Nano 30B free
@@ -198,7 +198,7 @@ Target cost:
 Primary behavior:
 
 - GPT-5 Nano primary
-- Claude Haiku 4.5 / Gemma class fallbacks
+  -- Claude Haiku 4.5 / Gemini class fallbacks
 - then remaining paid provider chain
 
 Purpose:

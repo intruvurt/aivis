@@ -55,8 +55,8 @@ function getClient(): OpenRouter {
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 export interface AgentMessage {
-    role: 'user' | 'assistant' | 'system';
-    content: string;
+    role: 'user' | 'assistant' | 'system' | 'developer';
+    content: string | Array<{ type: 'text'; text: string }>;
 }
 
 export interface AgentLoopOptions {
@@ -125,7 +125,7 @@ export async function runAgentLoop(params: {
     try {
         const result = client.callModel({
             model,
-            messages: fullMessages,
+            input: fullMessages,
             tools,
             stopWhen,
             temperature,
@@ -196,14 +196,14 @@ export async function runAgentLoopStreaming(params: {
     try {
         const result = client.callModel({
             model,
-            messages: fullMessages,
+            input: fullMessages,
             tools,
             stopWhen,
             temperature,
         });
 
         let text = '';
-        for await (const token of result) {
+        for await (const token of result.getTextStream()) {
             onToken(token);
             text += token;
         }

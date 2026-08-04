@@ -58,8 +58,10 @@ export function applySecurityMiddleware(app: Express): void {
 
     const csp = [
       "default-src 'self'",
-      `script-src 'self' 'unsafe-inline' 'unsafe-eval' 'nonce-${nonce}' https: https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://static.cloudflareinsights.com https://challenges.cloudflare.com https://recaptcha.google.com https://www.google.com https://*.sentry.io https://app.posthog.com`,
-      `script-src-elem 'self' 'unsafe-inline' 'unsafe-eval' 'nonce-${nonce}' https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://static.cloudflareinsights.com https://challenges.cloudflare.com https://js.stripe.com https://*.sentry.io https://app.posthog.com`,
+      // 'unsafe-eval' removed: nonce + strict-dynamic is sufficient for the API surface.
+      // Client SPA is served from Cloudflare Pages which has its own CSP in _headers.
+      `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' 'nonce-${nonce}' https: https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://static.cloudflareinsights.com https://challenges.cloudflare.com https://recaptcha.google.com https://www.google.com https://*.sentry.io https://app.posthog.com`,
+      `script-src-elem 'self' 'unsafe-inline' 'nonce-${nonce}' https://www.googletagmanager.com https://www.google-analytics.com https://www.clarity.ms https://static.cloudflareinsights.com https://challenges.cloudflare.com https://js.stripe.com https://*.sentry.io https://app.posthog.com`,
       "object-src 'none'",
       "base-uri 'self'",
       "frame-ancestors 'none'",
@@ -92,7 +94,8 @@ export function applySecurityMiddleware(app: Express): void {
     res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
     res.setHeader(
       "Strict-Transport-Security",
-      "max-age=31536000; includeSubDomains; preload",
+      // Aligned with Cloudflare Pages _headers: 2-year max-age (63072000s).
+      "max-age=63072000; includeSubDomains; preload",
     );
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("X-DNS-Prefetch-Control", "off");

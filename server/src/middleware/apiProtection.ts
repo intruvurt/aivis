@@ -47,6 +47,7 @@ const PUBLIC_ALLOWLIST: RegExp[] = [
     /^\/api\/badge\/(?:svg|embed|img|click)(?:\/|$)/i,
     /^\/api\/feed\.xml$/i,
     /^\/api\/openapi(?:\/|$)/i,
+    /^\/api\/v1\/openapi\.json(?:\?.*)?$/i,
     /^\/api\/mcp\/tools(?:\/|$)/i,
     /^\/api\/auth\/(?:login|signin|register|signup|refresh|resend-verification|verify-email|forgot-password|reset-password|google|github)/i,
     /^\/api\/user\/refresh(?:\/|$)/i,

@@ -727,10 +727,7 @@ Disallow: /internal/
 Disallow: /admin/
 
 # Sitemaps
-Sitemap: https://aivis.biz/sitemap.xml
-Sitemap: https://aivis.biz/sitemap-core.xml
-Sitemap: https://aivis.biz/sitemap-blogs.xml
-Sitemap: https://aivis.biz/sitemap-keywords.xml
+Sitemap: https://aivis.biz/sitemap-index.xml
 `);
 });
 

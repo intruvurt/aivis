@@ -56,6 +56,7 @@
     "validate:sitemap": "node ./scripts/validate-sitemap.mjs",
     "validate:extractability": "node ./scripts/validate-extractability.mjs",
     "validate:pwa": "node ./scripts/validate-pwa.mjs",
+    "validate:speculation": "node ./scripts/speculation-integrity-check.mjs",
     "validate:agent-files": "node ./scripts/validate-agent-files.mjs"
   },
   "dependencies": {

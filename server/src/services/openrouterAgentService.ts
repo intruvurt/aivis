@@ -24,7 +24,7 @@
  */
 
 import { OpenRouter, tool, stepCountIs, maxCost } from '@openrouter/agent';
-import type { StopCondition } from '@openrouter/agent';
+import type { Item, StopCondition } from '@openrouter/agent';
 import { z } from 'zod';
 import { RUNTIME_MODEL_PROFILE } from '../config/runtimeModelProfile.js';
 import { recordModelInvocation } from './modelTelemetry.js';
@@ -57,6 +57,25 @@ function getClient(): OpenRouter {
 export interface AgentMessage {
     role: 'user' | 'assistant' | 'system' | 'developer';
     content: string | Array<{ type: 'text'; text: string }>;
+}
+
+function toOpenRouterInput(messages: AgentMessage[]): Item[] {
+    return messages.map((message) => {
+        if (typeof message.content === 'string') {
+            return {
+                role: message.role,
+                content: message.content,
+            };
+        }
+
+        return {
+            role: message.role,
+            content: message.content.map((part) => ({
+                type: 'input_text' as const,
+                text: part.text,
+            })),
+        };
+    }) as Item[];
 }
 
 export interface AgentLoopOptions {
@@ -125,7 +144,7 @@ export async function runAgentLoop(params: {
     try {
         const result = client.callModel({
             model,
-            input: fullMessages,
+            input: toOpenRouterInput(fullMessages),
             tools,
             stopWhen,
             temperature,
@@ -196,7 +215,7 @@ export async function runAgentLoopStreaming(params: {
     try {
         const result = client.callModel({
             model,
-            input: fullMessages,
+            input: toOpenRouterInput(fullMessages),
             tools,
             stopWhen,
             temperature,

@@ -17,11 +17,9 @@ const AppLayout = React.lazy(() => import('./components/AppLayout.js'));
 import GoldPageShell from './components/GoldPageShell.js';
 import PageLoadingSpinner from './components/PageLoadingSpinner.js';
 import ProtectedRoute from './components/ProtectedRoute.js';
+import { ConsentBanner } from './components/ConsentBanner.js';
 
 const Landing = React.lazy(() => import('./pages/Landing.js'));
-const CookieConsent = React.lazy(() =>
-  import('./components/CookieConsent.js').then((module) => ({ default: module.CookieConsent }))
-);
 const PwaInstallPrompt = React.lazy(() => import('./components/PwaInstallPrompt.js'));
 const EvidenceWidgetsHub = React.lazy(() => import('./components/EvidenceWidgetsHub.js'));
 
@@ -456,9 +454,7 @@ export default function App() {
           },
         }}
       />
-      <React.Suspense fallback={null}>
-        <CookieConsent />
-      </React.Suspense>
+      <ConsentBanner />
       {/* ── NEW WIRING ADDED (Safe) ──
           Original route/auth flow untouched. Install prompt only shows when browser emits install event. */}
       <React.Suspense fallback={null}>

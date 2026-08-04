@@ -24,6 +24,7 @@ import {
 import PublicPageFrame from '../components/PublicPageFrame.js';
 import SubtlePagination from '../components/SubtlePagination.js';
 import { useTranslation } from 'react-i18next';
+import { initApiClient } from '../lib/openApiLoader.js';
 
 type MethodSpec = {
   method: 'GET' | 'POST' | 'DELETE';
@@ -922,6 +923,10 @@ export default function ApiDocsPage() {
     const start = (interfacePage - 1) * INTERFACES_PER_PAGE;
     return localizedInterfaces.slice(start, start + INTERFACES_PER_PAGE);
   }, [localizedInterfaces, interfacePage]);
+
+  useEffect(() => {
+    void initApiClient();
+  }, []);
 
   useEffect(() => {
     setInterfacePage(1);

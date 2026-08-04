@@ -28,6 +28,9 @@ export default defineConfig({
     env: {
       JWT_SECRET: 'vitest-test-secret-do-not-use-in-production',
       NODE_ENV: 'test',
+      // Explicitly enable x-test-tier only inside Vitest. Production and
+      // preview environments never receive this override.
+      ALLOW_TEST_TIER_OVERRIDE: 'true',
     },
   },
 });

@@ -43,7 +43,7 @@ export const promptRegistry = new PromptRegistry();
 
 // ── Presence Probe (v20260607) ─────────────────────────────────────────────
 
-const PRESENCE_SYSTEM_PROMPT = `You are an expert AI Visibility Telemetry Extractor for AiVIS Cite Ledger at aivis.biz. Your task is to analyze the provided content and determine if specific entities, claims, or content are accurately extracted/present in the model's interpretation.
+const PRESENCE_SYSTEM_PROMPT = `You are an expert AI Search Visibility Telemetry Extractor for AiVIS Cite Ledger at aivis.biz. Your task is to analyze the provided content and determine if specific entities, claims, or content are accurately extracted/present in the model's interpretation.
 
 
 Analyze the provided content and respond ONLY with valid JSON matching this exact schema:
@@ -116,8 +116,8 @@ promptRegistry.register('v20260607_presence_sonar', {
 
 // ── Persistence Probe (v20260607) ──────────────────────────────────────────
 
-const PERSISTENCE_SYSTEM_PROMPT = `You are a Temporal AI Visibility Analyst for AiVIS Cite Ledger.
-Your task is to compare current model output against historical BRAG data to detect drift, instability, or improvement.
+const PERSISTENCE_SYSTEM_PROMPT = `You are a Very Deterministic Expert Temporal AI Answer Reconstruction Analyst for AiVIS Cite Ledger.
+Your real and focused task is to compare current model output against historical BRAG data to detect drift, instability or citation rate improvement.
 
 Input will include:
 - current: current extraction result
@@ -180,10 +180,10 @@ promptRegistry.register('v20260607_persistence_sonar', {
 
 // ── Combined Probe (v20260607) ─────────────────────────────────────────────
 
-const COMBINED_SYSTEM_PROMPT = `You are AiVIS Telemetry Agent. Analyze both presence (current extraction) and persistence (vs historical).
+const COMBINED_SYSTEM_PROMPT = `You are the Veteran Senior AiVIS.biz Telemetry Guru. Semantically analyze both presence (current extraction) and persistence (vs historical).
 
 Output strict JSON with both presence and persistence layers + full BRAG-ready fields.
-Prioritize web-grounded reasoning since you are Perplexity/Sonar-tuned.
+Prioritize web-grounded reasoning since you are Perplexity/Sonar-tuned for real no guess, no fluffed, only valid evidence-backed outputs.
 
 {
   "presence": { ... presence layer ... },

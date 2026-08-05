@@ -24656,9 +24656,10 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   }
 
   // ── Export queue worker ─────────────────────────────────────────── [queue role]
-  if (redisAvailable && runQueueWorkers) {
+  const exportRedisAvailable = Boolean(getRedis());
+  if (exportRedisAvailable && runQueueWorkers) {
     startExportQueueWorker();
-  } else if (!redisAvailable) {
+  } else if (!exportRedisAvailable) {
     console.warn("[Startup] Export queue worker skipped (Redis unavailable)");
   } else {
     console.log(`[Startup] Export queue worker skipped (role=${workerRole})`);

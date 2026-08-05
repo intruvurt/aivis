@@ -2,7 +2,7 @@
  * Re-export full runtime surface used by backend code. Keep .js extensions
  * to be compatible with Node ESM resolution (nodenext) at runtime.
  *
- * IMPORTANT: ./index.js already re-exports: billing.js, scoring.js,
+ * IMPORTANT: ./index.js already re-exports: billing presets, scoring.js,
  * dimensions.js, tiers.js, telemetry/types.js, audit/evidence.js,
  * plans.js, queryTrustTypes.js, toolCredits.js, milestones.js,
  * interpretationDriftPolicy.js, privateExposureScanPackaging.js,
@@ -25,19 +25,6 @@ export * from "./evidence.js";
 export * from "./telemetry.js";
 export * from "./analytics.js";
 export * from "./bragContract.js";
-export * from "./billing.js";
-export * from "./dimensions.js";
-export * from "./entitlements.js";
 export * from "./entityTemplates.js";
-export * from "./interpretationDriftPolicy.js";
-export * from "./milestones.js";
-export * from "./plans.js";
-export * from "./privateExposureScanPackaging.js";
-export * from "./queryTrustTypes.js";
-export * from "./runtimeShims.js";
-export * from "./scoring.js";
-export * from "./server-index.js";
-export * from "./tiers.js";
-export * from "./toolCredits.js";
 
 export default undefined;

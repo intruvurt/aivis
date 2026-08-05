@@ -136,8 +136,9 @@ function isTrustedOrigin(origin: string, env: Env): boolean {
 
 const ALLOW_METHODS = 'GET, POST, PUT, PATCH, DELETE, OPTIONS';
 const ALLOW_HEADERS =
-  'Content-Type, Authorization, X-Admin-Key, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma';
+  'Content-Type, Authorization, X-Admin-Key, X-CSRF-Token, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma';
 const MAX_AGE = '86400';
+const EXPOSE_HEADERS = 'X-Request-Id, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset';
 
 /**
  * Returns the CORS response headers to inject.
@@ -152,6 +153,7 @@ function buildCorsHeaders(origin: string | null, env: Env): Headers | null {
   h.set('Access-Control-Allow-Credentials', 'true');
   h.set('Access-Control-Allow-Methods', ALLOW_METHODS);
   h.set('Access-Control-Allow-Headers', ALLOW_HEADERS);
+  h.set('Access-Control-Expose-Headers', EXPOSE_HEADERS);
   h.set('Access-Control-Max-Age', MAX_AGE);
   h.set('Vary', 'Origin');
   return h;

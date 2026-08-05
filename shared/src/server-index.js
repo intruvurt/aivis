@@ -27,4 +27,12 @@ export * from "./analytics.js";
 export * from "./bragContract.js";
 export * from "./entityTemplates.js";
 
+// Export billing values explicitly to avoid reintroducing the legacy
+// getRequiredPlanForBillingFeature star-export collision.
+export {
+  BILLING_FEATURE_REQUIRED_PLAN,
+  WEBHOOK_EVENT_TYPES,
+  DATASET_VERTICALS,
+} from "./billing.js";
+
 export default undefined;

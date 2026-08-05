@@ -72,47 +72,86 @@ let _tableReady = false;
 async function ensureTableReady(): Promise<void> {
   if (_tableReady) return;
   const pool = getPool();
+
+  // ── jobs table (queue) ──────────────────────────────────────────────────
   await pool.query(`
     CREATE TABLE IF NOT EXISTS audit_export_jobs (
-      id TEXT PRIMARY KEY,
-      user_id TEXT NOT NULL,
-      workspace_id TEXT,
-      audit_id TEXT NOT NULL,
-      status TEXT NOT NULL DEFAULT 'queued',
-      cadence TEXT NOT NULL DEFAULT 'manual',
-      destination TEXT NOT NULL DEFAULT 'download',
-      webhook_url TEXT,
-      formats JSONB NOT NULL,
-      schema_version INTEGER NOT NULL DEFAULT 1,
-      retry_count INTEGER NOT NULL DEFAULT 0,
-      next_retry_at TIMESTAMPTZ,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      last_error TEXT
+      id              TEXT PRIMARY KEY,
+      user_id         TEXT NOT NULL,
+      workspace_id    TEXT,
+      audit_id        TEXT NOT NULL,
+      status          TEXT NOT NULL DEFAULT 'queued',
+      cadence         TEXT NOT NULL DEFAULT 'manual',
+      destination     TEXT NOT NULL DEFAULT 'download',
+      webhook_url     TEXT,
+      formats         JSONB NOT NULL,
+      schema_version  INTEGER NOT NULL DEFAULT 1,
+      retry_count     INTEGER NOT NULL DEFAULT 0,
+      next_retry_at   TIMESTAMPTZ,
+      created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      last_error      TEXT
     )
   `);
-  // Ensure workspace_id column exists BEFORE creating the index that
-  // references it. On a pre-existing table created by an older schema
-  // (without workspace_id), creating the index first fails with
-  // `column "workspace_id" does not exist`.
+
+  // Defensive column add for older deployments that already had the table
   await pool.query(
-    "ALTER TABLE audit_export_jobs ADD COLUMN IF NOT EXISTS workspace_id TEXT",
+    `ALTER TABLE audit_export_jobs ADD COLUMN IF NOT EXISTS workspace_id TEXT`,
   );
+
+  // ── events table (audit log of delivered exports) ───────────────────────
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS audit_export_events (
+      id              TEXT PRIMARY KEY,
+      user_id         TEXT NOT NULL,
+      workspace_id    TEXT,
+      audit_id        TEXT NOT NULL,
+      format          TEXT NOT NULL,
+      delivery_mode   TEXT NOT NULL,
+      status          TEXT NOT NULL DEFAULT 'success',
+      file_name       TEXT,
+      schema_version  INTEGER NOT NULL DEFAULT 1,
+      metadata        JSONB NOT NULL DEFAULT '{}'::jsonb,
+      created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+
+  // Defensive column add (matches the line that was previously failing)
   await pool.query(
-    "ALTER TABLE audit_export_events ADD COLUMN IF NOT EXISTS workspace_id TEXT",
+    `ALTER TABLE audit_export_events ADD COLUMN IF NOT EXISTS workspace_id TEXT`,
   );
-  await pool.query(
-    "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_user_created ON audit_export_jobs(user_id, created_at DESC)",
-  );
-  await pool.query(
-    "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_workspace_created ON audit_export_jobs(workspace_id, created_at DESC)",
-  );
-  await pool.query(
-    "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_user_status ON audit_export_jobs(user_id, status)",
-  );
-  await pool.query(
-    "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_retry ON audit_export_jobs(status, next_retry_at) WHERE status IN ('queued','retry')",
-  );
+
+  // ── indexes ─────────────────────────────────────────────────────────────
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_user_created
+      ON audit_export_jobs (user_id, created_at DESC)
+  `);
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_workspace_created
+      ON audit_export_jobs (workspace_id, created_at DESC)
+  `);
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_user_status
+      ON audit_export_jobs (user_id, status)
+  `);
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_retry
+      ON audit_export_jobs (status, next_retry_at)
+      WHERE status IN ('queued', 'retry')
+  `);
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_audit_export_events_user_created
+      ON audit_export_events (user_id, created_at DESC)
+  `);
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_audit_export_events_workspace_created
+      ON audit_export_events (workspace_id, created_at DESC)
+  `);
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_audit_export_events_audit
+      ON audit_export_events (audit_id)
+  `);
+
   _tableReady = true;
 }
 

@@ -1616,10 +1616,6 @@ for (const [routePath, query] of queryPageMap.entries()) {
   existingPaths.add(routePath);
 }
 
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
 function updateTag(html, regex, replacement) {
   return regex.test(html) ? html.replace(regex, replacement) : html;
 }
@@ -2608,7 +2604,7 @@ const routeSpecificEnrichment = {
         ],
       },
     ],
-    buildExtraHead(canonicalUrl, route) {
+    buildExtraHead(canonicalUrl, _route) {
       return [
         jsonLdScript(
           buildItemListSchema({
@@ -2845,7 +2841,7 @@ const routeSpecificEnrichment = {
         ],
       },
     ],
-    buildExtraHead(canonicalUrl, route) {
+    buildExtraHead(_canonicalUrl, _route) {
       return jsonLdScript(
         buildFaqSchema([
           {
@@ -2897,7 +2893,7 @@ const routeSpecificEnrichment = {
         ],
       },
     ],
-    buildExtraHead(canonicalUrl) {
+    buildExtraHead(_canonicalUrl) {
       return jsonLdScript(
         buildFaqSchema([
           {
@@ -3028,7 +3024,7 @@ const routeSpecificEnrichment = {
         ],
       },
     ],
-    buildExtraHead(canonicalUrl, route) {
+    buildExtraHead(_canonicalUrl, _route) {
       return jsonLdScript(
         buildFaqSchema([
           {
@@ -3081,7 +3077,7 @@ const routeSpecificEnrichment = {
         ],
       },
     ],
-    buildExtraHead(canonicalUrl, route) {
+    buildExtraHead(_canonicalUrl, _route) {
       return jsonLdScript(
         buildFaqSchema([
           {
@@ -3133,7 +3129,7 @@ const routeSpecificEnrichment = {
         ],
       },
     ],
-    buildExtraHead(canonicalUrl, route) {
+    buildExtraHead(_canonicalUrl, _route) {
       return [
         jsonLdScript(
           buildFaqSchema([
@@ -3371,7 +3367,6 @@ function renderRouteBody(route, canonicalUrl) {
 
   const title = escapeHtml(route.title);
   const description = escapeHtml(normalizeMetaDescription(route.description, 220));
-  const routeLabel = escapeHtml(route.path === '/' ? 'home page' : route.path.replace(/^\//, ''));
   const enrichment = routeSpecificEnrichment[route.path];
   const tldr = enrichment?.tldr ? escapeHtml(enrichment.tldr) : description;
   const detailSections = enrichment?.sections || [
@@ -3714,7 +3709,7 @@ function injectBootScriptsIntoBody(bodyHtml, scriptsHtml) {
 // Validation failures return detailed error info and exit(1) to block deployment.
 
 /** Validates JSON-LD blocks in HTML. Returns { valid: boolean, errors: string[] } */
-function validateJsonLd(html, routePath) {
+function validateJsonLd(html, _routePath) {
   const jsonLdBlocks = html.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) || [];
   const errors = [];
   let blockIndex = 0;
@@ -3940,7 +3935,7 @@ function loadStaticPublicPathsFromApp() {
   if (!fs.existsSync(appPath)) return [];
 
   const text = fs.readFileSync(appPath, 'utf8');
-  const matches = [...text.matchAll(/path=\"(\/[^\"]*)\"/g)].map((m) => m[1]);
+  const matches = [...text.matchAll(/path="(\/[^"]*)"/g)].map((m) => m[1]);
   const unique = [...new Set(matches)];
 
   const blockedExact = new Set([
@@ -4526,18 +4521,6 @@ const publicRoutes = routes
   .map((r) => r.path)
   .filter((p) => !ROBOTS_DISALLOW.some((d) => p === d || p.startsWith(d)));
 const indexedAssetRoutes = INDEXED_PUBLIC_ASSETS.map((asset) => asset.path);
-
-// Group routes by category for readability
-const routeGroups = [
-  {
-    label: 'Core pages',
-    filter: (p) =>
-      !p.includes('/') ||
-      (['/', ...(p.match(/^\/[^/]+$/) ? [p] : [])].length > 0 &&
-        !/^\/(blogs|compare|platforms|problems|signals|industries)/.test(p) &&
-        !/^\/tools\//.test(p)),
-  },
-];
 
 // Simpler: just bucket by prefix
 const core = [];

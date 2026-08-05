@@ -584,14 +584,17 @@ export function startExportQueueWorker(): void {
 
 /**
  * Stop the BullMQ worker and the periodic reconciler. Called during graceful
- * shutdown.
+ * shutdown. Null-safe: tolerates the worker never having started, Redis having
+ * disappeared after startup, and partial startup failures.
  */
 export function stopExportQueueWorker(): Promise<void> {
   if (reconcileTimer) {
     clearInterval(reconcileTimer);
     reconcileTimer = null;
   }
-  return workerInstance?.close() ?? Promise.resolve();
+  const worker = workerInstance;
+  workerInstance = null;
+  return worker?.close() ?? Promise.resolve();
 }
 
 /**

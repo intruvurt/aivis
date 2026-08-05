@@ -91,6 +91,16 @@ async function ensureTableReady(): Promise<void> {
       last_error TEXT
     )
   `);
+  // Ensure workspace_id column exists BEFORE creating the index that
+  // references it. On a pre-existing table created by an older schema
+  // (without workspace_id), creating the index first fails with
+  // `column "workspace_id" does not exist`.
+  await pool.query(
+    "ALTER TABLE audit_export_jobs ADD COLUMN IF NOT EXISTS workspace_id TEXT",
+  );
+  await pool.query(
+    "ALTER TABLE audit_export_events ADD COLUMN IF NOT EXISTS workspace_id TEXT",
+  );
   await pool.query(
     "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_user_created ON audit_export_jobs(user_id, created_at DESC)",
   );
@@ -102,12 +112,6 @@ async function ensureTableReady(): Promise<void> {
   );
   await pool.query(
     "CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_retry ON audit_export_jobs(status, next_retry_at) WHERE status IN ('queued','retry')",
-  );
-  await pool.query(
-    "ALTER TABLE audit_export_jobs ADD COLUMN IF NOT EXISTS workspace_id TEXT",
-  );
-  await pool.query(
-    "ALTER TABLE audit_export_events ADD COLUMN IF NOT EXISTS workspace_id TEXT",
   );
   _tableReady = true;
 }

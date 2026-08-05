@@ -24,6 +24,7 @@ import { getFixQueue } from '../infra/queues/fixQueue.js';
 import { getPRQueue } from '../infra/queues/prQueue.js';
 import { getCompetitorFixQueue } from '../infra/queues/competitorFixQueue.js';
 import { getFrontierQueue } from '../infra/queues/frontierQueue.js';
+import { getExportQueue } from '../infra/queues/exportQueue.js';
 
 const router = Router();
 
@@ -131,6 +132,7 @@ router.get('/queues/health', (_req: Request, res: Response) => {
     { name: 'fix', queue: getFixQueue() },
     { name: 'pr', queue: getPRQueue() },
     { name: 'competitor-fix', queue: getCompetitorFixQueue() },
+    { name: 'audit-export', queue: getExportQueue() },
   ];
 
   Promise.all(

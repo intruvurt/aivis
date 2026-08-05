@@ -100,6 +100,7 @@ import {
   stopExportQueueWorker,
   requeueDeadLetterJob,
 } from "./workers/exportQueueWorker.js";
+import { enqueueExportJob } from "./infra/queues/exportQueue.js";
 import { getPricingInfo } from "./controllers/paymentController.js";
 import {
   AGENT_ACTION_PRICING,
@@ -14172,6 +14173,26 @@ app.post(
         ],
       );
 
+      // Enqueue into BullMQ for scheduling/execution. Non-fatal: if Redis is
+      // unavailable the DB row stays 'queued' and can be picked up later.
+      try {
+        await enqueueExportJob({
+          jobId,
+          userId,
+          workspaceId,
+          auditId,
+          destination,
+          webhookUrl: webhookUrl || null,
+          formats,
+          schemaVersion: AUDIT_EXPORT_SCHEMA_VERSION,
+        });
+      } catch (enqErr: any) {
+        console.warn(
+          `[Audits] Failed to enqueue export job ${jobId} (non-fatal):`,
+          enqErr?.message || enqErr,
+        );
+      }
+
       return res.status(201).json({
         success: true,
         job: {
@@ -23945,7 +23966,7 @@ async function shutdown(signal: string) {
   stopNewsletterLoop();
   stopMentionDigestLoop();
   void stopRescanQueueWorker();
-  stopExportQueueWorker();
+  void stopExportQueueWorker();
   void stopCiteLedgerWorker();
   void stopGraphRagWorker();
   stopExtractionCacheCleanupLoop();
@@ -24635,15 +24656,12 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   }
 
   // ── Export queue worker ─────────────────────────────────────────── [queue role]
-  if (databaseReady && runBackgroundLoops && runQueueWorkers) {
+  if (redisAvailable && runQueueWorkers) {
     startExportQueueWorker();
-  } else if (databaseReady && runBackgroundLoops && !runQueueWorkers) {
-    console.log(`[Startup] Export queue worker skipped (role=${workerRole})`);
+  } else if (!redisAvailable) {
+    console.warn("[Startup] Export queue worker skipped (Redis unavailable)");
   } else {
-    console.warn(
-      "[Startup] Export queue worker skipped" +
-      (!databaseReady ? " (database unavailable)" : " (RUN_BACKGROUND_LOOPS=false)"),
-    );
+    console.log(`[Startup] Export queue worker skipped (role=${workerRole})`);
   }
 
   // ── Extraction cache cleanup loop ────────────────────────────── [automation role]

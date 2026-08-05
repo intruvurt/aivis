@@ -1,159 +1,63 @@
 /**
  * exportQueueWorker.ts
  *
- * Background worker that polls `audit_export_jobs`, executes pending/retry
- * jobs, delivers payloads to webhook URLs, and manages retry/backoff/DLQ
- * status transitions.
+ * BullMQ consumer for the `audit-export` queue. Replaces the legacy
+ * setInterval + SELECT FOR UPDATE polling loop with Redis-backed scheduling,
+ * exponential-backoff retries, concurrency control, and a dead-letter
+ * lifecycle.
  *
- * Status machine:
+ * Status machine (mirrored in `audit_export_jobs.status` for UI/observability):
  *   queued ──► processing ──► completed
  *                  │
- *                  ▼ (on error, attempt < MAX_RETRY)
- *               failed ──► retry (after backoff delay)
+ *                  ▼ (on error, attempt < attempts)
+ *               retry (BullMQ backoff)
  *                  │
- *                  ▼ (on error, attempt ≥ MAX_RETRY)
+ *                  ▼ (on error, attempt ≥ attempts)
  *             dead_letter
  *
  * Backoff: 30s × 2^attempt  (attempt 1→30s, 2→60s, 3→120s)
  */
 
 import { randomUUID, createHmac } from "crypto";
-import { getPool, isDatabaseAvailable } from "../services/postgresql.js";
+import { getPool } from "../services/postgresql.js";
 import { loadAccessibleAuditWithColumns } from "../services/auditAccess.js";
 import httpFetch from '../lib/httpClient.js';
 import { safeJsonParse } from "../lib/jsonUtils.js";
+import { Worker } from 'bullmq';
+import { getBullMQConnection } from '../infra/queues/connection.js';
+import {
+  EXPORT_QUEUE_NAME,
+  enqueueExportJob,
+  reenqueueExportJob,
+  getExportQueue,
+  type AuditExportFormat,
+  type ExportJobPayload,
+} from '../infra/queues/exportQueue.js';
+import {
+  markQueueHeartbeat,
+  observeQueueDepth,
+  observeQueueJobCompleted,
+  observeQueueJobFailed,
+  observeQueueJobStart,
+} from '../services/queueObservability.js';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const POLL_INTERVAL_MS = 15_000;         // poll every 15 s
-const MAX_CONCURRENT = 3;                // max parallel jobs
-const MAX_RETRY_ATTEMPTS = 3;            // dead-letter after 3 failures
-const BACKOFF_BASE_SECONDS = 30;         // 30s × 2^attempt
+const MAX_CONCURRENT = 3;                // max parallel jobs (matches old MAX_CONCURRENT)
+const MAX_RETRY_ATTEMPTS = 3;            // dead-letter after 3 failures (BullMQ attempts = 4)
 const WEBHOOK_TIMEOUT_MS = 15_000;       // 15 s per delivery attempt
 const WEBHOOK_SECRET = process.env.EXPORT_WEBHOOK_SECRET || "";
-
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-type AuditExportFormat = "json" | "csv" | "md" | "txt" | "pdf";
-
-interface ExportJob {
-  id: string;
-  user_id: string;
-  workspace_id: string | null;
-  audit_id: string;
-  status: string;
-  cadence: string;
-  destination: string;
-  webhook_url: string | null;
-  formats: AuditExportFormat[];
-  schema_version: number;
-  retry_count: number;
-  next_retry_at: string | null;
-  created_at: string;
-  updated_at: string;
-  last_error: string | null;
-}
+const EXPORT_WORKER_ID = 'export_worker';
+// Recovery: re-enqueue DB rows left 'queued' by a Redis outage. Fresh rows get
+// a short grace period so the producer's own enqueue call wins.
+const RECONCILE_STARTUP_GRACE_S = 30;
+const RECONCILE_INTERVAL_MS = 60_000;    // periodic reconciler tick
+const RECONCILE_BATCH = 100;             // max rows scanned per pass
 
 // ─── State ────────────────────────────────────────────────────────────────────
 
-let _timer: ReturnType<typeof setInterval> | null = null;
-let _active = 0;
-let _running = false;
-let _tableReady = false;
-
-// ─── Table bootstrap ──────────────────────────────────────────────────────────
-
-/**
- * Ensures audit_export_jobs and its indexes exist before any query is run.
- * Idempotent, skips after first successful run. Mirrors the DDL in server.ts
- * so the worker is self-sufficient on a fresh deployment where the lazy
- * ensureAuditExportOpsTables() route-handler path has not yet been triggered.
- */
-async function ensureTableReady(): Promise<void> {
-  if (_tableReady) return;
-  const pool = getPool();
-
-  // ── jobs table (queue) ──────────────────────────────────────────────────
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS audit_export_jobs (
-      id              TEXT PRIMARY KEY,
-      user_id         TEXT NOT NULL,
-      workspace_id    TEXT,
-      audit_id        TEXT NOT NULL,
-      status          TEXT NOT NULL DEFAULT 'queued',
-      cadence         TEXT NOT NULL DEFAULT 'manual',
-      destination     TEXT NOT NULL DEFAULT 'download',
-      webhook_url     TEXT,
-      formats         JSONB NOT NULL,
-      schema_version  INTEGER NOT NULL DEFAULT 1,
-      retry_count     INTEGER NOT NULL DEFAULT 0,
-      next_retry_at   TIMESTAMPTZ,
-      created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      last_error      TEXT
-    )
-  `);
-
-  // Defensive column add for older deployments that already had the table
-  await pool.query(
-    `ALTER TABLE audit_export_jobs ADD COLUMN IF NOT EXISTS workspace_id TEXT`,
-  );
-
-  // ── events table (audit log of delivered exports) ───────────────────────
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS audit_export_events (
-      id              TEXT PRIMARY KEY,
-      user_id         TEXT NOT NULL,
-      workspace_id    TEXT,
-      audit_id        TEXT NOT NULL,
-      format          TEXT NOT NULL,
-      delivery_mode   TEXT NOT NULL,
-      status          TEXT NOT NULL DEFAULT 'success',
-      file_name       TEXT,
-      schema_version  INTEGER NOT NULL DEFAULT 1,
-      metadata        JSONB NOT NULL DEFAULT '{}'::jsonb,
-      created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    )
-  `);
-
-  // Defensive column add (matches the line that was previously failing)
-  await pool.query(
-    `ALTER TABLE audit_export_events ADD COLUMN IF NOT EXISTS workspace_id TEXT`,
-  );
-
-  // ── indexes ─────────────────────────────────────────────────────────────
-  await pool.query(`
-    CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_user_created
-      ON audit_export_jobs (user_id, created_at DESC)
-  `);
-  await pool.query(`
-    CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_workspace_created
-      ON audit_export_jobs (workspace_id, created_at DESC)
-  `);
-  await pool.query(`
-    CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_user_status
-      ON audit_export_jobs (user_id, status)
-  `);
-  await pool.query(`
-    CREATE INDEX IF NOT EXISTS idx_audit_export_jobs_retry
-      ON audit_export_jobs (status, next_retry_at)
-      WHERE status IN ('queued', 'retry')
-  `);
-  await pool.query(`
-    CREATE INDEX IF NOT EXISTS idx_audit_export_events_user_created
-      ON audit_export_events (user_id, created_at DESC)
-  `);
-  await pool.query(`
-    CREATE INDEX IF NOT EXISTS idx_audit_export_events_workspace_created
-      ON audit_export_events (workspace_id, created_at DESC)
-  `);
-  await pool.query(`
-    CREATE INDEX IF NOT EXISTS idx_audit_export_events_audit
-      ON audit_export_events (audit_id)
-  `);
-
-  _tableReady = true;
-}
+let workerInstance: Worker<ExportJobPayload> | null = null;
+let reconcileTimer: ReturnType<typeof setInterval> | null = null;
 
 // ─── Serializers (self-contained; mirrors server.ts helpers) ─────────────────
 
@@ -291,19 +195,19 @@ function signWebhookPayload(body: string, deliveryId: string): string {
 // ─── Webhook delivery ─────────────────────────────────────────────────────────
 
 async function deliverWebhook(
-  job: ExportJob,
+  data: ExportJobPayload,
   payload: ReturnType<typeof buildExportPayload>,
   formats: AuditExportFormat[],
 ): Promise<void> {
-  if (!job.webhook_url) return;
+  if (!data.webhookUrl) return;
 
   const deliveryId = randomUUID();
   const body = JSON.stringify({
     delivery_id: deliveryId,
-    job_id: job.id,
-    audit_id: job.audit_id,
+    job_id: data.jobId,
+    audit_id: data.auditId,
     formats,
-    schema_version: job.schema_version,
+    schema_version: data.schemaVersion,
     delivered_at: new Date().toISOString(),
     payload,
   });
@@ -312,59 +216,92 @@ async function deliverWebhook(
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     "X-AiVIS Cite Ledger-Delivery": deliveryId,
-    "X-AiVIS Cite Ledger-Job-ID": job.id,
+    "X-AiVIS Cite Ledger-Job-ID": data.jobId,
     "User-Agent": "AiVIS Cite Ledger-ExportWorker/1.0",
   };
   if (sig) headers["X-AiVIS Cite Ledger-Signature-256"] = sig;
 
+  let responseCode = 0;
   try {
-    const resp = await httpFetch(job.webhook_url, {
+    const resp = await httpFetch(data.webhookUrl, {
       method: 'POST',
       headers,
       body,
       timeoutMs: WEBHOOK_TIMEOUT_MS,
       attempts: 2,
     } as any);
+    responseCode = resp.status;
     if (!resp.ok) {
       throw new Error(`Webhook responded with HTTP ${resp.status} ${resp.statusText}`);
     }
-  } finally {
-    // no-op
+  } catch (err) {
+    await recordWebhookAttempt(data, deliveryId, responseCode, err);
+    throw err;
+  }
+}
+
+/**
+ * Persist a webhook delivery attempt for observability. Best-effort: a failure
+ * to record must not mask the original delivery error.
+ */
+async function recordWebhookAttempt(
+  data: ExportJobPayload,
+  deliveryId: string,
+  responseCode: number,
+  error: unknown,
+): Promise<void> {
+  const pool = getPool();
+  const status = responseCode > 0 && responseCode < 400 ? 'success' : 'failed';
+  try {
+    await pool.query(
+      `INSERT INTO audit_export_events
+        (id, user_id, workspace_id, audit_id, format, delivery_mode, status, file_name, schema_version, metadata)
+       VALUES ($1, $2, $3, $4, 'webhook', 'webhook', $5, NULL, $6, $7::jsonb)`,
+      [
+        randomUUID(),
+        data.userId,
+        data.workspaceId,
+        data.auditId,
+        status,
+        data.schemaVersion ?? 1,
+        JSON.stringify({
+          source: 'export_worker_bullmq',
+          job_id: data.jobId,
+          delivery_id: deliveryId,
+          delivery_attempt: 'webhook',
+          response_code: responseCode,
+          delivered_at: new Date().toISOString(),
+          error: error instanceof Error ? error.message.slice(0, 1000) : String(error ?? ''),
+        }),
+      ],
+    );
+  } catch (evtErr) {
+    console.error(
+      `[ExportWorker] Failed to record webhook attempt for job ${data.jobId} (non-fatal):`,
+      evtErr,
+    );
   }
 }
 
 // ─── DB helpers ───────────────────────────────────────────────────────────────
 
-async function claimNextJob(): Promise<ExportJob | null> {
+async function markProcessing(jobId: string): Promise<void> {
   const pool = getPool();
-  const now = new Date().toISOString();
-
-  // SELECT FOR UPDATE SKIP LOCKED, atomic claim; avoids double-processing
-  const { rows } = await pool.query<ExportJob>(
+  await pool.query(
     `UPDATE audit_export_jobs
-        SET status = 'processing',
-            updated_at = $1
-      WHERE id = (
-        SELECT id FROM audit_export_jobs
-         WHERE status IN ('queued', 'retry')
-           AND (next_retry_at IS NULL OR next_retry_at <= $1)
-         ORDER BY created_at ASC
-         LIMIT 1
-         FOR UPDATE SKIP LOCKED
-      )
-      RETURNING *`,
-    [now],
+        SET status = 'processing', updated_at = NOW()
+      WHERE id = $1`,
+    [jobId],
   );
-  return rows[0] ?? null;
 }
 
 async function markCompleted(jobId: string): Promise<void> {
   const pool = getPool();
   await pool.query(
     `UPDATE audit_export_jobs
-        SET status = 'completed', updated_at = $1, last_error = NULL
-      WHERE id = $2`,
-    [new Date().toISOString(), jobId],
+        SET status = 'completed', updated_at = NOW(), last_error = NULL
+      WHERE id = $1`,
+    [jobId],
   );
 }
 
@@ -372,88 +309,163 @@ async function markFailed(
   jobId: string,
   errorMsg: string,
   retryCount: number,
+  deadLetter: boolean,
 ): Promise<void> {
   const pool = getPool();
-  const now = new Date();
-
-  if (retryCount >= MAX_RETRY_ATTEMPTS) {
-    // dead-letter
+  if (deadLetter) {
     await pool.query(
       `UPDATE audit_export_jobs
           SET status = 'dead_letter',
-              updated_at = $1,
-              last_error = $2,
-              retry_count = $3
-        WHERE id = $4`,
-      [now.toISOString(), errorMsg.slice(0, 2000), retryCount, jobId],
+              updated_at = NOW(),
+              last_error = $1,
+              retry_count = $2
+        WHERE id = $3`,
+      [errorMsg.slice(0, 2000), retryCount, jobId],
     );
     console.warn(
       `[ExportWorker] Job ${jobId} dead-lettered after ${retryCount} attempts: ${errorMsg}`,
     );
     return;
   }
-
-  // exponential backoff: 30s × 2^retryCount
-  const delaySec = BACKOFF_BASE_SECONDS * Math.pow(2, retryCount);
-  const nextRetry = new Date(now.getTime() + delaySec * 1000);
-
   await pool.query(
     `UPDATE audit_export_jobs
         SET status = 'retry',
-            updated_at = $1,
-            last_error = $2,
-            retry_count = $3,
-            next_retry_at = $4
-      WHERE id = $5`,
-    [
-      now.toISOString(),
-      errorMsg.slice(0, 2000),
-      retryCount,
-      nextRetry.toISOString(),
-      jobId,
-    ],
+            updated_at = NOW(),
+            last_error = $1,
+            retry_count = $2
+      WHERE id = $3`,
+    [errorMsg.slice(0, 2000), retryCount, jobId],
   );
-  console.warn(
-    `[ExportWorker] Job ${jobId} will retry (attempt ${retryCount + 1}/${MAX_RETRY_ATTEMPTS}) at ${nextRetry.toISOString()}: ${errorMsg}`,
+}
+
+// ─── Reconciliation ────────────────────────────────────────────────────────────
+
+type StaleJobRow = {
+  id: string;
+  user_id: string;
+  workspace_id: string | null;
+  audit_id: string;
+  destination: string;
+  webhook_url: string | null;
+  formats: unknown;
+  schema_version: number;
+};
+
+function buildPayloadFromRow(row: StaleJobRow): ExportJobPayload {
+  let formats: AuditExportFormat[] = ["json"];
+  if (Array.isArray(row.formats)) {
+    formats = row.formats as AuditExportFormat[];
+  } else {
+    const parsed = safeJsonParse<AuditExportFormat[]>(String(row.formats ?? ""));
+    if (parsed.ok) formats = parsed.value;
+  }
+  return {
+    jobId: row.id,
+    userId: row.user_id,
+    workspaceId: row.workspace_id,
+    auditId: row.audit_id,
+    destination: (row.destination as 'download' | 'webhook') || 'download',
+    webhookUrl: row.webhook_url,
+    formats,
+    schemaVersion: row.schema_version ?? 1,
+  };
+}
+
+/**
+ * DB-authoritative recovery. Finds rows stuck in `queued` past the grace
+ * period (e.g. a Redis outage that prevented the producer's enqueue call) and
+ * enqueues them into BullMQ. Idempotent: enqueueExportJob uses the DB row id
+ * as the BullMQ job id, so an existing job is not duplicated.
+ */
+export async function reconcileQueuedExports(graceSeconds = RECONCILE_STARTUP_GRACE_S): Promise<number> {
+  const pool = getPool();
+  let enqueued = 0;
+
+  const { rows } = await pool.query<StaleJobRow>(
+    `SELECT id, user_id, workspace_id, audit_id, destination, webhook_url, formats, schema_version
+       FROM audit_export_jobs
+      WHERE status = 'queued'
+        AND created_at < NOW() - ($1::int * INTERVAL '1 second')
+      ORDER BY created_at ASC
+      LIMIT $2`,
+    [graceSeconds, RECONCILE_BATCH],
   );
+
+  for (const row of rows) {
+    const ok = await enqueueExportJob(buildPayloadFromRow(row));
+    if (ok) enqueued += 1;
+    else break; // Redis down again — stop scanning, keep the rest for the next pass
+  }
+
+  if (enqueued > 0) {
+    console.log(`[ExportWorker] Reconcile: enqueued ${enqueued} stale queued export job(s)`);
+  }
+  return enqueued;
+}
+
+async function reconcileOnce(): Promise<void> {
+  try {
+    await reconcileQueuedExports(RECONCILE_STARTUP_GRACE_S);
+  } catch (err) {
+    console.error('[ExportWorker] Reconcile pass failed (non-fatal):', err);
+  }
 }
 
 // ─── Job execution ────────────────────────────────────────────────────────────
 
-async function executeJob(job: ExportJob): Promise<void> {
+async function processExportJob(data: ExportJobPayload): Promise<void> {
   const pool = getPool();
 
-  // Load audit row through the canonical audit-access helper so workspace members
-  // resolve the same way as other audit-scoped surfaces.
+  // 1. Atomic idempotency guard. Lock the DB row; if another delivery already
+  //    completed this job (e.g. BullMQ redelivered after a crash before the
+  //    completed update), skip without re-sending webhooks or re-writing events.
+  const guard = await pool.query<{ status: string }>(
+    `SELECT status
+       FROM audit_export_jobs
+      WHERE id = $1
+      FOR UPDATE`,
+    [data.jobId],
+  );
+  const currentStatus = guard.rows[0]?.status;
+  if (!currentStatus) {
+    // Row deleted or never existed — nothing to do.
+    return;
+  }
+  if (currentStatus === 'completed') {
+    return; // already delivered, idempotent skip
+  }
+
+  // 2. Mark DB row as processing (keeps UI in sync)
+  await markProcessing(data.jobId);
+
+  // 3. Load audit row through the canonical audit-access helper so workspace
+  //    members resolve the same way as other audit-scoped surfaces.
   const auditRow = await loadAccessibleAuditWithColumns(
-    job.audit_id,
-    job.user_id,
+    data.auditId,
+    data.userId,
     'a.id, a.url, a.visibility_score, a.result, a.scan_id, a.created_at, a.updated_at',
     pool,
   );
   if (!auditRow) {
-    throw new Error(`Audit ${job.audit_id} not found for user ${job.user_id}`);
+    throw new Error(`Audit ${data.auditId} not found for user ${data.userId}`);
   }
 
   const payload = buildExportPayload(auditRow);
-  const _parsedFormats = Array.isArray(job.formats)
-    ? null
-    : safeJsonParse<AuditExportFormat[]>(String(job.formats));
-  const formats: AuditExportFormat[] = Array.isArray(job.formats)
-    ? job.formats
-    : (_parsedFormats && _parsedFormats.ok ? _parsedFormats.value : ["json"]);
+  const formats: AuditExportFormat[] =
+    Array.isArray(data.formats) && data.formats.length ? data.formats : ["json"];
 
-  if (job.destination === "webhook" && job.webhook_url) {
-    await deliverWebhook(job, payload, formats);
+  // 4. Deliver if webhook
+  if (data.destination === "webhook" && data.webhookUrl) {
+    await deliverWebhook(data, payload, formats);
   }
   // For non-webhook jobs (download cadence) the job record is enough,
   // the download endpoint already exists. Execution here marks it done.
 
-  // Write export event for each format
+  // 5. Write export event for each format
   const nowIso = new Date().toISOString();
   for (const format of formats) {
     const { body } = serializeFormat(format, payload);
-    const fileName = `aivis-audit-${job.audit_id}-${nowIso.slice(0, 10)}.${format}`;
+    const fileName = `aivis-audit-${data.auditId}-${nowIso.slice(0, 10)}.${format}`;
     try {
       await pool.query(
         `INSERT INTO audit_export_events
@@ -461,17 +473,17 @@ async function executeJob(job: ExportJob): Promise<void> {
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb)`,
         [
           randomUUID(),
-          job.user_id,
-          job.workspace_id,
-          job.audit_id,
+          data.userId,
+          data.workspaceId,
+          data.auditId,
           format,
-          job.destination,
+          data.destination,
           "success",
           fileName,
-          job.schema_version ?? 1,
+          data.schemaVersion ?? 1,
           JSON.stringify({
-            source: "export_worker",
-            job_id: job.id,
+            source: "export_worker_bullmq",
+            job_id: data.jobId,
             bytes: Buffer.byteLength(body),
           }),
         ],
@@ -479,96 +491,107 @@ async function executeJob(job: ExportJob): Promise<void> {
     } catch (evtErr) {
       // Non-fatal, log and continue
       console.error(
-        `[ExportWorker] Failed to write export event for job ${job.id} format ${format}:`,
+        `[ExportWorker] Failed to write export event for job ${data.jobId} format ${format}:`,
         evtErr,
       );
     }
   }
-}
 
-// ─── Poll loop ────────────────────────────────────────────────────────────────
-
-async function runOnce(): Promise<void> {
-  if (_active >= MAX_CONCURRENT) return;
-
-  // Skip silently while the database is known-unavailable; avoids flooding logs
-  // with timeout errors every 15 s.  isDatabaseAvailable() flips back to true
-  // once the pool emits a successful 'connect' event.
-  if (!isDatabaseAvailable()) return;
-
-  try {
-    await ensureTableReady();
-  } catch (err) {
-    console.error("[ExportWorker] Failed to ensure table:", err);
-    return;
-  }
-
-  let job: ExportJob | null = null;
-  try {
-    job = await claimNextJob();
-  } catch (err) {
-    console.error("[ExportWorker] Failed to claim job:", err);
-    return;
-  }
-
-  if (!job) return;
-
-  _active++;
-  const retryCount = Number(job.retry_count ?? 0);
-
-  try {
-    await executeJob(job);
-    await markCompleted(job.id);
-    console.log(`[ExportWorker] Job ${job.id} completed successfully`);
-  } catch (err: any) {
-    const msg = err instanceof Error ? err.message : String(err ?? "unknown");
-    console.error(`[ExportWorker] Job ${job.id} failed (attempt ${retryCount + 1}):`, msg);
-    await markFailed(job.id, msg, retryCount + 1).catch((dbErr) => {
-      console.error("[ExportWorker] Failed to write failure record:", dbErr);
-    });
-  } finally {
-    _active--;
-  }
+  // 6. Mark DB job completed
+  await markCompleted(data.jobId);
 }
 
 // ─── Public API ───────────────────────────────────────────────────────────────
 
 /**
- * Start the polling loop. Safe to call multiple times, only one loop runs.
+ * Start the BullMQ worker. Safe to call multiple times, only one worker runs.
+ * Also runs the startup reconciliation (DB-authoritative recovery for rows
+ * stuck in `queued` after a Redis outage) and the periodic reconciler.
  */
 export function startExportQueueWorker(): void {
-  if (_running) return;
-  _running = true;
+  const connection = getBullMQConnection();
+  if (!connection) {
+    console.log('[ExportWorker] Redis not configured, worker disabled');
+    return;
+  }
+  if (workerInstance) return;
 
-  _timer = setInterval(() => {
-    // Fire multiple concurrent slots if needed
-    for (let i = _active; i < MAX_CONCURRENT; i++) {
-      runOnce().catch((err) => {
-        console.error("[ExportWorker] runOnce error:", err);
-      });
+  workerInstance = new Worker<ExportJobPayload>(
+    EXPORT_QUEUE_NAME,
+    async (job) => {
+      observeQueueJobStart(EXPORT_QUEUE_NAME, EXPORT_WORKER_ID, job);
+      try {
+        await processExportJob(job.data);
+        observeQueueJobCompleted(EXPORT_QUEUE_NAME, EXPORT_WORKER_ID, job);
+      } catch (error) {
+        observeQueueJobFailed(EXPORT_QUEUE_NAME, EXPORT_WORKER_ID, error, job);
+        throw error;
+      }
+    },
+    {
+      connection,
+      concurrency: MAX_CONCURRENT,
+    },
+  );
+
+  workerInstance.on('completed', (job) => {
+    console.log(`[ExportWorker] BullMQ job ${job.id} completed`);
+  });
+
+  workerInstance.on('failed', async (job, err) => {
+    if (!job) return;
+    const attempt = job.attemptsMade;
+    const max = job.opts.attempts ?? MAX_RETRY_ATTEMPTS + 1;
+    const msg = (err as Error)?.message?.slice(0, 2000) ?? String(err ?? 'unknown');
+    const deadLetter = attempt >= max;
+    try {
+      await markFailed(job.data.jobId, msg, deadLetter ? attempt - 1 : attempt, deadLetter);
+    } catch (dbErr) {
+      console.error('[ExportWorker] Failed to write failure record:', dbErr);
     }
-  }, POLL_INTERVAL_MS);
+    if (deadLetter) {
+      console.warn(
+        `[ExportWorker] ${job.data.jobId} dead-lettered after ${attempt} attempts`,
+      );
+    }
+  });
 
-  // Unref so the timer doesn't keep the process alive if everything else exits
-  if (_timer && typeof (_timer as any).unref === "function") {
-    (_timer as any).unref();
+  workerInstance.on('active', () => {
+    markQueueHeartbeat(EXPORT_QUEUE_NAME, EXPORT_WORKER_ID);
+  });
+
+  workerInstance.on('error', (err) => {
+    console.error('[ExportWorker] worker error:', err);
+  });
+
+  // Startup reconciliation: enqueue DB rows stuck in `queued` past the grace
+  // period (Redis outage during producer INSERT). DB remains authoritative.
+  void reconcileOnce();
+
+  // Periodic reconciler: re-runs every minute so worker restarts and missed
+  // enqueues self-heal even if the startup pass raced a producer enqueue.
+  if (!reconcileTimer) {
+    reconcileTimer = setInterval(() => {
+      void reconcileOnce();
+    }, RECONCILE_INTERVAL_MS);
+    if (reconcileTimer && typeof (reconcileTimer as any).unref === 'function') {
+      (reconcileTimer as any).unref();
+    }
   }
 
-  console.log(
-    `[ExportWorker] Started, polling every ${POLL_INTERVAL_MS / 1000}s, max ${MAX_CONCURRENT} concurrent`,
-  );
+  console.log(`[ExportWorker] BullMQ worker started (queue: ${EXPORT_QUEUE_NAME}, concurrency=${MAX_CONCURRENT})`);
 }
 
 /**
- * Stop the polling loop. Called during graceful shutdown.
+ * Stop the BullMQ worker and the periodic reconciler. Called during graceful
+ * shutdown.
  */
-export function stopExportQueueWorker(): void {
-  if (_timer) {
-    clearInterval(_timer);
-    _timer = null;
+export function stopExportQueueWorker(): Promise<void> {
+  if (reconcileTimer) {
+    clearInterval(reconcileTimer);
+    reconcileTimer = null;
   }
-  _running = false;
-  console.log("[ExportWorker] Stopped");
+  return workerInstance?.close() ?? Promise.resolve();
 }
 
 /**
@@ -581,12 +604,11 @@ export async function requeueDeadLetterJob(
   workspaceId: string | null = null,
 ): Promise<boolean> {
   const pool = getPool();
-  const jobLookup = await pool.query<{ audit_id: string; workspace_id: string | null }>(
-    `SELECT audit_id, workspace_id
+  const jobLookup = await pool.query<StaleJobRow>(
+    `SELECT id, user_id, workspace_id, audit_id, destination, webhook_url, formats, schema_version
        FROM audit_export_jobs
       WHERE id = $1
-        AND status = 'dead_letter'`
-    ,
+        AND status = 'dead_letter'`,
     [jobId],
   );
   const jobRow = jobLookup.rows[0];
@@ -617,6 +639,21 @@ export async function requeueDeadLetterJob(
         AND status = 'dead_letter'`,
     [new Date().toISOString(), jobId, userId, workspaceId ?? jobRow.workspace_id],
   );
-  return (rowCount ?? 0) > 0;
+  if ((rowCount ?? 0) === 0) {
+    return false;
+  }
+
+  // Re-enqueue into BullMQ for immediate processing (fresh BullMQ job id).
+  const enqueued = await reenqueueExportJob(buildPayloadFromRow(jobRow));
+
+  if (!enqueued) {
+    // Redis unavailable — leave the DB row queued so a later enqueue can pick
+    // it up; still report success to the caller.
+    console.warn(
+      `[ExportWorker] Requeued DB row ${jobId} but Redis unavailable; will be picked up when queue is available`,
+    );
+  }
+
+  return true;
 }
 

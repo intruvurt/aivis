@@ -4,6 +4,8 @@
 const SW_VERSION = 'aivis-sw-v22';
 const PRECACHE_NAME = `${SW_VERSION}-precache`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
+const MAX_RUNTIME_ENTRIES = 100;
+const OWNED_CACHES = [/^aivis-sw-v\d+-precache$/, /^aivis-sw-v\d+-runtime$/];
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -34,7 +36,16 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => !k.startsWith(SW_VERSION)).map((k) => caches.delete(k)))
+        Promise.all(
+          keys
+            .filter(
+              (key) =>
+                OWNED_CACHES.some((pattern) => pattern.test(key)) &&
+                key !== PRECACHE_NAME &&
+                key !== RUNTIME_CACHE
+            )
+            .map((key) => caches.delete(key))
+        )
       )
   );
   self.clients.claim();
@@ -43,6 +54,13 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('message', (event) => {
   if (!event?.data) return;
   if (event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data.type === 'GET_VERSION') {
+    event.waitUntil(
+      caches.keys().then((cacheNames) => {
+        event.source?.postMessage({ version: SW_VERSION, caches: cacheNames });
+      })
+    );
+  }
   if (event.data.type === 'CLEAR_CACHES') {
     event.waitUntil(
       (async () => {
@@ -71,6 +89,8 @@ function isApiUrl(urlStr) {
   }
 }
 
+// API requests bypass SW caching completely, including the external API origin.
+
 function shouldRuntimeCache(request) {
   try {
     const url = new URL(request.url);
@@ -86,11 +106,25 @@ function shouldRuntimeCache(request) {
 }
 
 async function offlineResponse(message = 'Offline or unavailable') {
-  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AiVIS - Offline</title></head><body style="font-family:system-ui,Segoe UI,Roboto,sans-serif;margin:0"><main style="padding:24px;background:#0b0f14;color:#e8eef4;min-height:100vh"><h1>You are offline</h1><p>${message}</p></main></body></html>`;
+  const escapedMessage = String(message)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AiVIS - Offline</title></head><body style="font-family:system-ui,Segoe UI,Roboto,sans-serif;margin:0"><main style="padding:24px;background:#0b0f14;color:#e8eef4;min-height:100vh"><h1>You are offline</h1><p>${escapedMessage}</p></main></body></html>`;
   return new Response(html, {
     status: 200,
     headers: { 'Content-Type': 'text/html; charset=utf-8' },
   });
+}
+
+async function trimCache(name, maxItems) {
+  const cache = await caches.open(name);
+  const keys = await cache.keys();
+  if (keys.length <= maxItems) return;
+  await cache.delete(keys[0]);
+  await trimCache(name, maxItems);
 }
 
 self.addEventListener('fetch', (event) => {
@@ -124,7 +158,10 @@ self.addEventListener('fetch', (event) => {
               const copy = netRes.clone();
               caches
                 .open(RUNTIME_CACHE)
-                .then((c) => c.put(request, copy))
+                .then(async (c) => {
+                  await c.put(request, copy);
+                  await trimCache(RUNTIME_CACHE, MAX_RUNTIME_ENTRIES);
+                })
                 .catch(() => {});
             }
             return netRes;
@@ -159,7 +196,10 @@ self.addEventListener('fetch', (event) => {
           const copy = res.clone();
           caches
             .open(RUNTIME_CACHE)
-            .then((c) => c.put(request, copy))
+            .then(async (c) => {
+              await c.put(request, copy);
+              await trimCache(RUNTIME_CACHE, MAX_RUNTIME_ENTRIES);
+            })
             .catch(() => {});
         }
         return res;

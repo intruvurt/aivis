@@ -9,6 +9,10 @@ export * from "./runtimeShims.js";
 // Default export for legacy consumers
 export { default as scoring } from "./scoring.js";
 export * from "./scoring.js";
+// Export scheduler presets explicitly without re-exporting billing.js wholesale.
+// billing.js also defines a legacy getRequiredPlanForBillingFeature symbol,
+// which conflicts with the canonical implementation exposed through plans.js.
+export { CITATION_PRESET_HOURS } from "./billing.js";
 export * from "./toolCredits.js";
 export * from "./milestones.js";
 // Re-exports are explicit above.

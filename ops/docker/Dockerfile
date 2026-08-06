@@ -86,12 +86,15 @@ RUN npm install --no-save --include=optional @rollup/rollup-linux-x64-gnu@4.62.3
 # -------------------------
 # Link shared package
 # -------------------------
-
+# Create a self-contained @aivis/shared-types package under server/node_modules
+# so the server build (tsc) and the runtime can resolve it. The package must
+# mirror the real shared/package.json exports layout: dist/ holds the built JS,
+# and the package.json "exports"/"main" point at ./dist/*.js. Do NOT place
+# index.js/server-index.js at the package root — that creates a flat layout that
+# breaks Node's exports resolution at runtime (Cannot find package .../index.js).
 RUN mkdir -p server/node_modules/@aivis/shared-types && \
     cp -R shared/dist server/node_modules/@aivis/shared-types/dist && \
-    cp shared/package.json server/node_modules/@aivis/shared-types/package.json && \
-    cp shared/src/server-index.js server/node_modules/@aivis/shared-types/server-index.js && \
-    cp shared/src/index.js server/node_modules/@aivis/shared-types/index.js
+    cp shared/package.json server/node_modules/@aivis/shared-types/package.json
 
 
 # -------------------------

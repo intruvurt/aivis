@@ -10,6 +10,14 @@
  * This script runs as a postinstall hook and manually installs the binary if:
  * 1. We're on a Linux x64 system
  * 2. The binary is not already present in node_modules
+ *
+ * IMPORTANT: This hook is BEST-EFFORT ONLY and must never fail the install.
+ * In npm workspaces the package is hoisted to the repo root node_modules, so
+ * the local check below can miss it even when it is installed. Running a
+ * nested `npm install` from the workspace cwd can then race with the hoisted
+ * layout (ENOTEMPTY) and abort the whole Cloudflare Pages / Railway build.
+ * The root package.json postinstall already installs the Linux binary with a
+ * safe try/catch, so any failure here is non-fatal by design.
  */
 
 const fs = require('fs');
@@ -24,15 +32,20 @@ if (platform !== 'linux' || arch !== 'x64') {
   process.exit(0);
 }
 
-// Check if the binary is already installed
-const binaryPath = path.join(
-  __dirname,
-  '../node_modules/@rollup/rollup-linux-x64-gnu/dist/rollup.linux-x64.so'
-);
+// Check the common hoisted locations first (workspace root, then local).
+// In a workspace install the binary lives under the repo root node_modules,
+// not under client/node_modules.
+const candidates = [
+  path.join(__dirname, '../../node_modules/@rollup/rollup-linux-x64-gnu/dist/rollup.linux-x64.so'),
+  path.join(__dirname, '../../node_modules/rollup/node_modules/@rollup/rollup-linux-x64-gnu/dist/rollup.linux-x64.so'),
+  path.join(__dirname, '../node_modules/@rollup/rollup-linux-x64-gnu/dist/rollup.linux-x64.so'),
+];
 
-if (fs.existsSync(binaryPath)) {
-  console.log('[ensure-rollup-binary] ✓ @rollup/rollup-linux-x64-gnu already installed');
-  process.exit(0);
+for (const binaryPath of candidates) {
+  if (fs.existsSync(binaryPath)) {
+    console.log('[ensure-rollup-binary] ✓ @rollup/rollup-linux-x64-gnu already installed');
+    process.exit(0);
+  }
 }
 
 try {
@@ -43,7 +56,10 @@ try {
   });
   console.log('[ensure-rollup-binary] ✓ Successfully installed @rollup/rollup-linux-x64-gnu');
 } catch (error) {
-  console.error('[ensure-rollup-binary] ✗ Failed to install @rollup/rollup-linux-x64-gnu');
-  console.error(error.message);
-  process.exit(1);
+  // Best-effort only: never fail the install. The root postinstall already
+  // covers the Linux binary with its own try/catch, and Vite can resolve the
+  // hoisted optional dependency from the lockfile in most environments.
+  console.warn('[ensure-rollup-binary] ⚠ Skipped (non-fatal): could not install @rollup/rollup-linux-x64-gnu');
+  console.warn(error.message);
+  process.exit(0);
 }

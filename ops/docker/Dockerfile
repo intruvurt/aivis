@@ -19,6 +19,10 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-reco
 COPY package*.json ./
 COPY server/package*.json ./server/
 COPY client/package*.json ./client/
+# The client workspace declares a postinstall hook (node scripts/ensure-rollup-binary.cjs)
+# that runs during `npm ci` below. Copy the scripts dir now so the hook can resolve its
+# entrypoint before the full source tree is copied later.
+COPY client/scripts ./client/scripts
 COPY shared/package*.json ./shared/
 COPY workers ./workers
 

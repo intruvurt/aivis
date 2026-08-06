@@ -1,0 +1,117 @@
+version: '3.8'
+
+services:
+  # Frontend - React Vite app
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: aivis-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:3001
+    volumes:
+      - ./client:/app/client
+      - /app/client/node_modules
+      - /app/client/dist
+    networks:
+      - aivis-network
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+
+  # Backend Server
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aivis-server
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - FRONTEND_URL=http://localhost:5173
+      - API_BASE_URL=http://localhost:3001
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - SENTRY_DSN=${SENTRY_DSN}
+      - JWT_SECRET=${JWT_SECRET}
+      - ADMIN_KEY=${ADMIN_KEY}
+      - VALIDATED_FIX_SEED_USER_ID=${VALIDATED_FIX_SEED_USER_ID}
+      - AI_PROVIDER=${AI_PROVIDER:-auto}
+      - SCORING_PROVIDER=${SCORING_PROVIDER:-openrouter}
+      - SCORING_MODEL=${SCORING_MODEL:-anthropic/claude-sonnet-latest}
+      - AI_SCORING_PROVIDER=${AI_SCORING_PROVIDER:-openrouter}
+      - AI_SCORING_MODEL=${AI_SCORING_MODEL:-anthropic/claude-sonnet-latest}
+      - SCORING_MAX_TOKENS=${SCORING_MAX_TOKENS:-3000}
+      - SCORING_TIMEOUT_MS=${SCORING_TIMEOUT_MS:-12000}
+      - SCORING_MAX_ATTEMPTS=${SCORING_MAX_ATTEMPTS:-1}
+      - WORKER_ROLE=${WORKER_ROLE:-api}
+      - RUN_WORKERS=${RUN_WORKERS:-false}
+      - RUN_BACKGROUND_LOOPS=${RUN_BACKGROUND_LOOPS:-false}
+      - ENABLE_QUEUE=${ENABLE_QUEUE:-false}
+      - ENABLE_AUDIT_WORKER=${ENABLE_AUDIT_WORKER:-false}
+      - REDIS_URL=redis://redis:6379
+      - DATABASE_URL=postgresql://${DB_USER:-aivis}:${DB_PASSWORD:-aivis}@postgres:5432/${DB_NAME:-aivis_db}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./server:/app/server
+      - ./shared:/app/shared
+      - /app/server/node_modules
+      - /app/shared/node_modules
+    networks:
+      - aivis-network
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: aivis-postgres
+    environment:
+      - POSTGRES_USER=${DB_USER:-aivis}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-aivis}
+      - POSTGRES_DB=${DB_NAME:-aivis_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - aivis-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-aivis}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache & Queue
+  redis:
+    image: redis:7-alpine
+    container_name: aivis-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - aivis-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  aivis-network:
+    driver: bridge

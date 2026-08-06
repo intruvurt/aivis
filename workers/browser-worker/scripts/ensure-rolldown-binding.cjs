@@ -5,10 +5,14 @@
  */
 
 const { spawnSync } = require("child_process");
+const path = require("path");
 
 function npmBin() {
   return process.platform === "win32" ? "npm.cmd" : "npm";
 }
+
+// Repo root = three levels up from workers/browser-worker/scripts/.
+const repoRoot = path.resolve(__dirname, "..", "..", "..");
 
 function resolveOptionalBinding() {
   let rolldownPkg;
@@ -62,12 +66,17 @@ function hasPackage(name) {
 
 function installPackage(spec) {
   console.warn(
-    `[browser-worker] Missing Rolldown binding. Installing ${spec} ...`,
+    `[browser-worker] Missing Rolldown binding. Installing ${spec} from repo root...`,
   );
-  const result = spawnSync(npmBin(), ["install", "--no-save", spec], {
-    stdio: "inherit",
-    shell: false,
-  });
+  // Install from the repo root so the binding lands in the hoisted root
+  // node_modules where the hoisted `rolldown` package resolves it. Installing
+  // from the worker cwd puts it in workers/browser-worker/node_modules, which
+  // the root-hoisted rolldown cannot see (causes "Cannot find native binding").
+  const result = spawnSync(
+    npmBin(),
+    ["install", "--no-save", "--include=optional", spec],
+    { cwd: repoRoot, stdio: "inherit", shell: false },
+  );
   return result.status === 0;
 }
 

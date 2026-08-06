@@ -147,6 +147,12 @@ COPY --from=builder --chown=aivis:aivis /workspace/node_modules ./node_modules
 
 COPY --from=builder --chown=aivis:aivis /workspace/server ./server
 
+# Ensure the non-root runtime user owns node_modules so Vite (dev/preview) can
+# create its dependency-optimization cache at /app/node_modules/.vite/.
+# Without this, a non-root user hits EACCES: permission denied, mkdir
+# '/app/node_modules/.vite/deps_temp_*' when Vite pre-bundles dependencies.
+RUN chown -R aivis:aivis /app/node_modules
+
 # Final runtime artifact fingerprint (verify artifact preserved after copy)
 RUN echo "=== FINAL RUNTIME ARTIFACT ===" && \
     ls -lh /app/server/dist/server.js && \

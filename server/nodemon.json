@@ -10,7 +10,7 @@
   ],
   "exec": "tsx src/server.ts",
   "env": {
-    "NODE_ENV": "development"
+    "NODE_ENV": "production"
   },
   "delay": "500",
   "verbose": true,

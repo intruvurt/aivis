@@ -8,6 +8,7 @@
     "npm": ">=10"
   },
   "scripts": {
+    "postinstall": "node scripts/ensure-rollup-binary.cjs",
     "dev": "vite",
     "build:validate": "node ../tools/build-step-runner.mjs route.validate \"node ./scripts/validate-route-intelligence.mjs\" && node ../tools/build-step-runner.mjs route.exposure \"node ./scripts/audit-route-exposure.mjs\" && node ../tools/build-step-runner.mjs pwa.validate \"node ./scripts/validate-pwa.mjs\"",
     "audit:content": "node ./scripts/audit-content-standards.mjs",

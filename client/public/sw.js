@@ -153,7 +153,13 @@ self.addEventListener('fetch', (event) => {
       (async () => {
         try {
           const netRes = await fetch(request);
-          if (netRes && netRes.ok) {
+          // A redirected response (e.g. /auth -> /auth/) cannot be returned to a
+          // navigation request whose redirect mode is not "follow" — doing so
+          // throws "a redirected response was used for a request whose redirect
+          // mode is not follow" and breaks the page (the /auth login failure).
+          // For an SPA, the correct behavior is to serve the cached shell and let
+          // the client router handle the path.
+          if (netRes && netRes.ok && !netRes.redirected && netRes.type !== 'opaqueredirect') {
             if (shouldRuntimeCache(request)) {
               const copy = netRes.clone();
               caches

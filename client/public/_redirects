@@ -4,7 +4,11 @@
 
 # ── Internal route hard-blocks (must stay above generic route handling) ─────
 
+/drift-agent / 301
+/drift-agent/ / 301
 /drift-agent* / 301
+/app/drift-agent /app/home 302
+/app/drift-agent/ /app/home 302
 /app/drift-agent* /app/home 302
 
 # ── Sitemap files — serve static assets directly, skip SPA catch-all ────────

@@ -54,6 +54,13 @@ router.post(
                 job_id: created.jobId,
                 status: created.queued ? 'queued' : 'existing',
                 next: `/api/analyze/compiler/${created.jobId}`,
+                // Honest product identity: this is the Content Intelligence Engine.
+                // It generates content artifacts (page specs, compiled pages, schema).
+                // It does NOT measure AI citation presence — use /api/audit/citation
+                // for evidence-backed citation measurement.
+                engine: 'content-intelligence',
+                engine_note:
+                    'Content Intelligence Engine: generates content artifacts. For evidence-backed citation measurement use /api/audit/citation.',
             });
         } catch (err: unknown) {
             const message = err instanceof Error ? err.message : String(err);

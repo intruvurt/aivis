@@ -62,6 +62,7 @@ import paymentRoutes from "./routes/paymentRoutes.js";
 import auditQueueRoutes from "./routes/auditQueueRoutes.js";
 import auditTraceRoutes from "./routes/auditTraceRoutes.js";
 import analyzeCompilerRoutes from "./routes/analyzeCompilerRoutes.js";
+import auditCitationRoutes from "./routes/auditCitationRoutes.js";
 import internalCompilerRoutes from "./routes/internalCompilerRoutes.js";
 import instantAuditRoutes from "./routes/instantAuditRoutes.js";
 import publicScanRoutes from "./routes/publicScanRoutes.js";
@@ -3382,6 +3383,9 @@ app.use("/api/queue", auditQueueRoutes);
 app.use("/api", auditTraceRoutes);
 app.use("/api/site-crawl", siteCrawlRouter);
 app.use("/api/analyze", analyzeCompilerRoutes);
+// Evidence Citation Intelligence Engine — the honest measurement surface.
+// Distinct from /api/analyze (Content Intelligence Engine). See auditCitationRoutes.ts.
+app.use("/api/audit/citation", auditCitationRoutes);
 app.use("/internal", internalCompilerRoutes);
 app.use(
   "/api/workers",

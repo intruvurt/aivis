@@ -5784,6 +5784,35 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 062 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 063: server-persisted onboarding progress ──────
+        // Persists the onboarding tour step (analyze → results → scorefix → done)
+        // on the users row so progress survives across devices/logins and tier
+        // upgrades. Client reads it via /api/auth/me and writes via PUT profile.
+        try {
+          const inc063: string[] = [
+            `ALTER TABLE users ADD COLUMN IF NOT EXISTS onboarding_step VARCHAR(20) DEFAULT 'analyze'`,
+          ];
+          const inc063Hash = 'inc063:users_onboarding_step';
+          const inc063Already = await isPatchVersionApplied(client, inc063Hash);
+          if (inc063Already) {
+            console.log(`[DB] Incremental patch 063 skipped, already applied`);
+          } else {
+            let ok063 = 0, fail063 = 0;
+            for (const stmt of inc063) {
+              try { await client.query(stmt); ok063++; }
+              catch (e: any) { console.warn(`[DB] Patch 063 stmt failed: ${e?.message}`); fail063++; }
+            }
+            if (fail063 === 0) {
+              await recordPatchVersion(client, inc063Hash);
+              console.log(`[DB] Incremental patch 063 complete: ${ok063} statements applied`);
+            } else {
+              console.error(`[DB] Patch 063 NOT recorded: ${fail063} statement(s) failed — will retry on next boot`);
+            }
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 063 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         try {
           await ensureProbeLabTables(client);
         } catch (err: any) {

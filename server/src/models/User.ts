@@ -37,6 +37,9 @@ export interface User {
   org_verification_confidence?: number | null;
   org_verification_reasons?: string[] | null;
 
+  // Onboarding tour progress (server-persisted so it survives across devices)
+  onboarding_step?: string | null;
+
   // Security
   mfa_secret?: string | null;
   login_attempts?: number;
@@ -64,6 +67,7 @@ const SAFE_COLUMNS = `id, email, is_verified, verification_token_expires, name, 
   company, website, bio, avatar_url, timezone, language,
   org_description, org_logo_url, org_favicon_url, org_phone, org_address,
   org_verified, org_verification_confidence, org_verification_reasons,
+  onboarding_step,
   login_attempts, locked_until, last_login,
   stripe_customer_id, stripe_subscription_id,
   trial_ends_at, trial_used, trial_tier, trial_started_at, trial_converted,
@@ -228,8 +232,8 @@ const ALLOWED_UPDATE_COLUMNS = new Set([
   'avatar_url', 'timezone', 'language', 'is_verified', 'verification_token',
   'verification_token_expires', 'org_description', 'org_logo_url', 'org_favicon_url',
   'org_phone', 'org_address', 'org_verified', 'org_verification_confidence',
-  'org_verification_reasons', 'mfa_secret', 'login_attempts', 'locked_until',
-  'last_login', 'stripe_customer_id',
+  'org_verification_reasons', 'onboarding_step', 'mfa_secret', 'login_attempts',
+  'locked_until', 'last_login', 'stripe_customer_id',
   'stripe_subscription_id',
 ]);
 

@@ -117,6 +117,7 @@ const pickSafeUser = (user: User) => ({
   org_verification_reasons: Array.isArray(user.org_verification_reasons)
     ? user.org_verification_reasons
     : null,
+  onboarding_step: user.onboarding_step || null,
 });
 
 function emailDomainFromAddress(email: string): string {
@@ -857,6 +858,15 @@ export const updateProfile = async (req: Request, res: Response) => {
       ? null
       : (requestedOrgLogo || enrichment?.org_logo_url || existingUser.org_logo_url || null);
 
+    // Onboarding tour step — server-persisted so progress survives across
+    // devices/logins and tier upgrades. Only accepts the canonical step values.
+    const ONBOARDING_STEPS = new Set(['analyze', 'results', 'scorefix', 'done']);
+    const requestedOnboardingStep =
+      typeof req.body?.onboarding_step === 'string' &&
+      ONBOARDING_STEPS.has(req.body.onboarding_step)
+        ? req.body.onboarding_step
+        : null;
+
     const updates: Partial<User> = {
       name: requestedName,
       company: resolvedCompany || enrichment?.org_name || null,
@@ -877,6 +887,7 @@ export const updateProfile = async (req: Request, res: Response) => {
       org_verification_reasons: enrichment
         ? enrichment.verification_reasons
         : existingUser.org_verification_reasons || null,
+      onboarding_step: requestedOnboardingStep || existingUser.onboarding_step || 'analyze',
     };
 
     const updated = await updateUserById((req.user as User).id, updates);

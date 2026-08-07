@@ -92,16 +92,26 @@
 
 /methodology/:page /methodology/ 301
 
-# ── SPA fallback (MUST be last) ──────────────────────────────────────────────
-
-# Rewrites all unmatched client-side routes (e.g. /auth, /auth?mode=signin,
-
-# /dashboard/scans/new) to index.html with HTTP 200 so React Router can render
-
-# them. This is the standard Cloudflare Pages SPA pattern. It must come AFTER
-
-# all specific rules (sitemaps, redirects, static files) so those win first.
-
-# The 404.html convention alone returns 404 status, which breaks /auth.
-
-/* /index.html 200
+# ── SPA fallback (client-side routes) ────────────────────────────────────────
+# Cloudflare Pages rejects a bare "/* /index.html 200" splat as an infinite loop
+# (/* matches /index.html itself). Instead, explicitly rewrite the known
+# client-side SPA route trees to index.html with 200. Each is a specific prefix
+# rewrite, so no self-referential loop is created.
+#   /auth, /login, /register  → auth flow (signin/signup/reset)
+#   /dashboard, /app          → authenticated app shell
+#   /scan, /analyze           → audit entry
+# Real static files (sitemaps, assets, prerendered pages) are still served
+# directly because these rules only fire for the listed prefixes.
+/auth* /index.html 200
+/login* /index.html 200
+/register* /index.html 200
+/dashboard* /index.html 200
+/app* /index.html 200
+/scan* /index.html 200
+/analyze* /index.html 200
+/settings* /index.html 200
+/profile* /index.html 200
+/billing* /index.html 200
+/notifications* /index.html 200
+/team* /index.html 200
+/referrals* /index.html 200

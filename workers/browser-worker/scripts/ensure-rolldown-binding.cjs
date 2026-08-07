@@ -1,122 +1,123 @@
 #!/usr/bin/env node
 
-const { execSync } = require("child_process");
-const fs = require("fs");
+const { spawnSync } = require("child_process");
 const path = require("path");
-const os = require("os");
 
-const cwd = process.cwd();
+function npmBin() {
+  return process.platform === "win32" ? "npm.cmd" : "npm";
+}
 
-function log(message) {
-  console.log(`[browser-worker] ${message}`);
+const repoRoot = path.resolve(__dirname, "..", "..", "..");
+
+function getLibc() {
+  if (process.platform !== "linux") return null;
+
+  try {
+    const report = process.report?.getReport?.();
+    const glibc =
+      report?.header?.glibcVersionRuntime ||
+      report?.header?.glibcVersionCompiler;
+
+    if (glibc) {
+      return "gnu";
+    }
+  } catch {}
+
+  return "musl";
+}
+
+function resolveBinding() {
+  const platform = process.platform;
+  const arch = process.arch;
+
+  if (platform === "linux" && arch === "x64") {
+    return getLibc() === "gnu"
+      ? "@rolldown/binding-linux-x64-gnu"
+      : "@rolldown/binding-linux-x64-musl";
+  }
+
+  if (platform === "linux" && arch === "arm64") {
+    return getLibc() === "gnu"
+      ? "@rolldown/binding-linux-arm64-gnu"
+      : "@rolldown/binding-linux-arm64-musl";
+  }
+
+  if (platform === "darwin" && arch === "x64") {
+    return "@rolldown/binding-darwin-x64";
+  }
+
+  if (platform === "darwin" && arch === "arm64") {
+    return "@rolldown/binding-darwin-arm64";
+  }
+
+  if (platform === "win32" && arch === "x64") {
+    return "@rolldown/binding-win32-x64-msvc";
+  }
+
+  return null;
 }
 
 function hasPackage(pkg) {
   try {
-    require.resolve(pkg, { paths: [cwd] });
+    require.resolve(pkg);
     return true;
   } catch {
     return false;
   }
 }
 
-function detectLibc() {
-  if (process.platform !== "linux") {
-    return null;
-  }
-
-  try {
-    const report = process.report?.getReport?.();
-
-    if (
-      report &&
-      report.header &&
-      report.header.glibcVersionRuntime
-    ) {
-      return "glibc";
-    }
-  } catch {}
-
-  try {
-    const ldd = execSync("ldd --version 2>&1", {
-      encoding: "utf8",
-    });
-
-    if (/musl/i.test(ldd)) {
-      return "musl";
-    }
-
-    if (/glibc|gnu/i.test(ldd)) {
-      return "glibc";
-    }
-  } catch {}
-
-  return "unknown";
-}
-
-function resolveBindingPackage() {
-  if (process.platform !== "linux") {
-    return null;
-  }
-
-  if (process.arch !== "x64") {
-    throw new Error(
-      `Unsupported architecture: ${process.arch}`
-    );
-  }
-
-  const libc = detectLibc();
-
-  if (libc === "musl") {
-    return "@rolldown/binding-linux-x64-musl";
-  }
-
-  // Cloudflare/Railpack/GitHub Linux runners
-  // are normally glibc.
-  return "@rolldown/binding-linux-x64-gnu";
-}
-
 function install(pkg) {
-  log(`Installing ${pkg}`);
+  console.log(
+    `[browser-worker] Installing native binding: ${pkg}`
+  );
 
-  execSync(
-    `npm install --no-save --include=optional ${pkg}`,
+  const result = spawnSync(
+    npmBin(),
+    [
+      "install",
+      "--no-save",
+      "--include=optional",
+      pkg,
+    ],
     {
-      cwd,
+      cwd: repoRoot,
       stdio: "inherit",
-      shell: true,
+      shell: false,
     }
   );
+
+  return result.status === 0;
 }
 
 function main() {
-  const binding = resolveBindingPackage();
+  const binding = resolveBinding();
 
   if (!binding) {
-    log(
-      `Skipping native binding install on ${process.platform}`
+    console.log(
+      "[browser-worker] No native Rolldown binding required."
     );
-    return;
+    process.exit(0);
   }
 
   if (hasPackage(binding)) {
-    log(`Rolldown binding already present: ${binding}`);
-    return;
+    console.log(
+      `[browser-worker] Native binding already installed: ${binding}`
+    );
+    process.exit(0);
   }
 
-  log(
-    `Missing Rolldown binding. Installing ${binding}...`
+  if (install(binding) && hasPackage(binding)) {
+    console.log(
+      `[browser-worker] Native binding ready: ${binding}`
+    );
+    process.exit(0);
+  }
+
+  console.error(
+    `[browser-worker] Failed installing ${binding}`
   );
 
-  try {
-    install(binding);
-  } catch (error) {
-    console.error(
-      `[browser-worker] Failed installing ${binding}`
-    );
-
-    process.exitCode = 1;
-  }
+  process.exit(1);
 }
 
 main();

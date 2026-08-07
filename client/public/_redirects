@@ -92,12 +92,10 @@
 
 /methodology/:page /methodology/ 301
 
-# ── SPA Fallback handled via Pages 404 → index.html copy (avoid infinite-loop rules)
-
-# NOTE: Cloudflare Pages copies index.html → 404.html for SPA fallback. Removing the
-
-# splat rewrite avoids Pages "infinite loop" detection when other redirect rules
-
-# may strip `.html` or `/index`. If you prefer an explicit rewrite, ensure no
-
-# earlier rule rewrites to a path that will re-trigger this rule.
+# ── SPA fallback (MUST be last) ──────────────────────────────────────────────
+# Rewrites all unmatched client-side routes (e.g. /auth, /auth?mode=signin,
+# /dashboard/scans/new) to index.html with HTTP 200 so React Router can render
+# them. This is the standard Cloudflare Pages SPA pattern. It must come AFTER
+# all specific rules (sitemaps, redirects, static files) so those win first.
+# The 404.html convention alone returns 404 status, which breaks /auth.
+/* /index.html 200

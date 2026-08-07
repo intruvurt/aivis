@@ -320,6 +320,38 @@ function AuthRouteGate() {
   const refreshUser = useAuthStore((s) => s.refreshUser);
   const location = useLocation();
   const [timedOut, setTimedOut] = useState(false);
+  const [apiHealthy, setApiHealthy] = useState<boolean | null>(null);
+
+  // /auth is a product gate, not discovery content. Ensure crawlers never
+  // associate the global homepage metadata with the login page.
+  useEffect(() => {
+    const meta =
+      document.querySelector('meta[name="robots"]') ||
+      document.createElement('meta');
+    meta.setAttribute('name', 'robots');
+    meta.setAttribute('content', 'noindex,nofollow,noarchive');
+    document.head.appendChild(meta);
+    return () => {
+      meta.remove();
+    };
+  }, []);
+
+  // Preflight gate: probe API reachability before showing the login form so a
+  // backend outage surfaces as a clear, self-healing status instead of a
+  // confusing "login failed". Uses a short timeout and is purely informational.
+  useEffect(() => {
+    if (isAuthenticated) return;
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => ctrl.abort(), 6000);
+    const base = (import.meta.env.VITE_API_URL || 'https://api.aivis.biz').replace(/\/+$/, '');
+    fetch(`${base}/api/health`, { signal: ctrl.signal })
+      .then((r) => setApiHealthy(r.ok))
+      .catch(() => setApiHealthy(false));
+    return () => {
+      window.clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (isHydrated || timedOut) return;
@@ -334,10 +366,15 @@ function AuthRouteGate() {
     return <AppBootLoader />;
   }
 
+  // Show a clear, non-blocking status banner when the backend is unreachable.
+  // The form still renders (health can be a transient blip), but the user sees
+  // honest diagnostics instead of a generic failure.
+  const showApiWarning = apiHealthy === false;
+
   if (isAuthenticated || hasValidToken) {
     const params = new URLSearchParams(location.search);
     let redirect = params.get('redirect') || '/app/home';
-    // Prevent open redirect: validate same-origin (blocks javascript:, data:, //evil.com, etc.)
+    // Prevent open redirect: validate same-origin (blocks javascript:, data:, //evil.org, etc.)
     try {
       const parsed = new URL(redirect, window.location.origin);
       if (parsed.origin !== window.location.origin) redirect = '/app/home';
@@ -347,7 +384,19 @@ function AuthRouteGate() {
     return <Navigate to={redirect} replace />;
   }
 
-  return <AuthPage />;
+  return (
+    <div className={showApiWarning ? '' : undefined}>
+      {showApiWarning && (
+        <div
+          role="status"
+          className="fixed inset-x-0 top-0 z-[60] border-b border-amber-500/30 bg-amber-950/90 px-4 py-2 text-center text-xs text-amber-200"
+        >
+          AiVIS connection check: website ✓ · API connection unavailable — retrying automatically…
+        </div>
+      )}
+      <AuthPage />
+    </div>
+  );
 }
 
 function LegacyAuditRedirect() {

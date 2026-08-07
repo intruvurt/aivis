@@ -325,9 +325,7 @@ function AuthRouteGate() {
   // /auth is a product gate, not discovery content. Ensure crawlers never
   // associate the global homepage metadata with the login page.
   useEffect(() => {
-    const meta =
-      document.querySelector('meta[name="robots"]') ||
-      document.createElement('meta');
+    const meta = document.querySelector('meta[name="robots"]') || document.createElement('meta');
     meta.setAttribute('name', 'robots');
     meta.setAttribute('content', 'noindex,nofollow,noarchive');
     document.head.appendChild(meta);

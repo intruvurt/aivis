@@ -93,9 +93,15 @@
 /methodology/:page /methodology/ 301
 
 # ── SPA fallback (MUST be last) ──────────────────────────────────────────────
+
 # Rewrites all unmatched client-side routes (e.g. /auth, /auth?mode=signin,
+
 # /dashboard/scans/new) to index.html with HTTP 200 so React Router can render
+
 # them. This is the standard Cloudflare Pages SPA pattern. It must come AFTER
+
 # all specific rules (sitemaps, redirects, static files) so those win first.
+
 # The 404.html convention alone returns 404 status, which breaks /auth.
+
 /* /index.html 200

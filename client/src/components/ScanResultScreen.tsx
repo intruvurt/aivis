@@ -1788,6 +1788,55 @@ export default function ScanResultScreen({
       </div>
 
       <div className="max-w-screen-2xl mx-auto px-6 pt-8">
+        <AnimatePresence>
+          {onboardingHintVisible && (
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ type: 'spring', stiffness: 240, damping: 22 }}
+              className="mb-6 overflow-hidden rounded-2xl border border-[#f4b860]/30 bg-[#0f0f0f]/95"
+            >
+              <motion.div
+                className="h-0.5 bg-gradient-to-r from-[#f4b860] via-[#f4b860]/70 to-transparent"
+                initial={{ width: '0%' }}
+                animate={{ width: '66%' }}
+                transition={{ duration: 0.9, ease: 'easeOut' }}
+              />
+              <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.22em] text-[#f4b860]/80">
+                    Guided onboarding · step 2 of 3
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-[#fff3df]">
+                    Read your evidence trail
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-[#ffe5c1]/65">
+                    Every score here traces to collected evidence. Review the findings, then move
+                    to remediation to apply your first fix.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={onOnboardingDismiss}
+                    className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-[#ffe5c1]/70 hover:text-[#fff3df]"
+                  >
+                    Dismiss
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOnboardingNext}
+                    className="flex items-center gap-1 rounded-lg bg-[#f4b860] px-3 py-1.5 text-xs font-semibold text-[#0f0f0f] hover:bg-[#ffe5c1]"
+                  >
+                    Continue
+                    <ArrowRight className="h-3 w-3" />
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
         <AnimatePresence mode="wait">
           {/* ─── EXECUTIVE SUMMARY ─────────────────────────────────────────────── */}
           {activeTab === 'summary' && (

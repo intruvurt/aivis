@@ -734,32 +734,45 @@ export default function ScoreFixPage() {
         <SectionStepper currentStep={currentStep} setCurrentStep={setCurrentStep} />
       </div>
       {isAuthenticated && onboardingStep === 'scorefix' && (
-        <div className="rounded-2xl border border-[#f4b860]/30 bg-[#0f0f0f]/95 p-4">
-          <p className="text-[10px] uppercase tracking-[0.22em] text-[#f4b860]/80">
-            Guided onboarding · step 3 of 3
-          </p>
-          <p className="mt-1 text-sm font-semibold text-[#fff3df]">Apply your first fix</p>
-          <p className="mt-1 text-xs leading-5 text-[#ffe5c1]/65">
-            Score Fix converts evidence into action. Start the fix flow on your latest audit, then
-            mark onboarding complete.
-          </p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={finishOnboarding}
-              className="rounded-lg bg-[#f4b860] px-3 py-1.5 text-xs font-semibold text-[#0f0f0f] hover:bg-[#ffe5c1]"
-            >
-              Finish onboarding
-            </button>
-            <button
-              type="button"
-              onClick={skipOnboarding}
-              className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-[#ffe5c1]/70 hover:text-[#fff3df]"
-            >
-              Dismiss
-            </button>
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 240, damping: 22 }}
+          className="overflow-hidden rounded-2xl border border-[#f4b860]/30 bg-[#0f0f0f]/95"
+        >
+          <motion.div
+            className="h-0.5 bg-gradient-to-r from-[#f4b860] via-[#f4b860]/70 to-transparent"
+            initial={{ width: '0%' }}
+            animate={{ width: '100%' }}
+            transition={{ duration: 0.9, ease: 'easeOut' }}
+          />
+          <div className="p-4">
+            <p className="text-[10px] uppercase tracking-[0.22em] text-[#f4b860]/80">
+              Guided onboarding · step 3 of 3
+            </p>
+            <p className="mt-1 text-sm font-semibold text-[#fff3df]">Apply your first fix</p>
+            <p className="mt-1 text-xs leading-5 text-[#ffe5c1]/65">
+              Score Fix converts evidence into action. Start the fix flow on your latest audit,
+              then mark onboarding complete.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={finishOnboarding}
+                className="rounded-lg bg-[#f4b860] px-3 py-1.5 text-xs font-semibold text-[#0f0f0f] hover:bg-[#ffe5c1]"
+              >
+                Finish onboarding
+              </button>
+              <button
+                type="button"
+                onClick={skipOnboarding}
+                className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-[#ffe5c1]/70 hover:text-[#fff3df]"
+              >
+                Dismiss
+              </button>
+            </div>
           </div>
-        </div>
+        </motion.div>
       )}
       <div className="space-y-6">
         <section className="rounded-[24px] border border-white/10 bg-white/5 p-4 shadow-2xl sm:p-6">

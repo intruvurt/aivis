@@ -2164,28 +2164,70 @@ const AnalyzePage: React.FC = () => {
     return (
       <>
         {backgroundAuditPill}
-        {onboardingStep === 'analyze' && (
-          <div className="fixed bottom-6 right-6 z-50 max-w-sm rounded-2xl border border-[#f4b860]/30 bg-[#0f0f0f]/95 p-4 shadow-2xl">
-            <p className="text-[10px] uppercase tracking-[0.22em] text-[#f4b860]/80">
-              Guided onboarding · step 1 of 3
-            </p>
-            <p className="mt-2 text-sm font-semibold text-[#fff3df]">Analyze your first URL</p>
-            <p className="mt-1 text-xs leading-5 text-[#ffe5c1]/65">
-              Start here. Run an audit to generate your evidence trail. The next step will show you
-              how to read and act on the results.
-            </p>
-            <div className="mt-3 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleDismissOnboarding}
-                className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-[#ffe5c1]/70 transition-colors hover:text-[#fff3df]"
-              >
-                Dismiss
-              </button>
-              <span className="text-[11px] text-[#f4b860]">Run audit to continue</span>
-            </div>
-          </div>
-        )}
+        <AnimatePresence>
+          {onboardingStep === 'analyze' && (
+            <motion.div
+              initial={{ opacity: 0, y: 24, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+              className="fixed bottom-6 right-6 z-50 w-[19rem] overflow-hidden rounded-2xl border border-[#f4b860]/30 bg-[#0f0f0f]/95 shadow-2xl backdrop-blur"
+            >
+              {/* Animated progress accent */}
+              <motion.div
+                className="h-0.5 bg-gradient-to-r from-[#f4b860] via-[#f4b860]/70 to-transparent"
+                initial={{ width: '0%' }}
+                animate={{ width: '33%' }}
+                transition={{ duration: 0.8, ease: 'easeOut' }}
+              />
+              <div className="p-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-[10px] uppercase tracking-[0.22em] text-[#f4b860]/80">
+                    Guided onboarding · step 1 of 3
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleDismissOnboarding}
+                    aria-label="Dismiss onboarding"
+                    className="rounded-md p-1 text-[#ffe5c1]/50 transition-colors hover:text-[#fff3df]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <motion.p
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.15, duration: 0.3 }}
+                  className="mt-2 text-sm font-semibold text-[#fff3df]"
+                >
+                  Analyze your first URL
+                </motion.p>
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.3, duration: 0.35 }}
+                  className="mt-1 text-xs leading-5 text-[#ffe5c1]/65"
+                >
+                  Start here. Run an audit to generate your evidence trail. The next step will show
+                  you how to read and act on the results.
+                </motion.p>
+                <div className="mt-3 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleDismissOnboarding}
+                    className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-[#ffe5c1]/70 transition-colors hover:text-[#fff3df]"
+                  >
+                    Dismiss
+                  </button>
+                  <span className="flex items-center gap-1 text-[11px] text-[#f4b860]">
+                    <Sparkles className="h-3 w-3" />
+                    Run audit to continue
+                  </span>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
         <Suspense
           fallback={
             <div className="py-12">

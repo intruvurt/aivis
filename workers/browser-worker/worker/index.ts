@@ -15,6 +15,18 @@ type SchemaFixpackResponse = {
   schemas?: unknown[];
 };
 
+export interface Env {
+  FIXPACK_CACHE?: KVNamespace;
+
+  AIVIS_API?: string;
+  AIVIS_ORIGIN?: string;
+  INTERNAL_TOKEN?: string;
+
+  BROWSER_WORKER_SECRET?: string;
+
+  EDGE_SCHEMA_INJECT_ENABLED?: string;
+}
+
 function readEnvString(env: unknown, key: string): string {
   const value = (env as Record<string, unknown> | undefined)?.[key];
   return String(value || '').trim();
@@ -95,7 +107,27 @@ async function proxyWithEdgeSchemaInjection(request: Request, env: unknown): Pro
     );
   }
 
+  let originUrl: URL;
+  try {
+    originUrl = new URL(originBase);
+  } catch {
+    return Response.json(
+      { error: 'edge_schema_injection_origin_invalid' },
+      { status: 503 },
+    );
+  }
+
   const reqUrl = new URL(request.url);
+
+  // Only proxy requests whose host matches the configured origin hostname.
+  // Prevents this worker from being used as an open proxy for arbitrary paths.
+  if (reqUrl.hostname.toLowerCase() !== originUrl.hostname.toLowerCase()) {
+    return Response.json(
+      { error: 'edge_schema_injection_origin_mismatch' },
+      { status: 403 },
+    );
+  }
+
   const upstreamUrl = new URL(`${reqUrl.pathname}${reqUrl.search}`, originBase);
 
   const upstreamReq = new Request(upstreamUrl.toString(), request);
@@ -127,7 +159,7 @@ function readWorkerSecret(env: unknown): string {
 
 function isWorkerAuthorized(request: Request, env: unknown): boolean {
   const expected = readWorkerSecret(env);
-  if (!expected) return true;
+  if (!expected) return false;
 
   const headerSecret = String(request.headers.get('x-aivis-worker-secret') || '').trim();
   if (headerSecret && headerSecret === expected) return true;
@@ -141,11 +173,40 @@ function isWorkerAuthorized(request: Request, env: unknown): boolean {
 }
 
 function isPrivateOrLocalHost(hostname: string): boolean {
-  const host = hostname.toLowerCase();
-  if (host === 'localhost' || host.endsWith('.local')) return true;
-  if (/^127\./.test(host) || /^10\./.test(host) || /^192\.168\./.test(host)) return true;
+  const host = hostname.toLowerCase().replace(/\.$/, '');
+
+  if (host === 'localhost' || host === '::1' || host.endsWith('.local')) return true;
+
+  if (host === '0.0.0.0' || host === 'metadata.google.internal') return true;
+
+  if (/^127\./.test(host)) return true;
+  if (/^10\./.test(host)) return true;
+  if (/^192\.168\./.test(host)) return true;
   if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(host)) return true;
+
+  // IPv6 link-local / unique-local / loopback
+  if (/^fc00:/i.test(host) || /^fd00:/i.test(host) || /^fe80:/i.test(host)) return true;
+  if (/^::1$/i.test(host)) return true;
+
   return false;
+}
+
+async function safeFetch(url: string, timeoutMs = 12000): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    return await fetch(url, {
+      redirect: 'follow',
+      signal: controller.signal,
+      headers: {
+        'user-agent': 'AiVIS-Cite-Ledger-Worker/1.0',
+        accept: 'text/html,application/xhtml+xml',
+      },
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function decodeHtmlEntities(input: string): string {
@@ -334,20 +395,13 @@ async function handleCitableExtract(request: Request): Promise<Response> {
   const maxQueries = Math.min(Math.max(Number(payload.max_queries || 20) || 20, 5), 20);
   const maxBlocks = Math.min(Math.max(Number(payload.max_blocks || 12) || 12, 4), 20);
 
-  const upstream = await fetch(target.toString(), {
-    method: 'GET',
-    headers: {
-      'user-agent': 'AiVIS Cite Ledger-CITE-LEDGER/1.0 (+https://aivis.biz)',
-      accept: 'text/html,application/xhtml+xml',
-    },
-    redirect: 'follow',
-  });
+  const upstream = await safeFetch(target.toString());
 
   if (!upstream.ok) {
     return Response.json({ error: 'upstream_fetch_failed', status: upstream.status }, { status: 502 });
   }
 
-  const html = await upstream.text();
+  const html = (await upstream.text()).slice(0, 2_000_000);
   const title = extractSingleTag(html, 'title');
   const metaDescription = extractMetaDescription(html);
   const h1 = extractHeadings(html, 'h1')[0] || '';
@@ -384,16 +438,15 @@ async function handleCitableExtract(request: Request): Promise<Response> {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    const edgeInjectEnabled = isTruthy(readEnvString(env, 'EDGE_SCHEMA_INJECT_ENABLED'));
 
-    if (
-      edgeInjectEnabled &&
-      (request.method === 'GET' || request.method === 'HEAD') &&
-      !url.pathname.startsWith('/api/')
-    ) {
-      return proxyWithEdgeSchemaInjection(request, env);
+    if (request.method === 'GET' && url.pathname === '/api/health') {
+      return Response.json({
+        ok: true,
+        service: 'browser-worker',
+        schema_injection: isTruthy(readEnvString(env, 'EDGE_SCHEMA_INJECT_ENABLED')),
+      });
     }
 
     if (request.method === 'POST' && url.pathname === '/api/citable-extract') {
@@ -403,8 +456,12 @@ export default {
       return handleCitableExtract(request);
     }
 
-    if (request.method === 'GET' && url.pathname === '/api/health') {
-      return Response.json({ ok: true, service: 'browser-worker' });
+    if (
+      isTruthy(readEnvString(env, 'EDGE_SCHEMA_INJECT_ENABLED')) &&
+      request.method === 'GET' &&
+      !url.pathname.startsWith('/api/')
+    ) {
+      return proxyWithEdgeSchemaInjection(request, env);
     }
 
     return Response.json({ error: 'not_found' }, { status: 404 });

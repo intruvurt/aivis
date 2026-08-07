@@ -722,6 +722,9 @@ app.get('/api/live', (_req: Request, res: Response) => {
 app.get('/robots.txt', (_req: Request, res: Response) => {
   res.type('text/plain');
   res.send(`User-agent: *
+# Content usage preferences (https://contentsignals.org/):
+# search: indexing permitted | ai-input: RAG/answer grounding permitted | ai-train: model training permitted
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 # Disallow private API endpoints

@@ -43,13 +43,37 @@ for (const name of entries) {
   // Railpack/npm optional dependency installs can skip Rolldown native bindings.
   // Run the browser-worker guard explicitly before build so CI is resilient
   // even if the package script drifts.
-  if (hasBuild && name === "browser-worker") {
-    const guardScript = path.join(
-      workersDir,
-      name,
-      "scripts",
-      "ensure-rolldown-binding.cjs",
+ if (hasBuild && name === "browser-worker") {
+  const guardScript = path.join(
+    workersDir,
+    name,
+    "scripts",
+    "ensure-rolldown-binding.cjs",
+  );
+
+  if (fs.existsSync(guardScript)) {
+    console.log(
+      "[build-workers] Running browser-worker Rolldown binding guard"
     );
+
+    const guardRes = spawnSync(
+      process.execPath,
+      [guardScript],
+      {
+        cwd: path.join(workersDir, name),
+        stdio: "inherit",
+      }
+    );
+
+    if (guardRes.error || guardRes.status !== 0) {
+      console.error(
+        `[build-workers] browser-worker binding guard failed`
+      );
+
+      failed = true;
+      continue;
+    }
+  }
     if (fs.existsSync(guardScript)) {
       console.log(
         "[build-workers] Running browser-worker Rolldown binding guard",

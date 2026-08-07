@@ -77,7 +77,7 @@ RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxxxxxxxx
 FROM_EMAIL=AiVIS Cite Ledger <noreply@aivis.biz>
 
 # Make sure FRONTEND_URL matches your deployed frontend
-FRONTEND_URL=https://app.aivis.biz
+FRONTEND_URL=https://aivis.biz
 ```
 
 ---

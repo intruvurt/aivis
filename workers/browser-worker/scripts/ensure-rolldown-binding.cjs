@@ -1,122 +1,122 @@
 #!/usr/bin/env node
-/*
- * Workaround for npm optional-dependency omission (npm/cli#4828)
- * affecting Rolldown native bindings in CI.
- */
 
-const { spawnSync } = require("child_process");
+const { execSync } = require("child_process");
+const fs = require("fs");
 const path = require("path");
+const os = require("os");
 
-function npmBin() {
-  return process.platform === "win32" ? "npm.cmd" : "npm";
+const cwd = process.cwd();
+
+function log(message) {
+  console.log(`[browser-worker] ${message}`);
 }
 
-// Repo root = three levels up from workers/browser-worker/scripts/.
-const repoRoot = path.resolve(__dirname, "..", "..", "..");
-
-function resolveOptionalBinding() {
-  let rolldownPkg;
+function hasPackage(pkg) {
   try {
-    rolldownPkg = require("rolldown/package.json");
-  } catch {
-    return null;
-  }
-
-  const opt = rolldownPkg.optionalDependencies || {};
-  const arch = process.arch;
-  const platform = process.platform;
-
-  const candidates = [];
-  if (platform === "linux" && arch === "x64") {
-    candidates.push(
-      "@rolldown/binding-linux-x64-gnu",
-      "@rolldown/binding-linux-x64-musl",
-    );
-  } else if (platform === "linux" && arch === "arm64") {
-    candidates.push(
-      "@rolldown/binding-linux-arm64-gnu",
-      "@rolldown/binding-linux-arm64-musl",
-    );
-  } else if (platform === "darwin" && arch === "x64") {
-    candidates.push("@rolldown/binding-darwin-x64");
-  } else if (platform === "darwin" && arch === "arm64") {
-    candidates.push("@rolldown/binding-darwin-arm64");
-  } else if (platform === "win32" && arch === "x64") {
-    candidates.push("@rolldown/binding-win32-x64-msvc");
-  } else if (platform === "win32" && arch === "arm64") {
-    candidates.push("@rolldown/binding-win32-arm64-msvc");
-  }
-
-  const target = candidates.find((name) =>
-    Object.prototype.hasOwnProperty.call(opt, name),
-  );
-  if (!target) return null;
-
-  return { name: target, version: opt[target] || "latest" };
-}
-
-function hasPackage(name) {
-  try {
-    require.resolve(name);
+    require.resolve(pkg, { paths: [cwd] });
     return true;
   } catch {
     return false;
   }
 }
 
-function installPackage(spec) {
-  console.warn(
-    `[browser-worker] Missing Rolldown binding. Installing ${spec} from repo root...`,
-  );
-  // Install from the repo root so the binding lands in the hoisted root
-  // node_modules where the hoisted `rolldown` package resolves it. Installing
-  // from the worker cwd puts it in workers/browser-worker/node_modules, which
-  // the root-hoisted rolldown cannot see (causes "Cannot find native binding").
-  const result = spawnSync(
-    npmBin(),
-    ["install", "--no-save", "--include=optional", spec],
-    { cwd: repoRoot, stdio: "inherit", shell: false },
-  );
-  return result.status === 0;
+function detectLibc() {
+  if (process.platform !== "linux") {
+    return null;
+  }
+
+  try {
+    const report = process.report?.getReport?.();
+
+    if (
+      report &&
+      report.header &&
+      report.header.glibcVersionRuntime
+    ) {
+      return "glibc";
+    }
+  } catch {}
+
+  try {
+    const ldd = execSync("ldd --version 2>&1", {
+      encoding: "utf8",
+    });
+
+    if (/musl/i.test(ldd)) {
+      return "musl";
+    }
+
+    if (/glibc|gnu/i.test(ldd)) {
+      return "glibc";
+    }
+  } catch {}
+
+  return "unknown";
 }
 
-(function main() {
-  const binding = resolveOptionalBinding();
-  if (!binding) {
-    // Non-native platform or no optional mapping found.
-    process.exit(0);
+function resolveBindingPackage() {
+  if (process.platform !== "linux") {
+    return null;
   }
 
-  if (hasPackage(binding.name)) {
-    process.exit(0);
-  }
-
-  const exactSpec = `${binding.name}@${binding.version}`;
-  if (installPackage(exactSpec) && hasPackage(binding.name)) {
-    console.log(
-      `[browser-worker] Rolldown binding ready: ${binding.name}@${binding.version}`,
+  if (process.arch !== "x64") {
+    throw new Error(
+      `Unsupported architecture: ${process.arch}`
     );
-    process.exit(0);
   }
 
-  // If GNU/musl mismatch happens, try sibling variant as fallback.
-  const sibling = binding.name.endsWith("-gnu")
-    ? binding.name.replace(/-gnu$/, "-musl")
-    : binding.name.endsWith("-musl")
-      ? binding.name.replace(/-musl$/, "-gnu")
-      : null;
+  const libc = detectLibc();
 
-  if (sibling) {
-    if (installPackage(sibling) && hasPackage(sibling)) {
-      console.log(
-        `[browser-worker] Rolldown fallback binding ready: ${sibling}`,
-      );
-      process.exit(0);
+  if (libc === "musl") {
+    return "@rolldown/binding-linux-x64-musl";
+  }
+
+  // Cloudflare/Railpack/GitHub Linux runners
+  // are normally glibc.
+  return "@rolldown/binding-linux-x64-gnu";
+}
+
+function install(pkg) {
+  log(`Installing ${pkg}`);
+
+  execSync(
+    `npm install --no-save --include=optional ${pkg}`,
+    {
+      cwd,
+      stdio: "inherit",
+      shell: true,
     }
+  );
+}
+
+function main() {
+  const binding = resolveBindingPackage();
+
+  if (!binding) {
+    log(
+      `Skipping native binding install on ${process.platform}`
+    );
+    return;
   }
 
-  console.error(
-    `[browser-worker] Failed to provision Rolldown native binding (${binding.name}).`,
+  if (hasPackage(binding)) {
+    log(`Rolldown binding already present: ${binding}`);
+    return;
+  }
+
+  log(
+    `Missing Rolldown binding. Installing ${binding}...`
   );
-  process.exit(1);
-})();
+
+  try {
+    install(binding);
+  } catch (error) {
+    console.error(
+      `[browser-worker] Failed installing ${binding}`
+    );
+
+    process.exitCode = 1;
+  }
+}
+
+main();

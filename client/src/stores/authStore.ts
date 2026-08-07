@@ -184,6 +184,8 @@ function normalizeAuthUser(raw: unknown): AuthUser | null {
             typeof source.verification_grace_until === "string" || source.verification_grace_until === null
                 ? (source.verification_grace_until as string | null)
                 : null,
+        onboarding_step:
+            typeof source.onboarding_step === "string" ? (source.onboarding_step as string) : null,
     };
 
     if (!user.id || !user.email) return null;

@@ -1,7 +1,7 @@
 # =========================
 # Builder
 # =========================
-ARG NODE_BASE_IMAGE=node:22-trixie-slim
+ARG NODE_BASE_IMAGE=node:22.23.1-trixie
 FROM ${NODE_BASE_IMAGE} AS builder
 
 WORKDIR /workspace

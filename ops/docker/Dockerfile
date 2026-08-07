@@ -144,7 +144,13 @@ RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/* && \
 
 
 COPY --from=builder --chown=aivis:aivis /workspace/client/dist ./client/dist
-COPY --from=builder --chown=aivis:aivis /workspace/shared/dist ./shared/dist
+# Copy the ENTIRE shared package (package.json + dist + src shims), not just
+# dist. The root node_modules symlink @aivis/shared-types -> ../../shared
+# resolves to /app/shared, and Node needs /app/shared/package.json to read the
+# "exports"/"main" fields. Copying only shared/dist left package.json missing,
+# so Node fell back to looking for index.js at the package root and crashed
+# with "Cannot find package .../shared-types/index.js".
+COPY --from=builder --chown=aivis:aivis /workspace/shared ./shared
 COPY --from=builder --chown=aivis:aivis /workspace/package.json ./package.json
 COPY --from=builder --chown=aivis:aivis /workspace/package-lock.json ./package-lock.json
 

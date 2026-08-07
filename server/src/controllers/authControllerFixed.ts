@@ -863,7 +863,7 @@ export const updateProfile = async (req: Request, res: Response) => {
     const ONBOARDING_STEPS = new Set(['analyze', 'results', 'scorefix', 'done']);
     const requestedOnboardingStep =
       typeof req.body?.onboarding_step === 'string' &&
-      ONBOARDING_STEPS.has(req.body.onboarding_step)
+        ONBOARDING_STEPS.has(req.body.onboarding_step)
         ? req.body.onboarding_step
         : null;
 

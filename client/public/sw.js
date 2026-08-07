@@ -1,7 +1,7 @@
 /* eslint-disable no-restricted-globals */
 // AiVIS PWA service worker — robust, minimal, and safe
 
-const SW_VERSION = 'aivis-sw-v22';
+const SW_VERSION = 'aivis-sw-v23';
 const PRECACHE_NAME = `${SW_VERSION}-precache`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 const MAX_RUNTIME_ENTRIES = 100;

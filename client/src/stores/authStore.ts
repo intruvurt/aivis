@@ -26,6 +26,7 @@ export type AuthUser = {
     is_verified?: boolean;
     verification_grace_active?: boolean;
     verification_grace_until?: string | null;
+    onboarding_step?: string | null;
 };
 
 export type AuthState = {

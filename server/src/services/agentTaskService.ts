@@ -32,11 +32,11 @@ export interface AgentTask {
  * Tier-based task limits per day (prevent abuse)
  * ──────────────────────────────────────────────────────────────────────────── */
 export const DAILY_TASK_LIMITS: Record<CanonicalTier, number> = {
-  observer: 3,
-  starter: 6,
-  alignment: 10,
-  signal: 20,
-  scorefix: 40,
+  observer: 0,
+  starter: 10,
+  alignment: 30,
+  signal: 70,
+  scorefix: 50,
   agency: 100,
 };
 
@@ -60,7 +60,7 @@ export async function createTask(
   const todayCount = Number(countRes.rows[0]?.cnt ?? 0);
   const limit = DAILY_TASK_LIMITS[tier] ?? DAILY_TASK_LIMITS.observer;
   if (todayCount >= limit) {
-    throw new Error(`Daily task limit reached (${todayCount}/${limit}). Try again tomorrow or upgrade your plan.`);
+    throw new Error(`Daily task limit reached (${todayCount}/${limit}). Please upgrade your plan to use BIX agent. BIX allows you to execute tasks with your prompts!`);
   }
 
   const res = await pool.query(

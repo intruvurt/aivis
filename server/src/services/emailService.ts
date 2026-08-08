@@ -1090,10 +1090,11 @@ function welcomeOnboardingHtml(email: string, userName: string): string {
                     <p style="margin:0 0 6px;color:#ffffff;font-size:15px;font-weight:600;">Understand your CITE LEDGER Score</p>
                     <p style="margin:0;color:#94a3b8;font-size:14px;line-height:1.6;">
                       Your score (0–100) tells you how well AI platforms can parse and recommend your site. It's graded A through F
-                      across seven categories: <strong style="color:#cbd5e1;">Content Depth</strong>, <strong style="color:#cbd5e1;">Heading Structure</strong>,
-                      <strong style="color:#cbd5e1;">Schema &amp; Structured Data</strong>, <strong style="color:#cbd5e1;">Meta Tags</strong>,
-                      <strong style="color:#cbd5e1;">Technical Foundations</strong>, <strong style="color:#cbd5e1;">AI Readability &amp; Citability</strong>,
-                      and <strong style="color:#cbd5e1;">Security &amp; Trust</strong>.
+                      across 10 AVS-V3 dimensions: <strong style="color:#cbd5e1;">Schema &amp; Structured Data</strong>, <strong style="color:#cbd5e1;">Entity &amp; Heading Signals</strong>,
+                      <strong style="color:#cbd5e1;">Authority/E-E-A-T</strong>, <strong style="color:#cbd5e1;">Meta Tags &amp; Open Graph</strong>,
+                      <strong style="color:#cbd5e1;">Content Depth</strong>, <strong style="color:#cbd5e1;">Crawlability/Bot Access</strong>,
+                      <strong style="color:#cbd5e1;">Renderability/Page Speed</strong>, <strong style="color:#cbd5e1;">Citation Signal Quality</strong>,
+                      <strong style="color:#cbd5e1;">Indexability/Link Graph</strong>, and <strong style="color:#cbd5e1;">Security &amp; Trust</strong>.
                       Most websites score C or D on their first audit - that's normal and exactly why you're here.
                     </p>
                   </td>
@@ -1157,19 +1158,22 @@ function welcomeOnboardingHtml(email: string, userName: string): string {
               </table>
 
               <!-- What's scored -->
-              <h2 style="margin:0 0 16px;font-size:18px;font-weight:700;color:#ffffff;">The 7 categories AiVIS Cite Ledger scores</h2>
+              <h2 style="margin:0 0 16px;font-size:18px;font-weight:700;color:#ffffff;">The 10 AVS-V3 dimensions AiVIS Cite Ledger scores</h2>
 
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0f172a;border:1px solid #334155;border-radius:12px;margin-bottom:28px;">
                 <tr>
                   <td style="padding:20px 24px;">
                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                      <tr><td style="padding:5px 0;color:#cbd5e1;font-size:14px;line-height:1.6;"> &nbsp;<strong style="color:#22d3ee;">Content Depth &amp; Quality</strong> - word count, topical coverage, authority signals</td></tr>
-                      <tr><td style="padding:5px 0;color:#cbd5e1;font-size:14px;line-height:1.6;"> &nbsp;<strong style="color:#22d3ee;">Heading Structure</strong> - H1 presence, H2/H3 hierarchy, keyword alignment</td></tr>
                       <tr><td style="padding:5px 0;color:#cbd5e1;font-size:14px;line-height:1.6;"> &nbsp;<strong style="color:#22d3ee;">Schema &amp; Structured Data</strong> - JSON-LD markup types and completeness</td></tr>
+                      <tr><td style="padding:5px 0;color:#cbd5e1;font-size:14px;line-height:1.6;"> &nbsp;<strong style="color:#22d3ee;">Entity &amp; Heading Signals</strong> - H1 presence, H2/H3 hierarchy, entity declaration</td></tr>
+                      <tr><td style="padding:5px 0;color:#cbd5e1;font-size:14px;line-height:1.6;"> &nbsp;<strong style="color:#22d3ee;">Authority/E-E-A-T</strong> - author expertise, first-party data, original research</td></tr>
                       <tr><td style="padding:5px 0;color:#cbd5e1;font-size:14px;line-height:1.6;"> &nbsp;<strong style="color:#22d3ee;">Meta Tags &amp; Open Graph</strong> - title, description, OG/Twitter cards</td></tr>
-                      <tr><td style="padding:5px 0;color:#cbd5e1;font-size:14px;line-height:1.6;"> &nbsp;<strong style="color:#22d3ee;">Technical Foundations</strong> - HTTPS, canonical tags, internal/external links</td></tr>
-                      <tr><td style="padding:5px 0;color:#cbd5e1;font-size:14px;line-height:1.6;"> &nbsp;<strong style="color:#22d3ee;">AI Readability &amp; Citability</strong> - FAQ structure, definitions, extractability</td></tr>
-                      <tr><td style="padding:5px 0;color:#cbd5e1;font-size:14px;line-height:1.6;"> &nbsp;<strong style="color:#22d3ee;">Security &amp; Trust</strong> - robots.txt, AI crawler access, author entity, sameAs links</td></tr>
+                      <tr><td style="padding:5px 0;color:#cbd5e1;font-size:14px;line-height:1.6;"> &nbsp;<strong style="color:#22d3ee;">Content Depth</strong> - word count, topical coverage, authority signals</td></tr>
+                      <tr><td style="padding:5px 0;color:#cbd5e1;font-size:14px;line-height:1.6;"> &nbsp;<strong style="color:#22d3ee;">Crawlability/Bot Access</strong> - robots.txt, AI crawler access</td></tr>
+                      <tr><td style="padding:5px 0;color:#cbd5e1;font-size:14px;line-height:1.6;"> &nbsp;<strong style="color:#22d3ee;">Renderability/Page Speed</strong> - JS rendering, page performance</td></tr>
+                      <tr><td style="padding:5px 0;color:#cbd5e1;font-size:14px;line-height:1.6;"> &nbsp;<strong style="color:#22d3ee;">Citation Signal Quality</strong> - FAQ structure, definitions, extractability</td></tr>
+                      <tr><td style="padding:5px 0;color:#cbd5e1;font-size:14px;line-height:1.6;"> &nbsp;<strong style="color:#22d3ee;">Indexability/Link Graph</strong> - canonical tags, internal/external links</td></tr>
+                      <tr><td style="padding:5px 0;color:#cbd5e1;font-size:14px;line-height:1.6;"> &nbsp;<strong style="color:#22d3ee;">Security &amp; Trust</strong> - HTTPS, author entity, sameAs links</td></tr>
                     </table>
                   </td>
                 </tr>

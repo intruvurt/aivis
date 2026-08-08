@@ -642,7 +642,7 @@ Company: AiVIS Cite Ledger, B2B service provider in Georgia (Atlanta).
 3. The scraper extracts 16+ evidence signals: title tag, meta description, canonical URL, Open Graph tags, JSON-LD schema blocks, H1 tag, full heading hierarchy (H1-H6), internal links, external links, word count, robots meta tag, image alt text, content body text, and HTTPS/SSL status.
 4. An entity profile is built deterministically from page content — headings, body copy, seed topics — with marketing taglines automatically filtered out so they don't contaminate query generation. Brand name is resolved from og:site_name → JSON-LD Organization → hostname stem in that priority order.
 5. The evidence is sent to the AI analysis pipeline. For citation testing specifically, the system first fires a real Bing search for each query, retrieves up to 10 live web pages, then passes those real pages to AI models for citation-likelihood scoring. LLMs score each retrieved page on a 0-100 rubric — NOT a simulation. Your brand's presence in the top-scored pages determines your citation rate.
-6. The AI scores the site across 7 categories (0-100 each) and generates an overall visibility score.
+6. The AI scores the site across 10 AVS-V3 dimensions (0-100 each) and generates an overall visibility score.
 7. Results are cached for performance and stored in the audits table for history.
 
 ## 10 Scoring Families — avs-v3 (weights sum to 100%)

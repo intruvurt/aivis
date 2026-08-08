@@ -766,13 +766,13 @@ export default function AuditForensicReport({
               <div className="mt-3 pt-3 border-t border-white/8">
                 <UpgradeWall
                   feature="Full CITE LEDGER Breakdown"
-                  description="See all 7 scored categories with clickable evidence rows explaining exactly what AI systems see in each dimension."
+                  description="See all 10 AVS-V3 scored dimensions with clickable evidence rows explaining exactly what AI systems see in each dimension."
                   requiredTier="alignment"
                   featurePreview={[
-                    'All 7 scored categories with evidence',
+                    'All 10 AVS-V3 scored dimensions with evidence',
                     'Click each row to expand blockers and strengths',
                     'Weighted contribution to your total score',
-                    'Direct path from category to fix',
+                    'Direct path from dimension to fix',
                   ]}
                 />
               </div>

@@ -14,13 +14,14 @@
  *   SERP + KG   → authority/entity validation (SERP presence, KG entity existence)
  *   GSC         → demand + intent drift (query decline, topic shift, demand gaps)
  *
- * SCORING CATEGORIES — the engine's 7 weighted dimensions (derived from ledger rows):
- *   Schema & Structured Data (20%) | Content Depth (18%) | Technical Trust (15%)
- *   Meta Tags & OG (15%)           | AI Readability (12%) | Heading Structure (10%)
- *   Security & Trust (10%)
+ * SCORING CATEGORIES — the engine's 10 AVS-V3 weighted dimensions (derived from ledger rows):
+ *   Schema & Structured Data (18%) | Entity & Heading Signals (14%) | Authority/E-E-A-T (12%)
+ *   Meta Tags & OG (10%)           | Content Depth (10%)            | Crawlability/Bot Access (8%)
+ *   Renderability/Page Speed (8%)  | Citation Signal Quality (8%)   | Indexability/Link Graph (6%)
+ *   Security & Trust (6%)
  *
  * The "4 layers" above are INPUT taxonomy (data sources).
- * The "7 categories" are OUTPUT taxonomy (scoring dimensions).
+ * The "10 categories" are OUTPUT taxonomy (scoring dimensions).
  * They are complementary, not contradictory. Do not conflate them.
  *
  * 4-PART MOAT (what competitors cannot replicate):

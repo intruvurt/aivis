@@ -286,13 +286,13 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is rescan verification?',
-        a: 'After fixes are applied, trigger a rescan from the pipeline run detail page. AiVIS Cite Ledger re-scrapes the URL, re-scores it against the same 7 categories, and produces an uplift proof showing score-before, score-after, the delta, and per-category improvements. This lets you measure the real impact of every fix.',
+        a: 'After fixes are applied, trigger a rescan from the pipeline run detail page. AiVIS Cite Ledger re-scrapes the URL, re-scores it against the same 10 AVS-V3 dimensions, and produces an uplift proof showing score-before, score-after, the delta, and per-dimension improvements. This lets you measure the real impact of every fix.',
         tags: ['rescan', 'verification', 'uplift', 'proof', 'delta', 'score'],
       },
       {
-        q: 'What are the 7 scoring categories?',
-        a: `The ten scoring families are ${CITE_LEDGER_WEIGHT_SUMMARY}. Each category is scored deterministically from scraped evidence, no AI calls are involved in the scoring engine. Hard-blocker caps enforce score ceilings when critical signals like robots.txt access or organization schema are missing.`,
-        tags: ['scoring', 'categories', 'weights', 'hard-blocker', 'deterministic'],
+        q: 'What are the 10 AVS-V3 scoring dimensions?',
+        a: `The ten scoring families are ${CITE_LEDGER_WEIGHT_SUMMARY}. Each dimension is scored deterministically from scraped evidence, no AI calls are involved in the scoring engine. Hard-blocker caps enforce score ceilings when critical signals like robots.txt access or organization schema are missing.`,
+        tags: ['scoring', 'dimensions', 'weights', 'hard-blocker', 'deterministic'],
       },
       {
         q: 'What are hard-blocker caps?',

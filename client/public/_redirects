@@ -115,3 +115,11 @@
 /notifications* /index.html 200
 /team* /index.html 200
 /referrals* /index.html 200
+
+# ── 404 catch-all ────────────────────────────────────────────────────────────
+# Any path not matched above (unknown route, typo, removed page) returns the
+# real 404 page with an actual HTTP 404 status — not a 200 SPA shell. This is
+# safe from the infinite-loop rejection because /404.html is a distinct file
+# (unlike a bare "/* /index.html 200" splat). The SPA fallback rules above
+# still win for known client-side route trees.
+/* /404.html 404

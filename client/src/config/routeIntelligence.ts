@@ -79,7 +79,6 @@ export const APP_NAV_GROUPS: NavGroup[] = [
             { to: "/app/prompt-intelligence", labelKey: "sidebar.promptIntelligence", iconName: "Brain", tooltipKey: "sidebar.tip.promptIntelligence", minTier: "alignment" },
             { to: "/app/keywords", labelKey: "sidebar.keywords", iconName: "Map", tooltipKey: "sidebar.tip.keywords", minTier: "alignment" },
             { to: "/app/llm-tracker", labelKey: "sidebar.llmTracker", iconName: "Activity", tooltipKey: "sidebar.tip.llmTracker", minTier: "alignment" },
-            { to: "/app/tam", labelKey: "sidebar.tamOpportunities", iconName: "TrendingUp", tooltipKey: "sidebar.tip.tamOpportunities", minTier: "alignment" },
             { to: "/app/gsc", labelKey: "sidebar.gscConsole", iconName: "BarChart3", tooltipKey: "sidebar.tip.gscConsole", minTier: "alignment" },
             { to: "/app/niche-discovery", labelKey: "sidebar.nicheDiscovery", iconName: "Globe", tooltipKey: "sidebar.tip.nicheDiscovery", minTier: "alignment" },
             { to: "/app/brand-integrity", labelKey: "sidebar.brandIntegrity", iconName: "Shield", tooltipKey: "sidebar.tip.brandIntegrity", minTier: "alignment" },

@@ -38,7 +38,6 @@ const EvidenceRegistryPage = React.lazy(() => import('./views/EvidenceRegistryPa
 const KeywordsPage = React.lazy(() => import('./views/KeywordsPage.js'));
 const CompetitorsPage = React.lazy(() => import('./views/CompetitorsPage.js'));
 const NicheDiscoveryPage = React.lazy(() => import('./views/NicheDiscoveryPage.js'));
-const TamOpportunitiesPage = React.lazy(() => import('./views/TamOpportunitiesPage.js'));
 const CitationsPage = React.lazy(() => import('./views/CitationsPage.js'));
 const ReportsPage = React.lazy(() => import('./views/ReportsPage.js'));
 const GraphProvenancePage = React.lazy(() => import('./pages/GraphProvenancePage.js'));
@@ -910,7 +909,6 @@ export default function App() {
             <Route path="keywords" element={<KeywordsPage />} />
             <Route path="competitors" element={<CompetitorsPage />} />
             <Route path="niche-discovery" element={<NicheDiscoveryPage />} />
-            <Route path="tam" element={<TamOpportunitiesPage />} />
             <Route path="citations" element={<CitationsPage />} />
             <Route path="reports" element={<ReportsPage />} />
             <Route path="graph/:auditId" element={<GraphProvenancePage />} />

@@ -199,9 +199,11 @@ router.get('/.well-known/oauth-authorization-server', (_req: Request, res: Respo
     // Agent Authentication Profile (auth.md)
     agent_auth: {
       skill: 'https://aivis.biz/auth.md',
+      register_uri: 'https://api.aivis.biz/agent/identity',
       identity_endpoint: 'https://api.aivis.biz/agent/identity',
       claim_endpoint: 'https://api.aivis.biz/agent/identity/claim',
       events_endpoint: 'https://api.aivis.biz/agent/event/notify',
+      revocation_uri: 'https://api.aivis.biz/oauth2/revoke',
 
       identity_types_supported: [
         'identity_assertion',  // ID-JAG: user identity from upstream IdP
@@ -212,7 +214,15 @@ router.get('/.well-known/oauth-authorization-server', (_req: Request, res: Respo
       identity_assertion: {
         assertion_types_supported: [
           'urn:ietf:params:oauth:token-type:id-jag',  // RFC 8417: Identity and Delegation JWT
+          'verified_email',                            // auth.md: email-verified identity
         ],
+        credential_types_supported: ['id_jag', 'verified_email'],
+        claim_uri: 'https://api.aivis.biz/agent/identity/claim',
+      },
+
+      anonymous: {
+        credential_types_supported: ['anonymous'],
+        claim_uri: 'https://api.aivis.biz/agent/identity/claim',
       },
 
       events_supported: [

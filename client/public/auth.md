@@ -11,16 +11,16 @@ bearer access token on each request.
 
 ## Discovery
 
-| Document | URL |
-| --- | --- |
-| Protected resource metadata (RFC 9728) | `https://aivis.biz/.well-known/oauth-protected-resource` |
-| Authorization server metadata (RFC 8414) | `https://aivis.biz/.well-known/oauth-authorization-server` |
-| OpenID Connect discovery | `https://aivis.biz/.well-known/openid-configuration` |
-| DNS for AI Discovery metadata (RFC 9460) | `https://aivis.biz/.well-known/dns-aid` |
-| DNS SRV/SVCB Service Discovery | `_index._agents.aivis.biz` / `_a2a._agents.aivis.biz` (SVCB records) |
-| API catalog (RFC 9727) | `https://aivis.biz/.well-known/api-catalog` |
-| OpenAPI service description | `https://api.aivis.biz/api/v1/openapi.json` |
-| JWKS | `https://api.aivis.biz/.well-known/jwks.json` |
+| Document                                 | URL                                                                  |
+| ---------------------------------------- | -------------------------------------------------------------------- |
+| Protected resource metadata (RFC 9728)   | `https://aivis.biz/.well-known/oauth-protected-resource`             |
+| Authorization server metadata (RFC 8414) | `https://aivis.biz/.well-known/oauth-authorization-server`           |
+| OpenID Connect discovery                 | `https://aivis.biz/.well-known/openid-configuration`                 |
+| DNS for AI Discovery metadata (RFC 9460) | `https://aivis.biz/.well-known/dns-aid`                              |
+| DNS SRV/SVCB Service Discovery           | `_index._agents.aivis.biz` / `_a2a._agents.aivis.biz` (SVCB records) |
+| API catalog (RFC 9727)                   | `https://aivis.biz/.well-known/api-catalog`                          |
+| OpenAPI service description              | `https://api.aivis.biz/api/v1/openapi.json`                          |
+| JWKS                                     | `https://api.aivis.biz/.well-known/jwks.json`                        |
 
 ### DNS-Based Service Discovery (DNS-AID)
 
@@ -73,6 +73,83 @@ Content-Type: application/json
 
 The response returns `client_id` and `client_secret`. Store the secret securely.
 
+## Register an agent (A2A)
+
+For agent-to-agent (A2A) access, agents register directly at the identity
+endpoint advertised in the authorization server metadata. Three registration
+methods are supported:
+
+| Method             | `type`               | When to use                                                                                                              |
+| ------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Identity assertion | `identity_assertion` | Present an ID-JAG JWT (`urn:ietf:params:oauth:token-type:id-jag`) from a trusted issuer, or a `verified_email` assertion |
+| Service auth       | `service_auth`       | Email-based sign-in; user completes a claim ceremony to bind the agent                                                   |
+| Anonymous          | `anonymous`          | Unauthenticated, read-only scopes; a later claim ceremony upgrades to full scopes                                        |
+
+### Identity assertion (ID-JAG / verified email)
+
+```
+POST https://api.aivis.biz/agent/identity
+Content-Type: application/json
+
+{
+  "type": "identity_assertion",
+  "id_jag": "<signed ID-JAG JWT>"
+}
+```
+
+On success the response returns `agent_id` and a signed `identity_assertion`
+JWT. Exchange it for an access token at the token endpoint using the
+`urn:ietf:params:oauth:grant-type:jwt-bearer` grant.
+
+### Service auth (email)
+
+```
+POST https://api.aivis.biz/agent/identity
+Content-Type: application/json
+
+{
+  "type": "service_auth",
+  "email": "agent@example.com"
+}
+```
+
+The response returns a `claim_token` and a `verification_uri`. The user signs in
+at that URI, then the agent completes the claim ceremony:
+
+```
+POST https://api.aivis.biz/agent/identity/claim
+Content-Type: application/json
+
+{
+  "claim_token": "<claim_token>",
+  "user_code": "<user_code>"
+}
+```
+
+Poll at the advertised `interval` until the response returns an access token
+(`authorization_pending` means the user has not yet verified).
+
+### Anonymous
+
+```
+POST https://api.aivis.biz/agent/identity
+Content-Type: application/json
+
+{ "type": "anonymous" }
+```
+
+Returns a read-only access token plus a `claim_token` for a later upgrade via
+the same claim ceremony.
+
+### Revoke an agent token
+
+```
+POST https://api.aivis.biz/oauth2/revoke
+Content-Type: application/json
+
+{ "token": "<access-or-refresh-token>" }
+```
+
 ## Obtain an access token (Authorization Code)
 
 1. Redirect the user to the authorization endpoint:
@@ -101,11 +178,11 @@ Authorization: Bearer <access-token>
 
 ## Scopes
 
-| Scope | Grants |
-| --- | --- |
-| `read:audits` | Read audit results and reports |
-| `read:analytics` | Read visibility/analytics data |
-| `write:audits` | Trigger audits and write audit data |
+| Scope            | Grants                              |
+| ---------------- | ----------------------------------- |
+| `read:audits`    | Read audit results and reports      |
+| `read:analytics` | Read visibility/analytics data      |
+| `write:audits`   | Trigger audits and write audit data |
 
 ## Revoke
 

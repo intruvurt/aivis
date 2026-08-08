@@ -101,6 +101,7 @@ import {
   stopExportQueueWorker,
   requeueDeadLetterJob,
 } from "./workers/exportQueueWorker.js";
+import { startEventOutboxPublisher } from "./workers/eventOutboxPublisher.js";
 import { enqueueExportJob } from "./infra/queues/exportQueue.js";
 import { getPricingInfo } from "./controllers/paymentController.js";
 import {
@@ -1062,6 +1063,7 @@ function buildOAuthAuthorizationServerMetadata() {
     code_challenge_methods_supported: ["plain"],
     // auth.md agent-registration block , how an agent obtains client credentials.
     agent_auth: {
+      skill: "https://aivis.biz/auth.md",
       register_uri: `${issuer}/api/oauth/clients`,
       documentation_uri: "https://aivis.biz/auth.md",
       identity_types_supported: ["oauth_client"],
@@ -25370,7 +25372,8 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       startGscPullWorker();
       startRescanQueueWorker(analyzeInternally);
       startDomainAuditWorker();
-      console.log('[Workers] Queue workers started (audit/tracking/competitor-fix/raw/compiler/dataset/graphrag/citation/cite-ledger/rescan/domain-audit)');
+      startEventOutboxPublisher();
+      console.log('[Workers] Queue workers started (audit/tracking/competitor-fix/raw/compiler/dataset/graphrag/citation/cite-ledger/rescan/domain-audit/event-outbox)');
       console.log("[AuditQueue] Redis queue worker loop started");
     } else if (!redisAvailable) {
       console.warn('[Workers] Redis queue workers disabled (Redis unavailable)');

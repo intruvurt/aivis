@@ -1,10 +1,10 @@
-import { initializeAivisWebMCPRegistration } from './webmcp.js';
+import { registerAivisWebMCPTools } from './webmcp.js';
 
 function initializeWebMCPRegistration(): void {
     if (typeof document === 'undefined') return;
 
     const runRegistration = () => {
-        void initializeAivisWebMCPRegistration().catch((err) => {
+        void registerAivisWebMCPTools().catch((err) => {
             console.warn('[webmcp-registration] Tool registration failed:', err?.message || err);
         });
     };

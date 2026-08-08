@@ -5813,6 +5813,56 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 063 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 064: event outbox (events + event_outbox) ─────
+        // Durable event bus: `events` holds the canonical event row and
+        // `event_outbox` tracks Redis delivery. Both are written in the same
+        // transaction by app/api-node/src/eventHub.ts; the outbox publisher
+        // worker (server/src/workers/eventOutboxPublisher.ts) replays any row
+        // whose Redis XADD did not complete before a crash. This makes event
+        // delivery at-least-once instead of "Postgres, then best-effort Redis".
+        try {
+          const inc064: string[] = [
+            `CREATE TABLE IF NOT EXISTS events (
+               id uuid PRIMARY KEY,
+               job_id uuid NULL,
+               type text NOT NULL,
+               payload jsonb NOT NULL DEFAULT '{}'::jsonb,
+               ts timestamptz NOT NULL DEFAULT now()
+             )`,
+            `CREATE INDEX IF NOT EXISTS events_job_id_ts_idx ON events (job_id, ts DESC)`,
+            `CREATE INDEX IF NOT EXISTS events_type_ts_idx ON events (type, ts DESC)`,
+            `CREATE TABLE IF NOT EXISTS event_outbox (
+               event_id uuid PRIMARY KEY REFERENCES events(id) ON DELETE CASCADE,
+               published_at timestamptz NULL,
+               attempts integer NOT NULL DEFAULT 0,
+               last_error text NULL,
+               created_at timestamptz NOT NULL DEFAULT now()
+             )`,
+            `CREATE INDEX IF NOT EXISTS event_outbox_pending_idx
+               ON event_outbox (created_at ASC)
+               WHERE published_at IS NULL`,
+          ];
+          const inc064Hash = 'inc064:event_outbox';
+          const inc064Already = await isPatchVersionApplied(client, inc064Hash);
+          if (inc064Already) {
+            console.log(`[DB] Incremental patch 064 skipped, already applied`);
+          } else {
+            let ok064 = 0, fail064 = 0;
+            for (const stmt of inc064) {
+              try { await client.query(stmt); ok064++; }
+              catch (e: any) { console.warn(`[DB] Patch 064 stmt failed: ${e?.message}`); fail064++; }
+            }
+            if (fail064 === 0) {
+              await recordPatchVersion(client, inc064Hash);
+              console.log(`[DB] Incremental patch 064 complete: ${ok064} statements applied`);
+            } else {
+              console.error(`[DB] Patch 064 NOT recorded: ${fail064} statement(s) failed — will retry on next boot`);
+            }
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 064 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         try {
           await ensureProbeLabTables(client);
         } catch (err: any) {

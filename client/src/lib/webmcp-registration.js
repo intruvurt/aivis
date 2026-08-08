@@ -6,8 +6,7 @@ function parseResponseJson(response) {
     .catch(() => ({}))
     .then((payload) => {
       if (!response.ok) {
-        const message =
-          payload?.error || `Request failed with status ${response.status}`;
+        const message = payload?.error || `Request failed with status ${response.status}`;
         throw new Error(message);
       }
 
@@ -30,13 +29,45 @@ async function postJson(url, body) {
   return parseResponseJson(response);
 }
 
-export async function registerAivisWebMCPTools() {
-  if (!('modelContext' in navigator)) return;
+// WebMCP spec: document.modelContext (navigator.modelContext supported as a
+// forward-compat fallback for older preview builds).
+function getModelContext() {
+  const docCtx = typeof document !== 'undefined' && document.modelContext;
+  const navCtx = typeof navigator !== 'undefined' && navigator.modelContext;
+  const ctx = docCtx || navCtx;
+  return ctx && typeof ctx.registerTool === 'function' ? ctx : null;
+}
 
-  const modelContext = navigator.modelContext;
+let registeredTools = false;
 
-  modelContext.registerTool({
+/**
+ * Registers the AiVIS WebMCP tool set.
+ *
+ * Pass an AbortController signal to tie tool lifetime to the caller: when the
+ * signal aborts, the browser unregisters every tool automatically (WebMCP spec
+ * §4.2.2 ModelContextRegisterToolOptions.signal).
+ *
+ * Without a signal the tools stay registered for the page lifetime.
+ */
+export async function registerAivisWebMCPTools(options) {
+  const modelContext = getModelContext();
+  if (!modelContext) return;
+  if (registeredTools) return;
+
+  const registerOptions = options && options.signal ? { signal: options.signal } : {};
+
+  const register = (tool) => {
+    const result = modelContext.registerTool(tool, registerOptions);
+    if (result && typeof result.catch === 'function') {
+      result.catch((err) => {
+        console.warn(`[webmcp] registerTool(${tool.name}) rejected:`, err);
+      });
+    }
+  };
+
+  register({
     name: 'runAivisAudit',
+    title: 'Run AiVIS audit',
     description:
       'Execute a complete AI visibility audit and return the CITE LEDGER score with BRAG-based findings and recommendations.',
     inputSchema: {
@@ -47,11 +78,12 @@ export async function registerAivisWebMCPTools() {
       },
       required: ['url'],
     },
-    handler: async (params) => postJson('/api/webmcp/audit', params),
+    execute: async (params) => postJson('/api/webmcp/audit', params),
   });
 
-  modelContext.registerTool({
+  register({
     name: 'createGithubFixPR',
+    title: 'Create GitHub fix PR',
     description:
       'Generate an AiVIS Cite Ledger Auto Score remediation task and create a GitHub pull request using audit evidence.',
     inputSchema: {
@@ -64,11 +96,12 @@ export async function registerAivisWebMCPTools() {
       },
       required: ['auditId', 'repoOwner', 'repoName'],
     },
-    handler: async (params) => postJson('/api/webmcp/create-pr', params),
+    execute: async (params) => postJson('/api/webmcp/create-pr', params),
   });
 
-  modelContext.registerTool({
+  register({
     name: 'listGithubIssues',
+    title: 'List GitHub issues',
     description:
       'Retrieve existing GitHub issues from a connected repository for analysis and workflow management.',
     inputSchema: {
@@ -85,13 +118,13 @@ export async function registerAivisWebMCPTools() {
       },
       required: ['repoOwner', 'repoName'],
     },
-    handler: async (params) => postJson('/api/webmcp/github/issues/list', params),
+    execute: async (params) => postJson('/api/webmcp/github/issues/list', params),
   });
 
-  modelContext.registerTool({
+  register({
     name: 'commentGithubIssue',
-    description:
-      'Add a comment to an existing GitHub issue within a connected repository.',
+    title: 'Comment on GitHub issue',
+    description: 'Add a comment to an existing GitHub issue within a connected repository.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -102,11 +135,12 @@ export async function registerAivisWebMCPTools() {
       },
       required: ['repoOwner', 'repoName', 'issueNumber', 'comment'],
     },
-    handler: async (params) => postJson('/api/webmcp/github/issues/comment', params),
+    execute: async (params) => postJson('/api/webmcp/github/issues/comment', params),
   });
 
-  modelContext.registerTool({
+  register({
     name: 'runCompetitorAnalysis',
+    title: 'Run competitor analysis',
     description:
       'Compare your site against tracked competitors and return category-level score deltas, gap analysis, and prioritized citation opportunities.',
     inputSchema: {
@@ -125,11 +159,12 @@ export async function registerAivisWebMCPTools() {
       },
       required: ['targetUrl'],
     },
-    handler: async (params) => postJson('/api/webmcp/competitor-analysis', params),
+    execute: async (params) => postJson('/api/webmcp/competitor-analysis', params),
   });
 
-  modelContext.registerTool({
+  register({
     name: 'testCitationPresence',
+    title: 'Test citation presence',
     description:
       'Test whether your brand is cited by AI answer engines across ChatGPT, Perplexity, Claude, and Gemini. Returns a citation presence matrix, mention rate, and query-level evidence.',
     inputSchema: {
@@ -147,18 +182,19 @@ export async function registerAivisWebMCPTools() {
       },
       required: ['brandName'],
     },
-    handler: async (params) => postJson('/api/webmcp/citation-test', params),
+    execute: async (params) => postJson('/api/webmcp/citation-test', params),
   });
 
-  modelContext.registerTool({
+  register({
     name: 'getBillingStatus',
+    title: 'Get billing status',
     description:
-      'Read the current user\'s subscription tier, monthly audit usage, remaining quota, and per-action agent usage breakdown. Use this before attempting quota-limited operations to avoid unnecessary 429 errors.',
+      "Read the current user's subscription tier, monthly audit usage, remaining quota, and per-action agent usage breakdown. Use this before attempting quota-limited operations to avoid unnecessary 429 errors.",
     inputSchema: {
       type: 'object',
       properties: {},
     },
-    handler: async () => {
+    execute: async () => {
       const response = await fetch('/api/webmcp/billing-status', {
         method: 'GET',
         credentials: 'include',
@@ -168,8 +204,9 @@ export async function registerAivisWebMCPTools() {
     },
   });
 
-  modelContext.registerTool({
+  register({
     name: 'requestCheckout',
+    title: 'Request checkout',
     description:
       'Generate a Stripe checkout URL for the user to upgrade their plan. Returns a checkout_url that MUST be surfaced to the user — agents cannot complete payment autonomously. Always confirm with the user before calling this tool.',
     inputSchema: {
@@ -183,11 +220,12 @@ export async function registerAivisWebMCPTools() {
       },
       required: ['plan'],
     },
-    handler: async (params) => postJson('/api/webmcp/request-checkout', params),
+    execute: async (params) => postJson('/api/webmcp/request-checkout', params),
   });
 
-  modelContext.registerTool({
+  register({
     name: 'connectGithubRepo',
+    title: 'Connect GitHub repo',
     description:
       'Start GitHub OAuth authentication to enable repository access, issue management, and automated pull request creation.',
     inputSchema: {
@@ -199,7 +237,7 @@ export async function registerAivisWebMCPTools() {
         },
       },
     },
-    handler: async (params) => {
+    execute: async (params) => {
       const response = await postJson('/api/webmcp/connect-github', params || {});
 
       if (response?.authorization_url) {
@@ -212,6 +250,8 @@ export async function registerAivisWebMCPTools() {
       };
     },
   });
+
+  registeredTools = true;
 }
 
 function initializeWebMCPRegistration() {

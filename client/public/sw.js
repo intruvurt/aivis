@@ -1,7 +1,7 @@
 /* eslint-disable no-restricted-globals */
 // AiVIS PWA service worker — robust, minimal, and safe
 
-const SW_VERSION = 'aivis-sw-v23';
+const SW_VERSION = 'aivis-sw-v24';
 const PRECACHE_NAME = `${SW_VERSION}-precache`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 const MAX_RUNTIME_ENTRIES = 100;
@@ -96,9 +96,16 @@ function shouldRuntimeCache(request) {
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return false;
     if (url.pathname.startsWith('/api/')) return false;
+    // Never runtime-cache HTML documents. The index.html shell embeds hashed
+    // chunk filenames that change on every deploy; caching it means a stale
+    // shell references dead chunk hashes → "Failed to fetch dynamically
+    // imported module" (TermsPage, etc.) on the next visit, especially on
+    // mobile where the SW is most active. The shell must always be
+    // network-fresh so its chunk references match what the CDN serves.
+    if (url.pathname === '/' || url.pathname.endsWith('.html')) return false;
+    if (request.destination === 'document') return false;
     // Keep high-churn flow routes fully network-driven.
     if (url.pathname === '/scan' || url.pathname.startsWith('/auth')) return false;
-    if (request.destination === 'document') return true;
     return ['script', 'style', 'image', 'font', 'manifest'].includes(request.destination);
   } catch {
     return false;

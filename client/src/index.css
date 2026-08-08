@@ -10,7 +10,7 @@
 @tailwind utilities;
 
 :root {
-  --font-header: 'Space Grotesk Variable', 'Space Grotesk', sans-serif;
+  --font-header: 'Inter Variable', 'Inter', system-ui, sans-serif;
   --font-body: 'JetBrains Mono', monospace;
   --font-mono: 'JetBrains Mono', monospace;
 
@@ -88,7 +88,6 @@
   font-style: normal;
   font-display: swap;
 }
-
 
 /* ── Light Mode Overrides (Improved Accessibility) ── */
 html:not(.dark) {

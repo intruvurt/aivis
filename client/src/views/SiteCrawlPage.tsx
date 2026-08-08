@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore.js';
+import { useWorkspaceStore } from '../stores/workspaceStore.js';
 import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
 import { getClientTierLimits } from '../lib/clientTierLimits.js';
 import type { CanonicalTier } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useCrawlProgress } from '../hooks/useCrawlProgress.js';
 import UpgradeWall from '../components/UpgradeWall.js';
-import FeatureInstruction from '../components/FeatureInstruction.js';
 import { startSiteCrawlJob, getSiteCrawlHealthReport } from '../api.js';
 import type {
   SiteHealthReport,
@@ -24,8 +24,69 @@ import {
   XCircle,
   Loader2,
   Info,
+  Building2,
+  Users,
+  Briefcase,
+  LayoutGrid,
+  ArrowRight,
 } from 'lucide-react';
 import Spinner from '../components/Spinner.js';
+
+/* ── Crawl context (tier-aware experience) ──────────────────────
+ * One shared crawl engine, three distinct product surfaces. The
+ * underlying pipeline is identical; what changes is what the user
+ * is trying to accomplish: improve one site (Alignment), coordinate
+ * a team (Signal), or run a client portfolio (Agency).
+ */
+type CrawlContext = 'single-site' | 'workspace' | 'agency';
+
+const crawlExperience: Record<
+  CrawlContext,
+  {
+    headline: string;
+    subheadline: string;
+    maxPages: number;
+    primaryAction: string;
+    showWorkspace: boolean;
+    showClient: boolean;
+    showAssignments: boolean;
+    showTemplates: boolean;
+  }
+> = {
+  'single-site': {
+    headline: 'Crawl your website',
+    subheadline:
+      'Find the pages most likely to limit your visibility in AI-generated answers, then prioritize what to improve first.',
+    maxPages: 35,
+    primaryAction: 'Start crawl',
+    showWorkspace: false,
+    showClient: false,
+    showAssignments: false,
+    showTemplates: false,
+  },
+  workspace: {
+    headline: 'Start a workspace crawl',
+    subheadline:
+      'Choose a site and scope. Your team can review results, assign fixes, and track verified improvements from one shared workspace.',
+    maxPages: 100,
+    primaryAction: 'Start workspace crawl',
+    showWorkspace: true,
+    showClient: false,
+    showAssignments: true,
+    showTemplates: false,
+  },
+  agency: {
+    headline: 'Run a client crawl',
+    subheadline:
+      'Analyze a client site, identify the highest-impact opportunities, and prepare results for your delivery workflow.',
+    maxPages: 200,
+    primaryAction: 'Start client crawl',
+    showWorkspace: true,
+    showClient: true,
+    showAssignments: true,
+    showTemplates: true,
+  },
+};
 
 /* ── Helpers ──────────────────────────────────────────────────── */
 
@@ -299,24 +360,61 @@ function CrawlProgress({ jobId, onDone }: { jobId: string; onDone: () => void })
 
 /* ── Main Page ─────────────────────────────────────────────────── */
 
+function ContextTag({ context }: { context: CrawlContext }) {
+  if (context === 'single-site') {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/50">
+        <Globe className="h-3.5 w-3.5" />
+        Single site
+      </span>
+    );
+  }
+  if (context === 'workspace') {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/50">
+        <Users className="h-3.5 w-3.5" />
+        Workspace
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/50">
+      <Briefcase className="h-3.5 w-3.5" />
+      Client portfolio
+    </span>
+  );
+}
+
 export default function SiteCrawlPage() {
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuthStore();
+  const workspaceStore = useWorkspaceStore();
   const userTier = (user?.tier || 'observer') as CanonicalTier;
   const uiTier = uiTierFromCanonical(userTier);
   const hasAccess = meetsMinimumTier(uiTier, 'alignment');
   const limits = getClientTierLimits(uiTier);
 
+  // Resolve the crawl context from tier. Alignment = single site,
+  // Signal = team workspace, Agency = client portfolio.
+  const context: CrawlContext = meetsMinimumTier(uiTier, 'agency')
+    ? 'agency'
+    : meetsMinimumTier(uiTier, 'signal')
+      ? 'workspace'
+      : 'single-site';
+  const experience = crawlExperience[context];
+
+  const activeWs = workspaceStore.activeWorkspace();
+  const workspaceName = activeWs?.workspaceName || 'Workspace';
+
   usePageMeta({
-    title: 'Site-Wide AI Visibility Crawl',
-    description:
-      'See how AI sees your whole site. Crawl every page for the structural and citation blockers that stop AI from understanding and citing your business, then fix them.',
+    title: experience.headline,
+    description: experience.subheadline,
     path: '/site-crawl',
   });
 
-  const pageCap = limits.pagesPerScan === 'custom' ? 200 : (limits.pagesPerScan as number);
+  const pageCap = limits.pagesPerScan === 'custom' ? experience.maxPages : (limits.pagesPerScan as number);
   const [url, setUrl] = useState('');
-  const [maxPages, setMaxPages] = useState(Math.min(50, pageCap));
+  const [maxPages, setMaxPages] = useState(Math.min(experience.maxPages, pageCap));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [jobId, setJobId] = useState<string | null>(null);
@@ -373,129 +471,273 @@ export default function SiteCrawlPage() {
     if (jobId) fetchReport(jobId);
   }, [jobId, fetchReport]);
 
+  if (!hasAccess) {
+    return (
+      <UpgradeWall
+        feature={context === 'agency' ? 'Client Visibility Portfolio' : context === 'workspace' ? 'Website Visibility Workspace' : 'Site Crawl'}
+        description={
+          context === 'agency'
+            ? 'Monitor client sites, prioritize account risk, and deliver evidence-backed visibility improvements.'
+            : context === 'workspace'
+              ? 'Track your team’s crawl results, assign improvements, and verify progress together.'
+              : 'Crawl your website to identify pages that need stronger answer content, clearer entity signals, or more citation-ready evidence.'
+        }
+        requiredTier="alignment"
+        icon={
+          context === 'agency' ? (
+            <Briefcase className="h-12 w-12 text-white/80" />
+          ) : context === 'workspace' ? (
+            <Users className="h-12 w-12 text-white/80" />
+          ) : (
+            <Globe className="h-12 w-12 text-white/80" />
+          )
+        }
+        featurePreview={[
+          'Full-site crawl via sitemap + internal link discovery',
+          'Per-page health: title, meta, H1, word count, status codes',
+          'Cross-page analysis: duplicate metas, orphaned pages, 404s',
+          'Tier-based page caps: 35 (Alignment), 100 (Signal), 200 (Agency)',
+        ]}
+      />
+    );
+  }
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="flex items-center gap-2 text-xl font-semibold text-white">
-          <Globe className="h-5 w-5 ui-accent-text-strong" />
-          Site Crawl
-        </h1>
-        <p className="text-sm text-white/50 mt-1">
-          Crawl your website and audit every discovered page for SEO, structure, and AI readiness.
-        </p>
+      {/* ── Page header ── */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <h1 className="text-xl font-semibold text-white">{experience.headline}</h1>
+            <ContextTag context={context} />
+          </div>
+          <p className="text-sm text-white/50 max-w-xl">{experience.subheadline}</p>
+        </div>
       </div>
 
-      <FeatureInstruction
-        headline="How to use Site Crawl"
-        steps={[
-          'Enter your root domain to start a full site crawl.',
-          'The crawler discovers pages via sitemap, follows internal links, and audits each page.',
-          'Review the health report: broken links, missing metas, orphaned pages, thin content.',
-          'Fix issues and re-crawl to track improvement over time.',
-        ]}
-        benefit="Find structural SEO and AI readability issues across your entire site instead of auditing one page at a time."
-        accentClass="ui-accent-text-strong ui-accent-border-strong ui-accent-bg-subtle"
-        defaultCollapsed
-      />
-
-      {!hasAccess ? (
-        <UpgradeWall
-          feature="Site Crawl"
-          description="Crawl and audit multiple pages across your website to find structural and AI citation issues at scale."
-          requiredTier="alignment"
-          icon={<Globe className="h-12 w-12 text-white/80" />}
-          featurePreview={[
-            'Full-site crawl via sitemap + internal link discovery',
-            'Per-page health: title, meta, H1, word count, status codes',
-            'Cross-page analysis: duplicate metas, orphaned pages, 404s',
-            'Tier-based page caps: 250 (Alignment), 1000 (Signal)',
-          ]}
-        />
-      ) : (
-        <>
-          {/* ── Crawl Form ─── */}
-          {!crawling && !report && (
-            <form onSubmit={handleCrawl} className="space-y-4">
-              <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-5 space-y-4">
+      {/* ── Crawl form (shared mechanics, context-aware copy) ── */}
+      {!crawling && !report && (
+        <form onSubmit={handleCrawl} className="space-y-4">
+          <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-5 space-y-4">
+            {/* Client + template context for Agency */}
+            {experience.showClient && (
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="crawl-url" className="block text-xs text-white/50 mb-1">
-                    Root URL
+                  <label htmlFor="crawl-client" className="block text-xs text-white/50 mb-1">
+                    Client account
                   </label>
-                  <input
-                    id="crawl-url"
-                    type="text"
-                    placeholder="https://example.com"
-                    value={url}
-                    onChange={(e) => setUrl(e.target.value)}
-                    className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white placeholder-white/30 focus:border-[color:var(--accent-border-strong)] focus:outline-none focus:ring-1 focus:ring-[color:var(--accent-border-soft)]"
-                  />
+                  <select
+                    id="crawl-client"
+                    className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white focus:border-[color:var(--accent-border-strong)] focus:outline-none"
+                    defaultValue=""
+                  >
+                    <option value="" disabled>
+                      Select client…
+                    </option>
+                    <option value="northstar">Northstar</option>
+                    <option value="acme">Acme</option>
+                    <option value="brightworks">Brightworks</option>
+                  </select>
                 </div>
-
-                <div>
-                  <label htmlFor="crawl-max-pages" className="block text-xs text-white/50 mb-1">
-                    Max Pages{' '}
-                    <span className="text-white/30">(tier limit: {limits.pagesPerScan})</span>
-                  </label>
-                  <input
-                    id="crawl-max-pages"
-                    type="number"
-                    min={1}
-                    max={pageCap}
-                    value={maxPages}
-                    onChange={(e) =>
-                      setMaxPages(Math.min(pageCap, Math.max(1, Number(e.target.value) || 1)))
-                    }
-                    className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white focus:border-[color:var(--accent-border-strong)] focus:outline-none focus:ring-1 focus:ring-[color:var(--accent-border-soft)]"
-                  />
-                </div>
-
-                {error && <p className="text-sm text-red-400">{error}</p>}
-
-                <button
-                  type="submit"
-                  disabled={loading || !url.trim()}
-                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-[color:var(--accent-primary)] px-4 py-2.5 text-sm font-medium text-white hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                >
-                  {loading ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Starting…
-                    </>
-                  ) : (
-                    <>
-                      <Globe className="h-4 w-4" />
-                      Start Crawl
-                    </>
-                  )}
-                </button>
+                {experience.showTemplates && (
+                  <div>
+                    <label htmlFor="crawl-template" className="block text-xs text-white/50 mb-1">
+                      Crawl template
+                    </label>
+                    <select
+                      id="crawl-template"
+                      className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white focus:border-[color:var(--accent-border-strong)] focus:outline-none"
+                      defaultValue="standard"
+                    >
+                      <option value="standard">Standard visibility review</option>
+                      <option value="launch">Launch review</option>
+                      <option value="monthly">Monthly monitoring</option>
+                    </select>
+                  </div>
+                )}
               </div>
-            </form>
-          )}
+            )}
 
-          {/* ── In-progress ─── */}
-          {crawling && jobId && <CrawlProgress jobId={jobId} onDone={handleCrawlDone} />}
+            {/* Workspace context for Signal/Agency */}
+            {experience.showWorkspace && (
+              <div className="flex items-center gap-2 text-xs text-white/50">
+                <Users className="h-3.5 w-3.5" />
+                <span>
+                  Workspace: <span className="text-white/80">{workspaceName}</span>
+                </span>
+              </div>
+            )}
 
-          {/* ── Report loading ─── */}
-          {reportLoading && (
-            <div className="flex items-center justify-center gap-3 py-12 text-white/50">
-              <Spinner className="h-5 w-5" />
-              <span className="text-sm">Building health report…</span>
+            <div>
+              <label htmlFor="crawl-url" className="block text-xs text-white/50 mb-1">
+                Website URL
+              </label>
+              <input
+                id="crawl-url"
+                type="text"
+                placeholder="https://example.com"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white placeholder-white/30 focus:border-[color:var(--accent-border-strong)] focus:outline-none focus:ring-1 focus:ring-[color:var(--accent-border-soft)]"
+              />
             </div>
-          )}
 
-          {/* ── Health report ─── */}
-          {report && !reportLoading && (
-            <HealthReportView
-              report={report}
-              onBack={() => {
-                setReport(null);
-                setJobId(null);
-                setCrawling(false);
-                setError(null);
-              }}
-            />
-          )}
-        </>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="crawl-method" className="block text-xs text-white/50 mb-1">
+                  Discovery method
+                </label>
+                <select
+                  id="crawl-method"
+                  defaultValue="hybrid"
+                  className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white focus:border-[color:var(--accent-border-strong)] focus:outline-none"
+                >
+                  <option value="hybrid">Hybrid (recommended)</option>
+                  <option value="sitemap">Sitemap only</option>
+                  <option value="links">Internal links only</option>
+                </select>
+                <p className="text-[11px] text-white/40 mt-1.5">
+                  Hybrid is recommended. We use your sitemap and internal navigation to find
+                  important pages, then flag pages we could not access or analyze.
+                </p>
+              </div>
+              <div>
+                <label htmlFor="crawl-max-pages" className="block text-xs text-white/50 mb-1">
+                  Pages to analyze
+                </label>
+                <input
+                  id="crawl-max-pages"
+                  type="number"
+                  min={1}
+                  max={pageCap}
+                  value={maxPages}
+                  onChange={(e) =>
+                    setMaxPages(Math.min(pageCap, Math.max(1, Number(e.target.value) || 1)))
+                  }
+                  className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white focus:border-[color:var(--accent-border-strong)] focus:outline-none focus:ring-1 focus:ring-[color:var(--accent-border-soft)]"
+                />
+                <p className="text-[11px] text-white/40 mt-1.5">
+                  Choose the number of pages to analyze in this crawl. Larger crawls provide
+                  broader coverage and may take longer to complete. Up to {experience.maxPages}{' '}
+                  pages.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="crawl-depth" className="block text-xs text-white/50 mb-1">
+                  Link depth
+                </label>
+                <select
+                  id="crawl-depth"
+                  defaultValue="4"
+                  className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white focus:border-[color:var(--accent-border-strong)] focus:outline-none"
+                >
+                  <option value="2">Shallow (2)</option>
+                  <option value="3">Standard (3)</option>
+                  <option value="4">Deep (4)</option>
+                </select>
+                <p className="text-[11px] text-white/40 mt-1.5">
+                  Link depth controls how far the crawl follows internal links from the starting
+                  page.
+                </p>
+              </div>
+              {experience.showAssignments && (
+                <div>
+                  <label htmlFor="crawl-assign" className="block text-xs text-white/50 mb-1">
+                    Assign review to
+                  </label>
+                  <select
+                    id="crawl-assign"
+                    className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white focus:border-[color:var(--accent-border-strong)] focus:outline-none"
+                    defaultValue=""
+                  >
+                    <option value="">Unassigned</option>
+                    <option value="me">Me</option>
+                    <option value="team">Anyone on the team</option>
+                  </select>
+                </div>
+              )}
+            </div>
+
+            {experience.showWorkspace && (
+              <label className="flex items-center gap-2 text-xs text-white/50">
+                <input type="checkbox" className="rounded border-white/20 bg-black/30" />
+                Notify workspace members when complete
+              </label>
+            )}
+
+            {error && <p className="text-sm text-red-400">{error}</p>}
+
+            <button
+              type="submit"
+              disabled={loading || !url.trim()}
+              className="w-full flex items-center justify-center gap-2 rounded-lg bg-[color:var(--accent-primary)] px-4 py-2.5 text-sm font-medium text-white hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Starting…
+                </>
+              ) : (
+                <>
+                  {experience.primaryAction === 'Start workspace crawl' ? (
+                    <Users className="h-4 w-4" />
+                  ) : experience.primaryAction === 'Start client crawl' ? (
+                    <Briefcase className="h-4 w-4" />
+                  ) : (
+                    <Globe className="h-4 w-4" />
+                  )}
+                  {experience.primaryAction}
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* What we will check — user job, not pipeline internals */}
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
+            <h3 className="text-xs font-semibold text-white/80 mb-2">What we will check</h3>
+            <ul className="space-y-1.5 text-[13px] text-white/55">
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400/70 shrink-0 mt-0.5" />
+                Pages AI systems can find and understand
+              </li>
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400/70 shrink-0 mt-0.5" />
+                Citation-readiness signals and supporting evidence
+              </li>
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400/70 shrink-0 mt-0.5" />
+                High-impact issues that may reduce visibility
+              </li>
+            </ul>
+          </div>
+        </form>
+      )}
+
+      {/* ── In-progress ─── */}
+      {crawling && jobId && <CrawlProgress jobId={jobId} onDone={handleCrawlDone} />}
+
+      {/* ── Report loading ─── */}
+      {reportLoading && (
+        <div className="flex items-center justify-center gap-3 py-12 text-white/50">
+          <Spinner className="h-5 w-5" />
+          <span className="text-sm">Building health report…</span>
+        </div>
+      )}
+
+      {/* ── Health report ─── */}
+      {report && !reportLoading && (
+        <HealthReportView
+          report={report}
+          onBack={() => {
+            setReport(null);
+            setJobId(null);
+            setCrawling(false);
+            setError(null);
+          }}
+        />
       )}
     </div>
   );

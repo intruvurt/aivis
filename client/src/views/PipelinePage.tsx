@@ -213,7 +213,7 @@ function RunDetail({
           <button
             disabled={acting}
             onClick={() => onApprove(run.id)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[color:var(--accent-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[color:var(--accent-primary)] px-4 py-2 text-sm font-medium text-[#06231c] hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-50"
           >
             <ThumbsUp className="w-4 h-4" /> Start Remediation Pipeline
           </button>
@@ -489,7 +489,7 @@ function PipelinePageInner() {
           <button
             disabled={submitting || !url.trim()}
             onClick={startRun}
-            className="inline-flex items-center gap-2 rounded-lg bg-[color:var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-[color:var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-[#06231c] hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-50"
           >
             {submitting ? (
               <Loader2 className="w-4 h-4 animate-spin" />

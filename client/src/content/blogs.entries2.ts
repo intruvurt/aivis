@@ -2225,10 +2225,10 @@ Alignment is for teams and professionals who need to track competitors, research
 
 **$149/month (or $1,348/year billed annually), 200 scans**
 
-Signal is for organisations that need the highest audit accuracy and citation verification. The triple-check pipeline runs every audit through 3 independent AI models: the first performs deep analysis, the second provides peer critique (adjusting the score by −15 to +10), and the third acts as a score-consensus pass.
+Signal is for organisations that need the highest audit accuracy and citation verification. The triple-check pipeline runs every audit through 3 independent AI models: the first performs deep analysis, the second provides peer critique (adjusting the score by -15 to +10), and the third acts as a score-consensus pass.
 
 **What you get (everything in Alignment, plus):**
-- Triple-check AI pipeline (Claude Sonnet 4.5 → Gemini 2.5 Flash Lite → Claude Haiku 4.5)
+- Triple-check AI pipeline (Claude Sonnet 4-5 → Gemini 2.5-3.6 Flash Lite → ChatGPT 4-5.5  Perplexity Sonar-Pro)
 - <a href="/citations">Citation testing</a> (4 AI platforms + 6 search engines)
 - Multi-page crawl (250 pages per domain)
 - Advanced analytics and trend tracking
@@ -2248,7 +2248,7 @@ Signal is for organisations that need the highest audit accuracy and citation ve
 
 ## How to Decide
 
-**Start with Observer.** Run 1–3 audits on your most important pages. If the recommendations are actionable and the structural issues are real, you have your answer.
+**Start with Observer.** Run 1-3 audits on your most important pages. If the recommendations are actionable and the structural issues are real, you have your answer.
 
 **Move to Starter if** you want the full fix plan: implementation code, exports, shareable links, and 15 scans/month. This is enough for a small portfolio or a focused optimisation sprint.
 

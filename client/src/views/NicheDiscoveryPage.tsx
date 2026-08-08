@@ -443,7 +443,7 @@ export default function NicheDiscoveryPage() {
           <button
             onClick={handleDiscover}
             disabled={loading || !query.trim()}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[color:var(--accent-primary)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[color:var(--accent-primary)] disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[color:var(--accent-primary)] px-5 py-2.5 text-sm font-medium text-[#06231c] transition hover:bg-[color:var(--accent-primary)] disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -631,7 +631,7 @@ export default function NicheDiscoveryPage() {
               <button
                 onClick={handleSchedule}
                 disabled={scheduling || selected.size === 0}
-                className="inline-flex items-center gap-2 rounded-xl bg-[color:var(--accent-primary)] px-4 py-2 text-xs font-medium text-white transition hover:bg-[color:var(--accent-primary)] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-2 rounded-xl bg-[color:var(--accent-primary)] px-4 py-2 text-xs font-medium text-[#06231c] transition hover:bg-[color:var(--accent-primary)] disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {scheduling ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />

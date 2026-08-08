@@ -1198,7 +1198,7 @@ export default function PromptIntelligencePage() {
           <button
             type="submit"
             disabled={loading || !urlInput.trim()}
-            className="px-5 py-3 rounded-xl bg-gradient-to-r from-[color:var(--accent-primary)] to-[color:var(--accent-primary)] text-white font-semibold hover:from-[color:var(--accent-primary-hover)] hover:to-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2 whitespace-nowrap"
+            className="px-5 py-3 rounded-xl bg-gradient-to-r from-[color:var(--accent-primary)] to-[color:var(--accent-primary)] text-[#06231c] font-semibold hover:from-[color:var(--accent-primary-hover)] hover:to-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2 whitespace-nowrap"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Brain className="w-4 h-4" />}
             Analyze Prompts
@@ -1474,7 +1474,7 @@ export default function PromptIntelligencePage() {
                 type="button"
                 onClick={handleGenerateAnswerPack}
                 disabled={generatingPack || !selectedPrompt}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[color:var(--accent-primary)] to-[color:var(--accent-primary)] text-white font-semibold hover:from-[color:var(--accent-primary-hover)] hover:to-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center gap-2 whitespace-nowrap"
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[color:var(--accent-primary)] to-[color:var(--accent-primary)] text-[#06231c] font-semibold hover:from-[color:var(--accent-primary-hover)] hover:to-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center gap-2 whitespace-nowrap"
               >
                 {generatingPack ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

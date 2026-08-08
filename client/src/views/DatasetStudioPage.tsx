@@ -515,7 +515,7 @@ export default function DatasetStudioPage() {
       <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={() => setIngestOpen(!ingestOpen)}
-          className="inline-flex items-center gap-2 rounded-lg bg-[color:var(--accent-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[color:var(--accent-primary-hover)] transition-colors"
+          className="inline-flex items-center gap-2 rounded-lg bg-[color:var(--accent-primary)] px-4 py-2 text-sm font-medium text-[#06231c] hover:bg-[color:var(--accent-primary-hover)] transition-colors"
         >
           <Upload className="w-4 h-4" />
           Ingest Entry
@@ -611,7 +611,7 @@ export default function DatasetStudioPage() {
             <button
               onClick={handleIngest}
               disabled={ingesting}
-              className="inline-flex items-center gap-2 rounded-lg bg-[color:var(--accent-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[color:var(--accent-primary-hover)] transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-[color:var(--accent-primary)] px-4 py-2 text-sm font-medium text-[#06231c] hover:bg-[color:var(--accent-primary-hover)] transition-colors disabled:opacity-50"
             >
               {ingesting ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

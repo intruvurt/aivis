@@ -1304,7 +1304,7 @@ function usageCapHtml(email: string, userName: string, tierName: string, limit: 
                     <p style="margin:0 0 4px;color:#ffffff;font-size:15px;font-weight:600;">Competitor tracking shows you exactly who's winning</p>
                     <p style="margin:0;color:#94a3b8;font-size:14px;line-height:1.6;">
                       Alignment and Signal tiers unlock <strong style="color:#cbd5e1;">Competitor Tracking</strong> - benchmark your AI visibility
-                      score against any competitor's page, side by side, across all seven categories. You see exactly where they're ahead
+                      score against any competitor's page, side by side, across all 10 AVS-V3 dimensions. You see exactly where they're ahead
                       and what specific content changes would close the gap. This feature alone has helped early users identify
                       schema gaps and content opportunities they'd completely missed.
                     </p>

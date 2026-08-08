@@ -112,7 +112,7 @@ New backend endpoints:
 
 Mounted at `/api/pipeline`. Requires `authRequired` + `enforceFeatureGate('alignment')`.
 
-- `POST /api/pipeline/run` - execute full pipeline: scrape → evidence → SSFR rules → deterministic scoring (7 categories) → fix classification (25 rules → 11 FixClass values) → levelled fixpack generation (L1/L2/L3). Accepts `mode`: `advisory` | `assisted` | `autonomous`.
+- `POST /api/pipeline/run` - execute full pipeline: scrape → evidence → SSFR rules → deterministic scoring (10 AVS-V3 dimensions) → fix classification (25 rules → 11 FixClass values) → levelled fixpack generation (L1/L2/L3). Accepts `mode`: `advisory` | `assisted` | `autonomous`.
 - `GET /api/pipeline` - list user's pipeline runs (paginated via `limit`/`offset` query params).
 - `GET /api/pipeline/:id` - get run details including scoring result, classification result, and fixpacks.
 - `POST /api/pipeline/:id/approve` - transition run from `awaiting_approval` → `applying` (Assisted mode).

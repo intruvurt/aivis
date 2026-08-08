@@ -975,7 +975,7 @@ export default function BrandIntegrityPage() {
               type="button"
               onClick={() => void handleSaveConfig()}
               disabled={configSaving || configLoading}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[color:var(--accent-primary)] to-cyan-600 text-white font-semibold hover:from-[color:var(--accent-primary-hover)] hover:to-cyan-500 disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[color:var(--accent-primary)] to-cyan-600 text-[#06231c] font-semibold hover:from-[color:var(--accent-primary-hover)] hover:to-cyan-500 disabled:opacity-50"
             >
               {configSaving ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -1037,7 +1037,7 @@ export default function BrandIntegrityPage() {
             <button
               type="submit"
               disabled={loading || !brandInput.trim()}
-              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-[color:var(--accent-primary)] to-cyan-600 text-white font-semibold hover:from-[color:var(--accent-primary-hover)] hover:to-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-[color:var(--accent-primary)] to-cyan-600 text-[#06231c] font-semibold hover:from-[color:var(--accent-primary-hover)] hover:to-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

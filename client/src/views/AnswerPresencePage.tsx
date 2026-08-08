@@ -835,7 +835,7 @@ export default function AnswerPresencePage() {
                   <button
                     type="submit"
                     disabled={!urlInput.trim() || status === 'running'}
-                    className="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-[color:var(--accent-primary)] text-white font-semibold hover:from-cyan-500 hover:to-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2"
+                    className="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-[color:var(--accent-primary)] text-[#06231c] font-semibold hover:from-cyan-500 hover:to-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2"
                   >
                     {status === 'running' ? (
                       <Loader2 className="w-4 h-4 animate-spin" />

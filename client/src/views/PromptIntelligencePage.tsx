@@ -1406,7 +1406,7 @@ export default function PromptIntelligencePage() {
                 type="button"
                 onClick={() => runPromptExtraction('fast')}
                 disabled={runningFastPass || runningDeepPass || !visiblePrompts.length}
-                className="px-4 py-2.5 rounded-xl bg-[color:var(--accent-primary)] text-white font-semibold hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center justify-center gap-2"
+                className="px-4 py-2.5 rounded-xl bg-[color:var(--accent-primary)] text-[#06231c] font-semibold hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center justify-center gap-2"
               >
                 {runningFastPass ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -1419,7 +1419,7 @@ export default function PromptIntelligencePage() {
                 type="button"
                 onClick={() => runPromptExtraction('deep')}
                 disabled={runningFastPass || runningDeepPass || !hasFastPassReport}
-                className="px-4 py-2.5 rounded-xl bg-[color:var(--accent-primary)] text-white font-semibold hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center justify-center gap-2"
+                className="px-4 py-2.5 rounded-xl bg-[color:var(--accent-primary)] text-[#06231c] font-semibold hover:bg-[color:var(--accent-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition inline-flex items-center justify-center gap-2"
               >
                 {runningDeepPass ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

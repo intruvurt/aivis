@@ -127,20 +127,20 @@
         {
           "name": "Starter",
           "price": "$15 / mo",
-          "scans": "15 scans / mo",
+          "scans": "30 scans / mo",
           "note": "Baseline optimization"
         },
         {
           "name": "Alignment",
           "price": "$49 / mo",
-          "scans": "60 scans / mo",
+          "scans": "100 scans / mo",
           "note": "Full evidence layer",
           "highlight": true
         },
         {
           "name": "Signal",
           "price": "$149 / mo",
-          "scans": "200 scans / mo",
+          "scans": "400 scans / mo",
           "note": "Triple-model reasoning"
         }
       ]

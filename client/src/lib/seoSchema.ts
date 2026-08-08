@@ -800,22 +800,22 @@ export function buildSharedProductSchema(): Record<string, unknown> {
       {
         name: 'Starter, Growth Layer',
         price: '15',
-        description: '15 scans per month. Evidence-linked findings and optimization reports.',
+        description: '30 scans per month. Evidence-linked findings and optimization reports.',
       },
       {
         name: 'Alignment, Core System',
         price: '49',
-        description: '60 scans per month. Full citation engineering with SERP enrichment.',
+        description: '100 scans per month. Full citation engineering with SERP enrichment.',
       },
       {
         name: 'Signal, Advanced Inference',
         price: '149',
-        description: '200 scans per month. Triple-model reasoning chain and competitive intelligence.',
+        description: '400 scans per month. Triple-model reasoning chain and competitive intelligence.',
       },
       {
         name: 'Agency, Multi-Client Operations',
         price: '999',
-        description: '1000 scans per month. Agency workspace, portfolio automation, and org-level operations.',
+        description: '1500 scans per month. Agency workspace, portfolio automation, and org-level operations.',
       },
       {
         name: 'Score Fix, Remediation Engine',

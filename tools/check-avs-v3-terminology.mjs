@@ -17,12 +17,12 @@
  * Exit 1 on any match so CI/build gates fail when stale terminology returns.
  */
 
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(scriptDir, '..');
+const repoRoot = path.resolve(scriptDir, "..");
 
 const FORBIDDEN_PATTERNS = [
   /\b7\s+(visibility\s+)?dimensions?\b/i,
@@ -35,9 +35,31 @@ const FORBIDDEN_PATTERNS = [
   /\bsee\s+all\s+7\b/i,
 ];
 
-const SCAN_DIRS = ['client/src', 'server/src', 'shared', 'docs', 'workers'];
-const SKIP_DIRS = new Set(['node_modules', 'dist', '.git', '.wrangler', 'build', 'coverage', '.next', '.turbo']);
-const SKIP_EXT = new Set(['.lock', '.map', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.ico', '.woff2', '.pdf', '.pyc']);
+const SCAN_DIRS = ["client/src", "server/src", "shared", "docs", "workers"];
+const SKIP_DIRS = new Set([
+  "node_modules",
+  "dist",
+  ".git",
+  ".wrangler",
+  "build",
+  "coverage",
+  ".next",
+  ".turbo",
+]);
+const SKIP_EXT = new Set([
+  ".lock",
+  ".map",
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".gif",
+  ".webp",
+  ".svg",
+  ".ico",
+  ".woff2",
+  ".pdf",
+  ".pyc",
+]);
 
 function walk(dir, out = []) {
   let entries;
@@ -65,7 +87,7 @@ for (const dir of SCAN_DIRS) {
   for (const file of walk(abs)) {
     let content;
     try {
-      content = fs.readFileSync(file, 'utf8');
+      content = fs.readFileSync(file, "utf8");
     } catch {
       continue;
     }
@@ -73,7 +95,7 @@ for (const dir of SCAN_DIRS) {
       const match = pattern.exec(content);
       if (match) {
         const rel = path.relative(repoRoot, file);
-        const line = content.slice(0, match.index).split('\n').length;
+        const line = content.slice(0, match.index).split("\n").length;
         violations.push({ file: rel, line, match: match[0] });
       }
     }
@@ -81,15 +103,19 @@ for (const dir of SCAN_DIRS) {
 }
 
 if (violations.length > 0) {
-  console.error('[avs-v3-terminology] ❌ Stale scoring-taxonomy language found:');
+  console.error(
+    "[avs-v3-terminology] ❌ Stale scoring-taxonomy language found:",
+  );
   for (const v of violations) {
     console.error(`  ${v.file}:${v.line}  →  "${v.match}"`);
   }
   console.error(
-    '[avs-v3-terminology] The canonical model is AVS-V3 with 10 visibility dimensions. Fix or remove these references.',
+    "[avs-v3-terminology] The canonical model is AVS-V3 with 10 visibility dimensions. Fix or remove these references.",
   );
   process.exit(1);
 }
 
-console.log('[avs-v3-terminology] ✅ No stale 7-category/7-dimension terminology found.');
+console.log(
+  "[avs-v3-terminology] ✅ No stale 7-category/7-dimension terminology found.",
+);
 process.exit(0);

@@ -1,7 +1,7 @@
 /* eslint-disable no-restricted-globals */
 // AiVIS PWA service worker — robust, minimal, and safe
 
-const SW_VERSION = 'aivis-sw-v24';
+const SW_VERSION = 'aivis-sw-v25';
 const PRECACHE_NAME = `${SW_VERSION}-precache`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 const MAX_RUNTIME_ENTRIES = 100;
@@ -151,6 +151,13 @@ self.addEventListener('fetch', (event) => {
   // stays consistent with the browser's navigation redirect contract.
   if (request.mode === 'navigate' && requestUrl.pathname.startsWith('/auth')) return;
 
+  // If the request's redirect mode is not "follow", the browser cannot legally
+  // consume a redirected response from us. Returning one throws
+  // "a redirected response was used for a request whose redirect mode is not
+  // follow" (seen on /faq, /scan, etc.). Let the browser handle these directly
+  // instead of intercepting.
+  if (request.redirect !== 'follow') return;
+
   // Navigation requests (SPA) — network-first with cache fallback.
   // Avoid forcing redirect mode on the navigation request, because some
   // browser navigation fetches arrive with a manual redirect policy and
@@ -160,12 +167,12 @@ self.addEventListener('fetch', (event) => {
       (async () => {
         try {
           const netRes = await fetch(request);
-          // A redirected response (e.g. /auth -> /auth/) cannot be returned to a
+          // A redirected response (e.g. /faq -> /faq/) cannot be returned to a
           // navigation request whose redirect mode is not "follow" — doing so
           // throws "a redirected response was used for a request whose redirect
-          // mode is not follow" and breaks the page (the /auth login failure).
-          // For an SPA, the correct behavior is to serve the cached shell and let
-          // the client router handle the path.
+          // mode is not follow" and breaks the page. For an SPA, the correct
+          // behavior is to serve the cached shell and let the client router
+          // handle the path.
           if (netRes && netRes.ok && !netRes.redirected && netRes.type !== 'opaqueredirect') {
             if (shouldRuntimeCache(request)) {
               const copy = netRes.clone();

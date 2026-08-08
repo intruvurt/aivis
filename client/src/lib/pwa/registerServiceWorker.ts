@@ -26,7 +26,7 @@ export function registerServiceWorkerSafe(): void {
 
   // Keep this aligned with client/public/sw.js SW_VERSION so registration uses
   // a cache-busted script URL on every release.
-  const swScriptVersion = "aivis-sw-v24";
+  const swScriptVersion = "aivis-sw-v25";
   const swScriptUrl = `/sw.js?v=${encodeURIComponent(swScriptVersion)}`;
 
   window.addEventListener("load", () => {

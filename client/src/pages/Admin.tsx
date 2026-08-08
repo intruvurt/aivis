@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { API_URL } from '../config.js';
 import { fetchGrowthBrainSummary, type GrowthBrainSummary } from '../services/growthBrainService.js';
+import AdminObservabilityPanel from '../components/AdminObservabilityPanel.js';
 
 interface AdminStats {
   totalUsers: number;
@@ -1194,43 +1195,11 @@ const Admin: React.FC = () => {
             )}
           </div>
 
-          <div className="grid md:grid-cols-2 gap-4 mt-6">
-            <div className="border border-white/14 rounded-lg p-5">
-              <p className="font-semibold text-white">User Management</p>
-              <p className="text-sm text-white/70 mt-2">
-                Search users. Disable accounts. Role changes. Manual tier overrides.
-              </p>
-              <p className="text-xs text-white/60 mt-3">Next: add user lookup + audit trail</p>
-            </div>
-
-            <div className="border border-white/14 rounded-lg p-5">
-              <p className="font-semibold text-white">Usage & Entitlements</p>
-              <p className="text-sm text-white/70 mt-2">
-                Monitor limits. Identify abuse. Reset counters. Grant temporary credits.
-              </p>
-              <p className="text-xs text-white/60 mt-3">
-                Next: limit dashboard + per-route breakdown
-              </p>
-            </div>
-
-            <div className="border border-white/14 rounded-lg p-5">
-              <p className="font-semibold text-white">Jobs / Queue Ops</p>
-              <p className="text-sm text-white/70 mt-2">
-                Retry failed jobs. Reprocess audit runs. Inspect stuck workflows.
-              </p>
-              <p className="text-xs text-white/60 mt-3">
-                Next: job list + re-run button with confirmation
-              </p>
-            </div>
-
-            <div className="border border-white/14 rounded-lg p-5">
-              <p className="font-semibold text-white">System Diagnostics</p>
-              <p className="text-sm text-white/70 mt-2">
-                DB health. Redis health. AI provider availability. Webhook integrity.
-              </p>
-              <p className="text-xs text-white/60 mt-3">Next: health probes + latency snapshots</p>
-            </div>
-          </div>
+          <AdminObservabilityPanel
+            isAdmin={isAdmin}
+            adminKey={adminKey}
+            adminHeaders={adminHeaders}
+          />
 
           <div className="border border-white/14 rounded-lg p-5 mt-6">
             <div className="flex items-start justify-between gap-4 flex-wrap">

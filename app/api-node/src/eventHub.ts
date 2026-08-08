@@ -1,7 +1,7 @@
 import Redis from "ioredis";
 import { pool } from "../../../server/src/services/postgresql.js";
 
-const redis = new Redis(process.env.REDIS_URL || "redis://redis:6379");
+const redis = new Redis(process.env.REDIS_URL || REDIS_URL);
 const STREAM_KEY = process.env.STREAM_KEY || "ai:events:global";
 const PUBSUB_CHANNEL = process.env.PUBSUB_CHANNEL || "aivis_live";
 

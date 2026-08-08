@@ -10,7 +10,7 @@ export function sseHandler(req: Request, res: Response) {
     Connection: "keep-alive"
   });
 
-  const redis = new Redis("redis://redis:6379");
+  const redis = new Redis("process.env.REDIS_URL");
 
   redis.subscribe("aivis_live");
 

@@ -244,7 +244,7 @@ docs/            Architecture and integration docs
 | Redis           | Railway          | BullMQ queues + rate limit state + 7-day citation cache                |
 | Postgres        | Railway          | Inline DDL schema + hash-versioned incremental patches (36 migrations) |
 
-**Service worker:** bump `SW_VERSION` in `sw.js` on any asset change to bust Cloudflare's edge cache. Current: `aivis-sw-v12`.
+**Service worker:** bump `SW_VERSION` in `sw.js` (and `swScriptVersion` in `client/src/lib/pwa/registerServiceWorker.ts`) on any asset change to bust Cloudflare's edge cache. Current: `aivis-sw-v24`.
 
 ---
 

@@ -72,6 +72,9 @@
 
   --accent-primary: #00e6b8; /* brighter, slightly more saturated */
   --accent-primary-hover: #00c9a7;
+  /* Dark text for use ON the bright accent background (white on #00e6b8 is ~2.1:1,
+     unreadable; dark text is ~7:1). Use this for button labels on accent fills. */
+  --accent-contrast: #06231c;
 
   /* Score tier text colors for light surfaces */
   --score-a-text: #085041;
@@ -99,8 +102,7 @@
 
     --accent-primary: #00e6b8;
     --accent-primary-hover: #33e6c8;
-
-    /* Score tier text colors for dark surfaces */
+    --accent-contrast: #06231c;
     --score-a-text: #9fe1cb;
     --score-b-text: #b5d4f4;
     --score-c-text: #fac775;
@@ -292,7 +294,7 @@
 
 .dt-btn-primary {
   background: var(--accent-primary);
-  color: #fff;
+  color: var(--accent-contrast);
   border: 1px solid color-mix(in srgb, var(--accent-primary) 62%, #ffffff 10%);
   border-radius: var(--radius-md);
   height: 48px;

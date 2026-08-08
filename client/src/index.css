@@ -170,14 +170,41 @@ html:not(.dark) {
   }
 }
 
-/* Shimmer effect for topnav logo */
+/* Roadside-flare / flashlight sweep for the topnav logo.
+   A slow amber-orange glow sweeps across the mark like a trucker's emergency
+   flare, then a soft spotlight lingers — as if searching for the brand. */
 @layer utilities {
-  @keyframes aivis-logo-shimmer {
+  @keyframes aivis-logo-flare {
     0% {
-      transform: translateX(-150%);
+      transform: translateX(-160%) rotate(-6deg);
+      opacity: 0;
+    }
+    12% {
+      opacity: 0.9;
+    }
+    30% {
+      transform: translateX(60%) rotate(2deg);
+      opacity: 0.55;
+    }
+    48% {
+      transform: translateX(160%) rotate(6deg);
+      opacity: 0;
+    }
+    60% {
+      transform: translateX(-40%) rotate(-3deg);
+      opacity: 0;
+    }
+    72% {
+      transform: translateX(20%) rotate(1deg);
+      opacity: 0.5;
+    }
+    88% {
+      transform: translateX(120%) rotate(4deg);
+      opacity: 0;
     }
     100% {
-      transform: translateX(150%);
+      transform: translateX(160%) rotate(6deg);
+      opacity: 0;
     }
   }
 
@@ -192,20 +219,21 @@ html:not(.dark) {
     inset: 0;
     pointer-events: none;
     background: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0) 0%,
-      rgba(255, 255, 255, 0.12) 45%,
-      rgba(255, 255, 255, 0.06) 55%,
-      rgba(255, 255, 255, 0) 100%
+      100deg,
+      rgba(255, 180, 60, 0) 0%,
+      rgba(255, 190, 80, 0.5) 40%,
+      rgba(255, 220, 140, 0.7) 50%,
+      rgba(255, 190, 80, 0.4) 60%,
+      rgba(255, 180, 60, 0) 100%
     );
     mix-blend-mode: screen;
     border-radius: inherit;
-    transform: translateX(-150%);
-    animation: aivis-logo-shimmer 2200ms linear infinite;
-    will-change: transform;
+    transform: translateX(-160%) rotate(-6deg);
+    animation: aivis-logo-flare 5200ms ease-in-out infinite;
+    will-change: transform, opacity;
   }
 
-  /* Slight baseline brightening to make shimmer look cleaner */
+  /* Slight baseline brightening to make the flare read cleanly */
   .logo-image {
     filter: brightness(1.02) contrast(1.02);
   }

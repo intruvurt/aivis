@@ -80,7 +80,7 @@ CREATE TABLE IF NOT EXISTS claims (
   freshness        REAL              CHECK (freshness BETWEEN 0 AND 1),
   source_url       TEXT,
   -- Interpretation provenance (critical for debugging + trust)
-  model_name       TEXT,                          -- e.g. gpt-4o-mini, claude-haiku-4-5
+  model_name       TEXT,                          -- e.g. gpt-4o-mini, claude-sonnet-4-5
   extraction_method TEXT,                         -- e.g. puppeteer-html, llm-extraction
   prompt_hash      TEXT,                          -- SHA-256 of prompt used for this claim
   embedding        VECTOR(768),

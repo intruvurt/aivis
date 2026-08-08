@@ -49,7 +49,7 @@ export default function CompareAhrefsPage() {
             name: 'What does AiVIS Cite Ledger do that Ahrefs cannot?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'AiVIS Cite Ledger is AI Citation Observability Infrastructure: it detects extraction readiness, verifies with triple-model weighted score consensus (Claude Sonnet 4.5 → Gemini 2.5 Flash Lite → Claude Haiku 4.5), and remediates evidence-backed fixes. Ahrefs does not operate at the extraction layer.',
+              text: 'AiVIS Cite Ledger is AI Citation Observability Infrastructure: it detects extraction readiness, verifies with triple-model weighted score consensus (Claude Sonnet 4.5 → Grok 4.3 → GLM 5.2), and remediates evidence-backed fixes. Ahrefs does not operate at the extraction layer.',
             },
           },
         ],

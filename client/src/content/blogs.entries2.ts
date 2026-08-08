@@ -101,11 +101,11 @@ These tools are not locked behind a paywall. They are part of how we demonstrate
 
 Observer is free. Three scans per month. Zero cost. Full audit pipeline with a zero-cost model chain. This is not a crippled trial. It is the real engine running on free models.
 
-Starter is 15 dollars per month. Fifteen scans. Paid AI model with full recommendations, implementation code, PDF exports, and shareable links. The entry point for professionals who need actionable output.
+Starter is 15 dollars per month. Thirty scans. Paid AI model with full recommendations, implementation code, PDF exports, and shareable links. The entry point for professionals who need actionable output.
 
-Alignment is 49 dollars per month. Sixty scans. Paid models with better consistency. Competitor tracking. Brand mention scanning. Scheduled rescans. This is the agency tier for teams managing a handful of clients.
+Alignment is 49 dollars per month. One hundred scans. Paid models with better consistency. Competitor tracking. Brand mention scanning. Scheduled rescans. This is the agency tier for teams managing a handful of clients.
 
-Signal is 149 dollars per month. Two hundred scans. Triple-check AI pipeline. Citation testing. Citation intelligence with drop alerts. Notification system. This is for agencies and businesses that need verification, not just scoring.
+Signal is 149 dollars per month. Four hundred scans. Triple-check AI pipeline. Citation testing. Citation intelligence with drop alerts. Notification system. This is for agencies and businesses that need verification, not just scoring.
 
 Score Fix is a 299 dollar one-time add-on with 250 repair credits. Automated GitHub PR generation via MCP. The AI does not just tell you what to fix. It opens a pull request with the actual code changes. Ten to twenty-five credits per PR depending on complexity.
 
@@ -190,7 +190,7 @@ Inviting someone to a workspace works through email. You enter their email addre
 
 Invites expire after a configurable period. Admins and owners can see pending invites and revoke them. The invite list shows status, role, creation date, and expiration.
 
-There is no limit on how many people you can invite to a workspace. Usage limits apply at the plan tier level, not the workspace member count. A team of 10 sharing an Alignment plan gets 60 scans per month total, not 60 each.
+There is no limit on how many people you can invite to a workspace. Usage limits apply at the plan tier level, not the workspace member count. A team of 10 sharing an Alignment plan gets 100 scans per month total, not 100 each.
 
 ## Why This Matters for Agencies
 
@@ -671,7 +671,7 @@ Each PR includes:
 - Before state from the audit
 - Expected improvement after merge
 
-The AI model chain for Score Fix runs on high-quality models with looser timeout budgets. Claude Sonnet 4.5 primary versus GPT-5 Nano. The code generation needs higher accuracy than a score generation, so the model tier reflects that.
+The AI model chain for Score Fix runs on high-quality models with looser timeout budgets. Claude Sonnet 4.5 primary. The code generation needs higher accuracy than a score generation, so the model tier reflects that.
 
 ## The Credit System
 
@@ -1940,7 +1940,7 @@ The time to fix the ranking-citation gap is now, while the window is still open 
     path: '/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15',
     title: 'AiVIS Cite Ledger Starter Tier, Evidence-Backed AI Audits from $15',
     description:
-      'Introducing the AiVIS Cite Ledger Starter tier: 15 scans per month, paid AI model, full recommendations with implementation code, PDF export, and shareable links, all for $15/month.',
+      'Introducing the AiVIS Cite Ledger Starter tier: 30 scans per month, paid AI model, full recommendations with implementation code, PDF export, and shareable links, all for $15/month.',
     excerpt:
       'The gap between a free audit and a $49 plan was too wide. Starter closes it with paid-model accuracy, implementation code, and export features at $15/month.',
     publishedAt: '2026-04-10',
@@ -1963,9 +1963,9 @@ Starter fills that gap.
 
 ## What Starter Includes
 
-**15 scans per month**, enough for a small portfolio of pages, weekly re-audits of key landing pages, or a focused sprint on a single domain.
+**30 scans per month**, enough for a small portfolio of pages, weekly re-audits of key landing pages, or a focused sprint on a single domain.
 
-**Paid AI model (GPT-5 Nano)**, the same model that powers <a href="/pricing">Alignment</a> audits. No free-tier rate limits, no reasoning-token overhead, no truncated responses. Every scan returns the same depth of structural analysis that paying customers get.
+**Paid AI model (Claude Sonnet 4.5)**, the same model that powers <a href="/pricing">Alignment</a> audits. No free-tier rate limits, no reasoning-token overhead, no truncated responses. Every scan returns the same depth of structural analysis that paying customers get.
 
 **All recommendations with implementation code**, Observer shows you what is wrong. Starter shows you what is wrong and gives you the code to fix it. Every recommendation includes copy-pasteable implementation snippets: <a href="/signals/json-ld">JSON-LD blocks</a>, meta tag corrections, heading restructuring patterns, and robots.txt directives.
 
@@ -2018,8 +2018,8 @@ Every Starter audit includes the full <a href="/blogs/why-every-ai-visibility-au
 
 Read more about <a href="/blogs/choosing-the-right-ai-visibility-plan-observer-vs-starter-vs-alignment">choosing the right plan</a> for your use case.`,
     keyPoints: [
-      'Starter tier bridges the gap between free Observer and $49 Alignment with 15 scans/month at $15.',
-      'Uses the same paid AI model (GPT-5 Nano) as Alignment, no free-tier rate limits or truncation.',
+      'Starter tier bridges the gap between free Observer and $49 Alignment with 30 scans/month at $15.',
+      'Uses the same paid AI model (Claude Sonnet 4.5) as Alignment, no free-tier rate limits or truncation.',
       'Includes full recommendations with implementation code, PDF export, shareable links, and force-refresh.',
       'Does not include competitor tracking, citation testing, evidence clusters, or triple-check pipeline.',
       'Annual billing available at $140/year.',
@@ -2071,7 +2071,7 @@ When AiVIS Cite Ledger scans a URL, it does not generate recommendations from a 
 
 2. **Evidence tagging**, each extracted signal is assigned an evidence ID. A missing FAQPage schema is not just a recommendation, it is evidence item \`E-SCH-014\` with a specific structural location, expected value, and actual value.
 
-3. **AI analysis**, the evidence-tagged signals are sent to the AI model (free-tier models for <a href="/pricing">Observer</a>, GPT-5 Nano for <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> and Alignment, triple-check pipeline for <a href="/pricing">Signal</a>). The model generates recommendations that reference specific evidence IDs.
+3. **AI analysis**, the evidence-tagged signals are sent to the AI model (free-tier models for <a href="/pricing">Observer</a>, Claude Sonnet 4.5 for <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> and Alignment, triple-check pipeline for <a href="/pricing">Signal</a>). The model generates recommendations that reference specific evidence IDs.
 
 4. **Evidence manifest**, the final result includes an evidence manifest: a structured record of every evidence item, its category, the recommendation it supports, and whether it was verified against the actual page content. Every validated finding is appended to the <a href="/methodology/cite-ledger">Cite Ledger</a>, a verifiable evidence chain where each entry links to the previous through content fingerprints.
 
@@ -2151,9 +2151,9 @@ AiVIS Cite Ledger uses a 5-tier model designed around usage patterns, not artifi
 | Tier | Price | Scans/mo | AI Model | Key Capability |
 |------|-------|----------|----------|----------------|
 | <a href="/pricing">Observer</a> | Free | 3 | Free models | Score + basic recs |
-| <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> | $15/mo | 15 | GPT-5 Mini | Full recs + code + exports |
-| <a href="/pricing">Alignment</a> | $49/mo | 60 | GPT-5 Mini | Competitors + keywords + crawl |
-| <a href="/pricing">Signal</a> | $149/mo | 200 | Triple-check (3 models) | Citations + multi-model consensus |
+| <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> | $15/mo | 30 | GPT-5 Mini | Full recs + code + exports |
+| <a href="/pricing">Alignment</a> | $49/mo | 100 | GPT-5 Mini | Competitors + keywords + crawl |
+| <a href="/pricing">Signal</a> | $149/mo | 400 | Triple-check (3 models) | Citations + multi-model consensus |
 | <a href="/score-fix">Score Fix</a> | $299 one-time | 250 credits | Full pipeline | Automated GitHub PRs |
 
 ## Observer, Try Before You Buy
@@ -2178,7 +2178,7 @@ Observer is for evaluation. Run your homepage through an <a href="/app/scan">AI 
 
 ## Starter, The Full Fix Plan
 
-**$15/month (or $140/year), 15 scans**
+**$15/month (or $140/year), 30 scans**
 
 <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> is the first paid tier. It uses the same AI model as Alignment (GPT-5 Mini) and unlocks the full recommendation experience: every recommendation includes implementation code, content highlights surface key structural signals, and you can export, share, and force-refresh results.
 
@@ -2205,7 +2205,7 @@ Observer is for evaluation. Run your homepage through an <a href="/app/scan">AI 
 
 ## Alignment, Competitive Intelligence
 
-**$49/month (or $348/year billed annually), 60 scans**
+**$49/month (or $348/year billed annually), 100 scans**
 
 Alignment is for teams and professionals who need to track competitors, research keywords, and crawl multiple pages per domain. It is the most popular tier for agencies and in-house SEO teams transitioning to AI visibility.
 
@@ -2223,12 +2223,12 @@ Alignment is for teams and professionals who need to track competitors, research
 
 ## Signal, Multi-Model Consensus
 
-**$149/month (or $1,348/year billed annually), 200 scans**
+**$149/month (or $1,348/year billed annually), 400 scans**
 
 Signal is for organisations that need the highest audit accuracy and citation verification. The triple-check pipeline runs every audit through 3 independent AI models: the first performs deep analysis, the second provides peer critique (adjusting the score by -15 to +10), and the third acts as a score-consensus pass.
 
 **What you get (everything in Alignment, plus):**
-- Triple-check AI pipeline (Claude Sonnet 4-5 → Gemini 2.5-3.6 Flash Lite → ChatGPT 4-5.5  Perplexity Sonar-Pro)
+- Triple-check AI pipeline (Claude Sonnet 4.5 → Grok 4.3 → GLM 5.2)
 - <a href="/citations">Citation testing</a> (4 AI platforms + 6 search engines)
 - Multi-page crawl (250 pages per domain)
 - Advanced analytics and trend tracking
@@ -2250,7 +2250,7 @@ Signal is for organisations that need the highest audit accuracy and citation ve
 
 **Start with Observer.** Run 1-3 audits on your most important pages. If the recommendations are actionable and the structural issues are real, you have your answer.
 
-**Move to Starter if** you want the full fix plan: implementation code, exports, shareable links, and 15 scans/month. This is enough for a small portfolio or a focused optimisation sprint.
+**Move to Starter if** you want the full fix plan: implementation code, exports, shareable links, and 30 scans/month. This is enough for a small portfolio or a focused optimisation sprint.
 
 **Move to Alignment if** you need competitive analysis, evidence clusters, or multi-page crawls. This is the breakpoint where AiVIS Cite Ledger becomes a platform, not just an audit tool.
 
@@ -3193,8 +3193,8 @@ This is not a simulated score. It is computed from actual model responses at the
 \`\`\`
 
 The tool accepts 1 to 20 queries per call. Each query is run against the AI models allocated to your tier:
-- **Alignment tier**: GPT-5 Nano (1 model per query)
-- **Signal tier**: GPT-5 Nano + Claude Haiku 4.5 + Gemini 2.5 Flash (3 models per query)
+- **Alignment tier**: Claude Sonnet 4.5 (1 model per query)
+- **Signal tier**: Claude Sonnet 4.5 + Grok 4.3 + Gemini 2.5 Flash Lite (3 models per query)
 
 Signal tier coverage gives you cross-model validation, the ability to see whether a citation is consistent across model families or isolated to one.
 

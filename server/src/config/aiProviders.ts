@@ -45,7 +45,7 @@ if (OLLAMA_BASE_URL.trim()) {
 // CloudFlare proxy drops connections at ~100 s; Render/socket hard limit ~60 s.
 // Pipeline budget breakdown (57 s ceiling, 3 s buffer to 60 s limit):
 //   Scrape: up to 15 s
-//   AI1 primary (GPT-5 Nano): up to 25 s  → 40 s elapsed
+//   AI1 primary (Claude Sonnet 4.5): up to 25 s  → 40 s elapsed
 //   AI1 fallback chain:     up to 14 s  → 54 s elapsed
 //   Response + buffer:       3 s
 // Free-tier models (:free variants) are rate-limited and slower - the

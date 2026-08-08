@@ -949,7 +949,7 @@ export async function runTripleCheckConsensus(config: CitationTestConfig) {
   // 1. Run queries on 3 model families
   const results = await Promise.all([
     callAIProvider({ model: "gpt-5-nano", ...config }),
-    callAIProvider({ model: "claude-haiku-4.5", ...config }),
+    callAIProvider({ model: "claude-sonnet-4.5", ...config }),
     callAIProvider({ model: "deepseek-v3.2", ...config }),
   ]);
 

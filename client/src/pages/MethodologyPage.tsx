@@ -129,7 +129,7 @@ const pipelineSteps = [
   },
   {
     title: 'AI model analysis',
-    text: 'Paid plans send the extraction baseline through the AI analysis pipeline. Entry and core paid plans receive single-model analysis. Advanced plans activate a triple-model score consensus: Claude Sonnet 4.5, Gemini 2.5 Flash Lite, and Claude Haiku 4.5 score the same extraction baseline in parallel. The final value is a weighted score consensus with divergence metadata.',
+    text: 'Paid plans send the extraction baseline through the AI analysis pipeline. Entry and core paid plans receive single-model analysis. Advanced plans activate a triple-model score consensus: Claude Sonnet 4.5, Grok 4.3, and GLM 5.2 score the same extraction baseline in parallel. The final value is a weighted score consensus with divergence metadata.',
   },
   {
     title: 'Confidence classification',
@@ -215,7 +215,7 @@ const methodologyFaq = [
   {
     question: 'What is the triple-check pipeline?',
     answer:
-      'Signal tier activates a three-model weighted score consensus: Claude Sonnet 4.5, Gemini 2.5 Flash Lite, and Claude Haiku 4.5 independently score the same evidence manifest. The synthesis reports a weighted mean and divergence label; it does not perform claim-level voting.',
+      'Signal tier activates a three-model weighted score consensus: Claude Sonnet 4.5, Grok 4.3, and GLM 5.2 independently score the same evidence manifest. The synthesis reports a weighted mean and divergence label; it does not perform claim-level voting.',
   },
   {
     question: 'Can the score change without any page modifications?',

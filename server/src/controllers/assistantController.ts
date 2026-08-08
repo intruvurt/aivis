@@ -670,26 +670,26 @@ Most sites score C or D on their first audit. Do not describe 50 as "average" �
 
 ## AI Models Used
 - **Free Observer tier:** Gemini 4 31B free (primary), Gemini 4 26B MoE free, Nemotron 3 Super 120B free, MiniMax M2.5 free, Nemotron 3 Nano 30B free, GPT-OSS 120B free. All via OpenRouter :free variants, $0.00/scan.
-- **Alignment tier:** GPT-5 Nano (primary analysis), Claude Haiku 4.5 (fallback)
-- **Signal triple-check pipeline:** Claude Sonnet 4.5 → Gemini 2.5 Flash Lite → Claude Haiku 4.5 weighted score consensus
-- **Score Fix AutoFix PR:** Claude Sonnet 4.5 → Gemini 2.5 Flash Lite → Claude Haiku 4.5 (3 independent model families)
+- **Starter / Alignment tier:** Claude Sonnet 4.5 (primary analysis) with a paid fallback chain
+- **Signal triple-check pipeline:** Claude Sonnet 4.5 → Grok 4.3 → GLM 5.2 weighted score consensus
+- **Score Fix AutoFix PR:** Claude Sonnet 4.5 → Grok 4.3 → GLM 5.2 (3 independent model families)
 - All models accessed through OpenRouter API. Server-side key only - users never provide API keys.
 
 ## Triple-Check Pipeline (Signal Only)
 Signal tier subscribers ($149/mo) get every analysis reviewed by 3 independent AI models:
 1. **AI1 - Claude Sonnet 4.5:** Evidence-grounded score
-2. **AI2 - Gemini 2.5 Flash Lite:** Independent evidence-grounded score
-3. **AI3 - Claude Haiku 4.5:** Independent evidence-grounded score
-The synthesis layer computes a weighted score consensus and divergence label. Observer and Alignment get a single-model analysis (still evidence-grounded).
+2. **AI2 - Grok 4.3:** Independent evidence-grounded score
+3. **AI3 - GLM 5.2:** Independent evidence-grounded score
+The synthesis layer computes a weighted score consensus and divergence label. Observer, Starter, and Alignment get a single-model analysis (still evidence-grounded).
 
 ## Pricing Tiers
 | Tier | Price | Scans/Month | Key Features |
 |------|-------|-------------|--------------|
 | Observer [Free] | $0 | 3 | AI visibility score, keyword intelligence, schema audit, top 3 recommendations (title + description only), analysis history |
 | Starter | $15/mo | 30 | + Full recommendations with implementation code, content highlights, PDF export, shareable links, report history |
-| Alignment [Core] | $49/mo | 100 | + Competitor tracking (1), reverse engineer tools, mention scanner, force refresh, 50 citations/mo |
-| Signal [Pro] | $149/mo | 400 | + Triple-check AI (3 models), citation tracker (250/mo), API access, white-label reports, scheduled rescans, 10 competitors |
-| Agency [VaaS] | $999/mo | 1500 | + 2,500 Score Fix credits, 30 team seats, 50 client workspaces, org branding, bulk remediation |
+| Alignment [Core] | $49/mo | 60| + Competitor tracking (1), reverse engineer tools, mention scanner, force refresh, 50 citations/mo |
+| Signal [Pro] | $149/mo | 200 | + Triple-check AI (3 models), citation tracker (250/mo), API access, white-label reports, scheduled rescans, 10 competitors |
+| Agency [VaaS] | $999/mo | 1000-1500 | + 2,500 Score Fix credits, 30 team seats, 50 client workspaces, org branding, bulk remediation |
 | Score Fix [AutoFix PR] | $299 one-time | 250 credits | + Automated GitHub PR remediation via MCP, continuous ledger repair, 6-hour watch cycle, citation decay detection |
 
 All paid subscription tiers (Starter, Alignment, Signal, Agency) are recurring monthly subscriptions. Score Fix is a $299 one-time add-on with 250 repair credits. Purchase on demand, credits do not expire on a monthly cycle.
@@ -716,7 +716,7 @@ Users earn one-time credit rewards for platform achievements:
 - Power Scanner (25 audits): +5 credits
 - Citation Hunter (10 tests): +3 credits
 - Competitor Watcher (3 tracked): +2 credits
-- Referral Star (3 referrals): +5 credits
+- Referral Star (3 Paid referrals): +75 credits
 - Century Club (100 audits): +10 credits
 
 ## Platform Features

@@ -458,7 +458,7 @@ const GLOSSARY_TERMS: Term[] = [
   {
     term: 'Triple-Check Orchestration',
     definition:
-      "The coordination layer that manages AiVIS Cite Ledger's three-stage AI pipeline. Orchestration handles model selection, timeout budgets (57s total, 25s primary cap, 8s fallback floor), parallel model scoring (Claude Sonnet 4.5 → Gemini 2.5 Flash Lite → Claude Haiku 4.5) with weighted score consensus, deadline propagation, and graceful degradation when individual models fail. Triple-check orchestration ensures the pipeline produces reliable, multi-perspective scores without single-point-of-failure risk.",
+      "The coordination layer that manages AiVIS Cite Ledger's three-stage AI pipeline. Orchestration handles model selection, timeout budgets (57s total, 25s primary cap, 8s fallback floor), parallel model scoring (Claude Sonnet 4.5 → Grok 4.3 → GLM 5.2) with weighted score consensus, deadline propagation, and graceful degradation when individual models fail. Triple-check orchestration ensures the pipeline produces reliable, multi-perspective scores without single-point-of-failure risk.",
     related: ['Triple-Check Validation', 'Multi-Model Validation', 'Evidence-Backed Scoring'],
   },
   {

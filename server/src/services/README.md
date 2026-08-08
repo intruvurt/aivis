@@ -107,11 +107,11 @@ Scores are computed by `scoringEngine.ts` from committed ledger rows. They are n
 
 The system uses a tiered multi-model chain aligned to plan tier:
 
-| Tier                    | Models                                                                                                                             |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| **Observer** (free)     | OpenRouter free-tier 6-model fallback chain, zero-cost, structured JSON output                                                     |
-| **Starter / Alignment** | GPT-5 Nano primary, Claude Haiku 4.5 fallback                                                                                      |
-| **Signal** (advanced)   | Triple-check pipeline: Claude Sonnet 4.5 → Gemini 2.5 Flash Lite → Claude Haiku 4.5, with peer validation and score reconciliation |
+| Tier                    | Models                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Observer** (free)     | OpenRouter free-tier 6-model fallback chain, zero-cost, structured JSON output                               |
+| **Starter / Alignment** | Claude Sonnet 4.5 primary with paid fallback chain                                                           |
+| **Signal** (advanced)   | Triple-check pipeline: Claude Sonnet 4.5 → Grok 4.3 → GLM 5.2, with peer validation and score reconciliation |
 
 The triple-check pipeline on Signal tier computes weighted score consensus across three independent model inferences. Disagreements between model scores are surfaced as divergence metadata, not suppressed.
 

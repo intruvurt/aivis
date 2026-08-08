@@ -34,7 +34,7 @@ registerShutdownHandlers(redis, 'gap-worker');
 const PROBE_MODELS: { engine: string; modelId: string }[] = [
   { engine: "chatgpt", modelId: "openai/gpt-4o-mini" },
   { engine: "perplexity", modelId: "perplexity/sonar" },
-  { engine: "claude", modelId: "anthropic/claude-3-haiku" },
+  { engine: "claude", modelId: "anthropic/claude-3-sonnet" },
   { engine: "google_ai", modelId: "google/gemini-flash-1.5" },
 ];
 

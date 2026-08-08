@@ -143,9 +143,9 @@ export async function generateQueries(
   // evidence-anchored variants rather than inferring from page copy alone.
   const gscSeedQueries = gscEnrichment
     ? [
-        ...gscEnrichment.verifiedQueries.slice(0, 12),
-        ...gscEnrichment.naturalLanguageExpansions.slice(0, 8),
-      ]
+      ...gscEnrichment.verifiedQueries.slice(0, 12),
+      ...gscEnrichment.naturalLanguageExpansions.slice(0, 8),
+    ]
     : [];
 
   // Detect page type to route query strategy
@@ -206,7 +206,7 @@ export async function generateQueries(
     productCategory,
   });
 
-  // Primary: use ALIGNMENT_PRIMARY (GPT-5 Nano), reliable JSON output
+  // Primary: use ALIGNMENT_PRIMARY (Claude Sonnet 4.5), reliable JSON output
   // Secondary: iterate FREE_PROVIDERS chain before falling back to templates.
   // FREE_PROVIDERS is ordered: non-Google models first (guardrail-safe), Google last.
   const modelsToTry = [
@@ -350,8 +350,8 @@ function generateFallbackQueries(
     query: item.query,
     intent: item.queryType === 'comparative' ? 'comparison'
       : item.queryType === 'intent' ? 'buyer_intent'
-      : item.queryType === 'long_tail' ? 'research'
-      : 'recommendation',
+        : item.queryType === 'long_tail' ? 'research'
+          : 'recommendation',
   }));
 
   return {

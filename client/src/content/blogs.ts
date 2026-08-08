@@ -3529,11 +3529,11 @@ AiVIS Cite Ledger runs on five canonical tiers. Every entitlement, every feature
 
 Observer is the free tier. Three audits per month. Single-page scans. No competitors. No exports. No API. The visibility score, evidence clusters, schema audit, heading analysis, and core recommendations all work at full fidelity. You see the same audit quality as paid users - just fewer of them, with no automation layer.
 
-Starter is the entry paid tier at $15 per month. Fifteen audits per month. Full recommendations with implementation code. PDF exports. Shareable links. Content highlights. Force-refresh audits. Thirty-day report history.
+Starter is the entry paid tier at $15 per month. Thirty audits per month. Full recommendations with implementation code. PDF exports. Shareable links. Content highlights. Force-refresh audits. Thirty-day report history.
 
-Alignment is the core paid tier at $49 per month. Sixty audits per month. Thirty-five-page multi-page crawls. One competitor tracked. Exports in CSV, JSON, and PDF. Force-refresh audits. Report history. Shareable links. Scheduled weekly or monthly rescans with up to 2 schedules. One API key and two webhooks. MCP Server access with OpenAPI spec and OAuth 2.0 support. And three Alignment-exclusive tools: Mention Digests, Reverse Engineer, and Niche Discovery.
+Alignment is the core paid tier at $49 per month. One hundred audits per month. Thirty-five-page multi-page crawls. One competitor tracked. Exports in CSV, JSON, and PDF. Force-refresh audits. Report history. Shareable links. Scheduled weekly or monthly rescans with up to 2 schedules. One API key and two webhooks. MCP Server access with OpenAPI spec and OAuth 2.0 support. And three Alignment-exclusive tools: Mention Digests, Reverse Engineer, and Niche Discovery.
 
-Signal is the premium tier at $149 per month, or $1,348 billed annually. Two hundred audits per month. Hundred-page crawls. Ten competitors. Ninety-day cache retention. Up to ten API keys and twenty webhooks. Up to twenty scheduled rescans at any frequency. White-label reports. And the five Signal-exclusive capabilities: Triple-Check AI Pipeline, Citation Testing, Alert Integrations, Automation Workflows, and Priority Queue.
+Signal is the premium tier at $149 per month, or $1,348 billed annually. Four hundred audits per month. Hundred-page crawls. Ten competitors. Ninety-day cache retention. Up to ten API keys and twenty webhooks. Up to twenty scheduled rescans at any frequency. White-label reports. And the five Signal-exclusive capabilities: Triple-Check AI Pipeline, Citation Testing, Alert Integrations, Automation Workflows, and Priority Queue.
 
 Score Fix is the AutoFix PR remediation add-on at $299 one-time. 250 repair credits. Each automated GitHub PR costs 10 to 25 credits depending on fix complexity. Two-hundred-twenty-page crawls. Five competitors. All Signal features inherited. Plus three scorefix-exclusive tools: Automated PR Generation, Batch Remediation, and Evidence-Linked PRs.
 
@@ -3549,9 +3549,9 @@ Every audit returns evidence clusters - the terms, themes, and intent patterns A
 
 Observer runs on a free-tier model chain: Gemini 4 31B, Gemini 4 26B MoE, Nemotron 3 Super 120B, MiniMax M2.5, Nemotron 3 Nano 30B, and GPT-OSS 120B. Zero direct model cost. Best-effort fallback through OpenRouter.
 
-Alignment uses GPT-5 Nano as the primary model with a paid fallback chain. Target cost around $0.001 per scan. Single-pass analysis with improved output stability.
+Alignment uses GPT-5 Mini as the primary model with a paid fallback chain. Target cost around $0.001 per scan. Single-pass analysis with improved output stability.
 
-Signal runs the Triple-Check Pipeline as a weighted score consensus across three separate AI models. Claude Sonnet 4.5, Gemini 2.5 Flash Lite, and Claude Haiku 4.5 independently score the same evidence manifest. If one model fails, the system degrades to the remaining valid scores and marks the scoring status partial.
+Signal runs the Triple-Check Pipeline as a weighted score consensus across three separate AI models. Claude Sonnet 4.5, Grok 4.3, and GLM 5.2 independently score the same evidence manifest. If one model fails, the system degrades to the remaining valid scores and marks the scoring status partial.
 
 Score Fix uses the same three-stage structure but with the same high-quality models as Signal - Claude Sonnet 4.5 in the primary slot - and a looser timeout budget for deeper analysis.
 
@@ -3803,11 +3803,11 @@ Batch Remediation handles multiple issues across multiple pages in a single oper
 
 Observer is free. Three audits per month. Full audit fidelity. No credit card required. You see exactly what the platform does before spending anything.
 
-Starter is $15 per month. Fifteen audits. Full recommendations with implementation code. PDF exports. Shareable links. Content highlights. The bridge from free to operational.
+Starter is $15 per month. Thirty audits. Full recommendations with implementation code. PDF exports. Shareable links. Content highlights. The bridge from free to operational.
 
-Alignment is $49 per month. Sixty audits. Multi-page crawls. Competitor tracking. Brand mentions. Exports. API key. The operational foundation.
+Alignment is $49 per month. One hundred audits. Multi-page crawls. Competitor tracking. Brand mentions. Exports. API key. The operational foundation.
 
-Signal is $149 per month, or $1,348 billed annually. Two hundred audits. Triple-Check Pipeline. Citation testing. Alert integrations. Automation workflows. Priority queue. White-label reports. The full intelligence stack.
+Signal is $149 per month, or $1,348 billed annually. Four hundred audits. Triple-Check Pipeline. Citation testing. Alert integrations. Automation workflows. Priority queue. White-label reports. The full intelligence stack.
 
 Score Fix is a $299 one-time add-on with 250 repair credits. Credits do not reset monthly. Use them for automated PR generation at 10 to 25 credits per fix.
 
@@ -4309,7 +4309,7 @@ After SSFR, the crawl data and evidence scores flow into the AI model pipeline. 
 
 **Observer (free tier)** runs a single-pass analysis through a zero-cost model chain. The system sends your crawl summary, SSFR scores, and page structure to the first available model. If that model fails or times out, it falls through to the next provider in the chain. Six models deep. The prompt asks for a visibility score, content analysis, evidence clusters, platform-specific scores for ChatGPT, Claude, Perplexity, and Gemini, and 8 to 12 actionable recommendations.
 
-**Alignment (core tier)** uses a paid primary model with better instruction following and JSON reliability. GPT-5 Nano handles most requests. If it fails, Claude Haiku 4.5 picks up, then the remaining paid chain. Same single-pass analysis but with measurably better output consistency.
+**Alignment (core tier)** uses a paid primary model with better instruction following and JSON reliability. GPT-5 Mini handles most requests. If it fails, Claude Sonnet 4.5 picks up, then the remaining paid chain. Same single-pass analysis but with measurably better output consistency.
 
 **Signal (premium tier)** runs a triple-check pipeline. This is where it gets serious.
 
@@ -4317,7 +4317,7 @@ AI1 generates the primary analysis with the full prompt. AI2 receives the AI1 ou
 
 This is not a claim-level vote. Each model returns an evidence-grounded score, and the synthesis layer computes a weighted score consensus with divergence metadata. The system degrades gracefully if one model fails. Every stage writes its findings to the <a href="/methodology/cite-ledger">Cite Ledger</a> with a verifiable <a href="/methodology/brag-evidence-trails">BRAG trail</a>, so the full audit chain is reproducible.
 
-**Score Fix (AutoFix PR tier)** runs the same triple-check architecture but with the same high-quality models and looser timeout budgets. Claude Sonnet 4.5 primary with Gemini 2.5 Flash Lite and Claude Haiku 4.5 score consensus. This tier also powers automated GitHub PR generation where the AI analysis feeds directly into code-level fixes.
+**Score Fix (AutoFix PR tier)** runs the same triple-check architecture but with the same high-quality models and looser timeout budgets. Claude Sonnet 4.5 primary with Grok 4.3 and GLM 5.2 score consensus. This tier also powers automated GitHub PR generation where the AI analysis feeds directly into code-level fixes.
 
 ## Step 4: Platform-Specific Scoring
 

@@ -634,7 +634,7 @@ Central hub for all verified patterns from system
 │                                                    │
 │ ┌─ Citation Confidence by Model ────────────────┐  │
 │ │ GPT-5 Nano:      78% (Primary)               │  │
-│ │ Claude Haiku 4.5: 69% (Fallback)             │  │
+│ │ Claude Sonnet 4: 69% (Fallback)             │  │
 │ │ Gemini 2 Flash:   72% (Tertiary)             │  │
 │ │                                               │  │
 │ │ Ledger note: Using triple-check protocol     │  │

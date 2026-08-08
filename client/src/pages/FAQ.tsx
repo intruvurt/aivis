@@ -482,8 +482,8 @@ const categories: FAQCategory[] = [
         question: 'What is the triple-check pipeline on Signal tier?',
         answer: [
           'Signal tier audits use a three-model weighted score consensus pipeline. Claude Sonnet 4.5 performs the primary evidence-grounded scoring pass across all ten scoring families.',
-          'A second model, Gemini 2.5 Flash Lite, independently scores the same evidence manifest for cross-model calibration and divergence measurement.',
-          'A third model, Claude Haiku 4.5, provides the backstop score. The synthesis layer computes a weighted consensus score and divergence label; it does not perform claim-level majority voting. The response includes triple_check_enabled: true so the client can surface the multi-model confidence indicator.',
+          'A second model, Grok 4.3, independently scores the same evidence manifest for cross-model calibration and divergence measurement.',
+          'A third model, GLM 5.2, provides the backstop score. The synthesis layer computes a weighted consensus score and divergence label; it does not perform claim-level majority voting. The response includes triple_check_enabled: true so the client can surface the multi-model confidence indicator.',
         ],
       },
       {
@@ -530,7 +530,7 @@ const categories: FAQCategory[] = [
         question: 'What does Starter unlock?',
         answer: [
           `Starter ($${FAQ_PRICING.starterMonthly}/month) gives you ${FAQ_PRICING.starterScans} audits per month and the full recommendation suite. Every finding includes implementation code tailored to your specific page context, not generic examples but JSON-LD blocks, heading rewrites, and meta tag code generated for your actual domain and content.`,
-          'Starter audits use the same two-model pipeline as Alignment (GPT-5 Nano primary, Claude Haiku 4.5 fallback) at approximately $0.002 per audit, a cost structure that allows comprehensive analysis at consumer pricing.',
+          'Starter audits use the same primary analysis model as Alignment (Claude Sonnet 4.5) with a paid fallback chain, a cost structure that allows comprehensive analysis at consumer pricing.',
           'Shareable public report links and PDF exports are included on Starter. This makes it practical for solo teams reporting to a client or a manager: you can generate an evidence-backed report that looks credible and links directly to the findings.',
         ],
       },
@@ -538,7 +538,7 @@ const categories: FAQCategory[] = [
         question: 'What is the difference between Alignment and Signal?',
         answer: [
           `Alignment ($${FAQ_PRICING.alignmentMonthly}/month) gives you ${FAQ_PRICING.alignmentScans} audits per month, competitor tracking, mention monitoring across 19 free social and web sources (Reddit, HN, Mastodon, Google News, GitHub, Dev.to, YouTube, Bluesky, and more), and SerpAPI-enhanced entity clarity scoring.`,
-          `Signal ($${FAQ_PRICING.signalMonthly}/month) gives you ${FAQ_PRICING.signalScans} audits per month and activates the triple-check pipeline: three AI models (Claude Sonnet 4.5 → Gemini 2.5 Flash Lite → Claude Haiku 4.5) independently score the same evidence manifest on every audit. This multi-model weighted score consensus reduces single-model variance and exposes divergence metadata; it is not a claim-level vote. Signal also includes citation testing, you can query AI systems for your primary use cases and see whether your brand appears, in what position, and against which competitors.`,
+          `Signal ($${FAQ_PRICING.signalMonthly}/month) gives you ${FAQ_PRICING.signalScans} audits per month and activates the triple-check pipeline: three AI models (Claude Sonnet 4.5 → Grok 4.3 → GLM 5.2) independently score the same evidence manifest on every audit. This multi-model weighted score consensus reduces single-model variance and exposes divergence metadata; it is not a claim-level vote. Signal also includes citation testing, you can query AI systems for your primary use cases and see whether your brand appears, in what position, and against which competitors.`,
           'The practical difference: Alignment is the right tier if you are managing extraction readiness across a site and tracking competitive gaps. Signal is the right tier if you need to prove that findings are reliable enough to justify engineering investment, or if you are actively testing whether fixes translate into citation improvements.',
         ],
       },

@@ -138,7 +138,7 @@ const stages = [
     tone: 'border-emerald-400/20 bg-emerald-400/[0.04]',
     accentText: 'text-emerald-300',
     protocol:
-      'Signal tier activates the three-model score consensus pipeline. Claude Sonnet 4.5, Gemini 2.5 Flash Lite, and Claude Haiku 4.5 score the same evidence manifest. The synthesis computes a weighted mean and divergence label, while evidence gates reject ungrounded findings.',
+      'Signal tier activates the three-model score consensus pipeline. Claude Sonnet 4.5, Grok 4.3, and GLM 5.2 score the same evidence manifest. The synthesis computes a weighted mean and divergence label, while evidence gates reject ungrounded findings.',
     pipelineFunctions: [
       {
         fn: 'buildAuditPeerReviewPrompt()',
@@ -148,7 +148,7 @@ const stages = [
       {
         fn: 'callAIProvider() [AI2]',
         file: 'aiProviders.ts',
-        desc: 'Gemini 2.5 Flash Lite independent score execution',
+        desc: 'Grok 4.3 independent score execution',
       },
       {
         fn: 'detectPeerCritiqueEvidenceConflicts()',
@@ -168,7 +168,7 @@ const stages = [
       {
         fn: 'callAIProvider() [AI3]',
         file: 'aiProviders.ts',
-        desc: 'Claude Haiku 4.5 weighted score backstop execution',
+        desc: 'GLM 5.2 weighted score backstop execution',
       },
       {
         fn: 'Score anchoring',
@@ -234,7 +234,7 @@ const faqItems = [
   {
     question: 'Which AI models are used in the Triple-Check pipeline?',
     answer:
-      'Stage 2 model scoring uses Claude Sonnet 4.5, Gemini 2.5 Flash Lite, and Claude Haiku 4.5. Each model operates independently on the same evidence manifest; the synthesis layer computes weighted score consensus and divergence metadata.',
+      'Stage 2 model scoring uses Claude Sonnet 4.5, Grok 4.3, and GLM 5.2. Each model operates independently on the same evidence manifest; the synthesis layer computes weighted score consensus and divergence metadata.',
   },
   {
     question: 'What happens if one of the three models fails during analysis?',
@@ -472,20 +472,26 @@ export default function TripleCheckMethodologyPage() {
           </div>
           {[
             { tier: 'Observer (Free)', s1: true, s2: true, s3: false, note: 'Free-tier models' },
-            { tier: 'Starter ($15/mo)', s1: true, s2: true, s3: false, note: 'GPT-5 Nano primary' },
+            {
+              tier: 'Starter ($15/mo)',
+              s1: true,
+              s2: true,
+              s3: false,
+              note: 'Single-model analysis (Claude Sonnet 4.5 primary)',
+            },
             {
               tier: 'Alignment ($49/mo)',
               s1: true,
               s2: true,
               s3: false,
-              note: 'GPT-5 Nano primary',
+              note: 'Single-model analysis (Claude Sonnet 4.5 primary)',
             },
             {
               tier: 'Signal ($149/mo)',
               s1: true,
               s2: true,
               s3: true,
-              note: 'Triple-check: Claude Sonnet 4.5 → Gemini 2.5 Flash Lite → Claude Haiku 4.5',
+              note: 'Triple-check: Claude Sonnet 4.5 → Grok 4.3 → GLM 5.2',
             },
             {
               tier: 'Score Fix ($299 one-time)',

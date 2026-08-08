@@ -17063,7 +17063,7 @@ app.post(
       // Observer [Free]:     free OpenRouter models plus native fallback when configured
       // Starter [$15]:       Claude Sonnet 4.5 primary with paid fallbacks
       // Alignment [Core]:    Claude Sonnet 4.5 primary with paid fallbacks
-      // Signal [Premium]:    Claude Sonnet 4.5 (AI1) → Gemini 2.5 Flash Lite (AI2) → Claude Haiku 4.5 (AI3)
+      // Signal [Premium]:    Claude Sonnet 4.5 (AI1) → Grok 4.3 (AI2) → GLM 5.2 (AI3)
       // scorefix [AutoFix PR]:   same premium 3-family pipeline plus native fallback
       let providers: typeof PROVIDERS;
       if (isTripleCheck) {
@@ -18549,8 +18549,8 @@ For each recommendation:
 
       // ─────────────────────────────────────────────────────────────────────
       // Triple-Check Pipeline (Signal + Score Fix tiers)
-      //   AI2 = Gemini 2.5 Flash Lite independent score
-      //   AI3 = Claude Haiku 4.5 independent backstop score
+      //   AI2 = Grok 4.3 independent score
+      //   AI3 = GLM 5.2 independent backstop score
       // STRICT MODE: for Signal/scorefix, both AI2 and AI3 must succeed.
       // If either stage fails, the request fails with a hard error.
       // ─────────────────────────────────────────────────────────────────────

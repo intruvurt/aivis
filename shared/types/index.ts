@@ -5729,7 +5729,7 @@ export interface TrustEvidence {
 export interface CitationOutcome {
   type: 'outcome';
   /** AI model identifier */
-  model: 'gpt-5' | 'gpt-5-mini' | 'claude-sonnet' | 'claude-haiku' | 'gemini' | 'perplexity' | string;
+  model: 'gpt-5' | 'gpt-5-mini' | 'claude-sonnet' | 'claude-sonnet' | 'gemini' | 'perplexity' | string;
   /** The query that was asked */
   query: string;
   /** Whether this entity/URL was cited in the response */

@@ -1,7 +1,7 @@
 // server/src/services/entityClarity.ts
 // Heuristic-based entity clarity scoring - NO AI calls.
-// Prevents the primary GPT-5 Nano model from being rate-limited or put into
-// backoff before the main AI1 analysis pipeline runs.
+// Prevents the primary AI1 model from being rate-limited or put into
+// backoff before the main analysis pipeline runs.
 
 export interface EntityClarityResult {
   score: number; // 0-100

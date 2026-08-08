@@ -24,7 +24,7 @@ export const MODEL_FALLBACK_CHAINS: Record<string, string[]> = {
     'anthropic/claude-sonnet-4.5',
     'anthropic/claude-sonnet-4.6',
     'anthropic/claude-sonnet-5',
-    'anthropic/claude-haiku-4.5',
+    'anthropic/claude-sonnet-4.5',
   ],
   'perplexity/sonar': [
     'perplexity/sonar',

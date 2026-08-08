@@ -1280,8 +1280,8 @@ export default function AboutPage() {
                 adds SERP enrichment through the SerpAPI integration, which increases entity clarity
                 and authority score accuracy. The Signal tier provides $
                 {signalLimits.auditsPerMonth} scans per month with a triple-model reasoning pipeline
-                that cross-validates findings using Claude Sonnet 4.5, Gemini 2.5 Flash Lite, and
-                Claude Haiku 4.5. The ScoreFix add-on provides ${PRICING.scorefix.credits}
+                that cross-validates findings using Claude Sonnet 4.5, Grok 4.3, and GLM 5.2. The
+                ScoreFix add-on provides ${PRICING.scorefix.credits}
                 remediation credits redeemable against any URL for automated fix generation.
               </p>
             </div>

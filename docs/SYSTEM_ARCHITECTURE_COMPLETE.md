@@ -85,7 +85,7 @@ USAGE LOGGING:
 
 ```
 observer     → 3 scans/mo  → free models only (OpenRouter)
-starter      → 15 scans/mo → GPT-5 Nano + Claude Haiku
+starter      → 15 scans/mo → GPT-5 Nano + Claude Sonnet
 alignment    → 60 scans/mo → triple-check (GPT → Claude → Grok)
 signal       → 200 scans/mo→ full inference + SERP integration
 scorefix     → 1-time bulk → remediation engine
@@ -148,7 +148,7 @@ Observer (free):
   OpenRouter → free models → 6-model fallback chain
 
 Starter/Alignment:
-  GPT-5 Nano (primary) → Claude Haiku 4.5 (fallback)
+  GPT-5 Nano (primary) → Claude Sonnet 4.5 (fallback)
 
 Signal (advanced):
   GPT-5 Mini → Claude Sonnet 4.6 → Grok 4.1 Fast (triple-check)
@@ -555,7 +555,7 @@ GET  /api/pricing
    - citationTester queries 3 AI models:
      "Is example.com cited for queries about their domain?"
      Model 1 (GPT-5 Nano): "Yes, found in 5 results"
-     Model 2 (Claude Haiku): "Yes, found in 3 results"
+     Model 2 (Claude Sonnet): "Yes, found in 3 results"
      → Agreement: HIGH confidence
 
    - webSearch validates:

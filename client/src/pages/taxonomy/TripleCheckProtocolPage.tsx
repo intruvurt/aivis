@@ -41,7 +41,7 @@ export default function TripleCheckProtocolPage() {
     {
       num: 2,
       title: 'Peer Critique',
-      model: 'Secondary model (Gemini 2.5 Flash Lite for Signal tier)',
+      model: 'Secondary model (Grok 4.3 for Signal tier)',
       color: 'text-orange-400',
       borderColor: 'border-orange-500/20',
       bgColor: 'bg-orange-500/[0.03]',
@@ -52,12 +52,12 @@ export default function TripleCheckProtocolPage() {
     {
       num: 3,
       title: 'Validation Gate',
-      model: 'Tertiary model (Claude Haiku 4.5 for Signal tier)',
+      model: 'Tertiary model (GLM 5.2 for Signal tier)',
       color: 'text-green-400',
       borderColor: 'border-green-500/20',
       bgColor: 'bg-green-500/[0.03]',
       description:
-        "A third model contributes an independent score to the weighted consensus. Divergence metadata surfaces disagreement instead of treating one model as a final arbiter.",
+        'A third model contributes an independent score to the weighted consensus. Divergence metadata surfaces disagreement instead of treating one model as a final arbiter.',
       output: 'Final confirmed score and override flag.',
     },
   ];

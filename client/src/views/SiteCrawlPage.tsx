@@ -24,11 +24,8 @@ import {
   XCircle,
   Loader2,
   Info,
-  Building2,
   Users,
   Briefcase,
-  LayoutGrid,
-  ArrowRight,
 } from 'lucide-react';
 import Spinner from '../components/Spinner.js';
 
@@ -412,7 +409,8 @@ export default function SiteCrawlPage() {
     path: '/site-crawl',
   });
 
-  const pageCap = limits.pagesPerScan === 'custom' ? experience.maxPages : (limits.pagesPerScan as number);
+  const pageCap =
+    limits.pagesPerScan === 'custom' ? experience.maxPages : (limits.pagesPerScan as number);
   const [url, setUrl] = useState('');
   const [maxPages, setMaxPages] = useState(Math.min(experience.maxPages, pageCap));
   const [loading, setLoading] = useState(false);
@@ -474,7 +472,13 @@ export default function SiteCrawlPage() {
   if (!hasAccess) {
     return (
       <UpgradeWall
-        feature={context === 'agency' ? 'Client Visibility Portfolio' : context === 'workspace' ? 'Website Visibility Workspace' : 'Site Crawl'}
+        feature={
+          context === 'agency'
+            ? 'Client Visibility Portfolio'
+            : context === 'workspace'
+              ? 'Website Visibility Workspace'
+              : 'Site Crawl'
+        }
         description={
           context === 'agency'
             ? 'Monitor client sites, prioritize account risk, and deliver evidence-backed visibility improvements.'
@@ -617,9 +621,8 @@ export default function SiteCrawlPage() {
                   className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2.5 text-sm text-white focus:border-[color:var(--accent-border-strong)] focus:outline-none focus:ring-1 focus:ring-[color:var(--accent-border-soft)]"
                 />
                 <p className="text-[11px] text-white/40 mt-1.5">
-                  Choose the number of pages to analyze in this crawl. Larger crawls provide
-                  broader coverage and may take longer to complete. Up to {experience.maxPages}{' '}
-                  pages.
+                  Choose the number of pages to analyze in this crawl. Larger crawls provide broader
+                  coverage and may take longer to complete. Up to {experience.maxPages} pages.
                 </p>
               </div>
             </div>

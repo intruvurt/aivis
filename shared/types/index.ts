@@ -2028,7 +2028,7 @@ export interface AICitationResult {
   model_used?: string;
   model_short?: string;
   model_role?: 'primary' | 'fallback';
-  source_type?: 'direct' | 'simulated';
+  source_type?: 'openai_web_search' | 'perplexity_sonar' | 'gemini_grounded' | 'direct_model' | 'openrouter_proxy' | 'suppressed';
   embedding_consensus?: EmbeddingConsensusSignal;
   /**
    * ── Real citation attribution (Signal) ────────────────────────────────

@@ -532,6 +532,67 @@ function parseScorePagesFromResponse(response: string): ScoredPage[] {
   return pages.sort((a, b) => b.score - a.score);
 }
 
+function buildCitationAttribution(input: {
+  mentioned: boolean;
+  excerpt: string;
+  targetHostname: string;
+  citedUrls?: string[];
+  aliasMatched?: string;
+  suppressed?: boolean;
+}): CitationAttribution {
+  const { mentioned, excerpt, targetHostname, citedUrls = [], aliasMatched, suppressed = false } = input;
+
+  if (suppressed) {
+    return {
+      outcome: "suppressed",
+      evidenceLevel: "none",
+      targetDomainMatched: false,
+      rationale: "The scenario did not pass entity-disambiguation policy, so no model execution was performed.",
+      verificationState: "not_applicable",
+    };
+  }
+
+  const citationUrls = citedUrls.filter(Boolean);
+  const sourceDomains = Array.from(
+    new Set(
+      citationUrls
+        .map((value) => extractHostname(value))
+        .filter(Boolean),
+    ),
+  );
+
+  const targetDomainMatched = sourceDomains.includes(targetHostname);
+
+  const outcome: CitationAttribution["outcome"] = suppressed
+    ? "suppressed"
+    : !mentioned
+      ? "omitted"
+      : targetDomainMatched
+        ? "cited"
+        : "mentioned";
+
+  const evidenceLevel: CitationAttribution["evidenceLevel"] = targetDomainMatched
+    ? "direct"
+    : mentioned
+      ? "inferred"
+      : "none";
+
+  const verificationState: CitationAttribution["verificationState"] = targetDomainMatched
+    ? "pending"
+    : "not_applicable";
+
+  return {
+    outcome,
+    evidenceLevel,
+    targetDomainMatched,
+    targetAliasMatched: aliasMatched,
+    citationUrls: citationUrls.length ? citationUrls : undefined,
+    sourceDomains: sourceDomains.length ? sourceDomains : undefined,
+    rationale: excerpt,
+    verificationState,
+  };
+}
+
 function analyzeMention(
   response: string,
   brandName: string,
@@ -929,10 +990,19 @@ function buildDirectCitationResult(
     const topPage = scoredPages[0];
     const excerpt = topPage ? `[Score: ${topPage.score}] ${topPage.whyAICites}` : '';
 
-    // Position: if found, position is highest score / 100; otherwise 0
-    const position = targetPageFound ? Math.max(Math.round(scoredPages[0]?.score / 20), 1) : 0;
+    // Position: if found, position is highest score / 20; otherwise 0
+    const position = targetPageFound ? Math.max(Math.round((scoredPages[0]?.score || 0) / 20), 1) : 0;
 
     console.log(`[CitationTester] ${platform} DIRECT: query="${query.slice(0, 60)}", score-based, mentioned=${targetPageFound}, topScore=${topPage?.score || 0}`);
+
+    const attribution = buildCitationAttribution({
+      mentioned: targetPageFound,
+      excerpt,
+      targetHostname: extractHostname(url),
+      citedUrls: direct.citedUrls,
+      aliasMatched: undefined,
+      suppressed: false,
+    });
 
     return {
       id: `${new Date().getTime()}_${platform}`,
@@ -946,7 +1016,9 @@ function buildDirectCitationResult(
       model_used: direct.model,
       model_short: modelShortName(direct.model),
       model_role: 'primary',
-      source_type: 'direct',
+      source_type: platform === 'perplexity' ? 'perplexity_sonar' :
+        platform === 'chatgpt' ? 'openai_web_search' :
+          platform === 'google_ai' ? 'gemini_grounded' : 'direct_model',
       attribution,
     };
   }
@@ -996,9 +1068,17 @@ export async function testQueryCitations(
         platform,
         mentioned: false,
         position: 0,
-        excerpt: 'Query suppressed: entity is a generic concept or highly ambiguous — finding is not meaningful evidence.',
+        excerpt: 'Query suppressed: the entity is generic or too ambiguous for meaningful citation measurement.',
         competitors_mentioned: [],
         created_at: new Date().toISOString(),
+        sourceType: 'suppressed',
+        attribution: {
+          outcome: 'suppressed',
+          evidenceLevel: 'none',
+          targetDomainMatched: false,
+          rationale: 'The scenario did not pass entity-disambiguation policy, so no model execution was performed.',
+          verificationState: 'not_applicable',
+        },
       })),
       tested_at: new Date().toISOString(),
     };
@@ -1364,7 +1444,7 @@ async function testSinglePlatform(
   }
 
   // Fallback to old format parsing if scoring format not detected
-  const analysis = analyzeMention(response, brandName, url, competitorUrls);
+  const analysis = analyzeMention(response, brandName, url, competitorUrls, entityAliases);
 
   return {
     id: `${new Date().getTime()}_${platform}`,

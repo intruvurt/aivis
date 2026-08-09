@@ -571,7 +571,7 @@ export default function Landing() {
     .pg-nav-link:hover{color:var(--text)}
     .pg-nav-cta{display:inline-flex;align-items:center;gap:6px;padding:8px 17px;border-radius:var(--r-sm);background:var(--cyan);color:#05070f;font-family:var(--fd);font-size:12.5px;font-weight:700;transition:background .2s,transform .15s,box-shadow .2s}
     .pg-nav-cta:hover{background:var(--cyan-light);transform:translateY(-1px);box-shadow:0 0 20px rgba(0,230,184,.4)}
-    .pg-menu-btn{display:none;background:none;border:1px solid var(--border);border-radius:6px;padding:6px 8px;color:var(--text-muted);cursor:pointer;margin-left:auto}
+    .pg-menu-btn{display:none;background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:6px 8px;color:#0a0c12;cursor:pointer;margin-left:auto}
     @media(max-width:768px){
       .pg-nav-links{display:none}
       .pg-nav-links.open{display:flex;flex-direction:column;position:fixed;top:var(--nav-h);left:0;right:0;background:rgba(5,7,15,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:20px 24px;gap:16px;align-items:flex-start;z-index:99}
@@ -595,8 +595,8 @@ export default function Landing() {
     .btn-p{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;background:var(--cyan);color:#05070f;font-family:var(--fd);font-size:14.5px;font-weight:700;border-radius:var(--r);border:none;cursor:pointer;transition:background .2s,transform .15s,box-shadow .2s;text-decoration:none;position:relative;overflow:hidden}
     .btn-p::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.12),transparent);pointer-events:none}
     .btn-p:hover{background:var(--cyan-light);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,230,184,.4)}
-    .btn-g{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;background:transparent;color:var(--text-muted);font-family:var(--fd);font-size:14.5px;font-weight:600;border-radius:var(--r);border:1px solid var(--border);cursor:pointer;transition:color .2s,border-color .2s,background .2s;text-decoration:none}
-    .btn-g:hover{color:var(--text);border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.04)}
+    .btn-g{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;background:rgba(255,255,255,.92);color:#0a0c12;font-family:var(--fd);font-size:14.5px;font-weight:600;border-radius:var(--r);border:1px solid rgba(255,255,255,.2);cursor:pointer;transition:color .2s,border-color .2s,background .2s;text-decoration:none}
+    .btn-g:hover{color:#05070f;border-color:rgba(255,255,255,.35);background:#ffffff}
 
     /* SOURCE PILL */
     .src{display:inline-flex;align-items:center;gap:5px;font-family:var(--fm);font-size:9.5px;color:var(--text-dim);border:1px solid var(--border);border-radius:100px;padding:3px 9px;background:var(--surface-2);transition:color .2s,border-color .2s;text-decoration:none}
@@ -793,7 +793,7 @@ export default function Landing() {
     .p-miss::before{content:',';color:var(--text-dim)}
     .p-cta{display:block;width:100%;padding:10px 14px;border-radius:var(--r-sm);font-family:var(--fd);font-size:12.5px;font-weight:700;text-align:center;cursor:pointer;border:none;text-decoration:none;transition:all .2s}
     .p-cta-p{background:var(--cyan);color:#05070f}.p-cta-p:hover{background:var(--cyan-light);box-shadow:0 4px 18px rgba(0,230,184,.3)}
-    .p-cta-g{background:transparent;border:1px solid var(--border);color:var(--text-muted)}.p-cta-g:hover{color:var(--text);border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.04)}
+    .p-cta-g{background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.2);color:#0a0c12}.p-cta-g:hover{color:#05070f;border-color:rgba(255,255,255,.35);background:#ffffff}
     .p-trial-note{margin-top:8px;text-align:center;font-family:var(--fm);font-size:10px;color:var(--text-dim);letter-spacing:.01em}
     /* WHO IT'S FOR, big, obvious audience typography */
     .aud-sec{padding:clamp(48px,8vw,104px) clamp(16px,4vw,48px);text-align:center;border-top:1px solid var(--border)}
@@ -883,11 +883,10 @@ export default function Landing() {
   return (
     <div className="pg">
       <style dangerouslySetInnerHTML={{ __html: css }} />
-
       {/* ── NAV ── */}
       <nav className={`pg-nav${scrolled ? ' scrolled' : ''}`} aria-label="Main navigation">
         <div className="pg-nav-inner">
-          <Link to="/" className="pg-logo" aria-label="AiVIS Cite Ledger home">
+          <Link to="/" className="pg-logo" aria-label="AiVIS Cite Ledger | aivis.biz - homepage">
             <img
               src={BRAND_LOCKUP_WEBP}
               alt={BRAND_LOCKUP_ALT}
@@ -924,7 +923,7 @@ export default function Landing() {
             <Link
               to="/dashboard/scans/new"
               className="pg-nav-cta"
-              data-tip="Free · 60 seconds · no card"
+              data-tip="Free · 60 seconds · no credit card"
             >
               Run Free Audit
               <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
@@ -956,7 +955,6 @@ export default function Landing() {
           </button>
         </div>
       </nav>
-
       {/* ── HERO ── */}/
       <header className="pg-hero" id="hero">
         <div className="hero-bg" aria-hidden="true">
@@ -981,16 +979,18 @@ export default function Landing() {
               style={{ marginBottom: 12 }}
             >
               <p style={{ fontSize: 16, color: '#e6f6ff', lineHeight: 1.4, maxWidth: 720 }}>
-                TL;DR: AiVIS Cite Ledger is an AI search citation readiness workflow tool - not a SEO checker or generic reporting tool.
-                It measures LLM visibility, explains why your score is what it is, prioritizes the fixes
-                that helps your get cited and attributed, verifies the outcome and tracks your brand progress vs competitors over time. 
+                TL;DR: AiVIS Cite Ledger is an AI search citation readiness workflow tool - not a
+                SEO checker or generic reporting tool. It measures LLM visibility, explains why your
+                score is what it is, prioritizes the fixes that helps your get cited and attributed,
+                verifies the outcome and tracks your brand progress vs competitors over time.
               </p>
             </div>
 
             <h1 className="pg-h1">
               Measure AI Answers.
               <br />
-              Understand why AI ignores your site. Fix the evidence-backed issues, then monitor whether visibility improves.
+              Understand why AI ignores your site. Fix the evidence-backed issues, then monitor
+              whether visibility improves.
               <br />
               <span className="ac-cyan ubar">Verify it worked.</span>
             </h1>
@@ -1015,8 +1015,8 @@ export default function Landing() {
               <button
                 type="submit"
                 className="btn-p"
-                data-tip="Paste a URL · full interpretation diagnostic in ~60s"
-                title="Run interpretation diagnostic — full interpretation failure map in ~60s"
+                data-tip="Enter or Paste Site URL · full interpretation diagnostic in ~60s"
+                title="Run interpretation diagnostic — full interpretation and citation failure points in ~60s"
               >
                 Scan Website
                 <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
@@ -1035,12 +1035,17 @@ export default function Landing() {
             </form>
 
             <div className="hero-chips">
-              {['ChatGPT', 'Perplexity', 'Claude', 'Google AI'].map((e) => (
+              {['ChatGPT', 'Perplexity', 'Claude', 'Google Gemini'].map((e) => (
                 <span key={e} className="e-chip">
                   {e}
                 </span>
               ))}
-              <span className="hero-note">· Free monthly audits · No Credit-card · Less than 5 minutres</span>
+              <span className="hero-note">
+                · Free monthly audits · No Credit-card · Less than ~60 seconds
+              </span>
+               <span className="hero-note2">
+                · Upgrade tier to access deeper multi-site crawls, automated monitoring and competitor benchmarking
+              </span>
             </div>
 
             <div style={{ marginTop: 18, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
@@ -1159,7 +1164,6 @@ export default function Landing() {
           </div>
         </div>
       </header>
-
       <section className="pg-sec" aria-labelledby="homepage-summary-h2">
         <div className="pg-con">
           <div className="pg-tag">TL;DR</div>
@@ -1168,14 +1172,14 @@ export default function Landing() {
           </h2>
           <p className="pg-sub">
             <strong>
-              AiVIS.biz shows you why AI tools may not be citing your website—and what to
-  fix to potentially improve citation lift.
-</strong>{' '}
-The engine evaluates your site across interpretation families that reflect how
-AI models such as ChatGPT, Perplexity, Claude, and Gemini may read and interpret
-your content. Every finding is backed by a traceable evidence record. When an
-issue is detected, the operational pipeline deterministically identifies the
-specific likely cause—not a generic list of SEO suggestions.
+              AiVIS.biz shows you why AI tools may not be citing your website and what to fix to
+              potentially improve citation lift, the score is just a visible guage that strategically and semantically observes and measures what can be validated across the web and externally trusted as a grounded authority.
+            </strong>{' '}
+            The engine evaluates your site across interpretation families that reflect how AI models
+            such as ChatGPT, Perplexity, Claude and Gemini may read and interpret your content.
+            Every finding is backed by a traceable evidence record. When an issue is detected, the
+            operational pipeline deterministically identifies the specific likely cause—not a
+            generic list of SEO suggestions.
           </p>
 
           {/* Answer-first Q&A blocks, extractable by AI answer engines (mirrors FAQ schema) */}
@@ -1220,7 +1224,9 @@ specific likely cause—not a generic list of SEO suggestions.
                 Why does every finding carry an evidence ID?
               </h3>
               <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-muted)', margin: 0 }}>
-                So no result is a generic nor a guess. Each of the evident finding ties back to a specific, traceable on-page element a heading, schema block or meta tags, JSON-LD, content distribution, internal linking, that you can open, verify and recheck after
+                So no result is a generic nor a guess. Each of the evident finding ties back to a
+                specific, traceable on-page element a heading, schema block or meta tags, JSON-LD,
+                content distribution, internal linking, that you can open, verify and recheck after
                 a fix. Uncited claims are labeled as gaps, never fabricated scores.
               </p>
             </div>
@@ -1299,7 +1305,8 @@ specific likely cause—not a generic list of SEO suggestions.
                     <span className="cust-list-badge">C</span>
                     <div className="cust-list-copy">
                       Service pages explain the offer, but they do not expose concise answer-first
-                       paragraphs or text blocks that AI systems can trust, compress or consolidate it findings, quickly quote, leads to fully attributed repeated citations.
+                      paragraphs or text blocks that AI systems can trust, compress or consolidate
+                      it findings, quickly quote, leads to fully attributed repeated citations.
                     </div>
                   </div>
                   <div className="cust-list-row">
@@ -1334,13 +1341,13 @@ specific likely cause—not a generic list of SEO suggestions.
               </div>
               <figcaption className="cust-caption">
                 Mock customer report panel: a first run business audit showing visible risk, missing
-                entity grounding, evidence-backed blockers and the highest leverage recommended repair treatment.
+                entity grounding, evidence-backed blockers and the highest leverage recommended
+                repair treatment.
               </figcaption>
             </figure>
           </div>
         </div>
       </section>
-
       {/* ── WHO IT'S FOR ── */}
       <section className="pg-sec aud-sec" aria-label="Who AiVIS Cite Ledger is built for">
         <div className="pg-con">
@@ -1359,12 +1366,12 @@ specific likely cause—not a generic list of SEO suggestions.
             }}
           >
             If AI answer engines can&apos;t cite a brand,{' '}
-            <span className="ac">that brand has no citation trust in AI </span> to the next generation
-            of search, regardless of your Google rank.
+            <span className="ac">that brand has no citation trust in AI </span> to the next
+            generation of search, regardless of your Google rank.
           </h2>
 
           <p className="aud-sub" style={{ marginTop: 18, maxWidth: 620, fontSize: 14 }}>
-            AiVIS gives any team a deterministic audit of which signals are blocking AI citation,
+            AiVIS.biz gives any team a deterministic audit of which signals are blocking AI citation
             and a fix plan ranked by citation impact, not guesswork.
           </p>
 
@@ -1489,7 +1496,7 @@ specific likely cause—not a generic list of SEO suggestions.
                   textAlign: 'center',
                 }}
               >
-                Developers
+                Web App Developers
               </span>
             </div>
 
@@ -1731,7 +1738,6 @@ specific likely cause—not a generic list of SEO suggestions.
           </div>
         </div>
       </section>
-
       {/* ── THE PROBLEM ── */}
       <section className="pg-sec prob-sec" id="problem" aria-labelledby="prob-h2">
         <div className="pg-con">
@@ -1853,7 +1859,6 @@ specific likely cause—not a generic list of SEO suggestions.
           </div>
         </div>
       </section>
-
       {/* ── Diagnostic Dimensions ── */}
       <section className="pg-sec" id="dimensions" aria-labelledby="dims-h2">
         <div className="pg-con">
@@ -1956,7 +1961,6 @@ specific likely cause—not a generic list of SEO suggestions.
           </div>
         </div>
       </section>
-
       {/* ── HOW IT WORKS ── */}
       <section className="pg-sec hiw-sec" id="how-it-works" aria-labelledby="hiw-h2">
         <div className="pg-con">
@@ -2014,7 +2018,6 @@ specific likely cause—not a generic list of SEO suggestions.
           </div>
         </div>
       </section>
-
       {/* ── BRAG ── */}
       <section className="pg-sec" id="brag" aria-labelledby="brag-h2">
         <div className="pg-con">
@@ -2077,7 +2080,6 @@ specific likely cause—not a generic list of SEO suggestions.
           </div>
         </div>
       </section>
-
       {/* ── TRIPLE-CHECK ── */}
       <section className="pg-sec triple-sec" id="triple-check" aria-labelledby="triple-h2">
         <div className="pg-con">
@@ -2134,7 +2136,6 @@ specific likely cause—not a generic list of SEO suggestions.
           </div>
         </div>
       </section>
-
       {/* ── PRICING ── */}
       <section className="pg-sec" id="pricing" aria-labelledby="pricing-h2">
         <div className="pg-con">
@@ -2213,7 +2214,6 @@ specific likely cause—not a generic list of SEO suggestions.
           </p>
         </div>
       </section>
-
       {/* ── FAQ ── */}
       <section className="pg-sec" id="faq" aria-labelledby="faq-h2">
         <div className="pg-con">
@@ -2274,7 +2274,6 @@ specific likely cause—not a generic list of SEO suggestions.
           </div>
         </div>
       </section>
-
       {/* ── FINAL CTA ── */}
       <section className="pg-sec cta-sec" id="cta" aria-labelledby="cta-h2">
         <div className="pg-con">
@@ -2315,7 +2314,6 @@ specific likely cause—not a generic list of SEO suggestions.
           </div>
         </div>
       </section>
-
       {/* ── FOOTER ── */}
       <footer className="pg-footer">
         <div className="footer-grid">

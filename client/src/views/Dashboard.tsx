@@ -53,7 +53,7 @@ const DASHBOARD_FAQ = [
   {
     question: 'How many scans do I get and when do they reset?',
     answer:
-      'Your monthly scan allocation resets on your billing cycle date. The exact count depends on your plan: Observer (free) gets 3 scans per month, Starter gets 15, Alignment gets 60, and Signal gets 200. Each scan runs the full AI visibility pipeline against one URL. Credits are not carried over between months. You can monitor your remaining scans in the dashboard header usage indicator at any time.',
+      'Your monthly scan allocation resets on your billing cycle date. The exact count depends on your plan: Observer (free) gets 3 scans per month, Starter gets 30, Alignment gets 100, and Signal gets 400. Each scan runs the full AI visibility pipeline against one URL. Credits are not carried over between months. You can monitor your remaining scans in the dashboard header usage indicator at any time.',
   },
   {
     question: 'Can I scan the same URL multiple times?',

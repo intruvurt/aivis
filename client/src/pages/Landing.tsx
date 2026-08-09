@@ -988,9 +988,9 @@ export default function Landing() {
             </div>
 
             <h1 className="pg-h1">
-              Measure AI Answer Reconstruction.
+              Measure AI Answers.
               <br />
-              We explain why site is included in the answers or why it is not included. Once all the evidence is gathered, we also implement the fix and monitor it.
+              Understand why AI ignores your site. Fix the evidence-backed issues, then monitor whether visibility improves.
               <br />
               <span className="ac-cyan ubar">Verify it worked.</span>
             </h1>
@@ -1220,7 +1220,7 @@ specific likely cause—not a generic list of SEO suggestions.
                 Why does every finding carry an evidence ID?
               </h3>
               <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-muted)', margin: 0 }}>
-                So no result is a generic nor a guess. Each of the evident finding ties back to a specific, traceable on-page element, a heading, schema block, or meta tags, json-ld, content distribution, internal linking, that you can open, verify and recheck after
+                So no result is a generic nor a guess. Each of the evident finding ties back to a specific, traceable on-page element a heading, schema block or meta tags, JSON-LD, content distribution, internal linking, that you can open, verify and recheck after
                 a fix. Uncited claims are labeled as gaps, never fabricated scores.
               </p>
             </div>
@@ -1236,11 +1236,11 @@ specific likely cause—not a generic list of SEO suggestions.
               >
                 What a real team sees
                 <br />
-                <span className="ac">after the first scan.</span>
+                <span className="ac">after the first analysis.</span>
               </h3>
               <p className="pg-sub">
                 This is the moment that should convert: a named domain, a visible risk state, the
-                exact blockers suppressing citation, and the next action tied to evidence instead of
+                exact blockers suppressing citation and the next action tied to evidence, instead of
                 generic SEO advice.
               </p>
             </div>
@@ -1277,11 +1277,11 @@ specific likely cause—not a generic list of SEO suggestions.
                     </div>
                     <div className="cust-metric-grid">
                       <div className="cust-metric">
-                        <div className="cust-metric-label">Extraction risk</div>
+                        <div className="cust-metric-label">Content Extraction Difficulty</div>
                         <div className="cust-metric-value">62</div>
                       </div>
                       <div className="cust-metric">
-                        <div className="cust-metric-label">Citation share</div>
+                        <div className="cust-metric-label">Citation Share</div>
                         <div className="cust-metric-value">28%</div>
                       </div>
                     </div>
@@ -1292,21 +1292,21 @@ specific likely cause—not a generic list of SEO suggestions.
                     <span className="cust-list-badge">D</span>
                     <div className="cust-list-copy">
                       Organization entity missing linked identity references, so answer engines
-                      cannot confidently tie product claims back to the brand.
+                      cannot confidently validate product claims back to the brand.
                     </div>
                   </div>
                   <div className="cust-list-row">
                     <span className="cust-list-badge">C</span>
                     <div className="cust-list-copy">
                       Service pages explain the offer, but they do not expose concise answer-first
-                      blocks that models can compress into citations.
+                       paragraphs or text blocks that AI systems can trust, compress or consolidate it findings, quickly quote, leads to fully attributed repeated citations.
                     </div>
                   </div>
                   <div className="cust-list-row">
                     <span className="cust-list-badge">Fix</span>
                     <div className="cust-list-copy">
                       Add canonical Organization and Service schema, then surface one extractable
-                      outcome statement per service page before rerunning the audit.
+                      outcome statement paragraph per service page before rerunning the audit.
                     </div>
                   </div>
                   <div
@@ -1333,8 +1333,8 @@ specific likely cause—not a generic list of SEO suggestions.
                 </div>
               </div>
               <figcaption className="cust-caption">
-                Mock customer report panel: a first-run business audit showing visible risk, missing
-                entity grounding, evidence-ranked blockers, and the highest-leverage next fix.
+                Mock customer report panel: a first run business audit showing visible risk, missing
+                entity grounding, evidence-backed blockers and the highest leverage recommended repair treatment.
               </figcaption>
             </figure>
           </div>
@@ -1344,7 +1344,7 @@ specific likely cause—not a generic list of SEO suggestions.
       {/* ── WHO IT'S FOR ── */}
       <section className="pg-sec aud-sec" aria-label="Who AiVIS Cite Ledger is built for">
         <div className="pg-con">
-          <p className="aud-kicker">Built for the people doing the work</p>
+          <p className="aud-kicker">Built for the people doing the actual work</p>
 
           {/* Answer-first statement */}
           <h2
@@ -1359,7 +1359,7 @@ specific likely cause—not a generic list of SEO suggestions.
             }}
           >
             If AI answer engines can&apos;t cite a brand,{' '}
-            <span className="ac">that brand has no answer-engine proof</span> to the next generation
+            <span className="ac">that brand has no citation trust in AI </span> to the next generation
             of search, regardless of your Google rank.
           </h2>
 

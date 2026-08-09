@@ -6752,6 +6752,7 @@ export async function runMigrations(): Promise<void> {
         excerpt TEXT,
         screenshot_url TEXT,
         competitors_mentioned JSONB,
+        attribution JSONB,
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
@@ -7522,6 +7523,9 @@ export async function runMigrations(): Promise<void> {
       );
       _q(
         `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS citation_urls JSONB`,
+      );
+      _q(
+        `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS attribution JSONB`,
       );
       _q(
         `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS model_used TEXT`,

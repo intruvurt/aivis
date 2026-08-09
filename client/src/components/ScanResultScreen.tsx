@@ -578,8 +578,8 @@ function EvidenceCards({
                         rank #{ev.position ?? '—'} ·{' '}
                         {ev.citation_strength != null
                           ? `${Math.round(ev.citation_strength * 100)}%`
-                          : '—'}
-                        {' '}signal
+                          : '—'}{' '}
+                        signal
                       </span>
                       <div className="flex items-center gap-1.5 justify-end">
                         <span className="text-[10px] text-emerald-400/70">
@@ -1830,8 +1830,8 @@ export default function ScanResultScreen({
                     Read your evidence trail
                   </p>
                   <p className="mt-1 text-xs leading-5 text-[#ffe5c1]/65">
-                    Every score here traces to collected evidence. Review the findings, then move
-                    to remediation to apply your first fix.
+                    Every score here traces to collected evidence. Review the findings, then move to
+                    remediation to apply your first fix.
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -2430,72 +2430,73 @@ export default function ScanResultScreen({
                 : result.category_grades) &&
                 (scoreSnapshot?.dimensions?.length
                   ? scoreSnapshot.dimensions
-                  : result.category_grades).length > 0 && (
-                <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
-                  <SectionHead
-                    icon={Shield}
-                    title={t('scanResults.dimensionsTitle', 'Diagnostic family breakdown')}
-                    sub={t(
-                      'scanResults.dimensionsSub',
-                      'Each diagnostic family is graded from observed page signals — deterministic, hash-locked, same entity same result.'
-                    )}
-                    badge={<ProvenanceBadge source="structural" />}
-                  />
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    {(scoreSnapshot?.dimensions?.length
-                      ? scoreSnapshot.dimensions
-                      : result.category_grades
-                    ).map((g: any, i: number) => {
-                      const grade = String(g.grade || 'N/A');
-                      const label = g.key || g.label || '';
-                      const displayScore =
-                        g.status === 'measured'
-                          ? g.normalizedScore ?? g.score
-                          : g.status === 'pending'
-                            ? '…'
-                            : g.status === 'failed'
-                              ? '—'
-                              : g.status === 'skipped_by_plan'
-                                ? 'N/A'
-                                : g.normalizedScore ?? g.score;
-                      return (
-                        <div
-                          key={i}
-                          className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 flex items-start gap-3"
-                        >
-                          <GradeLetter grade={grade} />
-                          <div className="min-w-0 flex-1">
-                            <p className="text-xs font-medium text-white/80 leading-snug">
-                              {label}
-                            </p>
-                            <p className="text-lg font-mono font-bold text-white mt-0.5">
-                              {displayScore}
-                            </p>
-                            {g.status && g.status !== 'measured' && (
-                              <p className="text-[11px] text-white/45 mt-1 leading-relaxed">
-                                {g.status === 'pending'
-                                  ? 'Audit in progress'
-                                  : g.status === 'failed'
-                                    ? 'Not measured — provider failure'
-                                    : g.status === 'skipped_by_plan'
-                                      ? 'Not included in plan'
-                                      : g.status === 'not_applicable'
-                                        ? 'Not applicable'
-                                        : ''}
+                  : result.category_grades
+                ).length > 0 && (
+                  <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
+                    <SectionHead
+                      icon={Shield}
+                      title={t('scanResults.dimensionsTitle', 'Diagnostic family breakdown')}
+                      sub={t(
+                        'scanResults.dimensionsSub',
+                        'Each diagnostic family is graded from observed page signals — deterministic, hash-locked, same entity same result.'
+                      )}
+                      badge={<ProvenanceBadge source="structural" />}
+                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                      {(scoreSnapshot?.dimensions?.length
+                        ? scoreSnapshot.dimensions
+                        : result.category_grades
+                      ).map((g: any, i: number) => {
+                        const grade = String(g.grade || 'N/A');
+                        const label = g.key || g.label || '';
+                        const displayScore =
+                          g.status === 'measured'
+                            ? (g.normalizedScore ?? g.score)
+                            : g.status === 'pending'
+                              ? '…'
+                              : g.status === 'failed'
+                                ? '—'
+                                : g.status === 'skipped_by_plan'
+                                  ? 'N/A'
+                                  : (g.normalizedScore ?? g.score);
+                        return (
+                          <div
+                            key={i}
+                            className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 flex items-start gap-3"
+                          >
+                            <GradeLetter grade={grade} />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-medium text-white/80 leading-snug">
+                                {label}
                               </p>
-                            )}
-                            {g.summary && (
-                              <p className="text-[11px] text-white/45 mt-1 leading-relaxed">
-                                {g.summary}
+                              <p className="text-lg font-mono font-bold text-white mt-0.5">
+                                {displayScore}
                               </p>
-                            )}
+                              {g.status && g.status !== 'measured' && (
+                                <p className="text-[11px] text-white/45 mt-1 leading-relaxed">
+                                  {g.status === 'pending'
+                                    ? 'Audit in progress'
+                                    : g.status === 'failed'
+                                      ? 'Not measured — provider failure'
+                                      : g.status === 'skipped_by_plan'
+                                        ? 'Not included in plan'
+                                        : g.status === 'not_applicable'
+                                          ? 'Not applicable'
+                                          : ''}
+                                </p>
+                              )}
+                              {g.summary && (
+                                <p className="text-[11px] text-white/45 mt-1 leading-relaxed">
+                                  {g.summary}
+                                </p>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
               {/* Recommended next step — own-product conversion surface (verified claims only) */}
               <RecommendedNextStep tier={tier} ap={ap} />

@@ -10,6 +10,7 @@ import httpFetch from '../lib/httpClient.js';
 import { evaluateEmbeddingConsensus } from './embeddingEnsemble.js';
 import { enqueueEmbeddingEnrichment } from '../infra/queues/embeddingEnrichmentQueue.js';
 import { MODEL_FALLBACK_CHAINS } from '../config/aiFallbacks.js';
+import { parseAttribution, isRealCitation } from './citationAttribution.js';
 
 type ModelRole = 'primary' | 'fallback';
 type CitationPlatform = 'chatgpt' | 'perplexity' | 'claude' | 'google_ai';
@@ -69,7 +70,7 @@ export interface CitationTestResult {
 }
 
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
-const DEFAULT_PLATFORMS: CitationPlatform[] = ['chatgpt', 'perplexity', 'claude', 'google_ai'];
+const DEFAULT_PLATFORMS: CitationPlatform[] = ['chatgpt', 'perplexity', 'claude', 'google_ai']; ``
 const MODEL_MAX_TOKENS = 800;
 const MODEL_TEMPERATURE = 0.4;
 const GEMINI_TIMEOUT_MS = 30_000;
@@ -888,6 +889,16 @@ function buildDirectCitationResult(
   competitorUrls: string[],
   entityAliases?: string[],
 ): AICitationResult {
+  // Build real-citation attribution from the provider answer text.
+  const attribution = parseAttribution({
+    answerText: direct.content,
+    brandName,
+    brandDomains: [extractHostname(url), url],
+    brandAliases: entityAliases || [],
+    providerSources: [],
+    competitorDomains: competitorUrls,
+  });
+
   // Try parsing as scored pages first (new citation scoring format)
   const scoredPages = parseScorePagesFromResponse(direct.content);
 
@@ -936,6 +947,7 @@ function buildDirectCitationResult(
       model_short: modelShortName(direct.model),
       model_role: 'primary',
       source_type: 'direct',
+      attribution,
     };
   }
 
@@ -955,6 +967,7 @@ function buildDirectCitationResult(
     model_short: modelShortName(direct.model),
     model_role: 'primary',
     source_type: 'direct',
+    attribution,
   };
 }
 

@@ -38,6 +38,7 @@ import {
   weightedMean,
   type AuditScoreSnapshot,
   type DimensionResult,
+  type FinalGrade,
 } from '../services/audit/scoreIntegrity.js';
 import { computeGapDiagnostic, computeCitationCoverage } from '../services/audit/gapDiagnostic.js';
 import { runBragValidationGate, persistBragTrail, persistCiteLedger } from '../services/bragGate.js';
@@ -2648,9 +2649,9 @@ async function runSingleJobInner(
             normalizedScore: normalized,
             grade: gradeFromScore(normalized),
             weight: _familyWeights[k] / 100,
-            evidenceIds: evidence.items
-              .filter((e) => e.family === k || (e as any).category === k)
-              .map((e) => e.id)
+            evidenceIds: (evidence?.items ?? [])
+              .filter((e) => e.category === k || e.key === k)
+              .map((e) => e.evidence_id)
               .filter(Boolean),
             engine: 'rule_engine',
             scorerVersion: _scoringVersion,
@@ -2661,7 +2662,7 @@ async function runSingleJobInner(
         scoringVersion: _scoringVersion,
         finalScore: Math.round(finalScore * 100) / 100,
         rawScore: Math.round(weightedMean(_dimensions.map((d) => ({ score: d.normalizedScore as number, weight: d.weight }))) * 100) / 100,
-        finalGrade: finalScore > 0 ? gradeFromScore(finalScore) : 'Incomplete',
+        finalGrade: finalScore > 0 ? (gradeFromScore(finalScore) as FinalGrade) : 'Incomplete',
         dimensions: _dimensions,
         calculationHash: '',
         createdAt: new Date().toISOString(),

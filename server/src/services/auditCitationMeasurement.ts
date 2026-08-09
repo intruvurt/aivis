@@ -254,9 +254,9 @@ export async function triggerLiveCitationMeasurement(args: {
     for (const tr of results) {
       for (const r of tr.results) {
         const { rows: citRows } = await pool.query<{ id: string }>(
-          `INSERT INTO citation_results (citation_test_id, query, platform, mentioned, position, excerpt, citation_urls)
-           VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-          [testId, tr.query, r.platform, Boolean(r.mentioned), Number(r.position) || 0, String(r.excerpt || '').slice(0, 2000), r.citation_urls?.length ? JSON.stringify(r.citation_urls) : null],
+          `INSERT INTO citation_results (citation_test_id, query, platform, mentioned, position, excerpt, citation_urls, attribution)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+          [testId, tr.query, r.platform, Boolean(r.mentioned), Number(r.position) || 0, String(r.excerpt || '').slice(0, 2000), r.citation_urls?.length ? JSON.stringify(r.citation_urls) : null, (r as any).attribution ? JSON.stringify((r as any).attribution) : null],
         ).catch(() => ({ rows: [] as { id: string }[] }));
 
         // Enqueue async verification for any grounded citation URLs.
@@ -397,9 +397,9 @@ async function _triggerMultiModelMeasurement(args: {
     for (const mr of qr.modelResults) {
       if (mr.status !== 'cited' && mr.status !== 'not_cited') continue;
       await pool.query(
-        `INSERT INTO citation_results (citation_test_id, query, platform, mentioned, position, excerpt, citation_urls)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-        [testId, qr.query, modelToPlatform(mr.model), mr.mentioned, 0, (mr.excerpt || '').slice(0, 2000), null],
+        `INSERT INTO citation_results (citation_test_id, query, platform, mentioned, position, excerpt, citation_urls, attribution)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [testId, qr.query, modelToPlatform(mr.model), mr.mentioned, 0, (mr.excerpt || '').slice(0, 2000), null, (mr as any).attribution ? JSON.stringify((mr as any).attribution) : null],
       ).catch(() => undefined);
     }
   }

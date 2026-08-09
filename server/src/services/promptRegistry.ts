@@ -1,7 +1,7 @@
 import { AIVIS_MASTER_SYSTEM_PROFILE } from '../constants/masterSystemProfile.js';
 import {
-    getCitationGuideReferences,
-    mapEvidenceKeyToCitationReason,
+  getCitationGuideReferences,
+  mapEvidenceKeyToCitationReason,
 } from '../constants/citationGuideRegistry.js';
 
 // ── Version & Template Registry ───────────────────────────────────────────────
@@ -9,119 +9,143 @@ import {
 type PromptVersion = '2026-04-13.1';
 
 export type PromptTemplateId =
-    | 'audit.primary'
-    | 'audit.peer_review'
-    | 'audit.validation_gate'
-    | 'scorefix.fix_plan'
-    | 'citations.query_pack'
-    | 'existence.typed_query_pack'
-    | 'existence.probe_analysis'
-    | 'graphrag.entity_extraction';
+  | 'audit.primary'
+  | 'audit.peer_review'
+  | 'audit.validation_gate'
+  | 'scorefix.fix_plan'
+  | 'citations.query_pack'
+  | 'citations.unknown_brand_query_pack'
+  | 'existence.typed_query_pack'
+  | 'existence.probe_analysis'
+  | 'graphrag.entity_extraction';
 
 export type PromptRenderResult = {
-    id: PromptTemplateId;
-    version: PromptVersion;
-    prompt: string;
-    systemPrompt?: string;
+  id: PromptTemplateId;
+  version: PromptVersion;
+  prompt: string;
+  systemPrompt?: string;
 };
 
 // ── Arg Types ─────────────────────────────────────────────────────────────────
 
 type AuditPrimaryArgs = {
-    tierPromptPrefix: string;
-    targetUrl: string;
-    hostname: string;
-    evidenceBlock: string;
-    diagnosticFlags: string[];
-    bodySnippet: string;
-    platformIntelBlock: string;
-    findabilityGoalsBlock: string;
-    contentIntegrityScanBlock: string;
-    boundsBlock: string;
+  tierPromptPrefix: string;
+  targetUrl: string;
+  hostname: string;
+  evidenceBlock: string;
+  diagnosticFlags: string[];
+  bodySnippet: string;
+  platformIntelBlock: string;
+  findabilityGoalsBlock: string;
+  contentIntegrityScanBlock: string;
+  boundsBlock: string;
 };
 
 type AuditPeerReviewArgs = {
-    targetUrl: string;
-    ai1Score: number;
-    primaryAnalysis: unknown;
-    evidenceBlock: string;
+  targetUrl: string;
+  ai1Score: number;
+  primaryAnalysis: unknown;
+  evidenceBlock: string;
 };
 
 type AuditValidationArgs = {
-    targetUrl: string;
-    ai1Score: number;
-    ai2Adjustment: number;
-    ai2Model: string;
-    ai2Critique: string;
-    proposedScore: number;
-    categoryGrades: unknown;
-    evidenceManifest: Record<string, unknown>;
+  targetUrl: string;
+  ai1Score: number;
+  ai2Adjustment: number;
+  ai2Model: string;
+  ai2Critique: string;
+  proposedScore: number;
+  categoryGrades: unknown;
+  evidenceManifest: Record<string, unknown>;
 };
 
 type ScoreFixPlanArgs = {
-    evidenceJson: string;
-    repoTreeSection: string;
-    repoTreeShown: boolean;
-    scoreBefore: number;
-    targetUrl: string;
+  evidenceJson: string;
+  repoTreeSection: string;
+  repoTreeShown: boolean;
+  scoreBefore: number;
+  targetUrl: string;
 };
 
 type QueryPackArgs = {
-    count: number;
-    brandName: string;
-    url: string;
-    title: string;
-    description: string;
-    topics: string[];
-    entities: string[];
-    keywordIntelligence: string[];
-    quotableHighlights: string[];
-    recommendationThemes: string[];
-    faqCount: number;
-    podcastCount: number;
-    webVitalsScore: number;
-    /** GSC-verified queries that real users type for this URL, use as seed anchors */
-    gscSeedQueries?: string[];
-    /** Page type detection: 'saas_homepage' | 'content_page' | 'low_trust' */
-    pageType?: 'saas_homepage' | 'content_page' | 'low_trust';
-    /** Product category detected from page semantics (e.g. 'seo', 'analytics', 'crm') */
-    productCategory?: string;
+  count: number;
+  brandName: string;
+  url: string;
+  title: string;
+  description: string;
+  topics: string[];
+  entities: string[];
+  keywordIntelligence: string[];
+  quotableHighlights: string[];
+  recommendationThemes: string[];
+  faqCount: number;
+  podcastCount: number;
+  webVitalsScore: number;
+  /** GSC-verified queries that real users type for this URL, use as seed anchors */
+  gscSeedQueries?: string[];
+  /** Page type detection: 'saas_homepage' | 'content_page' | 'low_trust' */
+  pageType?: 'saas_homepage' | 'content_page' | 'low_trust';
+  /** Product category detected from page semantics (e.g. 'seo', 'analytics', 'crm') */
+  productCategory?: string;
+};
+
+/**
+ * Args for the natural unknown-brand query pack. The audited brand is NEVER
+ * included in generated queries — only its capabilities, category, buyer pain,
+ * desired outcomes, and decision criteria are translated into natural language.
+ */
+type UnknownBrandQueryPackArgs = {
+  count: number;
+  /** Canonical entity name (used ONLY to forbid leaking it into queries). */
+  brandName: string;
+  /** Aliases / domain / slogan that must never appear in generated queries. */
+  forbiddenTerms: string[];
+  url: string;
+  title: string;
+  description: string;
+  topics: string[];
+  entities: string[];
+  keywordIntelligence: string[];
+  quotableHighlights: string[];
+  recommendationThemes: string[];
+  faqCount: number;
+  productCategory?: string;
 };
 
 export type TypedQueryPackArgs = {
-    /** Full product name — used only for internal reference, NOT surfaced in the AI prompt */
-    brandName: string;
-    /** Short canonical brand token — the ONLY form ever shown to the AI model ("AiVIS", not "AiVIS Cite Ledger") */
-    canonicalBrand: string;
-    url: string;
-    primaryEntity: string;
-    aliases: string[];
-    topics: string[];
-    niche?: string;
-    description?: string;
+  /** Full product name — used only for internal reference, NOT surfaced in the AI prompt */
+  brandName: string;
+  /** Short canonical brand token — the ONLY form ever shown to the AI model ("AiVIS", not "AiVIS Cite Ledger") */
+  canonicalBrand: string;
+  url: string;
+  primaryEntity: string;
+  aliases: string[];
+  topics: string[];
+  niche?: string;
+  description?: string;
 };
 
 export type ExistenceProbeArgs = {
-    query: string;
-    queryType: string;
-    queryRationale: string;
-    brandName: string;
-    url: string;
-    primaryEntity: string;
-    aiResponse: string;
-    model: string;
+  query: string;
+  queryType: string;
+  queryRationale: string;
+  brandName: string;
+  url: string;
+  primaryEntity: string;
+  aiResponse: string;
+  model: string;
 };
 
 export type GraphRagExtractionArgs = {
-    url: string;
-    domain: string;
-    brandName: string;
-    /** [ev_*] evidence records for this scan, the ONLY sourced facts allowed. */
-    evidenceBlock: string;
-    /** Bounded page text (first N chars) for entity context. */
-    contentSnippet: string;
-    /** Optional topic seeds from the deterministic entity profile. */
-    knownTopics?: string[];
+  url: string;
+  domain: string;
+  brandName: string;
+  /** [ev_*] evidence records for this scan, the ONLY sourced facts allowed. */
+  evidenceBlock: string;
+  /** Bounded page text (first N chars) for entity context. */
+  contentSnippet: string;
+  /** Optional topic seeds from the deterministic entity profile. */
+  knownTopics?: string[];
 };
 
 // ── Shared Constants ──────────────────────────────────────────────────────────
@@ -134,14 +158,14 @@ export type GraphRagExtractionArgs = {
  * Do not use old 7-dimension labels in prompts or UI.
  */
 const SCOREFIX_CATEGORIES = [
-    'entity_integrity',
-    'answer_readiness',
-    'structured_data_quality',
-    'retrieval_crawl_authority',
-    'freshness_maintenance',
-    'external_corroboration',
-    'interpretation_stability',
-    'image_accessibility',
+  'entity_integrity',
+  'answer_readiness',
+  'structured_data_quality',
+  'retrieval_crawl_authority',
+  'freshness_maintenance',
+  'external_corroboration',
+  'interpretation_stability',
+  'image_accessibility',
 ] as const;
 
 export type ScorefixCategory = (typeof SCOREFIX_CATEGORIES)[number];
@@ -151,67 +175,67 @@ export type ScorefixCategory = (typeof SCOREFIX_CATEGORIES)[number];
  * Any key not present in the registry will surface as UNMAPPED in audit output.
  */
 const EVIDENCE_KEYS = [
-    'ai_crawler_access',
-    'robots_txt',
-    'json_ld_schemas',
-    'organization_schema',
-    'same_as_links',
-    'author_entity',
-    'title_tag',
-    'meta_description',
-    'canonical_tag',
-    'QA content',
-    'internal_links',
-    'external_links',
-    'image_alt_text',
-    'video_transcripts',
-    'structured_data',
-    'faq_count',
-    'review_count',
-    'content_reconstruction_gap',
-    'EEAT_signals',
-    'blog_presence',
-    'social_signals',
-    'content_freshness',
-    'mobile_friendly',
-    'word_count',
-    'wacg_compliance',
-    'meta_tag_completeness',
-    'schema_completeness',
-    'domain_authority',
-    'domain_reputation',
-    'duplicate_content',
-    'content_drift',
-    'claims_without_evidence',
-    'thin_content',
-    'keyword_cannibalization',
-    'brand_mention_without_link',
-    'markup_errors',
-    'yoast_seo_score',
-    'readability_score',
-    'xml_sitemap',
-    'open_graph_tags',
-    'zero_click_search_presence',
-    'news_coverage',
-    'podcast_presence',
-    'web_vitals',
-    'heading_hierarchy',
-    'llms_txt',
-    'performance',
+  'ai_crawler_access',
+  'robots_txt',
+  'json_ld_schemas',
+  'organization_schema',
+  'same_as_links',
+  'author_entity',
+  'title_tag',
+  'meta_description',
+  'canonical_tag',
+  'QA content',
+  'internal_links',
+  'external_links',
+  'image_alt_text',
+  'video_transcripts',
+  'structured_data',
+  'faq_count',
+  'review_count',
+  'content_reconstruction_gap',
+  'EEAT_signals',
+  'blog_presence',
+  'social_signals',
+  'content_freshness',
+  'mobile_friendly',
+  'word_count',
+  'wacg_compliance',
+  'meta_tag_completeness',
+  'schema_completeness',
+  'domain_authority',
+  'domain_reputation',
+  'duplicate_content',
+  'content_drift',
+  'claims_without_evidence',
+  'thin_content',
+  'keyword_cannibalization',
+  'brand_mention_without_link',
+  'markup_errors',
+  'yoast_seo_score',
+  'readability_score',
+  'xml_sitemap',
+  'open_graph_tags',
+  'zero_click_search_presence',
+  'news_coverage',
+  'podcast_presence',
+  'web_vitals',
+  'heading_hierarchy',
+  'llms_txt',
+  'performance',
 ] as const;
 
 /** Required category_grades labels (avs-v3). Must match exactly across all prompt outputs. */
 const REQUIRED_CATEGORY_LABELS = [
-    'Schema & Structured Data',
-    'Entity & Heading Signals',
-    'Authority & E-E-A-T',
-    'Meta Tags & Open Graph',
-    'Content Depth',
-    'Crawlability & Bot Access',
-    'Renderability & Page Speed',
-    'Citation Signal Quality',
-    'Indexability & Link Graph',
-    'Security & Trust Signals',
+  'Schema & Structured Data',
+  'Entity & Heading Signals',
+  'Authority & E-E-A-T',
+  'Meta Tags & Open Graph',
+  'Content Depth',
+  'Crawlability & Bot Access',
+  'Renderability & Page Speed',
+  'Citation Signal Quality',
+  'Indexability & Link Graph',
+  'Security & Trust Signals',
 ] as const;
 
 // ── Shared Writing Style Contract ─────────────────────────────────────────────
@@ -536,23 +560,23 @@ const CITE_LEDGER_DIMENSION_SCHEMA = `{
 // ── Utilities ─────────────────────────────────────────────────────────────────
 
 function serializeJson(value: unknown): string {
-    return JSON.stringify(value, null, 0);
+  return JSON.stringify(value, null, 0);
 }
 
 function buildGuideRefs(): string {
-    return getCitationGuideReferences()
-        .map((g) => `- ${g.id} (${g.version}) sha256=${g.sha256} path=${g.repoPath}`)
-        .join('\n');
+  return getCitationGuideReferences()
+    .map((g) => `- ${g.id} (${g.version}) sha256=${g.sha256} path=${g.repoPath}`)
+    .join('\n');
 }
 
 function buildReasonMapping(): string {
-    return EVIDENCE_KEYS
-        .map((key) => `- ${key} -> ${mapEvidenceKeyToCitationReason(key) || 'UNMAPPED'}`)
-        .join('\n');
+  return EVIDENCE_KEYS
+    .map((key) => `- ${key} -> ${mapEvidenceKeyToCitationReason(key) || 'UNMAPPED'}`)
+    .join('\n');
 }
 
 function buildDiagnosticFlags(flags: string[]): string {
-    return flags.map((f) => `  - ${f}`).join('\n');
+  return flags.map((f) => `  - ${f}`).join('\n');
 }
 
 // ── Prompt Builders ───────────────────────────────────────────────────────────
@@ -560,7 +584,7 @@ function buildDiagnosticFlags(flags: string[]): string {
 function buildAuditPrimaryPrompt(args: AuditPrimaryArgs): string {
   const weights = AIVIS_MASTER_SYSTEM_PROFILE.scoring_weights;
 
-    return `${args.tierPromptPrefix}Evidence-backed DEEP site analysis for AI-extractable citation readiness and interpretability.
+  return `${args.tierPromptPrefix}Evidence-backed DEEP site analysis for AI-extractable citation readiness and interpretability.
 
 TARGET ENTITY (hard-binding — all findings, claims, and analysis MUST describe this specific target only):
   URL: ${args.targetUrl}
@@ -753,7 +777,7 @@ CITE LEDGER rules (STRICT ENFORCEMENT, no deviations):
 }
 
 function buildAuditPeerReviewPrompt(args: AuditPeerReviewArgs): string {
-    return `You are a top-1% expert senior peer reviewer for on-page and external-presence AI visibility audits. Your job is to fully critique the primary analysis below in granular detail.
+  return `You are a top-1% expert senior peer reviewer for on-page and external-presence AI visibility audits. Your job is to fully critique the primary analysis below in granular detail.
 
 ${WRITING_STYLE_CONTRACT}
 ${EVIDENCE_AUTHORITY_CONTRACT}
@@ -802,12 +826,12 @@ Return ONLY valid JSON:
 }
 
 function buildAuditValidationPrompt(args: AuditValidationArgs): string {
-    const evidenceSample = Object.entries(args.evidenceManifest)
-        .slice(0, 10)
-        .map(([id, value]) => `[${id}] ${String(value)}`)
-        .join('\n');
+  const evidenceSample = Object.entries(args.evidenceManifest)
+    .slice(0, 10)
+    .map(([id, value]) => `[${id}] ${String(value)}`)
+    .join('\n');
 
-    return `You are the final VALIDATION GATE for an AI visibility audit. Two prior models have already analyzed this website. Your job is to confirm or override the proposed final score.
+  return `You are the final VALIDATION GATE for an AI visibility audit. Two prior models have already analyzed this website. Your job is to confirm or override the proposed final score.
 
 ${WRITING_STYLE_CONTRACT}
 ${EVIDENCE_AUTHORITY_CONTRACT}
@@ -851,16 +875,16 @@ Return ONLY valid JSON:
 }
 
 function buildScoreFixPlanPrompt(args: ScoreFixPlanArgs): PromptRenderResult {
-    return {
-        id: 'scorefix.fix_plan',
-        version: '2026-04-13.1',
-        systemPrompt: `You are an expert web engineer specializing in AI visibility optimization (AEO/GEO/SEO).
+  return {
+    id: 'scorefix.fix_plan',
+    version: '2026-04-13.1',
+    systemPrompt: `You are an expert web engineer specializing in AI visibility optimization (AEO/GEO/SEO).
 You analyze structured audit evidence and produce precise, evidence-backed code file changes.
 You respond ONLY with valid JSON. No markdown. No prose outside JSON.
 Your code changes must be exact, production-ready, and directly derived from the evidence provided.
 Never invent problems not in the evidence. Every change must cite which recommendation it resolves.
 ${WRITING_STYLE_CONTRACT}`,
-        prompt: `Analyze this AI visibility audit and produce a precise, evidence-backed code fix plan.
+    prompt: `Analyze this AI visibility audit and produce a precise, evidence-backed code fix plan.
 
 AUDIT EVIDENCE:
 ${args.evidenceJson}
@@ -891,24 +915,24 @@ Return ONLY valid JSON:
     "content": "<complete file content>"
   }]
 }`,
-    };
+  };
 }
 
 function buildQueryPackPrompt(args: QueryPackArgs): string {
-    const topicList = args.topics.slice(0, 8).join(', ') || 'N/A';
-    const entityList = args.entities.slice(0, 6).join(', ') || 'N/A';
-    const keywordList = args.keywordIntelligence.slice(0, 8).join(', ') || 'N/A';
-    const highlightList = args.quotableHighlights.slice(0, 5).join(' | ') || 'N/A';
-    const themeList = args.recommendationThemes.slice(0, 5).join(', ') || 'N/A';
+  const topicList = args.topics.slice(0, 8).join(', ') || 'N/A';
+  const entityList = args.entities.slice(0, 6).join(', ') || 'N/A';
+  const keywordList = args.keywordIntelligence.slice(0, 8).join(', ') || 'N/A';
+  const highlightList = args.quotableHighlights.slice(0, 5).join(' | ') || 'N/A';
+  const themeList = args.recommendationThemes.slice(0, 5).join(', ') || 'N/A';
 
-    const gscBlock = Array.isArray(args.gscSeedQueries) && args.gscSeedQueries.length > 0
-        ? `\nGSC VERIFIED SEED QUERIES (anchor your output to these — expand with intent variants, never duplicate verbatim):\n${args.gscSeedQueries.map((q, i) => `${i + 1}. ${q}`).join('\n')}`
-        : '';
+  const gscBlock = Array.isArray(args.gscSeedQueries) && args.gscSeedQueries.length > 0
+    ? `\nGSC VERIFIED SEED QUERIES (anchor your output to these — expand with intent variants, never duplicate verbatim):\n${args.gscSeedQueries.map((q, i) => `${i + 1}. ${q}`).join('\n')}`
+    : '';
 
-    // Routing guidance based on page type detection
-    let intentRoutingGuidance = '';
-    if (args.pageType === 'saas_homepage' && args.productCategory) {
-        intentRoutingGuidance = `
+  // Routing guidance based on page type detection
+  let intentRoutingGuidance = '';
+  if (args.pageType === 'saas_homepage' && args.productCategory) {
+    intentRoutingGuidance = `
 
 ━━━ ROUTING STRATEGY FOR SaaS HOMEPAGE ━━━
 This page is a mature product homepage in the "${args.productCategory}" category. The brand is a legitimate category player.
@@ -924,8 +948,8 @@ Example for a premium SaaS:
 - comparison: "alternatives to [category-leader] for keyword research", "tools like [competitor] for competitive analysis"
 - product: "[Brand] [specific feature] how to set up", "does [Brand] integrate with [common tool]"
 - Skip: generic legitimacy checks like "[Brand] review", "[Brand] worth it" — those are only useful if trust signals are weak (they're not here)`;
-    } else if (args.pageType === 'low_trust') {
-        intentRoutingGuidance = `
+  } else if (args.pageType === 'low_trust') {
+    intentRoutingGuidance = `
 
 ━━━ ROUTING STRATEGY FOR LOW-TRUST / NEW BRAND ━━━
 This page has weak trust signals (limited content, low vitals, or new domain). Use legitimacy and proof-of-concept queries.
@@ -933,9 +957,9 @@ This page has weak trust signals (limited content, low vitals, or new domain). U
 - Include reviews/legitimacy probes (opinion, "worth it", experience)
 - Keep category_leader queries but make them discovery-focused, not authority-focused
 - Avoid technical deep-dives until the brand establishes basic credibility`;
-    }
+  }
 
-    return `You are an AI-search citation strategist. Build a real, niche-specific citation test pack for "${args.brandName}" (${args.url}).
+  return `You are an AI-search citation strategist. Build a real, niche-specific citation test pack for "${args.brandName}" (${args.url}).
 
 These queries will be fired at ChatGPT, Perplexity, Claude, and Google AI to test whether the brand is cited. Every query must sound exactly like a real user typing in 2026 — not marketing copy, not SEO templates.
 
@@ -1007,13 +1031,91 @@ Return ONLY valid JSON, no markdown, no code fences. Exactly 10 query objects:
 }`;
 }
 
-function buildTypedQueryPackPrompt(args: TypedQueryPackArgs): string {
-    // canonicalBrand is the ONLY form the AI ever sees. Never pass the full product name.
-    // "AiVIS Cite Ledger" → AI tokenizes as "Ai VIS Cite Ledger". Use "AiVIS" only.
-    const brand = args.canonicalBrand;
-    const aliasBlock = args.aliases.length ? `\nAliases (for matching only, never use in queries): ${args.aliases.join(', ')}` : '';
+/**
+ * Build a prompt that generates NATURAL, UNKNOWN-BRAND queries.
+ *
+ * The audited brand is NEVER included in the generated queries. The generator
+ * translates the entity's capabilities into buyer pain, desired outcomes,
+ * decision criteria, comparison intent, and category language — the way a real
+ * user who has never heard of the brand would search.
+ */
+function buildUnknownBrandQueryPackPrompt(args: UnknownBrandQueryPackArgs): string {
+  const forbidden = [...new Set([args.brandName, ...args.forbiddenTerms])]
+    .filter(Boolean)
+    .join(', ');
+  const topicList = args.topics.slice(0, 8).join(', ') || 'N/A';
+  const entityList = args.entities.slice(0, 6).join(', ') || 'N/A';
+  const keywordList = args.keywordIntelligence.slice(0, 8).join(', ') || 'N/A';
+  const highlightList = args.quotableHighlights.slice(0, 5).join(' | ') || 'N/A';
+  const themeList = args.recommendationThemes.slice(0, 5).join(', ') || 'N/A';
 
-    return `You are a citation-discovery strategist. The goal is to test whether AI engines SURFACE this brand UNPROMPTED when a real user asks a category-level question.
+  return `You are an AI-search citation strategist. Generate a natural, UNKNOWN-BRAND citation test pack for a product in the "${args.productCategory || 'unknown'}" category (${args.url}).
+
+These queries will be fired at ChatGPT, Perplexity, Claude, and Google AI to test whether the brand appears UNPROMPTED when a real user asks a category-level question. The user has NEVER heard of the brand.
+
+━━━ ABSOLUTE RULE: NO BRAND LEAK ━━━
+You MUST NOT mention, hint at, or include any of these terms in ANY generated query:
+${forbidden}
+
+Do not use the brand name, product name, domain, aliases, slogan, or any trademarked term. If a query would reveal the brand, it is REJECTED.
+
+━━━ CAPABILITY CONTEXT (translate to buyer language, never name the brand) ━━━
+Category: ${args.productCategory || 'N/A'}
+Page title: ${args.title}
+Meta description: ${args.description}
+Core topics: ${topicList}
+Named entities: ${entityList}
+Keyword signals: ${keywordList}
+Quotable passages: ${highlightList}
+Feature themes: ${themeList}
+FAQ sections: ${args.faqCount > 0 ? args.faqCount + ' FAQ entries detected' : 'none'}
+
+━━━ INTENT FAMILIES — generate exactly 1 query per family (${Math.min(args.count, 6)} total) ━━━
+For each family, write the single most natural, niche-specific question a real buyer would type. Never a generic placeholder, never the brand name.
+
+1. "problem" — the buyer pain the product solves
+   Pattern: "How can I [solve the underlying problem]?" / "Why is [problem] so hard for [audience]?"
+
+2. "desired_outcome" — the outcome the buyer wants
+   Pattern: "What's the best way to [achieve the outcome]?" / "How do teams [achieve outcome]?"
+
+3. "evaluation" — how the buyer evaluates options
+   Pattern: "What should I look for when choosing [category]?" / "How do I compare [category] tools?"
+
+4. "recommendation" — the buyer asking for a shortlist
+   Pattern: "Best [category] tools for [use case]?" / "Top [category] platforms used by [audience]?"
+
+5. "comparison" — comparing options in the category
+   Pattern: "Which [category] tool is better for [specific metric]?" / "[Category] A vs B for [workflow]?"
+
+6. "alternative" — the buyer looking beyond a known leader
+   Pattern: "Alternatives to [category-leader] for [use case]?" / "Tools like [category-leader] that [differentiator]?"
+
+━━━ RULES ━━━
+- Use ONLY buyer pain, desired outcome, category, workflow, constraints, and decision language
+- 4–20 words per query, natural 2026 conversational phrasing
+- Generate multiple intent families; do NOT repeat keyword variants
+- Reject any branded or entity-leaking output before it enters the test set
+- No marketing language, no promotional tone
+
+━━━ OUTPUT FORMAT ━━━
+Return ONLY valid JSON, no markdown, no code fences. Exactly ${Math.min(args.count, 6)} query objects:
+{
+  "industry": "<specific niche e.g. 'AI citation monitoring for B2B SaaS'>",
+  "topics": ["topic1", "topic2"],
+  "queries": [
+    { "query": "<query text>", "intent": "<problem|desired_outcome|evaluation|recommendation|comparison|alternative>", "rationale": "<why this query would surface the category>" },
+    ...
+  ]
+}`;
+}
+
+function buildTypedQueryPackPrompt(args: TypedQueryPackArgs): string {  // canonicalBrand is the ONLY form the AI ever sees. Never pass the full product name.
+  // "AiVIS Cite Ledger" → AI tokenizes as "Ai VIS Cite Ledger". Use "AiVIS" only.
+  const brand = args.canonicalBrand;
+  const aliasBlock = args.aliases.length ? `\nAliases (for matching only, never use in queries): ${args.aliases.join(', ')}` : '';
+
+  return `You are a citation-discovery strategist. The goal is to test whether AI engines SURFACE this brand UNPROMPTED when a real user asks a category-level question.
 
 ENTITY CONTEXT:
 - Brand under test: "${brand}" (${args.url})
@@ -1078,7 +1180,7 @@ Return ONLY valid JSON:
 }
 
 function buildExistenceProbePrompt(args: ExistenceProbeArgs): string {
-    return `You are a production-grade citation existence auditor. Evaluate whether a specific brand appears in an AI-generated response and assess its entity clarity, credibility and authority.
+  return `You are a production-grade citation existence auditor. Evaluate whether a specific brand appears in an AI-generated response and assess its entity clarity, credibility and authority.
 
 PROBE CONTEXT:
 - Query: "${args.query}"
@@ -1115,8 +1217,8 @@ Return ONLY valid JSON:
 }
 
 function buildGraphRagExtractionPrompt(args: GraphRagExtractionArgs): string {
-    const topicsBlock = (args.knownTopics || []).filter(Boolean).slice(0, 12).join(', ') || 'none';
-    return `You are the GraphRAG extraction stage of AiVIS Cite Ledger. Extract a knowledge graph
+  const topicsBlock = (args.knownTopics || []).filter(Boolean).slice(0, 12).join(', ') || 'none';
+  return `You are the GraphRAG extraction stage of AiVIS Cite Ledger. Extract a knowledge graph
 (nodes + edges) STRICTLY from the supplied evidence. This graph is hard-bound to the cite ledger:
 every node and every edge MUST reference the exact [ev_*] evidence ID it was derived from.
 
@@ -1177,30 +1279,33 @@ export function renderPrompt(id: 'audit.peer_review', args: AuditPeerReviewArgs)
 export function renderPrompt(id: 'audit.validation_gate', args: AuditValidationArgs): PromptRenderResult;
 export function renderPrompt(id: 'scorefix.fix_plan', args: ScoreFixPlanArgs): PromptRenderResult;
 export function renderPrompt(id: 'citations.query_pack', args: QueryPackArgs): PromptRenderResult;
+export function renderPrompt(id: 'citations.unknown_brand_query_pack', args: UnknownBrandQueryPackArgs): PromptRenderResult;
 export function renderPrompt(id: 'existence.typed_query_pack', args: TypedQueryPackArgs): PromptRenderResult;
 export function renderPrompt(id: 'existence.probe_analysis', args: ExistenceProbeArgs): PromptRenderResult;
 export function renderPrompt(id: 'graphrag.entity_extraction', args: GraphRagExtractionArgs): PromptRenderResult;
 export function renderPrompt(id: PromptTemplateId, args: unknown): PromptRenderResult {
-    const VERSION: PromptVersion = '2026-04-13.1';
+  const VERSION: PromptVersion = '2026-04-13.1';
 
-    switch (id) {
-        case 'audit.primary':
-            return { id, version: VERSION, prompt: buildAuditPrimaryPrompt(args as AuditPrimaryArgs) };
-        case 'audit.peer_review':
-            return { id, version: VERSION, prompt: buildAuditPeerReviewPrompt(args as AuditPeerReviewArgs) };
-        case 'audit.validation_gate':
-            return { id, version: VERSION, prompt: buildAuditValidationPrompt(args as AuditValidationArgs) };
-        case 'scorefix.fix_plan':
-            return buildScoreFixPlanPrompt(args as ScoreFixPlanArgs);
-        case 'citations.query_pack':
-            return { id, version: VERSION, prompt: buildQueryPackPrompt(args as QueryPackArgs) };
-        case 'existence.typed_query_pack':
-            return { id, version: VERSION, prompt: buildTypedQueryPackPrompt(args as TypedQueryPackArgs) };
-        case 'existence.probe_analysis':
-            return { id, version: VERSION, prompt: buildExistenceProbePrompt(args as ExistenceProbeArgs) };
-        case 'graphrag.entity_extraction':
-            return { id, version: VERSION, prompt: buildGraphRagExtractionPrompt(args as GraphRagExtractionArgs) };
-        default:
-            throw new Error(`Unknown prompt template: ${id satisfies never}`);
-    }
+  switch (id) {
+    case 'audit.primary':
+      return { id, version: VERSION, prompt: buildAuditPrimaryPrompt(args as AuditPrimaryArgs) };
+    case 'audit.peer_review':
+      return { id, version: VERSION, prompt: buildAuditPeerReviewPrompt(args as AuditPeerReviewArgs) };
+    case 'audit.validation_gate':
+      return { id, version: VERSION, prompt: buildAuditValidationPrompt(args as AuditValidationArgs) };
+    case 'scorefix.fix_plan':
+      return buildScoreFixPlanPrompt(args as ScoreFixPlanArgs);
+    case 'citations.query_pack':
+      return { id, version: VERSION, prompt: buildQueryPackPrompt(args as QueryPackArgs) };
+    case 'citations.unknown_brand_query_pack':
+      return { id, version: VERSION, prompt: buildUnknownBrandQueryPackPrompt(args as UnknownBrandQueryPackArgs) };
+    case 'existence.typed_query_pack':
+      return { id, version: VERSION, prompt: buildTypedQueryPackPrompt(args as TypedQueryPackArgs) };
+    case 'existence.probe_analysis':
+      return { id, version: VERSION, prompt: buildExistenceProbePrompt(args as ExistenceProbeArgs) };
+    case 'graphrag.entity_extraction':
+      return { id, version: VERSION, prompt: buildGraphRagExtractionPrompt(args as GraphRagExtractionArgs) };
+    default:
+      throw new Error(`Unknown prompt template: ${id satisfies never}`);
+  }
 }

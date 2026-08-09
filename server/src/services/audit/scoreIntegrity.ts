@@ -15,56 +15,56 @@
  */
 
 export type MeasurementStatus =
-  | 'measured'
-  | 'not_applicable'
-  | 'skipped_by_plan'
-  | 'failed'
-  | 'pending';
+    | 'measured'
+    | 'not_applicable'
+    | 'skipped_by_plan'
+    | 'failed'
+    | 'pending';
 
 export type Grade = 'A' | 'B' | 'C' | 'D' | 'F' | 'N/A';
 export type FinalGrade = 'A' | 'B' | 'C' | 'D' | 'F' | 'Incomplete';
 
 export interface DimensionResult {
-  key: string;
-  status: MeasurementStatus;
-  /** Never synthesize 0 for unavailable work. */
-  rawScore: number | null;
-  normalizedScore: number | null;
-  grade: Grade;
-  weight: number;
-  evidenceIds: string[];
-  engine: string;
-  scorerVersion: string;
+    key: string;
+    status: MeasurementStatus;
+    /** Never synthesize 0 for unavailable work. */
+    rawScore: number | null;
+    normalizedScore: number | null;
+    grade: Grade;
+    weight: number;
+    evidenceIds: string[];
+    engine: string;
+    scorerVersion: string;
 }
 
 export interface AuditScoreSnapshot {
-  auditId: string;
-  scoringVersion: string;
-  /** Published headline score (may include hard-blocker cap). */
-  finalScore: number | null;
-  /** Raw weighted score before any hard-blocker cap (must equal dimension mean). */
-  rawScore: number | null;
-  finalGrade: FinalGrade;
-  dimensions: DimensionResult[];
-  calculationHash: string;
-  createdAt: string;
+    auditId: string;
+    scoringVersion: string;
+    /** Published headline score (may include hard-blocker cap). */
+    finalScore: number | null;
+    /** Raw weighted score before any hard-blocker cap (must equal dimension mean). */
+    rawScore: number | null;
+    finalGrade: FinalGrade;
+    dimensions: DimensionResult[];
+    calculationHash: string;
+    createdAt: string;
 }
 
 /** Canonical CITE LEDGER grade bands (A85/B70/C50/D30). */
 export function gradeFromScore(score: number): Grade {
-  if (score >= 85) return 'A';
-  if (score >= 70) return 'B';
-  if (score >= 50) return 'C';
-  if (score >= 30) return 'D';
-  return 'F';
+    if (score >= 85) return 'A';
+    if (score >= 70) return 'B';
+    if (score >= 50) return 'C';
+    if (score >= 30) return 'D';
+    return 'F';
 }
 
 export function weightedMean(
-  items: Array<{ score: number; weight: number }>,
+    items: Array<{ score: number; weight: number }>,
 ): number {
-  const totalWeight = items.reduce((sum, i) => sum + i.weight, 0);
-  if (totalWeight <= 0) return 0;
-  return items.reduce((sum, i) => sum + i.score * i.weight, 0) / totalWeight;
+    const totalWeight = items.reduce((sum, i) => sum + i.weight, 0);
+    if (totalWeight <= 0) return 0;
+    return items.reduce((sum, i) => sum + i.score * i.weight, 0) / totalWeight;
 }
 
 /**
@@ -72,46 +72,46 @@ export function weightedMean(
  * Throws on any violation so a malformed snapshot can never be rendered.
  */
 export function assertScoreIntegrity(snapshot: AuditScoreSnapshot): void {
-  const measured = snapshot.dimensions.filter((d) => d.status === 'measured');
+    const measured = snapshot.dimensions.filter((d) => d.status === 'measured');
 
-  if (!measured.length) {
-    throw new Error('Cannot publish score: no measured dimensions');
-  }
-
-  for (const dimension of measured) {
-    if (
-      dimension.rawScore === null ||
-      dimension.normalizedScore === null ||
-      !dimension.evidenceIds.length ||
-      !dimension.scorerVersion
-    ) {
-      throw new Error(`Incomplete measured dimension: ${dimension.key}`);
+    if (!measured.length) {
+        throw new Error('Cannot publish score: no measured dimensions');
     }
-  }
 
-  const displayedScore = weightedMean(
-    measured.map((d) => ({
-      score: d.normalizedScore as number,
-      weight: d.weight,
-    })),
-  );
+    for (const dimension of measured) {
+        if (
+            dimension.rawScore === null ||
+            dimension.normalizedScore === null ||
+            !dimension.evidenceIds.length ||
+            !dimension.scorerVersion
+        ) {
+            throw new Error(`Incomplete measured dimension: ${dimension.key}`);
+        }
+    }
 
-  // The raw (pre-cap) score must equal the weighted mean of measured dims.
-  if (
-    snapshot.rawScore === null ||
-    Math.abs(snapshot.rawScore - displayedScore) > 0.5
-  ) {
-    throw new Error('Final score does not match rendered dimensions');
-  }
+    const displayedScore = weightedMean(
+        measured.map((d) => ({
+            score: d.normalizedScore as number,
+            weight: d.weight,
+        })),
+    );
 
-  // The published finalScore must be the raw score, or the raw score capped by
-  // a hard-blocker cap (79 for 1+, 59 for 3+). It can never exceed rawScore.
-  if (
-    snapshot.finalScore === null ||
-    snapshot.finalScore > snapshot.rawScore + 0.5
-  ) {
-    throw new Error('Published score exceeds raw dimension score');
-  }
+    // The raw (pre-cap) score must equal the weighted mean of measured dims.
+    if (
+        snapshot.rawScore === null ||
+        Math.abs(snapshot.rawScore - displayedScore) > 0.5
+    ) {
+        throw new Error('Final score does not match rendered dimensions');
+    }
+
+    // The published finalScore must be the raw score, or the raw score capped by
+    // a hard-blocker cap (79 for 1+, 59 for 3+). It can never exceed rawScore.
+    if (
+        snapshot.finalScore === null ||
+        snapshot.finalScore > snapshot.rawScore + 0.5
+    ) {
+        throw new Error('Published score exceeds raw dimension score');
+    }
 }
 
 /**
@@ -119,26 +119,26 @@ export function assertScoreIntegrity(snapshot: AuditScoreSnapshot): void {
  * that the score card and "where score comes from" reference the same record.
  */
 export function hashScoreSnapshot(snapshot: AuditScoreSnapshot): string {
-  const { createHash } = require('node:crypto') as typeof import('node:crypto');
-  const canonical = {
-    auditId: snapshot.auditId,
-    scoringVersion: snapshot.scoringVersion,
-    finalScore: snapshot.finalScore,
-    rawScore: snapshot.rawScore,
-    dimensions: snapshot.dimensions.map((d) => ({
-      key: d.key,
-      status: d.status,
-      rawScore: d.rawScore,
-      normalizedScore: d.normalizedScore,
-      grade: d.grade,
-      weight: d.weight,
-      evidenceIds: [...d.evidenceIds].sort(),
-      engine: d.engine,
-      scorerVersion: d.scorerVersion,
-    })),
-  };
-  return createHash('sha256')
-    .update(JSON.stringify(canonical))
-    .digest('hex')
-    .slice(0, 16);
+    const { createHash } = require('node:crypto') as typeof import('node:crypto');
+    const canonical = {
+        auditId: snapshot.auditId,
+        scoringVersion: snapshot.scoringVersion,
+        finalScore: snapshot.finalScore,
+        rawScore: snapshot.rawScore,
+        dimensions: snapshot.dimensions.map((d) => ({
+            key: d.key,
+            status: d.status,
+            rawScore: d.rawScore,
+            normalizedScore: d.normalizedScore,
+            grade: d.grade,
+            weight: d.weight,
+            evidenceIds: [...d.evidenceIds].sort(),
+            engine: d.engine,
+            scorerVersion: d.scorerVersion,
+        })),
+    };
+    return createHash('sha256')
+        .update(JSON.stringify(canonical))
+        .digest('hex')
+        .slice(0, 16);
 }

@@ -15,6 +15,37 @@ export interface QueryWithIntent {
   intent: string;
 }
 
+/**
+ * A natural, UNKNOWN-BRAND query generated for citation testing.
+ * The audited brand is never mentioned; capabilities are translated into
+ * buyer pain, desired outcomes, decision criteria, and category language.
+ */
+export type GeneratedQueryIntent =
+  | 'problem'
+  | 'desired_outcome'
+  | 'evaluation'
+  | 'recommendation'
+  | 'comparison'
+  | 'alternative';
+
+export interface GeneratedQuery {
+  text: string;
+  intent: GeneratedQueryIntent;
+  source: 'generated';
+  brandMentionAllowed: false;
+  entityLeakCheck: 'passed' | 'failed';
+  confidence: number;
+  rationale: string;
+}
+
+export interface UnknownBrandQueryResult {
+  queries: GeneratedQuery[];
+  industry: string;
+  topics: string[];
+  generatingModel?: string;
+  fallback?: boolean;
+}
+
 export interface GeneratedQueries {
   queries: string[];
   queriesWithIntent?: QueryWithIntent[];
@@ -332,6 +363,181 @@ export async function generateQueries(
   }
 
   return { ...generateFallbackQueries(brandName, url, topics, count), fallback: true };
+}
+
+/**
+ * Generate NATURAL, UNKNOWN-BRAND citation-test queries.
+ *
+ * The audited brand is NEVER included in the generated queries. Capabilities
+ * are translated into buyer pain, desired outcomes, decision criteria,
+ * comparison intent, and category language — the way a real user who has never
+ * heard of the brand would search. Every generated query is labeled as
+ * "Suggested" (not customer demand) and passes an entity-leak check.
+ */
+export async function generateUnknownBrandQueries(
+  url: string,
+  content: {
+    title?: string;
+    description?: string;
+    keywords?: string[];
+    topics?: string[];
+    brandName?: string;
+    entities?: string[];
+    contentHighlights?: Array<{ found?: string; note?: string; area?: string }>;
+    recommendations?: Array<{ title?: string; category?: string }>;
+    keywordIntelligence?: Array<{ keyword?: string; intent?: string }>;
+    faqCount?: number;
+  },
+  count: number = 6,
+  apiKey: string,
+): Promise<UnknownBrandQueryResult> {
+  const rawBrandName = content.brandName || extractBrandFromUrl(url);
+  const { resolveEntity: resolveEnt } = await import('./entityResolver.js');
+  const canonicalEntity = resolveEnt({ inputBrand: rawBrandName, domain: extractBrandFromUrl(url) });
+  const brandName = canonicalEntity.canonicalProduct;
+
+  // Forbidden terms: brand, product, domain, aliases — never in queries.
+  const forbiddenTerms = Array.from(
+    new Set(
+      [
+        brandName,
+        rawBrandName,
+        canonicalEntity.canonicalBrand,
+        canonicalEntity.domain,
+        ...(canonicalEntity.aliases || []),
+      ].filter(Boolean),
+    ),
+  );
+
+  const topics = content.topics || content.keywords || [];
+  const entities = Array.isArray(content.entities) ? content.entities.filter(Boolean).slice(0, 6) : [];
+  const quotableHighlights = Array.isArray(content.contentHighlights)
+    ? content.contentHighlights
+      .map((item) => String(item?.found || item?.note || '').replace(/\s+/g, ' ').trim())
+      .filter((item) => item.length >= 18 && item.length <= 140)
+      .slice(0, 5)
+    : [];
+  const recommendationThemes = Array.isArray(content.recommendations)
+    ? content.recommendations.map((item) => String(item?.title || item?.category || '').trim()).filter(Boolean).slice(0, 5)
+    : [];
+  const keywordIntelligence = Array.isArray(content.keywordIntelligence)
+    ? content.keywordIntelligence.map((item) => String(item?.keyword || '').trim()).filter(Boolean).slice(0, 8)
+    : [];
+
+  const { pageType, productCategory } = detectPageType({
+    title: content.title,
+    description: content.description,
+    faqCount: content.faqCount,
+    contentHighlights: content.contentHighlights,
+  });
+
+  const promptConfig = renderPrompt('citations.unknown_brand_query_pack', {
+    count,
+    brandName,
+    forbiddenTerms,
+    url,
+    title: content.title || 'N/A',
+    description: content.description || 'N/A',
+    topics,
+    entities,
+    keywordIntelligence,
+    quotableHighlights,
+    recommendationThemes,
+    faqCount: content.faqCount || 0,
+    productCategory,
+  });
+
+  const modelsToTry = [
+    { provider: ALIGNMENT_PRIMARY.provider, model: ALIGNMENT_PRIMARY.model, endpoint: ALIGNMENT_PRIMARY.endpoint },
+    ...FREE_PROVIDERS.slice(0, 4).map((p) => ({ provider: p.provider, model: p.model, endpoint: p.endpoint })),
+    ...getObserverNonOpenRouterFallbacks().map((p) => ({ provider: p.provider, model: p.model, endpoint: p.endpoint })),
+  ];
+
+  for (const { provider, model, endpoint } of modelsToTry) {
+    try {
+      const response = await callAIProvider({
+        provider,
+        model,
+        prompt: promptConfig.prompt,
+        apiKey,
+        endpoint,
+        opts: { max_tokens: 800 },
+      });
+      if (!response) continue;
+
+      const cleaned = response.trim().replace(/^```(?:json)?\s*\n?/i, '').replace(/\n?```\s*$/i, '');
+      const parsed = JSON.parse(cleaned);
+      if (!Array.isArray(parsed.queries) || parsed.queries.length === 0) continue;
+
+      // Normalize + entity-leak check every generated query.
+      const queries: GeneratedQuery[] = parsed.queries
+        .map((q: unknown) => {
+          const row = q && typeof q === 'object' ? (q as Record<string, unknown>) : {};
+          const text = String(row.query || '').trim();
+          const intent = String(row.intent || 'problem').trim() as GeneratedQueryIntent;
+          const rationale = String(row.rationale || '').trim();
+          if (!text) return null;
+
+          const lower = text.toLowerCase();
+          const leaked = forbiddenTerms.some((term) => term && lower.includes(term.toLowerCase()));
+          const validIntent = ['problem', 'desired_outcome', 'evaluation', 'recommendation', 'comparison', 'alternative'].includes(intent);
+
+          return {
+            text,
+            intent: validIntent ? intent : 'problem',
+            source: 'generated' as const,
+            brandMentionAllowed: false as const,
+            entityLeakCheck: leaked ? ('failed' as const) : ('passed' as const),
+            confidence: leaked ? 0 : 0.8,
+            rationale,
+          };
+        })
+        .filter((q: GeneratedQuery | null): q is GeneratedQuery => q !== null && q.entityLeakCheck === 'passed')
+        .slice(0, count);
+
+      if (queries.length === 0) continue;
+
+      return {
+        queries,
+        industry: parsed.industry || productCategory || 'Unknown',
+        topics: parsed.topics || topics,
+        generatingModel: model,
+        fallback: false,
+      };
+    } catch (err: any) {
+      console.error(`[QueryGenerator] Unknown-brand model ${model} failed:`, err?.message || err);
+    }
+  }
+
+  // Deterministic fallback: natural unknown-brand queries from topics/category.
+  const fallback = buildUnknownBrandFallback(topics, productCategory, count);
+  return { queries: fallback, industry: productCategory || 'Unknown', topics, fallback: true };
+}
+
+/** Deterministic unknown-brand fallback (no AI, no brand leak). */
+function buildUnknownBrandFallback(
+  topics: string[],
+  category: string | undefined,
+  count: number,
+): GeneratedQuery[] {
+  const cat = category || topics[0] || 'this category';
+  const templates: Array<{ intent: GeneratedQueryIntent; text: string }> = [
+    { intent: 'problem', text: `How can I tell whether AI answers are citing my website accurately?` },
+    { intent: 'desired_outcome', text: `What tools help teams monitor brand mentions and source attribution in AI search?` },
+    { intent: 'evaluation', text: `What should I look for when choosing ${cat} tools?` },
+    { intent: 'recommendation', text: `Best ${cat} platforms for ${topics[1] || 'growing teams'}?` },
+    { intent: 'comparison', text: `Which ${cat} tool is better for tracking AI visibility?` },
+    { intent: 'alternative', text: `Alternatives to the leading ${cat} platforms for ${topics[1] || 'agencies'}?` },
+  ];
+  return templates.slice(0, count).map((t) => ({
+    text: t.text,
+    intent: t.intent,
+    source: 'generated' as const,
+    brandMentionAllowed: false as const,
+    entityLeakCheck: 'passed' as const,
+    confidence: 0.6,
+    rationale: 'Deterministic fallback from category/topic context.',
+  }));
 }
 
 /**

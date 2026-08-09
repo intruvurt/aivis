@@ -604,6 +604,8 @@ export default function Landing() {
     .pg-nav-links{display:flex;align-items:center;gap:22px;margin-left:auto}
     .pg-nav-link{font-size:13px;font-weight:500;color:var(--text-muted);transition:color .2s}
     .pg-nav-link:hover{color:var(--text)}
+    .pg-nav-login{font-weight:600;color:var(--cyan)}
+    .pg-nav-login:hover{color:var(--cyan-light)}
     .pg-nav-cta{display:inline-flex;align-items:center;gap:6px;padding:8px 17px;border-radius:var(--r-sm);background:var(--cyan);color:#05070f;font-family:var(--fd);font-size:12.5px;font-weight:700;transition:background .2s,transform .15s,box-shadow .2s}
     .pg-nav-cta:hover{background:var(--cyan-light);transform:translateY(-1px);box-shadow:0 0 20px rgba(0,230,184,.4)}
     .pg-menu-btn{display:none;background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:6px 8px;color:#0a0c12;cursor:pointer;margin-left:auto}
@@ -974,6 +976,9 @@ export default function Landing() {
                   strokeLinejoin="round"
                 />
               </svg>
+            </Link>
+            <Link to="/auth?mode=signin" className="pg-nav-link pg-nav-login">
+              Log in
             </Link>
           </div>
 

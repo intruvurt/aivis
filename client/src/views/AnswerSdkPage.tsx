@@ -18,7 +18,10 @@ import { usePageMeta } from '../hooks/usePageMeta.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
-interface PricingTier { plan: string; price: string }
+interface PricingTier {
+  plan: string;
+  price: string;
+}
 interface ManifestInput {
   product: {
     name: string;
@@ -37,7 +40,13 @@ interface ManifestInput {
   framework: string;
 }
 
-interface DimScore { name: string; score: number; max: number; issues: string[]; lift_potential: number }
+interface DimScore {
+  name: string;
+  score: number;
+  max: number;
+  issues: string[];
+  lift_potential: number;
+}
 interface ReadinessResult {
   total: number;
   grade: string;
@@ -66,10 +75,19 @@ function ScoreBar({ score, max = 100 }: { score: number; max?: number }) {
   const color = pct >= 85 ? 'var(--signal, #22ff6e)' : pct >= 55 ? '#f4b860' : '#f87171';
   return (
     <div className="flex items-center gap-2">
-      <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--border, #222)' }}>
-        <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: color }} />
+      <div
+        className="flex-1 h-1.5 rounded-full overflow-hidden"
+        style={{ background: 'var(--border, #222)' }}
+      >
+        <div
+          className="h-full rounded-full transition-all"
+          style={{ width: `${pct}%`, background: color }}
+        />
       </div>
-      <span className="text-xs tabular-nums w-10 text-right" style={{ color: 'var(--muted, #888)' }}>
+      <span
+        className="text-xs tabular-nums w-10 text-right"
+        style={{ color: 'var(--muted, #888)' }}
+      >
         {score}/{max}
       </span>
     </div>
@@ -90,29 +108,50 @@ function CopyButton({ text }: { text: string }) {
       className="flex items-center gap-1 rounded px-2 py-1 text-xs transition-opacity hover:opacity-70"
       style={{ background: 'var(--surface-raised, #1a1a1a)', color: 'var(--muted, #888)' }}
     >
-      {copied ? <CheckCircle2 size={11} style={{ color: 'var(--signal, #22ff6e)' }} /> : <Copy size={11} />}
+      {copied ? (
+        <CheckCircle2 size={11} style={{ color: 'var(--signal, #22ff6e)' }} />
+      ) : (
+        <Copy size={11} />
+      )}
       {copied ? 'Copied' : 'Copy'}
     </button>
   );
 }
 
-function AssetPanel({ label, icon, content }: { label: string; icon: React.ReactNode; content: unknown }) {
+function AssetPanel({
+  label,
+  icon,
+  content,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  content: unknown;
+}) {
   const [open, setOpen] = useState(false);
   const text = typeof content === 'string' ? content : JSON.stringify(content, null, 2);
   return (
-    <div className="rounded-xl border overflow-hidden" style={{ borderColor: 'var(--border, #222)' }}>
+    <div
+      className="rounded-xl border overflow-hidden"
+      style={{ borderColor: 'var(--border, #222)' }}
+    >
       <button
-        onClick={() => setOpen(o => !o)}
+        onClick={() => setOpen((o) => !o)}
         className="flex items-center justify-between w-full px-4 py-3 text-left"
         style={{ background: 'var(--surface, #111)' }}
       >
         <div className="flex items-center gap-2">
           <span style={{ color: 'var(--signal, #22ff6e)' }}>{icon}</span>
-          <span className="text-sm font-medium" style={{ color: 'var(--fg, #f0f0f0)' }}>{label}</span>
+          <span className="text-sm font-medium" style={{ color: 'var(--fg, #f0f0f0)' }}>
+            {label}
+          </span>
         </div>
         <div className="flex items-center gap-2">
           <CopyButton text={text} />
-          {open ? <ChevronUp size={14} style={{ color: 'var(--muted, #888)' }} /> : <ChevronDown size={14} style={{ color: 'var(--muted, #888)' }} />}
+          {open ? (
+            <ChevronUp size={14} style={{ color: 'var(--muted, #888)' }} />
+          ) : (
+            <ChevronDown size={14} style={{ color: 'var(--muted, #888)' }} />
+          )}
         </div>
       </button>
       {open && (
@@ -144,7 +183,10 @@ const DEFAULT: ManifestInput = {
     changelog: '',
     faq: '',
     benchmarks: '',
-    pricing: [{ plan: 'Free', price: '$0/mo' }, { plan: 'Pro', price: '$49/mo' }],
+    pricing: [
+      { plan: 'Free', price: '$0/mo' },
+      { plan: 'Pro', price: '$49/mo' },
+    ],
     integrations: [],
   },
   docs: { hasExamples: false, hasApiReference: false },
@@ -156,7 +198,8 @@ const DEFAULT: ManifestInput = {
 export default function AnswerSdkPage() {
   usePageMeta({
     title: 'Answer Inclusion SDK · AiVIS.biz Cite Ledger',
-    description: 'Generate AI-optimised entity manifests (llms.txt, entity.json, schema.json) and get citation readiness scores.',
+    description:
+      'Generate AI-optimised entity manifests (llms.txt, entity.json, schema.json) and get citation readiness scores.',
   });
 
   const [form, setForm] = useState<ManifestInput>(DEFAULT);
@@ -167,7 +210,7 @@ export default function AnswerSdkPage() {
   const [error, setError] = useState<string | null>(null);
 
   const set = useCallback((path: string, value: unknown) => {
-    setForm(prev => {
+    setForm((prev) => {
       const next = structuredClone(prev) as any;
       const keys = path.split('.');
       let cur = next;
@@ -180,19 +223,28 @@ export default function AnswerSdkPage() {
   const addIntegration = useCallback(() => {
     const v = integInput.trim();
     if (!v) return;
-    setForm(prev => ({ ...prev, product: { ...prev.product, integrations: [...prev.product.integrations, v] } }));
+    setForm((prev) => ({
+      ...prev,
+      product: { ...prev.product, integrations: [...prev.product.integrations, v] },
+    }));
     setIntegInput('');
   }, [integInput]);
 
   const removeIntegration = useCallback((i: number) => {
-    setForm(prev => ({
+    setForm((prev) => ({
       ...prev,
-      product: { ...prev.product, integrations: prev.product.integrations.filter((_, idx) => idx !== i) },
+      product: {
+        ...prev.product,
+        integrations: prev.product.integrations.filter((_, idx) => idx !== i),
+      },
     }));
   }, []);
 
   const submit = useCallback(async () => {
-    if (!form.product.name) { setError('Product name is required.'); return; }
+    if (!form.product.name) {
+      setError('Product name is required.');
+      return;
+    }
     setLoading(true);
     setError(null);
     setResult(null);
@@ -203,8 +255,22 @@ export default function AnswerSdkPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+      // Guard against empty bodies (proxy/204/network) before parsing JSON.
+      const text = await res.text();
+      let data: any = null;
+      if (text) {
+        try {
+          data = JSON.parse(text);
+        } catch {
+          data = null;
+        }
+      }
+      if (!res.ok) {
+        throw new Error(
+          data?.error || `HTTP ${res.status}${text ? `: ${text.slice(0, 120)}` : ''}`
+        );
+      }
+      if (!data) throw new Error('Empty response from server');
       setResult(data as ManifestResult);
     } catch (e: any) {
       setError(e?.message || 'Request failed');
@@ -215,12 +281,14 @@ export default function AnswerSdkPage() {
 
   const inp = (label: string, path: string, placeholder = '', type = 'text') => (
     <div className="space-y-1">
-      <label className="block text-xs font-medium" style={{ color: 'var(--muted, #888)' }}>{label}</label>
+      <label className="block text-xs font-medium" style={{ color: 'var(--muted, #888)' }}>
+        {label}
+      </label>
       <input
         type={type}
         placeholder={placeholder}
         value={(path.split('.').reduce((o: any, k) => o?.[k], form as any) as string) || ''}
-        onChange={e => set(path, e.target.value)}
+        onChange={(e) => set(path, e.target.value)}
         className="w-full rounded-lg px-3 py-2 text-sm outline-none"
         style={{
           background: 'var(--surface-raised, #1a1a1a)',
@@ -235,19 +303,28 @@ export default function AnswerSdkPage() {
     <div className="mx-auto max-w-3xl px-4 py-8 space-y-8">
       {/* Header */}
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl shrink-0" style={{ background: 'rgba(34,255,110,0.08)' }}>
+        <div
+          className="flex h-10 w-10 items-center justify-center rounded-xl shrink-0"
+          style={{ background: 'rgba(34,255,110,0.08)' }}
+        >
           <Package size={20} style={{ color: 'var(--signal, #22ff6e)' }} />
         </div>
         <div>
-          <h1 className="text-xl font-bold" style={{ color: 'var(--fg, #f0f0f0)' }}>Answer Inclusion SDK</h1>
+          <h1 className="text-xl font-bold" style={{ color: 'var(--fg, #f0f0f0)' }}>
+            Answer Inclusion SDK
+          </h1>
           <p className="text-sm" style={{ color: 'var(--muted, #888)' }}>
-            Generate AI-optimised entity manifests and get your citation readiness score — AiVIS Answer Inclusion Protocol v0.1
+            Generate AI-optimised entity manifests and get your citation readiness score — AiVIS
+            Answer Inclusion Protocol v0.1
           </p>
         </div>
       </div>
 
       {/* Install strip */}
-      <div className="flex items-center gap-3 rounded-xl px-4 py-3" style={{ background: 'var(--surface, #111)', border: '1px solid var(--border, #222)' }}>
+      <div
+        className="flex items-center gap-3 rounded-xl px-4 py-3"
+        style={{ background: 'var(--surface, #111)', border: '1px solid var(--border, #222)' }}
+      >
         <Code2 size={14} style={{ color: 'var(--signal, #22ff6e)', flexShrink: 0 }} />
         <code className="flex-1 text-xs" style={{ color: 'var(--fg-muted, #ccc)' }}>
           npx @aivis/cli check --url https://yoursite.com
@@ -258,7 +335,9 @@ export default function AnswerSdkPage() {
       {/* Form */}
       <Card className="border" style={{ borderColor: 'var(--border, #222)' }}>
         <CardContent className="p-5 space-y-5">
-          <h2 className="text-sm font-semibold" style={{ color: 'var(--fg, #f0f0f0)' }}>Product / Entity</h2>
+          <h2 className="text-sm font-semibold" style={{ color: 'var(--fg, #f0f0f0)' }}>
+            Product / Entity
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {inp('Product name *', 'product.name', 'My SaaS')}
             {inp('Category', 'product.category', 'Developer Tool')}
@@ -270,34 +349,50 @@ export default function AnswerSdkPage() {
             {inp('Benchmarks URL', 'product.benchmarks', 'https://yoursite.com/benchmarks')}
           </div>
           <div className="space-y-1">
-            <label className="block text-xs font-medium" style={{ color: 'var(--muted, #888)' }}>Description (60+ chars)</label>
+            <label className="block text-xs font-medium" style={{ color: 'var(--muted, #888)' }}>
+              Description (60+ chars)
+            </label>
             <textarea
               placeholder="AI developer platform for citation readiness and visibility auditing…"
               value={form.product.description}
-              onChange={e => set('product.description', e.target.value)}
+              onChange={(e) => set('product.description', e.target.value)}
               rows={3}
               className="w-full rounded-lg px-3 py-2 text-sm outline-none resize-none"
-              style={{ background: 'var(--surface-raised, #1a1a1a)', border: '1px solid var(--border, #222)', color: 'var(--fg, #f0f0f0)' }}
+              style={{
+                background: 'var(--surface-raised, #1a1a1a)',
+                border: '1px solid var(--border, #222)',
+                color: 'var(--fg, #f0f0f0)',
+              }}
             />
           </div>
 
           {/* Integrations */}
           <div className="space-y-2">
-            <label className="block text-xs font-medium" style={{ color: 'var(--muted, #888)' }}>Integrations</label>
+            <label className="block text-xs font-medium" style={{ color: 'var(--muted, #888)' }}>
+              Integrations
+            </label>
             <div className="flex gap-2">
               <input
                 type="text"
                 placeholder="OpenAI, Supabase, Vercel…"
                 value={integInput}
-                onChange={e => setIntegInput(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addIntegration())}
+                onChange={(e) => setIntegInput(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addIntegration())}
                 className="flex-1 rounded-lg px-3 py-2 text-sm outline-none"
-                style={{ background: 'var(--surface-raised, #1a1a1a)', border: '1px solid var(--border, #222)', color: 'var(--fg, #f0f0f0)' }}
+                style={{
+                  background: 'var(--surface-raised, #1a1a1a)',
+                  border: '1px solid var(--border, #222)',
+                  color: 'var(--fg, #f0f0f0)',
+                }}
               />
               <button
                 onClick={addIntegration}
                 className="rounded-lg px-3 py-2 text-sm font-medium"
-                style={{ background: 'rgba(34,255,110,0.1)', color: 'var(--signal, #22ff6e)', border: '1px solid rgba(34,255,110,0.2)' }}
+                style={{
+                  background: 'rgba(34,255,110,0.1)',
+                  color: 'var(--signal, #22ff6e)',
+                  border: '1px solid rgba(34,255,110,0.2)',
+                }}
               >
                 Add
               </button>
@@ -305,9 +400,22 @@ export default function AnswerSdkPage() {
             {form.product.integrations.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {form.product.integrations.map((integ, i) => (
-                  <span key={i} className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs" style={{ background: 'var(--surface-raised, #1a1a1a)', border: '1px solid var(--border, #222)', color: 'var(--fg-muted, #ccc)' }}>
+                  <span
+                    key={i}
+                    className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs"
+                    style={{
+                      background: 'var(--surface-raised, #1a1a1a)',
+                      border: '1px solid var(--border, #222)',
+                      color: 'var(--fg-muted, #ccc)',
+                    }}
+                  >
                     {integ}
-                    <button onClick={() => removeIntegration(i)} className="ml-0.5 opacity-50 hover:opacity-100">×</button>
+                    <button
+                      onClick={() => removeIntegration(i)}
+                      className="ml-0.5 opacity-50 hover:opacity-100"
+                    >
+                      ×
+                    </button>
                   </span>
                 ))}
               </div>
@@ -316,15 +424,22 @@ export default function AnswerSdkPage() {
 
           {/* Docs flags */}
           <div className="flex gap-4">
-            {([['docs.hasExamples', 'Has code examples'], ['docs.hasApiReference', 'Has API reference']] as const).map(([path, label]) => (
+            {(
+              [
+                ['docs.hasExamples', 'Has code examples'],
+                ['docs.hasApiReference', 'Has API reference'],
+              ] as const
+            ).map(([path, label]) => (
               <label key={path} className="flex items-center gap-2 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={Boolean(path.split('.').reduce((o: any, k) => o?.[k], form as any))}
-                  onChange={e => set(path, e.target.checked)}
+                  onChange={(e) => set(path, e.target.checked)}
                   className="h-4 w-4 rounded accent-[#22ff6e]"
                 />
-                <span className="text-sm" style={{ color: 'var(--fg-muted, #ccc)' }}>{label}</span>
+                <span className="text-sm" style={{ color: 'var(--fg-muted, #ccc)' }}>
+                  {label}
+                </span>
               </label>
             ))}
           </div>
@@ -355,7 +470,9 @@ export default function AnswerSdkPage() {
           <Card className="border" style={{ borderColor: 'var(--border, #222)' }}>
             <CardContent className="p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold" style={{ color: 'var(--fg, #f0f0f0)' }}>Citation Readiness Score</h2>
+                <h2 className="text-sm font-semibold" style={{ color: 'var(--fg, #f0f0f0)' }}>
+                  Citation Readiness Score
+                </h2>
                 <div className="flex items-center gap-2">
                   <span
                     className="text-3xl font-black"
@@ -364,19 +481,27 @@ export default function AnswerSdkPage() {
                     {result.readiness.grade}
                   </span>
                   <span className="text-2xl font-bold" style={{ color: 'var(--fg, #f0f0f0)' }}>
-                    {result.readiness.total}<span className="text-base font-normal text-[#888]">/100</span>
+                    {result.readiness.total}
+                    <span className="text-base font-normal text-[#888]">/100</span>
                   </span>
                 </div>
               </div>
               <div className="space-y-3">
-                {result.readiness.dimensions.map(d => (
+                {result.readiness.dimensions.map((d) => (
                   <div key={d.name} className="space-y-1">
-                    <div className="flex justify-between text-xs" style={{ color: 'var(--muted, #888)' }}>
+                    <div
+                      className="flex justify-between text-xs"
+                      style={{ color: 'var(--muted, #888)' }}
+                    >
                       <span>{d.name}</span>
                     </div>
                     <ScoreBar score={d.score} max={d.max} />
                     {d.issues.map((issue, i) => (
-                      <p key={i} className="text-xs flex items-start gap-1.5" style={{ color: '#f4b860' }}>
+                      <p
+                        key={i}
+                        className="text-xs flex items-start gap-1.5"
+                        style={{ color: '#f4b860' }}
+                      >
                         <AlertTriangle size={10} className="shrink-0 mt-0.5" />
                         {issue}
                       </p>
@@ -385,9 +510,16 @@ export default function AnswerSdkPage() {
                 ))}
               </div>
               {result.estimated_citation_lift && (
-                <div className="flex items-center gap-2 pt-2 border-t" style={{ borderColor: 'var(--border, #222)' }}>
-                  <span className="text-sm" style={{ color: 'var(--muted, #888)' }}>Estimated citation lift if all fixes applied:</span>
-                  <span className="text-sm font-bold" style={{ color: 'var(--signal, #22ff6e)' }}>{result.estimated_citation_lift}</span>
+                <div
+                  className="flex items-center gap-2 pt-2 border-t"
+                  style={{ borderColor: 'var(--border, #222)' }}
+                >
+                  <span className="text-sm" style={{ color: 'var(--muted, #888)' }}>
+                    Estimated citation lift if all fixes applied:
+                  </span>
+                  <span className="text-sm font-bold" style={{ color: 'var(--signal, #22ff6e)' }}>
+                    {result.estimated_citation_lift}
+                  </span>
                 </div>
               )}
             </CardContent>
@@ -397,20 +529,32 @@ export default function AnswerSdkPage() {
           {result.recommendations.length > 0 && (
             <Card className="border" style={{ borderColor: 'var(--border, #222)' }}>
               <CardContent className="p-5 space-y-3">
-                <h2 className="text-sm font-semibold" style={{ color: 'var(--fg, #f0f0f0)' }}>Fixes (ranked by citation lift)</h2>
+                <h2 className="text-sm font-semibold" style={{ color: 'var(--fg, #f0f0f0)' }}>
+                  Fixes (ranked by citation lift)
+                </h2>
                 {result.recommendations.map((r, i) => (
                   <div key={i} className="flex items-start gap-3">
                     <span
                       className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold"
                       style={{
-                        background: r.priority === 'high' ? 'rgba(248,113,113,0.12)' : 'rgba(244,184,96,0.12)',
+                        background:
+                          r.priority === 'high'
+                            ? 'rgba(248,113,113,0.12)'
+                            : 'rgba(244,184,96,0.12)',
                         color: r.priority === 'high' ? '#f87171' : '#f4b860',
                       }}
                     >
                       {r.priority === 'high' ? 'HIGH' : r.priority === 'medium' ? 'MED' : 'LOW'}
                     </span>
-                    <span className="text-sm flex-1" style={{ color: 'var(--fg-muted, #ccc)' }}>{r.title}</span>
-                    <span className="shrink-0 text-xs font-semibold" style={{ color: 'var(--signal, #22ff6e)' }}>+{r.lift_pct}%</span>
+                    <span className="text-sm flex-1" style={{ color: 'var(--fg-muted, #ccc)' }}>
+                      {r.title}
+                    </span>
+                    <span
+                      className="shrink-0 text-xs font-semibold"
+                      style={{ color: 'var(--signal, #22ff6e)' }}
+                    >
+                      +{r.lift_pct}%
+                    </span>
                   </div>
                 ))}
               </CardContent>
@@ -419,18 +563,36 @@ export default function AnswerSdkPage() {
 
           {/* Generated assets */}
           <div className="space-y-2">
-            <h2 className="text-sm font-semibold" style={{ color: 'var(--fg, #f0f0f0)' }}>Generated Assets</h2>
+            <h2 className="text-sm font-semibold" style={{ color: 'var(--fg, #f0f0f0)' }}>
+              Generated Assets
+            </h2>
             {result.assets['entity.json'] && (
-              <AssetPanel label="/.ai/entity.json" icon={<FileJson size={14} />} content={result.assets['entity.json']} />
+              <AssetPanel
+                label="/.ai/entity.json"
+                icon={<FileJson size={14} />}
+                content={result.assets['entity.json']}
+              />
             )}
             {result.assets['llms.txt'] && (
-              <AssetPanel label="/llms.txt" icon={<FileText size={14} />} content={result.assets['llms.txt'] as string} />
+              <AssetPanel
+                label="/llms.txt"
+                icon={<FileText size={14} />}
+                content={result.assets['llms.txt'] as string}
+              />
             )}
             {result.assets['schema.json'] && (
-              <AssetPanel label="/schema.json (JSON-LD)" icon={<Code2 size={14} />} content={result.assets['schema.json']} />
+              <AssetPanel
+                label="/schema.json (JSON-LD)"
+                icon={<Code2 size={14} />}
+                content={result.assets['schema.json']}
+              />
             )}
             {result.assets['ai.json'] && (
-              <AssetPanel label="/ai.json" icon={<FileJson size={14} />} content={result.assets['ai.json']} />
+              <AssetPanel
+                label="/ai.json"
+                icon={<FileJson size={14} />}
+                content={result.assets['ai.json']}
+              />
             )}
           </div>
 
@@ -438,10 +600,21 @@ export default function AnswerSdkPage() {
           {result.next_steps?.length > 0 && (
             <Card className="border" style={{ borderColor: 'var(--border, #222)' }}>
               <CardContent className="p-5 space-y-2">
-                <h2 className="text-sm font-semibold" style={{ color: 'var(--fg, #f0f0f0)' }}>Next Steps</h2>
+                <h2 className="text-sm font-semibold" style={{ color: 'var(--fg, #f0f0f0)' }}>
+                  Next Steps
+                </h2>
                 {result.next_steps.map((s, i) => (
-                  <div key={i} className="flex items-start gap-2 text-sm" style={{ color: 'var(--fg-muted, #ccc)' }}>
-                    <span className="shrink-0 font-semibold" style={{ color: 'var(--signal, #22ff6e)' }}>{i + 1}.</span>
+                  <div
+                    key={i}
+                    className="flex items-start gap-2 text-sm"
+                    style={{ color: 'var(--fg-muted, #ccc)' }}
+                  >
+                    <span
+                      className="shrink-0 font-semibold"
+                      style={{ color: 'var(--signal, #22ff6e)' }}
+                    >
+                      {i + 1}.
+                    </span>
                     {s}
                   </div>
                 ))}

@@ -385,6 +385,7 @@ export default function Landing() {
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [carouselPaused, setCarouselPaused] = useState(false);
   const carouselRef = useRef<HTMLDivElement | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
   const scoreStarted = useRef(false);
   const scoreTarget = useRef(sampleScore());
   const readiness = scoreReadiness(scoreTarget.current);
@@ -417,6 +418,40 @@ export default function Landing() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  /* mobile menu: close on click outside, Escape key, or nav-link click */
+  useEffect(() => {
+    if (!navOpen) return;
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setNavOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setNavOpen(false);
+        // Return focus to the toggle button for keyboard users
+        const toggle = navRef.current?.querySelector<HTMLButtonElement>('.pg-menu-btn');
+        toggle?.focus();
+      }
+    };
+    const onLinkClick = (e: Event) => {
+      const target = e.target as HTMLElement;
+      if (target.closest('.pg-nav-links a')) {
+        setNavOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('click', onLinkClick);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('click', onLinkClick);
+    };
+  }, [navOpen]);
 
   /* score animation, trigger once after mount */
   useEffect(() => {
@@ -554,7 +589,7 @@ export default function Landing() {
       --violet:#8b5cf6;--rose:#f43f5e;--blue:#3b82f6;--teal:#14b8a6;
       --text:#ffffff;--text-muted:#d0d0d0;--text-dim:#9e9e9e;
       --fd:'Syne Variable',sans-serif;--fm:'JetBrains Mono',monospace;--fb:'DM Sans',sans-serif;
-      --r:12px;--r-sm:8px;--r-lg:16px;--r-xl:24px;--nav-h:64px;
+      --r:12px;--r-sm:8px;--r-lg:16px;--r-xl:24px;--nav-h:84px;
     }
     .pg{background:var(--bg);color:var(--text);font-family:var(--fb);min-height:100vh;overflow-x:hidden}
     .pg *{box-sizing:border-box;margin:0;padding:0}
@@ -565,7 +600,7 @@ export default function Landing() {
     .pg-nav.scrolled{background:rgba(5,7,15,.9);backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
     .pg-nav-inner{width:100%;max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:28px}
     .pg-logo{display:flex;align-items:center;gap:9px;flex-shrink:0}
-    .pg-logo-img{height:34px;width:auto;display:block;object-fit:contain;object-position:left center}
+    .pg-logo-img{height:68px;width:auto;display:block;object-fit:contain;object-position:left center}
     .pg-nav-links{display:flex;align-items:center;gap:22px;margin-left:auto}
     .pg-nav-link{font-size:13px;font-weight:500;color:var(--text-muted);transition:color .2s}
     .pg-nav-link:hover{color:var(--text)}
@@ -884,15 +919,15 @@ export default function Landing() {
     <div className="pg">
       <style dangerouslySetInnerHTML={{ __html: css }} />
       {/* ── NAV ── */}
-      <nav className={`pg-nav${scrolled ? ' scrolled' : ''}`} aria-label="Main navigation">
+      <nav ref={navRef} className={`pg-nav${scrolled ? ' scrolled' : ''}`} aria-label="Main navigation">
         <div className="pg-nav-inner">
           <Link to="/" className="pg-logo" aria-label="AiVIS Cite Ledger | aivis.biz - homepage">
             <img
               src={BRAND_LOCKUP_WEBP}
               alt={BRAND_LOCKUP_ALT}
               className="pg-logo-img"
-              width={168}
-              height={34}
+              width={336}
+              height={68}
               fetchPriority="high"
               decoding="async"
             />

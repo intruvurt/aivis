@@ -71,7 +71,7 @@ export interface CitationTestResult {
 
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 const DEFAULT_PLATFORMS: CitationPlatform[] = ['chatgpt', 'perplexity', 'claude', 'google_ai']; ``
-const MODEL_MAX_TOKENS = 800;
+const MODEL_MAX_TOKENS = 1000;
 const MODEL_TEMPERATURE = 0.4;
 const GEMINI_TIMEOUT_MS = 30_000;
 const WORKER_PARALLEL_LIMIT = 2;

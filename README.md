@@ -327,6 +327,6 @@ The remediation tier. It takes the evidence trail from your audit and generates 
 
 <div align="center">
 
-**[aivis.biz](https://aivis.biz)** — paste a URL, get your CITE LEDGER score and all ten family grades in about a minute. Free, no card.
+**[aivis.biz](https://aivis.biz)** — paste a URL, get your AI search visibility score, graded by all ten dimensions  in less than 5 minute. Limited up to 3 scans free, monthly, no credit card required until upgrade is processed.
 
 </div>

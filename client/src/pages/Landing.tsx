@@ -919,7 +919,11 @@ export default function Landing() {
     <div className="pg">
       <style dangerouslySetInnerHTML={{ __html: css }} />
       {/* ── NAV ── */}
-      <nav ref={navRef} className={`pg-nav${scrolled ? ' scrolled' : ''}`} aria-label="Main navigation">
+      <nav
+        ref={navRef}
+        className={`pg-nav${scrolled ? ' scrolled' : ''}`}
+        aria-label="Main navigation"
+      >
         <div className="pg-nav-inner">
           <Link to="/" className="pg-logo" aria-label="AiVIS Cite Ledger | aivis.biz - homepage">
             <img
@@ -1078,8 +1082,9 @@ export default function Landing() {
               <span className="hero-note">
                 · Free monthly audits · No Credit-card · Less than ~60 seconds
               </span>
-               <span className="hero-note2">
-                · Upgrade tier to access deeper multi-site crawls, automated monitoring and competitor benchmarking
+              <span className="hero-note2">
+                · Upgrade tier to access deeper multi-site crawls, automated monitoring and
+                competitor benchmarking
               </span>
             </div>
 
@@ -1208,7 +1213,9 @@ export default function Landing() {
           <p className="pg-sub">
             <strong>
               AiVIS.biz shows you why AI tools may not be citing your website and what to fix to
-              potentially improve citation lift, the score is just a visible guage that strategically and semantically observes and measures what can be validated across the web and externally trusted as a grounded authority.
+              potentially improve citation lift, the score is just a visible guage that
+              strategically and semantically observes and measures what can be validated across the
+              web and externally trusted as a grounded authority.
             </strong>{' '}
             The engine evaluates your site across interpretation families that reflect how AI models
             such as ChatGPT, Perplexity, Claude and Gemini may read and interpret your content.

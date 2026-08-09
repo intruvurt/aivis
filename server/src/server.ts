@@ -18150,7 +18150,7 @@ For each recommendation:
       // Cap each fallback provider at 15s so no single fallback hogs the budget.
       // With a ~43s AI budget: primary 20s + fallback1 15s = 35s → 8s left for fallback2.
       // Without this cap, a single slow fallback consumes the remaining ~23s, leaving
-      // zero budget for faster providers (e.g. Claude Haiku after two OpenAI timeouts).
+      // zero budget for faster providers (e.g. Claude Sonnet after two OpenAI timeouts).
       const FALLBACK_PROVIDER_CAP_MS = 15_000;
 
       let activeDeadlineTimer: ReturnType<typeof setTimeout> | null = null;

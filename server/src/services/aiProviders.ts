@@ -144,7 +144,7 @@ export type AiProvider = AiProviderConfig;
 // Keep the runtime default pinned so scan outputs remain reproducible.
 export const aiModels = {
   // Primary audit model (pinned for reproducible scans).
-  // Haiku is explicitly banned on this platform (too weak for citation quality).
+  // Sonnet is explicitly banned on this platform (too weak for citation quality).
   primary: "anthropic/claude-sonnet-4.5",
   gemini: "google/gemini-2.5-flash-lite",
   // OpenRouter fallback model.

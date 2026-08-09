@@ -639,6 +639,17 @@ async function reconcileCriticalTableColumns(client: PoolClient): Promise<void> 
       `content_hash TEXT`,
       `extracted_at TIMESTAMPTZ DEFAULT NOW()`,
     ],
+    // notifications columns that may be added in future patches. The
+    // `reference_id` column is queried by listNotificationsForUser() and was
+    // added via a hash-gated ALTER; if that patch was recorded before the
+    // column materialized, the notifications endpoint 500s. Reconciling here
+    // (ungated, every boot) converges the table so the endpoint recovers.
+    notifications: [
+      `reference_id TEXT`,
+      `is_read BOOLEAN NOT NULL DEFAULT FALSE`,
+      `read_at TIMESTAMPTZ`,
+      `metadata JSONB`,
+    ],
   };
 
   for (const [table, columns] of Object.entries(critical)) {

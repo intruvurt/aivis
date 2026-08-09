@@ -957,7 +957,7 @@ export default function Landing() {
         </div>
       </nav>
 
-      {/* ── HERO ── */}
+      {/* ── HERO ── */}/
       <header className="pg-hero" id="hero">
         <div className="hero-bg" aria-hidden="true">
           <div className="hero-grid" />
@@ -981,16 +981,16 @@ export default function Landing() {
               style={{ marginBottom: 12 }}
             >
               <p style={{ fontSize: 16, color: '#e6f6ff', lineHeight: 1.4, maxWidth: 720 }}>
-                TL;DR: AiVIS.biz Cite Ledger is an AI citation workflow tool — not a reporting tool.
-                It measures visibility, explains why your score is what it is, prioritizes the fixes
-                that move the needle, verifies the outcome, and tracks progress over time.
+                TL;DR: AiVIS Cite Ledger is an AI search citation readiness workflow tool - not a SEO checker or generic reporting tool.
+                It measures LLM visibility, explains why your score is what it is, prioritizes the fixes
+                that helps your get cited and attributed, verifies the outcome and tracks your brand progress vs competitors over time. 
               </p>
             </div>
 
             <h1 className="pg-h1">
-              Measure AI visibility.
+              Measure AI Answer Reconstruction.
               <br />
-              Explain why. Fix it.
+              We explain why site is included in the answers or why it is not included. Once all the evidence is gathered, we also implement the fix and monitor it.
               <br />
               <span className="ac-cyan ubar">Verify it worked.</span>
             </h1>
@@ -1018,7 +1018,7 @@ export default function Landing() {
                 data-tip="Paste a URL · full interpretation diagnostic in ~60s"
                 title="Run interpretation diagnostic — full interpretation failure map in ~60s"
               >
-                Audit my site
+                Scan Website
                 <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
                   <path
                     d="M2.5 6.5h8M7.5 4l3 2.5L7.5 9"
@@ -1030,7 +1030,7 @@ export default function Landing() {
                 </svg>
               </button>
               <Link to="/methodology" className="btn-g">
-                Explore diagnostic methodology
+                Explore deterministic detection methodology
               </Link>
             </form>
 
@@ -1040,7 +1040,7 @@ export default function Landing() {
                   {e}
                 </span>
               ))}
-              <span className="hero-note">· Free · No card · 60 seconds</span>
+              <span className="hero-note">· Free monthly audits · No Credit-card · Less than 5 minutres</span>
             </div>
 
             <div style={{ marginTop: 18, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
@@ -1094,7 +1094,7 @@ export default function Landing() {
                   <div className="ac-dot" style={{ background: '#f59e0b', opacity: 0.6 }} />
                   <div className="ac-dot" style={{ background: '#10b981', opacity: 0.6 }} />
                 </div>
-                <div className="ac-url-bar">yoursite.com – Interpretation Diagnostic</div>
+                <div className="ac-url-bar">yoursite.com – Interpretation Checks</div>
               </div>
               <div className="ac-body">
                 <div className="ac-score-row">
@@ -1124,7 +1124,7 @@ export default function Landing() {
                     <div className="ac-num">{scoreNum}</div>
                   </div>
                   <div>
-                    <div className="ac-lbl">Extraction Risk Index</div>
+                    <div className="ac-lbl">Content Extraction Difficulty Index</div>
                     <div className="ac-grade-line">
                       Risk: <span style={{ color: readiness.color }}>{readiness.label}</span>
                     </div>
@@ -1168,12 +1168,12 @@ export default function Landing() {
           </h2>
           <p className="pg-sub">
             <strong>
-              AiVIS.biz shows you exactly why AI tools aren't citing your website — and what to fix.
+              AiVIS.biz shows you exactly why AI tools aren't citing your website - and what to fix to potentially improve citation lift.
             </strong>{' '}
-            AiVIS Cite Ledger runs a diagnostic across interpretation families describing how AI
+            The engine runs a diagnostic across interpretation families describing how AI
             models (ChatGPT, Perplexity, Claude, Gemini) read and interpret your content, with a
-            traceable evidence record behind every finding. When something fails, AiVIS Cite Ledger
-            identifies the specific cause — not a generic list of SEO suggestions.
+            traceable evidence record behind every finding. When something fails, the pipeline is deterministically built and operational which repeatedly
+            identifies the specific cause - not a generic list of SEO suggestions.
           </p>
 
           {/* Answer-first Q&A blocks, extractable by AI answer engines (mirrors FAQ schema) */}

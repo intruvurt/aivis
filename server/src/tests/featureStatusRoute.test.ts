@@ -326,3 +326,66 @@ describe('GET /api/features/status', () => {
     expect(second.body.data.features.apiAccess.keyCount).toBe(2);
   });
 });
+
+describe('GET /api/features/notifications', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockUserId.value = 'user_123';
+  });
+
+  it('returns 401 (not 500) when the request is unauthenticated (no req.user)', async () => {
+    // Simulate an unauthenticated request by clearing req.user in the auth mock.
+    const originalAuth = (await import('../middleware/authRequired.js')) as any;
+    const originalAuthRequired = originalAuth.authRequired;
+    originalAuth.authRequired = (_req: any, res: any) => {
+      return res.status(401).json({ error: 'Not authenticated. Please log in.', code: 'NO_TOKEN' });
+    };
+
+    try {
+      const app = express();
+      app.use(express.json());
+      app.use('/api/features', featureRoutes);
+
+      const res = await request(app).get('/api/features/notifications?limit=25');
+      expect(res.status).toBe(401);
+      expect(res.body.code).toBe('NO_TOKEN');
+    } finally {
+      originalAuth.authRequired = originalAuthRequired;
+    }
+  });
+
+  it('returns 200 with notifications and unread count for an authenticated user', async () => {
+    const mockListNotifications = vi.fn().mockResolvedValue([{ id: 'n1', title: 'Hello' }]);
+    const mockGetUnread = vi.fn().mockResolvedValue(3);
+    const notifService = (await import('../services/notificationService.js')) as any;
+    notifService.listNotificationsForUser = mockListNotifications;
+    notifService.getUnreadNotificationCount = mockGetUnread;
+
+    const app = express();
+    app.use(express.json());
+    app.use('/api/features', featureRoutes);
+
+    const res = await request(app).get('/api/features/notifications?limit=25');
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.notifications).toEqual([{ id: 'n1', title: 'Hello' }]);
+    expect(res.body.data.unreadCount).toBe(3);
+    expect(mockListNotifications).toHaveBeenCalledWith('user_123', 25);
+  });
+
+  it('returns 503 degraded (not 500) on transient DB disconnect', async () => {
+    const notifService = (await import('../services/notificationService.js')) as any;
+    notifService.listNotificationsForUser = vi
+      .fn()
+      .mockRejectedValue(new Error('Connection terminated unexpectedly'));
+    notifService.getUnreadNotificationCount = vi.fn();
+
+    const app = express();
+    app.use(express.json());
+    app.use('/api/features', featureRoutes);
+
+    const res = await request(app).get('/api/features/notifications?limit=25');
+    expect(res.status).toBe(503);
+    expect(res.body.code).toBe('NOTIFICATIONS_TEMPORARILYRILY_UNAVAILABLE');
+  });
+});

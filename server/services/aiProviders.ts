@@ -31,8 +31,8 @@ export const PROVIDERS: ProviderConfig[] = [
   },
   {
     provider: 'openrouter',
-    model: 'anthropic/claude-sonnet-4.5',
-    label: 'Claude Haiku 4.5',
+    model: 'anthropic/claude-sonnet-4',
+    label: 'Claude Sonnet 4',
     isFree: true, // Cheap ~$1/1M tokens
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
   },

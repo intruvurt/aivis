@@ -633,21 +633,27 @@ router.get('/truth-history', async (req: Request, res: Response) => {
 router.get('/notifications', async (req: Request, res: Response) => {
   try {
     const userId = req.user?.id;
-    const workspaceId = req.workspace?.id;
-    if (userId) {
-      const cached = readCache<{ unreadCount: number; notifications: unknown[] }>(notificationsCache, featureCacheKey(userId, workspaceId), NOTIF_CACHE_TTL);
-      if (cached) return res.json({ success: true, data: cached });
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        error: 'Not authenticated. Please log in.',
+        code: 'UNAUTHENTICATED',
+      });
     }
+    const workspaceId = req.workspace?.id;
+    const cached = readCache<{ unreadCount: number; notifications: unknown[] }>(notificationsCache, featureCacheKey(userId, workspaceId), NOTIF_CACHE_TTL);
+    if (cached) return res.json({ success: true, data: cached });
 
     const limit = Number(req.query?.limit || 25);
-    const notifications = await listNotificationsForUser(req.user!.id, limit);
-    const unreadCount = await getUnreadNotificationCount(req.user!.id);
+    const notifications = await listNotificationsForUser(userId, limit);
+    const unreadCount = await getUnreadNotificationCount(userId);
 
     const payload = { unreadCount, notifications };
-    if (userId) writeCache(notificationsCache, featureCacheKey(userId, workspaceId), payload);
+    writeCache(notificationsCache, featureCacheKey(userId, workspaceId), payload);
 
     return res.json({ success: true, data: payload });
   } catch (err: any) {
+    console.error('[features/notifications] Unhandled error — returning 500:', err?.message ?? err, err?.stack);
     if (isTransientDbDisconnect(err)) {
       return notificationsDegraded(res);
     }
@@ -657,16 +663,21 @@ router.get('/notifications', async (req: Request, res: Response) => {
 
 router.post('/notifications/:id/read', async (req: Request, res: Response) => {
   try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, error: 'Not authenticated. Please log in.', code: 'UNAUTHENTICATED' });
+    }
     const id = String(req.params.id || '').trim();
     if (!id) return res.status(400).json({ success: false, error: 'Notification id is required' });
 
-    const updated = await markNotificationReadForUser(req.user!.id, id);
+    const updated = await markNotificationReadForUser(userId, id);
     if (!updated) return res.status(404).json({ success: false, error: 'Notification not found' });
 
-    notificationsCache.delete(featureCacheKey(req.user!.id, req.workspace?.id));
-    const unreadCount = await getUnreadNotificationCount(req.user!.id);
+    notificationsCache.delete(featureCacheKey(userId, req.workspace?.id));
+    const unreadCount = await getUnreadNotificationCount(userId);
     return res.json({ success: true, data: { unreadCount } });
   } catch (err: any) {
+    console.error('[features/notifications/:id/read] Unhandled error:', err?.message ?? err, err?.stack);
     if (isTransientDbDisconnect(err)) {
       return res.status(503).json({
         success: false,
@@ -681,10 +692,15 @@ router.post('/notifications/:id/read', async (req: Request, res: Response) => {
 
 router.post('/notifications/read-all', async (req: Request, res: Response) => {
   try {
-    const updated = await markAllNotificationsReadForUser(req.user!.id);
-    notificationsCache.delete(featureCacheKey(req.user!.id, req.workspace?.id));
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, error: 'Not authenticated. Please log in.', code: 'UNAUTHENTICATED' });
+    }
+    const updated = await markAllNotificationsReadForUser(userId);
+    notificationsCache.delete(featureCacheKey(userId, req.workspace?.id));
     return res.json({ success: true, data: { updated, unreadCount: 0 } });
   } catch (err: any) {
+    console.error('[features/notifications/read-all] Unhandled error:', err?.message ?? err, err?.stack);
     if (isTransientDbDisconnect(err)) {
       return res.status(503).json({
         success: false,
@@ -701,7 +717,11 @@ router.post('/notifications/read-all', async (req: Request, res: Response) => {
 
 router.get('/notifications/preferences', async (req: Request, res: Response) => {
   try {
-    const prefs = await getNotificationPreferences(req.user!.id);
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, error: 'Not authenticated. Please log in.', code: 'UNAUTHENTICATED' });
+    }
+    const prefs = await getNotificationPreferences(userId);
     return res.json({
       success: true,
       data: {
@@ -710,6 +730,7 @@ router.get('/notifications/preferences', async (req: Request, res: Response) => 
       },
     });
   } catch (err: any) {
+    console.error('[features/notifications/preferences] Unhandled error:', err?.message ?? err, err?.stack);
     if (isTransientDbDisconnect(err)) {
       return res.status(503).json({
         success: false,
@@ -724,6 +745,10 @@ router.get('/notifications/preferences', async (req: Request, res: Response) => 
 
 router.put('/notifications/preferences', async (req: Request, res: Response) => {
   try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, error: 'Not authenticated. Please log in.', code: 'UNAUTHENTICATED' });
+    }
     const body = req.body || {};
     const updates: Record<string, unknown> = {};
 
@@ -733,9 +758,10 @@ router.put('/notifications/preferences', async (req: Request, res: Response) => 
     if (typeof body.browserEnabled === 'boolean') updates.browserEnabled = body.browserEnabled;
     if (Array.isArray(body.mutedCategories)) updates.mutedCategories = body.mutedCategories;
 
-    const saved = await upsertNotificationPreferences(req.user!.id, updates as any);
+    const saved = await upsertNotificationPreferences(userId, updates as any);
     return res.json({ success: true, data: saved });
   } catch (err: any) {
+    console.error('[features/notifications/preferences] Unhandled error:', err?.message ?? err, err?.stack);
     if (isTransientDbDisconnect(err)) {
       return res.status(503).json({
         success: false,

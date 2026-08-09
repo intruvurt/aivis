@@ -1,0 +1,207 @@
+client/src/api.ts(629,83): error TS2694: Namespace '"C:/Users/Ma$e/Desktop/aivis/aivis/shared/dist/types/audit"' has no exported member 'AuthorityCheckResponse'.
+client/src/components/AdvancedFeatures.tsx(196,52): error TS18048: 'cite.confidence_score' is possibly 'undefined'.
+client/src/components/AppSidebar.tsx(125,25): error TS7006: Parameter 'e' implicitly has an 'any' type.
+client/src/components/AppSidebar.tsx(134,29): error TS7031: Binding element 'isActive' implicitly has an 'any' type.
+client/src/components/audit/EvidenceDashboard.tsx(52,26): error TS2304: Cannot find name 'BRAGDimension'.
+client/src/components/CitationTracker.tsx(110,14): error TS2367: This comparison appears to be unintentional because the types '"openai_web_search" | "perplexity_sonar" | "gemini_grounded" | "direct_model" | "openrouter_proxy" | "suppressed" | undefined' and '"direct"' have no overlap.
+client/src/components/CitationTracker.tsx(158,21): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.
+  Type 'null' is not assignable to type 'string | undefined'.
+client/src/components/CitationTracker.tsx(333,21): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.
+  Type 'null' is not assignable to type 'string | undefined'.
+client/src/components/CiteChain.tsx(34,40): error TS18048: 'cite.confidence_score' is possibly 'undefined'.
+client/src/components/CiteChain.tsx(59,58): error TS2769: No overload matches this call.
+  Overload 1 of 4, '(value: string | number | Date): Date', gave the following error.
+    Argument of type 'string | undefined' is not assignable to parameter of type 'string | number | Date'.
+      Type 'undefined' is not assignable to type 'string | number | Date'.
+  Overload 2 of 4, '(value: string | number): Date', gave the following error.
+    Argument of type 'string | undefined' is not assignable to parameter of type 'string | number'.
+      Type 'undefined' is not assignable to type 'string | number'.
+client/src/components/CiteChain.tsx(117,40): error TS18048: 'c.confidence_score' is possibly 'undefined'.
+client/src/components/CiteChain.tsx(139,40): error TS18048: 'c.confidence_score' is possibly 'undefined'.
+client/src/components/CiteChain.tsx(159,16): error TS2538: Type 'undefined' cannot be used as an index type.
+client/src/components/CiteChain.tsx(159,36): error TS2538: Type 'undefined' cannot be used as an index type.
+client/src/components/CiteChain.tsx(160,11): error TS2538: Type 'undefined' cannot be used as an index type.
+client/src/components/CiteChain.tsx(186,33): error TS18048: 'cite.confidence_score' is possibly 'undefined'.
+client/src/components/CiteLedgerLayers.tsx(120,58): error TS2769: No overload matches this call.
+  Overload 1 of 3, '(callbackfn: (previousValue: 0 | 100 | 50, currentValue: 0 | 100 | 50, currentIndex: number, array: (0 | 100 | 50)[]) => 0 | 100 | 50, initialValue: 0 | 100 | 50): 0 | 100 | 50', gave the following error.
+    Type 'number' is not assignable to type '0 | 100 | 50'.
+  Overload 2 of 3, '(callbackfn: (previousValue: 0 | 100 | 50, currentValue: 0 | 100 | 50, currentIndex: number, array: (0 | 100 | 50)[]) => 0 | 100 | 50, initialValue: 0 | 100 | 50): 0 | 100 | 50', gave the following error.
+    Type 'number' is not assignable to type '0 | 100 | 50'.
+client/src/components/cognition/EntityGraph.tsx(531,7): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(532,7): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(532,16): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(535,9): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(536,9): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(537,9): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(538,9): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(538,23): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(539,9): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(539,26): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(540,9): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(540,23): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(541,9): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(545,9): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(546,9): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(547,9): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(549,9): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(549,23): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(550,9): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(550,26): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(551,9): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(551,23): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(552,9): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(552,26): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(553,9): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(553,23): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(554,9): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(554,26): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(556,9): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(556,23): error TS18047: 'gl' is possibly 'null'.
+client/src/components/cognition/EntityGraph.tsx(557,9): error TS18047: 'gl' is possibly 'null'.
+client/src/components/CompetitorComparison.tsx(448,20): error TS18047: 'insights' is possibly 'null'.
+client/src/components/CompetitorComparison.tsx(526,56): error TS18047: 'insights' is possibly 'null'.
+client/src/components/CompetitorComparison.tsx(532,57): error TS18047: 'insights' is possibly 'null'.
+client/src/components/CompetitorComparison.tsx(536,57): error TS18047: 'insights' is possibly 'null'.
+client/src/components/CompetitorComparison.tsx(540,57): error TS18047: 'insights' is possibly 'null'.
+client/src/components/CompetitorComparison.tsx(598,16): error TS18047: 'insights' is possibly 'null'.
+client/src/components/ComprehensiveAnalysis.tsx(45,27): error TS2307: Cannot find module '@shared/entitlements' or its corresponding type declarations.
+client/src/components/ComprehensiveAnalysis.tsx(747,30): error TS2741: Property 'title' is missing in type 'AnalysisResponse' but required in type 'ReportResult'.
+client/src/components/EmptyState.tsx(191,122): error TS2304: Cannot find name 'SCORING_FAMILY_COUNT'.
+client/src/components/EvidenceFirstReportCard.tsx(509,9): error TS2740: Type '{ citation_engine: string; trust_layer: string; entity_graph: string; ai_provider: string; mention_tracker: string; serp_service: string; rule_engine: string; }' is missing the following properties from type 'Record<"image" | "audio" | "video" | "pdf" | "ocr_text" | "transcript" | "citation_engine" | "trust_layer" | "entity_graph" | "ai_provider" | "mention_tracker" | "serp_service" | "rule_engine", string>': image, audio, video, pdf, and 2 more.
+client/src/components/EvidenceFirstReportCard.tsx(519,9): error TS2740: Type '{ citation_engine: string[]; trust_layer: string[]; entity_graph: string[]; ai_provider: string[]; mention_tracker: string[]; serp_service: string[]; rule_engine: string[]; }' is missing the following properties from type 'Record<"image" | "audio" | "video" | "pdf" | "ocr_text" | "transcript" | "citation_engine" | "trust_layer" | "entity_graph" | "ai_provider" | "mention_tracker" | "serp_service" | "rule_engine", string[]>': image, audio, video, pdf, and 2 more.
+client/src/components/Heatmap.tsx(14,18): error TS7031: Binding element 'label' implicitly has an 'any' type.
+client/src/components/Heatmap.tsx(14,25): error TS7031: Binding element 'score' implicitly has an 'any' type.
+client/src/components/Heatmap.tsx(14,32): error TS7031: Binding element 'refs' implicitly has an 'any' type.
+client/src/components/Heatmap.tsx(14,38): error TS7031: Binding element 'explanation' implicitly has an 'any' type.
+client/src/components/Heatmap.tsx(147,20): error TS7006: Parameter 'score' implicitly has an 'any' type.
+client/src/components/pricing/TierRecommendationQuiz.tsx(86,62): error TS18048: 'score' is possibly 'undefined'.
+client/src/components/RevCiteModal.tsx(119,46): error TS18048: 'suggestion.intent_alignment' is possibly 'undefined'.
+client/src/components/RevCiteModal.tsx(123,27): error TS18048: 'suggestion.intent_alignment' is possibly 'undefined'.
+client/src/components/RevCiteModal.tsx(128,52): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+client/src/components/ScanResultScreen.tsx(1958,71): error TS2339: Property 'interpretation_model' does not exist on type 'AnalysisResponse'.
+client/src/components/ScanResultScreen.tsx(2431,17): error TS2532: Object is possibly 'undefined'.
+client/src/components/ScanResultScreen.tsx(2446,24): error TS2532: Object is possibly 'undefined'.
+client/src/components/ScoreDecayChart.tsx(205,15): error TS2322: Type '(value: number, name: string) => [number, string]' is not assignable to type 'Formatter<ValueType, NameType> & ((value: ValueType, name: NameType, item: TooltipPayloadEntry, index: number, payload: TooltipPayload) => ReactNode | [...])'.
+  Type '(value: number, name: string) => [number, string]' is not assignable to type 'Formatter<ValueType, NameType>'.
+    Types of parameters 'value' and 'value' are incompatible.
+      Type 'ValueType | undefined' is not assignable to type 'number'.
+        Type 'undefined' is not assignable to type 'number'.
+client/src/components/WritingAuditPanel.tsx(188,36): error TS2538: Type 'undefined' cannot be used as an index type.
+client/src/components/WritingAuditPanel.tsx(223,63): error TS18048: 'wa.seo_title_score' is possibly 'undefined'.
+client/src/components/WritingAuditPanel.tsx(223,111): error TS18048: 'wa.seo_title_score' is possibly 'undefined'.
+client/src/components/WritingAuditPanel.tsx(238,63): error TS18048: 'wa.hook_score' is possibly 'undefined'.
+client/src/components/WritingAuditPanel.tsx(238,106): error TS18048: 'wa.hook_score' is possibly 'undefined'.
+client/src/components/WritingAuditPanel.tsx(283,21): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+client/src/hooks/useAbortAwareLoader.ts(9,79): error TS2307: Cannot find module '../loaders.js' or its corresponding type declarations.
+client/src/hooks/useGuideBotChat.ts(194,29): error TS18047: 'data' is possibly 'null'.
+client/src/hooks/useGuideBotChat.ts(205,22): error TS18047: 'data' is possibly 'null'.
+client/src/hooks/useGuideBotChat.ts(205,22): error TS2345: Argument of type 'UsageInfo | undefined' is not assignable to parameter of type 'SetStateAction<UsageInfo | null>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<UsageInfo | null>'.
+client/src/hooks/useNavigation.ts(16,8): error TS2307: Cannot find module '../navigation.js' or its corresponding type declarations.
+client/src/lib/openApiLoader.ts(32,5): error TS2322: Type 'undefined' is not assignable to type 'object | null'.
+client/src/lib/openApiLoader.ts(35,16): error TS2322: Type 'undefined' is not assignable to type 'object | null'.
+client/src/navigation/examples/BenchmarksPageExample.tsx(1,31): error TS2307: Cannot find module '../../navigation.js' or its corresponding type declarations.
+client/src/navigation/examples/BenchmarksPageExample.tsx(4,45): error TS7031: Binding element 'signal' implicitly has an 'any' type.
+client/src/navigation/examples/CitationPageExample.tsx(15,39): error TS2307: Cannot find module '../../navigation.js' or its corresponding type declarations.
+client/src/navigation/examples/CitationPageExample.tsx(155,31): error TS2307: Cannot find module '../../navigation.js' or its corresponding type declarations.
+client/src/navigation/examples/CitationPageExample.tsx(156,48): error TS2307: Cannot find module '../../loaders.js' or its corresponding type declarations.
+client/src/navigation/examples/CitationPageExample.tsx(160,49): error TS7031: Binding element 'url' implicitly has an 'any' type.
+client/src/navigation/examples/CitationPageExample.tsx(160,54): error TS7031: Binding element 'signal' implicitly has an 'any' type.
+client/src/navigation/navigationOrchestrator.ts(338,32): error TS18048: 'options' is possibly 'undefined'.
+client/src/navigation/navigationOrchestrator.ts(354,21): error TS18048: 'options' is possibly 'undefined'.
+client/src/navigation/navigationTelemetry.ts(137,50): error TS18048: 'filter.since' is possibly 'undefined'.
+client/src/pages/AuditReport.tsx(2,23): error TS7016: Could not find a declaration file for module 'prop-types'. 'C:/Users/Ma$e/Desktop/aivis/aivis/node_modules/prop-types/index.js' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/prop-types` if it exists or add a new declaration (.d.ts) file containing `declare module 'prop-types';`
+client/src/pages/AuditReport.tsx(4,24): error TS7031: Binding element 'analysis' implicitly has an 'any' type.
+client/src/pages/AuditReport.tsx(4,34): error TS7031: Binding element 'onBack' implicitly has an 'any' type.
+client/src/pages/AuditReport.tsx(49,44): error TS7006: Parameter 'r' implicitly has an 'any' type.
+client/src/pages/AuditReport.tsx(49,47): error TS7006: Parameter 'idx' implicitly has an 'any' type.
+client/src/pages/AuditReport.tsx(71,41): error TS7006: Parameter 'ev' implicitly has an 'any' type.
+client/src/pages/AuditReport.tsx(145,43): error TS7006: Parameter 'err' implicitly has an 'any' type.
+client/src/pages/AuditReport.tsx(145,48): error TS7006: Parameter 'idx' implicitly has an 'any' type.
+client/src/pages/BillingPage.tsx(284,11): error TS2322: Type '{ Authorization: string; 'Content-Type': string; } | { Authorization?: undefined; 'Content-Type': string; }' is not assignable to type 'HeadersInit | undefined'.
+  Type '{ Authorization?: undefined; 'Content-Type': string; }' is not assignable to type 'HeadersInit | undefined'.
+    Type '{ Authorization?: undefined; 'Content-Type': string; }' is not assignable to type 'undefined'.
+client/src/pages/BillingPage.tsx(432,11): error TS2322: Type '{ Authorization: string; 'Content-Type': string; } | { Authorization?: undefined; 'Content-Type': string; }' is not assignable to type 'HeadersInit | undefined'.
+  Type '{ Authorization?: undefined; 'Content-Type': string; }' is not assignable to type 'HeadersInit | undefined'.
+    Type '{ Authorization?: undefined; 'Content-Type': string; }' is not assignable to type 'undefined'.
+client/src/pages/BillingPage.tsx(468,9): error TS2322: Type '{ Authorization: string; 'Content-Type': string; } | { Authorization?: undefined; 'Content-Type': string; }' is not assignable to type 'HeadersInit | undefined'.
+  Type '{ Authorization?: undefined; 'Content-Type': string; }' is not assignable to type 'HeadersInit | undefined'.
+    Type '{ Authorization?: undefined; 'Content-Type': string; }' is not assignable to type 'undefined'.
+client/src/pages/BillingPage.tsx(556,9): error TS2322: Type '{ Authorization: string; 'Content-Type': string; } | { Authorization?: undefined; 'Content-Type': string; }' is not assignable to type 'HeadersInit | undefined'.
+  Type '{ Authorization?: undefined; 'Content-Type': string; }' is not assignable to type 'HeadersInit | undefined'.
+    Type '{ Authorization?: undefined; 'Content-Type': string; }' is not assignable to type 'undefined'.
+client/src/pages/BillingPage.tsx(601,9): error TS2322: Type '{ Authorization: string; 'Content-Type': string; } | { Authorization?: undefined; 'Content-Type': string; }' is not assignable to type 'HeadersInit | undefined'.
+  Type '{ Authorization?: undefined; 'Content-Type': string; }' is not assignable to type 'HeadersInit | undefined'.
+    Type '{ Authorization?: undefined; 'Content-Type': string; }' is not assignable to type 'undefined'.
+client/src/pages/BlogPostPage.tsx(622,36): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+client/src/pages/EvidenceClusterIndex.tsx(135,30): error TS7006: Parameter 'e' implicitly has an 'any' type.
+client/src/pages/EvidenceClusterIndex.tsx(138,30): error TS7006: Parameter 'e' implicitly has an 'any' type.
+client/src/pages/EvidenceClusterIndex.tsx(218,34): error TS7006: Parameter 'e' implicitly has an 'any' type.
+client/src/pages/EvidenceClusterIndex.tsx(222,34): error TS7006: Parameter 'e' implicitly has an 'any' type.
+client/src/pages/EvidenceClusterIndex.tsx(311,36): error TS7006: Parameter 'e' implicitly has an 'any' type.
+client/src/pages/EvidenceClusterIndex.tsx(314,36): error TS7006: Parameter 'e' implicitly has an 'any' type.
+client/src/pages/EvidencePageTemplate.tsx(394,34): error TS7006: Parameter 'e' implicitly has an 'any' type.
+client/src/pages/EvidencePageTemplate.tsx(398,34): error TS7006: Parameter 'e' implicitly has an 'any' type.
+client/src/pages/HelpCenter.tsx(1329,21): error TS7053: Element implicitly has an 'any' type because expression of type 'HelpLocale' can't be used to index type '{ readonly en: { readonly guidesTitle: "Self-Learning Guides"; readonly guidesSubtitle: "Plain-English tutorials on how search and AI visibility actually work. No jargon, no fluff."; ... 7 more ...; readonly stepGuideHeading: "The step-by-step guide"; }; readonly es: { ...; }; readonly de: { ...; }; readonly uk: { ....'.
+  Property 'fr' does not exist on type '{ readonly en: { readonly guidesTitle: "Self-Learning Guides"; readonly guidesSubtitle: "Plain-English tutorials on how search and AI visibility actually work. No jargon, no fluff."; ... 7 more ...; readonly stepGuideHeading: "The step-by-step guide"; }; readonly es: { ...; }; readonly de: { ...; }; readonly uk: { ....'.
+client/src/pages/HelpCenter.tsx(1496,7): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.
+  Type 'null' is not assignable to type 'string | undefined'.
+client/src/pages/HelpCenter.tsx(1685,17): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+client/src/pages/HelpCenter.tsx(1851,41): error TS7006: Parameter 'e' implicitly has an 'any' type.
+client/src/pages/ResetPassword.tsx(31,25): error TS7006: Parameter 'e' implicitly has an 'any' type.
+client/src/pages/ResetPassword.tsx(38,31): error TS7006: Parameter 'e' implicitly has an 'any' type.
+client/src/pages/ResetPassword.tsx(66,19): error TS18046: 'error' is of type 'unknown'.
+client/src/pages/ServerHeadersPage.tsx(746,79): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{ hsts: boolean; csp: boolean; xFrameOptions: boolean; xContentTypeOptions: boolean; referrerPolicy: boolean; permissionsPolicy: boolean; }'.
+  No index signature with a parameter of type 'string' was found on type '{ hsts: boolean; csp: boolean; xFrameOptions: boolean; xContentTypeOptions: boolean; referrerPolicy: boolean; permissionsPolicy: boolean; }'.
+client/src/pages/ServerHeadersPage.tsx(748,26): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{ hsts: boolean; csp: boolean; xFrameOptions: boolean; xContentTypeOptions: boolean; referrerPolicy: boolean; permissionsPolicy: boolean; }'.
+  No index signature with a parameter of type 'string' was found on type '{ hsts: boolean; csp: boolean; xFrameOptions: boolean; xContentTypeOptions: boolean; referrerPolicy: boolean; permissionsPolicy: boolean; }'.
+client/src/services/aiAuditService.ts(6,30): error TS7031: Binding element 'prompts' implicitly has an 'any' type.
+client/src/services/aiAuditService.ts(6,39): error TS7031: Binding element 'blueprint' implicitly has an 'any' type.
+client/src/services/aiAuditService.ts(12,31): error TS7006: Parameter 'auditId' implicitly has an 'any' type.
+client/src/services/auditService.ts(31,25): error TS7006: Parameter 'err' implicitly has an 'any' type.
+client/src/services/auditService.ts(48,21): error TS7006: Parameter 'url' implicitly has an 'any' type.
+client/src/services/auditService.ts(62,24): error TS7006: Parameter 'auditId' implicitly has an 'any' type.
+client/src/services/auditService.ts(75,18): error TS7006: Parameter 'auditId' implicitly has an 'any' type.
+client/src/services/auditService.ts(94,22): error TS7006: Parameter 'auditId' implicitly has an 'any' type.
+client/src/services/auditService.ts(105,31): error TS7006: Parameter 'auditId' implicitly has an 'any' type.
+client/src/store/citeLedgerStore.ts(410,59): error TS18048: 'c.confidence_score' is possibly 'undefined'.
+client/src/store/citeLedgerStore.ts(419,9): error TS2740: Type '{ crawl: number; semantic: number; authority: number; entity: number; }' is missing the following properties from type 'Record<CiteSourceType, number>': image, audio, video, pdf, and 2 more.
+client/src/store/citeLedgerStore.ts(427,14): error TS2538: Type 'undefined' cannot be used as an index type.
+client/src/stores/authStore.ts(619,5): error TS2322: Type '() => { Authorization: string; } | { Authorization?: undefined; }' is not assignable to type '() => Record<string, string>'.
+  Type '{ Authorization: string; } | { Authorization?: undefined; }' is not assignable to type 'Record<string, string>'.
+    Type '{ Authorization?: undefined; }' is not assignable to type 'Record<string, string>'.
+      Property 'Authorization' is incompatible with index signature.
+        Type 'undefined' is not assignable to type 'string'.
+client/src/stores/debugStore.ts(165,26): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+client/src/stores/debugStore.ts(166,26): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+client/src/stores/debugStore.ts(174,9): error TS2322: Type '(string | undefined)[]' is not assignable to type 'string[]'.
+  Type 'string | undefined' is not assignable to type 'string'.
+    Type 'undefined' is not assignable to type 'string'.
+client/src/test-error.ts(1,5): error TS2322: Type 'number' is not assignable to type 'string'.
+client/src/test_typecheck.ts(1,5): error TS2322: Type 'string' is not assignable to type 'number'.
+client/src/utils/insightGenerator.ts(84,5): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+client/src/views/AnalyzePage.tsx(1305,76): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+client/src/views/AnalyzePage.tsx(3235,28): error TS18047: 'demoBaseline' is possibly 'null'.
+client/src/views/AnswerSdkPage.tsx(569,13): error TS2322: Type 'unknown' is not assignable to type 'string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<...> | null | undefined'.
+client/src/views/AnswerSdkPage.tsx(576,13): error TS2322: Type 'unknown' is not assignable to type 'string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<...> | null | undefined'.
+client/src/views/AnswerSdkPage.tsx(583,13): error TS2322: Type 'unknown' is not assignable to type 'string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<...> | null | undefined'.
+client/src/views/AnswerSdkPage.tsx(590,13): error TS2322: Type 'unknown' is not assignable to type 'string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<...> | null | undefined'.
+client/src/views/CitationsPage.tsx(798,50): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.
+  Type 'null' is not assignable to type 'string | undefined'.
+client/src/views/CompetitorsPage.tsx(909,19): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.
+  Type 'null' is not assignable to type 'string | undefined'.
+client/src/views/CompetitorsPage.tsx(949,19): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.
+  Type 'null' is not assignable to type 'string | undefined'.
+client/src/views/InstantAuditFlow.tsx(15,41): error TS2724: '"@aivis/shared-types"' has no exported member named 'CanonicalDimensionMeta'. Did you mean 'CANONICAL_DIMENSION_META'?
+client/src/views/PricingPage.tsx(728,40): error TS18047: 'tier' is possibly 'null'.
+client/src/views/ReportsPage.tsx(2005,88): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.

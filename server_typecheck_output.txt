@@ -1,0 +1,2 @@
+'\\ C:\Users\Ma\Desktop\aivis\aivis\ ; npm.cmd run typecheck -w server'
+CMD does not support UNC paths as current directories.

@@ -1168,12 +1168,14 @@ export default function Landing() {
           </h2>
           <p className="pg-sub">
             <strong>
-              AiVIS.biz shows you exactly why AI tools aren't citing your website - and what to fix to potentially improve citation lift.
-            </strong>{' '}
-            The engine runs a diagnostic across interpretation families describing how AI
-            models (ChatGPT, Perplexity, Claude, Gemini) read and interpret your content, with a
-            traceable evidence record behind every finding. When something fails, the pipeline is deterministically built and operational which repeatedly
-            identifies the specific cause - not a generic list of SEO suggestions.
+              AiVIS.biz shows you why AI tools may not be citing your website—and what to
+  fix to potentially improve citation lift.
+</strong>{' '}
+The engine evaluates your site across interpretation families that reflect how
+AI models such as ChatGPT, Perplexity, Claude, and Gemini may read and interpret
+your content. Every finding is backed by a traceable evidence record. When an
+issue is detected, the operational pipeline deterministically identifies the
+specific likely cause—not a generic list of SEO suggestions.
           </p>
 
           {/* Answer-first Q&A blocks, extractable by AI answer engines (mirrors FAQ schema) */}
@@ -1191,7 +1193,7 @@ export default function Landing() {
               <h3
                 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px', color: 'var(--text)' }}
               >
-                How is AiVIS different from traditional SEO tools?
+                How is AiVIS.biz different from traditional SEO and AEO/GEO AI tools?
               </h3>
               <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-muted)', margin: 0 }}>
                 Semrush and Ahrefs optimize for keyword ranking in blue links. AiVIS audits
@@ -1203,7 +1205,7 @@ export default function Landing() {
               <h3
                 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px', color: 'var(--text)' }}
               >
-                What does the visibility score measure?
+                What does the audit score measure?
               </h3>
               <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-muted)', margin: 0 }}>
                 Crawl accessibility, content depth, schema &amp; structured data, AI
@@ -1218,8 +1220,7 @@ export default function Landing() {
                 Why does every finding carry an evidence ID?
               </h3>
               <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-muted)', margin: 0 }}>
-                So no result is a guess. Each finding ties to a specific, traceable on-page element
-                , a heading, schema block, or meta tag, that you can open, verify, and recheck after
+                So no result is a generic nor a guess. Each of the evident finding ties back to a specific, traceable on-page element, a heading, schema block, or meta tags, json-ld, content distribution, internal linking, that you can open, verify and recheck after
                 a fix. Uncited claims are labeled as gaps, never fabricated scores.
               </p>
             </div>

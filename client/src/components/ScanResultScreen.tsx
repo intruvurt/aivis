@@ -1402,7 +1402,25 @@ export default function ScanResultScreen({
   onOnboardingDismiss,
 }: Props) {
   const { t, i18n } = useTranslation();
-  const score = result.visibility_score ?? 0;
+  // Prefer the finalized score snapshot when present so the score card and the
+  // dimension grid always come from the SAME record. Fall back to the legacy
+  // visibility_score field only when no snapshot exists.
+  const scoreSnapshot = (result as any).score_snapshot as
+    | {
+        finalScore: number | null;
+        finalGrade?: string;
+        dimensions?: Array<{
+          key: string;
+          status: string;
+          normalizedScore: number | null;
+          grade: string;
+          weight: number;
+          evidenceIds?: string[];
+        }>;
+        calculationHash?: string;
+      }
+    | undefined;
+  const score = scoreSnapshot?.finalScore ?? result.visibility_score ?? 0;
   const band = getScoreBand(score);
   const [shareCopied, setShareCopied] = useState(false);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
@@ -2407,7 +2425,12 @@ export default function ScanResultScreen({
               )}
 
               {/* Dimension grid */}
-              {result.category_grades && result.category_grades.length > 0 && (
+              {(scoreSnapshot?.dimensions?.length
+                ? scoreSnapshot.dimensions
+                : result.category_grades) &&
+                (scoreSnapshot?.dimensions?.length
+                  ? scoreSnapshot.dimensions
+                  : result.category_grades).length > 0 && (
                 <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
                   <SectionHead
                     icon={Shield}
@@ -2419,25 +2442,57 @@ export default function ScanResultScreen({
                     badge={<ProvenanceBadge source="structural" />}
                   />
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    {result.category_grades.map((g: any, i: number) => (
-                      <div
-                        key={i}
-                        className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 flex items-start gap-3"
-                      >
-                        <GradeLetter grade={String(g.grade)} />
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-medium text-white/80 leading-snug">
-                            {g.label}
-                          </p>
-                          <p className="text-lg font-mono font-bold text-white mt-0.5">{g.score}</p>
-                          {g.summary && (
-                            <p className="text-[11px] text-white/45 mt-1 leading-relaxed">
-                              {g.summary}
+                    {(scoreSnapshot?.dimensions?.length
+                      ? scoreSnapshot.dimensions
+                      : result.category_grades
+                    ).map((g: any, i: number) => {
+                      const grade = String(g.grade || 'N/A');
+                      const label = g.key || g.label || '';
+                      const displayScore =
+                        g.status === 'measured'
+                          ? g.normalizedScore ?? g.score
+                          : g.status === 'pending'
+                            ? '…'
+                            : g.status === 'failed'
+                              ? '—'
+                              : g.status === 'skipped_by_plan'
+                                ? 'N/A'
+                                : g.normalizedScore ?? g.score;
+                      return (
+                        <div
+                          key={i}
+                          className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 flex items-start gap-3"
+                        >
+                          <GradeLetter grade={grade} />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-medium text-white/80 leading-snug">
+                              {label}
                             </p>
-                          )}
+                            <p className="text-lg font-mono font-bold text-white mt-0.5">
+                              {displayScore}
+                            </p>
+                            {g.status && g.status !== 'measured' && (
+                              <p className="text-[11px] text-white/45 mt-1 leading-relaxed">
+                                {g.status === 'pending'
+                                  ? 'Audit in progress'
+                                  : g.status === 'failed'
+                                    ? 'Not measured — provider failure'
+                                    : g.status === 'skipped_by_plan'
+                                      ? 'Not included in plan'
+                                      : g.status === 'not_applicable'
+                                        ? 'Not applicable'
+                                        : ''}
+                              </p>
+                            )}
+                            {g.summary && (
+                              <p className="text-[11px] text-white/45 mt-1 leading-relaxed">
+                                {g.summary}
+                              </p>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}

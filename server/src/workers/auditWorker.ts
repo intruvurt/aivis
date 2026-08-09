@@ -31,6 +31,14 @@ import { fetchGeekflareHTMLForCrossRef, fetchGeekflareMetaSignals, fetchScreensh
 import { persistRemoteScreenshot } from '../services/screenshotArtifactStore.js';
 import { evaluateRules, computeScore, persistRuleResults, persistScoreSnapshot } from '../services/audit/ruleEngine.js';
 import type { RuleResult, ScoreSnapshot } from '../services/audit/ruleEngine.js';
+import {
+  assertScoreIntegrity,
+  gradeFromScore,
+  hashScoreSnapshot,
+  weightedMean,
+  type AuditScoreSnapshot,
+  type DimensionResult,
+} from '../services/audit/scoreIntegrity.js';
 import { computeGapDiagnostic, computeCitationCoverage } from '../services/audit/gapDiagnostic.js';
 import { runBragValidationGate, persistBragTrail, persistCiteLedger } from '../services/bragGate.js';
 import { createAuditEvidenceEntry, runCiteLedgerPipeline } from '../services/citeLedgerService.js';
@@ -2604,6 +2612,65 @@ async function runSingleJobInner(
         { label: 'Security & Trust', ..._mkGrade100(_avgFs(_fs.trust, _fs.authority)) },
       ];
 
+      // ── Finalized score snapshot (single source of truth) ──────────────────
+      // Build the AuditScoreSnapshot from the SAME familyScores that produced
+      // _categoryGrades, so the headline score and the rendered dimensions can
+      // never diverge. Every dimension is `measured` here because the rule
+      // engine always produces a family score from observed evidence.
+      // Weights mirror FAMILY_WEIGHT (sums to 100) so the weighted mean of the
+      // measured dimensions reproduces the raw finalScore.
+      const _scoringVersion = scoreSnapshot.scoreVersion || '2026.07';
+      const _familyWeights: Record<string, number> = {
+        crawlability: 8, indexability: 6, renderability: 8, metadata: 10,
+        schema: 18, entity: 14, content: 10, citation: 8, trust: 6, authority: 12,
+      };
+      const _familyLabels: Record<string, string> = {
+        crawlability: 'Crawlability & Bot Access',
+        indexability: 'Indexability & Link Graph',
+        renderability: 'Renderability & Page Speed',
+        metadata: 'Meta Tags & Open Graph',
+        schema: 'Schema & Structured Data',
+        entity: 'Entity & Heading Signals',
+        content: 'Content Depth',
+        citation: 'Citation Signal Quality',
+        trust: 'Security & Trust',
+        authority: 'Authority / E-E-A-T',
+      };
+      const _dimensions: DimensionResult[] = Object.keys(_familyWeights)
+        .filter((k) => _familyWeights[k] > 0)
+        .map((k) => {
+          const raw = _fs[k as keyof typeof _fs] ?? 0;
+          const normalized = Math.round(Math.max(0, Math.min(100, (raw / _familyWeights[k]) * 100)));
+          return {
+            key: _familyLabels[k] ?? k,
+            status: 'measured' as const,
+            rawScore: Math.round(raw * 100) / 100,
+            normalizedScore: normalized,
+            grade: gradeFromScore(normalized),
+            weight: _familyWeights[k] / 100,
+            evidenceIds: evidence.items
+              .filter((e) => e.family === k || (e as any).category === k)
+              .map((e) => e.id)
+              .filter(Boolean),
+            engine: 'rule_engine',
+            scorerVersion: _scoringVersion,
+          };
+        });
+      const _scoreSnapshot: AuditScoreSnapshot = {
+        auditId: auditRunId,
+        scoringVersion: _scoringVersion,
+        finalScore: Math.round(finalScore * 100) / 100,
+        rawScore: Math.round(weightedMean(_dimensions.map((d) => ({ score: d.normalizedScore as number, weight: d.weight }))) * 100) / 100,
+        finalGrade: finalScore > 0 ? gradeFromScore(finalScore) : 'Incomplete',
+        dimensions: _dimensions,
+        calculationHash: '',
+        createdAt: new Date().toISOString(),
+      };
+      _scoreSnapshot.calculationHash = hashScoreSnapshot(_scoreSnapshot);
+      // Enforce integrity: throws if the score doesn't match the dimensions.
+      assertScoreIntegrity(_scoreSnapshot);
+      (finalResult as Record<string, unknown>).score_snapshot = _scoreSnapshot;
+
       // Derive recommendations from failed rule results (severity-mapped priority).
       const _recommendations = ruleResults
         .filter((r) => !r.passed)
@@ -2967,19 +3034,19 @@ async function runSingleJobInner(
             const divergence = computeCitationDivergence(finalScore, answerPresence);
             (finalResult as Record<string, unknown>).citation_divergence = divergence;
 
-            // Blend citation reality into the headline visibility score.
-            // A site can have strong on-page hygiene (72) but near-zero AI citations (2).
-            // The headline number must reflect both what you've built AND whether it's working.
+            // Compute the blended (on-page + off-page citation reality) score, but
+            // DO NOT overwrite the headline visibility_score with it. The headline
+            // must stay the on-page structural score so it always matches the
+            // rendered dimensions (score card and "where score comes from" agree).
+            // The blended value is exposed as a separate, clearly-labeled field.
             const blend = computeBlendedAIVisibilityScore(finalScore, divergence);
             (finalResult as Record<string, unknown>).score_composition = blend;
-            if (blend.blend_applied) {
-              // technical_readiness_score uses structural_score (page-only) not finalScore
-              // (which includes authority/ecosystem). This is the correct structural baseline.
-              (finalResult as Record<string, unknown>).technical_readiness_score =
-                scoreSnapshot?.structural_score ?? finalScore;
-              finalScore = blend.blended_score;
-              (finalResult as Record<string, unknown>).visibility_score = finalScore;
-            }
+            (finalResult as Record<string, unknown>).citation_blended_score =
+              blend.blend_applied ? blend.blended_score : null;
+            // technical_readiness_score uses structural_score (page-only) not finalScore
+            // (which includes authority/ecosystem). This is the correct structural baseline.
+            (finalResult as Record<string, unknown>).technical_readiness_score =
+              scoreSnapshot?.structural_score ?? finalScore;
           } catch {
             /* non-fatal */
           }

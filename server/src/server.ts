@@ -2117,15 +2117,6 @@ function normalizeJavascriptDetection(
   return out;
 }
 
-function auditGradeFromScore(score: number): "A" | "B" | "C" | "D" | "F" {
-  // Canonical CITE LEDGER grade bands (A85/B70/C50/D30) — single source of truth.
-  if (score >= 85) return "A";
-  if (score >= 70) return "B";
-  if (score >= 50) return "C";
-  if (score >= 30) return "D";
-  return "F";
-}
-
 function normalizeAuditResultDimensions(result: unknown): unknown {
   if (!isRecord(result)) return result;
 
@@ -2159,24 +2150,13 @@ function normalizeAuditResultDimensions(result: unknown): unknown {
     };
   }
 
-  // Backfill category_grades from retrieval_state when absent.
-  // retrieval_state is always written by the queue worker.
-  if (!Array.isArray(next.category_grades) || (next.category_grades as unknown[]).length === 0) {
-    const rs = isRecord(next.retrieval_state) ? next.retrieval_state : null;
-    if (rs) {
-      const mkGrade = (raw: unknown) => {
-        const s = Math.round(Number(raw || 0) * 100);
-        return { score: s, grade: auditGradeFromScore(s) };
-      };
-      next.category_grades = [
-        { label: "Crawl Accessibility", ...mkGrade(rs.crawlerAccessibility) },
-        { label: "Content Depth", ...mkGrade(rs.extraction) },
-        { label: "Schema & Structured Data", ...mkGrade(rs.entity) },
-        { label: "AI Interpretability", ...mkGrade(rs.llmInterpretability) },
-        { label: "Citation Authority", ...mkGrade(rs.citation) },
-      ];
-    }
-  }
+  // NOTE: category_grades backfill from retrieval_state was REMOVED.
+  // Synthesizing a 5-dimension grade set from retrieval_state produced a
+  // different record than the visibility_score (which derives from the
+  // rule-engine familyScores). That mismatch caused the "score card shows 79
+  // but dimensions show all F" contradiction. category_grades must come only
+  // from the audit worker's scoreSnapshot.familyScores so the score card and
+  // the dimensions grid always agree.
 
   // Backfill recommendations from BRAG findings when the array is absent.
   if (!Array.isArray(next.recommendations)) {

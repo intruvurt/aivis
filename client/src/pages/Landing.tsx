@@ -632,11 +632,7 @@ export default function Landing() {
     .btn-p{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;background:var(--cyan);color:#05070f;font-family:var(--fd);font-size:14.5px;font-weight:700;border-radius:var(--r);border:none;cursor:pointer;transition:background .2s,transform .15s,box-shadow .2s;text-decoration:none;position:relative;overflow:hidden}
     .btn-p::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.12),transparent);pointer-events:none}
     .btn-p:hover{background:var(--cyan-light);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,230,184,.4)}
-    .btn-g{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;background:#f4f7f8;color:#0a0c12!important;border:1px solid rgba(255,255,255,.95);border-radius:10px;font-weight:650;text-decoration:none;cursor:pointer;transition:background 160ms ease,border-color 160ms ease,color 160ms ease,transform 160ms ease,box-shadow 160ms ease}
-    .btn-g:hover{background:#ffffff;color:#05070f!important;border-color:#ffffff;box-shadow:0 8px 20px rgba(0,0,0,.22);transform:translateY(-1px)}
-    .btn-g:active{transform:translateY(0);box-shadow:none}
-    .btn-g:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
-    .btn-g:disabled,.btn-g[aria-disabled="true"]{background:rgba(255,255,255,.18);color:rgba(255,255,255,.48)!important;border-color:rgba(255,255,255,.12);cursor:not-allowed;box-shadow:none;transform:none}
+    .btn-g{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;background:#f4f7f8;color:#0a0c12!important;border:1px solid rgba(255,255,255,.95);border-radius:10px;font-weight:650;transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}.btn-g:hover{background:#fff;color:#05070f!important;border-color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.18);transform:translateY(-1px)}.btn-g:active{transform:translateY(0);box-shadow:none}.btn-g:focus-visible{outline:3px solid #22d3ee;outline-offset:3px}.btn-g:disabled,.btn-g[aria-disabled="true"]{background:rgba(255,255,255,.45);color:rgba(10,12,18,.5)!important;cursor:not-allowed;box-shadow:none;transform:none}
 
     /* SOURCE PILL */
     .src{display:inline-flex;align-items:center;gap:5px;font-family:var(--fm);font-size:9.5px;color:var(--text-dim);border:1px solid var(--border);border-radius:100px;padding:3px 9px;background:var(--surface-2);transition:color .2s,border-color .2s;text-decoration:none}

@@ -1991,6 +1991,27 @@ export interface CompetitorComparison {
 
 /* ========================= AI Citation tracking ========================= */
 
+export type CitationAttribution = {
+  outcome:
+  | "cited"
+  | "mentioned"
+  | "omitted"
+  | "misidentified"
+  | "suppressed"
+  | "unverified";
+
+  evidenceLevel: "direct" | "grounded" | "inferred" | "none";
+
+  targetDomainMatched: boolean;
+  targetAliasMatched?: string;
+
+  citationUrls?: string[];
+  sourceDomains?: string[];
+
+  rationale?: string;
+  verificationState?: "pending" | "verified" | "rejected" | "not_applicable";
+};
+
 export interface AICitationResult {
   id: string;
   query: string;
@@ -2014,28 +2035,7 @@ export interface AICitationResult {
    * Distinguishes a bare brand mention (visibility) from an actual citation
    * (attribution). A mention without attribution is visibility, not a citation.
    */
-  attribution?: {
-    /** Was the brand name mentioned in the answer? */
-    brandMentioned: boolean;
-    /** Was the brand's domain or a brand-owned page actually cited? */
-    domainCited: boolean;
-    /** Did the answer attribute a claim/recommendation/definition/evidence to the brand? */
-    claimAttributed: boolean;
-    /** Was the brand included in a "best tools"/"top providers"/"alternatives"/comparison list? */
-    listIncluded: boolean;
-    /** 1-based position within the list, if listIncluded */
-    listPosition?: number | null;
-    /** Competitors that appeared ABOVE the audited brand in the same answer */
-    competitorsAbove: string[];
-    /** Third-party sources cited instead of the brand's owned content */
-    thirdPartySourcesCited: string[];
-    /** Provenance of each cited URL: provider-supplied vs prose-parsed vs fetched vs claim-verified */
-    sourceProvenance: Array<{
-      url: string;
-      origin: 'provider_supplied' | 'prose_parsed' | 'fetched' | 'claim_verified';
-      isBrandOwned: boolean;
-    }>;
-  };
+  attribution?: CitationAttribution;
 }
 
 export interface EmbeddingConsensusSignal {

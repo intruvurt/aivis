@@ -2,7 +2,7 @@ import OpenAI from 'openai';
 import { GoogleGenAI } from '@google/genai';
 import { callAIProvider } from './aiProviders.js';
 import { enqueueCitationUrlsFromResult } from '../infra/queues/citationVerificationQueue.js';
-import type { AICitationResult, WebSearchPresenceResult } from '@aivis/shared-types';
+import type { AICitationResult, WebSearchPresenceResult, CitationAttribution } from '@aivis/shared-types';
 import { modelShortName } from './citationRankingEngine.js';
 import { checkWebSearchPresence, checkBingSearchPresence, checkBraveSearchPresence, checkYahooSearchPresence, scrapeBingRaw } from './webSearch.js';
 import { checkWikipediaPresence } from './wikipediaSearch.js';
@@ -31,6 +31,7 @@ type MentionAnalysis = {
 interface GeminiDirectResult {
   content: string;
   model: string;
+  citedUrls?: string[];
 }
 
 export interface CitationTestConfig {
@@ -950,15 +951,7 @@ function buildDirectCitationResult(
   competitorUrls: string[],
   entityAliases?: string[],
 ): AICitationResult {
-  // Build real-citation attribution from the provider answer text.
-  const attribution = parseAttribution({
-    answerText: direct.content,
-    brandName,
-    brandDomains: [extractHostname(url), url],
-    brandAliases: entityAliases || [],
-    providerSources: [],
-    competitorDomains: competitorUrls,
-  });
+
 
   // Try parsing as scored pages first (new citation scoring format)
   const scoredPages = parseScorePagesFromResponse(direct.content);
@@ -1026,6 +1019,15 @@ function buildDirectCitationResult(
   // Fallback to old format parsing if scoring format not detected
   const analysis = analyzeMention(direct.content, brandName, url, competitorUrls, entityAliases);
   console.log(`[CitationTester] ${platform} DIRECT: query="${query.slice(0, 60)}", mentioned=${analysis.mentioned}`);
+  const attribution = buildCitationAttribution({
+    mentioned: analysis.mentioned,
+    excerpt: analysis.excerpt,
+    targetHostname: extractHostname(url),
+    citedUrls: [],
+    aliasMatched: undefined,
+    suppressed: false,
+  });
+
   return {
     id: `${new Date().getTime()}_${platform}`,
     query,
@@ -1038,7 +1040,9 @@ function buildDirectCitationResult(
     model_used: direct.model,
     model_short: modelShortName(direct.model),
     model_role: 'primary',
-    source_type: 'direct',
+    source_type: platform === 'perplexity' ? 'perplexity_sonar' :
+      platform === 'chatgpt' ? 'openai_web_search' :
+        platform === 'google_ai' ? 'gemini_grounded' : 'direct_model',
     attribution,
   };
 }
@@ -1071,7 +1075,7 @@ export async function testQueryCitations(
         excerpt: 'Query suppressed: the entity is generic or too ambiguous for meaningful citation measurement.',
         competitors_mentioned: [],
         created_at: new Date().toISOString(),
-        sourceType: 'suppressed',
+        source_type: 'suppressed',
         attribution: {
           outcome: 'suppressed',
           evidenceLevel: 'none',
@@ -1432,7 +1436,7 @@ async function testSinglePlatform(
       model_used: usedModel || undefined,
       model_short: usedModel ? modelShortName(usedModel) : undefined,
       model_role: usedModel ? usedModelRole : undefined,
-      source_type: 'direct',
+      source_type: 'openrouter_proxy',
       embedding_consensus: {
         consensusScore: embeddingSignalResult.ecsScore,
         modelScores: embeddingSignalResult.modelScores ?? {},

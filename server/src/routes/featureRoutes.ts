@@ -640,13 +640,41 @@ router.get('/notifications', async (req: Request, res: Response) => {
         code: 'UNAUTHENTICATED',
       });
     }
+
+    // Check if notification subsystem is available
+    if (!dbConfigured) {
+      res.setHeader('X-System-Degraded', 'notifications');
+      return res.status(503).json({
+        success: false,
+        error: 'Notification subsystem temporarily unavailable',
+        code: 'SERVICE_UNAVAILABLE',
+        degraded: true,
+      });
+    }
+
     const workspaceId = req.workspace?.id;
     const cached = readCache<{ unreadCount: number; notifications: unknown[] }>(notificationsCache, featureCacheKey(userId, workspaceId), NOTIF_CACHE_TTL);
     if (cached) return res.json({ success: true, data: cached });
 
     const limit = Number(req.query?.limit || 25);
-    const notifications = await listNotificationsForUser(userId, limit);
-    const unreadCount = await getUnreadNotificationCount(userId);
+
+    // Wrap notification queries to detect subsystem failure
+    let notifications: any[] = [];
+    let unreadCount = 0;
+    try {
+      notifications = await listNotificationsForUser(userId, limit);
+      unreadCount = await getUnreadNotificationCount(userId);
+    } catch (notifErr: any) {
+      console.error('[Notifications] Subsystem error:', notifErr?.message || notifErr);
+      res.setHeader('X-System-Degraded', 'notifications');
+      return res.status(503).json({
+        success: false,
+        error: 'Notification subsystem error',
+        code: 'SERVICE_UNAVAILABLE',
+        degraded: true,
+        details: process.env.NODE_ENV === 'development' ? notifErr?.message : undefined,
+      });
+    }
 
     const payload = { unreadCount, notifications };
     writeCache(notificationsCache, featureCacheKey(userId, workspaceId), payload);

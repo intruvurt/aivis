@@ -29,6 +29,7 @@
 
 import "./config/bootstrapEnv.js"; // loads dotenv + normalizes env aliases (must be first)
 import type { Request, Response, NextFunction } from "express";
+import systemRoutes from './routes/systemRoutes.js';
 
 // Extend Request to carry the raw body buffer for webhook signature verification
 declare global {
@@ -4197,6 +4198,9 @@ app.use("/v1", v1Routes);
 app.use("/v1/webhooks", v1WebhookRoutes);
 app.use("/widget", widgetPublicRouter);
 app.use("/", openApiSpec);
+
+// ── System routes (schema health, deployment identity) ──────────────────────
+app.use("/api/system", systemRoutes);
 
 // WebMCP discovery - unauthenticated
 app.get("/.well-known/webmcp.json", (_req, res) => {
@@ -24434,14 +24438,33 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   });
 
   // ── Initialize database during startup bootstrap ───────────────────────────
-  // API routes continue to operate in degraded mode while bootstrap progresses.
+  // DETERMINISTIC STARTUP SEQUENCE: Load config → Connect DB → Run migrations → Verify schema → Start server
   let databaseReady = false;
+  let schemaHealthy = false;
+  let migrationStatus = 'failed';
+
   databaseReady = await measureStartupPhase(
     "database_init",
     async () => {
       let ready = false;
       try {
         await runMigrations();
+
+        // Check if migrations actually succeeded
+        if (!migrationsRan) {
+          console.error("[Startup] FATAL: Migrations failed but server was not blocked");
+          console.error("[Startup] migrationsRan = false - schema may be broken");
+
+          // In production, fail fast on migration failure
+          if (NODE_ENV === 'production' && envFlagEnabled(process.env.MIGRATION_FAIL_FAST || '')) {
+            console.error("[Startup] MIGRATION_FAIL_FAST enabled - refusing to start with broken schema");
+            process.exit(1);
+          }
+        } else {
+          migrationStatus = 'complete';
+          console.log("[Startup] Migrations completed successfully");
+        }
+
         ready = await healthCheck();
         if (ready) {
           console.log("[Startup] Database ready");
@@ -24453,13 +24476,59 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
           );
         }
       } catch (err: any) {
-        console.error("[Startup] Migration error (non-fatal):", err.message);
-        // Don't exit - server will start in degraded mode
+        console.error("[Startup] Migration error:", err.message);
+        // migrationsRan will remain false due to fix in postgresql.ts
       }
       return ready;
     },
     (ready) => `database_ready=${ready}`,
   );
+
+  // ── Verify critical schema after migrations ─────────────────────────────
+  if (databaseReady) {
+    await measureStartupPhase(
+      "schema_verification",
+      async () => {
+        try {
+          const { healthy, missingColumns, missingTables } = await verifyCriticalSchema();
+          schemaHealthy = healthy;
+
+          if (!healthy) {
+            console.error("[Startup] CRITICAL SCHEMA VERIFICATION FAILED:", { missingTables, missingColumns });
+
+            // In production, block startup on critical schema failure
+            if (NODE_ENV === 'production' && envFlagEnabled(process.env.SCHEMA_VERIFY_FAIL_FAST || '')) {
+              console.error("[Startup] SCHEMA_VERIFY_FAIL_FAST enabled - refusing to start with missing schema elements");
+              process.exit(1);
+            }
+          } else {
+            console.log("[Startup] Schema verification passed");
+          }
+        } catch (err: any) {
+          console.error("[Startup] Schema verification error:", err.message);
+          schemaHealthy = false;
+        }
+      },
+      (healthy) => `schema_healthy=${healthy}`,
+    );
+  }
+
+  // ── Deployment identity logging ──────────────────────────────────────
+  const deploymentIdentity = {
+    commitSha: process.env.RAILWAY_GIT_COMMIT_SHA || process.env.GIT_SHA || 'unknown',
+    buildTimestamp: process.env.RAILWAY_DEPLOYMENT_CREATED_AT || process.env.BUILD_TIMESTAMP || 'unknown',
+    environment: NODE_ENV || 'development',
+    database: dbConfigured ? 'postgres' : 'not configured',
+    migrationStatus,
+    schemaStatus: schemaHealthy ? 'healthy' : 'degraded',
+    runtime: RUNTIME_BOOT_VERSION,
+    startupTime: new Date().toISOString(),
+  };
+
+  console.log("[Startup] Deployment Identity:", JSON.stringify(deploymentIdentity, null, 2));
+
+  // Expose deployment identity for health endpoints
+  (global as any).__deploymentIdentity = deploymentIdentity;
 
   await measureStartupPhase("determinism_gate", async () => {
     const startupGateRaw = String(process.env.DETERMINISM_STARTUP_GATE || "").trim();

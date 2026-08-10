@@ -5296,23 +5296,6 @@ This keeps your team in action mode, not reporting mode.
 
 ---
 
-## High-converting CTA for visibility teams
-
-**Do not defend visibility with one chart. Validate it with evidence.**
-
-Run an audit loop at [AiVIS Cite Ledger](/) and report:
-
-- SOV by intent
-- citation reliability by intent
-- displacement winners and losers
-- post-fix revalidation deltas
-
-Then decide budget and roadmap from verified movement, not noisy mention counts.
-
-If you need a shared framework first, align on [Methodology](/methodology) and [System Status Pipeline](/system-status-pipeline) before your next reporting cycle.
-
----
-
 ## Final summary
 
 Share of voice is necessary.

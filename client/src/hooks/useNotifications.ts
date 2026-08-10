@@ -214,6 +214,19 @@ export default function useNotifications() {
       });
 
       if (!res.ok) {
+        // Handle 503 Service Unavailable - notification subsystem degraded
+        if (res.status === 503) {
+          const degradedHeader = res.headers.get('X-System-Degraded');
+          console.warn('[Notifications] Subsystem unavailable:', degradedHeader || 'notifications');
+          // Don't clear existing notifications - keep showing stale data if available
+          // Set a flag that notifications are temporarily unavailable
+          setNotifications(prev => prev); // Keep existing
+          setUnreadCount(prev => prev); // Keep existing
+          setLoading(false);
+          // Return false to indicate fetch failed but not to retry aggressively
+          return false;
+        }
+
         if (res.status === 401) {
           const payload = await res.json().catch(() => ({} as { code?: string }));
           const code = String(payload?.code || "").toUpperCase();

@@ -52,7 +52,7 @@ export function isCompoundWordOnly(text: string, brand: string): boolean {
 const COMMON_ROOT_LABELS = new Set([
   'best', 'tools', 'guide', 'blog', 'docs', 'help', 'home', 'app', 'apps',
   'data', 'search', 'seo', 'ai', 'web', 'cloud', 'labs', 'news', 'media',
-  'info', 'tech', 'dev', 'hub', 'site', 'page', 'my', 'the', 'get',
+  'info', 'tech', 'dev', 'ai', 'hub', 'site', 'page', 'my', 'the', 'get',
   'go', 'pro', 'online', 'free', 'test', 'demo', 'api', 'io', 'co',
 ]);
 

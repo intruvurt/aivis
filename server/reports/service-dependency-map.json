@@ -1,0 +1,1399 @@
+{
+  "generatedAt": "2026-08-10T00:00:00.000Z",
+  "totalServices": 440,
+  "methodology": "Static import analysis of server/src/services/**/*.ts. Imports resolved from routes, workers, controllers, middleware, server.ts, agents, telemetry, tests, and intra-service references. Dynamic imports (await import()) and require() captured where present.",
+  "services": {
+    "postgresql.ts": {
+      "imports": [],
+      "importedBy": ["~90 services + all routes/workers/controllers"],
+      "exports": [
+        "getPool",
+        "executeTransaction",
+        "runMigrations",
+        "healthCheck",
+        "getDatabaseStatus",
+        "resetPool",
+        "startDatabaseSelfHealLoop",
+        "closePool",
+        "withDatabaseGuard"
+      ],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "Core DB dependency — imported by nearly every service, route, worker, and controller."
+    },
+    "aiProviders.ts": {
+      "imports": ["modelTelemetry.ts", "providerFailureTelemetry.ts"],
+      "importedBy": [
+        "server.ts",
+        "contentRoutes.ts",
+        "reverseEngineerRoutes.ts",
+        "schemaGeneratorRoutes.ts",
+        "citations.controllers.ts",
+        "competitors.controllers.ts",
+        "assistantController.ts",
+        "auditWorker.ts"
+      ],
+      "exports": [
+        "PROVIDERS",
+        "FREE_PROVIDERS",
+        "callAIProvider",
+        "SIGNAL_AI1",
+        "SIGNAL_AI2",
+        "SIGNAL_AI3",
+        "SCOREFIX_AI1",
+        "SCOREFIX_AI2",
+        "SCOREFIX_AI3",
+        "ALIGNMENT_PRIMARY",
+        "UPLOAD_AUDIT_PRIMARY",
+        "isProviderInBackoff",
+        "clearProviderBackoff",
+        "getObserverNonOpenRouterFallbacks",
+        "getPaidNonOpenRouterFallbacks",
+        "isOpenRouterPolicyBlockedError"
+      ],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "Central AI provider router — core execution path."
+    },
+    "citeLedgerService.ts": {
+      "imports": [
+        "citationAttribution.ts",
+        "citationControlPlane.ts",
+        "citationIntelligenceService.ts",
+        "citationRankingEngine.ts",
+        "citationRankScoreService.ts",
+        "citationTester.ts",
+        "citationVerifier.ts",
+        "citationParityAudit.ts",
+        "citationEvolutionEngine.ts"
+      ],
+      "importedBy": [
+        "server.ts",
+        "citeLedgerRoutes.ts",
+        "citeLedger.ts",
+        "citeLedgerWorker.ts",
+        "auditWorker.ts",
+        "intelligenceAnalyzeController.ts"
+      ],
+      "exports": [
+        "runCiteLedgerPipeline",
+        "createAuditEvidenceEntry",
+        "processCiteLedgerPipeline"
+      ],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "Canonical citation ledger orchestrator."
+    },
+    "scoringEngine.ts": {
+      "imports": ["audit/evidenceLedger.ts"],
+      "importedBy": ["server.ts", "auditWorker.ts"],
+      "exports": [
+        "scoreEvidence",
+        "computeCitationDivergence",
+        "computeBlendedAIVisibilityScore"
+      ],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "Core scoring engine."
+    },
+    "scraper.ts": {
+      "imports": [],
+      "importedBy": [
+        "server.ts",
+        "auditWorker.ts",
+        "paidAuditWorker.ts",
+        "reverseEngineerApi.ts",
+        "entity.controllers.ts",
+        "intelligenceAnalyzeController.ts",
+        "siteCrawlController.ts"
+      ],
+      "exports": ["scrapeWebsite", "prewarmBrowser"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "Core scraper."
+    },
+    "auditWorker.ts": {
+      "imports": [
+        "schemaComplianceService.ts",
+        "scraper.ts",
+        "contentForensics.ts",
+        "postgresql.ts",
+        "agencyAutomationService.ts",
+        "notificationService.ts",
+        "scheduledRescanService.ts",
+        "monitoringUrlDiscoveryService.ts",
+        "interpretationDriftService.ts",
+        "bixMobileService.ts",
+        "queueObservability.ts",
+        "audit/evidenceLedger.ts",
+        "audit/evidenceMerger.ts",
+        "geekflareService.ts",
+        "screenshotArtifactStore.ts",
+        "audit/ruleEngine.ts",
+        "audit/scoreIntegrity.ts",
+        "audit/gapDiagnostic.ts",
+        "bragGate.ts",
+        "citeLedgerService.ts",
+        "audit/forensicProvenance.ts",
+        "interpretationEngine.ts",
+        "ingestionPipelineService.ts",
+        "pipelineStatebroadcaster.ts",
+        "deterministicContractService.ts",
+        "scanEventStream.ts",
+        "answerPresenceService.ts",
+        "controlPlane.ts",
+        "executionContract.ts",
+        "aiProviders.ts",
+        "graphRagIndexer.ts",
+        "graphCommunityService.ts",
+        "registryLearningService.ts",
+        "synthesis.ts",
+        "graphIngestionService.ts",
+        "auditCitationMeasurement.ts",
+        "headingStructureProjection.ts",
+        "entityDiscoveryService.ts",
+        "cmsDetectorService.ts",
+        "competitorDisplacementService.ts",
+        "scoreTrendingService.ts",
+        "realPlatformTests.ts"
+      ],
+      "importedBy": ["server.ts", "worker.ts", "queueEntry.ts"],
+      "exports": ["startAuditWorkerLoop", "stopAuditWorkerLoop"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "Main audit worker — the largest runtime consumer of services."
+    },
+    "scheduler.ts": {
+      "imports": [
+        "postgresql.ts",
+        "infra/queues/auditQueue.ts",
+        "eventBackbone.ts"
+      ],
+      "importedBy": [
+        "server.ts",
+        "worker.ts",
+        "queueEntry.ts",
+        "v1WebhookRoutes.ts"
+      ],
+      "exports": ["startScheduler", "handlePRMerged", "handleDeployHook"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "Cron scheduler (6h audit sweep, 1h stale cleanup)."
+    },
+    "aivisCitationCoreV2.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src outside itself. Superseded by citeLedgerService.ts."
+    },
+    "blogGenerationService.ts": {
+      "imports": [],
+      "importedBy": ["contentRoutes.ts (dynamic import)"],
+      "exports": ["generateBlog"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE via dynamic import in contentRoutes.ts:1145."
+    },
+    "brandAuditEngine.ts": {
+      "imports": [],
+      "importedBy": ["answerPresenceService.ts"],
+      "exports": ["classifyResult"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE — imported by answerPresenceService.ts."
+    },
+    "changeDetectionService.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "correlationConsensus.ts": {
+      "imports": [],
+      "importedBy": ["engines/entityEngine.ts"],
+      "exports": ["computeCorrelationConsensus"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE — imported by engines/entityEngine.ts."
+    },
+    "costMetering.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "decayForecaster.ts": {
+      "imports": [],
+      "importedBy": ["agents/brandIntegrity/monitorAgent.ts"],
+      "exports": ["checkAndTriggerPreemptiveAudit", "forecastEntityScore"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE — imported by agents/brandIntegrity/monitorAgent.ts."
+    },
+    "deterministicCitationEngine.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "deterministicCitationRateMeasurement.ts": {
+      "imports": [],
+      "importedBy": [
+        "auditCitationMeasurement.ts",
+        "categoryOwnershipEngine.ts"
+      ],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE — imported by auditCitationMeasurement.ts and categoryOwnershipEngine.ts."
+    },
+    "deterministicSignalExtractor.ts": {
+      "imports": [],
+      "importedBy": [
+        "visibilityIntelligenceService.ts",
+        "visibilityStreamPipelineService.ts"
+      ],
+      "exports": ["extractStructuredEvidence"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "ecommerceAuditService.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "emailBranding.ts": {
+      "imports": [],
+      "importedBy": ["agreementEmailService.ts", "alertService.ts"],
+      "exports": ["EMAIL_BRAND", "renderBrandedEmailFrame"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "embeddingEnsemble.ts": {
+      "imports": [],
+      "importedBy": ["__tests__/embeddingEnsemble.test.ts"],
+      "exports": ["computeECSFromVectors"],
+      "circularDependencies": [],
+      "riskLevel": "medium",
+      "note": "PROBABLY_ACTIVE — only referenced by its own test file."
+    },
+    "entityDiscoveryPersistenceService.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "entityGraphBuilder.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "entityProfile.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src (only mentioned in docs)."
+    },
+    "entityResolutionService.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src (only a comment in agents/strategy/ContentExtractor.ts)."
+    },
+    "entityResolver.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "evidenceArtifacts.ts": {
+      "imports": [],
+      "importedBy": ["tests/adversarialEvaluation.protocol.ts"],
+      "exports": ["EvidenceArtifact"],
+      "circularDependencies": [],
+      "riskLevel": "medium",
+      "note": "PROBABLY_ACTIVE — only referenced by a test protocol file."
+    },
+    "evidenceManifestCompiler.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "evidenceRemediationService.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "evidenceScorer.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "executionExchange.ts": {
+      "imports": [],
+      "importedBy": ["autoScoreFixService.ts"],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE — imported by autoScoreFixService.ts."
+    },
+    "existenceProbe.ts": {
+      "imports": [],
+      "importedBy": ["tests/queryDiscoveryLLMTest.test.ts"],
+      "exports": ["probeQuery"],
+      "circularDependencies": [],
+      "riskLevel": "medium",
+      "note": "PROBABLY_ACTIVE — only referenced by a test file."
+    },
+    "fixValidationService.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "forensicAlertService.ts": {
+      "imports": [],
+      "importedBy": ["featureRoutes.ts"],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE — imported by featureRoutes.ts:101."
+    },
+    "forensicPipeline.ts": {
+      "imports": [],
+      "importedBy": [
+        "utils/forensicPipeline.ts",
+        "lib/utils/forensicPipeline.ts"
+      ],
+      "exports": ["runForensicPipeline"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE — imported by utils/forensicPipeline.ts."
+    },
+    "forgeGraphService.ts": {
+      "imports": [],
+      "importedBy": ["simulationRoutes.ts"],
+      "exports": ["buildForgeGraph"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "gapDetectionEngine.ts": {
+      "imports": [],
+      "importedBy": [
+        "actionGraphCompiler.ts",
+        "citationEvolutionEngine.ts",
+        "contentExpansionEngine.ts"
+      ],
+      "exports": ["GapDetectionResult", "VisibilityGap", "GapType"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "gscQueryEnrichment.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "imageGenerationService.ts": {
+      "imports": [],
+      "importedBy": ["contentRoutes.ts (dynamic import)"],
+      "exports": ["generateImage"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE via dynamic import in contentRoutes.ts:1019."
+    },
+    "ingestPipeline.ts": {
+      "imports": [],
+      "importedBy": [
+        "node-workers/rssWorker.ts",
+        "node-workers/urlIngestWorker.ts"
+      ],
+      "exports": ["ingestSourceRecord", "toRawDocumentEvent"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE — imported by node-workers."
+    },
+    "intentShaper.ts": {
+      "imports": [],
+      "importedBy": ["contextExtractor.ts"],
+      "exports": ["ShapedIntent"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "legacyBenchmarkService.ts": {
+      "imports": [],
+      "importedBy": ["scripts/importLegacyBenchmarkCorpus.ts"],
+      "exports": ["importLegacyBenchmarkRow"],
+      "circularDependencies": [],
+      "riskLevel": "medium",
+      "note": "LEGACY — only referenced by a one-off import script."
+    },
+    "levelledFixpackGenerator.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "llmVisibilitySupervisor.ts": {
+      "imports": [],
+      "importedBy": ["trackingRoutes.ts"],
+      "exports": ["recordWorkflowInvocation"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "openrouterAgentService.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "parallelAudit.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "platformEntityGuard.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "postHogClient.ts": {
+      "imports": [],
+      "importedBy": [
+        "analyticsRoutes.ts (inline PostHog)",
+        "featureFlagsRoutes.ts (inline PostHog)"
+      ],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "medium",
+      "note": "PROBABLY_ACTIVE — PostHog logic is inlined in routes; the service wrapper may be unused."
+    },
+    "productionBenchmarkSeedService.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "productSchemaValidator.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "queryIntelligenceSynthesis.ts": {
+      "imports": [],
+      "importedBy": ["tests/queryValidation.test.ts (comment only)"],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "medium",
+      "note": "PROBABLY_ACTIVE — referenced only in a test comment."
+    },
+    "queryIntentGenerator.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "querySanitizer.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "queryTrustEngine.ts": {
+      "imports": [],
+      "importedBy": ["tests/queryTrustEngine.test.ts"],
+      "exports": [
+        "containsBrandAlias",
+        "scoreQueryQuality",
+        "scoreSignalIntegrity"
+      ],
+      "circularDependencies": [],
+      "riskLevel": "medium",
+      "note": "PROBABLY_ACTIVE — only referenced by its own test file."
+    },
+    "ragPipeline.ts": {
+      "imports": [],
+      "importedBy": ["engines/engineComposer.ts"],
+      "exports": ["runRAGPipeline"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "realPlatformTests.ts": {
+      "imports": [],
+      "importedBy": ["auditWorker.ts (dynamic import)"],
+      "exports": ["runAllRealTests"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE via dynamic import in auditWorker.ts:3317."
+    },
+    "regressionAnalysis.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "remediationAuditLog.ts": {
+      "imports": [],
+      "importedBy": ["tests/auditLogAndMetering.test.ts"],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "medium",
+      "note": "PROBABLY_ACTIVE — only referenced by a test file."
+    },
+    "remediationConfidence.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "rerankerClient.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "scoreAncestry.ts": {
+      "imports": [],
+      "importedBy": [
+        "auditFormatter.ts",
+        "tests/auditResponseAncestry.test.ts"
+      ],
+      "exports": ["buildScoreAncestry", "stableHash"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "scoreDecayService.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "scoreTrendingService.ts": {
+      "imports": [],
+      "importedBy": ["auditWorker.ts (dynamic import)"],
+      "exports": ["persistScoreTrends"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE via dynamic import in auditWorker.ts:3291."
+    },
+    "searchLocale.ts": {
+      "imports": [],
+      "importedBy": ["webSearch.ts", "wikipediaSearch.ts"],
+      "exports": ["SearchLocaleProfile"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "searchRouter.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "securityAuditService.ts": {
+      "imports": [],
+      "importedBy": [
+        "paymentController.ts (dynamic import)",
+        "authRoutes.ts (dynamic import)"
+      ],
+      "exports": ["logTierChange", "logAccountEvent"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE via dynamic imports."
+    },
+    "selfTestSeedService.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "seoRichnessValidator.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "serpService.ts": {
+      "imports": [],
+      "importedBy": ["audit/pipeline.ts"],
+      "exports": ["isSERPAvailable", "fetchSERPSignals"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE — imported by audit/pipeline.ts."
+    },
+    "solanaPaymentService.ts": {
+      "imports": [],
+      "importedBy": ["paymentRoutes.ts (dynamic import)"],
+      "exports": ["createSolanaPayment", "verifySolanaPayment"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE via dynamic imports in paymentRoutes.ts."
+    },
+    "sourceTrustScoringEngine.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "spaVisibilityInstrumentation.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "topicClassifier.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "trendAlertEmails.ts": {
+      "imports": [],
+      "importedBy": ["citationScheduler.ts"],
+      "exports": ["sendCitationDropAlert"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "trialEmailTemplates.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "unifiedScanEngine.ts": {
+      "imports": [],
+      "importedBy": ["tests/pipelineRoutesSmokeTest.test.ts (comment only)"],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "medium",
+      "note": "PROBABLY_ACTIVE — referenced only in a test comment."
+    },
+    "visibilityDriftMath.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "visibilitySimulator.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src (only in .github agent docs)."
+    },
+    "visibilityStreamPipelineService.ts": {
+      "imports": ["deterministicSignalExtractor.ts"],
+      "importedBy": ["visibilityIntelligenceRoutes.ts"],
+      "exports": [
+        "STREAM_TOPICS",
+        "processFullStreamingTick",
+        "produceQueryEvent"
+      ],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "webSearchEnrichment.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "wikipediaSearch.ts": {
+      "imports": ["searchLocale.ts"],
+      "importedBy": ["citationTester.ts"],
+      "exports": ["checkWikipediaPresence"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "workerRetryBackoff.ts": {
+      "imports": [],
+      "importedBy": ["brandIntegrityService.ts"],
+      "exports": ["workerRetryBackoff"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "workspaceProjectService.ts": {
+      "imports": [],
+      "importedBy": ["auditPersistenceService.ts"],
+      "exports": ["ensureWorkspaceProjectForUrl"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "backlinkSignal.ts": {
+      "imports": [],
+      "importedBy": ["audit/evidenceLedger.ts"],
+      "exports": ["backlinkAuthorityTier"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "bragContextBuilder.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "cfBrowserRun.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": ["isCfBrowserRunAvailable"],
+      "circularDependencies": [],
+      "riskLevel": "medium",
+      "note": "PROBABLY_ACTIVE — exports a function but no importers found."
+    },
+    "citationQueryRealityTester.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "claimConflictResolver.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "contextExtractor.ts": {
+      "imports": ["intentShaper.ts"],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "medium",
+      "note": "PROBABLY_ACTIVE — imports intentShaper but has no importers."
+    },
+    "determinismManifests.ts": {
+      "imports": [],
+      "importedBy": ["audit/deterministicPipeline.ts"],
+      "exports": ["buildDeterminismManifest"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "distributedLock.ts": {
+      "imports": [],
+      "importedBy": [
+        "citationControlPlane.ts",
+        "citationRevalidationService.ts"
+      ],
+      "exports": ["runWithDistributedLock"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "entityResolution.ts": {
+      "imports": [],
+      "importedBy": ["tests/law7Law8.test.ts"],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "medium",
+      "note": "PROBABLY_ACTIVE — only referenced by a test file."
+    },
+    "fixClassifier.ts": {
+      "imports": [],
+      "importedBy": ["autoScoreFixService.ts"],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "fixDecisionEngine.ts": {
+      "imports": [],
+      "importedBy": ["autoScoreFixService.ts"],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "fixDiffService.ts": {
+      "imports": [],
+      "importedBy": ["autoScoreFixService.ts"],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "fixIntentMapper.ts": {
+      "imports": [],
+      "importedBy": ["autoScoreFixService.ts"],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "gscService.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "nerService.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "paymentService.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src (only in docs)."
+    },
+    "auditEvents.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "auditLangGraph.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src (only a comment in bootstrapEnv.ts)."
+    },
+    "auditV2Contracts.ts": {
+      "imports": [],
+      "importedBy": [
+        "auditV2PostGenerationValidators.ts",
+        "tests/auditV2Contracts.test.ts"
+      ],
+      "exports": ["buildOpenRouterAuditV2ResponseSchema"],
+      "circularDependencies": [],
+      "riskLevel": "medium",
+      "note": "PROBABLY_ACTIVE — imported by auditV2PostGenerationValidators.ts and its test."
+    },
+    "auditV2PostGenerationValidators.ts": {
+      "imports": ["auditV2Contracts.ts"],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "medium",
+      "note": "PROBABLY_ACTIVE — imports auditV2Contracts but has no importers."
+    },
+    "auditEvidenceService.ts": {
+      "imports": [],
+      "importedBy": [],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "high",
+      "note": "ORPHANED — zero references in server/src."
+    },
+    "authService.ts": {
+      "imports": [],
+      "importedBy": ["routes/authRoutes.ts"],
+      "exports": ["AuthService"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "aiContractGuard.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["runDeterministicProviderFallback"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "agentValidators.ts": {
+      "imports": [],
+      "importedBy": ["agentCrewService.ts", "agentTaskService.ts"],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "agreementEmailService.ts": {
+      "imports": ["emailBranding.ts"],
+      "importedBy": ["agreementRoutes.ts (dynamic import)"],
+      "exports": [
+        "sendAgreementSignedEmail",
+        "sendAgreementOtpEmail",
+        "sendAgreementExpiryReminder"
+      ],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE via dynamic imports."
+    },
+    "actionGraphCompiler.ts": {
+      "imports": ["gapDetectionEngine.ts"],
+      "importedBy": ["agentCrewService.ts"],
+      "exports": [],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "analysisPipelineLedger.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["createAnalysisLedgerContext", "fireLedgerEvent"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "analyzeCachePolicy.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["decideAnalyzeCacheUsage"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "cacheService.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["AnalysisCacheService"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "categoryOwnershipEngine.ts": {
+      "imports": ["deterministicCitationRateMeasurement.ts"],
+      "importedBy": ["server.ts"],
+      "exports": ["runCategoryOwnershipAnalysis"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "citationParityAudit.ts": {
+      "imports": [],
+      "importedBy": ["server.ts", "citeLedgerService.ts"],
+      "exports": ["buildCitationParityAudit"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "citationPersistenceService.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["computeCitationPersistence"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "citationStrength.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["assessCitationStrength"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "cryptoScanner.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["runCryptoScan"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "discoveryContextStore.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["recordDiscoveryContext"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "entityClarity.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["assessEntityClarity"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "eventBackbone.ts": {
+      "imports": [],
+      "importedBy": ["scheduler.ts"],
+      "exports": ["emitBackboneEvent"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "firecrawlService.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["isFirecrawlAvailable", "getQueueStatus", "healthCheck"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "fixLearning.ts": {
+      "imports": [],
+      "importedBy": ["server.ts", "selfHealingRoutes.ts"],
+      "exports": ["recordFixOutcome"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "graphRAGTelemetry.ts": {
+      "imports": [],
+      "importedBy": ["server.ts", "telemetry/perplexityProbeService.ts"],
+      "exports": ["GraphRAGTelemetry"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "infrastructureOrchestrator.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["bootstrapInfrastructureOrchestrator"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "keywordEnrichment.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["enrichKeywords"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "llmReadabilityValidator.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["validateLLMReadability"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "modelTelemetry.ts": {
+      "imports": [],
+      "importedBy": ["server.ts", "config/aiProviders.ts"],
+      "exports": ["detectTokenAnomalies", "recordModelInvocation"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "ocrService.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["buildOcrEvidenceBlock", "computeOcrCoverage"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "platformIntelligence.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": [
+        "extractPlatformSignals",
+        "computePlatformScores",
+        "buildPlatformIntelligencePromptBlock"
+      ],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "previewScanner.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["buildPreviewResult"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "promptRegistry.ts": {
+      "imports": [],
+      "importedBy": ["server.ts", "telemetry/promptRegistry.ts"],
+      "exports": ["renderPrompt"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "providerFailureSanitizer.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["toClientSafeProviderFailures"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "providerFailureTelemetry.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": [
+        "classifyProviderFailureReason",
+        "getProviderFailureSnapshot",
+        "recordProviderFailure"
+      ],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "publicBenchmarkService.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["getPublicBenchmarkPayload"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "reviewSentiment.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["analyzeReviewSentiment"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "rssFeedService.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["getRssFeedXml"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "scanOrchestrator.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["runScan"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "schemaScorer.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["scoreSchema", "deriveContentSignals"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "strategicBreakdownService.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["buildStrategicBreakdown"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "textSummaryGenerator.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["generateTextSummary"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "threatIntel.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["assessUrlRisk"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    },
+    "validatedFixSeeder.ts": {
+      "imports": [],
+      "importedBy": ["server.ts"],
+      "exports": ["seedValidatedFixes"],
+      "circularDependencies": [],
+      "riskLevel": "low",
+      "note": "ACTIVE."
+    }
+  },
+  "circularDependencyChains": [
+    [
+      "citeLedgerService.ts",
+      "citationIntelligenceService.ts",
+      "citationRankingEngine.ts"
+    ],
+    [
+      "autoScoreFixService.ts",
+      "fixClassifier.ts",
+      "fixDecisionEngine.ts",
+      "fixDiffService.ts",
+      "fixIntentMapper.ts",
+      "fixLearning.ts",
+      "fixpackGenerator.ts"
+    ],
+    [
+      "auditWorker.ts",
+      "audit/evidenceLedger.ts",
+      "audit/ruleEngine.ts",
+      "audit/scoreIntegrity.ts"
+    ],
+    [
+      "visibilityIntelligenceService.ts",
+      "visibilityCompilerService.ts",
+      "visibilityGraphService.ts",
+      "visibilitySimulator.ts",
+      "visibilityTimeline.ts",
+      "realtimeVisibilityEngine.ts",
+      "visibilityStreamPipelineService.ts",
+      "visibilityStreamIngestionService.ts"
+    ]
+  ],
+  "summary": {
+    "totalWithImports": 440,
+    "totalWithExports": 440,
+    "totalCircularChains": 4,
+    "mostImported": [
+      "postgresql.ts: ~90 importers",
+      "aiProviders.ts: 8 importers",
+      "citeLedgerService.ts: 7 importers",
+      "scraper.ts: 7 importers",
+      "auditWorker.ts: 3 importers"
+    ],
+    "orphanCandidates": [
+      "aivisCitationCoreV2.ts",
+      "changeDetectionService.ts",
+      "costMetering.ts",
+      "deterministicCitationEngine.ts",
+      "ecommerceAuditService.ts",
+      "entityDiscoveryPersistenceService.ts",
+      "entityGraphBuilder.ts",
+      "entityProfile.ts",
+      "entityResolutionService.ts",
+      "entityResolver.ts",
+      "evidenceManifestCompiler.ts",
+      "evidenceRemediationService.ts",
+      "evidenceScorer.ts",
+      "fixValidationService.ts",
+      "gscQueryEnrichment.ts",
+      "levelledFixpackGenerator.ts",
+      "openrouterAgentService.ts",
+      "parallelAudit.ts",
+      "platformEntityGuard.ts",
+      "productionBenchmarkSeedService.ts",
+      "productSchemaValidator.ts",
+      "queryIntentGenerator.ts",
+      "querySanitizer.ts",
+      "regressionAnalysis.ts",
+      "remediationConfidence.ts",
+      "rerankerClient.ts",
+      "scoreDecayService.ts",
+      "searchRouter.ts",
+      "selfTestSeedService.ts",
+      "seoRichnessValidator.ts",
+      "sourceTrustScoringEngine.ts",
+      "spaVisibilityInstrumentation.ts",
+      "topicClassifier.ts",
+      "trialEmailTemplates.ts",
+      "visibilityDriftMath.ts",
+      "visibilitySimulator.ts",
+      "webSearchEnrichment.ts",
+      "bragContextBuilder.ts",
+      "citationQueryRealityTester.ts",
+      "claimConflictResolver.ts",
+      "gscService.ts",
+      "nerService.ts",
+      "paymentService.ts",
+      "auditEvents.ts",
+      "auditLangGraph.ts",
+      "auditEvidenceService.ts"
+    ]
+  }
+}

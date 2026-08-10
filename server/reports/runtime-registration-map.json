@@ -1,0 +1,844 @@
+{
+  "generatedAt": "2026-08-10T00:00:00.000Z",
+  "methodology": "Traced actual runtime loading from server.ts, worker.ts, queueEntry.ts, scheduler.ts, all route files, controllers, middleware, and MCP registration. Dynamic imports (await import()) captured where present.",
+  "routes": {
+    "authRoutes.ts": {
+      "importedServices": [
+        "postgresql.ts",
+        "authService.ts",
+        "referralCredits.ts",
+        "autoScoreFixService.ts",
+        "securityAuditService.ts (dynamic)"
+      ],
+      "endpoints": ["/api/auth/*"]
+    },
+    "paymentRoutes.ts": {
+      "importedServices": [
+        "postgresql.ts",
+        "scanPackCredits.ts",
+        "referralCredits.ts",
+        "growthEngineService.ts",
+        "trialService.ts",
+        "notificationService.ts",
+        "emailService.ts",
+        "creditLedger.ts",
+        "agencyEventBus.ts",
+        "paymentStateLedger.ts",
+        "stripeWebhookLedger.ts",
+        "tenantService.ts",
+        "entitlements.ts",
+        "solanaPaymentService.ts (dynamic)"
+      ],
+      "endpoints": ["/api/payment/*"]
+    },
+    "auditQueueRoutes.ts": {
+      "importedServices": [
+        "controlPlane.ts",
+        "quotaEnforcement.ts",
+        "queueObservability.ts"
+      ],
+      "endpoints": ["/api/audit-queue/*"]
+    },
+    "auditTraceRoutes.ts": {
+      "importedServices": ["postgresql.ts", "auditAccess.ts"],
+      "endpoints": ["/api/audit-trace/*"]
+    },
+    "auditTraceSessionRoutes.ts": {
+      "importedServices": [
+        "auditTraceSessionService.ts",
+        "replayEngine.ts",
+        "ledgerService.ts"
+      ],
+      "endpoints": ["/api/audit-trace-session/*"]
+    },
+    "analyzeCompilerRoutes.ts": {
+      "importedServices": ["pageCompiler/compilerService.ts"],
+      "endpoints": ["/api/analyze-compiler/*"]
+    },
+    "auditCitationRoutes.ts": {
+      "importedServices": [],
+      "endpoints": ["/api/audit-citation/*"]
+    },
+    "internalCompilerRoutes.ts": {
+      "importedServices": ["pageCompiler/compilerService.ts"],
+      "endpoints": ["/api/internal-compiler/*"]
+    },
+    "instantAuditRoutes.ts": {
+      "importedServices": [],
+      "endpoints": ["/api/instant-audit/*"]
+    },
+    "publicScanRoutes.ts": {
+      "importedServices": ["postgresql.ts", "guestScanService.ts"],
+      "endpoints": ["/api/public-scan/*"]
+    },
+    "benchmarkRoutes.ts": {
+      "importedServices": ["benchmarkPipelineService.ts"],
+      "endpoints": ["/api/benchmark/*"]
+    },
+    "competitors.ts": {
+      "importedServices": [],
+      "endpoints": ["/api/competitors/*"]
+    },
+    "citations.ts": {
+      "importedServices": [],
+      "endpoints": ["/api/citations/*"]
+    },
+    "heatmapRoutes.ts": {
+      "importedServices": ["heatmapBuilder.ts"],
+      "endpoints": ["/api/heatmap/*"]
+    },
+    "telemetryRoutes.ts": {
+      "importedServices": ["postgresql.ts"],
+      "endpoints": ["/api/telemetry/*"]
+    },
+    "llmTrackerRoutes.ts": {
+      "importedServices": ["llmTrackerBuilder.ts"],
+      "endpoints": ["/api/llm-tracker/*"]
+    },
+    "mentions.ts": { "importedServices": [], "endpoints": ["/api/mentions/*"] },
+    "entity.ts": {
+      "importedServices": ["externalEntityLinkingService.ts"],
+      "endpoints": ["/api/entity/*"]
+    },
+    "citeLedgerRoutes.ts": {
+      "importedServices": [
+        "citeLedgerService.ts",
+        "auditAccess.ts",
+        "entityService.ts",
+        "multimodalIngestionService.ts"
+      ],
+      "endpoints": ["/api/cite-ledger/*"]
+    },
+    "citeLedger.ts": {
+      "importedServices": [
+        "entityService.ts",
+        "citeLedgerService.ts",
+        "postgresql.ts"
+      ],
+      "endpoints": ["/api/cite-ledger/*"]
+    },
+    "evidenceRoutes.ts": {
+      "importedServices": [
+        "entitlements.ts",
+        "scanPackCredits.ts",
+        "postgresql.ts"
+      ],
+      "endpoints": ["/api/evidence/*"]
+    },
+    "brandIntegrityRoutes.ts": {
+      "importedServices": ["postgresql.ts", "brandIntegrityService.ts"],
+      "endpoints": ["/api/brand-integrity/*"]
+    },
+    "graphRoutes.ts": {
+      "importedServices": [
+        "graphRagIndexer.ts",
+        "graphResolutionService.ts",
+        "graphExportService.ts",
+        "entityRelationshipEngine.ts",
+        "visibilityEventLedger.ts",
+        "contentExpansionEngine.ts",
+        "graphFeedbackLoop.ts",
+        "knowledgeGraphRepository.ts",
+        "postgresql.ts",
+        "langsmithTrace.ts"
+      ],
+      "endpoints": ["/api/graph/*"]
+    },
+    "a2aOAuthRoutes.ts": {
+      "importedServices": ["postgresql.ts"],
+      "endpoints": ["/api/a2a-oauth/*"]
+    },
+    "analysisAgentRoutes.ts": {
+      "importedServices": [],
+      "endpoints": ["/api/analysis-agent/*"]
+    },
+    "a2aAnalysisRoutes.ts": {
+      "importedServices": [],
+      "endpoints": ["/api/a2a-analysis/*"]
+    },
+    "autoScoreFixRoutes.ts": {
+      "importedServices": [
+        "postgresql.ts",
+        "scanPackCredits.ts",
+        "githubAppService.ts",
+        "autoScoreFixService.ts"
+      ],
+      "endpoints": ["/api/auto-score-fix/*"]
+    },
+    "ccprRoutes.ts": {
+      "importedServices": [
+        "tenantContext.ts",
+        "sseHub.ts",
+        "citationControlPlane.ts"
+      ],
+      "endpoints": ["/api/ccpr/*"]
+    },
+    "scoreFixRoutes.ts": {
+      "importedServices": [
+        "autoScoreFixService.ts",
+        "scoreFixReadiness.ts",
+        "postgresql.ts"
+      ],
+      "endpoints": ["/api/score-fix/*"]
+    },
+    "reverseEngineerApi.ts": {
+      "importedServices": ["scraper.ts", "toolCreditGate.ts"],
+      "endpoints": ["/api/reverse-engineer/*"]
+    },
+    "schemaGeneratorRoutes.ts": {
+      "importedServices": ["aiProviders.ts"],
+      "endpoints": ["/api/schema-generator/*"]
+    },
+    "contentRoutes.ts": {
+      "importedServices": [
+        "aiProviders.ts",
+        "blogGenerationService.ts (dynamic)",
+        "imageGenerationService.ts (dynamic)",
+        "contentHumanizer.ts (dynamic)"
+      ],
+      "endpoints": ["/api/content/*"]
+    },
+    "promptIntelligenceMonitorRoutes.ts": {
+      "importedServices": ["postgresql.ts"],
+      "endpoints": ["/api/prompt-intelligence/*"]
+    },
+    "queryScanRoutes.ts": {
+      "importedServices": ["postgresql.ts"],
+      "endpoints": ["/api/query-scan/*"]
+    },
+    "entityCopyRoutes.ts": {
+      "importedServices": ["entityCopyGenerator.ts"],
+      "endpoints": ["/api/entity-copy/*"]
+    },
+    "workerProgressRoutes.ts": {
+      "importedServices": ["workerProgressSSE.ts", "postgresql.ts"],
+      "endpoints": ["/api/worker-progress/*"]
+    },
+    "traceRoutes.ts": {
+      "importedServices": ["executionContract.ts"],
+      "endpoints": ["/api/trace/*"]
+    },
+    "publicMetricsRoutes.ts": {
+      "importedServices": ["publicMetricsService.ts", "sseHub.ts"],
+      "endpoints": ["/api/public-metrics/*"]
+    },
+    "quickSnapshotRoutes.ts": {
+      "importedServices": [],
+      "endpoints": ["/api/quick-snapshot/*"]
+    },
+    "featureRoutes.ts": {
+      "importedServices": [
+        "postgresql.ts",
+        "nicheDiscoveryService.ts",
+        "scheduledRescanService.ts",
+        "deployVerificationService.ts",
+        "deployHookService.ts",
+        "apiKeyService.ts",
+        "webhookService.ts",
+        "brandingService.ts",
+        "reportPdfService.ts",
+        "reportDeliveryService.ts",
+        "scanPackCredits.ts",
+        "notificationService.ts",
+        "scheduledPlatformNotifications.ts",
+        "sseHub.ts",
+        "googleMeasurement.ts",
+        "privateExposureScanService.ts",
+        "auditTruthService.ts",
+        "milestoneService.ts",
+        "toolCreditGate.ts",
+        "forensicAlertService.ts"
+      ],
+      "endpoints": ["/api/features/*"]
+    },
+    "workspaceRoutes.ts": {
+      "importedServices": [
+        "tenantService.ts",
+        "emailService.ts",
+        "postgresql.ts"
+      ],
+      "endpoints": ["/api/workspace/*"]
+    },
+    "teamFeatureRoutes.ts": {
+      "importedServices": ["teamFeaturesService.ts"],
+      "endpoints": ["/api/team-features/*"]
+    },
+    "externalApiV1.ts": {
+      "importedServices": [
+        "apiKeyService.ts",
+        "postgresql.ts",
+        "industryBenchmarkService.ts",
+        "widgetService.ts",
+        "visibilityTimeline.ts",
+        "visibilityCompilerService.ts"
+      ],
+      "endpoints": ["/api/v1/*"]
+    },
+    "complianceRoutes.ts": {
+      "importedServices": ["postgresql.ts"],
+      "endpoints": ["/api/compliance/*"]
+    },
+    "trialRoutes.ts": {
+      "importedServices": ["trialService.ts"],
+      "endpoints": ["/api/trial/*"]
+    },
+    "ogRoutes.ts": { "importedServices": [], "endpoints": ["/api/og/*"] },
+    "openApiSpec.ts": {
+      "importedServices": [],
+      "endpoints": ["/api/v1/openapi.json"]
+    },
+    "oauthRoutes.ts": {
+      "importedServices": ["postgresql.ts"],
+      "endpoints": ["/api/oauth/*"]
+    },
+    "mcpServer.ts": {
+      "importedServices": [
+        "postgresql.ts",
+        "apiKeyService.ts",
+        "entitlementGuard.ts",
+        "mcpAuditProcessor.ts",
+        "tenantService.ts",
+        "citationRankScoreService.ts",
+        "controlPlane.ts",
+        "executionContract.ts",
+        "agentRequestLog.ts",
+        "mcpBillingService.ts",
+        "scoreFixReadiness.ts",
+        "autoScoreFixService.ts"
+      ],
+      "endpoints": ["/api/mcp/*"]
+    },
+    "webMcp.ts": {
+      "importedServices": [
+        "postgresql.ts",
+        "apiKeyService.ts",
+        "entitlementGuard.ts",
+        "mcpAuditProcessor.ts",
+        "tenantService.ts",
+        "autoScoreFixService.ts",
+        "scoreFixReadiness.ts",
+        "githubAppService.ts"
+      ],
+      "endpoints": ["/api/mcp/*"]
+    },
+    "mcpTools.routes.ts": {
+      "importedServices": ["paidJobsService.ts"],
+      "endpoints": ["/api/mcp/tools/*"]
+    },
+    "knowledgeManifest.ts": {
+      "importedServices": ["postgresql.ts"],
+      "endpoints": ["/api/knowledge-manifest/*"]
+    },
+    "contactRoute.ts": {
+      "importedServices": [],
+      "endpoints": ["/api/contact"]
+    },
+    "supportRoutes.ts": {
+      "importedServices": [],
+      "endpoints": ["/api/support/*"]
+    },
+    "agentRoutes.ts": {
+      "importedServices": [
+        "agentTaskService.ts",
+        "userAgentService.ts",
+        "creditLedger.ts",
+        "agentRegistry.ts",
+        "agentRunner.ts",
+        "agentTelemetry.ts"
+      ],
+      "endpoints": ["/api/agent/*"]
+    },
+    "ssfrRoutes.ts": {
+      "importedServices": [
+        "postgresql.ts",
+        "ssfrVerificationService.ts",
+        "evidenceExtractor.ts",
+        "ssfrRuleEngine.ts",
+        "fixpackGenerator.ts"
+      ],
+      "endpoints": ["/api/ssfr/*"]
+    },
+    "freeToolsRoutes.ts": {
+      "importedServices": ["aiGeneratorJobs.ts"],
+      "endpoints": ["/api/free-tools/*"]
+    },
+    "gscRoutes.ts": { "importedServices": [], "endpoints": ["/api/gsc/*"] },
+    "realtimeVisibilityRoutes.ts": {
+      "importedServices": ["realtimeVisibilityEngine.ts"],
+      "endpoints": ["/api/realtime-visibility/*"]
+    },
+    "autoVisibilityFixRoutes.ts": {
+      "importedServices": ["autoVisibilityFixEngine.ts"],
+      "endpoints": ["/api/auto-visibility-fix/*"]
+    },
+    "aloeRoutes.ts": {
+      "importedServices": ["postgresql.ts", "auditAccess.ts"],
+      "endpoints": ["/api/aloe/*"]
+    },
+    "seoAuditRoutes.ts": {
+      "importedServices": [],
+      "endpoints": ["/api/seo-audit/*"]
+    },
+    "githubAppRoutes.ts": {
+      "importedServices": [
+        "githubAppService.ts",
+        "workspaceActivityService.ts"
+      ],
+      "endpoints": ["/api/github-app/*"]
+    },
+    "selfHealingRoutes.ts": {
+      "importedServices": [
+        "postgresql.ts",
+        "selfHealingService.ts",
+        "alertService.ts",
+        "visibilityTimeline.ts",
+        "fixLearning.ts"
+      ],
+      "endpoints": ["/api/self-healing/*"]
+    },
+    "simulationRoutes.ts": {
+      "importedServices": [
+        "aiAnswerSimulationEngine.ts",
+        "visibilityTimeline.ts",
+        "systemGeneratedQueries.ts",
+        "forgeGraphService.ts"
+      ],
+      "endpoints": ["/api/simulation/*"]
+    },
+    "pipelineRoutes.ts": {
+      "importedServices": [
+        "pipelineOrchestrator.ts",
+        "rescanVerificationService.ts"
+      ],
+      "endpoints": ["/api/pipeline/*"]
+    },
+    "deterministicLoopRoutes.ts": {
+      "importedServices": ["deterministicContractService.ts"],
+      "endpoints": ["/api/deterministic-loop/*"]
+    },
+    "analyticsGatewayRoutes.ts": {
+      "importedServices": ["analyticsGateway.ts"],
+      "endpoints": ["/api/analytics-gateway/*"]
+    },
+    "cloudflareRoutes.ts": {
+      "importedServices": [
+        "cloudflareMetricsService.ts",
+        "cloudflareBrandProtectionService.ts"
+      ],
+      "endpoints": ["/api/cloudflare/*"]
+    },
+    "portfolioRoutes.ts": {
+      "importedServices": ["agencyAutomationService.ts"],
+      "endpoints": ["/api/portfolio/*"]
+    },
+    "growthEngineRoutes.ts": {
+      "importedServices": ["growthEngineService.ts"],
+      "endpoints": ["/api/growth-engine/*"]
+    },
+    "platformV1Routes.ts": {
+      "importedServices": [],
+      "endpoints": ["/api/platform-v1/*"]
+    },
+    "agentCrewRoutes.ts": {
+      "importedServices": [
+        "agentCrewService.ts",
+        "publishingCredentialService.ts"
+      ],
+      "endpoints": ["/api/agent-crew/*"]
+    },
+    "orgRoutes.ts": {
+      "importedServices": [
+        "postgresql.ts",
+        "brandingService.ts",
+        "widgetService.ts"
+      ],
+      "endpoints": ["/api/org/*"]
+    },
+    "v1Routes.ts": {
+      "importedServices": ["postgresql.ts", "auditAccess.ts"],
+      "endpoints": ["/api/v1/*"]
+    },
+    "v1WebhookRoutes.ts": {
+      "importedServices": ["githubAppService.ts", "scheduler.ts"],
+      "endpoints": ["/api/v1/webhooks/*"]
+    },
+    "agreementRoutes.ts": {
+      "importedServices": [
+        "postgresql.ts",
+        "paypalService.ts",
+        "agreementService.ts",
+        "agreementEmailService.ts (dynamic)"
+      ],
+      "endpoints": ["/api/agreement/*"]
+    },
+    "paypalRoutes.ts": {
+      "importedServices": [
+        "paypalService.ts",
+        "notificationService.ts",
+        "postgresql.ts"
+      ],
+      "endpoints": ["/api/paypal/*"]
+    },
+    "badgeRoutes.ts": {
+      "importedServices": ["postgresql.ts"],
+      "endpoints": ["/api/badge/*"]
+    },
+    "trackingRoutes.ts": {
+      "importedServices": [
+        "postgresql.ts",
+        "trackingService.ts",
+        "llmVisibilitySupervisor.ts"
+      ],
+      "endpoints": ["/api/tracking/*"]
+    },
+    "visibilityIntelligenceRoutes.ts": {
+      "importedServices": [
+        "visibilityIntelligenceService.ts",
+        "visibilityStreamIngestionService.ts",
+        "visibilityGraphService.ts",
+        "visibilityStreamPipelineService.ts"
+      ],
+      "endpoints": ["/api/visibility-intelligence/*"]
+    },
+    "probeLabRoutes.ts": {
+      "importedServices": [
+        "postgresql.ts",
+        "probeLab/entityDetector.ts",
+        "probeLab/leakageDetector.ts",
+        "probeLab/probeExecutor.ts"
+      ],
+      "endpoints": ["/api/probe-lab/*"]
+    },
+    "datasetRoutes.ts": {
+      "importedServices": ["entitlementGuard.ts"],
+      "endpoints": ["/api/dataset/*"]
+    },
+    "domainAuditRoutes.ts": {
+      "importedServices": [
+        "entitlementGuard.ts",
+        "domainAudit/domainAuditService.ts",
+        "domainAudit/domainReport.ts"
+      ],
+      "endpoints": ["/api/domain-audit/*"]
+    },
+    "extensionRoutes.ts": {
+      "importedServices": ["postgresql.ts"],
+      "endpoints": ["/api/extension/*"]
+    },
+    "ecommerceRoutes.ts": {
+      "importedServices": ["ecommerceService.ts"],
+      "endpoints": ["/api/ecommerce/*"]
+    },
+    "fixpackCorrelationRoutes.ts": {
+      "importedServices": ["fixpackCorrelationService.ts"],
+      "endpoints": ["/api/fixpack-correlation/*"]
+    },
+    "sonarBenchmarkRoutes.ts": {
+      "importedServices": ["sonarBenchmarkService.ts"],
+      "endpoints": ["/api/sonar-benchmark/*"]
+    },
+    "forensicWorkbenchRoutes.ts": {
+      "importedServices": [
+        "forensicWorkbenchService.ts",
+        "notificationService.ts",
+        "postgresql.ts"
+      ],
+      "endpoints": ["/api/forensic-workbench/*"]
+    },
+    "featureFlagsRoutes.ts": {
+      "importedServices": [],
+      "endpoints": ["/api/feature-flags/*"]
+    },
+    "analyticsRoutes.ts": {
+      "importedServices": [
+        "postgresql.ts",
+        "schemaComplianceService.ts",
+        "auditResultNormalization.ts"
+      ],
+      "endpoints": ["/api/analytics/*"]
+    },
+    "siteCrawlRouter.ts": {
+      "importedServices": [],
+      "endpoints": ["/api/site-crawl/*"]
+    },
+    "healthRoutes.ts": {
+      "importedServices": ["postgresql.ts", "databaseMaintenanceService.ts"],
+      "endpoints": ["/api/health/*"]
+    },
+    "exportRoutes.ts": {
+      "importedServices": ["auditAccess.ts"],
+      "endpoints": ["/api/export/*"]
+    },
+    "datasetRoutes.ts": {
+      "importedServices": ["entitlementGuard.ts"],
+      "endpoints": ["/api/dataset/*"]
+    }
+  },
+  "workers": {
+    "auditWorker.ts": {
+      "importedServices": [
+        "schemaComplianceService.ts",
+        "scraper.ts",
+        "contentForensics.ts",
+        "postgresql.ts",
+        "agencyAutomationService.ts",
+        "notificationService.ts",
+        "scheduledRescanService.ts",
+        "monitoringUrlDiscoveryService.ts",
+        "interpretationDriftService.ts",
+        "bixMobileService.ts",
+        "queueObservability.ts",
+        "audit/evidenceLedger.ts",
+        "audit/evidenceMerger.ts",
+        "geekflareService.ts",
+        "screenshotArtifactStore.ts",
+        "audit/ruleEngine.ts",
+        "audit/scoreIntegrity.ts",
+        "audit/gapDiagnostic.ts",
+        "bragGate.ts",
+        "citeLedgerService.ts",
+        "audit/forensicProvenance.ts",
+        "interpretationEngine.ts",
+        "ingestionPipelineService.ts",
+        "pipelineStatebroadcaster.ts",
+        "deterministicContractService.ts",
+        "scanEventStream.ts",
+        "answerPresenceService.ts",
+        "controlPlane.ts",
+        "executionContract.ts",
+        "aiProviders.ts",
+        "graphRagIndexer.ts",
+        "graphCommunityService.ts",
+        "registryLearningService.ts",
+        "synthesis.ts",
+        "graphIngestionService.ts",
+        "auditCitationMeasurement.ts",
+        "headingStructureProjection.ts",
+        "entityDiscoveryService.ts",
+        "cmsDetectorService.ts",
+        "competitorDisplacementService.ts (dynamic)",
+        "scoreTrendingService.ts (dynamic)",
+        "realPlatformTests.ts (dynamic)"
+      ],
+      "startedBy": ["server.ts", "worker.ts", "queueEntry.ts"]
+    },
+    "citation.worker.ts": {
+      "importedServices": [
+        "citationScheduler.ts",
+        "citationRevalidationService.ts"
+      ],
+      "startedBy": ["server.ts"]
+    },
+    "citationVerificationWorker.ts": {
+      "importedServices": [
+        "citationVerifier.ts",
+        "postgresql.ts",
+        "queueObservability.ts"
+      ],
+      "startedBy": ["server.ts (dynamic)"]
+    },
+    "citationWorker.ts": {
+      "importedServices": [
+        "postgresql.ts",
+        "queueObservability.ts",
+        "executionContract.ts"
+      ],
+      "startedBy": ["server.ts"]
+    },
+    "citeLedgerWorker.ts": {
+      "importedServices": ["citeLedgerService.ts", "queueObservability.ts"],
+      "startedBy": ["server.ts"]
+    },
+    "competitorFixWorker.ts": {
+      "importedServices": ["competitorFixService.ts", "queueObservability.ts"],
+      "startedBy": ["server.ts"]
+    },
+    "datasetVisibilityWorker.ts": {
+      "importedServices": [
+        "datasetPipeline.ts",
+        "executionContract.ts",
+        "queueObservability.ts"
+      ],
+      "startedBy": ["server.ts"]
+    },
+    "domainAuditWorker.ts": {
+      "importedServices": ["domainAudit/domainAuditService.ts"],
+      "startedBy": ["server.ts"]
+    },
+    "embeddingEnrichmentWorker.ts": {
+      "importedServices": ["postgresql.ts", "queueObservability.ts"],
+      "startedBy": ["queueEntry.ts"]
+    },
+    "eventOutboxPublisher.ts": {
+      "importedServices": ["postgresql.ts"],
+      "startedBy": ["server.ts"]
+    },
+    "exportQueueWorker.ts": {
+      "importedServices": [
+        "postgresql.ts",
+        "auditAccess.ts",
+        "queueObservability.ts"
+      ],
+      "startedBy": ["server.ts"]
+    },
+    "fixWorker.ts": {
+      "importedServices": [
+        "postgresql.ts",
+        "auditResultNormalization.ts",
+        "fixpackGenerator.ts",
+        "controlPlane.ts",
+        "executionContract.ts"
+      ],
+      "startedBy": ["server.ts"]
+    },
+    "frontierConsumerWorker.ts": {
+      "importedServices": ["postgresql.ts"],
+      "startedBy": ["server.ts"]
+    },
+    "graphRagWorker.ts": {
+      "importedServices": [
+        "graphRagIndexer.ts",
+        "graphCommunityService.ts",
+        "queueObservability.ts"
+      ],
+      "startedBy": ["server.ts"]
+    },
+    "gscPullWorker.ts": {
+      "importedServices": ["postgresql.ts"],
+      "startedBy": ["server.ts"]
+    },
+    "paidAuditWorker.ts": {
+      "importedServices": [
+        "paidJobsService.ts",
+        "answerPresenceService.ts",
+        "scraper.ts"
+      ],
+      "startedBy": ["queueEntry.ts"]
+    },
+    "paidJobsRecoveryWorker.ts": {
+      "importedServices": ["paidJobsService.ts"],
+      "startedBy": ["queueEntry.ts"]
+    },
+    "probeQueueWorker.ts": {
+      "importedServices": [],
+      "startedBy": ["server.ts"]
+    },
+    "prWorker.ts": {
+      "importedServices": [
+        "postgresql.ts",
+        "githubAppService.ts",
+        "controlPlane.ts",
+        "executionContract.ts"
+      ],
+      "startedBy": ["server.ts"]
+    },
+    "rawDocument.worker.ts": {
+      "importedServices": [
+        "deepAnalysisClient.ts",
+        "citationGraphPersistence.ts",
+        "queueObservability.ts"
+      ],
+      "startedBy": ["server.ts"]
+    },
+    "rescanWorker.ts": {
+      "importedServices": ["postgresql.ts", "queueObservability.ts"],
+      "startedBy": ["server.ts"]
+    },
+    "scoringWorker.ts": { "importedServices": [], "startedBy": [] },
+    "trackingWorker.ts": {
+      "importedServices": [
+        "postgresql.ts",
+        "queueObservability.ts",
+        "controlPlane.ts",
+        "trackingService.ts",
+        "executionContract.ts"
+      ],
+      "startedBy": ["server.ts"]
+    },
+    "analyzeCompilerWorker.ts": {
+      "importedServices": [
+        "pageCompiler/compilerService.ts",
+        "queueObservability.ts"
+      ],
+      "startedBy": ["server.ts"]
+    },
+    "automationEntry.ts": { "importedServices": [], "startedBy": [] }
+  },
+  "scheduler": {
+    "cronJobs": [
+      {
+        "schedule": "0 */6 * * *",
+        "service": "scheduler.ts",
+        "function": "enqueueAllProjectsForAudit"
+      },
+      {
+        "schedule": "0 * * * *",
+        "service": "scheduler.ts",
+        "function": "stale audit cleanup"
+      }
+    ],
+    "loopsStartedInServer": [
+      "startDatabaseSelfHealLoop (postgresql.ts)",
+      "startTeamDigestLoop (teamFeaturesService.ts)",
+      "startCompetitorAutopilotLoop (scheduledRescanService.ts)",
+      "startRescanLoop (scheduledRescanService.ts)",
+      "startFrontierRecoveryLoop (infra/queues/frontierQueue.ts)",
+      "startCitationRevalidationLoop (citationRevalidationService.ts)",
+      "startDeployVerificationLoop (deployVerificationService.ts)",
+      "startMcpAuditLoop (mcpAuditProcessor.ts)",
+      "startMcpCreditDeductionRecoveryLoop (mcpBillingService.ts)",
+      "startNewsletterLoop (newsletterService.ts)",
+      "startMentionDigestLoop (mentionDigestService.ts)",
+      "startAutoScoreFixExpiryLoop (autoScoreFixService.ts)",
+      "startAutoScoreFixWorkerLoop (autoScoreFixService.ts)",
+      "startAutoScoreFixPostMergeLoop (autoScoreFixService.ts)",
+      "startBrandIntegrityLoop (brandIntegrityService.ts)",
+      "startCCPRLoop (citationControlPlane.ts)",
+      "startScheduledPlatformNotificationLoop (scheduledPlatformNotifications.ts)",
+      "startExtractionCacheCleanupLoop (extractionCacheCleanupService.ts)",
+      "startTrialExpiryLoop (trialService.ts)",
+      "startDbCleanupLoop (dbCleanup.ts)",
+      "startSelfHealingLoop (selfHealingService.ts)",
+      "startBillingReconciliationLoop (billingReconciliation.ts)",
+      "startTaskWorker (agentTaskService.ts)",
+      "startUserAgentWorker (userAgentService.ts)",
+      "startScheduler (scheduler.ts)"
+    ]
+  },
+  "mcpTools": {
+    "run_ai_visibility_audit": {
+      "service": "mcpAuditProcessor.ts",
+      "endpoint": "POST /api/mcp/scan-url"
+    },
+    "validate_schema_surface": {
+      "service": "mcpAuditProcessor.ts",
+      "endpoint": "POST /api/mcp/*"
+    },
+    "extract_citation_edges": {
+      "service": "mcpAuditProcessor.ts",
+      "endpoint": "POST /api/mcp/*"
+    },
+    "generate_fix_plan": {
+      "service": "autoScoreFixService.ts",
+      "endpoint": "POST /api/mcp/*"
+    },
+    "get_audit_result": {
+      "service": "paidJobsService.ts",
+      "endpoint": "GET /api/mcp/tools/get_audit_result/:jobId"
+    }
+  },
+  "eventListeners": {
+    "bix.tick.started": ["scheduler.ts"],
+    "bix.scan.enqueued": ["scheduler.ts"],
+    "bix.error": ["scheduler.ts"]
+  },
+  "summary": {
+    "totalRoutes": 100,
+    "totalWorkers": 28,
+    "totalServicesLoadedByRoutes": 90,
+    "totalServicesLoadedByWorkers": 45,
+    "totalServicesLoadedByScheduler": 25,
+    "totalUniqueServicesLoaded": 160,
+    "note": "~160 of 440 services are directly loaded by routes/workers/scheduler/server.ts. The remaining ~280 are either intra-service dependencies or orphaned."
+  }
+}

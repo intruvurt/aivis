@@ -1,0 +1,142 @@
+service,classification,evidence,riskLevel
+postgresql.ts,ACTIVE,"imported by ~90 services + all routes/workers/controllers",low
+aiProviders.ts,ACTIVE,"imported by server.ts, contentRoutes.ts, reverseEngineerRoutes.ts, schemaGeneratorRoutes.ts, citations.controllers.ts, competitors.controllers.ts, assistantController.ts, auditWorker.ts",low
+citeLedgerService.ts,ACTIVE,"imported by server.ts, citeLedgerRoutes.ts, citeLedger.ts, citeLedgerWorker.ts, auditWorker.ts, intelligenceAnalyzeController.ts",low
+scoringEngine.ts,ACTIVE,"imported by server.ts, auditWorker.ts",low
+scraper.ts,ACTIVE,"imported by server.ts, auditWorker.ts, paidAuditWorker.ts, reverseEngineerApi.ts, entity.controllers.ts, intelligenceAnalyzeController.ts, siteCrawlController.ts",low
+scheduler.ts,ACTIVE,"imported by server.ts, worker.ts, queueEntry.ts, v1WebhookRoutes.ts",low
+auditWorker.ts,ACTIVE,"imported by server.ts, worker.ts, queueEntry.ts",low
+aivisCitationCoreV2.ts,ORPHANED,"zero references in server/src outside itself; superseded by citeLedgerService.ts",high
+blogGenerationService.ts,ACTIVE,"dynamic import in contentRoutes.ts:1145",low
+brandAuditEngine.ts,ACTIVE,"imported by answerPresenceService.ts",low
+changeDetectionService.ts,ORPHANED,"zero references in server/src",high
+correlationConsensus.ts,ACTIVE,"imported by engines/entityEngine.ts",low
+costMetering.ts,ORPHANED,"zero references in server/src",high
+decayForecaster.ts,ACTIVE,"imported by agents/brandIntegrity/monitorAgent.ts",low
+deterministicCitationEngine.ts,ORPHANED,"zero references in server/src",high
+deterministicCitationRateMeasurement.ts,ACTIVE,"imported by auditCitationMeasurement.ts, categoryOwnershipEngine.ts",low
+deterministicSignalExtractor.ts,ACTIVE,"imported by visibilityIntelligenceService.ts, visibilityStreamPipelineService.ts",low
+ecommerceAuditService.ts,ORPHANED,"zero references in server/src",high
+emailBranding.ts,ACTIVE,"imported by agreementEmailService.ts, alertService.ts",low
+embeddingEnsemble.ts,PROBABLY_ACTIVE,"only referenced by __tests__/embeddingEnsemble.test.ts",medium
+entityDiscoveryPersistenceService.ts,ORPHANED,"zero references in server/src",high
+entityGraphBuilder.ts,ORPHANED,"zero references in server/src",high
+entityProfile.ts,ORPHANED,"zero references in server/src (only in docs)",high
+entityResolutionService.ts,ORPHANED,"zero references in server/src (only a comment in agents/strategy/ContentExtractor.ts)",high
+entityResolver.ts,ORPHANED,"zero references in server/src",high
+evidenceArtifacts.ts,PROBABLY_ACTIVE,"only referenced by tests/adversarialEvaluation.protocol.ts",medium
+evidenceManifestCompiler.ts,ORPHANED,"zero references in server/src",high
+evidenceRemediationService.ts,ORPHANED,"zero references in server/src",high
+evidenceScorer.ts,ORPHANED,"zero references in server/src",high
+executionExchange.ts,ACTIVE,"imported by autoScoreFixService.ts",low
+existenceProbe.ts,PROBABLY_ACTIVE,"only referenced by tests/queryDiscoveryLLMTest.test.ts",medium
+fixValidationService.ts,ORPHANED,"zero references in server/src",high
+forensicAlertService.ts,ACTIVE,"imported by featureRoutes.ts:101",low
+forensicPipeline.ts,ACTIVE,"imported by utils/forensicPipeline.ts, lib/utils/forensicPipeline.ts",low
+forgeGraphService.ts,ACTIVE,"imported by simulationRoutes.ts",low
+gapDetectionEngine.ts,ACTIVE,"imported by actionGraphCompiler.ts, citationEvolutionEngine.ts, contentExpansionEngine.ts",low
+gscQueryEnrichment.ts,ORPHANED,"zero references in server/src",high
+imageGenerationService.ts,ACTIVE,"dynamic import in contentRoutes.ts:1019",low
+ingestPipeline.ts,ACTIVE,"imported by node-workers/rssWorker.ts, node-workers/urlIngestWorker.ts",low
+intentShaper.ts,ACTIVE,"imported by contextExtractor.ts",low
+legacyBenchmarkService.ts,LEGACY,"only referenced by scripts/importLegacyBenchmarkCorpus.ts",medium
+levelledFixpackGenerator.ts,ORPHANED,"zero references in server/src",high
+llmVisibilitySupervisor.ts,ACTIVE,"imported by trackingRoutes.ts",low
+openrouterAgentService.ts,ORPHANED,"zero references in server/src",high
+parallelAudit.ts,ORPHANED,"zero references in server/src",high
+platformEntityGuard.ts,ORPHANED,"zero references in server/src",high
+postHogClient.ts,PROBABLY_ACTIVE,"PostHog logic inlined in analyticsRoutes.ts and featureFlagsRoutes.ts; service wrapper may be unused",medium
+productionBenchmarkSeedService.ts,ORPHANED,"zero references in server/src",high
+productSchemaValidator.ts,ORPHANED,"zero references in server/src",high
+queryIntelligenceSynthesis.ts,PROBABLY_ACTIVE,"referenced only in tests/queryValidation.test.ts comment",medium
+queryIntentGenerator.ts,ORPHANED,"zero references in server/src",high
+querySanitizer.ts,ORPHANED,"zero references in server/src",high
+queryTrustEngine.ts,PROBABLY_ACTIVE,"only referenced by tests/queryTrustEngine.test.ts",medium
+ragPipeline.ts,ACTIVE,"imported by engines/engineComposer.ts",low
+realPlatformTests.ts,ACTIVE,"dynamic import in auditWorker.ts:3317",low
+regressionAnalysis.ts,ORPHANED,"zero references in server/src",high
+remediationAuditLog.ts,PROBABLY_ACTIVE,"only referenced by tests/auditLogAndMetering.test.ts",medium
+remediationConfidence.ts,ORPHANED,"zero references in server/src",high
+rerankerClient.ts,ORPHANED,"zero references in server/src",high
+scoreAncestry.ts,ACTIVE,"imported by auditFormatter.ts, tests/auditResponseAncestry.test.ts",low
+scoreDecayService.ts,ORPHANED,"zero references in server/src",high
+scoreTrendingService.ts,ACTIVE,"dynamic import in auditWorker.ts:3291",low
+searchLocale.ts,ACTIVE,"imported by webSearch.ts, wikipediaSearch.ts",low
+searchRouter.ts,ORPHANED,"zero references in server/src",high
+securityAuditService.ts,ACTIVE,"dynamic imports in paymentController.ts:2317, authRoutes.ts:787",low
+selfTestSeedService.ts,ORPHANED,"zero references in server/src",high
+seoRichnessValidator.ts,ORPHANED,"zero references in server/src",high
+serpService.ts,ACTIVE,"imported by audit/pipeline.ts",low
+solanaPaymentService.ts,ACTIVE,"dynamic imports in paymentRoutes.ts:163,183",low
+sourceTrustScoringEngine.ts,ORPHANED,"zero references in server/src",high
+spaVisibilityInstrumentation.ts,ORPHANED,"zero references in server/src",high
+topicClassifier.ts,ORPHANED,"zero references in server/src",high
+trendAlertEmails.ts,ACTIVE,"imported by citationScheduler.ts",low
+trialEmailTemplates.ts,ORPHANED,"zero references in server/src",high
+unifiedScanEngine.ts,PROBABLY_ACTIVE,"referenced only in tests/pipelineRoutesSmokeTest.test.ts comment",medium
+visibilityDriftMath.ts,ORPHANED,"zero references in server/src",high
+visibilitySimulator.ts,ORPHANED,"zero references in server/src (only in .github agent docs)",high
+visibilityStreamPipelineService.ts,ACTIVE,"imported by visibilityIntelligenceRoutes.ts",low
+webSearchEnrichment.ts,ORPHANED,"zero references in server/src",high
+wikipediaSearch.ts,ACTIVE,"imported by citationTester.ts",low
+workerRetryBackoff.ts,ACTIVE,"imported by brandIntegrityService.ts",low
+workspaceProjectService.ts,ACTIVE,"imported by auditPersistenceService.ts",low
+backlinkSignal.ts,ACTIVE,"imported by audit/evidenceLedger.ts",low
+bragContextBuilder.ts,ORPHANED,"zero references in server/src",high
+cfBrowserRun.ts,PROBABLY_ACTIVE,"exports isCfBrowserRunAvailable but no importers found",medium
+citationQueryRealityTester.ts,ORPHANED,"zero references in server/src",high
+claimConflictResolver.ts,ORPHANED,"zero references in server/src",high
+contextExtractor.ts,PROBABLY_ACTIVE,"imports intentShaper.ts but has no importers",medium
+determinismManifests.ts,ACTIVE,"imported by audit/deterministicPipeline.ts",low
+distributedLock.ts,ACTIVE,"imported by citationControlPlane.ts, citationRevalidationService.ts",low
+entityResolution.ts,PROBABLY_ACTIVE,"only referenced by tests/law7Law8.test.ts",medium
+fixClassifier.ts,ACTIVE,"imported by autoScoreFixService.ts",low
+fixDecisionEngine.ts,ACTIVE,"imported by autoScoreFixService.ts",low
+fixDiffService.ts,ACTIVE,"imported by autoScoreFixService.ts",low
+fixIntentMapper.ts,ACTIVE,"imported by autoScoreFixService.ts",low
+gscService.ts,ORPHANED,"zero references in server/src",high
+nerService.ts,ORPHANED,"zero references in server/src",high
+paymentService.ts,ORPHANED,"zero references in server/src (only in docs)",high
+auditEvents.ts,ORPHANED,"zero references in server/src",high
+auditLangGraph.ts,ORPHANED,"zero references in server/src (only a comment in bootstrapEnv.ts)",high
+auditV2Contracts.ts,PROBABLY_ACTIVE,"imported by auditV2PostGenerationValidators.ts and its test",medium
+auditV2PostGenerationValidators.ts,PROBABLY_ACTIVE,"imports auditV2Contracts but has no importers",medium
+auditEvidenceService.ts,ORPHANED,"zero references in server/src",high
+authService.ts,ACTIVE,"imported by routes/authRoutes.ts",low
+aiContractGuard.ts,ACTIVE,"imported by server.ts",low
+agentValidators.ts,ACTIVE,"imported by agentCrewService.ts, agentTaskService.ts",low
+agreementEmailService.ts,ACTIVE,"dynamic imports in agreementRoutes.ts:357,363,369",low
+actionGraphCompiler.ts,ACTIVE,"imported by agentCrewService.ts",low
+analysisPipelineLedger.ts,ACTIVE,"imported by server.ts",low
+analyzeCachePolicy.ts,ACTIVE,"imported by server.ts",low
+cacheService.ts,ACTIVE,"imported by server.ts",low
+categoryOwnershipEngine.ts,ACTIVE,"imported by server.ts",low
+citationParityAudit.ts,ACTIVE,"imported by server.ts, citeLedgerService.ts",low
+citationPersistenceService.ts,ACTIVE,"imported by server.ts",low
+citationStrength.ts,ACTIVE,"imported by server.ts",low
+cryptoScanner.ts,ACTIVE,"imported by server.ts",low
+discoveryContextStore.ts,ACTIVE,"imported by server.ts",low
+entityClarity.ts,ACTIVE,"imported by server.ts",low
+eventBackbone.ts,ACTIVE,"imported by scheduler.ts",low
+firecrawlService.ts,ACTIVE,"imported by server.ts",low
+fixLearning.ts,ACTIVE,"imported by server.ts, selfHealingRoutes.ts",low
+graphRAGTelemetry.ts,ACTIVE,"imported by server.ts, telemetry/perplexityProbeService.ts",low
+infrastructureOrchestrator.ts,ACTIVE,"imported by server.ts",low
+keywordEnrichment.ts,ACTIVE,"imported by server.ts",low
+llmReadabilityValidator.ts,ACTIVE,"imported by server.ts",low
+modelTelemetry.ts,ACTIVE,"imported by server.ts, config/aiProviders.ts",low
+ocrService.ts,ACTIVE,"imported by server.ts",low
+platformIntelligence.ts,ACTIVE,"imported by server.ts",low
+previewScanner.ts,ACTIVE,"imported by server.ts",low
+promptRegistry.ts,ACTIVE,"imported by server.ts, telemetry/promptRegistry.ts",low
+providerFailureSanitizer.ts,ACTIVE,"imported by server.ts",low
+providerFailureTelemetry.ts,ACTIVE,"imported by server.ts",low
+publicBenchmarkService.ts,ACTIVE,"imported by server.ts",low
+reviewSentiment.ts,ACTIVE,"imported by server.ts",low
+rssFeedService.ts,ACTIVE,"imported by server.ts",low
+scanOrchestrator.ts,ACTIVE,"imported by server.ts",low
+schemaScorer.ts,ACTIVE,"imported by server.ts",low
+strategicBreakdownService.ts,ACTIVE,"imported by server.ts",low
+textSummaryGenerator.ts,ACTIVE,"imported by server.ts",low
+threatIntel.ts,ACTIVE,"imported by server.ts",low
+validatedFixSeeder.ts,ACTIVE,"imported by server.ts",low

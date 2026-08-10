@@ -10850,9 +10850,104 @@ export async function runMigrations(): Promise<void> {
     "[DB] Migration failed after all retries:",
     (lastError as any).message,
   );
-  // Don't throw - allow server to start even if migrations fail
-  // This allows recovery when DB is temporarily overloaded
-  migrationsRan = true;
+  // CRITICAL FIX: Do NOT set migrationsRan = true on failure
+  // This was the defect that allowed broken schema to persist
+  // migrationsRan remains false, signaling schema is not ready
+  // Server startup must check this flag and fail or enter degraded mode
+}
+
+/**
+ * CRITICAL SCHEMA VERIFICATION
+ * Verifies that critical tables and columns exist after migration.
+ * This is the final assertion layer - migrations attempt repair, verification proves repair succeeded.
+ */
+export async function verifyCriticalSchema(): Promise<{ healthy: boolean; missingColumns: string[]; missingTables: string[] }> {
+  const missingColumns: string[] = [];
+  const missingTables: string[] = [];
+
+  if (!dbConfigured) {
+    return { healthy: false, missingColumns, missingTables: ['database not configured'] };
+  }
+
+  let client: PoolClient | null = null;
+  try {
+    client = await getPool().connect();
+
+    // Critical tables that must exist
+    const criticalTables = [
+      'notifications',
+      'users',
+      'analysis_cache',
+      'citation_results',
+      'audits'
+    ];
+
+    // Check each critical table exists
+    for (const table of criticalTables) {
+      const tableExists = await client.query(
+        `SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = $1 AND table_schema = 'public')`,
+        [table]
+      );
+      if (!tableExists.rows[0].exists) {
+        missingTables.push(table);
+      }
+    }
+
+    // Critical columns that must exist in notifications table
+    const criticalNotificationColumns = [
+      'id',
+      'user_id',
+      'type',
+      'title',
+      'message',
+      'reference_id',
+      'is_read',
+      'read_at',
+      'metadata',
+      'created_at'
+    ];
+
+    if (!missingTables.includes('notifications')) {
+      for (const column of criticalNotificationColumns) {
+        const columnExists = await client.query(
+          `SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'notifications' AND column_name = $1)`,
+          [column]
+        );
+        if (!columnExists.rows[0].exists) {
+          missingColumns.push(`notifications.${column}`);
+        }
+      }
+    }
+
+    // Critical columns in users table
+    const criticalUserColumns = ['id', 'email', 'created_at', 'updated_at'];
+    if (!missingTables.includes('users')) {
+      for (const column of criticalUserColumns) {
+        const columnExists = await client.query(
+          `SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'users' AND column_name = $1)`,
+          [column]
+        );
+        if (!columnExists.rows[0].exists) {
+          missingColumns.push(`users.${column}`);
+        }
+      }
+    }
+
+    const healthy = missingTables.length === 0 && missingColumns.length === 0;
+
+    if (!healthy) {
+      console.error('[Schema Verification] FAILED:', { missingTables, missingColumns });
+    } else {
+      console.log('[Schema Verification] PASSED: All critical schema elements present');
+    }
+
+    return { healthy, missingColumns, missingTables };
+  } catch (err: any) {
+    console.error('[Schema Verification] Error during verification:', err.message);
+    return { healthy: false, missingColumns, missingTables: ['verification error'] };
+  } finally {
+    if (client) client.release();
+  }
 }
 
 export const pool = new Proxy({} as Pool, {

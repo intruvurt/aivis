@@ -1462,7 +1462,7 @@ async function testSinglePlatform(
     model_used: usedModel || undefined,
     model_short: usedModel ? modelShortName(usedModel) : undefined,
     model_role: usedModel ? usedModelRole : undefined,
-    source_type: 'direct',
+    source_type: 'direct_model',
     embedding_consensus: {
       consensusScore: embeddingSignalResult.ecsScore,
       modelScores: embeddingSignalResult.modelScores ?? {},

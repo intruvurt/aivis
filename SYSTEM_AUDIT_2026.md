@@ -62,11 +62,11 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 
 ---
 
-#### **STARTER (15 scans/month, $15/mo)**
+#### **STARTER (30 scans/month, $15/mo)**
 
 | Feature             | Gate                    | Implemented | Notes                                                      |
 | ------------------- | ----------------------- | ----------- | ---------------------------------------------------------- |
-| 15 scans/month      | scansPerMonth: 15       | ✅ YES      | Enforced via usageGate                                     |
+| 30 scans/month      | scansPerMonth: 30       | ✅ YES      | Enforced via usageGate                                     |
 | 8 pages per scan    | pagesPerScan: 8         | ✅ YES      | Enforced via checkLimit                                    |
 | HTML exports        | hasExports: true        | ✅ YES      | `/export/html/:auditId` implemented                        |
 | PDF exports         | (implied by hasExports) | ⚠️ PARTIAL  | Client-side PDF generation only (html2canvas)              |
@@ -79,11 +79,11 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 
 ---
 
-#### **ALIGNMENT (60 scans/month, $49/mo)**
+#### **ALIGNMENT (100 scans/month, $49/mo)**
 
 | Feature           | Gate                        | Implemented         | Notes                                                                                    |
 | ----------------- | --------------------------- | ------------------- | ---------------------------------------------------------------------------------------- |
-| 60 scans/month    | scansPerMonth: 60           | ✅ YES              | Enforced via usageGate                                                                   |
+| 100 scans/month   | scansPerMonth: 100          | ✅ YES              | Enforced via usageGate                                                                   |
 | 35 pages per scan | pagesPerScan: 35            | ✅ YES              | Enforced via checkLimit                                                                  |
 | 1 API key         | maxApiKeys: 1               | ✅ YES              | `/api/features/api-keys` create/list/revoke                                              |
 | 500 API req/month | maxApiRequestsPerMonth: 500 | ✅ YES              | MCP quota enforced at `POST /api/mcp/call` (line ~1850)                                  |
@@ -100,11 +100,11 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 
 ---
 
-#### **SIGNAL (200 scans/month, $149/mo)**
+#### **SIGNAL (400 scans/month, $149/mo)**
 
 | Feature              | Gate                         | Implemented         | Notes                                                                                          |
 | -------------------- | ---------------------------- | ------------------- | ---------------------------------------------------------------------------------------------- |
-| 200 scans/month      | scansPerMonth: 200           | ✅ YES              | Enforced via usageGate                                                                         |
+| 400 scans/month      | scansPerMonth: 400           | ✅ YES              | Enforced via usageGate                                                                         |
 | 100 pages per scan   | pagesPerScan: 100            | ✅ YES              | Enforced via checkLimit                                                                        |
 | 5000 API req/month   | maxApiRequestsPerMonth: 5000 | ✅ YES              | MCP quota enforced                                                                             |
 | 10 competitors       | competitors: 10              | ✅ YES              | `/api/competitors` (line 440) allows multiple URLs                                             |
@@ -121,11 +121,11 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 
 ---
 
-#### **AGENCY (1000 scans/month, $999/mo)**
+#### **AGENCY (1500 scans/month, $999/mo)**
 
 | Feature             | Gate                          | Implemented         | Notes                                           |
 | ------------------- | ----------------------------- | ------------------- | ----------------------------------------------- |
-| 500 scans/month     | scansPerMonth: 500            | ✅ YES              | Enforced via usageGate                          |
+| 1500 scans/month    | scansPerMonth: 1500           | ✅ YES              | Enforced via usageGate                          |
 | 200 pages per scan  | pagesPerScan: 200             | ✅ YES              | Enforced via checkLimit                         |
 | 20000 API req/month | maxApiRequestsPerMonth: 20000 | ✅ YES              | MCP quota enforced                              |
 | Agency dashboard    | hasAgencyDashboard: true      | ⚠️ **ASPIRATIONAL** | **No multi-client workspace**                   |
@@ -220,7 +220,7 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
   - Report history → Observer (already have `/api/analytics`)
   - Report delivery → Alignment+ (needs scheduler)
 - **Keep in Starter** (correct):
-  - 15 scans/month
+  - 30 scans/month
   - HTML export
   - 8 pages per scan
 
@@ -233,7 +233,7 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
   - Team workspaces (needs invite system)
   - Niche discovery (needs ranking algorithm)
 - **Keep in Alignment** (implementable):
-  - 60 scans/month
+  - 100 scans/month
   - 35 pages per scan
   - API access (MCP)
   - Competitor comparison
@@ -242,7 +242,7 @@ The `/api/user/refresh` endpoint (line 3013–3090 in server.ts) **does NOT use 
 **Signal**, ⚠️ Mix of real + aspirational
 
 - **Real features** ✅
-  - 200 scans/month
+  - 400 scans/month
   - 100 pages per scan
   - 5000 API req/month
   - 10 competitors
@@ -333,7 +333,7 @@ observer (free)
 └─ 7-day cache
 
 starter ($15/mo)
-├─ 15 scans/month
+├─ 30 scans/month
 ├─ 8 pages per scan
 ├─ HTML/PDF export
 ├─ Report history (analytics)
@@ -341,7 +341,7 @@ starter ($15/mo)
 └─ 14-day cache
 
 alignment ($49/mo)  [renamed from "core"]
-├─ 60 scans/month
+├─ 100 scans/month
 ├─ 35 pages per scan
 ├─ 500 API req/month
 ├─ 1 API key + 2 webhooks
@@ -352,7 +352,7 @@ alignment ($49/mo)  [renamed from "core"]
 └─ 30-day cache
 
 signal ($149/mo)  [renamed from "premium"]
-├─ 200 scans/month
+├─ 400 scans/month
 ├─ 100 pages per scan
 ├─ 5000 API req/month
 ├─ 10 API keys + 20 webhooks

@@ -130,10 +130,10 @@ router.post("/analyze", authRequired, analyzeWebsite);
 
 ```
 observer:  3 scans/mo,  2 pages, 0 competitors
-starter:  15 scans/mo,  8 pages, 0 competitors
-alignment: 60 scans/mo, 35 pages, 1 competitor
-signal:   200 scans/mo, 100 pages, 10 competitors
-agency:   500 scans/mo, 200 pages, 50 competitors
+starter:  30 scans/mo,  8 pages, 0 competitors
+alignment: 100 scans/mo, 35 pages, 1 competitor
+signal:   400 scans/mo, 100 pages, 10 competitors
+agency:   1500 scans/mo, 200 pages, 50 competitors
 scorefix: 250 scans/mo, 220 pages, 10 competitors
 ```
 
@@ -320,13 +320,13 @@ const PLATFORM_MODEL_CANDIDATES = {
 - OpenRouter GPT-5 Nano: ~$0.15 per query
 - Observer tier (3 scans/mo): ~$0.45 cost per user
 - **Pricing**: $0 (free tier), margin: negative
-- **Starter**: $15/mo revenue, ~$2.25 cost (15 scans × single model), margin: 85%
+- **Starter**: $15/mo revenue, ~$4.50 cost (30 scans × single model), margin: 70%
 
 **What this means**:
 
 - Observer is a loss leader (correct strategy)
 - Starter is profitable IF model costs don't increase
-- Signal tier ($149/mo, 200 scans) would cost ~$30 if all triple-checked, margin: 80% (still good if consensus not CPU-heavy)
+- Signal tier ($149/mo, 400 scans) would cost ~$60 if all triple-checked, margin: 60% (still good if consensus not CPU-heavy)
 
 **Production readiness**:
 
@@ -592,7 +592,7 @@ Users won't know their scans didn't run.
 **Promise**: Full citation audit with fix actions
 **Reality**:
 
-- ✅ 15 scans/month
+- ✅ 30 scans/month
 - ✅ 8 pages per scan
 - ✅ Exports (PDF/CSV)
 - ✅ Force refresh (bypass cache)
@@ -613,7 +613,7 @@ Users won't know their scans didn't run.
 **Promise**: Structured citation engineering with ledger-backed fixes
 **Reality**:
 
-- ✅ 60 scans/month
+- ✅ 100 scans/month
 - ✅ 35 pages per scan
 - ✅ 1 competitor comparison
 - ✅ Auto-fix PR generation (alignment+)
@@ -636,7 +636,7 @@ Users won't know their scans didn't run.
 **Promise**: Triple-verified citation truth with triple-check consensus
 **Reality**:
 
-- ✅ 200 scans/month
+- ✅ 400 scans/month
 - ✅ 100 pages per scan
 - ✅ 10 competitors
 - ✅ All Alignment features
@@ -1148,7 +1148,7 @@ See whether AI systems can cite you. One-time baseline.
 
 Monthly monitoring with exportable audits. DIY fixes.
 
-- 15 scans/month
+- 30 scans/month
 - Full evidence ledger
 - Export to PDF/CSV
 - Shareable audit links
@@ -1158,7 +1158,7 @@ Monthly monitoring with exportable audits. DIY fixes.
 
 Multi-page analysis with automated fix recommendations + team collaboration.
 
-- 60 scans/month, 35 pages each
+- 100 scans/month, 35 pages each
 - Team workspaces (2–3 members)
 - Scheduled rescans (2/month)
 - Auto-fix PR templates (human review required)
@@ -1169,7 +1169,7 @@ Multi-page analysis with automated fix recommendations + team collaboration.
 
 Triple-model verification with consensus scoring.
 
-- 200 scans/month, 100 pages each
+- 400 scans/month, 100 pages each
 - All Alignment features
 - **New**: 3-model consensus voting (2 of 3 must cite)
 - White-label reports
@@ -1238,18 +1238,18 @@ Continuous background monitoring + auto-fix PR submissions.
 | Tier      | Price | Model Cost | Margin           |
 | --------- | ----- | ---------- | ---------------- |
 | Observer  | $0    | $0.25      | -∞ (loss leader) |
-| Starter   | $15   | $2.25      | 85%              |
-| Alignment | $49   | $9.00      | 82%              |
-| Signal    | $149  | $30.00     | 80%              |
-| Agency    | $499  | $75.00     | 85%              |
+| Starter   | $15   | $4.50      | 70%              |
+| Alignment | $49   | $15.00     | 69%              |
+| Signal    | $149  | $60.00     | 60%              |
+| Agency    | $999  | $225.00    | 77%              |
 | ScoreFix  | $299  | $37.00     | 88%              |
 
 **Assumptions**:
 
 - Observer: 3 scans × $0.083/query (OpenRouter fallback cost average)
-- Starter: 15 scans × $0.15 (single model)
-- Alignment: 60 scans × $0.15
-- Signal: 200 scans × $0.15 (consensus adds ~20% overhead, still cost-effective)
+- Starter: 30 scans × $0.15 (single model)
+- Alignment: 100 scans × $0.15
+- Signal: 400 scans × $0.15 (consensus adds ~20% overhead, still cost-effective)
 - ScoreFix: 250 scans × $0.15
 
 **Infrastructure costs** (per user/month):

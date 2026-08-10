@@ -106,7 +106,7 @@
           "@type": "ListItem",
           "position": 2,
           "url": "https://aivis.biz/pricing#alignment",
-          "name": "Alignment (Core) – 60 audits/month"
+          "name": "Alignment (Core) – 100 audits/month"
         },
         {
           "@type": "ListItem",

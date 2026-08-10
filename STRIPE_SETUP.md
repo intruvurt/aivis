@@ -21,7 +21,7 @@
 - **Yearly:** $348/year ($38.22month billed annually)
 - **Savings:** $10.78/year (~22% off)
 - **Features:**
-  - 60 scans/month
+  - 100 scans/month
   - Track 1 competitor
   - 50 citation queries/test
   - CSV & PDF exports
@@ -33,7 +33,7 @@
 - **Yearly:** $1300/year ($200/month billed annually)
 - **Savings:** $393/year (~22% off)
 - **Features:**
-  - 200 scans/month
+  - 400 scans/month
   - Track 5 competitors
   - 100 citation queries/test
   - AI Citation Tracker access

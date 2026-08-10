@@ -147,10 +147,10 @@ All free tools are public, deterministic, and have no AI cost.
 | Plan          | Price         | Audits/mo   | Highlights                                                               |
 | ------------- | ------------- | ----------- | ------------------------------------------------------------------------ |
 | **Observer**  | Free          | 3           | Score + 10 family grades, no card required                               |
-| **Starter**   | $15/mo        | 15          | BRAG evidence + prioritized fixes                                        |
-| **Alignment** | $49/mo        | 60          | Competitor tracking, drift monitoring, Prompt Intelligence, 14-day trial |
-| **Signal**    | $149/mo       | 200         | Triple-Check consensus, API access, webhooks, white-label reports        |
-| **Agency**    | $999/mo       | 1,000       | Multi-client portfolio, team seats, full white-label                     |
+| **Starter**   | $15/mo        | 30          | BRAG evidence + prioritized fixes                                        |
+| **Alignment** | $49/mo        | 100         | Competitor tracking, drift monitoring, Prompt Intelligence, 14-day trial |
+| **Signal**    | $149/mo       | 400         | Triple-Check consensus, API access, webhooks, white-label reports        |
+| **Agency**    | $999/mo       | 1,500       | Multi-client portfolio, team seats, full white-label                     |
 | **Score Fix** | $299 one-time | 250 credits | Evidence-linked GitHub PR remediation                                    |
 
 Scan pack add-ons are available on all plans. Plan limits are defined once in `shared/billing/plans.ts` — no page, route, or component defines its own. The number you see is always the number you get.
@@ -327,6 +327,6 @@ The remediation tier. It takes the evidence trail from your audit and generates 
 
 <div align="center">
 
-**[aivis.biz](https://aivis.biz)** — paste a URL, get your AI search visibility score, graded by all ten dimensions  in less than 5 minute. Limited up to 3 scans free, monthly, no credit card required until upgrade is processed.
+**[aivis.biz](https://aivis.biz)** — paste a URL, get your AI search visibility score, graded by all ten dimensions in less than 5 minute. Limited up to 3 scans free, monthly, no credit card required until upgrade is processed.
 
 </div>

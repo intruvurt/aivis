@@ -79,10 +79,10 @@ Defined in @aivis/shared-types.
 Canonical tiers
 Tier Name Scans Purpose
 observer Free visibility probe 3/mo entry-level detection
-starter Growth layer 15/mo baseline optimization
-alignment Core system 60/mo structured visibility engineering
-signal Advanced inference 200/mo triple-model reasoning
-agency VaaS operations 1000/mo multi-client orchestration
+starter Growth layer 30/mo baseline optimization
+alignment Core system 100/mo structured visibility engineering
+signal Advanced inference 400/mo triple-model reasoning
+agency VaaS operations 1500/mo multi-client orchestration
 scorefix remediation engine 250 credits automated PR fixes
 RULES
 Never hardcode tier logic outside @aivis/shared-types
@@ -269,7 +269,7 @@ Distinguish failure types and handling:
 - Transient failures: retry the failed stage and keep the reservation.
 - Permanent failures: release the reservation and credit the user.
 - Partial success: preserve any completed evidence and only charge for completed billable stages; release or partially credit the remainder.
-   Billable stages are defined as: scraper completion + at least one citation engine returning a result. All earlier or later stages are non-billable. Partial credit is calculated as: (number of billable stages completed / total billable stages) * scan cost.
+  Billable stages are defined as: scraper completion + at least one citation engine returning a result. All earlier or later stages are non-billable. Partial credit is calculated as: (number of billable stages completed / total billable stages) * scan cost.
 
 Stronger pipeline rule:
 

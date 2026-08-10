@@ -144,9 +144,9 @@ Each mention source is checked for entity presence, context quality, and authori
 | Tier          | Scans       | Purpose                                   |
 | ------------- | ----------- | ----------------------------------------- |
 | **observer**  | 3/mo        | Entry-level citation detection            |
-| **starter**   | 15/mo       | Baseline visibility diagnostics           |
-| **alignment** | 60/mo       | Structured visibility engineering         |
-| **signal**    | 200/mo      | Triple-model reasoning and deep inference |
+| **starter**   | 30/mo       | Baseline visibility diagnostics           |
+| **alignment** | 100/mo      | Structured visibility engineering         |
+| **signal**    | 400/mo      | Triple-model reasoning and deep inference |
 | **scorefix**  | 250 credits | Automated remediation execution           |
 
 Tier logic is defined canonically in `@shared/types`. No UI or route may define its own plan names.

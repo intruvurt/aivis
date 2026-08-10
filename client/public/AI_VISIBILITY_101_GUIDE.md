@@ -437,7 +437,7 @@ A: Upgrade to Starter ($15/month) when your free scans show issues you want to f
 
 **Q: What's the difference between Alignment and Signal tiers?**
 
-A: Alignment (60 scans/month) covers most use cases. Signal ($149/month) adds triple-check AI validation (3 models agree before scoring), citation rank scoring (competitive intelligence), and 1-year evidence history instead of 90 days. Choose Signal if you're an agency managing 20+ domains or competing in highly competitive niches.
+A: Alignment (100 scans/month) covers most use cases. Signal ($149/month) adds triple-check AI validation (3 models agree before scoring), citation rank scoring (competitive intelligence), and 1-year evidence history instead of 90 days. Choose Signal if you're an agency managing 20+ domains or competing in highly competitive niches.
 
 **Q: Can I downgrade from Signal to Alignment?**
 

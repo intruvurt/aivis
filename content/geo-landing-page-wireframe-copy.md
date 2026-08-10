@@ -296,13 +296,13 @@ AiVIS Cite Ledger provides citation evidence. Everything built on top of it, the
 | --------------------------- | ------------ | ----------------- | ---------------------------- |
 | Scans per month             | 3            | 60                | 200                          |
 | Citation engines            | DDG + Bing   | DDG + Bing + SERP | All + triple-check           |
-| Competitor displacement map |,            | ✓                 | ✓                            |
+| Competitor displacement map | ,            | ✓                 | ✓                            |
 | AI model coverage           | 1-model      | Dual-model        | Triple-model peer validation |
 | Schema gap report           | Partial      | Full              | Full + priority ranked       |
-| Remediation action list     |,            | Basic             | Scored + sequenced           |
+| Remediation action list     | ,            | Basic             | Scored + sequenced           |
 | Entity clarity score        | ✓            | ✓                 | ✓ + trend tracking           |
-| Export + reporting          |,            | CSV export        | Full report suite            |
-| Multi-domain                |,            |,                 | ✓                            |
+| Export + reporting          | ,            | CSV export        | Full report suite            |
+| Multi-domain                | ,            | ,                 | ✓                            |
 
 **Observer** is the entry point. It runs a citation presence snapshot on up to 3 scans per month and returns the core citation evidence record: which queries were tested, which AI systems were queried, and where your domain appears or does not appear in the citation outputs.
 
@@ -398,7 +398,7 @@ Most audits complete in under 60 seconds for the initial citation presence snaps
 
 ### Is AiVIS Cite Ledger suitable for agencies managing multiple client domains?
 
-Yes. The AiVIS Cite Ledger Signal tier includes multi-domain tracking and full report export capabilities designed for agency use. Alignment tier users can run up to 60 scans per month across client domains and export citation evidence reports for client delivery. All scan results are stored in the citation ledger and accessible by account.
+Yes. The AiVIS Cite Ledger Signal tier includes multi-domain tracking and full report export capabilities designed for agency use. Alignment tier users can run up to 100 scans per month across client domains and export citation evidence reports for client delivery. All scan results are stored in the citation ledger and accessible by account.
 
 ### What AI systems does AiVIS Cite Ledger test against?
 
@@ -441,4 +441,3 @@ Use across ad variants, email subject lines, and hero A/B tests:
 ---
 
 _End of wireframe document. Production implementation should apply FAQPage JSON-LD to Section 12, Organization schema to brand callouts, and SoftwareApplication schema to the product description in Section 8._
-

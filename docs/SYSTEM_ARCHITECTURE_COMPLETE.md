@@ -85,9 +85,9 @@ USAGE LOGGING:
 
 ```
 observer     → 3 scans/mo  → free models only (OpenRouter)
-starter      → 15 scans/mo → GPT-5 Nano + Claude Sonnet
-alignment    → 60 scans/mo → triple-check (GPT → Claude → Grok)
-signal       → 200 scans/mo→ full inference + SERP integration
+starter      → 30 scans/mo → GPT-5 Nano + Claude Sonnet
+alignment    → 100 scans/mo → triple-check (GPT → Claude → Grok)
+signal       → 400 scans/mo→ full inference + SERP integration
 scorefix     → 1-time bulk → remediation engine
 ```
 
@@ -545,10 +545,10 @@ GET  /api/pricing
 
 2. AUTHENTICATION
    JWT decoded → user_id resolved
-   Tier = "alignment" (60 scans/month)
+   Tier = "alignment" (100 scans/month)
 
 3. USAGE CHECK
-   Scans used this month: 15/60 ✓ (within limit)
+   Scans used this month: 15/100 ✓ (within limit)
    incrementUsage → writes usage_daily entry
 
 4. EVIDENCE COLLECTION (PARALLEL)
@@ -652,7 +652,7 @@ GET  /api/pricing
 - `usageGate` enforces tier limits at request time
 - `usage_daily` table prevents race conditions
 - Observer tier: 3 scans/month (free, lowest cost)
-- Signal tier: 200 scans/month (premium)
+- Signal tier: 400 scans/month (premium)
 
 ### Data Privacy
 

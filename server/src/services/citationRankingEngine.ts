@@ -43,11 +43,10 @@ const MODEL_SHORT_NAME_MAP: Record<string, ModelShortName> = {
   'openai/gpt-4.1': 'GPT-4.1',
   'openai/gpt-4.1-mini': 'GPT-4.1 Mini',
   // Anthropic
-  'anthropic/claude-sonnet-4': 'Claude aiku 4.5',
+  'anthropic/claude-sonnet-4': 'Claude Sonnet 4',
   'anthropic/claude-sonnet-4.5': 'Claude Sonnet 4.5',
   'anthropic/claude-sonnet-4.6': 'Claude Sonnet 4.6',
   'anthropic/claude-opus-4.8': 'Claude Opus 4.8',
-  'anthropic/claude-sonnet-4': 'Claude Sonnet 4',
   'anthropic/claude-3.5-sonnet': 'Claude 3.5 Sonnet',
   'anthropic/claude-3-sonnet': 'Claude 3 Sonnet',
   // xAI

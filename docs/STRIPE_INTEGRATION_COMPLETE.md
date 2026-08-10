@@ -152,10 +152,10 @@ export const PRICING = {
 
 export const TIER_LIMITS: Record<CanonicalTier, TierLimits> = {
   observer: { scansPerMonth: 3, ... },
-  starter: { scansPerMonth: 15, ... },
-  alignment: { scansPerMonth: 60, ... },
-  signal: { scansPerMonth: 200, ... },
-  scorefix: { scansPerMonth: 15, ... },
+  starter: { scansPerMonth: 30, ... },
+  alignment: { scansPerMonth: 100, ... },
+  signal: { scansPerMonth: 400, ... },
+  scorefix: { scansPerMonth: 250, ... },
 }
 ```
 
@@ -265,7 +265,7 @@ const config = getTierConfig("signal");
 //   amountCents: 14900,
 //   yearlyPriceId: process.env.STRIPE_SIGNAL_YEARLY_PRICE_ID,
 //   yearlyAmountCents: 139400,
-//   metadata: { tier_key: 'signal', audits_per_month: 200, ... }
+//   metadata: { tier_key: 'signal', audits_per_month: 400, ... }
 // }
 ```
 

@@ -150,7 +150,7 @@ No evidence trail access
 Perfect for: quick visibility probes, hobbyists
 
 **STARTER ($15/month, $140/year)**
-Monthly quota: 15 scans
+Monthly quota: 30 scans
 Model allocation: GPT-5 Nano primary, Claude Haiku fallback
 Output: full recommendations with implementation code
 Evidence trails: partial (evidence IDs retained)
@@ -158,7 +158,7 @@ Includes: PDF exports, shareable links, 30-day history, 25 stored audits
 Perfect for: freelancers, small agencies, bootstrap founders
 
 **ALIGNMENT ($49/month)**
-Monthly quota: 60 scans
+Monthly quota: 100 scans
 Model allocation: GPT-5 Nano primary, GPT-5 Mini competitive check
 Site crawl: up to 50 pages per audit
 Output: full remediation with code + NIST AI RMF trustworthiness profile
@@ -169,7 +169,7 @@ Google Search Console sync: OAuth property link
 Perfect for: marketing teams, in-house agencies, SaaS product teams
 
 **SIGNAL ($149/month)**
-Monthly quota: 200 scans
+Monthly quota: 400 scans
 Model allocation: GPT-5 Mini primary, Claude Sonnet 4.6, Grok 4.1 Fast (triple-check pipeline)
 Site crawl: up to 220 pages per audit
 MCP/WebMCP servers: 15+ tools
@@ -644,9 +644,9 @@ Industry-specific SaaS integrations (WordPress, Shopify, HubSpot)
 ### Monthly Pricing (USD)
 
 Observer: $0 (3 scans/month)  
-Starter: $15 (15 scans/month)  
-Alignment: $49 (60 scans/month)  
-Signal: $149 (200 scans/month)  
+Starter: $15 (30 scans/month)  
+Alignment: $49 (100 scans/month)  
+Signal: $149 (400 scans/month)  
 ScoreFix: $299 (one-time, 250 credits)
 
 ### Annual Discounts

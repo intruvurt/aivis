@@ -42,6 +42,7 @@ import {
 } from '../services/audit/scoreIntegrity.js';
 import { computeGapDiagnostic, computeCitationCoverage } from '../services/audit/gapDiagnostic.js';
 import { runBragValidationGate, persistBragTrail, persistCiteLedger } from '../services/bragGate.js';
+import { runBragFramework } from '../services/brag/index.js';
 import { createAuditEvidenceEntry, runCiteLedgerPipeline } from '../services/citeLedgerService.js';
 import { buildAuditProvenance } from '../services/audit/forensicProvenance.js';
 import { buildInterpretationModel } from '../services/interpretationEngine.js';
@@ -2291,6 +2292,36 @@ async function runSingleJobInner(
             category: String(f.category || f.dimension || 'audit'),
           },
         });
+      }
+
+      // ── BRAG Framework (four-gate orchestration) ─────────────────────────
+      // Runs the richer BASED/RETRIEVAL/AUDITABLE/GRADING framework over the
+      // same evidence. NON-FATAL: a framework failure must not discard the audit.
+      let bragFrameworkResult: Awaited<ReturnType<typeof runBragFramework>> | null = null;
+      try {
+        bragFrameworkResult = await runBragFramework(
+          {
+            auditId: auditRunId,
+            url: scraped.url,
+            entityName: String(scraped.data?.title || scraped.url),
+            evidenceItems: evidence.items,
+            ruleResults: ruleResults,
+            aiRecommendations: [],
+            scrapeSummary: {
+              word_count: scraped.data?.word_count,
+              title: scraped.data?.title,
+              meta_description: scraped.data?.meta_description,
+              json_ld_blocks: scraped.data?.json_ld_blocks,
+              canonical: scraped.data?.canonical,
+              headings: scraped.data?.headings,
+            },
+          },
+          { userId: job.payload.userId, workspaceId: job.payload.workspaceId ?? null, persist: true },
+        );
+      } catch (bragFrameworkErr: any) {
+        console.warn(
+          `[audit-worker] trace=${traceId} BRAG framework FAILED (non-fatal): ${bragFrameworkErr?.message || bragFrameworkErr}`,
+        );
       }
 
       // Broadcast entity extraction + score to realtime subscribers.

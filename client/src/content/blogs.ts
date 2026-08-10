@@ -5395,7 +5395,7 @@ BRAG (Based, Retrieval, Auditable, Grading) is a filtering standard that enforce
 In AiVIS, this is implemented through evidence-key mapping: every failed rule must link to a specific evidence item from the crawl. If the evidence key cannot be found in the evidence map, the finding is rejected and does not receive a BRAG ID.
 
 The system validates:
-- Rule results against evidence items using `RULE_EVIDENCE_MAP`
+- Rule results against evidence items using RULE_EVIDENCE_MAP
 - AI recommendations against evidence items they claim to address
 - Severity weighting that determines priority (critical: 15 points, high: 8, medium: 4, low: 1.5)
 
@@ -5413,13 +5413,13 @@ The open-source [BRAG reference implementation](https://github.com/dobleduche/br
 
 ### Python-first, TypeScript-fallback architecture
 
-The BRAG gate attempts to call a Python FastAPI service (`/ validate / brag`) for richer NLP cross-checks. If Python is unavailable, it falls back to deterministic TypeScript validation with the same core algorithm.
+The BRAG gate attempts to call a Python FastAPI service (/validate/brag) for richer NLP cross-checks. If Python is unavailable, it falls back to deterministic TypeScript validation with the same core algorithm.
 
 This ensures BRAG validation runs in all environments—production (with Python) and development/staging (TypeScript fallback).
 
 ### Evidence-key mapping
 
-The gate uses `RULE_EVIDENCE_MAP` to link rule IDs to evidence keys. When a rule fails, the system looks up the corresponding evidence item. If evidence is missing, the finding is rejected before receiving a BRAG ID.
+The gate uses RULE_EVIDENCE_MAP to link rule IDs to evidence keys. When a rule fails, the system looks up the corresponding evidence item. If evidence is missing, the finding is rejected before receiving a BRAG ID.
 
 This enforces the "Based" principle: no evidence, no finding.
 
@@ -5428,11 +5428,11 @@ This enforces the "Based" principle: no evidence, no finding.
 Every finding follows this path:
 
 1. **Crawl evidence** — Puppeteer extracts HTML, DOM state, structured data, headers
-2. **Evidence validation** — Failed rules checked against `RULE_EVIDENCE_MAP` to find corresponding evidence item
+2. **Evidence validation** — Failed rules checked against RULE_EVIDENCE_MAP to find corresponding evidence item
 3. **Evidence-key mapping** — If evidence key not found in evidence map, finding is rejected
 4. **Severity weighting** — Findings assigned priority (critical: 15pts, high: 8pts, medium: 4pts, low: 1.5pts)
 5. **Ledger persistence** — Validated findings receive BRAG ID and are written to cite_ledger table
-6. **Score derivation** — Final score calculated as `max(0, 100 - total deductions)`
+6. **Score derivation** — Final score calculated as max(0, 100 - total deductions)
 7. **Post-fix validation** — Re-audit confirms finding resolution
 
 ## What this means for your audits
@@ -5440,102 +5440,102 @@ Every finding follows this path:
 When you run an AiVIS audit, every finding in your report includes:
 
 - A BRAG evidence ID (BRAG-rule-XXXXXX or BRAG-ai-XXXXXX or BRAG-python-XXXXXX)
-- The evidence key that triggered the finding (e.g., `json_ld_completeness`, `title`, `robots_ai_crawlers`)
+- The evidence key that triggered the finding (e.g., json_ld_completeness, title, robots_ai_crawlers)
 - Severity level (critical, high, medium, low) with point deductions
-- A corrective action path via `remediationKey` from the rule engine
+- A corrective action path via remediationKey from the rule engine
 
 If a finding cannot be traced to evidence, it does not receive a BRAG ID and does not appear in your report. This is not a limitation—it is the minimum requirement for operational credibility.
 
 ## Implementation verification
 
-The BRAG validation gate is implemented in `server / src / services / bragGate.ts` with Python-first, TypeScript-fallback architecture. Every audit in the system runs through this gate before findings reach your report. The source is inspectable, the evidence chain is verifiable, and the output is deterministic.
+The BRAG validation gate is implemented in server/src/services/bragGate.ts with Python-first, TypeScript-fallback architecture. Every audit in the system runs through this gate before findings reach your report. The source is inspectable, the evidence chain is verifiable, and the output is deterministic.
 
 For technical details on the validation algorithm, see the [Methodology](/methodology) section. For the open-source BRAG standard, see the [reference implementation](https://github.com/dobleduche/brag).`,
-  keyPoints: [
-    'BRAG (Based, Retrieval, Auditable, Grading) is a filtering standard that prevents tools from reporting findings they cannot prove.',
-    'AiVIS implements BRAG validation with Python-first, TypeScript-fallback architecture for reliable evidence checking.',
-    'Every finding must be traced to specific evidence before receiving a BRAG ID and appearing in your audit report.',
-    'The evidence-key mapping system links failed rules to crawl observations, ensuring findings are based in page reality.',
-    'Post-fix re-audits validate that changes resolved the finding, closing the loop between detection and correction.',
-  ],
-  relatedPostSlugs: [
-    'how-aivis-works-under-the-hood-full-technical-breakdown',
-    'the-hallucination-gap-why-your-brand-isnt-being-cited',
-    'citation-velocity-the-new-kpi-beyond-organic-traffic',
-    'zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site',
-  ],
-  externalSources: [
-    {
-      title: 'BRAG Reference Implementation',
-      url: 'https://github.com/dobleduche/brag',
-      publisher: 'dobleduche / BRAG maintainers',
-      note: 'Open source reference implementation of the BRAG standard for proof-first filtering.',
-    },
-    {
-      title: 'Methodology: BRAG Evidence Trails',
-      url: 'https://aivis.biz/methodology/brag-evidence-trails',
-      publisher: 'AiVIS Cite Ledger',
-      note: 'Detailed technical documentation of BRAG gate implementation in AiVIS audits.',
-    },
-  ],
-  sourceMediumUrl: 'https://aivis.biz/blog/infrastructure/brag-evidence-gates-how-aivis-cite-ledger-uses-proof-first-citation-filtering',
-  tier: 'free',
-  featured: true,
-  faqItems: [
-    {
-      question: 'What does BRAG stand for?',
-      answer: 'Based, Retrieval, Auditable, Grading. It is a filtering standard that ensures visibility tool findings are proof-first and reproducible, not hallucinated.',
-    },
-    {
-      question: 'How is AiVIS BRAG different from the original dobleduche/brag?',
-      answer: 'AiVIS implements BRAG validation with Python-first, TypeScript-fallback architecture. Every finding must be traced to evidence before receiving a BRAG ID.',
-    },
-    {
-      question: 'What is the Cite Ledger dataset used for?',
-      answer: 'The Cite Ledger records every audit finding with full evidence chains. Each finding is linked to the evidence item that triggered it, creating a traceable history of what was found, what evidence supported it, and what fix was applied.',
-    },
-    {
-      question: 'Can I hallucinate on BRAG-gated findings?',
-      answer: 'No. Every finding must be traced to a specific evidence item from the crawl before receiving a BRAG ID. If the evidence key cannot be found in the evidence map, the finding is rejected and does not appear in your report.',
-    },
-  ],
+    keyPoints: [
+      'BRAG (Based, Retrieval, Auditable, Grading) is a filtering standard that prevents tools from reporting findings they cannot prove.',
+      'AiVIS implements BRAG validation with Python-first, TypeScript-fallback architecture for reliable evidence checking.',
+      'Every finding must be traced to specific evidence before receiving a BRAG ID and appearing in your audit report.',
+      'The evidence-key mapping system links failed rules to crawl observations, ensuring findings are based in page reality.',
+      'Post-fix re-audits validate that changes resolved the finding, closing the loop between detection and correction.',
+    ],
+    relatedPostSlugs: [
+      'how-aivis-works-under-the-hood-full-technical-breakdown',
+      'the-hallucination-gap-why-your-brand-isnt-being-cited',
+      'citation-velocity-the-new-kpi-beyond-organic-traffic',
+      'zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site',
+    ],
+    externalSources: [
+      {
+        title: 'BRAG Reference Implementation',
+        url: 'https://github.com/dobleduche/brag',
+        publisher: 'dobleduche / BRAG maintainers',
+        note: 'Open source reference implementation of the BRAG standard for proof-first filtering.',
+      },
+      {
+        title: 'Methodology: BRAG Evidence Trails',
+        url: 'https://aivis.biz/methodology/brag-evidence-trails',
+        publisher: 'AiVIS Cite Ledger',
+        note: 'Detailed technical documentation of BRAG gate implementation in AiVIS audits.',
+      },
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/infrastructure/brag-evidence-gates-how-aivis-cite-ledger-uses-proof-first-citation-filtering',
+    tier: 'free',
+    featured: true,
+    faqItems: [
+      {
+        question: 'What does BRAG stand for?',
+        answer: 'Based, Retrieval, Auditable, Grading. It is a filtering standard that ensures visibility tool findings are proof-first and reproducible, not hallucinated.',
+      },
+      {
+        question: 'How is AiVIS BRAG different from the original dobleduche/brag?',
+        answer: 'AiVIS implements BRAG validation with Python-first, TypeScript-fallback architecture. Every finding must be traced to evidence before receiving a BRAG ID.',
+      },
+      {
+        question: 'What is the Cite Ledger dataset used for?',
+        answer: 'The Cite Ledger records every audit finding with full evidence chains. Each finding is linked to the evidence item that triggered it, creating a traceable history of what was found, what evidence supported it, and what fix was applied.',
+      },
+      {
+        question: 'Can I hallucinate on BRAG-gated findings?',
+        answer: 'No. Every finding must be traced to a specific evidence item from the crawl before receiving a BRAG ID. If the evidence key cannot be found in the evidence map, the finding is rejected and does not appear in your report.',
+      },
+    ],
   },
-{
-  slug: 'citation-optimized-content-checklist-ai-retrieval-extractability',
+  {
+    slug: 'citation-optimized-content-checklist-ai-retrieval-extractability',
     path: '/blog/implementation/citation-optimized-content-checklist-ai-retrieval-extractability',
-      title: 'Citation-Optimized Content Checklist: Maximize AI Retrieval, Extractability, and Citation Likelihood',
-        description: 'A 10-category operational checklist for creating and auditing pages intended to become citation targets for frontier AI models — covering entity structure, AI-readable blocks, schema signals, verifiability, and retrieval chunk quality.',
-          excerpt: 'The strongest citation targets share one property: every sentence on the page exists to answer a verifiable question, not to impress a reader. This checklist operationalizes that principle across the ten dimensions frontier models use to decide whether to cite you or forget you.',
-            publishedAt: '2026-06-10',
-              updatedAt: '2026-06-10',
-                readMinutes: 11,
-                  category: 'implementation',
-                    tags: ['Citations', 'AEO', 'Schema', 'Implementation', 'Technical'],
-                      keywords: [
-                        'citation optimized content',
-                        'AI retrieval checklist',
-                        'content extractability',
-                        'citation likelihood',
-                        'AI-readable content',
-                        'schema for AI citation',
-                        'llms.txt implementation',
-                        'retrieval chunk quality',
-                        'frontier model citation targets',
-                        'answer engine content structure',
-                      ],
-                        featuredImage: {
-    url: '/full-logo-stripe.png',
+    title: 'Citation-Optimized Content Checklist: Maximize AI Retrieval, Extractability, and Citation Likelihood',
+    description: 'A 10-category operational checklist for creating and auditing pages intended to become citation targets for frontier AI models — covering entity structure, AI-readable blocks, schema signals, verifiability, and retrieval chunk quality.',
+    excerpt: 'The strongest citation targets share one property: every sentence on the page exists to answer a verifiable question, not to impress a reader. This checklist operationalizes that principle across the ten dimensions frontier models use to decide whether to cite you or forget you.',
+    publishedAt: '2026-06-10',
+    updatedAt: '2026-06-10',
+    readMinutes: 11,
+    category: 'implementation',
+    tags: ['Citations', 'AEO', 'Schema', 'Implementation', 'Technical'],
+    keywords: [
+      'citation optimized content',
+      'AI retrieval checklist',
+      'content extractability',
+      'citation likelihood',
+      'AI-readable content',
+      'schema for AI citation',
+      'llms.txt implementation',
+      'retrieval chunk quality',
+      'frontier model citation targets',
+      'answer engine content structure',
+    ],
+    featuredImage: {
+      url: '/full-logo-stripe.png',
       alt: 'AiVIS Cite Ledger — Citation-Optimized Content Checklist',
-        credit: 'AiVIS Cite Ledger public brand banner',
+      credit: 'AiVIS Cite Ledger public brand banner',
     },
-  author: {
-    name: 'Founder, AiVIS Cite Ledger',
+    author: {
+      name: 'Founder, AiVIS Cite Ledger',
       title: 'Builder and Systems Analyst',
-        expertise: ['Citation infrastructure', 'Content extractability', 'AI retrieval systems', 'Structured signal architecture'],
-          credentials: ['Derived from production AiVIS audit data across hundreds of site scans'],
-            experience: 'Built AiVIS Cite Ledger to surface the structural gap between ranking and citation. This checklist is the operational output of watching frontier models skip well-written pages because the extractable signal density was too low to compete with less sophisticated content on better-structured domains.',
+      expertise: ['Citation infrastructure', 'Content extractability', 'AI retrieval systems', 'Structured signal architecture'],
+      credentials: ['Derived from production AiVIS audit data across hundreds of site scans'],
+      experience: 'Built AiVIS Cite Ledger to surface the structural gap between ranking and citation. This checklist is the operational output of watching frontier models skip well-written pages because the extractable signal density was too low to compete with less sophisticated content on better-structured domains.',
     },
-  content: `# Citation-Optimized Content Checklist: Maximize AI Retrieval, Extractability, and Citation Likelihood
+    content: `# Citation-Optimized Content Checklist: Maximize AI Retrieval, Extractability, and Citation Likelihood
 
 A page becomes a citation target when frontier AI models can extract specific, verifiable facts from it cleanly enough to attribute those facts to your source. This checklist covers the ten dimensions that determine whether a page gets cited or gets skipped — across ChatGPT, Claude, Perplexity, Gemini, and the retrieval pipelines behind them.
 
@@ -5691,82 +5691,82 @@ An AiVIS scan surfaces the specific failing signals from this checklist as BRAG-
       'Benchmark against Stripe Docs, Cloudflare, Vercel, and Supabase — these pages are citation-dominant because structure and semantic density outperform authority alone',
       'The only definitive citation-readiness test is running target queries through ChatGPT, Claude, Perplexity, and Grok without prompting your brand name',
     ],
-      relatedPostSlugs: [
-        'your-content-is-being-cited-your-competitors-are-getting-the-credit',
-        'the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
-        'answer-compression-why-pages-lose-citations-even-when-retrieved',
-      ],
-        externalSources: [
-          {
-            title: 'Stripe API Reference Documentation',
-            url: 'https://stripe.com/docs/api',
-            publisher: 'Stripe',
-            note: 'Benchmark citation target — every parameter, error code, and example is self-contained and immediately extractable.',
-          },
-          {
-            title: 'Cloudflare Developer Documentation',
-            url: 'https://developers.cloudflare.com',
-            publisher: 'Cloudflare',
-            note: 'Benchmark for answer-first section structure and consistent entity terminology across a large documentation surface.',
-          },
-        ],
-          sourceMediumUrl: 'https://aivis.biz/blog/implementation/citation-optimized-content-checklist-ai-retrieval-extractability',
-            tier: 'free',
-              featured: false,
-                faqItems: [
-                  {
-                    question: 'What makes content citation-optimized for AI models?',
-                    answer: 'Citation-optimized content combines three properties: high semantic density (every paragraph contains at least one extractable, verifiable fact), clear self-contained section structure (each major section can be read and cited without surrounding context), and explicit entity signals (the model can identify who is responsible for the claims and what the page is authoritatively about).',
-                  },
-                  {
-                    question: 'Why does schema markup matter for AI citation likelihood?',
-                    answer: 'Schema markup functions as a pre-signal to retrieval systems — it declares the content type, entity relationships, and question-answer structure before the model parses the prose. FAQPage schema is particularly high-value because it pre-resolves content into the question-answer pairs frontier models use to construct synthesized answers, reducing the model\'s work in attributing claims to your source.',
-                  },
-                  {
-                    question: 'What is retrieval chunk quality and how do I test it?',
-                    answer: 'Retrieval chunk quality measures whether any self-contained section of your page can function as a standalone citation candidate. The test: extract any two-paragraph section and ask whether it makes sense and contains citable facts without requiring surrounding context. If the section only makes sense in context, the chunk quality is too low for reliable citation.',
-                  },
-                  {
-                    question: 'How do I know if my content is being used but not cited?',
-                    answer: 'Run your target queries through ChatGPT, Claude, and Perplexity without mentioning your brand name. If the answer uses your framing, examples, or claims but cites a competitor, run this checklist against both your page and the cited page. The failing items on your page are the specific structural conditions causing citation displacement.',
-                  },
-                ],
+    relatedPostSlugs: [
+      'your-content-is-being-cited-your-competitors-are-getting-the-credit',
+      'the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
+      'answer-compression-why-pages-lose-citations-even-when-retrieved',
+    ],
+    externalSources: [
+      {
+        title: 'Stripe API Reference Documentation',
+        url: 'https://stripe.com/docs/api',
+        publisher: 'Stripe',
+        note: 'Benchmark citation target — every parameter, error code, and example is self-contained and immediately extractable.',
+      },
+      {
+        title: 'Cloudflare Developer Documentation',
+        url: 'https://developers.cloudflare.com',
+        publisher: 'Cloudflare',
+        note: 'Benchmark for answer-first section structure and consistent entity terminology across a large documentation surface.',
+      },
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/implementation/citation-optimized-content-checklist-ai-retrieval-extractability',
+    tier: 'free',
+    featured: false,
+    faqItems: [
+      {
+        question: 'What makes content citation-optimized for AI models?',
+        answer: 'Citation-optimized content combines three properties: high semantic density (every paragraph contains at least one extractable, verifiable fact), clear self-contained section structure (each major section can be read and cited without surrounding context), and explicit entity signals (the model can identify who is responsible for the claims and what the page is authoritatively about).',
+      },
+      {
+        question: 'Why does schema markup matter for AI citation likelihood?',
+        answer: 'Schema markup functions as a pre-signal to retrieval systems — it declares the content type, entity relationships, and question-answer structure before the model parses the prose. FAQPage schema is particularly high-value because it pre-resolves content into the question-answer pairs frontier models use to construct synthesized answers, reducing the model\'s work in attributing claims to your source.',
+      },
+      {
+        question: 'What is retrieval chunk quality and how do I test it?',
+        answer: 'Retrieval chunk quality measures whether any self-contained section of your page can function as a standalone citation candidate. The test: extract any two-paragraph section and ask whether it makes sense and contains citable facts without requiring surrounding context. If the section only makes sense in context, the chunk quality is too low for reliable citation.',
+      },
+      {
+        question: 'How do I know if my content is being used but not cited?',
+        answer: 'Run your target queries through ChatGPT, Claude, and Perplexity without mentioning your brand name. If the answer uses your framing, examples, or claims but cites a competitor, run this checklist against both your page and the cited page. The failing items on your page are the specific structural conditions causing citation displacement.',
+      },
+    ],
   },
-{
-  slug: 'your-content-is-being-cited-your-competitors-are-getting-the-credit',
+  {
+    slug: 'your-content-is-being-cited-your-competitors-are-getting-the-credit',
     path: '/blog/founder-notes/your-content-is-being-cited-your-competitors-are-getting-the-credit',
-      title: 'Your Content Is Being Cited. Your Competitors Are Getting the Credit.',
-        description: 'The invisible visibility problem: AI systems synthesize your content, compress it into an answer, and hand the citation to someone else. How building in public exposed this gap — and why proprietary methods became the only way to close it.',
-          excerpt: 'You may actually recognize your own writing inside an AI answer. The language, the structure, the framing — yours. The citation at the bottom — your top competitor. That is not plagiarism. That is compression. And it is the most expensive silence in modern search.',
-            publishedAt: '2026-06-10',
-              updatedAt: '2026-06-10',
-                readMinutes: 14,
-                  category: 'founder-notes',
-                    tags: ['Citations', 'Visibility', 'Strategy', 'Foundational'],
-                      keywords: [
-                        'AI citation credit',
-                        'content synthesis problem',
-                        'AI visibility gap',
-                        'answer engine optimization',
-                        'invisible visibility',
-                        'AI content compression',
-                        'BRAG evidence',
-                        'competitor citation displacement',
-                        'building in public AI SEO',
-                      ],
-                        featuredImage: {
-    url: '/full-logo-stripe.png',
+    title: 'Your Content Is Being Cited. Your Competitors Are Getting the Credit.',
+    description: 'The invisible visibility problem: AI systems synthesize your content, compress it into an answer, and hand the citation to someone else. How building in public exposed this gap — and why proprietary methods became the only way to close it.',
+    excerpt: 'You may actually recognize your own writing inside an AI answer. The language, the structure, the framing — yours. The citation at the bottom — your top competitor. That is not plagiarism. That is compression. And it is the most expensive silence in modern search.',
+    publishedAt: '2026-06-10',
+    updatedAt: '2026-06-10',
+    readMinutes: 14,
+    category: 'founder-notes',
+    tags: ['Citations', 'Visibility', 'Strategy', 'Foundational'],
+    keywords: [
+      'AI citation credit',
+      'content synthesis problem',
+      'AI visibility gap',
+      'answer engine optimization',
+      'invisible visibility',
+      'AI content compression',
+      'BRAG evidence',
+      'competitor citation displacement',
+      'building in public AI SEO',
+    ],
+    featuredImage: {
+      url: '/full-logo-stripe.png',
       alt: 'AiVIS Cite Ledger — Your content is being cited, competitors are getting the credit',
-        credit: 'AiVIS Cite Ledger public brand banner',
+      credit: 'AiVIS Cite Ledger public brand banner',
     },
-  author: {
-    name: 'Founder, AiVIS Cite Ledger',
+    author: {
+      name: 'Founder, AiVIS Cite Ledger',
       title: 'Builder and Systems Analyst',
-        expertise: ['Answer engine citation behavior', 'Content compression layer', 'AI trust signal aggregation', 'Search infrastructure'],
-          credentials: ['20+ years ranking pages as solo dev and SEO specialist', 'Observed in production via live Cloudflare and Railway telemetry'],
-            experience: 'Been ranking pages top-10 since the late 1990s as a solo developer, founder, and SEO specialist. Not as a hobby — as survival. Built AiVIS Cite Ledger after watching AI answer engines begin crediting competitors for content those competitors had never written. The shift from ranking to citation intelligence happened in production, not in theory.',
+      expertise: ['Answer engine citation behavior', 'Content compression layer', 'AI trust signal aggregation', 'Search infrastructure'],
+      credentials: ['20+ years ranking pages as solo dev and SEO specialist', 'Observed in production via live Cloudflare and Railway telemetry'],
+      experience: 'Been ranking pages top-10 since the late 1990s as a solo developer, founder, and SEO specialist. Not as a hobby — as survival. Built AiVIS Cite Ledger after watching AI answer engines begin crediting competitors for content those competitors had never written. The shift from ranking to citation intelligence happened in production, not in theory.',
     },
-  content: `# Your Content Is Being Cited. Your Competitors Are Getting the Credit.
+    content: `# Your Content Is Being Cited. Your Competitors Are Getting the Credit.
 
 Your content is being used inside AI-generated answers right now — reconstructed, compressed, and delivered without your name attached. That is the invisible visibility problem nobody in the older SEO world wants to talk about, because if they did they would have to admit that the tools they sell you cannot measure it.
 
@@ -5937,74 +5937,74 @@ That is the whole reason this platform exists. Not to tell you you are invisible
       'ClaudeBot indexed a newly deployed AiVIS branch within 60 minutes of shipping, confirming that clean entity declaration and signal infrastructure creates immediate crawl attention',
       'Gap → Evidence → Fix is the only diagnostic sequence that produces actionable outputs; polite summaries give permission to feel fine about a situation that is costing revenue',
     ],
-      relatedPostSlugs: [
-        'why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai',
-        'the-river-changed-direction-why-ai-answer-engines-rewrote-the-web',
-        'the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you',
-      ],
-        externalSources: [
-          {
-            title: 'How Large Language Models Use Retrieved Web Content',
-            url: 'https://hai.stanford.edu/ai-index/2026-ai-index-report',
-            publisher: 'Stanford HAI',
-            publishedAt: '2026-04-01',
-            note: 'Provides market context for why AI-mediated synthesis displaced direct-link discovery as the primary user decision layer.',
-          },
-          {
-            title: 'Entity Disambiguation in Neural Retrieval Systems',
-            url: 'https://developers.google.com/search/docs/fundamentals/creating-helpful-content',
-            publisher: 'Google Search Central',
-            publishedAt: '2026-03-11',
-            note: 'Baseline reference for entity clarity requirements in content that reaches synthesis systems.',
-          },
-        ],
-          sourceMediumUrl: 'https://aivis.biz/blog/founder-notes/your-content-is-being-cited-your-competitors-are-getting-the-credit',
-            tier: 'free',
-              featured: true,
-                faqItems: [
-                  {
-                    question: 'How can my content be cited in AI answers without my brand getting credit?',
-                    answer: 'AI answer engines separate synthesis from attribution. They reconstruct answers from multiple sources and then assign a citation to the source with the strongest entity resolution signal — not necessarily the one that contributed the most content. Your page can contribute to the reconstruction while a competitor with cleaner entity schema claims the citation slot.',
-                  },
-                  {
-                    question: 'What is content compression in the context of AI citation?',
-                    answer: 'Content compression is the process by which AI models extract factual claims and structural signals from your page, fold them into a synthesized answer, and reformat them in the model\'s output style. The original phrasing is not preserved verbatim — it is reconstructed. This makes it impossible to detect via plagiarism tools but does not reduce the competitive impact of citation displacement.',
-                  },
-                  {
-                    question: 'Why did AiVIS close its public repository?',
-                    answer: 'The proprietary methods behind AiVIS — including BRAG evidence correlation, citation probability modeling, and the multi-model deterministic probe chain — represent the core measurement infrastructure. Publishing that system in detail would allow the same authoritative-domain competitors that already benefit from citation displacement to replicate the measurement layer without building the underlying research. The methodology is documented transparently. The execution layer is protected.',
-                  },
-                  {
-                    question: 'What does a D grade on entity resolution actually mean?',
-                    answer: 'It means the AI model cannot reliably identify your entity — your brand, domain, and content scope — as a distinct, trustworthy source when it encounters your page. Everything the model learns from that page gets attributed to other sources that have cleaner entity declarations. It is a structural condition, not a content quality problem, and it is fixable with specific schema and signal changes.',
-                  },
-                ],
+    relatedPostSlugs: [
+      'why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai',
+      'the-river-changed-direction-why-ai-answer-engines-rewrote-the-web',
+      'the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you',
+    ],
+    externalSources: [
+      {
+        title: 'How Large Language Models Use Retrieved Web Content',
+        url: 'https://hai.stanford.edu/ai-index/2026-ai-index-report',
+        publisher: 'Stanford HAI',
+        publishedAt: '2026-04-01',
+        note: 'Provides market context for why AI-mediated synthesis displaced direct-link discovery as the primary user decision layer.',
+      },
+      {
+        title: 'Entity Disambiguation in Neural Retrieval Systems',
+        url: 'https://developers.google.com/search/docs/fundamentals/creating-helpful-content',
+        publisher: 'Google Search Central',
+        publishedAt: '2026-03-11',
+        note: 'Baseline reference for entity clarity requirements in content that reaches synthesis systems.',
+      },
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/founder-notes/your-content-is-being-cited-your-competitors-are-getting-the-credit',
+    tier: 'free',
+    featured: true,
+    faqItems: [
+      {
+        question: 'How can my content be cited in AI answers without my brand getting credit?',
+        answer: 'AI answer engines separate synthesis from attribution. They reconstruct answers from multiple sources and then assign a citation to the source with the strongest entity resolution signal — not necessarily the one that contributed the most content. Your page can contribute to the reconstruction while a competitor with cleaner entity schema claims the citation slot.',
+      },
+      {
+        question: 'What is content compression in the context of AI citation?',
+        answer: 'Content compression is the process by which AI models extract factual claims and structural signals from your page, fold them into a synthesized answer, and reformat them in the model\'s output style. The original phrasing is not preserved verbatim — it is reconstructed. This makes it impossible to detect via plagiarism tools but does not reduce the competitive impact of citation displacement.',
+      },
+      {
+        question: 'Why did AiVIS close its public repository?',
+        answer: 'The proprietary methods behind AiVIS — including BRAG evidence correlation, citation probability modeling, and the multi-model deterministic probe chain — represent the core measurement infrastructure. Publishing that system in detail would allow the same authoritative-domain competitors that already benefit from citation displacement to replicate the measurement layer without building the underlying research. The methodology is documented transparently. The execution layer is protected.',
+      },
+      {
+        question: 'What does a D grade on entity resolution actually mean?',
+        answer: 'It means the AI model cannot reliably identify your entity — your brand, domain, and content scope — as a distinct, trustworthy source when it encounters your page. Everything the model learns from that page gets attributed to other sources that have cleaner entity declarations. It is a structural condition, not a content quality problem, and it is fixable with specific schema and signal changes.',
+      },
+    ],
   },
-{
-  slug: 'citation-content-scoring-rubric-weighted-15-criteria',
+  {
+    slug: 'citation-content-scoring-rubric-weighted-15-criteria',
     path: '/blog/implementation/citation-content-scoring-rubric-weighted-15-criteria',
-      title: 'Citation Content Scoring Rubric: Weighted Criteria Aligned to the 15 BRAG Factors',
-        description: 'A scored rubric version of the Citation-Optimized Content Checklist, with weights calibrated to the 15 BRAG measurement criteria. Use it to grade any page against the exact signals frontier models use to decide citation eligibility.',
-          excerpt: 'Not all checklist items are equal. A page can check every box under "internal linking" and still fail on entity resolution — the one factor that accounts for whether anything else you built gets credited to you. This rubric makes the weights explicit.',
-            publishedAt: '2026-06-11',
-              updatedAt: '2026-06-11',
-                readMinutes: 14,
-                  category: 'implementation',
-                    tier: 'free',
-                      tags: ['Citations', 'AEO', 'Schema', 'Implementation', 'Technical', 'BRAG'],
-                        keywords: [
-                          'citation scoring rubric', 'BRAG criteria weighting', 'AI citation optimization scoring',
-                          'content citation audit rubric', 'weighted content checklist', 'citation eligibility score',
-                          'AI retrieval scoring', 'page citation grade', 'frontier model citation signals',
-                        ],
-                          author: {
-    name: 'Founder, AiVIS Cite Ledger',
+    title: 'Citation Content Scoring Rubric: Weighted Criteria Aligned to the 15 BRAG Factors',
+    description: 'A scored rubric version of the Citation-Optimized Content Checklist, with weights calibrated to the 15 BRAG measurement criteria. Use it to grade any page against the exact signals frontier models use to decide citation eligibility.',
+    excerpt: 'Not all checklist items are equal. A page can check every box under "internal linking" and still fail on entity resolution — the one factor that accounts for whether anything else you built gets credited to you. This rubric makes the weights explicit.',
+    publishedAt: '2026-06-11',
+    updatedAt: '2026-06-11',
+    readMinutes: 14,
+    category: 'implementation',
+    tier: 'free',
+    tags: ['Citations', 'AEO', 'Schema', 'Implementation', 'Technical', 'BRAG'],
+    keywords: [
+      'citation scoring rubric', 'BRAG criteria weighting', 'AI citation optimization scoring',
+      'content citation audit rubric', 'weighted content checklist', 'citation eligibility score',
+      'AI retrieval scoring', 'page citation grade', 'frontier model citation signals',
+    ],
+    author: {
+      name: 'Founder, AiVIS Cite Ledger',
       title: 'Independent Research and Systems Analysis',
-        expertise: ['Citation measurement', 'BRAG scoring methodology', 'Entity resolution', 'AI retrieval systems'],
-          credentials: ['Built and operates the AiVIS BRAG scoring engine'],
-            experience: 'Direct observation of what makes pages citable across ChatGPT, Claude, Perplexity, Gemini, and Grok. Every weight in this rubric reflects actual probe behavior, not theory.',
+      expertise: ['Citation measurement', 'BRAG scoring methodology', 'Entity resolution', 'AI retrieval systems'],
+      credentials: ['Built and operates the AiVIS BRAG scoring engine'],
+      experience: 'Direct observation of what makes pages citable across ChatGPT, Claude, Perplexity, Gemini, and Grok. Every weight in this rubric reflects actual probe behavior, not theory.',
     },
-  sourceMediumUrl: 'https://aivis.biz/blog/implementation/citation-content-scoring-rubric-weighted-15-criteria',
+    sourceMediumUrl: 'https://aivis.biz/blog/implementation/citation-content-scoring-rubric-weighted-15-criteria',
     content: `# Citation Content Scoring Rubric: Weighted Criteria Aligned to the 15 BRAG Factors
 
 The citation-optimized content checklist tells you what to do. This rubric tells you how much each item matters.
@@ -6161,60 +6161,60 @@ The gap between a 70 and an 88 is almost always in criteria 1 and 2. Fix entity 
 Every BRAG audit applies a variant of this scoring pass during the evidence-collection phase. The rubric weights are not theoretical — they reflect probe outcomes across hundreds of query/model/domain combinations. When a page scores in the 55–69 range on AiVIS, the finding breakdown maps directly to the criteria above.
 
 Use this rubric to pre-score pages before running a full audit, to explain a grade to a stakeholder, or to prioritize a fix backlog by impact per point recovered.`,
-      keyPoints: [
-        'Entity resolution and extractability act as multipliers — a zero on either drags the total regardless of other scores.',
-        'The scoring floor rule makes it impossible to hide a structural failure behind strong section scores.',
-        'Benchmark calibration against Stripe, Cloudflare, and Supabase shows typical score ranges for citation-ready content.',
-        'The rubric maps directly to BRAG audit findings so scores are comparable across the platform.',
-      ],
-        relatedPostSlugs: [
-          'citation-optimized-content-checklist-ai-retrieval-extractability',
-          'citation-quick-audit-5-minute-page-review',
-          'how-aivis-works-under-the-hood-full-technical-breakdown',
-        ],
-          faqItems: [
-            {
-              question: 'What is the most impactful thing I can fix to improve my citation score?',
-              answer: 'Entity resolution — criterion 1 — carries the highest weight and acts as a multiplier. If a model cannot reliably identify your organization as a distinct entity and connect it to your domain, every other structural improvement is credited to someone else. Fix the JSON-LD entity definition first, confirm your primary entity is named consistently, and add sameAs links to your canonical identifiers.',
-            },
-            {
-              question: 'How does this rubric relate to the BRAG audit in AiVIS?',
-              answer: 'The rubric weights were derived from patterns in BRAG probe outcomes — the way score changes tracked back to specific structural signals. When AiVIS reports a D on entity resolution, that maps to a low score on criterion 1 here. The rubric gives you a pre-audit estimation tool and a post-audit explanation framework.',
-            },
-            {
-              question: 'Can I apply this rubric to competitor pages?',
-              answer: 'Yes. The rubric is model-agnostic — it evaluates the structural signals any frontier model uses when deciding citation eligibility. Score your page and the two or three pages that are currently beating you in AI answers. The point differential will show exactly where they hold structural advantages and where they are vulnerable.',
-            },
-            {
-              question: 'Why do the multipliers apply at the total level rather than per-criterion?',
-              answer: 'Because a page that fails entity resolution does not just lose points on that criterion — it loses citation credit for everything else it built correctly. The multiplier reflects how that dynamic plays out in practice: a well-structured page with an undefined entity gets its structured data, its clean headings, and its extractable facts cited under a competitor who has the same signals plus a clear entity declaration.',
-            },
-          ],
+    keyPoints: [
+      'Entity resolution and extractability act as multipliers — a zero on either drags the total regardless of other scores.',
+      'The scoring floor rule makes it impossible to hide a structural failure behind strong section scores.',
+      'Benchmark calibration against Stripe, Cloudflare, and Supabase shows typical score ranges for citation-ready content.',
+      'The rubric maps directly to BRAG audit findings so scores are comparable across the platform.',
+    ],
+    relatedPostSlugs: [
+      'citation-optimized-content-checklist-ai-retrieval-extractability',
+      'citation-quick-audit-5-minute-page-review',
+      'how-aivis-works-under-the-hood-full-technical-breakdown',
+    ],
+    faqItems: [
+      {
+        question: 'What is the most impactful thing I can fix to improve my citation score?',
+        answer: 'Entity resolution — criterion 1 — carries the highest weight and acts as a multiplier. If a model cannot reliably identify your organization as a distinct entity and connect it to your domain, every other structural improvement is credited to someone else. Fix the JSON-LD entity definition first, confirm your primary entity is named consistently, and add sameAs links to your canonical identifiers.',
+      },
+      {
+        question: 'How does this rubric relate to the BRAG audit in AiVIS?',
+        answer: 'The rubric weights were derived from patterns in BRAG probe outcomes — the way score changes tracked back to specific structural signals. When AiVIS reports a D on entity resolution, that maps to a low score on criterion 1 here. The rubric gives you a pre-audit estimation tool and a post-audit explanation framework.',
+      },
+      {
+        question: 'Can I apply this rubric to competitor pages?',
+        answer: 'Yes. The rubric is model-agnostic — it evaluates the structural signals any frontier model uses when deciding citation eligibility. Score your page and the two or three pages that are currently beating you in AI answers. The point differential will show exactly where they hold structural advantages and where they are vulnerable.',
+      },
+      {
+        question: 'Why do the multipliers apply at the total level rather than per-criterion?',
+        answer: 'Because a page that fails entity resolution does not just lose points on that criterion — it loses citation credit for everything else it built correctly. The multiplier reflects how that dynamic plays out in practice: a well-structured page with an undefined entity gets its structured data, its clean headings, and its extractable facts cited under a competitor who has the same signals plus a clear entity declaration.',
+      },
+    ],
   },
-{
-  slug: 'citation-quick-audit-5-minute-page-review',
+  {
+    slug: 'citation-quick-audit-5-minute-page-review',
     path: '/blog/implementation/citation-quick-audit-5-minute-page-review',
-      title: 'Citation Quick Audit: 5-Minute Page Review for AI Retrieval Eligibility',
-        description: 'A compressed checklist for fast citation eligibility triage. Covers the six highest-signal factors in under 25 checks — enough to decide whether a page needs deep structural work or minor tuning.',
-          excerpt: 'You do not need a full rubric to know whether a page is broken. Six questions reveal whether a page is structurally eligible for AI citation. If any one of them is a hard no, the page is below the threshold regardless of what everything else looks like.',
-            publishedAt: '2026-06-11',
-              updatedAt: '2026-06-11',
-                readMinutes: 5,
-                  category: 'implementation',
-                    tier: 'free',
-                      tags: ['Citations', 'AEO', 'Implementation', 'Quick-Start'],
-                        keywords: [
-                          'citation quick audit', 'AI citation eligibility', '5 minute SEO audit', 'fast citation check',
-                          'page citation readiness', 'AI retrieval triage', 'citation checklist fast', 'page citation eligibility test',
-                        ],
-                          author: {
-    name: 'Founder, AiVIS Cite Ledger',
+    title: 'Citation Quick Audit: 5-Minute Page Review for AI Retrieval Eligibility',
+    description: 'A compressed checklist for fast citation eligibility triage. Covers the six highest-signal factors in under 25 checks — enough to decide whether a page needs deep structural work or minor tuning.',
+    excerpt: 'You do not need a full rubric to know whether a page is broken. Six questions reveal whether a page is structurally eligible for AI citation. If any one of them is a hard no, the page is below the threshold regardless of what everything else looks like.',
+    publishedAt: '2026-06-11',
+    updatedAt: '2026-06-11',
+    readMinutes: 5,
+    category: 'implementation',
+    tier: 'free',
+    tags: ['Citations', 'AEO', 'Implementation', 'Quick-Start'],
+    keywords: [
+      'citation quick audit', 'AI citation eligibility', '5 minute SEO audit', 'fast citation check',
+      'page citation readiness', 'AI retrieval triage', 'citation checklist fast', 'page citation eligibility test',
+    ],
+    author: {
+      name: 'Founder, AiVIS Cite Ledger',
       title: 'Independent Research and Systems Analysis',
-        expertise: ['Citation measurement', 'Content audit methodology', 'AI retrieval systems'],
-          credentials: ['Built and operates the AiVIS BRAG scoring engine'],
-            experience: 'Built this quick audit format after noticing that 80% of the pages I reviewed had the same three structural failures — and that a ten-second entity check plus a thirty-second extractability scan caught all three.',
+      expertise: ['Citation measurement', 'Content audit methodology', 'AI retrieval systems'],
+      credentials: ['Built and operates the AiVIS BRAG scoring engine'],
+      experience: 'Built this quick audit format after noticing that 80% of the pages I reviewed had the same three structural failures — and that a ten-second entity check plus a thirty-second extractability scan caught all three.',
     },
-  sourceMediumUrl: 'https://aivis.biz/blog/implementation/citation-quick-audit-5-minute-page-review',
+    sourceMediumUrl: 'https://aivis.biz/blog/implementation/citation-quick-audit-5-minute-page-review',
     content: `# Citation Quick Audit: 5-Minute Page Review for AI Retrieval Eligibility
 
 The full rubric is for when you have time to score properly. This is for when you have five minutes and need to know whether a page is worth fixing or needs a structural rebuild.
@@ -6317,61 +6317,61 @@ If five minutes is still too long:
 3. Check one H2 → if it reads like a banner headline, rename the headings
 
 Three checks, three minutes, covers the highest-weight failure modes. Run the full triage when you have time to fix what you find.`,
-      keyPoints: [
-        'Six questions cover the highest-signal citation factors and can be answered in five minutes.',
-        'A hard fail on entity resolution or extractability means the page is below the citation threshold regardless of other scores.',
-        'The triage result maps directly to a prioritized fix order — entity first, then extractability, then structure.',
-        'The two-minute version — entity schema, answer-first opening, descriptive headings — covers 80% of the failure modes on a typical content page.',
-      ],
-        relatedPostSlugs: [
-          'citation-optimized-content-checklist-ai-retrieval-extractability',
-          'citation-content-scoring-rubric-weighted-15-criteria',
-          'documentation-page-templates-for-ai-citation',
-        ],
-          faqItems: [
-            {
-              question: 'How is this different from a standard SEO technical audit?',
-              answer: 'A standard SEO audit checks for indexability, speed, mobile-friendliness, and link equity. This audit checks for citation eligibility — the structural signals that determine whether a model will extract facts from your page and credit them to you. The two audits have minimal overlap. A page can pass every SEO check and still fail every citation check.',
-            },
-            {
-              question: 'What counts as a "standalone factual sentence" for Question 2?',
-              answer: 'A sentence that could be pasted into a model response without the surrounding paragraph and still be understood correctly. "The API rate limit is 100 requests per minute per tenant" is standalone. "This makes it easy to scale" is not — it requires context to have meaning. "The platform uses a deterministic scoring model" is borderline — it is standalone but low-density.',
-            },
-            {
-              question: 'How often should I run this audit on my content?',
-              answer: 'Run it every time you publish a new page, and quarterly on your highest-traffic pages. Citation eligibility degrades when surrounding content changes and internal links drift, when the entity graph is updated but individual pages are not, or when a page accumulates edits that shift it from documentation-style toward promotional copy.',
-            },
-            {
-              question: 'Can this audit be automated?',
-              answer: 'Questions 1, 5, and 6 are automatable with a crawler and a schema parser. Questions 2, 3, and 4 require semantic evaluation — either a model-based scorer or a human reviewer. AiVIS automates the equivalent of questions 1, 5, and 6 during the discovery phase, then runs the semantic evaluation in the BRAG scoring pass.',
-            },
-          ],
+    keyPoints: [
+      'Six questions cover the highest-signal citation factors and can be answered in five minutes.',
+      'A hard fail on entity resolution or extractability means the page is below the citation threshold regardless of other scores.',
+      'The triage result maps directly to a prioritized fix order — entity first, then extractability, then structure.',
+      'The two-minute version — entity schema, answer-first opening, descriptive headings — covers 80% of the failure modes on a typical content page.',
+    ],
+    relatedPostSlugs: [
+      'citation-optimized-content-checklist-ai-retrieval-extractability',
+      'citation-content-scoring-rubric-weighted-15-criteria',
+      'documentation-page-templates-for-ai-citation',
+    ],
+    faqItems: [
+      {
+        question: 'How is this different from a standard SEO technical audit?',
+        answer: 'A standard SEO audit checks for indexability, speed, mobile-friendliness, and link equity. This audit checks for citation eligibility — the structural signals that determine whether a model will extract facts from your page and credit them to you. The two audits have minimal overlap. A page can pass every SEO check and still fail every citation check.',
+      },
+      {
+        question: 'What counts as a "standalone factual sentence" for Question 2?',
+        answer: 'A sentence that could be pasted into a model response without the surrounding paragraph and still be understood correctly. "The API rate limit is 100 requests per minute per tenant" is standalone. "This makes it easy to scale" is not — it requires context to have meaning. "The platform uses a deterministic scoring model" is borderline — it is standalone but low-density.',
+      },
+      {
+        question: 'How often should I run this audit on my content?',
+        answer: 'Run it every time you publish a new page, and quarterly on your highest-traffic pages. Citation eligibility degrades when surrounding content changes and internal links drift, when the entity graph is updated but individual pages are not, or when a page accumulates edits that shift it from documentation-style toward promotional copy.',
+      },
+      {
+        question: 'Can this audit be automated?',
+        answer: 'Questions 1, 5, and 6 are automatable with a crawler and a schema parser. Questions 2, 3, and 4 require semantic evaluation — either a model-based scorer or a human reviewer. AiVIS automates the equivalent of questions 1, 5, and 6 during the discovery phase, then runs the semantic evaluation in the BRAG scoring pass.',
+      },
+    ],
   },
-{
-  slug: 'documentation-page-templates-for-ai-citation',
+  {
+    slug: 'documentation-page-templates-for-ai-citation',
     path: '/blog/implementation/documentation-page-templates-for-ai-citation',
-      title: 'Documentation Page Templates for AI Citation: Structures That Get Extracted',
-        description: 'Three production-ready page templates designed to maximize AI citation eligibility: the Reference Page, the How-To Guide, and the Concept Explanation. Each template applies the Citation-Optimized Content Checklist by default.',
-          excerpt: 'The difference between a page that gets cited and a page that gets read is structure. These three templates hard-code the structural decisions — entity placement, answer-first sections, extractability-optimized formatting — so you are building citation-ready by default.',
-            publishedAt: '2026-06-11',
-              updatedAt: '2026-06-11',
-                readMinutes: 12,
-                  category: 'implementation',
-                    tier: 'free',
-                      tags: ['Citations', 'AEO', 'Implementation', 'Technical', 'Schema'],
-                        keywords: [
-                          'documentation page template citation', 'AI citation page template', 'how-to page template AI retrieval',
-                          'reference page template schema', 'concept page template structured data', 'citation-ready content template',
-                          'AI-optimized documentation structure', 'extractable content template',
-                        ],
-                          author: {
-    name: 'Founder, AiVIS Cite Ledger',
+    title: 'Documentation Page Templates for AI Citation: Structures That Get Extracted',
+    description: 'Three production-ready page templates designed to maximize AI citation eligibility: the Reference Page, the How-To Guide, and the Concept Explanation. Each template applies the Citation-Optimized Content Checklist by default.',
+    excerpt: 'The difference between a page that gets cited and a page that gets read is structure. These three templates hard-code the structural decisions — entity placement, answer-first sections, extractability-optimized formatting — so you are building citation-ready by default.',
+    publishedAt: '2026-06-11',
+    updatedAt: '2026-06-11',
+    readMinutes: 12,
+    category: 'implementation',
+    tier: 'free',
+    tags: ['Citations', 'AEO', 'Implementation', 'Technical', 'Schema'],
+    keywords: [
+      'documentation page template citation', 'AI citation page template', 'how-to page template AI retrieval',
+      'reference page template schema', 'concept page template structured data', 'citation-ready content template',
+      'AI-optimized documentation structure', 'extractable content template',
+    ],
+    author: {
+      name: 'Founder, AiVIS Cite Ledger',
       title: 'Independent Research and Systems Analysis',
-        expertise: ['Citation measurement', 'Content architecture', 'AI retrieval systems', 'Documentation structure'],
-          credentials: ['Built and operates the AiVIS BRAG scoring engine'],
-            experience: 'Derived these templates from observing what the top-cited pages in high-competition categories have in common structurally — not what they say, but how they say it.',
+      expertise: ['Citation measurement', 'Content architecture', 'AI retrieval systems', 'Documentation structure'],
+      credentials: ['Built and operates the AiVIS BRAG scoring engine'],
+      experience: 'Derived these templates from observing what the top-cited pages in high-competition categories have in common structurally — not what they say, but how they say it.',
     },
-  sourceMediumUrl: 'https://aivis.biz/blog/implementation/documentation-page-templates-for-ai-citation',
+    sourceMediumUrl: 'https://aivis.biz/blog/implementation/documentation-page-templates-for-ai-citation',
     content: `# Documentation Page Templates for AI Citation: Structures That Get Extracted
 
 The strongest citation targets share a structural pattern that has nothing to do with word count or topical authority.
@@ -6649,61 +6649,61 @@ Any information that has more than one attribute (a parameter, an error code, a 
 Every link to a related page or concept includes a clause stating the relationship. "Related:" with a bare link is not useful to a model. "X is the configuration interface for Y" is a knowledge graph edge that strengthens both pages.
 
 Apply these four invariants first. The rest of the template fills in around them.`,
-      keyPoints: [
-        'Three templates — Reference, How-To, Concept — cover the content types most frequently cited by frontier models.',
-        'The entity declaration in JSON-LD is the first structural invariant; without it, extracted facts get credited elsewhere.',
-        'Tables have the highest extractability ratio of any prose format — use them for any data with two or more attributes.',
-        'The "what X is not" section on concept pages dramatically increases citation accuracy by eliminating attribution to confused concepts.',
-      ],
-        relatedPostSlugs: [
-          'citation-optimized-content-checklist-ai-retrieval-extractability',
-          'citation-content-scoring-rubric-weighted-15-criteria',
-          'entity-graph-semantic-telemetry-citation-checklist-additions',
-        ],
-          faqItems: [
-            {
-              question: 'Which template should I use for a product features page?',
-              answer: 'A hybrid of the Reference template and the Concept Explanation. Each feature should be defined as a concept — what it is, what it does, what it is not — and the configuration or usage details should follow the reference table pattern. Marketing benefits copy should be absent or minimal. The strongest product documentation pages read like a technical spec with a clear entity declaration, not a features list.',
-            },
-            {
-              question: 'What is the minimum viable JSON-LD block if I am starting from scratch?',
-              answer: 'Organization type with name and url fields. That alone establishes the entity and domain connection. TechArticle or Article type on the page-level schema connects the content to the entity. The combination is enough to pass the entity resolution check. Everything else in the JSON-LD schema is incremental improvement on top of that foundation.',
-            },
-            {
-              question: 'How do I apply these templates to existing pages without a full rewrite?',
-              answer: 'Start with the JSON-LD block and the first paragraph. Adding entity schema to the head takes ten minutes and has immediate impact. Rewriting the first paragraph to answer-first takes another ten minutes. Those two changes address the two highest-weight citation factors. Then apply the heading and table changes section by section in subsequent passes rather than rewriting everything at once.',
-            },
-            {
-              question: 'Do the templates work for non-technical content?',
-              answer: 'The structural invariants apply universally, but the table format is less natural in editorial or thought-leadership content. For non-technical pages, focus on entity declaration, answer-first structure, and explicit definitions. The concept explanation template is the most transferable to non-technical topics because it centers on precise definitions and relationship sentences rather than parameters and code.',
-            },
-          ],
+    keyPoints: [
+      'Three templates — Reference, How-To, Concept — cover the content types most frequently cited by frontier models.',
+      'The entity declaration in JSON-LD is the first structural invariant; without it, extracted facts get credited elsewhere.',
+      'Tables have the highest extractability ratio of any prose format — use them for any data with two or more attributes.',
+      'The "what X is not" section on concept pages dramatically increases citation accuracy by eliminating attribution to confused concepts.',
+    ],
+    relatedPostSlugs: [
+      'citation-optimized-content-checklist-ai-retrieval-extractability',
+      'citation-content-scoring-rubric-weighted-15-criteria',
+      'entity-graph-semantic-telemetry-citation-checklist-additions',
+    ],
+    faqItems: [
+      {
+        question: 'Which template should I use for a product features page?',
+        answer: 'A hybrid of the Reference template and the Concept Explanation. Each feature should be defined as a concept — what it is, what it does, what it is not — and the configuration or usage details should follow the reference table pattern. Marketing benefits copy should be absent or minimal. The strongest product documentation pages read like a technical spec with a clear entity declaration, not a features list.',
+      },
+      {
+        question: 'What is the minimum viable JSON-LD block if I am starting from scratch?',
+        answer: 'Organization type with name and url fields. That alone establishes the entity and domain connection. TechArticle or Article type on the page-level schema connects the content to the entity. The combination is enough to pass the entity resolution check. Everything else in the JSON-LD schema is incremental improvement on top of that foundation.',
+      },
+      {
+        question: 'How do I apply these templates to existing pages without a full rewrite?',
+        answer: 'Start with the JSON-LD block and the first paragraph. Adding entity schema to the head takes ten minutes and has immediate impact. Rewriting the first paragraph to answer-first takes another ten minutes. Those two changes address the two highest-weight citation factors. Then apply the heading and table changes section by section in subsequent passes rather than rewriting everything at once.',
+      },
+      {
+        question: 'Do the templates work for non-technical content?',
+        answer: 'The structural invariants apply universally, but the table format is less natural in editorial or thought-leadership content. For non-technical pages, focus on entity declaration, answer-first structure, and explicit definitions. The concept explanation template is the most transferable to non-technical topics because it centers on precise definitions and relationship sentences rather than parameters and code.',
+      },
+    ],
   },
-{
-  slug: 'entity-graph-semantic-telemetry-citation-checklist-additions',
+  {
+    slug: 'entity-graph-semantic-telemetry-citation-checklist-additions',
     path: '/blog/implementation/entity-graph-semantic-telemetry-citation-checklist-additions',
-      title: 'Entity Graph and Semantic Telemetry: Citation Checklist Additions for Advanced Tracking',
-        description: 'Extended citation-optimization checklist items covering entity graph construction, semantic telemetry signal collection, and citation persistence measurement — the layer beyond schema markup that determines long-term citation stability.',
-          excerpt: 'Schema markup gets you on the citation map. Entity graph coherence and semantic telemetry keep you there. These additions to the core Citation-Optimized Content Checklist cover the structural and measurement work that determines whether citation status is a one-time event or a compounding asset.',
-            publishedAt: '2026-06-11',
-              updatedAt: '2026-06-11',
-                readMinutes: 13,
-                  category: 'implementation',
-                    tier: 'free',
-                      tags: ['Citations', 'AEO', 'Entity Graph', 'Semantic Telemetry', 'Implementation', 'Technical'],
-                        keywords: [
-                          'entity graph citation optimization', 'semantic telemetry AI visibility', 'citation persistence tracking',
-                          'knowledge graph citation signals', 'entity coherence SEO', 'AI citation telemetry',
-                          'citation stability measurement', 'semantic persistence metrics', 'entity disambiguation citation',
-                        ],
-                          author: {
-    name: 'Founder, AiVIS Cite Ledger',
+    title: 'Entity Graph and Semantic Telemetry: Citation Checklist Additions for Advanced Tracking',
+    description: 'Extended citation-optimization checklist items covering entity graph construction, semantic telemetry signal collection, and citation persistence measurement — the layer beyond schema markup that determines long-term citation stability.',
+    excerpt: 'Schema markup gets you on the citation map. Entity graph coherence and semantic telemetry keep you there. These additions to the core Citation-Optimized Content Checklist cover the structural and measurement work that determines whether citation status is a one-time event or a compounding asset.',
+    publishedAt: '2026-06-11',
+    updatedAt: '2026-06-11',
+    readMinutes: 13,
+    category: 'implementation',
+    tier: 'free',
+    tags: ['Citations', 'AEO', 'Entity Graph', 'Semantic Telemetry', 'Implementation', 'Technical'],
+    keywords: [
+      'entity graph citation optimization', 'semantic telemetry AI visibility', 'citation persistence tracking',
+      'knowledge graph citation signals', 'entity coherence SEO', 'AI citation telemetry',
+      'citation stability measurement', 'semantic persistence metrics', 'entity disambiguation citation',
+    ],
+    author: {
+      name: 'Founder, AiVIS Cite Ledger',
       title: 'Independent Research and Systems Analysis',
-        expertise: ['Entity graph architecture', 'Semantic telemetry', 'Citation persistence measurement', 'Knowledge graph signals'],
-          credentials: ['Built and operates the AiVIS BRAG scoring engine including citation persistence infrastructure'],
-            experience: 'Built the citation persistence layer — including longitudinal observation tables, pgvector semantic similarity tracking, and per-model volatility measurement — after observing that citation status was more fragile than expected across model updates. The telemetry work grew out of needing to explain why a page lost citation status even when nothing on the page changed.',
+      expertise: ['Entity graph architecture', 'Semantic telemetry', 'Citation persistence measurement', 'Knowledge graph signals'],
+      credentials: ['Built and operates the AiVIS BRAG scoring engine including citation persistence infrastructure'],
+      experience: 'Built the citation persistence layer — including longitudinal observation tables, pgvector semantic similarity tracking, and per-model volatility measurement — after observing that citation status was more fragile than expected across model updates. The telemetry work grew out of needing to explain why a page lost citation status even when nothing on the page changed.',
     },
-  sourceMediumUrl: 'https://aivis.biz/blog/implementation/entity-graph-semantic-telemetry-citation-checklist-additions',
+    sourceMediumUrl: 'https://aivis.biz/blog/implementation/entity-graph-semantic-telemetry-citation-checklist-additions',
     content: `# Entity Graph and Semantic Telemetry: Citation Checklist Additions for Advanced Tracking
 
 The Citation-Optimized Content Checklist covers what to build. This extension covers how to know whether what you built is working — and whether it is staying that way.
@@ -6839,83 +6839,83 @@ These additions sit in a specific relationship to the core checklist:
 Teams that skip level 2 often see citations but cannot reproduce them — the page contributed to an answer that got credited to a competitor with a cleaner entity declaration. Teams that skip level 3 cannot explain why a page that used to rank highly in AI answers has lost ground without any visible on-site change.
 
 The telemetry layer is also the only way to detect model-version-driven citation loss — the category of loss that happens when a model updates and its parametric representation of your entity changes based on newly trained corroboration patterns. That loss is invisible to any static audit. Only the longitudinal probe record shows it.`,
-      keyPoints: [
-        'Entity graph coherence — consistent canonical URI, sameAs to external registries, explicit disambiguation — determines whether citations are attributed correctly.',
-        'Abbreviation collision is a silent failure mode: explicit disambiguation in JSON-LD description blocks it.',
-        'Citation half-life requires only three scan days and five query/model pairs to calculate — a minimal longitudinal setup produces actionable data quickly.',
-        'Model agreement below 70% signals entity ambiguity that on-site schema alone cannot resolve — external corroboration is required.',
-      ],
-        relatedPostSlugs: [
-          'citation-optimized-content-checklist-ai-retrieval-extractability',
-          'citation-content-scoring-rubric-weighted-15-criteria',
-          'documentation-page-templates-for-ai-citation',
-        ],
-          faqItems: [
-            {
-              question: 'What is entity disambiguation collision and how does it cause citation loss?',
-              answer: 'Entity disambiguation collision happens when your entity\'s name or abbreviation is shared with another entity in a different context. A model building an answer may resolve your abbreviation to the other entity, especially if the other entity has stronger external corroboration or appears more frequently in the model\'s training data in adjacent contexts. The fix is explicit disambiguation in your JSON-LD description and in any machine-readable policy files, stating precisely when the abbreviation refers to your entity and when it does not.',
-            },
-            {
-              question: 'How is semantic persistence different from citation detection?',
-              answer: 'Citation detection is a boolean — did the model cite this entity on this query? Semantic persistence measures whether the model\'s full response to a citation query is stable over time. A page can have stable citation detection (cited on 8 of 10 probes) while having low semantic persistence (the content of the response is changing significantly between probes). Low persistence means the model is drawing on changing source material — which is an early warning sign of upcoming citation loss.',
-            },
-            {
-              question: 'How many queries do I need to run to get meaningful telemetry?',
-              answer: 'Five queries covering the core category definition, the primary use case, and the entity name in context is enough for a minimum viable telemetry baseline. Ten queries covering those plus edge cases and comparison queries ("X vs Y") produces a richer signal. The key variable is scan day coverage — five queries across three scan days produces more useful data than fifteen queries on a single day.',
-            },
-            {
-              question: 'When should I add a Wikidata entry for my organization?',
-              answer: 'Now, if you have not already. A minimal Wikidata entry — organization name, founding date, domain, industry — takes 20 minutes to create and establishes one of the strongest available sameAs corroboration signals. Models frequently use Wikidata as a ground-truth verification source when resolving entity ambiguity. A missing Wikidata entry does not prevent citation, but a correct Wikidata entry measurably improves entity resolution confidence across all major models.',
-            },
-          ],
+    keyPoints: [
+      'Entity graph coherence — consistent canonical URI, sameAs to external registries, explicit disambiguation — determines whether citations are attributed correctly.',
+      'Abbreviation collision is a silent failure mode: explicit disambiguation in JSON-LD description blocks it.',
+      'Citation half-life requires only three scan days and five query/model pairs to calculate — a minimal longitudinal setup produces actionable data quickly.',
+      'Model agreement below 70% signals entity ambiguity that on-site schema alone cannot resolve — external corroboration is required.',
+    ],
+    relatedPostSlugs: [
+      'citation-optimized-content-checklist-ai-retrieval-extractability',
+      'citation-content-scoring-rubric-weighted-15-criteria',
+      'documentation-page-templates-for-ai-citation',
+    ],
+    faqItems: [
+      {
+        question: 'What is entity disambiguation collision and how does it cause citation loss?',
+        answer: 'Entity disambiguation collision happens when your entity\'s name or abbreviation is shared with another entity in a different context. A model building an answer may resolve your abbreviation to the other entity, especially if the other entity has stronger external corroboration or appears more frequently in the model\'s training data in adjacent contexts. The fix is explicit disambiguation in your JSON-LD description and in any machine-readable policy files, stating precisely when the abbreviation refers to your entity and when it does not.',
+      },
+      {
+        question: 'How is semantic persistence different from citation detection?',
+        answer: 'Citation detection is a boolean — did the model cite this entity on this query? Semantic persistence measures whether the model\'s full response to a citation query is stable over time. A page can have stable citation detection (cited on 8 of 10 probes) while having low semantic persistence (the content of the response is changing significantly between probes). Low persistence means the model is drawing on changing source material — which is an early warning sign of upcoming citation loss.',
+      },
+      {
+        question: 'How many queries do I need to run to get meaningful telemetry?',
+        answer: 'Five queries covering the core category definition, the primary use case, and the entity name in context is enough for a minimum viable telemetry baseline. Ten queries covering those plus edge cases and comparison queries ("X vs Y") produces a richer signal. The key variable is scan day coverage — five queries across three scan days produces more useful data than fifteen queries on a single day.',
+      },
+      {
+        question: 'When should I add a Wikidata entry for my organization?',
+        answer: 'Now, if you have not already. A minimal Wikidata entry — organization name, founding date, domain, industry — takes 20 minutes to create and establishes one of the strongest available sameAs corroboration signals. Models frequently use Wikidata as a ground-truth verification source when resolving entity ambiguity. A missing Wikidata entry does not prevent citation, but a correct Wikidata entry measurably improves entity resolution confidence across all major models.',
+      },
+    ],
   },
-{
-  slug: 'how-llms-harvest-knowledge-from-the-web-discovery-entities-citations',
+  {
+    slug: 'how-llms-harvest-knowledge-from-the-web-discovery-entities-citations',
     path: '/blog/technology/how-llms-harvest-knowledge-from-the-web-discovery-entities-citations',
-      title: 'How LLMs Harvest Knowledge from the Web: Discovery, Entities, and Citations',
-        description: 'Search engines rank pages. Answer engines decide what gets cited. This is how LLMs discover, interpret, trust, and attribute web content — and what it means for your visibility.',
-          excerpt: 'Search engines rank pages. Answer engines decide what gets cited. LLMs do not read your website like a human — they extract entities, trace citation networks, and measure confidence. Here is how that process works and what it means for your brand.',
-            publishedAt: '2026-06-15',
-              updatedAt: '2026-06-15',
-                readMinutes: 9,
-                  category: 'technology',
-                    featured: false,
-                      tags: ['AI-Tech', 'Foundational', 'Extraction', 'Citations', 'Visibility', 'Evidence'],
-                        keywords: [
-                          'how LLMs read websites',
-                          'large language model knowledge extraction',
-                          'AI citation discovery',
-                          'entity signals for AI',
-                          'how AI indexes content',
-                          'LLM retrieval augmented generation',
-                          'AI knowledge graph',
-                          'website visibility AI search',
-                          'structured data for LLMs',
-                          'citation networks AI',
-                          'machine readability',
-                          'AI answer engine discovery',
-                        ],
-                          featuredImage: {
-    url: '/full-logo-stripe.png',
+    title: 'How LLMs Harvest Knowledge from the Web: Discovery, Entities, and Citations',
+    description: 'Search engines rank pages. Answer engines decide what gets cited. This is how LLMs discover, interpret, trust, and attribute web content — and what it means for your visibility.',
+    excerpt: 'Search engines rank pages. Answer engines decide what gets cited. LLMs do not read your website like a human — they extract entities, trace citation networks, and measure confidence. Here is how that process works and what it means for your brand.',
+    publishedAt: '2026-06-15',
+    updatedAt: '2026-06-15',
+    readMinutes: 9,
+    category: 'technology',
+    featured: false,
+    tags: ['AI-Tech', 'Foundational', 'Extraction', 'Citations', 'Visibility', 'Evidence'],
+    keywords: [
+      'how LLMs read websites',
+      'large language model knowledge extraction',
+      'AI citation discovery',
+      'entity signals for AI',
+      'how AI indexes content',
+      'LLM retrieval augmented generation',
+      'AI knowledge graph',
+      'website visibility AI search',
+      'structured data for LLMs',
+      'citation networks AI',
+      'machine readability',
+      'AI answer engine discovery',
+    ],
+    featuredImage: {
+      url: '/full-logo-stripe.png',
       alt: 'AiVIS Cite Ledger — How LLMs harvest knowledge from the web',
-        credit: 'AiVIS Cite Ledger public brand banner',
+      credit: 'AiVIS Cite Ledger public brand banner',
     },
-  author: {
-    name: 'R. Mason',
+    author: {
+      name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
-        expertise: ['AI citation mechanics', 'Machine readability', 'Entity-based search', 'Answer Engine Optimization'],
-          credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research', 'Observed citation behavior across production deployments'],
-            experience: 'Started building on Windows 95, returned to software when AI search changed the discovery layer entirely. Focuses on machine readability, extractable trust signals, and the invisible structural layer most sites never build.',
+      expertise: ['AI citation mechanics', 'Machine readability', 'Entity-based search', 'Answer Engine Optimization'],
+      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research', 'Observed citation behavior across production deployments'],
+      experience: 'Started building on Windows 95, returned to software when AI search changed the discovery layer entirely. Focuses on machine readability, extractable trust signals, and the invisible structural layer most sites never build.',
     },
-  keyPoints: [
-    'LLMs discover websites through indexes, crawls, citations, and research publications — not direct page visits during conversations',
-    'AI reads structurally: headings, entities, schema, semantic relationships — not visual design or layout',
-    'Entity signals (clear company, product, person declarations) matter more than keyword density',
-    'Citation networks create the trust graph — independent sources referencing your content multiply confidence signals',
-    'Retrieval-augmented systems require pages to be understandable, trustworthy, and useful enough to survive ranking',
-    'Freshness and maintenance signal reliability — abandoned sites decay in AI confidence even if technically crawlable',
-    'The web is evolving from a network of pages into a network of evidence',
-  ],
+    keyPoints: [
+      'LLMs discover websites through indexes, crawls, citations, and research publications — not direct page visits during conversations',
+      'AI reads structurally: headings, entities, schema, semantic relationships — not visual design or layout',
+      'Entity signals (clear company, product, person declarations) matter more than keyword density',
+      'Citation networks create the trust graph — independent sources referencing your content multiply confidence signals',
+      'Retrieval-augmented systems require pages to be understandable, trustworthy, and useful enough to survive ranking',
+      'Freshness and maintenance signal reliability — abandoned sites decay in AI confidence even if technically crawlable',
+      'The web is evolving from a network of pages into a network of evidence',
+    ],
     relatedPostSlugs: [
       'how-llms-parse-your-content-technical-breakdown',
       'stop-optimizing-for-keywords-start-engineering-for-entities',
@@ -6924,64 +6924,64 @@ The telemetry layer is also the only way to detect model-version-driven citation
       'answer-engine-optimization-2026-why-citation-readiness-matters',
       'the-river-changed-direction-why-ai-answer-engines-rewrote-the-web',
     ],
-      externalSources: [
-        {
-          title: 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',
-          url: 'https://arxiv.org/abs/2005.11401',
-          publisher: 'arXiv / Facebook AI Research',
-          author: 'Lewis et al.',
-          publishedAt: '2020-05-22',
-          note: 'Foundational RAG paper establishing how retrieval systems select and rank documents for LLM context',
-        },
-        {
-          title: 'Dense Passage Retrieval for Open-Domain Question Answering',
-          url: 'https://arxiv.org/abs/2004.04906',
-          publisher: 'arXiv / Facebook AI Research',
-          author: 'Karpukhin et al.',
-          publishedAt: '2020-04-10',
-          note: 'How passage-level retrieval systems evaluate document relevance and trustworthiness',
-        },
-        {
-          title: 'WebGPT: Browser-assisted question-answering with human feedback',
-          url: 'https://arxiv.org/abs/2112.09332',
-          publisher: 'arXiv / OpenAI',
-          author: 'Nakano et al.',
-          publishedAt: '2021-12-17',
-          note: 'Documents how AI systems browse, retrieve, and cite web content during answer generation',
-        },
-      ],
-        sourceMediumUrl: 'https://aivis.biz/blog/technology/how-llms-harvest-knowledge-from-the-web-discovery-entities-citations',
-          faqItems: [
-            {
-              question: 'Do large language models visit my website in real time?',
-              answer: 'Most LLMs do not visit websites during a conversation. They rely on knowledge captured during training crawls and, in retrieval-augmented systems, on indexed documents retrieved by a search layer. Your page must be crawlable, structured, and indexed well before any user asks a question that might surface it.',
-            },
-            {
-              question: 'What does "entity signal" mean for AI visibility?',
-              answer: 'An entity signal is any structured or semantic indicator that clearly identifies who or what a page is about — a company name consistently used across heading, schema, and body text; a product with a declared category and use case; a person with credentials and authorship metadata. Strong entity signals allow AI systems to resolve your content to a specific node in their knowledge graph rather than treating it as ambiguous noise.',
-            },
-            {
-              question: 'Why does citation from independent sources matter so much?',
-              answer: 'AI systems use corroboration — the same claim appearing across independent sources — as a primary confidence signal. A claim made only on your own website carries low weight. The same claim confirmed in industry publications, community discussions, and review sites creates a trust graph that AI systems can verify. This is why brand mentions and external references are structural, not merely promotional.',
-            },
-            {
-              question: 'What makes a page "invisible" to AI systems even if it ranks in Google?',
-              answer: 'Visibility in traditional search and visibility in AI answer systems measure different things. A page can rank for a keyword while being invisible to AI because: the entity identity is ambiguous, structured data is missing, claims are not externally corroborated, the content format resists extraction, or the page sits behind JavaScript barriers that training crawlers cannot execute. AI needs extractable confidence — not a ranking position.',
-            },
-            {
-              question: 'How does retrieval-augmented generation change what I need to optimize for?',
-              answer: 'In RAG environments, your page competes for inclusion in a retrieved document set that gets passed to the model as context. Ranking well is no longer sufficient — you must also pass the retrieval system\'s relevance and trust filters. This means cleaner entity declarations, denser factual claims, better schema coverage, and external corroboration that survives the ranking pass. The AiVIS platform audits all of these layers in a single scan.',
-            },
-            {
-              question: 'How do I know if my website is being harvested and cited by AI systems?',
-              answer: 'You can test citation presence directly using the AiVIS audit tool. It probes AI-adjacent search surfaces — DuckDuckGo, Bing, and instant-answer engines — to verify whether your brand and content are surfacing in AI-relevant contexts. The audit also scores your structural readiness: schema completeness, entity clarity, answer block density, and external citation signals.',
-            },
-            {
-              question: 'How is this different from traditional SEO tools like Ahrefs or Semrush?',
-              answer: 'Traditional SEO tools measure ranking position, backlink profiles, and keyword density — all signals calibrated for how Google\'s link-graph algorithm works. AI citation systems operate differently: they extract entities, verify claims against corroborating sources, evaluate structural clarity, and assess whether a page can survive retrieval ranking and compression into a generated answer. A site can rank on page one and still receive zero citations from AI answer engines. AiVIS audits the citation-readiness layer that traditional tools do not measure.',
-            },
-          ],
-            content: `# How LLMs Harvest Knowledge from the Web: Discovery, Entities, and Citations
+    externalSources: [
+      {
+        title: 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',
+        url: 'https://arxiv.org/abs/2005.11401',
+        publisher: 'arXiv / Facebook AI Research',
+        author: 'Lewis et al.',
+        publishedAt: '2020-05-22',
+        note: 'Foundational RAG paper establishing how retrieval systems select and rank documents for LLM context',
+      },
+      {
+        title: 'Dense Passage Retrieval for Open-Domain Question Answering',
+        url: 'https://arxiv.org/abs/2004.04906',
+        publisher: 'arXiv / Facebook AI Research',
+        author: 'Karpukhin et al.',
+        publishedAt: '2020-04-10',
+        note: 'How passage-level retrieval systems evaluate document relevance and trustworthiness',
+      },
+      {
+        title: 'WebGPT: Browser-assisted question-answering with human feedback',
+        url: 'https://arxiv.org/abs/2112.09332',
+        publisher: 'arXiv / OpenAI',
+        author: 'Nakano et al.',
+        publishedAt: '2021-12-17',
+        note: 'Documents how AI systems browse, retrieve, and cite web content during answer generation',
+      },
+    ],
+    sourceMediumUrl: 'https://aivis.biz/blog/technology/how-llms-harvest-knowledge-from-the-web-discovery-entities-citations',
+    faqItems: [
+      {
+        question: 'Do large language models visit my website in real time?',
+        answer: 'Most LLMs do not visit websites during a conversation. They rely on knowledge captured during training crawls and, in retrieval-augmented systems, on indexed documents retrieved by a search layer. Your page must be crawlable, structured, and indexed well before any user asks a question that might surface it.',
+      },
+      {
+        question: 'What does "entity signal" mean for AI visibility?',
+        answer: 'An entity signal is any structured or semantic indicator that clearly identifies who or what a page is about — a company name consistently used across heading, schema, and body text; a product with a declared category and use case; a person with credentials and authorship metadata. Strong entity signals allow AI systems to resolve your content to a specific node in their knowledge graph rather than treating it as ambiguous noise.',
+      },
+      {
+        question: 'Why does citation from independent sources matter so much?',
+        answer: 'AI systems use corroboration — the same claim appearing across independent sources — as a primary confidence signal. A claim made only on your own website carries low weight. The same claim confirmed in industry publications, community discussions, and review sites creates a trust graph that AI systems can verify. This is why brand mentions and external references are structural, not merely promotional.',
+      },
+      {
+        question: 'What makes a page "invisible" to AI systems even if it ranks in Google?',
+        answer: 'Visibility in traditional search and visibility in AI answer systems measure different things. A page can rank for a keyword while being invisible to AI because: the entity identity is ambiguous, structured data is missing, claims are not externally corroborated, the content format resists extraction, or the page sits behind JavaScript barriers that training crawlers cannot execute. AI needs extractable confidence — not a ranking position.',
+      },
+      {
+        question: 'How does retrieval-augmented generation change what I need to optimize for?',
+        answer: 'In RAG environments, your page competes for inclusion in a retrieved document set that gets passed to the model as context. Ranking well is no longer sufficient — you must also pass the retrieval system\'s relevance and trust filters. This means cleaner entity declarations, denser factual claims, better schema coverage, and external corroboration that survives the ranking pass. The AiVIS platform audits all of these layers in a single scan.',
+      },
+      {
+        question: 'How do I know if my website is being harvested and cited by AI systems?',
+        answer: 'You can test citation presence directly using the AiVIS audit tool. It probes AI-adjacent search surfaces — DuckDuckGo, Bing, and instant-answer engines — to verify whether your brand and content are surfacing in AI-relevant contexts. The audit also scores your structural readiness: schema completeness, entity clarity, answer block density, and external citation signals.',
+      },
+      {
+        question: 'How is this different from traditional SEO tools like Ahrefs or Semrush?',
+        answer: 'Traditional SEO tools measure ranking position, backlink profiles, and keyword density — all signals calibrated for how Google\'s link-graph algorithm works. AI citation systems operate differently: they extract entities, verify claims against corroborating sources, evaluate structural clarity, and assess whether a page can survive retrieval ranking and compression into a generated answer. A site can rank on page one and still receive zero citations from AI answer engines. AiVIS audits the citation-readiness layer that traditional tools do not measure.',
+      },
+    ],
+    content: `# How LLMs Harvest Knowledge from the Web: Discovery, Entities, and Citations
 
 Search engines rank pages.
 

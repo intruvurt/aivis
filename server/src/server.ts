@@ -498,6 +498,7 @@ import {
 import { loadEvidenceForRun, extractEvidenceFromScrapedData } from "./services/audit/evidenceLedger.js";
 import { evaluateRules, computeScore as computeRuleScore, persistRuleResults, persistScoreSnapshot } from "./services/audit/ruleEngine.js";
 import { runBragValidationGate, persistBragTrail, persistCiteLedger } from "./services/bragGate.js";
+import { migrationsRan, verifyCriticalSchema, dbConfigured } from "./services/postgresql.js";
 import { runCiteLedgerPipeline } from "./services/citeLedgerService.js";
 import { buildAuditProvenance } from "./services/audit/forensicProvenance.js";
 import { runAnswerPresenceAnalysis } from "./services/answerPresenceService.js";

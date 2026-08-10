@@ -53,7 +53,7 @@ const __dirname = currentDir(import.meta.url);
 export const dbConfigured = DATABASE_URL.length > 0;
 
 let poolInstance: Pool | null = null;
-let migrationsRan = false;
+export let migrationsRan = false;
 let databaseAvailable = dbConfigured;
 let lastDatabaseError: string | null = dbConfigured
   ? null

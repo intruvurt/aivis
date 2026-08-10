@@ -49,7 +49,6 @@ const MODEL_SHORT_NAME_MAP: Record<string, ModelShortName> = {
   'anthropic/claude-opus-4.8': 'Claude Opus 4.8',
   'anthropic/claude-sonnet-4': 'Claude Sonnet 4',
   'anthropic/claude-3.5-sonnet': 'Claude 3.5 Sonnet',
-  'anthropic/claude-3.5-sonnet': 'Claude 3.5 Sonnet',
   'anthropic/claude-3-sonnet': 'Claude 3 Sonnet',
   // xAI
   'x-ai/grok-4.3': 'Grok 4.3',

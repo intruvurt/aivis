@@ -3,9 +3,9 @@
  * https://developers.cloudflare.com/workers/wrangler/configuration/
  */
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
   "name": "browser-worker",
-  "main": "worker/index.ts",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-04-27",
   "observability": {
     "enabled": true,
@@ -14,10 +14,10 @@
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
     "EDGE_SCHEMA_INJECT_ENABLED": "false",
-    "AIVIS_ORIGIN": "",
-    "AIVIS_API": "",
-    "INTERNAL_TOKEN": "",
-    "BROWSER_WORKER_SECRET": "",
+    "AIVIS_ORIGIN": "https://aivis.biz",
+    "AIVIS_API": "https://api.aivis.biz",
+    "INTERNAL_TOKEN": "6c638cd80936751a827fc0a870b10564c22768c85b759bdd086552e8c29e3e23",
+    "BROWSER_WORKER_SECRET": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyMTQyYTJkYWY0ZjI3NjBmIiwiaXNzIjoibmltcmV2LWNyeXB0IiwiaWF0IjoxNzg2Mzg1NDY0LCJleHAiOjE3ODYzODkwNjQsImp0aSI6ImE3MjJjY2Y2M2NmYTgxZTBmOGNmZmMxOSJ9.-rv2O9vW5cpUV68msrUGSKM6rWi8vkGGvK4sQo5zK2o",
   },
   "kv_namespaces": [
     {

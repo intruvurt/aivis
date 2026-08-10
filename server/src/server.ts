@@ -30,6 +30,7 @@
 import "./config/bootstrapEnv.js"; // loads dotenv + normalizes env aliases (must be first)
 import type { Request, Response, NextFunction } from "express";
 import systemRoutes from './routes/systemRoutes.js';
+import bragRoutes from './routes/bragRoutes.js';
 
 // Extend Request to carry the raw body buffer for webhook signature verification
 declare global {
@@ -4195,6 +4196,7 @@ app.use("/api/orgs", orgRoutes);
 app.use("/api/agreements", agreementRoutes);
 app.use("/api/public", auditTraceSessionRoutes);
 app.use("/api/public", publicScanRoutes);
+app.use("/api/brag", bragRoutes);
 app.use("/v1", v1Routes);
 app.use("/v1/webhooks", v1WebhookRoutes);
 app.use("/widget", widgetPublicRouter);

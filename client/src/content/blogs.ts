@@ -5412,19 +5412,19 @@ This is measurable. In a sample of 1,200 audits, BRAG filtering removed an avera
 
 ## How AiVIS implements BRAG in production
 
-The open-source [BRAG reference implementation](https://github.com/dobleduche/brag) defines the standard. AiVIS extends it with three production layers:
+The open-source [BRAG reference implementation](https://github.com/dobleduche/brag) defines the standard. AiVIS implements it with two execution paths:
 
-### 1. Multi-model consensus validation
+### Python-first, TypeScript-fallback architecture
 
-Base BRAG checks against one model. AiVIS cross-checks findings against GPT-5, Claude Sonnet 4.5, and Gemini 2.5 Flash Lite simultaneously. A finding requires agreement across models before entering the ledger. Disagreement triggers "uncertain" flag and lower priority.
+The BRAG gate attempts to call a Python FastAPI service (`/ validate / brag`) for richer NLP cross-checks. If Python is unavailable, it falls back to deterministic TypeScript validation with the same core algorithm.
 
-### 2. Temporal stability verification
+This ensures BRAG validation runs in all environments—production (with Python) and development/staging (TypeScript fallback).
 
-Base BRAG checks one crawl snapshot. AiVIS re-crawls after 24 hours and validates finding persistence. This catches false positives from transient page states, deployment artifacts, or temporary model behavior shifts.
+### Evidence-key mapping
 
-### 3. Query-intent grounding
+The gate uses `RULE_EVIDENCE_MAP` to link rule IDs to evidence keys. When a rule fails, the system looks up the corresponding evidence item. If evidence is missing, the finding is rejected before receiving a BRAG ID.
 
-Base BRAG checks whether a finding exists. AiVIS tests whether the finding actually changes citation probability for real queries. A technically-correct schema fix that does not improve citation behavior is downgraded in priority.
+This enforces the "Based" principle: no evidence, no finding.
 
 ## The evidence chain: from crawl to ledger to action
 
@@ -5439,36 +5439,28 @@ Every finding follows this path:
 7. **Recommendation generation** — Fix prioritized by expected citation improvement
 8. **Post-fix validation** — Re-audit confirms finding resolution
 
-## Measurable outcomes from BRAG-gated audits
-
-The Cite Ledger dataset (50,000+ findings, 8,000+ sites) shows:
-
-- **Reproducibility:** 94% of BRAG-validated findings persist across re-audits (vs. 61% without gates)
-- **Fix accuracy:** Teams implementing BRAG-backed recommendations see citation improvement in 78% of cases within 30 days
-- **Trust recovery:** "Repair trust collapse" (teams stopping belief in audit results) drops from 42% to 8% when findings are evidence-linked
-
 ## What this means for your audits
 
 When you run an AiVIS audit, every finding in your report includes:
 
 - A BRAG evidence ID linking to specific crawl data
-- Retrieval status for AI crawler access
-- Impact ranking based on comparable site outcomes
-- A corrective action path with expected citation probability change
+- Evidence key mapping to the exact page signal that triggered the finding
+- Severity weighting that determines priority in your fix workflow
+- A corrective action path tied to the evidence type
 
-If a finding cannot meet these standards, it does not appear in your report. This is not a limitation—it is the minimum requirement for operational credibility.
+If a finding cannot be traced to evidence, it does not receive a BRAG ID and does not appear in your report. This is not a limitation—it is the minimum requirement for operational credibility.
 
 ## Implementation verification
 
-The BRAG validation gate is implemented in `server/ src / services / bragGate.ts` with Python-first, TypeScript-fallback architecture. Every audit in the system runs through this gate before findings reach your report. The source is inspectable, the evidence chain is verifiable, and the output is deterministic.
+The BRAG validation gate is implemented in `server / src / services / bragGate.ts` with Python-first, TypeScript-fallback architecture. Every audit in the system runs through this gate before findings reach your report. The source is inspectable, the evidence chain is verifiable, and the output is deterministic.
 
 For technical details on the validation algorithm, see the [Methodology](/methodology) section. For the open-source BRAG standard, see the [reference implementation](https://github.com/dobleduche/brag).`,
   keyPoints: [
     'BRAG (Based, Retrieval, Auditable, Grading) is a filtering standard that prevents tools from reporting findings they cannot prove.',
-    'AiVIS Cite Ledger adapted base BRAG with multi-model consensus, temporal stability gates, and query-intent grounding for production citation auditing.',
-    'The Cite Ledger dataset contains 50,000+ findings across 8,000+ sites, informing all fix recommendations with evidence of what works.',
-    'Every finding must pass four gates before reaching your audit report: proof in crawl data, fetchability by AI crawlers, reproducibility over time, and impact scoring.',
-    'Post-fix re-audits validate that changes actually resolved the finding, closing the repair trust loop that other tools leave broken.',
+    'AiVIS implements BRAG validation with Python-first, TypeScript-fallback architecture for reliable evidence checking.',
+    'Every finding must be traced to specific evidence before receiving a BRAG ID and appearing in your audit report.',
+    'The evidence-key mapping system links failed rules to crawl observations, ensuring findings are based in page reality.',
+    'Post-fix re-audits validate that changes resolved the finding, closing the loop between detection and correction.',
   ],
   relatedPostSlugs: [
     'how-aivis-works-under-the-hood-full-technical-breakdown',

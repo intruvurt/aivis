@@ -5386,21 +5386,18 @@ Most AI visibility platforms operate on a simple model: crawl a page, run a mode
 
 This creates a structural defect. The model generates plausible-sounding findings, but those findings are not traced to specific, observable page data. When teams attempt to fix the reported issues, the feedback loop breaks—re-auditing produces different results, or no measurable improvement.
 
-This is not a theoretical risk. In production audits across 8,000+ sites, we identified the failure point: tools reporting findings they cannot defend with evidence.
+This is not a theoretical risk. In production audits, we identified the failure point: tools reporting findings they cannot defend with evidence.
 
 ## The solution: BRAG evidence gates
 
 BRAG (Based, Retrieval, Auditable, Grading) is a filtering standard that enforces one rule: **if a finding cannot be traced to specific page data, it does not appear in the output.**
 
-Every audit finding in AiVIS Cite Ledger must pass four gates before reaching your report:
+In AiVIS, this is implemented through evidence-key mapping: every failed rule must link to a specific evidence item from the crawl. If the evidence key cannot be found in the evidence map, the finding is rejected and does not receive a BRAG ID.
 
-**Based** — The finding maps to specific, crawl-observable content (e.g., "Organization schema missing sameAs field" with line-number evidence from JSON-LD extraction).
-
-**Retrieval** — The content is fetchable by AI crawlers (GPTBot, ClaudeBot, PerplexityBot). A page with perfect schema that blocks crawlers via robots.txt fails this gate.
-
-**Auditable** — The finding is stable across multiple crawls. Transient states (temporary maintenance pages, A/B tests) are filtered out.
-
-**Grading** — Findings are ranked by citation impact. Missing Organization name outranks missing logo field because entity clarity directly affects citation probability.
+The system validates:
+- Rule results against evidence items using `RULE_EVIDENCE_MAP`
+- AI recommendations against evidence items they claim to address
+- Severity weighting that determines priority (critical: 15 points, high: 8, medium: 4, low: 1.5)
 
 ## What BRAG prevents: a real example
 
@@ -5408,7 +5405,7 @@ Every audit finding in AiVIS Cite Ledger must pass four gates before reaching yo
 
 **With BRAG:** The finding is checked against crawl data. No product price field exists in schema. The system checks business type from page content. Finding is dropped as non-applicable. The recommendation never reaches your output.
 
-This is measurable. In a sample of 1,200 audits, BRAG filtering removed an average of 3.4 hallucinated findings per report—findings that would have triggered unnecessary work.
+This is measurable. The BRAG gate rejects findings that cannot be traced to evidence, preventing hallucinated recommendations from reaching your report.
 
 ## How AiVIS implements BRAG in production
 
@@ -5431,22 +5428,21 @@ This enforces the "Based" principle: no evidence, no finding.
 Every finding follows this path:
 
 1. **Crawl evidence** — Puppeteer extracts HTML, DOM state, structured data, headers
-2. **Based gate** — Finding mapped to specific crawl observation with evidence ID
-3. **Retrieval gate** — AI crawler access verified (robots.txt, auth, headers)
-4. **Auditable gate** — Finding persists across crawl windows
-5. **Grading gate** — Impact scored against 8,000+ site dataset
-6. **Ledger persistence** — Immutable record with content hash, timestamp, model versions
-7. **Recommendation generation** — Fix prioritized by expected citation improvement
-8. **Post-fix validation** — Re-audit confirms finding resolution
+2. **Evidence validation** — Failed rules checked against `RULE_EVIDENCE_MAP` to find corresponding evidence item
+3. **Evidence-key mapping** — If evidence key not found in evidence map, finding is rejected
+4. **Severity weighting** — Findings assigned priority (critical: 15pts, high: 8pts, medium: 4pts, low: 1.5pts)
+5. **Ledger persistence** — Validated findings receive BRAG ID and are written to cite_ledger table
+6. **Score derivation** — Final score calculated as `max(0, 100 - total deductions)`
+7. **Post-fix validation** — Re-audit confirms finding resolution
 
 ## What this means for your audits
 
 When you run an AiVIS audit, every finding in your report includes:
 
-- A BRAG evidence ID linking to specific crawl data
-- Evidence key mapping to the exact page signal that triggered the finding
-- Severity weighting that determines priority in your fix workflow
-- A corrective action path tied to the evidence type
+- A BRAG evidence ID (BRAG-rule-XXXXXX or BRAG-ai-XXXXXX or BRAG-python-XXXXXX)
+- The evidence key that triggered the finding (e.g., `json_ld_completeness`, `title`, `robots_ai_crawlers`)
+- Severity level (critical, high, medium, low) with point deductions
+- A corrective action path via `remediationKey` from the rule engine
 
 If a finding cannot be traced to evidence, it does not receive a BRAG ID and does not appear in your report. This is not a limitation—it is the minimum requirement for operational credibility.
 
@@ -5492,15 +5488,15 @@ For technical details on the validation algorithm, see the [Methodology](/method
     },
     {
       question: 'How is AiVIS BRAG different from the original dobleduche/brag?',
-      answer: 'AiVIS adapted BRAG by adding multi-model consensus checking, 24-hour temporal stability gates, and query-intent grounding so findings are tied to actual citation behavior.',
+      answer: 'AiVIS implements BRAG validation with Python-first, TypeScript-fallback architecture. Every finding must be traced to evidence before receiving a BRAG ID.',
     },
     {
       question: 'What is the Cite Ledger dataset used for?',
-      answer: 'The Cite Ledger records every audit finding with full evidence chains. The 50,000+ finding dataset informs recommendation ranking by showing which fixes work for similar sites in your industry.',
+      answer: 'The Cite Ledger records every audit finding with full evidence chains. Each finding is linked to the evidence item that triggered it, creating a traceable history of what was found, what evidence supported it, and what fix was applied.',
     },
     {
       question: 'Can I hallucinate on BRAG-gated findings?',
-      answer: 'No. Every finding must be based in crawl evidence, retrievable by AI crawlers, reproducible on re-crawl, and impact-ranked using dataset evidence before it appears in your report.',
+      answer: 'No. Every finding must be traced to a specific evidence item from the crawl before receiving a BRAG ID. If the evidence key cannot be found in the evidence map, the finding is rejected and does not appear in your report.',
     },
   ],
   },

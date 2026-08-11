@@ -107,6 +107,9 @@ export async function createActiveMemory(
     );
 
     const created = rows[0] ? rowToMemory(rows[0]) : await getActiveMemory(id);
+    if (!created) {
+        throw new Error(`Failed to create active memory ${id}`);
+    }
     await recordMemoryEvent('created', { scope: input.scope ?? 'general' }, { memoryId: id });
     return created;
 }

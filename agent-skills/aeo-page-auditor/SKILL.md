@@ -16,8 +16,8 @@ description: >
 
 # AEO Page Auditor
 
-Scores content against the AiVIS Cite Ledger avs-v3 ten-family framework and returns
-evidence-linked findings with prioritized fixes.
+Scores content against the AiVIS Cite Ledger avs-v3 10-dimenional framework and returns
+evidence-backed findings with prioritized fixes.
 
 ## Scoring formula
 

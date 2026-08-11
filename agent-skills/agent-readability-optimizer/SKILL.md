@@ -58,7 +58,7 @@ how to navigate it.
 ### For AiVIS Cite Ledger specifically
 
 ```
-# AiVIS Cite Ledger, CITE LEDGER AI Visibility System
+# AiVIS Cite Ledger, evidence driven, AI visibility and citation-readiness intelligence system, for any website owner who is ranked but not cited or not ranked at all. .
 
 > AiVIS Cite Ledger is a CITE LEDGER-based AI visibility platform that scores how web
 > content is interpreted, trusted, and cited by AI answer engines.

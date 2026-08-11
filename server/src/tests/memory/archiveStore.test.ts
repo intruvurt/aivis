@@ -5,25 +5,28 @@ import {
 } from '../../services/memory/archiveStore.js';
 import { estimateCompression } from '../../services/memory/consolidationEngine.js';
 import type { ActiveMemory } from '../../services/memory/types.js';
-id: 'm1',
-    scope: 'test',
+
+function makeActive(partial: Partial<ActiveMemory>): ActiveMemory {
+    return {
+        id: 'm1',
+        scope: 'test',
         memoryType: 'active',
-            priority: 0.5,
-                facts: [],
-                    entities: [],
-                        fileRefs: [],
-                            confidence: 0.5,
-                                status: 'active',
-                                    importance: 0.5,
-                                        recency: 1,
-                                            projectRelevance: 0.5,
-                                                reuseProbability: 0.5,
-                                                    risk: 0.5,
-                                                        valueScore: 0.5,
-                                                            expiresAt: new Date(Date.now() + 72 * 3600 * 1000).toISOString(),
-                                                                accessCount: 0,
-                                                                    createdAt: new Date().toISOString(),
-                                                                        updatedAt: new Date().toISOString(),
+        priority: 0.5,
+        facts: [],
+        entities: [],
+        fileRefs: [],
+        confidence: 0.5,
+        status: 'active',
+        importance: 0.5,
+        recency: 1,
+        projectRelevance: 0.5,
+        reuseProbability: 0.5,
+        risk: 0.5,
+        valueScore: 0.5,
+        expiresAt: new Date(Date.now() + 72 * 3600 * 1000).toISOString(),
+        accessCount: 0,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
         ...partial,
     };
 }
@@ -83,19 +86,20 @@ describe('archive compression', () => {
 });
 
 describe('estimateCompression', () => {
-    it('reports token savings for long memories', () => {
+    it('reports token savings for many verbose memories', () => {
         const longFact =
             'Migration failures occurred because startup swallowed errors. Added schema verification recommendation across the entire database bootstrap sequence to prevent silent failure.';
-        const memories = [
+        const memories = Array.from({ length: 30 }, (_, i) =>
             makeActive({
-                facts: [{ text: longFact }, { text: 'Another verbose fact about the same incident.' }],
+                facts: [{ text: `${longFact} variant number ${i}` }],
                 valueScore: 0.9,
-            }),
-        ];
+            })
+        );
         const { originalTokens, compressedTokens, savings } = estimateCompression(memories);
         expect(originalTokens).toBeGreaterThan(0);
         expect(compressedTokens).toBeGreaterThan(0);
-        expect(savings).toBeGreaterThanOrEqual(0);
-        expect(originalTokens).toBeGreaterThanOrEqual(compressedTokens);
+        expect(savings).toBeGreaterThan(0); // dedup + top-8 cap compress 30 verbose memories
+        expect(originalTokens).toBeGreaterThan(compressedTokens);
+        expect(compressedTokens).toBeLessThan(originalTokens / 2);
     });
 });

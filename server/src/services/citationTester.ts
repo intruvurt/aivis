@@ -134,22 +134,22 @@ const RETRIEVAL_PROFILES: Record<CitationPlatform, Record<string, string>> = {
   chatgpt: {
     retrieval: 'indexed pages; strong title/H1/entity alignment; JSON-LD and clean HTML increase trust',
     bias: 'explicit factual blocks; entity clarity',
-    penalty: 'fragmented or JS-rendered content; weak source authority',
+    penalty: 'fragmented or JS rendered(Single Page Application) content; weak source authority',
   },
   perplexity: {
-    retrieval: 'semantic relevance; high-density factual sections; entity-rich headings',
+    retrieval: 'semantic relevance; high density factual sections; entity-rich headings',
     bias: 'inline source grounding; answers near section opening',
     penalty: 'shallow intros; delayed answers; weak or redundant sources',
   },
   claude: {
-    retrieval: 'server-rendered HTML; single-topic focus; coherent heading hierarchy',
+    retrieval: 'server rendered HTML; single topic focus; coherent heading hierarchy',
     bias: 'parseability; explicit trust signals; structured content',
     penalty: 'JS-dependent content; entity ambiguity; fragmented rendering',
   },
   google_ai: {
     retrieval: 'topical authority; structured data; E-E-A-T signals; FAQ schema; freshness',
-    bias: 'cross-source consensus; 3-5 diverse domains; entity disambiguation',
-    penalty: 'generic pages; single-source over-reliance; thin content',
+    bias: 'cross source consensus; 3-5 diverse domains; entity disambiguation',
+    penalty: 'generic pages; single source over reliance; thin content',
   },
 };
 
@@ -183,7 +183,7 @@ export function buildCitationPrompt(
     ? `\nRetrieval profile for ${platform}:\n${JSON.stringify(RETRIEVAL_PROFILES[platform], null, 2)}\n`
     : '';
 
-  return `You are scoring web pages for AI citation likelihood.
+  return `You are scoring web pages for AI citation and attribution likelihood.
 ${retrievalBlock}
 Query: "${normalizedQuery}"
 

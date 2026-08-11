@@ -1,0 +1,5 @@
+﻿"Type","Source","Destination","Size (Bytes)","Alt Text","Anchor","Status Code","Status","Crawlability","Follow","Target","Rel","Path Type","Link Path","Link Position","Link Origin"
+"Hyperlink","https://aivis.biz/","https://aivis.biz/methodology","41987","","methodology","200","OK","Crawlable","true","","","Absolute","//body/noscript/main/footer/p[1]/a[1]","Footer","HTML"
+"Hyperlink","https://aivis.biz/methodology","https://aivis.biz/methodology","41987","","Methodology","200","OK","Crawlable","true","","","Root-Relative","//body/nav/ul/li[4]/a","Navigation","HTML"
+"Hyperlink","https://aivis.biz/pricing/","https://aivis.biz/methodology","41987","","Methodology","200","OK","Crawlable","true","","","Absolute","//body/nav/a[3]","Navigation","HTML"
+"Hyperlink","https://aivis.biz/methodology/","https://aivis.biz/methodology","41987","","Methodology","200","OK","Crawlable","true","","","Absolute","//body/nav/div/a[4]","Navigation","HTML"

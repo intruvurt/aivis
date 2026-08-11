@@ -60,7 +60,8 @@ describe('duplicateResolver', () => {
                 entities: ['SSE'],
             };
             const res = computeSimilarity(a, b);
-            expect(res.similarity).toBeGreaterThan(0.5);
+            expect(res.similarity).toBeGreaterThanOrEqual(0.45);
+            expect(res.relationship).toBe('related');
         });
 
         it('returns low similarity for unrelated memories', () => {

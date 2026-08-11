@@ -662,9 +662,7 @@ app.disable("x-powered-by");
 const AUTH_CORS_ALLOWLIST = [
   "https://aivis.biz",
   "https://www.aivis.biz",
-  "http://localhost:5173",
-  "http://localhost:3000",
-].map((origin) => String(origin).trim().replace(/\/+$/, "").toLowerCase());
+ ].map((origin) => String(origin).trim().replace(/\/+$/, "").toLowerCase());
 
 app.get("/api/cors-check", (req: Request, res: Response) => {
   res.json({
@@ -737,7 +735,7 @@ Disallow: /internal/
 Disallow: /admin/
 
 # Sitemaps
-Sitemap: https://aivis.biz/sitemap-index.xml
+Sitemap: https://aivis.biz/sitemap.xml
 `);
 });
 
@@ -752,20 +750,20 @@ app.get('/.well-known/app-info', (_req, res) => {
     homepage: siteUrl + '/',
     privacy: siteUrl + '/privacy',
     terms: siteUrl + '/terms',
-    description: 'AiVIS Cite Ledger — evidence-backed AI visibility and citation analysis platform',
+    description: 'AiVIS Cite Ledger | evidence-backed AI visibility and citation readiness with code or content fixes.',
   });
 });
 
 // Detailed API health endpoints (legacy + new specialized checks)
 app.get("/api/health/scoring", (_req: Request, res: Response) => {
-  const llmKey = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY;
+  const llmKey = process.env.CITE_LEDGER_KEY || process.env.OPENROUTER_API_KEY;
   const llmModel =
     process.env.AI_SCORING_MODEL ||
     process.env.SCORING_MODEL ||
     process.env.SIGNAL_AI1 ||
     process.env.ALIGNMENT_PRIMARY ||
     process.env.OPENROUTER_MODEL;
-  const llmTimeout = Number(process.env.AI_PROVIDER_TIMEOUT_MS || 30000);
+  const llmTimeout = Number(process.env.AI_PROVIDER_TIMEOUT_MS || 40000);
   const scoringEnabled = String(process.env.SCORING_ENABLED ?? "true").toLowerCase() !== "false";
   const fallbackMode = String(process.env.ALLOW_DETERMINISTIC_AUDIT_FALLBACK ?? "true").toLowerCase() === "true";
 
@@ -808,7 +806,7 @@ app.get("/api/health/analyze", async (_req: Request, res: Response) => {
     redis = "unavailable";
   }
 
-  const llmKey = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY;
+  const llmKey = process.env.CITE_LEDGER_KEY || process.env.OPENROUTER_API_KEY;
   const llmModel = String(
     process.env.AI_SCORING_MODEL ||
     process.env.SCORING_MODEL ||

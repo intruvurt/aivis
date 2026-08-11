@@ -1415,7 +1415,7 @@ export interface WebSearchPresenceResult {
     matching_results: WebSearchResultEntry[];
     competitor_urls_found: string[];
     top_results: WebSearchResultEntry[];
-    source: 'ddg_web' | 'bing_web' | 'ddg_instant' | 'brave_web' | 'wikipedia_web' | 'yahoo_web' | 'web_search';
+    source: 'ddg_web' | 'bing_web' | 'ddg_instant' | 'brave_web' | 'wikipedia_web' | 'yahoo_web' | 'openrouter_web' | 'web_search';
 }
 export interface CompetitorTracking {
     id: string;

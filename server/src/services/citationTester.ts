@@ -4,7 +4,7 @@ import { callAIProvider } from './aiProviders.js';
 import { enqueueCitationUrlsFromResult } from '../infra/queues/citationVerificationQueue.js';
 import type { AICitationResult, WebSearchPresenceResult, CitationAttribution } from '@aivis/shared-types';
 import { modelShortName } from './citationRankingEngine.js';
-import { checkWebSearchPresence, checkBingSearchPresence, checkBraveSearchPresence, checkYahooSearchPresence, scrapeBingRaw } from './webSearch.js';
+import { checkWebSearchPresence, checkBingSearchPresence, checkBraveSearchPresence, checkYahooSearchPresence, checkOpenRouterSearchPresence, scrapeBingRaw } from './webSearch.js';
 import { checkWikipediaPresence } from './wikipediaSearch.js';
 import httpFetch from '../lib/httpClient.js';
 import { evaluateEmbeddingConsensus } from './embeddingEnsemble.js';
@@ -68,6 +68,8 @@ export interface CitationTestResult {
   wikipedia_search?: WebSearchPresenceResult;
   /** Yahoo web search verification - always runs, free, no key */
   yahoo_search?: WebSearchPresenceResult;
+  /** OpenRouter web search verification (openrouter:web_search server tool) */
+  openrouter_search?: WebSearchPresenceResult;
 }
 
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
@@ -1125,6 +1127,12 @@ export async function testQueryCitations(
       return null;
     });
 
+  const openRouterPromise = checkOpenRouterSearchPresence(config.query, config.brandName, config.url, competitorUrls)
+    .catch((error: unknown) => {
+      console.warn(`[CitationTester] OpenRouter Web Search failed: ${toErrorMessage(error)}`);
+      return null;
+    });
+
   for (const platform of platforms) {
     try {
       const result = await testSinglePlatform(
@@ -1157,12 +1165,13 @@ export async function testQueryCitations(
     }
   }
 
-  const [webSearchResult, bingResult, braveResult, wikiResult, yahooResult] = await Promise.all([
+  const [webSearchResult, bingResult, braveResult, wikiResult, yahooResult, openRouterResult] = await Promise.all([
     webSearchPromise,
     bingPromise,
     bravePromise,
     wikiPromise,
     yahooPromise,
+    openRouterPromise,
   ]);
 
   // LLM probe diagnostics: did we even have provider keys configured and
@@ -1181,6 +1190,7 @@ export async function testQueryCitations(
     brave_search: braveResult ?? undefined,
     wikipedia_search: wikiResult ?? undefined,
     yahoo_search: yahooResult ?? undefined,
+    openrouter_search: openRouterResult ?? undefined,
   };
 
   (finalResult as any).llm_probe = {
@@ -1569,6 +1579,8 @@ export function calculateCitationSummary(results: CitationTestResult[]): {
   brave_avg_position?: number;
   yahoo_found_rate?: number;
   yahoo_avg_position?: number;
+  openrouter_found_rate?: number;
+  openrouter_avg_position?: number;
 } {
   const allResults = results.flatMap((result) => result.results);
   const mentioned = allResults.filter((result) => result.mentioned);
@@ -1596,6 +1608,9 @@ export function calculateCitationSummary(results: CitationTestResult[]): {
   const yahooResults = results.map((result) => result.yahoo_search).filter(isPresent);
   const yahooFound = yahooResults.filter((result) => result.found);
 
+  const openRouterResults = results.map((result) => result.openrouter_search).filter(isPresent);
+  const openRouterFound = openRouterResults.filter((result) => result.found);
+
   const mentionRate = allResults.length > 0 ? (mentioned.length / allResults.length) * 100 : 0;
   const avgPosition = average(mentioned.map((result) => result.position));
   const webSearchAvgPos = average(webSearchFound.map((result) => result.position));
@@ -1604,6 +1619,7 @@ export function calculateCitationSummary(results: CitationTestResult[]): {
   const wikiAvgPos = average(wikiFound.map((result: any) => result.position));
   const braveAvgPos = average(braveFound.map((result) => result.position));
   const yahooAvgPos = average(yahooFound.map((result) => result.position));
+  const openRouterAvgPos = average(openRouterFound.map((result) => result.position));
 
   return {
     total_queries: results.length,
@@ -1645,6 +1661,12 @@ export function calculateCitationSummary(results: CitationTestResult[]): {
     }),
     ...(yahooFound.length > 0 && {
       yahoo_avg_position: Math.round(yahooAvgPos * 10) / 10,
+    }),
+    ...(openRouterResults.length > 0 && {
+      openrouter_found_rate: Math.round((openRouterFound.length / openRouterResults.length) * 1000) / 10,
+    }),
+    ...(openRouterFound.length > 0 && {
+      openrouter_avg_position: Math.round(openRouterAvgPos * 10) / 10,
     }),
   };
 }

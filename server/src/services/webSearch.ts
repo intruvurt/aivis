@@ -704,6 +704,195 @@ function emptyYahooResult(): WebSearchPresenceResult {
   };
 }
 
+// ── OpenRouter web search (openrouter:web_search server tool) ─────────────────
+// Uses the OpenRouter `openrouter:web_search` server tool (the current,
+// non-deprecated mechanism — the `plugins: [{ id: 'web' }]` approach is
+// deprecated). The model decides whether to search and returns grounded,
+// cited output with `url_citation` annotations. We extract those citations to
+// build a WebSearchPresenceResult. Requires OPENROUTER_API_KEY.
+
+const OPENROUTER_WEB_SEARCH_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
+const OPENROUTER_WEB_SEARCH_MODEL =
+  process.env.OPENROUTER_WEB_SEARCH_MODEL || 'openai/gpt-5-mini';
+const OPENROUTER_WEB_SEARCH_MAX_RESULTS = Math.min(
+  25,
+  Math.max(1, Number(process.env.OPENROUTER_WEB_SEARCH_MAX_RESULTS || 10))
+);
+
+function getOpenRouterApiKey(): string {
+  return (
+    process.env.OPENROUTER_API_KEY ||
+    process.env.OPEN_ROUTER_API_KEY ||
+    ''
+  ).trim();
+}
+
+function isOpenRouterWebSearchAvailable(): boolean {
+  return Boolean(getOpenRouterApiKey());
+}
+
+function emptyOpenRouterResult(): WebSearchPresenceResult {
+  return {
+    found: false,
+    position: 0,
+    results_checked: 0,
+    matching_results: [],
+    competitor_urls_found: [],
+    top_results: [],
+    source: 'openrouter_web',
+  };
+}
+
+interface OpenRouterCitation {
+  url?: string;
+  content?: string;
+  start_index?: number;
+  end_index?: number;
+}
+
+/**
+ * Query OpenRouter's `openrouter:web_search` server tool and check whether a
+ * brand/URL appears in the grounded, cited results. Returns an empty result
+ * when the API key is missing or the request fails (never throws).
+ */
+export async function checkOpenRouterSearchPresence(
+  query: string,
+  brandName: string,
+  targetUrl: string,
+  competitorUrls: string[] = []
+): Promise<WebSearchPresenceResult> {
+  if (!isOpenRouterWebSearchAvailable()) {
+    return emptyOpenRouterResult();
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20_000);
+
+  try {
+    const res = await fetch(OPENROUTER_WEB_SEARCH_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${getOpenRouterApiKey()}`,
+        'Content-Type': 'application/json',
+        'HTTP-Referer': 'https://aivis.biz',
+        'X-Title': 'AiVIS Cite Ledger',
+      },
+      body: JSON.stringify({
+        model: OPENROUTER_WEB_SEARCH_MODEL,
+        messages: [
+          {
+            role: 'user',
+            content: query,
+          },
+        ],
+        tools: [
+          {
+            type: 'openrouter:web_search',
+            parameters: {
+              engine: 'auto',
+              max_results: OPENROUTER_WEB_SEARCH_MAX_RESULTS,
+              max_total_results: OPENROUTER_WEB_SEARCH_MAX_RESULTS,
+            },
+          },
+        ],
+        max_tool_calls: 1,
+        max_tokens: 900,
+        temperature: 0.2,
+        stream: false,
+      }),
+      signal: controller.signal,
+    });
+
+    if (!res.ok) {
+      console.warn(
+        `[WebSearch] OpenRouter web search returned ${res.status} for query="${query.slice(0, 60)}"`
+      );
+      return emptyOpenRouterResult();
+    }
+
+    const data = (await res.json()) as {
+      choices?: Array<{
+        message?: {
+          content?: string;
+          annotations?: OpenRouterCitation[];
+        };
+      }>;
+    };
+
+    // Collect url_citation annotations from the assistant message. OpenRouter
+    // surfaces web search results to API callers via these annotations.
+    const citations: OpenRouterCitation[] = [];
+    for (const choice of data?.choices ?? []) {
+      const annotations = choice?.message?.annotations;
+      if (Array.isArray(annotations)) {
+        for (const ann of annotations) {
+          if (ann && typeof ann.url === 'string' && ann.url.trim()) {
+            citations.push(ann);
+          }
+        }
+      }
+    }
+
+    // Deduplicate by URL, preserving order.
+    const seen = new Set<string>();
+    const uniqueCitations = citations.filter((c) => {
+      const url = c.url || '';
+      if (seen.has(url)) return false;
+      seen.add(url);
+      return true;
+    });
+
+    const targetHostname = extractHost(targetUrl);
+
+    const topResults: WebSearchResultEntry[] = uniqueCitations.map((c, i) => ({
+      title: extractHost(c.url || ''),
+      url: c.url || '',
+      description: c.content || '',
+      position: i + 1,
+    }));
+
+    const matchingResults = topResults.filter((result) => {
+      const resultHost = extractHost(result.url);
+      return (
+        resultHost === targetHostname ||
+        textMentionsBrand(result.title, brandName) ||
+        textMentionsBrand(result.description, brandName) ||
+        result.url.toLowerCase().includes(targetHostname)
+      );
+    });
+
+    const competitorUrlsFound = competitorUrls.filter((compUrl) => {
+      const compHost = extractHost(compUrl);
+      return topResults.some((result) => {
+        const resultHost = extractHost(result.url);
+        return resultMatchesCompetitor(resultHost, result.title, result.description, compHost);
+      });
+    });
+
+    console.log(
+      `[WebSearch] OpenRouter query="${query.slice(0, 60)}", results=${topResults.length}, found=${matchingResults.length > 0}, pos=${matchingResults[0]?.position || 0}`
+    );
+
+    return {
+      found: matchingResults.length > 0,
+      position: matchingResults[0]?.position || 0,
+      results_checked: topResults.length,
+      matching_results: matchingResults,
+      competitor_urls_found: competitorUrlsFound,
+      top_results: topResults.slice(0, 10),
+      source: 'openrouter_web',
+    };
+  } catch (err: any) {
+    const reason = err?.name === 'AbortError' ? 'timeout' : (err?.message || 'unknown');
+    console.warn(
+      `[WebSearch] OpenRouter web search failed: ${reason} for query="${query.slice(0, 60)}"`
+    );
+    return emptyOpenRouterResult();
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 /**
  * You.com Search API with livecrawl — returns structured results with full page markdown.
  * Requires SEARCH_API_KEY env var. Returns [] if key missing or request fails.

@@ -344,6 +344,7 @@ import {
   startExtractionCacheCleanupLoop,
   stopExtractionCacheCleanupLoop,
 } from "./services/extractionCacheCleanupService.js";
+import { startMemoryConsolidationScheduler } from "./services/memory/consolidationScheduler.js";
 import { bootstrapSupervisor } from "./agents/supervisor/index.js";
 import {
   renderPlatformNewsletterEmail,
@@ -24734,6 +24735,21 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   } else {
     console.warn(
       "[Startup] Extraction cache cleanup skipped" +
+      (!databaseReady ? " (database unavailable)" : " (RUN_BACKGROUND_LOOPS=false)"),
+    );
+  }
+
+  // ── Memory consolidation scheduler ────────────────────────── [automation role]
+  // Bounded working memory (0-72h) + archival recall. Compresses stale and
+  // low-value active memories into searchable archives every 6 hours.
+  if (databaseReady && runBackgroundLoops && runAutomationLoops) {
+    startMemoryConsolidationScheduler();
+    console.log("[Startup] Memory consolidation scheduler started");
+  } else if (databaseReady && runBackgroundLoops && !runAutomationLoops) {
+    console.log(`[Startup] Memory consolidation scheduler skipped (role=${workerRole})`);
+  } else {
+    console.warn(
+      "[Startup] Memory consolidation scheduler skipped" +
       (!databaseReady ? " (database unavailable)" : " (RUN_BACKGROUND_LOOPS=false)"),
     );
   }

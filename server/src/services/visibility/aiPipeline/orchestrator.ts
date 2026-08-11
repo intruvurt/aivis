@@ -11,6 +11,7 @@ import { analyzeEntityAssociation } from './evaluators/entityAssociation.js';
 import { detectMisconceptions } from './evaluators/misconceptionDetector.js';
 import { verifyDetection } from '../../visibility/evidenceValidation/verifyDetection.js';
 import { recordFinding } from '../../visibility/evidenceValidation/evidenceLedger.js';
+import { createActiveMemory, attachMemoryToGraph } from '../../memory/index.js';
 
 /**
  * Lightweight orchestrator that composes small AI-agent stubs into a
@@ -74,6 +75,38 @@ export async function runAIPipeline(snapshot: AuditSnapshot): Promise<AIPipeline
         // persist to ledger (in-memory for now)
         recordFinding(verified);
         findings.push(verified);
+
+        // Feed the finding into agent memory (best-effort, never blocks the pipeline).
+        try {
+            const entities = [
+                snapshot.title || '',
+                snapshot.metadata?.category || '',
+                ...(Array.isArray(snapshot.metadata?.keywords) ? snapshot.metadata.keywords : []),
+            ].filter(Boolean);
+            await createActiveMemory({
+                scope: 'audit_pipeline',
+                memoryType: 'bug',
+                priority: verified.severity === 'high' ? 0.9 : 0.6,
+                facts: [
+                    {
+                        text: `Audit finding: ${verified.key}${verified.reason ? ` — ${verified.reason}` : ''}`,
+                        confidence: verified.confidence,
+                        source: snapshot.url,
+                    },
+                ],
+                entities,
+                fileRefs: [],
+                confidence: verified.confidence,
+                importance: verified.severity === 'high' ? 0.9 : 0.6,
+                projectRelevance: 0.8,
+                reuseProbability: 0.7,
+                risk: verified.severity === 'high' ? 0.9 : 0.5,
+            });
+            await attachMemoryToGraph(entities, 'audit_pipeline');
+        } catch (err) {
+            // Memory is best-effort; a failure must never break the audit pipeline.
+            console.warn('[AIPipeline] memory record failed (non-fatal):', (err as Error).message);
+        }
     }
 
     // 4. Misunderstanding analyzer (simple pattern checks)

@@ -2308,10 +2308,10 @@ async function runSingleJobInner(
             ruleResults: ruleResults,
             aiRecommendations: [],
             scrapeSummary: {
-              word_count: scraped.data?.word_count,
+              word_count: scraped.data?.wordCount,
               title: scraped.data?.title,
-              meta_description: scraped.data?.meta_description,
-              json_ld_blocks: scraped.data?.json_ld_blocks,
+              meta_description: scraped.data?.meta?.description,
+              json_ld_blocks: scraped.data?.structuredData?.raw,
               canonical: scraped.data?.canonical,
               headings: scraped.data?.headings,
             },

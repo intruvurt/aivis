@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import {
   Activity,
   AlertTriangle,
@@ -16,15 +17,15 @@ import UpgradeWall from '../components/UpgradeWall.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { useEffectiveTheme } from '../stores/settingsStore.js';
 import { API_URL } from '../config.js';
-import apiFetch from '../utils/api.js';
-import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
+import { useUserVisibilityDashboard } from '../hooks/useUserVisibilityDashboard.js';
+import { useUserQueryBenchmarks } from '../hooks/useUserQueryBenchmarks.js';
+import { usePlatformBenchmark } from '../hooks/usePlatformBenchmark.js';
+import { usePlatformIndustryInsights } from '../hooks/usePlatformIndustryInsights.js';
+import { useCitationGap } from '../hooks/useCitationGap.js';
+import { ComparisonUnavailableState } from '../components/CompareView/ComparisonUnavailableState.js';
+import { useWorkspaceStore } from '../stores/workspaceStore.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { buildWebPageSchema } from '../lib/seoSchema.js';
-import {
-  EMPTY_ANALYTICS_DATA,
-  mapAnalyticsApiResponse,
-  type AnalyticsData,
-} from '../utils/analyticsUtils.js';
 
 const CHECK_LABELS: Record<string, string> = {
   schema: 'Missing or invalid schema markup',
@@ -247,17 +248,19 @@ export default function VisibilityIntelligencePage() {
     return (
       <div
         className={`rounded-3xl border p-8 flex flex-col items-center gap-4 text-center ${
-          isLightTheme
-            ? 'border-red-300/60 bg-red-50'
-            : 'border-red-400/25 bg-red-500/8'
+          isLightTheme ? 'border-red-300/60 bg-red-50' : 'border-red-400/25 bg-red-500/8'
         }`}
       >
         <AlertTriangle className={`w-8 h-8 ${isLightTheme ? 'text-red-500' : 'text-red-400'}`} />
         <div>
-          <p className={`font-semibold text-sm mb-1 ${isLightTheme ? 'text-red-700' : 'text-red-300'}`}>
+          <p
+            className={`font-semibold text-sm mb-1 ${isLightTheme ? 'text-red-700' : 'text-red-300'}`}
+          >
             Analytics unavailable
           </p>
-          <p className={`text-xs ${isLightTheme ? 'text-red-600/80' : 'text-red-400/80'}`}>{error}</p>
+          <p className={`text-xs ${isLightTheme ? 'text-red-600/80' : 'text-red-400/80'}`}>
+            {error}
+          </p>
         </div>
         <button
           onClick={() => window.location.reload()}

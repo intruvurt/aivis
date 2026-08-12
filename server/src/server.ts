@@ -687,7 +687,7 @@ app.disable("x-powered-by");
 const AUTH_CORS_ALLOWLIST = [
   "https://aivis.biz",
   "https://www.aivis.biz",
- ].map((origin) => String(origin).trim().replace(/\/+$/, "").toLowerCase());
+].map((origin) => String(origin).trim().replace(/\/+$/, "").toLowerCase());
 
 app.get("/api/cors-check", (req: Request, res: Response) => {
   res.json({

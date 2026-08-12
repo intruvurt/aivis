@@ -28,9 +28,34 @@
 }
 
 import "./config/bootstrapEnv.js"; // loads dotenv + normalizes env aliases (must be first)
+
+// ── Canonical scoring categories (typed, type‑inferred) ───────────────────────
+// TypeScript infers `label: string` and `weight: number` from this shape.
+// Every route that iterates `REQUIRED_CATEGORIES` depends on this definition.
+type RequiredCategory = {
+  label: string;
+  weight: number;
+};
+
+const REQUIRED_CATEGORIES: readonly RequiredCategory[] = [
+  { label: "Brand", weight: 1 },
+  { label: "Products", weight: 1 },
+  { label: "Audience", weight: 1 },
+  { label: "Authority", weight: 1 },
+  { label: "Content", weight: 1 },
+];
+
+// ── Type guard: narrow a category label to the canonical set ────────────────────
+function isCanonicalCategoryLabel(value: string): value is (typeof REQUIRED_CATEGORIES)[number]["label"] {
+  return REQUIRED_CATEGORIES.some((c) => c.label === value);
+}
+
+// ── Import‑safe alias: use this in route handlers so TypeScript can infer types ────
+export { REQUIRED_CATEGORIES };
+
 import type { Request, Response, NextFunction } from "express";
-import systemRoutes from './routes/systemRoutes.js';
-import bragRoutes from './routes/bragRoutes.js';
+import systemRoutes from "./routes/systemRoutes.js";
+import bragRoutes from "./routes/bragRoutes.js";
 
 // Extend Request to carry the raw body buffer for webhook signature verification
 declare global {

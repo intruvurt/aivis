@@ -1,6 +1,7 @@
 // server/src/services/bixInsightService.ts
 // Bix — AI Visibility Intelligence Agent
 // - deterministic BRAG IDs
+// - boundaries in excess
 // - idempotent persistence (insight_key)
 // - confidence scoring using mention KPIs
 // - bounded notification delivery and lifecycle events

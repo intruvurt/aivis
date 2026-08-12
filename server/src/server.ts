@@ -10184,15 +10184,6 @@ function normalizeWritingAudit(raw: any, contentType: WritingContentType) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Cross-model normalisation
 // ─────────────────────────────────────────────────────────────────────────────
-const REQUIRED_CATEGORIES: { label: string; weight: number }[] = [
-  { label: "Schema & Structured Data", weight: 0.2 },
-  { label: "Content Depth", weight: 0.18 },
-  { label: "Technical Trust", weight: 0.15 },
-  { label: "Meta Tags & Open Graph", weight: 0.15 },
-  { label: "AI Readability", weight: 0.12 },
-  { label: "Heading Structure", weight: 0.1 },
-  { label: "Security & Trust", weight: 0.1 },
-];
 
 function scoreToGrade(score: number): "A" | "B" | "C" | "D" | "F" {
   // Canonical CITE LEDGER grade bands (A85/B70/C50/D30) — single source of truth.

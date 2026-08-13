@@ -17,15 +17,11 @@ import UpgradeWall from '../components/UpgradeWall.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { useEffectiveTheme } from '../stores/settingsStore.js';
 import { API_URL } from '../config.js';
-import { useUserVisibilityDashboard } from '../hooks/useUserVisibilityDashboard.js';
-import { useUserQueryBenchmarks } from '../hooks/useUserQueryBenchmarks.js';
-import { usePlatformBenchmark } from '../hooks/usePlatformBenchmark.js';
-import { usePlatformIndustryInsights } from '../hooks/usePlatformIndustryInsights.js';
-import { useCitationGap } from '../hooks/useCitationGap.js';
-import { ComparisonUnavailableState } from '../components/CompareView/ComparisonUnavailableState.js';
 import { useWorkspaceStore } from '../stores/workspaceStore.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { buildWebPageSchema } from '../lib/seoSchema.js';
+import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
+import { EMPTY_ANALYTICS_DATA, mapAnalyticsApiResponse, type AnalyticsData } from '../utils/analyticsUtils.js';
 
 const CHECK_LABELS: Record<string, string> = {
   schema: 'Missing or invalid schema markup',
@@ -64,13 +60,14 @@ export default function VisibilityIntelligencePage() {
   const { token, user } = useAuthStore();
   const effectiveTheme = useEffectiveTheme();
   const isLightTheme = effectiveTheme === 'light';
-  const [searchParams] = useSearchParams();
-  const activeTab = searchParams.get('tab') || 'my-data';
-  const workspaceId = useWorkspaceStore.getState().activeWorkspaceId;
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [analytics, setAnalytics] = useState<AnalyticsData>(EMPTY_ANALYTICS_DATA);
+  const [publicInsights, setPublicInsights] = useState<PublicInsights | null>(null);
+  const [publicProof, setPublicProof] = useState<PublicProof | null>(null);
 
   const userTier = uiTierFromCanonical(user?.tier || 'observer');
   const hasAccess = meetsMinimumTier(userTier, 'alignment');
-  const { platformBenchmarkEnabled } = useFeatureFlag();
 
   usePageMeta({
     title: 'How AI Sees You Right Now, Live View',
@@ -87,49 +84,53 @@ export default function VisibilityIntelligencePage() {
     ],
   });
 
-  // Fetch user data (always available)
-  const {
-    data: userDashboardData,
-    isLoading: userDashboardLoading,
-    error: userDashboardError,
-  } = useUserVisibilityDashboard();
+  useEffect(() => {
+    if (!token) {
+      setLoading(false);
+      return;
+    }
 
-  // Fetch user query benchmarks (always available)
-  const {
-    data: userQueryBenchmarksData,
-    isLoading: userQueryBenchmarksLoading,
-    error: userQueryBenchmarksError,
-  } = useUserQueryBenchmarks();
+    let cancelled = false;
 
-  // Fetch platform data (gated by feature flag)
-  const {
-    data: platformBenchmarkData,
-    isLoading: platformBenchmarkLoading,
-    error: platformBenchmarkError,
-  } = usePlatformBenchmark();
+    const run = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const [analyticsRes, insightsRes, proofRes] = await Promise.all([
+          apiFetch(`${API_URL}/api/analytics?range=30d`, { headers: {} }),
+          fetch(`${API_URL}/api/public/insights`),
+          fetch(`${API_URL}/api/public/proof`),
+        ]);
 
-  // Fetch platform industry insights (gated by feature flag)
-  const {
-    data: platformInsightsData,
-    isLoading: platformInsightsLoading,
-    error: platformInsightsError,
-  } = usePlatformIndustryInsights('global');
+        if (!analyticsRes.ok) throw new Error('Failed to load visibility data');
 
-  // Compute citation gap (only when both sources available)
-  const citationGap = useCitationGap(
-    userDashboardData?.summary.citationRate,
-    platformBenchmarkData?.averageCitationRate
-  );
+        const analyticsJson = await analyticsRes.json();
+        const nextAnalytics = mapAnalyticsApiResponse(analyticsJson);
 
-  const isLoading =
-    userDashboardLoading ||
-    userQueryBenchmarksLoading ||
-    (platformBenchmarkEnabled && (platformBenchmarkLoading || platformInsightsLoading));
+        const nextInsights = insightsRes.ok
+          ? ((await insightsRes.json()) as { success?: boolean; insights?: PublicInsights })
+          : null;
 
-  const error =
-    userDashboardError ||
-    userQueryBenchmarksError ||
-    (platformBenchmarkEnabled ? platformBenchmarkError || platformInsightsError : null);
+        const nextProof = proofRes.ok
+          ? ((await proofRes.json()) as { success?: boolean; proof?: PublicProof })
+          : null;
+
+        if (cancelled) return;
+        setAnalytics(nextAnalytics);
+        setPublicInsights(nextInsights?.success ? nextInsights.insights || null : null);
+        setPublicProof(nextProof?.success ? nextProof.proof || null : null);
+      } catch (err: any) {
+        if (!cancelled) setError(err?.message || 'Visibility data unavailable');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
 
   const trendWindow = useMemo(() => analytics.recentTrend.slice(-7), [analytics.recentTrend]);
   const scoreDelta = useMemo(() => {

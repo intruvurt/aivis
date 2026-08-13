@@ -457,7 +457,7 @@ export async function getVisibilityProjection(traceId: string): Promise<Visibili
 
 export async function getUserVisibilityDashboard(workspaceId: string, userId: string): Promise<any> {
   const pool = getPool();
-  
+
   // Get user dashboard summary
   const summaryQuery = {
     text: `SELECT 
@@ -479,10 +479,10 @@ export async function getUserVisibilityDashboard(workspaceId: string, userId: st
     cluster: 'dashboard_summary',
     priority: 0.8,
   };
-  
+
   const summaryResult = await runAcrossModels(summaryQuery.text, 'dashboard');
   const summary = summaryResult[0] || {};
-  
+
   // Get recent score history
   const historyQuery = {
     text: `SELECT 
@@ -497,14 +497,14 @@ export async function getUserVisibilityDashboard(workspaceId: string, userId: st
     cluster: 'score_history',
     priority: 0.7,
   };
-  
+
   const historyResult = await runAcrossModels(historyQuery.text, 'history');
   const scoreHistory = historyResult.map(row => ({
     auditId: row.id,
     citationRate: Number(row.citation_rate || 0),
     recordedAt: row.recorded_at,
   }));
-  
+
   // Get recent URLs with citation rates
   const urlsQuery = {
     text: `SELECT 
@@ -520,14 +520,14 @@ export async function getUserVisibilityDashboard(workspaceId: string, userId: st
     cluster: 'urls_list',
     priority: 0.6,
   };
-  
+
   const urlsResult = await runAcrossModels(urlsQuery.text, 'urls');
   const urls = urlsResult.map(row => ({
     url: row.url,
     citationRate: Number(row.citation_rate || 0),
     lastSeenAt: row.last_seen_at,
   }));
-  
+
   return {
     ownerType: 'USER',
     workspaceId,
@@ -544,14 +544,14 @@ export async function getUserVisibilityDashboard(workspaceId: string, userId: st
 }
 
 export async function getUserQueryBenchmarks(
-  workspaceId: string, 
-  userId: string, 
-  page: number, 
+  workspaceId: string,
+  userId: string,
+  page: number,
   pageSize: number
 ): Promise<any> {
   const pool = getPool();
   const offset = (page - 1) * pageSize;
-  
+
   // Get user's query benchmarks with pagination
   const benchmarksQuery = {
     text: `SELECT 
@@ -570,13 +570,13 @@ export async function getUserQueryBenchmarks(
     cluster: 'query_benchmarks',
     priority: 0.9,
   };
-  
+
   const benchmarksResult = await runAcrossModels(benchmarksQuery.text, 'benchmarks', {
     actorUserId: userId,
     limit: pageSize,
     offset: offset,
   });
-  
+
   // Get total count for pagination
   const countQuery = {
     text: `SELECT COUNT(DISTINCT id) as total
@@ -587,10 +587,10 @@ export async function getUserQueryBenchmarks(
     cluster: 'count_query',
     priority: 0.5,
   };
-  
+
   const countResult = await runAcrossModels(countQuery.text, 'count', { actorUserId: userId });
   const total = countResult[0]?.total || 0;
-  
+
   const queries = benchmarksResult.map(row => ({
     id: row.id,
     queryText: row.query_text,
@@ -599,7 +599,7 @@ export async function getUserQueryBenchmarks(
     modelsCited: row.models_cited || [],
     lastRunAt: row.last_run_at,
   }));
-  
+
   return {
     ownerType: 'USER',
     queries,
@@ -613,7 +613,7 @@ export async function getUserQueryBenchmarks(
 
 export async function getPlatformBenchmarks(industry: string | null): Promise<any> {
   const pool = getPool();
-  
+
   // Get platform-wide citation benchmarks
   const benchmarksQuery = {
     text: `SELECT 
@@ -632,10 +632,10 @@ export async function getPlatformBenchmarks(industry: string | null): Promise<an
     cluster: 'platform_benchmarks',
     priority: 0.8,
   };
-  
+
   const benchmarksResult = await runAcrossModels(benchmarksQuery.text, 'platform_benchmarks');
   const benchmark = benchmarksResult[0] || {};
-  
+
   // Get models that have been tested
   const modelsQuery = {
     text: `SELECT DISTINCT payload->>'engine' as model
@@ -647,10 +647,10 @@ export async function getPlatformBenchmarks(industry: string | null): Promise<an
     cluster: 'models_list',
     priority: 0.6,
   };
-  
+
   const modelsResult = await runAcrossModels(modelsQuery.text, 'models');
   const modelsTested = modelsResult.map(row => row.model);
-  
+
   return {
     ownerType: 'PLATFORM',
     aggregationLevel: industry ? 'industry' : 'global',
@@ -670,7 +670,7 @@ export async function getPlatformBenchmarks(industry: string | null): Promise<an
 
 export async function getPlatformIndustryInsights(industry: string): Promise<any> {
   const pool = getPool();
-  
+
   // Get model trends for the industry
   const trendsQuery = {
     text: `SELECT 
@@ -688,14 +688,14 @@ export async function getPlatformIndustryInsights(industry: string): Promise<any
     cluster: 'model_trends',
     priority: 0.9,
   };
-  
+
   const trendsResult = await runAcrossModels(trendsQuery.text, 'trends');
   const modelTrends = trendsResult.map(row => ({
     model: row.model,
     contentType: row.content_type,
     preferenceRate: Number(row.usage_count || 0),
   }));
-  
+
   // Get citation source patterns
   const sourcesQuery = {
     text: `SELECT DISTINCT payload->>'search_identifier' as source_pattern
@@ -708,10 +708,10 @@ export async function getPlatformIndustryInsights(industry: string): Promise<any
     cluster: 'source_patterns',
     priority: 0.7,
   };
-  
+
   const sourcesResult = await runAcrossModels(sourcesQuery.text, 'sources');
   const citationSourcePatterns = sourcesResult.map(row => row.source_pattern);
-  
+
   // Get common queries
   const queriesQuery = {
     text: `SELECT DISTINCT payload->>'domain' as query_text
@@ -723,10 +723,10 @@ export async function getPlatformIndustryInsights(industry: string): Promise<any
     cluster: 'common_queries',
     priority: 0.6,
   };
-  
+
   const queriesResult = await runAcrossModels(queriesQuery.text, 'queries');
   const commonQueries = queriesResult.map(row => row.query_text);
-  
+
   return {
     ownerType: 'PLATFORM',
     aggregationLevel: 'industry',

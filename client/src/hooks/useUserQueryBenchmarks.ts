@@ -1,10 +1,4 @@
 /**
- *  
-(This is a. I'll continue creating the remaining hooks. Let me create the useUserQueryBenchmarks hook:
-<tool_call>
-<function=create_file>
-<parameter=content>
-/**
  * Hook for fetching user query benchmarks data.
  * 
  * Cache key: ["visibility", "user", "queryBenchmarks", workspaceId, page]

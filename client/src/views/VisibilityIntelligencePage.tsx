@@ -107,7 +107,9 @@ export default function VisibilityIntelligencePage() {
         }
 
         const [dashboardRes, benchmarksRes, insightsRes] = await Promise.all([
-          apiFetch(`/api/visibility-intelligence/user/visibility/dashboard?workspaceId=${workspaceId}`),
+          apiFetch(
+            `/api/visibility-intelligence/user/visibility/dashboard?workspaceId=${workspaceId}`
+          ),
           apiFetch(`/api/visibility-intelligence/platform/benchmarks`),
           apiFetch(`/api/visibility-intelligence/platform/industry-insights?industry=tech`),
         ]);

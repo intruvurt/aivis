@@ -514,8 +514,9 @@ export default function AuthPage() {
             metadata: { referralCode: referralCode || undefined },
           });
           setSuccess('Account created successfully!');
-          const redirect = safeRedirect(searchParams.get('redirect'));
-          window.setTimeout(() => navigate(redirect), 350);
+          // Use redirectTarget (defaults to /app/scan) so a missing ?redirect=
+          // param does not bounce the user back to the home/landing page.
+          window.setTimeout(() => navigate(redirectTarget), 350);
           return;
         }
 

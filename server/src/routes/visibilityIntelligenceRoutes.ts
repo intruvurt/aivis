@@ -3,6 +3,8 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { authRequired } from '../middleware/authRequired.js';
 import { tieredRateLimit } from '../middleware/tieredRateLimiter.js';
+import { workspaceRequired } from '../middleware/workspaceRequired.js';
+import { requireFeature } from '../middleware/featureGate.js';
 import {
   buildQuerySensors,
   runVisibilityProbe,
@@ -10,6 +12,10 @@ import {
   getTraceEvents,
   getVisibilityProjection,
   ingestExtractionPayload,
+  getUserVisibilityDashboard,
+  getUserQueryBenchmarks,
+  getPlatformBenchmarks,
+  getPlatformIndustryInsights,
 } from '../services/visibilityIntelligenceService.js';
 import { extractionContractSchema } from '../schemas/visibilityExtractionContractSchema.js';
 import { consumeStreamRecords, produceStreamRecord } from '../services/visibilityStreamIngestionService.js';
@@ -304,6 +310,86 @@ router.get('/graph/domain/:domain', async (req: Request, res: Response) => {
     return res.json({ success: true, ...graph });
   } catch (err: any) {
     return res.status(500).json({ error: err?.message || 'Failed to build visibility graph' });
+  }
+});
+
+router.get('/ledger/:traceId/events', async (req: Request, res: Response) => {
+  try {
+    const traceId = String(req.params.traceId || '').trim();
+    if (!UUID_RE.test(traceId)) {
+      return res.status(400).json({ error: 'Invalid traceId format' });
+    }
+
+    const limit = Math.min(Math.max(Number(req.query.limit || 500), 1), 5000);
+    const events = await getTraceEvents(traceId, limit);
+
+    return res.json({ trace_id: traceId, count: events.length, events });
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || 'Failed to fetch trace events' });
+  }
+});
+
+// GET /api/user/visibility/dashboard
+router.get('/user/visibility/dashboard', workspaceRequired, async (req: Request, res: Response) => {
+  try {
+    const workspaceId = req.workspace?.id;
+    const userId = (req as any).user?.id;
+
+    if (!workspaceId || !userId) {
+      return res.status(400).json({ error: 'Missing workspace or user context' });
+    }
+
+    const result = await getUserVisibilityDashboard(workspaceId, userId);
+    return res.json(result);
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || 'Failed to fetch user visibility dashboard' });
+  }
+});
+
+// GET /api/user/query-benchmarks
+router.get('/user/query-benchmarks', workspaceRequired, async (req: Request, res: Response) => {
+  try {
+    const workspaceId = req.workspace?.id;
+    const userId = (req as any).user?.id;
+    const page = Math.max(1, Number(req.query.page || 1));
+    const pageSize = Math.min(100, Math.max(1, Number(req.query.pageSize || 20)));
+
+    if (!workspaceId || !userId) {
+      return res.status(400).json({ error: 'Missing workspace or user context' });
+    }
+
+    const result = await getUserQueryBenchmarks(workspaceId, userId, page, pageSize);
+    return res.json(result);
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || 'Failed to fetch user query benchmarks' });
+  }
+});
+
+// GET /api/platform/benchmarks
+router.get('/platform/benchmarks', async (req: Request, res: Response) => {
+  try {
+    const industry = String(req.query.industry || '').trim() || null;
+
+    const result = await getPlatformBenchmarks(industry);
+    return res.json(result);
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || 'Failed to fetch platform benchmarks' });
+  }
+});
+
+// GET /api/platform/industry-insights
+router.get('/platform/industry-insights', async (req: Request, res: Response) => {
+  try {
+    const industry = String(req.query.industry || '').trim();
+
+    if (!industry) {
+      return res.status(400).json({ error: 'industry parameter is required' });
+    }
+
+    const result = await getPlatformIndustryInsights(industry);
+    return res.json(result);
+  } catch (err: any) {
+    return res.status(500).json({ error: err?.message || 'Failed to fetch platform industry insights' });
   }
 });
 

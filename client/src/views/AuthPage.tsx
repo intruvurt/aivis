@@ -398,8 +398,10 @@ export default function AuthPage() {
         } else {
           setSuccess('Successfully signed in!');
         }
-        const redirect = safeRedirect(searchParams.get('redirect'));
-        window.setTimeout(() => navigate(redirect), 350);
+        // Use redirectTarget (defaults to /app/scan) rather than re-deriving
+        // from the query string, which falls back to "/" (home) when no
+        // ?redirect= param is present and bounces users back to the landing page.
+        window.setTimeout(() => navigate(redirectTarget), 350);
       } catch (err: any) {
         const msg = String(err?.message || '').toLowerCase();
         const isUserMissing =

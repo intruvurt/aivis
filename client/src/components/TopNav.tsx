@@ -727,9 +727,9 @@ export default function TopNav() {
               alt={BRAND_LOCKUP_ALT}
               width={720}
               height={308}
-              className="relative h-[95px] w-full shrink-0 rounded-md object-contain object-left max-[390px]:h-[80px] sm:h-[108px] lg:h-[122px]"
+              className="relative h-[72px] w-full shrink-0 rounded-md object-contain object-left max-[390px]:h-[60px] sm:h-[80px] lg:h-[88px]"
             />
-            <span className="absolute -bottom-1.5 right-0 inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-widest bg-[#22ff6e]/10 text-[#22ff6e] border border-[#22ff6e]/20 leading-none pointer-events-none">
+            <span className="absolute -bottom-1 right-0 inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-widest bg-[#22ff6e]/10 text-[#22ff6e] border border-[#22ff6e]/20 leading-none pointer-events-none">
               Beta
             </span>
           </Link>
@@ -1003,10 +1003,10 @@ export default function TopNav() {
           )}
 
           {hasSession && tierTheme && (
-            <div className="hidden xl:flex items-center gap-2 pl-2">
+            <div className="hidden xl:flex items-center gap-1.5 pl-1.5">
               <Link
                 to="/app/billing"
-                className={`relative inline-flex items-center gap-1.5 px-2.5 pr-4 py-1.5 rounded-lg text-[10px] font-semibold tracking-wide uppercase whitespace-nowrap transition-colors hover:opacity-90 ${tierTheme.className}`}
+                className={`relative inline-flex items-center gap-1.5 px-2.5 pr-3.5 py-1.5 rounded-lg text-[10px] font-semibold tracking-wide uppercase whitespace-nowrap transition-colors hover:opacity-90 ${tierTheme.className}`}
                 title={`Current tier: ${tierTheme.label}`}
               >
                 {tierTheme.tierImage && (
@@ -1024,11 +1024,11 @@ export default function TopNav() {
               </Link>
 
               <div
-                className="hidden 2xl:flex h-7 px-2.5 rounded-lg border border-white/12 bg-charcoal-light/50 items-center gap-2 min-w-[5.25rem]"
+                className="hidden 2xl:flex h-7 px-2.5 rounded-lg border border-white/12 bg-charcoal-light/50 items-center gap-2 min-w-[5rem]"
                 title={`${scansUsed}/${monthlyScanTotal} audits used`}
                 aria-label={`${scansRemaining} scans remaining`}
               >
-                <div className="w-10 h-1.5 rounded-full bg-charcoal overflow-hidden flex-shrink-0">
+                <div className="w-9 h-1.5 rounded-full bg-charcoal overflow-hidden flex-shrink-0">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-white/50 via-white/65 to-white/80"
                     style={{ width: `${usagePercent}%` }}

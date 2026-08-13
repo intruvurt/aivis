@@ -18,7 +18,6 @@ import { useAuthStore } from '../stores/authStore.js';
 import { useEffectiveTheme } from '../stores/settingsStore.js';
 import { API_URL } from '../config.js';
 import { useWorkspaceStore } from '../stores/workspaceStore.js';
-import { workspaceStore } from '../stores/workspaceStore.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { buildWebPageSchema } from '../lib/seoSchema.js';
 import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';

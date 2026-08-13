@@ -425,7 +425,7 @@ export default function AuthPage() {
         setIsLoading(false);
       }
     },
-    [apiBase, email, password, login, navigate, searchParams, getCaptchaToken]
+    [apiBase, email, password, login, navigate, searchParams, redirectTarget, getCaptchaToken]
   );
 
   const handleSignUp = useCallback(

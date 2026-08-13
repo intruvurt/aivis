@@ -8,7 +8,7 @@
  * or vice versa.
  */
 
-import { apiFetch } from "./api.js";
+import { apiFetch } from "../utils/api.js";
 import type {
     UserVisibilityDashboardResponse,
     UserQueryBenchmarksResponse,

@@ -6530,6 +6530,7 @@ export async function runMigrations(): Promise<void> {
         user_id UUID REFERENCES users(id) ON DELETE CASCADE,
         scope VARCHAR(20) NOT NULL DEFAULT 'user',
         event_type VARCHAR(80) NOT NULL,
+        type VARCHAR(80),
         title VARCHAR(140) NOT NULL,
         message VARCHAR(500) NOT NULL,
         metadata JSONB,
@@ -6539,6 +6540,7 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
+      _q(`ALTER TABLE notifications ADD COLUMN IF NOT EXISTS type VARCHAR(80)`);
       _q(
         `CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications(user_id, created_at DESC)`,
       );

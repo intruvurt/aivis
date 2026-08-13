@@ -227,15 +227,16 @@ export default function useNotifications() {
           return false;
         }
 
-        if (res.status === 401) {
-          const payload = await res.json().catch(() => ({} as { code?: string }));
-          const code = String(payload?.code || "").toUpperCase();
-          if (code === "TOKEN_EXPIRED" || code === "INVALID_TOKEN" || code === "NO_TOKEN") {
-            // Notification polling is non-critical. Do not force a global logout from this path.
-            authBlockedUntilMsRef.current = Date.now() + 5 * 60_000;
-            lastBlockedTokenRef.current = useAuthStore.getState().token ?? null;
-            return false;
-          }
+        if (res.status === 401 || res.status === 403) {
+          // Any auth failure is terminal for background polling. Notification
+          // polling is non-critical, so do not force a global logout from this
+          // path, but stop hammering the endpoint until the auth state changes.
+          // Treating every 401/403 as a hard stop (not just specific codes)
+          // prevents the retry storm seen when a stale/expired session returns
+          // a generic 401 that previously fell through to an unbounded retry.
+          authBlockedUntilMsRef.current = Date.now() + 5 * 60_000;
+          lastBlockedTokenRef.current = useAuthStore.getState().token ?? null;
+          return false;
         }
         if (res.status >= 500 || res.status === 429 || res.status === 408) {
           const failures = Math.min(networkFailureCountRef.current + 1, 5);
@@ -495,6 +496,12 @@ export default function useNotifications() {
     // SSE handles real-time when connected - skip polling entirely
     if (streamConnected) return;
 
+    // If auth is currently blocked (e.g. a 401/403 was just received), do not
+    // fire an immediate fetch here. The auth-blocked guard inside
+    // fetchNotifications already short-circuits, but skipping the immediate
+    // call avoids re-entering the retry loop on every identity change.
+    if (authBlockedUntilMsRef.current > Date.now()) return;
+
     const basePollMs = 120_000; // 120s when SSE is down
     let pollMs = basePollMs;
     let timerId: ReturnType<typeof setTimeout> | null = null;
@@ -506,6 +513,9 @@ export default function useNotifications() {
       timerId = setTimeout(async () => {
         // Re-check: if SSE reconnected, stop polling
         if (streamConnected) return;
+        // Stop polling while auth is blocked; the auth-state change effect
+        // will resume once the token/session is refreshed.
+        if (authBlockedUntilMsRef.current > Date.now()) return;
         try {
           const ok = await fetchNotifications();
           if (ok) {

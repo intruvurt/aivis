@@ -18,6 +18,7 @@ import { useAuthStore } from '../stores/authStore.js';
 import { useEffectiveTheme } from '../stores/settingsStore.js';
 import { API_URL } from '../config.js';
 import { useWorkspaceStore } from '../stores/workspaceStore.js';
+import { workspaceStore } from '../stores/workspaceStore.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { buildWebPageSchema } from '../lib/seoSchema.js';
 import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
@@ -101,29 +102,34 @@ export default function VisibilityIntelligencePage() {
       setLoading(true);
       setError(null);
       try {
-        const [analyticsRes, insightsRes, proofRes] = await Promise.all([
-          apiFetch(`/api/analytics?range=30d`, { headers: {} }),
-          apiFetch(`/api/public/insights`),
-          apiFetch(`/api/public/proof`),
+        const workspaceId = workspaceStore.getState().currentWorkspaceId;
+        if (!workspaceId) {
+          throw new Error('No workspace selected');
+        }
+
+        const [dashboardRes, benchmarksRes, insightsRes] = await Promise.all([
+          apiFetch(`/api/visibility-intelligence/user/visibility/dashboard?workspaceId=${workspaceId}`),
+          apiFetch(`/api/visibility-intelligence/platform/benchmarks`),
+          apiFetch(`/api/visibility-intelligence/platform/industry-insights?industry=tech`),
         ]);
 
-        if (!analyticsRes.ok) throw new Error('Failed to load visibility data');
+        if (!dashboardRes.ok) throw new Error('Failed to load visibility dashboard');
 
-        const analyticsJson = await analyticsRes.json();
-        const nextAnalytics = mapAnalyticsApiResponse(analyticsJson);
+        const dashboardJson = await dashboardRes.json();
+        const nextAnalytics = mapAnalyticsApiResponse(dashboardJson);
+
+        const nextBenchmarks = benchmarksRes.ok
+          ? ((await benchmarksRes.json()) as { success?: boolean; data?: any })
+          : null;
 
         const nextInsights = insightsRes.ok
           ? ((await insightsRes.json()) as { success?: boolean; insights?: PublicInsights })
           : null;
 
-        const nextProof = proofRes.ok
-          ? ((await proofRes.json()) as { success?: boolean; proof?: PublicProof })
-          : null;
-
         if (cancelled) return;
         setAnalytics(nextAnalytics);
         setPublicInsights(nextInsights?.success ? nextInsights.insights || null : null);
-        setPublicProof(nextProof?.success ? nextProof.proof || null : null);
+        setPublicProof(nextBenchmarks?.success ? { avg_improvement: 0 } : null);
       } catch (err: any) {
         if (!cancelled) setError(err?.message || 'Visibility data unavailable');
       } finally {

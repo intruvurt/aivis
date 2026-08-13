@@ -11,7 +11,7 @@
  * into a user-scoped component or vice versa.
  */
 
-// ── GET /api/user/visibility/dashboard ──────────────────────────────
+// ── GET /api/visibility-intelligence/user/visibility/dashboard ──────────────────────────────
 export interface UserDashboardUrl {
     url: string;
     citationRate: number;
@@ -40,7 +40,7 @@ export interface UserVisibilityDashboardResponse {
     urls: UserDashboardUrl[];
 }
 
-// ── GET /api/user/query-benchmarks ──────────────────────────────────
+// ── GET /api/visibility-intelligence/user/query-benchmarks ──────────────────────────────────
 export interface UserQueryBenchmark {
     id: string;
     queryText: string;
@@ -62,7 +62,7 @@ export interface UserQueryBenchmarksResponse {
     pagination: UserQueryBenchmarksPagination;
 }
 
-// ── GET /api/platform/benchmarks ────────────────────────────────────
+// ── GET /api/visibility-intelligence/platform/benchmarks ────────────────────────────────────
 export interface PlatformBenchmarkPercentileBands {
     p10: number;
     median: number;
@@ -81,7 +81,7 @@ export interface PlatformBenchmarkResponse {
     updatedAt: string;
 }
 
-// ── GET /api/platform/industry-insights ─────────────────────────────
+// ── GET /api/visibility-intelligence/platform/industry-insights ─────────────────────────────
 export interface PlatformModelTrend {
     model: string;
     contentType: string;

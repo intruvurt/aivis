@@ -340,6 +340,62 @@ export async function runVisibilityPipeline(params: {
   return { trace_id: traceId, queries, projection };
 }
 
+export async function ingestExtractionPayload(params: {
+  trace_id: string;
+  domain: string;
+  brand: string;
+  cluster: string;
+  extraction: ExtractionContractPayload;
+  actorUserId?: string;
+}): Promise<{ trace_id: string; extraction: ExtractionSignal }> {
+  const traceId = params.trace_id;
+  const domain = normalizeDomain(params.domain);
+  const brand = normalizeText(params.brand || domain.split('.')[0] || 'brand');
+  const cluster = normalizeText(params.cluster || 'general_intent');
+
+  const contract = validateExtractionContractOrThrow(params.extraction);
+
+  const targetMention =
+    contract.citations.find((row) => row.brand.toLowerCase() === brand.toLowerCase()) ||
+    contract.citations[0] ||
+    null;
+
+  const extraction: ExtractionSignal = {
+    brand,
+    position: targetMention?.position ?? 0,
+    mentioned: Boolean(targetMention),
+    confidence: targetMention?.confidence ?? contract.confidence,
+    snippet: targetMention?.context || '',
+    cited_sources: contract.valid_citations.map((row) => row.name),
+    competitor_mentions: contract.rejected.map((row) => row.name),
+    extraction_contract: contract as unknown as Record<string, unknown>,
+  };
+
+  await appendEvent(traceId, EXTRACTION_EVENT_TYPE, {
+    trace_id: traceId,
+    actor_user_id: params.actorUserId || null,
+    domain,
+    brand,
+    cluster,
+    ...extraction,
+  });
+
+  await appendEvent(traceId, SCORE_EVENT_TYPE, {
+    trace_id: traceId,
+    domain,
+    brand,
+    timestamp: contract.timestamp,
+    confidence_score: extraction.confidence,
+    confidence_classification: inferConfidenceWeight(extraction).label,
+    share_of_answer: contract.visibility_score,
+    coverage_density: contract.coverage_density,
+    valid_citation_count: contract.valid_citations.length,
+    rejected_entity_count: contract.rejected.length,
+  });
+
+  return { trace_id: traceId, extraction };
+}
+
 export async function getTraceEvents(traceId: string, limit = 2000): Promise<ScanEventRow[]> {
   const pool = getPool();
   const safeLimit = Math.max(1, Math.min(limit, 5000));

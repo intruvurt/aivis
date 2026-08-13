@@ -102,7 +102,7 @@ export default function VisibilityIntelligencePage() {
       setLoading(true);
       setError(null);
       try {
-        const workspaceId = workspaceStore.getState().currentWorkspaceId;
+        const workspaceId = useWorkspaceStore.getState().activeWorkspaceId;
         if (!workspaceId) {
           throw new Error('No workspace selected');
         }

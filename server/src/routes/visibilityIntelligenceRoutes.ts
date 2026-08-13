@@ -60,7 +60,7 @@ function getActorId(req: Request): string {
   return String((req as any).user?.id || '').trim();
 }
 
-router.post('/query-engine/sensors', async (req: Request, res: Response) => {
+router.post('/api/visibility-intelligence/query-engine/sensors', async (req: Request, res: Response) => {
   try {
     const domain = String(req.body?.domain || '').trim();
     const brand = String(req.body?.brand || '').trim();
@@ -93,7 +93,7 @@ router.post('/query-engine/sensors', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/pipeline/run', tieredRateLimit('api_default'), async (req: Request, res: Response) => {
+router.post('/api/visibility-intelligence/pipeline/run', tieredRateLimit('api_default'), async (req: Request, res: Response) => {
   try {
     const domain = String(req.body?.domain || '').trim();
     const brand = String(req.body?.brand || '').trim();
@@ -123,7 +123,7 @@ router.post('/pipeline/run', tieredRateLimit('api_default'), async (req: Request
   }
 });
 
-router.post('/probe/run', tieredRateLimit('api_default'), async (req: Request, res: Response) => {
+router.post('/api/visibility-intelligence/probe/run', tieredRateLimit('api_default'), async (req: Request, res: Response) => {
   try {
     const domain = String(req.body?.domain || '').trim();
     const brand = String(req.body?.brand || '').trim();
@@ -150,7 +150,7 @@ router.post('/probe/run', tieredRateLimit('api_default'), async (req: Request, r
   }
 });
 
-router.post('/ingest/extraction', tieredRateLimit('api_default'), async (req: Request, res: Response) => {
+router.post('/api/visibility-intelligence/ingest/extraction', tieredRateLimit('api_default'), async (req: Request, res: Response) => {
   try {
     const parsed = extractionIngestSchema.safeParse(req.body || {});
     if (!parsed.success) {
@@ -171,7 +171,7 @@ router.post('/ingest/extraction', tieredRateLimit('api_default'), async (req: Re
   }
 });
 
-router.post('/stream/topics/:topic/produce', async (req: Request, res: Response) => {
+router.post('/api/visibility-intelligence/stream/topics/:topic/produce', async (req: Request, res: Response) => {
   try {
     const topicParam = String(req.params.topic || '').trim();
     if (!PRODUCE_TOPIC_ALLOWLIST.has(topicParam as StreamTopic)) {
@@ -211,14 +211,14 @@ router.post('/stream/topics/:topic/produce', async (req: Request, res: Response)
   }
 });
 
-router.get('/stream/topics', async (_req: Request, res: Response) => {
+router.get('/api/visibility-intelligence/stream/topics', async (_req: Request, res: Response) => {
   return res.json({
     success: true,
     topics: Object.values(STREAM_TOPICS),
   });
 });
 
-router.post('/stream/pipeline/query', async (req: Request, res: Response) => {
+router.post('/api/visibility-intelligence/stream/pipeline/query', async (req: Request, res: Response) => {
   try {
     const tenantScope = getTenantScope(req);
     const actorId = getActorId(req);
@@ -251,7 +251,7 @@ router.post('/stream/pipeline/query', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/stream/pipeline/tick', async (req: Request, res: Response) => {
+router.post('/api/visibility-intelligence/stream/pipeline/tick', async (req: Request, res: Response) => {
   try {
     const tenantScope = getTenantScope(req);
     const actorId = getActorId(req);
@@ -267,7 +267,7 @@ router.post('/stream/pipeline/tick', async (req: Request, res: Response) => {
   }
 });
 
-router.get('/stream/topics/:topic/consume', async (req: Request, res: Response) => {
+router.get('/api/visibility-intelligence/stream/topics/:topic/consume', async (req: Request, res: Response) => {
   try {
     const topicParam = String(req.params.topic || '').trim();
     if (!PRODUCE_TOPIC_ALLOWLIST.has(topicParam as StreamTopic)) {
@@ -295,7 +295,7 @@ router.get('/stream/topics/:topic/consume', async (req: Request, res: Response) 
   }
 });
 
-router.get('/graph/domain/:domain', async (req: Request, res: Response) => {
+router.get('/api/visibility-intelligence/graph/domain/:domain', async (req: Request, res: Response) => {
   try {
     const domain = String(req.params.domain || '').trim();
     if (!domain) {
@@ -313,7 +313,7 @@ router.get('/graph/domain/:domain', async (req: Request, res: Response) => {
   }
 });
 
-router.get('/ledger/:traceId/events', async (req: Request, res: Response) => {
+router.get('/api/visibility-intelligence/ledger/:traceId/events', async (req: Request, res: Response) => {
   try {
     const traceId = String(req.params.traceId || '').trim();
     if (!UUID_RE.test(traceId)) {
@@ -329,8 +329,8 @@ router.get('/ledger/:traceId/events', async (req: Request, res: Response) => {
   }
 });
 
-// GET /api/user/visibility/dashboard
-router.get('/user/visibility/dashboard', workspaceRequired, async (req: Request, res: Response) => {
+// GET /api/visibility-intelligence/user/visibility/dashboard
+router.get('/api/visibility-intelligence/user/visibility/dashboard', workspaceRequired, async (req: Request, res: Response) => {
   try {
     const workspaceId = req.workspace?.id;
     const userId = (req as any).user?.id;
@@ -346,8 +346,8 @@ router.get('/user/visibility/dashboard', workspaceRequired, async (req: Request,
   }
 });
 
-// GET /api/user/query-benchmarks
-router.get('/user/query-benchmarks', workspaceRequired, async (req: Request, res: Response) => {
+// GET /api/visibility-intelligence/user/query-benchmarks
+router.get('/api/visibility-intelligence/user/query-benchmarks', workspaceRequired, async (req: Request, res: Response) => {
   try {
     const workspaceId = req.workspace?.id;
     const userId = (req as any).user?.id;
@@ -365,8 +365,8 @@ router.get('/user/query-benchmarks', workspaceRequired, async (req: Request, res
   }
 });
 
-// GET /api/platform/benchmarks
-router.get('/platform/benchmarks', async (req: Request, res: Response) => {
+// GET /api/visibility-intelligence/platform/benchmarks
+router.get('/api/visibility-intelligence/platform/benchmarks', async (req: Request, res: Response) => {
   try {
     const industry = String(req.query.industry || '').trim() || null;
 
@@ -377,8 +377,8 @@ router.get('/platform/benchmarks', async (req: Request, res: Response) => {
   }
 });
 
-// GET /api/platform/industry-insights
-router.get('/platform/industry-insights', async (req: Request, res: Response) => {
+// GET /api/visibility-intelligence/platform/industry-insights
+router.get('/api/visibility-intelligence/platform/industry-insights', async (req: Request, res: Response) => {
   try {
     const industry = String(req.query.industry || '').trim();
 
@@ -393,7 +393,7 @@ router.get('/platform/industry-insights', async (req: Request, res: Response) =>
   }
 });
 
-router.get('/ledger/:traceId/events', async (req: Request, res: Response) => {
+router.get('/api/visibility-intelligence/ledger/:traceId/events', async (req: Request, res: Response) => {
   try {
     const traceId = String(req.params.traceId || '').trim();
     if (!UUID_RE.test(traceId)) {
@@ -409,7 +409,7 @@ router.get('/ledger/:traceId/events', async (req: Request, res: Response) => {
   }
 });
 
-router.get('/ledger/:traceId/projection', async (req: Request, res: Response) => {
+router.get('/api/visibility-intelligence/ledger/:traceId/projection', async (req: Request, res: Response) => {
   try {
     const traceId = String(req.params.traceId || '').trim();
     if (!UUID_RE.test(traceId)) {

@@ -455,88 +455,122 @@ export async function getVisibilityProjection(traceId: string): Promise<Visibili
   };
 }
 
-export async function getUserVisibilityDashboard(workspaceId: string, userId: string): Promise<any> {
+// ── Visibility Intelligence read models ─────────────────────────────────────
+// These query the append-only scan_events ledger directly via the DB pool.
+// They are NOT AI-model calls — runAcrossModels is the model orchestrator and
+// must never be used to execute SQL. All shapes match the frontend contracts
+// in client/src/types/visibilityIntelligence.types.ts 1:1.
+
+type DashboardSummaryRow = {
+  citation_rate: string | number;
+  total_queries: string | number;
+  total_audits: string | number;
+  unique_domains: string | number;
+};
+
+type ScoreHistoryRow = {
+  audit_id: string;
+  citation_rate: string | number;
+  recorded_at: string;
+};
+
+type UrlRow = {
+  url: string;
+  citation_rate: string | number;
+  last_seen_at: string;
+};
+
+type BenchmarkRow = {
+  count: string | number;
+  avg_score: string | number;
+  p10: string | number;
+  median: string | number;
+  p90: string | number;
+  unique_users: string | number;
+};
+
+type BenchmarkQueryRow = {
+  id: string;
+  query_text: string;
+  citation_rate: string | number;
+  models_cited: string[];
+  last_run_at: string;
+};
+
+type ModelRow = { model: string };
+type TrendRow = { model: string; content_type: string; usage_count: string | number };
+type SourceRow = { source_pattern: string };
+type QueryTextRow = { query_text: string };
+
+function toNum(value: unknown): number {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
+}
+
+export async function getUserVisibilityDashboard(workspaceId: string, userId: string) {
   const pool = getPool();
 
-  // Get user dashboard summary
-  const summaryQuery = {
-    text: `SELECT 
-      COALESCE(AVG((payload->>'share_of_answer')::numeric), 0) as citation_rate,
-      COUNT(DISTINCT CASE WHEN payload->>'domain' IS NOT NULL THEN 1 END) as total_queries,
-      COUNT(DISTINCT CASE WHEN payload->>'domain' IS NOT NULL THEN 1 END) as total_audits,
-      MAX(COALESCE((payload->>'share_of_answer')::numeric, 0)) as max_score,
-      MIN(COALESCE((payload->>'share_of_answer')::numeric, 0)) as min_score,
-      COUNT(DISTINCT payload->>'domain') as unique_domains
-    FROM scan_events 
-    WHERE payload->>'domain' IS NOT NULL
-      AND (payload->>'actor_user_id') = $1
-      AND (payload->>'domain') IN (
-        SELECT DISTINCT payload->>'domain' 
-        FROM scan_events 
-        WHERE payload->>'actor_user_id' = $1
-        LIMIT 100
-      )`,
-    cluster: 'dashboard_summary',
-    priority: 0.8,
-  };
+  const summaryRes = await pool.query<DashboardSummaryRow>(
+    `SELECT
+       COALESCE(AVG((payload->>'share_of_answer')::numeric), 0) AS citation_rate,
+       COUNT(DISTINCT payload->>'domain') AS total_queries,
+       COUNT(DISTINCT scan_id) AS total_audits,
+       COUNT(DISTINCT payload->>'domain') AS unique_domains
+     FROM scan_events
+     WHERE payload->>'actor_user_id' = $1
+       AND payload->>'domain' IS NOT NULL
+       AND event_type = 'ScoreEvent'`,
+    [userId],
+  );
+  const summary = summaryRes.rows[0] || ({} as DashboardSummaryRow);
 
-  const summaryResult = await runAcrossModels(summaryQuery.text, 'dashboard');
-  const summary = summaryResult[0] || {};
-
-  // Get recent score history
-  const historyQuery = {
-    text: `SELECT 
-      id as audit_id,
-      COALESCE((payload->>'share_of_answer')::numeric, 0) as citation_rate,
-      created_at as recorded_at
-    FROM scan_events 
-    WHERE payload->>'actor_user_id' = $1
-      AND payload->>'domain' IS NOT NULL
-    ORDER BY created_at DESC
-    LIMIT 50`,
-    cluster: 'score_history',
-    priority: 0.7,
-  };
-
-  const historyResult = await runAcrossModels(historyQuery.text, 'history');
-  const scoreHistory = historyResult.map(row => ({
-    auditId: row.id,
-    citationRate: Number(row.citation_rate || 0),
+  const historyRes = await pool.query<ScoreHistoryRow>(
+    `SELECT
+       id::text AS audit_id,
+       COALESCE((payload->>'share_of_answer')::numeric, 0) AS citation_rate,
+       created_at AS recorded_at
+     FROM scan_events
+     WHERE payload->>'actor_user_id' = $1
+       AND payload->>'domain' IS NOT NULL
+       AND event_type = 'ScoreEvent'
+     ORDER BY created_at DESC
+     LIMIT 50`,
+    [userId],
+  );
+  const scoreHistory = historyRes.rows.map((row) => ({
+    auditId: row.audit_id,
+    citationRate: toNum(row.citation_rate),
     recordedAt: row.recorded_at,
   }));
 
-  // Get recent URLs with citation rates
-  const urlsQuery = {
-    text: `SELECT 
-      DISTINCT payload->>'domain' as url,
-      COALESCE((payload->>'share_of_answer')::numeric, 0) as citation_rate,
-      MAX(created_at) as last_seen_at
-    FROM scan_events 
-    WHERE payload->>'actor_user_id' = $1
-      AND payload->>'domain' IS NOT NULL
-    GROUP BY payload->>'domain', COALESCE((payload->>'share_of_answer')::numeric, 0)
-    ORDER BY last_seen_at DESC
-    LIMIT 20`,
-    cluster: 'urls_list',
-    priority: 0.6,
-  };
-
-  const urlsResult = await runAcrossModels(urlsQuery.text, 'urls');
-  const urls = urlsResult.map(row => ({
+  const urlsRes = await pool.query<UrlRow>(
+    `SELECT DISTINCT ON (payload->>'domain')
+       payload->>'domain' AS url,
+       COALESCE((payload->>'share_of_answer')::numeric, 0) AS citation_rate,
+       created_at AS last_seen_at
+     FROM scan_events
+     WHERE payload->>'actor_user_id' = $1
+       AND payload->>'domain' IS NOT NULL
+       AND event_type = 'ScoreEvent'
+     ORDER BY payload->>'domain', created_at DESC
+     LIMIT 20`,
+    [userId],
+  );
+  const urls = urlsRes.rows.map((row) => ({
     url: row.url,
-    citationRate: Number(row.citation_rate || 0),
+    citationRate: toNum(row.citation_rate),
     lastSeenAt: row.last_seen_at,
   }));
 
   return {
-    ownerType: 'USER',
+    ownerType: 'USER' as const,
     workspaceId,
     userId,
     summary: {
-      citationRate: Number(summary.citation_rate || 0),
-      totalQueriesTracked: Number(summary.total_queries || 0),
-      totalAuditsRun: Number(summary.total_audits || 0),
-      lastAuditAt: scoreHistory[0]?.recordedAt || null,
+      citationRate: toNum(summary.citation_rate),
+      totalQueriesTracked: toNum(summary.total_queries),
+      totalAuditsRun: toNum(summary.total_audits),
+      lastAuditAt: scoreHistory[0]?.recordedAt ?? null,
     },
     scoreHistory,
     urls,
@@ -547,61 +581,55 @@ export async function getUserQueryBenchmarks(
   workspaceId: string,
   userId: string,
   page: number,
-  pageSize: number
-): Promise<any> {
+  pageSize: number,
+) {
   const pool = getPool();
   const offset = (page - 1) * pageSize;
 
-  // Get user's query benchmarks with pagination
-  const benchmarksQuery = {
-    text: `SELECT 
-      id,
-      payload->>'domain' as query_text,
-      payload->>'actor_user_id' as actor_user_id,
-      COALESCE((payload->>'share_of_answer')::numeric, 0) as citation_rate,
-      JSONB_ARRAY_ELEMENTS_TEXT(payload->'extraction_contract'->'citations') as models_cited,
-      created_at as last_run_at
-    FROM scan_events 
-    WHERE payload->>'actor_user_id' = $1
-      AND payload->>'domain' IS NOT NULL
-      AND payload->>'event_type' = 'ExtractionEvent'
-    ORDER BY created_at DESC
-    LIMIT $2 OFFSET $3`,
-    cluster: 'query_benchmarks',
-    priority: 0.9,
-  };
+  const countRes = await pool.query<{ total: string | number }>(
+    `SELECT COUNT(*) AS total
+     FROM scan_events
+     WHERE payload->>'actor_user_id' = $1
+       AND payload->>'domain' IS NOT NULL
+       AND event_type = 'ExtractionEvent'`,
+    [userId],
+  );
+  const total = toNum(countRes.rows[0]?.total);
 
-  const benchmarksResult = await runAcrossModels(benchmarksQuery.text, 'benchmarks', {
-    actorUserId: userId,
-    limit: pageSize,
-    offset: offset,
-  });
+  const rowsRes = await pool.query<BenchmarkQueryRow>(
+    `SELECT
+       id::text AS id,
+       payload->>'domain' AS query_text,
+       COALESCE((payload->>'share_of_answer')::numeric, 0) AS citation_rate,
+       COALESCE(
+         ARRAY(
+           SELECT jsonb_array_elements_text(
+             COALESCE(payload->'extraction_contract'->'citations', '[]'::jsonb)
+           )
+         ),
+         ARRAY[]::text[]
+       ) AS models_cited,
+       created_at AS last_run_at
+     FROM scan_events
+     WHERE payload->>'actor_user_id' = $1
+       AND payload->>'domain' IS NOT NULL
+       AND event_type = 'ExtractionEvent'
+     ORDER BY created_at DESC
+     LIMIT $2 OFFSET $3`,
+    [userId, pageSize, offset],
+  );
 
-  // Get total count for pagination
-  const countQuery = {
-    text: `SELECT COUNT(DISTINCT id) as total
-    FROM scan_events 
-    WHERE payload->>'actor_user_id' = $1
-      AND payload->>'domain' IS NOT NULL
-      AND payload->>'event_type' = 'ExtractionEvent'`,
-    cluster: 'count_query',
-    priority: 0.5,
-  };
-
-  const countResult = await runAcrossModels(countQuery.text, 'count', { actorUserId: userId });
-  const total = countResult[0]?.total || 0;
-
-  const queries = benchmarksResult.map(row => ({
+  const queries = rowsRes.rows.map((row) => ({
     id: row.id,
     queryText: row.query_text,
-    sourceType: row.actor_user_id === userId ? 'USER_PROVIDED' : 'AI_GENERATED',
-    citationRate: Number(row.citation_rate || 0),
-    modelsCited: row.models_cited || [],
+    sourceType: 'AI_GENERATED' as const,
+    citationRate: toNum(row.citation_rate),
+    modelsCited: Array.isArray(row.models_cited) ? row.models_cited : [],
     lastRunAt: row.last_run_at,
   }));
 
   return {
-    ownerType: 'USER',
+    ownerType: 'USER' as const,
     queries,
     pagination: {
       page,
@@ -611,125 +639,98 @@ export async function getUserQueryBenchmarks(
   };
 }
 
-export async function getPlatformBenchmarks(industry: string | null): Promise<any> {
+export async function getPlatformBenchmarks(industry: string | null) {
   const pool = getPool();
 
-  // Get platform-wide citation benchmarks
-  const benchmarksQuery = {
-    text: `SELECT 
-      COALESCE((payload->>'share_of_answer')::numeric, 0) as citation_rate,
-      COUNT(*) as count,
-      AVG(COALESCE((payload->>'share_of_answer')::numeric, 0)) as avg_score,
-      PERCENTILE_CONT(0.10) WITHIN GROUP (ORDER BY COALESCE((payload->>'share_of_answer')::numeric, 0)) as p10,
-      PERCENTILE_CONT(0.50) WITHIN GROUP (ORDER BY COALESCE((payload->>'share_of_answer')::numeric, 0)) as median,
-      PERCENTILE_CONT(0.90) WITHIN GROUP (ORDER BY COALESCE((payload->>'share_of_answer')::numeric, 0)) as p90,
-      COUNT(DISTINCT payload->>'domain') as unique_domains,
-      COUNT(DISTINCT payload->>'actor_user_id') as unique_users
-    FROM scan_events 
-    WHERE payload->>'domain' IS NOT NULL
-      AND payload->>'event_type' = 'ScoreEvent'
-      AND (payload->>'share_of_answer')::numeric > 0`,
-    cluster: 'platform_benchmarks',
-    priority: 0.8,
-  };
+  const benchmarkRes = await pool.query<BenchmarkRow>(
+    `SELECT
+       COUNT(*) AS count,
+       AVG(COALESCE((payload->>'share_of_answer')::numeric, 0)) AS avg_score,
+       PERCENTILE_CONT(0.10) WITHIN GROUP (ORDER BY COALESCE((payload->>'share_of_answer')::numeric, 0)) AS p10,
+       PERCENTILE_CONT(0.50) WITHIN GROUP (ORDER BY COALESCE((payload->>'share_of_answer')::numeric, 0)) AS median,
+       PERCENTILE_CONT(0.90) WITHIN GROUP (ORDER BY COALESCE((payload->>'share_of_answer')::numeric, 0)) AS p90,
+       COUNT(DISTINCT payload->>'actor_user_id') AS unique_users
+     FROM scan_events
+     WHERE payload->>'domain' IS NOT NULL
+       AND event_type = 'ScoreEvent'
+       AND (payload->>'share_of_answer')::numeric > 0`,
+  );
+  const benchmark = benchmarkRes.rows[0] || ({} as BenchmarkRow);
 
-  const benchmarksResult = await runAcrossModels(benchmarksQuery.text, 'platform_benchmarks');
-  const benchmark = benchmarksResult[0] || {};
-
-  // Get models that have been tested
-  const modelsQuery = {
-    text: `SELECT DISTINCT payload->>'engine' as model
-    FROM scan_events 
-    WHERE payload->>'domain' IS NOT NULL
-      AND payload->>'event_type' = 'RunEvent'
-    ORDER BY model
-    LIMIT 20`,
-    cluster: 'models_list',
-    priority: 0.6,
-  };
-
-  const modelsResult = await runAcrossModels(modelsQuery.text, 'models');
-  const modelsTested = modelsResult.map(row => row.model);
+  const modelsRes = await pool.query<ModelRow>(
+    `SELECT DISTINCT payload->>'engine' AS model
+     FROM scan_events
+     WHERE payload->>'engine' IS NOT NULL
+       AND event_type = 'RunEvent'
+     ORDER BY model
+     LIMIT 20`,
+  );
+  const modelsTested = modelsRes.rows.map((row) => row.model).filter(Boolean);
 
   return {
-    ownerType: 'PLATFORM',
-    aggregationLevel: industry ? 'industry' : 'global',
+    ownerType: 'PLATFORM' as const,
+    aggregationLevel: (industry ? 'industry' : 'global') as 'industry' | 'global',
     industry,
-    queriesAnalyzed: Number(benchmark.count || 0),
+    queriesAnalyzed: toNum(benchmark.count),
     modelsTested,
-    averageCitationRate: Number(benchmark.avg_score || 0),
+    averageCitationRate: toNum(benchmark.avg_score),
     percentileBands: {
-      p10: Number(benchmark.p10 || 0),
-      median: Number(benchmark.median || 0),
-      p90: Number(benchmark.p90 || 0),
+      p10: toNum(benchmark.p10),
+      median: toNum(benchmark.median),
+      p90: toNum(benchmark.p90),
     },
-    sampleSizeSufficient: (benchmark.unique_users || 0) >= 10,
+    sampleSizeSufficient: toNum(benchmark.unique_users) >= 10,
     updatedAt: new Date().toISOString(),
   };
 }
 
-export async function getPlatformIndustryInsights(industry: string): Promise<any> {
+export async function getPlatformIndustryInsights(industry: string) {
   const pool = getPool();
 
-  // Get model trends for the industry
-  const trendsQuery = {
-    text: `SELECT 
-      payload->>'engine' as model,
-      payload->>'content_type' as content_type,
-      COUNT(*) as usage_count,
-      AVG(COALESCE((payload->>'share_of_answer')::numeric, 0)) as avg_citation_rate
-    FROM scan_events 
-    WHERE payload->>'domain' IS NOT NULL
-      AND payload->>'event_type' = 'RunEvent'
-      AND payload->>'engine' IS NOT NULL
-    GROUP BY payload->>'engine', payload->>'content_type'
-    ORDER BY usage_count DESC
-    LIMIT 50`,
-    cluster: 'model_trends',
-    priority: 0.9,
-  };
-
-  const trendsResult = await runAcrossModels(trendsQuery.text, 'trends');
-  const modelTrends = trendsResult.map(row => ({
+  const trendsRes = await pool.query<TrendRow>(
+    `SELECT
+       payload->>'engine' AS model,
+       payload->>'content_type' AS content_type,
+       COUNT(*) AS usage_count
+     FROM scan_events
+     WHERE payload->>'engine' IS NOT NULL
+       AND event_type = 'RunEvent'
+     GROUP BY payload->>'engine', payload->>'content_type'
+     ORDER BY usage_count DESC
+     LIMIT 50`,
+  );
+  const modelTrends = trendsRes.rows.map((row) => ({
     model: row.model,
-    contentType: row.content_type,
-    preferenceRate: Number(row.usage_count || 0),
+    contentType: row.content_type ?? 'general',
+    preferenceRate: toNum(row.usage_count),
   }));
 
-  // Get citation source patterns
-  const sourcesQuery = {
-    text: `SELECT DISTINCT payload->>'search_identifier' as source_pattern
-    FROM scan_events 
-    WHERE payload->>'domain' IS NOT NULL
-      AND payload->>'event_type' = 'EvidenceEvent'
-      AND payload->>'search_identifier' IS NOT NULL
-    ORDER BY source_pattern
-    LIMIT 20`,
-    cluster: 'source_patterns',
-    priority: 0.7,
-  };
+  const sourcesRes = await pool.query<SourceRow>(
+    `SELECT DISTINCT jsonb_array_elements_text(
+       COALESCE(payload->'evidence'->'search_identifiers', '[]'::jsonb)
+     ) AS source_pattern
+     FROM scan_events
+     WHERE event_type = 'EvidenceEvent'
+       AND payload->'evidence'->'search_identifiers' IS NOT NULL
+     ORDER BY source_pattern
+     LIMIT 20`,
+  );
+  const citationSourcePatterns = sourcesRes.rows.map((row) => row.source_pattern).filter(Boolean);
 
-  const sourcesResult = await runAcrossModels(sourcesQuery.text, 'sources');
-  const citationSourcePatterns = sourcesResult.map(row => row.source_pattern);
-
-  // Get common queries
-  const queriesQuery = {
-    text: `SELECT DISTINCT payload->>'domain' as query_text
-    FROM scan_events 
-    WHERE payload->>'domain' IS NOT NULL
-      AND payload->>'event_type' = 'QueryEvent'
-    ORDER BY COUNT(*) DESC
-    LIMIT 20`,
-    cluster: 'common_queries',
-    priority: 0.6,
-  };
-
-  const queriesResult = await runAcrossModels(queriesQuery.text, 'queries');
-  const commonQueries = queriesResult.map(row => row.query_text);
+  const queriesRes = await pool.query<QueryTextRow>(
+    `SELECT payload->>'text' AS query_text
+     FROM scan_events
+     WHERE event_type = 'QueryEvent'
+       AND payload->>'text' IS NOT NULL
+     GROUP BY payload->>'text'
+     ORDER BY COUNT(*) DESC
+     LIMIT 20`,
+  );
+  const commonQueries = queriesRes.rows.map((row) => row.query_text).filter(Boolean);
 
   return {
-    ownerType: 'PLATFORM',
-    aggregationLevel: 'industry',
+    ownerType: 'PLATFORM' as const,
+    aggregationLevel: 'industry' as const,
     modelTrends,
     citationSourcePatterns,
     commonQueries,

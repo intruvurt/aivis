@@ -375,7 +375,6 @@ export async function ingestExtractionPayload(params: {
     trace_id: traceId,
     actor_user_id: params.actorUserId || null,
     domain,
-    brand,
     cluster,
     ...extraction,
   });

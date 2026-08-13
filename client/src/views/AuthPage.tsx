@@ -537,6 +537,7 @@ export default function AuthPage() {
       login,
       navigate,
       searchParams,
+      redirectTarget,
       acceptedTerms,
       acceptedPrivacy,
       marketingOptIn,

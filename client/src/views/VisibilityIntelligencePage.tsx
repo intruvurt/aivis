@@ -21,7 +21,12 @@ import { useWorkspaceStore } from '../stores/workspaceStore.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { buildWebPageSchema } from '../lib/seoSchema.js';
 import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
-import { EMPTY_ANALYTICS_DATA, mapAnalyticsApiResponse, type AnalyticsData } from '../utils/analyticsUtils.js';
+import {
+  EMPTY_ANALYTICS_DATA,
+  mapAnalyticsApiResponse,
+  type AnalyticsData,
+} from '../utils/analyticsUtils.js';
+import { apiFetch } from '../utils/api.js';
 
 const CHECK_LABELS: Record<string, string> = {
   schema: 'Missing or invalid schema markup',
@@ -97,9 +102,9 @@ export default function VisibilityIntelligencePage() {
       setError(null);
       try {
         const [analyticsRes, insightsRes, proofRes] = await Promise.all([
-          apiFetch(`${API_URL}/api/analytics?range=30d`, { headers: {} }),
-          fetch(`${API_URL}/api/public/insights`),
-          fetch(`${API_URL}/api/public/proof`),
+          apiFetch(`/api/analytics?range=30d`, { headers: {} }),
+          apiFetch(`/api/public/insights`),
+          apiFetch(`/api/public/proof`),
         ]);
 
         if (!analyticsRes.ok) throw new Error('Failed to load visibility data');

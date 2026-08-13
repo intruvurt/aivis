@@ -17,17 +17,17 @@ import type {
 } from "../types/visibilityIntelligence.types.js";
 
 /**
- * GET /api/visibility-intelligence/user/visibility/dashboard
+ * GET /user/visibility/dashboard
  * User citation rate and audit history.
  */
 export function useUserVisibilityDashboard(workspaceId: string) {
     return apiFetch<UserVisibilityDashboardResponse>(
-        `/api/visibility-intelligence/user/visibility/dashboard?workspaceId=${workspaceId}`
+        `/user/visibility/dashboard?workspaceId=${workspaceId}`
     );
 }
 
 /**
- * GET /api/visibility-intelligence/user/query-benchmarks
+ * GET /user/query-benchmarks
  * User's query benchmarks with pagination.
  */
 export function useUserQueryBenchmarks(
@@ -40,12 +40,12 @@ export function useUserQueryBenchmarks(
     >
 > {
     return apiFetch<UserQueryBenchmarksResponse>(
-        `/api/visibility-intelligence/user/query-benchmarks?workspaceId=${workspaceId}&page=${page}`
+        `/user/query-benchmarks?workspaceId=${workspaceId}&page=${page}`
     );
 }
 
 /**
- * GET /api/visibility-intelligence/platform/benchmarks
+ * GET /platform/benchmarks
  * Industry or global citation benchmarks.
  */
 export function usePlatformBenchmark(
@@ -54,13 +54,13 @@ export function usePlatformBenchmark(
     apiFetch<PlatformBenchmarkResponse, { industry: string | null }>
 > {
     const path = industry === null
-        ? `/api/visibility-intelligence/platform/benchmarks`
-        : `/api/visibility-intelligence/platform/benchmarks?industry=${industry}`;
+        ? `/platform/benchmarks`
+        : `/platform/benchmarks?industry=${industry}`;
     return apiFetch<PlatformBenchmarkResponse>(path);
 }
 
 /**
- * GET /api/visibility-intelligence/platform/industry-insights
+ * GET /platform/industry-insights
  * Industry-level model trends and citation patterns.
  */
 export function usePlatformIndustryInsights(
@@ -69,6 +69,6 @@ export function usePlatformIndustryInsights(
     apiFetch<PlatformIndustryInsightsResponse, { industry: string }>
 > {
     return apiFetch<PlatformIndustryInsightsResponse>(
-        `/api/visibility-intelligence/platform/industry-insights?industry=${industry}`
+        `/platform/industry-insights?industry=${industry}`
     );
 }

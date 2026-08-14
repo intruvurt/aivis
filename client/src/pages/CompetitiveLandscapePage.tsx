@@ -1,5 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import {
+  Bar,
+  BarChart,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Cell,
+} from 'recharts';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { buildTechArticleSchema, buildBreadcrumbSchema } from '../lib/seoSchema.js';
 import { COMPETITOR_PROMPT_MAP, PROMPT_FAMILIES } from '../content/competitorPromptMap.js';
@@ -8,6 +18,17 @@ const TITLE = 'Competitive Landscape - Where AiVIS Cite Ledger Fits';
 const DESCRIPTION =
   'How AiVIS Cite Ledger compares to Otterly.ai, Reaudit, Profound, SE Visible, and LLMClicks - with a focus on intent, citation readiness, and structural authority.';
 const PATH = '/competitive-landscape';
+
+/** Real competitor entry prices from the comparison table below. */
+const COMPETITOR_PRICES = [
+  { name: 'LLMClicks', price: 49 },
+  { name: 'Otterly.ai', price: 149 },
+  { name: 'Reaudit', price: 149 },
+  { name: 'SE Visible', price: 189 },
+  { name: 'Profound', price: 999 },
+];
+
+const AIVIS_PRICE = 49; // Alignment tier entry point (from the table clarifier)
 
 export default function CompetitiveLandscapePage() {
   usePageMeta({
@@ -44,13 +65,60 @@ export default function CompetitiveLandscapePage() {
           </p>
         </header>
 
-        <div className="mb-10 w-full rounded-2xl border border-white/10 bg-[#0F121C] p-6 shadow-2xl flex justify-center">
-          <img
-            src="/images/competitor-gap-chart.svg"
-            alt="Competitor Gap Analysis Chart"
-            className="w-full max-w-4xl h-auto object-contain rounded-xl"
-            loading="lazy"
-          />
+        <div className="mb-10 w-full rounded-2xl border border-white/10 bg-[#0F121C] p-6 shadow-2xl">
+          <h2 className="text-lg font-semibold text-white mb-1">
+            Entry price comparison (per month)
+          </h2>
+          <p className="text-xs text-white/55 mb-4">
+            Competitor starting prices from the table below vs. AiVIS Cite Ledger Alignment tier
+            ($49). AiVIS also offers a free Observer tier.
+          </p>
+          <div className="w-full h-[320px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={[
+                  ...COMPETITOR_PRICES.map((c) => ({ name: c.name, price: c.price, aivis: false })),
+                  { name: 'AiVIS Cite Ledger', price: AIVIS_PRICE, aivis: true },
+                ]}
+                layout="vertical"
+                margin={{ top: 4, right: 24, bottom: 4, left: 8 }}
+              >
+                <CartesianGrid stroke="rgba(255,255,255,0.08)" horizontal={false} />
+                <XAxis
+                  type="number"
+                  tick={{ fill: 'rgba(255,255,255,0.55)', fontSize: 12 }}
+                  tickFormatter={(v) => `$${v}`}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  width={130}
+                  tick={{ fill: 'rgba(255,255,255,0.75)', fontSize: 12 }}
+                />
+                <Tooltip
+                  formatter={(value) => [`$${Number(value ?? 0)}/mo`, 'Entry price']}
+                  contentStyle={{
+                    background: '#0F121C',
+                    border: '1px solid rgba(255,255,255,0.15)',
+                    borderRadius: 8,
+                    color: '#fff',
+                  }}
+                />
+                <Bar dataKey="price" radius={[0, 6, 6, 0]} barSize={22}>
+                  {[
+                    ...COMPETITOR_PRICES.map(() => 'rgba(255,255,255,0.35)'),
+                    '#22ff6e',
+                  ].map((color, i) => (
+                    <Cell key={i} fill={color} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <p className="text-xs text-white/50 mt-2">
+            AiVIS Cite Ledger Alignment ($49/mo) is highlighted in green. Prices are competitor
+            public starting prices at the time of writing and may change.
+          </p>
         </div>
 
         <section className="mb-10 grid gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start">

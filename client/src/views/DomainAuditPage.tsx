@@ -25,6 +25,7 @@ export default function DomainAuditPage() {
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pollFnRef = useRef<(runId: string) => Promise<void>>(async () => {});
 
   const stopPolling = useCallback(() => {
     if (pollRef.current) {
@@ -48,10 +49,12 @@ export default function DomainAuditPage() {
       } catch {
         /* keep polling, transient */
       }
-      pollRef.current = setTimeout(() => poll(runId), POLL_MS);
+      pollRef.current = setTimeout(() => pollFnRef.current(runId), POLL_MS);
     },
     [stopPolling]
   );
+
+  pollFnRef.current = poll;
 
   useEffect(() => () => stopPolling(), [stopPolling]);
 

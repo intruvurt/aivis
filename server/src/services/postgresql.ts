@@ -644,8 +644,10 @@ async function reconcileCriticalTableColumns(client: PoolClient): Promise<void> 
     // added via a hash-gated ALTER; if that patch was recorded before the
     // column materialized, the notifications endpoint 500s. Reconciling here
     // (ungated, every boot) converges the table so the endpoint recovers.
+    // `type` is expected by verifyCriticalSchema() and brandIntegrityService.
     notifications: [
       `reference_id TEXT`,
+      `type VARCHAR(80)`,
       `is_read BOOLEAN NOT NULL DEFAULT FALSE`,
       `read_at TIMESTAMPTZ`,
       `metadata JSONB`,
@@ -5872,6 +5874,35 @@ export async function runMigrations(): Promise<void> {
           }
         } catch (err: any) {
           console.warn(`[DB] Incremental patch 064 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
+        try {
+          // inc065: ensure notifications.type exists. verifyCriticalSchema()
+          // requires it, and brandIntegrityService inserts into it. The
+          // reconciler also converges this column every boot, but a dedicated
+          // hash-gated patch keeps the migration trail explicit.
+          const inc065: string[] = [
+            `ALTER TABLE notifications ADD COLUMN IF NOT EXISTS type VARCHAR(80)`,
+          ];
+          const inc065Hash = 'inc065:notifications_type';
+          const inc065Already = await isPatchVersionApplied(client, inc065Hash);
+          if (inc065Already) {
+            console.log(`[DB] Incremental patch 065 skipped, already applied`);
+          } else {
+            let ok065 = 0, fail065 = 0;
+            for (const stmt of inc065) {
+              try { await client.query(stmt); ok065++; }
+              catch (e: any) { console.warn(`[DB] Patch 065 stmt failed: ${e?.message}`); fail065++; }
+            }
+            if (fail065 === 0) {
+              await recordPatchVersion(client, inc065Hash);
+              console.log(`[DB] Incremental patch 065 complete: ${ok065} statements applied`);
+            } else {
+              console.error(`[DB] Patch 065 NOT recorded: ${fail065} statement(s) failed — will retry on next boot`);
+            }
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 065 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
         try {

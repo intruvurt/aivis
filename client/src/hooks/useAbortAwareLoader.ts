@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { createAbortAwareLoader, type LoaderOptions, type LoaderResult } from '../loaders.js';
+import { createAbortAwareLoader, type LoaderOptions, type LoaderResult } from '../loaders/abortAwareLoaders.js';
 
 export interface UseLoaderState<T> {
   data: T | null;

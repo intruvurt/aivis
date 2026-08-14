@@ -320,6 +320,14 @@ export default function AnswerSdkPage() {
         </div>
       </div>
 
+      {/* Why it matters */}
+      <div className="rounded-xl p-4 space-y-3" style={{ background: 'rgba(34,255,110,0.05)', border: '1px solid rgba(34,255,110,0.2)' }}>
+        <h3 className="text-sm font-semibold" style={{ color: 'var(--signal, #22ff6e)' }}>Why it matters</h3>
+        <p className="text-sm leading-relaxed" style={{ color: 'var(--fg-muted, #ccc)' }}>
+          This page controls the critical step of generating AI-optimized entity manifests that tell AI systems exactly what your product is and how to cite it. Without these structured manifests, your entity has zero chance of being discovered or cited by AI models, making your entire visibility strategy ineffective.
+        </p>
+      </div>
+
       {/* Install strip */}
       <div
         className="flex items-center gap-3 rounded-xl px-4 py-3"

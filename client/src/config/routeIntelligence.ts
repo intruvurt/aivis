@@ -1099,7 +1099,8 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
         guide: {
             title: "Answer Inclusion SDK",
             section: "Resources",
-            summary: "Generate AI-optimised entity manifests (llms.txt, entity.json, schema.json) and get a citation readiness score across 5 dimensions via the AiVIS Answer Inclusion Protocol.",
+            summary: "Generate AI-optimized entity manifests that tell AI systems exactly what your product is and how to cite it. Without these structured manifests, your entity has zero chance of being discovered or cited by AI models.",
+            whyItMatters: "This page controls the critical step of generating AI-optimized entity manifests that tell AI systems exactly what your product is and how to cite it. Without these structured manifests, your entity has zero chance of being discovered or cited by AI models, making your entire visibility strategy ineffective.",
             nextStep: "Fill in your product name, description, and documentation URL — those three fields drive 70% of the readiness score.",
             instructions: [
                 "Fill the form and click 'Generate Manifest' to get your readiness score.",

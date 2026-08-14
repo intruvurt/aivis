@@ -1,5 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import {
+  Radar,
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  ResponsiveContainer,
+  Legend,
+} from 'recharts';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   buildBreadcrumbSchema,
@@ -76,6 +85,46 @@ const comparisonLinks: { name: string; path: string }[] = [
   { name: 'AiVIS Cite Ledger vs Profound.ai', path: '/compare/aivis-vs-profound' },
   { name: 'AiVIS Cite Ledger vs Reaudit', path: '/compare/aivis-vs-reaudit' },
 ];
+
+/** Map a capability cell value ("Yes" | "Partial" | "Limited" | "No") to a 0-100 score. */
+function capabilityScore(value: string): number {
+  const v = value.toLowerCase();
+  if (v === 'yes') return 100;
+  if (v === 'partial') return 60;
+  if (v === 'limited') return 30;
+  return 0;
+}
+
+/** Build radar series for a single competitor from the real comparison data. */
+function buildRadarSeries(name: string, c: (typeof competitors)[number]) {
+  return {
+    name,
+    'Real-time URL audit': capabilityScore(c.realTimeAudit),
+    'Multi-model checks': capabilityScore(c.multiModelChecks),
+    'Evidence layer': capabilityScore(c.evidenceLayer),
+    'AI citation testing': capabilityScore(c.aiCitationTesting),
+    'AI visibility score': capabilityScore(c.aiVisibilityScore),
+  };
+}
+
+const AIVIS_RADAR = {
+  name: 'AiVIS Cite Ledger',
+  'Real-time URL audit': 100,
+  'Multi-model checks': 100,
+  'Evidence layer': 100,
+  'AI citation testing': 100,
+  'AI visibility score': 100,
+};
+
+const RADAR_AXES = [
+  'Real-time URL audit',
+  'Multi-model checks',
+  'Evidence layer',
+  'AI citation testing',
+  'AI visibility score',
+];
+
+const RADAR_COLORS = ['#22ff6e', '#0ea5e9', '#f59e0b', '#f43f5e', '#a78bfa', '#34d399', '#fb923c'];
 
 const comparisonFaq = [
   {
@@ -212,12 +261,57 @@ export default function ComparisonPage() {
           />
 
           <div className="mb-6 rounded-xl border border-white/10 bg-charcoal-light/40 p-3">
-            <img
-              src="/images/competitor-gap-chart.svg"
-              alt="Positioning chart for AI visibility capabilities"
-              className="w-full h-auto rounded-lg"
-              loading="lazy"
-            />
+            <h2 className="text-sm font-semibold text-white/80 mb-2">
+              Capability coverage — AiVIS Cite Ledger vs alternatives
+            </h2>
+            <div className="w-full h-[420px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <RadarChart
+                  cx="50%"
+                  cy="50%"
+                  outerRadius="72%"
+                  data={RADAR_AXES.map((axis) => {
+                    const row: Record<string, string | number> = { axis };
+                    row['AiVIS Cite Ledger'] = AIVIS_RADAR[axis as keyof typeof AIVIS_RADAR];
+                    competitors.forEach((c, i) => {
+                      row[c.name] = buildRadarSeries(c.name, c)[axis as keyof ReturnType<typeof buildRadarSeries>];
+                    });
+                    return row;
+                  })}
+                >
+                  <PolarGrid stroke="rgba(255,255,255,0.15)" />
+                  <PolarAngleAxis
+                    dataKey="axis"
+                    tick={{ fill: 'rgba(255,255,255,0.7)', fontSize: 12 }}
+                  />
+                  <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
+                  <Radar
+                    name="AiVIS Cite Ledger"
+                    dataKey="AiVIS Cite Ledger"
+                    stroke="#22ff6e"
+                    fill="#22ff6e"
+                    fillOpacity={0.35}
+                    strokeWidth={2}
+                  />
+                  {competitors.map((c, i) => (
+                    <Radar
+                      key={c.name}
+                      name={c.name}
+                      dataKey={c.name}
+                      stroke={RADAR_COLORS[(i + 1) % RADAR_COLORS.length]}
+                      fill={RADAR_COLORS[(i + 1) % RADAR_COLORS.length]}
+                      fillOpacity={0.08}
+                      strokeWidth={1.5}
+                    />
+                  ))}
+                  <Legend wrapperStyle={{ fontSize: 12, color: 'rgba(255,255,255,0.7)' }} />
+                </RadarChart>
+              </ResponsiveContainer>
+            </div>
+            <p className="text-xs text-white/50 mt-2">
+              Scores are derived from the capability table below (Yes = 100, Partial = 60, Limited
+              = 30, No = 0). This is a positioning snapshot, not an independent benchmark.
+            </p>
           </div>
 
           <div className="overflow-x-auto">

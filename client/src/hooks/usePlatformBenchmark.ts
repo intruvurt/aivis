@@ -5,12 +5,15 @@
  * staleTime: 24h (periodically updated, not real-time)
  * industry read from authenticated session/plan context.
  */
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useAuthStore } from "../stores/authStore.js";
 import { useWorkspaceStore } from "../stores/workspaceStore.js";
-import { usePlatformBenchmark } from "../api/visibilityIntelligenceApi.js";
+import { getPlatformBenchmark } from "../api/visibilityIntelligenceApi.js";
+import type { PlatformBenchmarkResponse } from "../types/visibilityIntelligence.types.js";
 
-export function usePlatformBenchmark(industry: string | null = null) {
+export function usePlatformBenchmark(
+    industry: string | null = null
+): UseQueryResult<PlatformBenchmarkResponse, Error> {
     const { token } = useAuthStore();
     const workspaceId = useWorkspaceStore.getState().activeWorkspaceId;
 
@@ -21,7 +24,7 @@ export function usePlatformBenchmark(industry: string | null = null) {
 
     return useQuery({
         queryKey: ["visibility", "platform", "benchmark", industry, workspaceId],
-        queryFn: () => usePlatformBenchmark(industry),
+        queryFn: () => getPlatformBenchmark(industry),
         staleTime: 24 * 60_000, // 24 hours
         enabled: !!token && !!workspaceId,
     });

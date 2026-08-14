@@ -5,12 +5,15 @@
  * staleTime: 60s (audits can be re-run by the user at any time)
  * workspaceId read from authenticated session context only.
  */
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useAuthStore } from "../stores/authStore.js";
 import { useWorkspaceStore } from "../stores/workspaceStore.js";
-import { useUserQueryBenchmarks } from "../api/visibilityIntelligenceApi.js";
+import { getUserQueryBenchmarks } from "../api/visibilityIntelligenceApi.js";
+import type { UserQueryBenchmarksResponse } from "../types/visibilityIntelligence.types.js";
 
-export function useUserQueryBenchmarks(page: number = 1) {
+export function useUserQueryBenchmarks(
+    page: number = 1
+): UseQueryResult<UserQueryBenchmarksResponse, Error> {
     const { token } = useAuthStore();
     const workspaceId = useWorkspaceStore.getState().activeWorkspaceId;
 
@@ -21,7 +24,7 @@ export function useUserQueryBenchmarks(page: number = 1) {
 
     return useQuery({
         queryKey: ["visibility", "user", "queryBenchmarks", workspaceId, page],
-        queryFn: () => useUserQueryBenchmarks(workspaceId, page),
+        queryFn: () => getUserQueryBenchmarks(workspaceId, page),
         staleTime: 60_000, // 60 seconds
         enabled: !!token && !!workspaceId,
     });

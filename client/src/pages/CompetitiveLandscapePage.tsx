@@ -105,12 +105,11 @@ export default function CompetitiveLandscapePage() {
                   }}
                 />
                 <Bar dataKey="price" radius={[0, 6, 6, 0]} barSize={22}>
-                  {[
-                    ...COMPETITOR_PRICES.map(() => 'rgba(255,255,255,0.35)'),
-                    '#22ff6e',
-                  ].map((color, i) => (
-                    <Cell key={i} fill={color} />
-                  ))}
+                  {[...COMPETITOR_PRICES.map(() => 'rgba(255,255,255,0.35)'), '#22ff6e'].map(
+                    (color, i) => (
+                      <Cell key={i} fill={color} />
+                    )
+                  )}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -402,9 +401,9 @@ export default function CompetitiveLandscapePage() {
             </li>
             <li>
               <strong className="text-white">Profound / SE Visible + AiVIS Cite Ledger:</strong>{' '}
-              larger teams keep their existing monitoring and reporting stack, then plug AiVIS
-              Cite Ledger in as a<span className="font-semibold">specialist diagnostic tool</span>{' '}
-              for high-value landing pages.
+              larger teams keep their existing monitoring and reporting stack, then plug AiVIS Cite
+              Ledger in as a<span className="font-semibold">specialist diagnostic tool</span> for
+              high-value landing pages.
             </li>
             <li>
               <strong className="text-white">LLMClicks + AiVIS Cite Ledger:</strong> LLMClicks flags

@@ -28,14 +28,14 @@ const ResetPassword = () => {
     setValidating(false);
   }, [token, navigate]);
 
-  const handleChange = (e) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value
     });
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (formData.newPassword !== formData.confirmPassword) {
@@ -63,7 +63,8 @@ const ResetPassword = () => {
       toast.success("Password reset successfully!");
       navigate("/auth?mode=signin");
     } catch (error) {
-      toast.error(error.message || "Failed to reset password");
+      const err = error as { message?: string };
+      toast.error(err.message || "Failed to reset password");
     } finally {
       setLoading(false);
     }

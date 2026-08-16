@@ -42,7 +42,7 @@ import {
   type CanonicalTier,
   type LegacyTier,
 } from '@aivis/shared-types';
-import { canAccess } from '@shared/entitlements';
+import { canAccess } from '@aivis/shared-types/entitlements';
 import { Link } from 'react-router-dom';
 import CollapsibleSection from './CollapsibleSection.js';
 import { getScoreBand, getCitationVerdict, getExecutionBadge } from '../utils/scoreUtils.js';

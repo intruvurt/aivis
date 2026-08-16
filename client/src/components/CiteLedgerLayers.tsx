@@ -117,7 +117,7 @@ function computePersistence(input: CiteLedgerLayersInput): LayerResult {
     );
     if (stabilityDims.length > 0) {
       const points = stabilityDims.map((f) => (f.status === 'present' ? 100 : f.status === 'partial' ? 50 : 0));
-      fromGrounding = Math.round(points.reduce((a, b) => a + b, 0) / points.length);
+      fromGrounding = Math.round(points.reduce((a: number, b) => a + b, 0) / points.length);
     }
   }
 

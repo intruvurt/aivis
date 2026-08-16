@@ -193,7 +193,7 @@ export const EntityGravityMap: React.FC = () => {
       // This is a simplified extraction; real implementation would use NLP
       const entities = extractEntities(cite.raw_evidence);
       entities.forEach((entity) => {
-        weights[entity] = (weights[entity] || 0) + cite.confidence_score;
+        weights[entity] = (weights[entity] || 0) + (cite.confidence_score ?? 0);
       });
     });
 

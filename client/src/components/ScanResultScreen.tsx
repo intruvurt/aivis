@@ -1955,7 +1955,7 @@ export default function ScanResultScreen({
                           <a
                             href={`/app/interpretation-ledger/${auditId}`}
                             className="inline-flex items-center gap-1 text-[#22ff6e]/60 hover:text-[#22ff6e] font-mono"
-                            title={`Interpretation Ledger — ${result?.interpretation_model?.radar?.length ?? '8'}-family failure profile`}
+                            title={`Interpretation Ledger — ${(result as { interpretation_model?: { radar?: unknown[] } })?.interpretation_model?.radar?.length ?? '8'}-family failure profile`}
                           >
                             <Layers className="h-2.5 w-2.5" />
                             interpretation ledger
@@ -2425,13 +2425,12 @@ export default function ScanResultScreen({
               )}
 
               {/* Dimension grid */}
-              {(scoreSnapshot?.dimensions?.length
-                ? scoreSnapshot.dimensions
-                : result.category_grades) &&
-                (scoreSnapshot?.dimensions?.length
+              {(() => {
+                const dims = scoreSnapshot?.dimensions?.length
                   ? scoreSnapshot.dimensions
-                  : result.category_grades
-                ).length > 0 && (
+                  : result.category_grades;
+                if (!dims || dims.length === 0) return null;
+                return (
                   <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
                     <SectionHead
                       icon={Shield}
@@ -2443,10 +2442,7 @@ export default function ScanResultScreen({
                       badge={<ProvenanceBadge source="structural" />}
                     />
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                      {(scoreSnapshot?.dimensions?.length
-                        ? scoreSnapshot.dimensions
-                        : result.category_grades
-                      ).map((g: any, i: number) => {
+                      {dims.map((g: any, i: number) => {
                         const grade = String(g.grade || 'N/A');
                         const label = g.key || g.label || '';
                         const displayScore =
@@ -2496,7 +2492,8 @@ export default function ScanResultScreen({
                       })}
                     </div>
                   </div>
-                )}
+                );
+              })()}
 
               {/* Recommended next step — own-product conversion surface (verified claims only) */}
               <RecommendedNextStep tier={tier} ap={ap} />

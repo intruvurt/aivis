@@ -704,7 +704,7 @@ function normalizePricingTiers(input: unknown): TierPricing[] {
         key,
         name,
         displayName,
-        billingModel:
+        billingModel: (
           String(tier.billingModel ?? '')
             .trim()
             .toLowerCase() === 'one_time'
@@ -713,7 +713,8 @@ function normalizePricingTiers(input: unknown): TierPricing[] {
                   .trim()
                   .toLowerCase() === 'subscription'
               ? 'subscription'
-              : 'free',
+              : 'free'
+        ) as TierPricing['billingModel'],
         stripeReady: Boolean(tier.stripeReady),
         pricing: {
           monthly: normalizeTierPrice(pricing.monthly),
@@ -721,11 +722,11 @@ function normalizePricingTiers(input: unknown): TierPricing[] {
           one_time: normalizeTierPrice(pricing.one_time),
         },
         features,
-        limits: normalizeTierLimits(tier.limits),
+        limits: normalizeTierLimits(tier.limits as Record<string, unknown> | undefined),
         isPaid: Boolean(tier.isPaid),
       } satisfies TierPricing;
     })
-    .filter((tier) => Boolean(tier) && tier.key !== undefined) as TierPricing[];
+    .filter((tier): tier is NonNullable<typeof tier> => Boolean(tier) && tier?.key !== undefined);
 }
 
 function enrichTiersForDisplay(sourceTiers: TierPricing[]): TierPricing[] {

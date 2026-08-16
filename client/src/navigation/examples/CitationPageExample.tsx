@@ -12,7 +12,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useAbortAwareLoader, useStreamingLoader } from '../../hooks/useAbortAwareLoader.js';
 import { useNavigation } from '../../hooks/useNavigation.js';
-import { updateNavigationState } from '../../navigation.js';
+import { updateNavigationState } from '../index.js';
 
 export function CitationTestPage() {
   const { testId } = useParams<{ testId: string }>();
@@ -152,12 +152,12 @@ export function CitationTestPage() {
 /**
  * Register route handler (in app initialization)
  */
-import { registerRoute } from '../../navigation.js';
-import { loadCitationTest, loadEvidence } from '../../loaders.js';
+import { registerRoute } from '../index.js';
+import { loadCitationTest, loadEvidence } from '../../loaders/index.js';
 
 export function registerCitationRoutes() {
   // Register route handler with abort support
-  registerRoute('/citations/test/:id', async ({ url, signal }) => {
+  registerRoute('/citations/test/:id', async ({ url, signal }: { url: URL; signal: AbortSignal }) => {
     const testId = url.pathname.split('/').pop();
     if (!testId) return;
 

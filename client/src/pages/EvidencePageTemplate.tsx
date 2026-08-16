@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useParams, useLocation, Link, Navigate } from 'react-router-dom';
 import { ChevronDown, ChevronRight, ArrowRight, CircleDot } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
@@ -391,11 +391,11 @@ function EvidencePageContent({
                     fontWeight: 'var(--fw-regular)',
                     transition: 'border-color 0.15s, color 0.15s',
                   }}
-                  onMouseEnter={(e) => {
+                  onMouseEnter={(e: React.MouseEvent) => {
                     (e.currentTarget as HTMLElement).style.color = 'var(--text-primary)';
                     (e.currentTarget as HTMLElement).style.borderColor = 'var(--border-default)';
                   }}
-                  onMouseLeave={(e) => {
+                  onMouseLeave={(e: React.MouseEvent) => {
                     (e.currentTarget as HTMLElement).style.color = 'var(--text-secondary)';
                     (e.currentTarget as HTMLElement).style.borderColor = 'var(--border-subtle)';
                   }}

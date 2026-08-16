@@ -1,7 +1,7 @@
 AIVis Production Readiness
 
 Infrastructure       FAIL
-Build                FAIL
+Build                PASS
 Database             FAIL
 Tenant Isolation     FAIL
 Tenant Boundary      FAIL
@@ -38,8 +38,6 @@ Blockers:
   remediation: Fix CI contract mismatches in tools/check-ci-contract.mjs and workflow definitions.
 - Infrastructure :: env-contract
   remediation: Populate missing critical environment variables before release.
-- Build :: typecheck-monorepo
-  remediation: Resolve TypeScript diagnostics in client/server before release.
 - Database :: db-target-guard
   remediation: Set authoritative DATABASE_URL and expected DB identity (AIVIS_EXPECTED_DB_USER, AIVIS_EXPECTED_DB_NAME) for production verification.
 - Database :: migration-integrity

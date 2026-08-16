@@ -31,7 +31,7 @@ const CiteNode: React.FC<{
   compact?: boolean;
   onCiteClick?: (cite: CiteEntry) => void;
 }> = ({ cite, compact = false, onCiteClick }) => {
-  const confidencePercent = Math.round(cite.confidence_score * 100);
+  const confidencePercent = Math.round((cite.confidence_score ?? 0) * 100);
 
   if (compact) {
     return (
@@ -40,7 +40,7 @@ const CiteNode: React.FC<{
         onClick={() => onCiteClick?.(cite)}
         title={cite.extracted_signal}
       >
-        <span className="cite-node__source">{cite.source_type}</span>
+        <span className="cite-node__source">{cite.source_type ?? 'unknown'}</span>
         <span className="cite-node__signal">{cite.extracted_signal.substring(0, 50)}...</span>
         <span className={`cite-node__confidence confidence-${confidencePercent}`}>
           {confidencePercent}%
@@ -52,11 +52,11 @@ const CiteNode: React.FC<{
   return (
     <div className="cite-node" onClick={() => onCiteClick?.(cite)}>
       <div className="cite-node__header">
-        <span className="cite-node__source">{cite.source_type}</span>
+        <span className="cite-node__source">{cite.source_type ?? 'unknown'}</span>
         <span className={`cite-node__confidence confidence-${confidencePercent}`}>
           {confidencePercent}% confidence
         </span>
-        <span className="cite-node__timestamp">{new Date(cite.created_at).toLocaleString()}</span>
+        <span className="cite-node__timestamp">{new Date(cite.created_at ?? Date.now()).toLocaleString()}</span>
       </div>
 
       <div className="cite-node__body">
@@ -114,7 +114,7 @@ export const CiteChain: React.FC<CiteChainProps> = ({
   }
 
   const avgConfidence =
-    citations.reduce((sum, c) => sum + c.confidence_score, 0) / citations.length;
+    citations.reduce((sum, c) => sum + (c.confidence_score ?? 0), 0) / citations.length;
 
   return (
     <div className="cite-chain">
@@ -136,7 +136,7 @@ export const CiteChain: React.FC<CiteChainProps> = ({
       <div className="cite-chain__stats">
         <span>{citations.length} pieces of evidence</span>
         <span>{Math.round(avgConfidence * 100)}% average confidence</span>
-        <span>{citations.filter((c) => c.confidence_score > 0.8).length} high-confidence</span>
+        <span>{citations.filter((c) => (c.confidence_score ?? 0) > 0.8).length} high-confidence</span>
       </div>
     </div>
   );
@@ -156,8 +156,9 @@ export const CiteLegend: React.FC = () => {
 
   const bySource = allCites.reduce(
     (acc, c) => {
-      if (!acc[c.source_type]) acc[c.source_type] = [];
-      acc[c.source_type].push(c);
+      const key = c.source_type ?? 'unknown';
+      if (!acc[key]) acc[key] = [];
+      acc[key].push(c);
       return acc;
     },
     {} as Record<string, CiteEntry[]>
@@ -183,7 +184,7 @@ export const CiteLegend: React.FC = () => {
                     {cite.extracted_signal.substring(0, 80)}...
                   </span>
                   <span className="cite-legend__confidence">
-                    {Math.round(cite.confidence_score * 100)}%
+                    {Math.round((cite.confidence_score ?? 0) * 100)}%
                   </span>
                 </div>
               ))}

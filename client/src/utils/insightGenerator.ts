@@ -81,7 +81,7 @@ function recommendationToInsight(rec: Recommendation, result: AnalysisResponse, 
     detailedAnalysis: `This recommendation is generated from your latest live audit results and should be treated as a real implementation item.\n\nMeasured audit context: ${measuredContext}.\n\nCategory: ${rec.category}${rec.evidence_ids?.length ? `\nEvidence IDs: ${rec.evidence_ids.join(", ")}` : ""}`,
     actionSteps: implementationSteps.length > 0 ? implementationSteps : ["Implement the change described above and rerun the audit to verify score/category improvement."],
     expectedOutcome: "Improves the related audit category and increases the likelihood of stronger AI visibility on subsequent re-audits.",
-    timeframe: rec.estimatedTimeMinutes ? `${rec.estimatedTimeMinutes} min` : undefined,
+    timeframe: rec.estimatedTimeMinutes ? `${rec.estimatedTimeMinutes} min` : "Not specified",
     difficulty: difficultyMap[rec.difficulty] || "medium",
     resources: rec.evidence_ids?.length
       ? [{ title: "Evidence references", description: rec.evidence_ids.join(", ") }]

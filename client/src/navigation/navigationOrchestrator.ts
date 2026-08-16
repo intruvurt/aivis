@@ -332,10 +332,11 @@ export function navigate(
   if (!supportsNavigationAPI()) {
     // Fallback to history API
     const urlString = typeof url === 'string' ? url : url.href;
-    if (options?.replace) {
-      window.history.replaceState(options.state || {}, '', urlString);
+    const opts = options ?? {};
+    if (opts.replace) {
+      window.history.replaceState(opts.state || {}, '', urlString);
     } else {
-      window.history.pushState(options.state || {}, '', urlString);
+      window.history.pushState(opts.state || {}, '', urlString);
     }
     return;
   }
@@ -343,15 +344,16 @@ export function navigate(
   try {
     const nav = window.navigation as any;
     const urlObj = typeof url === 'string' ? new URL(url, location.origin) : url;
+    const opts = options ?? {};
 
-    if (options?.replace) {
+    if (opts.replace) {
       nav.navigate(urlObj.href, {
-        state: { ...options.state, timestamp: Date.now() },
+        state: { ...opts.state, timestamp: Date.now() },
         history: 'replace',
       });
     } else {
       nav.navigate(urlObj.href, {
-        state: { ...options.state, timestamp: Date.now() },
+        state: { ...opts.state, timestamp: Date.now() },
         history: 'push',
       });
     }

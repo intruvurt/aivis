@@ -574,28 +574,28 @@ export default function AnswerSdkPage() {
             <h2 className="text-sm font-semibold" style={{ color: 'var(--fg, #f0f0f0)' }}>
               Generated Assets
             </h2>
-            {result.assets['entity.json'] && (
+            {Boolean(result.assets['entity.json']) && (
               <AssetPanel
                 label="/.ai/entity.json"
                 icon={<FileJson size={14} />}
                 content={result.assets['entity.json']}
               />
             )}
-            {result.assets['llms.txt'] && (
+            {Boolean(result.assets['llms.txt']) && (
               <AssetPanel
                 label="/llms.txt"
                 icon={<FileText size={14} />}
                 content={result.assets['llms.txt'] as string}
               />
             )}
-            {result.assets['schema.json'] && (
+            {Boolean(result.assets['schema.json']) && (
               <AssetPanel
                 label="/schema.json (JSON-LD)"
                 icon={<Code2 size={14} />}
                 content={result.assets['schema.json']}
               />
             )}
-            {result.assets['ai.json'] && (
+            {Boolean(result.assets['ai.json']) && (
               <AssetPanel
                 label="/ai.json"
                 icon={<FileJson size={14} />}

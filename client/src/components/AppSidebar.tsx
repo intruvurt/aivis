@@ -122,7 +122,7 @@ function NavSection({
                     ? t(item.tooltipKey)
                     : t(item.labelKey)
               }
-              onClick={(e) => {
+              onClick={(e: React.MouseEvent) => {
                 if (locked) {
                   e.preventDefault();
                   return;
@@ -131,7 +131,7 @@ function NavSection({
               }}
               aria-disabled={locked || undefined}
               tabIndex={locked ? -1 : undefined}
-              className={({ isActive }) =>
+              className={({ isActive }: { isActive: boolean }) =>
                 `aurora-sidebar-link ${isActive ? 'is-active' : ''} ${locked ? 'pointer-events-none opacity-40' : ''}`
               }
             >

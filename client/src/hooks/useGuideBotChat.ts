@@ -191,7 +191,7 @@ export function useGuideBotChat(currentPath: string, currentAuditId?: string | n
           return false;
         }
 
-        setIsFallbackMode(!!data.fallback_mode);
+        setIsFallbackMode(!!data?.fallback_mode);
         setLastAction((data?.action as AssistantActionPayload) || null);
 
         const assistantMsg: ChatMessage = {
@@ -202,7 +202,7 @@ export function useGuideBotChat(currentPath: string, currentAuditId?: string | n
         };
 
         setMessages((prev) => [...prev, assistantMsg]);
-        setUsageInfo(data.usage);
+        setUsageInfo(data?.usage ?? null);
         return true;
       } catch (err: any) {
         if (err?.name === 'AbortError') {

@@ -159,9 +159,11 @@ function detectConflicts(nodes: DebugNode[], newNode: DebugNode): DebugConflict[
   );
 
   if (sameKey.length >= 2) {
-    const confidences = sameKey.map(
-      (n) => (n.payload as Extract<ScanEvent, { type: 'CITE_FOUND' }>).cite.confidence,
-    );
+    const confidences = sameKey
+      .map(
+        (n) => (n.payload as Extract<ScanEvent, { type: 'CITE_FOUND' }>).cite.confidence,
+      )
+      .filter((c): c is number => typeof c === 'number');
     const max = Math.max(...confidences);
     const min = Math.min(...confidences);
     const variance = max - min;
@@ -171,9 +173,15 @@ function detectConflicts(nodes: DebugNode[], newNode: DebugNode): DebugConflict[
         id: `conflict:${cite.evidence_key}:${new Date().getTime()}`,
         entity: cite.evidence_key,
         variance,
-        sources: [...new Set(sameKey.map(
-          (n) => (n.payload as Extract<ScanEvent, { type: 'CITE_FOUND' }>).cite.source,
-        ))],
+        sources: [
+          ...new Set(
+            sameKey
+              .map(
+                (n) => (n.payload as Extract<ScanEvent, { type: 'CITE_FOUND' }>).cite.source,
+              )
+              .filter((s): s is string => typeof s === 'string'),
+          ),
+        ],
         involvedNodeIds: sameKey.map((n) => n.id),
         detectedAt: new Date().getTime(),
       });

@@ -29,10 +29,10 @@ export async function loadOpenApiSchema(): Promise<object | null> {
 
 export async function initApiClient(): Promise<object | null> {
   if (typeof window === 'undefined' || !(window as any).apiAdapters?.length) {
-    return;
+    return null;
   }
   const schema = await loadOpenApiSchema();
-  if (!schema) return;
+  if (!schema) return null;
   // Adapter registration belongs here once an API explorer adapter is configured.
   return schema;
 }

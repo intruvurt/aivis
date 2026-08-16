@@ -528,33 +528,35 @@ export function EntityGraph({ nodes, edges, selectedNodeId, onNodeHover, onNodeC
       }
 
       // ── Draw ──────────────────────────────────────────────────────────────
-      gl.clearColor(0.02, 0.03, 0.05, 1);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+      const glc = glRef.current;
+      if (!glc) return;
+      glc.clearColor(0.02, 0.03, 0.05, 1);
+      glc.clear(glc.COLOR_BUFFER_BIT);
 
       if (ei > 0) {
-        gl.useProgram(edgeProg);
-        gl.uniform2f(edgeResLocRef.current!, w, h);
-        gl.bindVertexArray(edgeVaoRef.current!);
-        gl.bindBuffer(gl.ARRAY_BUFFER, edgeBufRef.current!);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, ep.subarray(0, ei));
-        gl.drawArrays(gl.LINES, 0, ei / 2);
-        gl.bindVertexArray(null);
+        glc.useProgram(edgeProg);
+        glc.uniform2f(edgeResLocRef.current!, w, h);
+        glc.bindVertexArray(edgeVaoRef.current!);
+        glc.bindBuffer(glc.ARRAY_BUFFER, edgeBufRef.current!);
+        glc.bufferSubData(glc.ARRAY_BUFFER, 0, ep.subarray(0, ei));
+        glc.drawArrays(glc.LINES, 0, ei / 2);
+        glc.bindVertexArray(null);
       }
 
       if (n > 0) {
-        gl.useProgram(nodeProg);
-        gl.uniform2f(nodeResLocRef.current!, w, h);
-        gl.bindVertexArray(nodeVaoRef.current!);
+        glc.useProgram(nodeProg);
+        glc.uniform2f(nodeResLocRef.current!, w, h);
+        glc.bindVertexArray(nodeVaoRef.current!);
 
-        gl.bindBuffer(gl.ARRAY_BUFFER, nodePosBufRef.current!);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, np.subarray(0, n * 2));
-        gl.bindBuffer(gl.ARRAY_BUFFER, nodeColBufRef.current!);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, nc.subarray(0, n * 3));
-        gl.bindBuffer(gl.ARRAY_BUFFER, nodeSizeBufRef.current!);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, ns.subarray(0, n));
+        glc.bindBuffer(glc.ARRAY_BUFFER, nodePosBufRef.current!);
+        glc.bufferSubData(glc.ARRAY_BUFFER, 0, np.subarray(0, n * 2));
+        glc.bindBuffer(glc.ARRAY_BUFFER, nodeColBufRef.current!);
+        glc.bufferSubData(glc.ARRAY_BUFFER, 0, nc.subarray(0, n * 3));
+        glc.bindBuffer(glc.ARRAY_BUFFER, nodeSizeBufRef.current!);
+        glc.bufferSubData(glc.ARRAY_BUFFER, 0, ns.subarray(0, n));
 
-        gl.drawArrays(gl.POINTS, 0, n);
-        gl.bindVertexArray(null);
+        glc.drawArrays(glc.POINTS, 0, n);
+        glc.bindVertexArray(null);
       }
 
       frameRef.current++;

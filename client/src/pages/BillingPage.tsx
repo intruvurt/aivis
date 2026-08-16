@@ -149,8 +149,8 @@ export default function BillingPage() {
 
   const buildUrl = (path: string) => (baseUrl ? `${baseUrl}${path}` : path);
 
-  const authHeaders = useMemo(() => {
-    return token ? { Authorization: `Bearer ${token}` } : {};
+  const authHeaders = useMemo<Record<string, string>>(() => {
+    return token ? { Authorization: `Bearer ${token}` } : ({} as Record<string, string>);
   }, [token]);
 
   const fetchWithFallback = async (paths: string[], init: RequestInit) => {

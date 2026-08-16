@@ -25,7 +25,7 @@ const APPROX_RATES: Record<string, number> = {
 };
 
 // ── Per-locale config ─────────────────────────────────────────────────────────
-interface LocaleConfig {
+export interface LocaleConfig {
   /** BCP 47 locale tag used for Intl APIs */
   intlLocale: string;
   /** ISO 4217 currency code */

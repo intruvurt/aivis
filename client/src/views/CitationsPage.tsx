@@ -795,7 +795,7 @@ export default function CitationsPage() {
             {/* ── Tab: Citation Engine ──────────────────────────────────── */}
             {activeTab === 'engine' && (
               <div ref={engineRef} className="mt-4 space-y-4">
-                <CitationTracker url={activeUrl} token={token} userTier={userTier} />
+                <CitationTracker url={activeUrl} token={token ?? undefined} userTier={userTier} />
 
                 <PlatformProofLoopCard
                   url={activeUrl}

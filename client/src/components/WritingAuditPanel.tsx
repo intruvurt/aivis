@@ -185,7 +185,7 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
             <BookOpen className="w-5 h-5 text-cyan-400" />
             <h3 className="text-lg font-bold text-white">Writing & Editorial Audit</h3>
             <span className="text-[11px] px-2 py-0.5 rounded-full border border-cyan-500/25 bg-cyan-500/10 text-cyan-300">
-              {CONTENT_TYPE_LABELS[wa.content_type] || wa.content_type}
+              {CONTENT_TYPE_LABELS[wa.content_type ?? ''] || (wa.content_type ?? 'Content')}
             </span>
           </div>
           <div
@@ -220,9 +220,9 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
                   Suggested SEO Title
                 </span>
                 <span
-                  className={`text-xs font-mono font-medium ${wa.seo_title_score >= 70 ? 'text-emerald-400' : wa.seo_title_score >= 50 ? 'text-amber-400' : 'text-red-400'}`}
+                  className={`text-xs font-mono font-medium ${(wa.seo_title_score ?? 0) >= 70 ? 'text-emerald-400' : (wa.seo_title_score ?? 0) >= 50 ? 'text-amber-400' : 'text-red-400'}`}
                 >
-                  {wa.seo_title_score}/100
+                  {wa.seo_title_score ?? 0}/100
                 </span>
               </div>
               <p className="text-sm text-white/90">{wa.seo_title}</p>
@@ -235,9 +235,9 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
                   Suggested Hook
                 </span>
                 <span
-                  className={`text-xs font-mono font-medium ${wa.hook_score >= 70 ? 'text-emerald-400' : wa.hook_score >= 50 ? 'text-amber-400' : 'text-red-400'}`}
+                  className={`text-xs font-mono font-medium ${(wa.hook_score ?? 0) >= 70 ? 'text-emerald-400' : (wa.hook_score ?? 0) >= 50 ? 'text-amber-400' : 'text-red-400'}`}
                 >
-                  {wa.hook_score}/100
+                  {wa.hook_score ?? 0}/100
                 </span>
               </div>
               <p className="text-sm text-white/90 leading-relaxed">{wa.hook}</p>
@@ -280,7 +280,7 @@ const WritingAuditPanel: React.FC<WritingAuditPanelProps> = ({ result }) => {
 
       {/* Key Intelligence Scores */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <ScoreGauge score={wa.de_ai_score} label="De-AI Score" />
+        <ScoreGauge score={wa.de_ai_score ?? 0} label="De-AI Score" />
         <ScoreGauge score={wa.information_gain_score ?? 0} label="Information Gain" />
         <ScoreGauge score={wa.citation_readiness_score ?? 0} label="Citation Ready" />
         {wa.entity_clarity && <ScoreGauge score={wa.entity_clarity.score} label="Entity Clarity" />}

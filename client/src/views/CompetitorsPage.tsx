@@ -906,7 +906,7 @@ export default function CompetitorsPage() {
 
               {comparisonUrl ? (
                 <CompetitorManager
-                  token={token}
+                  token={token ?? undefined}
                   comparisonUrl={comparisonUrl}
                   onCompetitorsChange={() => {
                     setRefreshKey((k) => k + 1);
@@ -946,7 +946,7 @@ export default function CompetitorsPage() {
                 <CompetitorComparison
                   key={`${refreshKey}:${comparisonUrl}`}
                   yourUrl={comparisonUrl}
-                  token={token}
+                  token={token ?? undefined}
                   userTier={userTier}
                 />
               )}

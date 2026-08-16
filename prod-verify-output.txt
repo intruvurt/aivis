@@ -1,0 +1,138 @@
+AIVis Production Readiness
+
+Infrastructure       FAIL
+Build                PASS
+Database             FAIL
+Tenant Isolation     FAIL
+Tenant Boundary      FAIL
+Analyze Runtime Chain FAIL
+Authorization        FAIL
+Billing Lifecycle    FAIL
+Worker Recovery      FAIL
+Score Provenance     FAIL
+Evidence Metering    FAIL
+Credit Ledger        FAIL
+Billing Alignment    FAIL
+Extraction Idempotency FAIL
+Evidence Billing     FAIL
+Credit Purchase Flow FAIL
+Refund Handling      FAIL
+Usage Analytics      FAIL
+Extraction Abuse Controls FAIL
+Tier Contract Parity FAIL
+Citation Reproducibility FAIL
+Citation Integrity   FAIL
+Embedding Integrity  FAIL
+UI Language Hygiene  PASS
+Security             FAIL
+SEO/AEO Output       FAIL
+User Funnel          FAIL
+
+Launch Decision:
+
+NOT READY
+
+Blockers:
+
+- Infrastructure :: ci-contract
+  remediation: Fix CI contract mismatches in tools/check-ci-contract.mjs and workflow definitions.
+- Infrastructure :: env-contract
+  remediation: Populate missing critical environment variables before release.
+- Database :: db-target-guard
+  remediation: Set authoritative DATABASE_URL and expected DB identity (AIVIS_EXPECTED_DB_USER, AIVIS_EXPECTED_DB_NAME) for production verification.
+- Database :: migration-integrity
+  remediation: Fix migration drift and database bootstrap inconsistencies.
+- Database :: db-audit-access
+  remediation: Fix DB ownership predicates in server/src/services/auditAccess.ts and related schema wiring.
+- Database :: db-adversarial-tenant-suite
+  remediation: Fix cross-tenant persistence leakage in routes/services and rerun adversarial DB suite.
+- Tenant Isolation :: tenant-route-isolation
+  remediation: Fix route-level tenant guards to prevent cross-tenant read/export access.
+- Tenant Isolation :: tenant-db-adversarial
+  remediation: Fix DB-level tenant predicates and side-channel leakage paths.
+- Tenant Boundary :: tenant-boundary-route-isolation
+  remediation: Fix route-level tenant/workspace ownership checks and header-scope bypass paths.
+- Tenant Boundary :: tenant-boundary-db-adversarial
+  remediation: Fix DB-level tenant predicates and cross-tenant leakage paths.
+- Analyze Runtime Chain :: analyze-runtime-chain
+  remediation: Restore a single canonical /api/analyze route and ensure workspace authorization happens before usage charging middleware.
+- Authorization :: route-protection-matrix
+  remediation: Fix route role/tier protections and expected status contracts.
+- Authorization :: route-graph-integrity
+  remediation: Fix duplicate/incorrect route registration in server entrypoint.
+- Authorization :: api-protection
+  remediation: Fix auth middleware behavior for missing/invalid/expired credentials.
+- Authorization :: audit-access-invariant
+  remediation: Use loadAccessibleAudit/loadAccessibleAuditWithColumns/userCanAccessAudit for audit access checks and keep workspace membership checks in the canonical helper.
+- Authorization :: e2e-auth-invalid-token
+  remediation: Fix token validation and authorization handling in auth flows.
+- Billing Lifecycle :: billing-lifecycle-simulation
+  remediation: Fix Stripe lifecycle transitions, entitlement state, and downgrade handling.
+- Billing Lifecycle :: webhook-replay-invariant
+  remediation: Fix webhook idempotency to prevent duplicate subscription, entitlement, or credit writes.
+- Billing Lifecycle :: billing-reconciliation
+  remediation: Fix billing reconciliation and webhook ledger consistency paths.
+- Worker Recovery :: worker-recovery-semantics
+  remediation: Fix worker crash/retry/recovery semantics in paidJobsService and workers.
+- Worker Recovery :: worker-idempotency-integration
+  remediation: Fix idempotency and stale lock recovery in paid_jobs persistence and claim logic.
+- Worker Recovery :: queue-observability
+  remediation: Fix queue observability, replay markers, and worker event contracts.
+- Score Provenance :: audit-response-ancestry
+  remediation: Fix generated_from provenance payload and deterministic hash generation.
+- Score Provenance :: score-ancestry-verification
+  remediation: Fix verifyScoreAncestry tamper detection for evidence, metadata, and score inputs.
+- Score Provenance :: audit-grounding
+  remediation: Fix grounding contract to ensure score claims remain evidence-backed.
+- Evidence Metering :: evidence-credit-metering
+  remediation: Fix weighted evidence credit metering so image/PDF/video extraction costs are enforced.
+- Evidence Metering :: evidence-credit-dashboard-contract
+  remediation: Fix entitlement summary payloads so audits and Evidence Credits remain aligned and visible.
+- Credit Ledger :: evidence-credit-ledger-lifecycle
+  remediation: Fix immutable evidence credit ledger reserve/commit/release/refund lifecycle and append-only writes.
+- Billing Alignment :: evidence-credit-plan-alignment
+  remediation: Fix Stripe plan drift so evidenceCreditLimit always matches auditLimit for paid tiers.
+- Extraction Idempotency :: evidence-credit-idempotency
+  remediation: Fix extraction retry idempotency so duplicate execution cannot double-charge credits.
+- Evidence Billing :: evidence-credit-overflow-order
+  remediation: Fix included-versus-purchased Evidence Credit consumption order so included monthly credits are consumed before purchased top-ups.
+- Evidence Billing :: evidence-credit-metering
+  remediation: Fix weighted Evidence Credit costs for image, PDF, and video extraction.
+- Credit Purchase Flow :: evidence-credit-pack-grant
+  remediation: Fix Stripe checkout grant flow so Evidence Credit Packs cannot be granted twice for the same purchase.
+- Refund Handling :: evidence-credit-refund-lifecycle
+  remediation: Fix release and refund handling so failed or refunded evidence extraction cannot leave net phantom charges.
+- Usage Analytics :: evidence-usage-analytics
+  remediation: Fix customer-facing evidence usage analytics so monthly evidence activity and balances can be attributed and exported.
+- Extraction Abuse Controls :: evidence-estimate-and-caps
+  remediation: Fix extraction abuse controls so page, duration, upload, and rate/cap policy is enforced before expensive evidence processing begins.
+- Tier Contract Parity :: shared-tier-contract-parity
+  remediation: Fix shared/types canonical and client-safe contract drift so pricing and tier limits remain identical.
+- Citation Reproducibility :: score-ancestry-reproducibility
+  remediation: Fix citation/score provenance so identical evidence snapshots produce reproducible ancestry and tamper checks fail closed.
+- Citation Integrity :: citation-provenance-chain
+  remediation: Fix citation/evidence provenance chain so outputs remain reproducible and tamper-evident.
+- Citation Integrity :: citation-retrieval-integrity
+  remediation: Fix citation pipeline routing, retrieval grounding, and model-profile integrity drift.
+- Citation Integrity :: embedding-integrity-suite
+  remediation: Fix embedding/index schema drift that can break retrieval consistency and citation lineage.
+- Embedding Integrity :: graph-embedding-schema-integrity
+  remediation: Fix graph embedding schema and FK wiring so vector writes are tenant-safe, dimension-correct, and ingestion paths do not silently degrade.
+- Security :: secret-scan
+  remediation: Remove secrets and fix allowlist policy violations reported by tools/secret-scan.mjs.
+- Security :: auth-token-matrix
+  remediation: Fix expired/invalid token handling and auth failure responses.
+- Security :: authorization-matrix
+  remediation: Fix role-action authorization matrix regressions and privilege escalation protections.
+- SEO/AEO Output :: ai-crawler-policy
+  remediation: Declare User-agent sections for all required AI crawlers and ensure they are not globally blocked.
+- SEO/AEO Output :: canonical-contract
+  remediation: Fix canonical URL violations reported by client/scripts/check-url-canonical-contract.mjs.
+- User Funnel :: quick-snapshot-smoke
+  remediation: Fix quick snapshot funnel regression in scan, result rendering, or recommendations path.
+- User Funnel :: e2e-audit-flow
+  remediation: Fix signup/scan/persist/report flow regressions in end-to-end audit pipeline.
+- User Funnel :: export-smoke
+  remediation: Fix paid funnel/export capability regressions for starter/alignment/signal flows.
+
+Artifact written: docs\production-status.json

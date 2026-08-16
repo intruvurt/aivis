@@ -10,7 +10,7 @@
 
 import React, { useMemo } from 'react';
 import { AlertCircle, Zap, TrendingDown } from 'lucide-react';
-import type { Finding } from '../../views/InstantAuditFlow.js';
+import type { Finding, BRAGDimension } from '../../views/InstantAuditFlow.js';
 import { CANONICAL_DIMENSION_META, CANONICAL_DIMENSIONS } from '@aivis/shared-types';
 
 interface EvidenceDashboardProps {
@@ -50,21 +50,16 @@ const getHeatColor = (score: number): string => {
 const EvidenceDashboard: React.FC<EvidenceDashboardProps> = ({ braScore, findings, url }) => {
   const dimensionScores = useMemo(() => {
     const scores: Record<BRAGDimension, number> = {
-      discoverability: 78,
-      comprehension: 65,
-      authority: 42,
-      answerability: 88,
-      entity: 55,
-      freshness: 91,
-      defensibility: 38,
-      indexability_link_graph: 70,
-      security_trust_signals: 80,
-      user_experience: 75,
-      performance: 85,
-      accessibility: 90,
-      localization: 65,
-      analytics: 70,
-      security: 80,
+      schema_structured_data: 78,
+      entity_heading_signals: 65,
+      authority_eeat: 42,
+      meta_tags_open_graph: 88,
+      content_depth: 55,
+      crawlability_bot_access: 91,
+      renderability_page_speed: 38,
+      citation_signal_quality: 70,
+      indexability_link_graph: 80,
+      security_trust_signals: 75,
     };
     return scores;
   }, []);

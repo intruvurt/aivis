@@ -1299,10 +1299,11 @@ const AnalyzePage: React.FC = () => {
           };
 
           if (typeof payload.progress === 'number') {
+            const progressValue = payload.progress;
             setProgress((prev) => ({
               requestId: ack.session_id || prev.requestId,
               step: payload.step || payload.stage || prev.step || 'processing',
-              percent: Math.max(prev.percent || 0, Math.min(99, Math.round(payload.progress))),
+              percent: Math.max(prev.percent || 0, Math.min(99, Math.round(progressValue))),
               artifacts: payload.artifacts || prev.artifacts,
             }));
           }
@@ -3226,7 +3227,7 @@ function _LegacyRender_UNUSED(props: {
                   </div>
                 )}
 
-                {baselineDelta && (
+                {baselineDelta && demoBaseline && (
                   <div className="mt-2 space-y-2">
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div className="rounded-lg border border-[color:var(--border)] bg-[var(--bg-panel)] p-2">

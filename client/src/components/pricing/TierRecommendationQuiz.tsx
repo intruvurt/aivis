@@ -83,7 +83,7 @@ export default function TierRecommendationQuiz({
       const option = question.options[optionIndex];
       if (!option) return;
       Object.entries(option.score).forEach(([tier, score]) => {
-        scoreByTier.set(tier, (scoreByTier.get(tier) ?? 0) + score);
+        scoreByTier.set(tier, (scoreByTier.get(tier) ?? 0) + (score ?? 0));
       });
     });
 

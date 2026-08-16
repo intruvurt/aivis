@@ -330,6 +330,16 @@ export default function CompetitorComparison({ yourUrl, token }: CompetitorCompa
     );
   }
 
+  if (!insights) {
+    return (
+      <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-8 text-center">
+        <p className="text-sm text-white/70">
+          Competitor advantage insights are not available yet.
+        </p>
+      </div>
+    );
+  }
+
   async function copyFormula() {
     try {
       await navigator.clipboard.writeText(quoteableFormula);

@@ -28,14 +28,18 @@ http.interceptors.request.use((config) => {
   return config;
 });
 
-function normalizeError(err) {
+function normalizeError(err: unknown) {
   // Consistent error shape for UI
+  const e = err as {
+    response?: { data?: { error?: string; message?: string }; status?: number };
+    message?: string;
+  };
   const message =
-    err?.response?.data?.error ||
-    err?.response?.data?.message ||
-    err?.message ||
+    e?.response?.data?.error ||
+    e?.response?.data?.message ||
+    e?.message ||
     "Request failed";
-  const status = err?.response?.status;
+  const status = e?.response?.status;
   return { message, status, raw: err };
 }
 
@@ -45,7 +49,7 @@ export const auditService = {
    * Expected backend: POST /audits  { url }
    * Returns: audit object with _id
    */
-  async createAudit(url) {
+  async createAudit(url: string) {
     try {
       const res = await http.post("/audits", { url });
       return res.data;
@@ -59,7 +63,7 @@ export const auditService = {
    * Expected backend: POST /audits/:id/analyze
    * Returns: analyzed audit object
    */
-  async analyzeWebsite(auditId) {
+  async analyzeWebsite(auditId: string) {
     if (!auditId) throw { message: "Missing audit id" };
     try {
       const res = await http.post(`/audits/${auditId}/analyze`);
@@ -72,7 +76,7 @@ export const auditService = {
   /**
    * Optional helpers (use if your UI needs them)
    */
-  async getAudit(auditId) {
+  async getAudit(auditId: string) {
     if (!auditId) throw { message: "Missing audit id" };
     try {
       const res = await http.get(`/audits/${auditId}`);
@@ -91,7 +95,7 @@ export const auditService = {
     }
   },
 
-  async getAuditById(auditId) {
+  async getAuditById(auditId: string) {
     return this.getAudit(auditId);
   },
 
@@ -102,7 +106,7 @@ export const auditService = {
   /**
    * Fetch cite ledger entries for an audit (Alignment+ only)
    */
-  async getCiteLedgerForAudit(auditId) {
+  async getCiteLedgerForAudit(auditId: string) {
     if (!auditId) throw { message: "Missing audit id" };
     try {
       const res = await http.get(`/cite-ledger/run/${auditId}`);

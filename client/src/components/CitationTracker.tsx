@@ -107,7 +107,7 @@ function CitationResultCard({ result }: CitationResultCardProps) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <span className={`text-sm font-semibold ${platform.color}`}>{platform.name}</span>
-            {result.source_type === 'direct' && (
+            {result.source_type === 'direct_model' && (
               <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold uppercase tracking-wider">
                 Live
               </span>
@@ -155,7 +155,7 @@ function CitationResultCard({ result }: CitationResultCardProps) {
                 {result.citation_urls.slice(0, 5).map((citUrl, i) => (
                   <a
                     key={i}
-                    href={toSafeHref(citUrl)}
+                    href={toSafeHref(citUrl) ?? undefined}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-[10px] text-blue-400/80 hover:text-blue-300 truncate"
@@ -330,7 +330,7 @@ function WebSearchCard({ data }: { data: WebSearchPresenceResult }) {
               {data.matching_results.slice(0, 3).map((r, i) => (
                 <div key={i} className="mb-1.5">
                   <a
-                    href={toSafeHref(r.url)}
+                    href={toSafeHref(r.url) ?? undefined}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-[11px] text-blue-400/80 hover:text-blue-300 block truncate"

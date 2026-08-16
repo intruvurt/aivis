@@ -1,7 +1,7 @@
-import { registerRoute } from '../../navigation.js';
+import { registerRoute } from '../index.js';
 
 export function registerBenchmarksRoutes() {
-  registerRoute('/app/benchmarks', async ({ signal }) => {
+  registerRoute('/app/benchmarks', async ({ signal }: { signal: AbortSignal }) => {
     // Preload lightweight overview so page appears snappy.
     try {
       await fetch('/api/citations/tests', { signal });

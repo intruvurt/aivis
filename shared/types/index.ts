@@ -72,6 +72,7 @@ export type { AuditFinding } from "./audit.js";
 export type { ObservabilityEvent } from "../auditObservability.js";
 export type { RedisClient as CacheRedisClient } from "../serviceAvailability.js";
 export { CANONICAL_DIMENSIONS, CANONICAL_WEIGHTS, CANONICAL_DIMENSION_META } from './scoring.js';
+export type { CanonicalDimensionMeta, CanonicalDimension } from './scoring.js';
 
 // Telemetry types
 export * from './telemetry/types.js';

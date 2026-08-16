@@ -1,7 +1,30 @@
 import React from "react";
-import PropTypes from "prop-types";
 
-const AuditReport = ({ analysis, onBack }) => {
+interface AuditAnalysis {
+  scoreBreakdown?: Record<string, { score?: number; confidence?: number | string }>;
+  recommendations?: Array<{ text?: string; evidenceIds?: string[] } | string>;
+  evidenceList?: Array<{
+    id: string;
+    type: string;
+    confidence?: number | string;
+    source_url?: string;
+    source_kind?: string;
+    hash?: string;
+    observed_at?: string;
+    notes?: string;
+  }>;
+  validation?: unknown;
+  explanation?: string | unknown;
+  providerErrors?: Array<{ stage: string; provider: string; error: string }>;
+}
+
+const AuditReport = ({
+  analysis,
+  onBack,
+}: {
+  analysis?: AuditAnalysis | null;
+  onBack?: () => void;
+}) => {
   if (!analysis) {
     return (
       <div id="src_pages_auditreport_a1b2" className="p-6 max-w-3xl mx-auto">
@@ -50,8 +73,8 @@ const AuditReport = ({ analysis, onBack }) => {
               <li id="src_pages_AuditReport_v6ts" key={idx} className="flex items-start gap-2">
                 <span id="src_pages_AuditReport_u1sy" className="text-blue-600 mt-1">•</span>
                 <div id="src_pages_AuditReport_tsf3" className="flex-1">
-                  <p id="src_pages_AuditReport_seo5" className="text-gray-800">{r.text || r}</p>
-                  {r.evidenceIds && r.evidenceIds.length > 0 && (
+                  <p id="src_pages_AuditReport_seo5" className="text-gray-800">{typeof r === 'string' ? r : (r.text || 'Recommendation')}</p>
+                  {typeof r !== 'string' && r.evidenceIds && r.evidenceIds.length > 0 && (
                     <span id="src_pages_AuditReport_v2fq" className="text-xs text-gray-500 mt-1 inline-block">
                       [evidence: {r.evidenceIds.join(", ")}]
                     </span>
@@ -112,7 +135,7 @@ const AuditReport = ({ analysis, onBack }) => {
       )}
 
       {/* Validation */}
-      {analysis.validation && (
+      {Boolean(analysis.validation) && (
         <section id="src_pages_AuditReport_w3bz" className="mb-8 bg-white rounded-lg shadow p-6">
           <h2 id="src_pages_AuditReport_xc1z" className="text-xl font-semibold mb-4">Validation</h2>
           <pre id="src_pages_AuditReport_w0io" className="bg-gray-100 p-4 text-sm overflow-x-auto rounded">
@@ -122,7 +145,7 @@ const AuditReport = ({ analysis, onBack }) => {
       )}
 
       {/* Explanation */}
-      {analysis.explanation && (
+      {Boolean(analysis.explanation) && (
         <section id="src_pages_AuditReport_p7iu" className="mb-8 bg-white rounded-lg shadow p-6">
           <h2 id="src_pages_AuditReport_0pgk" className="text-xl font-semibold mb-4">Explanation</h2>
           <div id="src_pages_AuditReport_6mpn" className="prose max-w-none text-gray-700">
@@ -161,11 +184,6 @@ const AuditReport = ({ analysis, onBack }) => {
       )}
     </div>
   );
-};
-
-AuditReport.propTypes = {
-  analysis: PropTypes.object,
-  onBack: PropTypes.func
 };
 
 export default AuditReport;

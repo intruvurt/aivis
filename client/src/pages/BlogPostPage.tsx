@@ -619,7 +619,7 @@ export default function BlogPostPage() {
 
           {hasMirroredContent ? (
             <div className="mb-8 space-y-4 text-white/80 leading-relaxed">
-              {renderContentBlocks(entry.content)}
+              {renderContentBlocks(entry.content ?? '')}
             </div>
           ) : (
             <div className="mb-8 rounded-3xl border border-amber-400/20 bg-amber-500/10 p-5 text-sm text-white/78">

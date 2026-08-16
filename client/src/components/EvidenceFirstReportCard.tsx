@@ -514,6 +514,12 @@ function EvidenceCoverageRow({ result }: { result: AnalysisResponse | AuditResul
     mention_tracker: 'mention',
     serp_service: 'SERP',
     rule_engine: 'rules',
+    pdf: 'PDF',
+    image: 'image',
+    video: 'video',
+    audio: 'audio',
+    ocr_text: 'OCR text',
+    transcript: 'transcript',
   };
   // A type is "present" if found in either canonical or legacy records
   const LEGACY_TYPE_ALIASES: Record<AuditEvidenceRecord['source_type'], string[]> = {
@@ -524,6 +530,12 @@ function EvidenceCoverageRow({ result }: { result: AnalysisResponse | AuditResul
     mention_tracker: ['mention'],
     serp_service: ['serp'],
     rule_engine: ['rule'],
+    pdf: ['pdf'],
+    image: ['image'],
+    video: ['video'],
+    audio: ['audio'],
+    ocr_text: ['ocr'],
+    transcript: ['transcript'],
   };
   const missingTypes = CANONICAL_SOURCE_TYPES.filter((st) => {
     if (presentSourceTypes.has(st)) return false;

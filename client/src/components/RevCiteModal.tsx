@@ -116,16 +116,16 @@ export default function RevCiteModal({ evidence, isOpen, onClose }: RevCiteModal
                       <div className="h-1.5 w-20 bg-white/10 rounded-full overflow-hidden">
                         <div
                           className="h-full bg-white/50 transition-all"
-                          style={{ width: `${suggestion.intent_alignment * 100}%` }}
+                          style={{ width: `${(suggestion.intent_alignment ?? 0) * 100}%` }}
                         />
                       </div>
                       <span className="text-[10px] text-white/50">
-                        {(suggestion.intent_alignment * 100).toFixed(0)}%
+                        {((suggestion.intent_alignment ?? 0) * 100).toFixed(0)}%
                       </span>
                     </div>
                   </div>
                   <button
-                    onClick={() => handleCopyQuery(suggestion.query)}
+                    onClick={() => handleCopyQuery(suggestion.query ?? '')}
                     className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-white/60 hover:text-white/80 transition-colors flex-shrink-0"
                     title="Copy query suggestion"
                   >

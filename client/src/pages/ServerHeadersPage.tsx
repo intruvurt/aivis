@@ -736,19 +736,24 @@ export default function ServerHeadersPage() {
               <div className="surface-structured rounded-2xl p-6">
                 <h2 className="text-lg font-semibold mb-4">Security policy</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {Object.entries(SECURITY_LABELS).map(([key, label]) => (
-                    <div
-                      key={key}
-                      className="rounded-xl border border-white/10 bg-charcoal-light/45 px-4 py-3 flex items-center justify-between gap-3"
-                    >
-                      <span className="text-sm text-white/85">{label}</span>
-                      <span
-                        className={`text-xs px-2.5 py-1 rounded-full border ${result.security[key] ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-200' : 'border-rose-400/20 bg-rose-500/10 text-rose-300'}`}
+                  {Object.entries(SECURITY_LABELS).map(([key, label]) => {
+                    const present = Boolean(
+                      (result.security as Record<string, boolean | undefined>)[key]
+                    );
+                    return (
+                      <div
+                        key={key}
+                        className="rounded-xl border border-white/10 bg-charcoal-light/45 px-4 py-3 flex items-center justify-between gap-3"
                       >
-                        {result.security[key] ? 'Present' : 'Missing'}
-                      </span>
-                    </div>
-                  ))}
+                        <span className="text-sm text-white/85">{label}</span>
+                        <span
+                          className={`text-xs px-2.5 py-1 rounded-full border ${present ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-200' : 'border-rose-400/20 bg-rose-500/10 text-rose-300'}`}
+                        >
+                          {present ? 'Present' : 'Missing'}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import type { AnalysisResponse } from '@aivis/shared-types';
 import type { ReportResult } from '../lib/reporting/types';
 import { generateReport } from '../lib/reporting/ReportEngine';
 
@@ -6,17 +7,26 @@ export default function DocumentGenerator({
   result,
   brandName,
 }: {
-  result: ReportResult;
+  result: AnalysisResponse;
   brandName?: string;
 }) {
-  const withMeta: ReportResult = React.useMemo(
-    () => ({
-      ...result,
-      generatedAt: result.generatedAt ?? new Date().toISOString(),
+  const withMeta: ReportResult = React.useMemo(() => {
+    const base: ReportResult = {
+      title: result.metadata?.title
+        ? String(result.metadata.title)
+        : 'AiVIS Cite Ledger Report',
+      url: result.url,
+      summary: result.summary,
+      metrics: [
+        { name: 'Visibility Score', value: result.visibility_score, score: result.visibility_score },
+      ],
       metadata: { ...(result.metadata || {}), brandName: brandName || 'AiVIS' },
-    }),
-    [result, brandName]
-  );
+    };
+    return {
+      ...base,
+      generatedAt: result.analyzed_at ?? new Date().toISOString(),
+    };
+  }, [result, brandName]);
 
   const html = React.useMemo(() => generateReport(withMeta, 'html'), [withMeta]);
 

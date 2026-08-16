@@ -1,3 +1,4 @@
+import React from 'react';
 import { useLocation, Link, Navigate } from 'react-router-dom';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
@@ -132,10 +133,10 @@ function ClusterContent({
                 textDecoration: 'none',
                 transition: 'background-color 0.15s',
               }}
-              onMouseEnter={(e) =>
+              onMouseEnter={(e: React.MouseEvent) =>
                 ((e.currentTarget as HTMLElement).style.backgroundColor = 'var(--bg-subtle)')
               }
-              onMouseLeave={(e) =>
+              onMouseLeave={(e: React.MouseEvent) =>
                 ((e.currentTarget as HTMLElement).style.backgroundColor = 'var(--bg-surface)')
               }
             >
@@ -215,11 +216,11 @@ function ClusterContent({
                     textDecoration: 'none',
                     transition: 'border-color 0.15s, background-color 0.15s',
                   }}
-                  onMouseEnter={(e) => {
+                  onMouseEnter={(e: React.MouseEvent) => {
                     (e.currentTarget as HTMLElement).style.borderColor = 'var(--border-default)';
                     (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--bg-subtle)';
                   }}
-                  onMouseLeave={(e) => {
+                  onMouseLeave={(e: React.MouseEvent) => {
                     (e.currentTarget as HTMLElement).style.borderColor = 'var(--border-subtle)';
                     (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--bg-surface)';
                   }}
@@ -308,10 +309,10 @@ function ClusterContent({
                       textDecoration: 'none',
                       transition: 'border-color 0.15s',
                     }}
-                    onMouseEnter={(e) =>
+                    onMouseEnter={(e: React.MouseEvent) =>
                       ((e.currentTarget as HTMLElement).style.borderColor = 'var(--border-default)')
                     }
-                    onMouseLeave={(e) =>
+                    onMouseLeave={(e: React.MouseEvent) =>
                       ((e.currentTarget as HTMLElement).style.borderColor = 'var(--border-subtle)')
                     }
                   >

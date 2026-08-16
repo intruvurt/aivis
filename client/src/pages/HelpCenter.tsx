@@ -1297,6 +1297,21 @@ const HELP_GUIDE_COPY = {
     fiveJobsHeading: 'Denke SEO als fünf einfache Aufgaben',
     stepGuideHeading: 'Schritt-fuer-Schritt-Anleitung',
   },
+  fr: {
+    guidesTitle: 'Guides d auto-apprentissage',
+    guidesSubtitle:
+      'Des tutoriels en langage clair sur le fonctionnement reel de la recherche et de la visibilite IA. Sans jargon, sans remplissage.',
+    startLearning: 'Commencer',
+    comingSoon: 'Bientot disponible',
+    seoTitle: 'Le SEO pour les gens normaux',
+    seoSubtitle: 'Ce qui compte vraiment pour positionner une page',
+    seoIntro1:
+      'Le SEO n est pas magique et ne consiste pas a tromper Google. Il s agit de rendre une page si claire, utile et fiable que les moteurs de recherche se sentent en confiance pour la montrer.',
+    seoIntro2:
+      'Pour reussir avec presque n importe quelle page, vous n avez pas besoin de tout apprendre. Il suffit de maitriser les quelques elements qui font passer une page d invisible a utile puis a fiable.',
+    fiveJobsHeading: 'Pensez au SEO comme a cinq taches simples',
+    stepGuideHeading: 'Le guide pas a pas',
+  },
   uk: {
     guidesTitle: 'Гайди для самонавчання',
     guidesSubtitle:
@@ -1493,7 +1508,7 @@ export default function HelpCenter() {
       priority: ticketPriority,
       description: ticketDescription.trim(),
       requester_name: requesterName,
-      requester_email: requesterEmail,
+      requester_email: requesterEmail ?? undefined,
     });
     if (result) {
       setTicketSuccess(`Ticket ${result.ticket_number} created successfully.`);
@@ -1682,7 +1697,7 @@ export default function HelpCenter() {
               <TabButton
                 active
                 icon={MessageSquare}
-                label={activeTicket.ticket.ticket_number}
+                label={activeTicket.ticket.ticket_number ?? ''}
                 onClick={() => {
                   setActiveTab('tickets');
                   setActiveTicket(null);
@@ -1848,7 +1863,7 @@ export default function HelpCenter() {
                           {cat.linkTo && (
                             <Link
                               to={cat.linkTo}
-                              onClick={(e) => e.stopPropagation()}
+                              onClick={(e: React.MouseEvent) => e.stopPropagation()}
                               className="text-[10px] text-white/35 hover:text-cyan-400 flex items-center gap-1 transition-colors shrink-0"
                             >
                               Open <ExternalLink className="w-3 h-3" />

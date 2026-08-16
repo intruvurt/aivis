@@ -188,7 +188,7 @@ export function EmptyStateDashboard({ className }: { className?: string }) {
       icon={<BarChart2 className="w-10 h-10 text-amber-400/70" />}
       badge="Your workspace is ready"
       title="Your AI visibility dashboard starts here"
-      description={`Once you run an audit, this dashboard shows your CITE LEDGER score, which AI models cite you, your ${SCORING_FAMILY_COUNT || 'ten'}-family scoring breakdown, and trajectory over time. Every number is tied to traceable evidence — no guesswork.`}
+      description={`Once you run an audit, this dashboard shows your CITE LEDGER score, which AI models cite you, your ${CANONICAL_DIMENSIONS.length}-family scoring breakdown, and trajectory over time. Every number is tied to traceable evidence — no guesswork.`}
       actions={[
         { label: 'Run your first audit', to: '/app/scan' },
         { label: 'Explore the methodology', to: '/methodology', variant: 'secondary' },

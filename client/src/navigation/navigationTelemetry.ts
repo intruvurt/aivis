@@ -134,7 +134,8 @@ export function getNavigationEvents(
   }
 
   if (filter?.since) {
-    events = events.filter((e) => e.timestamp >= filter.since);
+    const since = filter.since;
+    events = events.filter((e) => e.timestamp >= since);
   }
 
   if (filter?.limit) {

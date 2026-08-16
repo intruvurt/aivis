@@ -11,7 +11,19 @@ import { useCiteLedgerStore } from '../store/citeLedgerStore.js';
 import { CiteChain } from './CiteChain.js';
 import '../styles/Heatmap.css';
 
-const Layer = ({ label, score, refs, explanation, icon = '•' }) => {
+const Layer = ({
+  label,
+  score,
+  refs,
+  explanation,
+  icon = '•',
+}: {
+  label: string;
+  score: number;
+  refs?: string[];
+  explanation?: string;
+  icon?: string;
+}) => {
   const [expanded, setExpanded] = useState(false);
 
   const scoreRounded = Math.round(Number(score) || 0);
@@ -51,7 +63,7 @@ const Layer = ({ label, score, refs, explanation, icon = '•' }) => {
       </button>
 
       {expanded && evidenceCount > 0 && (
-        <CiteChain refs={refs} compact label={`${label} Evidence`} />
+        <CiteChain refs={refs ?? []} compact label={`${label} Evidence`} />
       )}
 
       {expanded && !evidenceCount && (
@@ -144,7 +156,7 @@ export const SemanticObservabilityPanel = () => {
   );
 };
 
-function scoreBand(score) {
+function scoreBand(score: number) {
   if (score >= 85) return 'excellent';
 
   if (score >= 70) return 'strong';

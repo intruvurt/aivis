@@ -202,7 +202,7 @@ export default function ScoreDecayChart({ url }: { url: string }) {
                 fontSize: 12,
               }}
               labelStyle={{ color: 'rgba(255,255,255,0.6)' }}
-              formatter={(value: number, name: string) => [
+              formatter={(value, name) => [
                 value,
                 name === 'score' ? 'Visibility Score' : '30d Forecast',
               ]}

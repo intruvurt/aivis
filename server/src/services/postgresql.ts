@@ -10761,6 +10761,20 @@ export async function runMigrations(): Promise<void> {
       _q(`CREATE INDEX IF NOT EXISTS idx_payments_payer ON payments(payer_wallet, created_at DESC)`);
       _q(`CREATE INDEX IF NOT EXISTS idx_payments_tx    ON payments(transaction_hash) WHERE transaction_hash IS NOT NULL`);
       _q(`CREATE INDEX IF NOT EXISTS idx_payments_tool  ON payments(tool_name, status, created_at DESC)`);
+      // The `payments` table is shared between the Stripe billing schema (created
+      // earlier in this batch) and the x402 crypto paid-job ledger. On a fresh DB
+      // the Stripe CREATE wins, so the x402 CREATE TABLE IF NOT EXISTS above is a
+      // no-op and these crypto columns would never materialize — yet
+      // paidJobsService.ts inserts into them. Add them idempotently (nullable so
+      // existing Stripe rows are not blocked) to converge the shared table.
+      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS network TEXT`);
+      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS asset TEXT DEFAULT 'USDC'`);
+      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS amount NUMERIC(20,8)`);
+      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS payer_wallet TEXT`);
+      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS payee_wallet TEXT DEFAULT ''`);
+      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS transaction_hash TEXT`);
+      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS tool_name TEXT`);
+      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS raw_header TEXT`);
       _q(`
       CREATE TABLE IF NOT EXISTS paid_jobs (
         id               UUID        PRIMARY KEY DEFAULT gen_random_uuid(),

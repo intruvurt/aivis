@@ -59,8 +59,12 @@ const MANIFEST: Record<string, TableManifest> = {
     },
     payments: {
         required: [
-            'id', 'network', 'asset', 'amount', 'payer_wallet', 'payee_wallet',
-            'transaction_hash', 'tool_name', 'status', 'raw_header', 'created_at',
+            'id', 'user_id', 'stripe_customer_id', 'stripe_subscription_id',
+            'plan', 'status', 'current_period_start', 'current_period_end',
+            'last_synced_at', 'stripe_last_event_id', 'created_at', 'updated_at',
+            // x402 crypto paid-job ledger columns (shared table)
+            'network', 'asset', 'amount', 'payer_wallet', 'payee_wallet',
+            'transaction_hash', 'tool_name', 'raw_header',
         ],
     },
     paid_jobs: {
@@ -72,7 +76,12 @@ const MANIFEST: Record<string, TableManifest> = {
         ],
     },
     citation_ledger: {
-        required: ['id', 'user_id', 'scan_id', 'query', 'citation_found', 'created_at'],
+        required: [
+            'id', 'scan_id', 'query_id', 'source_id', 'source_type', 'position',
+            'mentioned', 'cited', 'context', 'sentiment', 'confidence', 'model',
+            'raw_evidence', 'extracted_signal', 'evidence_hash', 'ledger_hash',
+            'created_at',
+        ],
     },
     schema_patch_versions: {
         required: ['version_hash', 'applied_at'],
@@ -81,10 +90,10 @@ const MANIFEST: Record<string, TableManifest> = {
         required: ['patch_id', 'applied_at'],
     },
     workspaces: {
-        required: ['id', 'owner_id', 'name', 'created_at'],
+        required: ['id', 'organization_id', 'name', 'slug', 'created_by_user_id', 'is_default', 'created_at'],
     },
     usage_daily: {
-        required: ['id', 'user_id', 'date', 'scan_count'],
+        required: ['user_id', 'date', 'requests', 'scan_units', 'compute_units', 'entities_extracted', 'citations_generated'],
     },
     audits: {
         required: ['id', 'user_id', 'url', 'created_at'],

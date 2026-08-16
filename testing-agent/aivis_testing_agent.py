@@ -16,7 +16,7 @@ BRAG/CITE LEDGER convention: deterministic EV-{sha256} ids, screenshots,
 console errors, and failed network requests, written to runs/<run_id>/.
 
 Environment:
-  AIVIS_BASE_URL        Target origin (default http://localhost:3001 — Vite dev).
+  AIVIS_BASE_URL        Target origin (default http://localhost:3000 — Vite dev).
   AIVIS_STORAGE_STATE   Optional path to a Playwright storage-state JSON for
                         authenticated /app/* routes.
   AIVIS_HEADED          Set to "1" to watch the browser.
@@ -41,7 +41,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
 
-BASE_URL = os.getenv("AIVIS_BASE_URL", "http://localhost:3001")
+BASE_URL = os.getenv("AIVIS_BASE_URL", "http://localhost:3000")
 RUNS_DIR = Path(__file__).parent / "runs"
 DEFAULT_TIMEOUT_MS = 15_000
 

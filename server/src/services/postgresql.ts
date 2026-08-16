@@ -10775,6 +10775,11 @@ export async function runMigrations(): Promise<void> {
       _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS transaction_hash TEXT`);
       _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS tool_name TEXT`);
       _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS raw_header TEXT`);
+      // Replay protection: the x402 CREATE TABLE IF NOT EXISTS above is a no-op on
+      // fresh DBs (Stripe payments wins), so the UNIQUE(transaction_hash) declared
+      // there never materializes. Enforce it here so duplicate x402 payments are
+      // rejected at the DB level (paidJobsService relies on this).
+      _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_transaction_hash ON payments(transaction_hash) WHERE transaction_hash IS NOT NULL`);
       _q(`
       CREATE TABLE IF NOT EXISTS paid_jobs (
         id               UUID        PRIMARY KEY DEFAULT gen_random_uuid(),

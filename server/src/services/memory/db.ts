@@ -44,7 +44,7 @@ const CREATE_TABLES = [
     scope TEXT NOT NULL DEFAULT 'general',
     summary TEXT NOT NULL,
     entities TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
-    references TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+    "references" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
     file_refs TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
     recoverable BOOLEAN NOT NULL DEFAULT TRUE,
     source_memory_ids UUID[] NOT NULL DEFAULT ARRAY[]::UUID[],

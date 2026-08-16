@@ -88,7 +88,7 @@ export async function createArchive(
     const sourceIds = memories.map((m) => m.id);
     const rows = await memoryQuery(
         `INSERT INTO memory_archives (
-       id, workspace_id, user_id, scope, summary, entities, references, file_refs,
+       id, workspace_id, user_id, scope, summary, entities, "references", file_refs,
        recoverable, source_memory_ids, embedding, token_estimate
      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,TRUE,$9,$10,$11)
      RETURNING *`,

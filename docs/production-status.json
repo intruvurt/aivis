@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-08-02T08:02:16.224Z",
+  "generatedAt": "2026-08-16T01:08:21.172Z",
   "launchDecision": "NOT READY",
   "domains": [
     {
@@ -87,7 +87,7 @@
           "reason": "Shared build passed",
           "remediation": "Fix shared package compile/runtime contract errors and rerun build:shared.",
           "evidence": {
-            "stdout": "\n> build:shared\n> npm run build -w shared\n\n\n> @aivis/shared-types@1.0.0 build\n> node ./scripts/build.cjs\n\n[shared] Cleaning dist directory\n[shared] Copying runtime sources to dist\n[shared] Copied root runtime modules into dist\n[shared] Copying runtime type shims to dist/types\n[shared] Running TypeScript to emit declaration files\n[shared] Flattening emitted types from dist/src into dist/\n[shared] Rewrote ../types -> ./types in top-level dist declarations\n[shared] Compiling embedAll runtime JS and declarations\n[shared] Runtime path verification passed\n[shared] Runtime import resolver verification passed\n[shared] Build complete\n",
+            "stdout": "\n> build:shared\n> npm run build -w shared\n\n\n> @aivis/shared-types@1.0.0 build\n> node ./scripts/build.cjs\n\n[shared] Cleaning dist directory\n[shared] Copying runtime sources to dist\n[shared] Copied root runtime modules into dist\n[shared] Copying runtime type shims to dist/types\n[shared] Running TypeScript to emit declaration files\n[shared] Flattening emitted types from dist/src into dist/\n[shared] Rewrote ../types -> ./types in top-level dist declarations\n[shared] Compiling embedAll runtime JS and declarations\n[shared] Runtime path verification passed\n[shared] Runtime import resolver verification passed\n[shared] Build complete\n[shared] Stripped sourceMappingURL comments from dist JS files\n",
             "stderr": "",
             "exitCode": 0,
             "error": null
@@ -99,8 +99,8 @@
           "reason": "Workers build passed",
           "remediation": "Fix worker build errors in workers/* and tools/build-workers.cjs.",
           "evidence": {
-            "stdout": "\n> build:workers\n> node ./tools/build-workers.cjs\n\n[build-workers] Running browser-worker Rolldown binding guard\n[build-workers] Executing npm run build in browser-worker\n\n> browser-worker@0.1.0 build\n> node ./scripts/ensure-rolldown-binding.cjs && tsc -b && vite build\n\n\u001b[36mvite v8.1.5 \u001b[32mbuilding browser_worker environment for production...\u001b[36m\u001b[39m\n\u001b[2K\rtransforming...✓ 4 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/browser_worker/.vite/manifest.json   0.15 kB │ gzip: 0.11 kB\ndist/browser_worker/wrangler.json         1.56 kB │ gzip: 0.80 kB\ndist/browser_worker/index.js             10.66 kB │ gzip: 3.72 kB\n\n\u001b[32m✓ built in 770ms\u001b[39m\n\u001b[36mvite v8.1.5 \u001b[32mbuilding client environment for production...\u001b[36m\u001b[39m\n\u001b[2K\rtransforming...✓ 21 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/client/.assetsignore                0.02 kB\ndist/client/index.html                   0.46 kB │ gzip:  0.29 kB\ndist/client/assets/react-CHdo91hT.svg    4.12 kB │ gzip:  2.06 kB\ndist/client/assets/vite-BF8QNONU.svg     8.70 kB │ gzip:  1.60 kB\ndist/client/assets/hero-5sT3BiRD.png    44.91 kB\ndist/client/assets/index-D64VDMd1.css    4.10 kB │ gzip:  1.47 kB\ndist/client/assets/index-y8ixKv6p.js   195.41 kB │ gzip: 61.68 kB\n\n\u001b[32m✓ built in 5.30s\u001b[39m\n[build-workers] Executing npm run typecheck in cors-shield-worker\n\n> cors-shield-worker@0.0.1 typecheck\n> tsc --noEmit\n\n[build-workers] Executing npm run typecheck in entity-worker\n\n> entity-worker@1.0.0 typecheck\n> tsc -p tsconfig.json\n\n[build-workers] Executing npm run typecheck in feedback-loop-worker\n\n> feedback-loop-worker@1.0.0 typecheck\n> tsc -p tsconfig.json\n\n[build-workers] Executing npm run typecheck in gap-worker\n\n> gap-worker@1.0.0 typecheck\n> tsc -p tsconfig.json\n\n[build-workers] Executing npm run typecheck in page-worker\n\n> page-worker@1.0.0 typecheck\n> tsc -p tsconfig.json\n\n[build-workers] Executing npm run typecheck in publish-worker\n\n> publish-worker@1.0.0 typecheck\n> tsc -p tsconfig.json\n\n[build-workers] Executing npm run typecheck in scan-worker\n\n> scan-worker@1.0.0 typecheck\n> tsc -p tsconfig.json\n\n[build-workers] Skipping shared (no package.json)\n[build-workers] No build/typecheck script for visibility-worker; skipping.\n[skilled-workers] All workers processed successfully.\n",
-            "stderr": "\u001b[33mYou or a plugin you are using have set `optimizeDeps.esbuildOptions` but this option is now deprecated. Vite now uses Rolldown to optimize the dependencies. Please use `optimizeDeps.rolldownOptions` instead.\u001b[39m\n\u001b[33mYou or a plugin you are using have set `optimizeDeps.esbuildOptions` but this option is now deprecated. Vite now uses Rolldown to optimize the dependencies. Please use `optimizeDeps.rolldownOptions` instead.\u001b[39m\n\u001b[33mYou or a plugin you are using have set `optimizeDeps.esbuildOptions` but this option is now deprecated. Vite now uses Rolldown to optimize the dependencies. Please use `optimizeDeps.rolldownOptions` instead.\u001b[39m\n\u001b[33m\u001b[33m[PLUGIN_TIMINGS] \u001b[0mYour build spent significant time in plugin `vite:css-post`. See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.\n\u001b[39m\n",
+            "stdout": "\n> build:workers\n> node ./tools/build-workers.cjs\n\n[build-workers] Executing npm run build in browser-worker\n\n> browser-worker@1.0.0 build\n> wrangler deploy --dry-run --outdir=dist\n\n\n ⛅️ wrangler 4.114.0 (update available 4.123.0)\n───────────────────────────────────────────────\nTotal Upload: 29.55 KiB / gzip: 8.23 KiB\nYour Worker has access to the following bindings:\nBinding                                                                          Resource                  \nenv.FIXPACK_CACHE (00000000000000000000000000000000)                             KV Namespace              \nenv.KV (32a615ea1c4e4dee9f92dd77fbb7618b)                                        KV Namespace              \nenv.browse_con (32a615ea1c4e4dee9f92dd77fbb7618b)                                KV Namespace              \nenv.EDGE_SCHEMA_INJECT_ENABLED (\"false\")                                         Environment Variable      \nenv.AIVIS_ORIGIN (\"https://aivis.biz\")                                           Environment Variable      \nenv.AIVIS_API (\"https://api.aivis.biz\")                                          Environment Variable      \nenv.INTERNAL_TOKEN (\"6c638cd80936751a827fc0a870b10564c2276...\")                  Environment Variable      \nenv.BROWSER_WORKER_SECRET (\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9....\")           Environment Variable      \n\n--dry-run: exiting now.\n[build-workers] Executing npm run typecheck in cors-shield-worker\n\n> cors-shield-worker@0.0.1 typecheck\n> tsc --noEmit\n\n[build-workers] Executing npm run typecheck in entity-worker\n\n> entity-worker@1.0.0 typecheck\n> tsc -p tsconfig.json\n\n[build-workers] Executing npm run typecheck in feedback-loop-worker\n\n> feedback-loop-worker@1.0.0 typecheck\n> tsc -p tsconfig.json\n\n[build-workers] Executing npm run typecheck in gap-worker\n\n> gap-worker@1.0.0 typecheck\n> tsc -p tsconfig.json\n\n[build-workers] Executing npm run typecheck in page-worker\n\n> page-worker@1.0.0 typecheck\n> tsc -p tsconfig.json\n\n[build-workers] Executing npm run typecheck in publish-worker\n\n> publish-worker@1.0.0 typecheck\n> tsc -p tsconfig.json\n\n[build-workers] Executing npm run typecheck in scan-worker\n\n> scan-worker@1.0.0 typecheck\n> tsc -p tsconfig.json\n\n[build-workers] Skipping shared (no package.json)\n[build-workers] No build/typecheck script for visibility-worker; skipping.\n[skilled-workers] All workers processed successfully.\n",
+            "stderr": "",
             "exitCode": 0,
             "error": null
           }
@@ -111,21 +111,21 @@
           "reason": "Client build passed",
           "remediation": "Fix client compile errors and route intelligence validation failures.",
           "evidence": {
-            "stdout": "\n> aivis-cite-ledger@1.0.0 build\n> node ../tools/build-step-runner.mjs build.validate \"npm run build:validate\" && node ../tools/build-step-runner.mjs build.app \"npm run build:app\" && node ../tools/build-step-runner.mjs build.prerender \"npm run build:prerender\" && node ./scripts/copy-build-static.mjs\n\n[build][2026-08-02T08:07:28.363Z] build.validate:start\n\n> aivis-cite-ledger@1.0.0 build:validate\n> node ../tools/build-step-runner.mjs route.validate \"node ./scripts/validate-route-intelligence.mjs\" && node ../tools/build-step-runner.mjs route.exposure \"node ./scripts/audit-route-exposure.mjs\" && node ../tools/build-step-runner.mjs pwa.validate \"node ./scripts/validate-pwa.mjs\"\n\n[build][2026-08-02T08:07:41.433Z] route.validate:start\n[route-intelligence] Coverage OK for 76 app/tools routes.\n[build][2026-08-02T08:07:45.263Z] route.validate:end:ok\n[build][2026-08-02T08:07:46.318Z] route.exposure:start\n[route-exposure] PASS: no forbidden drift-agent route exposure in nav or route wiring\n[build][2026-08-02T08:07:48.466Z] route.exposure:end:ok\n[build][2026-08-02T08:07:49.496Z] pwa.validate:start\n[pwa] manifest, icons, HTML metadata, and service worker contract passed\n[build][2026-08-02T08:07:51.665Z] pwa.validate:end:ok\n[build][2026-08-02T08:07:52.116Z] build.validate:end:ok\n[build][2026-08-02T08:07:52.767Z] build.app:start\n\n> aivis-cite-ledger@1.0.0 build:app\n> node ../tools/build-step-runner.mjs vite.build \"vite build\"\n\n[build][2026-08-02T08:08:07.387Z] vite.build:start\n\u001b[36mvite v7.3.6 \u001b[32mbuilding client environment for production...\u001b[36m\u001b[39m\n[Query Route Validation] All query canonicals valid\ntransforming...\n\u001b[32m✓\u001b[39m 3695 modules transformed.\nrendering chunks...\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-greek-400-normal-C190GLew.woff2        \u001b[39m\u001b[1m\u001b[2m    4.23 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-greek-500-normal-JpySY46c.woff2        \u001b[39m\u001b[1m\u001b[2m    4.28 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-cyrillic-400-normal-BEIGL1Tu.woff2     \u001b[39m\u001b[1m\u001b[2m    5.33 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-cyrillic-500-normal-DmUKJPL_.woff2     \u001b[39m\u001b[1m\u001b[2m    5.36 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-vietnamese-400-normal-CqNFfHCs.woff    \u001b[39m\u001b[1m\u001b[2m    5.37 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-vietnamese-500-normal-DNRqzVM1.woff    \u001b[39m\u001b[1m\u001b[2m    5.48 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-greek-400-normal-B9oWc5Lo.woff         \u001b[39m\u001b[1m\u001b[2m    5.66 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-greek-500-normal-D7SFKleX.woff         \u001b[39m\u001b[1m\u001b[2m    5.72 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/space-grotesk-vietnamese-wght-normal-D0rl6rjA.woff2   \u001b[39m\u001b[1m\u001b[2m    6.71 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-cyrillic-400-normal-ugxPyKxw.woff      \u001b[39m\u001b[1m\u001b[2m    6.98 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-cyrillic-500-normal-DJqRU3vO.woff      \u001b[39m\u001b[1m\u001b[2m    7.02 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-ext-400-normal-Bc8Ftmh3.woff2    \u001b[39m\u001b[1m\u001b[2m    7.34 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-ext-500-normal-Cut-4mMH.woff2    \u001b[39m\u001b[1m\u001b[2m    7.53 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-ext-400-normal-fXTG6kC5.woff     \u001b[39m\u001b[1m\u001b[2m   10.13 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-ext-500-normal-ckzbgY84.woff     \u001b[39m\u001b[1m\u001b[2m   10.34 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/syne-greek-wght-normal-5tOOQDeJ.woff2                 \u001b[39m\u001b[1m\u001b[2m   11.20 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/syne-latin-ext-wght-normal-JjI8ZrW1.woff2             \u001b[39m\u001b[1m\u001b[2m   14.72 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/dm-sans-latin-ext-wght-normal-BOFOeGcA.woff2          \u001b[39m\u001b[1m\u001b[2m   18.23 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/space-grotesk-latin-ext-wght-normal-D9tNdqV9.woff2    \u001b[39m\u001b[1m\u001b[2m   18.94 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-400-normal-V6pRDFza.woff2        \u001b[39m\u001b[1m\u001b[2m   21.17 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2        \u001b[39m\u001b[1m\u001b[2m   21.83 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/space-grotesk-latin-wght-normal-BhU9QXUp.woff2        \u001b[39m\u001b[1m\u001b[2m   22.29 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-400-normal-6-qcROiO.woff         \u001b[39m\u001b[1m\u001b[2m   27.50 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-500-normal-CJOVTJB7.woff         \u001b[39m\u001b[1m\u001b[2m   28.21 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/syne-latin-wght-normal-BVsvWWA4.woff2                 \u001b[39m\u001b[1m\u001b[2m   34.61 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2              \u001b[39m\u001b[1m\u001b[2m   36.93 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                                                   \u001b[39m\u001b[1m\u001b[2m   43.86 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/RouteGuideBar-CmpwDO7d.css                            \u001b[39m\u001b[1m\u001b[2m    1.64 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/ServerHeadersPage-9jhAhQzo.css                        \u001b[39m\u001b[1m\u001b[2m    2.25 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/DebuggerPage-y7YeNO-D.css                             \u001b[39m\u001b[1m\u001b[2m    6.61 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/AnalyzeCognitionView-VOfdbRyX.css                     \u001b[39m\u001b[1m\u001b[2m   18.33 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/index-DFOEg7Y0.css                                    \u001b[39m\u001b[1m\u001b[2m  377.22 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/constants-KSro2cul.js                                 \u001b[39m\u001b[1m\u001b[2m    0.14 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/brandAssets-B1B9dzso.js                               \u001b[39m\u001b[1m\u001b[2m    0.20 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/shareEventTracker-D63mA0ak.js                         \u001b[39m\u001b[1m\u001b[2m    0.22 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/OptimizedImage-CvR9Viqz.js                            \u001b[39m\u001b[1m\u001b[2m    0.26 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/posthog-DqhxjReH.js                                   \u001b[39m\u001b[1m\u001b[2m    0.26 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/LegacyBlogPostRedirectPage-DRSVEFgh.js                \u001b[39m\u001b[1m\u001b[2m    0.29 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/onboardingTour-B8A6cjjX.js                            \u001b[39m\u001b[1m\u001b[2m    0.31 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/safeHref-D-0Mbtdj.js                                  \u001b[39m\u001b[1m\u001b[2m    0.31 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/ThemeScope-1qNjHtXl.js                                \u001b[39m\u001b[1m\u001b[2m    0.35 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/Card-BFkimbHD.js                                      \u001b[39m\u001b[1m\u001b[2m    0.35 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/analysisResult-CvZbQgWA.js                            \u001b[39m\u001b[1m\u001b[2m    0.40 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/userIdentity-CoMQFKrK.js                              \u001b[39m\u001b[1m\u001b[2m    0.47 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/useResolvedTheme-0eEgFFip.js                          \u001b[39m\u001b[1m\u001b[2m    0.53 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/ResetAuth-CaGiL0Cz.js                                 \u001b[39m\u001b[1m\u001b[2m    0.61 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/useSwipeGesture-DD2Zl79Q.js                           \u001b[39m\u001b[1m\u001b[2m    0.62 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/SemanticQueryLibraryPage-DmARcjym.js                  \u001b[39m\u001b[1m\u001b[2m    0.68 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/usePageVisible-B4rAKBC3.js                            \u001b[39m\u001b[1m\u001b[2m    0.70 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/UrlInputWithPaste-ADOQ8KRV.js                         \u001b[39m\u001b[1m\u001b[2m    0.80 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/platformNarrative-yH6UGPcA.js                         \u001b[39m\u001b[1m\u001b[2m    0.81 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/ScrollToTopButton-DoDKacOr.js                         \u001b[39m\u001b[1m\u001b[2m    0.81 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/sentry-t2JpKIxe.js                                    \u001b[39m\u001b[1m\u001b[2m    0.84 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/ForensicPrimitives-CDO6-r2J.js                        \u001b[39m\u001b[1m\u001b[2m    0.87 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/ReferralRedirect-B5f6uGG1.js                          \u001b[39m\u001b[1m\u001b[2m    1.01 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/Button-UfsD8eCC.js                                    \u001b[39m\u001b[1m\u001b[2m    1.01 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/DocsPolicyTooltipRail-C3WnUqh4.js                     \u001b[39m\u001b[1m\u001b[2m    1.13 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/referralShare-Bax1RDvw.js                             \u001b[39m\u001b[1m\u001b[2m    1.13 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/auditService-B8u5rF5k.js                              \u001b[39m\u001b[1m\u001b[2m    1.20 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/PaymentCanceledPage-DmplLl2j.js                       \u001b[39m\u001b[1m\u001b[2m    1.42 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/clientTierLimits-C_3Erdfu.js                          \u001b[39m\u001b[1m\u001b[2m    1.60 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/NotFound-BMxcbrnq.js                                  \u001b[39m\u001b[1m\u001b[2m    1.65 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/CohortsPage-CqJ2QrHW.js                               \u001b[39m\u001b[1m\u001b[2m    1.97 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/useFeatureStatus-QWaFlSIY.js                          \u001b[39m\u001b[1m\u001b[2m    1.98 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/scoreUtils-D63cBgyn.js                                \u001b[39m\u001b[1m\u001b[2m    2.02 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/uiPalette-BLZPc61a.js                                 \u001b[39m\u001b[1m\u001b[2m    2.04 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/KeywordClusterIndex-BIBC0RjM.js                       \u001b[39m\u001b[1m\u001b[2m    2.11 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/TopicClusterRail-Bqetid6L.js                          \u001b[39m\u001b[1m\u001b[2m    2.12 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/SubtlePagination-CP_oUNZZ.js                          \u001b[39m\u001b[1m\u001b[2m    2.12 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/RouteGuideBar-DzrQs_hv.js                             \u001b[39m\u001b[1m\u001b[2m    2.16 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/PaymentSuccessPage-C1FlmndE.js                        \u001b[39m\u001b[1m\u001b[2m    2.30 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/LanguageSwitcher-CyuYbvrW.js                          \u001b[39m\u001b[1m\u001b[2m    2.3",
-            "stderr": "npm warn config ignoring workspace config at C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\client/.npmrc\n[build][2026-08-02T08:07:43.672Z] build.validate:warning: no logs for 15s\nnpm warn config ignoring workspace config at C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\client/.npmrc\n[build][2026-08-02T08:08:07.988Z] build.app:warning: no logs for 15s\n[vite] JSON-LD validation skipped (ajv not loaded in Vite config context)\n[build][2026-08-02T08:08:22.524Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:08:23.056Z] build.app:warning: no logs for 15s\n[build][2026-08-02T08:08:37.636Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:08:38.149Z] build.app:warning: no logs for 15s\n[build][2026-08-02T08:08:52.810Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:08:53.292Z] build.app:warning: no logs for 15s\n[build][2026-08-02T08:09:07.953Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:09:08.370Z] build.app:warning: no logs for 15s\n[build][2026-08-02T08:09:23.046Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:09:23.473Z] build.app:warning: no logs for 15s\n\u001b[33m[plugin vite:resolve] Module \"node:fs\" has been externalized for browser compatibility, imported by \"C:/Users/Ma$e/Desktop/aivis/aivis/client/src/homepage/homepage.validate.ts\". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.\u001b[39m\n\u001b[33m[plugin vite:resolve] Module \"node:path\" has been externalized for browser compatibility, imported by \"C:/Users/Ma$e/Desktop/aivis/aivis/client/src/homepage/homepage.validate.ts\". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.\u001b[39m\n\u001b[33m[plugin vite:resolve] Module \"node:url\" has been externalized for browser compatibility, imported by \"C:/Users/Ma$e/Desktop/aivis/aivis/client/src/homepage/homepage.validate.ts\". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.\u001b[39m\n[build][2026-08-02T08:09:38.101Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:09:38.529Z] build.app:warning: no logs for 15s\n[build][2026-08-02T08:09:53.218Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:09:53.596Z] build.app:warning: no logs for 15s\n[build][2026-08-02T08:10:08.297Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:10:08.706Z] build.app:warning: no logs for 15s\n\u001b[33m\n(!) Some chunks are larger than 400 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m\n[build][2026-08-02T08:10:23.488Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:10:23.890Z] build.app:warning: no logs for 15s\n[build][2026-08-02T08:10:38.713Z] vite.build:warning: no logs for 15s\n[build][2026-08-02T08:10:39.131Z] build.app:warning: no logs for 15s\nnpm warn config ignoring workspace config at C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\client/.npmrc\n[prerender] Loaded 125 keyword pages for content enrichment\n[prerender] generated robots.txt (543 Allow, 13 Disallow)\n[build][2026-08-02T08:11:08.489Z] build.prerender:warning: no logs for 15s\n",
+            "stdout": "\n> aivis-cite-ledger@1.0.0 build\n> node ../tools/build-step-runner.mjs build.validate \"npm run build:validate\" && node ../tools/build-step-runner.mjs build.app \"npm run build:app\" && node ../tools/build-step-runner.mjs build.prerender \"npm run build:prerender\" && node ./scripts/copy-build-static.mjs && node ./scripts/verify-dist.mjs\n\n[build][2026-08-16T01:09:36.970Z] build.validate:start\n\n> aivis-cite-ledger@1.0.0 build:validate\n> node ../tools/build-step-runner.mjs route.validate \"node ./scripts/validate-route-intelligence.mjs\" && node ../tools/build-step-runner.mjs route.exposure \"node ./scripts/audit-route-exposure.mjs\" && node ../tools/build-step-runner.mjs pwa.validate \"node ./scripts/validate-pwa.mjs\"\n\n[build][2026-08-16T01:09:38.325Z] route.validate:start\n[route-intelligence] Coverage OK for 75 app/tools routes.\n[build][2026-08-16T01:09:38.503Z] route.validate:end:ok\n[build][2026-08-16T01:09:38.609Z] route.exposure:start\n[route-exposure] PASS: no forbidden drift-agent route exposure in nav or route wiring\n[build][2026-08-16T01:09:38.772Z] route.exposure:end:ok\n[build][2026-08-16T01:09:38.886Z] pwa.validate:start\n[pwa] manifest, icons, HTML metadata, and service worker contract passed\n[build][2026-08-16T01:09:39.041Z] pwa.validate:end:ok\n[build][2026-08-16T01:09:39.101Z] build.validate:end:ok\n[build][2026-08-16T01:09:39.235Z] build.app:start\n\n> aivis-cite-ledger@1.0.0 build:app\n> node scripts/ensure-rollup-binary.cjs && npm run build:shared && node ../tools/build-step-runner.mjs vite.build \"vite build\"\n\n\n> aivis-cite-ledger@1.0.0 build:shared\n> npm --prefix ../shared run build\n\n\n> @aivis/shared-types@1.0.0 build\n> node ./scripts/build.cjs\n\n[shared] Cleaning dist directory\n[shared] Copying runtime sources to dist\n[shared] Copied root runtime modules into dist\n[shared] Copying runtime type shims to dist/types\n[shared] Running TypeScript to emit declaration files\n[shared] Flattening emitted types from dist/src into dist/\n[shared] Rewrote ../types -> ./types in top-level dist declarations\n[shared] Compiling embedAll runtime JS and declarations\n[shared] Runtime path verification passed\n[shared] Runtime import resolver verification passed\n[shared] Build complete\n[shared] Stripped sourceMappingURL comments from dist JS files\n[build][2026-08-16T01:10:17.440Z] vite.build:start\n\u001b[36mvite v7.3.6 \u001b[32mbuilding client environment for production...\u001b[36m\u001b[39m\n[Query Route Validation] All query canonicals valid\ntransforming...\n\u001b[32m✓\u001b[39m 3698 modules transformed.\nrendering chunks...\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-greek-400-normal-C190GLew.woff2        \u001b[39m\u001b[1m\u001b[2m    4.23 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-greek-500-normal-JpySY46c.woff2        \u001b[39m\u001b[1m\u001b[2m    4.28 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-cyrillic-400-normal-BEIGL1Tu.woff2     \u001b[39m\u001b[1m\u001b[2m    5.33 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-cyrillic-500-normal-DmUKJPL_.woff2     \u001b[39m\u001b[1m\u001b[2m    5.36 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-vietnamese-400-normal-CqNFfHCs.woff    \u001b[39m\u001b[1m\u001b[2m    5.37 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-vietnamese-500-normal-DNRqzVM1.woff    \u001b[39m\u001b[1m\u001b[2m    5.48 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-greek-400-normal-B9oWc5Lo.woff         \u001b[39m\u001b[1m\u001b[2m    5.66 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-greek-500-normal-D7SFKleX.woff         \u001b[39m\u001b[1m\u001b[2m    5.72 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/space-grotesk-vietnamese-wght-normal-D0rl6rjA.woff2   \u001b[39m\u001b[1m\u001b[2m    6.71 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-cyrillic-400-normal-ugxPyKxw.woff      \u001b[39m\u001b[1m\u001b[2m    6.98 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-cyrillic-500-normal-DJqRU3vO.woff      \u001b[39m\u001b[1m\u001b[2m    7.02 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-ext-400-normal-Bc8Ftmh3.woff2    \u001b[39m\u001b[1m\u001b[2m    7.34 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-ext-500-normal-Cut-4mMH.woff2    \u001b[39m\u001b[1m\u001b[2m    7.53 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-ext-400-normal-fXTG6kC5.woff     \u001b[39m\u001b[1m\u001b[2m   10.13 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-ext-500-normal-ckzbgY84.woff     \u001b[39m\u001b[1m\u001b[2m   10.34 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/syne-greek-wght-normal-5tOOQDeJ.woff2                 \u001b[39m\u001b[1m\u001b[2m   11.20 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/syne-latin-ext-wght-normal-JjI8ZrW1.woff2             \u001b[39m\u001b[1m\u001b[2m   14.72 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/dm-sans-latin-ext-wght-normal-BOFOeGcA.woff2          \u001b[39m\u001b[1m\u001b[2m   18.23 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/space-grotesk-latin-ext-wght-normal-D9tNdqV9.woff2    \u001b[39m\u001b[1m\u001b[2m   18.94 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-400-normal-V6pRDFza.woff2        \u001b[39m\u001b[1m\u001b[2m   21.17 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2        \u001b[39m\u001b[1m\u001b[2m   21.83 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/space-grotesk-latin-wght-normal-BhU9QXUp.woff2        \u001b[39m\u001b[1m\u001b[2m   22.29 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-400-normal-6-qcROiO.woff         \u001b[39m\u001b[1m\u001b[2m   27.50 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/jetbrains-mono-latin-500-normal-CJOVTJB7.woff         \u001b[39m\u001b[1m\u001b[2m   28.21 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/syne-latin-wght-normal-BVsvWWA4.woff2                 \u001b[39m\u001b[1m\u001b[2m   34.61 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32massets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2              \u001b[39m\u001b[1m\u001b[2m   36.93 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                                                   \u001b[39m\u001b[1m\u001b[2m   45.46 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/RouteGuideBar-CmpwDO7d.css                            \u001b[39m\u001b[1m\u001b[2m    1.64 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/ServerHeadersPage-9jhAhQzo.css                        \u001b[39m\u001b[1m\u001b[2m    2.25 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/DebuggerPage-y7YeNO-D.css                             \u001b[39m\u001b[1m\u001b[2m    6.61 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/AnalyzeCognitionView-VOfdbRyX.css                     \u001b[39m\u001b[1m\u001b[2m   18.33 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/index-CeNOjX5g.css                                    \u001b[39m\u001b[1m\u001b[2m  379.80 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/constants-KSro2cul.js                                 \u001b[39m\u001b[1m\u001b[2m    0.14 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/brandAssets-B1B9dzso.js                               \u001b[39m\u001b[1m\u001b[2m    0.20 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/shareEventTracker-BoGJwzVX.js                         \u001b[39m\u001b[1m\u001b[2m    0.22 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/OptimizedImage-cdjnoH9T.js                            \u001b[39m\u001b[1m\u001b[2m    0.26 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/posthog-BsGs6CoA.js                                   \u001b[39m\u001b[1m\u001b[2m    0.26 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/LegacyBlogPostRedirectPage-DRC95s9L.js                \u001b[39m\u001b[1m\u001b[2m    0.29 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/safeHref-D-0Mbtdj.js                                  \u001b[39m\u001b[1m\u001b[2m    0.31 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/ThemeScope-DBxFW-zm.js                                \u001b[39m\u001b[1m\u001b[2m    0.35 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/Card-My16_KxV.js                                      \u001b[39m\u001b[1m\u001b[2m    0.35 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/analysisResult-CvZbQgWA.js                            \u001b[39m\u001b[1m\u001b[2m    0.40 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/userIdentity-CoMQFKrK.js                              \u001b[39m\u001b[1m\u001b[2m    0.47 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/useResolvedTheme-B2WYmR4R.js                          \u001b[39m\u001b[1m\u001b[2m    0.53 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/ResetAuth-DNBF6w0X.js                                 \u001b[39m\u001b[1m\u001b[2m    0.61 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/useSwipeGesture-BVLIhhU3.js                           \u001b[39m\u001b[1m\u001b[2m    0.62 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/SemanticQueryLibraryPage-CZttqtNR.js                  \u001b[39m\u001b[1m\u001b[2m    0.68 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/usePageVisible-BYpDhm1w.js                            \u001b[39m\u001b[1m\u001b[2m    0.70 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/sentry-B4-KBZsI.js                                    \u001b[39m\u001b[1m\u001b[2m    0.76 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/UrlInputWithPaste-CxpyfP9R.js                         \u001b[39m\u001b[1m\u001b[2m    0.81 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/platformNarrative-yH6UGPcA.js                         \u001b[39m\u001b[1m\u001b[2m    0.81 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/ScrollToTopButton-DCpyGFaz.js                         \u001b[39m\u001b[1m\u001b[2m    0.81 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/onboardingTour-D6TAVTs-.js                            \u001b[39m\u001b[1m\u001b[2m    0.83 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/ForensicPrimitives-mS4fTxHM.js                        \u001b[39m\u001b[1m\u001b[2m    0.87 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/ReferralRedirect-DLax5Ihi.js                          \u001b[39m\u001b[1m\u001b[2m    1.01 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/DocsPolicyTooltipRail-LswoWtIH.js                     \u001b[39m\u001b[1m\u001b[2m    1.13 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/referralShare-DqnUUJ8s.js                             \u001b[39m\u001b[1m\u001b[2m    1.13 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/auditService-PFUQXQ8p.js                              \u001b[39m\u001b[1m\u001b[2m    1.20 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/PaymentCanceledPage-B3Qm9e7a.js                       \u001b[39m\u001b[1m\u001b[2m    1.42 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/clientTierLimits-CQIfc5r4.js                          \u001b[39m\u001b[1m\u001b[2m    1.60 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/NotFound-D_jcmFTu.js                                  \u001b[39m\u001b[1m\u001b[2m    1.64 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/CohortsPage-DKkWW-Xb.js                               \u001b[39m\u001b[1m\u001b[2m    1.97 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/useFeatureStatus-ZiH-J4YV.js                          \u001b[39m\u001b[1m\u001b[2m    1.98 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/scoreUtils-D63cBgyn.js                                \u001b[39m\u001b[1m\u001b[2m    2.02 kB\u001b[22m\u001b[1m\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/uiPalette-BLZPc61a.js                                 \u001b[39m\u001b[1m\u001b[2m    2.04 kB\u001b",
+            "stderr": "npm warn config ignoring workspace config at C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\client/.npmrc\nnpm warn config ignoring workspace config at C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\client/.npmrc\nnpm warn config ignoring workspace config at C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\client/.npmrc\n[build][2026-08-16T01:09:54.528Z] build.app:warning: no logs for 15s\n[build][2026-08-16T01:10:09.600Z] build.app:warning: no logs for 15s\n[vite] JSON-LD validation skipped (ajv not loaded in Vite config context)\n[build][2026-08-16T01:10:24.625Z] build.app:warning: no logs for 15s\n[build][2026-08-16T01:10:32.571Z] vite.build:warning: no logs for 15s\n[build][2026-08-16T01:10:39.673Z] build.app:warning: no logs for 15s\n[build][2026-08-16T01:10:47.600Z] vite.build:warning: no logs for 15s\n\u001b[33m[plugin vite:resolve] Module \"node:fs\" has been externalized for browser compatibility, imported by \"C:/Users/Ma$e/Desktop/aivis/aivis/client/src/homepage/homepage.validate.ts\". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.\u001b[39m\n\u001b[33m[plugin vite:resolve] Module \"node:path\" has been externalized for browser compatibility, imported by \"C:/Users/Ma$e/Desktop/aivis/aivis/client/src/homepage/homepage.validate.ts\". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.\u001b[39m\n\u001b[33m[plugin vite:resolve] Module \"node:url\" has been externalized for browser compatibility, imported by \"C:/Users/Ma$e/Desktop/aivis/aivis/client/src/homepage/homepage.validate.ts\". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.\u001b[39m\n[build][2026-08-16T01:10:54.701Z] build.app:warning: no logs for 15s\n[build][2026-08-16T01:11:02.626Z] vite.build:warning: no logs for 15s\n[build][2026-08-16T01:11:09.721Z] build.app:warning: no logs for 15s\n[build][2026-08-16T01:11:17.667Z] vite.build:warning: no logs for 15s\n\u001b[33m\n(!) Some chunks are larger than 400 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m\n[build][2026-08-16T01:11:25.257Z] build.app:warning: no logs for 15s\n[build][2026-08-16T01:11:32.811Z] vite.build:warning: no logs for 15s\nnpm warn config ignoring workspace config at C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\client/.npmrc\n[prerender] Loaded 125 keyword pages for content enrichment\n[prerender] image audit warnings (sample):\n  /landing: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /analyze: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /faq: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /guide: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /workflow: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /white-paper: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /insights: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /conversational-query-playbook-2026: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /voice-search-ai-answer-optimization-2026: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /scan: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /compare: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /about: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /trust: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /terms: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /privacy: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /disclosures: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /niche-discovery: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /badge: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /platforms/wordpress: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /platforms/shopify: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /platforms/wix: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /platforms/squarespace: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /platforms/webflow: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /platforms/next-js: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n  /platforms/gatsby: missingAlt=1, missingDimensions=1, figureWithoutCaption=0\n[prerender] generated robots.txt (543 Allow, 13 Disallow)\n[verify-dist] ℹ route not prerendered (SPA catch-all handles it): /auth\n",
             "exitCode": 0,
             "error": null
           }
         },
         {
           "id": "build-server",
-          "status": "FAIL",
-          "reason": "Server build failed",
+          "status": "PASS",
+          "reason": "Server build passed",
           "remediation": "Fix server TypeScript build failures and rebuild server artifacts.",
           "evidence": {
-            "stdout": "\n> aivis-server@1.0.0 build\n> npm run build:server\n\n\n> aivis-server@1.0.0 build:server\n> rimraf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json\n\nsrc/routes/auditTraceRoutes.ts(142,24): error TS2304: Cannot find name 'verifyAuditOwnership'.\r\nsrc/routes/exportRoutes.ts(256,27): error TS2304: Cannot find name 'loadOwnedAudit'.\r\nsrc/routes/exportRoutes.ts(297,27): error TS2304: Cannot find name 'loadOwnedAudit'.\r\nsrc/routes/exportRoutes.ts(485,27): error TS2304: Cannot find name 'loadOwnedAudit'.\r\nsrc/routes/exportRoutes.ts(509,27): error TS2304: Cannot find name 'loadOwnedAudit'.\r\nsrc/routes/exportRoutes.ts(539,27): error TS2304: Cannot find name 'loadOwnedAudit'.\r\nsrc/routes/exportRoutes.ts(649,27): error TS2304: Cannot find name 'loadOwnedAudit'.\r\nsrc/routes/exportRoutes.ts(748,25): error TS2304: Cannot find name 'loadOwnedAudit'.\r\n",
-            "stderr": "npm warn config ignoring workspace config at C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\server/.npmrc\nnpm error Lifecycle script `build:server` failed with error:\nnpm error code 2\nnpm error path C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\server\nnpm error workspace aivis-server@1.0.0\nnpm error location C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\server\nnpm error command failed\nnpm error command C:\\WINDOWS\\system32\\cmd.exe /d /s /c rimraf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json\n",
-            "exitCode": 2,
+            "stdout": "\n> aivis-server@1.0.0 build\n> npm run build:server\n\n\n> aivis-server@1.0.0 build:server\n> rimraf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json\n\n",
+            "stderr": "npm warn config ignoring workspace config at C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\server/.npmrc\n",
+            "exitCode": 0,
             "error": null
           }
         },
@@ -135,7 +135,7 @@
           "reason": "Monorepo typecheck failed",
           "remediation": "Resolve TypeScript diagnostics in client/server before release.",
           "evidence": {
-            "stdout": "\n> typecheck\n> npm run typecheck -w client && npm run typecheck -w server\n\n\n> aivis-cite-ledger@1.0.0 typecheck\n> tsc --noEmit -p tsconfig.json\n\nsrc/components/DocumentGenerator.tsx(963,25): error TS1005: ':' expected.\r\nsrc/components/DocumentGenerator.tsx(963,47): error TS1005: ';' expected.\r\nsrc/components/DocumentGenerator.tsx(963,104): error TS1005: ';' expected.\r\nsrc/components/DocumentGenerator.tsx(963,144): error TS1128: Declaration or statement expected.\r\nsrc/components/DocumentGenerator.tsx(963,148): error TS1443: Module declaration names may only use ' or \" quoted strings.\r\nsrc/components/DocumentGenerator.tsx(979,24): error TS1127: Invalid character.\r\nsrc/components/DocumentGenerator.tsx(979,24): error TS1128: Declaration or statement expected.\r\nsrc/components/DocumentGenerator.tsx(979,26): error TS1434: Unexpected keyword or identifier.\r\nsrc/components/DocumentGenerator.tsx(1009,35): error TS1005: ';' expected.\r\nsrc/components/DocumentGenerator.tsx(1013,41): error TS1005: ';' expected.\r\nsrc/components/DocumentGenerator.tsx(1013,48): error TS1434: Unexpected keyword or identifier.\r\nsrc/components/DocumentGenerator.tsx(1037,24): error TS1005: ';' expected.\r\nsrc/components/DocumentGenerator.tsx(1037,38): error TS1005: ';' expected.\r\nsrc/components/DocumentGenerator.tsx(1037,48): error TS1005: ';' expected.\r\nsrc/components/DocumentGenerator.tsx(1037,54): error TS1128: Declaration or statement expected.\r\nsrc/components/DocumentGenerator.tsx(1037,58): error TS1443: Module declaration names may only use ' or \" quoted strings.\r\nsrc/components/DocumentGenerator.tsx(1045,14): error TS1434: Unexpected keyword or identifier.\r\nsrc/components/DocumentGenerator.tsx(1045,22): error TS1434: Unexpected keyword or identifier.\r\nsrc/components/DocumentGenerator.tsx(1045,40): error TS1005: ';' expected.\r\nsrc/components/DocumentGenerator.tsx(1045,80): error TS1434: Unexpected keyword or identifier.\r\nsrc/components/DocumentGenerator.tsx(1045,91): error TS1443: Module declaration names may only use ' or \" quoted strings.\r\nsrc/components/DocumentGenerator.tsx(1129,20): error TS1435: Unknown keyword or identifier. Did you mean 'export'?\r\nsrc/components/DocumentGenerator.tsx(1129,27): error TS1434: Unexpected keyword or identifier.\r\nsrc/components/DocumentGenerator.tsx(1129,39): error TS1127: Invalid character.\r\nsrc/components/DocumentGenerator.tsx(1129,41): error TS1434: Unexpected keyword or identifier.\r\nsrc/components/DocumentGenerator.tsx(1190,1): error TS1160: Unterminated template literal.\r\n",
+            "stdout": "\n> typecheck\n> npm run typecheck -w client && npm run typecheck -w server\n\n\n> aivis-cite-ledger@1.0.0 typecheck\n> tsc --noEmit -p tsconfig.json\n\nsrc/components/AdvancedFeatures.tsx(196,52): error TS18048: 'cite.confidence_score' is possibly 'undefined'.\r\nsrc/components/AppSidebar.tsx(125,25): error TS7006: Parameter 'e' implicitly has an 'any' type.\r\nsrc/components/AppSidebar.tsx(134,29): error TS7031: Binding element 'isActive' implicitly has an 'any' type.\r\nsrc/components/audit/EvidenceDashboard.tsx(52,26): error TS2304: Cannot find name 'BRAGDimension'.\r\nsrc/components/CitationTracker.tsx(110,14): error TS2367: This comparison appears to be unintentional because the types '\"openai_web_search\" | \"perplexity_sonar\" | \"gemini_grounded\" | \"direct_model\" | \"openrouter_proxy\" | \"suppressed\" | undefined' and '\"direct\"' have no overlap.\r\nsrc/components/CitationTracker.tsx(158,21): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.\r\n  Type 'null' is not assignable to type 'string | undefined'.\r\nsrc/components/CitationTracker.tsx(333,21): error TS2322: Type 'string | null' is not assignable to type 'string | undefined'.\r\n  Type 'null' is not assignable to type 'string | undefined'.\r\nsrc/components/CiteChain.tsx(34,40): error TS18048: 'cite.confidence_score' is possibly 'undefined'.\r\nsrc/components/CiteChain.tsx(59,58): error TS2769: No overload matches this call.\r\n  Overload 1 of 4, '(value: string | number | Date): Date', gave the following error.\r\n    Argument of type 'string | undefined' is not assignable to parameter of type 'string | number | Date'.\r\n      Type 'undefined' is not assignable to type 'string | number | Date'.\r\n  Overload 2 of 4, '(value: string | number): Date', gave the following error.\r\n    Argument of type 'string | undefined' is not assignable to parameter of type 'string | number'.\r\n      Type 'undefined' is not assignable to type 'string | number'.\r\nsrc/components/CiteChain.tsx(117,40): error TS18048: 'c.confidence_score' is possibly 'undefined'.\r\nsrc/components/CiteChain.tsx(139,40): error TS18048: 'c.confidence_score' is possibly 'undefined'.\r\nsrc/components/CiteChain.tsx(159,16): error TS2538: Type 'undefined' cannot be used as an index type.\r\nsrc/components/CiteChain.tsx(159,36): error TS2538: Type 'undefined' cannot be used as an index type.\r\nsrc/components/CiteChain.tsx(160,11): error TS2538: Type 'undefined' cannot be used as an index type.\r\nsrc/components/CiteChain.tsx(186,33): error TS18048: 'cite.confidence_score' is possibly 'undefined'.\r\nsrc/components/CiteLedgerLayers.tsx(120,58): error TS2769: No overload matches this call.\r\n  Overload 1 of 3, '(callbackfn: (previousValue: 0 | 100 | 50, currentValue: 0 | 100 | 50, currentIndex: number, array: (0 | 100 | 50)[]) => 0 | 100 | 50, initialValue: 0 | 100 | 50): 0 | 100 | 50', gave the following error.\r\n    Type 'number' is not assignable to type '0 | 100 | 50'.\r\n  Overload 2 of 3, '(callbackfn: (previousValue: 0 | 100 | 50, currentValue: 0 | 100 | 50, currentIndex: number, array: (0 | 100 | 50)[]) => 0 | 100 | 50, initialValue: 0 | 100 | 50): 0 | 100 | 50', gave the following error.\r\n    Type 'number' is not assignable to type '0 | 100 | 50'.\r\nsrc/components/cognition/EntityGraph.tsx(531,7): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(532,7): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(532,16): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(535,9): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(536,9): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(537,9): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(538,9): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(538,23): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(539,9): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(539,26): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(540,9): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(540,23): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(541,9): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(545,9): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(546,9): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(547,9): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(549,9): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(549,23): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(550,9): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(550,26): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(551,9): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(551,23): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(552,9): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(552,26): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(553,9): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(553,23): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(554,9): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(554,26): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(556,9): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(556,23): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/cognition/EntityGraph.tsx(557,9): error TS18047: 'gl' is possibly 'null'.\r\nsrc/components/CompetitorComparison.tsx(448,20): error TS18047: 'insights' is possibly 'null'.\r\nsrc/components/CompetitorComparison.tsx(526,56): error TS18047: 'insights' is possibly 'null'.\r\nsrc/components/CompetitorComparison.tsx(532,57): error TS18047: 'insights' is possibly 'null'.\r\nsrc/components/CompetitorComparison.tsx(536,57): error TS18047: 'insights' is possibly 'null'.\r\nsrc/components/CompetitorComparison.tsx(540,57): error TS18047: 'insights' is possibly 'null'.\r\nsrc/components/CompetitorComparison.tsx(598,16): error TS18047: 'insights' is possibly 'null'.\r\nsrc/components/ComprehensiveAnalysis.tsx(45,27): error TS2307: Cannot find module '@shared/entitlements' or its corresponding type declarations.\r\nsrc/components/ComprehensiveAnalysis.tsx(747,30): error TS2741: Property 'title' is missing in type 'AnalysisResponse' but required in type 'ReportResult'.\r\nsrc/components/EmptyState.tsx(191,122): error TS2304: Cannot find name 'SCORING_FAMILY_COUNT'.\r\nsrc/components/EvidenceFirstReportCard.tsx(509,9): error TS2740: Type '{ citation_engine: string; trust_layer: string; entity_graph: string; ai_provider: string; mention_tracker: string; serp_service: string; rule_engine: string; }' is missing the following properties from type 'Record<\"audio\" | \"video\" | \"image\" | \"pdf\" | \"ocr_text\" | \"transcript\" | \"citation_engine\" | \"trust_layer\" | \"entity_graph\" | \"ai_provider\" | \"mention_tracker\" | \"serp_service\" | \"rule_engine\", string>': audio, video, image, pdf, and 2 more.\r\nsrc/components/EvidenceFirstReportCard.tsx(519,9): error TS2740: Type '{ citation_engine: string[]; trust_layer: string[]; entity_graph: string[]; ai_provider: string[]; mention_tracker: string[]; serp_service: string[]; rule_engine: string[]; }' is missing the following properties from type 'Record<\"audio\" | \"video\" | \"image\" | \"pdf\" | \"ocr_text\" | \"transcript\" | \"citation_engine\" | \"trust_layer\" | \"entity_graph\" | \"ai_provider\" | \"mention_tracker\" | \"serp_service\" | \"rule_engine\", string[]>': audio, video, image, pdf, and 2 more.\r\nsrc/components/Heatmap.tsx(14,18): error TS7031: Binding element 'label' implicitly has an 'any' type.\r\nsrc/components/Heatmap.tsx(14,25): error TS7031: Binding element 'score' implicitly has an 'any' type.\r\nsrc/components/Heatmap.tsx(14,32): error TS7031: Binding element 'refs' implicitly has an 'any' type.\r\nsrc/components/Heatmap.tsx(14,38): error TS7031: Binding element 'explanation' implicitly has an 'any' type.\r\nsrc/components/Heatmap.tsx(147,20): error TS7006: Parameter 'score' implicitly has an 'any' type.\r\nsrc/components/pricing/TierRecommendationQuiz.tsx(86,62): error TS18048: 'score' is possibly 'undefined'.\r\nsrc/components/RevCiteModal.tsx(119,46): error TS18048: 'suggestion.intent_alignment' is possibly 'undefined'.\r\nsrc/components/RevCiteModal.tsx(123,27): error TS18048: 'suggestion.intent_alignment' is possibly 'undefined'.\r\nsrc/components/RevCiteModal.tsx(128,52): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.\r\n  Type 'undefined' is not assignable to type 'string'.\r\nsrc/components/ScanResultScreen.tsx(1958,71): error TS2339: Property 'interpretation_model' does not exist on type 'AnalysisResponse'.\r\nsrc/components/ScanResultScreen.tsx(2431,17): error TS2532: Object is possibly 'undefined'.\r\nsrc/components/ScanResultScreen.tsx(2446,24): error TS2532: Object is possibly 'undefined'.\r\nsrc/components/ScoreDecayChart.tsx(205,15): error TS2322: Type '(value: number, name: string) => [number, string]' is not assignable to type 'Formatter<ValueType, NameType> & ((value: ValueType, name: NameType, item: TooltipPayloadEntry, index: number, payload: TooltipPayload) => ReactNode | [...])'.\r\n  Type '(value: number, name: string) => [number, string]' is not assignable to type 'Formatter<ValueType, NameType>'.\r\n    Types of parameters 'value' and 'value' are incompatible.\r\n      Type 'ValueType | undefined' is not assignable to type 'number'.\r\n        Type 'undefined' is not assignable to type 'number'.\r\nsrc/components/WritingAuditPanel.tsx(188,36): error TS2538: Type 'undefined' cannot be used as an index type.\r\nsrc/components/WritingAuditPanel.tsx(223,63): error TS18048: 'wa.seo_title_score' is poss",
             "stderr": "npm error Lifecycle script `typecheck` failed with error:\nnpm error code 1\nnpm error path C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\client\nnpm error workspace aivis-cite-ledger@1.0.0\nnpm error location C:\\Users\\Ma$e\\Desktop\\aivis\\aivis\\client\nnpm error command failed\nnpm error command C:\\WINDOWS\\system32\\cmd.exe /d /s /c tsc --noEmit -p tsconfig.json\n",
             "exitCode": 1,
             "error": null
@@ -146,15 +146,10 @@
         "build-shared: PASS",
         "build-workers: PASS",
         "build-client: PASS",
-        "build-server: FAIL",
+        "build-server: PASS",
         "typecheck-monorepo: FAIL"
       ],
       "blockers": [
-        {
-          "check": "build-server",
-          "remediation": "Fix server TypeScript build failures and rebuild server artifacts.",
-          "details": "Server build failed"
-        },
         {
           "check": "typecheck-monorepo",
           "remediation": "Resolve TypeScript diagnostics in client/server before release.",
@@ -166,6 +161,18 @@
       "name": "Database",
       "status": "FAIL",
       "checks": [
+        {
+          "id": "db-target-guard",
+          "status": "FAIL",
+          "reason": "DB target guard failed",
+          "remediation": "Set authoritative DATABASE_URL and expected DB identity (AIVIS_EXPECTED_DB_USER, AIVIS_EXPECTED_DB_NAME) for production verification.",
+          "evidence": {
+            "stdout": "\n> aivis-server@1.0.0 db:invariant-drift:guard:prod\n> tsx tools/checkInvariantDriftTarget.ts --context=production-verify --disallow-localhost --show-db-target\n\n",
+            "stderr": "[db:invariant-drift:guard] FAIL: DATABASE_URL is missing for this execution context\n",
+            "exitCode": 2,
+            "error": null
+          }
+        },
         {
           "id": "migration-integrity",
           "status": "FAIL",
@@ -187,8 +194,8 @@
             "files": [
               "server/src/tests/auditAccess.db.test.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/auditAccess.db.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/auditAccess.db.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/auditAccess.db.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/auditAccess.db.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
           }
@@ -202,19 +209,25 @@
             "files": [
               "server/src/tests/tenantIsolationAdversarial.db.test.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/tenantIsolationAdversarial.db.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/tenantIsolationAdversarial.db.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/tenantIsolationAdversarial.db.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/tenantIsolationAdversarial.db.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
           }
         }
       ],
       "evidence": [
+        "db-target-guard: FAIL",
         "migration-integrity: FAIL",
         "db-audit-access: FAIL",
         "db-adversarial-tenant-suite: FAIL"
       ],
       "blockers": [
+        {
+          "check": "db-target-guard",
+          "remediation": "Set authoritative DATABASE_URL and expected DB identity (AIVIS_EXPECTED_DB_USER, AIVIS_EXPECTED_DB_NAME) for production verification.",
+          "details": "DB target guard failed"
+        },
         {
           "check": "migration-integrity",
           "remediation": "Fix migration drift and database bootstrap inconsistencies.",
@@ -243,10 +256,15 @@
           "remediation": "Fix route-level tenant guards to prevent cross-tenant read/export access.",
           "evidence": {
             "files": [
-              "server/src/tests/tenantIsolationRoutes.test.ts"
+              "server/src/tests/tenantIsolationRoutes.test.ts",
+              "server/src/tests/evidenceRoutes.test.ts",
+              "server/src/tests/analyzeCompilerRoutes.test.ts",
+              "server/src/tests/billingEntitlementGateIsolation.test.ts",
+              "server/src/tests/citeLedgerMultimodalIsolation.test.ts",
+              "server/src/tests/mentionsWorkspaceIsolation.test.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/tenantIsolationRoutes.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/tenantIsolationRoutes.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/tenantIsolationRoutes.test.ts server/src/tests/evidenceRoutes.test.ts server/src/tests/analyzeCompilerRoutes.test.ts server/src/tests/billingEntitlementGateIsolation.test.ts server/src/tests/citeLedgerMultimodalIsolation.test.ts server/src/tests/mentionsWorkspaceIsolation.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/tenantIsolationRoutes.test.ts, server/src/tests/evidenceRoutes.test.ts, server/src/tests/analyzeCompilerRoutes.test.ts, server/src/tests/billingEntitlementGateIsolation.test.ts, server/src/tests/citeLedgerMultimodalIsolation.test.ts, server/src/tests/mentionsWorkspaceIsolation.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
           }
@@ -260,8 +278,8 @@
             "files": [
               "server/src/tests/tenantIsolationAdversarial.db.test.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/tenantIsolationAdversarial.db.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/tenantIsolationAdversarial.db.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/tenantIsolationAdversarial.db.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/tenantIsolationAdversarial.db.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
           }
@@ -285,6 +303,98 @@
       ]
     },
     {
+      "name": "Tenant Boundary",
+      "status": "FAIL",
+      "checks": [
+        {
+          "id": "tenant-boundary-route-isolation",
+          "status": "FAIL",
+          "reason": "tenant-boundary-route-isolation failed",
+          "remediation": "Fix route-level tenant/workspace ownership checks and header-scope bypass paths.",
+          "evidence": {
+            "files": [
+              "server/src/tests/tenantIsolationRoutes.test.ts",
+              "server/src/tests/evidenceRoutes.test.ts",
+              "server/src/tests/analyzeCompilerRoutes.test.ts",
+              "server/src/tests/citeLedgerMultimodalIsolation.test.ts",
+              "server/src/tests/billingEntitlementGateIsolation.test.ts",
+              "server/src/tests/mentionsWorkspaceIsolation.test.ts",
+              "server/src/tests/trackingWorkspaceIsolation.test.ts",
+              "server/src/tests/cloudflareWorkspaceIsolation.test.ts",
+              "server/src/tests/pipelineWorkspaceIsolation.test.ts",
+              "server/src/tests/workspaceRequiredStrictResolution.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/tenantIsolationRoutes.test.ts server/src/tests/evidenceRoutes.test.ts server/src/tests/analyzeCompilerRoutes.test.ts server/src/tests/citeLedgerMultimodalIsolation.test.ts server/src/tests/billingEntitlementGateIsolation.test.ts server/src/tests/mentionsWorkspaceIsolation.test.ts server/src/tests/trackingWorkspaceIsolation.test.ts server/src/tests/cloudflareWorkspaceIsolation.test.ts server/src/tests/pipelineWorkspaceIsolation.test.ts server/src/tests/workspaceRequiredStrictResolution.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/tenantIsolationRoutes.test.ts, server/src/tests/evidenceRoutes.test.ts, server/src/tests/analyzeCompilerRoutes.test.ts, server/src/tests/citeLedgerMultimodalIsolation.test.ts, server/src/tests/billingEntitlementGateIsolation.test.ts, server/src/tests/mentionsWorkspaceIsolation.test.ts, server/src/tests/trackingWorkspaceIsolation.test.ts, server/src/tests/cloudflareWorkspaceIsolation.test.ts, server/src/tests/pipelineWorkspaceIsolation.test.ts, server/src/tests/workspaceRequiredStrictResolution.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "tenant-boundary-db-adversarial",
+          "status": "FAIL",
+          "reason": "tenant-boundary-db-adversarial failed",
+          "remediation": "Fix DB-level tenant predicates and cross-tenant leakage paths.",
+          "evidence": {
+            "files": [
+              "server/src/tests/tenantIsolationAdversarial.db.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/tenantIsolationAdversarial.db.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/tenantIsolationAdversarial.db.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "tenant-boundary-route-isolation: FAIL",
+        "tenant-boundary-db-adversarial: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "tenant-boundary-route-isolation",
+          "remediation": "Fix route-level tenant/workspace ownership checks and header-scope bypass paths.",
+          "details": "tenant-boundary-route-isolation failed"
+        },
+        {
+          "check": "tenant-boundary-db-adversarial",
+          "remediation": "Fix DB-level tenant predicates and cross-tenant leakage paths.",
+          "details": "tenant-boundary-db-adversarial failed"
+        }
+      ]
+    },
+    {
+      "name": "Analyze Runtime Chain",
+      "status": "FAIL",
+      "checks": [
+        {
+          "id": "analyze-runtime-chain",
+          "status": "FAIL",
+          "reason": "analyze-runtime-chain failed",
+          "remediation": "Restore a single canonical /api/analyze route and ensure workspace authorization happens before usage charging middleware.",
+          "evidence": {
+            "files": [
+              "server/src/tests/analyzeRuntimeChain.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/analyzeRuntimeChain.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/analyzeRuntimeChain.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "analyze-runtime-chain: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "analyze-runtime-chain",
+          "remediation": "Restore a single canonical /api/analyze route and ensure workspace authorization happens before usage charging middleware.",
+          "details": "analyze-runtime-chain failed"
+        }
+      ]
+    },
+    {
       "name": "Authorization",
       "status": "FAIL",
       "checks": [
@@ -297,8 +407,23 @@
             "files": [
               "server/src/tests/routeProtectionMatrix.test.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/routeProtectionMatrix.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/routeProtectionMatrix.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/routeProtectionMatrix.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/routeProtectionMatrix.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "route-graph-integrity",
+          "status": "FAIL",
+          "reason": "route-graph-integrity failed",
+          "remediation": "Fix duplicate/incorrect route registration in server entrypoint.",
+          "evidence": {
+            "files": [
+              "server/src/tests/serverRouteGraphIntegrity.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/serverRouteGraphIntegrity.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/serverRouteGraphIntegrity.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
           }
@@ -310,12 +435,78 @@
           "remediation": "Fix auth middleware behavior for missing/invalid/expired credentials.",
           "evidence": {
             "files": [
-              "server/src/tests/apiProtection.test.ts"
+              "server/src/tests/apiProtection.test.ts",
+              "server/src/tests/mcpToolsAccessToken.test.ts",
+              "server/src/tests/freeToolsJobAccessToken.test.ts",
+              "server/src/tests/internalCompilerRoutesAuth.test.ts",
+              "server/src/tests/v1QueueOwnershipIsolation.test.ts",
+              "server/src/tests/featureStatusRoute.test.ts",
+              "server/src/tests/fixWorkerOwnershipIsolation.test.ts",
+              "server/src/tests/prWorkerOwnershipIsolation.test.ts",
+              "server/src/tests/exportQueueWorkerOwnershipIsolation.test.ts",
+              "server/src/tests/datasetVisibilityOwnershipIsolation.test.ts",
+              "server/src/tests/citationVerificationWorkerOwnershipIsolation.test.ts",
+              "server/src/tests/scoreSnapshotOwnershipIsolation.test.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/apiProtection.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/apiProtection.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/apiProtection.test.ts server/src/tests/mcpToolsAccessToken.test.ts server/src/tests/freeToolsJobAccessToken.test.ts server/src/tests/internalCompilerRoutesAuth.test.ts server/src/tests/v1QueueOwnershipIsolation.test.ts server/src/tests/featureStatusRoute.test.ts server/src/tests/fixWorkerOwnershipIsolation.test.ts server/src/tests/prWorkerOwnershipIsolation.test.ts server/src/tests/exportQueueWorkerOwnershipIsolation.test.ts server/src/tests/datasetVisibilityOwnershipIsolation.test.ts server/src/tests/citationVerificationWorkerOwnershipIsolation.test.ts server/src/tests/scoreSnapshotOwnershipIsolation.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/apiProtection.test.ts, server/src/tests/mcpToolsAccessToken.test.ts, server/src/tests/freeToolsJobAccessToken.test.ts, server/src/tests/internalCompilerRoutesAuth.test.ts, server/src/tests/v1QueueOwnershipIsolation.test.ts, server/src/tests/featureStatusRoute.test.ts, server/src/tests/fixWorkerOwnershipIsolation.test.ts, server/src/tests/prWorkerOwnershipIsolation.test.ts, server/src/tests/exportQueueWorkerOwnershipIsolation.test.ts, server/src/tests/datasetVisibilityOwnershipIsolation.test.ts, server/src/tests/citationVerificationWorkerOwnershipIsolation.test.ts, server/src/tests/scoreSnapshotOwnershipIsolation.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
+          }
+        },
+        {
+          "id": "audit-access-invariant",
+          "status": "FAIL",
+          "reason": "Raw audit access queries found without an approved helper: server\\src\\agents\\brandIntegrity\\monitorAgent.ts, server\\src\\controllers\\assistantController.ts, server\\src\\controllers\\citations.controllers.ts, server\\src\\controllers\\competitors.controllers.ts, server\\src\\models\\Audit.ts, server\\src\\modules\\gsc-intelligence\\audit-join.service.ts, server\\src\\routes\\analyticsRoutes.ts, server\\src\\routes\\authRoutes.ts, server\\src\\routes\\autoScoreFixRoutes.ts, server\\src\\routes\\badgeRoutes.ts, server\\src\\routes\\complianceRoutes.ts, server\\src\\routes\\externalApiV1.ts, server\\src\\routes\\featureRoutes.ts, server\\src\\routes\\mcpServer.ts, server\\src\\routes\\publicScanRoutes.ts, server\\src\\routes\\webMcp.ts, server\\src\\services\\agencyAutomationService.ts, server\\src\\services\\auditLangGraph.ts, server\\src\\services\\auditPersistenceService.ts, server\\src\\services\\autoScoreFixService.ts, server\\src\\services\\benchmarkPipelineService.ts, server\\src\\services\\citeLedgerService.ts, server\\src\\services\\dbCleanup.ts, server\\src\\services\\deployVerificationService.ts, server\\src\\services\\entityService.ts, server\\src\\services\\fixLearning.ts, server\\src\\services\\forensicAlertService.ts, server\\src\\services\\forensicWorkbenchService.ts, server\\src\\services\\growthEngineService.ts, server\\src\\services\\industryBenchmarkService.ts, server\\src\\services\\interpretationDriftService.ts, server\\src\\services\\mcpAuditProcessor.ts, server\\src\\services\\milestoneService.ts, server\\src\\services\\newsletterService.ts, server\\src\\services\\postgresql.ts, server\\src\\services\\scheduledRescanService.ts, server\\src\\services\\scoreDecayService.ts, server\\src\\services\\scoreTrendingService.ts, server\\src\\services\\teamFeaturesService.ts, server\\src\\services\\widgetService.ts, server\\src\\tests\\alignmentRouteParity.test.ts, server\\src\\tests\\mcpServerRoutes.test.ts, server\\src\\tests\\tenantIsolationRoutes.test.ts, server\\src\\workers\\auditWorker.ts, server\\src\\workers\\fixWorker.ts",
+          "remediation": "Use loadAccessibleAudit/loadAccessibleAuditWithColumns/userCanAccessAudit for audit access checks and keep workspace membership checks in the canonical helper.",
+          "evidence": {
+            "violations": [
+              "server\\src\\agents\\brandIntegrity\\monitorAgent.ts",
+              "server\\src\\controllers\\assistantController.ts",
+              "server\\src\\controllers\\citations.controllers.ts",
+              "server\\src\\controllers\\competitors.controllers.ts",
+              "server\\src\\models\\Audit.ts",
+              "server\\src\\modules\\gsc-intelligence\\audit-join.service.ts",
+              "server\\src\\routes\\analyticsRoutes.ts",
+              "server\\src\\routes\\authRoutes.ts",
+              "server\\src\\routes\\autoScoreFixRoutes.ts",
+              "server\\src\\routes\\badgeRoutes.ts",
+              "server\\src\\routes\\complianceRoutes.ts",
+              "server\\src\\routes\\externalApiV1.ts",
+              "server\\src\\routes\\featureRoutes.ts",
+              "server\\src\\routes\\mcpServer.ts",
+              "server\\src\\routes\\publicScanRoutes.ts",
+              "server\\src\\routes\\webMcp.ts",
+              "server\\src\\services\\agencyAutomationService.ts",
+              "server\\src\\services\\auditLangGraph.ts",
+              "server\\src\\services\\auditPersistenceService.ts",
+              "server\\src\\services\\autoScoreFixService.ts",
+              "server\\src\\services\\benchmarkPipelineService.ts",
+              "server\\src\\services\\citeLedgerService.ts",
+              "server\\src\\services\\dbCleanup.ts",
+              "server\\src\\services\\deployVerificationService.ts",
+              "server\\src\\services\\entityService.ts",
+              "server\\src\\services\\fixLearning.ts",
+              "server\\src\\services\\forensicAlertService.ts",
+              "server\\src\\services\\forensicWorkbenchService.ts",
+              "server\\src\\services\\growthEngineService.ts",
+              "server\\src\\services\\industryBenchmarkService.ts",
+              "server\\src\\services\\interpretationDriftService.ts",
+              "server\\src\\services\\mcpAuditProcessor.ts",
+              "server\\src\\services\\milestoneService.ts",
+              "server\\src\\services\\newsletterService.ts",
+              "server\\src\\services\\postgresql.ts",
+              "server\\src\\services\\scheduledRescanService.ts",
+              "server\\src\\services\\scoreDecayService.ts",
+              "server\\src\\services\\scoreTrendingService.ts",
+              "server\\src\\services\\teamFeaturesService.ts",
+              "server\\src\\services\\widgetService.ts",
+              "server\\src\\tests\\alignmentRouteParity.test.ts",
+              "server\\src\\tests\\mcpServerRoutes.test.ts",
+              "server\\src\\tests\\tenantIsolationRoutes.test.ts",
+              "server\\src\\workers\\auditWorker.ts",
+              "server\\src\\workers\\fixWorker.ts"
+            ]
           }
         },
         {
@@ -327,8 +518,8 @@
             "files": [
               "server/src/tests/e2e_auth.test.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/e2e_auth.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/e2e_auth.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/e2e_auth.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/e2e_auth.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
           }
@@ -336,7 +527,9 @@
       ],
       "evidence": [
         "route-protection-matrix: FAIL",
+        "route-graph-integrity: FAIL",
         "api-protection: FAIL",
+        "audit-access-invariant: FAIL",
         "e2e-auth-invalid-token: FAIL"
       ],
       "blockers": [
@@ -346,9 +539,19 @@
           "details": "route-protection-matrix failed"
         },
         {
+          "check": "route-graph-integrity",
+          "remediation": "Fix duplicate/incorrect route registration in server entrypoint.",
+          "details": "route-graph-integrity failed"
+        },
+        {
           "check": "api-protection",
           "remediation": "Fix auth middleware behavior for missing/invalid/expired credentials.",
           "details": "api-protection failed"
+        },
+        {
+          "check": "audit-access-invariant",
+          "remediation": "Use loadAccessibleAudit/loadAccessibleAuditWithColumns/userCanAccessAudit for audit access checks and keep workspace membership checks in the canonical helper.",
+          "details": "Raw audit access queries found without an approved helper: server\\src\\agents\\brandIntegrity\\monitorAgent.ts, server\\src\\controllers\\assistantController.ts, server\\src\\controllers\\citations.controllers.ts, server\\src\\controllers\\competitors.controllers.ts, server\\src\\models\\Audit.ts, server\\src\\modules\\gsc-intelligence\\audit-join.service.ts, server\\src\\routes\\analyticsRoutes.ts, server\\src\\routes\\authRoutes.ts, server\\src\\routes\\autoScoreFixRoutes.ts, server\\src\\routes\\badgeRoutes.ts, server\\src\\routes\\complianceRoutes.ts, server\\src\\routes\\externalApiV1.ts, server\\src\\routes\\featureRoutes.ts, server\\src\\routes\\mcpServer.ts, server\\src\\routes\\publicScanRoutes.ts, server\\src\\routes\\webMcp.ts, server\\src\\services\\agencyAutomationService.ts, server\\src\\services\\auditLangGraph.ts, server\\src\\services\\auditPersistenceService.ts, server\\src\\services\\autoScoreFixService.ts, server\\src\\services\\benchmarkPipelineService.ts, server\\src\\services\\citeLedgerService.ts, server\\src\\services\\dbCleanup.ts, server\\src\\services\\deployVerificationService.ts, server\\src\\services\\entityService.ts, server\\src\\services\\fixLearning.ts, server\\src\\services\\forensicAlertService.ts, server\\src\\services\\forensicWorkbenchService.ts, server\\src\\services\\growthEngineService.ts, server\\src\\services\\industryBenchmarkService.ts, server\\src\\services\\interpretationDriftService.ts, server\\src\\services\\mcpAuditProcessor.ts, server\\src\\services\\milestoneService.ts, server\\src\\services\\newsletterService.ts, server\\src\\services\\postgresql.ts, server\\src\\services\\scheduledRescanService.ts, server\\src\\services\\scoreDecayService.ts, server\\src\\services\\scoreTrendingService.ts, server\\src\\services\\teamFeaturesService.ts, server\\src\\services\\widgetService.ts, server\\src\\tests\\alignmentRouteParity.test.ts, server\\src\\tests\\mcpServerRoutes.test.ts, server\\src\\tests\\tenantIsolationRoutes.test.ts, server\\src\\workers\\auditWorker.ts, server\\src\\workers\\fixWorker.ts"
         },
         {
           "check": "e2e-auth-invalid-token",
@@ -370,8 +573,8 @@
             "files": [
               "server/src/tests/billingLifecycleSimulation.test.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/billingLifecycleSimulation.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/billingLifecycleSimulation.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/billingLifecycleSimulation.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/billingLifecycleSimulation.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
           }
@@ -386,8 +589,8 @@
               "server/src/tests/webhook-replay-invariant.test.ts",
               "server/src/tests/paymentWebhookReplay.test.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/webhook-replay-invariant.test.ts server/src/tests/paymentWebhookReplay.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/webhook-replay-invariant.test.ts\u001b[2m, \u001b[22mserver/src/tests/paymentWebhookReplay.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/webhook-replay-invariant.test.ts server/src/tests/paymentWebhookReplay.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/webhook-replay-invariant.test.ts, server/src/tests/paymentWebhookReplay.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
           }
@@ -402,8 +605,8 @@
               "server/src/tests/billingReconciliation.test.ts",
               "server/src/tests/stripeWebhookLedger.test.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/billingReconciliation.test.ts server/src/tests/stripeWebhookLedger.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/billingReconciliation.test.ts\u001b[2m, \u001b[22mserver/src/tests/stripeWebhookLedger.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/billingReconciliation.test.ts server/src/tests/stripeWebhookLedger.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/billingReconciliation.test.ts, server/src/tests/stripeWebhookLedger.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
           }
@@ -445,8 +648,8 @@
             "files": [
               "server/src/tests/paidJobsWorkerRecovery.test.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/paidJobsWorkerRecovery.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/paidJobsWorkerRecovery.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/paidJobsWorkerRecovery.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/paidJobsWorkerRecovery.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
           }
@@ -460,8 +663,8 @@
             "files": [
               "server/src/tests/paidJobs.integration.test.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/paidJobs.integration.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/paidJobs.integration.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/paidJobs.integration.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/paidJobs.integration.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
           }
@@ -475,8 +678,8 @@
             "files": [
               "server/src/tests/queueObservability.test.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/queueObservability.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/queueObservability.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/queueObservability.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/queueObservability.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
           }
@@ -518,8 +721,8 @@
             "files": [
               "server/src/tests/auditResponseAncestry.test.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/auditResponseAncestry.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/auditResponseAncestry.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/auditResponseAncestry.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/auditResponseAncestry.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
           }
@@ -533,8 +736,8 @@
             "files": [
               "server/src/tests/scoreAncestry.verify.test.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/scoreAncestry.verify.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/scoreAncestry.verify.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/scoreAncestry.verify.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/scoreAncestry.verify.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
           }
@@ -548,8 +751,8 @@
             "files": [
               "server/src/tests/auditGrounding.test.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/auditGrounding.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/auditGrounding.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/auditGrounding.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/auditGrounding.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
           }
@@ -579,6 +782,518 @@
       ]
     },
     {
+      "name": "Evidence Metering",
+      "status": "FAIL",
+      "checks": [
+        {
+          "id": "evidence-credit-metering",
+          "status": "FAIL",
+          "reason": "evidence-credit-metering failed",
+          "remediation": "Fix weighted evidence credit metering so image/PDF/video extraction costs are enforced.",
+          "evidence": {
+            "files": [
+              "server/src/tests/multimodalEvidenceCredits.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/multimodalEvidenceCredits.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/multimodalEvidenceCredits.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "evidence-credit-dashboard-contract",
+          "status": "FAIL",
+          "reason": "evidence-credit-dashboard-contract failed",
+          "remediation": "Fix entitlement summary payloads so audits and Evidence Credits remain aligned and visible.",
+          "evidence": {
+            "files": [
+              "server/src/tests/billingLifecycleSimulation.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/billingLifecycleSimulation.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/billingLifecycleSimulation.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "evidence-credit-metering: FAIL",
+        "evidence-credit-dashboard-contract: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "evidence-credit-metering",
+          "remediation": "Fix weighted evidence credit metering so image/PDF/video extraction costs are enforced.",
+          "details": "evidence-credit-metering failed"
+        },
+        {
+          "check": "evidence-credit-dashboard-contract",
+          "remediation": "Fix entitlement summary payloads so audits and Evidence Credits remain aligned and visible.",
+          "details": "evidence-credit-dashboard-contract failed"
+        }
+      ]
+    },
+    {
+      "name": "Credit Ledger",
+      "status": "FAIL",
+      "checks": [
+        {
+          "id": "evidence-credit-ledger-lifecycle",
+          "status": "FAIL",
+          "reason": "evidence-credit-ledger-lifecycle failed",
+          "remediation": "Fix immutable evidence credit ledger reserve/commit/release/refund lifecycle and append-only writes.",
+          "evidence": {
+            "files": [
+              "server/src/tests/evidenceCreditLedgerLifecycle.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/evidenceCreditLedgerLifecycle.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/evidenceCreditLedgerLifecycle.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "evidence-credit-ledger-lifecycle: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "evidence-credit-ledger-lifecycle",
+          "remediation": "Fix immutable evidence credit ledger reserve/commit/release/refund lifecycle and append-only writes.",
+          "details": "evidence-credit-ledger-lifecycle failed"
+        }
+      ]
+    },
+    {
+      "name": "Billing Alignment",
+      "status": "FAIL",
+      "checks": [
+        {
+          "id": "evidence-credit-plan-alignment",
+          "status": "FAIL",
+          "reason": "evidence-credit-plan-alignment failed",
+          "remediation": "Fix Stripe plan drift so evidenceCreditLimit always matches auditLimit for paid tiers.",
+          "evidence": {
+            "files": [
+              "server/src/tests/evidenceCreditPlanAlignment.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/evidenceCreditPlanAlignment.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/evidenceCreditPlanAlignment.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "evidence-credit-plan-alignment: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "evidence-credit-plan-alignment",
+          "remediation": "Fix Stripe plan drift so evidenceCreditLimit always matches auditLimit for paid tiers.",
+          "details": "evidence-credit-plan-alignment failed"
+        }
+      ]
+    },
+    {
+      "name": "Extraction Idempotency",
+      "status": "FAIL",
+      "checks": [
+        {
+          "id": "evidence-credit-idempotency",
+          "status": "FAIL",
+          "reason": "evidence-credit-idempotency failed",
+          "remediation": "Fix extraction retry idempotency so duplicate execution cannot double-charge credits.",
+          "evidence": {
+            "files": [
+              "server/src/tests/evidenceCreditLedgerLifecycle.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/evidenceCreditLedgerLifecycle.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/evidenceCreditLedgerLifecycle.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "evidence-credit-idempotency: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "evidence-credit-idempotency",
+          "remediation": "Fix extraction retry idempotency so duplicate execution cannot double-charge credits.",
+          "details": "evidence-credit-idempotency failed"
+        }
+      ]
+    },
+    {
+      "name": "Evidence Billing",
+      "status": "FAIL",
+      "checks": [
+        {
+          "id": "evidence-credit-overflow-order",
+          "status": "FAIL",
+          "reason": "evidence-credit-overflow-order failed",
+          "remediation": "Fix included-versus-purchased Evidence Credit consumption order so included monthly credits are consumed before purchased top-ups.",
+          "evidence": {
+            "files": [
+              "server/src/tests/evidenceCreditPurchasedOverflow.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/evidenceCreditPurchasedOverflow.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/evidenceCreditPurchasedOverflow.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "evidence-credit-metering",
+          "status": "FAIL",
+          "reason": "evidence-credit-metering failed",
+          "remediation": "Fix weighted Evidence Credit costs for image, PDF, and video extraction.",
+          "evidence": {
+            "files": [
+              "server/src/tests/multimodalEvidenceCredits.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/multimodalEvidenceCredits.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/multimodalEvidenceCredits.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "evidence-credit-overflow-order: FAIL",
+        "evidence-credit-metering: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "evidence-credit-overflow-order",
+          "remediation": "Fix included-versus-purchased Evidence Credit consumption order so included monthly credits are consumed before purchased top-ups.",
+          "details": "evidence-credit-overflow-order failed"
+        },
+        {
+          "check": "evidence-credit-metering",
+          "remediation": "Fix weighted Evidence Credit costs for image, PDF, and video extraction.",
+          "details": "evidence-credit-metering failed"
+        }
+      ]
+    },
+    {
+      "name": "Credit Purchase Flow",
+      "status": "FAIL",
+      "checks": [
+        {
+          "id": "evidence-credit-pack-grant",
+          "status": "FAIL",
+          "reason": "evidence-credit-pack-grant failed",
+          "remediation": "Fix Stripe checkout grant flow so Evidence Credit Packs cannot be granted twice for the same purchase.",
+          "evidence": {
+            "files": [
+              "server/src/tests/evidenceCreditPackGrant.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/evidenceCreditPackGrant.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/evidenceCreditPackGrant.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "evidence-credit-pack-grant: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "evidence-credit-pack-grant",
+          "remediation": "Fix Stripe checkout grant flow so Evidence Credit Packs cannot be granted twice for the same purchase.",
+          "details": "evidence-credit-pack-grant failed"
+        }
+      ]
+    },
+    {
+      "name": "Refund Handling",
+      "status": "FAIL",
+      "checks": [
+        {
+          "id": "evidence-credit-refund-lifecycle",
+          "status": "FAIL",
+          "reason": "evidence-credit-refund-lifecycle failed",
+          "remediation": "Fix release and refund handling so failed or refunded evidence extraction cannot leave net phantom charges.",
+          "evidence": {
+            "files": [
+              "server/src/tests/evidenceCreditLedgerLifecycle.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/evidenceCreditLedgerLifecycle.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/evidenceCreditLedgerLifecycle.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "evidence-credit-refund-lifecycle: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "evidence-credit-refund-lifecycle",
+          "remediation": "Fix release and refund handling so failed or refunded evidence extraction cannot leave net phantom charges.",
+          "details": "evidence-credit-refund-lifecycle failed"
+        }
+      ]
+    },
+    {
+      "name": "Usage Analytics",
+      "status": "FAIL",
+      "checks": [
+        {
+          "id": "evidence-usage-analytics",
+          "status": "FAIL",
+          "reason": "evidence-usage-analytics failed",
+          "remediation": "Fix customer-facing evidence usage analytics so monthly evidence activity and balances can be attributed and exported.",
+          "evidence": {
+            "files": [
+              "server/src/tests/evidenceRoutes.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/evidenceRoutes.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/evidenceRoutes.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "evidence-usage-analytics: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "evidence-usage-analytics",
+          "remediation": "Fix customer-facing evidence usage analytics so monthly evidence activity and balances can be attributed and exported.",
+          "details": "evidence-usage-analytics failed"
+        }
+      ]
+    },
+    {
+      "name": "Extraction Abuse Controls",
+      "status": "FAIL",
+      "checks": [
+        {
+          "id": "evidence-estimate-and-caps",
+          "status": "FAIL",
+          "reason": "evidence-estimate-and-caps failed",
+          "remediation": "Fix extraction abuse controls so page, duration, upload, and rate/cap policy is enforced before expensive evidence processing begins.",
+          "evidence": {
+            "files": [
+              "server/src/tests/evidenceRoutes.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/evidenceRoutes.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/evidenceRoutes.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "evidence-estimate-and-caps: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "evidence-estimate-and-caps",
+          "remediation": "Fix extraction abuse controls so page, duration, upload, and rate/cap policy is enforced before expensive evidence processing begins.",
+          "details": "evidence-estimate-and-caps failed"
+        }
+      ]
+    },
+    {
+      "name": "Tier Contract Parity",
+      "status": "FAIL",
+      "checks": [
+        {
+          "id": "shared-tier-contract-parity",
+          "status": "FAIL",
+          "reason": "shared-tier-contract-parity failed",
+          "remediation": "Fix shared/types canonical and client-safe contract drift so pricing and tier limits remain identical.",
+          "evidence": {
+            "files": [
+              "server/src/tests/sharedTierContractParity.test.ts",
+              "server/src/tests/stripePlanParity.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/sharedTierContractParity.test.ts server/src/tests/stripePlanParity.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/sharedTierContractParity.test.ts, server/src/tests/stripePlanParity.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "shared-tier-contract-parity: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "shared-tier-contract-parity",
+          "remediation": "Fix shared/types canonical and client-safe contract drift so pricing and tier limits remain identical.",
+          "details": "shared-tier-contract-parity failed"
+        }
+      ]
+    },
+    {
+      "name": "Citation Reproducibility",
+      "status": "FAIL",
+      "checks": [
+        {
+          "id": "score-ancestry-reproducibility",
+          "status": "FAIL",
+          "reason": "score-ancestry-reproducibility failed",
+          "remediation": "Fix citation/score provenance so identical evidence snapshots produce reproducible ancestry and tamper checks fail closed.",
+          "evidence": {
+            "files": [
+              "server/src/tests/auditResponseAncestry.test.ts",
+              "server/src/tests/scoreAncestry.verify.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/auditResponseAncestry.test.ts server/src/tests/scoreAncestry.verify.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/auditResponseAncestry.test.ts, server/src/tests/scoreAncestry.verify.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "score-ancestry-reproducibility: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "score-ancestry-reproducibility",
+          "remediation": "Fix citation/score provenance so identical evidence snapshots produce reproducible ancestry and tamper checks fail closed.",
+          "details": "score-ancestry-reproducibility failed"
+        }
+      ]
+    },
+    {
+      "name": "Citation Integrity",
+      "status": "FAIL",
+      "checks": [
+        {
+          "id": "citation-provenance-chain",
+          "status": "FAIL",
+          "reason": "citation-provenance-chain failed",
+          "remediation": "Fix citation/evidence provenance chain so outputs remain reproducible and tamper-evident.",
+          "evidence": {
+            "files": [
+              "server/src/tests/auditResponseAncestry.test.ts",
+              "server/src/tests/scoreAncestry.verify.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/auditResponseAncestry.test.ts server/src/tests/scoreAncestry.verify.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/auditResponseAncestry.test.ts, server/src/tests/scoreAncestry.verify.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "citation-retrieval-integrity",
+          "status": "FAIL",
+          "reason": "citation-retrieval-integrity failed",
+          "remediation": "Fix citation pipeline routing, retrieval grounding, and model-profile integrity drift.",
+          "evidence": {
+            "files": [
+              "server/src/tests/citationRobustness.ci.test.ts",
+              "server/src/tests/modelCitationProfiles.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/citationRobustness.ci.test.ts server/src/tests/modelCitationProfiles.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/citationRobustness.ci.test.ts, server/src/tests/modelCitationProfiles.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        },
+        {
+          "id": "embedding-integrity-suite",
+          "status": "FAIL",
+          "reason": "embedding-integrity-suite failed",
+          "remediation": "Fix embedding/index schema drift that can break retrieval consistency and citation lineage.",
+          "evidence": {
+            "files": [
+              "server/src/tests/graphEntitiesSchema.integration.test.ts",
+              "server/src/tests/headingProjection.integration.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/graphEntitiesSchema.integration.test.ts server/src/tests/headingProjection.integration.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/graphEntitiesSchema.integration.test.ts, server/src/tests/headingProjection.integration.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "citation-provenance-chain: FAIL",
+        "citation-retrieval-integrity: FAIL",
+        "embedding-integrity-suite: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "citation-provenance-chain",
+          "remediation": "Fix citation/evidence provenance chain so outputs remain reproducible and tamper-evident.",
+          "details": "citation-provenance-chain failed"
+        },
+        {
+          "check": "citation-retrieval-integrity",
+          "remediation": "Fix citation pipeline routing, retrieval grounding, and model-profile integrity drift.",
+          "details": "citation-retrieval-integrity failed"
+        },
+        {
+          "check": "embedding-integrity-suite",
+          "remediation": "Fix embedding/index schema drift that can break retrieval consistency and citation lineage.",
+          "details": "embedding-integrity-suite failed"
+        }
+      ]
+    },
+    {
+      "name": "Embedding Integrity",
+      "status": "FAIL",
+      "checks": [
+        {
+          "id": "graph-embedding-schema-integrity",
+          "status": "FAIL",
+          "reason": "graph-embedding-schema-integrity failed",
+          "remediation": "Fix graph embedding schema and FK wiring so vector writes are tenant-safe, dimension-correct, and ingestion paths do not silently degrade.",
+          "evidence": {
+            "files": [
+              "server/src/tests/graphEntitiesSchema.integration.test.ts"
+            ],
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/graphEntitiesSchema.integration.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/graphEntitiesSchema.integration.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
+            "exitCode": 1,
+            "error": null
+          }
+        }
+      ],
+      "evidence": [
+        "graph-embedding-schema-integrity: FAIL"
+      ],
+      "blockers": [
+        {
+          "check": "graph-embedding-schema-integrity",
+          "remediation": "Fix graph embedding schema and FK wiring so vector writes are tenant-safe, dimension-correct, and ingestion paths do not silently degrade.",
+          "details": "graph-embedding-schema-integrity failed"
+        }
+      ]
+    },
+    {
+      "name": "UI Language Hygiene",
+      "status": "PASS",
+      "checks": [
+        {
+          "id": "ui-internal-terminology-leakage",
+          "status": "PASS",
+          "reason": "No forbidden internal-only tokens found in client-visible source files.",
+          "remediation": "Replace internal system/debug token language with user-facing value language in client-visible copy and UI states.",
+          "evidence": {
+            "inspectedFiles": 605,
+            "violations": []
+          }
+        }
+      ],
+      "evidence": [
+        "ui-internal-terminology-leakage: PASS"
+      ],
+      "blockers": []
+    },
+    {
       "name": "Security",
       "status": "FAIL",
       "checks": [
@@ -604,8 +1319,8 @@
               "server/src/tests/e2e_auth.test.ts",
               "server/src/tests/apiProtection.test.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/e2e_auth.test.ts server/src/tests/apiProtection.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/e2e_auth.test.ts\u001b[2m, \u001b[22mserver/src/tests/apiProtection.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/e2e_auth.test.ts server/src/tests/apiProtection.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/e2e_auth.test.ts, server/src/tests/apiProtection.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
           }
@@ -620,8 +1335,8 @@
               "server/src/tests/featureRoutesAccess.test.ts",
               "server/src/tests/routeProtectionMatrix.test.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/featureRoutesAccess.test.ts server/src/tests/routeProtectionMatrix.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/featureRoutesAccess.test.ts\u001b[2m, \u001b[22mserver/src/tests/routeProtectionMatrix.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/featureRoutesAccess.test.ts server/src/tests/routeProtectionMatrix.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/featureRoutesAccess.test.ts, server/src/tests/routeProtectionMatrix.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
           }
@@ -749,8 +1464,8 @@
             "files": [
               "server/src/tests/quickSnapshot.spec.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/quickSnapshot.spec.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/quickSnapshot.spec.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/quickSnapshot.spec.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/quickSnapshot.spec.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
           }
@@ -764,8 +1479,8 @@
             "files": [
               "server/src/tests/e2e-audit-flow.test.ts"
             ],
-            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/e2e-audit-flow.test.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/server\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33mserver/src/tests/e2e-audit-flow.test.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33msrc/tests/**/*.test.ts\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-server@1.0.0 test\n> vitest run server/src/tests/e2e-audit-flow.test.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/server\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: server/src/tests/e2e-audit-flow.test.ts\ninclude: src/tests/**/*.test.ts\nexclude:  **/node_modules/**, **/dist/**\n\n",
             "exitCode": 1,
             "error": null
           }
@@ -780,8 +1495,8 @@
               "__tests__/export.smoke.ts",
               "__tests__/stripe.smoke.ts"
             ],
-            "stdout": "\n> aivis-cite-ledger@1.0.0 test\n> vitest run __tests__/export.smoke.ts __tests__/stripe.smoke.ts\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv4.1.10 \u001b[39m\u001b[90mC:/Users/Ma$e/Desktop/aivis/aivis/client\u001b[39m\n\n",
-            "stderr": "\u001b[31mNo test files found, exiting with code 1\n\u001b[39m\n\u001b[2mfilter: \u001b[22m\u001b[33m__tests__/export.smoke.ts\u001b[2m, \u001b[22m__tests__/stripe.smoke.ts\u001b[39m\n\u001b[2minclude: \u001b[22m\u001b[33m**/*.{test,spec}.?(c|m)[jt]s?(x)\u001b[39m\n\u001b[2mexclude:  \u001b[22m\u001b[33m**/node_modules/**\u001b[2m, \u001b[22m**/dist/**\u001b[2m, \u001b[22m**/.{idea,git,cache,output,temp}/**\u001b[39m\n\n",
+            "stdout": "\n> aivis-cite-ledger@1.0.0 test\n> vitest run __tests__/export.smoke.ts __tests__/stripe.smoke.ts\n\n\n RUN  v4.1.10 C:/Users/Ma$e/Desktop/aivis/aivis/client\n\n",
+            "stderr": "No test files found, exiting with code 1\n\nfilter: __tests__/export.smoke.ts, __tests__/stripe.smoke.ts\ninclude: **/*.{test,spec}.?(c|m)[jt]s?(x)\nexclude:  **/node_modules/**, **/dist/**, **/.{idea,git,cache,output,temp}/**\n\n",
             "exitCode": 1,
             "error": null
           }
@@ -826,15 +1541,15 @@
     },
     {
       "domain": "Build",
-      "check": "build-server",
-      "remediation": "Fix server TypeScript build failures and rebuild server artifacts.",
-      "details": "Server build failed"
-    },
-    {
-      "domain": "Build",
       "check": "typecheck-monorepo",
       "remediation": "Resolve TypeScript diagnostics in client/server before release.",
       "details": "Monorepo typecheck failed"
+    },
+    {
+      "domain": "Database",
+      "check": "db-target-guard",
+      "remediation": "Set authoritative DATABASE_URL and expected DB identity (AIVIS_EXPECTED_DB_USER, AIVIS_EXPECTED_DB_NAME) for production verification.",
+      "details": "DB target guard failed"
     },
     {
       "domain": "Database",
@@ -867,6 +1582,24 @@
       "details": "tenant-db-adversarial failed"
     },
     {
+      "domain": "Tenant Boundary",
+      "check": "tenant-boundary-route-isolation",
+      "remediation": "Fix route-level tenant/workspace ownership checks and header-scope bypass paths.",
+      "details": "tenant-boundary-route-isolation failed"
+    },
+    {
+      "domain": "Tenant Boundary",
+      "check": "tenant-boundary-db-adversarial",
+      "remediation": "Fix DB-level tenant predicates and cross-tenant leakage paths.",
+      "details": "tenant-boundary-db-adversarial failed"
+    },
+    {
+      "domain": "Analyze Runtime Chain",
+      "check": "analyze-runtime-chain",
+      "remediation": "Restore a single canonical /api/analyze route and ensure workspace authorization happens before usage charging middleware.",
+      "details": "analyze-runtime-chain failed"
+    },
+    {
       "domain": "Authorization",
       "check": "route-protection-matrix",
       "remediation": "Fix route role/tier protections and expected status contracts.",
@@ -874,9 +1607,21 @@
     },
     {
       "domain": "Authorization",
+      "check": "route-graph-integrity",
+      "remediation": "Fix duplicate/incorrect route registration in server entrypoint.",
+      "details": "route-graph-integrity failed"
+    },
+    {
+      "domain": "Authorization",
       "check": "api-protection",
       "remediation": "Fix auth middleware behavior for missing/invalid/expired credentials.",
       "details": "api-protection failed"
+    },
+    {
+      "domain": "Authorization",
+      "check": "audit-access-invariant",
+      "remediation": "Use loadAccessibleAudit/loadAccessibleAuditWithColumns/userCanAccessAudit for audit access checks and keep workspace membership checks in the canonical helper.",
+      "details": "Raw audit access queries found without an approved helper: server\\src\\agents\\brandIntegrity\\monitorAgent.ts, server\\src\\controllers\\assistantController.ts, server\\src\\controllers\\citations.controllers.ts, server\\src\\controllers\\competitors.controllers.ts, server\\src\\models\\Audit.ts, server\\src\\modules\\gsc-intelligence\\audit-join.service.ts, server\\src\\routes\\analyticsRoutes.ts, server\\src\\routes\\authRoutes.ts, server\\src\\routes\\autoScoreFixRoutes.ts, server\\src\\routes\\badgeRoutes.ts, server\\src\\routes\\complianceRoutes.ts, server\\src\\routes\\externalApiV1.ts, server\\src\\routes\\featureRoutes.ts, server\\src\\routes\\mcpServer.ts, server\\src\\routes\\publicScanRoutes.ts, server\\src\\routes\\webMcp.ts, server\\src\\services\\agencyAutomationService.ts, server\\src\\services\\auditLangGraph.ts, server\\src\\services\\auditPersistenceService.ts, server\\src\\services\\autoScoreFixService.ts, server\\src\\services\\benchmarkPipelineService.ts, server\\src\\services\\citeLedgerService.ts, server\\src\\services\\dbCleanup.ts, server\\src\\services\\deployVerificationService.ts, server\\src\\services\\entityService.ts, server\\src\\services\\fixLearning.ts, server\\src\\services\\forensicAlertService.ts, server\\src\\services\\forensicWorkbenchService.ts, server\\src\\services\\growthEngineService.ts, server\\src\\services\\industryBenchmarkService.ts, server\\src\\services\\interpretationDriftService.ts, server\\src\\services\\mcpAuditProcessor.ts, server\\src\\services\\milestoneService.ts, server\\src\\services\\newsletterService.ts, server\\src\\services\\postgresql.ts, server\\src\\services\\scheduledRescanService.ts, server\\src\\services\\scoreDecayService.ts, server\\src\\services\\scoreTrendingService.ts, server\\src\\services\\teamFeaturesService.ts, server\\src\\services\\widgetService.ts, server\\src\\tests\\alignmentRouteParity.test.ts, server\\src\\tests\\mcpServerRoutes.test.ts, server\\src\\tests\\tenantIsolationRoutes.test.ts, server\\src\\workers\\auditWorker.ts, server\\src\\workers\\fixWorker.ts"
     },
     {
       "domain": "Authorization",
@@ -937,6 +1682,108 @@
       "check": "audit-grounding",
       "remediation": "Fix grounding contract to ensure score claims remain evidence-backed.",
       "details": "audit-grounding failed"
+    },
+    {
+      "domain": "Evidence Metering",
+      "check": "evidence-credit-metering",
+      "remediation": "Fix weighted evidence credit metering so image/PDF/video extraction costs are enforced.",
+      "details": "evidence-credit-metering failed"
+    },
+    {
+      "domain": "Evidence Metering",
+      "check": "evidence-credit-dashboard-contract",
+      "remediation": "Fix entitlement summary payloads so audits and Evidence Credits remain aligned and visible.",
+      "details": "evidence-credit-dashboard-contract failed"
+    },
+    {
+      "domain": "Credit Ledger",
+      "check": "evidence-credit-ledger-lifecycle",
+      "remediation": "Fix immutable evidence credit ledger reserve/commit/release/refund lifecycle and append-only writes.",
+      "details": "evidence-credit-ledger-lifecycle failed"
+    },
+    {
+      "domain": "Billing Alignment",
+      "check": "evidence-credit-plan-alignment",
+      "remediation": "Fix Stripe plan drift so evidenceCreditLimit always matches auditLimit for paid tiers.",
+      "details": "evidence-credit-plan-alignment failed"
+    },
+    {
+      "domain": "Extraction Idempotency",
+      "check": "evidence-credit-idempotency",
+      "remediation": "Fix extraction retry idempotency so duplicate execution cannot double-charge credits.",
+      "details": "evidence-credit-idempotency failed"
+    },
+    {
+      "domain": "Evidence Billing",
+      "check": "evidence-credit-overflow-order",
+      "remediation": "Fix included-versus-purchased Evidence Credit consumption order so included monthly credits are consumed before purchased top-ups.",
+      "details": "evidence-credit-overflow-order failed"
+    },
+    {
+      "domain": "Evidence Billing",
+      "check": "evidence-credit-metering",
+      "remediation": "Fix weighted Evidence Credit costs for image, PDF, and video extraction.",
+      "details": "evidence-credit-metering failed"
+    },
+    {
+      "domain": "Credit Purchase Flow",
+      "check": "evidence-credit-pack-grant",
+      "remediation": "Fix Stripe checkout grant flow so Evidence Credit Packs cannot be granted twice for the same purchase.",
+      "details": "evidence-credit-pack-grant failed"
+    },
+    {
+      "domain": "Refund Handling",
+      "check": "evidence-credit-refund-lifecycle",
+      "remediation": "Fix release and refund handling so failed or refunded evidence extraction cannot leave net phantom charges.",
+      "details": "evidence-credit-refund-lifecycle failed"
+    },
+    {
+      "domain": "Usage Analytics",
+      "check": "evidence-usage-analytics",
+      "remediation": "Fix customer-facing evidence usage analytics so monthly evidence activity and balances can be attributed and exported.",
+      "details": "evidence-usage-analytics failed"
+    },
+    {
+      "domain": "Extraction Abuse Controls",
+      "check": "evidence-estimate-and-caps",
+      "remediation": "Fix extraction abuse controls so page, duration, upload, and rate/cap policy is enforced before expensive evidence processing begins.",
+      "details": "evidence-estimate-and-caps failed"
+    },
+    {
+      "domain": "Tier Contract Parity",
+      "check": "shared-tier-contract-parity",
+      "remediation": "Fix shared/types canonical and client-safe contract drift so pricing and tier limits remain identical.",
+      "details": "shared-tier-contract-parity failed"
+    },
+    {
+      "domain": "Citation Reproducibility",
+      "check": "score-ancestry-reproducibility",
+      "remediation": "Fix citation/score provenance so identical evidence snapshots produce reproducible ancestry and tamper checks fail closed.",
+      "details": "score-ancestry-reproducibility failed"
+    },
+    {
+      "domain": "Citation Integrity",
+      "check": "citation-provenance-chain",
+      "remediation": "Fix citation/evidence provenance chain so outputs remain reproducible and tamper-evident.",
+      "details": "citation-provenance-chain failed"
+    },
+    {
+      "domain": "Citation Integrity",
+      "check": "citation-retrieval-integrity",
+      "remediation": "Fix citation pipeline routing, retrieval grounding, and model-profile integrity drift.",
+      "details": "citation-retrieval-integrity failed"
+    },
+    {
+      "domain": "Citation Integrity",
+      "check": "embedding-integrity-suite",
+      "remediation": "Fix embedding/index schema drift that can break retrieval consistency and citation lineage.",
+      "details": "embedding-integrity-suite failed"
+    },
+    {
+      "domain": "Embedding Integrity",
+      "check": "graph-embedding-schema-integrity",
+      "remediation": "Fix graph embedding schema and FK wiring so vector writes are tenant-safe, dimension-correct, and ingestion paths do not silently degrade.",
+      "details": "graph-embedding-schema-integrity failed"
     },
     {
       "domain": "Security",

@@ -616,7 +616,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         void get().refreshUser();
     },
 
-    getAuthHeader: () => {
+    getAuthHeader: (): Record<string, string> => {
         const authHeader = buildBearerHeader(get().token);
         return authHeader ? { Authorization: authHeader } : {};
     },

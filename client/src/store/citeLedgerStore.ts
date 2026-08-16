@@ -407,7 +407,8 @@ export const selectScoreConfidence = (state: UIState) => {
   const allCites = Object.values(state.cites);
   if (allCites.length === 0) return 0;
 
-  const avgConfidence = allCites.reduce((sum, c) => sum + c.confidence_score, 0) / allCites.length;
+  const avgConfidence =
+    allCites.reduce((sum, c) => sum + (c.confidence_score ?? 0), 0) / allCites.length;
 
   return Math.round(avgConfidence * 100);
 };
@@ -421,10 +422,16 @@ export const selectCiteCoverage = (state: UIState) => {
     semantic: 0,
     authority: 0,
     entity: 0,
+    pdf: 0,
+    image: 0,
+    video: 0,
+    audio: 0,
+    ocr_text: 0,
+    transcript: 0,
   };
 
   Object.values(state.cites).forEach((c) => {
-    coverage[c.source_type]++;
+    if (c.source_type) coverage[c.source_type]++;
   });
 
   return coverage;

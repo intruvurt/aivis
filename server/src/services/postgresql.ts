@@ -606,6 +606,41 @@ async function recordPatchVersion(
  * Failures here are logged as ERRORS (never swallowed silently).
  */
 async function reconcileCriticalTableColumns(client: PoolClient): Promise<void> {
+  // Ensure paid_jobs exists — it is defined only in the inline _ddl batch and
+  // not in any .sql migration file, so a DB restored from a pre-deployment
+  // snapshot will be missing it. The reconciler below only adds columns to
+  // existing tables, so create the table here if absent.
+  await client.query(`
+    CREATE TABLE IF NOT EXISTS paid_jobs (
+      id               UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+      workspace_id     UUID        NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+      user_id          UUID        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      payment_id       UUID        NOT NULL REFERENCES payments(id) ON DELETE RESTRICT,
+      job_type         TEXT        NOT NULL,
+      status           TEXT        NOT NULL DEFAULT 'queued'
+        CHECK (status IN ('queued','processing','running','complete','failed')),
+      idempotency_key  TEXT        NOT NULL,
+      credits_charged  INTEGER     NOT NULL DEFAULT 0,
+      payment_reference TEXT,
+      input            JSONB       NOT NULL,
+      result           JSONB,
+      result_hash      TEXT,
+      attempts         INTEGER     NOT NULL DEFAULT 0,
+      max_attempts     INTEGER     NOT NULL DEFAULT 3,
+      locked_at        TIMESTAMPTZ,
+      locked_by        TEXT,
+      created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      started_at       TIMESTAMPTZ,
+      completed_at       TIMESTAMPTZ,
+      failed_at        TIMESTAMPTZ,
+      error            TEXT,
+      UNIQUE (payment_id),
+      UNIQUE (idempotency_key)
+    )
+  `).catch((err: any) => {
+    console.error(`[DB] RECONCILE FAILURE: could not ensure paid_jobs table — ${String(err?.message || err).slice(0, 140)}`);
+  });
+
   const critical: Record<string, string[]> = {
     citation_ledger: [
       `source_type TEXT`,
@@ -10931,7 +10966,8 @@ export async function verifyCriticalSchema(): Promise<{ healthy: boolean; missin
       'users',
       'analysis_cache',
       'citation_results',
-      'audits'
+      'audits',
+      'paid_jobs',
     ];
 
     // Check each critical table exists

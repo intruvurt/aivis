@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -9,141 +9,23 @@ import {
   TrendingUp,
   Zap,
   BarChart3,
+  Users,
+  Building2,
+  Code2,
   ChevronDown,
   ChevronUp,
   AlertTriangle,
   Sparkles,
-  FileSearch,
-  ListChecks,
-  Code2,
-  Shield,
-  Search,
+  Loader2,
+  RefreshCw,
 } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { usePlaybookProgress, type PlaybookProgress } from '../hooks/usePlaybookProgress.js';
 import { Card, CardContent } from '../components/ui/Card.js';
 
-/**
- * Consumes GET /api/user/visibility/dashboard (see Section 8/11 of the
- * Visibility Intelligence architecture — ownerType: "USER", workspace-scoped).
- * This hook does not call any platform/aggregate endpoint and does not
- * accept workspaceId as an argument — it is always derived server-side
- * from the authenticated session, never from client state.
- */
-
-export type PlaybookProgressStatus = 'loading' | 'error' | 'empty' | 'ready';
-
-export interface PlaybookProgress {
-  status: PlaybookProgressStatus;
-  citationRate: number | null;
-  totalAuditsRun: number;
-  lastAuditAt: string | null;
-  daysSinceFirstAudit: number | null;
-  /** Index into the WORKFLOW array (0–5) the user is currently on. */
-  currentWorkflowStep: number;
-  /** Index into the GLIDEPATH array (0–4) matching elapsed time since first audit. */
-  currentGlidepathWeekIndex: number;
-  refetch: () => void;
-}
-
-interface DashboardSummary {
-  citationRate: number;
-  totalQueriesTracked: number;
-  totalAuditsRun: number;
-  lastAuditAt: string | null;
-}
-
-interface DashboardResponse {
-  ownerType: 'USER';
-  summary: DashboardSummary;
-  scoreHistory: Array<{ auditId: string; citationRate: number; recordedAt: string }>;
-}
-
-const INITIAL: Omit<PlaybookProgress, 'refetch'> = {
-  status: 'loading',
-  citationRate: null,
-  totalAuditsRun: 0,
-  lastAuditAt: null,
-  daysSinceFirstAudit: null,
-  currentWorkflowStep: 0,
-  currentGlidepathWeekIndex: 0,
-};
-
-export function usePlaybookProgress(): PlaybookProgress {
-  const [state, setState] = useState(INITIAL);
-
-  const load = useCallback(async () => {
-    setState((s) => ({ ...s, status: 'loading' }));
-    try {
-      const res = await fetch('/api/user/visibility/dashboard', { credentials: 'include' });
-      if (!res.ok) throw new Error(`dashboard request failed: ${res.status}`);
-      const data: DashboardResponse = await res.json();
-
-      if (!data.summary || data.summary.totalAuditsRun === 0) {
-        setState({ ...INITIAL, status: 'empty' });
-        return;
-      }
-
-      const firstAuditAt =
-        data.scoreHistory && data.scoreHistory.length > 0
-          ? data.scoreHistory[data.scoreHistory.length - 1].recordedAt
-          : data.summary.lastAuditAt;
-
-      const daysSinceFirstAudit = firstAuditAt
-        ? Math.floor((Date.now() - new Date(firstAuditAt).getTime()) / 86_400_000)
-        : null;
-
-      setState({
-        status: 'ready',
-        citationRate: data.summary.citationRate,
-        totalAuditsRun: data.summary.totalAuditsRun,
-        lastAuditAt: data.summary.lastAuditAt,
-        daysSinceFirstAudit,
-        currentWorkflowStep: deriveWorkflowStep(data.summary, daysSinceFirstAudit),
-        currentGlidepathWeekIndex: deriveGlidepathWeek(daysSinceFirstAudit),
-      });
-    } catch {
-      setState((s) => ({ ...s, status: 'error' }));
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  return { ...state, refetch: load };
-}
-
-/**
- * Heuristic, not a business-logic source of truth: this hook has no visibility
- * into Score Fix completion or Citation Testing runs, so "current step" is
- * inferred from audit count and elapsed time only. If Score Fix / Citation
- * Testing expose their own completion state via API, wire those in here
- * directly instead of estimating from time elapsed.
- */
-function deriveWorkflowStep(
-  summary: DashboardSummary,
-  daysSinceFirstAudit: number | null
-): number {
-  if (summary.totalAuditsRun === 0) return 0; // Measure
-  if (summary.totalAuditsRun === 1) return 2; // has a baseline, hasn't re-audited yet — Fix
-  if (daysSinceFirstAudit !== null && daysSinceFirstAudit < 14) return 3; // Verify
-  if (daysSinceFirstAudit !== null && daysSinceFirstAudit < 60) return 4; // Track
-  return 5; // Benchmark
-}
-
-function deriveGlidepathWeek(daysSinceFirstAudit: number | null): number {
-  if (daysSinceFirstAudit === null) return 0;
-  const week = Math.floor(daysSinceFirstAudit / 7) + 1;
-  if (week <= 1) return 0;
-  if (week <= 3) return 1;
-  if (week <= 6) return 2;
-  if (week <= 8) return 3;
-  return 4;
-}
-
-const PAGE_TITLE = 'AEO Playbook | AiVIS Cite Ledger';
+const PAGE_TITLE = 'AEO Playbook & Subscription Guide | AiVIS Cite Ledger';
 const PAGE_DESC =
-  'A practical, user-facing AEO playbook: the 6-step visibility lifecycle, a 90-day glidepath, and the Tech & SaaS query library to grow AI citations.';
+  'The AiVIS.biz AEO playbook for Tech & SaaS: the 6-step workflow lifecycle, who pays, what makes a subscription worth it, and the 90-day glidepath to 35%+ Citation SoV.';
 
 const fade = {
   initial: { opacity: 0, y: 18 },
@@ -197,10 +79,120 @@ const WORKFLOW = [
   {
     num: '06',
     label: 'Benchmark',
-    desc: 'Compare citation share of voice vs. competitors across ChatGPT, Perplexity, Claude, and Google AI. Close the gaps that cost visibility.',
+    desc: 'Compare citation share of voice vs. competitors across ChatGPT, Perplexity, Claude, and Google AI. Close the gaps that cost revenue.',
     action: 'Compare',
     href: '/app/competitors',
     color: '#60a5fa',
+  },
+];
+
+/* ── Who pays ───────────────────────────────────────────────────────────────── */
+const WHO_PAYS = [
+  {
+    icon: Building2,
+    label: 'B2B SaaS',
+    badge: 'Highest willingness to pay',
+    badgeColor: '#22ff6e',
+    examples: [
+      'AI startups',
+      'Developer tools',
+      'APIs',
+      'Cybersecurity',
+      'Infrastructure',
+      'Productivity software',
+    ],
+    why: 'One enterprise customer closed through AI citation can be worth $10k–$50k+. A $149/month subscription is trivial at that ratio. If AI visibility helps close even one additional deal per year, the ROI is immediate.',
+    color: '#22ff6e',
+  },
+  {
+    icon: Users,
+    label: 'Agencies',
+    badge: 'Recurring, high-volume',
+    badgeColor: '#60a5fa',
+    examples: [
+      'Digital agencies',
+      'SEO consultancies',
+      'Content studios',
+      'Growth agencies',
+      'AEO specialists',
+    ],
+    why: 'Agencies need recurring reports, white-label exports, client monitoring, proof of work, and competitive reporting. They are already accustomed to monthly SaaS subscriptions and measure value by time saved per client.',
+    color: '#60a5fa',
+  },
+  {
+    icon: Target,
+    label: 'Enterprise Marketing',
+    badge: 'Operational budget',
+    badgeColor: '#f59e0b',
+    examples: [
+      'CMOs and marketing leads',
+      'Content strategy teams',
+      'AEO/SEO specialists',
+      'Digital PR teams',
+    ],
+    why: '"Why does ChatGPT mention competitors?" "Which pages should we fix?" "Did last month\'s changes increase citations?" These are repeating operational questions worth paying to answer monthly.',
+    color: '#f59e0b',
+  },
+  {
+    icon: Code2,
+    label: 'Technical Founders',
+    badge: 'Stack-native buyers',
+    badgeColor: '#8b5cf6',
+    examples: ['AI tool builders', 'Developer platforms', 'Open source projects', 'API businesses'],
+    why: 'Already spending on analytics, observability, SEO, and monitoring. AiVIS.biz fits naturally into the stack when it delivers actionable, evidence-backed insights — not a vanity score.',
+    color: '#8b5cf6',
+  },
+];
+
+/* ── Subscription checklist ─────────────────────────────────────────────────── */
+const SUBSCRIBE_CHECKLIST = [
+  {
+    q: "Why isn't my documentation cited?",
+    feature:
+      'The audit pinpoints the exact failing dimension, such as missing schema, weak entity clarity, or thin answer blocks, with evidence from your live page.',
+    href: '/app/scan',
+  },
+  {
+    q: 'Which competitor is outranking me in AI answers?',
+    feature:
+      'Competitor tracking shows citation share vs. named competitors across ChatGPT, Perplexity, Claude, and Google AI by query type.',
+    href: '/app/competitors',
+  },
+  {
+    q: 'Which page should I fix first?',
+    feature:
+      'Score Fix ranks blockers by expected citation lift so you work highest-impact fixes first, not arbitrary order.',
+    href: '/app/score-fix',
+  },
+  {
+    q: 'Which exact changes will increase citation probability?',
+    feature:
+      'Each recommendation links to the specific crawl-observable signal that caused the gap, such as missing schema, weak headings, or absent FAQ coverage.',
+    href: '/app/evidence',
+  },
+  {
+    q: 'Can you verify those changes actually worked?',
+    feature:
+      'Re-audit + Citation Testing probes live AI engines after your changes to confirm citation presence improved.',
+    href: '/app/citations',
+  },
+  {
+    q: 'What is our Citation Share of Voice vs. competitors?',
+    feature:
+      'Prompt Intelligence maps your citation presence across query clusters and shows who displaces you on each prompt type.',
+    href: '/app/prompt-intelligence',
+  },
+  {
+    q: 'Which content changes preceded score improvements?',
+    feature:
+      'Score history shows visibility movement over time, building a longitudinal before-and-after record.',
+    href: '/app/home',
+  },
+  {
+    q: 'How do we prove AEO investment ROI to stakeholders?',
+    feature:
+      'Analytics + score history provides the longitudinal citation visibility record that proves progress and creates platform switching costs.',
+    href: '/app/analytics',
   },
 ];
 
@@ -260,52 +252,6 @@ const TECH_QUERIES = [
   '"How does [YourProduct] handle [security/compliance concern]?"',
 ];
 
-/* ── Strategy pillars ──────────────────────────────────────────────────────── */
-const PILLARS = [
-  {
-    icon: FileSearch,
-    title: 'Audit your current visibility',
-    color: '#22ff6e',
-    detail:
-      'Test your brand and core topics across ChatGPT, Perplexity, Claude, and Google AI Overviews. Identify missing citations, inaccurate mentions, and competitors dominating answers you should own.',
-  },
-  {
-    icon: ListChecks,
-    title: 'Write extractable content',
-    color: '#8b5cf6',
-    detail:
-      'Lead with direct answers, use question-style headings, and organize information into scannable blocks. AI engines cite pages they can parse cleanly.',
-  },
-  {
-    icon: Code2,
-    title: 'Build technical foundations',
-    color: '#f59e0b',
-    detail:
-      'JSON-LD schema, entity consistency, and crawlability are hard blockers that cap your score if missing. Verify AI crawlers are allowed in robots.txt.',
-  },
-  {
-    icon: Shield,
-    title: 'Earn third-party authority',
-    color: '#10b981',
-    detail:
-      'AI systems trust external references more than direct domain content. Pursue credible mentions, original research, and consistent entity presence.',
-  },
-  {
-    icon: Search,
-    title: 'Align to prompt patterns',
-    color: '#60a5fa',
-    detail:
-      'Users ask AI engines conversational questions. Build answer-complete content that intercepts those exact query patterns.',
-  },
-  {
-    icon: TrendingUp,
-    title: 'Measure and iterate',
-    color: '#f472b6',
-    detail:
-      'AEO is an ongoing loop — audit, fix, re-scan, verify. Track Citation Rate, Share of Voice, and Citation Depth monthly.',
-  },
-];
-
 function AccordionItem({ q, feature, href }: { q: string; feature: string; href: string }) {
   const [open, setOpen] = useState(false);
   return (
@@ -340,8 +286,84 @@ function AccordionItem({ q, feature, href }: { q: string; feature: string; href:
   );
 }
 
+/* ── Your Progress: the only section on this page backed by real account data ─ */
+function ProgressBanner({ progress }: { progress: PlaybookProgress }) {
+  if (progress.status === 'loading') {
+    return (
+      <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4 flex items-center gap-3">
+        <Loader2 className="h-4 w-4 animate-spin text-slate-400" />
+        <span className="text-sm text-slate-400">Loading your progress…</span>
+      </div>
+    );
+  }
+
+  if (progress.status === 'error') {
+    return (
+      <div className="rounded-2xl border border-[#f59e0b]/20 bg-[#f59e0b]/5 p-4 flex items-center justify-between gap-3">
+        <span className="text-sm text-[#f59e0b]">Couldn't load your progress right now.</span>
+        <button
+          type="button"
+          onClick={progress.refetch}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#f59e0b] hover:opacity-80"
+        >
+          <RefreshCw className="h-3.5 w-3.5" /> Retry
+        </button>
+      </div>
+    );
+  }
+
+  if (progress.status === 'empty') {
+    return (
+      <div className="rounded-2xl border border-[#22ff6e]/20 bg-[#22ff6e]/5 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="text-sm font-medium text-white">You haven't run an audit yet</div>
+          <p className="text-xs text-slate-400 mt-1">
+            Run your first audit and this page will track your real progress through each step
+            below.
+          </p>
+        </div>
+        <Link
+          to="/app/scan"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#22ff6e] px-4 py-2 text-sm font-semibold text-black hover:bg-[#22ff6e]/90 transition shrink-0"
+        >
+          <Sparkles className="h-4 w-4" /> Run first audit
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-2xl border border-white/10 bg-slate-950/55 p-4 grid gap-4 sm:grid-cols-3">
+      <div>
+        <div className="text-[10px] font-medium tracking-[0.14em] text-slate-500 uppercase">
+          Your citation rate
+        </div>
+        <div className="text-2xl font-semibold text-white mt-1">
+          {progress.citationRate !== null ? `${progress.citationRate}%` : '—'}
+        </div>
+      </div>
+      <div>
+        <div className="text-[10px] font-medium tracking-[0.14em] text-slate-500 uppercase">
+          Audits run
+        </div>
+        <div className="text-2xl font-semibold text-white mt-1">{progress.totalAuditsRun}</div>
+      </div>
+      <div>
+        <div className="text-[10px] font-medium tracking-[0.14em] text-slate-500 uppercase">
+          You're on
+        </div>
+        <div className="text-2xl font-semibold text-[#22ff6e] mt-1">
+          {WORKFLOW[progress.currentWorkflowStep].label}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function PlaybookPage() {
   usePageMeta({ title: PAGE_TITLE, description: PAGE_DESC, path: '/app/playbook' });
+  const progress = usePlaybookProgress();
+  const isPersonalized = progress.status === 'ready';
 
   return (
     <div className="space-y-6 pb-12">
@@ -352,7 +374,7 @@ export default function PlaybookPage() {
           AEO PLAYBOOK · TECH & SAAS EDITION 2026
         </div>
         <h1 className="text-2xl font-semibold text-white sm:text-3xl">
-          Grow your AI citations, step by step
+          From score to citation authority
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400 sm:text-base">
           AiVIS.biz Cite Ledger is a workflow tool, not a reporting tool. The difference: a
@@ -360,6 +382,11 @@ export default function PlaybookPage() {
           verifies the outcome, and tracks progress over time.
         </p>
       </div>
+
+      {/* ── Your Progress (real account data) ─────────────────────────────────── */}
+      <motion.section {...fade}>
+        <ProgressBanner progress={progress} />
+      </motion.section>
 
       {/* ── 6-step workflow lifecycle ─────────────────────────────────────────── */}
       <motion.section {...fade}>
@@ -372,70 +399,150 @@ export default function PlaybookPage() {
               <div>
                 <h2 className="text-xl font-semibold text-white">The full visibility lifecycle</h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Six steps that turn a score into a business outcome
+                  {isPersonalized
+                    ? "Six steps that turn a score into a business outcome — you're currently on step " +
+                      WORKFLOW[progress.currentWorkflowStep].num
+                    : 'Six steps that turn a score into a business outcome'}
                 </p>
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {WORKFLOW.map((step) => (
-                <div
-                  key={step.num}
-                  className="rounded-2xl border border-white/10 bg-slate-950/55 p-4 flex flex-col gap-3"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-[11px] text-slate-500">{step.num}</span>
-                    <span className="text-base font-semibold" style={{ color: step.color }}>
-                      {step.label}
-                    </span>
-                  </div>
-                  <p className="text-sm leading-6 text-slate-300 flex-1">{step.desc}</p>
-                  <Link
-                    to={step.href}
-                    className="inline-flex items-center gap-1 text-xs font-medium"
-                    style={{ color: step.color }}
+              {WORKFLOW.map((step, idx) => {
+                const isCurrent = isPersonalized && idx === progress.currentWorkflowStep;
+                return (
+                  <div
+                    key={step.num}
+                    className={`rounded-2xl border p-4 flex flex-col gap-3 transition-colors ${
+                      isCurrent
+                        ? 'border-[#22ff6e]/40 bg-[#22ff6e]/5'
+                        : 'border-white/10 bg-slate-950/55'
+                    }`}
                   >
-                    {step.action} <ArrowRight className="h-3 w-3" />
-                  </Link>
-                </div>
-              ))}
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-[11px] text-slate-500">{step.num}</span>
+                      <span className="text-base font-semibold" style={{ color: step.color }}>
+                        {step.label}
+                      </span>
+                      {isCurrent && (
+                        <span className="ml-auto text-[10px] font-medium tracking-[0.1em] text-[#22ff6e] uppercase">
+                          You are here
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm leading-6 text-slate-300 flex-1">{step.desc}</p>
+                    <Link
+                      to={step.href}
+                      className="inline-flex items-center gap-1 text-xs font-medium"
+                      style={{ color: step.color }}
+                    >
+                      {step.action} <ArrowRight className="h-3 w-3" />
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-5 rounded-2xl border border-[#22ff6e]/20 bg-[#22ff6e]/5 p-4">
+              <p className="text-sm leading-6 text-[#22ff6e]/80">
+                <strong className="text-[#22ff6e]">The switching-cost moat:</strong> Once a company
+                has 6-12 months of verified score history, switching tools means losing the
+                before-and-after record that shows which content changes preceded improvements.
+              </p>
             </div>
           </CardContent>
         </Card>
       </motion.section>
 
-      {/* ── Strategy pillars ─────────────────────────────────────────────────── */}
+      {/* ── Who pays (reference — not tied to your account) ───────────────────── */}
       <motion.section {...fade}>
         <Card className="rounded-[24px] border-white/10 bg-white/5 text-white shadow-2xl">
           <CardContent className="p-4 sm:p-6">
             <div className="flex items-center gap-3 mb-6">
               <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5">
-                <Target className="h-5 w-5 text-[#60a5fa]" />
+                <Users className="h-5 w-5 text-[#60a5fa]" />
               </div>
               <div>
-                <h2 className="text-xl font-semibold text-white">What moves the needle</h2>
+                <h2 className="text-xl font-semibold text-white">Who pays — and why</h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Six evidence-backed levers that increase citation probability
+                  Reference guide, not account-specific — segments that have budget, intent, and
+                  recurring need
                 </p>
               </div>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {PILLARS.map((p) => {
-                const Icon = p.icon;
+            <div className="grid gap-4 sm:grid-cols-2">
+              {WHO_PAYS.map((seg) => {
+                const Icon = seg.icon;
                 return (
                   <div
-                    key={p.title}
+                    key={seg.label}
                     className="rounded-2xl border border-white/10 bg-slate-950/55 p-4"
                   >
                     <div className="flex items-center gap-3 mb-3">
                       <div className="rounded-xl border border-white/10 bg-white/5 p-2">
-                        <Icon className="h-4 w-4" style={{ color: p.color }} />
+                        <Icon className="h-4 w-4" style={{ color: seg.color }} />
                       </div>
-                      <div className="text-sm font-semibold text-white">{p.title}</div>
+                      <div>
+                        <div className="text-sm font-semibold text-white">{seg.label}</div>
+                        <div
+                          className="text-[10px] font-medium tracking-[0.14em]"
+                          style={{ color: seg.color }}
+                        >
+                          {seg.badge.toUpperCase()}
+                        </div>
+                      </div>
                     </div>
-                    <p className="text-xs leading-5 text-slate-300">{p.detail}</p>
+                    <div className="flex flex-wrap gap-1.5 mb-3">
+                      {seg.examples.map((ex) => (
+                        <span
+                          key={ex}
+                          className="text-[11px] px-2 py-0.5 rounded-full border border-white/10 bg-white/5 text-slate-400"
+                        >
+                          {ex}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="text-xs leading-5 text-slate-300">{seg.why}</p>
                   </div>
                 );
               })}
+            </div>
+            <div className="mt-4 rounded-2xl border border-white/10 bg-slate-950/40 p-4">
+              <p className="text-xs leading-5 text-slate-400">
+                <span className="text-white font-medium">Who won't pay:</span> Users looking for a
+                one-time SEO report, curiosity-driven scans, or hobby websites. They use the free
+                tier and leave. That's acceptable — as long as free users become a funnel into paid
+                plans.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </motion.section>
+
+      {/* ── "What would make me subscribe" checklist (reference) ─────────────── */}
+      <motion.section {...fade}>
+        <Card className="rounded-[24px] border-white/10 bg-white/5 text-white shadow-2xl">
+          <CardContent className="p-4 sm:p-6">
+            <div className="flex items-center gap-3 mb-2">
+              <div className="rounded-2xl border border-white/10 bg-white/5 p-2.5">
+                <CheckCircle2 className="h-5 w-5 text-[#22ff6e]" />
+              </div>
+              <div>
+                <h2 className="text-xl font-semibold text-white">
+                  What makes a subscription worth it
+                </h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Every question below has a direct answer in AiVIS.biz today
+                </p>
+              </div>
+            </div>
+            <p className="text-sm leading-6 text-slate-400 mb-5 max-w-3xl">
+              A technical evaluator pays when a tool consistently answers the questions that recur
+              every month. These are the 8 questions — and how AiVIS.biz Cite Ledger answers each
+              one.
+            </p>
+            <div className="space-y-2">
+              {SUBSCRIBE_CHECKLIST.map((item) => (
+                <AccordionItem key={item.q} {...item} />
+              ))}
             </div>
           </CardContent>
         </Card>
@@ -452,7 +559,9 @@ export default function PlaybookPage() {
               <div>
                 <h2 className="text-xl font-semibold text-white">90-day glidepath · Tech & SaaS</h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Structured execution from baseline to 35%+ Citation SoV
+                  {isPersonalized
+                    ? 'Structured execution from baseline to 35%+ Citation SoV — highlighted row is where your timeline places you'
+                    : 'Structured execution from baseline to 35%+ Citation SoV'}
                 </p>
               </div>
             </div>
@@ -465,48 +574,70 @@ export default function PlaybookPage() {
                 <div className="border-r border-white/10 p-3">Key deliverables</div>
                 <div className="p-3">Target</div>
               </div>
-              {GLIDEPATH.map((row, idx) => (
-                <div
-                  key={row.week}
-                  className={`grid grid-cols-[140px_1fr_1.6fr_auto] ${idx !== GLIDEPATH.length - 1 ? 'border-t border-white/10' : ''}`}
-                >
-                  <div className="border-r border-white/10 bg-slate-950/55 p-3 text-sm font-medium text-white">
-                    {row.week}
+              {GLIDEPATH.map((row, idx) => {
+                const isCurrent = isPersonalized && idx === progress.currentGlidepathWeekIndex;
+                return (
+                  <div
+                    key={row.week}
+                    className={`grid grid-cols-[140px_1fr_1.6fr_auto] ${
+                      idx !== GLIDEPATH.length - 1 ? 'border-t border-white/10' : ''
+                    } ${isCurrent ? 'ring-1 ring-inset ring-[#22ff6e]/40' : ''}`}
+                  >
+                    <div className="border-r border-white/10 bg-slate-950/55 p-3 text-sm font-medium text-white flex items-center gap-2">
+                      {row.week}
+                      {isCurrent && (
+                        <span className="text-[10px] font-medium text-[#22ff6e] uppercase">
+                          Now
+                        </span>
+                      )}
+                    </div>
+                    <div className="border-r border-white/10 bg-slate-950/35 p-3 text-sm text-[#f59e0b]">
+                      {row.focus}
+                    </div>
+                    <div className="border-r border-white/10 bg-slate-950/35 p-3 text-sm leading-6 text-slate-300">
+                      {row.deliverables}
+                    </div>
+                    <div className="bg-slate-950/35 p-3 text-sm text-[#22ff6e] min-w-[160px]">
+                      {row.target}
+                    </div>
                   </div>
-                  <div className="border-r border-white/10 bg-slate-950/35 p-3 text-sm text-[#f59e0b]">
-                    {row.focus}
-                  </div>
-                  <div className="border-r border-white/10 bg-slate-950/35 p-3 text-sm leading-6 text-slate-300">
-                    {row.deliverables}
-                  </div>
-                  <div className="bg-slate-950/35 p-3 text-sm text-[#22ff6e] min-w-[160px]">
-                    {row.target}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Cards: mobile */}
             <div className="grid gap-3 lg:hidden">
-              {GLIDEPATH.map((row) => (
-                <div
-                  key={row.week}
-                  className="rounded-2xl border border-white/10 bg-slate-950/55 p-4"
-                >
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-xs font-medium text-[#f59e0b]">{row.week}</span>
-                    <span className="text-sm font-semibold text-white">· {row.focus}</span>
+              {GLIDEPATH.map((row, idx) => {
+                const isCurrent = isPersonalized && idx === progress.currentGlidepathWeekIndex;
+                return (
+                  <div
+                    key={row.week}
+                    className={`rounded-2xl border p-4 ${
+                      isCurrent
+                        ? 'border-[#22ff6e]/40 bg-[#22ff6e]/5'
+                        : 'border-white/10 bg-slate-950/55'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-xs font-medium text-[#f59e0b]">{row.week}</span>
+                      <span className="text-sm font-semibold text-white">· {row.focus}</span>
+                      {isCurrent && (
+                        <span className="ml-auto text-[10px] font-medium text-[#22ff6e] uppercase">
+                          Now
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm leading-6 text-slate-300">{row.deliverables}</p>
+                    <p className="text-xs text-[#22ff6e] mt-2">{row.target}</p>
                   </div>
-                  <p className="text-sm leading-6 text-slate-300">{row.deliverables}</p>
-                  <p className="text-xs text-[#22ff6e] mt-2">{row.target}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </CardContent>
         </Card>
       </motion.section>
 
-      {/* ── Tech/SaaS Prompt Intelligence starter library ─────────────────────── */}
+      {/* ── Tech/SaaS Prompt Intelligence starter library (reference) ─────────── */}
       <motion.section {...fade}>
         <Card className="rounded-[24px] border-white/10 bg-white/5 text-white shadow-2xl">
           <CardContent className="p-4 sm:p-6">
@@ -545,7 +676,7 @@ export default function PlaybookPage() {
         </Card>
       </motion.section>
 
-      {/* ── Common pitfalls ──────────────────────────────────────────────────── */}
+      {/* ── Common pitfalls (reference) ────────────────────────────────────────── */}
       <motion.section {...fade}>
         <Card className="rounded-[24px] border-white/10 bg-white/5 text-white shadow-2xl">
           <CardContent className="p-4 sm:p-6">
@@ -580,19 +711,26 @@ export default function PlaybookPage() {
                 <div className="text-xs uppercase tracking-[0.18em] text-slate-400 mb-2">
                   Next action
                 </div>
-                <h2 className="text-2xl font-semibold">Start with your docs and pricing pages</h2>
+                <h2 className="text-2xl font-semibold">
+                  {isPersonalized
+                    ? 'Keep the streak going'
+                    : 'Start with your docs and pricing pages'}
+                </h2>
                 <p className="mt-2 text-sm leading-6 text-slate-300">
-                  For Tech & SaaS, documentation and pricing pages are the highest citation-leverage
-                  entry points. Run an AI visibility audit on both before anything else.
+                  {isPersonalized
+                    ? `You're on ${WORKFLOW[progress.currentWorkflowStep].label.toLowerCase()}. ${WORKFLOW[progress.currentWorkflowStep].desc}`
+                    : 'For Tech & SaaS, documentation and pricing pages are the highest citation-leverage entry points. Run an AI visibility audit on both before anything else.'}
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
                 <Link
-                  to="/app/scan"
+                  to={isPersonalized ? WORKFLOW[progress.currentWorkflowStep].href : '/app/scan'}
                   className="inline-flex items-center gap-2 rounded-2xl bg-[#22ff6e] px-5 py-3 text-sm font-semibold text-black hover:bg-[#22ff6e]/90 transition"
                 >
                   <Sparkles className="h-4 w-4" />
-                  Run AI visibility audit
+                  {isPersonalized
+                    ? WORKFLOW[progress.currentWorkflowStep].action
+                    : 'Run AI visibility audit'}
                 </Link>
                 <Link
                   to="/pricing"
@@ -608,7 +746,7 @@ export default function PlaybookPage() {
       </motion.section>
 
       <footer className="px-1 pt-4 pb-2 text-sm text-slate-500">
-        AiVIS.biz Cite Ledger · AEO Playbook Tech & SaaS Edition · Updated June 2026
+        AiVIS Cite Ledger · AEO Playbook Tech & SaaS Edition · Updated August 2026
       </footer>
     </div>
   );

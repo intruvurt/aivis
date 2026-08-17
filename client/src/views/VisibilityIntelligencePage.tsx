@@ -84,7 +84,7 @@ export default function VisibilityIntelligencePage() {
         path: '/analytics',
         name: 'Visibility Intelligence | Workspace',
         description:
-          'AI visibility state, interpretation blockers, active remediation activity, and projected citation impact.',
+          'AI visibility state, interpretation blockers, active remediation activity and projected citation impact.',
       }),
     ],
   });

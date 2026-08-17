@@ -875,12 +875,17 @@ export default function Landing() {
     }
     .cta-note{font-family:var(--fm);font-size:10.5px;color:var(--text-dim)}
 
-    /* Subtle, themed tooltip, fade + rise on hover/focus. Applied via [data-tip]. */
+    /* Subtle, themed tooltip, fade + rise on hover/focus. Applied via [data-tip].
+       Positioned BELOW the trigger to avoid screen-edge cutoff on mobile/desktop. */
     [data-tip]{position:relative}
-    [data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%) translateY(4px);background:#0b1220;color:#e6f6ff;border:1px solid rgba(0,230,184,.35);padding:5px 9px;border-radius:7px;font-family:var(--fm);font-size:10.5px;font-weight:600;white-space:nowrap;letter-spacing:.02em;opacity:0;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .18s ease,transform .18s ease;z-index:60}
-    [data-tip]::before{content:'';position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%) translateY(4px);border:5px solid transparent;border-top-color:rgba(0,230,184,.45);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:60}
+    [data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%) translateY(-4px);background:#0b1220;color:#e6f6ff;border:1px solid rgba(0,230,184,.35);padding:5px 9px;border-radius:7px;font-family:var(--fm);font-size:10.5px;font-weight:600;white-space:nowrap;letter-spacing:.02em;opacity:0;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .18s ease,transform .18s ease;z-index:60}
+    [data-tip]::before{content:'';position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%) translateY(-4px);border:5px solid transparent;border-bottom-color:rgba(0,230,184,.45);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:60}
     [data-tip]:hover::after,[data-tip]:focus-visible::after,[data-tip]:hover::before,[data-tip]:focus-visible::before{opacity:1;transform:translateX(-50%) translateY(0)}
     @media(prefers-reduced-motion:reduce){[data-tip]::after,[data-tip]::before,.cta-submit{transition:opacity .12s ease}}
+    /* Mobile: prevent tooltip cutoff at viewport edges */
+    @media(max-width:540px){
+      [data-tip]::after,[data-tip]::before{white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+    }
 
     /* FOOTER */
     .pg-footer{padding:clamp(40px,6vw,64px) clamp(16px,4vw,48px) clamp(22px,4vw,36px);border-top:1px solid var(--border)}

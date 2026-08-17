@@ -30,7 +30,7 @@ export default function InfoTooltip({
   label,
   children,
   icon = false,
-  placement = 'top',
+  placement = 'bottom',
   className = '',
   widthRem = 15,
 }: Props) {

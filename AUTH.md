@@ -1,4 +1,4 @@
-# auth.md
+# Auth.md
 
 You are an agent. This service supports **agentic registration**: discover → register → (claim if needed) → exchange for an access_token → call API → handle revocation. Follow the steps in order; do not skip ahead.
 
@@ -306,7 +306,7 @@ Be explicit that the code goes into the page they land on after signing in — n
 
 1. Open `verification_uri`.
 2. Authenticate with the service (existing user → sign in; new user → sign up and verify email, depending on the service).
-3. Land on the claim page, see "you're signed in as <email>", type the `user_code`, and submit.
+3. Land on the claim page, see "you're signed in as `email`", type the `user_code`, and submit.
 
 ### 4c. Poll for completion
 

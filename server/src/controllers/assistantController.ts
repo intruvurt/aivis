@@ -1272,7 +1272,7 @@ export async function handleAssistantMessage(req: Request, res: Response) {
       }
     }
 
-    // ── Resolve user's saved website URL from branding (for "my site" commands) ──
+    // ── Resolve user's saved website URL from branding (suggestion only) ──
     let brandingWebsiteUrl: string | null = null;
     try {
       const workspaceId = (req as any).workspace?.id;
@@ -1282,12 +1282,68 @@ export async function handleAssistantMessage(req: Request, res: Response) {
       }
     } catch { /* non-fatal - branding lookup is best-effort */ }
 
-    const fileFetchIntent = (bixPrefs?.webData !== false) ? detectFileFetchIntent(message, brandingWebsiteUrl) : null;
-    let siteFileContext = fileFetchIntent ? await buildSiteFileContext(fileFetchIntent) : null;
+    // ── Shared target-resolution gate for file-fetch (robots/llms/sitemap) ──
+    // Never silently substitutes the branding URL. If no explicit target is
+    // supplied, returns `needs_input` with clearly-labeled suggestions.
+    const fileFetchIntent = (bixPrefs?.webData !== false) ? detectFileFetchIntent(message) : null;
+    let siteFileContext: string | null = null;
+    let targetResolution: TargetResolution | null = null;
 
-    // If user asked about "my" files but no branding URL is saved, nudge them
-    if (!fileFetchIntent && !brandingWebsiteUrl && (bixPrefs?.webData !== false) && /\bmy\s+(robots|llms|sitemap|site\s*files?)/i.test(message)) {
-      siteFileContext = 'SITE_FILE_ANALYSIS_REQUESTED: true\nNO_WEBSITE_URL: true\nINSTRUCTION: The user asked about their site files but has no website URL saved in their branding profile. Tell them to add their website URL in Profile > Branding settings, or paste the full URL directly in the chat (e.g. "pull robots.txt for example.com").';
+    if (fileFetchIntent) {
+      // Gather clearly-labeled suggestions (saved website + previous audits).
+      let previousAuditUrls: string[] = [];
+      try {
+        const pool = getPool();
+        const { rows } = await pool.query<{ url: string }>(
+          `SELECT DISTINCT url FROM audits
+           WHERE user_id = $1 AND workspace_id IS NOT DISTINCT FROM $2
+           ORDER BY url LIMIT 5`,
+          [user.id, (req as any).workspace?.id ?? null],
+        );
+        previousAuditUrls = rows.map((r) => r.url);
+      } catch { /* non-fatal */ }
+
+      targetResolution = resolveTarget({
+        rawInput: fileFetchIntent.rawUrl,
+        savedWebsiteUrl: brandingWebsiteUrl,
+        previousAuditUrls,
+      });
+
+      if (targetResolution.status === 'confirmed') {
+        siteFileContext = await buildSiteFileContext(targetResolution.origin, fileFetchIntent);
+      } else if (targetResolution.status === 'needs_input') {
+        // Never auto-execute. Instruct BIX to ask for the target and offer
+        // clearly-labeled suggestions only.
+        const suggestions = targetResolution.suggestions
+          .map((s) => `- ${s.label}: ${s.origin} (${s.kind})`)
+          .join('\n');
+        siteFileContext = [
+          'SITE_FILE_ANALYSIS_REQUESTED: true',
+          'TARGET_NEEDS_INPUT: true',
+          'INSTRUCTION: The user asked to fetch a site file but did not provide a website URL. Do NOT fetch anything. Ask them which website to use, and offer these clearly-labeled suggestions (never auto-select one):',
+          suggestions || '- (no saved targets)',
+          'Ask: "Which website’s file would you like me to fetch? Enter a website URL or choose a saved target."',
+        ].join('\n');
+      } else {
+        siteFileContext = [
+          'SITE_FILE_ANALYSIS_REQUESTED: true',
+          'TARGET_INVALID: true',
+          `INSTRUCTION: ${targetResolution.message} Ask the user for a valid website URL.`,
+        ].join('\n');
+      }
+    }
+
+    // If user asked about "my" files but no target is confirmed, surface the
+    // shared needs_input gate (never auto-execute the branding URL).
+    if (
+      !fileFetchIntent &&
+      (bixPrefs?.webData !== false) &&
+      /\bmy\s+(robots|llms|sitemap|site\s*files?)/i.test(message)
+    ) {
+      targetResolution = resolveTarget({
+        rawInput: null,
+        savedWebsiteUrl: brandingWebsiteUrl,
+      });
     }
 
     // ── Build enriched user context (milestones, URLs, credits) ──

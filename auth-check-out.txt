@@ -1,0 +1,6 @@
+DOMAIN: Authorization FAIL
+ - route-protection-matrix PASS
+ - route-graph-integrity PASS
+ - api-protection FAIL
+ - audit-access-invariant PASS
+ - e2e-auth-invalid-token PASS

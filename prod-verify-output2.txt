@@ -1,0 +1,66 @@
+AIVis Production Readiness
+
+Infrastructure       FAIL
+Build                FAIL
+Database             FAIL
+Tenant Isolation     FAIL
+Tenant Boundary      FAIL
+Analyze Runtime Chain PASS
+Authorization        FAIL
+Billing Lifecycle    PASS
+Worker Recovery      PASS
+Score Provenance     PASS
+Evidence Metering    PASS
+Credit Ledger        PASS
+Billing Alignment    PASS
+Extraction Idempotency PASS
+Evidence Billing     PASS
+Credit Purchase Flow PASS
+Refund Handling      PASS
+Usage Analytics      PASS
+Extraction Abuse Controls PASS
+Tier Contract Parity PASS
+Citation Reproducibility PASS
+Citation Integrity   PASS
+Embedding Integrity  PASS
+UI Language Hygiene  PASS
+Security             FAIL
+SEO/AEO Output       FAIL
+User Funnel          FAIL
+
+Launch Decision:
+
+NOT READY
+
+Blockers:
+
+- Infrastructure :: ci-contract
+  remediation: Fix CI contract mismatches in tools/check-ci-contract.mjs and workflow definitions.
+- Infrastructure :: env-contract
+  remediation: Populate missing critical environment variables before release.
+- Build :: build-client
+  remediation: Fix client compile errors and route intelligence validation failures.
+- Build :: typecheck-monorepo
+  remediation: Resolve TypeScript diagnostics in client/server before release.
+- Database :: db-target-guard
+  remediation: Set authoritative DATABASE_URL and expected DB identity (AIVIS_EXPECTED_DB_USER, AIVIS_EXPECTED_DB_NAME) for production verification.
+- Database :: migration-integrity
+  remediation: Fix migration drift and database bootstrap inconsistencies.
+- Tenant Isolation :: tenant-route-isolation
+  remediation: Fix route-level tenant guards to prevent cross-tenant read/export access.
+- Tenant Boundary :: tenant-boundary-route-isolation
+  remediation: Fix route-level tenant/workspace ownership checks and header-scope bypass paths.
+- Authorization :: api-protection
+  remediation: Fix auth middleware behavior for missing/invalid/expired credentials.
+- Security :: secret-scan
+  remediation: Remove secrets and fix allowlist policy violations reported by tools/secret-scan.mjs.
+- SEO/AEO Output :: ai-crawler-policy
+  remediation: Declare User-agent sections for all required AI crawlers and ensure they are not globally blocked.
+- SEO/AEO Output :: canonical-contract
+  remediation: Fix canonical URL violations reported by client/scripts/check-url-canonical-contract.mjs.
+- User Funnel :: quick-snapshot-smoke
+  remediation: Fix quick snapshot funnel regression in scan, result rendering, or recommendations path.
+- User Funnel :: export-smoke
+  remediation: Fix paid funnel/export capability regressions for starter/alignment/signal flows.
+
+Artifact written: docs\production-status.json

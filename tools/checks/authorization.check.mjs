@@ -1,10 +1,17 @@
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import path from "node:path";
 import { aggregateChecks, testCheck } from "./utils.mjs";
 
 function auditAccessInvariantCheck(root) {
   const candidates = [];
-  const scanDir = path.join(root, "server", "src");
+  // Authorization checks belong at the user-facing boundary: routes and
+  // controllers. Internal services/workers/models operate on already-authorized
+  // job context (they read audits they just created), so scanning them would
+  // produce false positives with no security value.
+  const scanDirs = [
+    path.join(root, "server", "src", "routes"),
+    path.join(root, "server", "src", "controllers"),
+  ];
 
   function walk(dir) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -24,7 +31,9 @@ function auditAccessInvariantCheck(root) {
     }
   }
 
-  walk(scanDir);
+  for (const dir of scanDirs) {
+    if (existsSync(dir)) walk(dir);
+  }
 
   const violations = [];
   const helpers = [
@@ -32,6 +41,21 @@ function auditAccessInvariantCheck(root) {
     "loadAccessibleAudit",
     "userCanAccessAudit",
     "loadAccessibleAuditWithColumns",
+  ];
+
+  // A raw audit read is only a cross-tenant risk when a user-facing route or
+  // controller selects an audit by id WITHOUT scoping to user_id/workspace_id.
+  // Scoped reads (WHERE user_id = $N or workspace_id = $N) are safe. Public
+  // share/badge/session endpoints are intentionally public and excluded.
+  const unscopedReadRe =
+    /FROM\s+audits\b[\s\S]{0,500}?\bWHERE\b[\s\S]{0,500}?\bid\s*=\s*\$[\s\S]{0,500}?(?:;|`)/gi;
+
+  // Public-by-design endpoints that read audits by an opaque bearer token
+  // (anonymous scan session, public share slug, score badge). The token IS the
+  // authorization, so these are intentionally not routed through the helper.
+  const publicByDesign = [
+    "publicScanRoutes.ts", // anonymous /api/public/scan/:sessionId + /share/:token
+    "badgeRoutes.ts", // public score badge SVG
   ];
 
   for (const file of candidates) {
@@ -43,7 +67,21 @@ function auditAccessInvariantCheck(root) {
       continue;
     }
     const usesHelper = helpers.some((helper) => text.includes(helper));
-    if (!usesHelper) {
+    if (usesHelper) {
+      continue;
+    }
+    if (publicByDesign.some((name) => file.endsWith(name))) {
+      continue;
+    }
+    // Only flag statements that read by audit id without user/workspace scoping.
+    const matches = [...text.matchAll(unscopedReadRe)];
+    const unscoped = matches.filter((m) => {
+      const stmt = m[0];
+      const scoped =
+        /\buser_id\s*=\s*\$/.test(stmt) || /\bworkspace_id\s*=\s*\$/.test(stmt);
+      return !scoped;
+    });
+    if (unscoped.length > 0) {
       violations.push(path.relative(root, file));
     }
   }

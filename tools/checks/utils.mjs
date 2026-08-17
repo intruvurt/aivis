@@ -69,9 +69,17 @@ export function aggregateChecks(domainName, checks) {
 
 export function testCheck(id, files, root, remediation, npmPrefix = "server") {
   const npm = npmCommand();
+  // vitest runs with cwd = <npmPrefix> (via --prefix), so its `include`
+  // (`src/tests/**/*.test.ts`) and any explicit file args are resolved
+  // relative to that directory. Strip the `<npmPrefix>/` prefix from the
+  // root-relative file paths so vitest can actually locate them.
+  const prefix = `${npmPrefix}/`;
+  const relFiles = files.map((f) =>
+    f.startsWith(prefix) ? f.slice(prefix.length) : f,
+  );
   const result = runCommand(
     npm,
-    ["--prefix", npmPrefix, "run", "test", "--", ...files],
+    ["--prefix", npmPrefix, "run", "test", "--", ...relFiles],
     { cwd: root },
   );
   return {

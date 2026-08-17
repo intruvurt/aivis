@@ -28,6 +28,7 @@ const FORBIDDEN_PATTERNS = [
   /\b7\s+(visibility\s+)?dimensions?\b/i,
   /\bseven\s+(visibility\s+)?dimensions?\b/i,
   /\b7\s+scored\s+categories?\b/i,
+  /\b7\s+scoring\s+categories?\b/i,
   /\b7\s+categories?\b/i,
   /\bseven\s+categories?\b/i,
   /\b7\s+families?\b/i,

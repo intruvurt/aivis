@@ -22,8 +22,8 @@ const SUGGESTION_POOLS: Record<string, string[]> = {
     'Show my milestones & credits',
     'Fetch robots.txt for my site',
     'How do I improve my AI visibility?',
-    'What are the 7 scoring categories?',
-    'Schedule audit for my site',
+    'What are the 10 scoring dimensions?',
+    'Schedule audit for a site',
     'What can Bix do?',
   ],
   '/app': [
@@ -33,8 +33,8 @@ const SUGGESTION_POOLS: Record<string, string[]> = {
     'What changed since my last audit?',
     'How do I improve my score fastest?',
     'Compare my tiers',
-    'Fetch robots.txt for my site',
-    'Schedule audit for my site',
+    'Fetch robots.txt for a site',
+    'Schedule audit for a site',
   ],
   '/app/analytics': [
     'How do I read the trends?',
@@ -94,7 +94,7 @@ const SUGGESTION_POOLS: Record<string, string[]> = {
   ],
   '/guide': [
     'Walk me through the audit steps',
-    'What are the 7 scoring categories?',
+    'What are the 10 scoring dimensions?',
     'What is the triple-check pipeline?',
     'Explain the scoring methodology',
     'What does AiVIS Cite Ledger scan exactly?',

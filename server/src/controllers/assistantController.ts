@@ -14,6 +14,11 @@ import type { CanonicalTier } from '@aivis/shared-types';
 import { createTask, type AgentTaskType } from '../services/agentTaskService.js'; // FIX: removed unused DAILY_TASK_LIMITS
 import { isSafeExternalUrl } from '../middleware/securityMiddleware.js';
 import { getBranding } from '../services/brandingService.js';
+import {
+  resolveTarget,
+  buildFileFetchUrl,
+  type TargetResolution,
+} from '../services/targetResolutionService.js';
 import { AIVIS_MASTER_SYSTEM_PROFILE } from '../constants/masterSystemProfile.js';
 import { sendAiError } from '../utils/aiErrorResponse.js';
 import { resolveEffectiveTier } from '../services/entitlementGuard.js';
@@ -468,10 +473,17 @@ async function buildSharedReportContext(req: Request, token: string | null): Pro
  * ──────────────────────────────────────────────────────────────────────────── */
 type FileFetchIntent = {
   fileType: 'robots.txt' | 'llms.txt' | 'sitemap.xml' | 'all';
-  url: string;
+  /** Explicitly user-supplied URL/domain, if any. NEVER a substituted fallback. */
+  rawUrl: string | null;
 };
 
-function detectFileFetchIntent(message: string, fallbackUrl?: string | null): FileFetchIntent | null {
+/**
+ * Detect a file-fetch intent. Returns the file type and the EXPLICITLY
+ * user-supplied URL (if any). It never substitutes a branding/previous-audit
+ * URL as the execution target — that is the shared target-resolution gate's
+ * job, and it must return `needs_input` when no explicit target is given.
+ */
+function detectFileFetchIntent(message: string): FileFetchIntent | null {
   const m = message.trim();
 
   // Single file: "fetch robots.txt for example.com" / "check llms.txt from example.com"
@@ -481,8 +493,7 @@ function detectFileFetchIntent(message: string, fallbackUrl?: string | null): Fi
   if (singleMatch) {
     const fileType = normalizeFileType(singleMatch[1]);
     const rawUrl = normalizeTargetUrl(singleMatch[2]);
-    const url = isPlausibleDomain(rawUrl) ? rawUrl : (fallbackUrl ? normalizeTargetUrl(fallbackUrl) : null);
-    if (fileType && url) return { fileType, url };
+    if (fileType) return { fileType, rawUrl };
   }
 
   // "My site" shorthand: "pull my robots.txt" / "check my llms.txt" / "get my sitemap"
@@ -491,8 +502,7 @@ function detectFileFetchIntent(message: string, fallbackUrl?: string | null): Fi
   );
   if (mySiteMatch) {
     const fileType = normalizeFileType(mySiteMatch[1]);
-    const url = fallbackUrl ? normalizeTargetUrl(fallbackUrl) : null;
-    if (fileType && url) return { fileType, url };
+    if (fileType) return { fileType, rawUrl: null };
   }
 
   // Reversed: "what's in example.com's robots.txt"
@@ -502,8 +512,7 @@ function detectFileFetchIntent(message: string, fallbackUrl?: string | null): Fi
   if (reversedMatch) {
     const rawUrl = normalizeTargetUrl(reversedMatch[1]);
     const fileType = normalizeFileType(reversedMatch[2]);
-    const url = isPlausibleDomain(rawUrl) ? rawUrl : (fallbackUrl ? normalizeTargetUrl(fallbackUrl) : null);
-    if (fileType && url) return { fileType, url };
+    if (fileType) return { fileType, rawUrl };
   }
 
   // Bulk: "audit files for example.com" / "check all seo files for example.com"
@@ -512,8 +521,7 @@ function detectFileFetchIntent(message: string, fallbackUrl?: string | null): Fi
   );
   if (bulkMatch) {
     const rawUrl = normalizeTargetUrl(bulkMatch[1]);
-    const url = isPlausibleDomain(rawUrl) ? rawUrl : (fallbackUrl ? normalizeTargetUrl(fallbackUrl) : null);
-    if (url) return { fileType: 'all', url };
+    return { fileType: 'all', rawUrl };
   }
 
   // Bulk "my site" shorthand: "audit my site files" / "check my seo files"
@@ -521,22 +529,10 @@ function detectFileFetchIntent(message: string, fallbackUrl?: string | null): Fi
     /(?:audit|check|fetch|pull|get|show|analyze)\s+(?:all\s+)?my\s+(?:site\s+|seo\s+)?files?/i,
   );
   if (myBulkMatch) {
-    const url = fallbackUrl ? normalizeTargetUrl(fallbackUrl) : null;
-    if (url) return { fileType: 'all', url };
+    return { fileType: 'all', rawUrl: null };
   }
 
   return null;
-}
-
-/** Returns true if the URL looks like a real domain (has a dot). */
-function isPlausibleDomain(url: string | null): url is string {
-  if (!url) return false;
-  try {
-    const host = new URL(url).hostname;
-    return host.includes('.') && host.length > 3;
-  } catch {
-    return false;
-  }
 }
 
 function normalizeFileType(raw: string): 'robots.txt' | 'llms.txt' | 'sitemap.xml' | null {
@@ -560,11 +556,11 @@ function normalizeTargetUrl(raw: string): string | null {
 }
 
 async function fetchSiteFileContent(
-  baseUrl: string,
+  origin: string,
   fileType: string,
 ): Promise<{ content: string | null; status: number; byteLength: number; error?: string }> {
-  const fileUrl = `${baseUrl}/${fileType}`;
-  if (!isSafeExternalUrl(fileUrl)) {
+  const fileUrl = buildFileFetchUrl(origin, fileType);
+  if (!fileUrl) {
     return { content: null, status: 0, byteLength: 0, error: 'Blocked: private or local address' };
   }
 
@@ -594,19 +590,19 @@ async function fetchSiteFileContent(
   }
 }
 
-async function buildSiteFileContext(intent: FileFetchIntent): Promise<string | null> {
+async function buildSiteFileContext(origin: string, intent: FileFetchIntent): Promise<string | null> {
   const fileTypes: Array<'robots.txt' | 'llms.txt' | 'sitemap.xml'> =
     intent.fileType === 'all'
       ? ['robots.txt', 'llms.txt', 'sitemap.xml']
       : [intent.fileType as 'robots.txt' | 'llms.txt' | 'sitemap.xml'];
 
   const results = await Promise.all(
-    fileTypes.map((ft) => fetchSiteFileContent(intent.url, ft).then((r) => ({ fileType: ft, ...r }))),
+    fileTypes.map((ft) => fetchSiteFileContent(origin, ft).then((r) => ({ fileType: ft, ...r }))),
   );
 
   const sections: string[] = [
     'SITE_FILE_ANALYSIS_REQUESTED: true',
-    `target_url: ${intent.url}`,
+    `target_url: ${origin}`,
     `files_requested: ${fileTypes.join(', ')}`,
   ];
 

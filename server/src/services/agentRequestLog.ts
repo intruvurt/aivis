@@ -13,7 +13,7 @@
 import { getPool } from './postgresql.js';
 
 export type AgentRequestSource = 'mcp' | 'webmcp' | 'external_api' | 'oauth';
-export type AgentRequestStatus = 'pending' | 'success' | 'failed' | 'quota_exceeded' | 'rejected';
+export type AgentRequestStatus = 'pending' | 'success' | 'failed' | 'quota_exceeded' | 'rejected' | 'capability_unavailable';
 
 export interface OpenAgentRequestArgs {
   traceId: string;

@@ -67,6 +67,52 @@ function getUserAgentHeader(req: Request): string | undefined {
 }
 
 /**
+ * Emit a 503 CAPABILITY_NOT_AVAILABLE response.
+ *
+ * This is distinct from a failed execution: the tool was deliberately not
+ * executed because no backing provider is wired in. The request log records
+ * the outcome as `capability_unavailable` (not `failed`) so that error-rate
+ * dashboards and product-demand analytics stay clean.
+ *
+ * Non-billability is enforced: the log records quotaConsumed=0 and the
+ * response carries Cache-Control: no-store so intermediaries never cache
+ * an "unavailable" as if it were a measured result.
+ */
+async function emitCapabilityUnavailable(
+    res: Response,
+    logId: string,
+    tool: string,
+    auditId: string,
+    workspaceId: string,
+    requestId: string,
+    traceId: string,
+): Promise<void> {
+    await closeAgentRequest(logId, {
+        status: 'capability_unavailable',
+        elapsedMs: Date.now() - parseInt(traceId.split('_')[1] || '0'),
+        quotaConsumed: 0,
+        errorCode: 'CAPABILITY_NOT_AVAILABLE',
+        errorMessage: `${tool} is not currently available for this audit.`,
+    });
+
+    const body = formatBixResponse(
+        tool,
+        auditId,
+        workspaceId,
+        null,
+        {
+            code: 'CAPABILITY_NOT_AVAILABLE',
+            message: `${tool} is not currently available for this audit.`,
+        },
+    );
+
+    res
+        .status(503)
+        .set('Cache-Control', 'no-store')
+        .json(body);
+}
+
+/**
  * Shared middleware: Resolve audit + enforce workspace boundary
  *
  * Sets: req.audit (audit record)
@@ -222,24 +268,15 @@ export async function getCitationTrends(req: Request, res: Response): Promise<vo
         // fabricated data as measured intelligence, violating the platform's
         // "Evidence Before Intelligence" rule. Fail closed until a real provider
         // is wired in and feature-flagged on.
-        const response = formatBixResponse(
+        await emitCapabilityUnavailable(
+            res,
+            logId,
             'citation_trends',
             audit.id,
             req.workspace?.id || '',
-            null,
-            {
-                code: 'CAPABILITY_NOT_AVAILABLE',
-                message: 'Citation trend analysis has not been enabled for this audit.',
-            },
+            logId,
+            traceId,
         );
-
-        await closeAgentRequest(logId, {
-            status: 'failed',
-            errorCode: 'CAPABILITY_NOT_AVAILABLE',
-            errorMessage: 'Citation trend analysis not enabled',
-        });
-
-        res.status(503).json(response);
     } catch (err) {
         const safeError = sanitizeError(err);
         const response = formatBixResponse(
@@ -291,24 +328,15 @@ export async function getQueueStatus(req: Request, res: Response): Promise<void>
         // queue service. Returning placeholder state would present fabricated
         // job progress as measured data. Fail closed until a real provider is
         // connected and feature-flagged on.
-        const response = formatBixResponse(
+        await emitCapabilityUnavailable(
+            res,
+            logId,
             'queue_status',
             audit.id,
             req.workspace?.id || '',
-            null,
-            {
-                code: 'CAPABILITY_NOT_AVAILABLE',
-                message: 'Queue status is not available for this audit.',
-            },
+            logId,
+            traceId,
         );
-
-        await closeAgentRequest(logId, {
-            status: 'failed',
-            errorCode: 'CAPABILITY_NOT_AVAILABLE',
-            errorMessage: 'Queue status not available',
-        });
-
-        res.status(503).json(response);
     } catch (err) {
         const safeError = sanitizeError(err);
         const response = formatBixResponse(
@@ -360,24 +388,15 @@ export async function getEvidenceDetails(req: Request, res: Response): Promise<v
         // evidence service. Returning placeholder counts would present
         // fabricated evidence as measured data. Fail closed until a real
         // provider is connected and feature-flagged on.
-        const response = formatBixResponse(
+        await emitCapabilityUnavailable(
+            res,
+            logId,
             'evidence_details',
             audit.id,
             req.workspace?.id || '',
-            null,
-            {
-                code: 'CAPABILITY_NOT_AVAILABLE',
-                message: 'Evidence details are not available for this audit.',
-            },
+            logId,
+            traceId,
         );
-
-        await closeAgentRequest(logId, {
-            status: 'failed',
-            errorCode: 'CAPABILITY_NOT_AVAILABLE',
-            errorMessage: 'Evidence details not available',
-        });
-
-        res.status(503).json(response);
     } catch (err) {
         const safeError = sanitizeError(err);
         const response = formatBixResponse(

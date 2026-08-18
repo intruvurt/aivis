@@ -1,5 +1,6 @@
 import "express";
 import type { RuntimeContext } from '../services/tenantContext.js';
+import type { BixAuditContext } from '../middleware/bixAuditContext.js';
 
 declare global {
   namespace Express {
@@ -47,6 +48,7 @@ declare global {
       preloadedAnalysisCache?: Record<string, any> | null;
       tenantId?: string;
       runtimeCtx?: RuntimeContext;
+      bixAuditContext?: BixAuditContext;
     }
   }
 }

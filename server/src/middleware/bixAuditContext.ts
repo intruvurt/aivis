@@ -29,36 +29,36 @@ import { z } from 'zod';
 
 // ── Zod schema for path parameter validation ─────────────────────────────────
 const AuditIdParam = z.object({
-  auditId: z.string().uuid({ message: 'auditId must be a valid UUID' }),
+    auditId: z.string().uuid({ message: 'auditId must be a valid UUID' }),
 });
 
 // ── Normalized request metadata ──────────────────────────────────────────────
 interface RequestMetadata {
-  traceId: string;
-  clientIp: string | undefined;
-  userAgent: string | undefined;
+    traceId: string;
+    clientIp: string | undefined;
+    userAgent: string | undefined;
 }
 
 // ── Loaded audit record (subset of what the DB returns) ──────────────────────
 export interface BixAuditRecord {
-  id: string;
-  status: string | null;
-  workspace_id: string | null;
-  user_id: string | null;
-  findings: unknown[] | null;
-  created_at: string | null;
-  updated_at: string | null;
-  [key: string]: unknown; // Allow access to other audit columns if needed
+    id: string;
+    status: string | null;
+    workspace_id: string | null;
+    user_id: string | null;
+    findings: unknown[] | null;
+    created_at: string | null;
+    updated_at: string | null;
+    [key: string]: unknown; // Allow access to other audit columns if needed
 }
 
 // ── Full context available to handlers ───────────────────────────────────────
 export interface BixAuditContext {
-  auditId: string;
-  audit: BixAuditRecord;
-  workspaceId: string;
-  actorId: string;
-  tier: string;
-  metadata: RequestMetadata;
+    auditId: string;
+    audit: BixAuditRecord;
+    workspaceId: string;
+    actorId: string;
+    tier: string;
+    metadata: RequestMetadata;
 }
 
 // ── Header normalization ─────────────────────────────────────────────────────
@@ -66,14 +66,14 @@ const USER_AGENT_MAX_LENGTH = 512;
 const CONTROL_CHARS_RE = /[\r\n\0]/g;
 
 function normalizeUserAgent(raw: string | string[] | undefined): string | undefined {
-  const first = Array.isArray(raw) ? raw[0] : raw;
-  if (!first) return undefined;
+    const first = Array.isArray(raw) ? raw[0] : raw;
+    if (!first) return undefined;
 
-  const normalized = first.replace(CONTROL_CHARS_RE, '').trim();
-  if (!normalized) return undefined;
-  return normalized.length > USER_AGENT_MAX_LENGTH
-    ? normalized.slice(0, USER_AGENT_MAX_LENGTH)
-    : normalized;
+    const normalized = first.replace(CONTROL_CHARS_RE, '').trim();
+    if (!normalized) return undefined;
+    return normalized.length > USER_AGENT_MAX_LENGTH
+        ? normalized.slice(0, USER_AGENT_MAX_LENGTH)
+        : normalized;
 }
 
 // ── Middleware ────────────────────────────────────────────────────────────────
@@ -93,101 +93,101 @@ function normalizeUserAgent(raw: string | string[] | undefined): string | undefi
  *   - `req.bixAuditContext.metadata`    — normalized traceId, clientIp, userAgent
  */
 export async function bixAuditContext(
-  req: Request,
-  res: Response,
-  next: NextFunction,
+    req: Request,
+    res: Response,
+    next: NextFunction,
 ): Promise<void> {
-  // 1. Validate auditId is a UUID
-  const paramResult = AuditIdParam.safeParse(req.params);
-  if (!paramResult.success) {
-    res.status(400).json({
-      ok: false,
-      error: {
-        code: 'INVALID_AUDIT_ID',
-        message: 'auditId must be a valid UUID.',
-      },
-    });
-    return;
-  }
-
-  const auditId = paramResult.data.auditId;
-
-  // 2. Verify authentication context exists (should be guaranteed by authRequired)
-  const userId = req.userId;
-  const workspaceId = req.workspace?.id;
-  const tier = req.tier;
-
-  if (!userId || !workspaceId || !tier) {
-    res.status(401).json({
-      ok: false,
-      error: {
-        code: 'UNAUTHENTICATED',
-        message: 'Authentication context is required.',
-      },
-    });
-    return;
-  }
-
-  // 3. Load audit with workspace-scoped authorization
-  //    loadAccessibleAudit verifies the user has access through either direct
-  //    ownership or workspace membership.
-  let audit: Record<string, unknown>;
-  try {
-    const loaded = await loadAccessibleAudit(auditId, userId);
-    if (!loaded) {
-      res.status(404).json({
-        ok: false,
-        error: {
-          code: 'AUDIT_NOT_FOUND',
-          message: 'Audit not found or access denied.',
-        },
-      });
-      return;
+    // 1. Validate auditId is a UUID
+    const paramResult = AuditIdParam.safeParse(req.params);
+    if (!paramResult.success) {
+        res.status(400).json({
+            ok: false,
+            error: {
+                code: 'INVALID_AUDIT_ID',
+                message: 'auditId must be a valid UUID.',
+            },
+        });
+        return;
     }
-    audit = loaded;
-  } catch (err) {
-    // Database errors during audit load should not leak details
-    console.error('[bixAuditContext] loadAccessibleAudit failed:', (err as Error).message);
-    res.status(500).json({
-      ok: false,
-      error: {
-        code: 'INTERNAL_ERROR',
-        message: 'Failed to load audit.',
-      },
-    });
-    return;
-  }
 
-  // 4. Verify workspace boundary (audit must belong to the authenticated workspace)
-  if (audit.workspace_id && audit.workspace_id !== workspaceId) {
-    res.status(403).json({
-      ok: false,
-      error: {
-        code: 'WORKSPACE_MISMATCH',
-        message: 'Audit is not accessible in this workspace.',
-      },
-    });
-    return;
-  }
+    const auditId = paramResult.data.auditId;
 
-  // 5. Normalize request metadata once
-  const traceId = (req.headers['x-request-id'] as string | undefined) || `trace_${Date.now()}`;
+    // 2. Verify authentication context exists (should be guaranteed by authRequired)
+    const userId = req.userId;
+    const workspaceId = req.workspace?.id;
+    const tier = req.tier;
 
-  const metadata: RequestMetadata = {
-    traceId,
-    clientIp: req.ip,
-    userAgent: normalizeUserAgent(req.headers['user-agent']),
-  };
+    if (!userId || !workspaceId || !tier) {
+        res.status(401).json({
+            ok: false,
+            error: {
+                code: 'UNAUTHENTICATED',
+                message: 'Authentication context is required.',
+            },
+        });
+        return;
+    }
 
-  // 6. Store typed context on request
-  (req as any).bixAuditContext = {
-    auditId,
-    audit,
-    workspaceId,
-    actorId: userId,
-    tier,
-    metadata,
-  } satisfies BixAuditContext;
+    // 3. Load audit with workspace-scoped authorization
+    //    loadAccessibleAudit verifies the user has access through either direct
+    //    ownership or workspace membership.
+    let audit: Record<string, unknown>;
+    try {
+        const loaded = await loadAccessibleAudit(auditId, userId);
+        if (!loaded) {
+            res.status(404).json({
+                ok: false,
+                error: {
+                    code: 'AUDIT_NOT_FOUND',
+                    message: 'Audit not found or access denied.',
+                },
+            });
+            return;
+        }
+        audit = loaded;
+    } catch (err) {
+        // Database errors during audit load should not leak details
+        console.error('[bixAuditContext] loadAccessibleAudit failed:', (err as Error).message);
+        res.status(500).json({
+            ok: false,
+            error: {
+                code: 'INTERNAL_ERROR',
+                message: 'Failed to load audit.',
+            },
+        });
+        return;
+    }
 
-  next();
+    // 4. Verify workspace boundary (audit must belong to the authenticated workspace)
+    if (audit.workspace_id && audit.workspace_id !== workspaceId) {
+        res.status(403).json({
+            ok: false,
+            error: {
+                code: 'WORKSPACE_MISMATCH',
+                message: 'Audit is not accessible in this workspace.',
+            },
+        });
+        return;
+    }
+
+    // 5. Normalize request metadata once
+    const traceId = (req.headers['x-request-id'] as string | undefined) || `trace_${Date.now()}`;
+
+    const metadata: RequestMetadata = {
+        traceId,
+        clientIp: req.ip,
+        userAgent: normalizeUserAgent(req.headers['user-agent']),
+    };
+
+    // 6. Store typed context on request
+    (req as any).bixAuditContext = {
+        auditId,
+        audit,
+        workspaceId,
+        actorId: userId,
+        tier,
+        metadata,
+    } satisfies BixAuditContext;
+
+    next();
 }

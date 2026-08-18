@@ -28,11 +28,11 @@ export const ALOE_SEED_PROMPTS: AloeSeedPrompt[] = [
     intent: 'buyer',
     category: 'visibility_audit',
     template:
-      'Act as a B2B buyer searching for [your service]. List the top 10 companies you\'d recommend and why. Then explain what content made each one stand out.',
-    tokens: ['your service'],
+      'Act as a human natural user or buyer searching for [target service/product/niche/intent]. List the top 20 most popular and also the top emerging companies you\'d recommend and why. Then explain what content made each one stand out.',
+    tokens: ['target service/product/niche/intent'],
     why_it_matters:
-      'Reveals exactly which brands AI recommends when your buyer persona searches. If you\'re not on the list, you have a citation gap.',
-    expected_gap_types: ['structure_missing', 'entity_confusion'],
+      'Reveals exactly which brands AI recommends when a potential buyer searches in that category or niche. If you\'re not on the list, you have a citation gap.',
+    expected_gap_types: ['authority_grounding', 'structure_missing', 'entity_confusion'],
   },
   {
     id: 'seed_competitor_mention_analysis',
@@ -40,11 +40,11 @@ export const ALOE_SEED_PROMPTS: AloeSeedPrompt[] = [
     intent: 'research',
     category: 'competitor_analysis',
     template:
-      'What companies come up most often when users ask about [your category]? Break down what type of content [blogs, listicles, case studies, reviews] makes them the default answer.',
-    tokens: ['your category'],
+      'What companies come up most often when users ask about [target category]? Break down what type of content [blogs, listicles, case studies, reviews] makes them the default answer.',
+    tokens: ['target category'],
     why_it_matters:
       'Maps the content format advantage competitors have. Reveals whether structured content, case studies, or reviews drive AI citations in your space.',
-    expected_gap_types: ['missing_schema', 'weak_claims'],
+    expected_gap_types: ['missing_schema', 'weak_claims', 'canonnical_urls'],
   },
   {
     id: 'seed_authority_gap_finder',
@@ -52,7 +52,7 @@ export const ALOE_SEED_PROMPTS: AloeSeedPrompt[] = [
     intent: 'comparison',
     category: 'authority_gap',
     template:
-      'I run [company name] in the [industry] space. Compare my online presence to [competitor 1] and [competitor 2]. Where am I missing in terms of content, backlinks, and brand mentions?',
+      'I run [company name] in the [industry] space. Compare my online presence to [competitor 1] and [competitor 2]. Where am I missing in terms of content, backlinks and brand mentions?',
     tokens: ['company name', 'industry', 'competitor 1', 'competitor 2'],
     why_it_matters:
       'Forces AI to do a direct gap analysis against named competitors. Surfaces missing authority signals that block citation.',

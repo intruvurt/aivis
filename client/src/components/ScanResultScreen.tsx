@@ -53,6 +53,7 @@ import toast from 'react-hot-toast';
 import type { AnalysisResponse } from '@aivis/shared-types';
 import { getScoreBand } from '../utils/scoreUtils.js';
 import ContentForensicsPanel from './ContentForensicsPanel.js';
+import CitationStatusPanel, { deriveCitationStatus } from './CitationStatusPanel.js';
 import CitationEngineTrendChart from './CitationEngineTrendChart.js';
 import ScoreDecayChart from './ScoreDecayChart.js';
 import PromptIntelligenceTable, {
@@ -438,7 +439,7 @@ function ImpactSummary({
             )}
             {totalImpact > 0 && (
               <div className="flex justify-between items-center border-t border-white/6 pt-4">
-                <span className="text-xs text-white/45">Projected index (post-remediation)</span>
+                <span className="text-xs text-white/45">Projected Outcome (post score-fix)</span>
                 <div className="text-right">
                   <span className="text-sm font-mono font-bold text-emerald-400">
                     {projectedScore}/100
@@ -452,7 +453,7 @@ function ImpactSummary({
             href="#roadmap"
             className="mt-5 flex items-center gap-1.5 text-xs text-cyan-400/70 hover:text-cyan-300 transition-colors font-medium"
           >
-            See phased roadmap <ArrowRight className="h-3 w-3" />
+            See phased Score-Fix roadmap <ArrowRight className="h-3 w-3" />
           </a>
         </div>
       </div>
@@ -683,16 +684,16 @@ function EvidenceCards({
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-xs text-amber-300/75 leading-relaxed">
                     <span className="font-semibold text-amber-300/90">
-                      AI model columns require Alignment.
+                      AI citation testing is a cost intensive feature that require at minimum, Alignment tier.
                     </span>{' '}
-                    Live per-model citation rates (ChatGPT, Perplexity, Claude, Gemini) unlock when
-                    you upgrade. Web search presence above is real.
+                    Live per-model citation rates (ChatGPT, Perplexity, Claude, Gemini) unlocked when
+                    you upgrade subscription. Web search presence above is real.
                   </p>
                   <a
                     href="/pricing?tier=alignment&confirm=1"
                     className="shrink-0 mt-0.5 text-[11px] font-bold text-amber-400 hover:text-amber-300 transition-colors whitespace-nowrap"
                   >
-                    Unlock →
+                    Unlock Citation Testing→
                   </a>
                 </div>
               </div>
@@ -2510,7 +2511,7 @@ export default function ScanResultScreen({
               className="space-y-8 pb-4"
             >
               {/* Web search presence (OBSERVED) */}
-              {ap && (
+              {ap ? (
                 <div className="rounded-3xl border border-white/10 bg-white/[0.015] p-8">
                   <SectionHead
                     icon={Eye}
@@ -2898,6 +2899,17 @@ export default function ScanResultScreen({
                       );
                     })()}
                 </div>
+              ) : (
+                <CitationStatusPanel
+                  status={deriveCitationStatus(ap, result.answer_presence_status, tier)}
+                  detail={
+                    result.answer_presence_status === 'pending'
+                      ? 'Citation testing is running in the background. Re-open this audit shortly to see results.'
+                      : result.answer_presence_status === 'failed'
+                        ? 'Citation testing could not complete for this audit. Re-run the audit to retry.'
+                        : undefined
+                  }
+                />
               )}
 
               {/* Evidence Cards — cited and not-cited evidence from answer_presence */}

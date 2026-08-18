@@ -285,8 +285,8 @@ export default function ScoreDecayChart({ url }: { url: string }) {
       )}
 
       <p className="mt-3 text-[11px] text-white/30">
-        {summary.snapshots} score snapshots · {summary.days_span} days ·
-        Forecast is linear extrapolation based on historical trend.
+        {summary.snapshots} score snapshots · {summary.days_span} days· 
+       Forecast uses historical data to estimate future performance.
       </p>
     </section>
   );

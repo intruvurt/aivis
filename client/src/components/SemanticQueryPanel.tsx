@@ -145,7 +145,7 @@ export default function SemanticQueryPanel({
             <TextInputWithPaste
               value={entity}
               onChange={(e) => setEntity(e.target.value)}
-              placeholder="e.g. aivis.biz or AiVIS Cite Ledger"
+              placeholder="e.g. mysaas.com"
               className="w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-[#f4b860]/50 focus:outline-none"
             />
           </label>

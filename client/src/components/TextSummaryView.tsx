@@ -165,7 +165,7 @@ export default function TextSummaryView({
                 <Lock className="h-4 w-4 shrink-0 text-violet-300/60" />
                 <div className="flex-1">
                   <p className="text-xs text-violet-200/70">
-                    Detailed fix guidance is available on paid plans.
+                    Detailed issue fix and full guidance is available on paid tiers.
                   </p>
                 </div>
                 {onUpgrade && (
@@ -174,7 +174,7 @@ export default function TextSummaryView({
                     onClick={onUpgrade}
                     className="shrink-0 inline-flex items-center gap-1 rounded-full border border-violet-400/30 bg-violet-500/15 px-3 py-1.5 text-[11px] font-semibold text-violet-100 transition hover:bg-violet-500/25"
                   >
-                    Upgrade
+                    Unlock
                     <ArrowRight className="h-3 w-3" />
                   </button>
                 )}
@@ -219,7 +219,7 @@ export default function TextSummaryView({
                 Want the full technical breakdown?
               </p>
               <p className="text-xs text-white/45">
-                View scores, code-level issues, category grades, platform benchmarks, and exportable
+                View scores, code-level issues, category grades, platform benchmarks and exportable
                 reports.
               </p>
             </div>
@@ -240,16 +240,16 @@ export default function TextSummaryView({
         <div className="rounded-2xl border border-violet-400/20 bg-gradient-to-r from-violet-500/[0.08] via-[#111827] to-cyan-500/[0.08] p-6">
           <div className="text-center space-y-3">
             <p className="text-sm font-medium text-white/70">
-              You are viewing the free summary. Paid plans include:
+              You are viewing the free summary. Paid tiers include but not limited to:
             </p>
             <ul className="mx-auto max-w-md space-y-1.5 text-left">
               <li className="flex items-start gap-2 text-xs text-white/55">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400/60 mt-0.5" />
-                Full findings with step-by-step fix guidance
+                Full findings with step-by-step fixes with guidance
               </li>
               <li className="flex items-start gap-2 text-xs text-white/55">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400/60 mt-0.5" />
-                Technical view with scores, grades, and code-level detail
+                Technical view with scores, grades and code-level detail
               </li>
               <li className="flex items-start gap-2 text-xs text-white/55">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400/60 mt-0.5" />
@@ -257,7 +257,7 @@ export default function TextSummaryView({
               </li>
               <li className="flex items-start gap-2 text-xs text-white/55">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400/60 mt-0.5" />
-                Competitor tracking, citation testing, and brand mentions
+                Competitor tracking, citation testing and brand mentions
               </li>
             </ul>
             <button
@@ -265,7 +265,7 @@ export default function TextSummaryView({
               onClick={onUpgrade}
               className="inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/15 px-5 py-2 text-sm font-semibold text-violet-100 transition hover:bg-violet-500/25"
             >
-              View Plans
+              View Tiers
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>

@@ -3019,6 +3019,7 @@ async function runSingleJobInner(
     try {
       const forensics = runContentForensics(scraped);
       (finalResult as Record<string, unknown>).content_forensics = forensics;
+      (finalResult as Record<string, unknown>).content_forensics_status = 'complete';
       console.log(
         `[audit-worker] trace=${traceId} content_forensics: ${forensics.summary.clear} clear / ${forensics.summary.caution} caution / ${forensics.summary.flag} flag`,
       );
@@ -3026,6 +3027,7 @@ async function runSingleJobInner(
       console.warn(
         `[audit-worker] trace=${traceId} content_forensics failed (non-fatal): ${forensicsErr?.message || forensicsErr}`,
       );
+      (finalResult as Record<string, unknown>).content_forensics_status = 'failed';
     }
 
     // ── Answer presence (deterministic, DuckDuckGo-based , zero AI dependency) ──

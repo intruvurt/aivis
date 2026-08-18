@@ -21,16 +21,34 @@
   },
   "kv_namespaces": [
     {
-      "binding": "FIXPACK_CACHE",
-      "id": "00000000000000000000000000000000",
+      "binding": "BIX_AIVIS",
+      "id": "32a615ea1c4e4dee9f92dd77fbb7618b",
+      "preview_id": "32a615ea1c4e4dee9f92dd77fbb7618b",
     },
     {
-      "binding": "KV",
-      "id": "32a615ea1c4e4dee9f92dd77fbb7618b",
+      "binding": "ENFORCEMENT_COMPLETED_JOBS",
+      "id": "ea55f9c70c0b48c09919650055900c02",
+      "preview_id": "ea55f9c70c0b48c09919650055900c02",
     },
     {
-      "binding": "browse_con",
-      "id": "32a615ea1c4e4dee9f92dd77fbb7618b",
+      "binding": "ENFORCEMENT_RESERVATION_TABLE",
+      "id": "c3d2fb7149fd4eb0aebe31923aa4398a",
+      "preview_id": "c3d2fb7149fd4eb0aebe31923aa4398a",
+    },
+    {
+      "binding": "ENFORCEMENT_TRACE_LOGS",
+      "id": "94b8a7979e254793919867830bb56bbf",
+      "preview_id": "94b8a7979e254793919867830bb56bbf",
+    },
+    {
+      "binding": "ENFORCEMENT_USAGE_LEDGER",
+      "id": "d133cef2a54547d8bf540bb8d101c057",
+      "preview_id": "d133cef2a54547d8bf540bb8d101c057",
+    },
+    {
+      "binding": "VISIBILITY_STATE",
+      "id": "621963fc176747cd93cb5110c5600a97",
+      "preview_id": "621963fc176747cd93cb5110c5600a97",
     },
   ],
   /**

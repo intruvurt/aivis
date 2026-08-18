@@ -56,6 +56,17 @@ function formatBixResponse<T>(
 }
 
 /**
+ * Coerce the user-agent header to a single string.
+ * Express types it as `string | string[]`; openAgentRequest expects `string | undefined`.
+ */
+function getUserAgentHeader(req: Request): string | undefined {
+    const value = req.headers['user-agent'];
+    if (typeof value === 'string') return value;
+    if (Array.isArray(value) && value.length > 0) return value[0];
+    return undefined;
+}
+
+/**
  * Shared middleware: Resolve audit + enforce workspace boundary
  *
  * Sets: req.audit (audit record)
@@ -128,7 +139,7 @@ export async function getAuditStatus(req: Request, res: Response): Promise<void>
         toolName: 'audit_status',
         tier: req.tier || 'observer',
         clientIp: req.ip,
-        userAgent: req.headers['user-agent'],
+        userAgent: getUserAgentHeader(req),
         idempotencyKey: `audit_status:${req.params.auditId}`,
     });
 
@@ -165,7 +176,7 @@ export async function getAuditStatus(req: Request, res: Response): Promise<void>
         const safeError = sanitizeError(err);
         const response = formatBixResponse(
             'audit_status',
-            req.params.auditId,
+            req.params.auditId || '',
             req.workspace?.id || '',
             null,
             {
@@ -201,40 +212,41 @@ export async function getCitationTrends(req: Request, res: Response): Promise<vo
         toolName: 'citation_trends',
         tier: req.tier || 'observer',
         clientIp: req.ip,
-        userAgent: req.headers['user-agent'],
+        userAgent: getUserAgentHeader(req),
         idempotencyKey: `citation_trends:${req.params.auditId}`,
     });
 
     try {
         const audit = (req as any).audit as Record<string, any>;
 
-        // TODO: Query citation analysis services to retrieve metrics
-        // For now, return placeholder data
+        // P0: Citation trend analysis is NOT connected to a real, reproducible
+        // analysis provider. Returning placeholder metrics here would present
+        // fabricated data as measured intelligence, violating the platform's
+        // "Evidence Before Intelligence" rule. Fail closed until a real provider
+        // is wired in and feature-flagged on.
         const response = formatBixResponse(
             'citation_trends',
             audit.id,
             req.workspace?.id || '',
+            null,
             {
-                domain: audit.website_id || '',
-                citedCount: 0,
-                notCitedCount: 0,
-                citationRate: 0,
-                topSources: [],
+                code: 'CAPABILITY_NOT_AVAILABLE',
+                message: 'Citation trend analysis has not been enabled for this audit.',
             },
         );
 
         await closeAgentRequest(logId, {
-            status: 'success',
-            elapsedMs: 150,
-            quotaConsumed: 1,
+            status: 'failed',
+            errorCode: 'CAPABILITY_NOT_AVAILABLE',
+            errorMessage: 'Citation trend analysis not enabled',
         });
 
-        res.json(response);
+        res.status(503).json(response);
     } catch (err) {
         const safeError = sanitizeError(err);
         const response = formatBixResponse(
             'citation_trends',
-            req.params.auditId,
+            req.params.auditId || '',
             req.workspace?.id || '',
             null,
             {
@@ -270,40 +282,40 @@ export async function getQueueStatus(req: Request, res: Response): Promise<void>
         toolName: 'queue_status',
         tier: req.tier || 'observer',
         clientIp: req.ip,
-        userAgent: req.headers['user-agent'],
+        userAgent: getUserAgentHeader(req),
         idempotencyKey: `queue_status:${req.params.auditId}`,
     });
 
     try {
         const audit = (req as any).audit as Record<string, any>;
 
-        // TODO: Query queue observability service
-        // For now, return placeholder data
+        // P0: Queue observability is NOT wired to a real, workspace-scoped
+        // queue service. Returning placeholder state would present fabricated
+        // job progress as measured data. Fail closed until a real provider is
+        // connected and feature-flagged on.
         const response = formatBixResponse(
             'queue_status',
             audit.id,
             req.workspace?.id || '',
+            null,
             {
-                jobId: audit.id,
-                stage: 'unknown',
-                status: 'unknown',
-                progress: 0,
-                retries: 0,
+                code: 'CAPABILITY_NOT_AVAILABLE',
+                message: 'Queue status is not available for this audit.',
             },
         );
 
         await closeAgentRequest(logId, {
-            status: 'success',
-            elapsedMs: 100,
-            quotaConsumed: 1,
+            status: 'failed',
+            errorCode: 'CAPABILITY_NOT_AVAILABLE',
+            errorMessage: 'Queue status not available',
         });
 
-        res.json(response);
+        res.status(503).json(response);
     } catch (err) {
         const safeError = sanitizeError(err);
         const response = formatBixResponse(
             'queue_status',
-            req.params.auditId,
+            req.params.auditId || '',
             req.workspace?.id || '',
             null,
             {
@@ -339,38 +351,40 @@ export async function getEvidenceDetails(req: Request, res: Response): Promise<v
         toolName: 'evidence_details',
         tier: req.tier || 'observer',
         clientIp: req.ip,
-        userAgent: req.headers['user-agent'],
+        userAgent: getUserAgentHeader(req),
         idempotencyKey: `evidence_details:${req.params.auditId}`,
     });
 
     try {
         const audit = (req as any).audit as Record<string, any>;
 
-        // TODO: Query evidence collection, rank by confidence
-        // For now, return placeholder data
+        // P0: Evidence collection is NOT wired to a real, workspace-scoped
+        // evidence service. Returning placeholder counts would present
+        // fabricated evidence as measured data. Fail closed until a real
+        // provider is connected and feature-flagged on.
         const response = formatBixResponse(
             'evidence_details',
             audit.id,
             req.workspace?.id || '',
+            null,
             {
-                evidenceCount: 0,
-                byType: {},
-                topEvidence: [],
+                code: 'CAPABILITY_NOT_AVAILABLE',
+                message: 'Evidence details are not available for this audit.',
             },
         );
 
         await closeAgentRequest(logId, {
-            status: 'success',
-            elapsedMs: 200,
-            quotaConsumed: 1,
+            status: 'failed',
+            errorCode: 'CAPABILITY_NOT_AVAILABLE',
+            errorMessage: 'Evidence details not available',
         });
 
-        res.json(response);
+        res.status(503).json(response);
     } catch (err) {
         const safeError = sanitizeError(err);
         const response = formatBixResponse(
             'evidence_details',
-            req.params.auditId,
+            req.params.auditId || '',
             req.workspace?.id || '',
             null,
             {

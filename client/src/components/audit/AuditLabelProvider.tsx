@@ -14,7 +14,7 @@ interface AuditLabelProviderProps {
 export const AuditLabelProvider: React.FC<AuditLabelProviderProps> = ({
   auditType,
   rawLabel,
-  children
+  children,
 }) => {
   // If we have a backend-provided audit type, use it to get the proper label
   if (auditType) {
@@ -38,6 +38,6 @@ export const AuditLabelProvider: React.FC<AuditLabelProviderProps> = ({
 export const useAuditLabels = () => {
   return {
     getLabel: getAuditLabel,
-    getStandardizedLabel: getStandardizedAuditLabel
+    getStandardizedLabel: getStandardizedAuditLabel,
   };
 };

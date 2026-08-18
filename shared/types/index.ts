@@ -74,6 +74,23 @@ export type { RedisClient as CacheRedisClient } from "../serviceAvailability.js"
 export { CANONICAL_DIMENSIONS, CANONICAL_WEIGHTS, CANONICAL_DIMENSION_META } from './scoring.js';
 export type { CanonicalDimensionMeta, CanonicalDimension } from './scoring.js';
 
+// BIX action registry — typed contract for every target-dependent action.
+export {
+  BIX_ACTIONS,
+  getBixAction,
+  bixActionRequiresTarget,
+} from './bixActions.js';
+export type {
+  BixInvocationState,
+  BixStreamEvent,
+  BixTargetSource,
+  BixTargetSuggestion,
+  BixTargetResolution,
+  BixAuthorizationPolicy,
+  BixBudgetPolicy,
+  BixActionDefinition,
+} from './bixActions.js';
+
 // Telemetry types
 export * from './telemetry/types.js';
 

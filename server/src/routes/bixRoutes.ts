@@ -146,22 +146,20 @@ export async function getAuditStatus(req: Request, res: Response): Promise<void>
     try {
         const audit = (req as any).audit as Record<string, any>;
 
-        // Derive status from audit state
-        // TODO: Query queue observability to determine if job is still running
-        const status = audit.updated_at ? 'completed' : 'processing';
-        const progress = status === 'completed' ? 100 : 50;
-        const findingsCount = Array.isArray(audit.findings) ? audit.findings.length : 0;
-
+        // Return ONLY genuinely persisted audit state. Do not fabricate a
+        // status from `updated_at` presence, and never invent a progress
+        // percentage. Per platform rule: progress is null unless the workflow
+        // state supplies a persisted value.
         const response = formatBixResponse(
             'audit_status',
             audit.id,
             req.workspace?.id || '',
             {
-                status,
-                progress,
-                findingsCount,
-                createdAt: audit.created_at,
-                updatedAt: audit.updated_at,
+                status: audit.status ?? null,
+                progress: null,
+                findingsCount: Array.isArray(audit.findings) ? audit.findings.length : null,
+                createdAt: audit.created_at ?? null,
+                updatedAt: audit.updated_at ?? null,
             },
         );
 

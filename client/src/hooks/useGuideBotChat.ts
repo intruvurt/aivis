@@ -49,6 +49,16 @@ export interface AssistantActionPayload {
   target_url?: string;
   open_wizard?: boolean;
   audit_id?: string;
+  /** Target-resolution gate outcome (needs_input / needs_confirmation). */
+  target_resolution?: {
+    status: 'needs_input' | 'needs_confirmation' | 'confirmed' | 'invalid';
+    suggestions?: Array<{ label: string; origin: string; kind: string }>;
+    prompt?: string;
+    origin?: string;
+    source?: string;
+    confirmation?: string;
+    message?: string;
+  };
 }
 
 function normalizeAssistantReply(input: string): string {

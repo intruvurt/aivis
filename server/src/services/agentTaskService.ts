@@ -3,6 +3,7 @@
 import { getPool } from './postgresql.js';
 import { createUserNotification } from './notificationService.js';
 import { trackBrandMentions, persistMentionScan } from './mentionTracker.js';
+import { pushToUser } from './sseHub.js';
 import type { CanonicalTier } from '@aivis/shared-types';
 
 /* ────────────────────────────────────────────────────────────────────────────
@@ -283,6 +284,15 @@ export async function processNextTask(): Promise<boolean> {
 
     const task = res.rows[0] as AgentTask;
 
+    // Stream real execution state to the user's connected BIX clients.
+    pushToUser(task.user_id, 'job.queued', {
+      invocationId: task.id,
+      state: 'running',
+      message: `Task started: ${friendlyTaskName(task.task_type)}`,
+      taskType: task.task_type,
+      timestamp: new Date().toISOString(),
+    });
+
     try {
       // Execute with timeout
       const result = await Promise.race([
@@ -298,6 +308,15 @@ export async function processNextTask(): Promise<boolean> {
          WHERE id = $2`,
         [JSON.stringify(result), task.id],
       );
+
+      // Stream completion to the user's connected BIX clients.
+      pushToUser(task.user_id, 'result.available', {
+        invocationId: task.id,
+        state: 'completed',
+        message: `Task completed: ${friendlyTaskName(task.task_type)}`,
+        taskType: task.task_type,
+        timestamp: new Date().toISOString(),
+      });
 
       // Notify user
       await createUserNotification({
@@ -316,6 +335,15 @@ export async function processNextTask(): Promise<boolean> {
          WHERE id = $2`,
         [errorMsg.slice(0, 500), task.id],
       );
+
+      // Stream failure to the user's connected BIX clients.
+      pushToUser(task.user_id, 'failed', {
+        invocationId: task.id,
+        state: 'failed',
+        message: `Task failed: ${friendlyTaskName(task.task_type)}`,
+        taskType: task.task_type,
+        timestamp: new Date().toISOString(),
+      });
 
       await createUserNotification({
         userId: task.user_id,

@@ -18,6 +18,7 @@ import {
 } from '../services/userAgentService.js';
 import { getCreditLedgerBalance } from '../services/creditLedger.js';
 import { getStripeInstance } from '../lib/utils/stripe.js';
+import { addClient } from '../services/sseHub.js';
 import { AGENT_SUITE_PLANS } from '../middleware/agentMeteringGate.js';
 import { loadAgentDefinitions, getAgentDefinitionById } from '../services/agentRegistry.js';
 import { runAgent } from '../services/agentRunner.js';
@@ -163,6 +164,34 @@ router.get('/tasks', authRequired, async (req: Request, res: Response) => {
   } catch (err: any) {
     return res.status(500).json({ error: 'Failed to fetch tasks' });
   }
+});
+
+// GET /api/agent/tasks/stream - SSE stream of real task-state transitions.
+// On reconnect, the client must load durable state from GET /api/agent/tasks.
+router.get('/tasks/stream', authRequired, async (req: Request, res: Response) => {
+  const userId = (req as any).user?.id;
+  if (!userId) return res.status(401).json({ error: 'Not authenticated' });
+
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+  res.flushHeaders?.();
+
+  // Send an initial snapshot so the client can hydrate durable state.
+  try {
+    const tasks = await getUserTasks(userId, 20);
+    res.write(`event: invocation.accepted\ndata: ${JSON.stringify({ tasks, timestamp: new Date().toISOString() })}\n\n`);
+  } catch {
+    res.write(`event: invocation.accepted\ndata: ${JSON.stringify({ tasks: [], timestamp: new Date().toISOString() })}\n\n`);
+  }
+
+  const cleanup = addClient(userId, res);
+
+  req.on('close', () => {
+    cleanup();
+    res.end();
+  });
 });
 
 // POST /api/agent/tasks - create a new task

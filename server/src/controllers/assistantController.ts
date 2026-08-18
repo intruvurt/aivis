@@ -1346,6 +1346,41 @@ export async function handleAssistantMessage(req: Request, res: Response) {
       });
     }
 
+    // ── Surface a typed target-resolution action to the client ──
+    // When the gate needs input or the target is invalid, return a structured
+    // action so the client can render a confirmation card (never auto-execute).
+    let targetResolutionAction: Record<string, unknown> | null = null;
+    if (targetResolution) {
+      if (targetResolution.status === 'needs_input') {
+        targetResolutionAction = {
+          type: 'target_needs_input',
+          target_resolution: {
+            status: 'needs_input',
+            prompt: targetResolution.prompt,
+            suggestions: targetResolution.suggestions,
+          },
+        };
+      } else if (targetResolution.status === 'invalid') {
+        targetResolutionAction = {
+          type: 'target_invalid',
+          target_resolution: {
+            status: 'invalid',
+            message: targetResolution.message,
+          },
+        };
+      } else if (targetResolution.status === 'confirmed') {
+        targetResolutionAction = {
+          type: 'target_confirmed',
+          target_resolution: {
+            status: 'confirmed',
+            origin: targetResolution.origin,
+            source: targetResolution.source,
+            confirmation: targetResolution.confirmation,
+          },
+        };
+      }
+    }
+
     // ── Build enriched user context (milestones, URLs, credits) ──
     const enrichedUserContext = await buildEnrichedUserContext(user.id, brandingWebsiteUrl, req.workspace?.id ?? null);
 
@@ -1502,6 +1537,7 @@ export async function handleAssistantMessage(req: Request, res: Response) {
       success: true,
       reply: cleanedReply,
       fallback_mode: false,
+      ...(targetResolutionAction ? { action: targetResolutionAction } : {}),
       usage: {
         used: usage.used,
         limit: usage.limit,

@@ -504,6 +504,12 @@ const routes = [
       'AiVIS Cite Ledger is an evidence-backed AI visibility audit platform. Every score is tied to crawl-observable signals — no hallucinated findings, no vanity metrics.',
   },
   {
+    path: '/determinism',
+    title: 'How Determinism Works | AiVIS Cite Ledger',
+    description:
+      'Technical explainer for AiVIS Cite Ledger determinism gate, evidence provenance, and repeatable citation observability validation.',
+  },
+  {
     path: '/trust',
     title: 'Trust & Transparency | AiVIS Cite Ledger',
     description:
@@ -559,6 +565,18 @@ const routes = [
     title: 'AiVIS Cite Ledger Dofollow Backlink Badge | Embed & Track',
     description:
       'Add a trackable dofollow backlink badge to your website footer. Earn SEO link equity and track impressions, clicks, and referrer domains in real time.',
+  },
+  {
+    path: '/tools/schema-validator',
+    title: 'Schema Markup Validator — AI Citation Readiness Check',
+    description:
+      'Free tool to validate your structured data (JSON-LD, OpenGraph, Twitter Cards) for AI citation readiness. See what AI models can extract from your page.',
+  },
+  {
+    path: '/tools/content-extractability',
+    title: 'Content Extractability Grader — AI Answer Block Analysis',
+    description:
+      'Free tool to grade how well AI models can extract answers from your page. Analyzes heading hierarchy, FAQ patterns, answer-block density, and content structure.',
   },
   // ── 100 Keyword SEO Pages (5 clusters × 20 pages) ────────────────────────
   // Platforms cluster
@@ -1704,6 +1722,7 @@ const SPA_ONLY_PATTERNS = [
   '/distributed-signals-audit',
   '/ai-parsability-audit',
   '/trust-vectors-audit',
+  '/determinism',
   '/observer-tier',
   '/starter-tier',
   '/alignment-tier',

@@ -560,32 +560,17 @@ function EvidenceCards({
                         </p>
                       )}
                     </div>
-                    <p className="text-sm font-medium text-white/85 mb-2">
-                      &ldquo;{ev.query}&rdquo;
-                    </p>
-                    {ev.snippet && (
-                      <p className="text-xs text-white/50 leading-relaxed border-l-2 border-emerald-500/30 pl-3">
-                        &ldquo;{ev.snippet.slice(0, 200)}
-                        {ev.snippet.length > 200 ? '…' : ''}&rdquo;
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex flex-col gap-1.5 text-right shrink-0">
-                    <span className="text-[10px] text-white/35 font-mono">
-                      {ev.search_identifier ?? ev.source}
-                    </span>
-                    <div className="flex items-center gap-1.5 justify-end">
-                      <span className="text-[10px] text-emerald-400/70">
-                        rank #{ev.position ?? '—'} ·{' '}
-                        {ev.citation_strength != null
-                          ? `${Math.round(ev.citation_strength * 100)}%`
-                          : '—'}{' '}
-                        signal
+                    <div className="flex flex-col gap-1.5 text-right shrink-0">
+                      <span className="text-[10px] text-white/35 font-mono">
+                        {ev.search_identifier ?? ev.source}
                       </span>
                       <div className="flex items-center gap-1.5 justify-end">
                         <span className="text-[10px] text-emerald-400/70">
                           rank #{ev.position ?? '—'} ·{' '}
-                          {Math.round((ev.citation_strength ?? 0) * 100)}% signal
+                          {ev.citation_strength != null
+                            ? `${Math.round(ev.citation_strength * 100)}%`
+                            : '—'}{' '}
+                          signal
                         </span>
                       </div>
                     </div>
@@ -684,10 +669,11 @@ function EvidenceCards({
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-xs text-amber-300/75 leading-relaxed">
                     <span className="font-semibold text-amber-300/90">
-                      AI citation testing is a cost intensive feature that require at minimum, Alignment tier.
+                      AI citation testing is a cost intensive feature that require at minimum,
+                      Alignment tier.
                     </span>{' '}
-                    Live per-model citation rates (ChatGPT, Perplexity, Claude, Gemini) unlocked when
-                    you upgrade subscription. Web search presence above is real.
+                    Live per-model citation rates (ChatGPT, Perplexity, Claude, Gemini) unlocked
+                    when you upgrade subscription. Web search presence above is real.
                   </p>
                   <a
                     href="/pricing?tier=alignment&confirm=1"

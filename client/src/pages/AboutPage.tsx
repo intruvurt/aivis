@@ -466,8 +466,8 @@ export default function AboutPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto">
             <AnimatedCounter end={10} label="Diagnostic families" delay={0} />
             <AnimatedCounter end={4} label="AI model probes" delay={0.1} />
-            <AnimatedCounter end={19} label="Free data sources" delay={0.2} />
-            <AnimatedCounter end={100} suffix="%" label="Evidence traceability" delay={0.3} />
+            <AnimatedCounter end={46} label="Free data sources" delay={0.2} />
+            <AnimatedCounter end={44} label="Evidence rules" delay={0.3} />
           </div>
         </section>
 

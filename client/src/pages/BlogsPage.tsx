@@ -10,6 +10,7 @@ import {
   buildBlogPath,
   BlogTag,
   BlogCategory,
+  BlogEntry,
 } from '../content/blogs.js';
 import { trackShareEvent } from '../utils/shareEventTracker.js';
 import {
@@ -20,6 +21,25 @@ import {
   buildSharedProductSchema,
 } from '../lib/seoSchema.js';
 import PublicPageFrame from '../components/PublicPageFrame.js';
+
+/**
+ * Returns the excerpt to display on a blog card.
+ *
+ * Prefers `entry.excerpt` when it is present and differs from `entry.description`
+ * (so cards do not repeat the same text twice). Falls back to `entry.description`
+ * only when no distinct excerpt exists. Never fabricates synthetic fallback text
+ * and never repeats the title, category, or shared boilerplate.
+ */
+function getBlogCardExcerpt(entry: BlogEntry): string | undefined {
+  const excerpt = entry.excerpt?.trim();
+  const description = entry.description?.trim();
+
+  if (excerpt && excerpt !== description) {
+    return excerpt;
+  }
+
+  return description || undefined;
+}
 
 const BLOG_FAQ: Array<{ question: string; answer: string }> = [
   {
@@ -548,9 +568,11 @@ export default function BlogsPage() {
                 <h2 className="text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-indigo-400 mb-2 line-clamp-2">
                   {entry.title}
                 </h2>
-                <p className="text-sm text-white/75 mb-4 leading-relaxed line-clamp-5">
-                  {entry.excerpt || entry.description}
-                </p>
+                {getBlogCardExcerpt(entry) && (
+                  <p className="text-sm text-white/75 mb-4 leading-relaxed line-clamp-5">
+                    {getBlogCardExcerpt(entry)}
+                  </p>
+                )}
 
                 {/* Tags */}
                 {entry.tags.length > 0 && (

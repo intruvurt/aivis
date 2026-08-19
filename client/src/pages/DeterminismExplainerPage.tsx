@@ -170,28 +170,32 @@ export default function DeterminismExplainerPage() {
               desc: 'Verify session, check tier permissions, reserve usage units.',
             },
             {
-              stage: '2. Page extraction',
-              desc: 'Crawl the target URL, render JavaScript, capture DOM snapshot, extract JSON-LD, heading hierarchy, meta tags, and robots directives.',
+              stage: '2. Scan',
+              desc: 'Crawl the target input, render JavaScript, and capture the page snapshot.',
             },
             {
-              stage: '3. Query expansion',
-              desc: 'Generate AI-style questions from extracted content for citation testing.',
+              stage: '3. Entity mapping',
+              desc: 'Resolve the entities present on the page and their relationships.',
             },
             {
-              stage: '4. Citation verification',
-              desc: 'Run queries against multiple citation engines (DDG, Bing) in parallel and record results.',
+              stage: '4. Visibility gap analysis',
+              desc: 'Compare the page against the target visibility state and identify gaps.',
             },
             {
-              stage: '5. AI reasoning chain',
-              desc: 'Feed evidence to the reasoning model for extraction scoring. Output is validated against deterministic rules.',
+              stage: '5. Page spec generation',
+              desc: 'Generate a structured page specification from the extracted evidence.',
             },
             {
-              stage: '6. Ledger persistence',
-              desc: 'Write evidence artifacts, citation states, and score snapshots to the CITE LEDGER with scan-linked evidence IDs.',
+              stage: '6. Content compilation',
+              desc: 'Compile diagnostic content from the page spec and evidence.',
             },
             {
-              stage: '7. Scoring engine',
-              desc: 'Apply deterministic rules over persisted evidence. Produce final Extraction Risk Index, dimension grades, and remediation paths.',
+              stage: '7. Schema binding',
+              desc: 'Bind structured data to the compiled content.',
+            },
+            {
+              stage: '8. Graph linking',
+              desc: 'Link the page into the entity graph and finalize the audit.',
             },
           ].map((item) => (
             <div

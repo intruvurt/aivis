@@ -220,9 +220,10 @@ export default function ContentExtractabilityPage() {
                 <div>
                   <p className="font-medium text-white/80 mb-1">Answer-block density</p>
                   <p>
-                    Whether the page contains sections structured as a direct question followed by a
-                    40–120 word answer. Pages with well-formed answer blocks reduce the inference
-                    work an AI model must do to determine what the page claims.
+                    Whether the page contains paragraphs sized as self-contained answer blocks
+                    (roughly 25–200 words) that can be extracted and quoted directly. Pages with
+                    well-formed answer blocks reduce the inference work an AI model must do to
+                    determine what the page claims.
                   </p>
                 </div>
                 <div>

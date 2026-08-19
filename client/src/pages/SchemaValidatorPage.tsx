@@ -225,8 +225,8 @@ export default function SchemaValidatorPage() {
                 <p className="font-medium text-white/80 mb-1">Issue detection</p>
                 <p>
                   Missing high-value types, broken JSON syntax, duplicate declarations, and
-                  OpenGraph property gaps that reduce extraction quality. Each finding is labeled
-                  with an impact level.
+                  OpenGraph property gaps that reduce extraction quality. The report lists each
+                  issue with a plain-language description of what is missing and why it matters.
                 </p>
               </div>
             </div>

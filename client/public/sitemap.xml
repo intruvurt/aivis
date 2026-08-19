@@ -15,11 +15,14 @@
   <url><loc>https://aivis.biz/scan/</loc><lastmod>2026-06-10</lastmod><changefreq>monthly</changefreq><priority>0.84</priority></url>
   <url><loc>https://aivis.biz/compare/</loc><lastmod>2026-07-31</lastmod><changefreq>monthly</changefreq><priority>0.86</priority></url>
   <url><loc>https://aivis.biz/about/</loc><lastmod>2026-06-09</lastmod><changefreq>monthly</changefreq><priority>0.94</priority></url>
+  <url><loc>https://aivis.biz/determinism/</loc><lastmod>2026-07-26</lastmod><changefreq>monthly</changefreq><priority>0.70</priority></url>
   <url><loc>https://aivis.biz/trust/</loc><lastmod>2026-05-18</lastmod><changefreq>monthly</changefreq><priority>0.75</priority></url>
   <url><loc>https://aivis.biz/terms/</loc><lastmod>2026-04-04</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
   <url><loc>https://aivis.biz/privacy/</loc><lastmod>2025-12-27</lastmod><changefreq>monthly</changefreq><priority>0.53</priority></url>
   <url><loc>https://aivis.biz/disclosures/</loc><lastmod>2026-03-23</lastmod><changefreq>monthly</changefreq><priority>0.61</priority></url>
   <url><loc>https://aivis.biz/niche-discovery/</loc><lastmod>2026-06-04</lastmod><changefreq>monthly</changefreq><priority>0.77</priority></url>
+  <url><loc>https://aivis.biz/tools/schema-validator/</loc><lastmod>2026-04-02</lastmod><changefreq>monthly</changefreq><priority>0.79</priority></url>
+  <url><loc>https://aivis.biz/tools/content-extractability/</loc><lastmod>2025-12-27</lastmod><changefreq>monthly</changefreq><priority>0.82</priority></url>
   <url><loc>https://aivis.biz/platforms/wordpress/</loc><lastmod>2026-06-24</lastmod><changefreq>monthly</changefreq><priority>0.61</priority></url>
   <url><loc>https://aivis.biz/platforms/shopify/</loc><lastmod>2026-04-06</lastmod><changefreq>monthly</changefreq><priority>0.76</priority></url>
   <url><loc>https://aivis.biz/platforms/wix/</loc><lastmod>2026-04-05</lastmod><changefreq>monthly</changefreq><priority>0.56</priority></url>
@@ -382,7 +385,6 @@
   <url><loc>https://aivis.biz/security/</loc><lastmod>2026-08-19</lastmod><changefreq>monthly</changefreq><priority>0.75</priority></url>
   <url><loc>https://aivis.biz/acknowledgements/</loc><lastmod>2026-03-01</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
   <url><loc>https://aivis.biz/r/</loc><lastmod>2026-05-28</lastmod><changefreq>monthly</changefreq><priority>0.51</priority></url>
-  <url><loc>https://aivis.biz/determinism/</loc><lastmod>2026-07-26</lastmod><changefreq>monthly</changefreq><priority>0.70</priority></url>
   <url><loc>https://aivis.biz/audit-methodology/</loc><lastmod>2026-04-15</lastmod><changefreq>monthly</changefreq><priority>0.76</priority></url>
   <url><loc>https://aivis.biz/triple-check-methodology/</loc><lastmod>2025-12-28</lastmod><changefreq>monthly</changefreq><priority>0.68</priority></url>
   <url><loc>https://aivis.biz/entity-resolution-audit/</loc><lastmod>2026-01-14</lastmod><changefreq>monthly</changefreq><priority>0.79</priority></url>

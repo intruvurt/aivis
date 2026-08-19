@@ -549,7 +549,7 @@ export default function BlogsPage() {
                   {entry.title}
                 </h2>
                 <p className="text-sm text-white/75 mb-4 leading-relaxed line-clamp-5">
-                  {entry.description}
+                  {entry.excerpt || entry.description}
                 </p>
 
                 {/* Tags */}

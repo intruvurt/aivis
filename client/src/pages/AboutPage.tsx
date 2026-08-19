@@ -186,32 +186,30 @@ const ABOUT_FAQ_ITEMS = [
 
 const ABOUT_LONGFORM_SECTIONS = [
   {
-    eyebrow: 'Why this exists',
-    title:
-      'AiVIS helps brands, founders, agencies, consultants, and teams understand how AI systems may interpret, cite, confuse, or overlook their website',
+    eyebrow: 'What AiVIS evaluates',
+    title: 'Ten diagnostic families that determine whether an AI system can extract and cite your content',
     paragraphs: [
-      'The product exists because a growing share of discovery no longer begins with a click through ten blue links. Users ask a model for an answer, the model compresses a source set, and the winning domains are selected before the visit ever happens. Most software built for marketing teams still reports what happened after the visit. That leaves a blind spot where citation loss, entity confusion, and extraction failure can compound quietly for months. AiVIS Cite Ledger was built to close that blind spot with evidence rather than intuition.',
-      'That matters because the failure mode is usually misdiagnosed. Teams see a drop in demand capture or notice that competitors keep getting quoted by answer engines, then assume the solution is more content volume or another ranking campaign. In many cases the issue is more fundamental: the site does not expose a stable organization entity, product pages do not contain bounded answer blocks, authorship is visually present but not machine-readable, or important claims are spread across prose that compresses poorly. These are visibility engineering problems, not publishing cadence problems.',
-      'The About page should make that mission explicit. AiVIS Cite Ledger is not a general analytics dashboard and it is not a generic SEO layer. It is a closed-loop visibility engine built to detect whether an entity is cited, explain why it is not cited, and map the shortest corrective path back to a scan ID and observed evidence. The company story is inseparable from that operating principle, because the platform only matters if it helps teams turn invisible sources into citable ones through reproducible fixes.',
+      'An AiVIS audit examines a page across ten weighted diagnostic families: Schema and Structured Data, Entity and Heading Signals, Authority and E-E-A-T signals, Meta Tags and Open Graph, Content Depth, Crawlability and Bot Access, Renderability and Page Speed, Citation Signal Quality, Indexability and Link Graph, and Security and Trust Signals. Each family receives a weighted contribution to the final 0–100 Extraction Risk Index. The weights reflect how heavily each dimension influences whether an AI answer engine can reliably parse, trust, and surface a page as a citation source.',
+      'Several findings act as hard blockers. A missing JSON-LD schema declaration, a absent title tag, or no H1 heading on the page will cap the score regardless of how strong other signals are. These blockers exist because they represent machine-level parsing failures: if a page cannot declare what it is, what it contains, or how to identify its primary topic, AI systems treat it as ambiguous and move to a competitor with clearer signals. The audit surfaces these blockers first so remediation starts at the highest-impact layer.',
+      'Other findings are softer: a page may have adequate schema but miss authorship attribution, or have strong heading hierarchy but shallow answer blocks. The audit grades each family from A through F and ties every grade to specific evidence found on the page. No score is generated without a traceable artifact — a rendered DOM element, a JSON-LD node, a robots directive, or a citation outcome from a live model probe.',
     ],
   },
   {
-    eyebrow: 'How the team works',
-    title: 'The product and research posture are evidence-led by design',
+    eyebrow: 'How evidence-backed findings differ',
+    title: 'Why every finding traces to observed evidence instead of inferred estimates',
     paragraphs: [
-      'AiVIS Cite Ledger uses an evidence-led posture because this category is crowded with generic claims. Pages say they improve discoverability, strengthen authority, or increase visibility, but they often stop short of explaining what was measured and how the recommendation was derived. The internal standard here is narrower. A finding only belongs in the product if it can be traced to something the system observed: a rendered section, a JSON-LD node, a robots directive, a canonical URL, a citation outcome, or an external source relationship. The same rule should shape how the company describes itself in public.',
-      'That is why the platform vocabulary stays anchored to CITE LEDGER, BRAG, entity clarity, extractability, and corrective action paths. These are not branding flourishes. They are the core abstractions that let a user move from diagnosis to remediation without hand-waving. If a page receives a low score because schema is missing, that should be visible. If a page receives a middling score because its sections are shallow or contradictory, that should also be visible. Evidence-first language is the only way to preserve trust when the product is making claims about machine behavior that users cannot inspect manually at scale.',
-      'The team model follows the same logic. Product, engineering, and content all work against the same source of truth: the server-side pipeline that records scan evidence and assembles outputs without breaking response shape. The About page needs enough depth to show that this is intentional. AiVIS Cite Ledger is designed so the backend remains authoritative, the UI projects system truth, and remediation advice is tied back to the evidence that triggered it. That architecture is part of the company story because it is how the platform avoids becoming another unverifiable reporting layer.',
+      'The core distinction between AiVIS and generic visibility tools is that every finding must be traceable to something the system actually observed. This is enforced by the BRAG protocol — Based, Retrieval, Auditable, Grading. A finding is Based only when crawl-observable evidence exists. It enters the Retrieval analysis only when the system can demonstrate what an AI engine would extract. It is Auditable when every result carries an evidence ID back to the scan. And it is Graded only after deterministic validation confirms the evidence supports the claim.',
+      'This matters because the alternative produces plausible-sounding but unverifiable reports. When a tool tells you your "domain authority is 45" or your "AI visibility score improved 12 points," the number may reflect a model inference, a third-party estimate, or a calculation that cannot be reproduced. AiVIS instead shows you: here is the JSON-LD node the crawler found, here is the heading structure that was parsed, here is the question expansion that was generated, here is the citation test result from a specific model, and here is the evidence ID that links each finding to a specific scan. If any of those artifacts are missing, the finding is labeled as such rather than filled in with a guess.',
+      'The tradeoff is that deterministic evidence takes longer to produce than estimated scores, and the scope is narrower than a tool that claims to measure everything at once. AiVIS does not attempt to estimate traffic impact, predict ranking changes, or infer user intent. It answers a bounded question: given what this page actually exposes to a machine parser, what can AI systems extract, and where does extraction fail? That constraint is what makes the evidence defensible.',
     ],
   },
   {
-    eyebrow: 'What trust looks like',
-    title:
-      'Brand integrity on this page means clear ownership, constrained claims, and usable contact paths',
+    eyebrow: 'What AiVIS can and cannot establish',
+    title: 'Bounded claims: what the audit measures, what it does not, and why those limits exist',
     paragraphs: [
-      'About pages often fail the same trust test they are supposed to satisfy. They hide ownership behind vague team language, make security claims without evidence, or scatter contact routes until the entity behind the product is harder to verify than the product itself. AiVIS Cite Ledger should do the opposite. This page should explain who operates the platform, which principles shape the product, and how a user can route support or feedback through a clear contact path without pretending to expose infrastructure that does not exist. Clarity is part of the trust signal.',
-      'That also means being careful with what is not claimed. If a compliance program is live, it can be referenced. If it is not, the page should say so or omit it. If security controls are implemented, the wording should describe the control rather than imply a certification that has not been earned. This kind of restraint matters because answer engines and human evaluators increasingly converge on the same question: is this source precise, accountable, and internally consistent. Overstated About pages are not just a brand problem; they are a machine trust problem.',
-      'The long-form explanation on this page therefore supports the same citation outcome the product is designed to improve. Clear ownership, constrained claims, and a direct support route reduce ambiguity for both humans and machines. They make the AiVIS Cite Ledger entity easier to resolve and easier to trust. That is the real purpose of a strong About page in an AI visibility environment: not to sound impressive, but to remove ambiguity that would otherwise make the product less citable.',
+      'AiVIS can establish whether your page provides accessible, machine-readable signals that AI and search systems can interpret. It can identify missing schema, broken heading hierarchy, shallow content blocks, absent entity declarations, and crawlability obstacles. It can test whether specific AI models cite your brand for specific queries by running live probes and checking for brand presence in the response. And it can tie each finding to a traceable evidence record with a scan ID.',
+      'AiVIS cannot predict whether fixing a specific issue will produce a specific citation outcome. Citation behavior depends on factors beyond a single page: competitor content, model training recency, query interpretation, entity graph breadth, and external authority signals that no single-page audit can fully capture. The audit identifies what is blocking extraction on the page you scanned. It does not guarantee that resolving those blockers will produce citations, because citation decisions involve model-level inference that no tool can fully control.',
+      'This distinction matters because the alternative — claiming that a score improvement will produce a traffic or citation increase — creates expectations that the evidence cannot support. AiVIS reports what was observed, what was missing, and what the highest-impact remediation path is based on the evidence collected. Measurable citation improvement requires sustained work across content, authority, and entity resolution, not a single audit pass. The platform is designed to support that ongoing work by providing reproducible, evidence-linked baselines that you can compare against over time.',
     ],
   },
 ] as const;
@@ -434,7 +432,7 @@ export default function AboutPage() {
                   href="#leadership"
                   className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
                 >
-                  Leadership and operator identity
+                  Leadership
                 </a>
               </li>
               <li>
@@ -442,7 +440,7 @@ export default function AboutPage() {
                   href="#platform-overview"
                   className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
                 >
-                  Platform methodology and scoring
+                  What AiVIS evaluates
                 </a>
               </li>
               <li>
@@ -450,12 +448,12 @@ export default function AboutPage() {
                   href="#contact-support"
                   className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white"
                 >
-                  Contact and support pathways
+                  Contact &amp; support
                 </a>
               </li>
               <li>
                 <a href="#faq" className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white">
-                  Answer-engine FAQ
+                  FAQ
                 </a>
               </li>
             </ul>
@@ -465,54 +463,36 @@ export default function AboutPage() {
         {/* ── Animated Stats Strip ── */}
         <section className="py-6 border-y border-white/8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto">
-            <AnimatedCounter end={9} label="Audit dimensions" delay={0} />
-            <AnimatedCounter end={3} label="AI model pipeline" delay={0.1} />
-            <AnimatedCounter end={15} suffix="+" label="Free data sources" delay={0.2} />
-            <AnimatedCounter end={100} label="Citation readiness focus" delay={0.3} />
+            <AnimatedCounter end={10} label="Diagnostic families" delay={0} />
+            <AnimatedCounter end={4} label="AI model probes" delay={0.1} />
+            <AnimatedCounter end={19} label="Free data sources" delay={0.2} />
+            <AnimatedCounter end={100} suffix="%" label="Evidence traceability" delay={0.3} />
           </div>
         </section>
 
-        {/* ── Hook ── */}
+        {/* ── The problem AiVIS addresses ── */}
         <SlideIn from="right" delay={0.05}>
           <section className="mx-auto max-w-2xl px-4 py-10 text-center">
-            <p className="text-lg md:text-xl text-white/85 font-medium leading-relaxed mb-2">
-              Most websites are not broken.
-            </p>
             <p className="text-lg md:text-xl text-white/85 font-medium leading-relaxed mb-4">
-              They just aren&apos;t understood.
+              Most websites are not broken. They just aren&apos;t understood by machines.
             </p>
             <div className="inline-block h-px w-16 bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent mb-4" />
             <p className="text-base text-white/55 leading-relaxed">
-              AI reads them, hesitates, and moves on. No error. No warning. Just silence.
-              <br />
-              That silence is where visibility is lost now.
+              An AI answer engine reads a page, fails to extract a clear entity or answer block, and
+              moves to a competitor with stronger machine-readable signals. No error is logged. No
+              ranking drops. The citation simply goes elsewhere. AiVIS exists to make that invisible
+              failure visible and fixable.
             </p>
           </section>
         </SlideIn>
 
-        {/* ── Why this platform exists ── */}
-        <SlideIn from="left" delay={0.05}>
-          <section className="mx-auto max-w-2xl px-4 py-8 text-center">
-            <p className="text-lg text-white/80 font-semibold mb-3">It exists for one reason.</p>
-            <p className="text-base text-white/65 leading-relaxed mb-3">
-              To show what AI can actually read, trust and cite from your site.
-            </p>
-            <p className="text-sm text-white/45 leading-relaxed">
-              Not what legacy dashboards imply. What answer engines can actually extract and
-              reference.
-            </p>
-          </section>
-        </SlideIn>
-
-        {/* ── Founder signal ── */}
+        {/* ── Origin ── */}
         <FadeUp delay={0.05}>
           <section className="mx-auto max-w-2xl px-4 py-6 text-center border-b border-white/8 mb-2">
-            <p className="text-base text-white/70 leading-relaxed mb-2">
-              Built by a solo operator who kept seeing the same problem. Real businesses. Real
-              services. Invisible in AI answers.
-            </p>
-            <p className="text-sm text-white/45">
-              Not because they were bad. Because they were unclear to machines.
+            <p className="text-sm text-white/55 leading-relaxed mb-2">
+              Built by a solo operator who kept seeing the same pattern: real businesses with real
+              services, invisible in AI answers — not because the work was poor, but because the
+              site never exposed the signals machines need to trust it.
             </p>
             <p className="text-xs text-white/30 mt-3">
               AiVIS Cite Ledger is incorporated in the State of Georgia, United States.
@@ -529,13 +509,13 @@ export default function AboutPage() {
                   Our Mission
                 </h2>
                 <p className="text-white/65 text-sm leading-relaxed mb-2">
-                  We help organizations understand how AI and search engines see, extract, and cite
-                  their digital presence. In an era where AI-generated content drives discovery,
-                  citation readiness is competitive advantage.
+                  Close the visibility gap between what your site contains and what AI systems
+                  extract from it. Every audit produces evidence. Every recommendation traces to a
+                  specific finding. Every fix is verifiable.
                 </p>
-                <p className="text-white/55 text-sm leading-relaxed">
-                  Every audit is a proof point. Every recommendation is actionable. Every citation
-                  is verifiable.
+                <p className="text-white/45 text-xs leading-relaxed">
+                  <a href="/methodology" className="underline underline-offset-2 hover:text-white/70">Read the full methodology</a>{' '}
+                  · <a href="/white-paper" className="underline underline-offset-2 hover:text-white/70">White paper</a>
                 </p>
               </div>
               <div className="flex md:flex-col gap-3">

@@ -201,6 +201,59 @@ export default function ContentExtractabilityPage() {
             />
           </div>
 
+          {/* What this tool checks */}
+          <section className="px-4 pb-8">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
+              <h2 className="text-sm font-semibold text-white/80 uppercase tracking-wider mb-3">
+                What this tool evaluates
+              </h2>
+              <div className="grid sm:grid-cols-2 gap-4 text-sm text-white/65 leading-relaxed">
+                <div>
+                  <p className="font-medium text-white/80 mb-1">Heading hierarchy</p>
+                  <p>
+                    Whether the page uses a single H1, logical H2/H3 nesting, and headings that
+                    describe topic boundaries rather than being selected for visual styling. AI
+                    models use heading structure to determine what a section is about before
+                    extracting content from it.
+                  </p>
+                </div>
+                <div>
+                  <p className="font-medium text-white/80 mb-1">Answer-block density</p>
+                  <p>
+                    Whether the page contains sections structured as a direct question followed by
+                    a 40–120 word answer. Pages with well-formed answer blocks reduce the
+                    inference work an AI model must do to determine what the page claims.
+                  </p>
+                </div>
+                <div>
+                  <p className="font-medium text-white/80 mb-1">FAQ patterns and structured lists</p>
+                  <p>
+                    Whether the page uses question-answer pair formatting, definition lists,
+                    ordered/unordered lists, and semantic HTML elements (p, ul, section, article)
+                    instead of div-heavy layouts that obscure content structure from parsers.
+                  </p>
+                </div>
+                <div>
+                  <p className="font-medium text-white/80 mb-1">Content density</p>
+                  <p>
+                    The ratio of citable content to total page length. Dense, direct prose
+                    scores higher than verbose content that frontloads generalities before
+                    reaching the answer. Average sentence length and paragraph count contribute
+                    to the density assessment.
+                  </p>
+                </div>
+              </div>
+              <div className="mt-4 rounded-lg border border-amber-400/15 bg-amber-400/[0.04] px-4 py-3 text-xs text-amber-300/75 leading-relaxed">
+                <strong className="text-amber-300/90">What this cannot prove:</strong> Content
+                extractability measures structural readiness — how well your content is organized
+                for machine parsing. It does not predict citation behavior. A page with high
+                extractability may still be omitted from AI answers if it lacks authority signals,
+                entity clarity, or external verification. Extractability is a necessary condition
+                for citation, not a sufficient one.
+              </div>
+            </div>
+          </section>
+
           {/* Form */}
           <section className="px-4 pb-8">
             <form onSubmit={run} className="flex gap-3">

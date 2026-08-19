@@ -189,6 +189,57 @@ export default function SchemaValidatorPage() {
           />
         </div>
 
+        {/* What this tool checks */}
+        <section className="px-4 pb-8">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
+            <h2 className="text-sm font-semibold text-white/80 uppercase tracking-wider mb-3">
+              What this tool checks
+            </h2>
+            <div className="grid sm:grid-cols-2 gap-4 text-sm text-white/65 leading-relaxed">
+              <div>
+                <p className="font-medium text-white/80 mb-1">JSON-LD structured data</p>
+                <p>
+                  Whether the page declares JSON-LD schema, which types are present (FAQPage,
+                  Article, Organization, Product, HowTo, BreadcrumbList), and whether the syntax
+                  is valid. JSON-LD is the preferred format because AI and search systems can
+                  parse it without interpreting visual layout.
+                </p>
+              </div>
+              <div>
+                <p className="font-medium text-white/80 mb-1">OpenGraph and Twitter Cards</p>
+                <p>
+                  Whether og:title, og:description, og:image, and og:url are present and
+                  populated. AI platforms use these as secondary evidence for entity name,
+                  topic categorization, and link preview generation.
+                </p>
+              </div>
+              <div>
+                <p className="font-medium text-white/80 mb-1">Signal completeness</p>
+                <p>
+                  Whether high-value schema types are present (Organization, Person, Product)
+                  and whether canonical URL and meta description signals align with the
+                  structured data declarations.
+                </p>
+              </div>
+              <div>
+                <p className="font-medium text-white/80 mb-1">Issue detection</p>
+                <p>
+                  Missing high-value types, broken JSON syntax, duplicate declarations, and
+                  OpenGraph property gaps that reduce extraction quality. Each finding is
+                  labeled with an impact level.
+                </p>
+              </div>
+            </div>
+            <div className="mt-4 rounded-lg border border-amber-400/15 bg-amber-400/[0.04] px-4 py-3 text-xs text-amber-300/75 leading-relaxed">
+              <strong className="text-amber-300/90">What this cannot prove:</strong> Schema
+              markup increases extraction confidence but does not guarantee that AI systems will
+              cite your page. Citation decisions depend on additional factors including content
+              depth, entity authority, competitor landscape, and model-level inference that
+              extend beyond structured data alone.
+            </div>
+          </div>
+        </section>
+
         {/* Form */}
         <section className="px-4 pb-8">
           <form onSubmit={run} className="flex gap-3">

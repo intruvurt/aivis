@@ -200,42 +200,42 @@ export default function SchemaValidatorPage() {
                 <p className="font-medium text-white/80 mb-1">JSON-LD structured data</p>
                 <p>
                   Whether the page declares JSON-LD schema, which types are present (FAQPage,
-                  Article, Organization, Product, HowTo, BreadcrumbList), and whether the syntax
-                  is valid. JSON-LD is the preferred format because AI and search systems can
-                  parse it without interpreting visual layout.
+                  Article, Organization, Product, HowTo, BreadcrumbList), and whether the syntax is
+                  valid. JSON-LD is the preferred format because AI and search systems can parse it
+                  without interpreting visual layout.
                 </p>
               </div>
               <div>
                 <p className="font-medium text-white/80 mb-1">OpenGraph and Twitter Cards</p>
                 <p>
-                  Whether og:title, og:description, og:image, and og:url are present and
-                  populated. AI platforms use these as secondary evidence for entity name,
-                  topic categorization, and link preview generation.
+                  Whether og:title, og:description, og:image, and og:url are present and populated.
+                  AI platforms use these as secondary evidence for entity name, topic
+                  categorization, and link preview generation.
                 </p>
               </div>
               <div>
                 <p className="font-medium text-white/80 mb-1">Signal completeness</p>
                 <p>
-                  Whether high-value schema types are present (Organization, Person, Product)
-                  and whether canonical URL and meta description signals align with the
-                  structured data declarations.
+                  Whether high-value schema types are present (Organization, Person, Product) and
+                  whether canonical URL and meta description signals align with the structured data
+                  declarations.
                 </p>
               </div>
               <div>
                 <p className="font-medium text-white/80 mb-1">Issue detection</p>
                 <p>
                   Missing high-value types, broken JSON syntax, duplicate declarations, and
-                  OpenGraph property gaps that reduce extraction quality. Each finding is
-                  labeled with an impact level.
+                  OpenGraph property gaps that reduce extraction quality. Each finding is labeled
+                  with an impact level.
                 </p>
               </div>
             </div>
             <div className="mt-4 rounded-lg border border-amber-400/15 bg-amber-400/[0.04] px-4 py-3 text-xs text-amber-300/75 leading-relaxed">
-              <strong className="text-amber-300/90">What this cannot prove:</strong> Schema
-              markup increases extraction confidence but does not guarantee that AI systems will
-              cite your page. Citation decisions depend on additional factors including content
-              depth, entity authority, competitor landscape, and model-level inference that
-              extend beyond structured data alone.
+              <strong className="text-amber-300/90">What this cannot prove:</strong> Schema markup
+              increases extraction confidence but does not guarantee that AI systems will cite your
+              page. Citation decisions depend on additional factors including content depth, entity
+              authority, competitor landscape, and model-level inference that extend beyond
+              structured data alone.
             </div>
           </div>
         </section>
@@ -462,7 +462,7 @@ export default function SchemaValidatorPage() {
                 <code className="text-white/85 bg-white/10 px-1 rounded text-xs">
                   @type: &quot;Product&quot;
                 </code>
-               , no price, no publisher, no reviews. AI models cannot reliably attribute the
+                , no price, no publisher, no reviews. AI models cannot reliably attribute the
                 product name to the brand. Perplexity is likely to surface a competitor&apos;s
                 structured product page instead.
               </p>
@@ -487,8 +487,7 @@ export default function SchemaValidatorPage() {
                 links to authoritative profiles, and a{' '}
                 <code className="text-white/85 bg-white/10 px-1 rounded text-xs">FAQPage</code> for
                 common questions. AI models extract brand name, price range, and FAQ answers from
-                structured sources, dramatically increasing citation accuracy and snippet
-                frequency.
+                structured sources, dramatically increasing citation accuracy and snippet frequency.
               </p>
               <ul className="text-xs text-emerald-300/80 space-y-1 list-disc pl-4">
                 <li>Organization with sameAs, entity unambiguously identified</li>
@@ -563,4 +562,3 @@ export default function SchemaValidatorPage() {
     </>
   );
 }
-

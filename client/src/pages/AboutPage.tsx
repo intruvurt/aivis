@@ -187,7 +187,8 @@ const ABOUT_FAQ_ITEMS = [
 const ABOUT_LONGFORM_SECTIONS = [
   {
     eyebrow: 'What AiVIS evaluates',
-    title: 'Ten diagnostic families that determine whether an AI system can extract and cite your content',
+    title:
+      'Ten diagnostic families that determine whether an AI system can extract and cite your content',
     paragraphs: [
       'An AiVIS audit examines a page across ten weighted diagnostic families: Schema and Structured Data, Entity and Heading Signals, Authority and E-E-A-T signals, Meta Tags and Open Graph, Content Depth, Crawlability and Bot Access, Renderability and Page Speed, Citation Signal Quality, Indexability and Link Graph, and Security and Trust Signals. Each family receives a weighted contribution to the final 0–100 Extraction Risk Index. The weights reflect how heavily each dimension influences whether an AI answer engine can reliably parse, trust, and surface a page as a citation source.',
       'Several findings act as hard blockers. A missing JSON-LD schema declaration, a absent title tag, or no H1 heading on the page will cap the score regardless of how strong other signals are. These blockers exist because they represent machine-level parsing failures: if a page cannot declare what it is, what it contains, or how to identify its primary topic, AI systems treat it as ambiguous and move to a competitor with clearer signals. The audit surfaces these blockers first so remediation starts at the highest-impact layer.',
@@ -514,8 +515,19 @@ export default function AboutPage() {
                   specific finding. Every fix is verifiable.
                 </p>
                 <p className="text-white/45 text-xs leading-relaxed">
-                  <a href="/methodology" className="underline underline-offset-2 hover:text-white/70">Read the full methodology</a>{' '}
-                  · <a href="/white-paper" className="underline underline-offset-2 hover:text-white/70">White paper</a>
+                  <a
+                    href="/methodology"
+                    className="underline underline-offset-2 hover:text-white/70"
+                  >
+                    Read the full methodology
+                  </a>{' '}
+                  ·{' '}
+                  <a
+                    href="/white-paper"
+                    className="underline underline-offset-2 hover:text-white/70"
+                  >
+                    White paper
+                  </a>
                 </p>
               </div>
               <div className="flex md:flex-col gap-3">

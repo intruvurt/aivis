@@ -1,4 +1,12 @@
-import { ShieldCheck, Workflow, SearchCheck, Wrench, Lock, AlertTriangle, BookOpen } from 'lucide-react';
+import {
+  ShieldCheck,
+  Workflow,
+  SearchCheck,
+  Wrench,
+  Lock,
+  AlertTriangle,
+  BookOpen,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
@@ -116,27 +124,28 @@ export default function DeterminismExplainerPage() {
         </div>
         <div className="space-y-4 text-sm leading-7 text-white/75">
           <p>
-            AI systems are inherently non-deterministic. The same query to the same model can produce
-            different answers depending on temperature settings, context window state, model version,
-            and sampling strategy. This means that an audit tool which relies on live AI inference
-            for both data collection <em>and</em> scoring will produce different results for the
-            same page on consecutive runs — even if the page has not changed.
+            AI systems are inherently non-deterministic. The same query to the same model can
+            produce different answers depending on temperature settings, context window state, model
+            version, and sampling strategy. This means that an audit tool which relies on live AI
+            inference for both data collection <em>and</em> scoring will produce different results
+            for the same page on consecutive runs — even if the page has not changed.
           </p>
           <p>
             For a platform that claims to measure citation readiness, this is a critical problem. If
             your score changes between Tuesday and Thursday, you need to know whether that change
             reflects a real content modification, a model behavior shift, or simple inference
-            variance. Without deterministic separation, every comparison between audits is unreliable
-            because the baseline itself moves.
+            variance. Without deterministic separation, every comparison between audits is
+            unreliable because the baseline itself moves.
           </p>
           <p>
-            AiVIS solves this by separating the pipeline into two layers: <strong>extraction</strong>{' '}
-            (which may use AI models for query generation and content analysis) and{' '}
-            <strong>validation and scoring</strong> (which apply deterministic rules over recorded
-            evidence). The extraction layer collects artifacts — DOM snapshots, JSON-LD nodes, robots
-            directives, heading hierarchies, citation test outcomes — and persists them with evidence
-            IDs. The scoring layer then reads those persisted artifacts and applies fixed rules. This
-            means the score is a function of recorded evidence, not of live model inference.
+            AiVIS solves this by separating the pipeline into two layers:{' '}
+            <strong>extraction</strong> (which may use AI models for query generation and content
+            analysis) and <strong>validation and scoring</strong> (which apply deterministic rules
+            over recorded evidence). The extraction layer collects artifacts — DOM snapshots,
+            JSON-LD nodes, robots directives, heading hierarchies, citation test outcomes — and
+            persists them with evidence IDs. The scoring layer then reads those persisted artifacts
+            and applies fixed rules. This means the score is a function of recorded evidence, not of
+            live model inference.
           </p>
         </div>
       </section>
@@ -155,15 +164,36 @@ export default function DeterminismExplainerPage() {
           the failure prevents producing usable evidence.
         </p>
         <div className="space-y-3">
-          {([
-            { stage: '1. Auth & usage gate', desc: 'Verify session, check tier permissions, reserve usage units.' },
-            { stage: '2. Page extraction', desc: 'Crawl the target URL, render JavaScript, capture DOM snapshot, extract JSON-LD, heading hierarchy, meta tags, and robots directives.' },
-            { stage: '3. Query expansion', desc: 'Generate AI-style questions from extracted content for citation testing.' },
-            { stage: '4. Citation verification', desc: 'Run queries against multiple citation engines (DDG, Bing) in parallel and record results.' },
-            { stage: '5. AI reasoning chain', desc: 'Feed evidence to the reasoning model for extraction scoring. Output is validated against deterministic rules.' },
-            { stage: '6. Ledger persistence', desc: 'Write evidence artifacts, citation states, and score snapshots to the CITE LEDGER with scan-linked evidence IDs.' },
-            { stage: '7. Scoring engine', desc: 'Apply deterministic rules over persisted evidence. Produce final Extraction Risk Index, dimension grades, and remediation paths.' },
-          ]).map((item) => (
+          {[
+            {
+              stage: '1. Auth & usage gate',
+              desc: 'Verify session, check tier permissions, reserve usage units.',
+            },
+            {
+              stage: '2. Page extraction',
+              desc: 'Crawl the target URL, render JavaScript, capture DOM snapshot, extract JSON-LD, heading hierarchy, meta tags, and robots directives.',
+            },
+            {
+              stage: '3. Query expansion',
+              desc: 'Generate AI-style questions from extracted content for citation testing.',
+            },
+            {
+              stage: '4. Citation verification',
+              desc: 'Run queries against multiple citation engines (DDG, Bing) in parallel and record results.',
+            },
+            {
+              stage: '5. AI reasoning chain',
+              desc: 'Feed evidence to the reasoning model for extraction scoring. Output is validated against deterministic rules.',
+            },
+            {
+              stage: '6. Ledger persistence',
+              desc: 'Write evidence artifacts, citation states, and score snapshots to the CITE LEDGER with scan-linked evidence IDs.',
+            },
+            {
+              stage: '7. Scoring engine',
+              desc: 'Apply deterministic rules over persisted evidence. Produce final Extraction Risk Index, dimension grades, and remediation paths.',
+            },
+          ].map((item) => (
             <div
               key={item.stage}
               className="flex items-start gap-3 rounded-lg border border-white/8 bg-white/[0.02] px-4 py-3"
@@ -172,7 +202,9 @@ export default function DeterminismExplainerPage() {
                 {item.stage.split('.')[0]}.
               </span>
               <div>
-                <p className="text-sm font-medium text-white/85">{item.stage.split('. ').slice(1).join('. ')}</p>
+                <p className="text-sm font-medium text-white/85">
+                  {item.stage.split('. ').slice(1).join('. ')}
+                </p>
                 <p className="text-xs text-white/50 mt-1 leading-relaxed">{item.desc}</p>
               </div>
             </div>
@@ -190,7 +222,10 @@ export default function DeterminismExplainerPage() {
           </li>
           <li>3. Consensus and confidence are explicit when triple-check execution is enabled.</li>
           <li>4. Remediation enters the pipeline only after evidence-backed validation.</li>
-          <li>5. Usage reservations are released on pipeline failure to avoid charging for zero-value scans.</li>
+          <li>
+            5. Usage reservations are released on pipeline failure to avoid charging for zero-value
+            scans.
+          </li>
         </ul>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
@@ -218,19 +253,20 @@ export default function DeterminismExplainerPage() {
             </h2>
             <div className="space-y-3 text-sm leading-7 text-white/65">
               <p>
-                Deterministic scoring ensures that the same evidence produces the same score. It does
-                not ensure that the evidence collection itself is free from upstream variability. AI
-                query expansion models may generate different questions between runs. Citation engines
-                may return different results based on timing, location, or index freshness. The
-                extraction layer captures these variations as part of the evidence record.
+                Deterministic scoring ensures that the same evidence produces the same score. It
+                does not ensure that the evidence collection itself is free from upstream
+                variability. AI query expansion models may generate different questions between
+                runs. Citation engines may return different results based on timing, location, or
+                index freshness. The extraction layer captures these variations as part of the
+                evidence record.
               </p>
               <p>
                 The system also cannot control how AI models interpret or prioritize the signals it
                 measures. A perfect Extraction Risk Index score does not guarantee that ChatGPT,
                 Perplexity, Claude, or Gemini will cite your page for any specific query. Citation
-                decisions involve model-level inference that extends beyond what any page-level audit
-                can capture. The score measures extraction readiness — the degree to which your page
-                exposes clear, machine-readable signals — not citation certainty.
+                decisions involve model-level inference that extends beyond what any page-level
+                audit can capture. The score measures extraction readiness — the degree to which
+                your page exposes clear, machine-readable signals — not citation certainty.
               </p>
             </div>
           </div>
@@ -244,4 +280,3 @@ export default function DeterminismExplainerPage() {
     </main>
   );
 }
-

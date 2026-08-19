@@ -220,13 +220,15 @@ export default function ContentExtractabilityPage() {
                 <div>
                   <p className="font-medium text-white/80 mb-1">Answer-block density</p>
                   <p>
-                    Whether the page contains sections structured as a direct question followed by
-                    a 40–120 word answer. Pages with well-formed answer blocks reduce the
-                    inference work an AI model must do to determine what the page claims.
+                    Whether the page contains sections structured as a direct question followed by a
+                    40–120 word answer. Pages with well-formed answer blocks reduce the inference
+                    work an AI model must do to determine what the page claims.
                   </p>
                 </div>
                 <div>
-                  <p className="font-medium text-white/80 mb-1">FAQ patterns and structured lists</p>
+                  <p className="font-medium text-white/80 mb-1">
+                    FAQ patterns and structured lists
+                  </p>
                   <p>
                     Whether the page uses question-answer pair formatting, definition lists,
                     ordered/unordered lists, and semantic HTML elements (p, ul, section, article)
@@ -236,10 +238,10 @@ export default function ContentExtractabilityPage() {
                 <div>
                   <p className="font-medium text-white/80 mb-1">Content density</p>
                   <p>
-                    The ratio of citable content to total page length. Dense, direct prose
-                    scores higher than verbose content that frontloads generalities before
-                    reaching the answer. Average sentence length and paragraph count contribute
-                    to the density assessment.
+                    The ratio of citable content to total page length. Dense, direct prose scores
+                    higher than verbose content that frontloads generalities before reaching the
+                    answer. Average sentence length and paragraph count contribute to the density
+                    assessment.
                   </p>
                 </div>
               </div>
@@ -558,4 +560,3 @@ export default function ContentExtractabilityPage() {
     </>
   );
 }
-

@@ -2443,6 +2443,70 @@ const routeSpecificEnrichment = {
     },
   },
 
+  '/determinism': {
+    tldr: 'The Determinism route explains why AiVIS Cite Ledger separates evidence extraction from deterministic scoring, what reproducibility requires, and what the system cannot guarantee about external AI-engine behavior.',
+    sections: [
+      {
+        heading: 'Why deterministic validation exists',
+        paragraphs: [
+          'AI systems are inherently non-deterministic: the same query can produce different answers depending on model version, temperature, context state, and sampling strategy. An audit tool that relies on live AI inference for both data collection and scoring would produce different results for the same page on consecutive runs, even when the page has not changed.',
+          'AiVIS separates extraction (which may use AI models for query generation and content analysis) from validation and scoring (which apply deterministic rules over recorded evidence). The score is a function of recorded evidence, not of live model inference.',
+        ],
+      },
+      {
+        heading: 'What determinism does and does not guarantee',
+        paragraphs: [
+          'Deterministic scoring ensures that the same recorded evidence produces the same score under the same versioned rules. It does not ensure that evidence collection is free from upstream variability: crawls, search results, source pages, AI responses, and third-party systems can change between runs. The extraction layer captures these variations as part of the evidence record.',
+          'A high Extraction Risk Index score does not guarantee that ChatGPT, Perplexity, Claude, or Gemini will cite a page for any specific query. Citation decisions involve model-level inference that extends beyond what any page-level audit can capture.',
+        ],
+      },
+      {
+        heading: 'Comparability across audits',
+        paragraphs: [
+          'Results cannot be meaningfully compared across incompatible audit versions, query sets, scoring versions, or evidence schemas. The score snapshot pins each audit to a specific evidence set so that comparisons are valid only when the underlying configuration is compatible.',
+        ],
+      },
+    ],
+  },
+
+  '/tools/schema-validator': {
+    tldr: 'The Schema Markup Validator checks whether a page declares JSON-LD structured data, which schema types are present, and whether OpenGraph, Twitter Card, meta description, and canonical signals are complete.',
+    sections: [
+      {
+        heading: 'What the schema validator checks',
+        paragraphs: [
+          'This tool parses a page for JSON-LD blocks, flattens @graph arrays, and reports which schema types are present (FAQPage, Article, Organization, Product, HowTo, BreadcrumbList, WebSite, WebPage). It also extracts OpenGraph tags, Twitter Card tags, meta description, and canonical URL.',
+          'It flags missing high-value types, broken JSON syntax, duplicate declarations, and OpenGraph property gaps that reduce extraction quality.',
+        ],
+      },
+      {
+        heading: 'What schema validity does not prove',
+        paragraphs: [
+          'Schema markup increases extraction confidence but does not guarantee that AI systems will cite a page. Citation decisions depend on additional factors including content depth, entity authority, competitor landscape, and model-level inference that extend beyond structured data alone.',
+        ],
+      },
+    ],
+  },
+
+  '/tools/content-extractability': {
+    tldr: 'The Content Extractability Grader evaluates heading hierarchy, answer-block density, FAQ patterns, structured lists, and content density to assess how well AI models can extract answers from a page.',
+    sections: [
+      {
+        heading: 'What the extractability grader evaluates',
+        paragraphs: [
+          'This tool counts H1/H2/H3/H4 headings and scores hierarchy structure, measures word count and paragraph count, detects FAQ-like question patterns, counts ordered and unordered lists, tables, definition lists, and details elements, and computes average sentence length.',
+          'It flags pages that lack a single H1, have no H2 sections, have low word count, few substantive paragraphs, no lists, no answer-sized content blocks, or long average sentence length.',
+        ],
+      },
+      {
+        heading: 'What extractability does not prove',
+        paragraphs: [
+          'Content extractability measures structural readiness — how well content is organized for machine parsing. It does not predict citation behavior. A page with high extractability may still be omitted from AI answers if it lacks authority signals, entity clarity, or external verification.',
+        ],
+      },
+    ],
+  },
+
   '/methodology': {
     tldr: 'The Methodology route explains how AiVIS Cite Ledger transforms crawl-observed signals into reproducible citation-readiness outputs using weighted dimensions, evidence mapping, and validation loops.',
     sections: [

@@ -217,8 +217,8 @@ export default function SchemaValidatorPage() {
                 <p className="font-medium text-white/80 mb-1">Signal completeness</p>
                 <p>
                   Whether high-value schema types are present (Organization, Person, Product) and
-                  whether canonical URL and meta description signals align with the structured data
-                  declarations.
+                  whether canonical URL and meta description signals are present. The tool reports
+                  which of these signals exist and which are missing.
                 </p>
               </div>
               <div>

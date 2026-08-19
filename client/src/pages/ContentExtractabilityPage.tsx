@@ -211,10 +211,10 @@ export default function ContentExtractabilityPage() {
                 <div>
                   <p className="font-medium text-white/80 mb-1">Heading hierarchy</p>
                   <p>
-                    Whether the page uses a single H1, logical H2/H3 nesting, and headings that
-                    describe topic boundaries rather than being selected for visual styling. AI
-                    models use heading structure to determine what a section is about before
-                    extracting content from it.
+                    Whether the page uses exactly one H1, multiple H2 sections, and H3 depth, and
+                    whether the heading levels nest in a logical order. The tool counts heading
+                    tags and scores the hierarchy structure, which AI models use to determine what
+                    a section is about before extracting content from it.
                   </p>
                 </div>
                 <div>
@@ -232,8 +232,9 @@ export default function ContentExtractabilityPage() {
                   </p>
                   <p>
                     Whether the page uses question-answer pair formatting, definition lists,
-                    ordered/unordered lists, and semantic HTML elements (p, ul, section, article)
-                    instead of div-heavy layouts that obscure content structure from parsers.
+                    ordered/unordered lists, tables, and details elements that expose content
+                    structure to parsers. The tool counts these structural elements and flags
+                    pages that rely on undifferentiated prose without machine-readable structure.
                   </p>
                 </div>
                 <div>

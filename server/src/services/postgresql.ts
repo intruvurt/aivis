@@ -2897,6 +2897,99 @@ export async function runMigrations(): Promise<void> {
             )`,
             `CREATE INDEX IF NOT EXISTS idx_crew_citations_workflow ON crew_citation_checks(workflow_id, checked_at DESC)`,
             `CREATE INDEX IF NOT EXISTS idx_crew_citations_post ON crew_citation_checks(post_id)`,
+
+            // ── Intelligence Index (PR1: DDL + eligibility projection) ───────────
+            // Privacy-safe, versioned aggregate layer over completed audit evidence.
+            // See: server/src/migrations/migrate_intelligenceIndex.ts for full spec.
+            `CREATE EXTENSION IF NOT EXISTS pgcrypto`,
+            `DO $$ BEGIN
+              IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'intelligence_release_status') THEN
+                CREATE TYPE intelligence_release_status AS ENUM ('draft', 'published', 'retracted');
+              END IF;
+            END $$;`,
+            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ`,
+            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS industry TEXT`,
+            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS market TEXT`,
+            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS evidence_schema_version TEXT`,
+            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS methodology_version TEXT`,
+            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS exclude_from_aggregate_research BOOLEAN DEFAULT FALSE`,
+            `UPDATE audits SET methodology_version = '2026.1' WHERE methodology_version IS NULL AND status = 'completed'`,
+            `CREATE TABLE IF NOT EXISTS intelligence_index_releases (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              release_key TEXT NOT NULL UNIQUE,
+              methodology_version TEXT NOT NULL,
+              source_data_version TEXT NOT NULL,
+              source_cutoff_at TIMESTAMPTZ NOT NULL,
+              generated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+              published_at TIMESTAMPTZ,
+              retracted_at TIMESTAMPTZ,
+              status intelligence_release_status NOT NULL DEFAULT 'draft',
+              generated_by TEXT NOT NULL DEFAULT 'system',
+              approved_by TEXT,
+              approval_note TEXT,
+              CHECK (
+                (status = 'published' AND published_at IS NOT NULL)
+                OR status <> 'published'
+              )
+            )`,
+            `CREATE TABLE IF NOT EXISTS intelligence_index_rollups (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              release_id UUID NOT NULL
+                REFERENCES intelligence_index_releases(id)
+                ON DELETE RESTRICT,
+              metric_key TEXT NOT NULL CHECK (metric_key IN ('citation_rate')),
+              engine TEXT NOT NULL,
+              industry TEXT,
+              market TEXT,
+              period_start DATE NOT NULL,
+              period_end DATE NOT NULL,
+              sample_size INTEGER NOT NULL CHECK (sample_size >= 30),
+              cited_count INTEGER NOT NULL CHECK (cited_count >= 0 AND cited_count <= sample_size),
+              metric_value NUMERIC(8,6) NOT NULL CHECK (metric_value >= 0 AND metric_value <= 1),
+              confidence_low NUMERIC(8,6) NOT NULL CHECK (confidence_low >= 0 AND confidence_low <= 1),
+              confidence_high NUMERIC(8,6) NOT NULL CHECK (confidence_high >= 0 AND confidence_high <= 1),
+              segment JSONB NOT NULL DEFAULT '{}'::jsonb,
+              created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+              CHECK (confidence_low <= metric_value AND metric_value <= confidence_high),
+              UNIQUE (release_id, metric_key, engine, industry, market, period_start, period_end, segment)
+            )`,
+            `CREATE INDEX IF NOT EXISTS intelligence_rollups_published_lookup_idx
+              ON intelligence_index_rollups (metric_key, engine, period_start, period_end)`,
+            `CREATE OR REPLACE VIEW intelligence_eligible_citation_observations AS
+              SELECT
+                encode(
+                  digest(a.id::text || ':' || COALESCE(current_setting('app.intelligence_salt', true), 'default-salt'), 'sha256'),
+                  'hex'
+                ) AS audit_subject_hash,
+                a.completed_at,
+                cr.platform AS engine,
+                a.industry,
+                a.market,
+                CASE
+                  WHEN cr.mentioned = TRUE THEN 1
+                  WHEN cr.mentioned = FALSE THEN 0
+                  ELSE NULL
+                END AS cited_flag,
+                a.evidence_schema_version,
+                a.methodology_version,
+                cr.created_at AS observed_at
+              FROM audits a
+              JOIN citation_tests ct
+                ON ct.url = a.url
+                AND ct.user_id = a.user_id
+                AND ct.status = 'completed'
+                AND ct.completed_at IS NOT NULL
+              JOIN citation_results cr
+                ON cr.citation_test_id = ct.id
+              WHERE
+                a.status = 'completed'
+                AND a.completed_at IS NOT NULL
+                AND cr.mentioned IS NOT NULL
+                AND cr.platform IS NOT NULL
+                AND a.deleted_at IS NULL
+                AND COALESCE(a.exclude_from_aggregate_research, FALSE) = FALSE
+                AND a.evidence_schema_version IS NOT NULL
+                AND a.methodology_version IS NOT NULL`,
           ];
           // ── Patch version gate: skip 400+ serial round-trips if hash matches ──
           await ensurePatchVersionTable(client);

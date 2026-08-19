@@ -7,6 +7,7 @@
 import type {
     BixAivisKey,
     BixAivisValue,
+    BixInvocationRecord,
     EnforcementCompletedJob,
     EnforcementReservation,
     EnforcementTraceLog,
@@ -32,7 +33,7 @@ export class KvClient {
      */
     async storeBixInvocation(
         requestId: string,
-        value: { requestId: string; actorId: string; workspaceId: string; tool: string; input: string; createdAt: number; expiresAt: number }
+        value: BixInvocationRecord
     ): Promise<void> {
         try {
             await this.env.BIX_AIVIS.put(

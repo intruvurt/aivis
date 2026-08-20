@@ -359,13 +359,13 @@ export async function runEntitiesStage(jobId: string): Promise<void> {
              ON CONFLICT (job_id, entity_key) DO UPDATE
              SET name = EXCLUDED.name, entity_type = EXCLUDED.entity_type, confidence = EXCLUDED.confidence, metadata = EXCLUDED.metadata`,
             [jobId, entity.entityKey, entity.name, entity.entityType, entity.confidence,
-             JSON.stringify({
-                 evidenceIds: entity.evidenceIds,
-                 inputEvidenceIds: entity.inputEvidenceIds,
-                 evidenceStatus: entity.evidenceStatus,
-                 derivationMethod: entity.derivationMethod,
-             })],
-             ON CONFLICT (job_id, from_entity_key, to_entity_key, edge_type) DO NOTHING`,
+                JSON.stringify({
+                    evidenceIds: entity.evidenceIds,
+                    inputEvidenceIds: entity.inputEvidenceIds,
+                    evidenceStatus: entity.evidenceStatus,
+                    derivationMethod: entity.derivationMethod,
+                })],
+            ON CONFLICT(job_id, from_entity_key, to_entity_key, edge_type) DO NOTHING`,
             [jobId, mappedEntities[idx - 1].entityKey, mappedEntities[idx].entityKey, 0.75],
         );
     }
@@ -400,19 +400,19 @@ export async function runGapsStage(jobId: string): Promise<void> {
 
     for (const gap of gaps) {
         await pool.query(
-            `INSERT INTO entity_gap_models (
-              job_id, entity_key, status, opportunity_score, citation_presence, semantic_saturation, authority_gap,
-              structural_absence, missing_page_types, metadata
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9::jsonb, $10::jsonb)
-            ON CONFLICT (job_id, entity_key) DO UPDATE
+            `INSERT INTO entity_gap_models(
+                job_id, entity_key, status, opportunity_score, citation_presence, semantic_saturation, authority_gap,
+                structural_absence, missing_page_types, metadata
+            ) VALUES($1, $2, $3, $4, $5, $6, $7, $8:: jsonb, $9:: jsonb, $10:: jsonb)
+            ON CONFLICT(job_id, entity_key) DO UPDATE
             SET status = EXCLUDED.status,
-                opportunity_score = EXCLUDED.opportunity_score,
-                citation_presence = EXCLUDED.citation_presence,
-                semantic_saturation = EXCLUDED.semantic_saturation,
-                authority_gap = EXCLUDED.authority_gap,
-                structural_absence = EXCLUDED.structural_absence,
-                missing_page_types = EXCLUDED.missing_page_types,
-                metadata = EXCLUDED.metadata`,
+            opportunity_score = EXCLUDED.opportunity_score,
+            citation_presence = EXCLUDED.citation_presence,
+            semantic_saturation = EXCLUDED.semantic_saturation,
+            authority_gap = EXCLUDED.authority_gap,
+            structural_absence = EXCLUDED.structural_absence,
+            missing_page_types = EXCLUDED.missing_page_types,
+            metadata = EXCLUDED.metadata`,
             [
                 jobId,
                 gap.entityKey,
@@ -425,6 +425,8 @@ export async function runGapsStage(jobId: string): Promise<void> {
                 JSON.stringify(gap.missingPageTypes),
                 JSON.stringify({
                     evidenceIds: gap.evidenceIds,
+                    inputEvidenceIds: gap.inputEvidenceIds,
+                    evidenceStatus: gap.evidenceStatus,
                     unavailableReason: gap.unavailableReason || null,
                 }),
             ],
@@ -458,17 +460,17 @@ export async function runPageSpecStage(jobId: string): Promise<void> {
     const specs = buildPageSpecInternalLinks(normalizePageSpecs(rawSpecs));
     for (const spec of specs) {
         await pool.query(
-            `INSERT INTO page_specs (
-              job_id, entity_key, intent, title, slug, target_query_cluster, required_sections, schema_type, priority, internal_links
-            ) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb,$8,$9,$10::jsonb)
-            ON CONFLICT (job_id, slug) DO UPDATE
+            `INSERT INTO page_specs(
+                job_id, entity_key, intent, title, slug, target_query_cluster, required_sections, schema_type, priority, internal_links
+            ) VALUES($1, $2, $3, $4, $5, $6:: jsonb, $7:: jsonb, $8, $9, $10:: jsonb)
+            ON CONFLICT(job_id, slug) DO UPDATE
             SET title = EXCLUDED.title,
-                intent = EXCLUDED.intent,
-                target_query_cluster = EXCLUDED.target_query_cluster,
-                required_sections = EXCLUDED.required_sections,
-                schema_type = EXCLUDED.schema_type,
-                priority = EXCLUDED.priority,
-                internal_links = EXCLUDED.internal_links`,
+            intent = EXCLUDED.intent,
+            target_query_cluster = EXCLUDED.target_query_cluster,
+            required_sections = EXCLUDED.required_sections,
+            schema_type = EXCLUDED.schema_type,
+            priority = EXCLUDED.priority,
+            internal_links = EXCLUDED.internal_links`,
             [jobId, spec.entityKey, spec.intent, spec.title, spec.slug, JSON.stringify(spec.targetQueryCluster), JSON.stringify(spec.requiredSections), spec.schemaType, spec.priority, JSON.stringify(spec.internalLinks)],
         );
     }
@@ -521,20 +523,20 @@ export async function runCompileStage(jobId: string): Promise<void> {
         new Map(pageSpecs.map((spec) => [spec.id, spec])),
     );
     for (const page of compiledPages) {
-        const markdown = page.sections.map((section) => `## ${section.heading}\n\n${section.content}`).join('\n\n');
-        const html = page.sections.map((section) => `<h2>${section.heading}</h2><p>${section.content}</p>`).join('');
+        const markdown = page.sections.map((section) => `## ${ section.heading }\n\n${ section.content }`).join('\n\n');
+        const html = page.sections.map((section) => `< h2 > ${ section.heading } < /h2><p>${section.content}</p > `).join('');
         await pool.query(
-            `INSERT INTO page_builds (job_id, page_spec_id, title, slug, sections, claims, internal_links, render_markdown, render_html)
-             VALUES ($1,$2,$3,$4,$5::jsonb,$6::jsonb,$7::jsonb,$8,$9)
-             ON CONFLICT (job_id, page_spec_id) DO UPDATE
+            `INSERT INTO page_builds(job_id, page_spec_id, title, slug, sections, claims, internal_links, render_markdown, render_html)
+             VALUES($1, $2, $3, $4, $5:: jsonb, $6:: jsonb, $7:: jsonb, $8, $9)
+             ON CONFLICT(job_id, page_spec_id) DO UPDATE
              SET title = EXCLUDED.title,
-                 slug = EXCLUDED.slug,
-                 sections = EXCLUDED.sections,
-                 claims = EXCLUDED.claims,
-                 internal_links = EXCLUDED.internal_links,
-                 render_markdown = EXCLUDED.render_markdown,
-                 render_html = EXCLUDED.render_html,
-                 updated_at = NOW()`,
+            slug = EXCLUDED.slug,
+            sections = EXCLUDED.sections,
+            claims = EXCLUDED.claims,
+            internal_links = EXCLUDED.internal_links,
+            render_markdown = EXCLUDED.render_markdown,
+            render_html = EXCLUDED.render_html,
+            updated_at = NOW()`,
             [jobId, page.pageSpecId, page.title, page.slug, JSON.stringify(page.sections), JSON.stringify(page.claims), JSON.stringify(page.internalLinks), markdown, html],
         );
     }
@@ -575,7 +577,7 @@ export async function runSchemaStage(jobId: string): Promise<void> {
             '@context': 'https://schema.org',
             '@type': 'Article',
             headline: title,
-            description: `Diagnostic system analysis for ${entityKey}: ${diagnosticConcept}.`,
+            description: `Diagnostic system analysis for ${ entityKey }: ${ diagnosticConcept }.`,
             about: [entityKey, diagnosticConcept],
             mainEntity: entityKey,
             genre: 'Diagnostic System Analysis',
@@ -590,22 +592,22 @@ export async function runSchemaStage(jobId: string): Promise<void> {
                 '@type': 'WebPage',
                 '@id': `https://aivis.biz/generated/${jobId}/${slug}.html`,
             },
-            author: { '@id': 'https://aivis.biz/#organization' },
-            publisher: { '@id': 'https://aivis.biz/#organization' },
-        };
+    author: { '@id': 'https://aivis.biz/#organization' },
+    publisher: { '@id': 'https://aivis.biz/#organization' },
+};
 
-        await pool.query(
-            `INSERT INTO page_schema_bindings (job_id, page_build_id, schema_payload, entity_mentions)
+await pool.query(
+    `INSERT INTO page_schema_bindings (job_id, page_build_id, schema_payload, entity_mentions)
              VALUES ($1, $2, $3::jsonb, $4::jsonb)
              ON CONFLICT (page_build_id) DO UPDATE
              SET schema_payload = EXCLUDED.schema_payload,
                  entity_mentions = EXCLUDED.entity_mentions`,
-            [jobId, String(page.id), JSON.stringify(schema), JSON.stringify([entityKey, diagnosticConcept])],
-        );
+    [jobId, String(page.id), JSON.stringify(schema), JSON.stringify([entityKey, diagnosticConcept])],
+);
     }
 
-    await appendEvent(jobId, 'SCHEMA_BINDING', EVENT_TYPES.SCHEMA_BOUND, { count: pages.rows.length }, { schema_count: pages.rows.length });
-    await transitionState(jobId, 'SCHEMA_BINDING', 'GRAPH_LINKING');
+await appendEvent(jobId, 'SCHEMA_BINDING', EVENT_TYPES.SCHEMA_BOUND, { count: pages.rows.length }, { schema_count: pages.rows.length });
+await transitionState(jobId, 'SCHEMA_BINDING', 'GRAPH_LINKING');
 }
 
 export async function runGraphStage(jobId: string): Promise<void> {

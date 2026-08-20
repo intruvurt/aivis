@@ -334,7 +334,7 @@ export async function runEntitiesStage(jobId: string): Promise<void> {
              ON CONFLICT (job_id, entity_key) DO UPDATE
              SET name = EXCLUDED.name, entity_type = EXCLUDED.entity_type, confidence = EXCLUDED.confidence, metadata = EXCLUDED.metadata`,
             [jobId, entity.entityKey, entity.name, entity.entityType, entity.confidence,
-             JSON.stringify({ evidenceIds: entity.evidenceIds, derivationMethod: entity.derivationMethod })],
+                JSON.stringify({ evidenceIds: entity.evidenceIds, derivationMethod: entity.derivationMethod })],
         );
     }
 

@@ -193,14 +193,15 @@ export async function bixAuditContext(
     };
 
     // 6. Store typed context on request
-    (req as any).bixAuditContext = {
+    const ctx: BixAuditContext = {
         auditId,
         audit,
         workspaceId,
         actorId: userId,
         tier,
         metadata,
-    } satisfies BixAuditContext;
+    };
+    (req as any).bixAuditContext = ctx;
 
     next();
 }

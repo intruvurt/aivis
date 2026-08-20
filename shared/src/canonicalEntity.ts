@@ -145,22 +145,23 @@ export function detectBrokenForms(name: string): string[] {
     const words = normalized.split(' ').filter(w => w.length > 0);
     const forms: string[] = [];
 
-    if (words.length <= 1) return forms;
+    // Multi-word → concatenated: "ai vis" → "aivis"
+    if (words.length > 1) {
+        forms.push(words.join(''));
+    }
 
-    // Space-separated → concatenated: "ai vis" → "aivis"
-    forms.push(words.join(''));
-
-    // Concatenated → space-separated: "aivis" → "ai vis" (if > 4 chars)
+    // Concatenated → space-separated: "aivis" → "ai vis" (if > 4 chars, single word)
     if (normalized.length > 4 && !normalized.includes(' ')) {
-        // Try splitting at common boundaries
         for (let i = 2; i < normalized.length - 1; i++) {
             forms.push(`${normalized.slice(0, i)} ${normalized.slice(i)}`);
         }
     }
 
-    // Case variants are handled by normalization, but add explicit mixed-case
-    forms.push(words.map((w, i) => i === 0 ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' '));
-    forms.push(words.map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '));
+    // Mixed-case variants (only for multi-word)
+    if (words.length > 1) {
+        forms.push(words.map((w, i) => i === 0 ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' '));
+        forms.push(words.map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '));
+    }
 
     return [...new Set(forms)].filter(f => f !== normalized);
 }

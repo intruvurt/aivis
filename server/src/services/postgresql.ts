@@ -6074,6 +6074,82 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 066 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 067: canonical_entities table ──
+        // Stores one authoritative identity record per audited entity.
+        // Enforces uniqueness on (normalized_name, primary_domain).
+        try {
+          const inc067: string[] = [
+            `CREATE TABLE IF NOT EXISTS canonical_entities (
+              entity_id TEXT PRIMARY KEY,
+              workspace_id UUID REFERENCES workspaces(id) ON DELETE SET NULL,
+              display_name TEXT NOT NULL,
+              normalized_name TEXT NOT NULL,
+              primary_domain TEXT NOT NULL,
+              entity_type TEXT NOT NULL DEFAULT 'organization',
+              aliases JSONB NOT NULL DEFAULT '[]'::jsonb,
+              same_as JSONB NOT NULL DEFAULT '[]'::jsonb,
+              product_names JSONB NOT NULL DEFAULT '[]'::jsonb,
+              source_evidence_ids JSONB NOT NULL DEFAULT '[]'::jsonb,
+              confidence DOUBLE PRECISION NOT NULL DEFAULT 0.5,
+              definition_hash TEXT NOT NULL,
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              UNIQUE (normalized_name, primary_domain)
+            )`,
+            `CREATE INDEX IF NOT EXISTS idx_canonical_entities_domain ON canonical_entities(primary_domain)`,
+            `CREATE INDEX IF NOT EXISTS idx_canonical_entities_workspace ON canonical_entities(workspace_id) WHERE workspace_id IS NOT NULL`,
+            `CREATE INDEX IF NOT EXISTS idx_canonical_entities_normalized ON canonical_entities(normalized_name, primary_domain)`,
+          ];
+          const inc067Hash = 'inc067:canonical_entities';
+          const inc067Already = await isPatchVersionApplied(client, inc067Hash);
+          if (inc067Already) {
+            console.log(`[DB] Incremental patch 067 skipped, already applied`);
+          } else {
+            let ok067 = 0, fail067 = 0;
+            for (const stmt of inc067) {
+              try { await client.query(stmt); ok067++; }
+              catch (e: any) { console.warn(`[DB] Patch 067 stmt failed: ${e?.message}`); fail067++; }
+            }
+            if (fail067 === 0) {
+              await recordPatchVersion(client, inc067Hash);
+              console.log(`[DB] Incremental patch 067 complete: ${ok067} statements applied`);
+            } else {
+              console.error(`[DB] Patch 067 NOT recorded: ${fail067} statement(s) failed — will retry on next boot`);
+            }
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 067 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
+        // ── Incremental patch 068: canonical_intent column on citation_results ──
+        // Adds nullable canonical_intent to stored query/evidence records.
+        // New runs write canonical intent; historic rows mapped in reversible migration.
+        try {
+          const inc068: string[] = [
+            `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS canonical_intent TEXT`,
+            `ALTER TABLE citation_tests ADD COLUMN IF NOT EXISTS canonical_intent TEXT`,
+          ];
+          const inc068Hash = 'inc068:canonical_intent_columns';
+          const inc068Already = await isPatchVersionApplied(client, inc068Hash);
+          if (inc068Already) {
+            console.log(`[DB] Incremental patch 068 skipped, already applied`);
+          } else {
+            let ok068 = 0, fail068 = 0;
+            for (const stmt of inc068) {
+              try { await client.query(stmt); ok068++; }
+              catch (e: any) { console.warn(`[DB] Patch 068 stmt failed: ${e?.message}`); fail068++; }
+            }
+            if (fail068 === 0) {
+              await recordPatchVersion(client, inc068Hash);
+              console.log(`[DB] Incremental patch 068 complete: ${ok068} statements applied`);
+            } else {
+              console.error(`[DB] Patch 068 NOT recorded: ${fail068} statement(s) failed — will retry on next boot`);
+            }
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 068 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         try {
           await ensureProbeLabTables(client);
         } catch (err: any) {

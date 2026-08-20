@@ -2581,7 +2581,7 @@ export type MatchConfidence =
 export interface QueryEvidence {
   /** The query that was tested */
   query: string;
-  /** Why this query was generated */
+  /** Why this query was generated. Legacy values map to CanonicalIntent via LEGACY_INTENT_MAP. */
   intent: 'direct' | 'intent' | 'comparative' | 'longtail' | 'category';
   /** Search engine or AI model that returned this result */
   source: string;

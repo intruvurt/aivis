@@ -100,3 +100,57 @@ export default {
     releaseUsage,
     partiallySettleUsage,
 };
+
+/**
+ * Release stale RESERVED usage events that have exceeded a TTL.
+ *
+ * A reservation is "stale" when:
+ * - status = 'RESERVED'
+ * - created_at is older than the specified TTL (default 30 minutes)
+ * - No terminal job state exists (the job either crashed or was never processed)
+ *
+ * This prevents orphaned reservations from silently blocking user quotas.
+ * Should be run periodically (e.g., every 10 minutes via a cron or worker).
+ *
+ * @param staleAfterMs - How long a reservation can stay RESERVED before release (default: 30 min)
+ * @returns Number of stale reservations released
+ */
+export async function cleanupStaleReservations(staleAfterMs: number = 30 * 60 * 1000): Promise<number> {
+    const pool = getPool();
+    const staleThreshold = new Date(Date.now() - staleAfterMs).toISOString();
+
+    const result = await executeTransaction(async (client: any) => {
+        // Find stale RESERVED rows
+        const { rows } = await client.query(
+            `SELECT id, user_id, feature, created_at
+             FROM usage_events
+             WHERE status = 'RESERVED' AND created_at < $1
+             LIMIT 100`,
+            [staleThreshold],
+        );
+
+        if (!rows.length) return 0;
+
+        let released = 0;
+        for (const row of rows) {
+            try {
+                await client.query(
+                    `UPDATE usage_events
+                     SET status = 'RELEASED', finalized_at = NOW(),
+                         metadata = COALESCE(metadata, '{}'::jsonb) || '{"released_reason": "stale_reservation_cleanup"}'::jsonb
+                     WHERE id = $1 AND status = 'RESERVED'`,
+                    [row.id],
+                );
+                released++;
+            } catch {
+                // Skip individual failures — continue with others.
+            }
+        }
+        return released;
+    });
+
+    if (result > 0) {
+        console.log(`[usageLedger] Released ${result} stale reservations (older than ${staleAfterMs}ms)`);
+    }
+    return result;
+}

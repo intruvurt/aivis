@@ -359,14 +359,12 @@ export async function runEntitiesStage(jobId: string): Promise<void> {
              ON CONFLICT (job_id, entity_key) DO UPDATE
              SET name = EXCLUDED.name, entity_type = EXCLUDED.entity_type, confidence = EXCLUDED.confidence, metadata = EXCLUDED.metadata`,
             [jobId, entity.entityKey, entity.name, entity.entityType, entity.confidence,
-                JSON.stringify({ evidenceIds: entity.evidenceIds, derivationMethod: entity.derivationMethod })],
-        );
-    }
-
-    for (let idx = 1; idx < mappedEntities.length; idx += 1) {
-        await pool.query(
-            `INSERT INTO entity_edges (job_id, from_entity_key, to_entity_key, edge_type, confidence)
-             VALUES ($1, $2, $3, 'ENTITY_ENTITY', $4)
+             JSON.stringify({
+                 evidenceIds: entity.evidenceIds,
+                 inputEvidenceIds: entity.inputEvidenceIds,
+                 evidenceStatus: entity.evidenceStatus,
+                 derivationMethod: entity.derivationMethod,
+             })],
              ON CONFLICT (job_id, from_entity_key, to_entity_key, edge_type) DO NOTHING`,
             [jobId, mappedEntities[idx - 1].entityKey, mappedEntities[idx].entityKey, 0.75],
         );

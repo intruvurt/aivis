@@ -19,7 +19,7 @@
     "build:app": "node scripts/ensure-rollup-binary.cjs && npm run build:shared && node ../tools/build-step-runner.mjs vite.build \"vite build\"",
     "build:prerender": "node ./scripts/validate-prerender-routes.mjs && node ../tools/build-step-runner.mjs prerender.routes \"node ./scripts/prerender-routes.mjs\"",
     "verify:prerender": "npm run build:prerender && npm run test:prerender-quality",
-    "build": "node ../tools/build-step-runner.mjs build.validate \"npm run build:validate\" && node ../tools/build-step-runner.mjs build.app \"npm run build:app\" && node ../tools/build-step-runner.mjs build.prerender \"npm run build:prerender\" && node ./scripts/copy-build-static.mjs && node ./scripts/verify-dist.mjs",
+    "build": "node ../tools/build-step-runner.mjs build.validate \"npm run build:validate\" && node ../tools/build-step-runner.mjs build.app \"npm run build:app\" && node ../tools/build-step-runner.mjs build.prerender \"npm run build:prerender\" && npm run test:prerender-quality && node ./scripts/copy-build-static.mjs && node ./scripts/verify-dist.mjs",
     "preview": "vite preview",
     "blog:sync": "node ./scripts/sync-blog-ready.mjs",
     "audit:blog-metadata": "node ./scripts/audit-blog-metadata-specificity.mjs",

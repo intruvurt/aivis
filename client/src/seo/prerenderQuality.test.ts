@@ -20,6 +20,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Test lives at client/src/seo/, so dist is two levels up at client/dist.
 const DIST_ROOT = path.resolve(__dirname, '..', '..', 'dist');
 
+if (!fs.existsSync(DIST_ROOT)) {
+    throw new Error(
+        'Missing prerendered output. Run `npm run build:prerender` before prerender-quality tests.'
+    );
+}
+
 const REQUIRED_ROUTES = [
     '/about',
     '/blog',

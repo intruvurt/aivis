@@ -57,10 +57,10 @@ function isBixAuditRecord(
 ): value is BixAuditRecord {
     return Boolean(
         value &&
-            typeof value.id === 'string' &&
-            typeof value.status === 'string' &&
-            typeof value.workspace_id === 'string' &&
-            typeof value.user_id === 'string'
+        typeof value.id === 'string' &&
+        typeof value.status === 'string' &&
+        typeof value.workspace_id === 'string' &&
+        typeof value.user_id === 'string'
     );
 }
 

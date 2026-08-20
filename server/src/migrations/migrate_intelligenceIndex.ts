@@ -257,7 +257,8 @@ export async function dryRunCitationRateAggregation(
   const releaseKey = `draft-${params.sourceDataVersion}-${Date.now()}`;
 
   // Query eligible observations and aggregate by engine
-  const { rows } = await pool.query<{
+  const typedPool = pool as { query: <T = any>(text: string, values?: unknown[]) => Promise<{ rows: T[]; rowCount?: number | null }> };
+  const { rows } = await typedPool.query<{
     engine: string;
     industry: string | null;
     market: string | null;

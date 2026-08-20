@@ -51,6 +51,19 @@ export interface BixAuditRecord {
     [key: string]: unknown; // Allow access to other audit columns if needed
 }
 
+// ── Runtime guard: validates that a loaded record meets the BixAuditRecord contract ──
+function isBixAuditRecord(
+    value: Record<string, unknown> | null,
+): value is BixAuditRecord {
+    return Boolean(
+        value &&
+            typeof value.id === 'string' &&
+            typeof value.status === 'string' &&
+            typeof value.workspace_id === 'string' &&
+            typeof value.user_id === 'string'
+    );
+}
+
 // ── Full context available to handlers ───────────────────────────────────────
 export interface BixAuditContext {
     auditId: string;
@@ -131,15 +144,15 @@ export async function bixAuditContext(
     // 3. Load audit with workspace-scoped authorization
     //    loadAccessibleAudit verifies the user has access through either direct
     //    ownership or workspace membership.
-    let audit: Record<string, unknown>;
+    let audit: BixAuditRecord;
     try {
         const loaded = await loadAccessibleAudit(auditId, userId);
-        if (!loaded) {
+        if (!isBixAuditRecord(loaded)) {
             res.status(404).json({
                 ok: false,
                 error: {
                     code: 'AUDIT_NOT_FOUND',
-                    message: 'Audit not found or access denied.',
+                    message: 'Audit was not found or is unavailable.',
                 },
             });
             return;

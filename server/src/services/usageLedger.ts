@@ -134,14 +134,18 @@ export async function cleanupStaleReservations(staleAfterMs: number = 30 * 60 * 
         let released = 0;
         for (const row of rows) {
             try {
-                await client.query(
+                const { rowCount } = await client.query(
                     `UPDATE usage_events
                      SET status = 'RELEASED', finalized_at = NOW(),
                          metadata = COALESCE(metadata, '{}'::jsonb) || '{"released_reason": "stale_reservation_cleanup"}'::jsonb
                      WHERE id = $1 AND status = 'RESERVED'`,
                     [row.id],
                 );
-                released++;
+                // Only count as released if the UPDATE actually changed a row.
+                // If status was already settled, rowCount = 0 → skip.
+                if (rowCount && rowCount > 0) {
+                    released++;
+                }
             } catch {
                 // Skip individual failures — continue with others.
             }

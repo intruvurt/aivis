@@ -136,12 +136,15 @@ async function transitionState(jobId: string, from: AnalyzeState, to: AnalyzeSta
 /**
  * Deterministic entity extraction from input string.
  *
- * NON-NEGOTIABLE RULE: This function must NEVER fabricate entities.
- * - Extracts only meaningful tokens (≥4 chars, not common stop words).
- * - Returns empty array when input is insufficient — never a hardcoded fallback.
- * - Confidence is derived from token characteristics, not arbitrary decay.
- * - Every entity carries derivationMethod = 'deterministic_rule' and evidenceIds = [].
- *   Evidence IDs are populated downstream when real extraction/crawl data is available.
+ * NON-NEGOTIABLE RULES:
+ * 1. This function must NEVER fabricate entities.
+ * 2. Returns empty array when input is insufficient — never a hardcoded fallback.
+ * 3. Confidence is derived from token characteristics, not arbitrary decay.
+ * 4. Every entity carries evidenceStatus. When evidenceIds is empty,
+ *    evidenceStatus = 'unavailable' — NOT 'derived'.
+ * 5. 'derived' status REQUIRES non-empty inputEvidenceIds as proof of traceability.
+ *    A token-split from raw input has no auditable input artifacts, so it is
+ *    'unavailable', not 'derived'.
  */
 const STOP_WORDS = new Set([
     'the', 'this', 'that', 'with', 'from', 'your', 'have', 'been', 'were', 'they',
@@ -162,14 +165,17 @@ function deriveEntities(input: string): EntityNode[] {
         return [];
     }
 
+    // Token-split from raw input has no auditable source artifacts.
+    // evidenceIds = [] and inputEvidenceIds = [] → evidenceStatus = 'unavailable'.
+    // These are structural candidates, not verified or derived entities.
     return tokens.map((token, idx) => ({
         entityKey: `ent_${slugify(token)}_${idx}`,
         name: token,
         entityType: 'concept' as const,
-        // Confidence derived from position and token length — NOT arbitrary.
-        // First entity with longer name = higher confidence.
         confidence: Number(Math.min(0.9, 0.6 + (token.length > 6 ? 0.15 : 0) + (idx === 0 ? 0.15 : 0)).toFixed(2)),
         evidenceIds: [],
+        inputEvidenceIds: [],
+        evidenceStatus: 'unavailable' as const,
         derivationMethod: 'deterministic_rule' as const,
     }));
 }
@@ -177,11 +183,15 @@ function deriveEntities(input: string): EntityNode[] {
 /**
  * Deterministic gap analysis from extracted entities.
  *
- * NON-NEGOTIABLE RULE: This function must NEVER fabricate citation states.
- * - Gap status is derived from entity confidence and extraction context — NOT from
- *   modulo arithmetic or random assignment.
- * - When no evidence exists, status = 'unavailable' — never 'uncited' or 'represented'.
- * - Every gap carries evidenceIds (empty when unverified).
+ * NON-NEGOTIABLE RULES:
+ * 1. Must NEVER fabricate citation states.
+ * 2. Citation presence is EXCLUSIVELY from stored model/query/citation-run evidence.
+ *    It is NEVER derived from content extraction confidence.
+ * 3. When no citation-run evidence exists, citationPresence = false and
+ *    evidenceStatus = 'unavailable'.
+ * 4. Structural status (represented/underrepresented) is derived from entity
+ *    confidence when source evidence exists, and is labeled "inferred from evidence"
+ *    rather than "cited" or "uncited".
  */
 function deriveGaps(entities: EntityNode[]): EntityGap[] {
     if (!entities.length) {
@@ -189,33 +199,42 @@ function deriveGaps(entities: EntityNode[]): EntityGap[] {
     }
 
     return entities.map((entity) => {
-        // When there are no evidence IDs, the gap status is 'unavailable' —
-        // we cannot claim an entity is cited, uncited, or represented without evidence.
-        if (!entity.evidenceIds.length) {
+        // No source evidence → everything is unavailable.
+        // We cannot claim structural status OR citation status without evidence.
+        if (!entity.inputEvidenceIds.length && !entity.evidenceIds.length) {
             return {
                 entityKey: entity.entityKey,
                 status: 'unavailable' as const,
                 opportunityScore: 0,
+                // Citation presence is NEVER true without citation-run evidence.
                 citationPresence: false,
                 missingPageTypes: [],
                 evidenceIds: [],
-                unavailableReason: 'No evidence collected for this entity — citation status cannot be determined.',
+                inputEvidenceIds: [],
+                evidenceStatus: 'unavailable' as const,
+                unavailableReason: 'No evidence collected — structural and citation status cannot be determined.',
             };
         }
 
-        // When evidence exists, derive status from confidence (which is itself evidence-derived).
+        // When source evidence exists, derive structural status from confidence.
+        // This is "inferred from evidence" — NOT a citation claim.
+        // citationPresence remains false unless actual citation-run evidence exists.
         const underrepresented = entity.confidence < 0.75;
-        const status: EntityGap['status'] = underrepresented ? 'underrepresented' : 'represented';
+        const structuralStatus: EntityGap['status'] = underrepresented ? 'underrepresented' : 'represented';
 
         return {
             entityKey: entity.entityKey,
-            status,
+            status: structuralStatus,
             opportunityScore: Number((underrepresented ? 0.5 + (1 - entity.confidence) * 0.5 : 0.1).toFixed(3)),
-            citationPresence: !underrepresented,
+            // CRITICAL: citationPresence is ONLY set from stored citation-run evidence.
+            // Content extraction confidence does NOT establish citation presence.
+            citationPresence: false,
             missingPageTypes: underrepresented
                 ? ['comparison', 'proof']
                 : ['demonstration'],
             evidenceIds: entity.evidenceIds,
+            inputEvidenceIds: entity.inputEvidenceIds,
+            evidenceStatus: entity.evidenceIds.length > 0 ? 'derived' as const : 'unavailable' as const,
         };
     });
 }
@@ -296,12 +315,18 @@ async function loadMappedEntities(jobId: string): Promise<EntityNode[]> {
 
     return entityRows.rows.map((row) => {
         const meta = typeof row.metadata === 'object' && row.metadata !== null ? row.metadata : {};
+        const evidenceIds = Array.isArray(meta.evidenceIds) ? meta.evidenceIds.map(String) : [];
+        const inputEvidenceIds = Array.isArray(meta.inputEvidenceIds) ? meta.inputEvidenceIds.map(String) : [];
+        // evidenceStatus: 'derived' only when inputEvidenceIds is non-empty; otherwise 'unavailable'
+        const evidenceStatus = (inputEvidenceIds.length > 0 ? 'derived' : 'unavailable') as EntityNode['evidenceStatus'];
         return {
             entityKey: String(row.entity_key),
             name: String(row.name),
             entityType: String(row.entity_type) as EntityNode['entityType'],
             confidence: Number(row.confidence),
-            evidenceIds: Array.isArray(meta.evidenceIds) ? meta.evidenceIds.map(String) : [],
+            evidenceIds,
+            inputEvidenceIds,
+            evidenceStatus,
             derivationMethod: (meta.derivationMethod || 'deterministic_rule') as EntityNode['derivationMethod'],
         };
     });
@@ -716,12 +741,14 @@ export async function getAnalyzeCompilerJob(jobId: string): Promise<Record<strin
     );
     if (!job.rows.length) return null;
 
-    const [events, specs, pages, links, artifacts] = await Promise.all([
+    const [events, specs, pages, links, artifacts, entities, gaps] = await Promise.all([
         pool.query(`SELECT sequence, stage, event_type, payload, state_delta, parent_hash, event_hash, created_at FROM analyze_job_events WHERE job_id = $1 ORDER BY sequence ASC LIMIT 300`, [jobId]),
         pool.query(`SELECT id, entity_key, intent, title, slug, priority, schema_type FROM page_specs WHERE job_id = $1 ORDER BY priority DESC`, [jobId]),
         pool.query(`SELECT id, page_spec_id, title, slug, sections, claims, internal_links, updated_at FROM page_builds WHERE job_id = $1 ORDER BY created_at ASC`, [jobId]),
         pool.query(`SELECT from_page_build_id, to_page_build_id, reason FROM page_link_graph WHERE job_id = $1 ORDER BY created_at ASC`, [jobId]),
         pool.query(`SELECT page_build_id, format, artifact_path, is_indexable, published_at FROM publish_artifacts WHERE job_id = $1 ORDER BY created_at ASC`, [jobId]),
+        pool.query(`SELECT entity_key, name, entity_type, confidence, metadata FROM entity_nodes WHERE job_id = $1 ORDER BY created_at ASC`, [jobId]),
+        pool.query(`SELECT entity_key, status, opportunity_score, citation_presence, metadata FROM entity_gap_models WHERE job_id = $1 ORDER BY created_at ASC`, [jobId]),
     ]);
 
     return {
@@ -731,6 +758,8 @@ export async function getAnalyzeCompilerJob(jobId: string): Promise<Record<strin
         pages: pages.rows,
         links: links.rows,
         artifacts: artifacts.rows,
+        entities: entities.rows,
+        gaps: gaps.rows,
     };
 }
 
@@ -754,12 +783,14 @@ export async function getAnalyzeCompilerJobScoped(args: {
 
     if (!job.rows.length) return null;
 
-    const [events, specs, pages, links, artifacts] = await Promise.all([
+    const [events, specs, pages, links, artifacts, entities, gaps] = await Promise.all([
         pool.query(`SELECT sequence, stage, event_type, payload, state_delta, parent_hash, event_hash, created_at FROM analyze_job_events WHERE job_id = $1 ORDER BY sequence ASC LIMIT 300`, [args.jobId]),
         pool.query(`SELECT id, entity_key, intent, title, slug, priority, schema_type FROM page_specs WHERE job_id = $1 ORDER BY priority DESC`, [args.jobId]),
         pool.query(`SELECT id, page_spec_id, title, slug, sections, claims, internal_links, updated_at FROM page_builds WHERE job_id = $1 ORDER BY created_at ASC`, [args.jobId]),
         pool.query(`SELECT from_page_build_id, to_page_build_id, reason FROM page_link_graph WHERE job_id = $1 ORDER BY created_at ASC`, [args.jobId]),
         pool.query(`SELECT page_build_id, format, artifact_path, is_indexable, published_at FROM publish_artifacts WHERE job_id = $1 ORDER BY created_at ASC`, [args.jobId]),
+        pool.query(`SELECT entity_key, name, entity_type, confidence, metadata FROM entity_nodes WHERE job_id = $1 ORDER BY created_at ASC`, [args.jobId]),
+        pool.query(`SELECT entity_key, status, opportunity_score, citation_presence, metadata FROM entity_gap_models WHERE job_id = $1 ORDER BY created_at ASC`, [args.jobId]),
     ]);
 
     return {
@@ -769,6 +800,8 @@ export async function getAnalyzeCompilerJobScoped(args: {
         pages: pages.rows,
         links: links.rows,
         artifacts: artifacts.rows,
+        entities: entities.rows,
+        gaps: gaps.rows,
     };
 }
 

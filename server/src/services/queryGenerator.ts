@@ -9,10 +9,13 @@ import { buildEntityProfile } from './entityProfile.js';
 import { enrichPromptIntelligenceWithWebSearch } from './webSearchEnrichment.js';
 import { enrichWithGscQueries, type GscQueryEnrichment } from './gscQueryEnrichment.js';
 import { buildCitationFallbackQueries } from './systemGeneratedQueries.js';
+import type { CanonicalIntent } from '@aivis/shared-types';
+import { resolveIntent } from '@aivis/shared-types';
 
 export interface QueryWithIntent {
   query: string;
-  intent: string;
+  /** Canonical intent — every value must be a CanonicalIntent. Use resolveIntent() for legacy values. */
+  intent: CanonicalIntent;
 }
 
 /**
@@ -36,6 +39,11 @@ export interface GeneratedQuery {
   entityLeakCheck: 'passed' | 'failed';
   confidence: number;
   rationale: string;
+}
+
+/** Map GeneratedQueryIntent to CanonicalIntent for pipeline consumption. */
+export function toCanonicalIntent(intent: GeneratedQueryIntent): CanonicalIntent {
+  return resolveIntent(intent);
 }
 
 export interface UnknownBrandQueryResult {
@@ -280,7 +288,7 @@ export async function generateQueries(
         // Normalize all broken brand aliases using canonical entity resolver
         queryText = normBrand(queryText, canonicalEntity);
 
-        return { query: queryText, intent: queryIntent };
+        return { query: queryText, intent: resolveIntent(queryIntent) };
       }).filter((q: QueryWithIntent) => q.query.length > 0);
 
       function escapeForRegex(str: string): string {
@@ -313,14 +321,14 @@ export async function generateQueries(
       );
 
       // Build merged queriesWithIntent — GSC queries don't have intent, use 'recommendation' as default
-      const gscIntentMap = new Map<string, string>();
+      const gscIntentMap = new Map<string, CanonicalIntent>();
       (gscEnrichment?.verifiedQueries ?? []).forEach((q) => gscIntentMap.set(q, 'recommendation'));
       (gscEnrichment?.naturalLanguageExpansions ?? []).forEach((q) => gscIntentMap.set(q, 'recommendation'));
       (gscEnrichment?.gapQueries ?? []).forEach((q) => gscIntentMap.set(q, 'research'));
       const aiIntentMap = new Map(parsedWithIntent.map((q) => [q.query, q.intent]));
       const mergedWithIntent: QueryWithIntent[] = mergedQueryStrings.slice(0, count).map((q) => ({
         query: q,
-        intent: aiIntentMap.get(q) ?? gscIntentMap.get(q) ?? 'product',
+        intent: aiIntentMap.get(q) ?? gscIntentMap.get(q) ?? resolveIntent('product'),
       }));
 
       return {
@@ -554,10 +562,10 @@ function generateFallbackQueries(
   const queries = fallbackItems.map((item) => item.query);
   const queriesWithIntent: QueryWithIntent[] = fallbackItems.map((item) => ({
     query: item.query,
-    intent: item.queryType === 'comparative' ? 'comparison'
-      : item.queryType === 'intent' ? 'buyer_intent'
-        : item.queryType === 'long_tail' ? 'research'
-          : 'recommendation',
+    intent: item.queryType === 'comparative' ? resolveIntent('comparative')
+      : item.queryType === 'intent' ? resolveIntent('intent')
+        : item.queryType === 'long_tail' ? resolveIntent('long_tail')
+          : resolveIntent('recommendation'),
   }));
 
   return {

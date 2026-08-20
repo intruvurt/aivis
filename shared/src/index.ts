@@ -24,3 +24,7 @@ export * from '../types/index.js';
 
 // Default export for legacy consumers
 export { default as scoring } from './scoring.js';
+
+// Canonical entity identity and intent taxonomy
+export * from './canonicalEntity.js';
+export * from './canonicalIntent.js';

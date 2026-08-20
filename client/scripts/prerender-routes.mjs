@@ -2507,6 +2507,25 @@ const routeSpecificEnrichment = {
     ],
   },
 
+  '/blog': {
+    tldr: 'The AiVIS Cite Ledger blog archive publishes evidence-first guidance on AI visibility, citation readiness, entity clarity, and extractability, with each post tied to implementation and audit replay.',
+    sections: [
+      {
+        heading: 'What the blog archive covers',
+        paragraphs: [
+          'The blog publishes evidence-first guidance on one question: whether AI engines will cite your content or skip it. Posts cover answer-engine optimization, entity clarity, evidence design, and implementation patterns that improve whether AI systems cite a site.',
+          'Each post is structured around extraction reliability, entity resolution, brand integrity signals, and corrective action paths tied to evidence, rather than generic keyword tactics.',
+        ],
+      },
+      {
+        heading: 'How to use the blog with audits',
+        paragraphs: [
+          'Pick one recommendation pattern, apply it to a target URL, re-audit the same URL, and compare score and citation-state deltas to verify measurable lift. This closes the loop between education and measurable platform outcomes.',
+        ],
+      },
+    ],
+  },
+
   '/methodology': {
     tldr: 'The Methodology route explains how AiVIS Cite Ledger transforms crawl-observed signals into reproducible citation-readiness outputs using weighted dimensions, evidence mapping, and validation loops.',
     sections: [

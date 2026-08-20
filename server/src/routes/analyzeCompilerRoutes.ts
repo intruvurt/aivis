@@ -47,7 +47,11 @@ router.post(
             });
 
             if (created.queued) {
-                await enqueueAnalyzeCompilerJob({ jobId: created.jobId, stage: 'scan' });
+                await enqueueAnalyzeCompilerJob({
+                    jobId: created.jobId,
+                    stage: 'scan',
+                    usageReservationId: (req as any).usageReservationId || undefined,
+                });
             }
 
             return res.status(202).json({

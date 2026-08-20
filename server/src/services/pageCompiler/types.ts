@@ -23,12 +23,24 @@ export type AnalyzeStageCommand =
     | 'schema'
     | 'graph';
 
+/**
+ * Evidence-bound result wrapper.
+ * Every entity, gap, or finding must carry provenance.
+ * No UI may render a claim without an evidence reference.
+ */
+export type EvidenceBound<T> =
+    | { status: 'verified'; data: T; evidenceIds: string[] }
+    | { status: 'partial'; data: T; evidenceIds: string[]; limitations: string[] }
+    | { status: 'unavailable'; data: null; reason: string; evidenceIds: [] };
+
 export interface AnalyzeCompilerRequest {
     input: string;
     source?: AnalyzeInputSource;
     mode?: AnalyzeMode;
     depth?: AnalyzeDepth;
     idempotencyKey?: string;
+    /** Usage reservation ID from incrementUsage middleware — worker commits/releases on terminal state. */
+    usageReservationId?: string;
 }
 
 export interface EntityNode {
@@ -36,14 +48,22 @@ export interface EntityNode {
     name: string;
     entityType: 'person' | 'product' | 'concept' | 'company' | 'tool';
     confidence: number;
+    /** Evidence IDs that support this entity detection. Empty = unverified. */
+    evidenceIds: string[];
+    /** How this entity was derived. Never fabricated. */
+    derivationMethod: 'deterministic_rule' | 'crawl_extraction' | 'manual';
 }
 
 export interface EntityGap {
     entityKey: string;
-    status: 'represented' | 'underrepresented' | 'uncited';
+    status: 'represented' | 'underrepresented' | 'uncited' | 'unavailable';
     opportunityScore: number;
     citationPresence: boolean;
     missingPageTypes: string[];
+    /** Evidence IDs supporting this gap assessment. Empty = unverified. */
+    evidenceIds: string[];
+    /** Why the gap assessment is unavailable, if applicable. */
+    unavailableReason?: string;
 }
 
 export interface PageSpec {

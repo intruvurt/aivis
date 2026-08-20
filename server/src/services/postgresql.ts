@@ -6033,6 +6033,47 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 065 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 066: entity_gap_models evidence-bound schema ──
+        // Adds 'unavailable' status and metadata column for evidence tracking.
+        // The 'unavailable' status is required when no evidence exists to determine
+        // citation state — prevents fabricated gap assessments.
+        try {
+          const inc066: string[] = [
+            // Drop old CHECK constraint that only allowed represented/underrepresented/uncited
+            `DO $$ BEGIN
+              ALTER TABLE entity_gap_models DROP CONSTRAINT IF EXISTS entity_gap_models_status_check;
+            EXCEPTION WHEN undefined_object THEN NULL;
+            END $$`,
+            // Add new CHECK constraint that includes 'unavailable'
+            `DO $$ BEGIN
+              ALTER TABLE entity_gap_models ADD CONSTRAINT entity_gap_models_status_check
+                CHECK (status IN ('represented', 'underrepresented', 'uncited', 'unavailable'));
+            EXCEPTION WHEN duplicate_object THEN NULL;
+            END $$`,
+            // Add metadata column for evidence IDs and unavailability reasons
+            `ALTER TABLE entity_gap_models ADD COLUMN IF NOT EXISTS metadata JSONB NOT NULL DEFAULT '{}'::jsonb`,
+          ];
+          const inc066Hash = 'inc066:entity_gap_models_evidence_bound';
+          const inc066Already = await isPatchVersionApplied(client, inc066Hash);
+          if (inc066Already) {
+            console.log(`[DB] Incremental patch 066 skipped, already applied`);
+          } else {
+            let ok066 = 0, fail066 = 0;
+            for (const stmt of inc066) {
+              try { await client.query(stmt); ok066++; }
+              catch (e: any) { console.warn(`[DB] Patch 066 stmt failed: ${e?.message}`); fail066++; }
+            }
+            if (fail066 === 0) {
+              await recordPatchVersion(client, inc066Hash);
+              console.log(`[DB] Incremental patch 066 complete: ${ok066} statements applied`);
+            } else {
+              console.error(`[DB] Patch 066 NOT recorded: ${fail066} statement(s) failed — will retry on next boot`);
+            }
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 066 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         try {
           await ensureProbeLabTables(client);
         } catch (err: any) {

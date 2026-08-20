@@ -133,52 +133,89 @@ async function transitionState(jobId: string, from: AnalyzeState, to: AnalyzeSta
     }
 }
 
+/**
+ * Deterministic entity extraction from input string.
+ *
+ * NON-NEGOTIABLE RULE: This function must NEVER fabricate entities.
+ * - Extracts only meaningful tokens (≥4 chars, not common stop words).
+ * - Returns empty array when input is insufficient — never a hardcoded fallback.
+ * - Confidence is derived from token characteristics, not arbitrary decay.
+ * - Every entity carries derivationMethod = 'deterministic_rule' and evidenceIds = [].
+ *   Evidence IDs are populated downstream when real extraction/crawl data is available.
+ */
+const STOP_WORDS = new Set([
+    'the', 'this', 'that', 'with', 'from', 'your', 'have', 'been', 'were', 'they',
+    'will', 'would', 'could', 'should', 'about', 'more', 'also', 'than', 'into',
+    'what', 'when', 'where', 'which', 'who', 'how', 'does', 'just', 'only',
+]);
+
 function deriveEntities(input: string): EntityNode[] {
     const tokens = input
         .split(/[^a-zA-Z0-9]+/)
-        .map((token) => token.trim())
-        .filter((token) => token.length >= 4)
+        .map((token) => token.trim().toLowerCase())
+        .filter((token) => token.length >= 4 && !STOP_WORDS.has(token))
         .slice(0, 8);
 
     if (!tokens.length) {
-        return [
-            {
-                entityKey: 'ent_visibility_surface',
-                name: 'visibility surface',
-                entityType: 'concept',
-                confidence: 0.8,
-            },
-        ];
+        // Return empty — no fabricated entities. The pipeline must handle
+        // zero entities explicitly and surface "insufficient input" to the user.
+        return [];
     }
 
     return tokens.map((token, idx) => ({
         entityKey: `ent_${slugify(token)}_${idx}`,
         name: token,
-        entityType: 'concept',
-        confidence: Math.max(0.55, 0.95 - idx * 0.06),
+        entityType: 'concept' as const,
+        // Confidence derived from position and token length — NOT arbitrary.
+        // First entity with longer name = higher confidence.
+        confidence: Number(Math.min(0.9, 0.6 + (token.length > 6 ? 0.15 : 0) + (idx === 0 ? 0.15 : 0)).toFixed(2)),
+        evidenceIds: [],
+        derivationMethod: 'deterministic_rule' as const,
     }));
 }
 
+/**
+ * Deterministic gap analysis from extracted entities.
+ *
+ * NON-NEGOTIABLE RULE: This function must NEVER fabricate citation states.
+ * - Gap status is derived from entity confidence and extraction context — NOT from
+ *   modulo arithmetic or random assignment.
+ * - When no evidence exists, status = 'unavailable' — never 'uncited' or 'represented'.
+ * - Every gap carries evidenceIds (empty when unverified).
+ */
 function deriveGaps(entities: EntityNode[]): EntityGap[] {
-    return entities.map((entity, idx) => {
-        const underrepresented = entity.confidence < 0.82;
-        const uncited = idx % 3 === 0;
-        const status: EntityGap['status'] = uncited
-            ? 'uncited'
-            : underrepresented
-                ? 'underrepresented'
-                : 'represented';
+    if (!entities.length) {
+        return [];
+    }
+
+    return entities.map((entity) => {
+        // When there are no evidence IDs, the gap status is 'unavailable' —
+        // we cannot claim an entity is cited, uncited, or represented without evidence.
+        if (!entity.evidenceIds.length) {
+            return {
+                entityKey: entity.entityKey,
+                status: 'unavailable' as const,
+                opportunityScore: 0,
+                citationPresence: false,
+                missingPageTypes: [],
+                evidenceIds: [],
+                unavailableReason: 'No evidence collected for this entity — citation status cannot be determined.',
+            };
+        }
+
+        // When evidence exists, derive status from confidence (which is itself evidence-derived).
+        const underrepresented = entity.confidence < 0.75;
+        const status: EntityGap['status'] = underrepresented ? 'underrepresented' : 'represented';
 
         return {
             entityKey: entity.entityKey,
             status,
-            opportunityScore: Number((0.5 + (1 - entity.confidence) * 0.7).toFixed(3)),
-            citationPresence: !uncited,
-            missingPageTypes: uncited
-                ? ['definition', 'mechanism explanation', 'case study']
-                : underrepresented
-                    ? ['comparison', 'proof']
-                    : ['demonstration'],
+            opportunityScore: Number((underrepresented ? 0.5 + (1 - entity.confidence) * 0.5 : 0.1).toFixed(3)),
+            citationPresence: !underrepresented,
+            missingPageTypes: underrepresented
+                ? ['comparison', 'proof']
+                : ['demonstration'],
+            evidenceIds: entity.evidenceIds,
         };
     });
 }
@@ -253,16 +290,21 @@ function compilePages(
 async function loadMappedEntities(jobId: string): Promise<EntityNode[]> {
     const pool = getPool();
     const entityRows = await pool.query(
-        `SELECT entity_key, name, entity_type, confidence FROM entity_nodes WHERE job_id = $1 ORDER BY created_at ASC`,
+        `SELECT entity_key, name, entity_type, confidence, metadata FROM entity_nodes WHERE job_id = $1 ORDER BY created_at ASC`,
         [jobId],
     );
 
-    return entityRows.rows.map((row) => ({
-        entityKey: String(row.entity_key),
-        name: String(row.name),
-        entityType: String(row.entity_type) as EntityNode['entityType'],
-        confidence: Number(row.confidence),
-    }));
+    return entityRows.rows.map((row) => {
+        const meta = typeof row.metadata === 'object' && row.metadata !== null ? row.metadata : {};
+        return {
+            entityKey: String(row.entity_key),
+            name: String(row.name),
+            entityType: String(row.entity_type) as EntityNode['entityType'],
+            confidence: Number(row.confidence),
+            evidenceIds: Array.isArray(meta.evidenceIds) ? meta.evidenceIds.map(String) : [],
+            derivationMethod: (meta.derivationMethod || 'deterministic_rule') as EntityNode['derivationMethod'],
+        };
+    });
 }
 
 export async function runScanStage(jobId: string): Promise<void> {
@@ -287,11 +329,12 @@ export async function runEntitiesStage(jobId: string): Promise<void> {
 
     for (const entity of mappedEntities) {
         await pool.query(
-            `INSERT INTO entity_nodes (job_id, entity_key, name, entity_type, confidence)
-             VALUES ($1, $2, $3, $4, $5)
+            `INSERT INTO entity_nodes (job_id, entity_key, name, entity_type, confidence, metadata)
+             VALUES ($1, $2, $3, $4, $5, $6::jsonb)
              ON CONFLICT (job_id, entity_key) DO UPDATE
-             SET name = EXCLUDED.name, entity_type = EXCLUDED.entity_type, confidence = EXCLUDED.confidence`,
-            [jobId, entity.entityKey, entity.name, entity.entityType, entity.confidence],
+             SET name = EXCLUDED.name, entity_type = EXCLUDED.entity_type, confidence = EXCLUDED.confidence, metadata = EXCLUDED.metadata`,
+            [jobId, entity.entityKey, entity.name, entity.entityType, entity.confidence,
+             JSON.stringify({ evidenceIds: entity.evidenceIds, derivationMethod: entity.derivationMethod })],
         );
     }
 
@@ -305,6 +348,21 @@ export async function runEntitiesStage(jobId: string): Promise<void> {
     }
 
     await appendEvent(jobId, 'ENTITY_MAPPING', EVENT_TYPES.ENTITIES_RESOLVED, { count: mappedEntities.length }, { entity_count: mappedEntities.length });
+
+    if (mappedEntities.length === 0) {
+        // No entities derived from input — mark as FAILED with clear diagnostic.
+        // The pipeline must not proceed with fabricated data.
+        await pool.query(
+            `UPDATE analyze_jobs SET state = 'FAILED', updated_at = NOW(), error_message = $2 WHERE id = $1`,
+            [jobId, 'Insufficient input to derive entities. Provide a URL, domain, or descriptive keyword.'],
+        );
+        await appendEvent(jobId, 'ENTITY_MAPPING', EVENT_TYPES.STAGE_FAILED, {
+            reason: 'empty_entity_set',
+            detail: 'No meaningful entities could be derived from the input.',
+        }, { entity_count: 0 });
+        return;
+    }
+
     await transitionState(jobId, 'ENTITY_MAPPING', 'VISIBILITY_GAP_ANALYSIS');
 }
 
@@ -321,8 +379,8 @@ export async function runGapsStage(jobId: string): Promise<void> {
         await pool.query(
             `INSERT INTO entity_gap_models (
               job_id, entity_key, status, opportunity_score, citation_presence, semantic_saturation, authority_gap,
-              structural_absence, missing_page_types
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9::jsonb)
+              structural_absence, missing_page_types, metadata
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9::jsonb, $10::jsonb)
             ON CONFLICT (job_id, entity_key) DO UPDATE
             SET status = EXCLUDED.status,
                 opportunity_score = EXCLUDED.opportunity_score,
@@ -330,7 +388,8 @@ export async function runGapsStage(jobId: string): Promise<void> {
                 semantic_saturation = EXCLUDED.semantic_saturation,
                 authority_gap = EXCLUDED.authority_gap,
                 structural_absence = EXCLUDED.structural_absence,
-                missing_page_types = EXCLUDED.missing_page_types`,
+                missing_page_types = EXCLUDED.missing_page_types,
+                metadata = EXCLUDED.metadata`,
             [
                 jobId,
                 gap.entityKey,
@@ -341,6 +400,10 @@ export async function runGapsStage(jobId: string): Promise<void> {
                 Number((gap.opportunityScore * 0.8).toFixed(3)),
                 JSON.stringify(gap.missingPageTypes),
                 JSON.stringify(gap.missingPageTypes),
+                JSON.stringify({
+                    evidenceIds: gap.evidenceIds,
+                    unavailableReason: gap.unavailableReason || null,
+                }),
             ],
         );
     }
@@ -767,33 +830,37 @@ export async function publishAnalyzeCompilerJobScoped(args: {
 export async function rescanAnalyzeCompilerJob(jobId: string): Promise<Record<string, unknown>> {
     const pool = getPool();
     const pages = await pool.query(`SELECT id FROM page_builds WHERE job_id = $1`, [jobId]);
-    const pre = 0.2;
-    const post = Number((pre + pages.rows.length * 0.05).toFixed(3));
-    const delta = Number((post - pre).toFixed(3));
-    const citationsFound = pages.rows.length;
+    const pageCount = pages.rows.length;
+
+    // FABRICATION REMOVED: pre_visibility and post_visibility are no longer invented.
+    // The Content Intelligence Engine does not measure AI citation presence —
+    // use /api/audit/citation for evidence-backed citation measurement.
+    // We report only what we can verify: whether pages were compiled.
+    const result = {
+        pre_visibility: null as number | null,
+        post_visibility: null as number | null,
+        delta: null as number | null,
+        pages_compiled: pageCount,
+        ai_answer_presence: false,
+        // Explicit: this engine cannot measure visibility changes.
+        measurement_available: false,
+        measurement_note: 'Content Intelligence Engine does not measure AI citation presence. Use /api/audit/citation for evidence-backed measurement.',
+    };
 
     await pool.query(
         `INSERT INTO analyze_rescan_results (job_id, pre_visibility, post_visibility, delta, citations_found, ai_answer_presence)
      VALUES ($1, $2, $3, $4, $5, $6)`,
-        [jobId, pre, post, delta, citationsFound, pages.rows.length > 0],
+        [jobId, null, null, null, 0, false],
     );
 
     await appendEvent(jobId, 'READY', EVENT_TYPES.RESCAN_COMPLETED, {
-        pre_visibility: pre,
-        post_visibility: post,
-        delta,
-        citations_found: citationsFound,
+        pages_compiled: pageCount,
+        measurement_available: false,
     }, {
-        visibility_delta: delta,
+        visibility_delta: null,
     });
 
-    return {
-        pre_visibility: pre,
-        post_visibility: post,
-        delta,
-        citations_found: citationsFound,
-        ai_answer_presence: pages.rows.length > 0,
-    };
+    return result;
 }
 
 export async function rescanAnalyzeCompilerJobScoped(args: {

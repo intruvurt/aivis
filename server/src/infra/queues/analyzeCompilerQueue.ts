@@ -6,6 +6,8 @@ import type { AnalyzeStageCommand } from '../../services/pageCompiler/types.js';
 export interface AnalyzeCompilerJobData {
     jobId: string;
     stage: AnalyzeStageCommand;
+    /** Usage reservation ID — worker commits on success, releases on failure. */
+    usageReservationId?: string;
 }
 
 let analyzeCompilerQueueInstance: Queue<AnalyzeCompilerJobData> | null = null;

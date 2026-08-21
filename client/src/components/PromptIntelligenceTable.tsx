@@ -746,7 +746,11 @@ export default function PromptIntelligenceTable({ rows, domain, userTier }: Prop
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <IntentChip intent={row.intent} source={row.intentSource} legacyIntent={row.legacyIntent} />
+                  <IntentChip
+                    intent={row.intent}
+                    source={row.intentSource}
+                    legacyIntent={row.legacyIntent}
+                  />
                   <CitationBadge presence={row.citation_presence} />
                 </div>
                 <div className="text-[10px] text-white/50 font-mono">{row.evidence_id}</div>
@@ -766,7 +770,11 @@ export default function PromptIntelligenceTable({ rows, domain, userTier }: Prop
 
                 {/* Intent */}
                 <div>
-                  <IntentChip intent={row.intent} source={row.intentSource} legacyIntent={row.legacyIntent} />
+                  <IntentChip
+                    intent={row.intent}
+                    source={row.intentSource}
+                    legacyIntent={row.legacyIntent}
+                  />
                 </div>
 
                 {/* Citation presence */}

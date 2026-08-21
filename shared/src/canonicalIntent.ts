@@ -242,7 +242,8 @@ export const LEGACY_INTENT_MAP: Record<string, CanonicalIntent> = {
 };
 
 // ── Helper: resolve a legacy intent to canonical ──
-export function resolveIntent(legacyIntent: string): CanonicalIntent {
+export function resolveIntent(legacyIntent: string | null | undefined): CanonicalIntent {
+    if (!legacyIntent) return 'research';
     const normalized = legacyIntent.toLowerCase().trim();
     if (normalized in LEGACY_INTENT_MAP) {
         return LEGACY_INTENT_MAP[normalized];

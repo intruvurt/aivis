@@ -116,14 +116,15 @@ export interface EntityResolutionResult {
 
 // ── Helper: generate entityId from primary name + domain ──
 export function generateEntityId(displayName: string, domain: string): string {
-    // Deterministic: same inputs always produce same ID
-    const key = `${displayName.toLowerCase().trim()}|${domain.toLowerCase().trim()}`;
-    // Use a simple hash for now — the full SHA-256 is computed at persistence time
+    // Deterministic: normalize first, same inputs always produce same ID
+    const normalizedName = normalizeEntityName(displayName);
+    const normalizedDomain = domain.toLowerCase().trim();
+    const key = `${normalizedName}|${normalizedDomain}`;
     let hash = 0;
     for (let i = 0; i < key.length; i++) {
         const char = key.charCodeAt(i);
         hash = ((hash << 5) - hash) + char;
-        hash = hash & hash; // Convert to 32-bit integer
+        hash = hash & hash;
     }
     return `eid-${Math.abs(hash).toString(36).padStart(12, '0')}`;
 }

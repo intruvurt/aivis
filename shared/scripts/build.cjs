@@ -82,6 +82,38 @@ const types = path.join(root, "types");
 console.log("[shared] Cleaning dist directory");
 rimraf(dist);
 
+console.log("[shared] Compiling shared/src .ts files to .js for dist");
+// Compile each .ts file in src/ to .js so they're available as runtime modules.
+// This handles newly added .ts files (e.g., canonicalEntity.ts) that don't have
+// pre-existing .js counterparts.
+const glob = require("path");
+const srcFiles = fs
+  .readdirSync(src)
+  .filter((f) => f.endsWith(".ts") && !f.endsWith(".d.ts"));
+for (const file of srcFiles) {
+  const tsPath = path.join(src, file);
+  const jsPath = path.join(src, file.replace(/\.ts$/, ".js"));
+  // Only compile if .js doesn't already exist (avoid overwriting hand-tuned .js)
+  if (!fs.existsSync(jsPath)) {
+    try {
+      const tscBin = require.resolve("typescript/bin/tsc", { paths: [root] });
+      execSync(
+        `node "${tscBin}" --outDir "${src}" --module ES2022 --target ES2022 --moduleResolution node --declaration false --skipLibCheck "${tsPath}"`,
+        {
+          cwd: root,
+          shell: true,
+          stdio: "pipe",
+        },
+      );
+      console.log(
+        `[shared] Compiled ${file} -> ${file.replace(/\.ts$/, ".js")}`,
+      );
+    } catch (e) {
+      console.warn(`[shared] Warning: could not compile ${file}: ${e.message}`);
+    }
+  }
+}
+
 console.log("[shared] Copying runtime sources to dist");
 copyRecursive(src, dist);
 

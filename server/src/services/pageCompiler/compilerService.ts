@@ -455,13 +455,19 @@ export async function runPageSpecStage(jobId: string): Promise<void> {
         `SELECT entity_key, status, opportunity_score, citation_presence, missing_page_types FROM entity_gap_models WHERE job_id = $1 ORDER BY created_at ASC`,
         [jobId],
     );
-    const gaps: EntityGap[] = rows.rows.map((row) => ({
-        entityKey: String(row.entity_key),
-        status: String(row.status) as EntityGap['status'],
-        opportunityScore: Number(row.opportunity_score),
-        citationPresence: Boolean(row.citation_presence),
-        missingPageTypes: Array.isArray(row.missing_page_types) ? row.missing_page_types.map(String) : [],
-    }));
+    const gaps: EntityGap[] = rows.rows.map((row) => {
+        const meta = typeof row.metadata === 'object' && row.metadata !== null ? row.metadata : {};
+        return {
+            entityKey: String(row.entity_key),
+            status: String(row.status) as EntityGap['status'],
+            opportunityScore: Number(row.opportunity_score),
+            citationPresence: Boolean(row.citation_presence),
+            missingPageTypes: Array.isArray(row.missing_page_types) ? row.missing_page_types.map(String) : [],
+            evidenceIds: Array.isArray(meta.evidenceIds) ? meta.evidenceIds.map(String) : [],
+            inputEvidenceIds: Array.isArray(meta.inputEvidenceIds) ? meta.inputEvidenceIds.map(String) : [],
+            evidenceStatus: (meta.evidenceStatus || 'unavailable') as EntityGap['evidenceStatus'],
+        };
+    });
 
     const rawSpecs = derivePageSpecs(gaps, mappedEntities);
     const specs = buildPageSpecInternalLinks(normalizePageSpecs(rawSpecs));
@@ -498,13 +504,19 @@ export async function runCompileStage(jobId: string): Promise<void> {
          FROM entity_gap_models WHERE job_id = $1`,
         [jobId],
     );
-    const gaps: EntityGap[] = gapRows.rows.map((row) => ({
-        entityKey: String(row.entity_key),
-        status: String(row.status) as EntityGap['status'],
-        opportunityScore: Number(row.opportunity_score),
-        citationPresence: Boolean(row.citation_presence),
-        missingPageTypes: Array.isArray(row.missing_page_types) ? row.missing_page_types.map(String) : [],
-    }));
+    const gaps: EntityGap[] = gapRows.rows.map((row) => {
+        const meta = typeof row.metadata === 'object' && row.metadata !== null ? row.metadata : {};
+        return {
+            entityKey: String(row.entity_key),
+            status: String(row.status) as EntityGap['status'],
+            opportunityScore: Number(row.opportunity_score),
+            citationPresence: Boolean(row.citation_presence),
+            missingPageTypes: Array.isArray(row.missing_page_types) ? row.missing_page_types.map(String) : [],
+            evidenceIds: Array.isArray(meta.evidenceIds) ? meta.evidenceIds.map(String) : [],
+            inputEvidenceIds: Array.isArray(meta.inputEvidenceIds) ? meta.inputEvidenceIds.map(String) : [],
+            evidenceStatus: (meta.evidenceStatus || 'unavailable') as EntityGap['evidenceStatus'],
+        };
+    });
 
     const specRows = await pool.query(
         `SELECT id, entity_key, intent, title, slug, target_query_cluster, required_sections, schema_type, priority, internal_links

@@ -20,8 +20,8 @@ import { resolveIntent, type CanonicalIntent, LEGACY_INTENT_MAP } from '../../..
  * Always returns a valid CanonicalIntent — falls back to 'research' for unknowns.
  */
 export function mapLegacyIntent(legacyIntent: string | null | undefined): CanonicalIntent {
-  if (!legacyIntent) return 'research';
-  return resolveIntent(legacyIntent);
+    if (!legacyIntent) return 'research';
+    return resolveIntent(legacyIntent);
 }
 
 /**
@@ -29,21 +29,21 @@ export function mapLegacyIntent(legacyIntent: string | null | undefined): Canoni
  * Preserves the original `intent` field and adds `canonicalIntent`.
  */
 export function enrichQueryEvidenceWithCanonicalIntent<T extends { intent?: string }>(
-  row: T,
+    row: T,
 ): T & { canonicalIntent: CanonicalIntent } {
-  return {
-    ...row,
-    canonicalIntent: mapLegacyIntent(row.intent),
-  };
+    return {
+        ...row,
+        canonicalIntent: mapLegacyIntent(row.intent),
+    };
 }
 
 /**
  * Batch-enrich an array of query evidence rows.
  */
 export function enrichQueryEvidenceBatch<T extends { intent?: string }>(
-  rows: T[],
+    rows: T[],
 ): (T & { canonicalIntent: CanonicalIntent })[] {
-  return rows.map(enrichQueryEvidenceWithCanonicalIntent);
+    return rows.map(enrichQueryEvidenceWithCanonicalIntent);
 }
 
 /**
@@ -51,6 +51,6 @@ export function enrichQueryEvidenceBatch<T extends { intent?: string }>(
  * Useful for measuring unmapped legacy values before migration.
  */
 export function hasLegacyMapping(legacyIntent: string): boolean {
-  const normalized = legacyIntent.toLowerCase().trim();
-  return normalized in LEGACY_INTENT_MAP || normalized in ({} as any);
+    const normalized = legacyIntent.toLowerCase().trim();
+    return normalized in LEGACY_INTENT_MAP || normalized in ({} as any);
 }

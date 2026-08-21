@@ -43,12 +43,22 @@ import toast from 'react-hot-toast';
 
 /** Canonical intent types from shared/src/canonicalIntent.ts */
 export type CanonicalIntentClient =
-  | 'definition' | 'problem' | 'education'
-  | 'comparison' | 'alternative' | 'evaluation'
-  | 'recommendation' | 'buyer_intent' | 'category_leader'
-  | 'industry_authority' | 'trust'
-  | 'brand' | 'competitor' | 'local'
-  | 'research' | 'technical';
+  | 'definition'
+  | 'problem'
+  | 'education'
+  | 'comparison'
+  | 'alternative'
+  | 'evaluation'
+  | 'recommendation'
+  | 'buyer_intent'
+  | 'category_leader'
+  | 'industry_authority'
+  | 'trust'
+  | 'brand'
+  | 'competitor'
+  | 'local'
+  | 'research'
+  | 'technical';
 
 export type QueryIntentCategory = CanonicalIntentClient;
 
@@ -82,26 +92,6 @@ export type QueryIntelligenceRow = {
     matchRule: 'exact' | 'verified_alias' | 'ambiguous' | 'no_match';
     matchConfidence: number;
   } | null;
-};
-
-export type CitationPresence = 'cited' | 'partial' | 'not_cited' | 'unknown';
-
-export type ModelCitation = {
-  model: 'chatgpt' | 'perplexity' | 'google_ai' | 'claude';
-  cited: boolean | null; // null = no data
-};
-
-export type QueryIntelligenceRow = {
-  query: string;
-  intent: QueryIntentCategory;
-  citation_presence: CitationPresence;
-  models: ModelCitation[];
-  evidence_id: string;
-  reproducibility: number; // 0–100
-  confidence: number; // 0–100
-  passage?: string; // matched passage from page, if any
-  competitor_sources?: string[];
-  missing_passage?: boolean;
 };
 
 interface Props {
@@ -239,11 +229,17 @@ export function classifyQueryIntent(query: string): QueryIntentCategory {
   const q = query.toLowerCase();
   if (/\b(vs\.?|versus|compared?\s+to|better\s+than|alternative\s+to|or\s+\w+\?)\b/i.test(q))
     return 'comparison';
-  if (/\b(buy|purchase|price|cost|pricing|plan|plans|subscribe|get\s+started|try\s+for\s+free|sign\s+up)\b/i.test(q))
+  if (
+    /\b(buy|purchase|price|cost|pricing|plan|plans|subscribe|get\s+started|try\s+for\s+free|sign\s+up)\b/i.test(
+      q
+    )
+  )
     return 'buyer_intent';
   if (/\b(best|top\s+\d*|leading|#1|number\s+one|leader\s+in|most\s+popular)\b/i.test(q))
     return 'category_leader';
-  if (/\b(how\s+to|guide|tutorial|step[\s-]by|learn|implement|setup|set\s+up|use\s+case)\b/i.test(q))
+  if (
+    /\b(how\s+to|guide|tutorial|step[\s-]by|learn|implement|setup|set\s+up|use\s+case)\b/i.test(q)
+  )
     return 'recommendation';
   if (/\b(what\s+is|define|definition|explain|meaning\s+of|introduction\s+to)\b/i.test(q))
     return 'definition';
@@ -376,10 +372,39 @@ function ConfidenceBar({ value, color }: { value: number; color: string }) {
   );
 }
 
-function IntentChip({ intent, source }: { intent: QueryIntentCategory; source?: 'server' | 'client' }) {
+function IntentChip({
+  intent,
+  source,
+  legacyIntent,
+}: {
+  intent: QueryIntentCategory;
+  source?: 'server' | 'client';
+  legacyIntent?: QueryIntentCategory;
+}) {
+  // ── Fallback policy ────────────────────────────────────────────────────────
+  // 1. Server canonical intent present → normal chip with meta description
+  // 2. Historical row, server maps legacy → "Canonicalized from legacy"
+  // 3. No server intent → "Intent unavailable"; do NOT show confident client-generated category
+  const isServerAssigned = source === 'server';
+  const hasServerIntent = source === 'server';
+  const hasLegacyMismatch = isServerAssigned && legacyIntent && legacyIntent !== intent;
+
+  // If no server intent at all, show unavailable state
+  if (!hasServerIntent) {
+    return (
+      <span
+        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border whitespace-nowrap border-white/10 bg-white/5 text-white/30"
+        title="Intent unavailable — server did not classify this query"
+      >
+        <Minus className="h-2.5 w-2.5" />
+        Intent unavailable
+      </span>
+    );
+  }
+
   const meta = INTENT_META[intent] ?? INTENT_META.research;
   const Icon = meta.Icon;
-  const isServerAssigned = source === 'server';
+
   return (
     <span
       className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border whitespace-nowrap"
@@ -388,12 +413,21 @@ function IntentChip({ intent, source }: { intent: QueryIntentCategory; source?: 
         borderColor: `${meta.color}33`,
         backgroundColor: `${meta.color}11`,
       }}
-      title={isServerAssigned ? `Server-assigned: ${meta.description}` : `Client-classified: ${meta.description}`}
+      title={
+        hasLegacyMismatch
+          ? `Canonicalized from legacy: "${legacyIntent}" → "${intent}". ${meta.description}`
+          : `Server-assigned: ${meta.description}`
+      }
     >
       <Icon className="h-2.5 w-2.5" />
       {meta.label}
-      {source === 'client' && (
-        <span className="text-[7px] opacity-50 ml-0.5" title="Client-side classification — may not match server canonical intent">(?)</span>
+      {hasLegacyMismatch && (
+        <span
+          className="text-[7px] opacity-50 ml-0.5"
+          title={`Canonicalized from legacy "${legacyIntent}"`}
+        >
+          (c)
+        </span>
       )}
     </span>
   );
@@ -437,10 +471,15 @@ function RowDetail({ row }: { row: QueryIntelligenceRow }) {
           <p className="text-xs text-white/55 leading-relaxed">{meta.description}</p>
           {row.intentSource && (
             <p className="text-[9px] text-white/30 mt-0.5">
-              Intent: {row.intentSource === 'server' ? 'Server-assigned canonical' : 'Client-classified (legacy)'}
-              {row.legacyIntent && row.intentSource === 'server' && row.legacyIntent !== row.intent && (
-                <span className="text-white/20"> — legacy: {row.legacyIntent}</span>
-              )}
+              Intent:{' '}
+              {row.intentSource === 'server'
+                ? 'Server-assigned canonical'
+                : 'Client-classified (legacy)'}
+              {row.legacyIntent &&
+                row.intentSource === 'server' &&
+                row.legacyIntent !== row.intent && (
+                  <span className="text-white/20"> — legacy: {row.legacyIntent}</span>
+                )}
             </p>
           )}
         </div>
@@ -500,9 +539,7 @@ function RowDetail({ row }: { row: QueryIntelligenceRow }) {
           <ConfidenceBar value={repro} color="#22ff6e" />
         </div>
         <div>
-          <p className="text-[9px] uppercase tracking-widest text-white/30 mb-1.5">
-            Confidence
-          </p>
+          <p className="text-[9px] uppercase tracking-widest text-white/30 mb-1.5">Confidence</p>
           <ConfidenceBar value={row.confidence} color="#60a5fa" />
         </div>
       </div>
@@ -591,7 +628,9 @@ export default function PromptIntelligenceTable({ rows, domain, userTier }: Prop
     return (
       <div className="rounded-lg border border-white/10 bg-white/[0.015] px-4 py-8 text-center">
         <Search className="h-5 w-5 text-white/20 mx-auto mb-2" />
-        <p className="text-sm text-white/35">No query intelligence data available for this audit.</p>
+        <p className="text-sm text-white/35">
+          No query intelligence data available for this audit.
+        </p>
         <p className="text-xs text-white/25 mt-1">
           Run an audit with answer-presence enabled to populate this table.
         </p>
@@ -654,8 +693,10 @@ export default function PromptIntelligenceTable({ rows, domain, userTier }: Prop
       {/* Table */}
       <div className="rounded-lg border border-white/10 overflow-hidden">
         {/* Column headers — desktop only */}
-        <div className="hidden sm:grid items-center gap-2 px-3 py-2 bg-white/[0.02] border-b border-white/8 text-[9px] uppercase tracking-widest text-white/30 font-bold"
-          style={{ gridTemplateColumns: '1fr 100px 90px 130px 80px 16px' }}>
+        <div
+          className="hidden sm:grid items-center gap-2 px-3 py-2 bg-white/[0.02] border-b border-white/8 text-[9px] uppercase tracking-widest text-white/30 font-bold"
+          style={{ gridTemplateColumns: '1fr 100px 90px 130px 80px 16px' }}
+        >
           <span>Query</span>
           <span>Intent</span>
           <span>Citation</span>
@@ -682,7 +723,10 @@ export default function PromptIntelligenceTable({ rows, domain, userTier }: Prop
                   : 'border-l-white/10';
 
           return (
-            <div key={idx} className={`border-b border-white/6 last:border-b-0 border-l-2 ${borderColor}`}>
+            <div
+              key={idx}
+              className={`border-b border-white/6 last:border-b-0 border-l-2 ${borderColor}`}
+            >
               {/* Mobile: Stack layout */}
               <button
                 type="button"
@@ -702,7 +746,7 @@ export default function PromptIntelligenceTable({ rows, domain, userTier }: Prop
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <IntentChip intent={row.intent} source={row.intentSource} />
+                  <IntentChip intent={row.intent} source={row.intentSource} legacyIntent={row.legacyIntent} />
                   <CitationBadge presence={row.citation_presence} />
                 </div>
                 <div className="text-[10px] text-white/50 font-mono">{row.evidence_id}</div>
@@ -722,7 +766,7 @@ export default function PromptIntelligenceTable({ rows, domain, userTier }: Prop
 
                 {/* Intent */}
                 <div>
-                  <IntentChip intent={row.intent} source={row.intentSource} />
+                  <IntentChip intent={row.intent} source={row.intentSource} legacyIntent={row.legacyIntent} />
                 </div>
 
                 {/* Citation presence */}

@@ -37,6 +37,14 @@ export type CitationResultData = {
   modelUsed?: string;
   modelRole?: string;
   traceId?: string;
+  /** Canonical entity match metadata — set by citation tester, persisted for pipeline propagation */
+  entityMatch?: {
+    canonicalEntityId: string | null;
+    matchedAlias: string | null;
+    matchRule: 'exact' | 'verified_alias' | 'ambiguous' | 'no_match';
+    matchEvidenceIds: string[];
+    matchConfidence: number;
+  } | null;
 };
 
 export type CitationPromptLedgerData = {

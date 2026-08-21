@@ -54,6 +54,9 @@ export interface CitationTestConfig {
   entityAliases?: string[];
   /** Canonical entity ID for pipeline propagation — set by caller after entity resolution */
   canonicalEntityId?: string | null;
+  /** Map of verified alias strings → their evidence IDs from the persisted canonical entity.
+   *  Only aliases present here with non-empty evidence can be assigned 'verified_alias' matchRule. */
+  verifiedAliasEvidence?: Map<string, string[]>;
 }
 
 export interface CitationTestResult {
@@ -963,6 +966,7 @@ function buildDirectCitationResult(
   competitorUrls: string[],
   entityAliases?: string[],
   canonicalEntityId?: string | null,
+  verifiedAliasEvidence?: Map<string, string[]>,
 ): AICitationResult {
 
 
@@ -1041,12 +1045,61 @@ function buildDirectCitationResult(
   console.log(`[CitationTester] ${platform} DIRECT: query="${query.slice(0, 60)}", mentioned=${analysis.mentioned}`);
 
   // Determine entity match rule from pattern matching
+  // CRITICAL: 'verified_alias' is ONLY assigned when:
+  //   1. The matched alias exists in the persisted canonical entity record
+  //   2. That alias has non-empty evidence references
+  //   3. The alias is different from the canonical brand name (not just a regex hit on brandName)
+  // Otherwise: 'exact' if brandName matched, 'ambiguous' if some other pattern matched, 'no_match' if nothing.
+  let entityMatchRule: 'exact' | 'verified_alias' | 'ambiguous' | 'no_match' = 'no_match';
+  let entityMatchAlias: string | null = null;
+  let entityMatchEvidenceIds: string[] = [];
+  let entityMatchConfidence = 0;
+
+  if (analysis.mentioned) {
+    if (analysis.matchedPattern) {
+      // A regex pattern matched — check if it corresponds to a persisted verified alias
+      const normalizedMatched = analysis.matchedPattern.toLowerCase().trim();
+      const canonicalBrandNormalized = brandName.toLowerCase().trim();
+
+      if (normalizedMatched === canonicalBrandNormalized) {
+        // The pattern that matched IS the canonical brand name → exact match
+        entityMatchRule = 'exact';
+        entityMatchAlias = brandName;
+        entityMatchConfidence = 1.0;
+      } else if (verifiedAliasEvidence?.has(normalizedMatched)) {
+        // The pattern corresponds to a persisted alias with evidence → verified_alias
+        const evidenceIds = verifiedAliasEvidence.get(normalizedMatched)!;
+        if (evidenceIds.length > 0) {
+          entityMatchRule = 'verified_alias';
+          entityMatchAlias = analysis.matchedPattern;
+          entityMatchEvidenceIds = evidenceIds;
+          entityMatchConfidence = 0.95;
+        } else {
+          // Alias exists but has no evidence → ambiguous
+          entityMatchRule = 'ambiguous';
+          entityMatchAlias = analysis.matchedPattern;
+          entityMatchConfidence = 0.5;
+        }
+      } else {
+        // Pattern matched but not the canonical name and not a persisted alias → ambiguous
+        entityMatchRule = 'ambiguous';
+        entityMatchAlias = analysis.matchedPattern;
+        entityMatchConfidence = 0.5;
+      }
+    } else {
+      // Mentioned but no specific pattern tracked → use brandName as exact
+      entityMatchRule = 'exact';
+      entityMatchAlias = brandName;
+      entityMatchConfidence = 0.85;
+    }
+  }
+
   const entityMatch = canonicalEntityId ? {
     canonicalEntityId,
-    matchedAlias: analysis.matchedPattern ?? (analysis.mentioned ? brandName : null),
-    matchRule: analysis.mentioned ? (analysis.matchedPattern ? 'verified_alias' as const : 'exact' as const) : 'no_match' as const,
-    matchEvidenceIds: [],
-    matchConfidence: analysis.mentioned ? 0.85 : 0,
+    matchedAlias: entityMatchAlias,
+    matchRule: entityMatchRule,
+    matchEvidenceIds: entityMatchEvidenceIds,
+    matchConfidence: entityMatchConfidence,
   } : null;
 
   const attribution = buildCitationAttribution({
@@ -1174,6 +1227,7 @@ export async function testQueryCitations(
         config.entityContext,
         config.entityAliases,
         config.canonicalEntityId,
+        config.verifiedAliasEvidence,
       );
       results.push(result);
     } catch (error: unknown) {
@@ -1252,6 +1306,7 @@ async function testSinglePlatform(
   entityContext?: { brandName?: string; domain?: string; description?: string; niche?: string },
   entityAliases?: string[],
   canonicalEntityId?: string | null,
+  verifiedAliasEvidence?: Map<string, string[]>,
 ): Promise<AICitationResult> {
   // Fetch actual web search results for this query
   const searchResults = await fetchWebSearchResults(query);
@@ -1315,7 +1370,7 @@ async function testSinglePlatform(
   if (directCaller) {
     try {
       const direct = await directCaller();
-      const result = buildDirectCitationResult(query, platform, direct, brandName, url, competitorUrls, entityAliases, canonicalEntityId);
+      const result = buildDirectCitationResult(query, platform, direct, brandName, url, competitorUrls, entityAliases, canonicalEntityId, verifiedAliasEvidence);
       // attach embedding consensus as non-blocking enrichment (typed)
       (result as AICitationResult).embedding_consensus = {
         consensusScore: embeddingSignalResult.ecsScore,
@@ -1533,6 +1588,7 @@ export async function testMultipleQueries(
   entityContext?: { brandName?: string; domain?: string; description?: string; niche?: string },
   entityAliases?: string[],
   canonicalEntityId?: string | null,
+  verifiedAliasEvidence?: Map<string, string[]>,
 ): Promise<CitationTestResult[]> {
   const jobs = queries.map((query, index) => ({ query, index }));
   const orderedResults: Array<CitationTestResult | undefined> = new Array(queries.length);
@@ -1557,6 +1613,7 @@ export async function testMultipleQueries(
             entityContext,
             entityAliases,
             canonicalEntityId,
+            verifiedAliasEvidence,
           },
           apiKey,
         );

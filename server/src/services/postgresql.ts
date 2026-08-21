@@ -6150,6 +6150,42 @@ export async function runMigrations(): Promise<void> {
           console.warn(`[DB] Incremental patch 068 skipped due to error: ${err?.message || 'unknown error'}`);
         }
 
+        // ── Incremental patch 069: citation_results entity match metadata ─────
+        // Adds columns for canonical entity match provenance, persisted alias
+        // evidence, and canonical intent to citation_results. The canonical_intent
+        // column was already added by patch 068 — this patch adds the entity match
+        // metadata columns that enable end-to-end pipeline propagation.
+        try {
+          const inc069: string[] = [
+            `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS canonical_entity_id TEXT`,
+            `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS matched_alias TEXT`,
+            `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS match_rule VARCHAR(20) DEFAULT 'no_match'`,
+            `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS match_evidence_ids JSONB DEFAULT '[]'::jsonb`,
+            `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS match_confidence NUMERIC(4,3) DEFAULT 0`,
+            `CREATE INDEX IF NOT EXISTS idx_citation_results_canonical_entity ON citation_results(canonical_entity_id) WHERE canonical_entity_id IS NOT NULL`,
+            `CREATE INDEX IF NOT EXISTS idx_citation_results_match_rule ON citation_results(match_rule)`,
+          ];
+          const inc069Hash = 'inc069:citation_results_entity_match_metadata';
+          const inc069Already = await isPatchVersionApplied(client, inc069Hash);
+          if (inc069Already) {
+            console.log(`[DB] Incremental patch 069 skipped, already applied`);
+          } else {
+            let ok069 = 0, fail069 = 0;
+            for (const stmt of inc069) {
+              try { await client.query(stmt); ok069++; }
+              catch (e: any) { console.warn(`[DB] Patch 069 stmt failed: ${e?.message}`); fail069++; }
+            }
+            if (fail069 === 0) {
+              await recordPatchVersion(client, inc069Hash);
+              console.log(`[DB] Incremental patch 069 complete: ${ok069} statements applied`);
+            } else {
+              console.error(`[DB] Patch 069 NOT recorded: ${fail069} statement(s) failed — will retry on next boot`);
+            }
+          }
+        } catch (err: any) {
+          console.warn(`[DB] Incremental patch 069 skipped due to error: ${err?.message || 'unknown error'}`);
+        }
+
         try {
           await ensureProbeLabTables(client);
         } catch (err: any) {

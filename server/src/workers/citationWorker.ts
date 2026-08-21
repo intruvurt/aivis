@@ -72,16 +72,22 @@ export async function processCitationJobOnce(): Promise<void> {
     const pool = getPool();
 
     // 2. INSERT citation_results with ON CONFLICT for idempotency
+    const entityMatch = payload.entityMatch ?? null;
     await pool.query(
       `INSERT INTO citation_results 
-       (citation_test_id, query, platform, mentioned, position, excerpt, competitors_mentioned, mention_quality_score, is_false_positive)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+       (citation_test_id, query, platform, mentioned, position, excerpt, competitors_mentioned, mention_quality_score, is_false_positive, canonical_entity_id, matched_alias, match_rule, match_evidence_ids, match_confidence)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
        ON CONFLICT (citation_test_id, query, platform) DO UPDATE SET
          mentioned = EXCLUDED.mentioned,
          position = EXCLUDED.position,
          excerpt = EXCLUDED.excerpt,
          mention_quality_score = EXCLUDED.mention_quality_score,
          is_false_positive = EXCLUDED.is_false_positive,
+         canonical_entity_id = EXCLUDED.canonical_entity_id,
+         matched_alias = EXCLUDED.matched_alias,
+         match_rule = EXCLUDED.match_rule,
+         match_evidence_ids = EXCLUDED.match_evidence_ids,
+         match_confidence = EXCLUDED.match_confidence,
          updated_at = NOW()`,
       [
         citationTestId,
@@ -93,6 +99,11 @@ export async function processCitationJobOnce(): Promise<void> {
         JSON.stringify(payload.competitorsMentioned),
         payload.mentionQualityScore,
         payload.isFalsePositive,
+        entityMatch?.canonicalEntityId ?? null,
+        entityMatch?.matchedAlias ?? null,
+        entityMatch?.matchRule ?? 'no_match',
+        JSON.stringify(entityMatch?.matchEvidenceIds ?? []),
+        entityMatch?.matchConfidence ?? 0,
       ],
     );
 

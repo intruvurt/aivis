@@ -276,6 +276,35 @@ try {
       );
     }
   }
+
+  // Compile canonicalEntity.ts to JS so downstream consumers can import
+  // the runtime functions (normalizeEntityName, generateEntityId, etc.)
+  const canonicalEntityOutJs = path.join(root, "dist", "canonicalEntity.js");
+  try {
+    console.log(
+      "[shared] Compiling canonicalEntity runtime JS and declarations",
+    );
+    execSync(
+      `node "${tscPath}" src/canonicalEntity.ts --outDir dist --declaration --module ES2022 --target ES2022 --moduleResolution node --esModuleInterop --skipLibCheck`,
+      {
+        stdio: "inherit",
+        cwd: root,
+        shell: true,
+      },
+    );
+    if (fs.existsSync(canonicalEntityOutJs)) {
+      console.log("[shared] canonicalEntity runtime compilation passed");
+    } else {
+      console.warn(
+        "[shared] canonicalEntity.js not found after compilation (non-fatal)",
+      );
+    }
+  } catch (e) {
+    console.warn(
+      "[shared] canonicalEntity JS compile failed (non-fatal):",
+      e && e.message ? e.message : e,
+    );
+  }
 } catch (err) {
   console.error("[shared] tsc failed:", err && err.message ? err.message : err);
   process.exit(1);

@@ -42,7 +42,7 @@ function generateCitationCollapsePointsPage(
     entityName: string,
     gaps: EntityGap[],
 ): CompiledPage {
-    const uncitedGaps = gaps.filter((g) => g.status === 'uncited');
+    const unavailableGaps = gaps.filter((g) => g.status === 'unavailable');
     const underrepresentedGaps = gaps.filter((g) => g.status === 'underrepresented');
     const representedGaps = gaps.filter((g) => g.status === 'represented');
     const missingSignalCount = gaps.reduce((acc, gap) => acc + gap.missingPageTypes.length, 0);
@@ -50,14 +50,14 @@ function generateCitationCollapsePointsPage(
     const sections = [
         {
             heading: 'The Collapse Point: Why AI Models Exclude This Entity',
-            content: `This diagnostic examines where AI models decide NOT to cite "${entityName}" despite finding the content in search results. Collapse happens at one of four gates: retrieval, trust, semantic fit, or synthesis integration. Based on current visibility signals, this entity's collapse point is primarily at the ${uncitedGaps.length > 0 ? 'trust/authority gate' : underrepresentedGaps.length > 0 ? 'semantic fit gate' : 'synthesis integration gate'}.`,
+            content: `This diagnostic examines where AI models decide NOT to cite "${entityName}" despite finding the content in search results. Collapse happens at one of four gates: retrieval, trust, semantic fit, or synthesis integration. Based on current visibility signals, this entity's collapse point is primarily at the ${unavailableGaps.length > 0 ? 'trust/authority gate' : underrepresentedGaps.length > 0 ? 'semantic fit gate' : 'synthesis integration gate'}.`,
             entities: [entityName],
         },
         {
             heading: 'Forensic Breakdown: Which Gate Is Blocking This Entity',
             content: `
 Gate Analysis:
-${uncitedGaps.length > 0
+${unavailableGaps.length > 0
                     ? `- TRUST GATE: BLOCKED. Missing credibility signals (${missingSignalCount || '?'} missing content structures). Models are finding this content but deprioritizing it due to weak trust evidence.`
                     : `- TRUST GATE: PASSING. Authority signals are acceptable.`
                 }
@@ -65,12 +65,12 @@ ${underrepresentedGaps.length > 0
                     ? `- SEMANTIC FIT GATE: BLOCKED. Query variants (${underrepresentedGaps.length} patterns) exclude this content due to specificity/context mismatches.`
                     : `- SEMANTIC FIT GATE: PASSING. Semantic coverage is broad.`
                 }
-${representedGaps.length > 0 && uncitedGaps.length === 0
+${representedGaps.length > 0 && unavailableGaps.length === 0
                     ? `- SYNTHESIS INTEGRATION GATE: BLOCKED. Content structure prevents clean extraction (${missingSignalCount || '?'} structured sections needed). Models can't synthesize quotable passages cleanly.`
                     : `- SYNTHESIS INTEGRATION GATE: PASSING. Content structure is extraction-ready.`
                 }
 
-This entity's primary collapse vector is: ${uncitedGaps.length > 0 ? 'Authority/Trust (fix: evidence-backed authorship + citations)' : underrepresentedGaps.length > 0 ? 'Semantic Fit (fix: context specialization + intent sections)' : 'Synthesis Structure (fix: FAQ schema + extraction sections)'}.\
+This entity's primary collapse vector is: ${unavailableGaps.length > 0 ? 'Authority/Trust (fix: evidence-backed authorship + citations)' : underrepresentedGaps.length > 0 ? 'Semantic Fit (fix: context specialization + intent sections)' : 'Synthesis Structure (fix: FAQ schema + extraction sections)'}.\
       `,
             entities: [entityName],
         },
@@ -89,7 +89,7 @@ The data shows this entity is retrieved but deprioritized OR retrieved successfu
             heading: 'Immediate Remediation Priority',
             content: `
 Effort-Impact Matrix:
-1. ${uncitedGaps.length > 0 ? 'Add author and evidence signals (2-4 hours work, +20-30pt authority boost)' : 'Add FAQ Schema (1-2 hours work, +10-15pt structure boost)'}
+1. ${unavailableGaps.length > 0 ? 'Add author and evidence signals (2-4 hours work, +20-30pt authority boost)' : 'Add FAQ Schema (1-2 hours work, +10-15pt structure boost)'}
 2. ${underrepresentedGaps.length > 0 ? 'Add topical depth sections (4-6 hours work, +10-15pt semantic boost)' : 'Convert content to Q&A extraction format (4-8 hours work, +15-20pt extraction boost)'}
 3. Verify with Re-audit (after fixes, run diagnostic again to measure improvement)
 
@@ -105,7 +105,7 @@ The key insight: You're not losing because of keyword rankings. You're losing at
         slug: spec.slug,
         sections,
         claims: [
-            `${entityName} has a citation collapse at the ${uncitedGaps.length > 0 ? 'trust' : underrepresentedGaps.length > 0 ? 'semantic' : 'synthesis'} gate.`,
+            `${entityName} has a citation collapse at the ${unavailableGaps.length > 0 ? 'trust' : underrepresentedGaps.length > 0 ? 'semantic' : 'synthesis'} gate.`,
             `This collapse is measurable in CITE LEDGER and forensically traceable.`,
             `Fixing this specific gate is higher-ROI than generic optimization.`,
         ],
@@ -457,7 +457,7 @@ export function compileDiagnosticPages(
                     relevantGaps.map((g) => ({
                         signal: g.missingPageTypes.length > 0 ? g.missingPageTypes.join(', ') : 'no critical gap signals',
                         severity: g.opportunityScore >= 0.8 ? 'high' : g.opportunityScore >= 0.6 ? 'medium' : 'low',
-                        trend: g.status === 'uncited' ? 'accelerating' : g.status === 'underrepresented' ? 'declining' : 'stable',
+                        trend: g.status === 'unavailable' ? 'accelerating' : g.status === 'underrepresented' ? 'declining' : 'stable',
                     })),
                 ),
             ];

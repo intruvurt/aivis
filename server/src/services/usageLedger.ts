@@ -1,4 +1,4 @@
-import { executeTransaction } from './postgresql.js';
+import { executeTransaction, getPool } from './postgresql.js';
 
 type ReserveOpts = {
     userId: string;

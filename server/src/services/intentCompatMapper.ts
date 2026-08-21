@@ -13,7 +13,7 @@
  * The UI consumes `canonicalIntent`. The legacy field is retained for debugging.
  */
 
-import { resolveIntent, type CanonicalIntent, LEGACY_INTENT_MAP } from '@aivis/shared-types/server';
+import { resolveIntent, type CanonicalIntent, LEGACY_INTENT_MAP } from '@aivis/shared-types';
 
 /**
  * Map a legacy intent value to canonical intent.

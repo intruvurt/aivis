@@ -42,7 +42,7 @@ function generateCitationCollapsePointsPage(
     entityName: string,
     gaps: EntityGap[],
 ): CompiledPage {
-    const unavailableGaps = gaps.filter((g) => g.status === 'unavailable');
+    const unavailableGaps = gaps.filter((g) => g.status === 'unavailable' || g.status === 'failed');
     const underrepresentedGaps = gaps.filter((g) => g.status === 'underrepresented');
     const representedGaps = gaps.filter((g) => g.status === 'represented');
     const missingSignalCount = gaps.reduce((acc, gap) => acc + gap.missingPageTypes.length, 0);

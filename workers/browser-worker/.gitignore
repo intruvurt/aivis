@@ -22,7 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-
+.jsonc
 # wrangler files
 .wrangler
 .dev.vars*

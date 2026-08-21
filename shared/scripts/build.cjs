@@ -124,7 +124,6 @@ copyRecursive(types, path.join(dist, "types"));
 
 console.log("[shared] Running TypeScript to emit declaration files");
 // Resolve local TypeScript binary deterministically from shared/node_modules
-const { execSync } = require("child_process");
 let tscPath;
 try {
   tscPath = require.resolve("typescript/bin/tsc", { paths: [root] });

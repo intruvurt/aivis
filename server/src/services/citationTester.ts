@@ -52,6 +52,8 @@ export interface CitationTestConfig {
   };
   /** Additional alias forms for entity matching beyond the canonical brand name */
   entityAliases?: string[];
+  /** Canonical entity ID for pipeline propagation — set by caller after entity resolution */
+  canonicalEntityId?: string | null;
 }
 
 export interface CitationTestResult {
@@ -624,6 +626,7 @@ function analyzeMention(
       position: 0,
       excerpt: truncateForExcerpt(answerText || normalizedResponse, DEFAULT_FALLBACK_EXCERPT_LENGTH),
       competitorsMentioned,
+      matchedPattern: undefined,
     };
   }
 
@@ -639,6 +642,7 @@ function analyzeMention(
       position: 0,
       excerpt: truncateForExcerpt(answerText || normalizedResponse, DEFAULT_FALLBACK_EXCERPT_LENGTH),
       competitorsMentioned,
+      matchedPattern: undefined,
     };
   }
 
@@ -654,6 +658,7 @@ function analyzeMention(
         position: 0,
         excerpt: truncateForExcerpt(answerText || normalizedResponse, EXTENDED_FALLBACK_EXCERPT_LENGTH),
         competitorsMentioned,
+        matchedPattern: undefined,
       };
     }
   }
@@ -663,6 +668,7 @@ function analyzeMention(
     position,
     excerpt,
     competitorsMentioned,
+    matchedPattern: matchedPatternText,
   };
 }
 
@@ -956,6 +962,7 @@ function buildDirectCitationResult(
   url: string,
   competitorUrls: string[],
   entityAliases?: string[],
+  canonicalEntityId?: string | null,
 ): AICitationResult {
 
 
@@ -1019,18 +1026,35 @@ function buildDirectCitationResult(
         platform === 'chatgpt' ? 'openai_web_search' :
           platform === 'google_ai' ? 'gemini_grounded' : 'direct_model',
       attribution,
+      entityMatch: canonicalEntityId ? {
+        canonicalEntityId,
+        matchedAlias: targetPageFound ? brandName : null,
+        matchRule: targetPageFound ? 'exact' : 'no_match',
+        matchEvidenceIds: [],
+        matchConfidence: targetPageFound ? 0.9 : 0,
+      } : null,
     };
   }
 
   // Fallback to old format parsing if scoring format not detected
   const analysis = analyzeMention(direct.content, brandName, url, competitorUrls, entityAliases);
   console.log(`[CitationTester] ${platform} DIRECT: query="${query.slice(0, 60)}", mentioned=${analysis.mentioned}`);
+
+  // Determine entity match rule from pattern matching
+  const entityMatch = canonicalEntityId ? {
+    canonicalEntityId,
+    matchedAlias: analysis.matchedPattern ?? (analysis.mentioned ? brandName : null),
+    matchRule: analysis.mentioned ? (analysis.matchedPattern ? 'verified_alias' as const : 'exact' as const) : 'no_match' as const,
+    matchEvidenceIds: [],
+    matchConfidence: analysis.mentioned ? 0.85 : 0,
+  } : null;
+
   const attribution = buildCitationAttribution({
     mentioned: analysis.mentioned,
     excerpt: analysis.excerpt,
     targetHostname: extractHostname(url),
     citedUrls: [],
-    aliasMatched: undefined,
+    aliasMatched: entityMatch?.matchedAlias ?? undefined,
     suppressed: false,
   });
 
@@ -1050,6 +1074,7 @@ function buildDirectCitationResult(
       platform === 'chatgpt' ? 'openai_web_search' :
         platform === 'google_ai' ? 'gemini_grounded' : 'direct_model',
     attribution,
+    entityMatch,
   };
 }
 
@@ -1148,6 +1173,7 @@ export async function testQueryCitations(
         apiKey,
         config.entityContext,
         config.entityAliases,
+        config.canonicalEntityId,
       );
       results.push(result);
     } catch (error: unknown) {
@@ -1225,6 +1251,7 @@ async function testSinglePlatform(
   apiKey: string,
   entityContext?: { brandName?: string; domain?: string; description?: string; niche?: string },
   entityAliases?: string[],
+  canonicalEntityId?: string | null,
 ): Promise<AICitationResult> {
   // Fetch actual web search results for this query
   const searchResults = await fetchWebSearchResults(query);
@@ -1288,7 +1315,7 @@ async function testSinglePlatform(
   if (directCaller) {
     try {
       const direct = await directCaller();
-      const result = buildDirectCitationResult(query, platform, direct, brandName, url, competitorUrls, entityAliases);
+      const result = buildDirectCitationResult(query, platform, direct, brandName, url, competitorUrls, entityAliases, canonicalEntityId);
       // attach embedding consensus as non-blocking enrichment (typed)
       (result as AICitationResult).embedding_consensus = {
         consensusScore: embeddingSignalResult.ecsScore,
@@ -1505,6 +1532,7 @@ export async function testMultipleQueries(
   progressCallback?: (current: number, total: number) => void,
   entityContext?: { brandName?: string; domain?: string; description?: string; niche?: string },
   entityAliases?: string[],
+  canonicalEntityId?: string | null,
 ): Promise<CitationTestResult[]> {
   const jobs = queries.map((query, index) => ({ query, index }));
   const orderedResults: Array<CitationTestResult | undefined> = new Array(queries.length);
@@ -1528,6 +1556,7 @@ export async function testMultipleQueries(
             competitorUrls,
             entityContext,
             entityAliases,
+            canonicalEntityId,
           },
           apiKey,
         );

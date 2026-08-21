@@ -41,17 +41,48 @@ import toast from 'react-hot-toast';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export type QueryIntentCategory =
-  | 'recommendation'
-  | 'comparison'
-  | 'buyer_intent'
-  | 'category_leader'
-  | 'industry_authority'
-  | 'definition'
-  | 'competitor'
-  | 'research'
-  | 'product'
-  | 'local';
+/** Canonical intent types from shared/src/canonicalIntent.ts */
+export type CanonicalIntentClient =
+  | 'definition' | 'problem' | 'education'
+  | 'comparison' | 'alternative' | 'evaluation'
+  | 'recommendation' | 'buyer_intent' | 'category_leader'
+  | 'industry_authority' | 'trust'
+  | 'brand' | 'competitor' | 'local'
+  | 'research' | 'technical';
+
+export type QueryIntentCategory = CanonicalIntentClient;
+
+export type CitationPresence = 'cited' | 'partial' | 'not_cited' | 'unknown';
+
+export type ModelCitation = {
+  model: 'chatgpt' | 'perplexity' | 'google_ai' | 'claude';
+  cited: boolean | null; // null = no data
+};
+
+export type QueryIntelligenceRow = {
+  query: string;
+  /** Canonical intent from server — preferred over client-side classification */
+  intent: QueryIntentCategory;
+  /** Legacy client-side intent classification — retained for backward compat */
+  legacyIntent?: QueryIntentCategory;
+  /** Whether the intent was server-assigned or client-classified */
+  intentSource?: 'server' | 'client';
+  citation_presence: CitationPresence;
+  models: ModelCitation[];
+  evidence_id: string;
+  reproducibility: number; // 0–100
+  confidence: number; // 0–100
+  passage?: string; // matched passage from page, if any
+  competitor_sources?: string[];
+  missing_passage?: boolean;
+  /** Canonical entity match metadata from server */
+  entityMatch?: {
+    canonicalEntityId: string | null;
+    matchedAlias: string | null;
+    matchRule: 'exact' | 'verified_alias' | 'ambiguous' | 'no_match';
+    matchConfidence: number;
+  } | null;
+};
 
 export type CitationPresence = 'cited' | 'partial' | 'not_cited' | 'unknown';
 
@@ -145,6 +176,49 @@ const INTENT_META: Record<
     Icon: MapPin,
     description: 'Geographic intent — local schema and NAP consistency required',
   },
+  // Canonical-only intents (new)
+  problem: {
+    label: 'Problem',
+    color: '#ef4444',
+    Icon: ShieldAlert,
+    description: 'Problem-aware query — AI citation addresses user pain directly',
+  },
+  education: {
+    label: 'Education',
+    color: '#06b6d4',
+    Icon: BookOpen,
+    description: 'Learning query — educational content drives authority signals',
+  },
+  alternative: {
+    label: 'Alternative',
+    color: '#f97316',
+    Icon: GitCompare,
+    description: 'Alternative-seeking query — being named as an option drives consideration',
+  },
+  evaluation: {
+    label: 'Evaluation',
+    color: '#eab308',
+    Icon: FlaskConical,
+    description: 'Evaluation query — review and comparison content determines selection',
+  },
+  trust: {
+    label: 'Trust',
+    color: '#14b8a6',
+    Icon: ShieldAlert,
+    description: 'Trust-verification query — credibility signals determine acceptance',
+  },
+  brand: {
+    label: 'Brand',
+    color: '#64748b',
+    Icon: Search,
+    description: 'Brand navigation — direct entity resolution determines attribution',
+  },
+  technical: {
+    label: 'Technical',
+    color: '#71717a',
+    Icon: FlaskConical,
+    description: 'Technical depth query — implementation details drive expert authority',
+  },
 };
 
 const MODEL_LABELS: Record<string, string> = {
@@ -157,6 +231,9 @@ const MODEL_LABELS: Record<string, string> = {
 const MODEL_ORDER = ['chatgpt', 'perplexity', 'google_ai', 'claude'] as const;
 
 // ─── Query Intent Classifier (deterministic, pattern-based) ──────────────────
+// LEGACY: This client-side classifier is retained as a fallback only.
+// The preferred path is server-assigned canonical intent via QueryIntelligenceRow.intentSource = 'server'.
+// When the API provides canonicalIntent, use it directly — do NOT reclassify in the browser.
 
 export function classifyQueryIntent(query: string): QueryIntentCategory {
   const q = query.toLowerCase();
@@ -299,9 +376,10 @@ function ConfidenceBar({ value, color }: { value: number; color: string }) {
   );
 }
 
-function IntentChip({ intent }: { intent: QueryIntentCategory }) {
-  const meta = INTENT_META[intent];
+function IntentChip({ intent, source }: { intent: QueryIntentCategory; source?: 'server' | 'client' }) {
+  const meta = INTENT_META[intent] ?? INTENT_META.research;
   const Icon = meta.Icon;
+  const isServerAssigned = source === 'server';
   return (
     <span
       className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border whitespace-nowrap"
@@ -310,10 +388,13 @@ function IntentChip({ intent }: { intent: QueryIntentCategory }) {
         borderColor: `${meta.color}33`,
         backgroundColor: `${meta.color}11`,
       }}
-      title={meta.description}
+      title={isServerAssigned ? `Server-assigned: ${meta.description}` : `Client-classified: ${meta.description}`}
     >
       <Icon className="h-2.5 w-2.5" />
       {meta.label}
+      {source === 'client' && (
+        <span className="text-[7px] opacity-50 ml-0.5" title="Client-side classification — may not match server canonical intent">(?)</span>
+      )}
     </span>
   );
 }
@@ -343,17 +424,52 @@ function EvidenceId({ id }: { id: string }) {
 // ─── Row expand detail ────────────────────────────────────────────────────────
 
 function RowDetail({ row }: { row: QueryIntelligenceRow }) {
-  const meta = INTENT_META[row.intent];
+  const meta = INTENT_META[row.intent] ?? INTENT_META.research;
   const repro = computeReproducibility(row);
   const competitors = row.competitor_sources ?? [];
 
   return (
     <div className="px-4 py-3 space-y-3 bg-white/[0.015] border-t border-white/6">
-      {/* Intent rationale */}
+      {/* Intent rationale + source */}
       <div className="flex items-start gap-2">
         <ShieldAlert className="h-3.5 w-3.5 text-white/30 shrink-0 mt-0.5" />
-        <p className="text-xs text-white/55 leading-relaxed">{meta.description}</p>
+        <div>
+          <p className="text-xs text-white/55 leading-relaxed">{meta.description}</p>
+          {row.intentSource && (
+            <p className="text-[9px] text-white/30 mt-0.5">
+              Intent: {row.intentSource === 'server' ? 'Server-assigned canonical' : 'Client-classified (legacy)'}
+              {row.legacyIntent && row.intentSource === 'server' && row.legacyIntent !== row.intent && (
+                <span className="text-white/20"> — legacy: {row.legacyIntent}</span>
+              )}
+            </p>
+          )}
+        </div>
       </div>
+
+      {/* Entity match metadata */}
+      {row.entityMatch && (
+        <div className="rounded border border-blue-500/20 bg-blue-500/5 px-3 py-2">
+          <p className="text-[10px] uppercase tracking-widest text-blue-400/60 mb-1">
+            Entity Match
+          </p>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-white/60">
+            <span className="font-mono text-[10px]">
+              {row.entityMatch.matchRule === 'no_match'
+                ? 'No entity detected'
+                : row.entityMatch.matchRule === 'exact'
+                  ? 'Exact match'
+                  : row.entityMatch.matchRule === 'verified_alias'
+                    ? `Alias: "${row.entityMatch.matchedAlias}"`
+                    : 'Ambiguous — unresolved'}
+            </span>
+            {row.entityMatch.matchConfidence > 0 && (
+              <span className="text-[9px] text-white/30">
+                ({Math.round(row.entityMatch.matchConfidence * 100)}% confidence)
+              </span>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Passage or missing-passage alert */}
       {row.passage ? (
@@ -586,7 +702,7 @@ export default function PromptIntelligenceTable({ rows, domain, userTier }: Prop
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <IntentChip intent={row.intent} />
+                  <IntentChip intent={row.intent} source={row.intentSource} />
                   <CitationBadge presence={row.citation_presence} />
                 </div>
                 <div className="text-[10px] text-white/50 font-mono">{row.evidence_id}</div>
@@ -606,7 +722,7 @@ export default function PromptIntelligenceTable({ rows, domain, userTier }: Prop
 
                 {/* Intent */}
                 <div>
-                  <IntentChip intent={row.intent} />
+                  <IntentChip intent={row.intent} source={row.intentSource} />
                 </div>
 
                 {/* Citation presence */}

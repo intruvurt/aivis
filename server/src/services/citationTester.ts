@@ -26,6 +26,8 @@ type MentionAnalysis = {
   position: number;
   excerpt: string;
   competitorsMentioned: string[];
+  /** The specific regex pattern that matched, for entity match provenance */
+  matchedPattern?: string;
 };
 
 interface GeminiDirectResult {
@@ -610,6 +612,8 @@ function analyzeMention(
   const { answerText, sourcesText } = splitResponseSections(normalizedResponse);
 
   const hasAnswerMentionSignal = mentionPatterns.some((pattern) => pattern.test(answerText));
+  // Track which pattern matched for entity match provenance
+  const matchedPatternText = mentionPatterns.find((pattern) => pattern.test(answerText))?.source ?? undefined;
   const hasSourceMentionSignal = hasDomainMentionInSources(sourcesText, hostname);
   const hasNegativeContext = containsNegativeMentionContext(lowerResponse, brandName, hostname);
   const competitorsMentioned = findCompetitorMentions(answerText || normalizedResponse, competitorUrls);

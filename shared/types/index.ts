@@ -2054,6 +2054,14 @@ export interface AICitationResult {
    * (attribution). A mention without attribution is visibility, not a citation.
    */
   attribution?: CitationAttribution;
+  /** Canonical entity match metadata — set by server, never fabricated */
+  entityMatch?: {
+    canonicalEntityId: string | null;
+    matchedAlias: string | null;
+    matchRule: 'exact' | 'verified_alias' | 'ambiguous' | 'no_match';
+    matchEvidenceIds: string[];
+    matchConfidence: number;
+  } | null;
 }
 
 export interface EmbeddingConsensusSignal {
@@ -2623,6 +2631,18 @@ export interface QueryEvidence {
   match_method?: 'fuzzy' | 'url' | 'llm-judge';
   /** QTE: Signal Integrity Score for this evidence row. */
   signal_integrity?: import('../queryTrustTypes.js').SignalIntegrityScore;
+  /** Canonical intent classification (server-assigned, never client-guessed) */
+  canonicalIntent?: string | null;
+  /** Original legacy intent value before normalization */
+  legacyIntent?: string | null;
+  /** Canonical entity match information for this query result */
+  entityMatch?: {
+    canonicalEntityId: string | null;
+    matchedAlias: string | null;
+    matchRule: 'exact' | 'verified_alias' | 'ambiguous' | 'no_match';
+    matchEvidenceIds: string[];
+    matchConfidence: number;
+  } | null;
 }
 
 export interface SynthesisInclusionMetrics {

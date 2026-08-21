@@ -166,3 +166,111 @@ export function detectBrokenForms(name: string): string[] {
 
     return [...new Set(forms)].filter(f => f !== normalized);
 }
+
+// ── Pipeline propagation types ────────────────────────────────────────────────
+
+/**
+ * Entity match result from citation testing.
+ * Records exactly how an entity was identified in a model response.
+ * Only 'exact' or 'verified_alias' matches can become 'cited'.
+ * 'ambiguous' must stay visible as unresolved and must not improve citation score.
+ */
+export type EntityMatchRule =
+    | 'exact'          // Exact normalized name match
+    | 'verified_alias' // Matched a known alias with provenance
+    | 'ambiguous'      // Similar text without verified alias evidence
+    | 'no_match';      // No entity detected
+
+export interface CanonicalEntityMatch {
+    /** The canonical entity ID that was matched */
+    canonicalEntityId: string | null;
+    /** The specific alias or name form that matched */
+    matchedAlias: string | null;
+    /** How the match was determined */
+    matchRule: EntityMatchRule;
+    /** Evidence IDs supporting this match (alias provenance, crawl artifacts) */
+    matchEvidenceIds: string[];
+    /** Confidence in this match (0-1) */
+    matchConfidence: number;
+}
+
+/**
+ * Complete model-result record for pipeline propagation.
+ * Every model citation result must carry these fields.
+ */
+export interface ModelResultRecord {
+    /** Canonical entity match information */
+    entityMatch: CanonicalEntityMatch;
+    /** Canonical intent classification */
+    canonicalIntent: string | null;  // CanonicalIntent from canonicalIntent.ts
+    /** Original legacy intent value before normalization */
+    legacyIntent: string | null;
+    /** The query that was tested */
+    query: string;
+    /** Which platform/model produced this result */
+    platform: string;
+    /** Whether the entity was detected in the response */
+    mentioned: boolean;
+    /** Raw excerpt where entity was detected */
+    excerpt?: string;
+    /** Position in response (1-indexed) */
+    position?: number;
+    /** Citation URLs found in the response */
+    citationUrls?: string[];
+    /** Timestamp of the test */
+    testedAt: string;
+}
+
+/**
+ * Build a CanonicalEntityMatch from pattern matching results.
+ */
+export function buildEntityMatch(opts: {
+    canonicalEntityId: string | null;
+    matchedPattern?: string;
+    isVerifiedAlias?: boolean;
+    aliasEvidenceIds?: string[];
+    matchConfidence?: number;
+}): CanonicalEntityMatch {
+    const { canonicalEntityId, matchedPattern, isVerifiedAlias, aliasEvidenceIds, matchConfidence } = opts;
+
+    if (!canonicalEntityId) {
+        return {
+            canonicalEntityId: null,
+            matchedAlias: null,
+            matchRule: 'no_match',
+            matchEvidenceIds: [],
+            matchConfidence: 0,
+        };
+    }
+
+    if (!matchedPattern) {
+        return {
+            canonicalEntityId,
+            matchedAlias: null,
+            matchRule: 'no_match',
+            matchEvidenceIds: [],
+            matchConfidence: 0,
+        };
+    }
+
+    // Exact match: the pattern matches the canonical normalized name
+    const normalizedCanonical = canonicalEntityId; // caller ensures canonical
+    const isExact = matchedPattern.toLowerCase().trim() === normalizedCanonical;
+
+    return {
+        canonicalEntityId,
+        matchedAlias: matchedPattern,
+        matchRule: isVerifiedAlias ? 'verified_alias' : (isExact ? 'exact' : 'ambiguous'),
+        matchEvidenceIds: aliasEvidenceIds ?? [],
+        matchConfidence: matchConfidence ?? (isVerifiedAlias ? 0.95 : isExact ? 1.0 : 0.5),
+    };
+}
+
+/**
+ * Check if a citation match should count as 'cited'.
+ * Only 'exact' or 'verified_alias' matches qualify.
+ * 'ambiguous' must remain unresolved.
+ */
+export function isCitableMatch(match: CanonicalEntityMatch): boolean {
+    return match.matchRule === 'exact' || match.matchRule === 'verified_alias';
+}

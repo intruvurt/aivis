@@ -365,7 +365,14 @@ export async function runEntitiesStage(jobId: string): Promise<void> {
                     evidenceStatus: entity.evidenceStatus,
                     derivationMethod: entity.derivationMethod,
                 })],
-            ON CONFLICT(job_id, from_entity_key, to_entity_key, edge_type) DO NOTHING`,
+        );
+    }
+
+    for (let idx = 1; idx < mappedEntities.length; idx += 1) {
+        await pool.query(
+            `INSERT INTO entity_edges (job_id, from_entity_key, to_entity_key, edge_type, confidence)
+             VALUES ($1, $2, $3, 'ENTITY_ENTITY', $4)
+             ON CONFLICT (job_id, from_entity_key, to_entity_key, edge_type) DO NOTHING`,
             [jobId, mappedEntities[idx - 1].entityKey, mappedEntities[idx].entityKey, 0.75],
         );
     }
@@ -523,8 +530,8 @@ export async function runCompileStage(jobId: string): Promise<void> {
         new Map(pageSpecs.map((spec) => [spec.id, spec])),
     );
     for (const page of compiledPages) {
-        const markdown = page.sections.map((section) => `## ${ section.heading }\n\n${ section.content }`).join('\n\n');
-        const html = page.sections.map((section) => `< h2 > ${ section.heading } < /h2><p>${section.content}</p > `).join('');
+        const markdown = page.sections.map((section) => `## ${section.heading}\n\n${section.content}`).join('\n\n');
+        const html = page.sections.map((section) => `< h2 > ${section.heading} < /h2><p>${section.content}</p > `).join('');
         await pool.query(
             `INSERT INTO page_builds(job_id, page_spec_id, title, slug, sections, claims, internal_links, render_markdown, render_html)
              VALUES($1, $2, $3, $4, $5:: jsonb, $6:: jsonb, $7:: jsonb, $8, $9)
@@ -577,7 +584,7 @@ export async function runSchemaStage(jobId: string): Promise<void> {
             '@context': 'https://schema.org',
             '@type': 'Article',
             headline: title,
-            description: `Diagnostic system analysis for ${ entityKey }: ${ diagnosticConcept }.`,
+            description: `Diagnostic system analysis for ${entityKey}: ${diagnosticConcept}.`,
             about: [entityKey, diagnosticConcept],
             mainEntity: entityKey,
             genre: 'Diagnostic System Analysis',
@@ -592,22 +599,22 @@ export async function runSchemaStage(jobId: string): Promise<void> {
                 '@type': 'WebPage',
                 '@id': `https://aivis.biz/generated/${jobId}/${slug}.html`,
             },
-    author: { '@id': 'https://aivis.biz/#organization' },
-    publisher: { '@id': 'https://aivis.biz/#organization' },
-};
+            author: { '@id': 'https://aivis.biz/#organization' },
+            publisher: { '@id': 'https://aivis.biz/#organization' },
+        };
 
-await pool.query(
-    `INSERT INTO page_schema_bindings (job_id, page_build_id, schema_payload, entity_mentions)
+        await pool.query(
+            `INSERT INTO page_schema_bindings (job_id, page_build_id, schema_payload, entity_mentions)
              VALUES ($1, $2, $3::jsonb, $4::jsonb)
              ON CONFLICT (page_build_id) DO UPDATE
              SET schema_payload = EXCLUDED.schema_payload,
                  entity_mentions = EXCLUDED.entity_mentions`,
-    [jobId, String(page.id), JSON.stringify(schema), JSON.stringify([entityKey, diagnosticConcept])],
-);
+            [jobId, String(page.id), JSON.stringify(schema), JSON.stringify([entityKey, diagnosticConcept])],
+        );
     }
 
-await appendEvent(jobId, 'SCHEMA_BINDING', EVENT_TYPES.SCHEMA_BOUND, { count: pages.rows.length }, { schema_count: pages.rows.length });
-await transitionState(jobId, 'SCHEMA_BINDING', 'GRAPH_LINKING');
+    await appendEvent(jobId, 'SCHEMA_BINDING', EVENT_TYPES.SCHEMA_BOUND, { count: pages.rows.length }, { schema_count: pages.rows.length });
+    await transitionState(jobId, 'SCHEMA_BINDING', 'GRAPH_LINKING');
 }
 
 export async function runGraphStage(jobId: string): Promise<void> {

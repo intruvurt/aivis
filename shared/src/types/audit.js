@@ -1,0 +1,4 @@
+/**
+ * Audit-related types
+ */
+export {};

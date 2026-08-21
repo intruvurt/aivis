@@ -1,0 +1,4 @@
+/**
+ * Analytics-related types
+ */
+export {};

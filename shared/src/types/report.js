@@ -1,0 +1,4 @@
+/**
+ * Report-related types
+ */
+export {};

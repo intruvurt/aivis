@@ -1,0 +1,4 @@
+/**
+ * Session-related types
+ */
+export {};

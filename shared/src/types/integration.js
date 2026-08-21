@@ -1,0 +1,4 @@
+/**
+ * Integration-related types
+ */
+export {};

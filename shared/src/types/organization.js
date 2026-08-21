@@ -1,0 +1,4 @@
+/**
+ * Organization/team types
+ */
+export {};

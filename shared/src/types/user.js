@@ -1,0 +1,4 @@
+/**
+ * User-related types
+ */
+export {};

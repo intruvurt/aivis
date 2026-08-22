@@ -29,16 +29,51 @@ function copyRecursive(src, dest) {
 function verifyRuntimeShimPaths(distDir) {
   // Top-level package subpath shims (dist/*.js) must reference ./types/*,
   // not ../types/*, otherwise they resolve outside dist at runtime.
+  // This check recursively scans all .js files, including nested subdirectories.
   const badPattern = /\.\.\/types\//g;
-  for (const entry of fs.readdirSync(distDir, { withFileTypes: true })) {
-    if (!entry.isFile() || !entry.name.endsWith(".js")) continue;
-    const full = path.join(distDir, entry.name);
-    const content = fs.readFileSync(full, "utf8");
-    if (badPattern.test(content)) {
-      throw new Error(
-        `[shared] Invalid runtime shim path detected in ${full}: contains '../types/'`,
-      );
+  const walk = (dir) => {
+    const failures = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        failures.push(...walk(full));
+        continue;
+      }
+      if (!entry.isFile() || !/\.(js|mjs|cjs)$/i.test(full)) continue;
+      try {
+        const content = fs.readFileSync(full, "utf8");
+        const lines = content.split("\n");
+        for (let i = 0; i < lines.length; i++) {
+          if (badPattern.test(lines[i])) {
+            // Extract the line number and matching import
+            const match = lines[i].match(/from\s+["']([^"']*\.\.\/types[^"']*)["']|import\(\s*["']([^"']*\.\.\/types[^"']*)["']\s*\)/);
+            const matchStr = match ? (match[1] || match[2]) : "unknown";
+            failures.push({
+              file: full,
+              line: i + 1,
+              content: lines[i].slice(0, 100),
+              match: matchStr,
+            });
+          }
+        }
+      } catch (e) {
+        console.warn(`[shared] Warning: could not read ${full}: ${e && e.message}`);
+      }
     }
+    return failures;
+  };
+
+  const failures = walk(distDir);
+  if (failures.length > 0) {
+    console.error("[shared] Invalid runtime shim paths detected:");
+    failures.forEach((f) => {
+      console.error(`  ${f.file}:${f.line}`);
+      console.error(`    matched: "${f.match}"`);
+      console.error(`    line: ${f.content.trim()}`);
+    });
+    throw new Error(
+      `[shared] ${failures.length} invalid runtime shim path(s) detected. Fix by running rewrite before verification.`,
+    );
   }
   console.log("[shared] Runtime path verification passed");
 }

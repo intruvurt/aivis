@@ -1,4 +1,4 @@
-FROM node:22.23.1-trixie AS builder
+FROM node:22.22.3-trixie AS builder
 
 WORKDIR /app
 

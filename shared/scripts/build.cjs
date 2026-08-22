@@ -427,6 +427,8 @@ function rewriteAllRuntimeImportsRecursive(distDir) {
       if (!entry.isFile()) continue;
       // Process .js, .mjs, .cjs files
       if (!/\.(js|mjs|cjs)$/i.test(full)) continue;
+      
+      const relPath = path.relative(distDir, full);
 
       try {
         let content = fs.readFileSync(full, "utf8");

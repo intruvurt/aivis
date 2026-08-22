@@ -261,9 +261,9 @@ async function computeSemanticDrift(env: Env, entityKey: string, currentFingerpr
   }
 
   const lexicalDrift = 1 - overlapScore(baseline.fingerprint, currentFingerprint);
-  const hasRealEmbedding = baseline.embedding?.length && currentEmbedding.length;
+  const hasRealEmbedding = (baseline.embedding?.length ?? 0) > 0 && currentEmbedding.length > 0;
   const semanticDistance = hasRealEmbedding
-    ? 1 - Math.max(-1, Math.min(1, cosineSimilarity(baseline.embedding, currentEmbedding)))
+    ? 1 - Math.max(-1, Math.min(1, cosineSimilarity(baseline.embedding!, currentEmbedding)))
     : lexicalDrift;
   const combined = Math.max(0, Math.min(1, lexicalDrift * 0.55 + semanticDistance * 0.45));
 
@@ -565,9 +565,12 @@ async function runVisibilityProbe(entity: string, env: Env, queryOverride?: stri
   // Drift: compare aggregate fingerprint against baseline
   const combinedFingerprint = fingerprints.join(" ").slice(0, 300);
   const entityKey = entity.replace(/[^a-z0-9]/gi, "_").slice(0, 80);
-  const driftIndex = await computeDrift(env, entityKey, combinedFingerprint);
-  const adwinStats = await computeAdwinDrift(env, entityKey, score ?? 0);
-  const semanticDriftIndex = await computeSemanticDrift(env, entityKey, combinedFingerprint);
+  const model = (env.OPEN_ROUTER_MODEL?.trim() || "openai/gpt-4o-mini").replace(/[^a-z0-9]/gi, "_");
+  const queryScope = queries.join("|").replace(/[^a-z0-9|]/gi, "_").slice(0, 120);
+  const scopedKey = `${entityKey}__${model}__${queryScope}`;
+  const driftIndex = await computeDrift(env, scopedKey, combinedFingerprint);
+  const adwinStats = await computeAdwinDrift(env, scopedKey, score ?? 0);
+  const semanticDriftIndex = await computeSemanticDrift(env, scopedKey, combinedFingerprint);
   const adwinDriftIndex = adwinStats.driftDetected ? Math.max(driftIndex, 1 - adwinStats.mean) : 1 - adwinStats.mean;
 
   return {

@@ -2658,6 +2658,12 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         duration_ms: new Date().getTime() - stepStart, word_count: wordCount,
         note: 'markdown_llm',
       });
+      addStage("fetch", usable ? "passed" : "failed", new Date().getTime() - stepStart, {
+        method: 'geekflare_scrape',
+        wordCount,
+        usable,
+        url: parsedUrl.href,
+      }, usable ? undefined : "THIN_CONTENT", usable ? undefined : `Word count ${wordCount} below threshold`);
       if (usable) {
         console.log(`[Scraper] Geekflare produced ${wordCount} words`);
         pushCandidate('geekflare_scrape', result);
@@ -2668,6 +2674,10 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         duration_ms: new Date().getTime() - stepStart, word_count: 0,
         note: (error?.message || String(error)).slice(0, 120),
       });
+      addStage("fetch", "failed", new Date().getTime() - stepStart, {
+        method: 'geekflare_scrape',
+        url: parsedUrl.href,
+      }, "GEEKFLARE_ERROR", error?.message || String(error));
       console.log(`[Scraper] Geekflare failed (${error?.message || error})`);
     }
   };

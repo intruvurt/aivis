@@ -123,26 +123,8 @@ copyRootRuntimeModules(root, dist);
 // Source files like entitlements.ts import from "../types/index.js" which is valid
 // in the src layout but invalid once copied to dist/. Root dist/*.js files must
 // reference ./types/ (sibling directory), not ../types/ (escapes dist/).
-function rewriteDistRuntimeImports(filePath) {
-  const source = fs.readFileSync(filePath, "utf8");
-  const updated = source
-    .replace(/from\s+["']\.\.\/types\/([^"']+)["']/g, 'from "./types/$1"')
-    .replace(
-      /import\(\s*["']\.\.\/types\/([^"']+)["']\s*\)/g,
-      'import("./types/$1")',
-    );
-  if (updated !== source) {
-    fs.writeFileSync(filePath, updated, "utf8");
-    console.log(`[shared] Rewrote runtime imports in ${filePath}`);
-  }
-}
-
-console.log("[shared] Rewriting ../types/ imports in dist root modules");
-for (const entry of fs.readdirSync(dist, { withFileTypes: true })) {
-  if (entry.isFile() && entry.name.endsWith(".js")) {
-    rewriteDistRuntimeImports(path.join(dist, entry.name));
-  }
-}
+// Placeholder: rewriteDistRuntimeImports moved to run after all build stages
+// (see end of script for final implementation)
 
 console.log("[shared] Copying runtime type shims to dist/types");
 copyRecursive(types, path.join(dist, "types"));
@@ -365,6 +347,83 @@ try {
   console.error("[shared] tsc failed:", err && err.message ? err.message : err);
   process.exit(1);
 }
+
+// ── Final post-build rewrite: recursively fix all ../types/ imports ──
+// This must run AFTER all JS generation (TypeScript compilation, embedAll, canonicalEntity)
+// to catch every .js, .mjs, and .cjs file under dist/, including nested subdirectories.
+function rewriteAllRuntimeImportsRecursive(distDir) {
+  const walk = (dir) => {
+    const rewritten = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        rewritten.push(...walk(full));
+        continue;
+      }
+      if (!entry.isFile()) continue;
+      // Process .js, .mjs, .cjs files
+      if (!/\.(js|mjs|cjs)$/i.test(full)) continue;
+
+      try {
+        let content = fs.readFileSync(full, "utf8");
+        const original = content;
+        // Rewrite only actual module specifiers, not arbitrary text
+        content = content
+          .replace(/from\s+["']\.\.\/types\/([^"']+)["']/g, 'from "./types/$1"')
+          .replace(
+            /from\s+["']\.\.\/\.\.\/types\/([^"']+)["']/g,
+            'from "./types/$1"',
+          )
+          .replace(
+            /import\(\s*["']\.\.\/types\/([^"']+)["']\s*\)/g,
+            'import("./types/$1")',
+          )
+          .replace(
+            /import\(\s*["']\.\.\/\.\.\/types\/([^"']+)["']\s*\)/g,
+            'import("./types/$1")',
+          )
+          .replace(
+            /require\(\s*["']\.\.\/types\/([^"']+)["']\s*\)/g,
+            'require("./types/$1")',
+          )
+          .replace(
+            /require\(\s*["']\.\.\/\.\.\/types\/([^"']+)["']\s*\)/g,
+            'require("./types/$1")',
+          );
+
+        if (content !== original) {
+          fs.writeFileSync(full, content, "utf8");
+          rewritten.push(full);
+        }
+      } catch (e) {
+        console.warn(
+          `[shared] Failed to rewrite imports in ${full}:`,
+          e && e.message,
+        );
+      }
+    }
+    return rewritten;
+  };
+
+  try {
+    const rewrittenFiles = walk(distDir);
+    if (rewrittenFiles.length > 0) {
+      console.log(
+        `[shared] Rewrote runtime imports in ${rewrittenFiles.length} dist files`,
+      );
+      rewrittenFiles.forEach((f) => {
+        console.log(`  - ${path.relative(distDir, f)}`);
+      });
+    } else {
+      console.log("[shared] No runtime import rewrites needed");
+    }
+  } catch (e) {
+    console.warn("[shared] Error during recursive rewrite:", e && e.message);
+  }
+}
+
+console.log("[shared] Running final recursive runtime import rewrite");
+rewriteAllRuntimeImportsRecursive(dist);
 
 try {
   verifyRuntimeShimPaths(dist);

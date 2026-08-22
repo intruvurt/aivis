@@ -44,7 +44,7 @@ function verifyRuntimeShimPaths(distDir) {
       try {
         const content = fs.readFileSync(full, "utf8");
         const lines = content.split("\n");
-        
+
         // Calculate expected relative path prefix for this file
         const rel = path.relative(dir, distDir);
         const normalized = rel.replace(/\\/g, "/");
@@ -55,19 +55,19 @@ function verifyRuntimeShimPaths(distDir) {
         } else {
           expectedPrefix = "../".repeat(depth) + "types/"; // Subdirs: use ../types/, ../../types/, etc.
         }
-        
+
         for (let i = 0; i < lines.length; i++) {
           // Find any types/ imports
           const match = lines[i].match(
             /from\s+["']([^"']*types\/[^"']*)["']|import\(\s*["']([^"']*types\/[^"']*)["']\s*\)|require\(\s*["']([^"']*types\/[^"']*)["']\s*\)/,
           );
           if (!match) continue;
-          
+
           const importPath = match[1] || match[2] || match[3];
-          
+
           // Check if it uses a types/ import
           if (!importPath.includes("types/")) continue;
-          
+
           // Verify the path matches expected prefix for this file's depth
           if (!importPath.startsWith(expectedPrefix)) {
             failures.push({
@@ -427,7 +427,7 @@ function rewriteAllRuntimeImportsRecursive(distDir) {
       if (!entry.isFile()) continue;
       // Process .js, .mjs, .cjs files
       if (!/\.(js|mjs|cjs)$/i.test(full)) continue;
-      
+
       const relPath = path.relative(distDir, full);
 
       try {
@@ -481,7 +481,9 @@ function rewriteAllRuntimeImportsRecursive(distDir) {
   };
 
   try {
-    console.log(`[shared] Scanning ${distDir} for runtime imports to rewrite...`);
+    console.log(
+      `[shared] Scanning ${distDir} for runtime imports to rewrite...`,
+    );
     const rewrittenFiles = walk(distDir);
     if (rewrittenFiles.length > 0) {
       console.log(
@@ -533,10 +535,12 @@ try {
     }
     return results;
   };
-  
+
   const typesImports = scanWalk(dist);
   if (typesImports.length > 0) {
-    console.log(`[shared] Found ${typesImports.length} types/ imports (diagnostic):`)
+    console.log(
+      `[shared] Found ${typesImports.length} types/ imports (diagnostic):`,
+    );
     typesImports.slice(0, 10).forEach((item) => {
       console.log(`  ${item.file}:${item.line}: ${item.content.trim()}`);
     });

@@ -10,4 +10,21 @@ export type { ProbeResult, ProbePersistenceInput, ProbePresenceInput } from './t
 export type { TelemetryEvent, EntityNode, GraphEdge } from './telemetry/types';
 export type { BragContext, BragValidatedFinding, AutofixInput } from './bragContract';
 
+// Scraper evidence pipeline types
+export type {
+    EvidenceStatus,
+    Evidence as ScraperEvidence,
+    SignalType,
+    FieldResolution,
+    JsonLdNode,
+    SemanticExtraction,
+    SitemapUrl,
+    PageIdentity,
+    AccuracyGates,
+    ScrapeStage,
+    StageResult,
+    TierSignalScrapeResult,
+    EvidencePipelineResult,
+} from './scraperEvidence';
+
 // Add other compatibility re-exports here if server build reports missing names.

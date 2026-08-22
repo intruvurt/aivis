@@ -2714,6 +2714,12 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         duration_ms: new Date().getTime() - stepStart, word_count: wordCount,
         note: 'markdown_html_extraction',
       });
+      addStage("fetch", usable ? "passed" : "failed", new Date().getTime() - stepStart, {
+        method: 'firecrawl',
+        wordCount,
+        usable,
+        url: parsedUrl.href,
+      }, usable ? undefined : "THIN_CONTENT", usable ? undefined : `Word count ${wordCount} below threshold`);
       if (usable) {
         console.log(`[Scraper] Firecrawl produced ${wordCount} words`);
         pushCandidate('firecrawl', result);
@@ -2724,6 +2730,10 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         duration_ms: new Date().getTime() - stepStart, word_count: 0,
         note: (error?.message || String(error)).slice(0, 120),
       });
+      addStage("fetch", "failed", new Date().getTime() - stepStart, {
+        method: 'firecrawl',
+        url: parsedUrl.href,
+      }, "FIRECRAWL_ERROR", error?.message || String(error));
       console.log(`[Scraper] Firecrawl failed (${error?.message || error})`);
     }
   };
@@ -2757,6 +2767,13 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         duration_ms: new Date().getTime() - stepStart, word_count: wordCount,
         note: `browserMs=${browserMs};render_html_schema_parse`,
       });
+      addStage("fetch", usable ? "passed" : "failed", new Date().getTime() - stepStart, {
+        method: 'cf_browser_run',
+        wordCount,
+        usable,
+        browserMs,
+        url: parsedUrl.href,
+      }, usable ? undefined : "THIN_CONTENT", usable ? undefined : `Word count ${wordCount} below threshold`);
       if (usable) {
         console.log(`[Scraper] CF Browser Run produced ${wordCount} words`);
         pushCandidate('cf_browser_run', result);
@@ -2767,6 +2784,10 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         duration_ms: new Date().getTime() - stepStart, word_count: 0,
         note: (error?.message || String(error)).slice(0, 120),
       });
+      addStage("fetch", "failed", new Date().getTime() - stepStart, {
+        method: 'cf_browser_run',
+        url: parsedUrl.href,
+      }, "CF_BROWSER_RUN_ERROR", error?.message || String(error));
       console.log(`[Scraper] CF Browser Run failed (${error?.message || error})`);
     }
   };
@@ -2834,6 +2855,12 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         duration_ms: new Date().getTime() - stepStart, word_count: wordCount,
         note: 'edge_citable_extract',
       });
+      addStage("fetch", usable ? "passed" : "failed", new Date().getTime() - stepStart, {
+        method: 'browser_worker',
+        wordCount,
+        usable,
+        url: parsedUrl.href,
+      }, usable ? undefined : "THIN_CONTENT", usable ? undefined : `Word count ${wordCount} below threshold`);
       if (usable) {
         console.log(`[Scraper] Browser Worker produced ${wordCount} words`);
         pushCandidate('browser_worker', result);
@@ -2844,6 +2871,10 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         duration_ms: new Date().getTime() - stepStart, word_count: 0,
         note: (error?.message || String(error)).slice(0, 120),
       });
+      addStage("fetch", "failed", new Date().getTime() - stepStart, {
+        method: 'browser_worker',
+        url: parsedUrl.href,
+      }, "BROWSER_WORKER_ERROR", error?.message || String(error));
       console.log(`[Scraper] Browser Worker failed (${error?.message || error})`);
     }
   };
@@ -2900,6 +2931,14 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       appendStepNote(bestCandidate.method, 'selected_best');
     }
 
+    addStage("candidate_selection", "passed", new Date().getTime() - startTime, {
+      selectedMethod: bestCandidate.method,
+      selectedScore: bestCandidate.score,
+      candidateCount: candidates.length,
+      corroboratingCount: corroborating.length,
+      wordCount: bestCandidate.result.data.wordCount || 0,
+    });
+
     const pageLoadMs = new Date().getTime() - startTime;
     const baselineResult = candidates.find((candidate) => candidate.method === 'http_fetch')?.result || null;
     const javascriptDetection = buildJavaScriptDetection({
@@ -2934,6 +2973,11 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     const thinResult = thinHttpResult as ScrapeResult;
     console.warn(`[Scraper][FALLBACK_MODE] Falling back to thin HTTP evidence for ${tier}. Playwright/crawl render was unavailable or insufficient.`);
     appendStepNote('http_fetch', 'thin_http_fallback');
+    addStage("thin_http_fallback", "passed", new Date().getTime() - startTime, {
+      tier,
+      wordCount: thinResult.data.wordCount || 0,
+      url: parsedUrl.href,
+    });
     const javascriptDetection = buildJavaScriptDetection({
       initialHtml: thinResult.data.html || '',
       initialData: thinResult.data,

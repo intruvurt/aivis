@@ -66,6 +66,99 @@ type ScrapeTierProfile = {
   httpTimeoutMs: number;
 };
 
+// ── Diagnostic instrumentation types ─────────────────────────────────────────
+// Structured stage tracking for evidence pipeline diagnostics.
+// Each stage result captures timing, success/failure, and details for debugging.
+
+export type ScrapeStage =
+  | "url_validation"
+  | "cache_lookup"
+  | "robots_pre_fetch"
+  | "crawl_delay"
+  | "fetch"
+  | "redirect_validation"
+  | "response_validation"
+  | "html_parse"
+  | "metadata_extract"
+  | "content_extract"
+  | "json_ld_extract"
+  | "entity_resolution"
+  | "tier_signal_derive"
+  | "enrichment"
+  | "candidate_selection"
+  | "thin_http_fallback";
+
+export type StageResult =
+  | { status: "passed"; stage: ScrapeStage; elapsedMs: number; details?: Record<string, unknown> }
+  | { status: "failed"; stage: ScrapeStage; elapsedMs: number; code: string; message: string; details?: Record<string, unknown> }
+  | { status: "skipped"; stage: ScrapeStage; reason: string };
+
+export interface TierSignalScrapeResult {
+  outcome: "complete" | "partial" | "inconclusive" | "failed";
+  signal: ScrapeResult | null;
+  stages: StageResult[];
+  correlationId: string;
+  tier: ScrapeExecutionTier;
+  attemptedMethods: string[];
+  candidateCount: number;
+  thinHttpAvailable: boolean;
+  totalElapsedMs: number;
+}
+
+// ── Diagnostic helpers ───────────────────────────────────────────────────────
+function createStageResult(
+  stage: ScrapeStage,
+  status: "passed" | "failed" | "skipped",
+  elapsedMs: number,
+  details?: Record<string, unknown>,
+  code?: string,
+  message?: string,
+  reason?: string,
+): StageResult {
+  if (status === "passed") {
+    return { status: "passed", stage, elapsedMs, details };
+  } else if (status === "failed") {
+    return { status: "failed", stage, elapsedMs, code: code || "UNKNOWN", message: message || "Unknown error", details };
+  } else {
+    return { status: "skipped", stage, reason: reason || "Skipped" };
+  }
+}
+
+function logStageResult(stageResult: StageResult, correlationId: string): void {
+  const prefix = `[Scraper][${correlationId.slice(0, 8)}]`;
+  if (stageResult.status === "passed") {
+    console.log(`${prefix} ${stageResult.stage}: PASSED (${stageResult.elapsedMs}ms)`, stageResult.details || '');
+  } else if (stageResult.status === "failed") {
+    console.error(`${prefix} ${stageResult.stage}: FAILED (${stageResult.elapsedMs}ms) code=${stageResult.code} msg=${stageResult.message}`, stageResult.details || '');
+  } else {
+    console.warn(`${prefix} ${stageResult.stage}: SKIPPED reason=${stageResult.reason}`);
+  }
+}
+
+function buildTierSignalScrapeResult(
+  outcome: "complete" | "partial" | "inconclusive" | "failed",
+  signal: ScrapeResult | null,
+  stages: StageResult[],
+  correlationId: string,
+  tier: ScrapeExecutionTier,
+  attemptedMethods: string[],
+  candidateCount: number,
+  thinHttpAvailable: boolean,
+  totalElapsedMs: number,
+): TierSignalScrapeResult {
+  return {
+    outcome,
+    signal,
+    stages,
+    correlationId,
+    tier,
+    attemptedMethods,
+    candidateCount,
+    thinHttpAvailable,
+    totalElapsedMs,
+  };
+}
+
 type ScrapeCandidate = {
   method: ScrapeMethod;
   result: ScrapeResult;

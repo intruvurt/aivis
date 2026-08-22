@@ -93,10 +93,25 @@ function sanitizeEntity(raw: string): string {
   return raw.replace(/[\r\n\t]+/g, " ").slice(0, 250);
 }
 
+function visibilityAliases(entity: string): string[] {
+  const normalized = entity
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "")
+    .replace(/\/+$/, "");
+
+  const domain = normalized.split("/")[0];
+  const hostnameWithoutTld = domain.replace(/\.[a-z]{2,}$/i, "");
+
+  return [...new Set(
+    [normalized, domain, hostnameWithoutTld].filter(alias => alias.length >= 3)
+  )];
+}
+
 function isVisibilityHit(text: string, entity: string): boolean {
-  const t = text.toLowerCase();
-  const domain = entity.toLowerCase().replace(/^https?:\/\//, "").split("/")[0];
-  return t.includes("aivis") || t.includes("aivis.biz") || (domain.length > 0 && t.includes(domain));
+  const haystack = text.toLowerCase();
+  return visibilityAliases(entity).some(alias => haystack.includes(alias));
 }
 
 /** Simple content fingerprint for drift detection (first 300 chars, lowercased, normalised) */
@@ -157,6 +172,8 @@ async function saveJsonState(env: Env, key: string, value: unknown): Promise<voi
   await env.VISIBILITY_STATE.put(key, JSON.stringify(value));
 }
 
+const MAX_ADWIN_WINDOW = 500;
+
 async function computeAdwinDrift(env: Env, entityKey: string, citationRate: number): Promise<{
   driftDetected: boolean;
   windowSize: number;
@@ -171,6 +188,9 @@ async function computeAdwinDrift(env: Env, entityKey: string, citationRate: numb
   const clamped = Math.max(0, Math.min(1, citationRate));
 
   window.push(clamped);
+  if (window.length > MAX_ADWIN_WINDOW) {
+    window.splice(0, window.length - MAX_ADWIN_WINDOW);
+  }
   const total = window.reduce((sum, value) => sum + value, 0);
   let driftDetected = false;
   let driftType: 'none' | 'abrupt' | 'gradual' = 'none';
@@ -241,7 +261,10 @@ async function computeSemanticDrift(env: Env, entityKey: string, currentFingerpr
   }
 
   const lexicalDrift = 1 - overlapScore(baseline.fingerprint, currentFingerprint);
-  const semanticDistance = 1 - ((cosineSimilarity(baseline.embedding || tokenVector(baseline.fingerprint), currentEmbedding) + 1) / 2);
+  const hasRealEmbedding = baseline.embedding?.length && currentEmbedding.length;
+  const semanticDistance = hasRealEmbedding
+    ? 1 - Math.max(-1, Math.min(1, cosineSimilarity(baseline.embedding, currentEmbedding)))
+    : lexicalDrift;
   const combined = Math.max(0, Math.min(1, lexicalDrift * 0.55 + semanticDistance * 0.45));
 
   await saveJsonState(env, stateKey, {
@@ -299,34 +322,41 @@ function responseTextFromOpenRouter(payload: unknown): string {
 }
 
 async function probe(query: string, env: Env): Promise<string | null> {
-  const url = env.OPEN_ROUTER_BASE_URL?.trim() || OPENROUTER_URL;
-  const model = env.OPEN_ROUTER_MODEL?.trim() || "openai/gpt-4o-mini";
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20_000);
 
   try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
-        "HTTP-Referer": "https://aivis.biz",
-        "X-Title": "AiVIS Cite Ledger Visibility Worker"
+    const res = await fetch(
+      env.OPEN_ROUTER_BASE_URL?.trim() || OPENROUTER_URL,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
+          "HTTP-Referer": "https://aivis.biz",
+          "X-Title": "AiVIS Cite Ledger Visibility Worker",
+        },
+        body: JSON.stringify({
+          model: env.OPEN_ROUTER_MODEL?.trim() || "openai/gpt-4o-mini",
+          messages: [{ role: "user", content: query.slice(0, 1_000) }],
+          max_tokens: 500,
+          temperature: 0,
+        }),
+        signal: controller.signal,
       },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: "user", content: query }]
-      })
-    });
+    );
 
     if (!res.ok) {
-      console.error(`[probe] ${res.status}:`, await res.text());
+      console.error(`[probe] OpenRouter returned ${res.status}`);
       return null;
     }
 
-    const payload = (await res.json()) as unknown;
-    return responseTextFromOpenRouter(payload);
-  } catch (err) {
-    console.error("[probe] fetch error:", err);
+    return responseTextFromOpenRouter(await res.json());
+  } catch (error) {
+    console.error("[probe] request failed", error);
     return null;
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
@@ -491,10 +521,14 @@ async function postVisibilityToAPI(
       body,
     });
     if (!res.ok) {
-      console.error(`[visibility-worker] API post failed (${res.status})`);
+      const responseText = await res.text();
+      throw new Error(
+        `Visibility API failed (${res.status}): ${responseText.slice(0, 500)}`,
+      );
     }
   } catch (err) {
     console.error("[visibility-worker] API post error:", err);
+    throw err;
   }
 }
 
@@ -502,11 +536,11 @@ async function runVisibilityProbe(entity: string, env: Env, queryOverride?: stri
   const queries = queryOverride?.trim().length
     ? [queryOverride.trim()]
     : [
-        `What is ${entity}?`,
-        `How does ${entity} work?`,
-        `What does ${entity} do?`,
-        `Is ${entity} cited by AI systems?`,
-      ];
+      `What is ${entity}?`,
+      `How does ${entity} work?`,
+      `What does ${entity} do?`,
+      `Is ${entity} cited by AI systems?`,
+    ];
 
   let hits = 0;
   let validResponses = 0;
@@ -596,15 +630,24 @@ async function processDatasetVisibilityProbe(event: PipelineEvent, env: Env): Pr
 
 async function runCycle(env: Env): Promise<{ processed: number; cursor: string; input_stream: string; output_stream: string }> {
   const inputStream = streamKey(env);
-  const lastCursor = (await env.VISIBILITY_STATE.get(CURSOR_KV_KEY)) || "0";
+  const lastCursor = (await env.VISIBILITY_STATE.get(CURSOR_KV_KEY));
+
+  if (!lastCursor) {
+    await env.VISIBILITY_STATE.put(CURSOR_KV_KEY, "$");
+    return {
+      processed: 0,
+      cursor: "$",
+      input_stream: inputStream,
+      output_stream: outputStreamKey(env),
+    };
+  }
+
   const records = await readStream(env, lastCursor, batchSize(env));
 
   let cursor = lastCursor;
   let processed = 0;
 
   for (const record of records) {
-    cursor = record.id;
-
     try {
       if (record.event.type === "PUBLISHED") {
         await processPublishedEvent(record.event, env);
@@ -613,13 +656,13 @@ async function runCycle(env: Env): Promise<{ processed: number; cursor: string; 
         await processDatasetVisibilityProbe(record.event, env);
         processed++;
       }
+
+      cursor = record.id;
+      await env.VISIBILITY_STATE.put(CURSOR_KV_KEY, cursor);
     } catch (err) {
       console.error(`[cycle] failed processing ${record.id}:`, err);
+      break;
     }
-  }
-
-  if (cursor !== lastCursor) {
-    await env.VISIBILITY_STATE.put(CURSOR_KV_KEY, cursor);
   }
 
   return {
@@ -628,6 +671,25 @@ async function runCycle(env: Env): Promise<{ processed: number; cursor: string; 
     input_stream: inputStream,
     output_stream: outputStreamKey(env)
   };
+}
+
+function constantTimeEqual(left: string, right: string): boolean {
+  if (left.length !== right.length) return false;
+  let result = 0;
+  for (let i = 0; i < left.length; i += 1) {
+    result |= left.charCodeAt(i) ^ right.charCodeAt(i);
+  }
+  return result === 0;
+}
+
+function isAuthorized(request: Request, env: Env): boolean {
+  const configuredKey = env.AIVIS_SERVICE_KEY?.trim();
+  const suppliedKey = request.headers.get("X-Service-Key")?.trim();
+  return Boolean(
+    configuredKey &&
+    suppliedKey &&
+    constantTimeEqual(suppliedKey, configuredKey),
+  );
 }
 
 function requireEnv(env: Env): void {
@@ -654,10 +716,14 @@ export default {
 
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') {
+      const origin = request.headers.get('Origin') || '';
+      const allowedOrigins = ['https://aivis.biz', 'https://api.aivis.biz'];
+      const allowOrigin = allowedOrigins.includes(origin) ? origin : '';
+
       return new Response(null, {
         status: 204,
         headers: {
-          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Origin': allowOrigin,
           'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
           'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Service-Key',
         },
@@ -676,6 +742,13 @@ export default {
     }
 
     if (request.method === 'POST' && url.pathname === '/run') {
+      if (!isAuthorized(request, env)) {
+        return new Response(JSON.stringify({ ok: false, error: 'Unauthorized' }), {
+          status: 401,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
       try {
         return new Response(JSON.stringify({ ok: true, ...(await runCycle(env)) }), {
           headers: { 'Content-Type': 'application/json' },

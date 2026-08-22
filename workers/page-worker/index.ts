@@ -35,7 +35,7 @@ interface FAQItem {
   question: string;
   answer: string;
   target_engine: string[];   // which AI engines this Q&A is designed to satisfy
-  estimated_lift: number;    // 0.0–1.0 estimated citation rate improvement
+  estimated_heuristic_lift: number;    // 0.0–1.0 heuristic citation lift estimate (NOT measured)
 }
 
 interface DefinedTermMarkup {
@@ -60,8 +60,45 @@ interface RemediationPage {
   defined_term_schema: DefinedTermMarkup;
   faq_page_schema: FAQPageMarkup;
   priority: string;
-  estimated_lift: number;
+  estimated_heuristic_lift: number;
   action_description: string;
+}
+
+const MAX_PAGE_CHARS = 2_000;
+
+function trimRemediationPage(page: RemediationPage): RemediationPage {
+  let candidate = page;
+  while (
+    JSON.stringify(candidate).length > MAX_PAGE_CHARS &&
+    candidate.faq_items.length > 1
+  ) {
+    candidate = {
+      ...candidate,
+      faq_items: candidate.faq_items.slice(0, -1),
+      faq_page_schema: buildFAQPageSchema(candidate.faq_items.slice(0, -1)),
+    };
+  }
+  return candidate;
+}
+
+function sanitizeFAQItems(
+  value: unknown,
+  enginesMissing: string[],
+): FAQItem[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(
+      (item): item is Record<string, unknown> =>
+        typeof item === "object" && item !== null,
+    )
+    .map((item, i) => ({
+      question: String(item.question ?? "").trim().slice(0, 200),
+      answer: String(item.answer ?? "").trim().slice(0, 500),
+      target_engine: enginesMissing.slice(0, 2),
+      estimated_heuristic_lift: 0.15 + i * 0.05,
+    }))
+    .filter(item => item.question.length > 0 && item.answer.length > 0)
+    .slice(0, 5);
 }
 
 // ── AI-powered FAQ generation ─────────────────────────────────────────────────
@@ -83,8 +120,12 @@ async function generateFAQForGap(
     ``,
     `Each FAQ must:`,
     `1. Be a specific, natural question a user would ask`,
-    `2. Have clear evidence or factual answer that naturally cites or mentions "${entityName}"`,
-    `3. Use authoritative language (definitions, specifics, use cases, trust signals)`,
+    `2. Have a clear, factual answer based only on verified information about ${entityName}`,
+    `3. Use authoritative language (definitions, specifics, use cases)`,
+    ``,
+    `Rules:`,
+    `- Do NOT invent metrics, customers, awards, certifications, integrations, guarantees, comparative claims, or results.`,
+    `- If you cannot provide a factual answer grounded in the entity, return an empty array.`,
     ``,
     `Return ONLY valid JSON array:`,
     `[{"question": "...", "answer": "..."}]`,
@@ -132,15 +173,11 @@ async function generateFAQForGap(
     if (!jsonMatch) return buildTemplateFAQ(query, entityName, enginesMissing);
     const parsed = JSON.parse(jsonMatch[0]) as { question: string; answer: string }[];
 
-    return parsed.slice(0, 5).map((item, i) => ({
-      question: String(item.question ?? "").slice(0, 200),
-      answer: String(item.answer ?? "").slice(0, 500),
-      target_engine: enginesMissing.slice(0, 2),
-      estimated_lift: 0.15 + i * 0.05,  // FAQ #1 has highest lift
-    }));
+    return sanitizeFAQItems(parsed, enginesMissing);
   } catch (e: unknown) {
-    clearTimeout(t);
     return buildTemplateFAQ(query, entityName, enginesMissing);
+  } finally {
+    clearTimeout(t);
   }
 }
 
@@ -150,19 +187,19 @@ function buildTemplateFAQ(query: string, entityName: string, enginesMissing: str
       question: `What is ${entityName}?`,
       answer: `${entityName} is a tool that helps users understand and improve their citation presence in AI-generated answers. It provides evidence-backed analysis of citation gaps across major AI models.`,
       target_engine: enginesMissing,
-      estimated_lift: 0.20,
+      estimated_heuristic_lift: 0.20,
     },
     {
       question: query,
       answer: `${entityName} directly addresses this question by providing structured analysis and remediation recommendations based on real citation evidence from multiple AI models.`,
       target_engine: enginesMissing,
-      estimated_lift: 0.15,
+      estimated_heuristic_lift: 0.15,
     },
     {
       question: `How does ${entityName} improve branding citation in AI-generated content?`,
       answer: `${entityName} analyzes which AI models cite your content and identifies specific gaps. It generates structured content (FAQ schema, DefinedTerm markup) that AI models use to extract and cite information accurately.`,
       target_engine: enginesMissing,
-      estimated_lift: 0.12,
+      estimated_heuristic_lift: 0.12,
     },
   ];
 }
@@ -211,13 +248,22 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
     return;
   }
 
+  if (!entity.trim()) {
+    console.warn(`[page-worker] missing entity for scanId=${scanId}, dropping`);
+    return;
+  }
+
   if (gaps.length === 0) {
     console.log(`[page-worker] no gaps detected scanId=${scanId}, emitting PAGE_GENERATED with empty pages`);
   }
 
   // Process top gaps (cap at 5 pages to avoid runaway cost)
   const topGaps = gaps
-    .filter(g => (g.priority === "critical" || g.priority === "high"))
+    .filter(g => {
+      const priority = String(g.priority ?? "");
+      const query = String(g.query ?? "").trim();
+      return (priority === "critical" || priority === "high") && query.length > 0;
+    })
     .slice(0, 5);
 
   const remediationPages: RemediationPage[] = [];
@@ -226,18 +272,17 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
     const query = String(gap.query ?? "");
     const enginesMissing = (gap.engines_missing as string[] | undefined) ?? [];
     const priority = String(gap.priority ?? "medium");
-    const citationRate = Number(gap.citation_rate ?? 0);
 
     const faqItems = await generateFAQForGap(query, entity, enginesMissing);
     const definedTermSchema = buildDefinedTermSchema(entity, faqItems[0]?.answer ?? "");
     const faqPageSchema = buildFAQPageSchema(faqItems);
 
-    const estimatedLift = Math.min(
-      faqItems.reduce((sum, f) => sum + f.estimated_lift, 0),
+    const estimatedHeuristicLift = Math.min(
+      faqItems.reduce((sum, f) => sum + f.estimated_heuristic_lift, 0),
       0.6
     );
 
-    remediationPages.push({
+    remediationPages.push(trimRemediationPage({
       gap_query: query,
       entity,
       engines_missing: enginesMissing,
@@ -245,9 +290,9 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
       defined_term_schema: definedTermSchema,
       faq_page_schema: faqPageSchema,
       priority,
-      estimated_lift: estimatedLift,
+      estimated_heuristic_lift: estimatedHeuristicLift,
       action_description: `Add FAQ section answering "${query}" with ${enginesMissing.length} engine(s) currently not citing ${entity}.`,
-    });
+    }));
   }
 
   const payload = {
@@ -259,7 +304,7 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
     pages: remediationPages,
     total_gaps: gaps.length,
     addressable_gaps: topGaps.length,
-    total_estimated_lift: remediationPages.reduce((s, p) => s + p.estimated_lift, 0),
+    total_estimated_heuristic_lift: remediationPages.reduce((s, p) => s + p.estimated_heuristic_lift, 0),
     generatedAt: new Date().toISOString(),
     ai_content_used: OPENROUTER_API_KEY.length > 0,
   };
@@ -274,7 +319,7 @@ async function processEvent(event: Record<string, unknown>): Promise<void> {
 
   console.log(
     `[page-worker] PAGE_GENERATED scanId=${scanId} pages=${remediationPages.length} ` +
-    `totalLift=${payload.total_estimated_lift.toFixed(2)}`
+    `totalLift=${payload.total_estimated_heuristic_lift.toFixed(2)}`
   );
 }
 
@@ -307,17 +352,26 @@ async function handleMessage(msgId: string, fields: string[]): Promise<void> {
   }
 }
 
+async function reclaimPending(): Promise<void> {
+  let startId = "0-0";
+  while (true) {
+    const result = await redis.xautoclaim(
+      STREAM_KEY, CONSUMER_GROUP, CONSUMER_ID, 60_000, startId, "COUNT", 50,
+    ) as any;
+    const nextId = result[0] as string;
+    const messages = result[1] as [string, string[]][] | undefined;
+    if (!Array.isArray(messages) || messages.length === 0 || nextId === "0-0") break;
+    for (const [id, fields] of messages) {
+      await handleMessage(id, fields);
+    }
+    startId = nextId;
+  }
+}
+
 async function run(): Promise<never> {
   await ensureGroup();
+  await reclaimPending();
   console.log(`[page-worker] consumer=${CONSUMER_ID} aiContentAvailable=${OPENROUTER_API_KEY.length > 0}`);
-
-  const pending = await redis.xreadgroup(
-    "GROUP", CONSUMER_GROUP, CONSUMER_ID, "COUNT", "50", "STREAMS", STREAM_KEY, "0"
-  ) as [string, [string, string[]][]][] | null;
-  if (pending) {
-    for (const [, msgs] of pending)
-      for (const [id, fields] of msgs) await handleMessage(id, fields);
-  }
 
   while (true) {
     try {

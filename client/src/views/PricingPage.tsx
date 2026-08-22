@@ -704,17 +704,15 @@ function normalizePricingTiers(input: unknown): TierPricing[] {
         key,
         name,
         displayName,
-        billingModel: (
-          String(tier.billingModel ?? '')
-            .trim()
-            .toLowerCase() === 'one_time'
-            ? 'one_time'
-            : String(tier.billingModel ?? '')
-                  .trim()
-                  .toLowerCase() === 'subscription'
-              ? 'subscription'
-              : 'free'
-        ) as TierPricing['billingModel'],
+        billingModel: (String(tier.billingModel ?? '')
+          .trim()
+          .toLowerCase() === 'one_time'
+          ? 'one_time'
+          : String(tier.billingModel ?? '')
+                .trim()
+                .toLowerCase() === 'subscription'
+            ? 'subscription'
+            : 'free') as TierPricing['billingModel'],
         stripeReady: Boolean(tier.stripeReady),
         pricing: {
           monthly: normalizeTierPrice(pricing.monthly),
@@ -1003,11 +1001,9 @@ function PricingCard({
               ? 'bg-charcoal-light text-white/50 cursor-not-allowed'
               : !isFree && !stripeReady
                 ? 'bg-charcoal-light text-white/40 cursor-not-allowed border border-white/8'
-                : isHighlighted
-                  ? `bg-gradient-to-r ${colors.gradient} text-white hover:opacity-90 shadow-lg ${colors.glow}`
-                  : isFree
-                    ? 'bg-charcoal border border-white/12 text-white hover:bg-charcoal-light'
-                    : 'bg-charcoal-light border border-white/10 text-white/85 hover:bg-charcoal'
+                : isFree
+                  ? 'bg-charcoal border border-white/12 text-white hover:bg-charcoal-light'
+                  : `bg-gradient-to-r ${colors.gradient} text-white hover:opacity-90 shadow-lg ${colors.glow}`
           }`}
           type="button"
         >

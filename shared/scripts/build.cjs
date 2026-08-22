@@ -119,6 +119,31 @@ copyRecursive(src, dist);
 
 copyRootRuntimeModules(root, dist);
 
+// ── Rewrite ../types/ runtime imports to ./types/ ──
+// Source files like entitlements.ts import from "../types/index.js" which is valid
+// in the src layout but invalid once copied to dist/. Root dist/*.js files must
+// reference ./types/ (sibling directory), not ../types/ (escapes dist/).
+function rewriteDistRuntimeImports(filePath) {
+  const source = fs.readFileSync(filePath, "utf8");
+  const updated = source
+    .replace(/from\s+["']\.\.\/types\/([^"']+)["']/g, 'from "./types/$1"')
+    .replace(
+      /import\(\s*["']\.\.\/types\/([^"']+)["']\s*\)/g,
+      'import("./types/$1")',
+    );
+  if (updated !== source) {
+    fs.writeFileSync(filePath, updated, "utf8");
+    console.log(`[shared] Rewrote runtime imports in ${filePath}`);
+  }
+}
+
+console.log("[shared] Rewriting ../types/ imports in dist root modules");
+for (const entry of fs.readdirSync(dist, { withFileTypes: true })) {
+  if (entry.isFile() && entry.name.endsWith(".js")) {
+    rewriteDistRuntimeImports(path.join(dist, entry.name));
+  }
+}
+
 console.log("[shared] Copying runtime type shims to dist/types");
 copyRecursive(types, path.join(dist, "types"));
 

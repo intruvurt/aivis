@@ -17,3 +17,7 @@ export * from "./toolCredits.js";
 export * from "./milestones.js";
 // Re-exports are explicit above.
 // Future shared modules (tiers, audit, plans) should be exported here.
+
+// Canonical entity identity and intent taxonomy
+export * from "./canonicalEntity.js";
+export * from "./canonicalIntent.js";

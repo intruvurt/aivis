@@ -143,7 +143,7 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
           'http_fetch',
         ],
         confirmMethods: [],
-        fallbackMethods: [],
+        fallbackMethods: ['http_fetch'],
         allowThinHttpFallback: true,
         httpTimeoutMs: 6000,
       };

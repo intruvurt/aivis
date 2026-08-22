@@ -22,7 +22,7 @@ const REDIS_URL = process.env.REDIS_URL || "redis://redis:6379";
 const STREAM_KEY = process.env.STREAM_KEY || "aivis_stream";
 const CONSUMER_GROUP = "workers-page";
 const CONSUMER_ID = `page-${process.env.HOSTNAME || "local"}-${process.pid}`;
-const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || "";
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY ?? "";
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 // Use a lightweight model for content generation, cost-efficient
 const CONTENT_MODEL = "openai/gpt-4o-mini";

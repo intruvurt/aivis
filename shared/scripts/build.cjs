@@ -27,10 +27,11 @@ function copyRecursive(src, dest) {
 }
 
 function verifyRuntimeShimPaths(distDir) {
-  // Top-level package subpath shims (dist/*.js) must reference ./types/*,
-  // not ../types/*, otherwise they resolve outside dist at runtime.
-  // This check recursively scans all .js files, including nested subdirectories.
-  const badPattern = /\.\.\/types\//g;
+  // Validate that all runtime shim imports use CORRECT relative paths:
+  // - Root-level files (dist/*.js) must use ./types/*, not ../types/*
+  // - Subdirectory files (dist/audit/*.js) can use ../types/*, ../../../types/* based on depth
+  // - Any file using too many ../ (e.g., dist/audit/file.js using ../../types/) is invalid
+  // This check recursively scans all .js files and validates depth-appropriate paths.
   const walk = (dir) => {
     const failures = [];
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -43,21 +44,46 @@ function verifyRuntimeShimPaths(distDir) {
       try {
         const content = fs.readFileSync(full, "utf8");
         const lines = content.split("\n");
+        
+        // Calculate expected relative path prefix for this file
+        const rel = path.relative(dir, distDir);
+        const normalized = rel.replace(/\\/g, "/");
+        const depth = (normalized.match(/\.\./g) || []).length;
+        let expectedPrefix;
+        if (depth === 0) {
+          expectedPrefix = "./types/"; // Root-level: must use ./types/
+        } else {
+          expectedPrefix = "../".repeat(depth) + "types/"; // Subdirs: use ../types/, ../../types/, etc.
+        }
+        
         for (let i = 0; i < lines.length; i++) {
-          if (badPattern.test(lines[i])) {
-            // Extract the line number and matching import
-            const match = lines[i].match(/from\s+["']([^"']*\.\.\/types[^"']*)["']|import\(\s*["']([^"']*\.\.\/types[^"']*)["']\s*\)/);
-            const matchStr = match ? (match[1] || match[2]) : "unknown";
+          // Find any types/ imports
+          const match = lines[i].match(
+            /from\s+["']([^"']*types\/[^"']*)["']|import\(\s*["']([^"']*types\/[^"']*)["']\s*\)|require\(\s*["']([^"']*types\/[^"']*)["']\s*\)/,
+          );
+          if (!match) continue;
+          
+          const importPath = match[1] || match[2] || match[3];
+          
+          // Check if it uses a types/ import
+          if (!importPath.includes("types/")) continue;
+          
+          // Verify the path matches expected prefix for this file's depth
+          if (!importPath.startsWith(expectedPrefix)) {
             failures.push({
               file: full,
               line: i + 1,
               content: lines[i].slice(0, 100),
-              match: matchStr,
+              importPath,
+              expectedPrefix,
+              depth,
             });
           }
         }
       } catch (e) {
-        console.warn(`[shared] Warning: could not read ${full}: ${e && e.message}`);
+        console.warn(
+          `[shared] Warning: could not read ${full}: ${e && e.message}`,
+        );
       }
     }
     return failures;
@@ -68,7 +94,8 @@ function verifyRuntimeShimPaths(distDir) {
     console.error("[shared] Invalid runtime shim paths detected:");
     failures.forEach((f) => {
       console.error(`  ${f.file}:${f.line}`);
-      console.error(`    matched: "${f.match}"`);
+      console.error(`    expected: "${f.expectedPrefix}..."`);
+      console.error(`    found: "${f.importPath}"`);
       console.error(`    line: ${f.content.trim()}`);
     });
     throw new Error(
@@ -386,13 +413,15 @@ try {
 // ── Final post-build rewrite: recursively fix all ../types/ imports ──
 // This must run AFTER all JS generation (TypeScript compilation, embedAll, canonicalEntity)
 // to catch every .js, .mjs, and .cjs file under dist/, including nested subdirectories.
+// Files in subdirectories must use relative paths (e.g., ../../types) to reach dist/types/.
 function rewriteAllRuntimeImportsRecursive(distDir) {
-  const walk = (dir) => {
+  const walk = (dir, depth = 0) => {
+    const indent = "  ".repeat(depth);
     const rewritten = [];
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
-        rewritten.push(...walk(full));
+        rewritten.push(...walk(full, depth + 1));
         continue;
       }
       if (!entry.isFile()) continue;
@@ -402,28 +431,37 @@ function rewriteAllRuntimeImportsRecursive(distDir) {
       try {
         let content = fs.readFileSync(full, "utf8");
         const original = content;
-        // Rewrite only actual module specifiers, not arbitrary text
+
+        // Calculate the relative path from this file's directory to dist/types/
+        // For files in dist/: use ./types/
+        // For files in dist/audit/: use ../types/
+        // For files in dist/services/: use ../types/
+        // For deeper nesting (dist/a/b/c/): use ../../../types/ etc.
+        const rel = path.relative(dir, distDir);
+        // On Windows, path.relative returns backslashes; convert to forward slashes
+        const normalized = rel.replace(/\\/g, "/");
+        const depth = (normalized.match(/\.\./g) || []).length;
+        let relPath;
+        if (depth === 0) {
+          relPath = "./types/";
+        } else {
+          relPath = "../".repeat(depth) + "types/";
+        }
+
+        // Replace any number of ../ before types/ with the correct relative path
+        // This matches export/import/require with any number of ../
         content = content
-          .replace(/from\s+["']\.\.\/types\/([^"']+)["']/g, 'from "./types/$1"')
           .replace(
-            /from\s+["']\.\.\/\.\.\/types\/([^"']+)["']/g,
-            'from "./types/$1"',
+            /from\s+["'](?:\.\.\/)+types\/([^"']+)["']/g,
+            `from "${relPath}$1"`,
           )
           .replace(
-            /import\(\s*["']\.\.\/types\/([^"']+)["']\s*\)/g,
-            'import("./types/$1")',
+            /import\(\s*["'](?:\.\.\/)+types\/([^"']+)["']\s*\)/g,
+            `import("${relPath}$1")`,
           )
           .replace(
-            /import\(\s*["']\.\.\/\.\.\/types\/([^"']+)["']\s*\)/g,
-            'import("./types/$1")',
-          )
-          .replace(
-            /require\(\s*["']\.\.\/types\/([^"']+)["']\s*\)/g,
-            'require("./types/$1")',
-          )
-          .replace(
-            /require\(\s*["']\.\.\/\.\.\/types\/([^"']+)["']\s*\)/g,
-            'require("./types/$1")',
+            /require\(\s*["'](?:\.\.\/)+types\/([^"']+)["']\s*\)/g,
+            `require("${relPath}$1")`,
           );
 
         if (content !== original) {
@@ -441,6 +479,7 @@ function rewriteAllRuntimeImportsRecursive(distDir) {
   };
 
   try {
+    console.log(`[shared] Scanning ${distDir} for runtime imports to rewrite...`);
     const rewrittenFiles = walk(distDir);
     if (rewrittenFiles.length > 0) {
       console.log(

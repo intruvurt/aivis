@@ -3,7 +3,7 @@
  * https://developers.cloudflare.com/workers/wrangler/configuration/
  */
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
+  "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "",
   "main": "./workers/cors-shield-worker/src/index.ts",
   "compatibility_date": "2026-04-27",
@@ -14,13 +14,13 @@
       "enabled": true,
       "head_sampling_rate": 1,
       "persist": true,
-      "invocation_logs": true
+      "invocation_logs": true,
     },
     "traces": {
       "enabled": false,
       "persist": true,
-      "head_sampling_rate": 1
-    }
+      "head_sampling_rate": 1,
+    },
   },
   "upload_source_maps": true,
   "compatibility_flags": ["nodejs_compat"],
@@ -28,7 +28,7 @@
     "EDGE_SCHEMA_INJECT_ENABLED": "false",
     "AIVIS_ORIGIN": "https://aivis.biz",
     "AIVIS_API": "https://api.aivis.biz",
-      },
+  },
   "kv_namespaces": [
     {
       "binding": "BIX_AIVIS",

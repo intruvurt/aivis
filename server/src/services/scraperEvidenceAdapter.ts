@@ -13,7 +13,7 @@
  */
 
 import type {
-  Evidence,
+  ScraperEvidence as Evidence,
   EvidenceStatus,
   SignalType,
   FieldResolution,

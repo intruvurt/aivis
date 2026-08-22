@@ -501,6 +501,55 @@ function rewriteAllRuntimeImportsRecursive(distDir) {
 console.log("[shared] Running final recursive runtime import rewrite");
 rewriteAllRuntimeImportsRecursive(dist);
 
+// Add diagnostic scan before verification to help debug any failures
+console.log("[shared] Performing diagnostic scan for types/ imports...");
+try {
+  const scanWalk = (dir) => {
+    const results = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        results.push(...scanWalk(full));
+        continue;
+      }
+      if (!entry.isFile() || !/\.(js|mjs|cjs)$/i.test(full)) continue;
+      try {
+        const content = fs.readFileSync(full, "utf8");
+        if (content.includes("types/")) {
+          const lines = content.split("\n");
+          for (let i = 0; i < lines.length; i++) {
+            if (lines[i].includes("types/")) {
+              results.push({
+                file: path.relative(dist, full),
+                line: i + 1,
+                content: lines[i].slice(0, 80),
+              });
+            }
+          }
+        }
+      } catch (e) {
+        // ignore read errors in diagnostic
+      }
+    }
+    return results;
+  };
+  
+  const typesImports = scanWalk(dist);
+  if (typesImports.length > 0) {
+    console.log(`[shared] Found ${typesImports.length} types/ imports (diagnostic):`)
+    typesImports.slice(0, 10).forEach((item) => {
+      console.log(`  ${item.file}:${item.line}: ${item.content.trim()}`);
+    });
+    if (typesImports.length > 10) {
+      console.log(`  ... and ${typesImports.length - 10} more`);
+    }
+  } else {
+    console.log("[shared] ✓ No types/ imports found (clean state)");
+  }
+} catch (e) {
+  console.warn("[shared] Diagnostic scan error (non-fatal):", e && e.message);
+}
+
 try {
   verifyRuntimeShimPaths(dist);
 } catch (err) {

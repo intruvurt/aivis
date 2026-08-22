@@ -3045,8 +3045,9 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     stages: diagnosticResult.stages.map(s => ({
       stage: s.stage,
       status: s.status,
-      elapsedMs: s.elapsedMs,
+      elapsedMs: s.status === "skipped" ? 0 : s.elapsedMs,
       ...(s.status === "failed" ? { code: s.code, message: s.message } : {}),
+      ...(s.status === "skipped" ? { reason: s.reason } : {}),
     })),
   });
 

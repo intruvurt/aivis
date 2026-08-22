@@ -14,7 +14,7 @@ WORKDIR /app/server
 RUN npm run build
 
 
-FROM node:22.23.1-trixie AS runtime
+FROM node:22.22.3-trixie AS runtime
 
 WORKDIR /app
 

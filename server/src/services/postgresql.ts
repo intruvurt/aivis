@@ -2913,6 +2913,7 @@ export async function runMigrations(): Promise<void> {
             `ALTER TABLE audits ADD COLUMN IF NOT EXISTS evidence_schema_version TEXT`,
             `ALTER TABLE audits ADD COLUMN IF NOT EXISTS methodology_version TEXT`,
             `ALTER TABLE audits ADD COLUMN IF NOT EXISTS exclude_from_aggregate_research BOOLEAN DEFAULT FALSE`,
+            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`,
             `UPDATE audits SET methodology_version = '2026.1' WHERE methodology_version IS NULL AND status = 'completed'`,
             `CREATE TABLE IF NOT EXISTS intelligence_index_releases (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

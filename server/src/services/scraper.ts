@@ -144,7 +144,7 @@ function getScrapeTierProfile(tier?: CanonicalTier | string): ScrapeTierProfile 
         ],
         confirmMethods: [],
         fallbackMethods: [],
-        allowThinHttpFallback: false,
+        allowThinHttpFallback: true,
         httpTimeoutMs: 6000,
       };
     default:

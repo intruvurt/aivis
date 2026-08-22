@@ -5,22 +5,22 @@
   "compatibility_date": "2026-04-27",
   "compatibility_flags": ["nodejs_compat"],
   "observability": {
-    "enabled": false,
+    "enabled": false
   },
   "vars": {
     "STREAM_KEY": "aivis_stream",
     "OUTPUT_STREAM_KEY": "aivis_feedback_stream",
     "STREAM_BATCH_SIZE": "8",
     "OPEN_ROUTER_MODEL": "openai/gpt-5-mini",
-    "AIVIS_API_URL": "https://api.aivis.biz",
+    "AIVIS_API_URL": "https://api.aivis.biz"
   },
   "triggers": {
-    "crons": ["*/1 * * * *"],
+    "crons": ["*/1 * * * *"]
   },
   "kv_namespaces": [
     {
       "binding": "VISIBILITY_STATE",
-      "id": "621963fc176747cd93cb5110c5600a97",
-    },
-  ],
+      "id": "621963fc176747cd93cb5110c5600a97"
+    }
+  ]
 }

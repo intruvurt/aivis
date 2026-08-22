@@ -2023,6 +2023,14 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
   const tier = normalizeScrapeTier(opts?.tier);
   const profile = getScrapeTierProfile(tier);
 
+  // ── Diagnostic stage tracking ──────────────────────────────────────────────
+  const stages: StageResult[] = [];
+  const addStage = (stage: ScrapeStage, status: "passed" | "failed" | "skipped", elapsedMs: number, details?: Record<string, unknown>, code?: string, message?: string, reason?: string) => {
+    const stageResult = createStageResult(stage, status, elapsedMs, details, code, message, reason);
+    stages.push(stageResult);
+    logStageResult(stageResult, bragId);
+  };
+
   /** Attach BRAG metadata to any result before returning */
   function attachBrag(result: ScrapeResult, method: ScrapeMethod): ScrapeResult {
     return {
@@ -2041,11 +2049,13 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
   if (process.env.NODE_ENV === 'production') {
     const urlCheck = normalizePublicHttpUrl(inputUrl);
     if (!urlCheck.ok) {
+      addStage("url_validation", "failed", 0, { url: inputUrl, error: urlCheck.error }, "URL_BLOCKED", urlCheck.error);
       throw new Error(`[Scraper] Blocked URL: ${urlCheck.error}`);
     }
   }
 
   const parsedUrl = new URL(inputUrl);
+  addStage("url_validation", "passed", 0, { url: parsedUrl.href, hostname: parsedUrl.hostname });
 
   const cachedExtraction = await getCachedOrFreshExtraction(parsedUrl.href, Boolean(opts?.ignoreCache));
   if (cachedExtraction) {
@@ -2060,6 +2070,12 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       word_count: Number(cachedExtraction.data?.wordCount || 0),
       note: `cache_hit_${EXTRACTION_CACHE_TTL_HOURS}h`,
     });
+    addStage("cache_lookup", "passed", new Date().getTime() - startTime, {
+      url: parsedUrl.href,
+      method: cachedMethod,
+      wordCount: Number(cachedExtraction.data?.wordCount || 0),
+      ttlHours: EXTRACTION_CACHE_TTL_HOURS,
+    });
     console.log(`[Scraper] Cache hit: ${parsedUrl.href} (ttl=${EXTRACTION_CACHE_TTL_HOURS}h)`);
     return attachBrag(
       {
@@ -2069,6 +2085,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       cachedMethod,
     );
   }
+  addStage("cache_lookup", "skipped", new Date().getTime() - startTime, { url: parsedUrl.href }, undefined, undefined, "cache_miss");
 
   // Ethical compliance: respect robots.txt Crawl-delay before the main scrape.
   // We do a lightweight pre-fetch of robots.txt (shared with enrichParsedData later).
@@ -2079,13 +2096,24 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     if (preRobots.crawlDelayS !== undefined) {
       robotsCrawlDelayMs = Math.round(preRobots.crawlDelayS * 1000);
     }
-  } catch { /* non-fatal */ }
+    addStage("robots_pre_fetch", "passed", new Date().getTime() - startTime, {
+      origin: parsedUrl.origin,
+      crawlDelayS: preRobots.crawlDelayS,
+      fetched: preRobots.fetched,
+    });
+  } catch (e: any) {
+    addStage("robots_pre_fetch", "failed", new Date().getTime() - startTime, { origin: parsedUrl.origin }, "ROBOTS_FETCH_ERROR", e?.message || "Unknown error");
+  }
   await enforceCrawlDelay(
     parsedUrl.hostname,
     robotsCrawlDelayMs !== undefined
       ? Math.max(robotsCrawlDelayMs, DEFAULT_CRAWL_DELAY_MS)
       : DEFAULT_CRAWL_DELAY_MS,
   );
+  addStage("crawl_delay", "passed", new Date().getTime() - startTime, {
+    hostname: parsedUrl.hostname,
+    delayMs: robotsCrawlDelayMs !== undefined ? Math.max(robotsCrawlDelayMs, DEFAULT_CRAWL_DELAY_MS) : DEFAULT_CRAWL_DELAY_MS,
+  });
 
   console.log(`[Scraper] Starting scrape: ${parsedUrl.href} (brag=${bragId.slice(0, 8)})`);
 
@@ -2151,6 +2179,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         method: 'http_fetch', attempted: false, success: false, duration_ms: 0, word_count: 0,
         note: 'disabled_for_tier',
       });
+      addStage("fetch", "skipped", 0, { method: 'http_fetch', phase }, undefined, undefined, 'disabled_for_tier');
       return;
     }
     if (remaining <= 1500) {
@@ -2158,6 +2187,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         method: 'http_fetch', attempted: false, success: false, duration_ms: 0, word_count: 0,
         note: 'budget_exhausted',
       });
+      addStage("fetch", "skipped", 0, { method: 'http_fetch', phase, remaining }, undefined, undefined, 'budget_exhausted');
       return;
     }
 
@@ -2173,6 +2203,14 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         duration_ms: new Date().getTime() - stepStart, word_count: wordCount,
         note: phase === 'confirm' ? 'cross_ref_requested' : undefined,
       });
+      addStage("fetch", usable ? "passed" : "failed", new Date().getTime() - stepStart, {
+        method: 'http_fetch',
+        phase,
+        wordCount,
+        usable,
+        timeoutMs,
+        url: parsedUrl.href,
+      }, usable ? undefined : "THIN_CONTENT", usable ? undefined : `Word count ${wordCount} below threshold`);
 
       if (usable) {
         console.log(`[Scraper] HTTP fetch ${phase} produced ${wordCount} words`);
@@ -2186,6 +2224,11 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         duration_ms: new Date().getTime() - stepStart, word_count: 0,
         note: (error?.message || String(error)).slice(0, 120),
       });
+      addStage("fetch", "failed", new Date().getTime() - stepStart, {
+        method: 'http_fetch',
+        phase,
+        url: parsedUrl.href,
+      }, "FETCH_ERROR", error?.message || String(error));
       console.log(`[Scraper] HTTP fetch ${phase} failed (${error?.message || error})`);
     }
   };
@@ -2196,6 +2239,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         method: 'playwright', attempted: false, success: false, duration_ms: 0, word_count: 0,
         note: 'binary_missing_cached',
       });
+      addStage("fetch", "skipped", 0, { method: 'playwright' }, undefined, undefined, 'binary_missing_cached');
       return;
     }
     attemptedMethods.add('playwright');
@@ -2205,6 +2249,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         method: 'playwright', attempted: false, success: false, duration_ms: 0, word_count: 0,
         note: 'budget_exhausted',
       });
+      addStage("fetch", "skipped", 0, { method: 'playwright', remaining }, undefined, undefined, 'budget_exhausted');
       return;
     }
 
@@ -2543,6 +2588,15 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         duration_ms: new Date().getTime() - stepStart, word_count: wordCount,
         note: 'render_html_schema_parse',
       });
+      addStage("fetch", usable ? "passed" : "failed", new Date().getTime() - stepStart, {
+        method: 'playwright',
+        wordCount,
+        usable,
+        title: result.data.title?.substring(0, 100),
+        h1Count: result.data.headings?.h1?.length || 0,
+        jsonLdCount: result.data.structuredData?.jsonLdCount || 0,
+        url: parsedUrl.href,
+      }, usable ? undefined : "THIN_CONTENT", usable ? undefined : `Word count ${wordCount} below threshold`);
       if (usable) {
         console.log(`[Scraper] Playwright scraped ${wordCount} words`);
         pushCandidate('playwright', result);

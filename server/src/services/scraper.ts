@@ -3051,10 +3051,65 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     })),
   });
 
-  // Throw with structured diagnostic information
-  const error = new Error(`Failed to scrape website for tier ${tier}`);
-  (error as any).diagnostic = diagnosticResult;
-  throw error;
+  // Return structured diagnostic result instead of throwing
+  // This allows callers to inspect which methods failed and why
+  console.warn(`[Scraper] Returning diagnostic result for tier ${tier} (no usable candidates)`);
+  return {
+    url: parsedUrl.href,
+    data: {
+      title: '',
+      body: '',
+      html: '',
+      wordCount: 0,
+      structuredData: {
+        jsonLdCount: 0,
+        malformedJsonLdCount: 0,
+        types: {},
+        uniqueTypes: [],
+        hasLocalBusiness: false,
+        hasFAQ: false,
+        hasService: false,
+        raw: [],
+      },
+      robots: { fetched: false },
+      llmsTxt: { fetched: false, present: false },
+      sitemap: { fetched: false, present: false },
+      aiTxt: { fetched: false, present: false },
+      contentSignals: { fetched: false, present: false },
+      cfMarkdownAgents: { supported: false },
+      questionH2Count: 0,
+      questionH2s: [],
+      hasTldr: false,
+      tldrPosition: 'none' as const,
+      meta: {
+        description: '',
+        keywords: '',
+        ogTitle: '',
+        ogDescription: '',
+        ogImage: '',
+        ogType: '',
+        ogUrl: '',
+        ogImageAlt: '',
+        ogImageWidth: '',
+        ogImageHeight: '',
+        articlePublishedTime: '',
+        articleModifiedTime: '',
+        twitterCard: '',
+        twitterTitle: '',
+        twitterDescription: '',
+      },
+      headings: { h1: [], h2: [], h3: [] },
+      canonical: '',
+      links: { internal: 0, external: 0 },
+      images: 0,
+      imagesWithAlt: 0,
+      imageDetails: [],
+      lang: undefined,
+      hreflang: undefined,
+    },
+    // Attach diagnostic info for debugging
+    _diagnostic: diagnosticResult,
+  } as ScrapeResult;
 }
 
 process.on('SIGTERM', closeBrowser);

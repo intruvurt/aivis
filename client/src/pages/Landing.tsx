@@ -827,9 +827,9 @@ export default function Landing() {
     .p-feat{display:flex;align-items:flex-start;gap:7px;font-size:11.5px;color:var(--text-muted);line-height:1.5}
     .p-feat::before{content:'✓';color:var(--emerald);font-weight:700;font-size:10px;flex-shrink:0;margin-top:1px}
     .p-miss::before{content:',';color:var(--text-dim)}
-    .p-cta{display:block;width:100%;padding:10px 14px;border-radius:var(--r-sm);font-family:var(--fd);font-size:12.5px;font-weight:700;text-align:center;cursor:pointer;border:none;text-decoration:none;transition:all .2s}
-    .p-cta-p{background:var(--cyan);color:#05070f}.p-cta-p:hover{background:var(--cyan-light);box-shadow:0 4px 18px rgba(0,230,184,.3)}
-    .p-cta-g{background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.2);color:#0a0c12}.p-cta-g:hover{color:#05070f;border-color:rgba(255,255,255,.35);background:#ffffff}
+    .p-cta{display:block;width:100%;padding:10px 14px;border-radius:var(--r-sm);font-family:var(--fd);font-size:12.5px;font-weight:700;text-align:center;cursor:pointer;border:1px solid;text-decoration:none;transition:all .2s}
+    .p-cta-p{background:var(--cyan);color:#05070f;border-color:var(--cyan)}.p-cta-p:hover{background:var(--cyan-light);border-color:var(--cyan-light);box-shadow:0 4px 18px rgba(0,230,184,.3)}
+    .p-cta-g{background:transparent;border-color:rgba(255,255,255,.4);color:rgba(255,255,255,.9)}.p-cta-g:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.6);color:#ffffff}
     .p-trial-note{margin-top:8px;text-align:center;font-family:var(--fm);font-size:10px;color:var(--text-dim);letter-spacing:.01em}
     /* WHO IT'S FOR, big, obvious audience typography */
     .aud-sec{padding:clamp(48px,8vw,104px) clamp(16px,4vw,48px);text-align:center;border-top:1px solid var(--border)}

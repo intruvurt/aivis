@@ -56,6 +56,8 @@ ALTER TABLE audits ADD COLUMN IF NOT EXISTS market TEXT;
 ALTER TABLE audits ADD COLUMN IF NOT EXISTS evidence_schema_version TEXT;
 ALTER TABLE audits ADD COLUMN IF NOT EXISTS methodology_version TEXT;
 ALTER TABLE audits ADD COLUMN IF NOT EXISTS exclude_from_aggregate_research BOOLEAN DEFAULT FALSE;
+-- Soft-delete support for audits (referenced by the eligibility view below)
+ALTER TABLE audits ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
 
 -- Backfill completed_at from citation_tests if available
 UPDATE audits a

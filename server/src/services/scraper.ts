@@ -2897,7 +2897,55 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     return finalized;
   }
 
-  throw new Error(`Failed to scrape website for tier ${tier}`);
+  // ── Diagnostic: structured failure result ──────────────────────────────────
+  // Instead of throwing a generic error, return a structured diagnostic result
+  // that includes all stage results, attempted methods, and failure details.
+  const totalElapsedMs = new Date().getTime() - startTime;
+  const attemptedMethodsArray = Array.from(attemptedMethods);
+  const diagnosticResult = buildTierSignalScrapeResult(
+    "inconclusive",
+    null,
+    pipelineSteps.map((step) => ({
+      status: step.success ? "passed" as const : "failed" as const,
+      stage: step.method as ScrapeStage,
+      elapsedMs: step.duration_ms,
+      code: step.success ? "SUCCESS" : "METHOD_FAILED",
+      message: step.note || "No usable result",
+      details: {
+        method: step.method,
+        wordCount: step.word_count,
+        attempted: step.attempted,
+        success: step.success,
+      },
+    })),
+    bragId,
+    tier,
+    attemptedMethodsArray,
+    candidates.length,
+    Boolean(thinHttpResult),
+    totalElapsedMs,
+  );
+
+  // Log structured diagnostic for debugging
+  console.error(`[Scraper][DIAGNOSTIC] Scrape failed for tier ${tier}:`, {
+    correlationId: bragId,
+    url: parsedUrl.href,
+    attemptedMethods: attemptedMethodsArray,
+    candidateCount: candidates.length,
+    thinHttpAvailable: Boolean(thinHttpResult),
+    totalElapsedMs,
+    stages: diagnosticResult.stages.map(s => ({
+      stage: s.stage,
+      status: s.status,
+      elapsedMs: s.elapsedMs,
+      ...(s.status === "failed" ? { code: s.code, message: s.message } : {}),
+    })),
+  });
+
+  // Throw with structured diagnostic information
+  const error = new Error(`Failed to scrape website for tier ${tier}`);
+  (error as any).diagnostic = diagnosticResult;
+  throw error;
 }
 
 process.on('SIGTERM', closeBrowser);

@@ -39,7 +39,7 @@ function createEvidence<T>(
   value: T | undefined,
   rawValue: string | undefined,
   sourceUrl: string,
-  sourceType: Evidence<string>['sourceType'],
+  sourceType: Evidence<unknown>['sourceType'],
   locator: string | undefined,
   capturedAt: string,
   extractorVersion: string,

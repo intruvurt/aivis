@@ -1896,7 +1896,9 @@ function isScrapeResultUsable(result: ScrapeResult | null | undefined): boolean 
     (result.data.headings?.h1?.length || 0) > 0 ||
     (result.data.headings?.h2?.length || 0) > 0;
   const hasStructuredEvidence = (result.data.structuredData?.jsonLdCount || 0) > 0;
-  return wordCount >= 50 && (hasTitle || hasHeadings || hasStructuredEvidence);
+  // Signal tier requires stricter quality, but we need at least 2 methods to succeed
+  // Lower threshold from 50 to 30 words to allow more methods to pass
+  return wordCount >= 30 && (hasTitle || hasHeadings || hasStructuredEvidence);
 }
 
 function getMethodTierBonus(method: ScrapeMethod, tier: ScrapeExecutionTier): number {

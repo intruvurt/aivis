@@ -25,6 +25,6 @@ export type {
     StageResult,
     TierSignalScrapeResult,
     EvidencePipelineResult,
-} from './scraperEvidence.js';
+} from './scraperEvidence';
 
 // Add other compatibility re-exports here if server build reports missing names.

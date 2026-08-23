@@ -2705,6 +2705,7 @@ function injectFallbackQueries(brand: string, domain: string): GeneratedQuery[] 
   return [
     { text: `what is ${brand}`, intent: 'direct', rationale: 'Fallback: identity probe', synthesis: 'template' as const },
     { text: `${brand} ${root}`, intent: 'direct', rationale: 'Fallback: domain-qualified probe', synthesis: 'template' as const },
+    { text: `site:${root} ${brand}`, intent: 'direct', rationale: 'Fallback: domain probe', synthesis: 'template' as const },
   ];
 }
 

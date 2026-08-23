@@ -70,6 +70,8 @@ export { CANONICAL_DIMENSIONS, CANONICAL_WEIGHTS, CANONICAL_DIMENSION_META } fro
 export { BIX_ACTIONS, getBixAction, bixActionRequiresTarget, } from './bixActions.js';
 // Telemetry types
 export * from './telemetry/types.js';
+// Scraper evidence pipeline types — canonical evidence contract for the scraper
+export * from './scraperEvidence.js';
 export const AIVIS_POSITIONING = {
     core_statement: 'AIVIS Cite Ledger is the system of record for whether AI models can cite you , with immutable ledger evidence, not vanity analytics.',
     tagline: 'Not where you rank. Whether AI will quote you at all.',

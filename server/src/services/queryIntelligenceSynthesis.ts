@@ -260,7 +260,7 @@ export async function synthesizeQueriesFromCorpus(args: {
       providerInput: SIGNAL_AI1,
       prompt,
       apiKey,
-      opts: { temperature: 0.4, max_tokens: 500, timeoutMs: SYNTH_TIMEOUT_MS },
+      opts: { temperature: 0.4, max_tokens: 2000, timeoutMs: SYNTH_TIMEOUT_MS },
     });
   } catch (err) {
     return labelTemplates(

@@ -109,7 +109,7 @@ export {
   type StageResult,
   type TierSignalScrapeResult,
   type EvidencePipelineResult,
-} from '../src/types/scraperEvidence.js';
+} from './scraperEvidence.js';
 
 export const AIVIS_POSITIONING = {
   core_statement: 'AIVIS Cite Ledger is the system of record for whether AI models can cite you , with immutable ledger evidence, not vanity analytics.',

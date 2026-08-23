@@ -118,6 +118,7 @@ import schemaGeneratorRoutes from "./routes/schemaGeneratorRoutes.js";
 import contentRoutes from "./routes/contentRoutes.js";
 import promptIntelligenceMonitorRoutes from "./routes/promptIntelligenceMonitorRoutes.js";
 import { queryScanRoutes } from "./routes/queryScanRoutes.js";
+import auditTemplateRoutes from "./routes/auditTemplateRoutes.js";
 import entityCopyRoutes from "./routes/entityCopyRoutes.js";
 import workerProgressRoutes from "./routes/workerProgressRoutes.js";
 import traceRoutes from "./routes/traceRoutes.js";
@@ -4006,6 +4007,7 @@ app.get("/sitemap-public-audits.xml", async (_req, res) => {
 app.use("/api", queryScanRoutes);
 app.use("/api/competitors", competitorRoutes);
 app.use("/api/citations", citationRoutes);
+app.use("/api/audit-template", auditTemplateRoutes);
 
 // POST /api/category-ownership/analyze
 // Runs discovery probes, scores displacers by niche similarity, returns telemetry + playbook.

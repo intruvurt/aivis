@@ -56,7 +56,7 @@ export interface QueryCandidate {
         distinctiveness: number;
         testability: number;
     };
-    selection_status: 'approved' | 'review_required';
+    selection_status: 'approved' | 'review_required' | 'rejected';
     validation_notes: string;
 }
 
@@ -576,54 +576,57 @@ async function runCitationTests(
                 apiKey,
             );
 
-            // Convert to audit template format
-            for (const result of testResult) {
-                const citationTest: CitationTestResult = {
-                    test_id: `T${String(results.length + 1).padStart(3, '0')}`,
-                    query_id: query.query_id,
-                    engine: result.platform,
-                    model_version: result.model_used || 'unknown',
-                    test_timestamp: new Date().toISOString(),
-                    timezone: 'UTC',
-                    locale: input.test_configuration.locale,
-                    language: input.test_configuration.language,
-                    logged_in_state: input.test_configuration.logged_in_state,
-                    browsing_status: input.test_configuration.browsing_status,
-                    exact_submitted_query: query.exact_query,
-                    response_capture_reference: result.excerpt || '',
-                    answer_summary_under_30_words: result.excerpt?.substring(0, 30) || '',
-                    citations_visible: result.mentioned,
-                    all_observed_sources: [],
-                    target_mentioned: result.mentioned,
-                    target_cited: result.mentioned && result.position > 0,
-                    target_citation_url: '',
-                    target_appearance_location: result.mentioned ? 'answer_text' : 'none',
-                    associated_answer_claim: result.excerpt || '',
-                    citation_classification: classifyCitation(
-                        result.mentioned,
-                        result.mentioned && result.position > 0,
-                        '',
-                        result.competitors_mentioned || [],
-                        result.excerpt || '',
-                    ),
-                    citation_evidence_confidence: determineCitationEvidenceConfidence(
-                        result.mentioned && result.position > 0,
-                        '',
-                        result.excerpt || '',
-                        result,
-                    ),
-                    test_integrity_confidence: determineTestIntegrityConfidence(result),
-                    claim_support_validation: validateClaimSupport(
-                        result.mentioned && result.position > 0,
-                        '',
-                        result.excerpt || '',
-                        result.excerpt || '',
-                    ),
-                    competitors_cited: result.competitors_mentioned || [],
-                    observed_issues: [],
-                    next_action: '',
-                };
-                results.push(citationTest);
+            // testMultipleQueries returns CitationTestResult[] where each has a results array of AICitationResult[]
+            // We need to iterate over each CitationTestResult and then over each AICitationResult in its results array
+            for (const citationTestResult of testResult) {
+                for (const aiResult of citationTestResult.results) {
+                    const citationTest: CitationTestResult = {
+                        test_id: `T${String(results.length + 1).padStart(3, '0')}`,
+                        query_id: query.query_id,
+                        engine: aiResult.platform,
+                        model_version: aiResult.model_used || 'unknown',
+                        test_timestamp: new Date().toISOString(),
+                        timezone: 'UTC',
+                        locale: input.test_configuration.locale,
+                        language: input.test_configuration.language,
+                        logged_in_state: input.test_configuration.logged_in_state,
+                        browsing_status: input.test_configuration.browsing_status,
+                        exact_submitted_query: query.exact_query,
+                        response_capture_reference: aiResult.excerpt || '',
+                        answer_summary_under_30_words: aiResult.excerpt?.substring(0, 30) || '',
+                        citations_visible: aiResult.mentioned,
+                        all_observed_sources: [],
+                        target_mentioned: aiResult.mentioned,
+                        target_cited: aiResult.mentioned && aiResult.position > 0,
+                        target_citation_url: '',
+                        target_appearance_location: aiResult.mentioned ? 'answer_text' : 'none',
+                        associated_answer_claim: aiResult.excerpt || '',
+                        citation_classification: classifyCitation(
+                            aiResult.mentioned,
+                            aiResult.mentioned && aiResult.position > 0,
+                            '',
+                            aiResult.competitors_mentioned || [],
+                            aiResult.excerpt || '',
+                        ),
+                        citation_evidence_confidence: determineCitationEvidenceConfidence(
+                            aiResult.mentioned && aiResult.position > 0,
+                            '',
+                            aiResult.excerpt || '',
+                            aiResult,
+                        ),
+                        test_integrity_confidence: determineTestIntegrityConfidence(aiResult),
+                        claim_support_validation: validateClaimSupport(
+                            aiResult.mentioned && aiResult.position > 0,
+                            '',
+                            aiResult.excerpt || '',
+                            aiResult.excerpt || '',
+                        ),
+                        competitors_cited: aiResult.competitors_mentioned || [],
+                        observed_issues: [],
+                        next_action: '',
+                    };
+                    results.push(citationTest);
+                }
             }
         } catch (error) {
             console.error(`[AuditTemplate] Citation test failed for query ${query.query_id}:`, error);

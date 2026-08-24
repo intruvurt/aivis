@@ -580,6 +580,9 @@ async function runCitationTests(
             // We need to iterate over each CitationTestResult and then over each AICitationResult in its results array
             for (const citationTestResult of testResult) {
                 for (const aiResult of citationTestResult.results) {
+                    // Manually map AICitationResult fields to the audit template CitationTestResult shape.
+                    // AICitationResult has: id, query, platform, mentioned, position, excerpt, etc.
+                    // The audit template CitationTestResult has a different shape focused on test orchestration.
                     const citationTest: CitationTestResult = {
                         test_id: `T${String(results.length + 1).padStart(3, '0')}`,
                         query_id: query.query_id,

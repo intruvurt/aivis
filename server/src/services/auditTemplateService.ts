@@ -318,7 +318,7 @@ function determineCitationEvidenceConfidence(
     targetCited: boolean,
     targetCitationUrl: string,
     responseCapture: string,
-    testMetadata: Partial<CitationTestResult>,
+    _aiResult?: AICitationResult,
 ): CitationTestResult['citation_evidence_confidence'] {
     if (!targetCited) return 'none';
 
@@ -337,18 +337,17 @@ function determineCitationEvidenceConfidence(
  * Determine test integrity confidence
  */
 function determineTestIntegrityConfidence(
-    testMetadata: Partial<CitationTestResult>,
+    aiResult?: AICitationResult,
 ): CitationTestResult['test_integrity_confidence'] {
-    const hasTimestamp = Boolean(testMetadata.test_timestamp);
-    const hasLocale = Boolean(testMetadata.locale);
-    const hasLanguage = Boolean(testMetadata.language);
-    const hasBrowsingStatus = Boolean(testMetadata.browsing_status);
+    const hasTimestamp = Boolean(aiResult?.created_at);
+    const hasPlatform = Boolean(aiResult?.platform);
+    const hasModel = Boolean(aiResult?.model_used);
 
-    if (hasTimestamp && hasLocale && hasLanguage && hasBrowsingStatus) {
+    if (hasTimestamp && hasPlatform && hasModel) {
         return 'high';
     }
 
-    if (hasTimestamp && (hasLocale || hasLanguage)) {
+    if (hasTimestamp && (hasPlatform || hasModel)) {
         return 'medium';
     }
 

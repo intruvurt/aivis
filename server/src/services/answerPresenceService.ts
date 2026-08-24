@@ -2919,10 +2919,30 @@ export async function runAnswerPresenceAnalysis(
       return injectFallbackQueries(resolvedBrand, domain);
     })();
 
+  // Preflight validation — NON-FATAL. Coverage gaps (missing_domain_probe,
+  // missing_direct_query) are warnings, not entity-normalization failures.
+  // A valid brand name must never block the entire Answer Presence feature
+  // because a `site:` operator query wasn't generated. We log the issues,
+  // inject a domain probe if missing, and continue with probe execution.
   const preflight = validateEntityPreflight(resolvedBrand, queryContext.canonicalDomain, queries);
   if (!preflight.ok) {
-    console.warn(`[AnswerPresence] Preflight blocked probe execution for "${resolvedBrand}": ${preflight.issues.join(', ')}`);
-    throw new Error(`Invalid entity normalization: domain leaked into brand name (${preflight.issues.join(',')})`);
+    console.warn(`[AnswerPresence] Preflight warnings for "${resolvedBrand}": ${preflight.issues.join(', ')}`);
+    // Only hard-fail on genuine brand corruption (domain token leaked into the
+    // brand name itself), never on query-coverage gaps.
+    const fatalIssues = preflight.issues.filter((i) =>
+      i === 'brand_empty' || i === 'brand_contains_domain_artifacts' || i === 'brand_contains_domain_token'
+    );
+    if (fatalIssues.length > 0) {
+      throw new Error(`Invalid entity normalization: domain leaked into brand name (${fatalIssues.join(',')})`);
+    }
+    // Ensure a domain probe exists so the site: operator query is always tested.
+    if (preflight.issues.includes('missing_domain_probe')) {
+      const root = toRootDomain(queryContext.canonicalDomain);
+      queries = [
+        ...queries,
+        { text: `site:${root} ${resolvedBrand}`, intent: 'direct', rationale: 'Injected: domain probe', synthesis: 'template' as const },
+      ];
+    }
   }
 
   const CONCURRENCY = Math.max(1, parseInt(process.env.ANSWER_PRESENCE_CONCURRENCY ?? '6', 10) || 6);

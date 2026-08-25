@@ -2966,7 +2966,7 @@ async function runSingleJobInner(
         degraded: true,
         audit_id: auditRunId,
         extraction_diversity: {
-          strict_policy_active: strictMultiSourcePaid,
+          strict_policy_active: false,
           successful_method_count: successfulScrapeMethods.length,
           successful_methods: successfulScrapeMethods,
           attempted_methods: attemptedScrapeMethods,

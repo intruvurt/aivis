@@ -1869,7 +1869,7 @@ async function runSingleJobInner(
 
     const successfulScrapeMethods = collectSuccessfulScrapeMethods(scraped);
     const attemptedScrapeMethods = collectAttemptedScrapeMethods(scraped);
-    
+
     // Diagnostic logging: trace what methods ran and succeeded
     auditTrace('AUDIT_SCRAPER_RESULTS', {
       tier: auditTier,
@@ -1879,14 +1879,14 @@ async function runSingleJobInner(
       attemptedCount: attemptedScrapeMethods.length,
       scraperDiagnostic: scraped?.bragInfo,
     });
-    
+
     // Enforce minimum extraction quality:
     // - Observer: 1 method OK (permissive)
     // - Starter+: At least 1 successful method required
     // - Signal+: Prefer 2+ methods, but degrade gracefully if only 1 available
     const minSuccessfulMethods = auditTier === 'observer' ? 1 : 1;
     const preferredSuccessfulMethods = auditTier === 'signal' || auditTier === 'agency' || auditTier === 'scorefix' ? 2 : 1;
-    
+
     if (successfulScrapeMethods.length < minSuccessfulMethods) {
       auditTrace('AUDIT_ABORT', {
         reason: 'no_successful_extraction_methods',
@@ -1898,7 +1898,7 @@ async function runSingleJobInner(
         `Audit requires at least one successful extraction method. Successful: ${successfulScrapeMethods.length}; attempted: ${attemptedScrapeMethods.join(', ') || 'none'}.`
       );
     }
-    
+
     // Log degradation warning if we got fewer methods than preferred
     if (successfulScrapeMethods.length < preferredSuccessfulMethods) {
       console.warn(
@@ -2769,7 +2769,7 @@ async function runSingleJobInner(
         url: scraped.url,
         analyzed_at: new Date().toISOString(),
         extraction_diversity: {
-          strict_policy_active: strictMultiSourcePaid,
+          strict_policy_active: false,
           successful_method_count: successfulScrapeMethods.length,
           successful_methods: successfulScrapeMethods,
           attempted_methods: attemptedScrapeMethods,

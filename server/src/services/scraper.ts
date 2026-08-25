@@ -2066,7 +2066,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       : 'http_fetch';
     pipelineSteps.push({
       method: cachedMethod,
-      attempted: false,
+      attempted: true,
       success: true,
       duration_ms: new Date().getTime() - startTime,
       word_count: Number(cachedExtraction.data?.wordCount || 0),

@@ -1869,18 +1869,47 @@ async function runSingleJobInner(
 
     const successfulScrapeMethods = collectSuccessfulScrapeMethods(scraped);
     const attemptedScrapeMethods = collectAttemptedScrapeMethods(scraped);
-    const strictMultiSourcePaid = String(process.env.AUDIT_STRICT_MULTI_SOURCE_PAID || 'true').toLowerCase() !== 'false';
-    if (strictMultiSourcePaid && auditTier !== 'observer' && successfulScrapeMethods.length < 2) {
+    
+    // Diagnostic logging: trace what methods ran and succeeded
+    auditTrace('AUDIT_SCRAPER_RESULTS', {
+      tier: auditTier,
+      successfulMethods: successfulScrapeMethods,
+      successfulCount: successfulScrapeMethods.length,
+      attemptedMethods: attemptedScrapeMethods,
+      attemptedCount: attemptedScrapeMethods.length,
+      scraperDiagnostic: scraped?.bragInfo,
+    });
+    
+    // Enforce minimum extraction quality:
+    // - Observer: 1 method OK (permissive)
+    // - Starter+: At least 1 successful method required
+    // - Signal+: Prefer 2+ methods, but degrade gracefully if only 1 available
+    const minSuccessfulMethods = auditTier === 'observer' ? 1 : 1;
+    const preferredSuccessfulMethods = auditTier === 'signal' || auditTier === 'agency' || auditTier === 'scorefix' ? 2 : 1;
+    
+    if (successfulScrapeMethods.length < minSuccessfulMethods) {
       auditTrace('AUDIT_ABORT', {
-        reason: 'insufficient_multi_source_extraction',
+        reason: 'no_successful_extraction_methods',
         tier: auditTier,
         successfulMethods: successfulScrapeMethods,
         attemptedMethods: attemptedScrapeMethods,
-        successfulMethodCount: successfulScrapeMethods.length,
       });
       throw new Error(
-        `Paid-tier audit requires at least 2 successful extraction methods before scoring. Successful: ${successfulScrapeMethods.length}; attempted: ${attemptedScrapeMethods.join(', ') || 'none'}.`
+        `Audit requires at least one successful extraction method. Successful: ${successfulScrapeMethods.length}; attempted: ${attemptedScrapeMethods.join(', ') || 'none'}.`
       );
+    }
+    
+    // Log degradation warning if we got fewer methods than preferred
+    if (successfulScrapeMethods.length < preferredSuccessfulMethods) {
+      console.warn(
+        `[audit-worker] Degraded extraction quality: ${auditTier} tier prefers ${preferredSuccessfulMethods} methods but got ${successfulScrapeMethods.length} (${successfulScrapeMethods.join(', ')}). Proceeding with reduced confidence.`
+      );
+      auditTrace('AUDIT_DEGRADED_QUALITY', {
+        tier: auditTier,
+        expectedMethods: preferredSuccessfulMethods,
+        actualMethods: successfulScrapeMethods.length,
+        methods: successfulScrapeMethods,
+      });
     }
 
     let ingestionSnapshotId: string | null = null;

@@ -66,8 +66,10 @@ const requireSignal = requireAnyBillingFeature(['tripleCheckPipeline', 'multiMod
 router.post('/authority-check', requireAlignmentOrHigher, usageGate, incrementUsage, authorityGranularCheck);
 router.get('/identity', requireAlignmentOrHigher, getCitationIdentity);
 
-// Prompt Intelligence query generation (Alignment+)
-router.post('/generate-queries', requireAlignmentOrHigher, usageGate, incrementUsage, generateTestQueries);
+// Prompt Intelligence query generation (Starter+)
+// Note: Query generation itself is free; authorization is loose to allow wide testing.
+// The actual citation tests remain gated by tier (test requires Starter+).
+router.post('/generate-queries', requireStarterOrHigher, usageGate, incrementUsage, generateTestQueries);
 
 // Start a new citation test (Starter: 5/mo · Alignment: 50/mo · Signal+: 250/mo)
 router.post('/test', requireStarterOrHigher, usageGate, incrementUsage, startCitationTest);

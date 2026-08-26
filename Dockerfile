@@ -20,9 +20,7 @@ FROM node:22.22.3-alpine AS runtime
 
 WORKDIR /app
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache curl
 
 ENV NODE_ENV=production
 
@@ -36,15 +34,15 @@ COPY --from=builder /app/shared/dist ./shared/dist
 
 USER node
 
-EXPOSE 3001
+EXPOSE 3000
 
 HEALTHCHECK \
     --interval=30s \
     --timeout=10s \
-    --start-period=60s \
+    --start-period=300s \
     --retries=3 \
-    CMD curl --fail --silent --show-error http://127.0.0.1:3001/health || exit 1
+    CMD curl --fail --silent --show-error http://[IP_ADDRESS]:3000/api/live || exit 1
 
 WORKDIR /app/server
 
-CMD ["npm", "run", "start:prod"]
+CMD ["node", "dist/server.js"]

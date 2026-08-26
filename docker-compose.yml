@@ -8,9 +8,9 @@ services:
       dockerfile: Dockerfile.frontend
     container_name: aivis-frontend
     ports:
-      - "5173:5173"
+      - "5432:5432"
     environment:
-      - VITE_API_URL=http://localhost:3001
+      - VITE_API_URL=https://api.aivis.biz
     volumes:
       - ./client:/app/client
       - /app/client/node_modules
@@ -30,30 +30,30 @@ services:
     ports:
       - "3001:3001"
     environment:
-      - NODE_ENV=development
+      - NODE_ENV=production
       - PORT=3001
-      - FRONTEND_URL=http://localhost:5173
-      - API_BASE_URL=http://localhost:3001
+      - FRONTEND_URL=${FRONTEND_URL}
+      - API_BASE_URL=${API_BASE_URL}
       - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
       - SENTRY_DSN=${SENTRY_DSN}
       - JWT_SECRET=${JWT_SECRET}
       - ADMIN_KEY=${ADMIN_KEY}
       - VALIDATED_FIX_SEED_USER_ID=${VALIDATED_FIX_SEED_USER_ID}
-      - AI_PROVIDER=${AI_PROVIDER:-auto}
+      - AI_PROVIDER=${AI_PROVIDER:-openrouter}
       - SCORING_PROVIDER=${SCORING_PROVIDER:-openrouter}
       - SCORING_MODEL=${SCORING_MODEL:-anthropic/claude-sonnet-latest}
       - AI_SCORING_PROVIDER=${AI_SCORING_PROVIDER:-openrouter}
-      - AI_SCORING_MODEL=${AI_SCORING_MODEL:-anthropic/claude-sonnet-latest}
+      - AI_SCORING_MODEL=${AI_SCORING_MODEL:-openai/gpt-latest}
       - SCORING_MAX_TOKENS=${SCORING_MAX_TOKENS:-3000}
       - SCORING_TIMEOUT_MS=${SCORING_TIMEOUT_MS:-12000}
       - SCORING_MAX_ATTEMPTS=${SCORING_MAX_ATTEMPTS:-1}
       - WORKER_ROLE=${WORKER_ROLE:-api}
-      - RUN_WORKERS=${RUN_WORKERS:-false}
-      - RUN_BACKGROUND_LOOPS=${RUN_BACKGROUND_LOOPS:-false}
-      - ENABLE_QUEUE=${ENABLE_QUEUE:-false}
-      - ENABLE_AUDIT_WORKER=${ENABLE_AUDIT_WORKER:-false}
+      - RUN_WORKERS=${RUN_WORKERS:-true}
+      - RUN_BACKGROUND_LOOPS=${RUN_BACKGROUND_LOOPS:-true}
+      - ENABLE_QUEUE=${ENABLE_QUEUE:-true}
+      - ENABLE_AUDIT_WORKER=${ENABLE_AUDIT_WORKER:-true}
       - REDIS_URL=redis://redis:6379
-      - DATABASE_URL=postgresql://${DB_USER:-aivis}:${DB_PASSWORD:-aivis}@postgres:5432/${DB_NAME:-aivis_db}
+      - DATABASE_URL=${DATABASE_URL}
     depends_on:
       postgres:
         condition: service_healthy
@@ -75,9 +75,9 @@ services:
     image: postgres:16-alpine
     container_name: aivis-postgres
     environment:
-      - POSTGRES_USER=${DB_USER:-aivis}
-      - POSTGRES_PASSWORD=${DB_PASSWORD:-aivis}
-      - POSTGRES_DB=${DB_NAME:-aivis_db}
+      - POSTGRES_USER=${PGUSER}
+      - POSTGRES_PASSWORD=${PGPASSWORD}
+      - POSTGRES_DB=${PGDATABASE}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
@@ -86,7 +86,7 @@ services:
       - aivis-network
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-aivis}"]
+      test: ["CMD-SHELL", "pg_isready -U ${PGUSER}"]
       interval: 10s
       timeout: 5s
       retries: 5

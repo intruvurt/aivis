@@ -3124,7 +3124,22 @@ async function runSingleJobInner(
       }
     } catch (apErr: any) {
       (finalResult as Record<string, unknown>).answer_presence_status = 'failed';
-      console.warn(`[audit-worker] Answer presence skipped (non-fatal): ${apErr?.message || apErr}`);
+      const apErrorMessage = apErr?.message || String(apErr);
+      console.warn(`[audit-worker] Answer presence failed (non-fatal): ${apErrorMessage}`);
+      // Structured diagnostic: capture why citation testing failed so we can
+      // distinguish timeout vs entity-normalization vs probe-execution failures.
+      auditTrace('ANSWER_PRESENCE_FAILED', {
+        errorClass: apErr?.constructor?.name || typeof apErr,
+        errorMessage: apErrorMessage.slice(0, 300),
+        pipelinePresent: Array.isArray(scraped?.bragInfo?.pipeline),
+        pipelineLength: scraped?.bragInfo?.pipeline?.length ?? 0,
+        successfulMethods: collectSuccessfulScrapeMethods(scraped),
+        attemptedMethods: collectAttemptedScrapeMethods(scraped),
+        htmlLength: String((scraped?.data as any)?.html || '').length,
+        bodyLength: String((scraped?.data as any)?.body || '').length,
+        wordCount: Number((scraped?.data as any)?.wordCount || 0),
+        tier: auditTier,
+      });
     }
 
     // Fire citation measurement now that we have entity aliases from answer presence.

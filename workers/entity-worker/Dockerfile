@@ -1,4 +1,4 @@
-FROM node:22.22.3-bookworm-slim AS builder
+FROM node:22.22.3-alpine AS builder
 
 WORKDIR /app
 
@@ -15,7 +15,7 @@ RUN npm prune --omit=dev
 
 # ----------------------------
 
-FROM node:22.22.3-bookworm-slim
+FROM node:22.22.3-alpine
 
 WORKDIR /app
 

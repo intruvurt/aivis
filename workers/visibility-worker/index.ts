@@ -337,7 +337,7 @@ async function probe(query: string, env: Env): Promise<string | null> {
           "X-Title": "AiVIS Cite Ledger Visibility Worker",
         },
         body: JSON.stringify({
-          model: env.OPEN_ROUTER_MODEL?.trim() || "openai/gpt-4o-mini",
+          model: env.OPEN_ROUTER_MODEL?.trim() || "openai/gpt-5-mini",
           messages: [{ role: "user", content: query.slice(0, 1_000) }],
           max_tokens: 500,
           temperature: 0,
@@ -503,7 +503,7 @@ async function postVisibilityToAPI(
     bragConfidence: result.brag_confidence,
     querySource: result.entity,
     url: result.entity,
-    modelId: env.OPEN_ROUTER_MODEL?.trim() || "openai/gpt-4o-mini",
+    modelId: env.OPEN_ROUTER_MODEL?.trim() || OPEN_ROUTER_MODEL,
     citation: retrievalEventId ? {
       retrievalEventId,
       authorityWeight: result.brag_confidence,

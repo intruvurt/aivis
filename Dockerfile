@@ -1,4 +1,4 @@
-FROM node:22.22.3-trixie AS builder
+FROM node:22.22.3-alpine AS builder
 
 WORKDIR /app
 
@@ -16,7 +16,7 @@ RUN npm --workspace server run build
 RUN npm prune --omit=dev
 
 
-FROM node:22.22.3-trixie AS runtime
+FROM node:22.22.3-alpine AS runtime
 
 WORKDIR /app
 

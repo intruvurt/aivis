@@ -11,12 +11,12 @@
   "deploy": {
     "runtime": "V2",
     "numReplicas": 1,
-    "healthcheckPath": "/api/health",
+    "healthcheckPath": "/api/live",
     "sleepApplication": false,
     "useLegacyStacker": false,
     "ipv6EgressEnabled": false,
     "restartPolicyType": "ON_FAILURE",
-    "healthcheckTimeout": 60,
+    "healthcheckTimeout": 300,
     "restartPolicyMaxRetries": 10
   }
 }

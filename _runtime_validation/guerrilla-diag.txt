@@ -1,0 +1,57 @@
+
+== guerrilla box ==
+{
+  "email": "hlgyvomg@guerrillamailblock.com",
+  "sid": "3erdqb2hvvqe5qomnvj72ivr3f"
+}
+
+== register ==
+{
+  "status": 201,
+  "emailSent": true
+}
+
+== poll 0 count=0 ==
+[]
+
+== poll 1 count=0 ==
+[]
+
+== poll 2 count=0 ==
+[]
+
+== poll 3 count=0 ==
+[]
+
+== poll 4 count=0 ==
+[]
+
+== poll 5 count=0 ==
+[]
+
+== poll 6 count=0 ==
+[]
+
+== poll 7 count=0 ==
+[]
+
+== poll 8 count=0 ==
+[]
+
+== poll 9 count=0 ==
+[]
+
+== poll 10 count=0 ==
+[]
+
+== poll 11 count=0 ==
+[]
+
+== poll 12 count=0 ==
+[]
+
+== poll 13 count=0 ==
+[]
+
+== poll 14 count=0 ==
+[]

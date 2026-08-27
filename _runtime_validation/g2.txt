@@ -1,0 +1,19 @@
+START 2026-08-27T23:45:41.378Z
+box status=200 body={"email_addr":"vgmpclnd@guerrillamailblock.com","email_timestamp":1787874343,"alias":"yhczok+7oy8giudsd97s","sid_token":"vtrnp82mtji6fuqucv45q2333n"}
+register status=201 emailSent=true
+poll 0 count=0 subjects=[]
+poll 1 count=0 subjects=[]
+poll 2 count=0 subjects=[]
+poll 3 count=0 subjects=[]
+poll 4 count=0 subjects=[]
+poll 5 count=0 subjects=[]
+poll 6 count=0 subjects=[]
+poll 7 count=0 subjects=[]
+poll 8 count=0 subjects=[]
+poll 9 count=0 subjects=[]
+poll 10 count=0 subjects=[]
+poll 11 count=0 subjects=[]
+poll 12 count=0 subjects=[]
+poll 13 count=0 subjects=[]
+poll 14 count=0 subjects=[]
+NO EMAIL RECEIVED after polling. email=vgmpclnd@guerrillamailblock.com password=TestPass-d1d8b42da5ee!

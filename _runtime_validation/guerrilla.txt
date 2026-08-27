@@ -1,0 +1,6 @@
+{
+  "email_addr": "ksntrlop@guerrillamailblock.com",
+  "email_timestamp": 1787873309,
+  "alias": "yhctnm+959j6xot3d2pg",
+  "sid_token": "dq2lntmkdddp90mhitqd10rr8f"
+}

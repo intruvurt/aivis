@@ -1,0 +1,7 @@
+DONE
+userAId 7c126497-7a12-4ccf-863f-8caac5bbb110 workspaceAId 349603de-931a-4e99-b1b4-61c4ba37919e
+userBId 19469201-a67e-4ca1-b9ae-e5ae264a8559 workspaceBId 466f5490-1e9f-43e2-b86e-0a15de2f0ad7
+authA false authB false
+analyze 401 scanId null jobId null requestId null
+finalState null
+iso {}

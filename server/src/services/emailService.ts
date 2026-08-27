@@ -28,9 +28,13 @@ const BRAND = {
 const MARKETING_FROM = 'AiVIS Cite Ledger Marketing <marketing@aivis.biz>';
 const MARKETING_REPLY_TO = 'kimsupport@aivis.biz';
 
-// Only treat as dev mode if explicitly running locally - default to production behavior
+// Never enable development fallbacks for the production hostname or runtime.
+// Railway may omit NODE_ENV in misconfigured deployments, so an explicit
+// development opt-in is required before verification/reset links are logged.
 const IS_DEV_MODE =
-  FRONTEND_URL.includes('https://aivis.biz') || process.env.NODE_ENV === 'production';
+  process.env.NODE_ENV === 'development' &&
+  !process.env.RAILWAY_ENVIRONMENT &&
+  !FRONTEND_URL.includes('https://aivis.biz');
 
 export function isEmailDeliveryConfigured(): boolean {
   return RESEND_KEY_VALID;

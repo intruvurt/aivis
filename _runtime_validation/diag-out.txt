@@ -1,0 +1,127 @@
+
+===== mailtm account create =====
+{
+  "status": 201,
+  "body": {
+    "id": "6a90c676710cb1c06b0efdb4",
+    "address": "diag-f0c26b@emalupe.com",
+    "quota": 40000000,
+    "used": 0,
+    "isDisabled": false,
+    "isDeleted": false,
+    "createdAt": "2026-08-27T23:21:26+00:00",
+    "updatedAt": "2026-08-27T23:21:26+00:00"
+  }
+}
+
+===== mailtm token =====
+{
+  "status": 200
+}
+
+===== aivis register =====
+{
+  "status": 201,
+  "body": {
+    "success": true,
+    "message": "Registration successful! Please check your email to verify your account.",
+    "data": {
+      "user": {
+        "id": "dd0c0b8b-d461-4bd9-8815-a0e87b999591",
+        "email": "diag-f0c26b@emalupe.com",
+        "name": "Diag User",
+        "role": "user",
+        "is_verified": false,
+        "tier": "observer",
+        "trial_ends_at": null,
+        "trial_active": false,
+        "trial_used": false,
+        "created_at": "2026-08-27T23:21:27.553Z",
+        "company": null,
+        "website": null,
+        "bio": null,
+        "avatar_url": null,
+        "timezone": null,
+        "language": null,
+        "org_description": null,
+        "org_logo_url": null,
+        "org_favicon_url": null,
+        "org_phone": null,
+        "org_address": null,
+        "org_verified": false,
+        "org_verification_confidence": null,
+        "org_verification_reasons": null,
+        "onboarding_step": "analyze"
+      },
+      "requiresVerification": true,
+      "emailSent": true,
+      "referralAttached": false,
+      "consents": {
+        "terms": true,
+        "privacy": true,
+        "marketing": false,
+        "workspace_id": "14093ad4-4f0f-45c8-b38f-b3bc205f662b"
+      }
+    }
+  }
+}
+
+===== poll 0 (count=0) =====
+[]
+
+===== poll 1 (count=0) =====
+[]
+
+===== poll 2 (count=0) =====
+[]
+
+===== poll 3 (count=0) =====
+[]
+
+===== poll 4 (count=0) =====
+[]
+
+===== poll 5 (count=0) =====
+[]
+
+===== poll 6 (count=0) =====
+[]
+
+===== poll 7 (count=0) =====
+[]
+
+===== poll 8 (count=0) =====
+[]
+
+===== poll 9 (count=0) =====
+[]
+
+===== poll 10 (count=0) =====
+[]
+
+===== poll 11 (count=0) =====
+[]
+
+===== poll 12 (count=0) =====
+[]
+
+===== poll 13 (count=0) =====
+[]
+
+===== poll 14 (count=0) =====
+[]
+
+===== poll 15 (count=0) =====
+[]
+
+===== poll 16 (count=0) =====
+[]
+
+===== poll 17 (count=0) =====
+[]
+
+===== poll 18 (count=0) =====
+[]
+
+===== poll 19 (count=0) =====
+[]

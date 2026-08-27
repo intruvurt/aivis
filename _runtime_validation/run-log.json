@@ -1,0 +1,629 @@
+{
+  "LOG": [
+    {
+      "ts": "2026-08-27T23:38:40.430Z",
+      "phase": "0",
+      "step": "guerrilla_a",
+      "email": "scvkroaw@guerrillamailblock.com"
+    },
+    {
+      "ts": "2026-08-27T23:38:40.586Z",
+      "phase": "0",
+      "step": "guerrilla_b",
+      "email": "exqhytrk@guerrillamailblock.com",
+      "password": "TestPass-083058920df1!"
+    },
+    {
+      "ts": "2026-08-27T23:38:41.209Z",
+      "phase": "1",
+      "step": "register_a",
+      "status": 201,
+      "body": {
+        "success": true,
+        "message": "Registration successful! Please check your email to verify your account.",
+        "data": {
+          "user": {
+            "id": "7c126497-7a12-4ccf-863f-8caac5bbb110",
+            "email": "scvkroaw@guerrillamailblock.com",
+            "name": "DEP001 User A",
+            "role": "user",
+            "is_verified": false,
+            "tier": "observer",
+            "trial_ends_at": null,
+            "trial_active": false,
+            "trial_used": false,
+            "created_at": "2026-08-27T23:38:42.759Z",
+            "company": null,
+            "website": null,
+            "bio": null,
+            "avatar_url": null,
+            "timezone": null,
+            "language": null,
+            "org_description": null,
+            "org_logo_url": null,
+            "org_favicon_url": null,
+            "org_phone": null,
+            "org_address": null,
+            "org_verified": false,
+            "org_verification_confidence": null,
+            "org_verification_reasons": null,
+            "onboarding_step": "analyze"
+          },
+          "requiresVerification": true,
+          "emailSent": true,
+          "referralAttached": false,
+          "consents": {
+            "terms": true,
+            "privacy": true,
+            "marketing": false,
+            "workspace_id": "349603de-931a-4e99-b1b4-61c4ba37919e"
+          }
+        }
+      }
+    },
+    {
+      "ts": "2026-08-27T23:38:41.671Z",
+      "phase": "1",
+      "step": "register_b",
+      "status": 201,
+      "body": {
+        "success": true,
+        "message": "Registration successful! Please check your email to verify your account.",
+        "data": {
+          "user": {
+            "id": "19469201-a67e-4ca1-b9ae-e5ae264a8559",
+            "email": "exqhytrk@guerrillamailblock.com",
+            "name": "DEP001 User B",
+            "role": "user",
+            "is_verified": false,
+            "tier": "observer",
+            "trial_ends_at": null,
+            "trial_active": false,
+            "trial_used": false,
+            "created_at": "2026-08-27T23:38:43.265Z",
+            "company": null,
+            "website": null,
+            "bio": null,
+            "avatar_url": null,
+            "timezone": null,
+            "language": null,
+            "org_description": null,
+            "org_logo_url": null,
+            "org_favicon_url": null,
+            "org_phone": null,
+            "org_address": null,
+            "org_verified": false,
+            "org_verification_confidence": null,
+            "org_verification_reasons": null,
+            "onboarding_step": "analyze"
+          },
+          "requiresVerification": true,
+          "emailSent": true,
+          "referralAttached": false,
+          "consents": {
+            "terms": true,
+            "privacy": true,
+            "marketing": false,
+            "workspace_id": "466f5490-1e9f-43e2-b86e-0a15de2f0ad7"
+          }
+        }
+      }
+    },
+    {
+      "ts": "2026-08-27T23:38:41.813Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 0,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:38:48.285Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 1,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:38:52.458Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 2,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:38:56.624Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 3,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:39:00.773Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 4,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:39:05.008Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 5,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:39:09.162Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 6,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:39:13.622Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 7,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:39:17.765Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 8,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:39:21.943Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 9,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:39:26.125Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 10,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:39:30.272Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 11,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:39:34.428Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 12,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:39:38.582Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 13,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:39:42.728Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 14,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:39:46.873Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 15,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:39:51.027Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 16,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:39:55.169Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 17,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:39:59.321Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 18,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:40:03.487Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 19,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:40:07.679Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 20,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:40:11.868Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 21,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:40:16.076Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 22,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:40:20.357Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 23,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:40:24.523Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 24,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:40:28.697Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 25,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:40:32.851Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 26,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:40:37.003Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 27,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:40:41.244Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 28,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:40:45.418Z",
+      "phase": "1",
+      "step": "poll_a",
+      "i": 29,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:40:49.422Z",
+      "phase": "1",
+      "step": "verify_token_a",
+      "found": false,
+      "token": null
+    },
+    {
+      "ts": "2026-08-27T23:40:49.567Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 0,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:40:53.728Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 1,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:40:57.907Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 2,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:41:02.050Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 3,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:41:06.199Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 4,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:41:10.343Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 5,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:41:14.495Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 6,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:41:18.648Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 7,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:41:22.793Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 8,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:41:26.948Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 9,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:41:31.098Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 10,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:41:35.244Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 11,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:41:39.404Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 12,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:41:44.124Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 13,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:41:48.357Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 14,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:41:52.568Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 15,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:41:56.720Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 16,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:42:00.893Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 17,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:42:05.228Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 18,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:42:09.449Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 19,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:42:13.602Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 20,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:42:17.867Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 21,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:42:22.037Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 22,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:42:26.193Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 23,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:42:30.436Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 24,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:42:34.587Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 25,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:42:39.515Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 26,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:42:43.706Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 27,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:42:47.851Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 28,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:42:52.011Z",
+      "phase": "1",
+      "step": "poll_b",
+      "i": 29,
+      "count": 0,
+      "subjects": []
+    },
+    {
+      "ts": "2026-08-27T23:42:56.074Z",
+      "phase": "1",
+      "step": "verify_token_b",
+      "found": false,
+      "token": null
+    },
+    {
+      "ts": "2026-08-27T23:42:56.303Z",
+      "phase": "2",
+      "step": "analyze",
+      "status": 401,
+      "body": {
+        "error": "Authentication required for this API route",
+        "code": "API_AUTH_REQUIRED"
+      }
+    },
+    {
+      "ts": "2026-08-27T23:42:56.303Z",
+      "phase": "3",
+      "step": "final_state",
+      "finalState": null
+    },
+    {
+      "ts": "2026-08-27T23:42:56.303Z",
+      "phase": "9",
+      "step": "isolation",
+      "iso": {}
+    }
+  ]
+}

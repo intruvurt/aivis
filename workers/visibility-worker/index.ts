@@ -68,6 +68,8 @@ const DEFAULT_OUTPUT_STREAM_KEY = "aivis_feedback_stream";
 const DEFAULT_BATCH_SIZE = 10;
 const CURSOR_KV_KEY = "visibility_worker:last_stream_id";
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+/** Default OpenRouter model — must match wrangler.jsonc vars.OPEN_ROUTER_MODEL */
+const OPEN_ROUTER_MODEL = "openai/gpt-5-mini";
 /** KV prefix for baseline response fingerprints (drift detection) */
 const BASELINE_KV_PREFIX = "baseline:";
 const ADWIN_STATE_PREFIX = "adwin:";

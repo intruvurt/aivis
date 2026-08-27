@@ -5,7 +5,7 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "browser-worker",
-  "main": "./workers/browser-worker/worker/index.ts",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-04-27",
   "observability": {
     "enabled": false,

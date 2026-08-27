@@ -23871,8 +23871,9 @@ function ensureHttpServerStarted() {
 }
 
 function startHttpServer() {
-  const server = app.listen(HTTP_PORT, "0.0.0.0", () => {
-    console.log(`Server running on http://0.0.0.0:${HTTP_PORT} (${NODE_ENV})`);
+  const host = process.env.HOST || "0.0.0.0";
+  const server = app.listen(HTTP_PORT, host, () => {
+    console.log(`[startup] Server running on http://${host}:${HTTP_PORT} (${NODE_ENV})`);
     _httpServer = server;
     // Prevent MaxListenersExceededWarning from BullMQ + graceful-shutdown
     // attaching multiple 'close' listeners across restarts.

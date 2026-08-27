@@ -180,7 +180,7 @@ EXPOSE 3000
 
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=300s \
- CMD sh -c 'curl -fsS "http://[IP_ADDRESS]:${HTTP_PORT:-${PORT:-3000}}/api/live" || exit 1'
+ CMD sh -c 'curl -fsS "http://localhost:${HTTP_PORT:-${PORT:-3000}}/api/live" || exit 1'
 
 
 CMD ["node","server/startup/entry.mjs"]

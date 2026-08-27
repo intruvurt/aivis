@@ -41,7 +41,7 @@ HEALTHCHECK \
     --timeout=10s \
     --start-period=300s \
     --retries=3 \
-    CMD curl --fail --silent --show-error http://[IP_ADDRESS]:3000/api/live || exit 1
+    CMD curl --fail --silent --show-error http://localhost:${HTTP_PORT:-${PORT:-3000}}/api/live || exit 1
 
 WORKDIR /app/server
 

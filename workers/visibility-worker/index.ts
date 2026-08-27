@@ -68,12 +68,18 @@ const DEFAULT_OUTPUT_STREAM_KEY = "aivis_feedback_stream";
 const DEFAULT_BATCH_SIZE = 10;
 const CURSOR_KV_KEY = "visibility_worker:last_stream_id";
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-/** Default OpenRouter model — must match wrangler.jsonc vars.OPEN_ROUTER_MODEL */
-const OPEN_ROUTER_MODEL = "openai/gpt-5-mini";
 /** KV prefix for baseline response fingerprints (drift detection) */
 const BASELINE_KV_PREFIX = "baseline:";
 const ADWIN_STATE_PREFIX = "adwin:";
 const SEMANTIC_STATE_PREFIX = "semantic:";
+
+function openRouterModel(env: Env): string {
+  const model = env.OPEN_ROUTER_MODEL?.trim();
+  if (!model) {
+    throw new Error("Missing required env var: OPEN_ROUTER_MODEL");
+  }
+  return model;
+}
 
 function streamKey(env: Env): string {
   return env.STREAM_KEY?.trim() || DEFAULT_STREAM_KEY;
@@ -339,7 +345,7 @@ async function probe(query: string, env: Env): Promise<string | null> {
           "X-Title": "AiVIS Cite Ledger Visibility Worker",
         },
         body: JSON.stringify({
-          model: env.OPEN_ROUTER_MODEL?.trim() || "openai/gpt-5-mini",
+          model: openRouterModel(env),
           messages: [{ role: "user", content: query.slice(0, 1_000) }],
           max_tokens: 500,
           temperature: 0,
@@ -505,7 +511,7 @@ async function postVisibilityToAPI(
     bragConfidence: result.brag_confidence,
     querySource: result.entity,
     url: result.entity,
-    modelId: env.OPEN_ROUTER_MODEL?.trim() || OPEN_ROUTER_MODEL,
+    modelId: openRouterModel(env),
     citation: retrievalEventId ? {
       retrievalEventId,
       authorityWeight: result.brag_confidence,
@@ -567,7 +573,7 @@ async function runVisibilityProbe(entity: string, env: Env, queryOverride?: stri
   // Drift: compare aggregate fingerprint against baseline
   const combinedFingerprint = fingerprints.join(" ").slice(0, 300);
   const entityKey = entity.replace(/[^a-z0-9]/gi, "_").slice(0, 80);
-  const model = (env.OPEN_ROUTER_MODEL?.trim() || "openai/gpt-4o-mini").replace(/[^a-z0-9]/gi, "_");
+  const model = openRouterModel(env).replace(/[^a-z0-9]/gi, "_");
   const queryScope = queries.join("|").replace(/[^a-z0-9|]/gi, "_").slice(0, 120);
   const scopedKey = `${entityKey}__${model}__${queryScope}`;
   const driftIndex = await computeDrift(env, scopedKey, combinedFingerprint);
@@ -698,7 +704,7 @@ function isAuthorized(request: Request, env: Env): boolean {
 }
 
 function requireEnv(env: Env): void {
-  const required = ["OPENROUTER_API_KEY", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"];
+  const required = ["OPENROUTER_API_KEY", "OPEN_ROUTER_MODEL", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"];
   for (const key of required) {
     const val = env[key as keyof Env];
     if (typeof val !== "string" || val.trim().length === 0) {
@@ -713,8 +719,8 @@ export default {
       requireEnv(env);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Invalid worker configuration';
-      return new Response(JSON.stringify({ ok: false, error: message }), {
-        status: 500,
+      return new Response(JSON.stringify({ ok: false, error: "worker_configuration_unavailable", detail: message }), {
+        status: 503,
         headers: { 'Content-Type': 'application/json' },
       });
     }

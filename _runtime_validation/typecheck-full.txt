@@ -1,0 +1,2 @@
+=== FULL OUTPUT (last 200 lines) === 
+TYPECHECK_FAILED exit=2 

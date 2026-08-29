@@ -9,7 +9,7 @@ const isMainModule = (() => {
 })();
 
 if (isMainModule) {
-    console.log('[fix-worker] starting dedicated fix + PR workers');
+    console.log('[fix-worker] starting dedicated fix + Repository Pull Request workers');
     startFixWorker();
     startPRWorker();
 

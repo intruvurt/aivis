@@ -1940,6 +1940,9 @@ async function runSingleJobInner(
     let extractionConfidence: ExtractionConfidenceReport | null = null;
     let signalProvenance: Record<string, unknown> | null = null;
     let scoringStatus: 'pending' | 'completed' | 'partial' = 'pending';
+    // Hoisted so the degraded catch block can reference real measured platform
+    // scores (if any were read) instead of inventing per-platform numbers.
+    let _measuredPlatformScores: Awaited<ReturnType<typeof loadMeasuredPlatformScores>> | null = null;
 
     try {
       await safeUpdateAuditJobProgress(job.id, 'entity_discovery', 44, [
@@ -2639,10 +2642,11 @@ async function runSingleJobInner(
       // Prefer REAL measured per-engine citation rates when a recent citation test
       // exists for this URL; otherwise fall back to the evidence-derived estimate.
       // 'measured'/'partial' = live citation data; 'estimated' = readiness model.
-      const [_measuredPlatformScores, _loadedEvidenceMetrics] = await Promise.all([
+      const [_loadedPlatformScores, _loadedEvidenceMetrics] = await Promise.all([
         loadMeasuredPlatformScores(job.payload.userId, scraped.url),
         loadEvidenceMetrics(job.payload.userId, scraped.url),
       ]);
+      _measuredPlatformScores = _loadedPlatformScores;
       if (_loadedEvidenceMetrics) {
         (finalResult as Record<string, unknown>).evidence_metrics = _loadedEvidenceMetrics;
       }
@@ -3006,7 +3010,11 @@ async function runSingleJobInner(
         ai_entity_confusion: entityDiscoveryReport?.confusion || null,
         evidence_health: extractionConfidence,
         signal_provenance: signalProvenance,
-        error: pipelineErr?.message || 'Pipeline execution failed',
+        // Only surface a non-empty, non-trivial error string. A blank/undefined
+        // message or an "expected" failure (e.g. a recoverable secondary persistence
+        // issue) must not pollute the top-level `error` field that end users see
+        // as if it were audit output. Logged separately above.
+        ...(pipelineErr?.message ? { error: pipelineErr.message } : {}),
         url: scraped.url,
         analyzed_at: new Date().toISOString(),
         visibility_score: finalScore,
@@ -3030,13 +3038,11 @@ async function runSingleJobInner(
           auditTier !== 'observer' && extractionConfidence?.score_commit_allowed === false
             ? ['score_commitment']
             : undefined,
-        ai_platform_scores: {
-          chatgpt: Math.round(Math.max(0, Math.min(100, finalScore * 0.95))),
-          perplexity: Math.round(Math.max(0, Math.min(100, finalScore * 0.80))),
-          google_ai: Math.round(Math.max(0, Math.min(100, finalScore * 0.90))),
-          claude: Math.round(Math.max(0, Math.min(100, finalScore * 0.85))),
-        },
-        ai_platform_basis: 'estimated',
+        // Degraded fallback must not invent per-platform numbers. Prefer the
+        // real measured scores if any were read; otherwise mark explicitly
+        // unavailable so the UI can show the gap rather than a fake breakdown.
+        ai_platform_scores: _measuredPlatformScores?.scores ?? null,
+        ai_platform_basis: _measuredPlatformScores?.basis ?? 'unavailable',
         scrape: scraped.data,
       };
     }

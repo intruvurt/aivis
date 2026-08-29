@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "checks": {
+    "repoRootLocated": true,
+    "runtimeValidationDirLocated": true,
+    "writable": true,
+    "writeSucceeded": true,
+    "readSucceeded": true,
+    "parseSucceeded": true,
+    "bytesRoundTripEqual": true,
+    "exceeds8KB": true,
+    "cleanupSucceeded": true
+  },
+  "artifacts": {
+    "writtenPath": "/C:/Users/Ma$e/Desktop/aivis/aivis/_runtime_validation/.selftest/selftest-artifact.json"
+  },
+  "errors": []
+}

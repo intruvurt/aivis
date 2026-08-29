@@ -1,0 +1,41 @@
+{
+  "validation": {
+    "status": "blocked_by_guest_quota",
+    "startedAt": "2026-08-28T14:27:49.185Z",
+    "completedAt": "2026-08-29T00:53:32.497Z"
+  },
+  "build": {
+    "typecheck": true,
+    "build": false
+  },
+  "runtime": {
+    "esmRuntimeError": false
+  },
+  "evidence": {
+    "completeResponseCapture": true,
+    "truncatedResponses": false,
+    "bytesCaptured": 0
+  },
+  "audit": {
+    "scanCompleted": false,
+    "degraded": false,
+    "preliminary": false,
+    "scoreCommitAllowed": false
+  },
+  "platformMeasurements": {
+    "basis": "unavailable"
+  },
+  "artifacts": {
+    "request": "request.json",
+    "initialResponse": "initial-response.json",
+    "pollEvents": "poll-events.jsonl",
+    "finalResponse": "final-response.json",
+    "finalResult": "final-result.json",
+    "selfTestReport": "selftest-report.json"
+  },
+  "historicalEvidence": {
+    "previousRunId": "b68c9ad7-1596-419c-8dde-7c32e6f0cfd9",
+    "previousRunStatus": "fixed_in_source_not_live_rerun_yet"
+  },
+  "production_certification": false
+}

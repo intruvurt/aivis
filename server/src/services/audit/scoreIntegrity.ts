@@ -14,6 +14,8 @@
  *   - finalScore must equal the weighted mean of measured dimensions (within 0.5).
  */
 
+import { createHash } from 'node:crypto';
+
 export type MeasurementStatus =
     | 'measured'
     | 'not_applicable'
@@ -119,7 +121,6 @@ export function assertScoreIntegrity(snapshot: AuditScoreSnapshot): void {
  * that the score card and "where score comes from" reference the same record.
  */
 export function hashScoreSnapshot(snapshot: AuditScoreSnapshot): string {
-    const { createHash } = require('node:crypto') as typeof import('node:crypto');
     const canonical = {
         auditId: snapshot.auditId,
         scoringVersion: snapshot.scoringVersion,

@@ -1,0 +1,11 @@
+{
+  "status": 429,
+  "body": {
+    "error": "You've used your free audit. Create a free account to run more, no card required.",
+    "code": "GUEST_LIMIT_REACHED",
+    "resetSeconds": 69979,
+    "signupUrl": "/auth?mode=signup"
+  },
+  "raw": "{\"error\":\"You've used your free audit. Create a free account to run more, no card required.\",\"code\":\"GUEST_LIMIT_REACHED\",\"resetSeconds\":69979,\"signupUrl\":\"/auth?mode=signup\"}",
+  "ts": "2026-08-28T14:27:51.224Z"
+}

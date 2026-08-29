@@ -1,0 +1,37 @@
+{
+  "total_blocks": 2,
+  "blocks": [
+    {
+      "raw_length": 8000,
+      "has_error_field": true,
+      "error_value": "require is not defined",
+      "degraded": "true",
+      "success": "true",
+      "scoring_status": "completed",
+      "ai_platform_basis": "estimated",
+      "ai_platform_scores": "\"ai_platform_scores\":{\"chatgpt\":75,\"perplexity\":63,\"google_ai\":71,\"claude\":67}",
+      "has_score_snapshot": false,
+      "has_calculation_hash": false,
+      "has_dimensions": false,
+      "visibility_score": "79",
+      "audited_url": "https://aivis.biz/",
+      "audited_at": "2026-08-27T23:51:23.586Z"
+    },
+    {
+      "raw_length": 8000,
+      "has_error_field": true,
+      "error_value": "require is not defined",
+      "degraded": "true",
+      "success": "true",
+      "scoring_status": "completed",
+      "ai_platform_basis": "estimated",
+      "ai_platform_scores": "\"ai_platform_scores\":{\"chatgpt\":75,\"perplexity\":63,\"google_ai\":71,\"claude\":67}",
+      "has_score_snapshot": false,
+      "has_calculation_hash": false,
+      "has_dimensions": false,
+      "visibility_score": "79",
+      "audited_url": "https://aivis.biz/",
+      "audited_at": "2026-08-28T09:54:18.755Z"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+[build-workers] Executing npm run build in browser-worker
+
+> browser-worker@1.0.0 build
+> wrangler deploy --dry-run --outdir=dist
+
+
+ Γ¢à∩╕Å wrangler 4.114.0 (update available 4.127.0)
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+Total Upload: 29.55 KiB / gzip: 8.23 KiB
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                  
+env.BIX_AIVIS (32a615ea1c4e4dee9f92dd77fbb7618b)                          KV Namespace              
+env.ENFORCEMENT_COMPLETED_JOBS (ea55f9c70c0b48c09919650055900c02)         KV Namespace              
+env.ENFORCEMENT_RESERVATION_TABLE (c3d2fb7149fd4eb0aebe31923aa4398a)      KV Namespace              
+env.ENFORCEMENT_TRACE_LOGS (94b8a7979e254793919867830bb56bbf)             KV Namespace              
+env.ENFORCEMENT_USAGE_LEDGER (d133cef2a54547d8bf540bb8d101c057)           KV Namespace              
+env.VISIBILITY_STATE (621963fc176747cd93cb5110c5600a97)                   KV Namespace              
+env.EDGE_SCHEMA_INJECT_ENABLED ("false")                                  Environment Variable      
+env.AIVIS_ORIGIN ("https://aivis.biz")                                    Environment Variable      
+env.AIVIS_API ("https://api.aivis.biz")                                   Environment Variable      
+
+--dry-run: exiting now.
+[build-workers] Executing npm run typecheck in cors-shield-worker
+
+> cors-shield-worker@0.0.1 typecheck
+> tsc --noEmit
+
+[build-workers] Executing npm run typecheck in entity-worker
+
+> entity-worker@1.0.0 typecheck
+> tsc -p tsconfig.json
+
+[build-workers] Executing npm run typecheck in feedback-loop-worker
+
+> feedback-loop-worker@1.0.0 typecheck
+> tsc -p tsconfig.json
+
+[build-workers] Executing npm run typecheck in gap-worker
+
+> gap-worker@1.0.0 typecheck
+> tsc -p tsconfig.json
+
+[build-workers] Executing npm run typecheck in page-worker
+
+> page-worker@1.0.0 typecheck
+> tsc -p tsconfig.json
+
+[build-workers] Executing npm run typecheck in publish-worker
+
+> publish-worker@1.0.0 typecheck
+> tsc -p tsconfig.json
+
+[build-workers] Executing npm run typecheck in scan-worker
+
+> scan-worker@1.0.0 typecheck
+> tsc -p tsconfig.json
+
+[build-workers] Skipping shared (no package.json)
+[build-workers] Executing npm run build in visibility-worker
+
+> visibility-worker@1.0.0 build
+> npm run typecheck
+
+
+> visibility-worker@1.0.0 typecheck
+> tsc --noEmit
+
+[skilled-workers] All workers processed successfully.
+
+---FINAL EXIT CODE: 0---

@@ -1,0 +1,48 @@
+=== DEPLOY-001 FINAL STATE DUMP ===
+
+--- build-status.txt ---
+BUILD_FAILED
+
+
+--- build-status-bin.txt ---
+0
+
+
+--- build-output.txt (last 40 lines) ---
+=== shared build ===
+=== server typecheck ===
+=== server build: rimraf dist ===
+=== server build: tsc -p tsconfig.build.json ===
+FAIL: Command failed: C:\Program Files\nodejs\node.exe C:\Users\Ma$e\Desktop\aivis\aivis\node_modules\typescript\bin\tsc -p C:\Users\Ma$e\Desktop\aivis\aivis\server\tsconfig.build.json
+
+
+--- typecheck-result.txt ---
+TYPECHECK_OK 
+
+
+--- typecheck-status.txt ---
+1 
+
+
+--- selftest-report.json ---
+{
+  "ok": true,
+  "checks": {
+    "repoRootLocated": true,
+    "runtimeValidationDirLocated": true,
+    "writable": true,
+    "writeSucceeded": true,
+    "readSucceeded": true,
+    "parseSucceeded": true,
+    "bytesRoundTripEqual": true,
+    "exceeds8KB": true,
+    "cleanupSucceeded": true
+  },
+  "artifacts": {
+    "writtenPath": "/C:/Users/Ma$e/Desktop/aivis/aivis/_runtime_validation/.selftest/selftest-artifact.json"
+  },
+  "errors": []
+}
+
+--- validation-summary.json ---
+(missing: validation-summary.json)

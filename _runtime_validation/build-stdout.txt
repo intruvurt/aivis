@@ -1,0 +1,46 @@
+=== shared build ===
+[shared] Cleaning dist directory
+[shared] Compiling shared/src .ts files to .js for dist
+[shared] Copying runtime sources to dist
+[shared] Copied root runtime modules into dist
+[shared] Copying runtime type shims to dist/types
+[shared] Running TypeScript to emit declaration files
+[shared] Flattening emitted types from dist/src into dist/
+[shared] Rewrote ../types -> ./types in top-level dist declarations
+[shared] Compiling embedAll runtime JS and declarations
+[shared] Compiling canonicalEntity runtime JS and declarations
+[shared] canonicalEntity runtime compilation passed
+[shared] Running final recursive runtime import rewrite
+[shared] Scanning C:\Users\Ma$e\Desktop\aivis\aivis\shared\dist for runtime imports to rewrite...
+[shared] Rewrote runtime imports in 1 dist files
+  - entitlements.js
+[shared] Ensuring canonical entity/intent exports in index.d.ts
+[shared] ✓ Added canonical entity/intent exports to index.d.ts
+=== server typecheck ===
+=== server build: rimraf dist ===
+=== server build: tsc -p tsconfig.build.json ===
+src/services/canonicalEntityService.ts(14,5): error TS2305: Module '"@aivis/shared-types"' has no exported member 'generateEntityId'.
+src/services/canonicalEntityService.ts(15,5): error TS2305: Module '"@aivis/shared-types"' has no exported member 'normalizeEntityName'.
+src/services/canonicalEntityService.ts(16,5): error TS2305: Module '"@aivis/shared-types"' has no exported member 'detectBrokenForms'.
+src/services/canonicalEntityService.ts(17,10): error TS2305: Module '"@aivis/shared-types"' has no exported member 'CanonicalEntityIdentity'.
+src/services/canonicalEntityService.ts(18,10): error TS2305: Module '"@aivis/shared-types"' has no exported member 'EntityAlias'.
+src/services/canonicalEntityService.ts(19,10): error TS2305: Module '"@aivis/shared-types"' has no exported member 'CanonicalEntityType'.
+src/services/intentCompatMapper.ts(16,10): error TS2305: Module '"@aivis/shared-types"' has no exported member 'resolveIntent'.
+src/services/intentCompatMapper.ts(16,30): error TS2724: '"@aivis/shared-types"' has no exported member named 'CanonicalIntent'. Did you mean 'CanonicalTier'?
+src/services/intentCompatMapper.ts(16,47): error TS2305: Module '"@aivis/shared-types"' has no exported member 'LEGACY_INTENT_MAP'.
+src/services/queryGenerator.ts(12,15): error TS2724: '"@aivis/shared-types"' has no exported member named 'CanonicalIntent'. Did you mean 'CanonicalTier'?
+src/services/queryGenerator.ts(13,10): error TS2305: Module '"@aivis/shared-types"' has no exported member 'resolveIntent'.
+src/services/scraperEvidenceAdapter.ts(16,3): error TS2305: Module '"@aivis/shared-types"' has no exported member 'ScraperEvidence'.
+src/services/scraperEvidenceAdapter.ts(17,3): error TS2724: '"@aivis/shared-types"' has no exported member named 'EvidenceStatus'. Did you mean 'EvidenceState'?
+src/services/scraperEvidenceAdapter.ts(18,3): error TS2305: Module '"@aivis/shared-types"' has no exported member 'SignalType'.
+src/services/scraperEvidenceAdapter.ts(19,3): error TS2305: Module '"@aivis/shared-types"' has no exported member 'FieldResolution'.
+src/services/scraperEvidenceAdapter.ts(20,3): error TS2305: Module '"@aivis/shared-types"' has no exported member 'JsonLdNode'.
+src/services/scraperEvidenceAdapter.ts(21,3): error TS2305: Module '"@aivis/shared-types"' has no exported member 'SemanticExtraction'.
+src/services/scraperEvidenceAdapter.ts(22,3): error TS2305: Module '"@aivis/shared-types"' has no exported member 'SitemapUrl'.
+src/services/scraperEvidenceAdapter.ts(23,3): error TS2305: Module '"@aivis/shared-types"' has no exported member 'PageIdentity'.
+src/services/scraperEvidenceAdapter.ts(24,3): error TS2305: Module '"@aivis/shared-types"' has no exported member 'AccuracyGates'.
+src/services/scraperEvidenceAdapter.ts(25,3): error TS2305: Module '"@aivis/shared-types"' has no exported member 'ScrapeStage'.
+src/services/scraperEvidenceAdapter.ts(26,3): error TS2724: '"@aivis/shared-types"' has no exported member named 'StageResult'. Did you mean 'AgentResult'?
+src/services/scraperEvidenceAdapter.ts(27,3): error TS2305: Module '"@aivis/shared-types"' has no exported member 'TierSignalScrapeResult'.
+src/services/scraperEvidenceAdapter.ts(28,3): error TS2305: Module '"@aivis/shared-types"' has no exported member 'EvidencePipelineResult'.
+FAIL: Command failed: C:\Program Files\nodejs\node.exe C:\Users\Ma$e\Desktop\aivis\aivis\node_modules\typescript\bin\tsc -p C:\Users\Ma$e\Desktop\aivis\aivis\server\tsconfig.build.json

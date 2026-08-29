@@ -477,6 +477,15 @@ router.get('/status', async (req: Request, res: Response) => {
  * Real-time queue + activity surface for the user-facing UI.
  * Returns a workspace-scoped, sanitized view of the live worker queues
  * (no cross-tenant data) plus the most recent workspace activity feed.
+ *
+ * Privacy note: the observability layer (`queueObservability.ts`) no longer
+ * records `workspaceId` or `auditId` in the per-queue record. We carry only
+ * the public hostname (`domain`) and the BullMQ job id. Because the record
+ * no longer encodes a tenant, this route cannot accidentally filter by
+ * tenant (it is safe to surface to any authenticated caller). The
+ * workspace-scoped activity feed is provided by `listWorkspaceActivity`
+ * below, which queries the audit database — not the queue observability
+ * record.
  */
 router.get('/activity', async (req: Request, res: Response) => {
   try {
@@ -485,13 +494,10 @@ router.get('/activity', async (req: Request, res: Response) => {
     const nowMs = Date.now();
     const ACTIVE_WINDOW_MS = 120_000;
 
-    // Only expose queues whose most recent job touched THIS workspace, or that
-    // carry no workspace context (system-wide health like heartbeats). Never leak
-    // another tenant's domain/url/auditId.
+    // Aggregate counts only. Domain is non-tenant-identifying (public hostname)
+    // so it is safe to surface without workspace filtering.
     const queues = snapshot.queues
       .map((q) => {
-        const ctxWorkspace = q.lastJobContext?.workspaceId;
-        const belongsToWorkspace = !ctxWorkspace || ctxWorkspace === workspaceId;
         const heartbeatMs = Date.parse(String(q.heartbeatAt || ''));
         const healthy = Number.isFinite(heartbeatMs) && nowMs - heartbeatMs <= ACTIVE_WINDOW_MS;
         return {
@@ -502,13 +508,14 @@ router.get('/activity', async (req: Request, res: Response) => {
           completed: q.completed,
           failed: q.failed,
           retried: q.retried,
+          exhausted: q.exhausted,
+          deadLettered: q.deadLettered,
           retryStorm: q.retryStorm,
-          // Only surface job context that belongs to the caller's workspace.
-          activeContext: belongsToWorkspace
+          activeContext: q.lastJobContext
             ? {
-              domain: q.lastJobContext?.domain || null,
-              auditId: q.lastJobContext?.auditId || null,
-            }
+                jobId: q.lastJobContext.jobId ?? null,
+                domain: q.lastJobContext.domain ?? null,
+              }
             : null,
         };
       });

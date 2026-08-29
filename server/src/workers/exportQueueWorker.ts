@@ -37,6 +37,7 @@ import {
   markQueueHeartbeat,
   observeQueueDepth,
   observeQueueJobCompleted,
+  observeQueueJobDeadLettered,
   observeQueueJobFailed,
   observeQueueJobStart,
 } from '../services/queueObservability.js';

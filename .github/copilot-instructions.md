@@ -72,6 +72,20 @@ npx
 Reason:
 PowerShell variable interpolation breaks $e paths.
 
+2a. TERMINAL TOOL USAGE
+
+When running commands via the terminal/run-in-terminal tool, send the exact, complete shell command as plain text only.
+
+- Do not prepend or include control-character notation such as `^C`, `^U`, `^D`, or any other caret-prefixed sequence. These represent how a terminal visually displays a control keypress; they are not literal input.
+- The tool executes the command string directly. It does not simulate a human typing at a keyboard, so there is never a need to "clear the line" before a command.
+- If a previous command may still be running or the terminal state is uncertain, wait for the tool result and prompt to return before issuing the next command. Do not send a clearing sequence.
+
+Practical consequences for this repo:
+
+- Use `Start-Sleep -Seconds N` (not `^C` + retry) when waiting for an async command.
+- Use a single new `run_in_terminal` call (not `^C` + reuse) when a command has been backgrounded and the prompt must reset.
+- If PowerShell appears to have lost the path (e.g. errors like `Cannot find path 'C:\Users\MaC:\Users\Ma$e\…'` from `$e` expansion), wait for the previous result, then issue a fresh, self-contained command that resolves the path itself (Node `path.resolve` / `import.meta.url`, or a `.cmd` wrapper that uses `%~dp0` only inside the wrapper, never as the outer shell arg).
+
 3. TIER SYSTEM (CANONICAL TRUTH)
 
 Defined in @aivis/shared-types.

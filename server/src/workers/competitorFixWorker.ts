@@ -32,12 +32,6 @@ export function startCompetitorFixWorker(): void {
     >(
         'competitor-fix',
         async (job) => {
-            observeQueueJobStart(
-                'competitor-fix',
-                'competitor-fix-worker',
-                job,
-            );
-
             try {
                 return await createCompetitorFixes(
                     job.data.url,
@@ -46,10 +40,9 @@ export function startCompetitorFixWorker(): void {
                 );
             } catch (error) {
                 console.error(
-                    `[CompetitorFixWorker] Job ${String(job.id)} failed: ${
-                        error instanceof Error
-                            ? error.message
-                            : String(error)
+                    `[CompetitorFixWorker] Job ${String(job.id)} failed: ${error instanceof Error
+                        ? error.message
+                        : String(error)
                     }`,
                 );
 
@@ -61,6 +54,21 @@ export function startCompetitorFixWorker(): void {
             concurrency: 4,
         },
     );
+
+    // Single source of truth for queue metrics. Each BullMQ lifecycle event
+    // produces exactly one observability mutation; do NOT also observe inside
+    // the processor (would double-count `completed` and `failed`).
+    worker.on('active', (job) => {
+        markQueueHeartbeat(
+            'competitor-fix',
+            'competitor-fix-worker',
+        );
+        observeQueueJobStart(
+            'competitor-fix',
+            'competitor-fix-worker',
+            job,
+        );
+    });
 
     worker.on('completed', (job) => {
         observeQueueJobCompleted(
@@ -83,18 +91,10 @@ export function startCompetitorFixWorker(): void {
         );
 
         console.error(
-            `[CompetitorFixWorker] Failed job ${String(job?.id ?? 'unknown')}: ${
-                error instanceof Error
-                    ? error.message
-                    : String(error)
+            `[CompetitorFixWorker] Failed job ${String(job?.id ?? 'unknown')}: ${error instanceof Error
+                ? error.message
+                : String(error)
             }`,
-        );
-    });
-
-    worker.on('active', () => {
-        markQueueHeartbeat(
-            'competitor-fix',
-            'competitor-fix-worker',
         );
     });
 

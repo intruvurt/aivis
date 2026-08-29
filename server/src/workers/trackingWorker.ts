@@ -184,7 +184,6 @@ export function startTrackingWorker(): void {
   workerInstance = new Worker<TrackingJobData>(
     'tracking',
     async (job) => {
-      observeQueueJobStart('tracking', 'tracking-worker', job);
       const traceId = String((job.data as any)?.traceId || crypto.randomUUID());
       const jobId = String(job.id || job.data.runId);
       const dedupeKey = computeDeterministicHash({ runId: job.data.runId, tenantTier: job.data.tenantTier || 'standard' });
@@ -232,9 +231,7 @@ export function startTrackingWorker(): void {
           resultHash: computeDeterministicHash({ ok: true, runId: job.data.runId }),
         });
         console.log(`[TrackingWorker] trace=${traceId} completed run ${job.data.runId}`);
-        observeQueueJobCompleted('tracking', 'tracking-worker', job);
       } catch (err) {
-        observeQueueJobFailed('tracking', 'tracking-worker', err, job);
         await failWorkerExecution({ jobType: 'tracking', jobId, dedupeKey });
         throw err;
       }
@@ -247,13 +244,21 @@ export function startTrackingWorker(): void {
     },
   );
 
-  workerInstance.on('failed', (job, err) => {
-    observeQueueJobFailed('tracking', 'tracking-worker', err, job as any);
-    console.error(`[TrackingWorker] Job ${job?.id ?? 'unknown'} failed: ${err?.message || String(err)}`);
+  // Single source of truth for queue metrics. Each BullMQ lifecycle event
+  // produces exactly one observability mutation; do NOT also observe inside
+  // the processor (would double-count `completed` and `failed`).
+  workerInstance.on('active', (job) => {
+    markQueueHeartbeat('tracking', 'tracking-worker');
+    observeQueueJobStart('tracking', 'tracking-worker', job);
   });
 
-  workerInstance.on('active', () => {
-    markQueueHeartbeat('tracking', 'tracking-worker');
+  workerInstance.on('completed', (job) => {
+    observeQueueJobCompleted('tracking', 'tracking-worker', job);
+  });
+
+  workerInstance.on('failed', (job, err) => {
+    observeQueueJobFailed('tracking', 'tracking-worker', err, job);
+    console.error(`[TrackingWorker] Job ${job?.id ?? 'unknown'} failed: ${err?.message || String(err)}`);
   });
 
   console.log('[TrackingWorker] Tracking worker started');

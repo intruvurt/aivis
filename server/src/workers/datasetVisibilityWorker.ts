@@ -89,14 +89,7 @@ export function startDatasetVisibilityWorker(): void {
     workerInstance = new Worker<DatasetVisibilityJobData>(
         'dataset-visibility',
         async (job) => {
-            observeQueueJobStart('dataset-visibility', 'dataset-visibility-worker', job);
-            try {
-                await processVisibilityJob(job.data);
-                observeQueueJobCompleted('dataset-visibility', 'dataset-visibility-worker', job);
-            } catch (error) {
-                observeQueueJobFailed('dataset-visibility', 'dataset-visibility-worker', error, job);
-                throw error;
-            }
+            await processVisibilityJob(job.data);
         },
         {
             connection,
@@ -104,15 +97,23 @@ export function startDatasetVisibilityWorker(): void {
         },
     );
 
+    // Single source of truth for queue metrics. Each BullMQ lifecycle event
+    // produces exactly one observability mutation; do NOT also observe inside
+    // the processor (would double-count `completed` and `failed`).
+    workerInstance.on('active', (job) => {
+        markQueueHeartbeat('dataset-visibility', 'dataset-visibility-worker');
+        observeQueueJobStart('dataset-visibility', 'dataset-visibility-worker', job);
+    });
+
+    workerInstance.on('completed', (job) => {
+        observeQueueJobCompleted('dataset-visibility', 'dataset-visibility-worker', job);
+    });
+
     workerInstance.on('failed', (job, err) => {
-        observeQueueJobFailed('dataset-visibility', 'dataset-visibility-worker', err, job as any);
+        observeQueueJobFailed('dataset-visibility', 'dataset-visibility-worker', err, job);
         console.error(
             `[DatasetVisibilityWorker] Job ${job?.id ?? 'unknown'} failed: ${(err as Error)?.message ?? String(err)}`,
         );
-    });
-
-    workerInstance.on('active', () => {
-        markQueueHeartbeat('dataset-visibility', 'dataset-visibility-worker');
     });
 
     console.log('[DatasetVisibilityWorker] started (queue: dataset-visibility)');

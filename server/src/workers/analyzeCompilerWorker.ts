@@ -12,6 +12,9 @@ import {
     observeQueueJobFailed,
     observeQueueJobStart,
 } from '../services/queueObservability.js';
+// Observability contract: each BullMQ lifecycle event produces exactly one
+// metric increment. We register observers on `active`/`completed`/`failed`
+// events and the processor itself is observation-free.
 import { commitUsage, releaseUsage } from '../services/usageLedger.js';
 
 let workerInstance: Worker<AnalyzeCompilerJobData> | null = null;
@@ -65,7 +68,6 @@ export function startAnalyzeCompilerWorker(): void {
     workerInstance = new Worker<AnalyzeCompilerJobData>(
         'analyze-compiler',
         async (job) => {
-            observeQueueJobStart('analyze-compiler', 'analyze-compiler-worker', job);
             const reservationId = job.data.usageReservationId;
             try {
                 await runStageCommand(job.data.jobId, job.data.stage);
@@ -78,16 +80,14 @@ export function startAnalyzeCompilerWorker(): void {
                         usageReservationId: reservationId,
                     });
                 } else {
-                    // Terminal stage (graph → READY) — commit the reservation.
+                    // Terminal stage (graph -> READY) - commit the reservation.
                     await settleReservation(reservationId, 'committed');
                 }
-                observeQueueJobCompleted('analyze-compiler', 'analyze-compiler-worker', job);
             } catch (err: unknown) {
                 const message = err instanceof Error ? err.message : String(err);
                 await failAnalyzeCompilerJob(job.data.jobId, message);
                 // Release the reservation on any failure.
                 await settleReservation(reservationId, 'released', message);
-                observeQueueJobFailed('analyze-compiler', 'analyze-compiler-worker', err, job);
                 throw err;
             }
         },
@@ -98,13 +98,21 @@ export function startAnalyzeCompilerWorker(): void {
         },
     );
 
-    workerInstance.on('failed', (job, err) => {
-        console.error(`[AnalyzeCompilerWorker] Job ${job?.id ?? 'unknown'} failed: ${err?.message || String(err)}`);
-        observeQueueJobFailed('analyze-compiler', 'analyze-compiler-worker', err, job as any);
+    // Single source of truth for queue metrics. Each BullMQ lifecycle event
+    // produces exactly one observability mutation; do NOT also observe inside
+    // the processor (would double-count `completed` and `failed`).
+    workerInstance.on('active', (job) => {
+        markQueueHeartbeat('analyze-compiler', 'analyze-compiler-worker');
+        observeQueueJobStart('analyze-compiler', 'analyze-compiler-worker', job);
     });
 
-    workerInstance.on('active', () => {
-        markQueueHeartbeat('analyze-compiler', 'analyze-compiler-worker');
+    workerInstance.on('completed', (job) => {
+        observeQueueJobCompleted('analyze-compiler', 'analyze-compiler-worker', job);
+    });
+
+    workerInstance.on('failed', (job, err) => {
+        console.error(`[AnalyzeCompilerWorker] Job ${job?.id ?? 'unknown'} failed: ${err?.message || String(err)}`);
+        observeQueueJobFailed('analyze-compiler', 'analyze-compiler-worker', err, job);
     });
 
     console.log('[AnalyzeCompilerWorker] started');

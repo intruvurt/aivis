@@ -519,14 +519,7 @@ export function startExportQueueWorker(): void {
   workerInstance = new Worker<ExportJobPayload>(
     EXPORT_QUEUE_NAME,
     async (job) => {
-      observeQueueJobStart(EXPORT_QUEUE_NAME, EXPORT_WORKER_ID, job);
-      try {
-        await processExportJob(job.data);
-        observeQueueJobCompleted(EXPORT_QUEUE_NAME, EXPORT_WORKER_ID, job);
-      } catch (error) {
-        observeQueueJobFailed(EXPORT_QUEUE_NAME, EXPORT_WORKER_ID, error, job);
-        throw error;
-      }
+      await processExportJob(job.data);
     },
     {
       connection,
@@ -534,7 +527,16 @@ export function startExportQueueWorker(): void {
     },
   );
 
+  // Single source of truth for queue metrics. Each BullMQ lifecycle event
+  // produces exactly one observability mutation; do NOT also observe inside
+  // the processor (would double-count `completed` and `failed`).
+  workerInstance.on('active', (job) => {
+    markQueueHeartbeat(EXPORT_QUEUE_NAME, EXPORT_WORKER_ID);
+    observeQueueJobStart(EXPORT_QUEUE_NAME, EXPORT_WORKER_ID, job);
+  });
+
   workerInstance.on('completed', (job) => {
+    observeQueueJobCompleted(EXPORT_QUEUE_NAME, EXPORT_WORKER_ID, job);
     console.log(`[ExportWorker] BullMQ job ${job.id} completed`);
   });
 
@@ -546,40 +548,41 @@ export function startExportQueueWorker(): void {
     const deadLetter = attempt >= max;
     try {
       await markFailed(job.data.jobId, msg, deadLetter ? attempt - 1 : attempt, deadLetter);
+      if (deadLetter) {
+        observeQueueJobDeadLettered(EXPORT_QUEUE_NAME, EXPORT_WORKER_ID, job);
+      }
     } catch (dbErr) {
       console.error('[ExportWorker] Failed to write failure record:', dbErr);
     }
+    observeQueueJobFailed(EXPORT_QUEUE_NAME, EXPORT_WORKER_ID, err, job);
     if (deadLetter) {
       console.warn(
         `[ExportWorker] ${job.data.jobId} dead-lettered after ${attempt} attempts`,
       );
     }
   });
+});
 
-  workerInstance.on('active', () => {
-    markQueueHeartbeat(EXPORT_QUEUE_NAME, EXPORT_WORKER_ID);
-  });
+workerInstance.on('error', (err) => {
+  console.error('[ExportWorker] worker error:', err);
+});
 
-  workerInstance.on('error', (err) => {
-    console.error('[ExportWorker] worker error:', err);
-  });
+// Startup reconciliation: enqueue DB rows stuck in `queued` past the grace
+// period (Redis outage during producer INSERT). DB remains authoritative.
+void reconcileOnce();
 
-  // Startup reconciliation: enqueue DB rows stuck in `queued` past the grace
-  // period (Redis outage during producer INSERT). DB remains authoritative.
-  void reconcileOnce();
-
-  // Periodic reconciler: re-runs every minute so worker restarts and missed
-  // enqueues self-heal even if the startup pass raced a producer enqueue.
-  if (!reconcileTimer) {
-    reconcileTimer = setInterval(() => {
-      void reconcileOnce();
-    }, RECONCILE_INTERVAL_MS);
-    if (reconcileTimer && typeof (reconcileTimer as any).unref === 'function') {
-      (reconcileTimer as any).unref();
-    }
+// Periodic reconciler: re-runs every minute so worker restarts and missed
+// enqueues self-heal even if the startup pass raced a producer enqueue.
+if (!reconcileTimer) {
+  reconcileTimer = setInterval(() => {
+    void reconcileOnce();
+  }, RECONCILE_INTERVAL_MS);
+  if (reconcileTimer && typeof (reconcileTimer as any).unref === 'function') {
+    (reconcileTimer as any).unref();
   }
+}
 
-  console.log(`[ExportWorker] BullMQ worker started (queue: ${EXPORT_QUEUE_NAME}, concurrency=${MAX_CONCURRENT})`);
+console.log(`[ExportWorker] BullMQ worker started (queue: ${EXPORT_QUEUE_NAME}, concurrency=${MAX_CONCURRENT})`);
 }
 
 /**

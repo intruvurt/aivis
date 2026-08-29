@@ -18,14 +18,15 @@ import {
   markQueueHeartbeat,
   observeQueueJobCompleted,
   observeQueueJobFailed,
+  observeQueueJobStart,
 } from '../services/queueObservability.js';
 import type { RescanJobData } from '../infra/queues/rescanQueue.js';
 
 const FREQUENCY_MS: Record<string, number> = {
-  daily:   86_400_000,
-  weekly:  604_800_000,
+  daily: 86_400_000,
+  weekly: 604_800_000,
   monthly: 2_592_000_000,
-  once:    0,
+  once: 0,
 };
 
 type AnalyzeInternally = (userId: string, workspaceId: string, url: string) => Promise<string | null>;
@@ -109,9 +110,12 @@ export function startRescanQueueWorker(analyzeInternally: AnalyzeInternally): vo
     },
   );
 
+  // Single source of truth for queue metrics. Each BullMQ lifecycle event
+  // produces exactly one observability mutation; do NOT also observe inside
+  // the processor (would double-count `completed` and `failed`).
   rescanWorkerInstance.on('active', (job) => {
     markQueueHeartbeat('scheduled-rescans', 'rescan-worker');
-    void job;
+    observeQueueJobStart('scheduled-rescans', 'rescan-worker', job);
   });
 
   rescanWorkerInstance.on('completed', (job) => {
@@ -120,7 +124,7 @@ export function startRescanQueueWorker(analyzeInternally: AnalyzeInternally): vo
   });
 
   rescanWorkerInstance.on('failed', (job, err) => {
-    observeQueueJobFailed('scheduled-rescans', 'rescan-worker', err, job as any);
+    observeQueueJobFailed('scheduled-rescans', 'rescan-worker', err, job);
     const id = job?.id ?? 'unknown';
     const rescanId = job?.data?.rescanId ?? 'unknown';
     console.error(`[rescanWorker] job failed: ${id} rescanId=${rescanId} err=${err.message}`);

@@ -22,14 +22,7 @@ export function startCiteLedgerWorker(): void {
   workerInstance = new Worker<CiteLedgerPipelineJobData>(
     'cite-ledger',
     async (job) => {
-      observeQueueJobStart('cite-ledger', 'cite-ledger-worker', job);
-      try {
-        await processCiteLedgerPipeline(job.data);
-        observeQueueJobCompleted('cite-ledger', 'cite-ledger-worker', job);
-      } catch (error) {
-        observeQueueJobFailed('cite-ledger', 'cite-ledger-worker', error, job);
-        throw error;
-      }
+      await processCiteLedgerPipeline(job.data);
     },
     {
       connection,
@@ -37,15 +30,23 @@ export function startCiteLedgerWorker(): void {
     },
   );
 
+  // Single source of truth for queue metrics. Each BullMQ lifecycle event
+  // produces exactly one observability mutation; do NOT also observe inside
+  // the processor (would double-count `completed` and `failed`).
+  workerInstance.on('active', (job) => {
+    markQueueHeartbeat('cite-ledger', 'cite-ledger-worker');
+    observeQueueJobStart('cite-ledger', 'cite-ledger-worker', job);
+  });
+
+  workerInstance.on('completed', (job) => {
+    observeQueueJobCompleted('cite-ledger', 'cite-ledger-worker', job);
+  });
+
   workerInstance.on('failed', (job, err) => {
-    observeQueueJobFailed('cite-ledger', 'cite-ledger-worker', err, job as any);
+    observeQueueJobFailed('cite-ledger', 'cite-ledger-worker', err, job);
     console.error(
       `[CiteLedgerWorker] Job ${job?.id ?? 'unknown'} failed: ${(err as Error)?.message ?? String(err)}`,
     );
-  });
-
-  workerInstance.on('active', () => {
-    markQueueHeartbeat('cite-ledger', 'cite-ledger-worker');
   });
 
   console.log('[CiteLedgerWorker] started (queue: cite-ledger)');

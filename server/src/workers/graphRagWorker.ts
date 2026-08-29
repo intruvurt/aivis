@@ -32,35 +32,28 @@ export function startGraphRagWorker(): void {
   workerInstance = new Worker<GraphRagJobData>(
     'graphrag-index',
     async (job) => {
-      observeQueueJobStart('graphrag-index', 'graphrag-worker', job);
-      try {
-        const result = await indexAuditGraph(job.data);
-        let communities = 0;
-        if (job.data.scanId) {
-          const c = await detectAndPersistCommunities(job.data.auditRunId).catch(() => ({ communities: 0, summarized: 0 }));
-          communities = c.communities;
-        }
-        // Per-audit structured outcome, a completed job that produced an EMPTY
-        // graph (zero nodes) is a silent product failure for Signal-tier GraphRAG,
-        // so surface it at WARN, not just success metrics.
-        const line = JSON.stringify({
-          auditRunId: job.data.auditRunId,
-          nodes: result.nodes,
-          edges: result.edges,
-          rejected: result.rejected,
-          citeRows: result.citeRows,
-          source: result.source,
-          embedded: result.embedded ?? 0,
-          communities,
-        });
-        if (result.nodes > 0) console.log(`[GraphRagWorker] indexed ${line}`);
-        else console.warn(`[GraphRagWorker] EMPTY GRAPH (no nodes) ${line}`);
-        observeQueueJobCompleted('graphrag-index', 'graphrag-worker', job);
-        return result;
-      } catch (error) {
-        observeQueueJobFailed('graphrag-index', 'graphrag-worker', error, job);
-        throw error;
+      const result = await indexAuditGraph(job.data);
+      let communities = 0;
+      if (job.data.scanId) {
+        const c = await detectAndPersistCommunities(job.data.auditRunId).catch(() => ({ communities: 0, summarized: 0 }));
+        communities = c.communities;
       }
+      // Per-audit structured outcome, a completed job that produced an EMPTY
+      // graph (zero nodes) is a silent product failure for Signal-tier GraphRAG,
+      // so surface it at WARN, not just success metrics.
+      const line = JSON.stringify({
+        auditRunId: job.data.auditRunId,
+        nodes: result.nodes,
+        edges: result.edges,
+        rejected: result.rejected,
+        citeRows: result.citeRows,
+        source: result.source,
+        embedded: result.embedded ?? 0,
+        communities,
+      });
+      if (result.nodes > 0) console.log(`[GraphRagWorker] indexed ${line}`);
+      else console.warn(`[GraphRagWorker] EMPTY GRAPH (no nodes) ${line}`);
+      return result;
     },
     {
       connection,
@@ -68,15 +61,23 @@ export function startGraphRagWorker(): void {
     },
   );
 
+  // Single source of truth for queue metrics. Each BullMQ lifecycle event
+  // produces exactly one observability mutation; do NOT also observe inside
+  // the processor (would double-count `completed` and `failed`).
+  workerInstance.on('active', (job) => {
+    markQueueHeartbeat('graphrag-index', 'graphrag-worker');
+    observeQueueJobStart('graphrag-index', 'graphrag-worker', job);
+  });
+
+  workerInstance.on('completed', (job) => {
+    observeQueueJobCompleted('graphrag-index', 'graphrag-worker', job);
+  });
+
   workerInstance.on('failed', (job, err) => {
-    observeQueueJobFailed('graphrag-index', 'graphrag-worker', err, job as any);
+    observeQueueJobFailed('graphrag-index', 'graphrag-worker', err, job);
     console.error(
       `[GraphRagWorker] Job ${job?.id ?? 'unknown'} failed: ${(err as Error)?.message ?? String(err)}`,
     );
-  });
-
-  workerInstance.on('active', () => {
-    markQueueHeartbeat('graphrag-index', 'graphrag-worker');
   });
 
   console.log('[GraphRagWorker] started (queue: graphrag-index)');

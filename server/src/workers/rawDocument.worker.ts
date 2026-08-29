@@ -4,10 +4,10 @@ import type { RawDocumentEvent } from '../infra/queues/rawDocumentQueue.js';
 import { processRawDocumentEvent } from '../services/deepAnalysisClient.js';
 import { persistRawDocumentEdges } from '../services/citationGraphPersistence.js';
 import {
-  markQueueHeartbeat,
-  observeQueueJobStart,
-  observeQueueJobCompleted,
-  observeQueueJobFailed,
+    markQueueHeartbeat,
+    observeQueueJobStart,
+    observeQueueJobCompleted,
+    observeQueueJobFailed,
 } from '../services/queueObservability.js';
 
 let workerInstance: Worker<RawDocumentEvent> | null = null;
@@ -65,14 +65,7 @@ export function startRawDocumentWorker(): void {
     workerInstance = new Worker<RawDocumentEvent>(
         'raw-document',
         async (job) => {
-            observeQueueJobStart('raw-document', 'raw-document-worker', job);
-            try {
-                await processJob(job.data);
-                observeQueueJobCompleted('raw-document', 'raw-document-worker', job);
-            } catch (error) {
-                observeQueueJobFailed('raw-document', 'raw-document-worker', error, job);
-                throw error;
-            }
+            await processJob(job.data);
         },
         {
             connection,
@@ -80,13 +73,21 @@ export function startRawDocumentWorker(): void {
         }
     );
 
-    workerInstance.on('failed', (job, err) => {
-        observeQueueJobFailed('raw-document', 'raw-document-worker', err, job as any);
-        console.error(`[RawDocumentWorker] Job ${job?.id ?? 'unknown'} failed: ${err?.message || String(err)}`);
+    // Single source of truth for queue metrics. Each BullMQ lifecycle event
+    // produces exactly one observability mutation; do NOT also observe inside
+    // the processor (would double-count `completed` and `failed`).
+    workerInstance.on('active', (job) => {
+        markQueueHeartbeat('raw-document', 'raw-document-worker');
+        observeQueueJobStart('raw-document', 'raw-document-worker', job);
     });
 
-    workerInstance.on('active', () => {
-        markQueueHeartbeat('raw-document', 'raw-document-worker');
+    workerInstance.on('completed', (job) => {
+        observeQueueJobCompleted('raw-document', 'raw-document-worker', job);
+    });
+
+    workerInstance.on('failed', (job, err) => {
+        observeQueueJobFailed('raw-document', 'raw-document-worker', err, job);
+        console.error(`[RawDocumentWorker] Job ${job?.id ?? 'unknown'} failed: ${err?.message || String(err)}`);
     });
 
     console.log('[RawDocumentWorker] started');

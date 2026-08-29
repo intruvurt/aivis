@@ -513,9 +513,9 @@ router.get('/activity', async (req: Request, res: Response) => {
           retryStorm: q.retryStorm,
           activeContext: q.lastJobContext
             ? {
-                jobId: q.lastJobContext.jobId ?? null,
-                domain: q.lastJobContext.domain ?? null,
-              }
+              jobId: q.lastJobContext.jobId ?? null,
+              domain: q.lastJobContext.domain ?? null,
+            }
             : null,
         };
       });

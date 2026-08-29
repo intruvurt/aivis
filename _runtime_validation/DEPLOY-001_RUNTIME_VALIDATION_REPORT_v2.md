@@ -8,14 +8,14 @@
 
 ## 1. Repository reality (post-harness upgrade)
 
-| Area | Status | Evidence |
-|---|---|---|
-| `scoreIntegrity.ts` — `require('node:crypto')` removed | **Verified in source** | Uses `import { createHash } from 'node:crypto'` at the top of the file. Zero `require(` in `server/src/`. |
-| `auditWorker.ts` — `_measuredPlatformScores` hoisted | **Verified in source** | `let _measuredPlatformScores … = null;` declared before the main `try` block. |
-| `auditWorker.ts` — degraded catch returns `ai_platform_basis: 'unavailable'`, `ai_platform_scores: null` | **Verified in source** | Catch block sets `ai_platform_basis: _measuredPlatformScores?.basis ?? 'unavailable'` and `ai_platform_scores: _measuredPlatformScores?.scores ?? null`. The hard-coded `finalScore * coefficient` per-platform numbers are gone. |
-| `auditWorker.ts` — `error` field is conditional, not blank/undefined | **Verified in source** | Catch block uses `…(pipelineErr?.message ? { error: pipelineErr.message } : {})` so a blank/undefined error never appears in the response. |
-| Server typecheck | **Passes** | `_runtime_validation/typecheck-result.txt` = `TYPECHECK_OK`, status `1`. |
-| Server `npm run build` (production) | **Fails — pre-existing** | See §3. |
+| Area                                                                                                     | Status                   | Evidence                                                                                                                                                                                                                          |
+| -------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scoreIntegrity.ts` — `require('node:crypto')` removed                                                   | **Verified in source**   | Uses `import { createHash } from 'node:crypto'` at the top of the file. Zero `require(` in `server/src/`.                                                                                                                         |
+| `auditWorker.ts` — `_measuredPlatformScores` hoisted                                                     | **Verified in source**   | `let _measuredPlatformScores … = null;` declared before the main `try` block.                                                                                                                                                     |
+| `auditWorker.ts` — degraded catch returns `ai_platform_basis: 'unavailable'`, `ai_platform_scores: null` | **Verified in source**   | Catch block sets `ai_platform_basis: _measuredPlatformScores?.basis ?? 'unavailable'` and `ai_platform_scores: _measuredPlatformScores?.scores ?? null`. The hard-coded `finalScore * coefficient` per-platform numbers are gone. |
+| `auditWorker.ts` — `error` field is conditional, not blank/undefined                                     | **Verified in source**   | Catch block uses `…(pipelineErr?.message ? { error: pipelineErr.message } : {})` so a blank/undefined error never appears in the response.                                                                                        |
+| Server typecheck                                                                                         | **Passes**               | `_runtime_validation/typecheck-result.txt` = `TYPECHECK_OK`, status `1`.                                                                                                                                                          |
+| Server `npm run build` (production)                                                                      | **Fails — pre-existing** | See §3.                                                                                                                                                                                                                           |
 
 ---
 

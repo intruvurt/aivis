@@ -562,28 +562,27 @@ export function startExportQueueWorker(): void {
       );
     }
   });
-});
 
-workerInstance.on('error', (err) => {
-  console.error('[ExportWorker] worker error:', err);
-});
+  workerInstance.on('error', (err) => {
+    console.error('[ExportWorker] worker error:', err);
+  });
 
-// Startup reconciliation: enqueue DB rows stuck in `queued` past the grace
-// period (Redis outage during producer INSERT). DB remains authoritative.
-void reconcileOnce();
+  // Startup reconciliation: enqueue DB rows stuck in `queued` past the grace
+  // period (Redis outage during producer INSERT). DB remains authoritative.
+  void reconcileOnce();
 
-// Periodic reconciler: re-runs every minute so worker restarts and missed
-// enqueues self-heal even if the startup pass raced a producer enqueue.
-if (!reconcileTimer) {
-  reconcileTimer = setInterval(() => {
-    void reconcileOnce();
-  }, RECONCILE_INTERVAL_MS);
-  if (reconcileTimer && typeof (reconcileTimer as any).unref === 'function') {
-    (reconcileTimer as any).unref();
+  // Periodic reconciler: re-runs every minute so worker restarts and missed
+  // enqueues self-heal even if the startup pass raced a producer enqueue.
+  if (!reconcileTimer) {
+    reconcileTimer = setInterval(() => {
+      void reconcileOnce();
+    }, RECONCILE_INTERVAL_MS);
+    if (reconcileTimer && typeof (reconcileTimer as any).unref === 'function') {
+      (reconcileTimer as any).unref();
+    }
   }
-}
 
-console.log(`[ExportWorker] BullMQ worker started (queue: ${EXPORT_QUEUE_NAME}, concurrency=${MAX_CONCURRENT})`);
+  console.log(`[ExportWorker] BullMQ worker started (queue: ${EXPORT_QUEUE_NAME}, concurrency=${MAX_CONCURRENT})`);
 }
 
 /**

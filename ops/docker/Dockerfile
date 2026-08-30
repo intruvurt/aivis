@@ -56,6 +56,17 @@ COPY client ./client
 COPY workers ./workers
 COPY tools ./tools
 
+# [TEMP] Validate fixed exportQueueWorker.ts before building
+RUN echo "=== exportQueueWorker.ts SHA256 ===" \
+ && sha256sum server/src/workers/exportQueueWorker.ts \
+ && echo "=== lines 550-600 ===" \
+ && sed -n '550,600p' server/src/workers/exportQueueWorker.ts \
+ && echo "=== BROKEN CHECK ===" \
+ && if grep -n "});$" server/src/workers/exportQueueWorker.ts | head -1 | grep -q "^565"; then \
+      echo "POSSIBLE STALE SOURCE at line 565"; \
+    fi \
+ && echo "=== validation complete ==="
+
 
 # -------------------------
 # Clean ALL generated output

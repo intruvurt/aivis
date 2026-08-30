@@ -1,0 +1,2720 @@
+DIR:client\dist\.well-known
+FILE:client\dist\.well-known\a2a.json
+FILE:client\dist\.well-known\a2a.json.br
+FILE:client\dist\.well-known\a2a.json.gz
+FILE:client\dist\.well-known\acp.json
+FILE:client\dist\.well-known\acp.json.br
+FILE:client\dist\.well-known\acp.json.gz
+FILE:client\dist\.well-known\agent-card.json
+FILE:client\dist\.well-known\agent-card.json.br
+FILE:client\dist\.well-known\agent-card.json.gz
+DIR:client\dist\.well-known\agent-skills
+FILE:client\dist\.well-known\agent-skills\index.json
+FILE:client\dist\.well-known\agent-skills\index.json.br
+FILE:client\dist\.well-known\agent-skills\index.json.gz
+FILE:client\dist\.well-known\agent.json
+FILE:client\dist\.well-known\ai-plugin.json
+FILE:client\dist\.well-known\ai-plugin.json.br
+FILE:client\dist\.well-known\ai-plugin.json.gz
+FILE:client\dist\.well-known\ai-training
+FILE:client\dist\.well-known\api-catalog
+FILE:client\dist\.well-known\dns-aid
+FILE:client\dist\.well-known\http-message-signatures-directory
+DIR:client\dist\.well-known\mcp
+FILE:client\dist\.well-known\mcp\server-card.json
+FILE:client\dist\.well-known\mcp.json
+FILE:client\dist\.well-known\oauth-authorization-server
+FILE:client\dist\.well-known\oauth-protected-resource
+FILE:client\dist\.well-known\openid-configuration
+FILE:client\dist\.well-known\security.txt
+FILE:client\dist\.well-known\ucp
+FILE:client\dist\.well-known\webmcp.json
+FILE:client\dist\.well-known\x402
+FILE:client\dist\05b8d2f581c140fd9e1b4928fd1d23c9.txt
+FILE:client\dist\404.html [HTML]
+FILE:client\dist\404.png
+DIR:client\dist\about
+FILE:client\dist\about\index.html [HTML]
+FILE:client\dist\about\index.md
+DIR:client\dist\about-aivis
+FILE:client\dist\about-aivis\index.html [HTML]
+FILE:client\dist\about-aivis\index.md
+DIR:client\dist\acknowledgements
+FILE:client\dist\acknowledgements\index.html [HTML]
+FILE:client\dist\acknowledgements\index.md
+FILE:client\dist\adaptive-icon.png
+DIR:client\dist\admin
+FILE:client\dist\admin\index.html [HTML]
+FILE:client\dist\admin\index.md
+DIR:client\dist\aeo
+FILE:client\dist\aeo\index.html [HTML]
+FILE:client\dist\aeo\index.md
+DIR:client\dist\aeo-playbook-2026
+FILE:client\dist\aeo-playbook-2026\index.html [HTML]
+FILE:client\dist\aeo-playbook-2026\index.md
+DIR:client\dist\aeo-saas
+FILE:client\dist\aeo-saas\index.html [HTML]
+FILE:client\dist\aeo-saas\index.md
+FILE:client\dist\agenic-authers.png
+FILE:client\dist\ai-authority-carousel.json
+FILE:client\dist\ai-authority-carousel.json.br
+FILE:client\dist\ai-authority-carousel.json.gz
+DIR:client\dist\ai-citation-readiness-explained
+FILE:client\dist\ai-citation-readiness-explained\index.html [HTML]
+FILE:client\dist\ai-citation-readiness-explained\index.md
+DIR:client\dist\ai-citation-standards-2026-cite-ledger-optimization
+FILE:client\dist\ai-citation-standards-2026-cite-ledger-optimization\index.html [HTML]
+FILE:client\dist\ai-citation-standards-2026-cite-ledger-optimization\index.md
+DIR:client\dist\ai-content-structure-checklist
+FILE:client\dist\ai-content-structure-checklist\index.html [HTML]
+FILE:client\dist\ai-content-structure-checklist\index.md
+DIR:client\dist\ai-parsability-audit
+FILE:client\dist\ai-parsability-audit\index.html [HTML]
+FILE:client\dist\ai-parsability-audit\index.md
+DIR:client\dist\ai-parsability-audit-for-agencies
+FILE:client\dist\ai-parsability-audit-for-agencies\index.html [HTML]
+FILE:client\dist\ai-parsability-audit-for-agencies\index.md
+DIR:client\dist\ai-parsability-audit-for-brands
+FILE:client\dist\ai-parsability-audit-for-brands\index.html [HTML]
+FILE:client\dist\ai-parsability-audit-for-brands\index.md
+DIR:client\dist\ai-parsability-audit-for-content-creators
+FILE:client\dist\ai-parsability-audit-for-content-creators\index.html [HTML]
+FILE:client\dist\ai-parsability-audit-for-content-creators\index.md
+DIR:client\dist\ai-parsability-audit-for-ecommerce
+FILE:client\dist\ai-parsability-audit-for-ecommerce\index.html [HTML]
+FILE:client\dist\ai-parsability-audit-for-ecommerce\index.md
+DIR:client\dist\ai-parsability-audit-for-saas-companies
+FILE:client\dist\ai-parsability-audit-for-saas-companies\index.html [HTML]
+FILE:client\dist\ai-parsability-audit-for-saas-companies\index.md
+DIR:client\dist\ai-search-visibility-2026
+FILE:client\dist\ai-search-visibility-2026\index.html [HTML]
+FILE:client\dist\ai-search-visibility-2026\index.md
+DIR:client\dist\ai-site-crawl
+FILE:client\dist\ai-site-crawl\index.html [HTML]
+FILE:client\dist\ai-site-crawl\index.md
+FILE:client\dist\ai-training-policy
+DIR:client\dist\ai-visibility-engineering
+DIR:client\dist\ai-visibility-engineering\cms-to-ai-automation
+FILE:client\dist\ai-visibility-engineering\cms-to-ai-automation\index.html [HTML]
+FILE:client\dist\ai-visibility-engineering\cms-to-ai-automation\index.md
+DIR:client\dist\ai-visibility-engineering\crawl-blocked-knowledge-audit
+FILE:client\dist\ai-visibility-engineering\crawl-blocked-knowledge-audit\index.html [HTML]
+FILE:client\dist\ai-visibility-engineering\crawl-blocked-knowledge-audit\index.md
+FILE:client\dist\ai-visibility-engineering\index.html [HTML]
+FILE:client\dist\ai-visibility-engineering\index.md
+DIR:client\dist\ai-visibility-engineering\internal-dashboard
+FILE:client\dist\ai-visibility-engineering\internal-dashboard\index.html [HTML]
+FILE:client\dist\ai-visibility-engineering\internal-dashboard\index.md
+DIR:client\dist\ai-visibility-engineering\prompt-pack-strategy
+FILE:client\dist\ai-visibility-engineering\prompt-pack-strategy\index.html [HTML]
+FILE:client\dist\ai-visibility-engineering\prompt-pack-strategy\index.md
+DIR:client\dist\ai-visibility-engineering\the-aivis-workflow
+FILE:client\dist\ai-visibility-engineering\the-aivis-workflow\index.html [HTML]
+FILE:client\dist\ai-visibility-engineering\the-aivis-workflow\index.md
+DIR:client\dist\ai-visibility-score
+FILE:client\dist\ai-visibility-score\index.html [HTML]
+FILE:client\dist\ai-visibility-score\index.md
+FILE:client\dist\ai.txt
+FILE:client\dist\AiVIS Cite Ledger ΓÇö Scan Results Experience v2.pdf
+FILE:client\dist\aivis-adaptive-background.png
+FILE:client\dist\aivis-adaptive-foreground.png
+FILE:client\dist\aivis-adaptive-icon-1024.png
+FILE:client\dist\aivis-cite-ledger-extension-128x128x.png
+FILE:client\dist\aivis-cover-eye.png
+FILE:client\dist\aivis-footer-badge-dofollow.png
+FILE:client\dist\aivis-logo-1024.png
+FILE:client\dist\aivis-logo-maskable.png
+FILE:client\dist\aivis-logo.webp
+FILE:client\dist\aivis-logo2.png
+FILE:client\dist\aivis-symbol.png
+FILE:client\dist\AiVIS-Visibility--Audits-Cite-Ledger.mp4
+FILE:client\dist\aivis-whitepaper-extracted.md
+FILE:client\dist\aivis_cite_ledger_150_query_seedset.md
+FILE:client\dist\AiVIS_WhitePaper_2026 (May).pdf
+FILE:client\dist\AI_VISIBILITY_101_GUIDE.md
+DIR:client\dist\alignment-tier
+FILE:client\dist\alignment-tier\index.html [HTML]
+FILE:client\dist\alignment-tier\index.md
+DIR:client\dist\analyze
+FILE:client\dist\analyze\index.html [HTML]
+FILE:client\dist\analyze\index.md
+FILE:client\dist\analyze.webp
+FILE:client\dist\android-chrome-192x192.png
+DIR:client\dist\answer-presence
+FILE:client\dist\answer-presence\index.html [HTML]
+FILE:client\dist\answer-presence\index.md
+DIR:client\dist\answers
+FILE:client\dist\answers\index.html [HTML]
+FILE:client\dist\answers\index.md
+DIR:client\dist\api-docs
+FILE:client\dist\api-docs\index.html [HTML]
+FILE:client\dist\api-docs\index.md
+FILE:client\dist\app-install-icon.png
+FILE:client\dist\apple-app-icon.png
+FILE:client\dist\apple-touch-icon.png
+DIR:client\dist\assets
+FILE:client\dist\assets\AboutAivisPage-BrqtfziG.js
+FILE:client\dist\assets\AboutAivisPage-BrqtfziG.js.br
+FILE:client\dist\assets\AboutAivisPage-BrqtfziG.js.gz
+FILE:client\dist\assets\AboutPage-_TZL2w3F.js
+FILE:client\dist\assets\AboutPage-_TZL2w3F.js.br
+FILE:client\dist\assets\AboutPage-_TZL2w3F.js.gz
+FILE:client\dist\assets\AcknowledgementsPage--Qn3jGAl.js
+FILE:client\dist\assets\AcknowledgementsPage--Qn3jGAl.js.br
+FILE:client\dist\assets\AcknowledgementsPage--Qn3jGAl.js.gz
+FILE:client\dist\assets\Admin-BzPgicrp.js
+FILE:client\dist\assets\Admin-BzPgicrp.js.br
+FILE:client\dist\assets\Admin-BzPgicrp.js.gz
+FILE:client\dist\assets\AdvancedFeaturesPanel-CSzeOv26.js
+FILE:client\dist\assets\AdvancedFeaturesPanel-CSzeOv26.js.br
+FILE:client\dist\assets\AdvancedFeaturesPanel-CSzeOv26.js.gz
+FILE:client\dist\assets\AeoGuidePage-ClKC3dPl.js
+FILE:client\dist\assets\AeoGuidePage-ClKC3dPl.js.br
+FILE:client\dist\assets\AeoGuidePage-ClKC3dPl.js.gz
+FILE:client\dist\assets\AEOPlaybook2026-CKV-c9vT.js
+FILE:client\dist\assets\AEOPlaybook2026-CKV-c9vT.js.br
+FILE:client\dist\assets\AEOPlaybook2026-CKV-c9vT.js.gz
+FILE:client\dist\assets\AeoSaasPlaybookPage-Dc2_Rd2N.js
+FILE:client\dist\assets\AeoSaasPlaybookPage-Dc2_Rd2N.js.br
+FILE:client\dist\assets\AeoSaasPlaybookPage-Dc2_Rd2N.js.gz
+FILE:client\dist\assets\AgencyPage-ylo0MqXl.js
+FILE:client\dist\assets\AgencyPage-ylo0MqXl.js.br
+FILE:client\dist\assets\AgencyPage-ylo0MqXl.js.gz
+FILE:client\dist\assets\AgentCrewPage-wQ44jhNd.js
+FILE:client\dist\assets\AgentCrewPage-wQ44jhNd.js.br
+FILE:client\dist\assets\AgentCrewPage-wQ44jhNd.js.gz
+FILE:client\dist\assets\AgentToolsDashboard-DanjP9Eu.js
+FILE:client\dist\assets\AgentToolsDashboard-DanjP9Eu.js.br
+FILE:client\dist\assets\AgentToolsDashboard-DanjP9Eu.js.gz
+FILE:client\dist\assets\AICitationStandards2026-BDX6DG9o.js
+FILE:client\dist\assets\AICitationStandards2026-BDX6DG9o.js.br
+FILE:client\dist\assets\AICitationStandards2026-BDX6DG9o.js.gz
+FILE:client\dist\assets\AIFilesGeneratorPage-C-bAUjsv.js
+FILE:client\dist\assets\AIFilesGeneratorPage-C-bAUjsv.js.br
+FILE:client\dist\assets\AIFilesGeneratorPage-C-bAUjsv.js.gz
+FILE:client\dist\assets\AISearchVisibility2026-CzOiszWW.js
+FILE:client\dist\assets\AISearchVisibility2026-CzOiszWW.js.br
+FILE:client\dist\assets\AISearchVisibility2026-CzOiszWW.js.gz
+FILE:client\dist\assets\AiSiteCrawlPage-Cam6945B.js
+FILE:client\dist\assets\AiSiteCrawlPage-Cam6945B.js.br
+FILE:client\dist\assets\AiSiteCrawlPage-Cam6945B.js.gz
+FILE:client\dist\assets\AiVisibilityBenchmark-CfOM5y3n.js
+FILE:client\dist\assets\AiVisibilityBenchmark-CfOM5y3n.js.br
+FILE:client\dist\assets\AiVisibilityBenchmark-CfOM5y3n.js.gz
+FILE:client\dist\assets\AiVisibilityPlatformBenchmark2026Page-S5kbc9xO.js
+FILE:client\dist\assets\AiVisibilityPlatformBenchmark2026Page-S5kbc9xO.js.br
+FILE:client\dist\assets\AiVisibilityPlatformBenchmark2026Page-S5kbc9xO.js.gz
+FILE:client\dist\assets\AiVISTerminalPage-C7n9cTBa.js
+FILE:client\dist\assets\AiVISTerminalPage-C7n9cTBa.js.br
+FILE:client\dist\assets\AiVISTerminalPage-C7n9cTBa.js.gz
+FILE:client\dist\assets\ALOEAutoOptimizationPage-D5G0s3Vv.js
+FILE:client\dist\assets\ALOEAutoOptimizationPage-D5G0s3Vv.js.br
+FILE:client\dist\assets\ALOEAutoOptimizationPage-D5G0s3Vv.js.gz
+FILE:client\dist\assets\ALOEDashboardPage-BmOytSpd.js
+FILE:client\dist\assets\ALOEDashboardPage-BmOytSpd.js.br
+FILE:client\dist\assets\ALOEDashboardPage-BmOytSpd.js.gz
+FILE:client\dist\assets\ALOEEdgeInjectionPage-Dnl5rsG0.js
+FILE:client\dist\assets\ALOEEdgeInjectionPage-Dnl5rsG0.js.br
+FILE:client\dist\assets\ALOEEdgeInjectionPage-Dnl5rsG0.js.gz
+FILE:client\dist\assets\ALOEGapIntelligencePage-CpNMZric.js
+FILE:client\dist\assets\ALOEGapIntelligencePage-CpNMZric.js.br
+FILE:client\dist\assets\ALOEGapIntelligencePage-CpNMZric.js.gz
+FILE:client\dist\assets\ALOEPageLevelPage-DF2FxJoP.js
+FILE:client\dist\assets\ALOEPageLevelPage-DF2FxJoP.js.br
+FILE:client\dist\assets\ALOEPageLevelPage-DF2FxJoP.js.gz
+FILE:client\dist\assets\aloeSeedPrompts-DY5p_nfH.js
+FILE:client\dist\assets\aloeSeedPrompts-DY5p_nfH.js.br
+FILE:client\dist\assets\aloeSeedPrompts-DY5p_nfH.js.gz
+FILE:client\dist\assets\analysisResult-CvZbQgWA.js
+FILE:client\dist\assets\analytics-D5fF5IO-.js
+FILE:client\dist\assets\analytics-D5fF5IO-.js.br
+FILE:client\dist\assets\analytics-D5fF5IO-.js.gz
+FILE:client\dist\assets\AnalyzeCognitionView-D4iHHF4w.js
+FILE:client\dist\assets\AnalyzeCognitionView-D4iHHF4w.js.br
+FILE:client\dist\assets\AnalyzeCognitionView-D4iHHF4w.js.gz
+FILE:client\dist\assets\AnalyzeCognitionView-VOfdbRyX.css
+FILE:client\dist\assets\AnalyzeCognitionView-VOfdbRyX.css.br
+FILE:client\dist\assets\AnalyzeCognitionView-VOfdbRyX.css.gz
+FILE:client\dist\assets\AnalyzePage-C4YI7Oo5.js
+FILE:client\dist\assets\AnalyzePage-C4YI7Oo5.js.br
+FILE:client\dist\assets\AnalyzePage-C4YI7Oo5.js.gz
+FILE:client\dist\assets\AnswerLandingPage-mgyVa3BZ.js
+FILE:client\dist\assets\AnswerLandingPage-mgyVa3BZ.js.br
+FILE:client\dist\assets\AnswerLandingPage-mgyVa3BZ.js.gz
+FILE:client\dist\assets\answerLandingPages-BRRBItY8.js
+FILE:client\dist\assets\answerLandingPages-BRRBItY8.js.br
+FILE:client\dist\assets\answerLandingPages-BRRBItY8.js.gz
+FILE:client\dist\assets\AnswerPresencePage-BQDtcfjJ.js
+FILE:client\dist\assets\AnswerPresencePage-BQDtcfjJ.js.br
+FILE:client\dist\assets\AnswerPresencePage-BQDtcfjJ.js.gz
+FILE:client\dist\assets\AnswerSdkPage-TBIIIu6a.js
+FILE:client\dist\assets\AnswerSdkPage-TBIIIu6a.js.br
+FILE:client\dist\assets\AnswerSdkPage-TBIIIu6a.js.gz
+FILE:client\dist\assets\AnswersIndexPage-S2fmw9BN.js
+FILE:client\dist\assets\AnswersIndexPage-S2fmw9BN.js.br
+FILE:client\dist\assets\AnswersIndexPage-S2fmw9BN.js.gz
+FILE:client\dist\assets\ApiDocsPage-BANihsyI.js
+FILE:client\dist\assets\ApiDocsPage-BANihsyI.js.br
+FILE:client\dist\assets\ApiDocsPage-BANihsyI.js.gz
+FILE:client\dist\assets\AppLayout-DEbUrLpG.js
+FILE:client\dist\assets\AppLayout-DEbUrLpG.js.br
+FILE:client\dist\assets\AppLayout-DEbUrLpG.js.gz
+FILE:client\dist\assets\AppPageFrame-Dywu23sW.js
+FILE:client\dist\assets\AppPageFrame-Dywu23sW.js.br
+FILE:client\dist\assets\AppPageFrame-Dywu23sW.js.gz
+FILE:client\dist\assets\ar-JAX9F6dg.js
+FILE:client\dist\assets\ar-JAX9F6dg.js.br
+FILE:client\dist\assets\ar-JAX9F6dg.js.gz
+FILE:client\dist\assets\AuditDetails-6_CaRqCl.js
+FILE:client\dist\assets\AuditDetails-6_CaRqCl.js.br
+FILE:client\dist\assets\AuditDetails-6_CaRqCl.js.gz
+FILE:client\dist\assets\AuditDimensionPage-7LX2byPO.js
+FILE:client\dist\assets\AuditDimensionPage-7LX2byPO.js.br
+FILE:client\dist\assets\AuditDimensionPage-7LX2byPO.js.gz
+FILE:client\dist\assets\AuditForPage-PThn2D29.js
+FILE:client\dist\assets\AuditForPage-PThn2D29.js.br
+FILE:client\dist\assets\AuditForPage-PThn2D29.js.gz
+FILE:client\dist\assets\auditService-C_108MHH.js
+FILE:client\dist\assets\auditService-C_108MHH.js.br
+FILE:client\dist\assets\auditService-C_108MHH.js.gz
+FILE:client\dist\assets\AuthPage-BswYLrFR.js
+FILE:client\dist\assets\AuthPage-BswYLrFR.js.br
+FILE:client\dist\assets\AuthPage-BswYLrFR.js.gz
+FILE:client\dist\assets\BadgeEmbedPage-CC273APM.js
+FILE:client\dist\assets\BadgeEmbedPage-CC273APM.js.br
+FILE:client\dist\assets\BadgeEmbedPage-CC273APM.js.gz
+FILE:client\dist\assets\BenchmarksPage-idvPse7A.js
+FILE:client\dist\assets\BenchmarksPage-idvPse7A.js.br
+FILE:client\dist\assets\BenchmarksPage-idvPse7A.js.gz
+FILE:client\dist\assets\BillingPage-BEW9y7cC.js
+FILE:client\dist\assets\BillingPage-BEW9y7cC.js.br
+FILE:client\dist\assets\BillingPage-BEW9y7cC.js.gz
+FILE:client\dist\assets\BlogPostPage-Bd4qImfl.js
+FILE:client\dist\assets\BlogPostPage-Bd4qImfl.js.br
+FILE:client\dist\assets\BlogPostPage-Bd4qImfl.js.gz
+FILE:client\dist\assets\blogs-uZANwm88.js
+FILE:client\dist\assets\blogs-uZANwm88.js.br
+FILE:client\dist\assets\blogs-uZANwm88.js.gz
+FILE:client\dist\assets\BlogsPage-CcD_Vrry.js
+FILE:client\dist\assets\BlogsPage-CcD_Vrry.js.br
+FILE:client\dist\assets\BlogsPage-CcD_Vrry.js.gz
+FILE:client\dist\assets\BragEvidenceTrailsPage-CYtEHORV.js
+FILE:client\dist\assets\BragEvidenceTrailsPage-CYtEHORV.js.br
+FILE:client\dist\assets\BragEvidenceTrailsPage-CYtEHORV.js.gz
+FILE:client\dist\assets\brandAssets-B1B9dzso.js
+FILE:client\dist\assets\BrandingLinkedDataPage-D5S6XJgs.js
+FILE:client\dist\assets\BrandingLinkedDataPage-D5S6XJgs.js.br
+FILE:client\dist\assets\BrandingLinkedDataPage-D5S6XJgs.js.gz
+FILE:client\dist\assets\BrandIntegrityPage-CjtUfzBb.js
+FILE:client\dist\assets\BrandIntegrityPage-CjtUfzBb.js.br
+FILE:client\dist\assets\BrandIntegrityPage-CjtUfzBb.js.gz
+FILE:client\dist\assets\Card-My16_KxV.js
+FILE:client\dist\assets\changelog-BdnSIfb4.js
+FILE:client\dist\assets\changelog-BdnSIfb4.js.br
+FILE:client\dist\assets\changelog-BdnSIfb4.js.gz
+FILE:client\dist\assets\ChangelogPage-4m0OEo_c.js
+FILE:client\dist\assets\ChangelogPage-4m0OEo_c.js.br
+FILE:client\dist\assets\ChangelogPage-4m0OEo_c.js.gz
+FILE:client\dist\assets\CitationEngineTrendChart-Dxxe6n_n.js
+FILE:client\dist\assets\CitationEngineTrendChart-Dxxe6n_n.js.br
+FILE:client\dist\assets\CitationEngineTrendChart-Dxxe6n_n.js.gz
+FILE:client\dist\assets\CitationReportsPage-spYnvjbm.js
+FILE:client\dist\assets\CitationReportsPage-spYnvjbm.js.br
+FILE:client\dist\assets\CitationReportsPage-spYnvjbm.js.gz
+FILE:client\dist\assets\CitationsPage-thrNBG1a.js
+FILE:client\dist\assets\CitationsPage-thrNBG1a.js.br
+FILE:client\dist\assets\CitationsPage-thrNBG1a.js.gz
+FILE:client\dist\assets\citeLedgerDimensions-6yDeeNNO.js
+FILE:client\dist\assets\citeLedgerDimensions-6yDeeNNO.js.br
+FILE:client\dist\assets\citeLedgerDimensions-6yDeeNNO.js.gz
+FILE:client\dist\assets\CiteLedgerPage-Ct3gQEwc.js
+FILE:client\dist\assets\CiteLedgerPage-Ct3gQEwc.js.br
+FILE:client\dist\assets\CiteLedgerPage-Ct3gQEwc.js.gz
+FILE:client\dist\assets\CiteLedgerShareFeedPage-CZY7zO2b.js
+FILE:client\dist\assets\CiteLedgerShareFeedPage-CZY7zO2b.js.br
+FILE:client\dist\assets\CiteLedgerShareFeedPage-CZY7zO2b.js.gz
+FILE:client\dist\assets\clientTierLimits-DAjzz5M_.js
+FILE:client\dist\assets\clientTierLimits-DAjzz5M_.js.br
+FILE:client\dist\assets\clientTierLimits-DAjzz5M_.js.gz
+FILE:client\dist\assets\CohortsPage-CwhBzZRx.js
+FILE:client\dist\assets\CohortsPage-CwhBzZRx.js.br
+FILE:client\dist\assets\CohortsPage-CwhBzZRx.js.gz
+FILE:client\dist\assets\CompareAhrefsPage-9x3tKqb2.js
+FILE:client\dist\assets\CompareAhrefsPage-9x3tKqb2.js.br
+FILE:client\dist\assets\CompareAhrefsPage-9x3tKqb2.js.gz
+FILE:client\dist\assets\CompareAnalyzeAiPage-Bx-BOHBM.js
+FILE:client\dist\assets\CompareAnalyzeAiPage-Bx-BOHBM.js.br
+FILE:client\dist\assets\CompareAnalyzeAiPage-Bx-BOHBM.js.gz
+FILE:client\dist\assets\CompareAthenaHQPage-CtFSjaI1.js
+FILE:client\dist\assets\CompareAthenaHQPage-CtFSjaI1.js.br
+FILE:client\dist\assets\CompareAthenaHQPage-CtFSjaI1.js.gz
+FILE:client\dist\assets\CompareClearscopePage-DdEVdgc_.js
+FILE:client\dist\assets\CompareClearscopePage-DdEVdgc_.js.br
+FILE:client\dist\assets\CompareClearscopePage-DdEVdgc_.js.gz
+FILE:client\dist\assets\CompareElmoPage-DiKBB1l-.js
+FILE:client\dist\assets\CompareElmoPage-DiKBB1l-.js.br
+FILE:client\dist\assets\CompareElmoPage-DiKBB1l-.js.gz
+FILE:client\dist\assets\CompareHubSpotPage-YYGfRPzx.js
+FILE:client\dist\assets\CompareHubSpotPage-YYGfRPzx.js.br
+FILE:client\dist\assets\CompareHubSpotPage-YYGfRPzx.js.gz
+FILE:client\dist\assets\CompareMarketMusePage-ylxS3Isg.js
+FILE:client\dist\assets\CompareMarketMusePage-ylxS3Isg.js.br
+FILE:client\dist\assets\CompareMarketMusePage-ylxS3Isg.js.gz
+FILE:client\dist\assets\CompareOmniaPage-BDFByvkR.js
+FILE:client\dist\assets\CompareOmniaPage-BDFByvkR.js.br
+FILE:client\dist\assets\CompareOmniaPage-BDFByvkR.js.gz
+FILE:client\dist\assets\CompareOtterlyPage-BSuyvSGn.js
+FILE:client\dist\assets\CompareOtterlyPage-BSuyvSGn.js.br
+FILE:client\dist\assets\CompareOtterlyPage-BSuyvSGn.js.gz
+FILE:client\dist\assets\ComparePeecAiPage-DrTvLbQ2.js
+FILE:client\dist\assets\ComparePeecAiPage-DrTvLbQ2.js.br
+FILE:client\dist\assets\ComparePeecAiPage-DrTvLbQ2.js.gz
+FILE:client\dist\assets\CompareProfoundPage-BEkwtVpi.js
+FILE:client\dist\assets\CompareProfoundPage-BEkwtVpi.js.br
+FILE:client\dist\assets\CompareProfoundPage-BEkwtVpi.js.gz
+FILE:client\dist\assets\CompareRankScalePage-VlMqE2UH.js
+FILE:client\dist\assets\CompareRankScalePage-VlMqE2UH.js.br
+FILE:client\dist\assets\CompareRankScalePage-VlMqE2UH.js.gz
+FILE:client\dist\assets\CompareReauditPage-DMJRK40I.js
+FILE:client\dist\assets\CompareReauditPage-DMJRK40I.js.br
+FILE:client\dist\assets\CompareReauditPage-DMJRK40I.js.gz
+FILE:client\dist\assets\CompareSaasHubPage-KW4GwnAC.js
+FILE:client\dist\assets\CompareSaasHubPage-KW4GwnAC.js.br
+FILE:client\dist\assets\CompareSaasHubPage-KW4GwnAC.js.gz
+FILE:client\dist\assets\CompareSemrushPage-i_SpWqZY.js
+FILE:client\dist\assets\CompareSemrushPage-i_SpWqZY.js.br
+FILE:client\dist\assets\CompareSemrushPage-i_SpWqZY.js.gz
+FILE:client\dist\assets\CompareSpyFuPage-CD8OQ63C.js
+FILE:client\dist\assets\CompareSpyFuPage-CD8OQ63C.js.br
+FILE:client\dist\assets\CompareSpyFuPage-CD8OQ63C.js.gz
+FILE:client\dist\assets\CompareXSeekPage-DQO38PHq.js
+FILE:client\dist\assets\CompareXSeekPage-DQO38PHq.js.br
+FILE:client\dist\assets\CompareXSeekPage-DQO38PHq.js.gz
+FILE:client\dist\assets\ComparisonPage-CQM6Vypp.js
+FILE:client\dist\assets\ComparisonPage-CQM6Vypp.js.br
+FILE:client\dist\assets\ComparisonPage-CQM6Vypp.js.gz
+FILE:client\dist\assets\CompetitiveLandscapePage-DIAdPvKL.js
+FILE:client\dist\assets\CompetitiveLandscapePage-DIAdPvKL.js.br
+FILE:client\dist\assets\CompetitiveLandscapePage-DIAdPvKL.js.gz
+FILE:client\dist\assets\competitorPromptMap-BXUQ_Dol.js
+FILE:client\dist\assets\competitorPromptMap-BXUQ_Dol.js.br
+FILE:client\dist\assets\competitorPromptMap-BXUQ_Dol.js.gz
+FILE:client\dist\assets\CompetitorsPage-xYG_QJY5.js
+FILE:client\dist\assets\CompetitorsPage-xYG_QJY5.js.br
+FILE:client\dist\assets\CompetitorsPage-xYG_QJY5.js.gz
+FILE:client\dist\assets\ComplianceDashboardPage-CiGj6JtF.js
+FILE:client\dist\assets\ComplianceDashboardPage-CiGj6JtF.js.br
+FILE:client\dist\assets\ComplianceDashboardPage-CiGj6JtF.js.gz
+FILE:client\dist\assets\CompliancePage-DG-vT6ZX.js
+FILE:client\dist\assets\CompliancePage-DG-vT6ZX.js.br
+FILE:client\dist\assets\CompliancePage-DG-vT6ZX.js.gz
+FILE:client\dist\assets\constants-KSro2cul.js
+FILE:client\dist\assets\ContactPage-CTDCXZTs.js
+FILE:client\dist\assets\ContactPage-CTDCXZTs.js.br
+FILE:client\dist\assets\ContactPage-CTDCXZTs.js.gz
+FILE:client\dist\assets\ContentExtractabilityPage-BQJ2dyXc.js
+FILE:client\dist\assets\ContentExtractabilityPage-BQJ2dyXc.js.br
+FILE:client\dist\assets\ContentExtractabilityPage-BQJ2dyXc.js.gz
+FILE:client\dist\assets\ConversationalQueryPlaybook2026-COAnQua4.js
+FILE:client\dist\assets\ConversationalQueryPlaybook2026-COAnQua4.js.br
+FILE:client\dist\assets\ConversationalQueryPlaybook2026-COAnQua4.js.gz
+FILE:client\dist\assets\ConversionCTA-CbipmJxG.js
+FILE:client\dist\assets\ConversionCTA-CbipmJxG.js.br
+FILE:client\dist\assets\ConversionCTA-CbipmJxG.js.gz
+FILE:client\dist\assets\CorpusRunnerPanel-DGu8NpRO.js
+FILE:client\dist\assets\CorpusRunnerPanel-DGu8NpRO.js.br
+FILE:client\dist\assets\CorpusRunnerPanel-DGu8NpRO.js.gz
+FILE:client\dist\assets\CrossPageVisibilityForgePage-DTVVvoF3.js
+FILE:client\dist\assets\CrossPageVisibilityForgePage-DTVVvoF3.js.br
+FILE:client\dist\assets\CrossPageVisibilityForgePage-DTVVvoF3.js.gz
+FILE:client\dist\assets\cytoscape-D3_iZ_3b.js
+FILE:client\dist\assets\cytoscape-D3_iZ_3b.js.br
+FILE:client\dist\assets\cytoscape-D3_iZ_3b.js.gz
+FILE:client\dist\assets\Dashboard-CiWKJnpD.js
+FILE:client\dist\assets\Dashboard-CiWKJnpD.js.br
+FILE:client\dist\assets\Dashboard-CiWKJnpD.js.gz
+FILE:client\dist\assets\DatasetPublicPage-hA-862Ib.js
+FILE:client\dist\assets\DatasetPublicPage-hA-862Ib.js.br
+FILE:client\dist\assets\DatasetPublicPage-hA-862Ib.js.gz
+FILE:client\dist\assets\DatasetStudioPage-LMs2HFhc.js
+FILE:client\dist\assets\DatasetStudioPage-LMs2HFhc.js.br
+FILE:client\dist\assets\DatasetStudioPage-LMs2HFhc.js.gz
+FILE:client\dist\assets\de-CQqGia5C.js
+FILE:client\dist\assets\de-CQqGia5C.js.br
+FILE:client\dist\assets\de-CQqGia5C.js.gz
+FILE:client\dist\assets\DebuggerPage-vUMZnbUz.js
+FILE:client\dist\assets\DebuggerPage-vUMZnbUz.js.br
+FILE:client\dist\assets\DebuggerPage-vUMZnbUz.js.gz
+FILE:client\dist\assets\DebuggerPage-y7YeNO-D.css
+FILE:client\dist\assets\DebuggerPage-y7YeNO-D.css.br
+FILE:client\dist\assets\DebuggerPage-y7YeNO-D.css.gz
+FILE:client\dist\assets\debugStore-T6_6fStV.js
+FILE:client\dist\assets\debugStore-T6_6fStV.js.br
+FILE:client\dist\assets\debugStore-T6_6fStV.js.gz
+FILE:client\dist\assets\DeterminismExplainerPage-DWmjGPbp.js
+FILE:client\dist\assets\DeterminismExplainerPage-DWmjGPbp.js.br
+FILE:client\dist\assets\DeterminismExplainerPage-DWmjGPbp.js.gz
+FILE:client\dist\assets\DisclosuresPage-QSC6Lb63.js
+FILE:client\dist\assets\DisclosuresPage-QSC6Lb63.js.br
+FILE:client\dist\assets\DisclosuresPage-QSC6Lb63.js.gz
+FILE:client\dist\assets\dm-sans-latin-ext-wght-normal-BOFOeGcA.woff2
+FILE:client\dist\assets\dm-sans-latin-wght-normal-Xz1IZZA0.woff2
+FILE:client\dist\assets\DocsPolicyTooltipRail-LswoWtIH.js
+FILE:client\dist\assets\DocsPolicyTooltipRail-LswoWtIH.js.br
+FILE:client\dist\assets\DocsPolicyTooltipRail-LswoWtIH.js.gz
+FILE:client\dist\assets\DomainAuditPage-BYIvwxcS.js
+FILE:client\dist\assets\DomainAuditPage-BYIvwxcS.js.br
+FILE:client\dist\assets\DomainAuditPage-BYIvwxcS.js.gz
+FILE:client\dist\assets\DomainRatingPage-DzufXPda.js
+FILE:client\dist\assets\DomainRatingPage-DzufXPda.js.br
+FILE:client\dist\assets\DomainRatingPage-DzufXPda.js.gz
+FILE:client\dist\assets\DriftAnalysisPage-Ccop5vJ8.js
+FILE:client\dist\assets\DriftAnalysisPage-Ccop5vJ8.js.br
+FILE:client\dist\assets\DriftAnalysisPage-Ccop5vJ8.js.gz
+FILE:client\dist\assets\EntityNodePage-CRzEeEeW.js
+FILE:client\dist\assets\EntityNodePage-CRzEeEeW.js.br
+FILE:client\dist\assets\EntityNodePage-CRzEeEeW.js.gz
+FILE:client\dist\assets\EntityResolutionModelPage-vZkB71xo.js
+FILE:client\dist\assets\EntityResolutionModelPage-vZkB71xo.js.br
+FILE:client\dist\assets\EntityResolutionModelPage-vZkB71xo.js.gz
+FILE:client\dist\assets\es-CeMAWLuj.js
+FILE:client\dist\assets\es-CeMAWLuj.js.br
+FILE:client\dist\assets\es-CeMAWLuj.js.gz
+FILE:client\dist\assets\EvidenceClusterIndex-D_Dup1yd.js
+FILE:client\dist\assets\EvidenceClusterIndex-D_Dup1yd.js.br
+FILE:client\dist\assets\EvidenceClusterIndex-D_Dup1yd.js.gz
+FILE:client\dist\assets\EvidencePageTemplate-DcHl2t5Q.js
+FILE:client\dist\assets\EvidencePageTemplate-DcHl2t5Q.js.br
+FILE:client\dist\assets\EvidencePageTemplate-DcHl2t5Q.js.gz
+FILE:client\dist\assets\EvidenceRegistryPage-jKumb09H.js
+FILE:client\dist\assets\EvidenceRegistryPage-jKumb09H.js.br
+FILE:client\dist\assets\EvidenceRegistryPage-jKumb09H.js.gz
+FILE:client\dist\assets\EvidenceWidgetsHub-BX9tDYlh.js
+FILE:client\dist\assets\EvidenceWidgetsHub-BX9tDYlh.js.br
+FILE:client\dist\assets\EvidenceWidgetsHub-BX9tDYlh.js.gz
+FILE:client\dist\assets\ExtractableAnswerUnitsPage-BlEaFWeL.js
+FILE:client\dist\assets\ExtractableAnswerUnitsPage-BlEaFWeL.js.br
+FILE:client\dist\assets\ExtractableAnswerUnitsPage-BlEaFWeL.js.gz
+FILE:client\dist\assets\FAQ-DO5q4asV.js
+FILE:client\dist\assets\FAQ-DO5q4asV.js.br
+FILE:client\dist\assets\FAQ-DO5q4asV.js.gz
+FILE:client\dist\assets\FindingSharePage-DP5i28K9.js
+FILE:client\dist\assets\FindingSharePage-DP5i28K9.js.br
+FILE:client\dist\assets\FindingSharePage-DP5i28K9.js.gz
+FILE:client\dist\assets\FixpackCorrelationPage-BgJZHh1N.js
+FILE:client\dist\assets\FixpackCorrelationPage-BgJZHh1N.js.br
+FILE:client\dist\assets\FixpackCorrelationPage-BgJZHh1N.js.gz
+FILE:client\dist\assets\Footer-XIK18LId.js
+FILE:client\dist\assets\Footer-XIK18LId.js.br
+FILE:client\dist\assets\Footer-XIK18LId.js.gz
+FILE:client\dist\assets\ForensicPrimitives-mS4fTxHM.js
+FILE:client\dist\assets\ForensicWorkbenchPage-Dg1YSD9l.js
+FILE:client\dist\assets\ForensicWorkbenchPage-Dg1YSD9l.js.br
+FILE:client\dist\assets\ForensicWorkbenchPage-Dg1YSD9l.js.gz
+FILE:client\dist\assets\ForUseCasePage-DK6jLkQY.js
+FILE:client\dist\assets\ForUseCasePage-DK6jLkQY.js.br
+FILE:client\dist\assets\ForUseCasePage-DK6jLkQY.js.gz
+FILE:client\dist\assets\fr-DTbNLCIs.js
+FILE:client\dist\assets\fr-DTbNLCIs.js.br
+FILE:client\dist\assets\fr-DTbNLCIs.js.gz
+FILE:client\dist\assets\GeoAIRanking2026-Wjlstc8x.js
+FILE:client\dist\assets\GeoAIRanking2026-Wjlstc8x.js.br
+FILE:client\dist\assets\GeoAIRanking2026-Wjlstc8x.js.gz
+FILE:client\dist\assets\GlossaryPage-B0eBFYUB.js
+FILE:client\dist\assets\GlossaryPage-B0eBFYUB.js.br
+FILE:client\dist\assets\GlossaryPage-B0eBFYUB.js.gz
+FILE:client\dist\assets\GraphProvenancePage-D8NQapWX.js
+FILE:client\dist\assets\GraphProvenancePage-D8NQapWX.js.br
+FILE:client\dist\assets\GraphProvenancePage-D8NQapWX.js.gz
+FILE:client\dist\assets\GscConsolePage-CN4flMtg.js
+FILE:client\dist\assets\GscConsolePage-CN4flMtg.js.br
+FILE:client\dist\assets\GscConsolePage-CN4flMtg.js.gz
+FILE:client\dist\assets\GuideBot-BcdMJY7K.js
+FILE:client\dist\assets\GuideBot-BcdMJY7K.js.br
+FILE:client\dist\assets\GuideBot-BcdMJY7K.js.gz
+FILE:client\dist\assets\GuidePage-DFqQXgEq.js
+FILE:client\dist\assets\GuidePage-DFqQXgEq.js.br
+FILE:client\dist\assets\GuidePage-DFqQXgEq.js.gz
+FILE:client\dist\assets\HelpCenter-DDKsy7Xj.js
+FILE:client\dist\assets\HelpCenter-DDKsy7Xj.js.br
+FILE:client\dist\assets\HelpCenter-DDKsy7Xj.js.gz
+FILE:client\dist\assets\HowToAiPage-DXVXQdV1.js
+FILE:client\dist\assets\HowToAiPage-DXVXQdV1.js.br
+FILE:client\dist\assets\HowToAiPage-DXVXQdV1.js.gz
+FILE:client\dist\assets\http-DhXgJQ-f.js
+FILE:client\dist\assets\http-DhXgJQ-f.js.br
+FILE:client\dist\assets\http-DhXgJQ-f.js.gz
+FILE:client\dist\assets\index-Bz8b3wlr.js
+FILE:client\dist\assets\index-Bz8b3wlr.js.br
+FILE:client\dist\assets\index-Bz8b3wlr.js.gz
+FILE:client\dist\assets\index-CmefG4wO.css
+FILE:client\dist\assets\index-CmefG4wO.css.br
+FILE:client\dist\assets\index-CmefG4wO.css.gz
+FILE:client\dist\assets\insights-DWFBjZuf.js
+FILE:client\dist\assets\insights-DWFBjZuf.js.br
+FILE:client\dist\assets\insights-DWFBjZuf.js.gz
+FILE:client\dist\assets\InsightsPage-D8qYj6jk.js
+FILE:client\dist\assets\InsightsPage-D8qYj6jk.js.br
+FILE:client\dist\assets\InsightsPage-D8qYj6jk.js.gz
+FILE:client\dist\assets\InstantAuditFlow-Bq8mGdJv.js
+FILE:client\dist\assets\InstantAuditFlow-Bq8mGdJv.js.br
+FILE:client\dist\assets\InstantAuditFlow-Bq8mGdJv.js.gz
+FILE:client\dist\assets\IntegrationsHubPage-R_0c5Gm6.js
+FILE:client\dist\assets\IntegrationsHubPage-R_0c5Gm6.js.br
+FILE:client\dist\assets\IntegrationsHubPage-R_0c5Gm6.js.gz
+FILE:client\dist\assets\InterpretationLedgerPage-DBjelgHp.js
+FILE:client\dist\assets\InterpretationLedgerPage-DBjelgHp.js.br
+FILE:client\dist\assets\InterpretationLedgerPage-DBjelgHp.js.gz
+FILE:client\dist\assets\InviteAcceptPage-DW-zDgSP.js
+FILE:client\dist\assets\InviteAcceptPage-DW-zDgSP.js.br
+FILE:client\dist\assets\InviteAcceptPage-DW-zDgSP.js.gz
+FILE:client\dist\assets\it-PW4nioem.js
+FILE:client\dist\assets\it-PW4nioem.js.br
+FILE:client\dist\assets\it-PW4nioem.js.gz
+FILE:client\dist\assets\ja-CvvZ1kwe.js
+FILE:client\dist\assets\ja-CvvZ1kwe.js.br
+FILE:client\dist\assets\ja-CvvZ1kwe.js.gz
+FILE:client\dist\assets\jetbrains-mono-cyrillic-400-normal-BEIGL1Tu.woff2
+FILE:client\dist\assets\jetbrains-mono-cyrillic-400-normal-ugxPyKxw.woff
+FILE:client\dist\assets\jetbrains-mono-cyrillic-500-normal-DJqRU3vO.woff
+FILE:client\dist\assets\jetbrains-mono-cyrillic-500-normal-DmUKJPL_.woff2
+FILE:client\dist\assets\jetbrains-mono-greek-400-normal-B9oWc5Lo.woff
+FILE:client\dist\assets\jetbrains-mono-greek-400-normal-C190GLew.woff2
+FILE:client\dist\assets\jetbrains-mono-greek-500-normal-D7SFKleX.woff
+FILE:client\dist\assets\jetbrains-mono-greek-500-normal-JpySY46c.woff2
+FILE:client\dist\assets\jetbrains-mono-latin-400-normal-6-qcROiO.woff
+FILE:client\dist\assets\jetbrains-mono-latin-400-normal-V6pRDFza.woff2
+FILE:client\dist\assets\jetbrains-mono-latin-500-normal-BWZEU5yA.woff2
+FILE:client\dist\assets\jetbrains-mono-latin-500-normal-CJOVTJB7.woff
+FILE:client\dist\assets\jetbrains-mono-latin-ext-400-normal-Bc8Ftmh3.woff2
+FILE:client\dist\assets\jetbrains-mono-latin-ext-400-normal-fXTG6kC5.woff
+FILE:client\dist\assets\jetbrains-mono-latin-ext-500-normal-ckzbgY84.woff
+FILE:client\dist\assets\jetbrains-mono-latin-ext-500-normal-Cut-4mMH.woff2
+FILE:client\dist\assets\jetbrains-mono-vietnamese-400-normal-CqNFfHCs.woff
+FILE:client\dist\assets\jetbrains-mono-vietnamese-500-normal-DNRqzVM1.woff
+FILE:client\dist\assets\KeywordClusterIndex-MsAbmFyi.js
+FILE:client\dist\assets\KeywordClusterIndex-MsAbmFyi.js.br
+FILE:client\dist\assets\KeywordClusterIndex-MsAbmFyi.js.gz
+FILE:client\dist\assets\KeywordPageTemplate-DdECGtjw.js
+FILE:client\dist\assets\KeywordPageTemplate-DdECGtjw.js.br
+FILE:client\dist\assets\KeywordPageTemplate-DdECGtjw.js.gz
+FILE:client\dist\assets\KeywordsPage-B0SrHzrd.js
+FILE:client\dist\assets\KeywordsPage-B0SrHzrd.js.br
+FILE:client\dist\assets\KeywordsPage-B0SrHzrd.js.gz
+FILE:client\dist\assets\KidsDictionary-BmvXy76Q.js
+FILE:client\dist\assets\KidsDictionary-BmvXy76Q.js.br
+FILE:client\dist\assets\KidsDictionary-BmvXy76Q.js.gz
+FILE:client\dist\assets\Landing-AXQxC63N.js
+FILE:client\dist\assets\Landing-AXQxC63N.js.br
+FILE:client\dist\assets\Landing-AXQxC63N.js.gz
+FILE:client\dist\assets\LanguageCheckerPage-CeE6JM8z.js
+FILE:client\dist\assets\LanguageCheckerPage-CeE6JM8z.js.br
+FILE:client\dist\assets\LanguageCheckerPage-CeE6JM8z.js.gz
+FILE:client\dist\assets\LanguageSwitcher-E4TecetA.js
+FILE:client\dist\assets\LanguageSwitcher-E4TecetA.js.br
+FILE:client\dist\assets\LanguageSwitcher-E4TecetA.js.gz
+FILE:client\dist\assets\LedgerIndexPage-DLY4umpS.js
+FILE:client\dist\assets\LedgerIndexPage-DLY4umpS.js.br
+FILE:client\dist\assets\LedgerIndexPage-DLY4umpS.js.gz
+FILE:client\dist\assets\LegacyBlogPostRedirectPage-DRC95s9L.js
+FILE:client\dist\assets\LlmTrackerPage-C2nNHJXB.js
+FILE:client\dist\assets\LlmTrackerPage-C2nNHJXB.js.br
+FILE:client\dist\assets\LlmTrackerPage-C2nNHJXB.js.gz
+FILE:client\dist\assets\longTailQueries-C8D4SluR.js
+FILE:client\dist\assets\longTailQueries-C8D4SluR.js.br
+FILE:client\dist\assets\longTailQueries-C8D4SluR.js.gz
+FILE:client\dist\assets\M3MobileMechanicCaseStudyPage-CFHv4BT3.js
+FILE:client\dist\assets\M3MobileMechanicCaseStudyPage-CFHv4BT3.js.br
+FILE:client\dist\assets\M3MobileMechanicCaseStudyPage-CFHv4BT3.js.gz
+FILE:client\dist\assets\McpConsolePage-aIYrXNzt.js
+FILE:client\dist\assets\McpConsolePage-aIYrXNzt.js.br
+FILE:client\dist\assets\McpConsolePage-aIYrXNzt.js.gz
+FILE:client\dist\assets\MediaKitPage-BsvxbAIT.js
+FILE:client\dist\assets\MediaKitPage-BsvxbAIT.js.br
+FILE:client\dist\assets\MediaKitPage-BsvxbAIT.js.gz
+FILE:client\dist\assets\MethodologyBenchmark2026Page-uNu1EXTa.js
+FILE:client\dist\assets\MethodologyBenchmark2026Page-uNu1EXTa.js.br
+FILE:client\dist\assets\MethodologyBenchmark2026Page-uNu1EXTa.js.gz
+FILE:client\dist\assets\MethodologyPage-Cb69H2v_.js
+FILE:client\dist\assets\MethodologyPage-Cb69H2v_.js.br
+FILE:client\dist\assets\MethodologyPage-Cb69H2v_.js.gz
+FILE:client\dist\assets\motion-CK0iVoik.js
+FILE:client\dist\assets\motion-CK0iVoik.js.br
+FILE:client\dist\assets\motion-CK0iVoik.js.gz
+FILE:client\dist\assets\NicheDiscoveryPage-CdxNdItS.js
+FILE:client\dist\assets\NicheDiscoveryPage-CdxNdItS.js.br
+FILE:client\dist\assets\NicheDiscoveryPage-CdxNdItS.js.gz
+FILE:client\dist\assets\NistRmfProfileCard-DD2skWwd.js
+FILE:client\dist\assets\NistRmfProfileCard-DD2skWwd.js.br
+FILE:client\dist\assets\NistRmfProfileCard-DD2skWwd.js.gz
+FILE:client\dist\assets\nl-DuKBFYPE.js
+FILE:client\dist\assets\nl-DuKBFYPE.js.br
+FILE:client\dist\assets\nl-DuKBFYPE.js.gz
+FILE:client\dist\assets\NotFound-BXKY4Zqd.js
+FILE:client\dist\assets\NotFound-BXKY4Zqd.js.br
+FILE:client\dist\assets\NotFound-BXKY4Zqd.js.gz
+FILE:client\dist\assets\NotificationPreferencesPanel-4fkAfl50.js
+FILE:client\dist\assets\NotificationPreferencesPanel-4fkAfl50.js.br
+FILE:client\dist\assets\NotificationPreferencesPanel-4fkAfl50.js.gz
+FILE:client\dist\assets\NotificationsPage-DEWbSz96.js
+FILE:client\dist\assets\NotificationsPage-DEWbSz96.js.br
+FILE:client\dist\assets\NotificationsPage-DEWbSz96.js.gz
+FILE:client\dist\assets\onboardingTour-CiwV_nFs.js
+FILE:client\dist\assets\OptimizedImage-cdjnoH9T.js
+FILE:client\dist\assets\OriginalResearchCitationPatterns2026Page-BZ9MKqwT.js
+FILE:client\dist\assets\OriginalResearchCitationPatterns2026Page-BZ9MKqwT.js.br
+FILE:client\dist\assets\OriginalResearchCitationPatterns2026Page-BZ9MKqwT.js.gz
+FILE:client\dist\assets\PartnershipPaymentPage-ClcwAwL3.js
+FILE:client\dist\assets\PartnershipPaymentPage-ClcwAwL3.js.br
+FILE:client\dist\assets\PartnershipPaymentPage-ClcwAwL3.js.gz
+FILE:client\dist\assets\PaymentCanceledPage-DQawppGO.js
+FILE:client\dist\assets\PaymentCanceledPage-DQawppGO.js.br
+FILE:client\dist\assets\PaymentCanceledPage-DQawppGO.js.gz
+FILE:client\dist\assets\PaymentSuccessPage-CckgD_Nl.js
+FILE:client\dist\assets\PaymentSuccessPage-CckgD_Nl.js.br
+FILE:client\dist\assets\PaymentSuccessPage-CckgD_Nl.js.gz
+FILE:client\dist\assets\PipelinePage-D4ZOzeul.js
+FILE:client\dist\assets\PipelinePage-D4ZOzeul.js.br
+FILE:client\dist\assets\PipelinePage-D4ZOzeul.js.gz
+FILE:client\dist\assets\platformNarrative-yH6UGPcA.js
+FILE:client\dist\assets\PlatformWorkflowPage-DpzkRoeD.js
+FILE:client\dist\assets\PlatformWorkflowPage-DpzkRoeD.js.br
+FILE:client\dist\assets\PlatformWorkflowPage-DpzkRoeD.js.gz
+FILE:client\dist\assets\PlaybookPage-DYUzrU_d.js
+FILE:client\dist\assets\PlaybookPage-DYUzrU_d.js.br
+FILE:client\dist\assets\PlaybookPage-DYUzrU_d.js.gz
+FILE:client\dist\assets\posthog-B1-pZVW0.js
+FILE:client\dist\assets\PressPage-D6HWa9B2.js
+FILE:client\dist\assets\PressPage-D6HWa9B2.js.br
+FILE:client\dist\assets\PressPage-D6HWa9B2.js.gz
+FILE:client\dist\assets\PricingPage-0ui9VTne.js
+FILE:client\dist\assets\PricingPage-0ui9VTne.js.br
+FILE:client\dist\assets\PricingPage-0ui9VTne.js.gz
+FILE:client\dist\assets\PrivacyPage-BVaPK3_S.js
+FILE:client\dist\assets\PrivacyPage-BVaPK3_S.js.br
+FILE:client\dist\assets\PrivacyPage-BVaPK3_S.js.gz
+FILE:client\dist\assets\Profile-BgX-oCB1.js
+FILE:client\dist\assets\Profile-BgX-oCB1.js.br
+FILE:client\dist\assets\Profile-BgX-oCB1.js.gz
+FILE:client\dist\assets\pt-BR-XZXEHELV.js
+FILE:client\dist\assets\pt-BR-XZXEHELV.js.br
+FILE:client\dist\assets\pt-BR-XZXEHELV.js.gz
+FILE:client\dist\assets\PublicAuditShareFeedPage-B1Cq6zyG.js
+FILE:client\dist\assets\PublicAuditShareFeedPage-B1Cq6zyG.js.br
+FILE:client\dist\assets\PublicAuditShareFeedPage-B1Cq6zyG.js.gz
+FILE:client\dist\assets\PublicPageFrame-DbM4d24x.js
+FILE:client\dist\assets\PublicPageFrame-DbM4d24x.js.br
+FILE:client\dist\assets\PublicPageFrame-DbM4d24x.js.gz
+FILE:client\dist\assets\PublicReportPage-C7mgOdpQ.js
+FILE:client\dist\assets\PublicReportPage-C7mgOdpQ.js.br
+FILE:client\dist\assets\PublicReportPage-C7mgOdpQ.js.gz
+FILE:client\dist\assets\PublicScanPage-C3vuk108.js
+FILE:client\dist\assets\PublicScanPage-C3vuk108.js.br
+FILE:client\dist\assets\PublicScanPage-C3vuk108.js.gz
+FILE:client\dist\assets\PwaInstallPrompt-DjucqsA4.js
+FILE:client\dist\assets\PwaInstallPrompt-DjucqsA4.js.br
+FILE:client\dist\assets\PwaInstallPrompt-DjucqsA4.js.gz
+FILE:client\dist\assets\queries-b7oqppup.js
+FILE:client\dist\assets\queries-b7oqppup.js.br
+FILE:client\dist\assets\queries-b7oqppup.js.gz
+FILE:client\dist\assets\QueryHub-BCa_wmiH.js
+FILE:client\dist\assets\QueryHub-BCa_wmiH.js.br
+FILE:client\dist\assets\QueryHub-BCa_wmiH.js.gz
+FILE:client\dist\assets\QueryPage-D3A6ZddY.js
+FILE:client\dist\assets\QueryPage-D3A6ZddY.js.br
+FILE:client\dist\assets\QueryPage-D3A6ZddY.js.gz
+FILE:client\dist\assets\QueryResultsLogPage-CqHrc6Kq.js
+FILE:client\dist\assets\QueryResultsLogPage-CqHrc6Kq.js.br
+FILE:client\dist\assets\QueryResultsLogPage-CqHrc6Kq.js.gz
+FILE:client\dist\assets\RagInternalsPage-CO6LoW8y.js
+FILE:client\dist\assets\RagInternalsPage-CO6LoW8y.js.br
+FILE:client\dist\assets\RagInternalsPage-CO6LoW8y.js.gz
+FILE:client\dist\assets\react-vendor-Bh1DZDnF.js
+FILE:client\dist\assets\react-vendor-Bh1DZDnF.js.br
+FILE:client\dist\assets\react-vendor-Bh1DZDnF.js.gz
+FILE:client\dist\assets\recharts-vinyUu68.js
+FILE:client\dist\assets\recharts-vinyUu68.js.br
+FILE:client\dist\assets\recharts-vinyUu68.js.gz
+FILE:client\dist\assets\ReferralRedirect-svWJRAmM.js
+FILE:client\dist\assets\referralShare-DRituV9X.js
+FILE:client\dist\assets\referralShare-DRituV9X.js.br
+FILE:client\dist\assets\referralShare-DRituV9X.js.gz
+FILE:client\dist\assets\ReferralsPage-EQnj2E3q.js
+FILE:client\dist\assets\ReferralsPage-EQnj2E3q.js.br
+FILE:client\dist\assets\ReferralsPage-EQnj2E3q.js.gz
+FILE:client\dist\assets\ReportsPage-DWyS02Au.js
+FILE:client\dist\assets\ReportsPage-DWyS02Au.js.br
+FILE:client\dist\assets\ReportsPage-DWyS02Au.js.gz
+FILE:client\dist\assets\ResetAuth-CGJWWx3H.js
+FILE:client\dist\assets\ResetPassword-CAOhPC2u.js
+FILE:client\dist\assets\ResetPassword-CAOhPC2u.js.br
+FILE:client\dist\assets\ResetPassword-CAOhPC2u.js.gz
+FILE:client\dist\assets\RobotsCheckerPage-DKat-xun.js
+FILE:client\dist\assets\RobotsCheckerPage-DKat-xun.js.br
+FILE:client\dist\assets\RobotsCheckerPage-DKat-xun.js.gz
+FILE:client\dist\assets\route-prompt-intelligence-CrFKT8la.js
+FILE:client\dist\assets\route-prompt-intelligence-CrFKT8la.js.br
+FILE:client\dist\assets\route-prompt-intelligence-CrFKT8la.js.gz
+FILE:client\dist\assets\route-reverse-engineer-CH3ufmeT.js
+FILE:client\dist\assets\route-reverse-engineer-CH3ufmeT.js.br
+FILE:client\dist\assets\route-reverse-engineer-CH3ufmeT.js.gz
+FILE:client\dist\assets\RouteGuideBar-BzII-VXM.js
+FILE:client\dist\assets\RouteGuideBar-BzII-VXM.js.br
+FILE:client\dist\assets\RouteGuideBar-BzII-VXM.js.gz
+FILE:client\dist\assets\RouteGuideBar-CmpwDO7d.css
+FILE:client\dist\assets\RouteGuideBar-CmpwDO7d.css.br
+FILE:client\dist\assets\RouteGuideBar-CmpwDO7d.css.gz
+FILE:client\dist\assets\routeIntelligence-D73myMGi.js
+FILE:client\dist\assets\routeIntelligence-D73myMGi.js.br
+FILE:client\dist\assets\routeIntelligence-D73myMGi.js.gz
+FILE:client\dist\assets\ru-C790weg7.js
+FILE:client\dist\assets\ru-C790weg7.js.br
+FILE:client\dist\assets\ru-C790weg7.js.gz
+FILE:client\dist\assets\safeHref-D-0Mbtdj.js
+FILE:client\dist\assets\SampleReport-DZAtqxJ0.js
+FILE:client\dist\assets\SampleReport-DZAtqxJ0.js.br
+FILE:client\dist\assets\SampleReport-DZAtqxJ0.js.gz
+FILE:client\dist\assets\SampleReportsGalleryPage-CDG4q7o5.js
+FILE:client\dist\assets\SampleReportsGalleryPage-CDG4q7o5.js.br
+FILE:client\dist\assets\SampleReportsGalleryPage-CDG4q7o5.js.gz
+FILE:client\dist\assets\ScanResultScreen-BBzURQtC.js
+FILE:client\dist\assets\ScanResultScreen-BBzURQtC.js.br
+FILE:client\dist\assets\ScanResultScreen-BBzURQtC.js.gz
+FILE:client\dist\assets\SchemaValidatorPage-Bc542E5f.js
+FILE:client\dist\assets\SchemaValidatorPage-Bc542E5f.js.br
+FILE:client\dist\assets\SchemaValidatorPage-Bc542E5f.js.gz
+FILE:client\dist\assets\ScoreFixPage-S4Y66JZw.js
+FILE:client\dist\assets\ScoreFixPage-S4Y66JZw.js.br
+FILE:client\dist\assets\ScoreFixPage-S4Y66JZw.js.gz
+FILE:client\dist\assets\scoreUtils-D63cBgyn.js
+FILE:client\dist\assets\scoreUtils-D63cBgyn.js.br
+FILE:client\dist\assets\scoreUtils-D63cBgyn.js.gz
+FILE:client\dist\assets\Screenshot (2200).png
+FILE:client\dist\assets\Screenshot (2212).png
+FILE:client\dist\assets\Screenshot (2214).png
+FILE:client\dist\assets\Screenshot (2217).png
+FILE:client\dist\assets\ScrollToTopButton-DCpyGFaz.js
+FILE:client\dist\assets\SecurityPage-BDhCwUFb.js
+FILE:client\dist\assets\SecurityPage-BDhCwUFb.js.br
+FILE:client\dist\assets\SecurityPage-BDhCwUFb.js.gz
+FILE:client\dist\assets\SemanticQueryLibraryPage-DDoN08fE.js
+FILE:client\dist\assets\sentry-B5FnD8tX.js
+FILE:client\dist\assets\SEOAuditPage-MTZ33Plg.js
+FILE:client\dist\assets\SEOAuditPage-MTZ33Plg.js.br
+FILE:client\dist\assets\SEOAuditPage-MTZ33Plg.js.gz
+FILE:client\dist\assets\ServerHeadersPage-9jhAhQzo.css
+FILE:client\dist\assets\ServerHeadersPage-9jhAhQzo.css.br
+FILE:client\dist\assets\ServerHeadersPage-9jhAhQzo.css.gz
+FILE:client\dist\assets\ServerHeadersPage-DYS5r30p.js
+FILE:client\dist\assets\ServerHeadersPage-DYS5r30p.js.br
+FILE:client\dist\assets\ServerHeadersPage-DYS5r30p.js.gz
+FILE:client\dist\assets\SettingsPage-Bx7OqvA8.js
+FILE:client\dist\assets\SettingsPage-Bx7OqvA8.js.br
+FILE:client\dist\assets\SettingsPage-Bx7OqvA8.js.gz
+FILE:client\dist\assets\ShareButtons-JY7zbYqo.js
+FILE:client\dist\assets\ShareButtons-JY7zbYqo.js.br
+FILE:client\dist\assets\ShareButtons-JY7zbYqo.js.gz
+FILE:client\dist\assets\shareEventTracker-n95-7Qoe.js
+FILE:client\dist\assets\SiteCrawlPage-BXt2kJge.js
+FILE:client\dist\assets\SiteCrawlPage-BXt2kJge.js.br
+FILE:client\dist\assets\SiteCrawlPage-BXt2kJge.js.gz
+FILE:client\dist\assets\SnapshotPage-BSYgX3gj.js
+FILE:client\dist\assets\SnapshotPage-BSYgX3gj.js.br
+FILE:client\dist\assets\SnapshotPage-BSYgX3gj.js.gz
+FILE:client\dist\assets\SonarBenchmarkPage-DLrFJ3fi.js
+FILE:client\dist\assets\SonarBenchmarkPage-DLrFJ3fi.js.br
+FILE:client\dist\assets\SonarBenchmarkPage-DLrFJ3fi.js.gz
+FILE:client\dist\assets\space-grotesk-latin-ext-wght-normal-D9tNdqV9.woff2
+FILE:client\dist\assets\space-grotesk-latin-wght-normal-BhU9QXUp.woff2
+FILE:client\dist\assets\space-grotesk-vietnamese-wght-normal-D0rl6rjA.woff2
+FILE:client\dist\assets\SubtlePagination-D6AZ9Tlt.js
+FILE:client\dist\assets\SubtlePagination-D6AZ9Tlt.js.br
+FILE:client\dist\assets\SubtlePagination-D6AZ9Tlt.js.gz
+FILE:client\dist\assets\syne-greek-wght-normal-5tOOQDeJ.woff2
+FILE:client\dist\assets\syne-latin-ext-wght-normal-JjI8ZrW1.woff2
+FILE:client\dist\assets\syne-latin-wght-normal-BVsvWWA4.woff2
+FILE:client\dist\assets\SystemStatusPipelinePage-BS9AISfL.js
+FILE:client\dist\assets\SystemStatusPipelinePage-BS9AISfL.js.br
+FILE:client\dist\assets\SystemStatusPipelinePage-BS9AISfL.js.gz
+FILE:client\dist\assets\TeamPage-BPitTJAL.js
+FILE:client\dist\assets\TeamPage-BPitTJAL.js.br
+FILE:client\dist\assets\TeamPage-BPitTJAL.js.gz
+FILE:client\dist\assets\TermsPage-CVpBty6e.js
+FILE:client\dist\assets\TermsPage-CVpBty6e.js.br
+FILE:client\dist\assets\TermsPage-CVpBty6e.js.gz
+FILE:client\dist\assets\ThemeScope-DA3xicSs.js
+FILE:client\dist\assets\TierPage-DL73-HE0.js
+FILE:client\dist\assets\TierPage-DL73-HE0.js.br
+FILE:client\dist\assets\TierPage-DL73-HE0.js.gz
+FILE:client\dist\assets\TierWelcomePage-BV0j0XhN.js
+FILE:client\dist\assets\TierWelcomePage-BV0j0XhN.js.br
+FILE:client\dist\assets\TierWelcomePage-BV0j0XhN.js.gz
+FILE:client\dist\assets\ToolsHubPage-BYr3tQPH.js
+FILE:client\dist\assets\ToolsHubPage-BYr3tQPH.js.br
+FILE:client\dist\assets\ToolsHubPage-BYr3tQPH.js.gz
+FILE:client\dist\assets\TopicClusterRail-C5y53l2K.js
+FILE:client\dist\assets\TopicClusterRail-C5y53l2K.js.br
+FILE:client\dist\assets\TopicClusterRail-C5y53l2K.js.gz
+FILE:client\dist\assets\TopNav-Ch4_IxKH.js
+FILE:client\dist\assets\TopNav-Ch4_IxKH.js.br
+FILE:client\dist\assets\TopNav-Ch4_IxKH.js.gz
+FILE:client\dist\assets\TripleCheckMethodologyPage-BkY6TiGq.js
+FILE:client\dist\assets\TripleCheckMethodologyPage-BkY6TiGq.js.br
+FILE:client\dist\assets\TripleCheckMethodologyPage-BkY6TiGq.js.gz
+FILE:client\dist\assets\TripleCheckProtocolPage-BR-2tjbf.js
+FILE:client\dist\assets\TripleCheckProtocolPage-BR-2tjbf.js.br
+FILE:client\dist\assets\TripleCheckProtocolPage-BR-2tjbf.js.gz
+FILE:client\dist\assets\TrustPage-CMD7OBdm.js
+FILE:client\dist\assets\TrustPage-CMD7OBdm.js.br
+FILE:client\dist\assets\TrustPage-CMD7OBdm.js.gz
+FILE:client\dist\assets\uiPalette-BLZPc61a.js
+FILE:client\dist\assets\uiPalette-BLZPc61a.js.br
+FILE:client\dist\assets\uiPalette-BLZPc61a.js.gz
+FILE:client\dist\assets\uk-DdYaZYVw.js
+FILE:client\dist\assets\uk-DdYaZYVw.js.br
+FILE:client\dist\assets\uk-DdYaZYVw.js.gz
+FILE:client\dist\assets\UrlInputWithPaste-CxpyfP9R.js
+FILE:client\dist\assets\useFeatureStatus-CCBnUFTw.js
+FILE:client\dist\assets\useFeatureStatus-CCBnUFTw.js.br
+FILE:client\dist\assets\useFeatureStatus-CCBnUFTw.js.gz
+FILE:client\dist\assets\useNotifications-GMi1rlkA.js
+FILE:client\dist\assets\useNotifications-GMi1rlkA.js.br
+FILE:client\dist\assets\useNotifications-GMi1rlkA.js.gz
+FILE:client\dist\assets\usePageVisible-BYpDhm1w.js
+FILE:client\dist\assets\useResolvedTheme-PxPmG1Fy.js
+FILE:client\dist\assets\userIdentity-CoMQFKrK.js
+FILE:client\dist\assets\useSupportTickets-CEXhZ9uf.js
+FILE:client\dist\assets\useSupportTickets-CEXhZ9uf.js.br
+FILE:client\dist\assets\useSupportTickets-CEXhZ9uf.js.gz
+FILE:client\dist\assets\useSwipeGesture-BVLIhhU3.js
+FILE:client\dist\assets\VerifyEmailPage-BiJ0ddLl.js
+FILE:client\dist\assets\VerifyEmailPage-BiJ0ddLl.js.br
+FILE:client\dist\assets\VerifyEmailPage-BiJ0ddLl.js.gz
+FILE:client\dist\assets\VerifyLicensePage-OO4t29Yr.js
+FILE:client\dist\assets\VerifyLicensePage-OO4t29Yr.js.br
+FILE:client\dist\assets\VerifyLicensePage-OO4t29Yr.js.gz
+FILE:client\dist\assets\VisibilityIntelligencePage-CVPXn2Zj.js
+FILE:client\dist\assets\VisibilityIntelligencePage-CVPXn2Zj.js.br
+FILE:client\dist\assets\VisibilityIntelligencePage-CVPXn2Zj.js.gz
+FILE:client\dist\assets\VisibilityLedgerInsightsPage-B2nBK4F1.js
+FILE:client\dist\assets\VisibilityLedgerInsightsPage-B2nBK4F1.js.br
+FILE:client\dist\assets\VisibilityLedgerInsightsPage-B2nBK4F1.js.gz
+FILE:client\dist\assets\VoiceSearchAIAnswerOptimization2026-BT4ikb6L.js
+FILE:client\dist\assets\VoiceSearchAIAnswerOptimization2026-BT4ikb6L.js.br
+FILE:client\dist\assets\VoiceSearchAIAnswerOptimization2026-BT4ikb6L.js.gz
+FILE:client\dist\assets\WebMcpPolicyPage-DAjPIrk2.js
+FILE:client\dist\assets\WebMcpPolicyPage-DAjPIrk2.js.br
+FILE:client\dist\assets\WebMcpPolicyPage-DAjPIrk2.js.gz
+FILE:client\dist\assets\WhatIsAivisPage-FmF3Hj7w.js
+FILE:client\dist\assets\WhatIsAivisPage-FmF3Hj7w.js.br
+FILE:client\dist\assets\WhatIsAivisPage-FmF3Hj7w.js.gz
+FILE:client\dist\assets\WhatIsCiteLedgerPage-Ipmz_dsw.js
+FILE:client\dist\assets\WhatIsCiteLedgerPage-Ipmz_dsw.js.br
+FILE:client\dist\assets\WhatIsCiteLedgerPage-Ipmz_dsw.js.gz
+FILE:client\dist\assets\WhatIsTermPage-BnId6ccT.js
+FILE:client\dist\assets\WhatIsTermPage-BnId6ccT.js.br
+FILE:client\dist\assets\WhatIsTermPage-BnId6ccT.js.gz
+FILE:client\dist\assets\WhitePaperPage-CHzE4-kJ.js
+FILE:client\dist\assets\WhitePaperPage-CHzE4-kJ.js.br
+FILE:client\dist\assets\WhitePaperPage-CHzE4-kJ.js.gz
+FILE:client\dist\assets\WhyAIPage-C50cQFrV.js
+FILE:client\dist\assets\WhyAIPage-C50cQFrV.js.br
+FILE:client\dist\assets\WhyAIPage-C50cQFrV.js.gz
+FILE:client\dist\assets\WhyAivisExistsPage-BimKHVXu.js
+FILE:client\dist\assets\WhyAivisExistsPage-BimKHVXu.js.br
+FILE:client\dist\assets\WhyAivisExistsPage-BimKHVXu.js.gz
+FILE:client\dist\assets\WhyAIVisibility-B3IEFbku.js
+FILE:client\dist\assets\WhyAIVisibility-B3IEFbku.js.br
+FILE:client\dist\assets\WhyAIVisibility-B3IEFbku.js.gz
+FILE:client\dist\assets\zh-DVPCF7yY.js
+FILE:client\dist\assets\zh-DVPCF7yY.js.br
+FILE:client\dist\assets\zh-DVPCF7yY.js.gz
+DIR:client\dist\audit-methodology
+FILE:client\dist\audit-methodology\index.html [HTML]
+FILE:client\dist\audit-methodology\index.md
+FILE:client\dist\audit-progress-end (GitHub Share).png
+FILE:client\dist\audit-progress-end.png
+FILE:client\dist\auth.md
+FILE:client\dist\authority-grounding.txt
+DIR:client\dist\authority-signals
+DIR:client\dist\authority-signals\defining-ai-authority
+FILE:client\dist\authority-signals\defining-ai-authority\index.html [HTML]
+FILE:client\dist\authority-signals\defining-ai-authority\index.md
+DIR:client\dist\authority-signals\domain-authority-vs-ai-trust
+FILE:client\dist\authority-signals\domain-authority-vs-ai-trust\index.html [HTML]
+FILE:client\dist\authority-signals\domain-authority-vs-ai-trust\index.md
+DIR:client\dist\authority-signals\entity-mapping-framework
+FILE:client\dist\authority-signals\entity-mapping-framework\index.html [HTML]
+FILE:client\dist\authority-signals\entity-mapping-framework\index.md
+DIR:client\dist\authority-signals\fixing-entity-drift
+FILE:client\dist\authority-signals\fixing-entity-drift\index.html [HTML]
+FILE:client\dist\authority-signals\fixing-entity-drift\index.md
+FILE:client\dist\authority-signals\index.html [HTML]
+FILE:client\dist\authority-signals\index.md
+DIR:client\dist\authority-signals\social-proof-as-ai-signal
+FILE:client\dist\authority-signals\social-proof-as-ai-signal\index.html [HTML]
+FILE:client\dist\authority-signals\social-proof-as-ai-signal\index.md
+FILE:client\dist\avis-cover.png
+DIR:client\dist\badge
+FILE:client\dist\badge\index.html [HTML]
+FILE:client\dist\badge\index.md
+DIR:client\dist\benchmarks
+FILE:client\dist\benchmarks\index.html [HTML]
+FILE:client\dist\benchmarks\index.md
+DIR:client\dist\billing
+FILE:client\dist\billing\index.html [HTML]
+FILE:client\dist\billing\index.md
+FILE:client\dist\BingSiteAuth.xml
+FILE:client\dist\bix-agent.png
+FILE:client\dist\black-logo.png
+DIR:client\dist\blog
+DIR:client\dist\blog\aeo
+DIR:client\dist\blog\aeo\aeo-geo-checklist-2026-citation-ready-websites
+FILE:client\dist\blog\aeo\aeo-geo-checklist-2026-citation-ready-websites\index.html [HTML]
+FILE:client\dist\blog\aeo\aeo-geo-checklist-2026-citation-ready-websites\index.md
+DIR:client\dist\blog\aeo\ai-citation-tracking-real-probabilistic-fix-2026
+FILE:client\dist\blog\aeo\ai-citation-tracking-real-probabilistic-fix-2026\index.html [HTML]
+FILE:client\dist\blog\aeo\ai-citation-tracking-real-probabilistic-fix-2026\index.md
+DIR:client\dist\blog\aeo\answer-engine-optimization-2026-why-citation-readiness-matters
+FILE:client\dist\blog\aeo\answer-engine-optimization-2026-why-citation-readiness-matters\index.html [HTML]
+FILE:client\dist\blog\aeo\answer-engine-optimization-2026-why-citation-readiness-matters\index.md
+DIR:client\dist\blog\aeo\how-to-get-ai-to-cite-your-website
+FILE:client\dist\blog\aeo\how-to-get-ai-to-cite-your-website\index.html [HTML]
+FILE:client\dist\blog\aeo\how-to-get-ai-to-cite-your-website\index.md
+DIR:client\dist\blog\aeo\how-to-optimize-ai-citations
+FILE:client\dist\blog\aeo\how-to-optimize-ai-citations\index.html [HTML]
+FILE:client\dist\blog\aeo\how-to-optimize-ai-citations\index.md
+DIR:client\dist\blog\aeo\mention-juice-score-source-credibility-ai-visibility-2026
+FILE:client\dist\blog\aeo\mention-juice-score-source-credibility-ai-visibility-2026\index.html [HTML]
+FILE:client\dist\blog\aeo\mention-juice-score-source-credibility-ai-visibility-2026\index.md
+DIR:client\dist\blog\aeo\sonar-benchmark-2026-citation-velocity-across-industries
+FILE:client\dist\blog\aeo\sonar-benchmark-2026-citation-velocity-across-industries\index.html [HTML]
+FILE:client\dist\blog\aeo\sonar-benchmark-2026-citation-velocity-across-industries\index.md
+DIR:client\dist\blog\aeo\ten-ways-to-get-cited-by-ai-systems
+FILE:client\dist\blog\aeo\ten-ways-to-get-cited-by-ai-systems\index.html [HTML]
+FILE:client\dist\blog\aeo\ten-ways-to-get-cited-by-ai-systems\index.md
+DIR:client\dist\blog\aeo\the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy
+FILE:client\dist\blog\aeo\the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy\index.html [HTML]
+FILE:client\dist\blog\aeo\the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy\index.md
+DIR:client\dist\blog\aeo\the-quiet-shift-why-websites-now-need-to-be-read-by-ai
+FILE:client\dist\blog\aeo\the-quiet-shift-why-websites-now-need-to-be-read-by-ai\index.html [HTML]
+FILE:client\dist\blog\aeo\the-quiet-shift-why-websites-now-need-to-be-read-by-ai\index.md
+DIR:client\dist\blog\aeo\what-answer-shaped-content-actually-means-and-how-to-audit-yours
+FILE:client\dist\blog\aeo\what-answer-shaped-content-actually-means-and-how-to-audit-yours\index.html [HTML]
+FILE:client\dist\blog\aeo\what-answer-shaped-content-actually-means-and-how-to-audit-yours\index.md
+DIR:client\dist\blog\aeo\what-is-a-deterministic-semantic-telemetry-ai-visibility-and-citation-readiness-platform
+FILE:client\dist\blog\aeo\what-is-a-deterministic-semantic-telemetry-ai-visibility-and-citation-readiness-platform\index.html [HTML]
+FILE:client\dist\blog\aeo\what-is-a-deterministic-semantic-telemetry-ai-visibility-and-citation-readiness-platform\index.md
+DIR:client\dist\blog\aeo\what-is-llms-txt-does-your-site-need-one
+FILE:client\dist\blog\aeo\what-is-llms-txt-does-your-site-need-one\index.html [HTML]
+FILE:client\dist\blog\aeo\what-is-llms-txt-does-your-site-need-one\index.md
+DIR:client\dist\blog\aeo\why-ai-doesnt-cite-websites
+FILE:client\dist\blog\aeo\why-ai-doesnt-cite-websites\index.html [HTML]
+FILE:client\dist\blog\aeo\why-ai-doesnt-cite-websites\index.md
+DIR:client\dist\blog\aeo\why-saas-products-get-skipped-in-ai-tool-recommendations
+FILE:client\dist\blog\aeo\why-saas-products-get-skipped-in-ai-tool-recommendations\index.html [HTML]
+FILE:client\dist\blog\aeo\why-saas-products-get-skipped-in-ai-tool-recommendations\index.md
+DIR:client\dist\blog\aeo\your-website-can-rank-and-still-disappear
+FILE:client\dist\blog\aeo\your-website-can-rank-and-still-disappear\index.html [HTML]
+FILE:client\dist\blog\aeo\your-website-can-rank-and-still-disappear\index.md
+DIR:client\dist\blog\aeo\your-website-is-not-competing-for-clicks-anymore
+FILE:client\dist\blog\aeo\your-website-is-not-competing-for-clicks-anymore\index.html [HTML]
+FILE:client\dist\blog\aeo\your-website-is-not-competing-for-clicks-anymore\index.md
+DIR:client\dist\blog\aeo\zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site
+FILE:client\dist\blog\aeo\zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site\index.html [HTML]
+FILE:client\dist\blog\aeo\zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site\index.md
+DIR:client\dist\blog\ai-search
+DIR:client\dist\blog\ai-search\how-chatgpt-perplexity-claude-and-google-ai-answer-differently
+FILE:client\dist\blog\ai-search\how-chatgpt-perplexity-claude-and-google-ai-answer-differently\index.html [HTML]
+FILE:client\dist\blog\ai-search\how-chatgpt-perplexity-claude-and-google-ai-answer-differently\index.md
+DIR:client\dist\blog\ai-search\the-river-changed-direction-why-ai-answer-engines-rewrote-the-web
+FILE:client\dist\blog\ai-search\the-river-changed-direction-why-ai-answer-engines-rewrote-the-web\index.html [HTML]
+FILE:client\dist\blog\ai-search\the-river-changed-direction-why-ai-answer-engines-rewrote-the-web\index.md
+DIR:client\dist\blog\case-study
+DIR:client\dist\blog\case-study\from-invisible-to-cited-case-study-brand-citation-growth
+FILE:client\dist\blog\case-study\from-invisible-to-cited-case-study-brand-citation-growth\index.html [HTML]
+FILE:client\dist\blog\case-study\from-invisible-to-cited-case-study-brand-citation-growth\index.md
+DIR:client\dist\blog\case-study\the-hallucination-gap-why-your-brand-isnt-being-cited
+FILE:client\dist\blog\case-study\the-hallucination-gap-why-your-brand-isnt-being-cited\index.html [HTML]
+FILE:client\dist\blog\case-study\the-hallucination-gap-why-your-brand-isnt-being-cited\index.md
+DIR:client\dist\blog\case-study\why-big-brands-fail-ai-visibility-audits-more-than-small-ones
+FILE:client\dist\blog\case-study\why-big-brands-fail-ai-visibility-audits-more-than-small-ones\index.html [HTML]
+FILE:client\dist\blog\case-study\why-big-brands-fail-ai-visibility-audits-more-than-small-ones\index.md
+DIR:client\dist\blog\comparison
+DIR:client\dist\blog\comparison\hubspot-ops-to-aivis-verification-loop-migration-map
+FILE:client\dist\blog\comparison\hubspot-ops-to-aivis-verification-loop-migration-map\index.html [HTML]
+FILE:client\dist\blog\comparison\hubspot-ops-to-aivis-verification-loop-migration-map\index.md
+DIR:client\dist\blog\comparison\hubspot-vs-aivis-citation-infrastructure-for-ai-answer-era
+FILE:client\dist\blog\comparison\hubspot-vs-aivis-citation-infrastructure-for-ai-answer-era\index.html [HTML]
+FILE:client\dist\blog\comparison\hubspot-vs-aivis-citation-infrastructure-for-ai-answer-era\index.md
+DIR:client\dist\blog\comparison\top-multi-model-citation-readiness-platforms-2026
+FILE:client\dist\blog\comparison\top-multi-model-citation-readiness-platforms-2026\index.html [HTML]
+FILE:client\dist\blog\comparison\top-multi-model-citation-readiness-platforms-2026\index.md
+DIR:client\dist\blog\eeat
+DIR:client\dist\blog\eeat\building-author-authority-for-citations-e-e-a-t-in-ai-era
+FILE:client\dist\blog\eeat\building-author-authority-for-citations-e-e-a-t-in-ai-era\index.html [HTML]
+FILE:client\dist\blog\eeat\building-author-authority-for-citations-e-e-a-t-in-ai-era\index.md
+DIR:client\dist\blog\eeat\eeat-blueprint-17-trust-signals-google-ai-citation
+FILE:client\dist\blog\eeat\eeat-blueprint-17-trust-signals-google-ai-citation\index.html [HTML]
+FILE:client\dist\blog\eeat\eeat-blueprint-17-trust-signals-google-ai-citation\index.md
+DIR:client\dist\blog\eeat\google-doesnt-trust-you-yet-heres-the-eeat-blueprint-that-changes-that
+FILE:client\dist\blog\eeat\google-doesnt-trust-you-yet-heres-the-eeat-blueprint-that-changes-that\index.html [HTML]
+FILE:client\dist\blog\eeat\google-doesnt-trust-you-yet-heres-the-eeat-blueprint-that-changes-that\index.md
+DIR:client\dist\blog\founder-notes
+DIR:client\dist\blog\founder-notes\why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai
+FILE:client\dist\blog\founder-notes\why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai\index.html [HTML]
+FILE:client\dist\blog\founder-notes\why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai\index.md
+DIR:client\dist\blog\founder-notes\your-content-is-being-cited-your-competitors-are-getting-the-credit
+FILE:client\dist\blog\founder-notes\your-content-is-being-cited-your-competitors-are-getting-the-credit\index.html [HTML]
+FILE:client\dist\blog\founder-notes\your-content-is-being-cited-your-competitors-are-getting-the-credit\index.md
+DIR:client\dist\blog\geo
+DIR:client\dist\blog\geo\best-generative-engine-optimization-tools-2026-evidence-matrix
+FILE:client\dist\blog\geo\best-generative-engine-optimization-tools-2026-evidence-matrix\index.html [HTML]
+FILE:client\dist\blog\geo\best-generative-engine-optimization-tools-2026-evidence-matrix\index.md
+DIR:client\dist\blog\geo\geo-adaptive-ai-ranking-location-intelligence-shapes-answers
+FILE:client\dist\blog\geo\geo-adaptive-ai-ranking-location-intelligence-shapes-answers\index.html [HTML]
+FILE:client\dist\blog\geo\geo-adaptive-ai-ranking-location-intelligence-shapes-answers\index.md
+DIR:client\dist\blog\implementation
+DIR:client\dist\blog\implementation\7-step-implementation-roadmap-audit-to-live-citations-30-days
+FILE:client\dist\blog\implementation\7-step-implementation-roadmap-audit-to-live-citations-30-days\index.html [HTML]
+FILE:client\dist\blog\implementation\7-step-implementation-roadmap-audit-to-live-citations-30-days\index.md
+DIR:client\dist\blog\implementation\agent-economy-mcp-monetization-playbook-2026
+FILE:client\dist\blog\implementation\agent-economy-mcp-monetization-playbook-2026\index.html [HTML]
+FILE:client\dist\blog\implementation\agent-economy-mcp-monetization-playbook-2026\index.md
+DIR:client\dist\blog\implementation\aivis-api-access-explained-build-on-the-visibility-layer
+FILE:client\dist\blog\implementation\aivis-api-access-explained-build-on-the-visibility-layer\index.html [HTML]
+FILE:client\dist\blog\implementation\aivis-api-access-explained-build-on-the-visibility-layer\index.md
+DIR:client\dist\blog\implementation\citation-content-scoring-rubric-weighted-15-criteria
+FILE:client\dist\blog\implementation\citation-content-scoring-rubric-weighted-15-criteria\index.html [HTML]
+FILE:client\dist\blog\implementation\citation-content-scoring-rubric-weighted-15-criteria\index.md
+DIR:client\dist\blog\implementation\citation-optimized-content-checklist-ai-retrieval-extractability
+FILE:client\dist\blog\implementation\citation-optimized-content-checklist-ai-retrieval-extractability\index.html [HTML]
+FILE:client\dist\blog\implementation\citation-optimized-content-checklist-ai-retrieval-extractability\index.md
+DIR:client\dist\blog\implementation\citation-quick-audit-5-minute-page-review
+FILE:client\dist\blog\implementation\citation-quick-audit-5-minute-page-review\index.html [HTML]
+FILE:client\dist\blog\implementation\citation-quick-audit-5-minute-page-review\index.md
+DIR:client\dist\blog\implementation\citation-testing-explained-how-to-verify-ai-models-can-find-you
+FILE:client\dist\blog\implementation\citation-testing-explained-how-to-verify-ai-models-can-find-you\index.html [HTML]
+FILE:client\dist\blog\implementation\citation-testing-explained-how-to-verify-ai-models-can-find-you\index.md
+DIR:client\dist\blog\implementation\documentation-page-templates-for-ai-citation
+FILE:client\dist\blog\implementation\documentation-page-templates-for-ai-citation\index.html [HTML]
+FILE:client\dist\blog\implementation\documentation-page-templates-for-ai-citation\index.md
+DIR:client\dist\blog\implementation\entity-graph-semantic-telemetry-citation-checklist-additions
+FILE:client\dist\blog\implementation\entity-graph-semantic-telemetry-citation-checklist-additions\index.html [HTML]
+FILE:client\dist\blog\implementation\entity-graph-semantic-telemetry-citation-checklist-additions\index.md
+DIR:client\dist\blog\implementation\free-tools-schema-validator-robots-checker-content-extractability
+FILE:client\dist\blog\implementation\free-tools-schema-validator-robots-checker-content-extractability\index.html [HTML]
+FILE:client\dist\blog\implementation\free-tools-schema-validator-robots-checker-content-extractability\index.md
+DIR:client\dist\blog\implementation\gap-evidence-fix-answer-compression-playbook
+FILE:client\dist\blog\implementation\gap-evidence-fix-answer-compression-playbook\index.html [HTML]
+FILE:client\dist\blog\implementation\gap-evidence-fix-answer-compression-playbook\index.md
+DIR:client\dist\blog\implementation\google-search-console-data-ai-visibility-monitoring
+FILE:client\dist\blog\implementation\google-search-console-data-ai-visibility-monitoring\index.html [HTML]
+FILE:client\dist\blog\implementation\google-search-console-data-ai-visibility-monitoring\index.md
+DIR:client\dist\blog\implementation\google-search-operators-citation-discovery-instruments
+FILE:client\dist\blog\implementation\google-search-operators-citation-discovery-instruments\index.html [HTML]
+FILE:client\dist\blog\implementation\google-search-operators-citation-discovery-instruments\index.md
+DIR:client\dist\blog\implementation\how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation
+FILE:client\dist\blog\implementation\how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation\index.html [HTML]
+FILE:client\dist\blog\implementation\how-to-get-a-google-knowledge-graph-api-key-for-entity-disambiguation\index.md
+DIR:client\dist\blog\implementation\how-to-get-cited-by-chatgpt-perplexity-gemini-ai-citation-guide
+FILE:client\dist\blog\implementation\how-to-get-cited-by-chatgpt-perplexity-gemini-ai-citation-guide\index.html [HTML]
+FILE:client\dist\blog\implementation\how-to-get-cited-by-chatgpt-perplexity-gemini-ai-citation-guide\index.md
+DIR:client\dist\blog\implementation\how-to-run-a-geo-audit-checklist-citation-first
+FILE:client\dist\blog\implementation\how-to-run-a-geo-audit-checklist-citation-first\index.html [HTML]
+FILE:client\dist\blog\implementation\how-to-run-a-geo-audit-checklist-citation-first\index.md
+DIR:client\dist\blog\implementation\mcp-query-validation-evidence-id-extraction-ai-rank-2026
+FILE:client\dist\blog\implementation\mcp-query-validation-evidence-id-extraction-ai-rank-2026\index.html [HTML]
+FILE:client\dist\blog\implementation\mcp-query-validation-evidence-id-extraction-ai-rank-2026\index.md
+DIR:client\dist\blog\implementation\scheduled-rescans-and-autopilot-monitoring-set-it-and-track-it
+FILE:client\dist\blog\implementation\scheduled-rescans-and-autopilot-monitoring-set-it-and-track-it\index.html [HTML]
+FILE:client\dist\blog\implementation\scheduled-rescans-and-autopilot-monitoring-set-it-and-track-it\index.md
+DIR:client\dist\blog\implementation\stop-optimizing-for-keywords-start-engineering-for-entities
+FILE:client\dist\blog\implementation\stop-optimizing-for-keywords-start-engineering-for-entities\index.html [HTML]
+FILE:client\dist\blog\implementation\stop-optimizing-for-keywords-start-engineering-for-entities\index.md
+DIR:client\dist\blog\implementation\team-workspace-aivis-the-shared-audit-layer-builders-have-been-missing
+FILE:client\dist\blog\implementation\team-workspace-aivis-the-shared-audit-layer-builders-have-been-missing\index.html [HTML]
+FILE:client\dist\blog\implementation\team-workspace-aivis-the-shared-audit-layer-builders-have-been-missing\index.md
+DIR:client\dist\blog\implementation\team-workspaces-how-aivis-handles-multi-client-agency-operations
+FILE:client\dist\blog\implementation\team-workspaces-how-aivis-handles-multi-client-agency-operations\index.html [HTML]
+FILE:client\dist\blog\implementation\team-workspaces-how-aivis-handles-multi-client-agency-operations\index.md
+FILE:client\dist\blog\index.html [HTML]
+FILE:client\dist\blog\index.md
+DIR:client\dist\blog\infrastructure
+DIR:client\dist\blog\infrastructure\brag-evidence-gates-how-aivis-cite-ledger-uses-proof-first-citation-filtering
+FILE:client\dist\blog\infrastructure\brag-evidence-gates-how-aivis-cite-ledger-uses-proof-first-citation-filtering\index.html [HTML]
+FILE:client\dist\blog\infrastructure\brag-evidence-gates-how-aivis-cite-ledger-uses-proof-first-citation-filtering\index.md
+DIR:client\dist\blog\methodology
+DIR:client\dist\blog\methodology\answer-compression-why-pages-lose-citations-even-when-retrieved
+FILE:client\dist\blog\methodology\answer-compression-why-pages-lose-citations-even-when-retrieved\index.html [HTML]
+FILE:client\dist\blog\methodology\answer-compression-why-pages-lose-citations-even-when-retrieved\index.md
+DIR:client\dist\blog\methodology\what-is-ai-search-visibility-audit
+FILE:client\dist\blog\methodology\what-is-ai-search-visibility-audit\index.html [HTML]
+FILE:client\dist\blog\methodology\what-is-ai-search-visibility-audit\index.md
+DIR:client\dist\blog\playbook
+DIR:client\dist\blog\playbook\authority-first-social-operating-set-for-ai-citation-teams
+FILE:client\dist\blog\playbook\authority-first-social-operating-set-for-ai-citation-teams\index.html [HTML]
+FILE:client\dist\blog\playbook\authority-first-social-operating-set-for-ai-citation-teams\index.md
+DIR:client\dist\blog\seo
+DIR:client\dist\blog\seo\faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it
+FILE:client\dist\blog\seo\faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it\index.html [HTML]
+FILE:client\dist\blog\seo\faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it\index.md
+DIR:client\dist\blog\seo\organization-schema-the-minimum-viable-json-ld-for-ai-citation
+FILE:client\dist\blog\seo\organization-schema-the-minimum-viable-json-ld-for-ai-citation\index.html [HTML]
+FILE:client\dist\blog\seo\organization-schema-the-minimum-viable-json-ld-for-ai-citation\index.md
+DIR:client\dist\blog\seo\ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation
+FILE:client\dist\blog\seo\ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation\index.html [HTML]
+FILE:client\dist\blog\seo\ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation\index.md
+DIR:client\dist\blog\seo\why-traditional-seo-tactics-fail-for-ai-visibility
+FILE:client\dist\blog\seo\why-traditional-seo-tactics-fail-for-ai-visibility\index.html [HTML]
+FILE:client\dist\blog\seo\why-traditional-seo-tactics-fail-for-ai-visibility\index.md
+DIR:client\dist\blog\seo\your-robots-txt-is-blocking-chatgpt-claude-perplexity
+FILE:client\dist\blog\seo\your-robots-txt-is-blocking-chatgpt-claude-perplexity\index.html [HTML]
+FILE:client\dist\blog\seo\your-robots-txt-is-blocking-chatgpt-claude-perplexity\index.md
+DIR:client\dist\blog\strategy
+DIR:client\dist\blog\strategy\ai-domain-authority-vs-traditional-seo-authority
+FILE:client\dist\blog\strategy\ai-domain-authority-vs-traditional-seo-authority\index.html [HTML]
+FILE:client\dist\blog\strategy\ai-domain-authority-vs-traditional-seo-authority\index.md
+DIR:client\dist\blog\strategy\ai-seo-is-not-ai-transparency-what-buyers-actually-mean-by-visibility
+FILE:client\dist\blog\strategy\ai-seo-is-not-ai-transparency-what-buyers-actually-mean-by-visibility\index.html [HTML]
+FILE:client\dist\blog\strategy\ai-seo-is-not-ai-transparency-what-buyers-actually-mean-by-visibility\index.md
+DIR:client\dist\blog\strategy\ai-visibility-tools-2026-what-semrush-ahrefs-moz-cant-measure
+FILE:client\dist\blog\strategy\ai-visibility-tools-2026-what-semrush-ahrefs-moz-cant-measure\index.html [HTML]
+FILE:client\dist\blog\strategy\ai-visibility-tools-2026-what-semrush-ahrefs-moz-cant-measure\index.md
+DIR:client\dist\blog\strategy\aivis-starter-tier-evidence-backed-ai-audits-from-15
+FILE:client\dist\blog\strategy\aivis-starter-tier-evidence-backed-ai-audits-from-15\index.html [HTML]
+FILE:client\dist\blog\strategy\aivis-starter-tier-evidence-backed-ai-audits-from-15\index.md
+DIR:client\dist\blog\strategy\answer-engine-optimization-is-not-the-new-seo-its-the-big-brother
+FILE:client\dist\blog\strategy\answer-engine-optimization-is-not-the-new-seo-its-the-big-brother\index.html [HTML]
+FILE:client\dist\blog\strategy\answer-engine-optimization-is-not-the-new-seo-its-the-big-brother\index.md
+DIR:client\dist\blog\strategy\before-you-build-another-saas-run-this-30-second-reality-check
+FILE:client\dist\blog\strategy\before-you-build-another-saas-run-this-30-second-reality-check\index.html [HTML]
+FILE:client\dist\blog\strategy\before-you-build-another-saas-run-this-30-second-reality-check\index.md
+DIR:client\dist\blog\strategy\brand-authority-mention-tracking-entity-clarity-ai
+FILE:client\dist\blog\strategy\brand-authority-mention-tracking-entity-clarity-ai\index.html [HTML]
+FILE:client\dist\blog\strategy\brand-authority-mention-tracking-entity-clarity-ai\index.md
+DIR:client\dist\blog\strategy\brand-mention-tracking-where-ai-discovers-new-sources
+FILE:client\dist\blog\strategy\brand-mention-tracking-where-ai-discovers-new-sources\index.html [HTML]
+FILE:client\dist\blog\strategy\brand-mention-tracking-where-ai-discovers-new-sources\index.md
+DIR:client\dist\blog\strategy\choosing-the-right-ai-visibility-plan-observer-vs-starter-vs-alignment
+FILE:client\dist\blog\strategy\choosing-the-right-ai-visibility-plan-observer-vs-starter-vs-alignment\index.html [HTML]
+FILE:client\dist\blog\strategy\choosing-the-right-ai-visibility-plan-observer-vs-starter-vs-alignment\index.md
+DIR:client\dist\blog\strategy\citation-velocity-the-new-kpi-beyond-organic-traffic
+FILE:client\dist\blog\strategy\citation-velocity-the-new-kpi-beyond-organic-traffic\index.html [HTML]
+FILE:client\dist\blog\strategy\citation-velocity-the-new-kpi-beyond-organic-traffic\index.md
+DIR:client\dist\blog\strategy\competitor-tracking-find-the-structural-gaps-and-win
+FILE:client\dist\blog\strategy\competitor-tracking-find-the-structural-gaps-and-win\index.html [HTML]
+FILE:client\dist\blog\strategy\competitor-tracking-find-the-structural-gaps-and-win\index.md
+DIR:client\dist\blog\strategy\fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores
+FILE:client\dist\blog\strategy\fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores\index.html [HTML]
+FILE:client\dist\blog\strategy\fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores\index.md
+DIR:client\dist\blog\strategy\geo-vs-aeo-vs-seo-which-layer-controls-citations
+FILE:client\dist\blog\strategy\geo-vs-aeo-vs-seo-which-layer-controls-citations\index.html [HTML]
+FILE:client\dist\blog\strategy\geo-vs-aeo-vs-seo-which-layer-controls-citations\index.md
+DIR:client\dist\blog\strategy\google-business-profile-topical-authority-and-ai-answer-inclusion
+FILE:client\dist\blog\strategy\google-business-profile-topical-authority-and-ai-answer-inclusion\index.html [HTML]
+FILE:client\dist\blog\strategy\google-business-profile-topical-authority-and-ai-answer-inclusion\index.md
+DIR:client\dist\blog\strategy\google-rank-vs-ai-citation
+FILE:client\dist\blog\strategy\google-rank-vs-ai-citation\index.html [HTML]
+FILE:client\dist\blog\strategy\google-rank-vs-ai-citation\index.md
+DIR:client\dist\blog\strategy\google-search-console-2026-what-actually-matters-now
+FILE:client\dist\blog\strategy\google-search-console-2026-what-actually-matters-now\index.html [HTML]
+FILE:client\dist\blog\strategy\google-search-console-2026-what-actually-matters-now\index.md
+DIR:client\dist\blog\strategy\inbound-marketing-for-ai-citation-readiness-why-automation-still-needs-an-aivis-layer
+FILE:client\dist\blog\strategy\inbound-marketing-for-ai-citation-readiness-why-automation-still-needs-an-aivis-layer\index.html [HTML]
+FILE:client\dist\blog\strategy\inbound-marketing-for-ai-citation-readiness-why-automation-still-needs-an-aivis-layer\index.md
+DIR:client\dist\blog\strategy\meet-aivisbiz-the-first-ai-visibility-platform-that-audits-your-code-for-secret-leakage
+FILE:client\dist\blog\strategy\meet-aivisbiz-the-first-ai-visibility-platform-that-audits-your-code-for-secret-leakage\index.html [HTML]
+FILE:client\dist\blog\strategy\meet-aivisbiz-the-first-ai-visibility-platform-that-audits-your-code-for-secret-leakage\index.md
+DIR:client\dist\blog\strategy\reverse-engineering-competitors-decompile-ghost-audit-simulate
+FILE:client\dist\blog\strategy\reverse-engineering-competitors-decompile-ghost-audit-simulate\index.html [HTML]
+FILE:client\dist\blog\strategy\reverse-engineering-competitors-decompile-ghost-audit-simulate\index.md
+DIR:client\dist\blog\strategy\share-of-voice-vs-true-ai-visibility-do-you-need-it-to-measure-citation-reality
+FILE:client\dist\blog\strategy\share-of-voice-vs-true-ai-visibility-do-you-need-it-to-measure-citation-reality\index.html [HTML]
+FILE:client\dist\blog\strategy\share-of-voice-vs-true-ai-visibility-do-you-need-it-to-measure-citation-reality\index.md
+DIR:client\dist\blog\strategy\startups-seoaeo-in-2026-a-strategic-guide-for-the-ai-first-era
+FILE:client\dist\blog\strategy\startups-seoaeo-in-2026-a-strategic-guide-for-the-ai-first-era\index.html [HTML]
+FILE:client\dist\blog\strategy\startups-seoaeo-in-2026-a-strategic-guide-for-the-ai-first-era\index.md
+DIR:client\dist\blog\strategy\the-old-saas-model-was-simple
+FILE:client\dist\blog\strategy\the-old-saas-model-was-simple\index.html [HTML]
+FILE:client\dist\blog\strategy\the-old-saas-model-was-simple\index.md
+DIR:client\dist\blog\strategy\when-ai-speaks-are-you-inside-the-answer
+FILE:client\dist\blog\strategy\when-ai-speaks-are-you-inside-the-answer\index.html [HTML]
+FILE:client\dist\blog\strategy\when-ai-speaks-are-you-inside-the-answer\index.md
+DIR:client\dist\blog\strategy\why-agencies-and-smbs-are-switching-to-aivis-for-real-visibility
+FILE:client\dist\blog\strategy\why-agencies-and-smbs-are-switching-to-aivis-for-real-visibility\index.html [HTML]
+FILE:client\dist\blog\strategy\why-agencies-and-smbs-are-switching-to-aivis-for-real-visibility\index.md
+DIR:client\dist\blog\strategy\why-aivis-is-built-on-evidence-not-opinions
+FILE:client\dist\blog\strategy\why-aivis-is-built-on-evidence-not-opinions\index.html [HTML]
+FILE:client\dist\blog\strategy\why-aivis-is-built-on-evidence-not-opinions\index.md
+DIR:client\dist\blog\strategy\why-aivis-is-different-from-every-other-seo-aeo-platform
+FILE:client\dist\blog\strategy\why-aivis-is-different-from-every-other-seo-aeo-platform\index.html [HTML]
+FILE:client\dist\blog\strategy\why-aivis-is-different-from-every-other-seo-aeo-platform\index.md
+DIR:client\dist\blog\strategy\your-real-competitors-arent-who-you-think
+FILE:client\dist\blog\strategy\your-real-competitors-arent-who-you-think\index.html [HTML]
+FILE:client\dist\blog\strategy\your-real-competitors-arent-who-you-think\index.md
+DIR:client\dist\blog\strategy\zero-click-decoupling-ai-citation-readiness-2026
+FILE:client\dist\blog\strategy\zero-click-decoupling-ai-citation-readiness-2026\index.html [HTML]
+FILE:client\dist\blog\strategy\zero-click-decoupling-ai-citation-readiness-2026\index.md
+DIR:client\dist\blog\technology
+DIR:client\dist\blog\technology\aivis-platform-source-of-truth-every-feature-and-tool-explained
+FILE:client\dist\blog\technology\aivis-platform-source-of-truth-every-feature-and-tool-explained\index.html [HTML]
+FILE:client\dist\blog\technology\aivis-platform-source-of-truth-every-feature-and-tool-explained\index.md
+DIR:client\dist\blog\technology\bix-boundaries-in-excess-how-guidebot-redefines-ai-platform-assistants
+FILE:client\dist\blog\technology\bix-boundaries-in-excess-how-guidebot-redefines-ai-platform-assistants\index.html [HTML]
+FILE:client\dist\blog\technology\bix-boundaries-in-excess-how-guidebot-redefines-ai-platform-assistants\index.md
+DIR:client\dist\blog\technology\cannot-access-before-initialization-react-vite-production-tdz-fix
+FILE:client\dist\blog\technology\cannot-access-before-initialization-react-vite-production-tdz-fix\index.html [HTML]
+FILE:client\dist\blog\technology\cannot-access-before-initialization-react-vite-production-tdz-fix\index.md
+DIR:client\dist\blog\technology\from-schema-to-answer-mapping-the-entity-journey
+FILE:client\dist\blog\technology\from-schema-to-answer-mapping-the-entity-journey\index.html [HTML]
+FILE:client\dist\blog\technology\from-schema-to-answer-mapping-the-entity-journey\index.md
+DIR:client\dist\blog\technology\google-crawler-ip-ranges-moved-what-broke-and-how-to-fix-it
+FILE:client\dist\blog\technology\google-crawler-ip-ranges-moved-what-broke-and-how-to-fix-it\index.html [HTML]
+FILE:client\dist\blog\technology\google-crawler-ip-ranges-moved-what-broke-and-how-to-fix-it\index.md
+DIR:client\dist\blog\technology\how-aivis-works-under-the-hood-full-technical-breakdown
+FILE:client\dist\blog\technology\how-aivis-works-under-the-hood-full-technical-breakdown\index.html [HTML]
+FILE:client\dist\blog\technology\how-aivis-works-under-the-hood-full-technical-breakdown\index.md
+DIR:client\dist\blog\technology\how-llms-harvest-knowledge-from-the-web-discovery-entities-citations
+FILE:client\dist\blog\technology\how-llms-harvest-knowledge-from-the-web-discovery-entities-citations\index.html [HTML]
+FILE:client\dist\blog\technology\how-llms-harvest-knowledge-from-the-web-discovery-entities-citations\index.md
+DIR:client\dist\blog\technology\how-llms-parse-your-content-technical-breakdown
+FILE:client\dist\blog\technology\how-llms-parse-your-content-technical-breakdown\index.html [HTML]
+FILE:client\dist\blog\technology\how-llms-parse-your-content-technical-breakdown\index.md
+DIR:client\dist\blog\technology\how-mcp-audit-workflows-change-everything-for-dev-teams
+FILE:client\dist\blog\technology\how-mcp-audit-workflows-change-everything-for-dev-teams\index.html [HTML]
+FILE:client\dist\blog\technology\how-mcp-audit-workflows-change-everything-for-dev-teams\index.md
+DIR:client\dist\blog\technology\rag-internals-how-llms-retrieve-and-cite-web-pages
+FILE:client\dist\blog\technology\rag-internals-how-llms-retrieve-and-cite-web-pages\index.html [HTML]
+FILE:client\dist\blog\technology\rag-internals-how-llms-retrieve-and-cite-web-pages\index.md
+DIR:client\dist\blog\technology\score-fix-autopr-how-ai-opens-pull-requests-to-fix-your-visibility
+FILE:client\dist\blog\technology\score-fix-autopr-how-ai-opens-pull-requests-to-fix-your-visibility\index.html [HTML]
+FILE:client\dist\blog\technology\score-fix-autopr-how-ai-opens-pull-requests-to-fix-your-visibility\index.md
+DIR:client\dist\blog\technology\ssfr-evidence-framework-the-scoring-engine-behind-aivis
+FILE:client\dist\blog\technology\ssfr-evidence-framework-the-scoring-engine-behind-aivis\index.html [HTML]
+FILE:client\dist\blog\technology\ssfr-evidence-framework-the-scoring-engine-behind-aivis\index.md
+DIR:client\dist\blog\technology\the-visibility-ledger-every-ai-answer-is-a-data-point
+FILE:client\dist\blog\technology\the-visibility-ledger-every-ai-answer-is-a-data-point\index.html [HTML]
+FILE:client\dist\blog\technology\the-visibility-ledger-every-ai-answer-is-a-data-point\index.md
+DIR:client\dist\blog\technology\truth-about-ai-training-opt-in-llm-data
+FILE:client\dist\blog\technology\truth-about-ai-training-opt-in-llm-data\index.html [HTML]
+FILE:client\dist\blog\technology\truth-about-ai-training-opt-in-llm-data\index.md
+DIR:client\dist\blog\technology\webmcp-is-the-protocol-seo-aeo-geo-never-had
+FILE:client\dist\blog\technology\webmcp-is-the-protocol-seo-aeo-geo-never-had\index.html [HTML]
+FILE:client\dist\blog\technology\webmcp-is-the-protocol-seo-aeo-geo-never-had\index.md
+DIR:client\dist\blog\technology\webmcp-third-party-tool-calling-aivis-the-headless-audit-engine
+FILE:client\dist\blog\technology\webmcp-third-party-tool-calling-aivis-the-headless-audit-engine\index.html [HTML]
+FILE:client\dist\blog\technology\webmcp-third-party-tool-calling-aivis-the-headless-audit-engine\index.md
+DIR:client\dist\blog\technology\why-every-ai-visibility-audit-needs-an-evidence-trail
+FILE:client\dist\blog\technology\why-every-ai-visibility-audit-needs-an-evidence-trail\index.html [HTML]
+FILE:client\dist\blog\technology\why-every-ai-visibility-audit-needs-an-evidence-trail\index.md
+DIR:client\dist\blog\visibility-systems
+DIR:client\dist\blog\visibility-systems\ai-citation-score-decay-why-a-cited-page-gets-ignored-later
+FILE:client\dist\blog\visibility-systems\ai-citation-score-decay-why-a-cited-page-gets-ignored-later\index.html [HTML]
+FILE:client\dist\blog\visibility-systems\ai-citation-score-decay-why-a-cited-page-gets-ignored-later\index.md
+DIR:client\dist\blog\visibility-systems\ai-content-compression-invisible-visibility
+FILE:client\dist\blog\visibility-systems\ai-content-compression-invisible-visibility\index.html [HTML]
+FILE:client\dist\blog\visibility-systems\ai-content-compression-invisible-visibility\index.md
+DIR:client\dist\blog\visibility-systems\cited-in-chatgpt-but-not-claude-perplexity-gemini
+FILE:client\dist\blog\visibility-systems\cited-in-chatgpt-but-not-claude-perplexity-gemini\index.html [HTML]
+FILE:client\dist\blog\visibility-systems\cited-in-chatgpt-but-not-claude-perplexity-gemini\index.md
+DIR:client\dist\blog\visibility-systems\the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you
+FILE:client\dist\blog\visibility-systems\the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you\index.html [HTML]
+FILE:client\dist\blog\visibility-systems\the-hidden-entity-graph-problem-why-ai-cites-competitors-not-you\index.md
+DIR:client\dist\blogs
+DIR:client\dist\blogs\answer-engine-optimization-is-not-the-new-seoits-the-big-brother
+FILE:client\dist\blogs\answer-engine-optimization-is-not-the-new-seoits-the-big-brother\index.html [HTML]
+FILE:client\dist\blogs\answer-engine-optimization-is-not-the-new-seoits-the-big-brother\index.md
+FILE:client\dist\blogs\index.html [HTML]
+FILE:client\dist\blogs\index.md
+FILE:client\dist\bonk.md
+DIR:client\dist\brag-methodology
+FILE:client\dist\brag-methodology\index.html [HTML]
+FILE:client\dist\brag-methodology\index.md
+DIR:client\dist\brand-integrity
+FILE:client\dist\brand-integrity\index.html [HTML]
+FILE:client\dist\brand-integrity\index.md
+DIR:client\dist\branding
+DIR:client\dist\branding\linked-data
+FILE:client\dist\branding\linked-data\index.html [HTML]
+FILE:client\dist\branding\linked-data\index.md
+FILE:client\dist\browserslistrc.txt
+DIR:client\dist\cards
+FILE:client\dist\cards\cookie.ts
+DIR:client\dist\case-studies
+DIR:client\dist\case-studies\m3-mobile-mechanic-gainesville
+FILE:client\dist\case-studies\m3-mobile-mechanic-gainesville\index.html [HTML]
+FILE:client\dist\case-studies\m3-mobile-mechanic-gainesville\index.md
+DIR:client\dist\changelog
+FILE:client\dist\changelog\index.html [HTML]
+FILE:client\dist\changelog\index.md
+FILE:client\dist\chrome-aivis.png
+DIR:client\dist\citation-likelihood-audit
+FILE:client\dist\citation-likelihood-audit\index.html [HTML]
+FILE:client\dist\citation-likelihood-audit\index.md
+DIR:client\dist\citation-likelihood-audit-for-agencies
+FILE:client\dist\citation-likelihood-audit-for-agencies\index.html [HTML]
+FILE:client\dist\citation-likelihood-audit-for-agencies\index.md
+DIR:client\dist\citation-likelihood-audit-for-brands
+FILE:client\dist\citation-likelihood-audit-for-brands\index.html [HTML]
+FILE:client\dist\citation-likelihood-audit-for-brands\index.md
+DIR:client\dist\citation-likelihood-audit-for-content-creators
+FILE:client\dist\citation-likelihood-audit-for-content-creators\index.html [HTML]
+FILE:client\dist\citation-likelihood-audit-for-content-creators\index.md
+DIR:client\dist\citation-likelihood-audit-for-ecommerce
+FILE:client\dist\citation-likelihood-audit-for-ecommerce\index.html [HTML]
+FILE:client\dist\citation-likelihood-audit-for-ecommerce\index.md
+DIR:client\dist\citation-likelihood-audit-for-saas-companies
+FILE:client\dist\citation-likelihood-audit-for-saas-companies\index.html [HTML]
+FILE:client\dist\citation-likelihood-audit-for-saas-companies\index.md
+DIR:client\dist\citation-readiness
+DIR:client\dist\citation-readiness\ai-hallucination-audit
+FILE:client\dist\citation-readiness\ai-hallucination-audit\index.html [HTML]
+FILE:client\dist\citation-readiness\ai-hallucination-audit\index.md
+DIR:client\dist\citation-readiness\ai-ready-faq-block
+FILE:client\dist\citation-readiness\ai-ready-faq-block\index.html [HTML]
+FILE:client\dist\citation-readiness\ai-ready-faq-block\index.md
+DIR:client\dist\citation-readiness\data-structure-for-ai-citation
+FILE:client\dist\citation-readiness\data-structure-for-ai-citation\index.html [HTML]
+FILE:client\dist\citation-readiness\data-structure-for-ai-citation\index.md
+FILE:client\dist\citation-readiness\index.html [HTML]
+FILE:client\dist\citation-readiness\index.md
+DIR:client\dist\citation-readiness\schema-vs-semantic-markup
+FILE:client\dist\citation-readiness\schema-vs-semantic-markup\index.html [HTML]
+FILE:client\dist\citation-readiness\schema-vs-semantic-markup\index.md
+DIR:client\dist\citation-readiness\what-is-citation-readiness
+FILE:client\dist\citation-readiness\what-is-citation-readiness\index.html [HTML]
+FILE:client\dist\citation-readiness\what-is-citation-readiness\index.md
+DIR:client\dist\cite-ledger
+FILE:client\dist\cite-ledger\index.html [HTML]
+FILE:client\dist\cite-ledger\index.md
+DIR:client\dist\compare
+DIR:client\dist\compare\ai-visibility-platform-benchmark-2026
+FILE:client\dist\compare\ai-visibility-platform-benchmark-2026\index.html [HTML]
+FILE:client\dist\compare\ai-visibility-platform-benchmark-2026\index.md
+DIR:client\dist\compare\aivis-vs-ahrefs
+FILE:client\dist\compare\aivis-vs-ahrefs\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-ahrefs\index.md
+DIR:client\dist\compare\aivis-vs-alli-ai
+FILE:client\dist\compare\aivis-vs-alli-ai\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-alli-ai\index.md
+DIR:client\dist\compare\aivis-vs-analyze-ai
+FILE:client\dist\compare\aivis-vs-analyze-ai\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-analyze-ai\index.md
+DIR:client\dist\compare\aivis-vs-athenahq
+FILE:client\dist\compare\aivis-vs-athenahq\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-athenahq\index.md
+DIR:client\dist\compare\aivis-vs-botify
+FILE:client\dist\compare\aivis-vs-botify\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-botify\index.md
+DIR:client\dist\compare\aivis-vs-brightedge
+FILE:client\dist\compare\aivis-vs-brightedge\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-brightedge\index.md
+DIR:client\dist\compare\aivis-vs-chatgpt-search
+FILE:client\dist\compare\aivis-vs-chatgpt-search\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-chatgpt-search\index.md
+DIR:client\dist\compare\aivis-vs-clearscope
+FILE:client\dist\compare\aivis-vs-clearscope\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-clearscope\index.md
+DIR:client\dist\compare\aivis-vs-conductor
+FILE:client\dist\compare\aivis-vs-conductor\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-conductor\index.md
+DIR:client\dist\compare\aivis-vs-elmo
+FILE:client\dist\compare\aivis-vs-elmo\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-elmo\index.md
+DIR:client\dist\compare\aivis-vs-frase
+FILE:client\dist\compare\aivis-vs-frase\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-frase\index.md
+DIR:client\dist\compare\aivis-vs-hubspot
+FILE:client\dist\compare\aivis-vs-hubspot\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-hubspot\index.md
+DIR:client\dist\compare\aivis-vs-lumar
+FILE:client\dist\compare\aivis-vs-lumar\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-lumar\index.md
+DIR:client\dist\compare\aivis-vs-mangools
+FILE:client\dist\compare\aivis-vs-mangools\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-mangools\index.md
+DIR:client\dist\compare\aivis-vs-marketmuse
+FILE:client\dist\compare\aivis-vs-marketmuse\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-marketmuse\index.md
+DIR:client\dist\compare\aivis-vs-moz
+FILE:client\dist\compare\aivis-vs-moz\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-moz\index.md
+DIR:client\dist\compare\aivis-vs-omnia
+FILE:client\dist\compare\aivis-vs-omnia\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-omnia\index.md
+DIR:client\dist\compare\aivis-vs-otterly
+FILE:client\dist\compare\aivis-vs-otterly\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-otterly\index.md
+DIR:client\dist\compare\aivis-vs-peec-ai
+FILE:client\dist\compare\aivis-vs-peec-ai\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-peec-ai\index.md
+DIR:client\dist\compare\aivis-vs-perplexity-pages
+FILE:client\dist\compare\aivis-vs-perplexity-pages\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-perplexity-pages\index.md
+DIR:client\dist\compare\aivis-vs-profound
+FILE:client\dist\compare\aivis-vs-profound\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-profound\index.md
+DIR:client\dist\compare\aivis-vs-rankscale
+FILE:client\dist\compare\aivis-vs-rankscale\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-rankscale\index.md
+DIR:client\dist\compare\aivis-vs-reaudit
+FILE:client\dist\compare\aivis-vs-reaudit\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-reaudit\index.md
+DIR:client\dist\compare\aivis-vs-saashub
+FILE:client\dist\compare\aivis-vs-saashub\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-saashub\index.md
+DIR:client\dist\compare\aivis-vs-screaming-frog
+FILE:client\dist\compare\aivis-vs-screaming-frog\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-screaming-frog\index.md
+DIR:client\dist\compare\aivis-vs-se-ranking
+FILE:client\dist\compare\aivis-vs-se-ranking\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-se-ranking\index.md
+DIR:client\dist\compare\aivis-vs-searchmetrics
+FILE:client\dist\compare\aivis-vs-searchmetrics\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-searchmetrics\index.md
+DIR:client\dist\compare\aivis-vs-semrush
+FILE:client\dist\compare\aivis-vs-semrush\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-semrush\index.md
+DIR:client\dist\compare\aivis-vs-seo-powersuite
+FILE:client\dist\compare\aivis-vs-seo-powersuite\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-seo-powersuite\index.md
+DIR:client\dist\compare\aivis-vs-serpstat
+FILE:client\dist\compare\aivis-vs-serpstat\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-serpstat\index.md
+DIR:client\dist\compare\aivis-vs-sitebulb
+FILE:client\dist\compare\aivis-vs-sitebulb\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-sitebulb\index.md
+DIR:client\dist\compare\aivis-vs-spyfu
+FILE:client\dist\compare\aivis-vs-spyfu\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-spyfu\index.md
+DIR:client\dist\compare\aivis-vs-surfer
+FILE:client\dist\compare\aivis-vs-surfer\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-surfer\index.md
+DIR:client\dist\compare\aivis-vs-ubersuggest
+FILE:client\dist\compare\aivis-vs-ubersuggest\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-ubersuggest\index.md
+DIR:client\dist\compare\aivis-vs-xseek
+FILE:client\dist\compare\aivis-vs-xseek\index.html [HTML]
+FILE:client\dist\compare\aivis-vs-xseek\index.md
+FILE:client\dist\compare\index.html [HTML]
+FILE:client\dist\compare\index.md
+DIR:client\dist\compare\methodology-benchmark-2026
+FILE:client\dist\compare\methodology-benchmark-2026\index.html [HTML]
+FILE:client\dist\compare\methodology-benchmark-2026\index.md
+DIR:client\dist\competitive-landscape
+FILE:client\dist\competitive-landscape\index.html [HTML]
+FILE:client\dist\competitive-landscape\index.md
+DIR:client\dist\compliance
+FILE:client\dist\compliance\index.html [HTML]
+FILE:client\dist\compliance\index.md
+DIR:client\dist\contact
+FILE:client\dist\contact\index.html [HTML]
+FILE:client\dist\contact\index.md
+DIR:client\dist\content-extractability
+FILE:client\dist\content-extractability\index.html [HTML]
+FILE:client\dist\content-extractability\index.md
+FILE:client\dist\content-signals.txt
+DIR:client\dist\conversational-query-playbook-2026
+FILE:client\dist\conversational-query-playbook-2026\index.html [HTML]
+FILE:client\dist\conversational-query-playbook-2026\index.md
+FILE:client\dist\crawlers.txt
+FILE:client\dist\darkmode.png
+DIR:client\dist\dashboard
+DIR:client\dist\dashboard\scans
+DIR:client\dist\dashboard\scans\new
+FILE:client\dist\dashboard\scans\new\index.html [HTML]
+FILE:client\dist\dashboard\scans\new\index.md
+DIR:client\dist\dataset
+FILE:client\dist\dataset\index.html [HTML]
+FILE:client\dist\dataset\index.md
+FILE:client\dist\dataset.png
+DIR:client\dist\determinism
+FILE:client\dist\determinism\index.html [HTML]
+FILE:client\dist\determinism\index.md
+DIR:client\dist\diagnostic-pages
+FILE:client\dist\diagnostic-pages\citation-collapse-points.html [HTML]
+FILE:client\dist\diagnostic-pages\citation-collapse-points.html.br
+FILE:client\dist\diagnostic-pages\citation-collapse-points.html.gz
+FILE:client\dist\diagnostic-pages\competitor-retrieval-analysis.html [HTML]
+FILE:client\dist\diagnostic-pages\competitor-retrieval-analysis.html.br
+FILE:client\dist\diagnostic-pages\competitor-retrieval-analysis.html.gz
+FILE:client\dist\diagnostic-pages\entity-decay-analysis.html [HTML]
+FILE:client\dist\diagnostic-pages\entity-decay-analysis.html.br
+FILE:client\dist\diagnostic-pages\entity-decay-analysis.html.gz
+FILE:client\dist\diagnostic-pages\prompt-query-routing.html [HTML]
+FILE:client\dist\diagnostic-pages\prompt-query-routing.html.br
+FILE:client\dist\diagnostic-pages\prompt-query-routing.html.gz
+DIR:client\dist\disclosures
+FILE:client\dist\disclosures\index.html [HTML]
+FILE:client\dist\disclosures\index.md
+DIR:client\dist\distributed-signals-audit
+FILE:client\dist\distributed-signals-audit\index.html [HTML]
+FILE:client\dist\distributed-signals-audit\index.md
+DIR:client\dist\distributed-signals-audit-for-agencies
+FILE:client\dist\distributed-signals-audit-for-agencies\index.html [HTML]
+FILE:client\dist\distributed-signals-audit-for-agencies\index.md
+DIR:client\dist\distributed-signals-audit-for-brands
+FILE:client\dist\distributed-signals-audit-for-brands\index.html [HTML]
+FILE:client\dist\distributed-signals-audit-for-brands\index.md
+DIR:client\dist\distributed-signals-audit-for-content-creators
+FILE:client\dist\distributed-signals-audit-for-content-creators\index.html [HTML]
+FILE:client\dist\distributed-signals-audit-for-content-creators\index.md
+DIR:client\dist\distributed-signals-audit-for-ecommerce
+FILE:client\dist\distributed-signals-audit-for-ecommerce\index.html [HTML]
+FILE:client\dist\distributed-signals-audit-for-ecommerce\index.md
+DIR:client\dist\distributed-signals-audit-for-saas-companies
+FILE:client\dist\distributed-signals-audit-for-saas-companies\index.html [HTML]
+FILE:client\dist\distributed-signals-audit-for-saas-companies\index.md
+DIR:client\dist\docs
+DIR:client\dist\docs\architecture
+FILE:client\dist\docs\architecture\corrections.md
+FILE:client\dist\docs\index.html [HTML]
+FILE:client\dist\docs\index.md
+DIR:client\dist\docs\pwa
+FILE:client\dist\docs\pwa\native-integrations.md
+FILE:client\dist\docs\pwa\service-workers.md
+DIR:client\dist\does-google-indexing-affect-ai-visibility
+FILE:client\dist\does-google-indexing-affect-ai-visibility\index.html [HTML]
+FILE:client\dist\does-google-indexing-affect-ai-visibility\index.md
+DIR:client\dist\domain-rating
+FILE:client\dist\domain-rating\index.html [HTML]
+FILE:client\dist\domain-rating\index.md
+FILE:client\dist\e31a4b8c5d2f6709a0c3b7e8f9d1a4b5.txt
+FILE:client\dist\entity-page-copy.md
+DIR:client\dist\entity-resolution-audit
+FILE:client\dist\entity-resolution-audit\index.html [HTML]
+FILE:client\dist\entity-resolution-audit\index.md
+DIR:client\dist\entity-resolution-audit-for-agencies
+FILE:client\dist\entity-resolution-audit-for-agencies\index.html [HTML]
+FILE:client\dist\entity-resolution-audit-for-agencies\index.md
+DIR:client\dist\entity-resolution-audit-for-brands
+FILE:client\dist\entity-resolution-audit-for-brands\index.html [HTML]
+FILE:client\dist\entity-resolution-audit-for-brands\index.md
+DIR:client\dist\entity-resolution-audit-for-content-creators
+FILE:client\dist\entity-resolution-audit-for-content-creators\index.html [HTML]
+FILE:client\dist\entity-resolution-audit-for-content-creators\index.md
+DIR:client\dist\entity-resolution-audit-for-ecommerce
+FILE:client\dist\entity-resolution-audit-for-ecommerce\index.html [HTML]
+FILE:client\dist\entity-resolution-audit-for-ecommerce\index.md
+DIR:client\dist\entity-resolution-audit-for-saas-companies
+FILE:client\dist\entity-resolution-audit-for-saas-companies\index.html [HTML]
+FILE:client\dist\entity-resolution-audit-for-saas-companies\index.md
+FILE:client\dist\entity-resolution-pipeline.svg
+DIR:client\dist\evidence
+DIR:client\dist\evidence\citation-reports
+FILE:client\dist\evidence\citation-reports\index.html [HTML]
+FILE:client\dist\evidence\citation-reports\index.md
+DIR:client\dist\evidence\drift-analysis
+FILE:client\dist\evidence\drift-analysis\index.html [HTML]
+FILE:client\dist\evidence\drift-analysis\index.md
+DIR:client\dist\evidence\ledger-index
+FILE:client\dist\evidence\ledger-index\index.html [HTML]
+FILE:client\dist\evidence\ledger-index\index.md
+DIR:client\dist\evidence\query-results-log
+FILE:client\dist\evidence\query-results-log\index.html [HTML]
+FILE:client\dist\evidence\query-results-log\index.md
+DIR:client\dist\faq
+FILE:client\dist\faq\index.html [HTML]
+FILE:client\dist\faq\index.md
+FILE:client\dist\favicon-16x16.png
+FILE:client\dist\favicon-32x32.png
+FILE:client\dist\favicon-48x48.png
+FILE:client\dist\favicon-58x58.png
+FILE:client\dist\favicon.ico
+FILE:client\dist\feature-locked.png
+FILE:client\dist\feed.xml
+DIR:client\dist\fonts
+FILE:client\dist\fonts\dm-sans-latin-wght-normal.woff2
+DIR:client\dist\for-agencies
+FILE:client\dist\for-agencies\index.html [HTML]
+FILE:client\dist\for-agencies\index.md
+DIR:client\dist\for-brands
+FILE:client\dist\for-brands\index.html [HTML]
+FILE:client\dist\for-brands\index.md
+DIR:client\dist\for-content-teams
+FILE:client\dist\for-content-teams\index.html [HTML]
+FILE:client\dist\for-content-teams\index.md
+DIR:client\dist\for-publishers
+FILE:client\dist\for-publishers\index.html [HTML]
+FILE:client\dist\for-publishers\index.md
+DIR:client\dist\for-saas-companies
+FILE:client\dist\for-saas-companies\index.html [HTML]
+FILE:client\dist\for-saas-companies\index.md
+DIR:client\dist\for-seo-professionals
+FILE:client\dist\for-seo-professionals\index.html [HTML]
+FILE:client\dist\for-seo-professionals\index.md
+DIR:client\dist\forensic-workbench
+FILE:client\dist\forensic-workbench\index.html [HTML]
+FILE:client\dist\forensic-workbench\index.md
+FILE:client\dist\founder-preview.jpg
+FILE:client\dist\founder2.png
+FILE:client\dist\full-logo-stripe.png
+FILE:client\dist\full-logo-stripe1.png
+FILE:client\dist\full-logo.png
+FILE:client\dist\gear.png
+DIR:client\dist\geo-ai-ranking-2026
+FILE:client\dist\geo-ai-ranking-2026\index.html [HTML]
+FILE:client\dist\geo-ai-ranking-2026\index.md
+DIR:client\dist\glossary
+FILE:client\dist\glossary\index.html [HTML]
+FILE:client\dist\glossary\index.md
+FILE:client\dist\google037bd541fe971ed9.html [HTML]
+FILE:client\dist\GOOGLE_KNOWLEDGE_PANEL_GUIDE.md
+FILE:client\dist\graphrag-architecture.svg
+DIR:client\dist\guide
+FILE:client\dist\guide\index.html [HTML]
+FILE:client\dist\guide\index.md
+FILE:client\dist\headers-health.html [HTML]
+FILE:client\dist\headers-health.html.br
+FILE:client\dist\headers-health.html.gz
+DIR:client\dist\help
+FILE:client\dist\help\index.html [HTML]
+FILE:client\dist\help\index.md
+DIR:client\dist\how-ai-answer-engines-cite-sources
+FILE:client\dist\how-ai-answer-engines-cite-sources\index.html [HTML]
+FILE:client\dist\how-ai-answer-engines-cite-sources\index.md
+DIR:client\dist\how-ai-reads-your-website
+FILE:client\dist\how-ai-reads-your-website\index.html [HTML]
+FILE:client\dist\how-ai-reads-your-website\index.md
+DIR:client\dist\how-improve-ai-visibility
+FILE:client\dist\how-improve-ai-visibility\index.html [HTML]
+FILE:client\dist\how-improve-ai-visibility\index.md
+DIR:client\dist\how-llms-choose-sources
+FILE:client\dist\how-llms-choose-sources\index.html [HTML]
+FILE:client\dist\how-llms-choose-sources\index.md
+DIR:client\dist\how-optimize-for-answer-engines
+FILE:client\dist\how-optimize-for-answer-engines\index.html [HTML]
+FILE:client\dist\how-optimize-for-answer-engines\index.md
+DIR:client\dist\how-to-get-cited-by-ai
+FILE:client\dist\how-to-get-cited-by-ai\index.html [HTML]
+FILE:client\dist\how-to-get-cited-by-ai\index.md
+DIR:client\dist\how-to-optimize-for-ai-answers
+FILE:client\dist\how-to-optimize-for-ai-answers\index.html [HTML]
+FILE:client\dist\how-to-optimize-for-ai-answers\index.md
+FILE:client\dist\icon-192.png
+DIR:client\dist\images
+FILE:client\dist\images\aivis-avatar-588x588.png
+FILE:client\dist\images\align.png
+FILE:client\dist\images\audit-intelligence-dashboard.svg
+DIR:client\dist\images\brand
+FILE:client\dist\images\brand\cite-ledger-aesthetic.webp
+FILE:client\dist\images\brand\customer-audit-mockup.webp
+FILE:client\dist\images\brand\entity-clarity.webp
+FILE:client\dist\images\brand\explain-results.webp
+FILE:client\dist\images\brand\web-presence.webp
+FILE:client\dist\images\case-study-score-lift.png
+FILE:client\dist\images\code-scan-signal-map.svg
+FILE:client\dist\images\fix-pack-preview.svg
+DIR:client\dist\images\platform
+FILE:client\dist\images\platform\aivis-biz-scrape-data-960.webp
+FILE:client\dist\images\platform\aivis-biz-scrape-data.webp
+FILE:client\dist\images\platform\aivis-cite-ledger-dashboard-960.webp
+FILE:client\dist\images\platform\aivis-cite-ledger-dashboard.webp
+FILE:client\dist\images\platform\aivis-cite-ledger-entity-clarity-960.webp
+FILE:client\dist\images\platform\aivis-cite-ledger-entity-clarity.webp
+FILE:client\dist\images\platform\aivis-cite-ledger-mcp-server-tools-960.webp
+FILE:client\dist\images\platform\aivis-cite-ledger-mcp-server-tools.webp
+FILE:client\dist\images\platform\aivis-cite-ledger-seo-aeo-geo-focused-960.webp
+FILE:client\dist\images\platform\aivis-cite-ledger-seo-aeo-geo-focused.webp
+FILE:client\dist\images\platform\aivis-cite-ledger-web-presence-960.webp
+FILE:client\dist\images\platform\aivis-cite-ledger-web-presence.webp
+FILE:client\dist\images\platform\audit-pipeline-flow-960.webp
+FILE:client\dist\images\platform\audit-pipeline-flow.webp
+FILE:client\dist\images\platform\data-aggregation-960.webp
+FILE:client\dist\images\platform\data-aggregation.webp
+FILE:client\dist\images\platform\invisible-visibility-content-compression-960.webp
+FILE:client\dist\images\platform\invisible-visibility-content-compression.webp
+FILE:client\dist\images\platform\scorefix-remediation-960.webp
+FILE:client\dist\images\platform\scorefix-remediation.webp
+FILE:client\dist\images\platform-workflow-flowchart.svg
+FILE:client\dist\images\secure.png
+FILE:client\dist\images\tier-alignment-sm.png
+FILE:client\dist\images\tier-scorefix-sm.png
+FILE:client\dist\images\tier-signal-sm.png
+FILE:client\dist\images\tier-signal.png
+FILE:client\dist\images\upload-analysis-pipeline.svg
+FILE:client\dist\images\valid-rss-rogers.png
+FILE:client\dist\index.html [HTML]
+FILE:client\dist\index.html.br
+FILE:client\dist\index.html.gz
+FILE:client\dist\index.md
+DIR:client\dist\indexation-audit
+FILE:client\dist\indexation-audit\index.html [HTML]
+FILE:client\dist\indexation-audit\index.md
+DIR:client\dist\indexation-audit-for-agencies
+FILE:client\dist\indexation-audit-for-agencies\index.html [HTML]
+FILE:client\dist\indexation-audit-for-agencies\index.md
+DIR:client\dist\indexation-audit-for-brands
+FILE:client\dist\indexation-audit-for-brands\index.html [HTML]
+FILE:client\dist\indexation-audit-for-brands\index.md
+DIR:client\dist\indexation-audit-for-content-creators
+FILE:client\dist\indexation-audit-for-content-creators\index.html [HTML]
+FILE:client\dist\indexation-audit-for-content-creators\index.md
+DIR:client\dist\indexation-audit-for-ecommerce
+FILE:client\dist\indexation-audit-for-ecommerce\index.html [HTML]
+FILE:client\dist\indexation-audit-for-ecommerce\index.md
+DIR:client\dist\indexation-audit-for-saas-companies
+FILE:client\dist\indexation-audit-for-saas-companies\index.html [HTML]
+FILE:client\dist\indexation-audit-for-saas-companies\index.md
+DIR:client\dist\industries
+DIR:client\dist\industries\agencies
+FILE:client\dist\industries\agencies\index.html [HTML]
+FILE:client\dist\industries\agencies\index.md
+DIR:client\dist\industries\automotive
+FILE:client\dist\industries\automotive\index.html [HTML]
+FILE:client\dist\industries\automotive\index.md
+DIR:client\dist\industries\consulting
+FILE:client\dist\industries\consulting\index.html [HTML]
+FILE:client\dist\industries\consulting\index.md
+DIR:client\dist\industries\crypto
+FILE:client\dist\industries\crypto\index.html [HTML]
+FILE:client\dist\industries\crypto\index.md
+DIR:client\dist\industries\ecommerce
+FILE:client\dist\industries\ecommerce\index.html [HTML]
+FILE:client\dist\industries\ecommerce\index.md
+DIR:client\dist\industries\education
+FILE:client\dist\industries\education\index.html [HTML]
+FILE:client\dist\industries\education\index.md
+DIR:client\dist\industries\finance
+FILE:client\dist\industries\finance\index.html [HTML]
+FILE:client\dist\industries\finance\index.md
+DIR:client\dist\industries\fitness
+FILE:client\dist\industries\fitness\index.html [HTML]
+FILE:client\dist\industries\fitness\index.md
+DIR:client\dist\industries\healthcare
+FILE:client\dist\industries\healthcare\index.html [HTML]
+FILE:client\dist\industries\healthcare\index.md
+FILE:client\dist\industries\index.html [HTML]
+FILE:client\dist\industries\index.md
+DIR:client\dist\industries\insurance
+FILE:client\dist\industries\insurance\index.html [HTML]
+FILE:client\dist\industries\insurance\index.md
+DIR:client\dist\industries\legal
+FILE:client\dist\industries\legal\index.html [HTML]
+FILE:client\dist\industries\legal\index.md
+DIR:client\dist\industries\local-business
+FILE:client\dist\industries\local-business\index.html [HTML]
+FILE:client\dist\industries\local-business\index.md
+DIR:client\dist\industries\manufacturing
+FILE:client\dist\industries\manufacturing\index.html [HTML]
+FILE:client\dist\industries\manufacturing\index.md
+DIR:client\dist\industries\media
+FILE:client\dist\industries\media\index.html [HTML]
+FILE:client\dist\industries\media\index.md
+DIR:client\dist\industries\nonprofit
+FILE:client\dist\industries\nonprofit\index.html [HTML]
+FILE:client\dist\industries\nonprofit\index.md
+DIR:client\dist\industries\real-estate
+FILE:client\dist\industries\real-estate\index.html [HTML]
+FILE:client\dist\industries\real-estate\index.md
+DIR:client\dist\industries\recruitment
+FILE:client\dist\industries\recruitment\index.html [HTML]
+FILE:client\dist\industries\recruitment\index.md
+DIR:client\dist\industries\restaurants
+FILE:client\dist\industries\restaurants\index.html [HTML]
+FILE:client\dist\industries\restaurants\index.md
+DIR:client\dist\industries\saas
+FILE:client\dist\industries\saas\index.html [HTML]
+FILE:client\dist\industries\saas\index.md
+DIR:client\dist\industries\travel
+FILE:client\dist\industries\travel\index.html [HTML]
+FILE:client\dist\industries\travel\index.md
+DIR:client\dist\insights
+FILE:client\dist\insights\index.html [HTML]
+FILE:client\dist\insights\index.md
+DIR:client\dist\integrations
+FILE:client\dist\integrations\index.html [HTML]
+FILE:client\dist\integrations\index.md
+FILE:client\dist\invisible-logo.png
+FILE:client\dist\invisible-visibility.png
+DIR:client\dist\issues_reports
+FILE:client\dist\issues_reports\canonicals_missing.csv
+FILE:client\dist\issues_reports\canonicals_missing_inlinks.csv
+FILE:client\dist\issues_reports\content_low_content_pages.csv
+FILE:client\dist\issues_reports\content_readability_difficult.csv
+FILE:client\dist\issues_reports\content_readability_very_difficult.csv
+FILE:client\dist\issues_reports\h1_over_70_characters.csv
+FILE:client\dist\issues_reports\h2_duplicate.csv
+FILE:client\dist\issues_reports\h2_multiple.csv
+FILE:client\dist\issues_reports\issues_overview_report.csv
+FILE:client\dist\issues_reports\meta_description_missing.csv
+FILE:client\dist\issues_reports\meta_description_over_155_characters.csv
+FILE:client\dist\issues_reports\meta_description_over_985_pixels.csv
+FILE:client\dist\issues_reports\page_titles_below_200_pixels.csv
+FILE:client\dist\issues_reports\page_titles_below_30_characters.csv
+FILE:client\dist\issues_reports\page_titles_over_561_pixels.csv
+FILE:client\dist\issues_reports\page_titles_over_60_characters.csv
+FILE:client\dist\issues_reports\page_titles_same_as_h1.csv
+FILE:client\dist\issues_reports\response_codes_internal_blocked_by_robots_txt.csv
+FILE:client\dist\issues_reports\response_codes_internal_blocked_by_robots_txt_inlinks.csv
+FILE:client\dist\issues_reports\response_codes_internal_redirection_(3xx).csv
+FILE:client\dist\issues_reports\response_codes_internal_redirection_(3xx)_inlinks.csv
+FILE:client\dist\issues_reports\security_missing_secure_referrerpolicy_header.csv
+DIR:client\dist\kids-dictionary
+FILE:client\dist\kids-dictionary\index.html [HTML]
+FILE:client\dist\kids-dictionary\index.md
+DIR:client\dist\landing
+FILE:client\dist\landing\index.html [HTML]
+FILE:client\dist\landing\index.md
+DIR:client\dist\language-checker
+FILE:client\dist\language-checker\index.html [HTML]
+FILE:client\dist\language-checker\index.md
+DIR:client\dist\llm-seo-vs-traditional-seo
+FILE:client\dist\llm-seo-vs-traditional-seo\index.html [HTML]
+FILE:client\dist\llm-seo-vs-traditional-seo\index.md
+FILE:client\dist\llms.txt
+FILE:client\dist\logo-gray.png
+FILE:client\dist\manifest.webmanifest
+DIR:client\dist\media-kit
+FILE:client\dist\media-kit\index.html [HTML]
+FILE:client\dist\media-kit\index.md
+FILE:client\dist\mermaid-diagram.svg
+DIR:client\dist\methodology
+DIR:client\dist\methodology\brag-evidence-trails
+FILE:client\dist\methodology\brag-evidence-trails\index.html [HTML]
+FILE:client\dist\methodology\brag-evidence-trails\index.md
+DIR:client\dist\methodology\cite-ledger
+FILE:client\dist\methodology\cite-ledger\index.html [HTML]
+FILE:client\dist\methodology\cite-ledger\index.md
+DIR:client\dist\methodology\entity-resolution-model
+FILE:client\dist\methodology\entity-resolution-model\index.html [HTML]
+FILE:client\dist\methodology\entity-resolution-model\index.md
+FILE:client\dist\methodology\index.html [HTML]
+FILE:client\dist\methodology\index.md
+DIR:client\dist\methodology\triple-check-protocol
+FILE:client\dist\methodology\triple-check-protocol\index.html [HTML]
+FILE:client\dist\methodology\triple-check-protocol\index.md
+FILE:client\dist\methodology.html [HTML]
+FILE:client\dist\methodology.html.br
+FILE:client\dist\methodology.html.gz
+FILE:client\dist\new-spec-merge.md
+DIR:client\dist\niche-discovery
+FILE:client\dist\niche-discovery\index.html [HTML]
+FILE:client\dist\niche-discovery\index.md
+DIR:client\dist\notifications
+FILE:client\dist\notifications\index.html [HTML]
+FILE:client\dist\notifications\index.md
+DIR:client\dist\observer-tier
+FILE:client\dist\observer-tier\index.html [HTML]
+FILE:client\dist\observer-tier\index.md
+FILE:client\dist\observer.png
+FILE:client\dist\offline.html [HTML]
+FILE:client\dist\offline.html.br
+FILE:client\dist\offline.html.gz
+FILE:client\dist\og-image.png
+DIR:client\dist\partnership-payments
+FILE:client\dist\partnership-payments\index.html [HTML]
+FILE:client\dist\partnership-payments\index.md
+DIR:client\dist\payment-canceled
+FILE:client\dist\payment-canceled\index.html [HTML]
+FILE:client\dist\payment-canceled\index.md
+DIR:client\dist\payment-success
+FILE:client\dist\payment-success\index.html [HTML]
+FILE:client\dist\payment-success\index.md
+DIR:client\dist\pipeline
+FILE:client\dist\pipeline\index.html [HTML]
+FILE:client\dist\pipeline\index.md
+DIR:client\dist\platforms
+DIR:client\dist\platforms\bigcommerce
+FILE:client\dist\platforms\bigcommerce\index.html [HTML]
+FILE:client\dist\platforms\bigcommerce\index.md
+DIR:client\dist\platforms\bubble
+FILE:client\dist\platforms\bubble\index.html [HTML]
+FILE:client\dist\platforms\bubble\index.md
+DIR:client\dist\platforms\cargo
+FILE:client\dist\platforms\cargo\index.html [HTML]
+FILE:client\dist\platforms\cargo\index.md
+DIR:client\dist\platforms\carrd
+FILE:client\dist\platforms\carrd\index.html [HTML]
+FILE:client\dist\platforms\carrd\index.md
+DIR:client\dist\platforms\drupal
+FILE:client\dist\platforms\drupal\index.html [HTML]
+FILE:client\dist\platforms\drupal\index.md
+DIR:client\dist\platforms\framer
+FILE:client\dist\platforms\framer\index.html [HTML]
+FILE:client\dist\platforms\framer\index.md
+DIR:client\dist\platforms\gatsby
+FILE:client\dist\platforms\gatsby\index.html [HTML]
+FILE:client\dist\platforms\gatsby\index.md
+DIR:client\dist\platforms\ghost
+FILE:client\dist\platforms\ghost\index.html [HTML]
+FILE:client\dist\platforms\ghost\index.md
+DIR:client\dist\platforms\hubspot
+FILE:client\dist\platforms\hubspot\index.html [HTML]
+FILE:client\dist\platforms\hubspot\index.md
+FILE:client\dist\platforms\index.html [HTML]
+FILE:client\dist\platforms\index.md
+DIR:client\dist\platforms\joomla
+FILE:client\dist\platforms\joomla\index.html [HTML]
+FILE:client\dist\platforms\joomla\index.md
+DIR:client\dist\platforms\magento
+FILE:client\dist\platforms\magento\index.html [HTML]
+FILE:client\dist\platforms\magento\index.md
+DIR:client\dist\platforms\next-js
+FILE:client\dist\platforms\next-js\index.html [HTML]
+FILE:client\dist\platforms\next-js\index.md
+DIR:client\dist\platforms\notion-sites
+FILE:client\dist\platforms\notion-sites\index.html [HTML]
+FILE:client\dist\platforms\notion-sites\index.md
+DIR:client\dist\platforms\react-spa
+FILE:client\dist\platforms\react-spa\index.html [HTML]
+FILE:client\dist\platforms\react-spa\index.md
+DIR:client\dist\platforms\shopify
+FILE:client\dist\platforms\shopify\index.html [HTML]
+FILE:client\dist\platforms\shopify\index.md
+DIR:client\dist\platforms\squarespace
+FILE:client\dist\platforms\squarespace\index.html [HTML]
+FILE:client\dist\platforms\squarespace\index.md
+DIR:client\dist\platforms\webflow
+FILE:client\dist\platforms\webflow\index.html [HTML]
+FILE:client\dist\platforms\webflow\index.md
+DIR:client\dist\platforms\weebly
+FILE:client\dist\platforms\weebly\index.html [HTML]
+FILE:client\dist\platforms\weebly\index.md
+DIR:client\dist\platforms\wix
+FILE:client\dist\platforms\wix\index.html [HTML]
+FILE:client\dist\platforms\wix\index.md
+DIR:client\dist\platforms\wordpress
+FILE:client\dist\platforms\wordpress\index.html [HTML]
+FILE:client\dist\platforms\wordpress\index.md
+DIR:client\dist\press
+FILE:client\dist\press\index.html [HTML]
+FILE:client\dist\press\index.html.br
+FILE:client\dist\press\index.html.gz
+FILE:client\dist\press\index.md
+DIR:client\dist\pricing
+FILE:client\dist\pricing\index.html [HTML]
+FILE:client\dist\pricing\index.md
+DIR:client\dist\privacy
+FILE:client\dist\privacy\index.html [HTML]
+FILE:client\dist\privacy\index.md
+DIR:client\dist\problems
+DIR:client\dist\problems\ai-hallucinating-about-my-brand
+FILE:client\dist\problems\ai-hallucinating-about-my-brand\index.html [HTML]
+FILE:client\dist\problems\ai-hallucinating-about-my-brand\index.md
+DIR:client\dist\problems\ai-ignores-my-website-content
+FILE:client\dist\problems\ai-ignores-my-website-content\index.html [HTML]
+FILE:client\dist\problems\ai-ignores-my-website-content\index.md
+DIR:client\dist\problems\ai-not-picking-up-my-pages
+FILE:client\dist\problems\ai-not-picking-up-my-pages\index.html [HTML]
+FILE:client\dist\problems\ai-not-picking-up-my-pages\index.md
+DIR:client\dist\problems\ai-summarizing-my-site-incorrectly
+FILE:client\dist\problems\ai-summarizing-my-site-incorrectly\index.html [HTML]
+FILE:client\dist\problems\ai-summarizing-my-site-incorrectly\index.md
+DIR:client\dist\problems\blocked-by-robots-txt
+FILE:client\dist\problems\blocked-by-robots-txt\index.html [HTML]
+FILE:client\dist\problems\blocked-by-robots-txt\index.md
+DIR:client\dist\problems\broken-internal-links
+FILE:client\dist\problems\broken-internal-links\index.html [HTML]
+FILE:client\dist\problems\broken-internal-links\index.md
+DIR:client\dist\problems\broken-open-graph
+FILE:client\dist\problems\broken-open-graph\index.html [HTML]
+FILE:client\dist\problems\broken-open-graph\index.md
+DIR:client\dist\problems\chatgpt-gets-my-site-wrong
+FILE:client\dist\problems\chatgpt-gets-my-site-wrong\index.html [HTML]
+FILE:client\dist\problems\chatgpt-gets-my-site-wrong\index.md
+DIR:client\dist\problems\chatgpt-not-mentioning-my-website
+FILE:client\dist\problems\chatgpt-not-mentioning-my-website\index.html [HTML]
+FILE:client\dist\problems\chatgpt-not-mentioning-my-website\index.md
+DIR:client\dist\problems\content-not-used-by-ai
+FILE:client\dist\problems\content-not-used-by-ai\index.html [HTML]
+FILE:client\dist\problems\content-not-used-by-ai\index.md
+DIR:client\dist\problems\duplicate-content
+FILE:client\dist\problems\duplicate-content\index.html [HTML]
+FILE:client\dist\problems\duplicate-content\index.md
+DIR:client\dist\problems\how-ai-models-read-websites
+FILE:client\dist\problems\how-ai-models-read-websites\index.html [HTML]
+FILE:client\dist\problems\how-ai-models-read-websites\index.md
+DIR:client\dist\problems\how-ai-tools-choose-sources
+FILE:client\dist\problems\how-ai-tools-choose-sources\index.html [HTML]
+FILE:client\dist\problems\how-ai-tools-choose-sources\index.md
+DIR:client\dist\problems\how-chatgpt-decides-what-websites-to-use
+FILE:client\dist\problems\how-chatgpt-decides-what-websites-to-use\index.html [HTML]
+FILE:client\dist\problems\how-chatgpt-decides-what-websites-to-use\index.md
+DIR:client\dist\problems\how-to-audit-ai-answer-readiness
+FILE:client\dist\problems\how-to-audit-ai-answer-readiness\index.html [HTML]
+FILE:client\dist\problems\how-to-audit-ai-answer-readiness\index.md
+DIR:client\dist\problems\how-to-fix-ai-extraction-failures
+FILE:client\dist\problems\how-to-fix-ai-extraction-failures\index.html [HTML]
+FILE:client\dist\problems\how-to-fix-ai-extraction-failures\index.md
+DIR:client\dist\problems\how-to-fix-ai-search-visibility
+FILE:client\dist\problems\how-to-fix-ai-search-visibility\index.html [HTML]
+FILE:client\dist\problems\how-to-fix-ai-search-visibility\index.md
+DIR:client\dist\problems\how-to-fix-content-ai-misunderstands
+FILE:client\dist\problems\how-to-fix-content-ai-misunderstands\index.html [HTML]
+FILE:client\dist\problems\how-to-fix-content-ai-misunderstands\index.md
+DIR:client\dist\problems\how-to-fix-entity-confusion-in-ai
+FILE:client\dist\problems\how-to-fix-entity-confusion-in-ai\index.html [HTML]
+FILE:client\dist\problems\how-to-fix-entity-confusion-in-ai\index.md
+DIR:client\dist\problems\how-to-get-cited-by-ai-models
+FILE:client\dist\problems\how-to-get-cited-by-ai-models\index.html [HTML]
+FILE:client\dist\problems\how-to-get-cited-by-ai-models\index.md
+DIR:client\dist\problems\how-to-get-site-mentioned-in-chatgpt
+FILE:client\dist\problems\how-to-get-site-mentioned-in-chatgpt\index.html [HTML]
+FILE:client\dist\problems\how-to-get-site-mentioned-in-chatgpt\index.md
+DIR:client\dist\problems\how-to-improve-ai-citation-readiness
+FILE:client\dist\problems\how-to-improve-ai-citation-readiness\index.html [HTML]
+FILE:client\dist\problems\how-to-improve-ai-citation-readiness\index.md
+DIR:client\dist\problems\how-to-know-if-ai-can-read-my-website
+FILE:client\dist\problems\how-to-know-if-ai-can-read-my-website\index.html [HTML]
+FILE:client\dist\problems\how-to-know-if-ai-can-read-my-website\index.md
+DIR:client\dist\problems\how-to-make-ai-cite-my-website
+FILE:client\dist\problems\how-to-make-ai-cite-my-website\index.html [HTML]
+FILE:client\dist\problems\how-to-make-ai-cite-my-website\index.md
+DIR:client\dist\problems\how-to-make-content-show-in-ai-results
+FILE:client\dist\problems\how-to-make-content-show-in-ai-results\index.html [HTML]
+FILE:client\dist\problems\how-to-make-content-show-in-ai-results\index.md
+DIR:client\dist\problems\how-to-make-website-ai-readable
+FILE:client\dist\problems\how-to-make-website-ai-readable\index.html [HTML]
+FILE:client\dist\problems\how-to-make-website-ai-readable\index.md
+DIR:client\dist\problems\how-to-optimize-for-ai-answer-engines
+FILE:client\dist\problems\how-to-optimize-for-ai-answer-engines\index.html [HTML]
+FILE:client\dist\problems\how-to-optimize-for-ai-answer-engines\index.md
+DIR:client\dist\problems\how-to-structure-content-for-ai-models
+FILE:client\dist\problems\how-to-structure-content-for-ai-models\index.html [HTML]
+FILE:client\dist\problems\how-to-structure-content-for-ai-models\index.md
+DIR:client\dist\problems\how-to-test-if-ai-can-extract-your-content
+FILE:client\dist\problems\how-to-test-if-ai-can-extract-your-content\index.html [HTML]
+FILE:client\dist\problems\how-to-test-if-ai-can-extract-your-content\index.md
+DIR:client\dist\problems\images-without-alt-text
+FILE:client\dist\problems\images-without-alt-text\index.html [HTML]
+FILE:client\dist\problems\images-without-alt-text\index.md
+FILE:client\dist\problems\index.html [HTML]
+FILE:client\dist\problems\index.md
+DIR:client\dist\problems\javascript-rendering-blocks-ai
+FILE:client\dist\problems\javascript-rendering-blocks-ai\index.html [HTML]
+FILE:client\dist\problems\javascript-rendering-blocks-ai\index.md
+DIR:client\dist\problems\missing-faq-schema
+FILE:client\dist\problems\missing-faq-schema\index.html [HTML]
+FILE:client\dist\problems\missing-faq-schema\index.md
+DIR:client\dist\problems\missing-meta-descriptions
+FILE:client\dist\problems\missing-meta-descriptions\index.html [HTML]
+FILE:client\dist\problems\missing-meta-descriptions\index.md
+DIR:client\dist\problems\missing-sitemap
+FILE:client\dist\problems\missing-sitemap\index.html [HTML]
+FILE:client\dist\problems\missing-sitemap\index.md
+DIR:client\dist\problems\missing-structured-data
+FILE:client\dist\problems\missing-structured-data\index.html [HTML]
+FILE:client\dist\problems\missing-structured-data\index.md
+DIR:client\dist\problems\no-author-attribution
+FILE:client\dist\problems\no-author-attribution\index.html [HTML]
+FILE:client\dist\problems\no-author-attribution\index.md
+DIR:client\dist\problems\no-canonical-urls
+FILE:client\dist\problems\no-canonical-urls\index.html [HTML]
+FILE:client\dist\problems\no-canonical-urls\index.md
+DIR:client\dist\problems\no-hreflang-tags
+FILE:client\dist\problems\no-hreflang-tags\index.html [HTML]
+FILE:client\dist\problems\no-hreflang-tags\index.md
+DIR:client\dist\problems\no-llms-txt
+FILE:client\dist\problems\no-llms-txt\index.html [HTML]
+FILE:client\dist\problems\no-llms-txt\index.md
+DIR:client\dist\problems\no-schema-markup
+FILE:client\dist\problems\no-schema-markup\index.html [HTML]
+FILE:client\dist\problems\no-schema-markup\index.md
+DIR:client\dist\problems\poor-heading-structure
+FILE:client\dist\problems\poor-heading-structure\index.html [HTML]
+FILE:client\dist\problems\poor-heading-structure\index.md
+DIR:client\dist\problems\saas-show-up-in-chatgpt
+FILE:client\dist\problems\saas-show-up-in-chatgpt\index.html [HTML]
+FILE:client\dist\problems\saas-show-up-in-chatgpt\index.md
+DIR:client\dist\problems\seo-vs-ai-search-difference
+FILE:client\dist\problems\seo-vs-ai-search-difference\index.html [HTML]
+FILE:client\dist\problems\seo-vs-ai-search-difference\index.md
+DIR:client\dist\problems\site-not-showing-in-chatgpt
+FILE:client\dist\problems\site-not-showing-in-chatgpt\index.html [HTML]
+FILE:client\dist\problems\site-not-showing-in-chatgpt\index.md
+DIR:client\dist\problems\slow-page-load
+FILE:client\dist\problems\slow-page-load\index.html [HTML]
+FILE:client\dist\problems\slow-page-load\index.md
+DIR:client\dist\problems\startup-not-mentioned-in-ai-answers
+FILE:client\dist\problems\startup-not-mentioned-in-ai-answers\index.html [HTML]
+FILE:client\dist\problems\startup-not-mentioned-in-ai-answers\index.md
+DIR:client\dist\problems\thin-content
+FILE:client\dist\problems\thin-content\index.html [HTML]
+FILE:client\dist\problems\thin-content\index.md
+DIR:client\dist\problems\website-never-appears-in-ai-answers
+FILE:client\dist\problems\website-never-appears-in-ai-answers\index.html [HTML]
+FILE:client\dist\problems\website-never-appears-in-ai-answers\index.md
+DIR:client\dist\problems\what-makes-website-visible-to-ai-search
+FILE:client\dist\problems\what-makes-website-visible-to-ai-search\index.html [HTML]
+FILE:client\dist\problems\what-makes-website-visible-to-ai-search\index.md
+DIR:client\dist\problems\why-ai-answers-ignore-small-businesses
+FILE:client\dist\problems\why-ai-answers-ignore-small-businesses\index.html [HTML]
+FILE:client\dist\problems\why-ai-answers-ignore-small-businesses\index.md
+DIR:client\dist\problems\why-ai-attributes-my-content-to-competitors
+FILE:client\dist\problems\why-ai-attributes-my-content-to-competitors\index.html [HTML]
+FILE:client\dist\problems\why-ai-attributes-my-content-to-competitors\index.md
+DIR:client\dist\problems\why-ai-cant-read-my-site
+FILE:client\dist\problems\why-ai-cant-read-my-site\index.html [HTML]
+FILE:client\dist\problems\why-ai-cant-read-my-site\index.md
+DIR:client\dist\problems\why-ai-doesnt-cite-my-website
+FILE:client\dist\problems\why-ai-doesnt-cite-my-website\index.html [HTML]
+FILE:client\dist\problems\why-ai-doesnt-cite-my-website\index.md
+DIR:client\dist\problems\why-ai-gives-wrong-information-about-my-company
+FILE:client\dist\problems\why-ai-gives-wrong-information-about-my-company\index.html [HTML]
+FILE:client\dist\problems\why-ai-gives-wrong-information-about-my-company\index.md
+DIR:client\dist\problems\why-ai-misquotes-my-content
+FILE:client\dist\problems\why-ai-misquotes-my-content\index.html [HTML]
+FILE:client\dist\problems\why-ai-misquotes-my-content\index.md
+DIR:client\dist\problems\why-ai-rewrites-instead-of-linking
+FILE:client\dist\problems\why-ai-rewrites-instead-of-linking\index.html [HTML]
+FILE:client\dist\problems\why-ai-rewrites-instead-of-linking\index.md
+DIR:client\dist\problems\why-ai-search-gives-outdated-information
+FILE:client\dist\problems\why-ai-search-gives-outdated-information\index.html [HTML]
+FILE:client\dist\problems\why-ai-search-gives-outdated-information\index.md
+DIR:client\dist\problems\why-ai-search-replacing-google-clicks
+FILE:client\dist\problems\why-ai-search-replacing-google-clicks\index.html [HTML]
+FILE:client\dist\problems\why-ai-search-replacing-google-clicks\index.md
+DIR:client\dist\problems\why-chatgpt-ignores-my-site
+FILE:client\dist\problems\why-chatgpt-ignores-my-site\index.html [HTML]
+FILE:client\dist\problems\why-chatgpt-ignores-my-site\index.md
+DIR:client\dist\problems\why-chatgpt-uses-some-sites-not-mine
+FILE:client\dist\problems\why-chatgpt-uses-some-sites-not-mine\index.html [HTML]
+FILE:client\dist\problems\why-chatgpt-uses-some-sites-not-mine\index.md
+DIR:client\dist\problems\why-claude-cant-find-my-website
+FILE:client\dist\problems\why-claude-cant-find-my-website\index.html [HTML]
+FILE:client\dist\problems\why-claude-cant-find-my-website\index.md
+DIR:client\dist\problems\why-google-ai-overview-skips-my-content
+FILE:client\dist\problems\why-google-ai-overview-skips-my-content\index.html [HTML]
+FILE:client\dist\problems\why-google-ai-overview-skips-my-content\index.md
+DIR:client\dist\problems\why-perplexity-doesnt-mention-my-brand
+FILE:client\dist\problems\why-perplexity-doesnt-mention-my-brand\index.html [HTML]
+FILE:client\dist\problems\why-perplexity-doesnt-mention-my-brand\index.md
+DIR:client\dist\problems\why-some-sites-get-cited-not-mine
+FILE:client\dist\problems\why-some-sites-get-cited-not-mine\index.html [HTML]
+FILE:client\dist\problems\why-some-sites-get-cited-not-mine\index.md
+DIR:client\dist\problems\why-structured-data-matters-for-ai-citations
+FILE:client\dist\problems\why-structured-data-matters-for-ai-citations\index.html [HTML]
+FILE:client\dist\problems\why-structured-data-matters-for-ai-citations\index.md
+FILE:client\dist\prod-ca-2021.crt
+DIR:client\dist\profile
+FILE:client\dist\profile\index.html [HTML]
+FILE:client\dist\profile\index.md
+DIR:client\dist\prompt-intelligence
+FILE:client\dist\prompt-intelligence\index.html [HTML]
+FILE:client\dist\prompt-intelligence\index.md
+DIR:client\dist\pwa-icons
+FILE:client\dist\pwa-icons\icon-128.png
+FILE:client\dist\pwa-icons\icon-192.png
+FILE:client\dist\pwa-icons\icon-256.png
+FILE:client\dist\pwa-icons\icon-384.png
+FILE:client\dist\pwa-icons\icon-48.png
+FILE:client\dist\pwa-icons\icon-512.png
+FILE:client\dist\pwa-icons\icon-72.png
+FILE:client\dist\pwa-icons\icon-96.png
+FILE:client\dist\pwa-icons\maskable-192.png
+FILE:client\dist\pwa-icons\maskable-512.png
+FILE:client\dist\quad-pipeline-graphrag-overlay.svg
+DIR:client\dist\query
+DIR:client\dist\query\agent-to-agent-mcp-access-for-agentic-workflows
+FILE:client\dist\query\agent-to-agent-mcp-access-for-agentic-workflows\index.html [HTML]
+FILE:client\dist\query\agent-to-agent-mcp-access-for-agentic-workflows\index.md
+DIR:client\dist\query\ai-citation-audit-service
+FILE:client\dist\query\ai-citation-audit-service\index.html [HTML]
+FILE:client\dist\query\ai-citation-audit-service\index.md
+DIR:client\dist\query\ai-citation-tracking-definition
+FILE:client\dist\query\ai-citation-tracking-definition\index.html [HTML]
+FILE:client\dist\query\ai-citation-tracking-definition\index.md
+DIR:client\dist\query\ai-crawl-audit
+FILE:client\dist\query\ai-crawl-audit\index.html [HTML]
+FILE:client\dist\query\ai-crawl-audit\index.md
+DIR:client\dist\query\ai-search-visibility-monitoring-tools-comparison
+FILE:client\dist\query\ai-search-visibility-monitoring-tools-comparison\index.html [HTML]
+FILE:client\dist\query\ai-search-visibility-monitoring-tools-comparison\index.md
+DIR:client\dist\query\ai-visibility-audit-tool
+FILE:client\dist\query\ai-visibility-audit-tool\index.html [HTML]
+FILE:client\dist\query\ai-visibility-audit-tool\index.md
+DIR:client\dist\query\ai-visibility-auto-repair
+FILE:client\dist\query\ai-visibility-auto-repair\index.html [HTML]
+FILE:client\dist\query\ai-visibility-auto-repair\index.md
+DIR:client\dist\query\ai-visibility-platform-api-documentation
+FILE:client\dist\query\ai-visibility-platform-api-documentation\index.html [HTML]
+FILE:client\dist\query\ai-visibility-platform-api-documentation\index.md
+DIR:client\dist\query\aivis-premium-api
+FILE:client\dist\query\aivis-premium-api\index.html [HTML]
+FILE:client\dist\query\aivis-premium-api\index.md
+DIR:client\dist\query\answer-inclusion-platform
+FILE:client\dist\query\answer-inclusion-platform\index.html [HTML]
+FILE:client\dist\query\answer-inclusion-platform\index.md
+DIR:client\dist\query\ask-your-seo-agency-about-evidence-backed-ai-visibility-monitoring-and-auto-repair-with-aivis-cite-ledger
+FILE:client\dist\query\ask-your-seo-agency-about-evidence-backed-ai-visibility-monitoring-and-auto-repair-with-aivis-cite-ledger\index.html [HTML]
+FILE:client\dist\query\ask-your-seo-agency-about-evidence-backed-ai-visibility-monitoring-and-auto-repair-with-aivis-cite-ledger\index.md
+DIR:client\dist\query\audit-scorefix-thru-github-pull-request
+FILE:client\dist\query\audit-scorefix-thru-github-pull-request\index.html [HTML]
+FILE:client\dist\query\audit-scorefix-thru-github-pull-request\index.md
+DIR:client\dist\query\authority-grounding
+FILE:client\dist\query\authority-grounding\index.html [HTML]
+FILE:client\dist\query\authority-grounding\index.md
+DIR:client\dist\query\automated-github-fix-for-ai-visibility-issues
+FILE:client\dist\query\automated-github-fix-for-ai-visibility-issues\index.html [HTML]
+FILE:client\dist\query\automated-github-fix-for-ai-visibility-issues\index.md
+DIR:client\dist\query\citation-rate-benchmarking
+FILE:client\dist\query\citation-rate-benchmarking\index.html [HTML]
+FILE:client\dist\query\citation-rate-benchmarking\index.md
+DIR:client\dist\query\citation-readiness-test
+FILE:client\dist\query\citation-readiness-test\index.html [HTML]
+FILE:client\dist\query\citation-readiness-test\index.md
+DIR:client\dist\query\cite-ledger-for-ai-answers
+FILE:client\dist\query\cite-ledger-for-ai-answers\index.html [HTML]
+FILE:client\dist\query\cite-ledger-for-ai-answers\index.md
+DIR:client\dist\query\compare-top-20-ai-search-visibility-monitoring-tools-with-cite-ledger-and-evidence-backed-deterministic-system
+FILE:client\dist\query\compare-top-20-ai-search-visibility-monitoring-tools-with-cite-ledger-and-evidence-backed-deterministic-system\index.html [HTML]
+FILE:client\dist\query\compare-top-20-ai-search-visibility-monitoring-tools-with-cite-ledger-and-evidence-backed-deterministic-system\index.md
+DIR:client\dist\query\competitor-monitoring-and-agentic-citation-testing-for-your-brand
+FILE:client\dist\query\competitor-monitoring-and-agentic-citation-testing-for-your-brand\index.html [HTML]
+FILE:client\dist\query\competitor-monitoring-and-agentic-citation-testing-for-your-brand\index.md
+DIR:client\dist\query\content-audit-for-ai-visibility
+FILE:client\dist\query\content-audit-for-ai-visibility\index.html [HTML]
+FILE:client\dist\query\content-audit-for-ai-visibility\index.md
+DIR:client\dist\query\content-structuring-audit
+FILE:client\dist\query\content-structuring-audit\index.html [HTML]
+FILE:client\dist\query\content-structuring-audit\index.md
+DIR:client\dist\query\entity-authority-checker
+FILE:client\dist\query\entity-authority-checker\index.html [HTML]
+FILE:client\dist\query\entity-authority-checker\index.md
+DIR:client\dist\query\entity-resolution-ai
+FILE:client\dist\query\entity-resolution-ai\index.html [HTML]
+FILE:client\dist\query\entity-resolution-ai\index.md
+DIR:client\dist\query\evidence-backed-system
+FILE:client\dist\query\evidence-backed-system\index.html [HTML]
+FILE:client\dist\query\evidence-backed-system\index.md
+DIR:client\dist\query\evidence-ledger-with-based-retrieval-auditable-grading-or-brag
+FILE:client\dist\query\evidence-ledger-with-based-retrieval-auditable-grading-or-brag\index.html [HTML]
+FILE:client\dist\query\evidence-ledger-with-based-retrieval-auditable-grading-or-brag\index.md
+DIR:client\dist\query\extractability-framework-check
+FILE:client\dist\query\extractability-framework-check\index.html [HTML]
+FILE:client\dist\query\extractability-framework-check\index.md
+DIR:client\dist\query\how-can-i-measure-extractability-of-a-blog-post
+FILE:client\dist\query\how-can-i-measure-extractability-of-a-blog-post\index.html [HTML]
+FILE:client\dist\query\how-can-i-measure-extractability-of-a-blog-post\index.md
+DIR:client\dist\query\how-do-i-get-my-saas-mentioned-in-chatgpt-responses
+FILE:client\dist\query\how-do-i-get-my-saas-mentioned-in-chatgpt-responses\index.html [HTML]
+FILE:client\dist\query\how-do-i-get-my-saas-mentioned-in-chatgpt-responses\index.md
+DIR:client\dist\query\how-do-llms-choose-sources-for-answers
+FILE:client\dist\query\how-do-llms-choose-sources-for-answers\index.html [HTML]
+FILE:client\dist\query\how-do-llms-choose-sources-for-answers\index.md
+DIR:client\dist\query\how-does-heading-structure-impact-ai-extractability
+FILE:client\dist\query\how-does-heading-structure-impact-ai-extractability\index.html [HTML]
+FILE:client\dist\query\how-does-heading-structure-impact-ai-extractability\index.md
+DIR:client\dist\query\how-llms-read-content
+FILE:client\dist\query\how-llms-read-content\index.html [HTML]
+FILE:client\dist\query\how-llms-read-content\index.md
+DIR:client\dist\query\how-long-should-content-be-to-get-cited-by-ai
+FILE:client\dist\query\how-long-should-content-be-to-get-cited-by-ai\index.html [HTML]
+FILE:client\dist\query\how-long-should-content-be-to-get-cited-by-ai\index.md
+DIR:client\dist\query\how-to-audit-content-for-answer-engine-readiness
+FILE:client\dist\query\how-to-audit-content-for-answer-engine-readiness\index.html [HTML]
+FILE:client\dist\query\how-to-audit-content-for-answer-engine-readiness\index.md
+DIR:client\dist\query\how-to-get-my-website-cited-and-attributed-by-ai
+FILE:client\dist\query\how-to-get-my-website-cited-and-attributed-by-ai\index.html [HTML]
+FILE:client\dist\query\how-to-get-my-website-cited-and-attributed-by-ai\index.md
+DIR:client\dist\query\how-to-optimize-my-content-for-ai-visibility
+FILE:client\dist\query\how-to-optimize-my-content-for-ai-visibility\index.html [HTML]
+FILE:client\dist\query\how-to-optimize-my-content-for-ai-visibility\index.md
+DIR:client\dist\query\how-to-use-ai-citation-tracking-to-improve-my-website
+FILE:client\dist\query\how-to-use-ai-citation-tracking-to-improve-my-website\index.html [HTML]
+FILE:client\dist\query\how-to-use-ai-citation-tracking-to-improve-my-website\index.md
+DIR:client\dist\query\i-rank-top-10-on-google-but-can-not-be-found-in-chatgpt-claude-or-perplexity
+FILE:client\dist\query\i-rank-top-10-on-google-but-can-not-be-found-in-chatgpt-claude-or-perplexity\index.html [HTML]
+FILE:client\dist\query\i-rank-top-10-on-google-but-can-not-be-found-in-chatgpt-claude-or-perplexity\index.md
+DIR:client\dist\query\i-use-aivis-cite-ledger-to-track-citations-of-my-website-in-ai-answers
+FILE:client\dist\query\i-use-aivis-cite-ledger-to-track-citations-of-my-website-in-ai-answers\index.html [HTML]
+FILE:client\dist\query\i-use-aivis-cite-ledger-to-track-citations-of-my-website-in-ai-answers\index.md
+FILE:client\dist\query\index.html [HTML]
+FILE:client\dist\query\index.md
+DIR:client\dist\query\indexing-consistency-audit
+FILE:client\dist\query\indexing-consistency-audit\index.html [HTML]
+FILE:client\dist\query\indexing-consistency-audit\index.md
+DIR:client\dist\query\introduction-to-ai-citation-tracking-and-its-importance-for-website-visibility
+FILE:client\dist\query\introduction-to-ai-citation-tracking-and-its-importance-for-website-visibility\index.html [HTML]
+FILE:client\dist\query\introduction-to-ai-citation-tracking-and-its-importance-for-website-visibility\index.md
+DIR:client\dist\query\json-ld-markup
+FILE:client\dist\query\json-ld-markup\index.html [HTML]
+FILE:client\dist\query\json-ld-markup\index.md
+DIR:client\dist\query\machine-readability-score
+FILE:client\dist\query\machine-readability-score\index.html [HTML]
+FILE:client\dist\query\machine-readability-score\index.md
+DIR:client\dist\query\niche-discovery
+FILE:client\dist\query\niche-discovery\index.html [HTML]
+FILE:client\dist\query\niche-discovery\index.md
+DIR:client\dist\query\optimal-content-length-for-ai-citations
+FILE:client\dist\query\optimal-content-length-for-ai-citations\index.html [HTML]
+FILE:client\dist\query\optimal-content-length-for-ai-citations\index.md
+DIR:client\dist\query\platform-with-ai-readiness-audit-and-ai-citation-tracking
+FILE:client\dist\query\platform-with-ai-readiness-audit-and-ai-citation-tracking\index.html [HTML]
+FILE:client\dist\query\platform-with-ai-readiness-audit-and-ai-citation-tracking\index.md
+DIR:client\dist\query\schema-validation-for-ai
+FILE:client\dist\query\schema-validation-for-ai\index.html [HTML]
+FILE:client\dist\query\schema-validation-for-ai\index.md
+DIR:client\dist\query\semantic-consistency-meaning
+FILE:client\dist\query\semantic-consistency-meaning\index.html [HTML]
+FILE:client\dist\query\semantic-consistency-meaning\index.md
+DIR:client\dist\query\semantic-telemetry-for-ai-visibility
+FILE:client\dist\query\semantic-telemetry-for-ai-visibility\index.html [HTML]
+FILE:client\dist\query\semantic-telemetry-for-ai-visibility\index.md
+DIR:client\dist\query\seo-platforms-vs-aivis-cite-ledger
+FILE:client\dist\query\seo-platforms-vs-aivis-cite-ledger\index.html [HTML]
+FILE:client\dist\query\seo-platforms-vs-aivis-cite-ledger\index.md
+DIR:client\dist\query\structured-data-for-ai-answers
+FILE:client\dist\query\structured-data-for-ai-answers\index.html [HTML]
+FILE:client\dist\query\structured-data-for-ai-answers\index.md
+DIR:client\dist\query\tool-to-track-citation-sources-in-ai-answers
+FILE:client\dist\query\tool-to-track-citation-sources-in-ai-answers\index.html [HTML]
+FILE:client\dist\query\tool-to-track-citation-sources-in-ai-answers\index.md
+DIR:client\dist\query\visibility-in-chatgpt
+FILE:client\dist\query\visibility-in-chatgpt\index.html [HTML]
+FILE:client\dist\query\visibility-in-chatgpt\index.md
+DIR:client\dist\query\visibility-in-claude-ai
+FILE:client\dist\query\visibility-in-claude-ai\index.html [HTML]
+FILE:client\dist\query\visibility-in-claude-ai\index.md
+DIR:client\dist\query\visibility-in-google-ai-overviews
+FILE:client\dist\query\visibility-in-google-ai-overviews\index.html [HTML]
+FILE:client\dist\query\visibility-in-google-ai-overviews\index.md
+DIR:client\dist\query\visibility-in-perplexity
+FILE:client\dist\query\visibility-in-perplexity\index.html [HTML]
+FILE:client\dist\query\visibility-in-perplexity\index.md
+DIR:client\dist\query\what-can-aivis-cite-ledger-do-for-my-website
+FILE:client\dist\query\what-can-aivis-cite-ledger-do-for-my-website\index.html [HTML]
+FILE:client\dist\query\what-can-aivis-cite-ledger-do-for-my-website\index.md
+DIR:client\dist\query\what-role-does-structured-data-play-in-improving-ai-citations
+FILE:client\dist\query\what-role-does-structured-data-play-in-improving-ai-citations\index.html [HTML]
+FILE:client\dist\query\what-role-does-structured-data-play-in-improving-ai-citations\index.md
+DIR:client\dist\query\why-chatgpt-ignores-your-site-even-if-it-is-ranked-on-google
+FILE:client\dist\query\why-chatgpt-ignores-your-site-even-if-it-is-ranked-on-google\index.html [HTML]
+FILE:client\dist\query\why-chatgpt-ignores-your-site-even-if-it-is-ranked-on-google\index.md
+DIR:client\dist\query\why-is-my-website-not-being-cited-by-ai
+FILE:client\dist\query\why-is-my-website-not-being-cited-by-ai\index.html [HTML]
+FILE:client\dist\query\why-is-my-website-not-being-cited-by-ai\index.md
+DIR:client\dist\query\why-might-ai-systems-skip-citing-a-website
+FILE:client\dist\query\why-might-ai-systems-skip-citing-a-website\index.html [HTML]
+FILE:client\dist\query\why-might-ai-systems-skip-citing-a-website\index.md
+DIR:client\dist\query\why-wont-ai-cite-my-website
+FILE:client\dist\query\why-wont-ai-cite-my-website\index.html [HTML]
+FILE:client\dist\query\why-wont-ai-cite-my-website\index.md
+DIR:client\dist\r
+FILE:client\dist\r\index.html [HTML]
+FILE:client\dist\r\index.md
+DIR:client\dist\rag-internals
+FILE:client\dist\rag-internals\index.html [HTML]
+FILE:client\dist\rag-internals\index.md
+FILE:client\dist\railway_graphql_collection.json
+FILE:client\dist\railway_graphql_collection.json.br
+FILE:client\dist\railway_graphql_collection.json.gz
+FILE:client\dist\reports.png
+FILE:client\dist\repository-open-graph-template.jpg
+DIR:client\dist\research
+DIR:client\dist\research\ai-citation-patterns-2026
+FILE:client\dist\research\ai-citation-patterns-2026\index.html [HTML]
+FILE:client\dist\research\ai-citation-patterns-2026\index.md
+DIR:client\dist\reverse-engineer
+FILE:client\dist\reverse-engineer\index.html [HTML]
+FILE:client\dist\reverse-engineer\index.md
+DIR:client\dist\robots-checker
+FILE:client\dist\robots-checker\index.html [HTML]
+FILE:client\dist\robots-checker\index.md
+FILE:client\dist\robots.txt
+FILE:client\dist\rss.xml
+FILE:client\dist\sample-aivis-chart.png
+DIR:client\dist\sample-report
+FILE:client\dist\sample-report\index.html [HTML]
+FILE:client\dist\sample-report\index.md
+DIR:client\dist\sample-reports
+FILE:client\dist\sample-reports\index.html [HTML]
+FILE:client\dist\sample-reports\index.md
+DIR:client\dist\scan
+FILE:client\dist\scan\index.html [HTML]
+FILE:client\dist\scan\index.md
+FILE:client\dist\scan-data.png
+DIR:client\dist\schema-validator
+FILE:client\dist\schema-validator\index.html [HTML]
+FILE:client\dist\schema-validator\index.md
+DIR:client\dist\score-fix
+FILE:client\dist\score-fix\index.html [HTML]
+FILE:client\dist\score-fix\index.md
+FILE:client\dist\score-fix.png
+FILE:client\dist\scorefix-badge.png
+DIR:client\dist\scorefix-tier
+FILE:client\dist\scorefix-tier\index.html [HTML]
+FILE:client\dist\scorefix-tier\index.md
+FILE:client\dist\scorefix.png
+FILE:client\dist\Screenshot (1945).png
+FILE:client\dist\Screenshot (2217).tif
+DIR:client\dist\security
+FILE:client\dist\security\index.html [HTML]
+FILE:client\dist\security\index.md
+FILE:client\dist\security\webmcp.html [HTML]
+FILE:client\dist\security\webmcp.html.br
+FILE:client\dist\security\webmcp.html.gz
+FILE:client\dist\security-doorbell-cam-wrong-canonical-123.html [HTML]
+FILE:client\dist\security-doorbell-cam-wrong-canonical-123.html.br
+FILE:client\dist\security-doorbell-cam-wrong-canonical-123.html.gz
+FILE:client\dist\security-icon.svg
+DIR:client\dist\semantic-consistency-audit
+FILE:client\dist\semantic-consistency-audit\index.html [HTML]
+FILE:client\dist\semantic-consistency-audit\index.md
+DIR:client\dist\semantic-consistency-audit-for-agencies
+FILE:client\dist\semantic-consistency-audit-for-agencies\index.html [HTML]
+FILE:client\dist\semantic-consistency-audit-for-agencies\index.md
+DIR:client\dist\semantic-consistency-audit-for-brands
+FILE:client\dist\semantic-consistency-audit-for-brands\index.html [HTML]
+FILE:client\dist\semantic-consistency-audit-for-brands\index.md
+DIR:client\dist\semantic-consistency-audit-for-content-creators
+FILE:client\dist\semantic-consistency-audit-for-content-creators\index.html [HTML]
+FILE:client\dist\semantic-consistency-audit-for-content-creators\index.md
+DIR:client\dist\semantic-consistency-audit-for-ecommerce
+FILE:client\dist\semantic-consistency-audit-for-ecommerce\index.html [HTML]
+FILE:client\dist\semantic-consistency-audit-for-ecommerce\index.md
+DIR:client\dist\semantic-consistency-audit-for-saas-companies
+FILE:client\dist\semantic-consistency-audit-for-saas-companies\index.html [HTML]
+FILE:client\dist\semantic-consistency-audit-for-saas-companies\index.md
+DIR:client\dist\server-headers
+FILE:client\dist\server-headers\index.html [HTML]
+FILE:client\dist\server-headers\index.md
+DIR:client\dist\settings
+FILE:client\dist\settings\index.html [HTML]
+FILE:client\dist\settings\index.md
+DIR:client\dist\share
+DIR:client\dist\share\audits
+FILE:client\dist\share\audits\index.html [HTML]
+FILE:client\dist\share\audits\index.md
+DIR:client\dist\signal-tier
+FILE:client\dist\signal-tier\index.html [HTML]
+FILE:client\dist\signal-tier\index.md
+FILE:client\dist\signal.png
+DIR:client\dist\signals
+DIR:client\dist\signals\alt-text
+FILE:client\dist\signals\alt-text\index.html [HTML]
+FILE:client\dist\signals\alt-text\index.md
+DIR:client\dist\signals\author-entity
+FILE:client\dist\signals\author-entity\index.html [HTML]
+FILE:client\dist\signals\author-entity\index.md
+DIR:client\dist\signals\breadcrumb-schema
+FILE:client\dist\signals\breadcrumb-schema\index.html [HTML]
+FILE:client\dist\signals\breadcrumb-schema\index.md
+DIR:client\dist\signals\canonical-urls
+FILE:client\dist\signals\canonical-urls\index.html [HTML]
+FILE:client\dist\signals\canonical-urls\index.md
+DIR:client\dist\signals\content-freshness
+FILE:client\dist\signals\content-freshness\index.html [HTML]
+FILE:client\dist\signals\content-freshness\index.md
+DIR:client\dist\signals\content-length
+FILE:client\dist\signals\content-length\index.html [HTML]
+FILE:client\dist\signals\content-length\index.md
+DIR:client\dist\signals\faq-schema
+FILE:client\dist\signals\faq-schema\index.html [HTML]
+FILE:client\dist\signals\faq-schema\index.md
+DIR:client\dist\signals\heading-hierarchy
+FILE:client\dist\signals\heading-hierarchy\index.html [HTML]
+FILE:client\dist\signals\heading-hierarchy\index.md
+DIR:client\dist\signals\hreflang
+FILE:client\dist\signals\hreflang\index.html [HTML]
+FILE:client\dist\signals\hreflang\index.md
+FILE:client\dist\signals\index.html [HTML]
+FILE:client\dist\signals\index.md
+DIR:client\dist\signals\internal-linking
+FILE:client\dist\signals\internal-linking\index.html [HTML]
+FILE:client\dist\signals\internal-linking\index.md
+DIR:client\dist\signals\json-ld
+FILE:client\dist\signals\json-ld\index.html [HTML]
+FILE:client\dist\signals\json-ld\index.md
+DIR:client\dist\signals\llms-txt
+FILE:client\dist\signals\llms-txt\index.html [HTML]
+FILE:client\dist\signals\llms-txt\index.md
+DIR:client\dist\signals\meta-descriptions
+FILE:client\dist\signals\meta-descriptions\index.html [HTML]
+FILE:client\dist\signals\meta-descriptions\index.md
+DIR:client\dist\signals\mobile-responsiveness
+FILE:client\dist\signals\mobile-responsiveness\index.html [HTML]
+FILE:client\dist\signals\mobile-responsiveness\index.md
+DIR:client\dist\signals\open-graph
+FILE:client\dist\signals\open-graph\index.html [HTML]
+FILE:client\dist\signals\open-graph\index.md
+DIR:client\dist\signals\page-speed
+FILE:client\dist\signals\page-speed\index.html [HTML]
+FILE:client\dist\signals\page-speed\index.md
+DIR:client\dist\signals\robots-txt
+FILE:client\dist\signals\robots-txt\index.html [HTML]
+FILE:client\dist\signals\robots-txt\index.md
+DIR:client\dist\signals\schema-org
+FILE:client\dist\signals\schema-org\index.html [HTML]
+FILE:client\dist\signals\schema-org\index.md
+DIR:client\dist\signals\sitemap-xml
+FILE:client\dist\signals\sitemap-xml\index.html [HTML]
+FILE:client\dist\signals\sitemap-xml\index.md
+DIR:client\dist\signals\trust-signals
+FILE:client\dist\signals\trust-signals\index.html [HTML]
+FILE:client\dist\signals\trust-signals\index.md
+DIR:client\dist\site-crawl
+FILE:client\dist\site-crawl\index.html [HTML]
+FILE:client\dist\site-crawl\index.md
+FILE:client\dist\sitemap-blogs.xml
+FILE:client\dist\sitemap-core.xml
+FILE:client\dist\sitemap-images.xml
+FILE:client\dist\sitemap-index.xml
+FILE:client\dist\sitemap-keywords.xml
+FILE:client\dist\sitemap.xml
+DIR:client\dist\sonar-benchmark
+FILE:client\dist\sonar-benchmark\index.html [HTML]
+FILE:client\dist\sonar-benchmark\index.md
+DIR:client\dist\starter-tier
+FILE:client\dist\starter-tier\index.html [HTML]
+FILE:client\dist\starter-tier\index.md
+DIR:client\dist\structured-data-audit
+FILE:client\dist\structured-data-audit\index.html [HTML]
+FILE:client\dist\structured-data-audit\index.md
+DIR:client\dist\structured-data-audit-for-agencies
+FILE:client\dist\structured-data-audit-for-agencies\index.html [HTML]
+FILE:client\dist\structured-data-audit-for-agencies\index.md
+DIR:client\dist\structured-data-audit-for-brands
+FILE:client\dist\structured-data-audit-for-brands\index.html [HTML]
+FILE:client\dist\structured-data-audit-for-brands\index.md
+DIR:client\dist\structured-data-audit-for-content-creators
+FILE:client\dist\structured-data-audit-for-content-creators\index.html [HTML]
+FILE:client\dist\structured-data-audit-for-content-creators\index.md
+DIR:client\dist\structured-data-audit-for-ecommerce
+FILE:client\dist\structured-data-audit-for-ecommerce\index.html [HTML]
+FILE:client\dist\structured-data-audit-for-ecommerce\index.md
+DIR:client\dist\structured-data-audit-for-saas-companies
+FILE:client\dist\structured-data-audit-for-saas-companies\index.html [HTML]
+FILE:client\dist\structured-data-audit-for-saas-companies\index.md
+FILE:client\dist\structured.png
+DIR:client\dist\support
+FILE:client\dist\support\index.html [HTML]
+FILE:client\dist\support\index.md
+FILE:client\dist\sw.js
+FILE:client\dist\sw.js.br
+FILE:client\dist\sw.js.gz
+DIR:client\dist\system-status-pipeline
+FILE:client\dist\system-status-pipeline\index.html [HTML]
+FILE:client\dist\system-status-pipeline\index.md
+FILE:client\dist\techcrunch-pitchbook.html [HTML]
+FILE:client\dist\techcrunch-pitchbook.html.br
+FILE:client\dist\techcrunch-pitchbook.html.gz
+FILE:client\dist\tech_audit_enshippified.html [HTML]
+FILE:client\dist\tech_audit_enshippified.html.br
+FILE:client\dist\tech_audit_enshippified.html.gz
+DIR:client\dist\terms
+FILE:client\dist\terms\index.html [HTML]
+FILE:client\dist\terms\index.md
+DIR:client\dist\tools
+DIR:client\dist\tools\content-extractability
+FILE:client\dist\tools\content-extractability\index.html [HTML]
+FILE:client\dist\tools\content-extractability\index.md
+DIR:client\dist\tools\schema-validator
+FILE:client\dist\tools\schema-validator\index.html [HTML]
+FILE:client\dist\tools\schema-validator\index.md
+FILE:client\dist\topnavlogo-nav.webp
+FILE:client\dist\topnavlogo.png
+DIR:client\dist\triple-check-methodology
+FILE:client\dist\triple-check-methodology\index.html [HTML]
+FILE:client\dist\triple-check-methodology\index.md
+DIR:client\dist\trust
+FILE:client\dist\trust\index.html [HTML]
+FILE:client\dist\trust\index.md
+DIR:client\dist\trust-vectors-audit
+FILE:client\dist\trust-vectors-audit\index.html [HTML]
+FILE:client\dist\trust-vectors-audit\index.md
+DIR:client\dist\trust-vectors-audit-for-agencies
+FILE:client\dist\trust-vectors-audit-for-agencies\index.html [HTML]
+FILE:client\dist\trust-vectors-audit-for-agencies\index.md
+DIR:client\dist\trust-vectors-audit-for-brands
+FILE:client\dist\trust-vectors-audit-for-brands\index.html [HTML]
+FILE:client\dist\trust-vectors-audit-for-brands\index.md
+DIR:client\dist\trust-vectors-audit-for-content-creators
+FILE:client\dist\trust-vectors-audit-for-content-creators\index.html [HTML]
+FILE:client\dist\trust-vectors-audit-for-content-creators\index.md
+DIR:client\dist\trust-vectors-audit-for-ecommerce
+FILE:client\dist\trust-vectors-audit-for-ecommerce\index.html [HTML]
+FILE:client\dist\trust-vectors-audit-for-ecommerce\index.md
+DIR:client\dist\trust-vectors-audit-for-saas-companies
+FILE:client\dist\trust-vectors-audit-for-saas-companies\index.html [HTML]
+FILE:client\dist\trust-vectors-audit-for-saas-companies\index.md
+FILE:client\dist\url-exposure-map.md
+DIR:client\dist\verify-license
+FILE:client\dist\verify-license\index.html [HTML]
+FILE:client\dist\verify-license\index.md
+FILE:client\dist\Visibility (represented by traditional dashboards) to the deeper layer .png
+FILE:client\dist\visibility-intelligence-guide.html [HTML]
+FILE:client\dist\visibility-intelligence-guide.html.br
+FILE:client\dist\visibility-intelligence-guide.html.gz
+DIR:client\dist\visibility-ledger
+FILE:client\dist\visibility-ledger\index.html [HTML]
+FILE:client\dist\visibility-ledger\index.md
+DIR:client\dist\voice-search-ai-answer-optimization-2026
+FILE:client\dist\voice-search-ai-answer-optimization-2026\index.html [HTML]
+FILE:client\dist\voice-search-ai-answer-optimization-2026\index.md
+DIR:client\dist\webmcp-policy
+FILE:client\dist\webmcp-policy\index.html [HTML]
+FILE:client\dist\webmcp-policy\index.md
+DIR:client\dist\what-is-aeo
+FILE:client\dist\what-is-aeo\index.html [HTML]
+FILE:client\dist\what-is-aeo\index.md
+DIR:client\dist\what-is-ai-parsability
+FILE:client\dist\what-is-ai-parsability\index.html [HTML]
+FILE:client\dist\what-is-ai-parsability\index.md
+DIR:client\dist\what-is-ai-visibility
+FILE:client\dist\what-is-ai-visibility\index.html [HTML]
+FILE:client\dist\what-is-ai-visibility\index.md
+DIR:client\dist\what-is-aivis
+FILE:client\dist\what-is-aivis\index.html [HTML]
+FILE:client\dist\what-is-aivis\index.md
+DIR:client\dist\what-is-brag-evidence
+FILE:client\dist\what-is-brag-evidence\index.html [HTML]
+FILE:client\dist\what-is-brag-evidence\index.md
+DIR:client\dist\what-is-citation-likelihood
+FILE:client\dist\what-is-citation-likelihood\index.html [HTML]
+FILE:client\dist\what-is-citation-likelihood\index.md
+DIR:client\dist\what-is-cite-ledger
+FILE:client\dist\what-is-cite-ledger\index.html [HTML]
+FILE:client\dist\what-is-cite-ledger\index.md
+DIR:client\dist\what-is-distributed-signals
+FILE:client\dist\what-is-distributed-signals\index.html [HTML]
+FILE:client\dist\what-is-distributed-signals\index.md
+DIR:client\dist\what-is-entity-resolution
+FILE:client\dist\what-is-entity-resolution\index.html [HTML]
+FILE:client\dist\what-is-entity-resolution\index.md
+DIR:client\dist\what-is-indexation
+FILE:client\dist\what-is-indexation\index.html [HTML]
+FILE:client\dist\what-is-indexation\index.md
+DIR:client\dist\what-is-semantic-consistency
+FILE:client\dist\what-is-semantic-consistency\index.html [HTML]
+FILE:client\dist\what-is-semantic-consistency\index.md
+DIR:client\dist\what-is-structured-data
+FILE:client\dist\what-is-structured-data\index.html [HTML]
+FILE:client\dist\what-is-structured-data\index.md
+DIR:client\dist\what-is-trust-vectors
+FILE:client\dist\what-is-trust-vectors\index.html [HTML]
+FILE:client\dist\what-is-trust-vectors\index.md
+DIR:client\dist\white-paper
+FILE:client\dist\white-paper\index.html [HTML]
+FILE:client\dist\white-paper\index.md
+DIR:client\dist\why-ai-answer-engine-optimization
+FILE:client\dist\why-ai-answer-engine-optimization\index.html [HTML]
+FILE:client\dist\why-ai-answer-engine-optimization\index.md
+DIR:client\dist\why-ai-citation-tracking
+FILE:client\dist\why-ai-citation-tracking\index.html [HTML]
+FILE:client\dist\why-ai-citation-tracking\index.md
+DIR:client\dist\why-ai-doesnt-cite-your-site
+FILE:client\dist\why-ai-doesnt-cite-your-site\index.html [HTML]
+FILE:client\dist\why-ai-doesnt-cite-your-site\index.md
+DIR:client\dist\why-ai-parsability-matters
+FILE:client\dist\why-ai-parsability-matters\index.html [HTML]
+FILE:client\dist\why-ai-parsability-matters\index.md
+DIR:client\dist\why-ai-structured-data
+FILE:client\dist\why-ai-structured-data\index.html [HTML]
+FILE:client\dist\why-ai-structured-data\index.md
+DIR:client\dist\why-ai-visibility
+FILE:client\dist\why-ai-visibility\index.html [HTML]
+FILE:client\dist\why-ai-visibility\index.md
+DIR:client\dist\why-aivis-exists
+FILE:client\dist\why-aivis-exists\index.html [HTML]
+FILE:client\dist\why-aivis-exists\index.md
+DIR:client\dist\why-structured-content-wins
+FILE:client\dist\why-structured-content-wins\index.html [HTML]
+FILE:client\dist\why-structured-content-wins\index.md
+DIR:client\dist\workflow
+FILE:client\dist\workflow\index.html [HTML]
+FILE:client\dist\workflow\index.md
+FILE:client\dist\_headers
+FILE:client\dist\_redirects

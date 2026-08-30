@@ -84,14 +84,42 @@ RUN rm -rf \
 
 RUN npm --workspace shared run build
 
-# Build all worker packages that provide a build/typecheck script. This ensures
-# worker TypeScript and other checks run in CI and in Docker builder.
-RUN npm run build:workers || echo "[builder] worker build step exited non-zero" && exit 0
+# Build all worker packages. Fail the image if any worker fails to compile —
+# suppressed failures hide broken audit/scoring/export pipelines in production.
+# NOTE: This proves workers compiled and produced artifacts. It does NOT prove
+# workers can start and execute at runtime — only a worker smoke-test can do that.
+RUN npm run build:workers
 
-# Worker-local npm install workarounds can prune extraneous root packages from
-# /workspace/node_modules. Re-assert the hoisted Rollup Linux binding here so
-# the subsequent client Vite build can resolve Rollup's native package.
-RUN npm install --no-save --include=optional @rollup/rollup-linux-x64-gnu@4.62.3
+# Verify all worker dist artifacts exist and contain JS before the runtime image
+# is built. Each worker is responsible for a critical background pipeline;
+# missing or empty dist/ indicates a broken build that would cause silent
+# failures in production.
+RUN set -eu; \
+    echo "===== WORKER ARTIFACTS ====="; \
+    worker_count=0; \
+    for worker_dir in /workspace/workers/*; do \
+        [ -d "$worker_dir" ] || continue; \
+        worker_count=$((worker_count + 1)); \
+        worker_name="$(basename "$worker_dir")"; \
+        dist_dir="$worker_dir/dist"; \
+        echo "--- $worker_name ---"; \
+        if [ ! -d "$dist_dir" ]; then \
+            echo "ERROR: missing $dist_dir"; \
+            exit 1; \
+        fi; \
+        artifact_count="$(find "$dist_dir" -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.cjs' \) | wc -l)"; \
+        if [ "$artifact_count" -eq 0 ]; then \
+            echo "ERROR: no JavaScript artifacts found in $dist_dir"; \
+            exit 1; \
+        fi; \
+        find "$dist_dir" -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.cjs' \) -print | sort; \
+        echo "Verified $worker_name: $artifact_count artifact(s)"; \
+    done; \
+    if [ "$worker_count" -eq 0 ]; then \
+        echo "ERROR: no worker directories found"; \
+        exit 1; \
+    fi; \
+    echo "All $worker_count worker directories verified."
 
 
 # -------------------------

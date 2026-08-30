@@ -1,0 +1,279 @@
+File: C:\Users\Ma$e\Desktop\aivis\aivis\server\src\workers\exportQueueWorker.ts
+Size: 21991 bytes
+Brace balance: open=125 close=125 diff=0
+Paren balance: open=233 close=233 diff=0
+tsc --noResolve output: node_modules/@types/babel__core/index.d.ts(2,31): error TS2307: Cannot find module '@babel/parser' or its corresponding type declarations.
+node_modules/@types/babel__core/index.d.ts(5,20): error TS2307: Cannot find module '@babel/types' or its corresponding type declarations.
+node_modules/@types/babel__core/index.d.ts(10,52): error TS2307: Cannot find module '@babel/parser' or its corresponding type declarations.
+node_modules/@types/babel__generator/index.d.ts(1,20): error TS2307: Cannot find module '@babel/types' or its corresponding type declarations.
+node_modules/@types/babel__template/index.d.ts(1,31): error TS2307: Cannot find module '@babel/parser' or its corresponding type declarations.
+node_modules/@types/babel__template/index.d.ts(2,48): error TS2307: Cannot find module '@babel/types' or its corresponding type declarations.
+node_modules/@types/babel__traverse/index.d.ts(1,20): error TS2307: Cannot find module '@babel/types' or its corresponding type declarations.
+node_modules/@types/babel__traverse/index.d.ts(361,28): error TS2536: Type '"type"' cannot be used to index type 'T'.
+node_modules/@types/body-parser/index.d.ts(4,23): error TS2307: Cannot find module 'http' or its corresponding type declarations.
+node_modules/@types/body-parser/index.d.ts(54,75): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/chai/index.d.ts(2,58): error TS2307: Cannot find module 'assertion-error' or its corresponding type declarations.
+node_modules/@types/compression/index.d.ts(2,23): error TS2307: Cannot find module 'zlib' or its corresponding type declarations.
+node_modules/@types/connect/index.d.ts(3,23): error TS2307: Cannot find module 'http' or its corresponding type declarations.
+node_modules/@types/connect/index.d.ts(34,37): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/cors/index.d.ts(3,37): error TS2307: Cannot find module 'http' or its corresponding type declarations.
+node_modules/@types/express-serve-static-core/index.d.ts(17,30): error TS2307: Cannot find module 'events' or its corresponding type declarations.
+node_modules/@types/express-serve-static-core/index.d.ts(18,23): error TS2307: Cannot find module 'http' or its corresponding type declarations.
+node_modules/@types/fs-extra/index.d.ts(3,21): error TS2307: Cannot find module 'fs' or its corresponding type declarations.
+node_modules/@types/fs-extra/index.d.ts(6,15): error TS2307: Cannot find module 'fs' or its corresponding type declarations.
+node_modules/@types/fs-extra/index.d.ts(108,39): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(108,63): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(109,39): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(109,77): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(110,39): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(113,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(116,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(119,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(121,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(124,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(130,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(132,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(134,38): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(136,38): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(138,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(141,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(144,51): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(147,75): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(150,78): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(156,51): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(159,51): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(162,55): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(163,68): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(166,83): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(167,79): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(172,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(175,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(177,39): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(180,23): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(181,23): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(182,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(184,40): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(184,66): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(186,38): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(186,62): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(187,38): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(194,38): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(194,62): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(201,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(203,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(205,38): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(208,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(210,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(213,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(216,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(218,37): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(222,13): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(226,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(226,71): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(230,13): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(237,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(238,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(238,50): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(241,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(243,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(246,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(248,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(248,50): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(251,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(255,41): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(256,41): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(256,67): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(258,40): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(258,64): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(259,40): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(262,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(263,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(265,41): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(268,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(269,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(272,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(274,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(276,41): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(278,74): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(286,38): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(286,62): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(287,38): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(289,37): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(289,61): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(290,37): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(293,23): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(294,23): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(296,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(299,23): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(300,23): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(301,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(303,43): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(303,69): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(305,41): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(305,65): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(306,41): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(306,78): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(307,41): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(314,39): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(314,63): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(315,39): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(318,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(321,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(324,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(327,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(329,39): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(330,39): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(334,13): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(338,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(338,69): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(342,13): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(345,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(345,69): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(350,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(356,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(363,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(367,13): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(375,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(377,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(380,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(385,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(388,21): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(397,57): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/fs-extra/index.d.ts(459,13): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/fs-extra/index.d.ts(464,13): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/jest/index.d.ts(622,32): error TS2307: Cannot find module 'expect' or its corresponding type declarations.
+node_modules/@types/jest/index.d.ts(640,44): error TS2307: Cannot find module 'pretty-format' or its corresponding type declarations.
+node_modules/@types/jest/index.d.ts(678,32): error TS2307: Cannot find module 'expect' or its corresponding type declarations.
+node_modules/@types/jsonwebtoken/index.d.ts(3,67): error TS2307: Cannot find module 'crypto' or its corresponding type declarations.
+node_modules/@types/jsonwebtoken/index.d.ts(160,7): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/jsonwebtoken/index.d.ts(162,23): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/jsonwebtoken/index.d.ts(172,23): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/jsonwebtoken/index.d.ts(177,23): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/jsonwebtoken/index.d.ts(190,23): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/jsonwebtoken/index.d.ts(195,23): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/jsonwebtoken/index.d.ts(201,23): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/multer/index.d.ts(2,26): error TS2307: Cannot find module 'stream' or its corresponding type declarations.
+node_modules/@types/multer/index.d.ts(35,25): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/mysql/index.d.ts(3,25): error TS2307: Cannot find module 'stream' or its corresponding type declarations.
+node_modules/@types/mysql/index.d.ts(4,22): error TS2307: Cannot find module 'tls' or its corresponding type declarations.
+node_modules/@types/mysql/index.d.ts(5,25): error TS2307: Cannot find module 'events' or its corresponding type declarations.
+node_modules/@types/mysql/index.d.ts(286,30): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/node-fetch/index.d.ts(3,27): error TS2307: Cannot find module 'form-data' or its corresponding type declarations.
+node_modules/@types/node-fetch/index.d.ts(4,32): error TS2307: Cannot find module 'http' or its corresponding type declarations.
+node_modules/@types/node-fetch/index.d.ts(5,38): error TS2307: Cannot find module 'url' or its corresponding type declarations.
+node_modules/@types/node-fetch/index.d.ts(6,29): error TS2307: Cannot find module './externals' or its corresponding type declarations.
+node_modules/@types/node-fetch/index.d.ts(131,11): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/node-fetch/index.d.ts(133,23): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/node-fetch/index.d.ts(199,7): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/nodemailer/index.d.ts(3,32): error TS2307: Cannot find module './lib/json-transport' or its corresponding type declarations.
+node_modules/@types/nodemailer/index.d.ts(4,23): error TS2307: Cannot find module './lib/mailer' or its corresponding type declarations.
+node_modules/@types/nodemailer/index.d.ts(5,30): error TS2307: Cannot find module './lib/mailer/mail-message' or its corresponding type declarations.
+node_modules/@types/nodemailer/index.d.ts(6,36): error TS2307: Cannot find module './lib/sendmail-transport' or its corresponding type declarations.
+node_modules/@types/nodemailer/index.d.ts(7,31): error TS2307: Cannot find module './lib/ses-transport' or its corresponding type declarations.
+node_modules/@types/nodemailer/index.d.ts(8,27): error TS2307: Cannot find module './lib/smtp-pool' or its corresponding type declarations.
+node_modules/@types/nodemailer/index.d.ts(9,32): error TS2307: Cannot find module './lib/smtp-transport' or its corresponding type declarations.
+node_modules/@types/nodemailer/index.d.ts(10,34): error TS2307: Cannot find module './lib/stream-transport' or its corresponding type declarations.
+node_modules/@types/oauth/index.d.ts(3,92): error TS2307: Cannot find module 'http' or its corresponding type declarations.
+node_modules/@types/oauth/index.d.ts(5,36): error TS2307: Cannot find module 'url' or its corresponding type declarations.
+node_modules/@types/oauth/index.d.ts(23,23): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/passport-github2/index.d.ts(4,37): error TS2307: Cannot find module 'http' or its corresponding type declarations.
+node_modules/@types/passport-oauth2/index.d.ts(2,37): error TS2307: Cannot find module 'http' or its corresponding type declarations.
+node_modules/@types/passport/index.d.ts(1,33): error TS2307: Cannot find module 'http' or its corresponding type declarations.
+node_modules/@types/pg/index.d.ts(9,25): error TS2307: Cannot find module 'events' or its corresponding type declarations.
+node_modules/@types/pg/index.d.ts(10,25): error TS2307: Cannot find module 'stream' or its corresponding type declarations.
+node_modules/@types/pg/index.d.ts(11,26): error TS2307: Cannot find module 'pg-types' or its corresponding type declarations.
+node_modules/@types/pg/index.d.ts(12,31): error TS2307: Cannot find module 'pg-protocol/dist/messages' or its corresponding type declarations.
+node_modules/@types/pg/index.d.ts(14,35): error TS2307: Cannot find module 'tls' or its corresponding type declarations.
+node_modules/@types/pg/index.d.ts(123,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/pg/index.d.ts(298,31): error TS2307: Cannot find module 'pg-protocol' or its corresponding type declarations.
+node_modules/@types/prompts/index.d.ts(5,23): error TS2307: Cannot find module 'kleur' or its corresponding type declarations.
+node_modules/@types/prompts/index.d.ts(6,36): error TS2307: Cannot find module 'stream' or its corresponding type declarations.
+node_modules/@types/react/index.d.ts(7,22): error TS2307: Cannot find module 'csstype' or its corresponding type declarations.
+node_modules/@types/react/index.d.ts(4288,74): error TS2304: Cannot find name 'HTMLWebViewElement'.
+node_modules/@types/react/index.d.ts(4288,95): error TS2304: Cannot find name 'HTMLWebViewElement'.
+node_modules/@types/send/index.d.ts(3,21): error TS2307: Cannot find module 'fs' or its corresponding type declarations.
+node_modules/@types/send/index.d.ts(4,25): error TS2307: Cannot find module 'stream' or its corresponding type declarations.
+node_modules/@types/send/index.d.ts(153,24): error TS2503: Cannot find namespace 'NodeJS'.
+node_modules/@types/serve-static/index.d.ts(2,23): error TS2307: Cannot find module 'http' or its corresponding type declarations.
+node_modules/@types/superagent/index.d.ts(1,26): error TS2307: Cannot find module './lib/node/index' or its corresponding type declarations.
+node_modules/@types/supertest/index.d.ts(2,26): error TS2307: Cannot find module './lib/agent' or its corresponding type declarations.
+node_modules/@types/supertest/index.d.ts(3,24): error TS2307: Cannot find module './lib/test' or its corresponding type declarations.
+node_modules/@types/supertest/index.d.ts(4,53): error TS2307: Cannot find module './types' or its corresponding type declarations.
+node_modules/@types/tedious/index.d.ts(3,25): error TS2307: Cannot find module 'events' or its corresponding type declarations.
+node_modules/@types/tedious/index.d.ts(4,38): error TS2307: Cannot find module 'tls' or its corresponding type declarations.
+node_modules/@types/trusted-types/index.d.ts(1,22): error TS2307: Cannot find module './lib' or its corresponding type declarations.
+node_modules/@types/unzipper/index.d.ts(3,47): error TS2307: Cannot find module 'http' or its corresponding type declarations.
+node_modules/@types/unzipper/index.d.ts(4,66): error TS2307: Cannot find module 'stream' or its corresponding type declarations.
+node_modules/@types/unzipper/index.d.ts(8,62): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/unzipper/index.d.ts(15,23): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/unzipper/index.d.ts(55,27): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/unzipper/index.d.ts(71,53): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/unzipper/index.d.ts(105,17): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/unzipper/index.d.ts(112,44): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/validator/index.d.ts(1,29): error TS2307: Cannot find module './lib/isBoolean' or its corresponding type declarations.
+node_modules/@types/validator/index.d.ts(2,27): error TS2307: Cannot find module './lib/isEmail' or its corresponding type declarations.
+node_modules/@types/validator/index.d.ts(3,26): error TS2307: Cannot find module './lib/isFQDN' or its corresponding type declarations.
+node_modules/@types/validator/index.d.ts(4,26): error TS2307: Cannot find module './lib/isIBAN' or its corresponding type declarations.
+node_modules/@types/validator/index.d.ts(5,36): error TS2307: Cannot find module './lib/isISO31661Alpha2' or its corresponding type declarations.
+node_modules/@types/validator/index.d.ts(6,29): error TS2307: Cannot find module './lib/isISO4217' or its corresponding type declarations.
+node_modules/@types/validator/index.d.ts(7,29): error TS2307: Cannot find module './lib/isISO6391' or its corresponding type declarations.
+node_modules/@types/validator/index.d.ts(8,27): error TS2307: Cannot find module './lib/isTaxID' or its corresponding type declarations.
+node_modules/@types/validator/index.d.ts(9,25): error TS2307: Cannot find module './lib/isURL' or its corresponding type declarations.
+node_modules/@types/ws/index.d.ts(3,30): error TS2307: Cannot find module 'events' or its corresponding type declarations.
+node_modules/@types/ws/index.d.ts(11,8): error TS2307: Cannot find module 'http' or its corresponding type declarations.
+node_modules/@types/ws/index.d.ts(12,39): error TS2307: Cannot find module 'https' or its corresponding type declarations.
+node_modules/@types/ws/index.d.ts(13,34): error TS2307: Cannot find module 'net' or its corresponding type declarations.
+node_modules/@types/ws/index.d.ts(14,39): error TS2307: Cannot find module 'stream' or its corresponding type declarations.
+node_modules/@types/ws/index.d.ts(15,38): error TS2307: Cannot find module 'tls' or its corresponding type declarations.
+node_modules/@types/ws/index.d.ts(16,21): error TS2307: Cannot find module 'url' or its corresponding type declarations.
+node_modules/@types/ws/index.d.ts(17,29): error TS2307: Cannot find module 'zlib' or its corresponding type declarations.
+node_modules/@types/ws/index.d.ts(23,7): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(87,42): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(132,74): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(137,66): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(145,76): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(150,68): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(158,75): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(163,67): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(171,66): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(176,58): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(184,69): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(189,61): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(205,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(205,43): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(210,26): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(210,49): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(215,41): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(215,50): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(248,29): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(282,26): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(282,35): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/ws/index.d.ts(373,26): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/xml2js/index.d.ts(2,30): error TS2307: Cannot find module 'events' or its corresponding type declarations.
+node_modules/@types/xml2js/index.d.ts(3,29): error TS2307: Cannot find module './lib/processors' or its corresponding type declarations.
+node_modules/@types/yauzl/index.d.ts(3,30): error TS2307: Cannot find module 'events' or its corresponding type declarations.
+node_modules/@types/yauzl/index.d.ts(4,26): error TS2307: Cannot find module 'stream' or its corresponding type declarations.
+node_modules/@types/yauzl/index.d.ts(9,18): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/yauzl/index.d.ts(20,44): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/yauzl/index.d.ts(93,13): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+node_modules/@types/yauzl/index.d.ts(97,36): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+server/src/workers/exportQueueWorker.ts(21,40): error TS2307: Cannot find module 'crypto' or its corresponding type declarations.
+server/src/workers/exportQueueWorker.ts(22,25): error TS2307: Cannot find module '../services/postgresql.js' or its corresponding type declarations.
+server/src/workers/exportQueueWorker.ts(23,48): error TS2307: Cannot find module '../services/auditAccess.js' or its corresponding type declarations.
+server/src/workers/exportQueueWorker.ts(24,23): error TS2307: Cannot find module '../lib/httpClient.js' or its corresponding type declarations.
+server/src/workers/exportQueueWorker.ts(25,31): error TS2307: Cannot find module '../lib/jsonUtils.js' or its corresponding type declarations.
+server/src/workers/exportQueueWorker.ts(26,24): error TS2307: Cannot find module 'bullmq' or its corresponding type declarations.
+server/src/workers/exportQueueWorker.ts(27,37): error TS2307: Cannot find module '../infra/queues/connection.js' or its corresponding type declarations.
+server/src/workers/exportQueueWorker.ts(35,8): error TS2307: Cannot find module '../infra/queues/exportQueue.js' or its corresponding type declarations.
+server/src/workers/exportQueueWorker.ts(43,8): error TS2307: Cannot find module '../services/queueObservability.js' or its corresponding type declarations.
+server/src/workers/exportQueueWorker.ts(50,24): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+server/src/workers/exportQueueWorker.ts(87,7): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+server/src/workers/exportQueueWorker.ts(88,7): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+server/src/workers/exportQueueWorker.ts(167,21): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+server/src/workers/exportQueueWorker.ts(488,20): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+server/src/workers/exportQueueWorker.ts(522,12): error TS7006: Parameter 'job' implicitly has an 'any' type.
+server/src/workers/exportQueueWorker.ts(534,32): error TS7006: Parameter 'job' implicitly has an 'any' type.
+server/src/workers/exportQueueWorker.ts(539,35): error TS7006: Parameter 'job' implicitly has an 'any' type.
+server/src/workers/exportQueueWorker.ts(544,38): error TS7006: Parameter 'job' implicitly has an 'any' type.
+server/src/workers/exportQueueWorker.ts(544,43): error TS7006: Parameter 'err' implicitly has an 'any' type.
+server/src/workers/exportQueueWorker.ts(566,31): error TS7006: Parameter 'err' implicitly has an 'any' type.

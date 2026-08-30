@@ -1,0 +1,21 @@
+Total lines: 666
+ 561:         `[ExportWorker] ${job.data.jobId} dead-lettered after ${attempt} attempts`,
+ 564:   });
+ 565: 
+ 566:   workerInstance.on('error', (err) => {
+ 567:     console.error('[ExportWorker] worker error:', err);
+ 568:   });
+ 584: 
+ 585:   console.log(`[ExportWorker] BullMQ worker started (queue: ${EXPORT_QUEUE_NAME}, concurrency=${MAX_CONCURRENT})`);
+ 586: }
+ 587: 
+ 588: /**
+ 589:  * Stop the BullMQ worker and the periodic reconciler. Called during graceful
+ 590:  * shutdown. Null-safe: tolerates the worker never having started, Redis having
+ 591:  * disappeared after startup, and partial startup failures.
+ 592:  */
+ 593: export function stopExportQueueWorker(): Promise<void> {
+ 594:   if (reconcileTimer) {
+ 595:     clearInterval(reconcileTimer);
+ 596:     reconcileTimer = null;
+ 597:   }

@@ -38,6 +38,10 @@ for (const name of entries) {
     continue;
   }
 
+  // A "build" that is just a typecheck alias produces no dist/ — skip dist/ check.
+  const buildIsJustTypecheck =
+    hasBuild && pkg.scripts.build.trim() === "npm run typecheck";
+
   const cmd = hasBuild ? ["run", "build"] : ["run", "typecheck"];
 
   console.log(`[build-workers] Executing npm ${cmd.join(" ")} in ${name}`);
@@ -55,8 +59,8 @@ for (const name of entries) {
   }
 
   // Workers that only have typecheck (no build) do not produce dist/ artifacts.
-  // Only check for dist/ presence when a build script actually exists.
-  if (hasBuild) {
+  // Also skip dist/ check when build script is just a typecheck alias.
+  if (hasBuild && !buildIsJustTypecheck) {
     const distDir = path.join(workersDir, name, "dist");
     if (!fs.existsSync(distDir)) {
       console.error(

@@ -53,7 +53,31 @@ for (const name of entries) {
     );
     failed = true;
   }
+
+  // Workers that only have typecheck (no build) do not produce dist/ artifacts.
+  // Only check for dist/ presence when a build script actually exists.
+  if (hasBuild) {
+    const distDir = path.join(workersDir, name, "dist");
+    if (!fs.existsSync(distDir)) {
+      console.error(
+        `[build-workers] ERROR: missing ${distDir} after build for ${name}.`,
+      );
+      failed = true;
+    } else {
+      const artifactCount = fs
+        .readdirSync(distDir)
+        .filter((f) =>
+          [".js", ".mjs", ".cjs"].some((ext) => f.endsWith(ext)),
+        ).length;
+      if (artifactCount === 0) {
+        console.error(
+          `[build-workers] ERROR: no JavaScript artifacts found in ${distDir} for ${name}.`,
+        );
+        failed = true;
+      }
+    }
+  }
 }
 
 if (failed) process.exit(1);
-console.log("[skilled-workers] All workers processed successfully.");
+console.log("[build-workers] All workers processed successfully.");

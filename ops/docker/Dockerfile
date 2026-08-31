@@ -94,13 +94,29 @@ RUN npm run build:workers
 # is built. Each worker is responsible for a critical background pipeline;
 # missing or empty dist/ indicates a broken build that would cause silent
 # failures in production.
+# NOTE: shared/ is a utility library with no build, and cors-shield-worker
+# has only typecheck (no build script) — these are skipped.
 RUN set -eu; \
     echo "===== WORKER ARTIFACTS ====="; \
     worker_count=0; \
     for worker_dir in /workspace/workers/*; do \
         [ -d "$worker_dir" ] || continue; \
-        worker_count=$((worker_count + 1)); \
         worker_name="$(basename "$worker_dir")"; \
+        # Skip shared/ (utility library, not a deployable worker)
+        if [ "$worker_name" = "shared" ]; then \
+            echo "[skip] $worker_name (utility library)"; \
+            continue; \
+        fi; \
+        # Skip workers without a build script (typecheck-only, e.g. cors-shield-worker)
+        if [ ! -f "$worker_dir/package.json" ]; then \
+            echo "[skip] $worker_name (no package.json)"; \
+            continue; \
+        fi; \
+        if ! grep -q '"build"' "$worker_dir/package.json" 2>/dev/null; then \
+            echo "[skip] $worker_name (no build script)"; \
+            continue; \
+        fi; \
+        worker_count=$((worker_count + 1)); \
         dist_dir="$worker_dir/dist"; \
         echo "--- $worker_name ---"; \
         if [ ! -d "$dist_dir" ]; then \

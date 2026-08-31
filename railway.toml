@@ -31,7 +31,7 @@
 [build]
 builder          = "DOCKERFILE"
 dockerfilePath   = "/ops/docker/Dockerfile"
-buildCommand     = "npm run build:client && npm run build:server"
+buildCommand     = "npm run build:shared && npm run build:client && npm run build:server"
 
 # Build-time args passed to the Docker build. Set INSTALL_PLAYWRIGHT to "true"
 # in the Railway project settings or CI to include Playwright browsers in the

@@ -1,8 +1,6 @@
-/**
- * Phase 7 SPA Route Verification
- * Tests all SPA routes that were previously returning 308 -> /
- * Confirms they now serve 200 with application/html content.
- */
+// filepath: phase7-spa-verify.cjs
+// Phase 7 SPA routing verification — run AFTER redeploying client/dist to Cloudflare Pages
+// Usage: node phase7-spa-verify.cjs
 const https = require("node:https");
 
 const routes = [

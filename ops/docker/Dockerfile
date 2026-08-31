@@ -107,13 +107,20 @@ RUN set -eu; \
             echo "[skip] $worker_name (utility library)"; \
             continue; \
         fi; \
-        # Skip workers without a build script (typecheck-only, e.g. cors-shield-worker)
+        # Skip workers without a build script (e.g. cors-shield-worker)
+        # Also skip typecheck-only builds (e.g. visibility-worker: "build": "npm run typecheck")
         if [ ! -f "$worker_dir/package.json" ]; then \
             echo "[skip] $worker_name (no package.json)"; \
             continue; \
         fi; \
         if ! grep -q '"build"' "$worker_dir/package.json" 2>/dev/null; then \
             echo "[skip] $worker_name (no build script)"; \
+            continue; \
+        fi; \
+        # Skip workers whose build script is just a typecheck alias — these produce no dist/.
+        # Example: visibility-worker has "build": "npm run typecheck" (Wrangler deploys from source).
+        if grep -E '"build"[[:space:]]*:[[:space:]]*"npm run typecheck"' "$worker_dir/package.json" 2>/dev/null; then \
+            echo "[skip] $worker_name (typecheck-only build, no dist/)"; \
             continue; \
         fi; \
         worker_count=$((worker_count + 1)); \

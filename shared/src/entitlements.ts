@@ -4,7 +4,7 @@ import {
     uiTierFromCanonical,
     type CanonicalTier,
     type LegacyTier,
-} from './types/index.js';
+} from '../types/index.js';
 
 export type Plan = CanonicalTier;
 export type AccessLevel = boolean | "limited";

@@ -1,0 +1,8 @@
+Testing API calls:
+  /api/users/me: {'status': 404, 'ok': False, 'body': '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /api/users/me</pre>\n<script nonce="40493d15-8435-4c99-8476-0f0496a064f5">(function(){'}
+  /api/user/refresh: {'status': 404, 'ok': False, 'body': '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /api/user/refresh</pre>\n<script nonce="804b1eb1-5bc1-4080-88a7-4f014439ea17">(functio'}
+  /api/user/quota: {'status': 404, 'ok': False, 'body': '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /api/user/quota</pre>\n<script nonce="98dba4c4-1bee-4b3d-835e-4f017a59b5e7">(function('}
+Final URL: https://aivis.biz/
+localStorage keys: ['aivis_consent_retry_queue_v1', 'cookie-consent', 'aivis_pwa_install_variant', 'aivis-lang', 'aivis-workspace', 'aivis_auth_refresh_done']
+aivis_auth_session_token present: False
+aivis_session cookie present: False

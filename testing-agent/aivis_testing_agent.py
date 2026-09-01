@@ -154,6 +154,29 @@ class BrowserSession:
             else:
                 print(f"[BrowserSession] storage_state loaded — all {len(auth_cookies)} auth cookies present.")
 
+        # ── Inject localStorage from storage_state.json ────────────────────────
+        # localStorage carries the client-side auth session token. Inject it on
+        # every new context so SPA routing can read it before the first navigation.
+        if Path(storage_state_file).exists():
+            with open(storage_state_file) as f:
+                stored_state = json.load(f)
+            origin_data = next(
+                (o for o in stored_state.get("origins", []) if o["origin"] == "https://aivis.biz"),
+                None,
+            )
+            if origin_data and origin_data.get("localStorage"):
+                self.page.goto(f"{self.base_url}/", timeout=10_000)
+                self.page.wait_for_timeout(500)
+                for item in origin_data["localStorage"]:
+                    self.page.evaluate(
+                        f"localStorage.setItem({json.dumps(item['name'])}, {json.dumps(item['value'])})"
+                    )
+                print(f"[BrowserSession] Injected {len(origin_data['localStorage'])} localStorage items "
+                      f"({[i['name'] for i in origin_data['localStorage']]})")
+                # Clear the ghost / login flash by navigating away
+                self.page.goto("about:blank", timeout=5_000)
+                self.page.wait_for_timeout(300)
+
         # ── Token expiry check + auto-refresh ─────────────────────────────────
         # If the stored session cookie is expired, refresh it before running.
         # This avoids spurious auth failures when the session expires between runs.
@@ -610,7 +633,8 @@ def main():
                         help="URL to audit in deterministic scenarios")
     args = parser.parse_args()
 
-    session = BrowserSession(headed=os.getenv("AIVIS_HEADED") == "1").start()
+    session = BrowserSession(base_url=args.test_url,
+                             headed=os.getenv("AIVIS_HEADED") == "1").start()
     exit_code = 0
     try:
         if args.mode == "agent":

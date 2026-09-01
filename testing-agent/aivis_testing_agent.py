@@ -101,6 +101,8 @@ class BrowserSession:
         self._browser = self._pw.chromium.launch(headless=not self.headed)
         context_args = {"viewport": {"width": 1440, "height": 900}}
         storage_state_path = os.getenv("AIVIS_STORAGE_STATE")
+        storage_state_file = storage_state_path or str(RUNS_DIR / "storage_state.json")
+
         if storage_state_path and Path(storage_state_path).exists():
             context_args["storage_state"] = storage_state_path
         context = self._browser.new_context(**context_args)
@@ -111,6 +113,46 @@ class BrowserSession:
         self.page.on("console", self._on_console)
         self.page.on("requestfailed", self._on_request_failed)
         self.page.on("response", self._on_response)
+
+        # ── Cookie loading verification ─────────────────────────────────────────
+        # Playwright's storage_state=path can silently fail to load cookies when
+        # cookie-attribute constraints (sameSite=None, secure=True) conflict with
+        # the browser context's capabilities. Fall back to explicit add_cookies()
+        # if no auth cookies appear after context creation.
+        if Path(storage_state_file).exists():
+            with open(storage_state_file) as f:
+                stored_state = json.load(f)
+            stored_cookies = stored_state.get("cookies", [])
+            auth_cookies = [c for c in stored_cookies if c["name"] in (
+                "aivis_session", "aivis_refresh", "aivis_csrf", "cf_clearance"
+            )]
+            # Verify cookies actually landed in the context
+            context_cookies = context.cookies()
+            context_cookie_names = {c["name"] for c in context_cookies}
+            missing = [c["name"] for c in auth_cookies if c["name"] not in context_cookie_names]
+            if missing:
+                print(f"[BrowserSession] Warning: storage_state loaded but {missing} not in "
+                      "browser context — falling back to explicit add_cookies()...")
+                # Strip problematic attributes that cause Playwright rejection
+                for c in auth_cookies:
+                    c_copy = dict(c)
+                    c_copy.pop("sameParty", None)
+                    c_copy.pop("priority", None)
+                    try:
+                        context.add_cookies([c_copy])
+                    except Exception as e:
+                        print(f"[BrowserSession]   add_cookies({c['name']}) failed: {e}")
+                print(f"[BrowserSession]   Explicit cookie injection complete.")
+                # Verify
+                context_cookies_after = context.cookies()
+                context_cookie_names_after = {c["name"] for c in context_cookies_after}
+                still_missing = [c["name"] for c in auth_cookies if c["name"] not in context_cookie_names_after]
+                if still_missing:
+                    print(f"[BrowserSession]   Still missing after add_cookies: {still_missing}")
+                else:
+                    print(f"[BrowserSession]   All auth cookies now present in context.")
+            else:
+                print(f"[BrowserSession] storage_state loaded — all {len(auth_cookies)} auth cookies present.")
 
         # ── Token expiry check + auto-refresh ─────────────────────────────────
         # If the stored session cookie is expired, refresh it before running.

@@ -1,0 +1,21 @@
+Total cookies: 7
+  cf_clearance              domain=.aivis.biz                     sameSite=None       secure=True httpOnly=True exp=1819805905.939264 remaining=31534239.0s
+  aivis_cookie_consent      domain=aivis.biz                      sameSite=Lax        secure=False httpOnly=False exp=1819805999.352058 remaining=31534333.0s
+  _ga                       domain=.aivis.biz                     sameSite=Lax        secure=False httpOnly=False exp=1822829999.356398 remaining=34558333.0s
+  aivis_session             domain=.aivis.biz                     sameSite=None       secure=True httpOnly=True exp=1790862016.259055 remaining=2590350.0s
+  aivis_csrf                domain=.aivis.biz                     sameSite=None       secure=True httpOnly=False exp=1790862016.259226 remaining=2590350.0s
+  aivis_refresh             domain=.aivis.biz                     sameSite=None       secure=True httpOnly=True exp=1790862016.259349 remaining=2590350.0s
+  _ga_6T8533QWCC            domain=.aivis.biz                     sameSite=Lax        secure=False httpOnly=False exp=1822830018.440911 remaining=34558352.0s
+
+Origins: ['https://aivis.biz']
+
+Session token (first 80 chars): eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxNDNlZDQxZC1mYjQ4LTRkOTctYjFiYS0
+Session payload: {
+  "sub": "143ed41d-fb48-4d97-b1ba-3817cc0a8649",
+  "userId": "143ed41d-fb48-4d97-b1ba-3817cc0a8649",
+  "tier": "signal",
+  "typ": "access",
+  "jti": "ddc89e59-8968-4a22-b156-83f706badd3b",
+  "iat": 1788270016,
+  "exp": 1788270916
+}

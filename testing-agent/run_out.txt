@@ -1,0 +1,23 @@
+
+[SCENARIO] auth_precondition
+    retrying auth_precondition ...
+
+[SCENARIO] audit_flow_reaches_result
+    retrying audit_flow_reaches_result ...
+
+[SCENARIO] console_clean
+
+[SCENARIO] no_failed_requests
+
+Report: C:\Users\Ma$e\Desktop\aivis\aivis\testing-agent\runs\20260901-101101\report.json
+  [FAIL        ] auth_precondition — AUTH PRECONDITION FAILED [input_missing]: Authenticated /app/scan reached but input[placeholder='paste url'] not found after 20s poll. Debug screenshot: C:\Users\Ma$e\Desktop\aivis\aivis\testing-agent\runs\20260901-101101\debug_input_missing.png | Debug HTML: C:\Users\Ma$e\Desktop\aivis\aivis\testing-agent\runs\20260901-101101\debug_input_missing.html
+  [FAIL        ] audit_flow_reaches_result — audit flow did not reach result screen for https://example.com
+  [FAIL        ] score_ring_renders — skipped: audit flow never reached result screen
+  [FAIL        ] live_cached_indicator — skipped: audit flow never reached result screen
+  [FAIL        ] external_link_target — skipped: audit flow never reached result screen
+  [FAIL        ] engine_chips — skipped: audit flow never reached result screen
+  [FAIL        ] rescan_button — skipped: audit flow never reached result screen
+  [FAIL        ] share_button — skipped: audit flow never reached result screen
+  [FAIL        ] proof_query_copy — skipped: audit flow never reached result screen
+  [PASS        ] console_clean — console clean
+  [PASS        ] no_failed_requests — no real failed requests

@@ -219,6 +219,35 @@ class BrowserSession:
         self.page.keyboard.press(key)
         return self._record("press_key", {"key": key}, {"status": "pressed", "key": key})
 
+    def _dismiss_consent_banner(self) -> None:
+        """Dismiss the GDPR consent banner if present — it blocks UI interaction."""
+        try:
+            # Try "Reject non-essential" first (minimal consent)
+            reject = self.page.get_by_text("Reject non-essential", exact=False)
+            if reject.is_visible(timeout=2_000):
+                reject.click()
+                self.page.wait_for_timeout(500)
+                return
+        except PlaywrightTimeout:
+            pass
+        try:
+            # Fallback: click the × close button
+            close_btn = self.page.get_by_label("Close consent dialog", exact=False)
+            if close_btn.is_visible(timeout=2_000):
+                close_btn.click()
+                self.page.wait_for_timeout(500)
+                return
+        except PlaywrightTimeout:
+            pass
+        try:
+            # Last resort: Accept all
+            accept = self.page.get_by_text("Accept", exact=False)
+            if accept.is_visible(timeout=2_000):
+                accept.click()
+                self.page.wait_for_timeout(500)
+        except PlaywrightTimeout:
+            pass
+
     def assert_authenticated_scan_flow(self) -> dict:
         """Fail fast: verify /app/scan renders the scan UI, not the auth gate.
         Returns auth status + whether the paste-url input is present."""
@@ -228,6 +257,8 @@ class BrowserSession:
                 "status": "fail",
                 "reason": f"/app/scan returned HTTP {nav.get('http_status')}, expected 200",
             })
+        # Dismiss consent banner if present (blocks UI interaction on first visit)
+        self._dismiss_consent_banner()
         # Check for the auth gate — ProtectedRoute renders this text when unauthenticated
         auth_gate = self.wait_for(text="Sign in to continue", timeout_ms=5_000)
         if auth_gate["status"] == "visible":
@@ -245,15 +276,19 @@ class BrowserSession:
         # Auth gate absent — verify paste-url input is actually present
         input_check = self.wait_for(selector='input[placeholder="paste url"]', timeout_ms=8_000)
         if input_check["status"] != "visible":
-            # Debug: capture screenshot to see what's actually on the page
+            # Debug: capture screenshot AND page HTML to see exactly what's rendered
             debug_shot = self.run_dir / "debug_input_missing.png"
+            debug_html = self.run_dir / "debug_input_missing.html"
             self.page.screenshot(path=str(debug_shot), full_page=True)
+            self.page.content()
+            debug_html.write_text(self.page.content(), encoding="utf-8")
             return self._record("assert_authenticated_scan_flow", {}, {
                 "status": "input_missing",
                 "reason": (
                     "Authenticated /app/scan reached but "
                     "input[placeholder='paste url'] not found. "
-                    f"Debug screenshot: {debug_shot}"
+                    f"Debug screenshot: {debug_shot} | "
+                    f"Debug HTML: {debug_html}"
                 ),
             })
         return self._record("assert_authenticated_scan_flow", {}, {

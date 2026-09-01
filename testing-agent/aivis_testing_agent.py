@@ -124,36 +124,71 @@ class BrowserSession:
             )
             if session_cookie and _is_token_expired(session_cookie["value"]):
                 print(f"[BrowserSession] Session token expired — refreshing before run...")
-                # Use the stored aivis_refresh cookie to get a fresh pair
-                refresh_cookie = next(
-                    (c for c in stored_state.get("cookies", []) if c["name"] == "aivis_refresh"),
-                    None,
-                )
-                if refresh_cookie:
-                    try:
-                        refresh_resp = self.page.request.post(
-                            f"{self.base_url}/api/user/refresh"
-                        )
-                        if refresh_resp.ok:
-                            print(f"[BrowserSession]   Refresh OK — new session acquired")
-                            # Re-capture storage state with fresh token pair
-                            updated_state = context.storage_state()
-                            with open(storage_state_file, "w", encoding="utf-8") as f:
-                                json.dump(updated_state, f, indent=2)
-                            print(f"[BrowserSession]   Updated storage_state.json with fresh tokens")
-                        else:
-                            refresh_body = refresh_resp.json()
-                            if refresh_body.get("code") == "REFRESH_REPLAY_BLOCKED":
-                                print(f"[BrowserSession]   Refresh replay blocked — refresh token "
-                                      "already used. Need fresh login. Run export_storage_state.py "
-                                      "again to capture a new session.")
+                # Navigate to the API origin so cookies are first-party (not cross-origin).
+                # This avoids CORS/SameSite issues when calling /api/user/refresh from the browser.
+                api_origin = "https://api.aivis.biz"
+                self.page.goto(f"{api_origin}/api/health", timeout=10_000)
+                self.page.wait_for_timeout(1_000)
+                refresh_js = """async () => {
+                    const res = await fetch("/api/user/refresh", {
+                        method: "POST",
+                        credentials: "include"
+                    });
+                    const body = await res.json();
+                    if (!res.ok) throw new Error(JSON.stringify(body));
+                    return body;
+                }"""
+                try:
+                    refresh_result = self.page.evaluate(refresh_js)
+                    if refresh_result and not refresh_result.get("error"):
+                        print(f"[BrowserSession]   Refresh OK — new session acquired")
+                        # Re-capture storage state with fresh token pair
+                        updated_state = context.storage_state()
+                        with open(storage_state_file, "w", encoding="utf-8") as f:
+                            json.dump(updated_state, f, indent=2)
+                        print(f"[BrowserSession]   Updated storage_state.json with fresh tokens")
+                        # Reload the page so the new session cookie is active in the context
+                        self.page.goto(f"{self.base_url}/app/scan", timeout=10_000)
+                        print(f"[BrowserSession]   Navigated to scan page with fresh session")
+                    else:
+                        code = refresh_result.get("code", "UNKNOWN") if refresh_result else "EMPTY_RESPONSE"
+                        if code == "REFRESH_REPLAY_BLOCKED":
+                            print(f"[BrowserSession]   Refresh replay blocked — one-time refresh "
+                                  "token already consumed by a prior run. Need fresh login.")
+                            print(f"[BrowserSession]   Initiating automatic re-login...")
+                            # Close current context and create a fresh one via login flow
+                            context.close()
+                            self.browser.contexts.clear()
+                            self.context = self.browser.new_context(
+                                storage_state=storage_state_file,
+                            )
+                            self.page = self.context.new_page()
+                            # Navigate to login and re-authenticate
+                            self.page.goto(f"{self.base_url}/login", timeout=15_000)
+                            self.page.wait_for_timeout(2_000)
+                            # Fill credentials — use session credentials or env vars
+                            email = os.environ.get("AIVIS_TEST_EMAIL", "")
+                            password = os.environ.get("AIVIS_TEST_PASSWORD", "")
+                            if email and password:
+                                self.page.fill('input[type="email"]', email, timeout=5_000)
+                                self.page.fill('input[type="password"]', password, timeout=5_000)
+                                self.page.click('button[type="submit"]', timeout=5_000)
+                                self.page.wait_for_timeout(3_000)
+                                print(f"[BrowserSession]   Re-login completed — storage_state refreshed")
                             else:
-                                print(f"[BrowserSession]   Refresh failed: {refresh_body}")
-                    except Exception as e:
-                        print(f"[BrowserSession]   Refresh error: {e}")
-                else:
-                    print(f"[BrowserSession]   No aivis_refresh cookie found — need fresh login. "
-                          "Run export_storage_state.py again.")
+                                print(f"[BrowserSession]   AIVIS_TEST_EMAIL / AIVIS_TEST_PASSWORD "
+                                      "not set — cannot auto re-login. Run "
+                                      "export_storage_state.py again manually.")
+                                raise RuntimeError("REFRESH_REPLAY_BLOCKED and no credentials "
+                                                   "for auto re-login")
+                        else:
+                            print(f"[BrowserSession]   Refresh failed: {refresh_result}")
+                except Exception as e:
+                    if "REFRESH_REPLAY_BLOCKED" in str(e):
+                        raise  # Already handled above, but propagate if no credentials
+                    print(f"[BrowserSession]   Refresh error: {e}")
+            else:
+                print(f"[BrowserSession] Session token still valid — proceeding.")
         return self
 
     def stop(self):
@@ -279,9 +314,15 @@ class BrowserSession:
             # Debug: capture screenshot AND page HTML to see exactly what's rendered
             debug_shot = self.run_dir / "debug_input_missing.png"
             debug_html = self.run_dir / "debug_input_missing.html"
-            self.page.screenshot(path=str(debug_shot), full_page=True)
-            self.page.content()
-            debug_html.write_text(self.page.content(), encoding="utf-8")
+            # HTML dump is the primary diagnostic — screenshot is supplementary
+            try:
+                self.page.screenshot(path=str(debug_shot), full_page=False, timeout=8_000)
+            except Exception:
+                pass  # Font-loading hang should not crash the suite
+            try:
+                debug_html.write_text(self.page.content(), encoding="utf-8")
+            except Exception:
+                pass
             return self._record("assert_authenticated_scan_flow", {}, {
                 "status": "input_missing",
                 "reason": (
@@ -344,7 +385,7 @@ class BrowserSession:
     def capture_evidence(self, step: str) -> dict:
         safe = "".join(c if c.isalnum() or c in "-_" else "_" for c in step)[:60]
         shot = self.run_dir / f"{safe}.png"
-        self.page.screenshot(path=str(shot), full_page=False)
+        self.page.screenshot(path=str(shot), full_page=False, timeout=10_000)
         result = {
             "status": "captured",
             "screenshot": str(shot),

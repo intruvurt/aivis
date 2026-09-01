@@ -95,6 +95,9 @@ pnpm-lock.yaml
 # Ignore test smoke env files containing local secrets
 client/__tests__/.env*
 
+# Playwright / browser authentication state — local only, never commit
+testing-agent/storage_state.json
+
 # Logs
 logs/
 *.log

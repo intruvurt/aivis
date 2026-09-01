@@ -104,6 +104,7 @@ class BrowserSession:
         if storage_state_path and Path(storage_state_path).exists():
             context_args["storage_state"] = storage_state_path
         context = self._browser.new_context(**context_args)
+        self.context = context  # stored for diagnostics and re-use
         self.page = context.new_page()
         self.page.set_default_timeout(DEFAULT_TIMEOUT_MS)
 
@@ -153,39 +154,18 @@ class BrowserSession:
                     else:
                         code = refresh_result.get("code", "UNKNOWN") if refresh_result else "EMPTY_RESPONSE"
                         if code == "REFRESH_REPLAY_BLOCKED":
-                            print(f"[BrowserSession]   Refresh replay blocked — one-time refresh "
-                                  "token already consumed by a prior run. Need fresh login.")
-                            print(f"[BrowserSession]   Initiating automatic re-login...")
-                            # Close current context and create a fresh one via login flow
-                            context.close()
-                            self.browser.contexts.clear()
-                            self.context = self.browser.new_context(
-                                storage_state=storage_state_file,
+                            # One-time refresh token was already consumed by a prior run.
+                            # Fail explicitly — do NOT auto re-login (masks the failure
+                            # we're trying to detect in forensic validation).
+                            raise RuntimeError(
+                                "REFRESH_REPLAY_BLOCKED — one-time refresh token already used. "
+                                "Export a fresh storage_state.json and re-run."
                             )
-                            self.page = self.context.new_page()
-                            # Navigate to login and re-authenticate
-                            self.page.goto(f"{self.base_url}/login", timeout=15_000)
-                            self.page.wait_for_timeout(2_000)
-                            # Fill credentials — use session credentials or env vars
-                            email = os.environ.get("AIVIS_TEST_EMAIL", "")
-                            password = os.environ.get("AIVIS_TEST_PASSWORD", "")
-                            if email and password:
-                                self.page.fill('input[type="email"]', email, timeout=5_000)
-                                self.page.fill('input[type="password"]', password, timeout=5_000)
-                                self.page.click('button[type="submit"]', timeout=5_000)
-                                self.page.wait_for_timeout(3_000)
-                                print(f"[BrowserSession]   Re-login completed — storage_state refreshed")
-                            else:
-                                print(f"[BrowserSession]   AIVIS_TEST_EMAIL / AIVIS_TEST_PASSWORD "
-                                      "not set — cannot auto re-login. Run "
-                                      "export_storage_state.py again manually.")
-                                raise RuntimeError("REFRESH_REPLAY_BLOCKED and no credentials "
-                                                   "for auto re-login")
                         else:
                             print(f"[BrowserSession]   Refresh failed: {refresh_result}")
                 except Exception as e:
                     if "REFRESH_REPLAY_BLOCKED" in str(e):
-                        raise  # Already handled above, but propagate if no credentials
+                        raise  # Propagate the explicit error above
                     print(f"[BrowserSession]   Refresh error: {e}")
             else:
                 print(f"[BrowserSession] Session token still valid — proceeding.")
@@ -254,10 +234,39 @@ class BrowserSession:
         self.page.keyboard.press(key)
         return self._record("press_key", {"key": key}, {"status": "pressed", "key": key})
 
+    def _session_diagnostics(self) -> dict:
+        """Capture full auth-state / URL / route visibility snapshot for forensic diagnosis."""
+        cookies = self.context.cookies() if hasattr(self, 'context') and self.context else []
+        session_cookie = next((c for c in cookies if c["name"] == "aivis_session"), None)
+        refresh_cookie = next((c for c in cookies if c["name"] == "aivis_refresh"), None)
+        now = time.time()
+        diag = {
+            "auth_state": {
+                "session_cookie_present": bool(session_cookie),
+                "refresh_cookie_present": bool(refresh_cookie),
+                "session_exp": session_cookie.get("expires", -1) if session_cookie else None,
+                "refresh_exp": refresh_cookie.get("expires", -1) if refresh_cookie else None,
+                "session_seconds_remaining": (
+                    session_cookie["expires"] - now if session_cookie and session_cookie.get("expires", -1) > 0 else None
+                ),
+                "refresh_seconds_remaining": (
+                    refresh_cookie["expires"] - now if refresh_cookie and refresh_cookie.get("expires", -1) > 0 else None
+                ),
+            },
+            "navigation": {
+                "current_url": self.page.url,
+                "auth_gate_visible": self.page.get_by_text("Sign in to continue").is_visible(timeout=2_000) if self.page else False,
+                "public_shell_visible": self.page.locator(".public-route-shell").is_visible(timeout=2_000) if self.page else False,
+            },
+            "audit": {
+                "status": "not_started",
+            },
+        }
+        return diag
+
     def _dismiss_consent_banner(self) -> None:
         """Dismiss the GDPR consent banner if present — it blocks UI interaction."""
         try:
-            # Try "Reject non-essential" first (minimal consent)
             reject = self.page.get_by_text("Reject non-essential", exact=False)
             if reject.is_visible(timeout=2_000):
                 reject.click()
@@ -266,7 +275,6 @@ class BrowserSession:
         except PlaywrightTimeout:
             pass
         try:
-            # Fallback: click the × close button
             close_btn = self.page.get_by_label("Close consent dialog", exact=False)
             if close_btn.is_visible(timeout=2_000):
                 close_btn.click()
@@ -275,7 +283,6 @@ class BrowserSession:
         except PlaywrightTimeout:
             pass
         try:
-            # Last resort: Accept all
             accept = self.page.get_by_text("Accept", exact=False)
             if accept.is_visible(timeout=2_000):
                 accept.click()
@@ -285,56 +292,71 @@ class BrowserSession:
 
     def assert_authenticated_scan_flow(self) -> dict:
         """Fail fast: verify /app/scan renders the scan UI, not the auth gate.
-        Returns auth status + whether the paste-url input is present."""
+        Returns auth status + whether the paste-url input is present.
+
+        Uses a 20-second polling loop to handle the SPA's brief public-route-shell
+        render before ProtectedRoute redirects to the authenticated scan page.
+        """
         nav = self.navigate_to("/app/scan")
         if nav.get("http_status") != 200:
+            diag = self._session_diagnostics()
             return self._record("assert_authenticated_scan_flow", {}, {
                 "status": "fail",
                 "reason": f"/app/scan returned HTTP {nav.get('http_status')}, expected 200",
+                "session_diagnostics": diag,
             })
-        # Dismiss consent banner if present (blocks UI interaction on first visit)
+        # Dismiss consent banner if present
         self._dismiss_consent_banner()
-        # Check for the auth gate — ProtectedRoute renders this text when unauthenticated
-        auth_gate = self.wait_for(text="Sign in to continue", timeout_ms=5_000)
-        if auth_gate["status"] == "visible":
+        # Poll for scan UI for up to 20 seconds — handles SPA's brief public-shell render
+        input_locator = self.page.locator('input[placeholder="paste url"]')
+        auth_gate_locator = self.page.get_by_text("Sign in to continue")
+        found_auth_gate = False
+        for _ in range(20):  # 20 polls × 1 second each = 20 seconds total
+            if auth_gate_locator.is_visible(timeout=500):
+                found_auth_gate = True
+                break
+            if input_locator.is_visible(timeout=500):
+                # Auth gate absent AND paste-url input present — authenticated scan page confirmed
+                return self._record("assert_authenticated_scan_flow", {}, {
+                    "status": "authenticated",
+                    "reason": "Auth precondition passed — scan UI rendered, paste-url input present.",
+                })
+            self.page.wait_for_timeout(1_000)
+        # Fell out of poll loop
+        diag = self._session_diagnostics()
+        if found_auth_gate:
             return self._record("assert_authenticated_scan_flow", {}, {
                 "status": "auth_required",
                 "reason": (
                     "AUTHENTICATION PRECONDITION FAILED — "
                     "AIVIS_STORAGE_STATE was absent/invalid/expired. "
                     "Expected authenticated /app/scan. "
-                    "Received ProtectedRoute sign-in state. "
+                    "Received ProtectedRoute sign-in state after 20s. "
                     "Export a valid storage_state.json from an authenticated browser session "
                     "and set AIVIS_STORAGE_STATE to its path."
                 ),
+                "session_diagnostics": diag,
             })
-        # Auth gate absent — verify paste-url input is actually present
-        input_check = self.wait_for(selector='input[placeholder="paste url"]', timeout_ms=8_000)
-        if input_check["status"] != "visible":
-            # Debug: capture screenshot AND page HTML to see exactly what's rendered
-            debug_shot = self.run_dir / "debug_input_missing.png"
-            debug_html = self.run_dir / "debug_input_missing.html"
-            # HTML dump is the primary diagnostic — screenshot is supplementary
-            try:
-                self.page.screenshot(path=str(debug_shot), full_page=False, timeout=8_000)
-            except Exception:
-                pass  # Font-loading hang should not crash the suite
-            try:
-                debug_html.write_text(self.page.content(), encoding="utf-8")
-            except Exception:
-                pass
-            return self._record("assert_authenticated_scan_flow", {}, {
-                "status": "input_missing",
-                "reason": (
-                    "Authenticated /app/scan reached but "
-                    "input[placeholder='paste url'] not found. "
-                    f"Debug screenshot: {debug_shot} | "
-                    f"Debug HTML: {debug_html}"
-                ),
-            })
+        # Auth gate never appeared but input also never appeared — capture debug evidence
+        debug_shot = self.run_dir / "debug_input_missing.png"
+        debug_html = self.run_dir / "debug_input_missing.html"
+        try:
+            self.page.screenshot(path=str(debug_shot), full_page=False, timeout=8_000)
+        except Exception:
+            pass
+        try:
+            debug_html.write_text(self.page.content(), encoding="utf-8")
+        except Exception:
+            pass
         return self._record("assert_authenticated_scan_flow", {}, {
-            "status": "authenticated",
-            "reason": "Auth precondition passed — scan UI rendered, paste-url input present.",
+            "status": "input_missing",
+            "reason": (
+                "Authenticated /app/scan reached but "
+                "input[placeholder='paste url'] not found after 20s poll. "
+                f"Debug screenshot: {debug_shot} | "
+                f"Debug HTML: {debug_html}"
+            ),
+            "session_diagnostics": diag,
         })
 
     def wait_for(self, selector: str | None = None, text: str | None = None,

@@ -171,7 +171,23 @@ def scenario_proof_query_copy(session, test_url: str) -> dict:
 
 # Journey scenario must run first — everything else asserts against the
 # result screen it produces.
+def scenario_auth_precondition(session, test_url: str) -> dict:
+    """Hard gate: /app/scan must render the scan UI, not the auth sign-in.
+    Fails with a diagnostic message if storage_state is absent/expired."""
+    auth = session.assert_authenticated_scan_flow()
+    if auth["status"] == "authenticated":
+        return {"ok": True, "detail": "auth precondition passed — scan UI rendered"}
+    return {
+        "ok": False,
+        "detail": (
+            f"AUTH PRECONDITION FAILED [{auth.get('status', 'unknown')}]: "
+            f"{auth.get('reason', 'no details')}"
+        ),
+    }
+
+
 SCENARIOS = [
+    ("auth_precondition", scenario_auth_precondition),
     ("audit_flow_reaches_result", scenario_audit_flow_reaches_result),
     ("score_ring_renders", scenario_score_ring_renders),
     ("live_cached_indicator", scenario_live_cached_indicator),

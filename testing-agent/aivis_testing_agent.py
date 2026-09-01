@@ -154,6 +154,45 @@ class BrowserSession:
         self.page.keyboard.press(key)
         return self._record("press_key", {"key": key}, {"status": "pressed", "key": key})
 
+    def assert_authenticated_scan_flow(self) -> dict:
+        """Fail fast: verify /app/scan renders the scan UI, not the auth gate.
+        Returns auth status + whether the paste-url input is present."""
+        nav = self.navigate_to("/app/scan")
+        if nav.get("http_status") != 200:
+            return self._record("assert_authenticated_scan_flow", {}, {
+                "status": "fail",
+                "reason": f"/app/scan returned HTTP {nav.get('http_status')}, expected 200",
+            })
+        # Check for the auth gate — ProtectedRoute renders this text when unauthenticated
+        auth_gate = self.wait_for(text="Sign in to continue", timeout_ms=5_000)
+        if auth_gate["status"] == "visible":
+            return self._record("assert_authenticated_scan_flow", {}, {
+                "status": "auth_required",
+                "reason": (
+                    "AUTHENTICATION PRECONDITION FAILED — "
+                    "AIVIS_STORAGE_STATE was absent/invalid/expired. "
+                    "Expected authenticated /app/scan. "
+                    "Received ProtectedRoute sign-in state. "
+                    "Export a valid storage_state.json from an authenticated browser session "
+                    "and set AIVIS_STORAGE_STATE to its path."
+                ),
+            })
+        # Auth gate absent — verify paste-url input is actually present
+        input_check = self.wait_for(selector='input[placeholder="paste url"]', timeout_ms=8_000)
+        if input_check["status"] != "visible":
+            return self._record("assert_authenticated_scan_flow", {}, {
+                "status": "input_missing",
+                "reason": (
+                    "Authenticated /app/scan reached but "
+                    "input[placeholder='paste url'] not found. "
+                    "AnalyzeCognitionView may not be rendering correctly."
+                ),
+            })
+        return self._record("assert_authenticated_scan_flow", {}, {
+            "status": "authenticated",
+            "reason": "Auth precondition passed — scan UI rendered, paste-url input present.",
+        })
+
     def wait_for(self, selector: str | None = None, text: str | None = None,
                  timeout_ms: int = DEFAULT_TIMEOUT_MS) -> dict:
         locator = (self.page.locator(selector) if selector
@@ -179,8 +218,15 @@ class BrowserSession:
         return out
 
     def run_audit_flow(self, test_url: str, scan_route: str = "/app/scan") -> dict:
-        """End-to-end: open scan page, paste URL, submit, wait for result screen."""
-        self.navigate_to(scan_route)
+        """End-to-end: verify auth, open scan page, paste URL, submit, wait for result."""
+        # Fail fast on auth — do not proceed without a real authenticated session
+        auth = self.assert_authenticated_scan_flow()
+        if auth["status"] not in ("authenticated",):
+            return self._record("run_audit_flow", {"test_url": test_url}, {
+                "status": "failed",
+                "reason": auth.get("reason", f"auth precondition: {auth.get('status')}"),
+                "auth_check": auth,
+            })
         fill = self.fill_input('input[placeholder="paste url"]', test_url)
         if fill["status"] != "filled":
             return self._record("run_audit_flow", {"test_url": test_url},

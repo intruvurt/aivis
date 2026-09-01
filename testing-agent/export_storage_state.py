@@ -17,6 +17,7 @@ Usage:
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 import time
@@ -53,15 +54,28 @@ def main():
     print(f"[export_storage_state] Navigating to {TARGET_URL}/app/scan ...")
     page.goto(f"{TARGET_URL}/app/scan", wait_until="domcontentloaded")
 
-    input("\n[export_storage_state] Press Enter AFTER you have completed login and can see the dashboard...\n")
+    input("\n[export_storage_state] Press Enter AFTER you have completed login and can see the /app/scan page with the URL input...\n")
 
     # Give the app a moment to settle
     time.sleep(2)
 
+    # Immediately call refresh to get a FRESH session before exporting.
+    # This ensures the stored state has a valid (recently-refreshed) session
+    # and a fresh (just-rotated) refresh token.
+    print(f"[export_storage_state] Refreshing session to capture a fresh token pair...")
+    try:
+        resp = page.request.post(f"{TARGET_URL}/api/user/refresh")
+        if resp.ok:
+            print(f"[export_storage_state]   Refresh OK — capturing fresh token pair")
+        else:
+            print(f"[export_storage_state]   Refresh returned {resp.status} — capturing current state")
+    except Exception as e:
+        print(f"[export_storage_state]   Refresh error (non-fatal): {e}")
+
     print(f"[export_storage_state] Exporting storage state to {OUTPUT_PATH} ...")
     state = context.storage_state()
     OUTPUT_PATH.write_text(
-        state,
+        json.dumps(state, indent=2),
         encoding="utf-8",
     )
     print(f"[export_storage_state] Done — {len(state.get('cookies', []))} cookies, "

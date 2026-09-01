@@ -31,6 +31,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -57,6 +58,26 @@ def _evidence_id(payload: dict) -> str:
     return f"EV-{digest[:16]}"
 
 
+def _decode_jwt_payload(token: str) -> dict | None:
+    """Decode JWT payload without verification. Returns None if invalid."""
+    try:
+        _, payload_b64, _ = token.split(".")
+        padding = "=" * (4 - len(payload_b64) % 4)
+        decoded = base64.urlsafe_b64decode(payload_b64 + padding)
+        return json.loads(decoded)
+    except Exception:
+        return None
+
+
+def _is_token_expired(token: str) -> bool:
+    """Check if a JWT access token is expired."""
+    payload = _decode_jwt_payload(token)
+    if not payload:
+        return True
+    exp = payload.get("exp", 0)
+    return time.time() > exp
+
+
 # ── Browser session with evidence capture ────────────────────────────────────
 
 class BrowserSession:
@@ -79,9 +100,9 @@ class BrowserSession:
         self._pw = sync_playwright().start()
         self._browser = self._pw.chromium.launch(headless=not self.headed)
         context_args = {"viewport": {"width": 1440, "height": 900}}
-        storage_state = os.getenv("AIVIS_STORAGE_STATE")
-        if storage_state and Path(storage_state).exists():
-            context_args["storage_state"] = storage_state
+        storage_state_path = os.getenv("AIVIS_STORAGE_STATE")
+        if storage_state_path and Path(storage_state_path).exists():
+            context_args["storage_state"] = storage_state_path
         context = self._browser.new_context(**context_args)
         self.page = context.new_page()
         self.page.set_default_timeout(DEFAULT_TIMEOUT_MS)
@@ -89,6 +110,50 @@ class BrowserSession:
         self.page.on("console", self._on_console)
         self.page.on("requestfailed", self._on_request_failed)
         self.page.on("response", self._on_response)
+
+        # ── Token expiry check + auto-refresh ─────────────────────────────────
+        # If the stored session cookie is expired, refresh it before running.
+        # This avoids spurious auth failures when the session expires between runs.
+        storage_state_file = storage_state_path or str(RUNS_DIR / "storage_state.json")
+        if Path(storage_state_file).exists():
+            with open(storage_state_file) as f:
+                stored_state = json.load(f)
+            session_cookie = next(
+                (c for c in stored_state.get("cookies", []) if c["name"] == "aivis_session"),
+                None,
+            )
+            if session_cookie and _is_token_expired(session_cookie["value"]):
+                print(f"[BrowserSession] Session token expired — refreshing before run...")
+                # Use the stored aivis_refresh cookie to get a fresh pair
+                refresh_cookie = next(
+                    (c for c in stored_state.get("cookies", []) if c["name"] == "aivis_refresh"),
+                    None,
+                )
+                if refresh_cookie:
+                    try:
+                        refresh_resp = self.page.request.post(
+                            f"{self.base_url}/api/user/refresh"
+                        )
+                        if refresh_resp.ok:
+                            print(f"[BrowserSession]   Refresh OK — new session acquired")
+                            # Re-capture storage state with fresh token pair
+                            updated_state = context.storage_state()
+                            with open(storage_state_file, "w", encoding="utf-8") as f:
+                                json.dump(updated_state, f, indent=2)
+                            print(f"[BrowserSession]   Updated storage_state.json with fresh tokens")
+                        else:
+                            refresh_body = refresh_resp.json()
+                            if refresh_body.get("code") == "REFRESH_REPLAY_BLOCKED":
+                                print(f"[BrowserSession]   Refresh replay blocked — refresh token "
+                                      "already used. Need fresh login. Run export_storage_state.py "
+                                      "again to capture a new session.")
+                            else:
+                                print(f"[BrowserSession]   Refresh failed: {refresh_body}")
+                    except Exception as e:
+                        print(f"[BrowserSession]   Refresh error: {e}")
+                else:
+                    print(f"[BrowserSession]   No aivis_refresh cookie found — need fresh login. "
+                          "Run export_storage_state.py again.")
         return self
 
     def stop(self):
@@ -180,12 +245,15 @@ class BrowserSession:
         # Auth gate absent — verify paste-url input is actually present
         input_check = self.wait_for(selector='input[placeholder="paste url"]', timeout_ms=8_000)
         if input_check["status"] != "visible":
+            # Debug: capture screenshot to see what's actually on the page
+            debug_shot = self.run_dir / "debug_input_missing.png"
+            self.page.screenshot(path=str(debug_shot), full_page=True)
             return self._record("assert_authenticated_scan_flow", {}, {
                 "status": "input_missing",
                 "reason": (
                     "Authenticated /app/scan reached but "
                     "input[placeholder='paste url'] not found. "
-                    "AnalyzeCognitionView may not be rendering correctly."
+                    f"Debug screenshot: {debug_shot}"
                 ),
             })
         return self._record("assert_authenticated_scan_flow", {}, {

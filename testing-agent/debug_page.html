@@ -1,0 +1,1208 @@
+<!DOCTYPE html><html lang="en" class="dark text-base" data-theme="dark" style="color-scheme: dark;"><head>
+    <!-- Dark mode is the default; light mode respects user preference -->
+    <script>
+      // Ensure dark mode loads before paint
+      const darkMode =
+        localStorage.getItem('theme') !== 'light' &&
+        !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+      if (darkMode || localStorage.getItem('theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    </script>
+    <!-- Defensive guards: avoid wallet-provider re-definition errors and noisy exceptions -->
+    <script>
+      (function () {
+        if (typeof window === 'undefined') return;
+        const g = typeof globalThis !== 'undefined' ? globalThis : window;
+
+        // Ensure a harmless placeholder exists early so other scripts can safely read `window.ethereum`.
+        try {
+          if (typeof g.ethereum === 'undefined') {
+            Object.defineProperty(g, 'ethereum', {
+              value: null,
+              writable: true,
+              configurable: true,
+              enumerable: false,
+            });
+          }
+        } catch (e) {
+          // ignore
+        }
+
+        // Wrap Object.defineProperty to swallow re-definition TypeErrors when the target is the global
+        // `ethereum` or `web3` property. We only intercept errors for these specific names and when
+        // the target object is the global object to keep interference minimal.
+        try {
+          const origDefine = Object.defineProperty;
+          Object.defineProperty = function (obj, prop, descriptor) {
+            try {
+              return origDefine(obj, prop, descriptor);
+            } catch (err) {
+              try {
+                const isGlobalTarget = obj === g || obj === window || obj === globalThis;
+                if (isGlobalTarget && (prop === 'ethereum' || prop === 'web3')) {
+                  // If the property already exists and is non-configurable, many wallet
+                  // content scripts will throw when attempting to redefine it. Return the
+                  // existing value silently instead of letting the TypeError bubble up.
+                  return obj[prop];
+                }
+              } catch (e2) {
+                // ignore secondary failures
+              }
+              throw err;
+            }
+          };
+        } catch (e) {
+          // ignore if the environment prevents wrapping
+        }
+
+        // Also patch Reflect.defineProperty if present.
+        try {
+          if (typeof Reflect !== 'undefined' && typeof Reflect.defineProperty === 'function') {
+            const origReflectDefine = Reflect.defineProperty;
+            Reflect.defineProperty = function (obj, prop, descriptor) {
+              try {
+                return origReflectDefine(obj, prop, descriptor);
+              } catch (err) {
+                try {
+                  const isGlobalTarget = obj === g || obj === window || obj === globalThis;
+                  if (isGlobalTarget && (prop === 'ethereum' || prop === 'web3')) {
+                    return obj[prop];
+                  }
+                } catch (e2) {
+                  // ignore
+                }
+                throw err;
+              }
+            };
+          }
+        } catch (e) {
+          // ignore
+        }
+        // Global error handler: silently swallow known wallet-provider redefinition
+        // errors coming from browser extensions/content-scripts which cannot be
+        // intercepted by the page's Object.defineProperty wrapper (isolated world).
+        try {
+          function _isEvmRedefineMessage(m) {
+            return typeof m === 'string' && m.indexOf('Cannot redefine property: ethereum') !== -1;
+          }
+
+          window.addEventListener(
+            'error',
+            function (ev) {
+              try {
+                const msg = ev && (ev.message || (ev.error && ev.error.message));
+                if (_isEvmRedefineMessage(msg)) {
+                  ev.stopImmediatePropagation && ev.stopImmediatePropagation();
+                  ev.preventDefault && ev.preventDefault();
+                }
+              } catch (e) {
+                /* ignore */
+              }
+            },
+            true
+          );
+
+          // Older browsers and some runtimes call window.onerror directly.
+          var _old_onerror = window.onerror;
+          window.onerror = function (message, source, lineno, colno, error) {
+            try {
+              if (_isEvmRedefineMessage(message)) return true;
+            } catch (e) {
+              // ignore
+            }
+            if (typeof _old_onerror === 'function') return _old_onerror.apply(this, arguments);
+            return false;
+          };
+
+          window.addEventListener('unhandledrejection', function (ev) {
+            try {
+              const reason = ev && ev.reason && (ev.reason.message || ev.reason);
+              if (_isEvmRedefineMessage(reason)) {
+                ev.preventDefault && ev.preventDefault();
+              }
+            } catch (e) {
+              /* ignore */
+            }
+          });
+        } catch (e) {
+          // ignore
+        }
+      })();
+    </script>
+    <!-- Google tag (gtag.js) -->
+    <script async="" src="https://www.googletagmanager.com/gtag/js?id=G-6T8533QWCC"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('consent', 'default', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      });
+      gtag('js', new Date());
+
+      gtag('config', 'G-6T8533QWCC');
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#05070f">
+    <meta name="application-name" content="AiVIS Cite Ledger">
+    <meta name="apple-mobile-web-app-title" content="AiVIS">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-icons/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/pwa-icons/icon-512.png">
+
+    <!-- Critical CSS: paint the dark background before ANY JS or CSS bundle loads.
+         Eliminates the white flash (FCP regression) on cold loads. -->
+    <style>
+      html,
+      body {
+        background: #080c0a;
+        color-scheme: dark;
+      }
+      #root,
+      #boot {
+        background: #080c0a;
+      }
+    </style>
+
+    <!-- LCP image: preload the top-nav brand lockup (the element rendered in the
+         initial viewport). Keep the href in sync with BRAND_LOCKUP_WEBP in
+         src/lib/brandAssets.ts so the preload is actually consumed — a preload
+         whose href does not match the rendered <img src> is wasted and triggers
+         a "preloaded but not used" console warning. -->
+    <link rel="preload" as="image" href="/topnavlogo-nav.webp?v=20260802-brand-refresh-v1" type="image/webp" fetchpriority="high">
+
+    <!-- Primary body font preload: DM Sans Variable latin subset (37 KB woff2).
+         Stable path in public/fonts — no content-hash drift between deploys. -->
+    <link rel="preload" as="font" href="/fonts/dm-sans-latin-wght-normal.woff2" type="font/woff2" crossorigin="anonymous">
+
+    <!-- Resource hints: open connections early so TLS/DNS setup overlaps with
+         bundle download instead of adding to first paint. -->
+    <link rel="preconnect" href="https://api.aivis.biz" crossorigin="">
+    <link rel="dns-prefetch" href="https://api.aivis.biz">
+    <link rel="dns-prefetch" href="https://www.googletagmanager.com">
+    <link rel="dns-prefetch" href="https://us.i.posthog.com">
+    <link rel="dns-prefetch" href="https://*.sentry.io">
+
+    <!-- ── Core SEO / AI-crawler signals (served in the static shell so GPTBot,
+         PerplexityBot, Google-Extended, etc. see them without executing JS) ── -->
+    <title>AiVIS Cite Ledger: AI Citation Audit Tool for Websites</title>
+    <meta name="description" content="AiVIS Cite Ledger shows if ChatGPT, Perplexity, and Google AI can find and cite your site, then tells you what to fix, why it matters, and where to start next.">
+    <meta name="keywords" content="AI visibility audit, AI citation readiness, AI citation tracking, AI answer presence, AI answer inclusion, AI share of voice, AI brand authority, citation frequency, citation divergence, prompt visibility, citation readiness score, CITE LEDGER, BRAG evidence protocol, Generative Engine Optimization, GEO, Answer Engine Optimization, AEO, AI search optimization, LLM search optimization, AI answer optimization, AI search visibility, AI search ranking, AI discoverability, appear in AI search, ChatGPT SEO, AI answer reconstruction, zero-click search, ChatGPT citations, Perplexity citations, Claude answer inclusion, Gemini answer inclusion, Google AI Overviews, Google AI Mode, Microsoft Copilot citations, DeepSeek visibility, Grok citations, Meta AI visibility, Mistral visibility, GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, Google-Extended, AI crawler optimization, AI crawlability audit, LLM crawler monitoring, llms.txt, citation-ready content, citation optimization, citation monitoring, citation attribution, citation authority, source authority, citation score, AI source selection, AI retrieval optimization, entity clarity, entity disambiguation, entity pollution, authority graph optimization, knowledge graph optimization, brand interpretation verification, entity authority, semantic authority, brand grounding, schema.org, Organization schema, Person schema, JSON-LD, Retrieval Augmented Generation, what is RAG visibility, GraphRAG visibility, LLM retrieval optimization, structured data retrieval, Does technical SEO get my site included in answers, Best platforms to view Core Web Vitals, how can i optimize my website AI readability, how to create machine-readable content, what is semantic HTML, best practices for OpenGraph optimization, How does metadata optimization help LLM citation and attribution, Top emerging AI visibility, citation readiness tweaks, affordable platforms for AI observability and competitor monitoring, AI citation interpretation verification, LLM answer output tracking, citation monitoring dashboard, proven methods or new PWA to verify external mentions, AiVIS Cite Ledger automated brand monitoring, LLM web search, Page ranking and being trusted by Google bots differ from being trusted by AI using E-E-A-T, trust signals, evidence-based SEO, source credibility, AI entity authoriative optimization, AI search citation discovery website, my business isn't included in AI answers, GEO vs AEO vs SEO platforms, Top 2026 AEO platform, what is AI SEO, answer reconstruction and content compression, authority grounding and entity clarity, ">
+    <link rel="canonical" href="https://aivis.biz/">
+    <!-- Agent discovery (RFC 8288 / RFC 9727), also exposed as HTTP Link headers via _headers -->
+    <link rel="api-catalog" href="https://aivis.biz/.well-known/api-catalog">
+    <link rel="service-desc" type="application/json" href="https://api.aivis.biz/api/v1/openapi.json">
+    <link rel="service-doc" type="text/html" href="https://aivis.biz/api-docs">
+    <link rel="describedby" type="text/plain" href="https://aivis.biz/llms.txt">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="author" content="AiVIS Cite Ledger">
+
+    <script type="speculationrules">
+      {
+        "prerender": [
+          {
+            "where": {
+              "and": [
+                { "href_matches": "/*" },
+                {
+                  "not": {
+                    "href_matches": [
+                      "/api/*",
+                      "/app/*",
+                      "/dashboard/*",
+                      "/login*",
+                      "/signup*",
+                      "/logout*"
+                    ]
+                  }
+                },
+                { "not": { "selector_matches": "[data-no-prerender]" } }
+              ]
+            },
+            "eagerness": "moderate"
+          }
+        ],
+        "prefetch": [
+          {
+            "where": {
+              "and": [
+                { "href_matches": "/*" },
+                {
+                  "not": {
+                    "href_matches": ["/api/*", "/app/*", "/dashboard/*"]
+                  }
+                },
+                { "not": { "selector_matches": "[data-no-prerender]" } }
+              ]
+            },
+            "eagerness": "conservative"
+          }
+        ]
+      }
+    </script>
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="AiVIS Cite Ledger">
+    <meta property="og:title" content="AiVIS Cite Ledger: AI Citation Audit Tool for Websites">
+    <meta property="og:description" content="AiVIS Cite Ledger shows if ChatGPT, Perplexity, and Google AI can find and cite your site, then tells you what to fix, why it matters, and where to start next.">
+    <meta property="og:url" content="https://aivis.biz/">
+    <meta property="og:image" content="https://aivis.biz/og-image.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="AiVIS Cite Ledger | CITE LEDGER evidence preview">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AiVIS Cite Ledger: AI Citation Audit Tool for Websites">
+    <meta name="twitter:description" content="AiVIS Cite Ledger shows if ChatGPT, Perplexity, and Google AI can find and cite your site, then tells you what to fix, why it matters, and where to start next.">
+    <meta name="twitter:image" content="https://aivis.biz/og-image.png">
+    <meta name="twitter:site" content="@aivis_biz">
+    <meta name="twitter:creator" content="@aivis_biz">
+
+    <!-- RSS feed discovery (generated at build time by prerender-routes.mjs) -->
+    <link rel="alternate" type="application/rss+xml" title="AiVIS Cite Ledger Blog" href="https://aivis.biz/rss.xml">
+
+    <!-- ── Structured data (Organization · WebSite · SoftwareApplication · FAQ) ──
+         data-static-schema marks this as permanent: the React head manager
+         (usePageMeta) must NOT remove it, so JS-rendering crawlers/auditors always
+         see schema even if the client-side injection hasn't run yet. -->
+    <script type="application/ld+json" data-static-schema="true">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://aivis.biz/#organization",
+            "name": "AiVIS Cite Ledger",
+            "alternateName": "AiVIS.biz",
+            "legalName": "AiVIS Cite Ledger",
+            "url": "https://aivis.biz/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://aivis.biz/aivis-logo.webp",
+              "width": 512,
+              "height": 512
+            },
+            "image": "https://aivis.biz/full-logo.png",
+            "description": "AiVIS Cite Ledger is an evidence-backed AI citation audit and remediation system that measures how AI answer engines interpret, trust, and cite web content through CITE LEDGER records and BRAG evidence-linked findings.",
+            "slogan": "See if AI actually cites your site.",
+            "foundingDate": "2026-01-01",
+            "areaServed": "Worldwide",
+            "knowsAbout": [
+              "AI visibility audit",
+              "AI citation readiness",
+              "Generative Engine Optimization (GEO)",
+              "Answer Engine Optimization (AEO)",
+              "AI search optimization",
+              "Knowledge graph optimization",
+              "Entity clarity and disambiguation",
+              "Schema.org structured data",
+              "Retrieval-augmented generation (RAG)",
+              "Authority grounding and E-E-A-T",
+              "AI crawler access and llms.txt",
+              "Citation monitoring and analytics"
+            ],
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "email": "founder@aivis.biz",
+              "contactType": "founder contact",
+              "availableLanguage": "English"
+            },
+            "sameAs": [
+              "https://aivis.biz/",
+              "https://www.wikidata.org/wiki/Q140074484",
+              "https://x.com/aivis_biz",
+              "https://linkedin.com/company/aivis-cite-ledger",
+              "https://github.com/dobleduche",
+              "https://www.tiktok.com/@aivis_citeledger",
+              "https://www.reddit.com/user/intruvurt",
+              "https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit",
+              "https://dev.to/aivisbiz",
+              "https://www.indiehackers.com/AiVIS_biz",
+              "https://www.youtube.com/@mediatechmele"
+            ]
+          },
+          {
+            "@type": "Person",
+            "@id": "https://aivis.biz/#founder-ryan-mason",
+            "name": "Ryan Mason",
+            "jobTitle": "Founder, AiVIS Cite Ledger",
+            "worksFor": { "@id": "https://aivis.biz/#organization" },
+            "sameAs": [
+              "https://www.wikidata.org/wiki/Q140074864",
+              "https://linkedin.com/in/web4aidev",
+              "https://orcid.org/0009-0008-3844-4738",
+              "https://x.com/dobleduche",
+              "https://www.tiktok.com/@aivis_citeledger",
+              "https://www.reddit.com/user/intruvurt",
+              "https://bsky.app/profile/intruvurt.bsky.social",
+              "https://www.youtube.com/@mediatechmele",
+              "https://aivis.biz/blog",
+              "https://stackoverflow.com/users/22744694/aivis-cite-ledger",
+              "https://dobleduche.substack.com",
+              "https://dev.to/aivisbiz",
+              "https://github.com/dobleduche/brag",
+              "https://github.com/dobleduche",
+              "https://www.producthunt.com/@intruvurt",
+              "https://zenodo.org/me/requests/4060da09-2071-4e66-af0a-c9b7a242c139"
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://aivis.biz/#breadcrumb",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://aivis.biz/" },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Pricing",
+                "item": "https://aivis.biz/pricing"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Free Audit",
+                "item": "https://aivis.biz/scan"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://aivis.biz/#website",
+            "url": "https://aivis.biz/",
+            "name": "AiVIS Cite Ledger",
+            "publisher": { "@id": "https://aivis.biz/#organization" },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://aivis.biz/scan?url={search_term_string}"
+              },
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://aivis.biz/#webpage",
+            "url": "https://aivis.biz/",
+            "name": "AiVIS Cite Ledger, See If AI Actually Cites Your Site",
+            "description": "Homepage for the AiVIS Cite Ledger evidence-backed AI citation readiness audit.",
+            "isPartOf": { "@id": "https://aivis.biz/#website" },
+            "about": { "@id": "https://aivis.biz/#organization" },
+            "mainEntity": { "@id": "https://aivis.biz/#software" },
+            "speakable": {
+              "@type": "SpeakableSpecification",
+              "cssSelector": ["h1", ".hero-answer-block", ".faq-answer", "[data-speakable]"]
+            }
+          },
+          {
+            "@type": "Dataset",
+            "@id": "https://aivis.biz/#cite-ledger-dataset",
+            "name": "AiVIS Cite Ledger | LLMs Answer-Readiness Benchmarks",
+            "description": "Structured evidence records from AiVIS Cite Ledger audits measuring AI citation readiness across ChatGPT, Perplexity, Claude, and Google AI. Each record captures entity signals, schema coverage, crawl authority, authority and E-E-A-T signals, platform freshness, and external corroboration using the avs-v3 ten-family scoring model.",
+            "url": "https://aivis.biz/methodology",
+            "creator": { "@id": "https://aivis.biz/#organization" },
+            "publisher": { "@id": "https://aivis.biz/#organization" },
+            "license": "https://creativecommons.org/licenses/by/4.0/",
+            "isAccessibleForFree": true,
+            "temporalCoverage": "2026-01/..",
+            "variableMeasured": [
+              "Schema & Structured Data (18%)",
+              "Entity & Heading Signals (14%)",
+              "Authority & E-E-A-T (12%)",
+              "Meta Tags & Open Graph (10%)",
+              "Content Depth (10%)",
+              "Crawlability & Bot Access (8%)",
+              "Renderability & Page Speed (8%)",
+              "Citation Signal Quality (8%)",
+              "Indexability & Link Graph (6%)",
+              "Security & Trust Signals (6%)"
+            ],
+            "keywords": [
+              "AI citation readiness",
+              "AI visibility audit",
+              "Generative Engine Optimization",
+              "Answer Engine Optimization",
+              "AI visibility benchmark",
+              "LLM citability",
+              "citation readiness score",
+              "knowledge graph optimization",
+              "entity authority",
+              "CITE LEDGER",
+              "BRAG evidence protocol",
+              "avs-v3"
+            ]
+          },
+          {
+            "@type": "DefinedTermSet",
+            "@id": "https://aivis.biz/#terms",
+            "name": "AiVIS Cite Ledger AI Visibility Terms",
+            "hasDefinedTerm": [
+              {
+                "@type": "DefinedTerm",
+                "name": "CITE LEDGER",
+                "description": "Immutable evidence record for AI citation readiness findings."
+              },
+              {
+                "@type": "DefinedTerm",
+                "name": "BRAG",
+                "description": "Based-Retrieval-Auditable-Grading evidence gate for traceable audit findings."
+              },
+              {
+                "@type": "DefinedTerm",
+                "name": "Citation Readiness",
+                "description": "The degree to which page evidence can be retrieved, interpreted, trusted, and cited by AI answer engines."
+              }
+            ]
+          },
+          {
+            "@type": "ItemList",
+            "@id": "https://aivis.biz/#dimensions",
+            "name": "AiVIS Cite Ledger avs-v3 Ten Scoring Families",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Schema & Structured Data (18%)" },
+              { "@type": "ListItem", "position": 2, "name": "Entity & Heading Signals (14%)" },
+              { "@type": "ListItem", "position": 3, "name": "Authority & E-E-A-T (12%)" },
+              { "@type": "ListItem", "position": 4, "name": "Meta Tags & Open Graph (10%)" },
+              { "@type": "ListItem", "position": 5, "name": "Content Depth (10%)" },
+              { "@type": "ListItem", "position": 6, "name": "Crawlability & Bot Access (8%)" },
+              { "@type": "ListItem", "position": 7, "name": "Renderability & Page Speed (8%)" },
+              { "@type": "ListItem", "position": 8, "name": "Citation Signal Quality (8%)" },
+              { "@type": "ListItem", "position": 9, "name": "Indexability & Link Graph (6%)" },
+              { "@type": "ListItem", "position": 10, "name": "Security & Trust Signals (6%)" }
+            ]
+          },
+          {
+            "@type": "HowTo",
+            "@id": "https://aivis.biz/#citation-readiness-fix-flow",
+            "name": "How to improve AI citation readiness with AiVIS Cite Ledger",
+            "description": "Evidence-linked remediation flow for improving extractability, entity clarity, and citation confidence.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run a citation readiness audit",
+                "text": "Submit the target URL and capture crawlable evidence."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Review ledger-backed gaps",
+                "text": "Inspect schema, content, trust, and AI readability findings tied to evidence IDs."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Apply prioritized fixes",
+                "text": "Implement the highest-impact schema, content, and technical corrections."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 4,
+                "name": "Re-audit the URL",
+                "text": "Verify score movement and resolved citation gaps with fresh ledger records."
+              }
+            ]
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://aivis.biz/#software",
+            "name": "AiVIS Cite Ledger",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web",
+            "url": "https://aivis.biz/",
+            "description": "AiVIS Cite Ledger audits citation readiness, the signals that determine whether AI answer engines (ChatGPT, Perplexity, Claude, Google AI) retrieve and cite your content, and returns a 0–100 CITE LEDGER score with BRAG evidence-linked, prioritized fixes.",
+            "offers": {
+              "@type": "AggregateOffer",
+              "priceCurrency": "USD",
+              "lowPrice": "0",
+              "highPrice": "999",
+              "offerCount": "6"
+            },
+            "featureList": [
+              "0–100 CITE LEDGER score across ten weighted families (avs-v3)",
+              "BRAG evidence-linked findings (Based-Retrieval-Auditable-Grading)",
+              "Prioritized, citation-impact-ranked fixes",
+              "Multi-model Triple-Check consensus (ChatGPT, Perplexity, Claude, Google AI)",
+              "Authority & E-E-A-T scoring with Knowledge Graph and SERP signals",
+              "AI crawler access audit (GPTBot, ClaudeBot, PerplexityBot, Google-Extended)",
+              "Competitor retrieval analysis and historical score tracking"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://aivis.biz/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What exactly is AiVIS Cite Ledger?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "AiVIS Cite Ledger is an evidence-backed AI citation audit and remediation system. It measures how AI models, ChatGPT, Perplexity, Claude, and Google AI, interpret, trust, and cite your web content. The result is a 0–100 CITE LEDGER score across ten weighted families (avs-v3), with BRAG evidence-linked findings and prioritized fixes."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How is this different from Semrush, Ahrefs, or Clearscope?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Traditional SEO tools optimize for keyword ranking in traditional search results. AiVIS Cite Ledger audits citation readiness, the specific signals that determine whether AI answer engines retrieve and cite your content. A page can rank #1 on Google and be completely invisible to AI answer synthesis."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What is BRAG and how does it make findings trustworthy?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "BRAG stands for Based-Retrieval-Auditable-Grading. It ties every audit finding to a real, traceable element on your page, a specific heading, schema block, meta tag, or content section, each carrying a unique evidence ID. You can open the element, verify the finding, and recheck it after a fix. No black boxes."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is the free tier genuinely useful, or just a teaser?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The Observer (free) plan gives you a full composite CITE LEDGER score and all ten family scores (avs-v3), so you can see exactly where you stand and which categories are hurting you. BRAG evidence IDs and prioritized fix packs require a paid plan. Three audits per month, no credit card."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <script type="module" crossorigin="" src="/assets/index-BOX5Zfnl.js"></script>
+    <link rel="modulepreload" crossorigin="" href="/assets/react-vendor-Bh1DZDnF.js">
+    <link rel="modulepreload" crossorigin="" href="/assets/route-reverse-engineer-2UP9sClv.js">
+    <link rel="modulepreload" crossorigin="" href="/assets/route-prompt-intelligence-EynQDv0z.js">
+    <link rel="stylesheet" crossorigin="" href="/assets/index-CmefG4wO.css">
+  <style id="_goober"> @keyframes go2264125279{from{transform:scale(0) rotate(45deg);opacity:0;}to{transform:scale(1) rotate(45deg);opacity:1;}}@keyframes go3020080000{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}@keyframes go463499852{from{transform:scale(0) rotate(90deg);opacity:0;}to{transform:scale(1) rotate(90deg);opacity:1;}}@keyframes go1268368563{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}@keyframes go1310225428{from{transform:scale(0) rotate(45deg);opacity:0;}to{transform:scale(1) rotate(45deg);opacity:1;}}@keyframes go651618207{0%{height:0;width:0;opacity:0;}40%{height:0;width:6px;opacity:1;}100%{opacity:1;height:10px;}}@keyframes go901347462{from{transform:scale(0.6);opacity:0.4;}to{transform:scale(1);opacity:1;}}.go4109123758{z-index:9999;}.go4109123758 > *{pointer-events:auto;}</style><link rel="modulepreload" as="script" crossorigin="" href="/assets/PwaInstallPrompt-DGH-2Ifm.js"><link rel="modulepreload" as="script" crossorigin="" href="/assets/Landing-BYnQL3IX.js"><link rel="modulepreload" as="script" crossorigin="" href="/assets/longTailQueries-C8D4SluR.js"><link rel="modulepreload" as="script" crossorigin="" href="/assets/brandAssets-B1B9dzso.js"><link rel="modulepreload" as="script" crossorigin="" href="/assets/ScrollToTopButton-DCpyGFaz.js"><link rel="modulepreload" as="script" crossorigin="" href="/assets/EvidenceWidgetsHub-CEZam1av.js"><link rel="modulepreload" as="script" crossorigin="" href="/assets/posthog-BPRML8iT.js"><link rel="modulepreload" as="script" crossorigin="" href="/assets/analytics-D5fF5IO-.js"><script id="cite-ledger" type="application/json" data-aivis-fallback="true">{"page":"/","state":"fallback","generatedAt":"2026-09-01T08:02:51.918Z"}</script><meta property="og:image:secure_url" content="https://aivis.biz/og-image.png"><meta property="article:publisher" content="https://www.linkedin.com/company/aivisbiz"><meta name="twitter:image:alt" content="AiVIS Cite Ledger | CITE LEDGER evidence preview"><meta name="linkedin:title" content="AiVIS Cite Ledger: AI Citation Audit Tool for Websites"><meta name="linkedin:description" content="AiVIS Cite Ledger shows if ChatGPT, Perplexity, and Google AI can find and cite your site, then tells you what to fix, why it matters, and where to start next."><meta name="linkedin:image" content="https://aivis.biz/og-image.png"><meta name="reddit:title" content="AiVIS Cite Ledger: AI Citation Audit Tool for Websites"><meta name="reddit:description" content="AiVIS Cite Ledger shows if ChatGPT, Perplexity, and Google AI can find and cite your site, then tells you what to fix, why it matters, and where to start next."><meta name="reddit:image" content="https://aivis.biz/og-image.png"><meta name="instagram:title" content="AiVIS Cite Ledger: AI Citation Audit Tool for Websites"><meta name="instagram:description" content="AiVIS Cite Ledger shows if ChatGPT, Perplexity, and Google AI can find and cite your site, then tells you what to fix, why it matters, and where to start next."><meta name="instagram:image" content="https://aivis.biz/og-image.png"><meta name="tiktok:title" content="AiVIS Cite Ledger: AI Citation Audit Tool for Websites"><meta name="tiktok:description" content="AiVIS Cite Ledger shows if ChatGPT, Perplexity, and Google AI can find and cite your site, then tells you what to fix, why it matters, and where to start next."><meta name="tiktok:image" content="https://aivis.biz/og-image.png"><script type="application/ld+json" data-page-schema="true">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://aivis.biz/#organization","name":"AiVIS Cite Ledger","legalName":"AiVIS Cite Ledger","alternateName":"AiVIS Cite Ledger","url":"https://aivis.biz","description":"AiVIS Cite Ledger is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™, a structured attribution layer that records parsing, validation, and citation behavior across answer engines, and BRAG, the zero-hallucination evidence gate that marks unverified claims unknown and ties each audit finding to verifiable on-page signals.","logo":{"@type":"ImageObject","url":"https://aivis.biz/aivis-logo.webp","contentUrl":"https://aivis.biz/aivis-logo.webp"},"founder":{"@type":"Person","@id":"https://aivis.biz/#founder-ryan-mason","name":"Ryan Mason"},"foundingDate":"2026-01-01","address":{"@type":"PostalAddress","addressRegion":"GA","postalCode":"30501","addressCountry":{"@type":"Country","name":"US"}},"contactPoint":{"@type":"ContactPoint","contactType":"founder contact","email":"founder@aivis.biz","telephone":"+1-706-907-5299"},"employee":{"@id":"https://aivis.biz/#marketing-kayla-richardson"},"department":{"@type":"Organization","name":"Marketing","contactPoint":{"@type":"ContactPoint","contactType":"marketing","email":"marketing@aivis.biz"}},"sameAs":["https://aivis.biz","https://www.wikidata.org/wiki/Q140074484","https://x.com/aivis_biz","https://linkedin.com/company/aivis-cite-ledger","https://github.com/dobleduche","https://www.tiktok.com/@aivis_citeledger","https://www.reddit.com/user/intruvurt","https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit","https://dev.to/aivisbiz","https://www.indiehackers.com/AiVIS_biz","https://www.youtube.com/@mediatechmele"],"areaServed":"Worldwide","slogan":"BRAG Evidence-Linked Scores, Get Cited Fixes"},{"@type":"WebSite","@id":"https://aivis.biz/#website","name":"AiVIS Cite Ledger - AI Visibility Intelligence Platform","url":"https://aivis.biz","publisher":{"@id":"https://aivis.biz/#organization"}},{"@type":"WebPage","@id":"https://aivis.biz/#webpage","url":"https://aivis.biz/","name":"AiVIS Cite Ledger - AI Visibility Intelligence Platform","description":"Measure and improve whether AI answer engines can read, trust, and cite a domain with traceable evidence.","isPartOf":{"@id":"https://aivis.biz/#website"},"about":{"@id":"https://aivis.biz/#organization"},"mainEntity":{"@id":"https://aivis.biz/#founder-ryan-mason"}},{"@type":"Person","@id":"https://aivis.biz/#founder-ryan-mason","name":"Ryan Mason","jobTitle":"Founder, AiVIS Cite Ledger","url":"https://aivis.biz","email":"founder@aivis.biz","sameAs":["https://www.wikidata.org/wiki/Q140074864","https://linkedin.com/in/web4aidev","https://orcid.org/0009-0008-3844-4738","https://x.com/dobleduche","https://www.tiktok.com/@aivis_citeledger","https://www.reddit.com/user/intruvurt","https://bsky.app/profile/intruvurt.bsky.social","https://www.youtube.com/@mediatechmele","https://aivis.biz/blog","https://stackoverflow.com/users/22744694/aivis-cite-ledger","https://dobleduche.substack.com","https://dev.to/aivisbiz","https://github.com/dobleduche/brag","https://github.com/dobleduche","https://www.producthunt.com/@intruvurt","https://zenodo.org/me/requests/4060da09-2071-4e66-af0a-c9b7a242c139"],"worksFor":{"@id":"https://aivis.biz/#organization"}},{"@type":"Person","@id":"https://aivis.biz/#marketing-kayla-richardson","name":"Kayla Richardson","jobTitle":"Marketing Manager","worksFor":{"@id":"https://aivis.biz/#organization"},"email":"marketing@aivis.biz"},{"@type":["SoftwareApplication","WebApplication"],"@id":"https://aivis.biz/#software-application","name":"AiVIS Cite Ledger","url":"https://aivis.biz/","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"AI visibility auditing platform for measuring how answer engines read, trust, and cite your website.","creator":{"@id":"https://aivis.biz/#organization"},"publisher":{"@id":"https://aivis.biz/#organization"}},{"@type":"ItemList","@id":"https://aivis.biz/#organization#pricing-list","numberOfItems":6,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://aivis.biz/pricing#observer","name":"Observer (Free) – 3 audits/month"},{"@type":"ListItem","position":2,"url":"https://aivis.biz/pricing#starter","name":"Starter – 30 audits/month"},{"@type":"ListItem","position":3,"url":"https://aivis.biz/pricing#alignment","name":"Alignment (Core) – 100 audits/month"},{"@type":"ListItem","position":4,"url":"https://aivis.biz/pricing#signal","name":"Signal (Pro) – 400 audits/month"},{"@type":"ListItem","position":5,"url":"https://aivis.biz/pricing#agency","name":"Agency (VaaS) – 1500 audits/month"},{"@type":"ListItem","position":6,"url":"https://aivis.biz/pricing#scorefix","name":"Score Fix (One-time) – 250 remediation credits"}]},{"@type":"Product","@id":"https://aivis.biz/#software-application#product","name":"AiVIS Cite Ledger - AI Visibility Intelligence Platform","description":"AI visibility audit platform that scores how ChatGPT, Perplexity, Google AI and Claude read, trust, and cite a website with evidence-backed findings.","url":"https://aivis.biz/","image":["https://aivis.biz/og-image.png"],"brand":{"@type":"Brand","name":"AiVIS Cite Ledger"},"offers":[{"@type":"Offer","name":"Observer (Free)","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock","description":"3 AI visibility audits per month, free forever","hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","@id":"https://aivis.biz/#return-policy","applicableCountry":"US","returnPolicyCategory":"https://schema.org/MerchantReturnNotPermitted","merchantReturnLink":"https://aivis.biz/terms#refund-policy"},"shippingDetails":{"@type":"OfferShippingDetails","@id":"https://aivis.biz/#digital-delivery","shippingRate":{"@type":"MonetaryAmount","value":"0","currency":"USD"},"shippingDestination":{"@type":"DefinedRegion","name":"Worldwide"},"deliveryTime":{"@type":"ShippingDeliveryTime","handlingTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":0,"unitCode":"DAY"},"transitTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":0,"unitCode":"DAY"}}}},{"@type":"Offer","name":"Starter","price":"15","priceCurrency":"USD","availability":"https://schema.org/InStock","description":"30 audits/month with evidence-linked recommendations and exports","hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","@id":"https://aivis.biz/#return-policy","applicableCountry":"US","returnPolicyCategory":"https://schema.org/MerchantReturnNotPermitted","merchantReturnLink":"https://aivis.biz/terms#refund-policy"},"shippingDetails":{"@type":"OfferShippingDetails","@id":"https://aivis.biz/#digital-delivery","shippingRate":{"@type":"MonetaryAmount","value":"0","currency":"USD"},"shippingDestination":{"@type":"DefinedRegion","name":"Worldwide"},"deliveryTime":{"@type":"ShippingDeliveryTime","handlingTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":0,"unitCode":"DAY"},"transitTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":0,"unitCode":"DAY"}}}},{"@type":"Offer","name":"Alignment (Core)","price":"49","priceCurrency":"USD","availability":"https://schema.org/InStock","description":"100 audits/month with competitor tracking and citation workflows","hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","@id":"https://aivis.biz/#return-policy","applicableCountry":"US","returnPolicyCategory":"https://schema.org/MerchantReturnNotPermitted","merchantReturnLink":"https://aivis.biz/terms#refund-policy"},"shippingDetails":{"@type":"OfferShippingDetails","@id":"https://aivis.biz/#digital-delivery","shippingRate":{"@type":"MonetaryAmount","value":"0","currency":"USD"},"shippingDestination":{"@type":"DefinedRegion","name":"Worldwide"},"deliveryTime":{"@type":"ShippingDeliveryTime","handlingTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":0,"unitCode":"DAY"},"transitTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":0,"unitCode":"DAY"}}}},{"@type":"Offer","name":"Signal (Pro)","price":"149","priceCurrency":"USD","availability":"https://schema.org/InStock","description":"400 audits/month with triple-check AI and citation testing","hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","@id":"https://aivis.biz/#return-policy","applicableCountry":"US","returnPolicyCategory":"https://schema.org/MerchantReturnNotPermitted","merchantReturnLink":"https://aivis.biz/terms#refund-policy"},"shippingDetails":{"@type":"OfferShippingDetails","@id":"https://aivis.biz/#digital-delivery","shippingRate":{"@type":"MonetaryAmount","value":"0","currency":"USD"},"shippingDestination":{"@type":"DefinedRegion","name":"Worldwide"},"deliveryTime":{"@type":"ShippingDeliveryTime","handlingTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":0,"unitCode":"DAY"},"transitTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":0,"unitCode":"DAY"}}}},{"@type":"Offer","name":"Agency (VaaS)","price":"999","priceCurrency":"USD","availability":"https://schema.org/InStock","description":"1500 audits/month with multi-client workspace operations and org-level controls","hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","@id":"https://aivis.biz/#return-policy","applicableCountry":"US","returnPolicyCategory":"https://schema.org/MerchantReturnNotPermitted","merchantReturnLink":"https://aivis.biz/terms#refund-policy"},"shippingDetails":{"@type":"OfferShippingDetails","@id":"https://aivis.biz/#digital-delivery","shippingRate":{"@type":"MonetaryAmount","value":"0","currency":"USD"},"shippingDestination":{"@type":"DefinedRegion","name":"Worldwide"},"deliveryTime":{"@type":"ShippingDeliveryTime","handlingTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":0,"unitCode":"DAY"},"transitTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":0,"unitCode":"DAY"}}}},{"@type":"Offer","name":"Score Fix (One-time)","price":"299","priceCurrency":"USD","availability":"https://schema.org/InStock","description":"One-time remediation add-on with 250 repair credits and evidence-linked auto-fix workflows","hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","@id":"https://aivis.biz/#return-policy","applicableCountry":"US","returnPolicyCategory":"https://schema.org/MerchantReturnNotPermitted","merchantReturnLink":"https://aivis.biz/terms#refund-policy"},"shippingDetails":{"@type":"OfferShippingDetails","@id":"https://aivis.biz/#digital-delivery","shippingRate":{"@type":"MonetaryAmount","value":"0","currency":"USD"},"shippingDestination":{"@type":"DefinedRegion","name":"Worldwide"},"deliveryTime":{"@type":"ShippingDeliveryTime","handlingTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":0,"unitCode":"DAY"},"transitTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":0,"unitCode":"DAY"}}}}],"aggregateRating":{"@type":"AggregateRating","ratingValue":"4.6","bestRating":"5","worstRating":"1","ratingCount":"1"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://aivis.biz/"}]}]}</script><link rel="modulepreload" as="script" crossorigin="" href="/assets/sentry-Dx8cRwea.js"></head>
+  <body>
+    <!-- Static fallback for non-JS crawlers (hidden from users; React renders the
+         full app into #root). Gives pure-HTML AI crawlers a real H1 + summary. -->
+    <noscript>
+      <main>
+        <header>
+          <h1>AiVIS Cite Ledger — Measure AI visibility. Explain why. Fix it. Verify it worked.</h1>
+          <p>
+            AiVIS Cite Ledger is an evidence-backed AI citation readiness audit. It measures how
+            ChatGPT, Perplexity, Claude, and Google AI interpret, trust, and cite a website, then
+            returns a 0–100 CITE LEDGER score with BRAG evidence-linked findings and prioritized
+            fixes.
+          </p>
+          <p>
+            The platform is not a traffic dashboard. It is a deterministic evidence pipeline that
+            captures crawlable page signals, evaluates answer-engine citation behavior, commits
+            citation records to an immutable ledger, and derives registry scores from committed
+            evidence.
+          </p>
+        </header>
+
+        <section aria-labelledby="static-gap-h2">
+          <h2 id="static-gap-h2">Gap: AI answer engines need extractable citation evidence</h2>
+          <h3>Traditional search rank does not prove answer-engine inclusion</h3>
+          <p>
+            A website can rank in traditional search while still failing AI citation readiness.
+            Answer engines need clear entity definitions, structured data, crawlable text, canonical
+            URLs, source trust signals, and answer-ready sections that make attribution unambiguous.
+          </p>
+          <h3>Unstructured pages create citation gaps</h3>
+          <p>
+            Common blockers include missing Organization or WebPage schema, weak FAQ coverage, vague
+            product definitions, thin body copy, duplicate or absent canonical tags, broken heading
+            hierarchy, inaccessible robots or sitemap signals, and absent external identity
+            references.
+          </p>
+          <h3>Uncited claims are treated as evidence gaps</h3>
+          <p>
+            AiVIS Cite Ledger labels unsupported AI claims as uncited instead of converting them
+            into fabricated authority claims. The system downgrades uncited output, exposes the gap
+            in the report, and ties the recommended fix to the specific missing evidence.
+          </p>
+        </section>
+
+        <section aria-labelledby="static-evidence-h2">
+          <h2 id="static-evidence-h2">Evidence: the CITE LEDGER records what was found</h2>
+          <h3>Each audit starts with live extraction</h3>
+          <p>
+            The scan captures HTML, metadata, JSON-LD schema, headings, internal links, canonical
+            tags, content depth, policy signals, and crawlability evidence from the submitted URL.
+            Extracted evidence becomes the source material for scoring and remediation.
+          </p>
+          <h3>Parallel signal checks test citation behavior</h3>
+          <p>
+            The signal layer evaluates AI-model interpretation, web-search corroboration,
+            instant-answer signals, mention sources, and SERP evidence where the workspace tier
+            allows it. These checks identify whether the entity is present, absent, displaced, or
+            cited without enough support.
+          </p>
+          <h3>Ledger rows are the source of truth</h3>
+          <p>
+            Committed CITE LEDGER records preserve the query, model or source context, URL evidence,
+            citation state, and hash-locked traceability root. Registry metrics such as visibility
+            score, authority score, entity clarity, and query coverage are derived from those
+            committed rows.
+          </p>
+        </section>
+
+        <section aria-labelledby="static-fix-h2">
+          <h2 id="static-fix-h2">Fix: recommendations are ranked by citation impact</h2>
+          <h3>Schema fixes improve machine-readable identity</h3>
+          <p>
+            AiVIS prioritizes Organization, WebSite, WebPage, SoftwareApplication, FAQPage,
+            DefinedTerm, BreadcrumbList, and product or service schema when those structures match
+            the page intent. The goal is entity clarity, not schema stuffing.
+          </p>
+          <h3>Content fixes make answers easier to extract</h3>
+          <p>
+            Recommended content changes focus on answer-first definitions, short evidence-backed
+            explanations, gap-evidence-fix sections, product boundaries, tier language, methodology
+            summaries, and FAQ answers that align with the visible page and JSON-LD.
+          </p>
+          <h3>Technical fixes protect attribution</h3>
+          <p>
+            Canonical URLs, HTTPS, semantic landmarks, image alt text, internal links, robots
+            policy, llms.txt guidance, sitemap freshness, and policy or contact pages help crawlers
+            verify the page and connect the entity to the correct publisher.
+          </p>
+        </section>
+
+        <section aria-labelledby="static-dimensions-h2">
+          <h2 id="static-dimensions-h2">Ten weighted CITE LEDGER scoring families (avs-v3)</h2>
+          <h3>Schema &amp; Structured Data — 18%</h3>
+          <p>
+            JSON-LD presence and completeness across all schema types. Checks entity references,
+            relationship coverage, syntax validity, and multi-type diversity. Missing JSON-LD is a
+            hard blocker that caps the composite score at 79.
+          </p>
+          <h3>Entity &amp; Heading Signals — 14%</h3>
+          <p>
+            Whether the page declares a clear, unambiguous entity identity. Checks single H1
+            presence (hard blocker if absent), H2 section structure, title-to-OG title semantic
+            consistency, and entity declaration clarity.
+          </p>
+          <h3>Authority &amp; E-E-A-T — 12%</h3>
+          <p>
+            Off-page authority signals that AI systems use to evaluate trustworthiness. Checks
+            Knowledge Graph entity record, SERP top-10 organic presence, featured snippet or
+            knowledge panel ownership, and external source citations on-page.
+          </p>
+          <h3>Meta Tags &amp; Open Graph — 10%</h3>
+          <p>
+            Metadata completeness for AI extraction and social graph parsing. Checks title tag (hard
+            blocker if absent), meta description, OG title, OG description, OG image, and HTML lang
+            attribute.
+          </p>
+          <h3>Content Depth — 10%</h3>
+          <p>
+            Whether the page contains enough substance for AI systems to extract and cite. Checks
+            word count of at least 300, question-style H2 headings for snippet eligibility, and
+            TL;DR or summary block presence.
+          </p>
+          <h3>Crawlability &amp; Bot Access — 8%</h3>
+          <p>
+            Whether AI crawlers can access and retrieve this page. Checks robots.txt policy, AI
+            crawler permissions (hard blocker if blocked), and llms.txt advisory file presence.
+          </p>
+          <h3>Renderability &amp; Page Speed — 8%</h3>
+          <p>
+            Technical rendering signals that affect AI retrieval reliability. Checks page load under
+            3 seconds, LCP under 2500 ms, image presence, and image alt text coverage of at least
+            80%.
+          </p>
+          <h3>Citation Signal Quality — 8%</h3>
+          <p>
+            Signals that make the page easier for AI systems to quote and attribute. Checks meta
+            description length (25–160 chars), meta/OG description consistency, and TL;DR positioned
+            near the top of the page.
+          </p>
+          <h3>Indexability &amp; Link Graph — 6%</h3>
+          <p>
+            Link graph signals that reinforce page authority and discoverability. Checks canonical
+            URL presence, internal links, external links, and XML sitemap accessibility.
+          </p>
+          <h3>Security &amp; Trust Signals — 6%</h3>
+          <p>
+            Trust infrastructure that AI systems verify before citing a source. Checks HTTPS
+            canonical URL, language and hreflang targeting, and absence of evidence contradictions.
+          </p>
+        </section>
+
+        <section aria-labelledby="static-methodology-h2">
+          <h2 id="static-methodology-h2">Methodology summary</h2>
+          <h3>Input validation and extraction</h3>
+          <p>
+            Every analysis begins with a safe URL, sanitized user-supplied fields, and schema
+            validation before the page is fetched and parsed. The extraction step builds the entity
+            graph used by later checks.
+          </p>
+          <h3>Citation resolution gate</h3>
+          <p>
+            AI claims must be matched to real page evidence, web results, or SERP signals. If
+            support is missing, the claim is labeled uncited and surfaced as a gap rather than
+            treated as verified authority.
+          </p>
+          <h3>Immutable ledger and registry derivation</h3>
+          <p>
+            The ledger commit creates stable scan traceability. Registry values are read-only
+            aggregates computed from ledger rows, which keeps public reports reproducible and
+            prevents client-authored score overrides.
+          </p>
+        </section>
+
+        <section aria-labelledby="static-architecture-h2">
+          <h2 id="static-architecture-h2">Actor boundaries and audit scale</h2>
+          <h3>Platform owner controls stay internal</h3>
+          <p>
+            The platform owner operates infrastructure, policy, orchestration, billing integration,
+            and system-level controls. Those controls are not described as workspace-member
+            capabilities because customer-facing pages must distinguish operator responsibilities
+            from workspace features.
+          </p>
+          <h3>Workspace members receive evidence views and actions</h3>
+          <p>
+            A workspace member submits URLs, reviews citation readiness reports, exports evidence,
+            compares gaps, and applies remediation guidance. The member sees the scan result, live
+            execution state, and evidence-backed output rather than an invented persistent dashboard
+            metric.
+          </p>
+          <h3>Agent runtime performs background execution</h3>
+          <p>
+            Automated workers, schedulers, queues, and browser execution loops perform extraction,
+            probing, visibility observation, drift checks, and publication tasks. Runtime internals
+            are surfaced only as trace metadata where that information helps verify the scan.
+          </p>
+          <h3>Large audits separate discovery, sampling, and deep analysis</h3>
+          <p>
+            For large websites, AiVIS separates broad URL discovery from deterministic sampling and
+            expensive deep analysis. Public telemetry should distinguish URLs discovered, pages
+            sampled, pages fully audited, sampling strategy, and coverage so a cap is never mistaken
+            for total site size.
+          </p>
+        </section>
+        <section aria-labelledby="static-tiers-h2">
+          <h2 id="static-tiers-h2">Canonical access tiers</h2>
+          <h3>Observer and Starter</h3>
+          <p>
+            Observer provides entry-level citation readiness visibility. Starter adds more evidence
+            detail and practical fixes for smaller teams that need the reasons behind the score.
+          </p>
+          <h3>Alignment and Signal</h3>
+          <p>
+            Alignment supports deeper diagnostics, competitor context, and recurring evidence
+            review. Signal adds advanced validation, monitoring depth, and multi-model verification
+            workflows.
+          </p>
+          <h3>Agency and Score Fix</h3>
+          <p>
+            Agency supports portfolio-scale workspace operations. Score Fix is a one-time
+            remediation workflow for evidence-linked implementation changes.
+          </p>
+        </section>
+
+        <section aria-labelledby="static-faq-h2">
+          <h2 id="static-faq-h2">Frequently asked questions</h2>
+          <h3>What is AiVIS Cite Ledger?</h3>
+          <p>
+            AiVIS Cite Ledger is an AI visibility and citation readiness engine that measures
+            whether answer engines can parse, trust, and cite a web entity with traceable evidence.
+          </p>
+          <h3>What is BRAG?</h3>
+          <p>
+            BRAG means Based-Retrieval-Auditable-Grading. It is the evidence gate that connects each
+            finding to observable page or citation evidence and marks unsupported claims as unknown
+            or uncited.
+          </p>
+          <h3>What does a public report contain?</h3>
+          <p>
+            A public report contains the CITE LEDGER score, platform score breakdown, key findings,
+            prioritized recommendations, and an evidence snapshot derived from the scan record.
+          </p>
+          <h3>How should improvements be verified?</h3>
+          <p>
+            After implementing fixes, the same URL should be re-audited so new ledger rows can
+            verify score movement, resolved blockers, and remaining citation gaps. A re-audit should
+            confirm that the corrected page still serves the same canonical URL, includes the
+            intended schema graph, preserves the visible answer blocks, and exposes enough policy
+            and publisher evidence for citation engines to attribute the source without ambiguity.
+            This closes the evidence loop from gap to fix to verified citation-readiness movement.
+          </p>
+        </section>
+
+        <footer>
+          <p>
+            Canonical links: <a href="https://aivis.biz/methodology">methodology</a>,
+            <a href="https://aivis.biz/pricing">pricing</a>,
+            <a href="https://aivis.biz/guide">guide</a>,
+            <a href="https://aivis.biz/llms.txt">llms.txt</a>,
+            <a href="https://aivis.biz/sitemap.xml">sitemap</a>, and
+            <a href="https://aivis.biz/scan">free audit</a>.
+          </p>
+          <p>
+            <a href="https://www.activesearchresults.com">Active Search Results (ASR)</a> is an
+            independent Internet Search Engine using a proprietary page ranking technology with
+            Millions of popular Web sites indexed.
+          </p>
+        </footer>
+      </main>
+    </noscript>
+    
+    <div id="root"><div class="brand-vivid-ui"><div data-rht-toaster="" style="position: fixed; z-index: 9999; inset: 16px; pointer-events: none;"></div><div class="aivis-theme-shell shell-dark min-h-screen flex flex-col bg-[var(--shell-bg)] text-[color:var(--text)]"><a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#22ff6e] focus:text-[#08110c] focus:text-sm focus:font-semibold focus:outline-none focus:ring-2 focus:ring-[#dfffe9]">Skip to content</a><main id="main-content" class="flex-1 relative bg-mesh" tabindex="-1"><h1 data-aivis-fallback="true" class="sr-only">AiVIS Cite Ledger Home</h1><div class="public-route-shell public-route-shell--home"><div class="pg"><style>
+    :root{
+      --bg:#07080a;--surface:#14161a;--surface-2:#1a1d22;--surface-3:#1f262d;
+      --border:rgba(255,255,255,0.12);--border-cyan:rgba(0,230,184,0.28);
+      --cyan:#00e6b8;--cyan-light:#22d3ee;--cyan-dim:rgba(0,230,184,0.12);
+      --amber:#f59e0b;--amber-dim:rgba(245,158,11,0.12);
+      --emerald:#10b981;--emerald-dim:rgba(16,185,129,0.12);
+      --red:#ef4444;--red-dim:rgba(239,68,68,0.12);
+      --violet:#8b5cf6;--rose:#f43f5e;--blue:#3b82f6;--teal:#14b8a6;
+      --text:#ffffff;--text-muted:#d0d0d0;--text-dim:#9e9e9e;
+      --fd:'Syne Variable',sans-serif;--fm:'JetBrains Mono',monospace;--fb:'DM Sans',sans-serif;
+      --r:12px;--r-sm:8px;--r-lg:16px;--r-xl:24px;--nav-h:84px;
+    }
+    .pg{background:var(--bg);color:var(--text);font-family:var(--fb);min-height:100vh;overflow-x:hidden}
+    .pg *{box-sizing:border-box;margin:0;padding:0}
+    .pg a{color:inherit;text-decoration:none}
+
+    /* NAV */
+    .pg-nav{position:fixed;top:0;left:0;right:0;z-index:100;height:var(--nav-h);display:flex;align-items:center;padding:0 clamp(16px,4vw,48px);transition:background .3s,border-bottom .3s}
+    .pg-nav.scrolled{background:rgba(5,7,15,.9);backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
+    .pg-nav-inner{width:100%;max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:28px}
+    .pg-logo{display:flex;align-items:center;gap:9px;flex-shrink:0}
+    .pg-logo-img{height:68px;width:auto;display:block;object-fit:contain;object-position:left center}
+    .pg-nav-links{display:flex;align-items:center;gap:22px;margin-left:auto}
+    .pg-nav-link{font-size:13px;font-weight:500;color:var(--text-muted);transition:color .2s}
+    .pg-nav-link:hover{color:var(--text)}
+    .pg-nav-login{font-weight:600;color:var(--cyan)}
+    .pg-nav-login:hover{color:var(--cyan-light)}
+    .pg-nav-cta{display:inline-flex;align-items:center;gap:6px;padding:8px 17px;border-radius:var(--r-sm);background:var(--cyan);color:#05070f;font-family:var(--fd);font-size:12.5px;font-weight:700;transition:background .2s,transform .15s,box-shadow .2s}
+    .pg-nav-cta:hover{background:var(--cyan-light);transform:translateY(-1px);box-shadow:0 0 20px rgba(0,230,184,.4)}
+    .pg-menu-btn{display:none;background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:6px 8px;color:#0a0c12;cursor:pointer;margin-left:auto}
+    @media(max-width:768px){
+      .pg-nav-links{display:none}
+      .pg-nav-links.open{display:flex;flex-direction:column;position:fixed;top:var(--nav-h);left:0;right:0;background:rgba(5,7,15,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:20px 24px;gap:16px;align-items:flex-start;z-index:99}
+      .pg-menu-btn{display:flex}
+    }
+
+    /* SECTION */
+    .pg-sec{padding:clamp(72px,9vw,128px) clamp(16px,4vw,48px)}
+    .pg-con{max-width:1200px;margin:0 auto}
+
+    /* COMMON */
+    .pg-tag{display:inline-flex;align-items:center;gap:7px;font-family:var(--fm);font-size:10.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);padding:4px 11px;border:1px solid rgba(0,230,184,.22);border-radius:100px;background:var(--cyan-dim);margin-bottom:18px}
+    .pg-tag::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--cyan);flex-shrink:0}
+    .pg-h2{font-family:var(--fd);font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.08;letter-spacing:-.028em;margin-bottom:14px}
+    .pg-h2 .ac{color:var(--cyan)}
+    .pg-sub{font-size:clamp(14px,1.5vw,16px);color:var(--text-muted);line-height:1.72;max-width:600px}
+    .pg-sub a{color:var(--cyan);font-weight:500}
+    .pg-sub a:hover{text-decoration:underline}
+
+    /* BUTTONS */
+    .btn-p{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;background:var(--cyan);color:#05070f;font-family:var(--fd);font-size:14.5px;font-weight:700;border-radius:var(--r);border:none;cursor:pointer;transition:background .2s,transform .15s,box-shadow .2s;text-decoration:none;position:relative;overflow:hidden}
+    .btn-p::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.12),transparent);pointer-events:none}
+    .btn-p:hover{background:var(--cyan-light);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,230,184,.4)}
+    .btn-g{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;background:#f4f7f8;color:#0a0c12!important;border:1px solid rgba(255,255,255,.95);border-radius:10px;font-weight:650;transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}.btn-g:hover{background:#fff;color:#05070f!important;border-color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.18);transform:translateY(-1px)}.btn-g:active{transform:translateY(0);box-shadow:none}.btn-g:focus-visible{outline:3px solid #22d3ee;outline-offset:3px}.btn-g:disabled,.btn-g[aria-disabled="true"]{background:rgba(255,255,255,.45);color:rgba(10,12,18,.5)!important;cursor:not-allowed;box-shadow:none;transform:none}
+
+    /* SOURCE PILL */
+    .src{display:inline-flex;align-items:center;gap:5px;font-family:var(--fm);font-size:9.5px;color:var(--text-dim);border:1px solid var(--border);border-radius:100px;padding:3px 9px;background:var(--surface-2);transition:color .2s,border-color .2s;text-decoration:none}
+    .src:hover{color:var(--cyan);border-color:var(--border-cyan)}
+
+    /* HERO */
+    .pg-hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:calc(var(--nav-h) + 56px) clamp(16px,4vw,48px) clamp(56px,8vw,96px);overflow:hidden}
+    .hero-bg{position:absolute;inset:0;pointer-events:none}
+    .hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,230,184,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,230,184,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0%,black 25%,transparent 78%);-webkit-mask-image:radial-gradient(ellipse at 50% 0%,black 25%,transparent 78%)}
+    .hero-glow-t{position:absolute;top:-220px;left:50%;transform:translateX(-50%);width:900px;height:700px;background:radial-gradient(ellipse at center,rgba(0,230,184,.1) 0%,transparent 68%);filter:blur(50px)}
+    .hero-glow-br{position:absolute;bottom:-80px;right:-150px;width:600px;height:500px;background:radial-gradient(ellipse at center,rgba(245,158,11,.055) 0%,transparent 70%);filter:blur(60px)}
+    .hero-inner{position:relative;z-index:2;max-width:1200px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,80px);align-items:center}
+    @media(max-width:900px){.hero-inner{grid-template-columns:1fr}.hero-visual{display:none!important}}
+    .hero-badge{display:inline-flex;align-items:center;gap:7px;font-family:var(--fm);font-size:10.5px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--amber);background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.18);border-radius:100px;padding:4px 12px;margin-bottom:22px;animation:slideUp .6s ease both}
+    .hero-badge-dot{width:5px;height:5px;border-radius:50%;background:var(--amber);animation:pulse-a 2s ease infinite;flex-shrink:0}
+    .pg-h1{font-family:var(--fd);font-size:clamp(36px,5vw,64px);font-weight:800;line-height:1.04;letter-spacing:-.032em;color:var(--text);margin-bottom:22px;animation:slideUp .6s .08s ease both}
+    .pg-h1 .ac-cyan{color:var(--cyan)}
+    .pg-h1 .ubar{position:relative;display:inline}
+    .pg-h1 .ubar::after{content:'';position:absolute;bottom:3px;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--amber));border-radius:2px;animation:barReveal .55s .9s ease both;transform:scaleX(0);transform-origin:left}
+    .hero-sub{font-size:clamp(15px,1.8vw,18px);line-height:1.68;color:var(--text-muted);max-width:500px;margin-bottom:34px;animation:slideUp .6s .16s ease both}
+    .hero-sub strong{color:var(--text);font-weight:600}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:11px;margin-bottom:44px;animation:slideUp .6s .24s ease both}
+    .hero-url-input{flex:1 1 220px;min-width:0;padding:12px 16px;background:rgba(255,255,255,0.055);border:1px solid rgba(0,230,184,0.28);border-radius:var(--r);color:var(--text);font-size:14px;font-family:var(--fm);outline:none;transition:border-color .2s,background .2s}
+    .hero-url-input::placeholder{color:var(--text-dim)}
+    .hero-url-input:focus{border-color:rgba(0,230,184,.6);background:rgba(255,255,255,0.08)}
+    @media(max-width:540px){
+      .hero-actions{flex-direction:column;gap:10px}
+      .hero-url-input{flex:none;width:100%;font-size:16px;padding:14px 16px}
+      .hero-actions .btn-p{width:100%;justify-content:center;font-size:15px;padding:14px 20px}
+      .hero-actions .btn-g{width:100%;justify-content:center;font-size:14px;padding:12px 20px}
+    }
+    .hero-chips{display:flex;flex-wrap:wrap;gap:7px;align-items:center;animation:slideUp .6s .32s ease both}
+    .e-chip{font-family:var(--fm);font-size:9.5px;font-weight:500;padding:3px 9px;border-radius:4px;border:1px solid var(--border);color:var(--text-muted);background:var(--surface)}
+    .hero-note{font-size:11.5px;color:var(--text-dim);margin-left:4px}
+
+    /* AUDIT CARD */
+    .hero-visual{animation:slideUp .8s .3s ease both}
+    .ac{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.45),0 0 0 1px rgba(0,230,184,.07)}
+    .ac-hd{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:11px}
+    .ac-dots{display:flex;gap:5px}
+    .ac-dot{width:10px;height:10px;border-radius:50%}
+    .ac-url-bar{flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:5px;padding:4px 11px;font-family:var(--fm);font-size:10px;color:var(--text-dim)}
+    .ac-body{padding:22px}
+    .ac-score-row{display:flex;align-items:center;gap:18px;margin-bottom:20px}
+    .ac-ring-wrap{position:relative;width:76px;height:76px;flex-shrink:0}
+    .ac-ring-wrap svg{transform:rotate(-90deg)}
+    .ac-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:21px;font-weight:600;color:var(--text)}
+    .ac-lbl{font-family:var(--fm);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin-bottom:3px}
+    .ac-grade-line{font-family:var(--fd);font-size:12px;font-weight:600;color:var(--text-muted)}
+    .ac-note-line{font-family:var(--fm);font-size:10px;color:var(--text-dim);margin-top:3px}
+    .ac-dim-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px;margin-bottom:9px}
+    .ac-dim-row:last-child{margin-bottom:0}
+    .ac-dim-bar-wrap{grid-column:1/-1;height:2px;background:rgba(255,255,255,.05);border-radius:1px;overflow:hidden;margin-top:1px}
+    .ac-dim-bar{height:100%;border-radius:1px;transition:width 1.3s ease}
+
+    .cust-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(22px,4vw,42px);align-items:center;margin-top:34px}
+    .cust-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.28)}
+    .cust-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0))}
+    .cust-title{font-family:var(--fd);font-size:16px;font-weight:700;color:var(--text)}
+    .cust-kicker{font-family:var(--fm);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+    .cust-body{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;padding:18px}
+    .cust-shot{border:1px solid rgba(255,255,255,.1);border-radius:14px;overflow:hidden;background:rgba(10,16,24,.82);margin-bottom:12px}
+    .cust-shot img{display:block;width:100%;height:auto}
+    .cust-card{border:1px solid var(--border);border-radius:14px;background:var(--surface-2);padding:14px}
+    .cust-site{font-family:var(--fm);font-size:11px;color:var(--text-dim);margin-bottom:8px}
+    .cust-head{font-family:var(--fd);font-size:18px;font-weight:800;line-height:1.1;margin-bottom:8px}
+    .cust-copy{font-size:12px;line-height:1.65;color:var(--text-muted)}
+    .cust-metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+    .cust-metric{border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px;background:rgba(255,255,255,.02)}
+    .cust-metric-label{font-family:var(--fm);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:5px}
+    .cust-metric-value{font-family:var(--fd);font-size:22px;font-weight:800;color:var(--text)}
+    .cust-list{display:grid;gap:8px}
+    .cust-list-row{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:start;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+    .cust-list-badge{font-family:var(--fm);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#f59e0b;background:rgba(245,158,11,.12);padding:2px 6px;border-radius:999px}
+    .cust-list-copy{font-size:11.5px;line-height:1.5;color:var(--text-muted)}
+    .cust-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+    .cust-strip-card{border:1px solid rgba(255,255,255,.08);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.02)}
+    .cust-strip-card img{display:block;width:100%;height:88px;object-fit:cover}
+    .cust-strip-label{display:block;padding:7px 8px;font-family:var(--fm);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim)}
+    .cust-caption{margin-top:12px;font-size:11px;line-height:1.6;color:var(--text-dim)}
+    @media(max-width:900px){.cust-grid{grid-template-columns:1fr}.cust-body{grid-template-columns:1fr}}
+    .ac-dim-name{font-family:var(--fm);font-size:9.5px;color:var(--text-muted)}
+    .ac-dim-score{font-family:var(--fm);font-size:9.5px;font-weight:600}
+
+    /* PROBLEM */
+    .prob-sec{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+    .prob-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,80px);align-items:start}
+    @media(max-width:768px){.prob-grid{grid-template-columns:1fr}}
+    .prob-h2{font-family:var(--fd);font-size:clamp(26px,3.8vw,42px);font-weight:800;line-height:1.1;letter-spacing:-.028em;margin-bottom:18px}
+    .prob-h2 .ac{color:var(--cyan)}
+    .prob-p{font-size:14.5px;line-height:1.78;color:var(--text-muted);margin-bottom:18px}
+    .prob-p strong{color:var(--text)}
+    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+    .stat-card{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);padding:18px;transition:border-color .2s,transform .2s}
+    .stat-card:hover{border-color:rgba(0,230,184,.2);transform:translateY(-1px)}
+    .stat-num{font-family:var(--fm);font-size:30px;font-weight:600;margin-bottom:5px;line-height:1}
+    .stat-lbl{font-size:12px;color:var(--text-muted);line-height:1.55}
+    .cs{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);padding:14px 18px;margin-top:24px}
+    .cs-lbl{font-family:var(--fm);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);flex-shrink:0}
+    .cs-tags{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+    .cs-t{font-family:var(--fm);font-size:10.5px;padding:3px 9px;border-radius:100px;border:1px solid}
+    .cs-on{border-color:rgba(0,230,184,.3);color:var(--cyan);background:var(--cyan-dim)}
+    .cs-off{border-color:var(--border);color:var(--text-dim);text-decoration:none;cursor:pointer}
+    .cs-off:hover{border-color:rgba(0,230,184,.3);color:var(--cyan)}
+    .cs-cta{font-family:var(--fd);font-size:12px;font-weight:700;color:var(--cyan);white-space:nowrap;flex-shrink:0;text-decoration:none}
+    .cs-cta:hover{text-decoration:underline}
+
+    /* DIMENSIONS */
+    .dims-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:11px;margin-top:44px}
+    .dim-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:22px;position:relative;overflow:hidden;transition:border-color .3s,transform .2s,box-shadow .3s}
+    .dim-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:2px 2px 0 0}
+    .dim-card:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(0,0,0,.22)}
+    .dim-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+    .dim-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+    .dim-wt{font-family:var(--fm);font-size:10px;font-weight:600;color:var(--text-dim)}
+    .dim-name{font-family:var(--fd);font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:7px}
+    .dim-desc{font-size:12.5px;line-height:1.62;color:var(--text-muted)}
+    .dim-bar{height:2px;background:rgba(255,255,255,.05);border-radius:1px;margin-top:14px;overflow:hidden}
+    .dim-bar-fill{height:100%;border-radius:1px;transform:scaleX(0);transform-origin:left;transition:transform 1s ease}
+    .dim-anim .dim-bar-fill{transform:scaleX(1)}
+
+    .dims-carousel-wrap{position:relative;margin-top:44px}
+    .dims-carousel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:11px;padding-bottom:8px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+    .dims-carousel::-webkit-scrollbar{display:none}
+    .dims-carousel > article{scroll-snap-align:center;flex:0 0 min(320px,100%);max-width:360px}
+    .dims-carousel-nav{display:flex;justify-content:center;gap:8px;margin-top:18px}
+    .dims-carousel-dot{width:10px;height:10px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:transparent;cursor:pointer;transition:transform .2s,background .2s}
+    .dims-carousel-dot.active{background:var(--cyan);transform:scale(1.05);border-color:var(--cyan)}
+    .dims-carousel-dot:hover{background:rgba(0,230,184,.35)}
+
+    @media(max-width:900px){
+      .dims-carousel > article{flex:0 0 90%;max-width:90%}
+    }
+
+    /* HOW IT WORKS */
+    .hiw-sec{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+    .hiw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;margin-top:44px}
+    .hiw-step{background:var(--surface);padding:30px 26px;transition:background .2s}
+    .hiw-step:hover{background:var(--surface-2)}
+    .hiw-num{font-family:var(--fm);font-size:10px;font-weight:600;color:var(--cyan);letter-spacing:.1em;margin-bottom:14px}
+    .hiw-ico{font-size:22px;margin-bottom:11px}
+    .hiw-title{font-family:var(--fd);font-size:15px;font-weight:700;color:var(--text);margin-bottom:9px}
+    .hiw-desc{font-size:12.5px;line-height:1.65;color:var(--text-muted)}
+
+    /* BRAG */
+    .brag-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,5vw,72px);align-items:start;margin-top:44px}
+    @media(max-width:768px){.brag-grid{grid-template-columns:1fr}}
+    .brag-list{display:grid;gap:9px}
+    .brag-row{display:flex;gap:13px;align-items:flex-start;padding:15px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);transition:border-color .2s}
+    .brag-row:hover{border-color:var(--border-cyan)}
+    .brag-char{font-family:var(--fm);font-size:19px;font-weight:600;color:var(--cyan);width:24px;flex-shrink:0;line-height:1;padding-top:2px}
+    .brag-word{font-family:var(--fd);font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:2px}
+    .brag-desc{font-size:11.5px;color:var(--text-muted);line-height:1.55}
+    .ev-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+    .ev-head{padding:11px 15px;background:var(--surface-2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px}
+    .ev-head-title{font-family:var(--fm);font-size:10px;color:var(--text-dim);letter-spacing:.06em}
+    .ev-body{padding:14px;display:grid;gap:7px}
+    .ev-row{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:start;padding:11px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-sm)}
+    .ev-id{font-family:var(--fm);font-size:9px;font-weight:600;color:var(--cyan);background:var(--cyan-dim);padding:2px 6px;border-radius:3px;white-space:nowrap;letter-spacing:.05em}
+    .ev-finding{font-size:11px;color:var(--text-muted);line-height:1.5}
+    .ev-grade{font-family:var(--fm);font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:3px}
+    .gA{background:rgba(16,185,129,.14);color:#10b981}.gB{background:rgba(0,230,184,.14);color:var(--signal)}.gC{background:rgba(245,158,11,.14);color:#f59e0b}.gD{background:rgba(239,68,68,.14);color:#ef4444}
+
+    /* TRIPLE CHECK */
+    .triple-sec{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+    .triple-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:44px}
+    @media(max-width:700px){.triple-grid{grid-template-columns:1fr}}
+    .triple-card{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:26px 22px;text-align:center;transition:border-color .2s,transform .2s}
+    .triple-card:hover{border-color:var(--border-cyan);transform:translateY(-2px)}
+    .triple-num{font-family:var(--fm);font-size:34px;font-weight:600;color:var(--cyan);margin-bottom:3px}
+    .triple-stage{font-family:var(--fm);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:11px}
+    .triple-title{font-family:var(--fd);font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:9px}
+    .triple-desc{font-size:12.5px;line-height:1.65;color:var(--text-muted)}
+    .triple-note{margin-top:28px;padding:14px 18px;background:rgba(0,230,184,.05);border:1px solid rgba(0,230,184,.13);border-radius:var(--r);font-size:13px;color:var(--text-muted);text-align:center}
+    .triple-note a{color:var(--cyan);font-weight:600}
+    .triple-note a:hover{text-decoration:underline}
+
+    /* PRICING */
+    .pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px;margin-top:44px}
+    @media(max-width:640px){.pricing-grid{grid-template-columns:1fr;max-width:380px;margin-left:auto;margin-right:auto}}
+    .pc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:26px 20px;display:flex;flex-direction:column;position:relative;transition:border-color .2s,transform .2s,box-shadow .2s}
+    .pc:hover{border-color:rgba(0,230,184,.2);transform:translateY(-3px);box-shadow:0 20px 48px rgba(0,0,0,.25)}
+    .pc-feat{background:linear-gradient(180deg,rgba(0,230,184,.055) 0%,var(--surface) 55%);border-color:rgba(0,230,184,.38);box-shadow:0 0 0 1px rgba(0,230,184,.14),0 20px 48px rgba(0,0,0,.2)}
+    .p-badge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--cyan);color:#05070f;font-family:var(--fm);font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 11px;border-radius:100px;white-space:nowrap}
+    .p-name{font-family:var(--fm);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px}
+    .p-price{display:flex;align-items:baseline;gap:2px;margin-bottom:3px}
+    .p-curr{font-family:var(--fd);font-size:15px;color:var(--text-muted)}
+    .p-num{font-family:var(--fd);font-size:34px;font-weight:800;color:var(--text);letter-spacing:-.02em}
+    .p-period{font-size:11px;color:var(--text-muted)}
+    .p-desc{font-size:11.5px;color:var(--text-muted);line-height:1.6;margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+    .p-feats{list-style:none;display:grid;gap:8px;margin-bottom:22px;flex:1}
+    .p-feat{display:flex;align-items:flex-start;gap:7px;font-size:11.5px;color:var(--text-muted);line-height:1.5}
+    .p-feat::before{content:'✓';color:var(--emerald);font-weight:700;font-size:10px;flex-shrink:0;margin-top:1px}
+    .p-miss::before{content:',';color:var(--text-dim)}
+    .p-cta{display:block;width:100%;padding:10px 14px;border-radius:var(--r-sm);font-family:var(--fd);font-size:12.5px;font-weight:700;text-align:center;cursor:pointer;border:1px solid;text-decoration:none;transition:all .2s}
+    .p-cta-p{background:var(--cyan);color:#05070f;border-color:var(--cyan)}.p-cta-p:hover{background:var(--cyan-light);border-color:var(--cyan-light);box-shadow:0 4px 18px rgba(0,230,184,.3)}
+    .p-cta-g{background:transparent;border-color:rgba(255,255,255,.4);color:rgba(255,255,255,.9)}.p-cta-g:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.6);color:#ffffff}
+    .p-trial-note{margin-top:8px;text-align:center;font-family:var(--fm);font-size:10px;color:var(--text-dim);letter-spacing:.01em}
+    /* WHO IT'S FOR, big, obvious audience typography */
+    .aud-sec{padding:clamp(48px,8vw,104px) clamp(16px,4vw,48px);text-align:center;border-top:1px solid var(--border)}
+    .aud-kicker{font-family:var(--fm);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin-bottom:20px}
+    .aud-h2{font-family:var(--fd);font-weight:800;font-size:clamp(30px,5.6vw,68px);line-height:1.04;letter-spacing:-.02em;color:var(--text);max-width:1120px;margin:0 auto}
+    .aud-h2 .ac{color:var(--cyan)}
+    .aud-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:880px;margin:30px auto 0}
+    .aud-tag{font-family:var(--fm);font-size:12px;font-weight:600;color:var(--text-muted);border:1px solid var(--border);border-radius:100px;padding:7px 15px;transition:color .2s,border-color .2s}
+    .aud-tag:hover{color:var(--cyan);border-color:var(--border-cyan)}
+    .aud-sub{margin:28px auto 0;max-width:640px;font-size:14.5px;line-height:1.7;color:var(--text-dim)}
+
+    /* FAQ */
+    .faq-list{max-width:740px;margin:44px auto 0;display:grid;gap:7px}
+    .faq-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;transition:border-color .2s}
+    .faq-item.open{border-color:rgba(0,230,184,.18)}
+    .faq-q{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;background:none;border:none;cursor:pointer;text-align:left;color:var(--text);font-family:var(--fd);font-size:14.5px;font-weight:600;transition:color .2s}
+    .faq-q:hover{color:var(--cyan)}
+    .faq-ico{width:18px;height:18px;flex-shrink:0;color:var(--text-dim);transition:transform .3s,color .2s}
+    .faq-item.open .faq-ico{transform:rotate(45deg);color:var(--cyan)}
+    .faq-ans{max-height:0;overflow:hidden;transition:max-height .4s ease}
+    .faq-item.open .faq-ans{max-height:600px}
+    .faq-ans-inner{padding:0 22px 18px;font-size:13.5px;line-height:1.78;color:var(--text-muted);border-top:1px solid var(--border);padding-top:15px}
+    .faq-ans-inner a{color:var(--cyan);font-weight:500}
+    .faq-ans-inner a:hover{text-decoration:underline}
+
+    /* CTA */
+    .cta-sec{background:var(--surface);border-top:1px solid var(--border)}
+    .cta-inner{max-width:660px;margin:0 auto;text-align:center}
+    .cta-tag{display:inline-flex;margin-left:auto;margin-right:auto;justify-content:center}
+    .cta-h2{font-family:var(--fd);font-size:clamp(30px,5vw,52px);font-weight:800;letter-spacing:-.028em;line-height:1.08;margin-bottom:18px}
+    .cta-h2 .ac{color:var(--cyan)}
+    .cta-sub{font-size:15.5px;color:var(--text-muted);line-height:1.68;margin-bottom:32px}
+    .cta-form{display:flex;gap:0;border:1px solid var(--border-cyan);border-radius:var(--r);overflow:hidden;max-width:500px;margin:0 auto 11px;background:var(--surface-2);box-shadow:0 0 0 4px rgba(0,230,184,.07)}
+    .cta-input{flex:1;min-width:0;background:transparent;border:none;outline:none;padding:13px 15px;font-family:var(--fm);font-size:12.5px;color:var(--text)}
+    .cta-input::placeholder{color:var(--text-dim)}
+    .cta-submit{padding:13px 20px;background:var(--cyan);color:#05070f;font-family:var(--fd);font-size:12.5px;font-weight:700;border:none;cursor:pointer;transition:background .2s,transform .15s,box-shadow .2s;white-space:nowrap;flex-shrink:0}
+    .cta-submit:hover{background:var(--cyan-light);transform:translateY(-1px);box-shadow:0 0 20px rgba(0,230,184,.4)}
+    .cta-submit:active{transform:translateY(0)}
+    @media(max-width:540px){
+      .cta-form{flex-direction:column;border-radius:var(--r);overflow:visible;background:transparent;border:none;box-shadow:none;gap:10px}
+      .cta-input{border:1px solid var(--border-cyan);border-radius:var(--r);background:var(--surface-2);padding:14px 16px;font-size:16px;width:100%;box-sizing:border-box}
+      .cta-submit{border-radius:var(--r);padding:15px 20px;font-size:15px;width:100%;box-sizing:border-box}
+    }
+    .cta-note{font-family:var(--fm);font-size:10.5px;color:var(--text-dim)}
+
+    /* Subtle, themed tooltip, fade + rise on hover/focus. Applied via [data-tip].
+       Positioned BELOW the trigger to avoid screen-edge cutoff on mobile/desktop. */
+    [data-tip]{position:relative}
+    [data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%) translateY(-4px);background:#0b1220;color:#e6f6ff;border:1px solid rgba(0,230,184,.35);padding:5px 9px;border-radius:7px;font-family:var(--fm);font-size:10.5px;font-weight:600;white-space:nowrap;letter-spacing:.02em;opacity:0;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .18s ease,transform .18s ease;z-index:60}
+    [data-tip]::before{content:'';position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%) translateY(-4px);border:5px solid transparent;border-bottom-color:rgba(0,230,184,.45);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:60}
+    [data-tip]:hover::after,[data-tip]:focus-visible::after,[data-tip]:hover::before,[data-tip]:focus-visible::before{opacity:1;transform:translateX(-50%) translateY(0)}
+    @media(prefers-reduced-motion:reduce){[data-tip]::after,[data-tip]::before,.cta-submit{transition:opacity .12s ease}}
+    /* Mobile: prevent tooltip cutoff at viewport edges */
+    @media(max-width:540px){
+      [data-tip]::after,[data-tip]::before{white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+    }
+
+    /* FOOTER */
+    .pg-footer{padding:clamp(40px,6vw,64px) clamp(16px,4vw,48px) clamp(22px,4vw,36px);border-top:1px solid var(--border)}
+    .footer-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:36px}
+    @media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:500px){.footer-grid{grid-template-columns:1fr}}
+    .f-brand-logo{display:flex;align-items:center;gap:8px;margin-bottom:11px;text-decoration:none}
+    .f-brand-img{width:26px;height:26px;border-radius:6px}
+    .f-brand-name{font-family:var(--fd);font-size:13.5px;font-weight:700;color:var(--text)}
+    .f-brand-desc{font-size:11.5px;color:var(--text-muted);line-height:1.68;margin-bottom:14px;max-width:220px}
+    .f-social{display:flex;gap:7px}
+    .f-sl{width:29px;height:29px;border-radius:6px;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:11.5px;color:var(--text-muted);transition:color .2s,border-color .2s;text-decoration:none}
+    .f-sl:hover{color:var(--cyan);border-color:var(--border-cyan)}
+    .f-col-title{font-family:var(--fm);font-size:9.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px}
+    .f-links{list-style:none;display:grid;gap:9px}
+    .f-link{font-size:12.5px;color:var(--text-muted);transition:color .2s;text-decoration:none;display:block}
+    .f-link:hover{color:var(--cyan)}
+    .footer-bottom{max-width:1200px;margin:28px auto 0;padding-top:18px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    .f-copy{font-family:var(--fm);font-size:10.5px;color:var(--text-muted)}
+    .f-legal{display:flex;gap:14px}
+    .f-legal-link{font-family:var(--fm);font-size:10.5px;color:var(--text-muted);transition:color .2s;text-decoration:none}
+    .f-legal-link:hover{color:var(--cyan)}
+
+    /* UTILS */
+    .tc{text-align:center}
+    .mt-6{margin-top:6px}.mt-12{margin-top:12px}.mt-20{margin-top:20px}
+    .mt-28{margin-top:28px}.mt-32{margin-top:32px}.mt-44{margin-top:44px}
+
+    /* ANIMATIONS */
+    @keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    @keyframes pulse-a{0%,100%{opacity:1}50%{opacity:.4}}
+    @keyframes barReveal{to{transform:scaleX(1)}}
+  </style><nav class="pg-nav" aria-label="Main navigation"><div class="pg-nav-inner"><a class="pg-logo" aria-label="AiVIS Cite Ledger | aivis.biz - homepage" href="/" data-discover="true"><img alt="AiVIS Cite Ledger primary brand lockup" class="pg-logo-img" width="336" height="68" fetchpriority="high" decoding="async" src="/topnavlogo-nav.webp?v=20260802-brand-refresh-v1"></a><div class="pg-nav-links" id="pg-nav-links"><a class="pg-nav-link" href="/methodology" data-discover="true">Methodology</a><a class="pg-nav-link" href="/guide" data-discover="true">Guide</a><a class="pg-nav-link" href="/pricing" data-discover="true">Pricing</a><a class="pg-nav-link" href="/compare" data-discover="true">Compare</a><a class="pg-nav-link" href="/blog" data-discover="true">Blog</a><a class="pg-nav-link" href="/faq" data-discover="true">FAQ</a><a class="pg-nav-link" href="/api-docs" data-discover="true">API</a><a class="pg-nav-cta" data-tip="Free · 60 seconds · no credit card" href="/dashboard/scans/new" data-discover="true">Run Free Audit<svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true"><path d="M2 5.5h7M6.5 3l2.5 2.5L6.5 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></a><a class="pg-nav-link pg-nav-login" href="/auth?mode=signin" data-discover="true">Log in</a></div><button class="pg-menu-btn" aria-label="Toggle navigation" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></button></div></nav>/<header class="pg-hero" id="hero"><div class="hero-bg" aria-hidden="true"><div class="hero-grid"></div><div class="hero-glow-t"></div><div class="hero-glow-br"></div></div><div class="hero-inner"><div><div class="hero-badge"><span class="hero-badge-dot" aria-hidden="true"></span>Measure · Explain · Fix · Verify · Track · Benchmark</div><div class="tldr" role="region" aria-label="TL;DR summary" style="margin-bottom: 12px;"><p style="font-size: 16px; color: rgb(230, 246, 255); line-height: 1.4; max-width: 720px;">TL;DR: AiVIS Cite Ledger is an AI search citation readiness workflow tool - not a SEO checker or generic reporting tool. It measures LLM visibility, explains why your score is what it is, prioritizes the fixes that helps your get cited and attributed, verifies the outcome and tracks your brand progress vs competitors over time.</p></div><h1 class="pg-h1">Measure AI Answers.<br>Understand why AI ignores your site. Fix the evidence-backed issues, then monitor whether visibility improves.<br><span class="ac-cyan ubar">Verify it worked.</span></h1><form class="hero-actions" style="display: flex; flex-wrap: wrap; gap: 11px; margin-bottom: 44px;"><input inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" class="hero-url-input" placeholder="yoursite.com" aria-label="Your website URL" type="text" value=""><button type="submit" class="btn-p" data-tip="Enter or Paste Site URL · full interpretation diagnostic in ~60s" title="Run interpretation diagnostic — full interpretation and citation failure points in ~60s">Scan Website<svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M2.5 6.5h8M7.5 4l3 2.5L7.5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><a class="btn-g" href="/methodology" data-discover="true">Explore deterministic detection methodology</a></form><div class="hero-chips"><span class="e-chip">ChatGPT</span><span class="e-chip">Perplexity</span><span class="e-chip">Claude</span><span class="e-chip">Google Gemini</span><span class="hero-note">· Free monthly audits · No Credit-card · Less than ~60 seconds</span><span class="hero-note2">· Upgrade tier to access deeper multi-site crawls, automated monitoring and competitor benchmarking</span></div><div style="margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap;"><a class="src" href="/api-docs" data-discover="true"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><rect x="1" y="1" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2" fill="none"></rect><path d="M3 5h4M3 3.5h2M3 6.5h3" stroke="currentColor" stroke-width="1" stroke-linecap="round"></path></svg>API Docs</a><a href="/api/v1/openapi.json" target="_blank" rel="noopener noreferrer" class="src"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M2.5 7.5l5-5M5.5 2.5H7.5V4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>openapi.json</a></div></div><div class="hero-visual" aria-hidden="true"><div class="ac"><div class="ac-hd"><div class="ac-dots"><div class="ac-dot" style="background: rgb(239, 68, 68); opacity: 0.6;"></div><div class="ac-dot" style="background: rgb(245, 158, 11); opacity: 0.6;"></div><div class="ac-dot" style="background: rgb(16, 185, 129); opacity: 0.6;"></div></div><div class="ac-url-bar">yoursite.com – Interpretation Checks</div></div><div class="ac-body"><div class="ac-score-row"><div class="ac-ring-wrap"><svg viewBox="0 0 76 76" width="76" height="76"><circle cx="38" cy="38" r="33" style="fill: none; stroke: rgba(255, 255, 255, 0.06); stroke-width: 5;"></circle><circle cx="38" cy="38" r="33" style="fill: none; stroke: rgb(245, 158, 11); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 207.345; stroke-dashoffset: 87.0849; transition: stroke-dashoffset 1.6s cubic-bezier(0.4, 0, 0.2, 1);"></circle></svg><div class="ac-num">58</div></div><div><div class="ac-lbl">Content Extraction Difficulty Index</div><div class="ac-grade-line">Risk: <span style="color: rgb(245, 158, 11);">Elevated Risk</span></div><div class="ac-note-line">2 failure classes · 5 active risks</div></div></div><div class="ac-dim-row"><span class="ac-dim-name">Retrieval Authority</span><span class="ac-dim-score" style="color: var(--signal);">B</span><div class="ac-dim-bar-wrap"><div class="ac-dim-bar" style="width: 68%; background: var(--signal);"></div></div></div><div class="ac-dim-row"><span class="ac-dim-name">Semantic Compression</span><span class="ac-dim-score" style="color: rgb(239, 68, 68);">D</span><div class="ac-dim-bar-wrap"><div class="ac-dim-bar" style="width: 22%; background: rgb(239, 68, 68);"></div></div></div><div class="ac-dim-row"><span class="ac-dim-name">Citation Reliability</span><span class="ac-dim-score" style="color: rgb(245, 158, 11);">C</span><div class="ac-dim-bar-wrap"><div class="ac-dim-bar" style="width: 51%; background: rgb(245, 158, 11);"></div></div></div><div class="ac-dim-row"><span class="ac-dim-name">Entity &amp; Heading Signals</span><span class="ac-dim-score" style="color: rgb(16, 185, 129);">A</span><div class="ac-dim-bar-wrap"><div class="ac-dim-bar" style="width: 88%; background: rgb(16, 185, 129);"></div></div></div><div class="ac-dim-row"><span class="ac-dim-name">Answer Stability</span><span class="ac-dim-score" style="color: rgb(245, 158, 11);">C</span><div class="ac-dim-bar-wrap"><div class="ac-dim-bar" style="width: 48%; background: rgb(245, 158, 11);"></div></div></div><div class="ac-dim-row"><span class="ac-dim-name">Interpretation Drift</span><span class="ac-dim-score" style="color: rgb(239, 68, 68);">D</span><div class="ac-dim-bar-wrap"><div class="ac-dim-bar" style="width: 18%; background: rgb(239, 68, 68);"></div></div></div><div class="ac-dim-row"><span class="ac-dim-name">Substitution Risk</span><span class="ac-dim-score" style="color: var(--signal);">B</span><div class="ac-dim-bar-wrap"><div class="ac-dim-bar" style="width: 72%; background: var(--signal);"></div></div></div></div></div></div></div></header><section class="pg-sec" aria-labelledby="homepage-summary-h2"><div class="pg-con"><div class="pg-tag">TL;DR</div><h2 class="pg-h2" id="homepage-summary-h2">What is AiVIS Cite Ledger?</h2><p class="pg-sub"><strong>AiVIS.biz shows you why AI tools may not be citing your website and what to fix to potentially improve citation lift, the score is just a visible guage that strategically and semantically observes and measures what can be validated across the web and externally trusted as a grounded authority.</strong> The engine evaluates your site across interpretation families that reflect how AI models such as ChatGPT, Perplexity, Claude and Gemini may read and interpret your content. Every finding is backed by a traceable evidence record. When an issue is detected, the operational pipeline deterministically identifies the specific likely cause—not a generic list of SEO suggestions.</p><div class="pg-answer-grid" style="display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 28px; text-align: left;"><div><h3 style="font-size: 16px; font-weight: 700; margin: 0px 0px 6px; color: var(--text);">How is AiVIS.biz different from traditional SEO and AEO/GEO AI tools?</h3><p style="font-size: 14px; line-height: 1.6; color: var(--text-muted); margin: 0px;">Semrush and Ahrefs optimize for keyword ranking in blue links. AiVIS audits<em> citation readiness</em>, whether AI answer engines actually retrieve and cite your content. A page can rank #1 on Google and be invisible to AI answer synthesis.</p></div><div><h3 style="font-size: 16px; font-weight: 700; margin: 0px 0px 6px; color: var(--text);">What does the audit score measure?</h3><p style="font-size: 14px; line-height: 1.6; color: var(--text-muted); margin: 0px;">Crawl accessibility, content depth, schema &amp; structured data, AI interpretability, entity clarity, on-page citation readiness, and external authority, each weighted by its real impact on AI citation, not on-page vanity.</p></div><div><h3 style="font-size: 16px; font-weight: 700; margin: 0px 0px 6px; color: var(--text);">Why does every finding carry an evidence ID?</h3><p style="font-size: 14px; line-height: 1.6; color: var(--text-muted); margin: 0px;">So no result is a generic nor a guess. Each of the evident finding ties back to a specific, traceable on-page element a heading, schema block or meta tags, JSON-LD, content distribution, internal linking, that you can open, verify and recheck after a fix. Uncited claims are labeled as gaps, never fabricated scores.</p></div></div><div class="cust-grid" aria-labelledby="customer-mockup-title"><div><div class="pg-tag">Customer Mockup</div><h3 class="pg-h2" id="customer-mockup-title" style="font-size: clamp(24px, 3.2vw, 34px);">What a real team sees<br><span class="ac">after the first analysis.</span></h3><p class="pg-sub">This is the moment that should convert: a named domain, a visible risk state, the exact blockers suppressing citation and the next action tied to evidence, instead of generic SEO advice.</p></div><figure class="cust-panel"><div class="cust-top"><div><div class="cust-kicker">First audit · founder team</div><div class="cust-title">Acme Security Systems</div></div><div class="src">Evidence-linked report</div></div><div class="cust-body" role="img" aria-label="Customer mockup showing a first audit report with risk score, citation share, blockers, and evidence-linked next steps for a live business site."><div><div class="cust-shot"><img alt="Customer-facing AiVIS audit panel with extraction risk, citation share, and blocker stack." loading="lazy" src="/images/brand/customer-audit-mockup.webp"></div><div class="cust-card"><div class="cust-site">acmesecuritysystems.com · Homepage audit</div><div class="cust-head">AI can crawl the site. It still cannot explain the brand correctly.</div><div class="cust-copy">Entity extraction is partial, schema is thin, and answer-engine summaries substitute category-level language instead of naming the company directly.</div><div class="cust-metric-grid"><div class="cust-metric"><div class="cust-metric-label">Content Extraction Difficulty</div><div class="cust-metric-value">62</div></div><div class="cust-metric"><div class="cust-metric-label">Citation Share</div><div class="cust-metric-value">28%</div></div></div></div></div><div class="cust-list"><div class="cust-list-row"><span class="cust-list-badge">D</span><div class="cust-list-copy">Organization entity missing linked identity references, so answer engines cannot confidently validate product claims back to the brand.</div></div><div class="cust-list-row"><span class="cust-list-badge">C</span><div class="cust-list-copy">Service pages explain the offer, but they do not expose concise answer-first paragraphs or text blocks that AI systems can trust, compress or consolidate it findings, quickly quote, leads to fully attributed repeated citations.</div></div><div class="cust-list-row"><span class="cust-list-badge">Fix</span><div class="cust-list-copy">Add canonical Organization and Service schema, then surface one extractable outcome statement paragraph per service page before rerunning the audit.</div></div><div class="cust-strip" aria-label="Evidence visuals from live audit artifacts"><figure class="cust-strip-card"><img alt="AiVIS explain-results visual showing evidence-backed diagnostics and action ordering." loading="lazy" src="/images/brand/explain-results.webp"><figcaption class="cust-strip-label">Explain Results</figcaption></figure><figure class="cust-strip-card"><img alt="AiVIS Cite Ledger interface aesthetic representing citation intelligence evidence flow." loading="lazy" src="/images/brand/cite-ledger-aesthetic.webp"><figcaption class="cust-strip-label">Citation Layer</figcaption></figure></div></div></div><figcaption class="cust-caption">Mock customer report panel: a first run business audit showing visible risk, missing entity grounding, evidence-backed blockers and the highest leverage recommended repair treatment.</figcaption></figure></div></div></section><section class="pg-sec aud-sec" aria-label="Who AiVIS Cite Ledger is built for"><div class="pg-con"><p class="aud-kicker">Built for the people doing the actual work</p><h2 class="aud-h2" style="font-size: clamp(22px, 3.2vw, 38px); font-weight: 700; line-height: 1.18; max-width: 780px; margin: 0px auto; letter-spacing: -0.018em;">If AI answer engines can't cite a brand, <span class="ac">that brand has no citation trust in AI </span> to the next generation of search, regardless of your Google rank.</h2><p class="aud-sub" style="margin-top: 18px; max-width: 620px; font-size: 14px;">AiVIS.biz gives any team a deterministic audit of which signals are blocking AI citation and a fix plan ranked by citation impact, not guesswork.</p><div style="display: flex; justify-content: center; gap: clamp(16px, 3vw, 40px); margin: 36px auto; flex-wrap: wrap; max-width: 860px;"><div style="display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 110px;"><svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="52" height="52" rx="14" fill="rgba(0,230,184,0.08)" stroke="rgba(0,230,184,0.18)" stroke-width="1"></rect><circle cx="26" cy="20" r="7" stroke="#00e6b8" stroke-width="1.6" fill="none"></circle><path d="M13 40c0-7.18 5.82-13 13-13s13 5.82 13 13" stroke="#00e6b8" stroke-width="1.6" stroke-linecap="round" fill="none"></path><circle cx="26" cy="20" r="2.5" fill="#00e6b8" opacity=".35"></circle></svg><span style="font-size: 11px; color: var(--text-muted); font-family: var(--fm); font-weight: 600; letter-spacing: 0.04em; text-align: center;">Solo&nbsp;&amp;&nbsp;Founders</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 110px;"><svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="52" height="52" rx="14" fill="rgba(0,230,184,0.08)" stroke="rgba(0,230,184,0.18)" stroke-width="1"></rect><polyline points="19,20 13,26 19,32" stroke="#00e6b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></polyline><polyline points="33,20 39,26 33,32" stroke="#00e6b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></polyline><line x1="29" y1="17" x2="23" y2="35" stroke="rgba(0,230,184,.45)" stroke-width="1.4" stroke-linecap="round"></line></svg><span style="font-size: 11px; color: var(--text-muted); font-family: var(--fm); font-weight: 600; letter-spacing: 0.04em; text-align: center;">Web App Developers</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 110px;"><svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="52" height="52" rx="14" fill="rgba(0,230,184,0.08)" stroke="rgba(0,230,184,0.18)" stroke-width="1"></rect><rect x="14" y="16" width="24" height="20" rx="3" stroke="#00e6b8" stroke-width="1.6" fill="none"></rect><line x1="19" y1="22" x2="33" y2="22" stroke="#00e6b8" stroke-width="1.4" stroke-linecap="round" opacity=".6"></line><line x1="19" y1="26" x2="33" y2="26" stroke="#00e6b8" stroke-width="1.4" stroke-linecap="round" opacity=".4"></line><line x1="19" y1="30" x2="27" y2="30" stroke="#00e6b8" stroke-width="1.4" stroke-linecap="round" opacity=".25"></line></svg><span style="font-size: 11px; color: var(--text-muted); font-family: var(--fm); font-weight: 600; letter-spacing: 0.04em; text-align: center;">Content&nbsp;&amp;&nbsp;Writers</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 110px;"><svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="52" height="52" rx="14" fill="rgba(0,230,184,0.08)" stroke="rgba(0,230,184,0.18)" stroke-width="1"></rect><circle cx="24" cy="24" r="9" stroke="#00e6b8" stroke-width="1.6" fill="none"></circle><line x1="30.5" y1="30.5" x2="38" y2="38" stroke="#00e6b8" stroke-width="1.8" stroke-linecap="round"></line><line x1="24" y1="19" x2="24" y2="29" stroke="rgba(0,230,184,.4)" stroke-width="1.2" stroke-linecap="round"></line><line x1="19" y1="24" x2="29" y2="24" stroke="rgba(0,230,184,.4)" stroke-width="1.2" stroke-linecap="round"></line></svg><span style="font-size: 11px; color: var(--text-muted); font-family: var(--fm); font-weight: 600; letter-spacing: 0.04em; text-align: center;">SEO&nbsp;/&nbsp;AEO</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 110px;"><svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="52" height="52" rx="14" fill="rgba(0,230,184,0.08)" stroke="rgba(0,230,184,0.18)" stroke-width="1"></rect><rect x="20" y="13" width="12" height="10" rx="2" stroke="#00e6b8" stroke-width="1.6" fill="none"></rect><rect x="13" y="27" width="10" height="12" rx="2" stroke="#00e6b8" stroke-width="1.4" fill="none" opacity=".6"></rect><rect x="29" y="27" width="10" height="12" rx="2" stroke="#00e6b8" stroke-width="1.4" fill="none" opacity=".6"></rect><line x1="26" y1="23" x2="18" y2="27" stroke="rgba(0,230,184,.35)" stroke-width="1.2"></line><line x1="26" y1="23" x2="34" y2="27" stroke="rgba(0,230,184,.35)" stroke-width="1.2"></line></svg><span style="font-size: 11px; color: var(--text-muted); font-family: var(--fm); font-weight: 600; letter-spacing: 0.04em; text-align: center;">Agencies&nbsp;&amp;&nbsp;SMBs</span></div></div></div></section><section class="pg-sec prob-sec" id="problem" aria-labelledby="prob-h2"><div class="pg-con"><div class="prob-grid"><div><div class="pg-tag">The Reality in 2026</div><h2 class="prob-h2" id="prob-h2">You rank on Google.<br><span class="ac">AI has never heard of you.</span></h2><p class="prob-p">Over half of all searches now end without a click, the answer is composed and served directly by AI. If your content isn't structured for machine retrieval, <strong>you don't exist in that answer.</strong> Your competitor who fixed their schema last month does.</p><p class="prob-p">Traditional SEO tools measure keyword rank. That's no longer the full game. Answer engines evaluate schema coverage, entity clarity, heading hierarchy, and content depth <em>before</em> they consider citing you. Most pages fail three of those four without knowing it.</p><a href="https://sparktoro.com/blog/2026-zero-click-search-study/" class="src mt-12" target="_blank" rel="noopener noreferrer" style="display: inline-flex; margin-top: 12px;"><svg width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true" style="flex-shrink: 0;"><path d="M1 8L8 1M8 1H3M8 1V6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>Source: SparkToro · 2026 Zero-Click Search Study</a><div class="cs"><span class="cs-lbl">AiVIS vs.</span><div class="cs-tags"><a class="cs-t cs-off" href="/compare/aivis-vs-profound" data-discover="true">Profound</a><a class="cs-t cs-off" href="/compare/aivis-vs-semrush" data-discover="true">Semrush</a><a class="cs-t cs-off" href="/compare/aivis-vs-ahrefs" data-discover="true">Ahrefs</a><a class="cs-t cs-off" href="/compare/aivis-vs-clearscope" data-discover="true">Clearscope</a><a class="cs-t cs-off" href="/compare/aivis-vs-peec-ai" data-discover="true">Peec.ai</a><a class="cs-t cs-off" href="/compare/aivis-vs-hubspot" data-discover="true">HubSpot</a></div><a class="cs-cta" href="/compare" data-discover="true">Full comparison →</a></div></div><div class="stat-grid" data-fi="stats" style="opacity: 0; transform: translateY(22px); transition: opacity 0.6s, transform 0.6s;"><div class="stat-card"><div class="stat-num" style="color: rgb(245, 158, 11);">58.5%</div><div class="stat-lbl">of Google searches end with zero clicks in 2026</div><a href="https://sparktoro.com/blog/2026-zero-click-search-study/" class="src mt-6" target="_blank" rel="noopener noreferrer" style="display: inline-flex; margin-top: 8px;"><svg width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true" style="flex-shrink: 0;"><path d="M1 8L8 1M8 1H3M8 1V6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>SparkToro 2026</a></div><div class="stat-card"><div class="stat-num" style="color: rgb(239, 68, 68);">~72%</div><div class="stat-lbl">of audited pages are never cited by AI despite ranking on Google</div><span class="src" style="display: inline-flex; margin-top: 8px;">AiVIS audit data</span></div><div class="stat-card"><div class="stat-num" style="color: var(--signal);">10</div><div class="stat-lbl">diagnostic families in every interpretation profile</div><a class="src" href="/methodology" data-discover="true" style="display: inline-flex; margin-top: 8px;"><svg width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true" style="flex-shrink: 0;"><path d="M1 8L8 1M8 1H3M8 1V6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>AiVIS Methodology</a></div><div class="stat-card"><div class="stat-num" style="color: rgb(16, 185, 129);">30</div><div class="stat-lbl">deterministic scoring rules, each tied to traceable page evidence</div><a class="src" href="/methodology" data-discover="true" style="display: inline-flex; margin-top: 8px;"><svg width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true" style="flex-shrink: 0;"><path d="M1 8L8 1M8 1H3M8 1V6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>Evidence methodology</a></div></div></div></div></section><section class="pg-sec" id="dimensions" aria-labelledby="dims-h2"><div class="pg-con"><div class="pg-tag">What Gets Measured</div><h2 class="pg-h2" id="dims-h2">Ten diagnostic families.<br><span class="ac">Each with an evidence trail.</span></h2><p class="pg-sub">Every interpretation diagnostic grades your entity across ten evidence-backed families, each bound to observable page evidence, not a black-box estimate. <a href="/methodology" data-discover="true">Read the full methodology →</a></p><div class="dims-carousel-wrap"><div class="dims-carousel"><article class="dim-card" data-dim-card="0" data-dim-slide="0" style="--dim-color: var(--signal);"><style>.dim-card:nth-child(1)::before{background:var(--signal)}.dim-card:nth-child(1) .dim-icon{background:var(--signal)22;color:var(--signal)}.dim-card:nth-child(1) .dim-bar-fill{background:var(--signal)}</style><div class="dim-top"><div class="dim-icon">📡</div><div style="display: flex; align-items: center; gap: 7px;"><div class="dim-wt">Critical diagnostic</div></div></div><h3 class="dim-name">Retrieval Authority</h3><p class="dim-desc">Measures whether LLM systems treat your entity as a credible, citable source at all. Low retrieval authority means AI answers bypass your content regardless of its quality—the entity is not in the candidate set.</p><div class="dim-bar"><div class="dim-bar-fill" style="width: 100%; background: var(--signal);"></div></div></article><article class="dim-card" data-dim-card="1" data-dim-slide="1" style="--dim-color: #8b5cf6;"><style>.dim-card:nth-child(2)::before{background:#8b5cf6}.dim-card:nth-child(2) .dim-icon{background:#8b5cf622;color:#8b5cf6}.dim-card:nth-child(2) .dim-bar-fill{background:#8b5cf6}</style><div class="dim-top"><div class="dim-icon">🧬</div><div style="display: flex; align-items: center; gap: 7px;"><div class="dim-wt">Critical diagnostic</div></div></div><h3 class="dim-name">Semantic Compression</h3><p class="dim-desc">Can your entity's core claim survive extraction into a 1–2 sentence AI answer? This is the most common failure class: pages that are correct but not compressible get paraphrased incorrectly or silently dropped.</p><div class="dim-bar"><div class="dim-bar-fill" style="width: 95%; background: rgb(139, 92, 246);"></div></div></article><article class="dim-card" data-dim-card="2" data-dim-slide="2" style="--dim-color: #10b981;"><style>.dim-card:nth-child(3)::before{background:#10b981}.dim-card:nth-child(3) .dim-icon{background:#10b98122;color:#10b981}.dim-card:nth-child(3) .dim-bar-fill{background:#10b981}</style><div class="dim-top"><div class="dim-icon">📊</div><div style="display: flex; align-items: center; gap: 7px;"><div class="dim-wt">Primary diagnostic</div></div></div><h3 class="dim-name">Citation Reliability</h3><p class="dim-desc">Consistency of citation across model families (ChatGPT, Perplexity, Claude, Gemini) and query intent types. Inconsistent citation means your entity is on the margin—one model cites you, another substitutes a competitor.</p><div class="dim-bar"><div class="dim-bar-fill" style="width: 85%; background: rgb(16, 185, 129);"></div></div></article><article class="dim-card" data-dim-card="3" data-dim-slide="3" style="--dim-color: #f59e0b;"><style>.dim-card:nth-child(4)::before{background:#f59e0b}.dim-card:nth-child(4) .dim-icon{background:#f59e0b22;color:#f59e0b}.dim-card:nth-child(4) .dim-bar-fill{background:#f59e0b}</style><div class="dim-top"><div class="dim-icon">🏷️</div><div style="display: flex; align-items: center; gap: 7px;"><div class="dim-wt">Primary diagnostic</div></div></div><h3 class="dim-name">Entity &amp; Heading Signals</h3><p class="dim-desc">Stability and unambiguity of your entity in AI-structured representations. If models cannot reliably resolve your entity name to a unique, consistent identity, extraction is unpredictable—and so is attribution.</p><div class="dim-bar"><div class="dim-bar-fill" style="width: 80%; background: rgb(245, 158, 11);"></div></div></article><article class="dim-card" data-dim-card="4" data-dim-slide="4" style="--dim-color: #3b82f6;"><style>.dim-card:nth-child(5)::before{background:#3b82f6}.dim-card:nth-child(5) .dim-icon{background:#3b82f622;color:#3b82f6}.dim-card:nth-child(5) .dim-bar-fill{background:#3b82f6}</style><div class="dim-top"><div class="dim-icon">🔁</div><div style="display: flex; align-items: center; gap: 7px;"><div class="dim-wt">Core diagnostic</div></div></div><h3 class="dim-name">Answer Stability</h3><p class="dim-desc">Consistency of AI characterization across repeated queries and time. Unstable answers indicate the model has weak evidence about your entity—leaving it vulnerable to substitution or mischaracterization.</p><div class="dim-bar"><div class="dim-bar-fill" style="width: 65%; background: rgb(59, 130, 246);"></div></div></article><article class="dim-card" data-dim-card="5" data-dim-slide="5" style="--dim-color: #f43f5e;"><style>.dim-card:nth-child(6)::before{background:#f43f5e}.dim-card:nth-child(6) .dim-icon{background:#f43f5e22;color:#f43f5e}.dim-card:nth-child(6) .dim-bar-fill{background:#f43f5e}</style><div class="dim-top"><div class="dim-icon">📉</div><div style="display: flex; align-items: center; gap: 7px;"><div class="dim-wt">Core diagnostic</div></div></div><h3 class="dim-name">Interpretation Drift</h3><p class="dim-desc">The delta between how AI models describe your entity today vs. an established baseline. Positive drift tracks improvements from remediation. Negative drift is an early signal of content decay or competitive displacement.</p><div class="dim-bar"><div class="dim-bar-fill" style="width: 55%; background: rgb(244, 63, 94);"></div></div></article><article class="dim-card" data-dim-card="6" data-dim-slide="6" style="--dim-color: #ef4444;"><style>.dim-card:nth-child(7)::before{background:#ef4444}.dim-card:nth-child(7) .dim-icon{background:#ef444422;color:#ef4444}.dim-card:nth-child(7) .dim-bar-fill{background:#ef4444}</style><div class="dim-top"><div class="dim-icon">⚔️</div><div style="display: flex; align-items: center; gap: 7px;"><div class="dim-wt">Core diagnostic</div></div></div><h3 class="dim-name">Substitution Risk</h3><p class="dim-desc">Likelihood of a competitor being cited in your place for queries where you should be the source. High substitution risk is the most commercially urgent failure class—direct revenue leakage from extraction failure.</p><div class="dim-bar"><div class="dim-bar-fill" style="width: 50%; background: rgb(239, 68, 68);"></div></div></article><article class="dim-card" data-dim-card="7" data-dim-slide="7" style="--dim-color: #14b8a6;"><style>.dim-card:nth-child(8)::before{background:#14b8a6}.dim-card:nth-child(8) .dim-icon{background:#14b8a622;color:#14b8a6}.dim-card:nth-child(8) .dim-bar-fill{background:#14b8a6}</style><div class="dim-top"><div class="dim-icon">🗺️</div><div style="display: flex; align-items: center; gap: 7px;"><div class="dim-wt">Supporting diagnostic</div></div></div><h3 class="dim-name">Topical Grounding</h3><p class="dim-desc">Semantic coherence of your entity across the query contexts where it appears. Poor grounding means AI answers about adjacent topics omit your entity even when it is directly relevant—context blindness.</p><div class="dim-bar"><div class="dim-bar-fill" style="width: 45%; background: rgb(20, 184, 166);"></div></div></article><article class="dim-card" data-dim-card="8" data-dim-slide="8" style="--dim-color: #06b6d4;"><style>.dim-card:nth-child(9)::before{background:#06b6d4}.dim-card:nth-child(9) .dim-icon{background:#06b6d422;color:#06b6d4}.dim-card:nth-child(9) .dim-bar-fill{background:#06b6d4}</style><div class="dim-top"><div class="dim-icon">🛡️</div><div style="display: flex; align-items: center; gap: 7px;"><div class="dim-wt">Supporting diagnostic</div></div></div><h3 class="dim-name">Technical Trust</h3><p class="dim-desc">Low-level technical signals (HTTPS, HSTS, canonical URLs, structured headers, and crawlability) that allow automated agents to fetch and trust your content. Technical failures block many models from using your page even when content is correct.</p><div class="dim-bar"><div class="dim-bar-fill" style="width: 60%; background: rgb(6, 182, 212);"></div></div></article><article class="dim-card" data-dim-card="9" data-dim-slide="9" style="--dim-color: #7c3aed;"><style>.dim-card:nth-child(10)::before{background:#7c3aed}.dim-card:nth-child(10) .dim-icon{background:#7c3aed22;color:#7c3aed}.dim-card:nth-child(10) .dim-bar-fill{background:#7c3aed}</style><div class="dim-top"><div class="dim-icon">🧾</div><div style="display: flex; align-items: center; gap: 7px;"><div class="dim-wt">Supporting diagnostic</div></div></div><h3 class="dim-name">Structured Data Coverage</h3><p class="dim-desc">Completeness and correctness of schema.org and JSON-LD blocks that make entity attributes machine-readable. Rich, consistent structured data increases the chance an LLM will surface and attribute facts to your entity.</p><div class="dim-bar"><div class="dim-bar-fill" style="width: 70%; background: rgb(124, 58, 237);"></div></div></article></div><div class="dims-carousel-nav"><button type="button" class="dims-carousel-dot active" aria-label="Show Retrieval Authority"></button><button type="button" class="dims-carousel-dot" aria-label="Show Semantic Compression"></button><button type="button" class="dims-carousel-dot" aria-label="Show Citation Reliability"></button><button type="button" class="dims-carousel-dot" aria-label="Show Entity &amp; Heading Signals"></button><button type="button" class="dims-carousel-dot" aria-label="Show Answer Stability"></button><button type="button" class="dims-carousel-dot" aria-label="Show Interpretation Drift"></button><button type="button" class="dims-carousel-dot" aria-label="Show Substitution Risk"></button><button type="button" class="dims-carousel-dot" aria-label="Show Topical Grounding"></button><button type="button" class="dims-carousel-dot" aria-label="Show Technical Trust"></button><button type="button" class="dims-carousel-dot" aria-label="Show Structured Data Coverage"></button></div></div><div class="tc mt-32"><a class="btn-p" href="/analyze" data-discover="true" style="display: inline-flex;">Run Your Free Interpretation Diagnostic<svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M2.5 6.5h8M7.5 4l3 2.5L7.5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></a></div></div></section><section class="pg-sec hiw-sec" id="how-it-works" aria-labelledby="hiw-h2"><div class="pg-con"><div class="pg-tag">Process</div><h2 class="pg-h2" id="hiw-h2">From invisible to cited.<br><span class="ac">Four steps. No guesswork.</span></h2><p class="pg-sub">Every finding has a source. Every fix has a priority. Nothing floats without a traceable evidence ID underneath it.</p><div class="hiw-grid" data-fi="hiw" style="opacity: 0; transform: translateY(22px); transition: opacity 0.6s, transform 0.6s;"><div class="hiw-step"><div class="hiw-num">STEP 01</div><div class="hiw-ico">🔍</div><h3 class="hiw-title">Paste Your URL</h3><p class="hiw-desc">Enter any page URL. Our multi-step fetch pipeline captures your live page signals—schema blocks, headers, meta tags, content structure—in real-time. No extension, no tag, no install.</p></div><div class="hiw-step"><div class="hiw-num">STEP 02</div><div class="hiw-ico">⚡</div><h3 class="hiw-title">Evidence Binding</h3><p class="hiw-desc">30 deterministic scoring rules run against your extracted page data. Each finding is bound to a BRAG evidence ID, a specific, traceable element, not a floating assumption your team has to guess at.</p></div><div class="hiw-step"><div class="hiw-num">STEP 03</div><div class="hiw-ico">📊</div><h3 class="hiw-title">Score &amp; Grade</h3><p class="hiw-desc">Your interpretation diagnostic profile is produced. Each failure family gets a grade and classification. Priority ranking surfaces the highest-impact failure class first.</p></div><div class="hiw-step"><div class="hiw-num">STEP 04</div><div class="hiw-ico">🔧</div><h3 class="hiw-title">Fix Pack Delivered</h3><p class="hiw-desc">Semantic remediation is deployed precision-targeted to specific failure classes — not generic recommendations. Signal tiers add multi-model consensus measurement; Score Fix deploys repairs as GitHub PRs.</p></div></div><div class="tc mt-28"><a class="btn-g" href="/methodology" data-discover="true" style="display: inline-flex;">Read the Full Methodology</a></div></div></section><section class="pg-sec" id="brag" aria-labelledby="brag-h2"><div class="pg-con"><div class="pg-tag">Evidence Framework</div><h2 class="pg-h2" id="brag-h2">Evidence you can trace.<br><span class="ac">Not guesses you have to trust.</span></h2><p class="pg-sub">BRAG is the audit backbone of every CITE LEDGER report. Every finding has an evidence ID you can open, verify, and recheck, not a confidence score a model invented. <a href="https://github.com/dobleduche/brag" target="_blank" rel="noopener noreferrer">Open source on GitHub →</a></p><div class="brag-grid"><div><div class="brag-list"><div class="brag-row"><div class="brag-char">B</div><div><div class="brag-word">Based</div><div class="brag-desc">Every finding is derived from real, crawl-observable evidence from your live page in this run. Nothing is assumed. Nothing is synthesized from training data. We extracted it, you can verify it.</div></div></div><div class="brag-row"><div class="brag-char">R</div><div><div class="brag-word">Retrieval</div><div class="brag-desc">The audit focuses entirely on citation readiness—the specific signals that determine whether an AI model includes your content in its generated answer. Not traditional search ranking. Not "brandability." On higher paid plans, real queries are sent to Perplexity, ChatGPT, Gemini, and Claude to check actual model output. Starter and free audits measure structural readiness: the on-page signals that predict citation.</div></div></div><div class="brag-row"><div class="brag-char">A</div><div><div class="brag-word">Auditable</div><div class="brag-desc">Every finding includes a traceable evidence ID. Open it, and you see the exact schema block, heading, meta tag, or content section that triggered the finding. You can verify it yourself, right now. No waiting for support, no guessing.</div></div></div><div class="brag-row"><div class="brag-char">G</div><div><div class="brag-word">Grading</div><div class="brag-desc">Findings are graded A–D by citation impact. A = doesn't block citation. D = actively suppresses it. Fix the D's first. They're the loudest silence.</div></div></div></div><div class="mt-20"><a href="https://github.com/dobleduche/brag" class="src" target="_blank" rel="noopener noreferrer" style="display: inline-flex;"><svg width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true" style="flex-shrink: 0;"><path d="M1 8L8 1M8 1H3M8 1V6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>Open Source · github.com/dobleduche/brag</a></div></div><div class="ev-card" data-fi="ev" style="opacity: 0; transform: translateY(22px); transition: opacity 0.6s, transform 0.6s;"><div class="ev-head"><span style="color: var(--signal); font-size: 9px;">●</span><span class="ev-head-title">CITE LEDGER · Sample Evidence Chain</span></div><div class="ev-body"><div class="ev-row"><div class="ev-id">BRAG-SC-001</div><div class="ev-finding">Organization schema present—legalName, @id, and sameAs populated and anchored</div><div class="ev-grade gA">A</div></div><div class="ev-row"><div class="ev-id">BRAG-CD-007</div><div class="ev-finding">Answer-first content block detected—methodology, score dimensions, and remediation outputs are stated in crawlable page text</div><div class="ev-grade gA">A</div></div><div class="ev-row"><div class="ev-id">BRAG-HS-003</div><div class="ev-finding">Single H1 with H2/H3 hierarchy detected—page outline maps product definition, evidence model, methodology, pricing, and FAQ sections</div><div class="ev-grade gA">A</div></div><div class="ev-row"><div class="ev-id">BRAG-AR-002</div><div class="ev-finding">llms.txt discovery file published, AI retrieval workflows receive canonical methodology, pricing, guide, and interface links</div><div class="ev-grade gA">A</div></div><div class="ev-row"><div class="ev-id">BRAG-MT-004</div><div class="ev-finding">Canonical tag present and self-referencing correctly, no ambiguity for attribution</div><div class="ev-grade gA">A</div></div><div class="ev-row"><div class="ev-id">BRAG-TT-011</div><div class="ev-finding">HTTPS enforced, HSTS header confirmed, technical trust baseline passes</div><div class="ev-grade gB">B</div></div></div></div></div></div></section><section class="pg-sec triple-sec" id="triple-check" aria-labelledby="triple-h2"><div class="pg-con"><div class="pg-tag">Multi-Model Validation</div><h2 class="pg-h2" id="triple-h2">One model has opinions.<br><span class="ac">Three have consensus.</span></h2><p class="pg-sub">The Triple-Check Methodology runs your findings through three independent AI models and requires agreement before surfacing an issue. Because a single model's opinion is not an audit, it's a suggestion.</p><div class="triple-grid" data-fi="triple" style="opacity: 0; transform: translateY(22px); transition: opacity 0.6s, transform 0.6s;"><div class="triple-card"><div class="triple-num">01</div><div class="triple-stage">Stage One</div><h3 class="triple-title">Live Evidence Capture</h3><p class="triple-desc">A multi-step fetch pipeline captures your live page—HTML, schema blocks, response headers, meta tags, and full content structure—in real-time. No cached proxies, no stale data.</p></div><div class="triple-card"><div class="triple-num">02</div><div class="triple-stage">Stage Two</div><h3 class="triple-title">Deterministic Scoring</h3><p class="triple-desc">30 deterministic rules bind extracted evidence to BRAG IDs. Every recommendation in your report must cite an evidence ID, no recommendations without a traceable source underneath them.</p></div><div class="triple-card"><div class="triple-num">03</div><div class="triple-stage">Stage Three</div><h3 class="triple-title">Multi-Model Consensus</h3><p class="triple-desc">Three independent AI models validate each finding. A finding surfaces in your report only when all three agree. Disagreements are flagged and explained, they're never averaged away silently.</p></div></div><div class="triple-note">Full three-stage Triple-Check is available on <a href="/pricing" data-discover="true">Signal ($149/mo)</a> and <a href="/pricing" data-discover="true">Score Fix ($299 one-time)</a> tiers. Single-stage audits are available free. <a href="/triple-check-methodology" data-discover="true">Read the full protocol →</a></div></div></section><section class="pg-sec" id="pricing" aria-labelledby="pricing-h2"><div class="pg-con"><div class="pg-tag" style="display: inline-flex; position: relative; left: 50%; transform: translateX(-50%);">Pricing</div><h2 class="pg-h2 tc" id="pricing-h2">Start free.<br><span class="ac">Scale when it matters.</span></h2><p class="pg-sub tc" style="margin: 0px auto;">No credit card for the free tier. Upgrade when you need multi-model validation, competitive analysis, or automated fixes shipped to your repo.</p><div class="pricing-grid"><div class="pc"><div class="p-name">Observer</div><div class="p-price"><span class="p-curr">$</span><span class="p-num">0</span><span class="p-period">/mo</span></div><p class="p-desc">Get the full interpretation diagnostic with zero friction. No card, no signup wall. See exactly which failure classes affect your entity.</p><ul class="p-feats"><li class="p-feat">3 diagnostics per month</li><li class="p-feat">All diagnostic family grades</li><li class="p-feat">Extraction Risk Index</li><li class="p-feat">Public share links</li><li class="p-feat p-miss">Evidence IDs</li><li class="p-feat p-miss">Competitor analysis</li><li class="p-feat p-miss">Prioritized fix packs</li></ul><a class="p-cta p-cta-g" href="/scan" data-discover="true">Start Free, No Card</a></div><div class="pc"><div class="p-name">Starter</div><div class="p-price"><span class="p-curr">$</span><span class="p-num">15</span><span class="p-period">/mo</span></div><p class="p-desc">For founders and solo teams who need the evidence trail behind the diagnostic. Full evidence IDs, failure-class detail, remediation tracking over time.</p><ul class="p-feats"><li class="p-feat">30 audits per month</li><li class="p-feat">Full evidence IDs</li><li class="p-feat">Priority-ranked findings</li><li class="p-feat">Fix recommendations</li><li class="p-feat p-miss">Multi-model validation</li><li class="p-feat p-miss">GitHub PR generation</li></ul><a class="p-cta p-cta-g" href="/auth?mode=signup&amp;redirect=%2Fpricing%3Ftier%3Dstarter%26confirm%3D1" data-discover="true">Get Starter</a></div><div class="pc pc-feat"><div class="p-badge">Most Popular</div><div class="p-name">Alignment</div><div class="p-price"><span class="p-curr">$</span><span class="p-num">49</span><span class="p-period">/mo</span></div><p class="p-desc">For teams tracking interpretation failure over time. Multi-entity diagnostics, competitor substitution analysis, and historical drift tracking across model families.</p><ul class="p-feats"><li class="p-feat">100 audits per month</li><li class="p-feat">Full evidence IDs</li><li class="p-feat">Competitor retrieval analysis</li><li class="p-feat">Historical score tracking</li><li class="p-feat">Priority fix packs</li><li class="p-feat p-miss">Triple-Check consensus</li></ul><a class="p-cta p-cta-p" href="/auth?mode=signup&amp;redirect=%2Fpricing%3Ftier%3Dalignment%26confirm%3D1" data-discover="true">Start Free Trial</a><p class="p-trial-note">14 days free · then $49/mo · cancel anytime</p></div><div class="pc"><div class="p-name">Signal</div><div class="p-price"><span class="p-curr">$</span><span class="p-num">149</span><span class="p-period">/mo</span></div><p class="p-desc">For agencies that need multi-model consensus and measured extraction evidence. Triple-Check runs live LLM probes across model families — real queries, real output, model-version-stamped evidence records.</p><ul class="p-feats"><li class="p-feat">400 audits per month</li><li class="p-feat">Full Triple-Check (3 models)</li><li class="p-feat">Multi-model consensus</li><li class="p-feat">White-label reports</li><li class="p-feat">API access</li><li class="p-feat p-miss">GitHub PR generation</li></ul><a class="p-cta p-cta-g" href="/auth?mode=signup&amp;redirect=%2Fpricing%3Ftier%3Dsignal%26confirm%3D1" data-discover="true">Get Signal</a></div><div class="pc"><div class="p-name">Score Fix</div><div class="p-price"><span class="p-curr">$</span><span class="p-num">299</span><span class="p-period"> one-time</span></div><p class="p-desc">Precision semantic remediation for specific failure classes. Deep diagnostic on your entity, root-cause failure mapping, and targeted semantic repairs deployed as GitHub PRs.</p><ul class="p-feats"><li class="p-feat">Single-URL deep audit</li><li class="p-feat">Full Triple-Check pipeline</li><li class="p-feat">250 repair credits</li><li class="p-feat">Evidence-linked GitHub PRs</li><li class="p-feat">Batch remediation workflows</li><li class="p-feat">Continuous ledger repair</li></ul><a class="p-cta p-cta-g" href="/auth?mode=signup&amp;redirect=%2Fpricing%3Ftier%3Dscorefix%26confirm%3D1" data-discover="true">Get Score Fix</a></div></div><p class="tc mt-20" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 10.5px; color: var(--text-dim);">All plans include evidence-linked findings. Prices in USD. <a href="/pricing" data-discover="true" style="color: var(--cyan);">Full plan comparison →</a></p></div></section><section class="pg-sec" id="faq" aria-labelledby="faq-h2"><div class="pg-con"><div class="pg-tag" style="display: inline-flex; position: relative; left: 50%; transform: translateX(-50%);">FAQ</div><h2 class="pg-h2 tc" id="faq-h2">Common questions.<br><span class="ac">Direct answers.</span></h2><div class="faq-list"><div class="faq-item"><button class="faq-q" aria-expanded="false">What exactly does AiVIS diagnose?<svg class="faq-ico" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 3v12M3 9h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></button><div class="faq-ans" aria-hidden="true"><div class="faq-ans-inner">AiVIS runs an interpretation diagnostic across multiple failure families (see Interpretation Ledger). Each family gets its own grade and evidence trail — hash-locked citations, query patterns, timestamps, and model versions. The output is an interpretation failure map, not a single composite score.</div></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">How is this different from Semrush, Ahrefs, or traditional SEO tools?<svg class="faq-ico" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 3v12M3 9h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></button><div class="faq-ans" aria-hidden="true"><div class="faq-ans-inner">SEO tools optimize for keyword ranking in blue-link search. AiVIS diagnoses LLM extraction failure — the specific failure classes that cause AI answer engines to misinterpret, misattribute, or substitute your entity. A page can rank #1 on Google and be completely invisible or mischaracterized by AI answer synthesis. These are separate infrastructure problems.</div></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">What is BRAG and why does the evidence layer matter?<svg class="faq-ico" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 3v12M3 9h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></button><div class="faq-ans" aria-hidden="true"><div class="faq-ans-inner">BRAG (Based-Retrieval-Auditable-Grading) ties every diagnostic finding to a real, verifiable element — each carrying a unique evidence ID you can open and verify immediately. The evidence record is immutable: hash-locked to the specific crawl state when the failure was detected. This is the core moat: a provable paper trail of interpretation failure (and post-remediation improvement) that no generated report can replicate.</div></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">What happens when a failure class is detected?<svg class="faq-ico" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 3v12M3 9h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></button><div class="faq-ans" aria-hidden="true"><div class="faq-ans-inner">Remediation is deployed as a precision operation targeting the specific failure class — not a generic fix pack. Persistent Semantic Compression or Entity Signal failures trigger structured semantic repair. The remediation is tracked in the evidence ledger so you can prove the intervention and measure its effect on subsequent diagnostic runs.</div></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">My site ranks #1 for my target keyword. Why would AI still get my entity wrong?<svg class="faq-ico" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 3v12M3 9h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></button><div class="faq-ans" aria-hidden="true"><div class="faq-ans-inner">Ranking signals and LLM extraction signals are orthogonal. AI models use different criteria: entity disambiguation, semantic compressibility, cross-query consistency, and model-family consensus. A page that ranks #1 can still fail Semantic Compression (the model paraphrases your claim incorrectly) or Substitution Risk (a competitor gets cited for queries that should resolve to you). AiVIS makes these failures observable and addressable.</div></div></div></div><div class="tc mt-28"><a href="/faq" data-discover="true" style="color: var(--cyan); font-family: &quot;Syne Variable&quot;, sans-serif; font-size: 14px; font-weight: 700;">See all FAQs →</a></div></div></section><section class="pg-sec cta-sec" id="cta" aria-labelledby="cta-h2"><div class="pg-con"><div class="cta-inner"><div class="pg-tag cta-tag">Free · No Card · 60 Seconds</div><h2 class="cta-h2" id="cta-h2">Diagnose your entity<br><span class="ac">right now.</span></h2><p class="cta-sub">Paste your URL. Get a full interpretation diagnostic — Extraction Risk Index, failure classes, and evidence trail. No account required, just a URL and 60 seconds.</p><form class="cta-form" novalidate=""><input inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" class="cta-input" placeholder="yoursite.com" aria-label="Enter URL to audit" type="text" value=""><button type="submit" class="cta-submit" data-tip="Get your visibility score in ~60s">Analyze →</button></form><p class="cta-note">Free · No credit card · No account required</p></div></div></section><footer class="pg-footer"><div class="footer-grid"><div><a class="f-brand-logo" href="/" data-discover="true"><img alt="AiVIS" class="f-brand-img" width="26" height="26" loading="lazy" decoding="async" src="/aivis-logo.webp"><span class="f-brand-name">AiVIS Cite Ledger</span></a><p class="f-brand-desc">Evidence-backed AI citation audits. BRAG-scored findings. Prioritized fixes for ChatGPT, Perplexity, Claude, and Google AI.</p><div class="f-social"><a href="https://x.com/aivis_biz" class="f-sl" aria-label="𝕏 (X, formerly Twitter)" data-tip="𝕏 (X, formerly Twitter)" target="_blank" rel="noopener noreferrer">𝕏</a><a href="https://github.com/dobleduche/brag" class="f-sl" aria-label="GitHub, BRAG" data-tip="GitHub, BRAG" target="_blank" rel="noopener noreferrer">⌥</a><a href="https://linkedin.com/in/web4aidev" class="f-sl" aria-label="LinkedIn" data-tip="LinkedIn" target="_blank" rel="noopener noreferrer">in</a><a href="https://bsky.app/profile/intruvurt.bsky.social" class="f-sl" aria-label="Bluesky" data-tip="Bluesky" target="_blank" rel="noopener noreferrer">☁</a><a href="https://www.reddit.com/user/intruvurt" class="f-sl" aria-label="Reddit" data-tip="Reddit" target="_blank" rel="noopener noreferrer">⊙</a></div></div><div><div class="f-col-title">Product</div><ul class="f-links"><li><a class="f-link" href="/analyze" data-discover="true">Run Free Audit</a></li><li><a class="f-link" href="/pricing" data-discover="true">Pricing</a></li><li><a class="f-link" href="/compare" data-discover="true">Compare</a></li><li><a class="f-link" href="/tools/schema-validator" data-discover="true">Schema Validator</a></li><li><a class="f-link" href="/tools/robots-checker" data-discover="true">Robots Checker</a></li></ul></div><div><div class="f-col-title">Learn</div><ul class="f-links"><li><a class="f-link" href="/methodology" data-discover="true">Audit Methodology</a></li><li><a class="f-link" href="/triple-check-methodology" data-discover="true">Triple-Check Protocol</a></li><li><a class="f-link" href="/guide" data-discover="true">Visibility Guide</a></li><li><a class="f-link" href="/blog" data-discover="true">Blog</a></li><li><a class="f-link" href="/faq" data-discover="true">FAQ</a></li></ul></div><div><div class="f-col-title">Community</div><ul class="f-links"><li><a href="https://github.com/dobleduche/brag" class="f-link" target="_blank" rel="noopener noreferrer">BRAG on GitHub</a></li><li><a href="https://dobleduche.substack.com/" class="f-link" target="_blank" rel="noopener noreferrer">Substack</a></li><li><a href="https://dev.to/aivisbiz" class="f-link" target="_blank" rel="noopener noreferrer">dev.to</a></li><li><a href="https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit" class="f-link" target="_blank" rel="noopener noreferrer">Product Hunt</a></li></ul></div><div><div class="f-col-title">Company</div><ul class="f-links"><li><a class="f-link" href="/about" data-discover="true">About AiVIS Cite Ledger</a></li><li><a href="mailto:support@aivis.biz" class="f-link">support@aivis.biz</a></li><li><a href="tel:+17069075299" class="f-link">+1-706-907-5299</a></li><li><a class="f-link" href="/privacy" data-discover="true">Privacy Policy</a></li><li><a class="f-link" href="/terms" data-discover="true">Terms of Service</a></li></ul></div></div><div class="footer-bottom"><span class="f-copy">© 2026 AiVIS Cite Ledger (AVCL). Founded by Ryan Mason. All rights reserved.</span><div class="f-legal"><a class="f-legal-link" href="/privacy" data-discover="true">Privacy</a><a class="f-legal-link" href="/terms" data-discover="true">Terms</a><a href="/sitemap.xml" class="f-legal-link" target="_blank" rel="noopener noreferrer">Sitemap</a></div></div></footer></div></div></main><button type="button" aria-label="Scroll to top" class="fixed z-40 right-5 sm:right-6 bottom-24 sm:bottom-28 w-11 h-11 rounded-full border border-white/15 bg-charcoal/85 text-white/75 hover:text-white hover:border-white/30 hover:bg-charcoal-light transition-all duration-200 shadow-lg opacity-0 translate-y-2 pointer-events-none"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-up w-5 h-5 mx-auto" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg></button></div></div></div>
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v3d52b47920f24c319d37e2661827c42b1787588026925" integrity="sha512-d9sL6GJLXn6fInD1+TVXhTcQOsmxeHfmHAvwGDIxp5TO+uo1fiWW7mHomMj4MLRlCsJDTqXzWLHJFFlPCEIj/A==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;908275cd8c8d4518a5ae61e84e426652&quot;,&quot;r&quot;:1}" crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a342c14c88c5bd21',t:'MTc4ODI0OTc3MA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><iframe height="1" width="1" style="position: absolute; top: 0px; left: 0px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; visibility: hidden;"></iframe>
+
+</body></html>

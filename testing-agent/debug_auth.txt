@@ -1,0 +1,44 @@
+Using storage state: C:\Users\Ma$e\Desktop\aivis\aivis\testing-agent\storage_state.json
+
+Navigating to https://aivis.biz/app/scan ...
+Final URL after nav: https://aivis.biz/
+HTTP status: 200
+Final URL after nav: https://aivis.biz/
+HTTP status: 200
+
+=== Response: https://aivis.biz/app/scan ===
+  Status: 308
+  location: /
+  cf-ray: a342ccae0b92bd21-ATL
+  server: cloudflare
+
+=== Response: https://aivis.biz/ ===
+  Status: 200
+  content-type: text/html; charset=utf-8
+  cf-ray: a342ccb08c81bd21-ATL
+  server: cloudflare
+
+=== Cookies after navigation (4) ===
+  aivis_cookie_consent=accepted domain=aivis.biz sameSite=Lax secure=False
+  _ga=GA1.1.797389282.1788248793 domain=.aivis.biz sameSite=Lax secure=False
+  _ga_6T8533QWCC=GS2.1.s1788248793$o1$g1$t17882 domain=.aivis.biz sameSite=Lax secure=False
+  cf_clearance=Zv1b92tGwbDkqLAFZ7wFiTQe5VqWlF domain=.aivis.biz sameSite=None secure=True
+
+=== localStorage keys: ['aivis_consent_retry_queue_v1', 'cookie-consent', 'aivis_pwa_install_variant', 'aivis-lang', 'aivis-workspace', 'aivis_auth_refresh_done'] ===
+
+=== BODY TEXT ===
+Skip to content
+AiVIS Cite Ledger Home
+Methodology
+Guide
+Pricing
+Compare
+Blog
+FAQ
+API
+Run Free Audit
+Log in
+/
+MEASURE · EXPLAIN · FIX · VERIFY · TRACK · BENCHMARK
+
+TL;DR: AiVIS Cite Ledger is an AI search citation readiness workflow tool - not a SEO checker or generic reporting tool. It measures LLM

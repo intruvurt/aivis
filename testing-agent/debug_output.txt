@@ -1,0 +1,29 @@
+Navigating to https://aivis.biz/app/scan ...
+HTTP status: 200
+
+=== 2 INPUT ELEMENTS FOUND ===
+  [0] type=text id= placeholder='yoursite.com' name=''
+  [1] type=text id= placeholder='yoursite.com' name=''
+
+paste url input found: False
+
+=== BODY TEXT (first 500 chars) ===
+Skip to content
+AiVIS Cite Ledger Home
+Methodology
+Guide
+Pricing
+Compare
+Blog
+FAQ
+API
+Run Free Audit
+Log in
+/
+MEASURE · EXPLAIN · FIX · VERIFY · TRACK · BENCHMARK
+
+TL;DR: AiVIS Cite Ledger is an AI search citation readiness workflow tool - not a SEO checker or generic reporting tool. It measures LLM visibility, explains why your score is what it is, prioritizes the fixes that helps your get cited and attributed, verifies the outcome and tracks your brand progress vs competitors over time.
+
+Measu
+
+Full HTML saved to: C:\Users\Ma$e\Desktop\aivis\aivis\testing-agent\debug_page.html

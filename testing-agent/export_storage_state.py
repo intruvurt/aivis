@@ -1,4 +1,4 @@
-"""
+r"""
 Export Playwright storage state from an authenticated browser session.
 
 Run this script with a HEADED browser so you can log in manually.
@@ -11,7 +11,8 @@ Usage:
     python export_storage_state.py
 
     Then set the env var before running the test suite:
-    $env:AIVIS_STORAGE_STATE = "c:\Users\Ma$e\Desktop\aivis\aivis\testing-agent\storage_state.json"
+    $env:AIVIS_STORAGE_STATE = "C:\Users\<your-user>\Desktop\aivis\aivis\testing-agent\storage_state.json"
+    (the exact path is printed by the script after export completes)
 """
 
 from __future__ import annotations

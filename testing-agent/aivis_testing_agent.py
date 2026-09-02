@@ -626,8 +626,21 @@ class BrowserSession:
         # bridges the initial render race.
         fresh_token = _make_test_token()
         _js_inject = self.page.evaluate("""(token) => {
+            // CRITICAL: clear ALL refresh flags BEFORE writing the token.
+            // The SPA's shouldRefresh() returns true ONLY when
+            // aivis_auth_refresh_hint === "1" AND aivis_auth_refresh_done is ABSENT.
+            // Setting aivis_auth_refresh_hint WITHOUT clearing aivis_auth_refresh_done
+            // causes shouldRefresh() to return false (done + hint both set).
+            // Setting aivis_auth_refresh_hint AFTER clearing done causes refreshUser()
+            // to fire on mount and potentially overwrite our valid token with stub data.
+            // Solution: set ONLY the token. Do NOT set aivis_auth_refresh_hint.
+            // This makes shouldRefresh() return false and skip refreshUser() entirely,
+            // so ProtectedRoute uses the pre-injected valid token directly.
+            const keysToClear = ['aivis_auth_refresh_done', 'aivis_auth_refresh_hint',
+                                 'aivis_auth_refresh_lock', 'aivis_auth_refresh_retry_count',
+                                 'aivis_auth_session_token'];
+            keysToClear.forEach(k => localStorage.removeItem(k));
             localStorage.setItem('aivis_auth_session_token', token);
-            localStorage.setItem('aivis_auth_refresh_hint', '1');
             return {
                 stored: localStorage.getItem('aivis_auth_session_token') ? 'OK' : 'FAILED',
                 tokenPrefix: token.slice(0, 20)
@@ -662,8 +675,6 @@ class BrowserSession:
         # Give extra time for the auth-state read + async refreshUser() to complete.
         self.page.wait_for_timeout(6000)
 
-        # Dismiss consent banner if present
-        self._dismiss_consent_banner()
         # Poll for the scan UI. React Router performs CLIENT-SIDE navigation only
         # (window.location pathname change via JS) — no network request fires, so
         # wait_for_url() (which subscribes to frameNavigated events) would always
@@ -675,9 +686,26 @@ class BrowserSession:
             const token = localStorage.getItem('aivis_auth_session_token');
             const refreshHint = localStorage.getItem('aivis_auth_refresh_hint');
             const cookie = document.cookie.includes('aivis_session');
+            // Also capture what React Router state looks like — use react-router's
+            // internal state if available, otherwise fall back to window.location.
+            let rr_pathname = window.__RR_Router__?.location?.pathname;
+            if (!rr_pathname) {
+                // Try to get the pathname from React Router's static router context
+                // by checking the router state from the DataRouterContext
+                try {
+                    const routerContext = window.__ReactRouterContext || window.__RRContext;
+                    if (routerContext) rr_pathname = routerContext.location?.pathname;
+                } catch (e) { /* ignore */ }
+            }
             return { token: token ? token.slice(0, 20) + '...' : null,
-                     refreshHint, cookie };
+                     refreshHint, cookie,
+                     windowLocationPathname: window.location.pathname,
+                     reactRouterPathname: rr_pathname || 'unknown' };
         }""")
+        print(f"  [SPA auth state] token={sp_auth['token']} "
+              f"refreshHint={sp_auth['refreshHint']} cookie={sp_auth['cookie']}")
+        print(f"  [SPA router state] window_pathname={sp_auth['windowLocationPathname']} "
+              f"rr_pathname={sp_auth['reactRouterPathname']}")
         print(f"  [SPA auth state] token={sp_auth['token']} "
               f"refreshHint={sp_auth['refreshHint']} cookie={sp_auth['cookie']}")
         scan_url_reached = False

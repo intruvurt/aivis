@@ -16,8 +16,25 @@ function isTokenExpired(token: string): boolean {
   }
 }
 
+/** Read token from Zustand store, falling back to localStorage directly.
+ *  Needed because the store starts with token:null and only gets populated
+ *  after hydrate() runs AND refreshUser() succeeds — but ProtectedRoute
+ *  mounts before that on first render during SPA pushState navigation. */
+function useTokenWithLocalStorageFallback(): string | null {
+  const storeToken = useAuthStore((s) => s.token);
+  // Read directly from localStorage to handle the window where the store
+  // hasn't been hydrated yet (first React render before hydrate() runs).
+  if (storeToken && !isTokenExpired(storeToken)) return storeToken;
+  const lsToken =
+    typeof window !== "undefined"
+      ? localStorage.getItem("aivis_auth_session_token")
+      : null;
+  if (lsToken && !isTokenExpired(lsToken)) return lsToken;
+  return null;
+}
+
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const token = useAuthStore((s) => s.token);
+  const token = useTokenWithLocalStorageFallback();
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const location = useLocation();
 

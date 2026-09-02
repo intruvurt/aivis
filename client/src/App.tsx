@@ -316,11 +316,25 @@ function TrailingSlashRedirect() {
 function AuthRouteGate() {
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const token = useAuthStore((s) => s.token);
+  const tokenFromStore = useAuthStore((s) => s.token);
   const refreshUser = useAuthStore((s) => s.refreshUser);
   const location = useLocation();
   const [timedOut, setTimedOut] = useState(false);
   const [apiHealthy, setApiHealthy] = useState<boolean | null>(null);
+
+  // Read directly from localStorage to handle the window where the Zustand store
+  // hasn't been hydrated yet (first render before hydrate() runs).  Prefer the
+  // store token when it is valid so the derived isAuthenticated state stays
+  // consistent during normal (non-test) usage.
+  const localStorageToken =
+    typeof window !== 'undefined'
+      ? localStorage.getItem('aivis_auth_session_token')
+      : null;
+  const token = hasValidAuthToken(localStorageToken)
+    ? localStorageToken
+    : hasValidAuthToken(tokenFromStore)
+    ? tokenFromStore
+    : null;
 
   // /auth is a product gate, not discovery content. Ensure crawlers never
   // associate the global homepage metadata with the login page.

@@ -95,17 +95,32 @@ with sync_playwright() as p:
     print()
 
     # Step 6: Export storage state
+    # NOTE: context.storage_state() is unreliable for localStorage (often returns
+    # empty origins). We capture localStorage directly via page.evaluate() and
+    # cookies via context.cookies(). This gives us complete, reliable exports.
     print("[6/7] Exporting storage state...")
-    state = context.storage_state()
+    cookies = context.cookies()
+    ls_data = page.evaluate("""() => {
+        const items = [];
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            items.push({ name: k, value: localStorage.getItem(k) });
+        }
+        return items;
+    }""")
+    state = {
+        "cookies": cookies,
+        "origins": [{
+            "origin": FRONTEND,
+            "localStorage": ls_data,
+        }],
+    }
     with open(ABS_STORAGE, "w", encoding="utf-8") as f:
         json.dump(state, f, indent=2)
     print(f"     Written to: {ABS_STORAGE}")
 
-    all_cookies = [c["name"] for c in state["cookies"]]
-    ls_items = []
-    for o in state.get("origins", []):
-        if o["origin"] == FRONTEND:
-            ls_items = [i["name"] for i in o.get("localStorage", [])]
+    all_cookies = [c["name"] for c in cookies]
+    ls_items = [i["name"] for i in ls_data]
     print(f"     Cookies: {all_cookies}")
     print(f"     localStorage ({FRONTEND}): {ls_items}")
     print()

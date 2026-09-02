@@ -641,8 +641,13 @@ class BrowserSession:
                                  'aivis_auth_session_token'];
             keysToClear.forEach(k => localStorage.removeItem(k));
             localStorage.setItem('aivis_auth_session_token', token);
+            // ALSO set as window property — localStorage may get cleared during
+            // React hydration (e.g. by legacy-key cleanup), but window property
+            // survives until the page is torn down.
+            window.__AIVIS_INJECTED_TOKEN__ = token;
             return {
                 stored: localStorage.getItem('aivis_auth_session_token') ? 'OK' : 'FAILED',
+                windowProp: window.__AIVIS_INJECTED_TOKEN__ ? 'SET' : 'MISSING',
                 tokenPrefix: token.slice(0, 20)
             };
         }""", fresh_token)
@@ -700,10 +705,14 @@ class BrowserSession:
             return { token: token ? token.slice(0, 20) + '...' : null,
                      refreshHint, cookie,
                      windowLocationPathname: window.location.pathname,
-                     reactRouterPathname: rr_pathname || 'unknown' };
+                     reactRouterPathname: rr_pathname || 'unknown',
+                     windowToken: window.__AIVIS_INJECTED_TOKEN__
+                         ? window.__AIVIS_INJECTED_TOKEN__.slice(0, 20) + '...'
+                         : null };
         }""")
         print(f"  [SPA auth state] token={sp_auth['token']} "
-              f"refreshHint={sp_auth['refreshHint']} cookie={sp_auth['cookie']}")
+              f"refreshHint={sp_auth['refreshHint']} cookie={sp_auth['cookie']} "
+              f"windowToken={sp_auth['windowToken']}")
         print(f"  [SPA router state] window_pathname={sp_auth['windowLocationPathname']} "
               f"rr_pathname={sp_auth['reactRouterPathname']}")
         print(f"  [SPA auth state] token={sp_auth['token']} "

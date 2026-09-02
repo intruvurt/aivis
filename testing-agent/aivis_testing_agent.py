@@ -636,12 +636,10 @@ class BrowserSession:
         print(f"  [PRE-INJECT token] {fresh_token[:30]}... stored={_js_inject['stored']}")
 
         # ── SPA navigation via history.pushState (no page reload) ───────────────
-        # page.goto() triggers a full HTTP navigation + domcontentloaded which
-        # resets the SPA's JS context (including any localStorage read during
-        # the initial React hydration). Instead, use history.pushState to change
-        # the URL in-place — React Router's popstate listener will handle the
-        # client-side route change WITHOUT resetting React's auth state.
-        # This keeps localStorage intact so ProtectedRoute.hasValidToken passes.
+        # page.goto() triggers a full HTTP navigation that resets React's JS context,
+        # wiping localStorage reads from memory. pushState() changes the URL in-place
+        # without reloading — React Router processes the popstate event and re-renders
+        # the protected route while keeping localStorage auth state intact.
         _push_result = self.page.evaluate("""() => {
             try {
                 history.pushState(null, '', '/app/scan');
@@ -660,9 +658,9 @@ class BrowserSession:
               f"pathname={_push_result['pathname']} "
               f"tokenStillThere={_push_result.get('tokenStillThere','?')}")
 
-        # Give React Router time to process the popstate event and render
-        # the protected scan page. Give extra time for the auth-state read.
-        self.page.wait_for_timeout(3000)
+        # Give React Router time to process the popstate event and render.
+        # Give extra time for the auth-state read + async refreshUser() to complete.
+        self.page.wait_for_timeout(6000)
 
         # Dismiss consent banner if present
         self._dismiss_consent_banner()

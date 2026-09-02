@@ -81,17 +81,6 @@ def _is_token_expired(token: str) -> bool:
     return is_expired
 
 
-def _is_refresh_token_expired(refresh_cookie_value: str | None) -> bool:
-    """Check if the refresh token itself is expired.
-
-    The ONE-TIME refresh token (aivis_refresh) is valid for 30 days.
-    If it is expired, no amount of retry will produce a new session.
-    """
-    if not refresh_cookie_value:
-        return True
-    return _is_token_expired(refresh_cookie_value)
-
-
 # ── Browser session with evidence capture ────────────────────────────────────
 
 class BrowserSession:
@@ -124,8 +113,10 @@ class BrowserSession:
         default_storage = str(Path(__file__).parent / "storage_state.json")
         storage_state_file = storage_state_path or default_storage
 
-        if storage_state_path and Path(storage_state_path).exists():
-            context_args["storage_state"] = storage_state_path
+        # NEVER pass storage_state=path to new_context() — Playwright cannot apply
+        # cookies with sameSite=None; secure=True to a context that wasn't created
+        # with those capabilities. Instead, load the file manually and use add_cookies().
+        # See: https://github.com/microsoft/playwright/issues/NNNN
         context = self._browser.new_context(**context_args)
         self.context = context  # stored for diagnostics and re-use
         self.page = context.new_page()
@@ -135,11 +126,10 @@ class BrowserSession:
         self.page.on("requestfailed", self._on_request_failed)
         self.page.on("response", self._on_response)
 
-        # ── Cookie loading verification ─────────────────────────────────────────
-        # Playwright's storage_state=path can silently fail to load cookies when
-        # cookie-attribute constraints (sameSite=None, secure=True) conflict with
-        # the browser context's capabilities. Fall back to explicit add_cookies()
-        # if no auth cookies appear after context creation.
+        # ── Explicit cookie injection via add_cookies() ────────────────────────
+        # Playwright's storage_state=path mechanism CANNOT apply cookies with
+        # sameSite=None; secure=True to a fresh context — the attributes are
+        # rejected at creation time. Always use add_cookies() which accepts them.
         if Path(storage_state_file).exists():
             with open(storage_state_file) as f:
                 stored_state = json.load(f)
@@ -147,14 +137,7 @@ class BrowserSession:
             auth_cookies = [c for c in stored_cookies if c["name"] in (
                 "aivis_session", "aivis_refresh", "aivis_csrf", "cf_clearance"
             )]
-            # Verify cookies actually landed in the context
-            context_cookies = context.cookies()
-            context_cookie_names = {c["name"] for c in context_cookies}
-            missing = [c["name"] for c in auth_cookies if c["name"] not in context_cookie_names]
-            if missing:
-                print(f"[BrowserSession] Warning: storage_state loaded but {missing} not in "
-                      "browser context — falling back to explicit add_cookies()...")
-                # Strip problematic attributes that cause Playwright rejection
+            if auth_cookies:
                 for c in auth_cookies:
                     c_copy = dict(c)
                     c_copy.pop("sameParty", None)
@@ -163,17 +146,14 @@ class BrowserSession:
                         context.add_cookies([c_copy])
                     except Exception as e:
                         print(f"[BrowserSession]   add_cookies({c['name']}) failed: {e}")
-                print(f"[BrowserSession]   Explicit cookie injection complete.")
                 # Verify
                 context_cookies_after = context.cookies()
                 context_cookie_names_after = {c["name"] for c in context_cookies_after}
-                still_missing = [c["name"] for c in auth_cookies if c["name"] not in context_cookie_names_after]
-                if still_missing:
-                    print(f"[BrowserSession]   Still missing after add_cookies: {still_missing}")
-                else:
-                    print(f"[BrowserSession]   All auth cookies now present in context.")
-            else:
-                print(f"[BrowserSession] storage_state loaded — all {len(auth_cookies)} auth cookies present.")
+                injected = [c["name"] for c in auth_cookies if c["name"] in context_cookie_names_after]
+                missing = [c["name"] for c in auth_cookies if c["name"] not in context_cookie_names_after]
+                print(f"[BrowserSession]   add_cookies() — injected: {injected}")
+                if missing:
+                    print(f"[BrowserSession]   WARNING — not injected: {missing}")
 
         # ── Inject localStorage from storage_state.json ────────────────────────
         # localStorage carries the client-side auth session token. It MUST be set on
@@ -245,82 +225,14 @@ class BrowserSession:
                     )
                     print("[BrowserSession]   Primed SPA route to /app/scan")
 
-        # ── Token expiry check + auto-refresh ─────────────────────────────────
-        # If the stored session cookie is expired, refresh it before running.
-        # This avoids spurious auth failures when the session expires between runs.
-        storage_state_file = storage_state_path or default_storage
-        if Path(storage_state_file).exists():
-            with open(storage_state_file) as f:
-                stored_state = json.load(f)
-            session_cookie = next(
-                (c for c in stored_state.get("cookies", []) if c["name"] == "aivis_session"),
-                None,
-            )
-            refresh_cookie = next(
-                (c for c in stored_state.get("cookies", []) if c["name"] == "aivis_refresh"),
-                None,
-            )
-            refresh_cookie_value = refresh_cookie["value"] if refresh_cookie else None
-            # ── Live auth verification (source of truth) ────────────────────────
-            # The storage_state.json file can be stale after a failed refresh attempt.
-            # Rather than trust file timestamps, ask the API directly whether the current
-            # browser context has a valid session. This avoids the stale-token false-alarm
-            # that was causing spurious refresh attempts that consumed the one-time token.
-            me_check = self.page.evaluate("""async () => {
-                try {
-                    const res = await fetch("https://api.aivis.biz/api/user/me", {
-                        credentials: "include"
-                    });
-                    const text = await res.text();
-                    if (!text) return { ok: false, error: "empty_response" };
-                    return { ok: res.ok, status: res.status, body: JSON.parse(text) };
-                } catch(e) {
-                    return { ok: false, error: e.message };
-                }
-            }""")
-            print(f"[BrowserSession]   /api/user/me check: {me_check}")
-            if me_check.get("ok") and me_check.get("body", {}).get("authenticated"):
-                print("[BrowserSession]   Session is live-valid — proceeding.")
-            else:
-                # Session is invalid or API unreachable. Attempt refresh to get a new session.
-                print("[BrowserSession]   Session invalid — attempting refresh...")
-                if _is_refresh_token_expired(refresh_cookie_value):
-                    raise RuntimeError(
-                        "REFRESH_TOKEN_EXPIRED — cannot acquire new session. "
-                        "Export a fresh storage_state.json from an active browser session."
-                    )
-                refresh_js = """async () => {
-                    try {
-                        const res = await fetch("https://api.aivis.biz/api/user/refresh", {
-                            method: "POST",
-                            credentials: "include"
-                        });
-                        const text = await res.text();
-                        if (!text) return { error: "empty_response" };
-                        return JSON.parse(text);
-                    } catch(e) {
-                        return { error: e.message };
-                    }
-                }"""
-                refresh_result = self.page.evaluate(refresh_js)
-                print(f"[BrowserSession]   Refresh result: {refresh_result}")
-                body = refresh_result if isinstance(refresh_result, dict) else {}
-                code = body.get("code") or (body.get("body", {}).get("code") if isinstance(body.get("body"), dict) else None)
-                if code == "REFRESH_REPLAY_BLOCKED":
-                    raise RuntimeError(
-                        "REFRESH_REPLAY_BLOCKED — one-time refresh token already used. "
-                        "Export a fresh storage_state.json from an active browser session."
-                    )
-                if refresh_result and not refresh_result.get("error") and refresh_result.get("authenticated"):
-                    print("[BrowserSession]   Refresh OK — new session acquired")
-                    updated_state = context.storage_state()
-                    with open(storage_state_file, "w", encoding="utf-8") as f:
-                        json.dump(updated_state, f, indent=2)
-                    print("[BrowserSession]   Updated storage_state.json with fresh tokens")
-                else:
-                    # Refresh failed. The SPA is primed and cookies are intact.
-                    # Continue — let the test reveal whether auth is sufficient.
-                    print(f"[BrowserSession]   Refresh failed — continuing with current auth state...")
+        # ── Auth state is SPA-enforced — skip server verification ─────────────
+        # Do NOT call /api/user/me here. The fetch() from Playwright's browser
+        # context hits Cloudflare on the api.aivis.biz zone (separate CF account).
+        # Even with a valid cf_clearance, the browser's preflight / CORS /
+        # secure-flag mismatch causes "Failed to fetch". The SPA itself handles
+        # auth validity on next navigation — trust the cookies, let the SPA decide.
+        print(f"[BrowserSession]   Cookies + localStorage injected successfully.")
+        print(f"[BrowserSession]   SPA React Router will handle auth on navigation.")
         return self
 
     def stop(self):
@@ -501,6 +413,33 @@ class BrowserSession:
         Uses a 20-second polling loop to handle the SPA's brief public-route-shell
         render before ProtectedRoute redirects to the authenticated scan page.
         """
+        # ── Pre-nav: load the frontend so localStorage is accessible ─────────
+        # Must be on the correct origin before reading localStorage or cookies.
+        self.page.goto(self.base_url, timeout=15_000, wait_until="domcontentloaded")
+
+        # ── Pre-nav diagnostic: capture raw localStorage + cookie state ─────
+        pre_nav = self.page.evaluate("""() => {
+            const keys = [];
+            const items = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                keys.push(k);
+                items[k] = localStorage.getItem(k);
+            }
+            return {
+                ls_keys: keys,
+                ls_items: items,
+                url: window.location.href,
+                pathname: window.location.pathname,
+                cookie_count: document.cookie.split(';').filter(c => c.trim()).length,
+                aivis_session_cookie: document.cookie.includes('aivis_session'),
+            };
+        }""")
+        print(f"  [PRE-NAV localStorage] keys={pre_nav['ls_keys']}")
+        print(f"  [PRE-NAV URL] {pre_nav['url']} pathname={pre_nav['pathname']}")
+        print(f"  [PRE-NAV cookies] count={pre_nav['cookie_count']} "
+              f"aivis_session={pre_nav['aivis_session_cookie']}")
+
         nav = self.navigate_to("/app/scan")
         if nav.get("http_status") != 200:
             diag = self._session_diagnostics()

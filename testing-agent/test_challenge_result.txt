@@ -1,0 +1,6 @@
+Starting navigation to https://aivis.biz...
+goto completed, URL: https://aivis.biz/
+Cookies in context: ['cf_clearance', 'aivis_session', 'aivis_csrf', 'aivis_refresh']
+cf_clearance present: True
+localStorage items: ['cookie-consent', 'aivis_pwa_install_variant', 'aivis_consent_retry_queue_v1', 'aivis_auth_refresh_hint', 'aivis-lang', 'aivis-workspace', 'aivis_auth_session_token']
+/app/scan URL: https://aivis.biz/

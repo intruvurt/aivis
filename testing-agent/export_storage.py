@@ -1,0 +1,169 @@
+"""
+Export fresh storage_state from a headed Chromium session.
+Run manually: python export_storage.py
+
+Hardened auth-validation flow:
+1. Launch headed Chromium, navigate to https://aivis.biz
+2. Poll for both aivis_session + aivis_refresh cookies
+3. Wait for URL to land on /app (authenticated SPA route)
+4. Verify backend accepts the session via /api/user/me
+5. Only then export storage_state.json
+6. Post-export: re-import and verify /app/scan renders authenticated UI
+"""
+from playwright.sync_api import sync_playwright
+import json, time, base64, os
+from datetime import datetime
+
+ABS_STORAGE = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "storage_state.json")
+)
+FRONTEND = "https://aivis.biz"
+API = "https://api.aivis.biz"
+
+print("=" * 60)
+print("AiVIS Auth Exporter — Hardened Edition")
+print("=" * 60)
+print(f"Export path: {ABS_STORAGE}")
+print()
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=False)
+    context = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = context.new_page()
+
+    # Step 1: Navigate to frontend (Cloudflare challenge may appear)
+    print("[1/6] Navigating to frontend...")
+    page.goto(FRONTEND, timeout=30_000, wait_until="domcontentloaded")
+    print("     Browser opened. Log in manually at https://aivis.biz")
+    print("     Keep the tab open — do NOT close it.")
+    print()
+
+    # Step 2: Poll for both session cookies
+    print("[2/6] Waiting for aivis_session + aivis_refresh cookies...")
+    session_cookie = None
+    refresh_cookie = None
+    while True:
+        cookies = context.cookies()
+        session_cookie = next((c for c in cookies if c["name"] == "aivis_session"), None)
+        refresh_cookie = next((c for c in cookies if c["name"] == "aivis_refresh"), None)
+        cookie_names = [c["name"] for c in cookies]
+
+        if session_cookie and refresh_cookie:
+            print(f"\n     Both cookies found!")
+            break
+
+        missing = [n for n in ("aivis_session", "aivis_refresh")
+                   if not any(c["name"] == n for c in cookies)]
+        print(f"     Waiting... missing: {missing}  | seen: {cookie_names}", end="\r")
+        page.wait_for_timeout(2000)
+
+    # Step 3: Decode and report expiry
+    now = time.time()
+    _, payload_b64, _ = session_cookie["value"].split(".")
+    padding = "=" * (4 - len(payload_b64) % 4)
+    payload = json.loads(base64.urlsafe_b64decode(payload_b64 + padding))
+    remaining = payload["exp"] - now
+    print(f"     Session expires in {remaining:.0f}s "
+          f"({datetime.fromtimestamp(payload['exp'])})")
+    print()
+
+    # Step 4: Wait for URL to reach /app (authenticated SPA route)
+    print("[3/6] Waiting for URL to reach /app (authenticated route)...")
+    app_reached = False
+    for attempt in range(30):  # 60 seconds max
+        url = page.url
+        if url.startswith(f"{FRONTEND}/app"):
+            app_reached = True
+            print(f"     Reached {url}")
+            break
+        print(f"     [{attempt+1}/30] Still on: {url}", end="\r")
+        page.wait_for_timeout(2000)
+
+    if not app_reached:
+        print("\n     WARNING: /app not reached in 60s — proceeding anyway")
+    print()
+
+    # Step 5: Verify backend accepts the session
+    print("[4/6] Verifying backend accepts the session via /api/user/me...")
+    me_success = False
+    for attempt in range(10):  # 20 seconds max
+        try:
+            result = page.evaluate(f"""async () => {{
+                const res = await fetch("{API}/api/user/me", {{
+                    credentials: "include"
+                }});
+                return {{ status: res.status, ok: res.ok }};
+            }}""")
+            print(f"     /api/user/me: status={result['status']} ok={result['ok']}")
+            if result["ok"]:
+                me_success = True
+                break
+        except Exception as e:
+            print(f"     Attempt {attempt+1}/10 failed: {{e}}", end="\r")
+        page.wait_for_timeout(2000)
+
+    if not me_success:
+        print("\n     ERROR: Backend rejected the session even though cookies exist!")
+        print("     The refresh token may be revoked or the session invalid.")
+        print("     Please log out and log back in again.")
+        browser.close()
+        exit(1)
+    print("     Backend confirmed valid session!")
+    print()
+
+    # Step 6: Export storage state
+    print("[5/6] Exporting storage state...")
+    state = context.storage_state()
+    with open(ABS_STORAGE, "w", encoding="utf-8") as f:
+        json.dump(state, f, indent=2)
+    print(f"     Written to: {ABS_STORAGE}")
+
+    all_cookies = [c["name"] for c in state["cookies"]]
+    ls_items = []
+    for o in state.get("origins", []):
+        if o["origin"] == FRONTEND:
+            ls_items = [i["name"] for i in o.get("localStorage", [])]
+    print(f"     Cookies: {all_cookies}")
+    print(f"     localStorage ({FRONTEND}): {ls_items}")
+    print()
+
+    browser.close()
+
+# Step 7: Post-export verification
+print("[6/6] Running post-export verification...")
+print("     Launching fresh browser to verify the exported state...")
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=False)
+    context = browser.new_context(viewport={"width": 1440, "height": 900})
+    context.storage_state(path=ABS_STORAGE)
+    page = context.new_page()
+
+    page.goto(f"{FRONTEND}/app/scan", timeout=20_000, wait_until="domcontentloaded")
+    page.wait_for_timeout(3000)
+
+    url = page.url
+    print(f"     URL after load: {{url}}")
+
+    ui_check = page.evaluate("""() => {
+        const input = document.querySelector('input[placeholder*="paste"], input[placeholder*="url"]');
+        const hasInput = !!input;
+        const pathname = window.location.pathname;
+        return {{ hasInput, pathname }};
+    }""")
+    print(f"     has_paste_input={{ui_check['hasInput']}} pathname={{ui_check['pathname']}}")
+
+    on_scan = ui_check["pathname"] == "/app/scan"
+    if on_scan and ui_check["hasInput"]:
+        print("\\n✅ POST-EXPORT VERIFICATION PASSED")
+        print("   storage_state.json is valid and ready for the test suite.")
+    else:
+        print("\\n❌ POST-EXPORT VERIFICATION FAILED")
+        print("   The exported state did not survive a clean load.")
+        print("   Possible causes:")
+        print("   - Tokens were revoked between export and verification")
+        print("   - Server requires additional browser state (CSRF, device fingerprint)")
+        print("   - CDN/WAF invalidated the session on second load")
+        exit(1)
+
+print("\\nDone.")

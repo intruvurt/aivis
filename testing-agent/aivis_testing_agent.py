@@ -101,7 +101,10 @@ class BrowserSession:
         self._browser = self._pw.chromium.launch(headless=not self.headed)
         context_args = {"viewport": {"width": 1440, "height": 900}}
         storage_state_path = os.getenv("AIVIS_STORAGE_STATE")
-        storage_state_file = storage_state_path or str(RUNS_DIR / "storage_state.json")
+        # Default storage_state.json lives next to the agent script (testing-agent/),
+        # NOT inside RUNS_DIR which is used only for per-run artifacts.
+        default_storage = str(Path(__file__).parent / "storage_state.json")
+        storage_state_file = storage_state_path or default_storage
 
         if storage_state_path and Path(storage_state_path).exists():
             context_args["storage_state"] = storage_state_path
@@ -155,8 +158,15 @@ class BrowserSession:
                 print(f"[BrowserSession] storage_state loaded — all {len(auth_cookies)} auth cookies present.")
 
         # ── Inject localStorage from storage_state.json ────────────────────────
-        # localStorage carries the client-side auth session token. Inject it on
-        # every new context so SPA routing can read it before the first navigation.
+        # localStorage carries the client-side auth session token. It MUST be set on
+        # the REAL origin (https://aivis.biz), NOT on about:blank (origin "null").
+        # localStorage is origin-scoped, so about:blank localStorage is invisible to
+        # the real site.
+        #
+        # Strategy: navigate to the real site using _safe_goto (domcontentloaded),
+        # which waits for the Cloudflare challenge to complete. Only after confirmed
+        # landing on the real page, inject localStorage there. Then proceed to the
+        # target URL.
         if Path(storage_state_file).exists():
             with open(storage_state_file) as f:
                 stored_state = json.load(f)
@@ -165,22 +175,49 @@ class BrowserSession:
                 None,
             )
             if origin_data and origin_data.get("localStorage"):
-                self.page.goto(f"{self.base_url}/", timeout=10_000)
-                self.page.wait_for_timeout(500)
-                for item in origin_data["localStorage"]:
-                    self.page.evaluate(
-                        f"localStorage.setItem({json.dumps(item['name'])}, {json.dumps(item['value'])})"
+                # Navigate to the real site and wait for CF challenge to clear.
+                # Use a generous timeout (30s) so we don't bail out too early
+                # while Cloudflare is still presenting its JavaScript challenge.
+                real_nav_success = False
+                for _ in range(3):  # up to 3 attempts to land on the real page
+                    try:
+                        self._safe_goto(f"{self.base_url}/", timeout=30_000,
+                                        wait_until="domcontentloaded")
+                        real_nav_success = True
+                        break
+                    except PlaywrightTimeout:
+                        print("[BrowserSession] CF challenge still blocking — "
+                              "waiting 10s before retry...")
+                        import time; time.sleep(10)
+                        continue
+                if not real_nav_success:
+                    # Last resort: cookies (already injected) drive auth on next nav.
+                    # localStorage will be re-injected after the real nav in start().
+                    print("[BrowserSession] WARNING: could not clear CF challenge — "
+                          "localStorage injection deferred")
+                else:
+                    # Now on the real https://aivis.biz origin — safe to inject.
+                    for item in origin_data["localStorage"]:
+                        self.page.evaluate(
+                            f"localStorage.setItem({json.dumps(item['name'])}, "
+                            f"{json.dumps(item['value'])})"
+                        )
+                    print(f"[BrowserSession] Injected {len(origin_data['localStorage'])} "
+                          f"localStorage items on real origin "
+                          f"({[i['name'] for i in origin_data['localStorage']]})")
+                    # Verify injection worked — read back the token
+                    injected_token = self.page.evaluate(
+                        "localStorage.getItem('aivis_auth_session_token')"
                     )
-                print(f"[BrowserSession] Injected {len(origin_data['localStorage'])} localStorage items "
-                      f"({[i['name'] for i in origin_data['localStorage']]})")
-                # Clear the ghost / login flash by navigating away
-                self.page.goto("about:blank", timeout=5_000)
-                self.page.wait_for_timeout(300)
+                    print(f"[BrowserSession]   localStorage token verified: "
+                          f"{injected_token[:20] + '...' if injected_token else 'NONE'}")
+                    # Brief pause so SPA can initialise before we navigate away
+                    self.page.wait_for_timeout(300)
 
         # ── Token expiry check + auto-refresh ─────────────────────────────────
         # If the stored session cookie is expired, refresh it before running.
         # This avoids spurious auth failures when the session expires between runs.
-        storage_state_file = storage_state_path or str(RUNS_DIR / "storage_state.json")
+        storage_state_file = storage_state_path or default_storage
         if Path(storage_state_file).exists():
             with open(storage_state_file) as f:
                 stored_state = json.load(f)
@@ -215,6 +252,20 @@ class BrowserSession:
                         print(f"[BrowserSession]   Updated storage_state.json with fresh tokens")
                         # Reload the page so the new session cookie is active in the context
                         self.page.goto(f"{self.base_url}/app/scan", timeout=10_000)
+                        self.page.wait_for_timeout(500)
+                        # Verify localStorage is still present on the real origin; if the
+                        # navigation somehow lost it (e.g., cross-origin bounce), re-inject.
+                        token_check = self.page.evaluate(
+                            "localStorage.getItem('aivis_auth_session_token')"
+                        )
+                        if not token_check:
+                            print("[BrowserSession]   localStorage lost after refresh nav — re-injecting")
+                            if origin_data and origin_data.get("localStorage"):
+                                for item in origin_data["localStorage"]:
+                                    self.page.evaluate(
+                                        f"localStorage.setItem({json.dumps(item['name'])}, "
+                                        f"{json.dumps(item['value'])})"
+                                    )
                         print(f"[BrowserSession]   Navigated to scan page with fresh session")
                     else:
                         code = refresh_result.get("code", "UNKNOWN") if refresh_result else "EMPTY_RESPONSE"
@@ -267,10 +318,62 @@ class BrowserSession:
 
     # ── Tools (each returns a JSON-serialisable dict) ─────────────────────
 
+    def _check_cf_challenge(self) -> bool:
+        """Return True if the current page is a Cloudflare challenge page."""
+        try:
+            page_state = self.page.evaluate("""() => {
+                const title = document.title || '';
+                const body = document.body ? document.body.innerText.slice(0, 500) : '';
+                const url = window.location.href;
+                return { title, body, url };
+            }""")
+            return (
+                "cloudflare" in page_state["title"].lower()
+                or "just a moment" in page_state["body"].lower()
+                or "cf-please-wait" in page_state["body"].lower()
+                or page_state["url"].startswith("https://www.google.com/search?q=cloudflare")
+            )
+        except Exception:
+            return False
+
+    def _safe_goto(self, url: str, timeout: int = 15_000,
+                   wait_until: str = "domcontentloaded", max_retries: int = 3):
+        """Navigate with Cloudflare challenge detection and retry.
+
+        Cloudflare challenges can block both 'load' and 'domcontentloaded' events.
+        When a timeout occurs, we detect the challenge page and wait for it to
+        complete before retrying the navigation. Also checks after a seemingly
+        successful navigation because a challenge can render at any point.
+
+        Returns the response object from the final successful navigation.
+        """
+        for attempt in range(1, max_retries + 1):
+            try:
+                resp = self.page.goto(url, timeout=timeout, wait_until=wait_until)
+                # Even a successful goto can land on a CF challenge page.
+                # Check immediately so we can retry without burning time on a
+                # visible-but-blocked page.
+                if self._check_cf_challenge():
+                    if attempt < max_retries:
+                        print(f"  [Cloudflare challenge detected after goto "
+                              f"(attempt {attempt}/{max_retries}) — waiting 5s...]")
+                        import time; time.sleep(5)
+                        continue
+                    raise PlaywrightTimeout(f"Cloudflare challenge blocked {url} after {max_retries} attempts")
+                return resp  # Success — return response for status capture
+            except PlaywrightTimeout:
+                if self._check_cf_challenge() and attempt < max_retries:
+                    print(f"  [Cloudflare challenge detected on timeout "
+                          f"(attempt {attempt}/{max_retries}) — waiting 5s for challenge to complete...]")
+                    import time; time.sleep(5)
+                    continue
+                else:
+                    raise  # No more retries or not a CF challenge
+
     def navigate_to(self, url: str) -> dict:
         target = url if url.startswith("http") else f"{self.base_url}{url}"
         try:
-            resp = self.page.goto(target, wait_until="domcontentloaded")
+            resp = self._safe_goto(target, timeout=15_000, wait_until="domcontentloaded")
             result = {"status": "navigated", "url": target,
                       "http_status": resp.status if resp else None}
         except PlaywrightTimeout:
@@ -372,24 +475,78 @@ class BrowserSession:
             })
         # Dismiss consent banner if present
         self._dismiss_consent_banner()
-        # Poll for scan UI for up to 20 seconds — handles SPA's brief public-shell render
+        # Poll for the scan UI. React Router performs CLIENT-SIDE navigation only
+        # (window.location pathname change via JS) — no network request fires, so
+        # wait_for_url() (which subscribes to frameNavigated events) would always
+        # time out. Instead, poll window.location.pathname directly until it
+        # reaches /app/scan or we give up after 20 seconds.
+        #
+        # First, capture what auth state the SPA sees right now (before polling).
+        sp_auth = self.page.evaluate("""() => {
+            const token = localStorage.getItem('aivis_auth_session_token');
+            const refreshHint = localStorage.getItem('aivis_auth_refresh_hint');
+            const cookie = document.cookie.includes('aivis_session');
+            return { token: token ? token.slice(0, 20) + '...' : null,
+                     refreshHint, cookie };
+        }""")
+        print(f"  [SPA auth state] token={sp_auth['token']} "
+              f"refreshHint={sp_auth['refreshHint']} cookie={sp_auth['cookie']}")
+        scan_url_reached = False
+        for i in range(20):
+            pathname = self.page.evaluate("window.location.pathname")
+            print(f"  [URL poll {i+1}/20] pathname={pathname} url={self.page.url}")
+            if pathname == "/app/scan":
+                scan_url_reached = True
+                break
+            self.page.wait_for_timeout(1_000)
+        # Fell out of loop without reaching /app/scan — capture evidence of what IS showing
+        if not scan_url_reached:
+            diag_shot = self.run_dir / "auth_state_diagnostic.png"
+            diag_html = self.run_dir / "auth_state_diagnostic.html"
+            try:
+                self.page.screenshot(path=str(diag_shot), full_page=False, timeout=8_000)
+                print(f"  [auth state] Screenshot saved: {diag_shot}")
+            except Exception as e:
+                print(f"  [auth state] Screenshot failed: {e}")
+            try:
+                diag_html.write_text(self.page.content(), encoding="utf-8")
+                print(f"  [auth state] HTML saved: {diag_html}")
+            except Exception as e:
+                print(f"  [auth state] HTML capture failed: {e}")
+        if not scan_url_reached:
+            diag = self._session_diagnostics()
+            current_url = self.page.url
+            return self._record("assert_authenticated_scan_flow", {}, {
+                "status": "auth_required",
+                "reason": (
+                    f"React Router never reached /app/scan in 20s. "
+                    f"Current URL: {current_url}. "
+                    "AIVIS_STORAGE_STATE may be invalid/expired."
+                ),
+                "session_diagnostics": diag,
+            })
+        # Poll for scan UI for up to 20 seconds — the SPA's ProtectedRoute briefly
+        # renders the public shell (with "Sign in to continue") for 1-2 s before the
+        # client-side redirect lands on the authenticated scan page. We continue
+        # polling through any auth-gate flashes so a brief gate sighting does not
+        # cause a false auth_required failure.
         input_locator = self.page.locator('input[placeholder="paste url"]')
         auth_gate_locator = self.page.get_by_text("Sign in to continue")
-        found_auth_gate = False
+        found_paste_input = False
         for _ in range(20):  # 20 polls × 1 second each = 20 seconds total
-            if auth_gate_locator.is_visible(timeout=500):
-                found_auth_gate = True
-                break
             if input_locator.is_visible(timeout=500):
-                # Auth gate absent AND paste-url input present — authenticated scan page confirmed
-                return self._record("assert_authenticated_scan_flow", {}, {
-                    "status": "authenticated",
-                    "reason": "Auth precondition passed — scan UI rendered, paste-url input present.",
-                })
+                found_paste_input = True
+                break  # Authenticated scan UI confirmed
             self.page.wait_for_timeout(1_000)
-        # Fell out of poll loop
+        # Fell out of poll loop without seeing the paste-url input
         diag = self._session_diagnostics()
-        if found_auth_gate:
+        if found_paste_input:
+            return self._record("assert_authenticated_scan_flow", {}, {
+                "status": "authenticated",
+                "reason": "Auth precondition passed — scan UI rendered, paste-url input present.",
+            })
+        # Never saw the paste-url input after 20 s — determine why
+        if auth_gate_locator.is_visible(timeout=500):
             return self._record("assert_authenticated_scan_flow", {}, {
                 "status": "auth_required",
                 "reason": (
@@ -621,9 +778,13 @@ def run_agent_mode(session: BrowserSession, task: str, model: str) -> str:
 # ── Entry point ──────────────────────────────────────────────────────────────
 
 def main():
+    import datetime as _dt
+
     parser = argparse.ArgumentParser(description="AiVIS real-user testing agent")
     parser.add_argument("--mode", choices=["deterministic", "agent"],
                         default="deterministic")
+    parser.add_argument("--base-url", default=os.getenv("AIVIS_BASE_URL", "https://aivis.biz"),
+                        help="AiVIS frontend base URL (default: https://aivis.biz)")
     parser.add_argument("--task", default=(
         "Test the ScanResultScreen: run an audit on https://example.com, verify "
         "the score ring and engine chips render, click Re-scan Page, and capture "
@@ -633,27 +794,53 @@ def main():
                         help="URL to audit in deterministic scenarios")
     args = parser.parse_args()
 
-    session = BrowserSession(base_url=args.test_url,
-                             headed=os.getenv("AIVIS_HEADED") == "1").start()
-    exit_code = 0
+    # Tee stdout+stderr to a timestamped log file so we always have output
+    _run_timestamp = _dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    _log_path = Path(RUNS_DIR) / f"suite_log_{_run_timestamp}.txt"
+
+    class _Tee:
+        def __init__(self, path: Path):
+            self._file = open(path, "w", encoding="utf-8")
+        def write(self, s: str):
+            if s.strip():
+                self._file.write(s)
+                self._file.flush()
+            sys.__stdout__.write(s)
+            sys.__stdout__.flush()
+        def flush(self):
+            self._file.flush()
+            sys.__stdout__.flush()
+
+    _original_stdout = sys.stdout
+    sys.stdout = _Tee(_log_path)
+    sys.stderr = sys.stdout  # alias stderr to same tee
+
     try:
-        if args.mode == "agent":
-            summary = run_agent_mode(session, args.task, args.model)
-            print("\n=== AGENT SUMMARY ===\n" + summary)
-            session.write_report({"mode": "agent", "summary": summary})
-        else:
-            from scenarios import run_all_scenarios
-            results = run_all_scenarios(session, test_url=args.test_url)
-            report_path = session.write_report(
-                {"mode": "deterministic", "scenarios": results})
-            failures = [r for r in results if r["status"] == "fail"]
-            print(f"\nReport: {report_path}")
-            for r in results:
-                print(f"  [{r['status'].upper():12}] {r['name']} — {r.get('detail', '')}")
-            if failures:
-                exit_code = 1
+        session = BrowserSession(base_url=args.base_url,
+                                headed=os.getenv("AIVIS_HEADED") == "1").start()
+        exit_code = 0
+        try:
+            if args.mode == "agent":
+                summary = run_agent_mode(session, args.task, args.model)
+                print("\n=== AGENT SUMMARY ===\n" + summary)
+                session.write_report({"mode": "agent", "summary": summary})
+            else:
+                from scenarios import run_all_scenarios
+                results = run_all_scenarios(session, test_url=args.test_url)
+                report_path = session.write_report(
+                    {"mode": "deterministic", "scenarios": results})
+                failures = [r for r in results if r["status"] == "fail"]
+                print(f"\nReport: {report_path}")
+                for r in results:
+                    print(f"  [{r['status'].upper():12}] {r['name']} — {r.get('detail', '')}")
+                if failures:
+                    exit_code = 1
+        finally:
+            session.stop()
     finally:
-        session.stop()
+        sys.stdout = _original_stdout
+        print(f"[Suite log: {_log_path}]")
+
     sys.exit(exit_code)
 
 

@@ -1,0 +1,5 @@
+started
+BrowserSession created, base_url=https://aivis.biz
+start() called, base_url=https://aivis.biz
+navigate result:{'status': 'navigated', 'url': 'https://aivis.biz/app/scan', 'evidence_id': 'EV-b9c3fdce9346aa29'}
+done

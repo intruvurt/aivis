@@ -213,6 +213,19 @@ class BrowserSession:
                           f"{injected_token[:20] + '...' if injected_token else 'NONE'}")
                     # Brief pause so SPA can initialise before we navigate away
                     self.page.wait_for_timeout(300)
+                    # ── Prime the SPA route before returning ───────────────────────
+                    # Even with a valid token, navigating to /app/scan NOW (while the
+                    # browser is already on the correct origin) gives the React Router
+                    # auth gate a head start on its client-side redirect. Without this,
+                    # assert_authenticated_scan_flow() must wait through many wasted polls
+                    # while the SPA slowly transitions from the public homepage to the
+                    # protected scan route.
+                    self._safe_goto(
+                        f"{self.base_url}/app/scan",
+                        timeout=15_000,
+                        wait_until="domcontentloaded",
+                    )
+                    print("[BrowserSession]   Primed SPA route to /app/scan")
 
         # ── Token expiry check + auto-refresh ─────────────────────────────────
         # If the stored session cookie is expired, refresh it before running.

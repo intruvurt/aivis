@@ -75,7 +75,21 @@ def _is_token_expired(token: str) -> bool:
     if not payload:
         return True
     exp = payload.get("exp", 0)
-    return time.time() > exp
+    now = time.time()
+    is_expired = now > exp
+    print(f"[token debug] exp={exp} now={now} diff={exp-now:.0f}s is_expired={is_expired}")
+    return is_expired
+
+
+def _is_refresh_token_expired(refresh_cookie_value: str | None) -> bool:
+    """Check if the refresh token itself is expired.
+
+    The ONE-TIME refresh token (aivis_refresh) is valid for 30 days.
+    If it is expired, no amount of retry will produce a new session.
+    """
+    if not refresh_cookie_value:
+        return True
+    return _is_token_expired(refresh_cookie_value)
 
 
 # ── Browser session with evidence capture ────────────────────────────────────
@@ -99,7 +113,11 @@ class BrowserSession:
     def start(self):
         self._pw = sync_playwright().start()
         self._browser = self._pw.chromium.launch(headless=not self.headed)
-        context_args = {"viewport": {"width": 1440, "height": 900}}
+        context_args = {
+            "viewport": {"width": 1440, "height": 900},
+            # Expired SSL cert on api.aivis.biz — ignore so Chromium doesn't block on cert error
+            "ignore_https_errors": True,
+        }
         storage_state_path = os.getenv("AIVIS_STORAGE_STATE")
         # Default storage_state.json lives next to the agent script (testing-agent/),
         # NOT inside RUNS_DIR which is used only for per-run artifacts.
@@ -238,66 +256,71 @@ class BrowserSession:
                 (c for c in stored_state.get("cookies", []) if c["name"] == "aivis_session"),
                 None,
             )
-            if session_cookie and _is_token_expired(session_cookie["value"]):
-                print(f"[BrowserSession] Session token expired — refreshing before run...")
-                # Navigate to the API origin so cookies are first-party (not cross-origin).
-                # This avoids CORS/SameSite issues when calling /api/user/refresh from the browser.
-                api_origin = "https://api.aivis.biz"
-                self.page.goto(f"{api_origin}/api/health", timeout=10_000)
-                self.page.wait_for_timeout(1_000)
-                refresh_js = """async () => {
-                    const res = await fetch("/api/user/refresh", {
-                        method: "POST",
+            refresh_cookie = next(
+                (c for c in stored_state.get("cookies", []) if c["name"] == "aivis_refresh"),
+                None,
+            )
+            refresh_cookie_value = refresh_cookie["value"] if refresh_cookie else None
+            # ── Live auth verification (source of truth) ────────────────────────
+            # The storage_state.json file can be stale after a failed refresh attempt.
+            # Rather than trust file timestamps, ask the API directly whether the current
+            # browser context has a valid session. This avoids the stale-token false-alarm
+            # that was causing spurious refresh attempts that consumed the one-time token.
+            me_check = self.page.evaluate("""async () => {
+                try {
+                    const res = await fetch("https://api.aivis.biz/api/user/me", {
                         credentials: "include"
                     });
-                    const body = await res.json();
-                    if (!res.ok) throw new Error(JSON.stringify(body));
-                    return body;
-                }"""
-                try:
-                    refresh_result = self.page.evaluate(refresh_js)
-                    if refresh_result and not refresh_result.get("error"):
-                        print(f"[BrowserSession]   Refresh OK — new session acquired")
-                        # Re-capture storage state with fresh token pair
-                        updated_state = context.storage_state()
-                        with open(storage_state_file, "w", encoding="utf-8") as f:
-                            json.dump(updated_state, f, indent=2)
-                        print(f"[BrowserSession]   Updated storage_state.json with fresh tokens")
-                        # Reload the page so the new session cookie is active in the context
-                        self.page.goto(f"{self.base_url}/app/scan", timeout=10_000)
-                        self.page.wait_for_timeout(500)
-                        # Verify localStorage is still present on the real origin; if the
-                        # navigation somehow lost it (e.g., cross-origin bounce), re-inject.
-                        token_check = self.page.evaluate(
-                            "localStorage.getItem('aivis_auth_session_token')"
-                        )
-                        if not token_check:
-                            print("[BrowserSession]   localStorage lost after refresh nav — re-injecting")
-                            if origin_data and origin_data.get("localStorage"):
-                                for item in origin_data["localStorage"]:
-                                    self.page.evaluate(
-                                        f"localStorage.setItem({json.dumps(item['name'])}, "
-                                        f"{json.dumps(item['value'])})"
-                                    )
-                        print(f"[BrowserSession]   Navigated to scan page with fresh session")
-                    else:
-                        code = refresh_result.get("code", "UNKNOWN") if refresh_result else "EMPTY_RESPONSE"
-                        if code == "REFRESH_REPLAY_BLOCKED":
-                            # One-time refresh token was already consumed by a prior run.
-                            # Fail explicitly — do NOT auto re-login (masks the failure
-                            # we're trying to detect in forensic validation).
-                            raise RuntimeError(
-                                "REFRESH_REPLAY_BLOCKED — one-time refresh token already used. "
-                                "Export a fresh storage_state.json and re-run."
-                            )
-                        else:
-                            print(f"[BrowserSession]   Refresh failed: {refresh_result}")
-                except Exception as e:
-                    if "REFRESH_REPLAY_BLOCKED" in str(e):
-                        raise  # Propagate the explicit error above
-                    print(f"[BrowserSession]   Refresh error: {e}")
+                    const text = await res.text();
+                    if (!text) return { ok: false, error: "empty_response" };
+                    return { ok: res.ok, status: res.status, body: JSON.parse(text) };
+                } catch(e) {
+                    return { ok: false, error: e.message };
+                }
+            }""")
+            print(f"[BrowserSession]   /api/user/me check: {me_check}")
+            if me_check.get("ok") and me_check.get("body", {}).get("authenticated"):
+                print("[BrowserSession]   Session is live-valid — proceeding.")
             else:
-                print(f"[BrowserSession] Session token still valid — proceeding.")
+                # Session is invalid or API unreachable. Attempt refresh to get a new session.
+                print("[BrowserSession]   Session invalid — attempting refresh...")
+                if _is_refresh_token_expired(refresh_cookie_value):
+                    raise RuntimeError(
+                        "REFRESH_TOKEN_EXPIRED — cannot acquire new session. "
+                        "Export a fresh storage_state.json from an active browser session."
+                    )
+                refresh_js = """async () => {
+                    try {
+                        const res = await fetch("https://api.aivis.biz/api/user/refresh", {
+                            method: "POST",
+                            credentials: "include"
+                        });
+                        const text = await res.text();
+                        if (!text) return { error: "empty_response" };
+                        return JSON.parse(text);
+                    } catch(e) {
+                        return { error: e.message };
+                    }
+                }"""
+                refresh_result = self.page.evaluate(refresh_js)
+                print(f"[BrowserSession]   Refresh result: {refresh_result}")
+                body = refresh_result if isinstance(refresh_result, dict) else {}
+                code = body.get("code") or (body.get("body", {}).get("code") if isinstance(body.get("body"), dict) else None)
+                if code == "REFRESH_REPLAY_BLOCKED":
+                    raise RuntimeError(
+                        "REFRESH_REPLAY_BLOCKED — one-time refresh token already used. "
+                        "Export a fresh storage_state.json from an active browser session."
+                    )
+                if refresh_result and not refresh_result.get("error") and refresh_result.get("authenticated"):
+                    print("[BrowserSession]   Refresh OK — new session acquired")
+                    updated_state = context.storage_state()
+                    with open(storage_state_file, "w", encoding="utf-8") as f:
+                        json.dump(updated_state, f, indent=2)
+                    print("[BrowserSession]   Updated storage_state.json with fresh tokens")
+                else:
+                    # Refresh failed. The SPA is primed and cookies are intact.
+                    # Continue — let the test reveal whether auth is sufficient.
+                    print(f"[BrowserSession]   Refresh failed — continuing with current auth state...")
         return self
 
     def stop(self):

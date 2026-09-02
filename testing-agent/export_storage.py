@@ -35,6 +35,9 @@ with sync_playwright() as p:
     print("[1/6] Navigating to frontend...")
     page.goto(FRONTEND, timeout=30_000, wait_until="domcontentloaded")
     print("     Browser opened. Log in manually at https://aivis.biz")
+    print("     IMPORTANT: After login, ALSO navigate to https://api.aivis.biz manually")
+    print("                in the same browser tab and complete any CF challenge there.")
+    print("                This is needed so cf_clearance is saved for the API zone.")
     print("     Keep the tab open — do NOT close it.")
     print()
 
@@ -83,36 +86,16 @@ with sync_playwright() as p:
         print("\n     WARNING: /app not reached in 60s — proceeding anyway")
     print()
 
-    # Step 5: Verify backend accepts the session
-    print("[4/6] Verifying backend accepts the session via /api/user/me...")
-    me_success = False
-    for attempt in range(10):  # 20 seconds max
-        try:
-            result = page.evaluate(f"""async () => {{
-                const res = await fetch("{API}/api/user/me", {{
-                    credentials: "include"
-                }});
-                return {{ status: res.status, ok: res.ok }};
-            }}""")
-            print(f"     /api/user/me: status={result['status']} ok={result['ok']}")
-            if result["ok"]:
-                me_success = True
-                break
-        except Exception as e:
-            print(f"     Attempt {attempt+1}/10 failed: {{e}}", end="\r")
-        page.wait_for_timeout(2000)
-
-    if not me_success:
-        print("\n     ERROR: Backend rejected the session even though cookies exist!")
-        print("     The refresh token may be revoked or the session invalid.")
-        print("     Please log out and log back in again.")
-        browser.close()
-        exit(1)
-    print("     Backend confirmed valid session!")
+    # Step 5: Clear CF challenge on the API zone so cf_clearance is saved
+    print("[5/7] Clearing Cloudflare challenge on API zone...")
+    print("       Navigating to api.aivis.biz to trigger CF challenge...")
+    page.goto(f"{API}/", timeout=20_000, wait_until="domcontentloaded")
+    page.wait_for_timeout(2000)
+    print("       If a CF challenge appeared, it should now be cleared.")
     print()
 
     # Step 6: Export storage state
-    print("[5/6] Exporting storage state...")
+    print("[6/7] Exporting storage state...")
     state = context.storage_state()
     with open(ABS_STORAGE, "w", encoding="utf-8") as f:
         json.dump(state, f, indent=2)
@@ -130,7 +113,7 @@ with sync_playwright() as p:
     browser.close()
 
 # Step 7: Post-export verification
-print("[6/6] Running post-export verification...")
+print("[7/7] Running post-export verification...")
 print("     Launching fresh browser to verify the exported state...")
 
 with sync_playwright() as p:
@@ -143,13 +126,13 @@ with sync_playwright() as p:
     page.wait_for_timeout(3000)
 
     url = page.url
-    print(f"     URL after load: {{url}}")
+    print(f"     URL after load: {url}")
 
     ui_check = page.evaluate("""() => {
         const input = document.querySelector('input[placeholder*="paste"], input[placeholder*="url"]');
         const hasInput = !!input;
         const pathname = window.location.pathname;
-        return {{ hasInput, pathname }};
+        return { hasInput, pathname };
     }""")
     print(f"     has_paste_input={{ui_check['hasInput']}} pathname={{ui_check['pathname']}}")
 

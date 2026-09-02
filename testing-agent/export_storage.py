@@ -86,20 +86,11 @@ with sync_playwright() as p:
         print("\n     WARNING: /app not reached in 60s — proceeding anyway")
     print()
 
-    # Step 5: Clear CF challenge on the API zone so cf_clearance is saved
-    print("[5/7] Clearing Cloudflare challenge on API zone...")
-    print("       Navigating to api.aivis.biz to trigger CF challenge...")
-    page.goto(f"{API}/", timeout=20_000, wait_until="domcontentloaded")
-    page.wait_for_timeout(2000)
-    print("       If a CF challenge appeared, it should now be cleared.")
-    print()
-
-    # Step 6: Export storage state
-    # NOTE: context.storage_state() is unreliable for localStorage (often returns
-    # empty origins). We capture localStorage directly via page.evaluate() and
-    # cookies via context.cookies(). This gives us complete, reliable exports.
-    print("[6/7] Exporting storage state...")
-    cookies = context.cookies()
+    # Step 5: Capture localStorage on the FRONTEND origin while we are still there.
+    # page.evaluate() reads localStorage for the CURRENT page origin. We must NOT
+    # have navigated to api.aivis.biz yet, otherwise we read API zone localStorage
+    # (which is empty of AiVIS tokens).
+    print("[5/7] Capturing localStorage on frontend origin...")
     ls_data = page.evaluate("""() => {
         const items = [];
         for (let i = 0; i < localStorage.length; i++) {
@@ -108,6 +99,23 @@ with sync_playwright() as p:
         }
         return items;
     }""")
+    print(f"     localStorage items captured: {[i['name'] for i in ls_data]}")
+    print()
+
+    # Step 6: Clear CF challenge on the API zone so cf_clearance is saved
+    print("[6/7] Clearing Cloudflare challenge on API zone...")
+    print("       Navigating to api.aivis.biz to trigger CF challenge...")
+    page.goto(f"{API}/", timeout=20_000, wait_until="domcontentloaded")
+    page.wait_for_timeout(2000)
+    print("       If a CF challenge appeared, it should now be cleared.")
+    print()
+
+    # Step 7: Export storage state
+    # NOTE: context.storage_state() is unreliable for localStorage (often returns
+    # empty origins). We use cookies from context.cookies() and localStorage from
+    # our page.evaluate() capture above.
+    print("[7/8] Exporting storage state...")
+    cookies = context.cookies()
     state = {
         "cookies": cookies,
         "origins": [{
@@ -127,15 +135,43 @@ with sync_playwright() as p:
 
     browser.close()
 
-# Step 7: Post-export verification
-print("[7/7] Running post-export verification...")
+# Step 8: Post-export verification
+print("[8/8] Running post-export verification...")
 print("     Launching fresh browser to verify the exported state...")
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=False)
     context = browser.new_context(viewport={"width": 1440, "height": 900})
-    context.storage_state(path=ABS_STORAGE)
+    # Use add_cookies() — storage_state=path CANNOT apply sameSite=None;secure cookies
+    with open(ABS_STORAGE) as f:
+        stored = json.load(f)
+    auth_cookies = [c for c in stored.get("cookies", []) if c["name"] in (
+        "aivis_session", "aivis_refresh", "aivis_csrf", "cf_clearance"
+    )]
+    for c in auth_cookies:
+        c2 = dict(c)
+        c2.pop("sameParty", None)
+        c2.pop("priority", None)
+        try:
+            context.add_cookies([c2])
+        except Exception as e:
+            print(f"     add_cookies({c['name']}) failed: {e}")
+
+    # Inject localStorage from the frontend origin
+    frontend_origin = next(
+        (o for o in stored.get("origins", []) if o["origin"] == FRONTEND),
+        None,
+    )
     page = context.new_page()
+
+    # Navigate to frontend first so localStorage injection works (needs real origin)
+    page.goto(FRONTEND, timeout=20_000, wait_until="domcontentloaded")
+    if frontend_origin and frontend_origin.get("localStorage"):
+        for item in frontend_origin["localStorage"]:
+            page.evaluate(
+                f"localStorage.setItem({json.dumps(item['name'])}, {json.dumps(item['value'])})"
+            )
+        print(f"     Injected localStorage: {[i['name'] for i in frontend_origin['localStorage']]}")
 
     page.goto(f"{FRONTEND}/app/scan", timeout=20_000, wait_until="domcontentloaded")
     page.wait_for_timeout(3000)

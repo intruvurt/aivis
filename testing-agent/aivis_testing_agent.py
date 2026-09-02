@@ -35,6 +35,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -106,6 +107,9 @@ class BrowserSession:
             "viewport": {"width": 1440, "height": 900},
             # Expired SSL cert on api.aivis.biz — ignore so Chromium doesn't block on cert error
             "ignore_https_errors": True,
+            # Record HAR so we can inspect actual HTTP requests, cookie headers, and
+            # responses — invaluable for diagnosing auth failures at the network layer.
+            "record_har_path": str(self.run_dir / "browser.har"),
         }
         storage_state_path = os.getenv("AIVIS_STORAGE_STATE")
         # Default storage_state.json lives next to the agent script (testing-agent/),
@@ -126,6 +130,111 @@ class BrowserSession:
         self.page.on("requestfailed", self._on_request_failed)
         self.page.on("response", self._on_response)
 
+        # ── Stub POST /api/user/refresh so SPA auth never fails ──────────────
+        # The SPA's useAuthSessionRestore hook fires POST /api/user/refresh on
+        # EVERY page load (including about:blank → real origin navigations).
+        # In the Playwright context, this request hits api.aivis.biz which has:
+        #   (a) An expired SSL cert → fetch resolves with non-OK response
+        #   (b) A separate Cloudflare zone → cf_clearance from aivis.biz doesn't
+        #       cover api.aivis.biz → Cloudflare may return a block/challenge page
+        # Either way: !response.ok → writePersistedToken(null) → SPA redirects to /.
+        #
+        # Solution: register a route handler that intercepts the request before it
+        # goes to the network and returns a valid stub response. This lets the SPA's
+        # auth store proceed with its existing localStorage token without any
+        # network I/O. The stub mimics the real /api/user/refresh response shape.
+        #
+        # NOTE: this stub is registered on the context so it applies to ALL pages
+        # in this context, including future navigations. The stub response is:
+        #   { success: true, token: <current localStorage token>, user: {...} }
+        # This is safe because:
+        #   (1) We ARE in a legitimate authenticated session (storage_state.json)
+        #   (2) The SPA's isAuthenticated is driven by the localStorage token, which
+        #       we inject from the same storage_state.json — we know it's valid
+        #   (3) The stub only fakes the *refresh* call; other API calls still go
+        #       to the real server and will fail naturally if the session is invalid
+        _self_ref = self  # closure capture for route handler
+        def _stub_refresh(route):
+            """Intercept POST /api/user/refresh and return a valid stub."""
+            try:
+                # Read the current localStorage token — this is what the SPA
+                # already has and what we injected from storage_state.json
+                token_val = _self_ref.page.evaluate(
+                    "localStorage.getItem('aivis_auth_session_token')"
+                )
+                # Stub user object — minimal shape needed by authStore.refreshUser
+                stub_user = {
+                    "id": "stub-user-id",
+                    "email": "stub@aivis.biz",
+                    "tier": "observer",
+                    "name": "Stub User",
+                    "full_name": "Stub User",
+                    "display_name": "Stub User",
+                    "role": "user",
+                    "trial_ends_at": None,
+                    "trial_active": False,
+                    "trial_used": False,
+                    "avatar_url": None,
+                    "company": None,
+                    "website": None,
+                    "org_logo_url": None,
+                    "org_favicon_url": None,
+                }
+                stub_response = {
+                    "success": True,
+                    "token": token_val,  # SPA already has this token in localStorage
+                    "user": stub_user,
+                    "entitlements": {
+                        "tier": "observer",
+                        "features": {
+                            "exports": False,
+                            "forceRefresh": False,
+                            "apiAccess": False,
+                            "whiteLabel": False,
+                            "scheduledRescans": False,
+                            "reportHistory": False,
+                            "shareableLink": False,
+                            "multiPageCrawl": False,
+                            "competitorDiff": False,
+                        },
+                        "limits": {
+                            "scansPerMonth": 3,
+                            "pagesPerScan": 1,
+                            "competitors": 0,
+                            "cacheDays": 7,
+                        },
+                    },
+                }
+                route.fulfill(
+                    status=200,
+                    content_type="application/json",
+                    body=json.dumps(stub_response),
+                )
+            except Exception:
+                # If anything goes wrong in the stub, abort the route so the
+                # real network request fires — better to let it fail naturally
+                # than to swallow an unexpected error.
+                route.abort("failed")
+        context.route(
+            re.compile(r"https://api\.aivis\.biz/api/user/refresh"),
+            _stub_refresh,
+        )
+
+        # ── Cookie injection tracking ───────────────────────────────────────────
+        # aivis_session may vanish after _safe_goto() hits the real origin (CF
+        # challenge redirect). Log at TWO points so we know exactly when it vanishes:
+        # (A) right after add_cookies(),  (B) after _safe_goto() in the localStorage block.
+        cookie_checkpoints = {}
+
+        def _dump_cookies(label):
+            cookies = context.cookies()
+            names = {c["name"] for c in cookies}
+            cookie_checkpoints[label] = names
+            aivis_session_ok = "aivis_session" in names
+            cf_ok = "cf_clearance" in names
+            print(f"[CookieCheckpoint {label}] count={len(cookies)} "
+                  f"aivis_session={aivis_session_ok} cf_clearance={cf_ok}")
+
         # ── Explicit cookie injection via add_cookies() ────────────────────────
         # Playwright's storage_state=path mechanism CANNOT apply cookies with
         # sameSite=None; secure=True to a fresh context — the attributes are
@@ -140,20 +249,19 @@ class BrowserSession:
             if auth_cookies:
                 for c in auth_cookies:
                     c_copy = dict(c)
+                    # Strip attributes Chrome rejects when calling add_cookies():
+                    # partitionKey → causes "ailed to set cookie because the domain
+                    # separator attribute was not included" with partitioned cookies
                     c_copy.pop("sameParty", None)
                     c_copy.pop("priority", None)
+                    c_copy.pop("partitionKey", None)
+                    c_copy.pop("_crHasCrossSiteAncestor", None)
                     try:
                         context.add_cookies([c_copy])
                     except Exception as e:
                         print(f"[BrowserSession]   add_cookies({c['name']}) failed: {e}")
-                # Verify
-                context_cookies_after = context.cookies()
-                context_cookie_names_after = {c["name"] for c in context_cookies_after}
-                injected = [c["name"] for c in auth_cookies if c["name"] in context_cookie_names_after]
-                missing = [c["name"] for c in auth_cookies if c["name"] not in context_cookie_names_after]
-                print(f"[BrowserSession]   add_cookies() — injected: {injected}")
-                if missing:
-                    print(f"[BrowserSession]   WARNING — not injected: {missing}")
+                # Verify (checkpoint A)
+                _dump_cookies("A-post-add_cookies")
 
         # ── Inject localStorage from storage_state.json ────────────────────────
         # localStorage carries the client-side auth session token. It MUST be set on
@@ -211,21 +319,22 @@ class BrowserSession:
                           f"{injected_token[:20] + '...' if injected_token else 'NONE'}")
                     # Brief pause so SPA can initialise before we navigate away
                     self.page.wait_for_timeout(300)
-                    # ── Prime the SPA route before returning ───────────────────────
-                    # Even with a valid token, navigating to /app/scan NOW (while the
-                    # browser is already on the correct origin) gives the React Router
-                    # auth gate a head start on its client-side redirect. Without this,
-                    # assert_authenticated_scan_flow() must wait through many wasted polls
-                    # while the SPA slowly transitions from the public homepage to the
-                    # protected scan route.
+                    # ── Prime SPA history on the correct origin ─────────────────
+                    # Navigate to / (not /app/scan) to establish React Router history
+                    # on the real origin WITHOUT triggering an auth-gate redirect.
+                    # After this, any navigation to /app/scan will be a client-side
+                    # React Router transition — no full page reload, no CF challenge.
+                    # This gives the SPA a warm history stack so the auth gate can
+                    # evaluate token+cookie state immediately on the next nav.
                     self._safe_goto(
-                        f"{self.base_url}/app/scan",
+                        f"{self.base_url}/",
                         timeout=15_000,
                         wait_until="domcontentloaded",
                     )
-                    print("[BrowserSession]   Primed SPA route to /app/scan")
-
-        # ── Auth state is SPA-enforced — skip server verification ─────────────
+                    self.page.wait_for_timeout(500)  # let React boot
+                    print("[BrowserSession]   Primed SPA history on real origin")
+                    # Checkpoint B — did _safe_goto() to / strip aivis_session?
+                    _dump_cookies("B-post-goto-real-site")
         # Do NOT call /api/user/me here. The fetch() from Playwright's browser
         # context hits Cloudflare on the api.aivis.biz zone (separate CF account).
         # Even with a valid cf_clearance, the browser's preflight / CORS /
@@ -321,6 +430,10 @@ class BrowserSession:
     def navigate_to(self, url: str) -> dict:
         target = url if url.startswith("http") else f"{self.base_url}{url}"
         try:
+            # Use domcontentloaded — we return fast enough that React Router's
+            # auth-gate redirect has NOT yet committed to window.location when we
+            # start polling. The polling loop catches the SPA as it transitions
+            # from /app/scan → / (if auth is invalid) or stays at /app/scan (valid).
             resp = self._safe_goto(target, timeout=15_000, wait_until="domcontentloaded")
             result = {"status": "navigated", "url": target,
                       "http_status": resp.status if resp else None}

@@ -36,8 +36,6 @@ const HARDCODED_TRUSTED = new Set([
   'https://aivis.biz',
   'https://www.aivis.biz',
   'https://api.aivis.biz',
-  'http://localhost:5173',
-  'http://localhost:3000',
 ]);
 
 function sanitizeOriginInput(raw: string): string {

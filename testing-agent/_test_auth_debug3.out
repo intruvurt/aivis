@@ -1,0 +1,47 @@
+[START]
+[loaded base page]
+[PRE-INJECT] stored=OK win=SET
+[SPA goto] status=200 url=https://aivis.biz/
+[SPA] using window.location.assign(/app/scan)
+[URL poll 1/20] pathname=/app/scan
+[SPA] URL confirmed /app/scan -- waiting 4s for React Router...
+[after 4s] url=https://aivis.biz/app/scan
+[input poll 1/20] is_visible=False
+[input poll 2/20] is_visible=False
+[input poll 3/20] is_visible=False
+[input poll 4/20] is_visible=False
+[input poll 5/20] is_visible=False
+[input poll 6/20] is_visible=False
+[input poll 7/20] is_visible=False
+[input poll 8/20] is_visible=False
+[input poll 9/20] is_visible=False
+[input poll 10/20] is_visible=False
+[input poll 11/20] is_visible=False
+[input poll 12/20] is_visible=False
+[input poll 13/20] is_visible=False
+[input poll 14/20] is_visible=False
+[input poll 15/20] is_visible=False
+[input poll 16/20] is_visible=False
+[input poll 17/20] is_visible=False
+[input poll 18/20] is_visible=False
+[input poll 19/20] is_visible=False
+[input poll 20/20] is_visible=False
+[RESULT] auth gate visible: False
+Body text (500): Skip to content
+AiVIS Cite Ledger Home
+Methodology
+Guide
+Pricing
+Compare
+Blog
+FAQ
+API
+Run Free Audit
+Log in
+/
+MEASURE · EXPLAIN · FIX · VERIFY · TRACK · BENCHMARK
+
+TL;DR: AiVIS Cite Ledger is an AI search citation readiness workflow tool - not a SEO checker or generic reporting tool. It measures LLM visibility, explains why your score is what it is, prioritizes the fixes that helps your get cited and attributed, verifies the outcome and tracks your brand progress vs competitors over time.
+
+Measu
+[DONE]

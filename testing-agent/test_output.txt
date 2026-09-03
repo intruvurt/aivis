@@ -1,116 +1,49 @@
-[BrowserSession] storage_state loaded ù all 4 auth cookies present.
+[CookieCheckpoint A-post-add_cookies] count=4 aivis_session=True cf_clearance=True
 [BrowserSession] Injected 7 localStorage items on real origin (['cookie-consent', 'aivis_pwa_install_variant', 'aivis_consent_retry_queue_v1', 'aivis_auth_refresh_hint', 'aivis-lang', 'aivis-workspace', 'aivis_auth_session_token'])
 [BrowserSession]   localStorage token verified: eyJhbGciOiJIUzI1NiIs...
-[BrowserSession]   Primed SPA route to /app/scan
-[BrowserSession] Session token expired ù refreshing before run...
-[BrowserSession]   Refresh error: Page.evaluate: Error: {"success":false,"authenticated":false,"token":null,"user":null}
-    at eval (eval at evaluate (:311:30), <anonymous>:7:40)
-    at async <anonymous>:337:30
+[BrowserSession]   Primed SPA history on real origin
+[CookieCheckpoint B-post-goto-real-site] count=5 aivis_session=True cf_clearance=True
+[BrowserSession]   Cookies + localStorage injected successfully.
+[BrowserSession]   SPA React Router will handle auth on navigation.
 
 [SCENARIO] auth_precondition
-  [SPA auth state] token=None refreshHint=None cookie=False
-  [URL poll 1/20] pathname=/ url=https://aivis.biz/
-  [URL poll 2/20] pathname=/ url=https://aivis.biz/
-  [URL poll 3/20] pathname=/ url=https://aivis.biz/
-  [URL poll 4/20] pathname=/ url=https://aivis.biz/
-  [URL poll 5/20] pathname=/ url=https://aivis.biz/
-  [URL poll 6/20] pathname=/ url=https://aivis.biz/
-  [URL poll 7/20] pathname=/ url=https://aivis.biz/
-  [URL poll 8/20] pathname=/ url=https://aivis.biz/
-  [URL poll 9/20] pathname=/ url=https://aivis.biz/
-  [URL poll 10/20] pathname=/ url=https://aivis.biz/
-  [URL poll 11/20] pathname=/ url=https://aivis.biz/
-  [URL poll 12/20] pathname=/ url=https://aivis.biz/
-  [URL poll 13/20] pathname=/ url=https://aivis.biz/
-  [URL poll 14/20] pathname=/ url=https://aivis.biz/
-  [URL poll 15/20] pathname=/ url=https://aivis.biz/
-  [URL poll 16/20] pathname=/ url=https://aivis.biz/
-  [URL poll 17/20] pathname=/ url=https://aivis.biz/
-  [URL poll 18/20] pathname=/ url=https://aivis.biz/
-  [URL poll 19/20] pathname=/ url=https://aivis.biz/
-  [URL poll 20/20] pathname=/ url=https://aivis.biz/
-  [auth state] Screenshot saved: c:\Users\Ma$e\Desktop\aivis\aivis\testing-agent\runs\20260902-072721\auth_state_diagnostic.png
-  [auth state] HTML saved: c:\Users\Ma$e\Desktop\aivis\aivis\testing-agent\runs\20260902-072721\auth_state_diagnostic.html
-    retrying auth_precondition ...
-  [SPA auth state] token=None refreshHint=None cookie=False
-  [URL poll 1/20] pathname=/ url=https://aivis.biz/
-  [URL poll 2/20] pathname=/ url=https://aivis.biz/
-  [URL poll 3/20] pathname=/ url=https://aivis.biz/
-  [URL poll 4/20] pathname=/ url=https://aivis.biz/
-  [URL poll 5/20] pathname=/ url=https://aivis.biz/
-  [URL poll 6/20] pathname=/ url=https://aivis.biz/
-  [URL poll 7/20] pathname=/ url=https://aivis.biz/
-  [URL poll 8/20] pathname=/ url=https://aivis.biz/
-  [URL poll 9/20] pathname=/ url=https://aivis.biz/
-  [URL poll 10/20] pathname=/ url=https://aivis.biz/
-  [URL poll 11/20] pathname=/ url=https://aivis.biz/
-  [URL poll 12/20] pathname=/ url=https://aivis.biz/
-  [URL poll 13/20] pathname=/ url=https://aivis.biz/
-  [URL poll 14/20] pathname=/ url=https://aivis.biz/
-  [URL poll 15/20] pathname=/ url=https://aivis.biz/
-  [URL poll 16/20] pathname=/ url=https://aivis.biz/
-  [URL poll 17/20] pathname=/ url=https://aivis.biz/
-  [URL poll 18/20] pathname=/ url=https://aivis.biz/
-  [URL poll 19/20] pathname=/ url=https://aivis.biz/
-  [URL poll 20/20] pathname=/ url=https://aivis.biz/
-  [auth state] Screenshot saved: c:\Users\Ma$e\Desktop\aivis\aivis\testing-agent\runs\20260902-072721\auth_state_diagnostic.png
-  [auth state] HTML saved: c:\Users\Ma$e\Desktop\aivis\aivis\testing-agent\runs\20260902-072721\auth_state_diagnostic.html
+  [PRE-NAV localStorage] keys=['aivis_consent_retry_queue_v1', 'aivis_auth_refresh_done', 'cookie-consent', 'aivis_pwa_install_variant', 'aivis_auth_refresh_hint', 'aivis-lang', 'aivis-workspace', 'aivis_auth_session_token']
+  [PRE-NAV URL] https://aivis.biz/ pathname=/
+  [PRE-NAV cookies] count=1 aivis_session=False
+  [PRE-INJECT token] eyJhbGciOiAiSFMyNTYiLCAidHlwIj... stored=OK
+  [SPA pushState] url=https://aivis.biz/app/scan pathname=/app/scan tokenStillThere=YES
+  [SPA auth state] token=eyJhbGciOiAiSFMyNTYi... refreshHint=None cookie=False windowToken=eyJhbGciOiAiSFMyNTYi...
+  [SPA router state] window_pathname=/app/scan rr_pathname=unknown
+  [SPA auth state] token=eyJhbGciOiAiSFMyNTYi... refreshHint=None cookie=False
+  [URL poll 1/20] pathname=/app/scan url=https://aivis.biz/app/scan
 
 [SCENARIO] audit_flow_reaches_result
-  [SPA auth state] token=None refreshHint=None cookie=False
-  [URL poll 1/20] pathname=/ url=https://aivis.biz/
-  [URL poll 2/20] pathname=/ url=https://aivis.biz/
-  [URL poll 3/20] pathname=/ url=https://aivis.biz/
-  [URL poll 4/20] pathname=/ url=https://aivis.biz/
-  [URL poll 5/20] pathname=/ url=https://aivis.biz/
-  [URL poll 6/20] pathname=/ url=https://aivis.biz/
-  [URL poll 7/20] pathname=/ url=https://aivis.biz/
-  [URL poll 8/20] pathname=/ url=https://aivis.biz/
-  [URL poll 9/20] pathname=/ url=https://aivis.biz/
-  [URL poll 10/20] pathname=/ url=https://aivis.biz/
-  [URL poll 11/20] pathname=/ url=https://aivis.biz/
-  [URL poll 12/20] pathname=/ url=https://aivis.biz/
-  [URL poll 13/20] pathname=/ url=https://aivis.biz/
-  [URL poll 14/20] pathname=/ url=https://aivis.biz/
-  [URL poll 15/20] pathname=/ url=https://aivis.biz/
-  [URL poll 16/20] pathname=/ url=https://aivis.biz/
-  [URL poll 17/20] pathname=/ url=https://aivis.biz/
-  [URL poll 18/20] pathname=/ url=https://aivis.biz/
-  [URL poll 19/20] pathname=/ url=https://aivis.biz/
-  [URL poll 20/20] pathname=/ url=https://aivis.biz/
-  [auth state] Screenshot saved: c:\Users\Ma$e\Desktop\aivis\aivis\testing-agent\runs\20260902-072721\auth_state_diagnostic.png
-  [auth state] HTML saved: c:\Users\Ma$e\Desktop\aivis\aivis\testing-agent\runs\20260902-072721\auth_state_diagnostic.html
+  [PRE-NAV localStorage] keys=['aivis_consent_retry_queue_v1', 'aivis_auth_refresh_done', 'cookie-consent', 'aivis_pwa_install_variant', 'aivis-lang', 'aivis-workspace', 'aivis_auth_session_token']
+  [PRE-NAV URL] https://aivis.biz/ pathname=/
+  [PRE-NAV cookies] count=1 aivis_session=False
+  [PRE-INJECT token] eyJhbGciOiAiSFMyNTYiLCAidHlwIj... stored=OK
+  [SPA pushState] url=https://aivis.biz/app/scan pathname=/app/scan tokenStillThere=YES
+  [SPA auth state] token=eyJhbGciOiAiSFMyNTYi... refreshHint=None cookie=False windowToken=eyJhbGciOiAiSFMyNTYi...
+  [SPA router state] window_pathname=/app/scan rr_pathname=unknown
+  [SPA auth state] token=eyJhbGciOiAiSFMyNTYi... refreshHint=None cookie=False
+  [URL poll 1/20] pathname=/app/scan url=https://aivis.biz/app/scan
     retrying audit_flow_reaches_result ...
-  [SPA auth state] token=None refreshHint=None cookie=False
-  [URL poll 1/20] pathname=/ url=https://aivis.biz/
-  [URL poll 2/20] pathname=/ url=https://aivis.biz/
-  [URL poll 3/20] pathname=/ url=https://aivis.biz/
-  [URL poll 4/20] pathname=/ url=https://aivis.biz/
-  [URL poll 5/20] pathname=/ url=https://aivis.biz/
-  [URL poll 6/20] pathname=/ url=https://aivis.biz/
-  [URL poll 7/20] pathname=/ url=https://aivis.biz/
-  [URL poll 8/20] pathname=/ url=https://aivis.biz/
-  [URL poll 9/20] pathname=/ url=https://aivis.biz/
-  [URL poll 10/20] pathname=/ url=https://aivis.biz/
-  [URL poll 11/20] pathname=/ url=https://aivis.biz/
-  [URL poll 12/20] pathname=/ url=https://aivis.biz/
-  [URL poll 13/20] pathname=/ url=https://aivis.biz/
-  [URL poll 14/20] pathname=/ url=https://aivis.biz/
-  [URL poll 15/20] pathname=/ url=https://aivis.biz/
-  [URL poll 16/20] pathname=/ url=https://aivis.biz/
-  [URL poll 17/20] pathname=/ url=https://aivis.biz/
-  [URL poll 18/20] pathname=/ url=https://aivis.biz/
-  [URL poll 19/20] pathname=/ url=https://aivis.biz/
-  [URL poll 20/20] pathname=/ url=https://aivis.biz/
-  [auth state] Screenshot saved: c:\Users\Ma$e\Desktop\aivis\aivis\testing-agent\runs\20260902-072721\auth_state_diagnostic.png
-  [auth state] HTML saved: c:\Users\Ma$e\Desktop\aivis\aivis\testing-agent\runs\20260902-072721\auth_state_diagnostic.html
+  [PRE-NAV localStorage] keys=['aivis_consent_retry_queue_v1', 'aivis_auth_refresh_done', 'cookie-consent', 'aivis_pwa_install_variant', 'aivis-lang', 'aivis-workspace', 'aivis_auth_session_token']
+  [PRE-NAV URL] https://aivis.biz/ pathname=/
+  [PRE-NAV cookies] count=1 aivis_session=False
+  [PRE-INJECT token] eyJhbGciOiAiSFMyNTYiLCAidHlwIj... stored=OK
+  [SPA pushState] url=https://aivis.biz/app/scan pathname=/app/scan tokenStillThere=YES
+  [SPA auth state] token=eyJhbGciOiAiSFMyNTYi... refreshHint=None cookie=False windowToken=eyJhbGciOiAiSFMyNTYi...
+  [SPA router state] window_pathname=/app/scan rr_pathname=unknown
+  [SPA auth state] token=eyJhbGciOiAiSFMyNTYi... refreshHint=None cookie=False
+  [URL poll 1/20] pathname=/app/scan url=https://aivis.biz/app/scan
 
 [SCENARIO] console_clean
 
 [SCENARIO] no_failed_requests
 
-Report: c:\Users\Ma$e\Desktop\aivis\aivis\testing-agent\runs\20260902-072721\report.json
-  [FAIL        ] auth_precondition ù AUTH PRECONDITION FAILED [auth_required]: React Router never reached /app/scan in 20s. Current URL: https://aivis.biz/. AIVIS_STORAGE_STATE may be invalid/expired.
+Report: C:\Users\Ma$e\Desktop\aivis\aivis\testing-agent\runs\20260902-184207\report.json
+  [PASS        ] auth_precondition ù auth precondition passed ù scan UI rendered
   [FAIL        ] audit_flow_reaches_result ù audit flow did not reach result screen for https://example.com
   [FAIL        ] score_ring_renders ù skipped: audit flow never reached result screen
   [FAIL        ] live_cached_indicator ù skipped: audit flow never reached result screen
@@ -119,6 +52,6 @@ Report: c:\Users\Ma$e\Desktop\aivis\aivis\testing-agent\runs\20260902-072721\rep
   [FAIL        ] rescan_button ù skipped: audit flow never reached result screen
   [FAIL        ] share_button ù skipped: audit flow never reached result screen
   [FAIL        ] proof_query_copy ù skipped: audit flow never reached result screen
-  [PASS        ] console_clean ù console clean
-  [PASS        ] no_failed_requests ù no real failed requests
-[Suite log: c:\Users\Ma$e\Desktop\aivis\aivis\testing-agent\runs\suite_log_20260902-072721.txt]
+  [FAIL        ] console_clean ù 50 console error(s): Connecting to 'https://api.example.com/api/user/refresh' violates the following Content Security Policy directive: "conn; Fetch API cannot load https://api.example.com/api/user/refresh. Refused to connect because it violates the document's Co; Connecting to 'https://api.example.com/api/workspaces' violates the following Content Security Policy directive: "connec
+  [FAIL        ] no_failed_requests ù 15 failed request(s): https://aivis.biz/images/brand/cite-ledger-aesthetic.webp; https://aivis.biz/images/brand/customer-audit-mockup.webp; https://aivis.biz/images/brand/explain-results.webp
+[Suite log: C:\Users\Ma$e\Desktop\aivis\aivis\testing-agent\runs\suite_log_20260902-184207.txt]

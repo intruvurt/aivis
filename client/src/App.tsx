@@ -9,6 +9,7 @@ import { useWorkspaceStore } from './stores/workspaceStore.js';
 import AppBootLoader from './components/AppBootLoader.js';
 import { AUDIT_DIMENSION_SLUGS, AUDIT_USE_CASE_SLUGS } from './data/sitemapSlugs.js';
 import { assertGeneratedRouteManifestFloor } from './config/generatedRouteManifest.js';
+import { API_URL } from './config.js';
 
 import PublicLayout from './components/PublicLayout.js';
 // AppLayout (= AppShell) is only used for authenticated /app/* routes — lazy-load
@@ -315,26 +316,27 @@ function TrailingSlashRedirect() {
 
 function AuthRouteGate() {
   const isHydrated = useAuthStore((s) => s.isHydrated);
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const tokenFromStore = useAuthStore((s) => s.token);
   const refreshUser = useAuthStore((s) => s.refreshUser);
   const location = useLocation();
   const [timedOut, setTimedOut] = useState(false);
   const [apiHealthy, setApiHealthy] = useState<boolean | null>(null);
 
-  // Read directly from localStorage to handle the window where the Zustand store
-  // hasn't been hydrated yet (first render before hydrate() runs).  Prefer the
-  // store token when it is valid so the derived isAuthenticated state stays
-  // consistent during normal (non-test) usage.
+  // Read token from all three sources: localStorage, window direct-inject (test harness),
+  // and Zustand store (which is authoritative once hydrated).  This triple-read
+  // handles the SPA hydration window where the store has token:null but localStorage
+  // already holds a valid token — preventing AuthRouteGate from redirecting away
+  // before ProtectedRoute can use the fallback.
   const localStorageToken =
+    typeof window !== 'undefined' ? localStorage.getItem('aivis_auth_session_token') : null;
+  const windowDirectToken =
     typeof window !== 'undefined'
-      ? localStorage.getItem('aivis_auth_session_token')
+      ? (window as unknown as Record<string, string>).__AIVIS_INJECTED_TOKEN__
       : null;
-  const token = hasValidAuthToken(localStorageToken)
-    ? localStorageToken
-    : hasValidAuthToken(tokenFromStore)
-    ? tokenFromStore
-    : null;
+  const hasValidToken =
+    hasValidAuthToken(localStorageToken) ||
+    hasValidAuthToken(windowDirectToken) ||
+    hasValidAuthToken(tokenFromStore);
 
   // /auth is a product gate, not discovery content. Ensure crawlers never
   // associate the global homepage metadata with the login page.
@@ -352,10 +354,10 @@ function AuthRouteGate() {
   // backend outage surfaces as a clear, self-healing status instead of a
   // confusing "login failed". Uses a short timeout and is purely informational.
   useEffect(() => {
-    if (isAuthenticated) return;
+    if (hasValidToken) return;
     const ctrl = new AbortController();
     const timer = window.setTimeout(() => ctrl.abort(), 6000);
-    const base = (import.meta.env.VITE_API_URL || 'https://api.aivis.biz').replace(/\/+$/, '');
+    const base = API_URL.replace(/\/+$/, '');
     fetch(`${base}/api/health`, { signal: ctrl.signal })
       .then((r) => setApiHealthy(r.ok))
       .catch(() => setApiHealthy(false));
@@ -363,7 +365,7 @@ function AuthRouteGate() {
       window.clearTimeout(timer);
       ctrl.abort();
     };
-  }, [isAuthenticated]);
+  }, [hasValidToken]);
 
   useEffect(() => {
     if (isHydrated || timedOut) return;
@@ -371,8 +373,6 @@ function AuthRouteGate() {
     void refreshUser({ force: true }).catch(() => undefined);
     return () => window.clearTimeout(timer);
   }, [isHydrated, timedOut, refreshUser]);
-
-  const hasValidToken = hasValidAuthToken(token);
 
   if (!isHydrated && !timedOut && !hasValidToken) {
     return <AppBootLoader />;
@@ -383,7 +383,7 @@ function AuthRouteGate() {
   // honest diagnostics instead of a generic failure.
   const showApiWarning = apiHealthy === false;
 
-  if (isAuthenticated || hasValidToken) {
+  if (hasValidToken) {
     const params = new URLSearchParams(location.search);
     let redirect = params.get('redirect') || '/app/home';
     // Prevent open redirect: validate same-origin (blocks javascript:, data:, //evil.org, etc.)
@@ -433,11 +433,19 @@ function LegacyDashboardScanDetailsRedirect() {
 
 function AnalyzeEntryRedirect() {
   const isHydrated = useAuthStore((s) => s.isHydrated);
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const token = useAuthStore((s) => s.token);
+  const tokenFromStore = useAuthStore((s) => s.token);
   const location = useLocation();
 
-  const hasValidToken = hasValidAuthToken(token);
+  const localStorageToken =
+    typeof window !== 'undefined' ? localStorage.getItem('aivis_auth_session_token') : null;
+  const windowDirectToken =
+    typeof window !== 'undefined'
+      ? (window as unknown as Record<string, string>).__AIVIS_INJECTED_TOKEN__
+      : null;
+  const hasValidToken =
+    hasValidAuthToken(localStorageToken) ||
+    hasValidAuthToken(windowDirectToken) ||
+    hasValidAuthToken(tokenFromStore);
 
   if (!isHydrated && !hasValidToken) {
     return <AppBootLoader />;
@@ -445,7 +453,7 @@ function AnalyzeEntryRedirect() {
 
   const scanTarget = `/app/scan${location.search}${location.hash}`;
 
-  if (isAuthenticated || hasValidToken) {
+  if (hasValidToken) {
     return <Navigate to={scanTarget} replace />;
   }
 

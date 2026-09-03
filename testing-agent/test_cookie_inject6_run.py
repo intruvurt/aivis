@@ -41,7 +41,12 @@ for ep in ["/api/users/me", "/api/user/refresh", "/api/user/quota"]:
             credentials: 'include'
         }});
         const text = await res.text();
-        return {{ status: res.status, ok: res.ok, body: text.slice(0, 200) }};
+        const result = Object.assign({{}}, {{
+            status: res.status,
+            ok: res.ok,
+            body: text.slice(0, 200)
+        }});
+        return result;
     }}""")
     out.append(f"  {ep}: {r}")
 

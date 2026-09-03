@@ -148,7 +148,7 @@ function isTrustedOrigin(origin: string, env: Env): boolean {
 
 const ALLOW_METHODS = 'GET, POST, PUT, PATCH, DELETE, OPTIONS';
 const ALLOW_HEADERS =
-  'Content-Type, Authorization, X-Admin-Key, X-CSRF-Token, X-Requested-With, X-Request-Id, X-Workspace-Id, Cache-Control, Pragma';
+  'Content-Type, Authorization, X-Admin-Key, X-CSRF-Token, X-Requested-With, X-Request-Id, X-Client-Version, X-Environment, X-Workspace-Id, Cache-Control, Pragma';
 const MAX_AGE = '86400';
 const EXPOSE_HEADERS = 'X-Request-Id, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset';
 

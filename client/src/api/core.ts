@@ -214,7 +214,7 @@ export async function apiFetch<T>(
             clearTimeout(timeout);
             if ((err as Error).name === 'AbortError') {
                 const t = timeoutMs / 1000;
-                const terr: ApiError = new Error(`Request timeout after ${t}s');
+                const terr: ApiError = new Error(`Request timeout after ${t}s`);
         terr.status = 504;
         terr.code = 'REQUEST_TIMEOUT';
         throw terr;

@@ -175,6 +175,11 @@ def scenario_auth_precondition(session, test_url: str) -> dict:
     """Hard gate: /app/scan must render the scan UI, not the auth sign-in.
     Fails with a diagnostic message if storage_state is absent/expired."""
     auth = session.assert_authenticated_scan_flow()
+    if auth is None:
+        return {
+            "ok": False,
+            "detail": "assert_authenticated_scan_flow returned None — internal error (see test agent logs)",
+        }
     if auth["status"] == "authenticated":
         return {"ok": True, "detail": "auth precondition passed — scan UI rendered"}
     return {

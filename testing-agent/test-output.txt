@@ -1,0 +1,4 @@
+[CookieCheckpoint A-post-add_cookies] count=4 aivis_session=True cf_clearance=True
+[BrowserSession] Injected 7 localStorage items on real origin (['cookie-consent', 'aivis_pwa_install_variant', 'aivis_consent_retry_queue_v1', 'aivis_auth_refresh_hint', 'aivis-lang', 'aivis-workspace', 'aivis_auth_session_token'])
+[BrowserSession]   localStorage token verified: eyJhbGciOiJIUzI1NiIs...
+[ROUTE STUB] intercepted POST https://api.aivis.biz/api/user/refresh

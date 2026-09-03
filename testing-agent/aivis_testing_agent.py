@@ -653,78 +653,82 @@ class BrowserSession:
         }""", fresh_token)
         print(f"  [PRE-INJECT token] {fresh_token[:30]}... stored={_js_inject['stored']}")
 
-        # ── SPA navigation via history.pushState (no page reload) ───────────────
-        # page.goto() triggers a full HTTP navigation that resets React's JS context,
-        # wiping localStorage reads from memory. pushState() changes the URL in-place
-        # without reloading — React Router processes the popstate event and re-renders
-        # the protected route while keeping localStorage auth state intact.
-        _push_result = self.page.evaluate("""() => {
-            try {
-                history.pushState(null, '', '/app/scan');
-                window.dispatchEvent(new PopStateEvent('popstate', { state: null }));
-                return {
-                    status: 'pushed',
-                    url: window.location.href,
-                    pathname: window.location.pathname,
-                    tokenStillThere: localStorage.getItem('aivis_auth_session_token') ? 'YES' : 'GONE'
-                };
-            } catch (e) {
-                return { status: 'error', message: String(e) };
-            }
-        }""")
-        print(f"  [SPA pushState] url={_push_result['url']} "
-              f"pathname={_push_result['pathname']} "
-              f"tokenStillThere={_push_result.get('tokenStillThere','?')}")
+        # ── SPA navigation: goto /app/scan and see where we land ───────────────────
+        # page.goto will follow the 308 redirect chain, ending at /. But we need to
+        # know: after following the redirect chain, is the localStorage token still there?
+        # That's the key question — if localStorage survives a cross-page navigation
+        # within the same origin, we can use pushState from / to /app/scan.
+        _goto_result = self.page.goto(f"{self.base_url}/app/scan", timeout=15_000, wait_until="domcontentloaded")
+        _final_url = self.page.url
+        from urllib.parse import urlparse
+        _final_pathname = urlparse(_final_url).path
+        print(f"  [SPA goto] status={_goto_result.status if _goto_result else 'None'} "
+              f"final_url={_final_url} "
+              f"final_pathname={_final_pathname}")
 
-        # Give React Router time to process the popstate event and render.
-        # Give extra time for the auth-state read + async refreshUser() to complete.
-        self.page.wait_for_timeout(6000)
-
-        # Poll for the scan UI. React Router performs CLIENT-SIDE navigation only
-        # (window.location pathname change via JS) — no network request fires, so
-        # wait_for_url() (which subscribes to frameNavigated events) would always
-        # time out. Instead, poll window.location.pathname directly until it
-        # reaches /app/scan or we give up after 20 seconds.
-        #
-        # First, capture what auth state the SPA sees right now (before polling).
-        sp_auth = self.page.evaluate("""() => {
+        # Check if token survived the redirect chain
+        _post_redirect_check = self.page.evaluate("""() => {
             const token = localStorage.getItem('aivis_auth_session_token');
-            const refreshHint = localStorage.getItem('aivis_auth_refresh_hint');
-            const cookie = document.cookie.includes('aivis_session');
-            // Also capture what React Router state looks like — use react-router's
-            // internal state if available, otherwise fall back to window.location.
-            let rr_pathname = window.__RR_Router__?.location?.pathname;
-            if (!rr_pathname) {
-                // Try to get the pathname from React Router's static router context
-                // by checking the router state from the DataRouterContext
-                try {
-                    const routerContext = window.__ReactRouterContext || window.__RRContext;
-                    if (routerContext) rr_pathname = routerContext.location?.pathname;
-                } catch (e) { /* ignore */ }
-            }
-            return { token: token ? token.slice(0, 20) + '...' : null,
-                     refreshHint, cookie,
-                     windowLocationPathname: window.location.pathname,
-                     reactRouterPathname: rr_pathname || 'unknown',
-                     windowToken: window.__AIVIS_INJECTED_TOKEN__
-                         ? window.__AIVIS_INJECTED_TOKEN__.slice(0, 20) + '...'
-                         : null };
+            const winToken = window.__AIVIS_INJECTED_TOKEN__;
+            const keys = [];
+            for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+            return {
+                ls_token: token ? token.slice(0, 20) + '...' : null,
+                win_token: winToken ? winToken.slice(0, 20) + '...' : null,
+                ls_keys: keys.join(',')
+            };
         }""")
-        print(f"  [SPA auth state] token={sp_auth['token']} "
-              f"refreshHint={sp_auth['refreshHint']} cookie={sp_auth['cookie']} "
-              f"windowToken={sp_auth['windowToken']}")
-        print(f"  [SPA router state] window_pathname={sp_auth['windowLocationPathname']} "
-              f"rr_pathname={sp_auth['reactRouterPathname']}")
-        print(f"  [SPA auth state] token={sp_auth['token']} "
-              f"refreshHint={sp_auth['refreshHint']} cookie={sp_auth['cookie']}")
+        print(f"  [post-redirect] ls={_post_redirect_check['ls_token']} "
+              f"win={_post_redirect_check['win_token']} "
+              f"keys={_post_redirect_check['ls_keys']}")
+
+        # ── Navigate to /app/scan via window.location.assign ───────────────────────
+        # window.location.assign() triggers a full page navigation within the same origin,
+        # preserving localStorage. React Router v6 data router processes the navigation.
+        # Cloudflare's JS challenge blocks page.evaluate() but NOT URL changes or
+        # Playwright DOM property reads (self.page.url).
+        #
+        # NOTE: We deliberately do NOT use wait_for_url() here because it returns as
+        # soon as the URL bar changes — before React Router has processed the navigation.
+        # The URL poll loop below handles both the URL change AND React Router timing.
+        if _final_pathname == '/':
+            print(f"  [SPA] at / after redirect — using window.location.assign(/app/scan)")
+            self.page.evaluate("window.location.assign('/app/scan')")
+        else:
+            print(f"  [SPA] landed at {_final_pathname} (unexpected)")
+
+        # ── Poll for /app/scan via Playwright URL property (NOT evaluate) ─────────
+        # Cloudflare's JS challenge blocks page.evaluate() calls entirely.
+        # SOLUTION: read URL directly from self.page.url — a Playwright DOM property
+        # that does NOT run any page JavaScript. Cloudflare challenge JS cannot block it.
+        #
+        # Cloudflare 308-redirects /app/scan → / so we:
+        # 1. First goto /app/scan (lands at / after redirect chain)
+        # 2. window.location.assign('/app/scan') changes URL to /app/scan
+        # 3. Poll self.page.url until pathname === '/app/scan'
+        # 4. Poll DOM via locator.is_visible() for auth gate or paste-url input
+        #
+        # React Router client-side nav is confirmed working when wait_for_url()
+        # succeeds (it watches frameNavigated events, which pushState DOES fire).
         scan_url_reached = False
         for i in range(20):
-            pathname = self.page.evaluate("window.location.pathname")
-            print(f"  [URL poll {i+1}/20] pathname={pathname} url={self.page.url}")
+            from urllib.parse import urlparse as _urlparse
+            _current_url = self.page.url
+            pathname = _urlparse(_current_url).path
+            print(f"  [URL poll {i+1}/20] pathname={pathname} url={_current_url}")
             if pathname == "/app/scan":
                 scan_url_reached = True
                 break
             self.page.wait_for_timeout(1_000)
+
+        # URL poll confirmed /app/scan. Now wait for React Router to finish rendering
+        # the protected route content (it briefly shows the public shell auth gate before
+        # the authenticated content renders). Without this delay, the locator poll below
+        # would fire immediately and see the shell instead of the scan page.
+        if scan_url_reached:
+            print(f"  [SPA] URL confirmed /app/scan — waiting 4s for React Router to render...")
+            self.page.wait_for_timeout(4_000)
+
         # Fell out of loop without reaching /app/scan — capture evidence of what IS showing
         if not scan_url_reached:
             diag_shot = self.run_dir / "auth_state_diagnostic.png"
@@ -756,6 +760,9 @@ class BrowserSession:
         # client-side redirect lands on the authenticated scan page. We continue
         # polling through any auth-gate flashes so a brief gate sighting does not
         # cause a false auth_required failure.
+        # Poll for scan UI using Playwright locators — is_visible() reads DOM state
+        # directly without running any page JavaScript, so Cloudflare's JS challenge
+        # cannot block it.
         input_locator = self.page.locator('input[placeholder="paste url"]')
         auth_gate_locator = self.page.get_by_text("Sign in to continue")
         found_paste_input = False

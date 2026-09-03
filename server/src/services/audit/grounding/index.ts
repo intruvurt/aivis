@@ -74,3 +74,101 @@ export function buildGroundedAudit(
   const summary = buildSummary(targetUrl, findings);
   return { targetUrl, findings, summary, entityClarity, modelAnalysis, validation };
 }
+
+/**
+ * Attach a `domain_intelligence` block to a final audit result blob so the
+ * public report (PublicReportPage.tsx) can render the grounded findings,
+ * summary, entity clarity, model analysis, and validation.
+ *
+ * Contract (do not weaken):
+ *  - Never throws. Failures are logged at warn-level and the original result
+ *    is returned unchanged.
+ *  - Never overwrites a richer existing `result.domain_intelligence.grounded_findings`
+ *    or `result.domain_intelligence.grounded_summary` with empty values.
+ *  - If evidence is missing/empty, returns the result unchanged (no zeroing).
+ *  - Uses the canonical server.ts:17467-17474 field names
+ *    (`grounded_summary`, `grounded_findings`, `entity_clarity_score`,
+ *    `entity_clarity_detail`, `model_analysis`, `grounding_validation`) so
+ *    the public page contract is unchanged.
+ *
+ * @param result    The audit result blob being prepared for persistence.
+ * @param targetUrl The analyzed URL, used to build grounded findings context.
+ * @param evidence  SSFR evidence array captured by the scrape/extraction stage.
+ *                  If null/empty, the result is returned unchanged.
+ * @param opts.preferExisting  If true (default), never overwrite a non-empty
+ *                  `domain_intelligence.grounded_findings` or
+ *                  `domain_intelligence.grounded_summary` already present.
+ * @returns         The same `result` object, mutated in place.
+ */
+export function attachGroundedAuditToResult(
+  result: Record<string, unknown>,
+  targetUrl: string,
+  evidence: ReadonlyArray<SSFREvidenceItem> | null | undefined,
+  opts: { preferExisting?: boolean; narrativeTexts?: Array<string | undefined> } = {},
+): Record<string, unknown> {
+  if (!result || typeof result !== 'object') return result;
+  if (!targetUrl || typeof targetUrl !== 'string') return result;
+  if (!Array.isArray(evidence) || evidence.length === 0) {
+    return result;
+  }
+
+  const preferExisting = opts.preferExisting !== false;
+  const existingDI = (result.domain_intelligence &&
+    typeof result.domain_intelligence === 'object'
+    ? (result.domain_intelligence as Record<string, unknown>)
+    : null);
+
+  const hasMeaningfulFindings = Array.isArray(existingDI?.grounded_findings) &&
+    (existingDI!.grounded_findings as unknown[]).length > 0;
+  const hasMeaningfulSummary = typeof existingDI?.grounded_summary === 'string' &&
+    (existingDI!.grounded_summary as string).trim().length > 0;
+
+  if (preferExisting && hasMeaningfulFindings && hasMeaningfulSummary) {
+    return result;
+  }
+
+  let groundedAudit: GroundedAudit;
+  try {
+    groundedAudit = buildGroundedAudit(
+      targetUrl,
+      evidence as SSFREvidenceItem[],
+      opts.narrativeTexts ?? [],
+    );
+  } catch (err) {
+    console.warn(
+      '[attachGroundedAuditToResult] buildGroundedAudit failed (non-fatal):',
+      (err as Error)?.message,
+    );
+    return result;
+  }
+
+  if (!Array.isArray(groundedAudit.findings) || groundedAudit.findings.length === 0) {
+    return result;
+  }
+
+  const nextDI: Record<string, unknown> = { ...(existingDI ?? {}) };
+  if (!hasMeaningfulSummary) {
+    nextDI.grounded_summary = groundedAudit.summary;
+  }
+  if (!hasMeaningfulFindings) {
+    nextDI.grounded_findings = groundedAudit.findings;
+  }
+  if (groundedAudit.entityClarity && typeof groundedAudit.entityClarity === 'object') {
+    const ec = groundedAudit.entityClarity as Record<string, unknown>;
+    if (typeof ec.score === 'number' && nextDI.entity_clarity_score === undefined) {
+      nextDI.entity_clarity_score = ec.score;
+    }
+    nextDI.entity_clarity_detail = groundedAudit.entityClarity;
+  }
+  if (!Array.isArray(nextDI.model_analysis) || (nextDI.model_analysis as unknown[]).length === 0) {
+    if (Array.isArray(groundedAudit.modelAnalysis) && groundedAudit.modelAnalysis.length > 0) {
+      nextDI.model_analysis = groundedAudit.modelAnalysis;
+    }
+  }
+  if (nextDI.grounding_validation === undefined && groundedAudit.validation) {
+    nextDI.grounding_validation = groundedAudit.validation;
+  }
+
+  result.domain_intelligence = nextDI;
+  return result;
+}

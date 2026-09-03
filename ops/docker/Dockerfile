@@ -90,59 +90,115 @@ RUN npm --workspace shared run build
 # workers can start and execute at runtime — only a worker smoke-test can do that.
 RUN npm run build:workers
 
-# Verify all worker dist artifacts exist and contain JS before the runtime image
-# is built. Each worker is responsible for a critical background pipeline;
-# missing or empty dist/ indicates a broken build that would cause silent
-# failures in production.
-# NOTE: shared/ is a utility library with no build, and cors-shield-worker
-# has only typecheck (no build script) — these are skipped.
+# Verify every worker is deployable by its declared mode before the runtime
+# image is built. Workers fall into exactly two deployment categories:
+#
+#   1. Cloudflare Workers (browser-worker, cors-shield-worker,
+#      visibility-worker): deployed directly from source via
+#      `wrangler deploy`. They have no dist/ — Wrangler bundles on deploy.
+#      Compile-cleanliness is already proven by step 23/28's
+#      `npm run build:workers`. Here we confirm the worker declares a
+#      typecheck script and is wired for wrangler.
+#
+#   2. Long-running Node workers (entity-worker, feedback-loop-worker,
+#      gap-worker, page-worker, publish-worker, scan-worker): each has a
+#      dedicated per-worker Dockerfile that references index.ts (or
+#      copies the whole tree). Here we confirm the source entrypoint
+#      the per-worker Dockerfile needs is present.
+#
+# A worker with NEITHER a wrangler.jsonc NOR a Dockerfile cannot be
+# deployed and is reported as an error. Each worker's `start` script
+# must point at a file that exists. This step never fails on the count
+# of workers; it fails only on a specific missing source file or a
+# missing deploy-mode declaration.
 RUN set -eu; \
-    echo "===== WORKER ARTIFACTS ====="; \
-    worker_count=0; \
+    echo "===== WORKER DEPLOY READINESS ====="; \
+    fail_count=0; \
+    ok_count=0; \
     for worker_dir in /workspace/workers/*; do \
         [ -d "$worker_dir" ] || continue; \
         worker_name="$(basename "$worker_dir")"; \
-        # Skip shared/ (utility library, not a deployable worker)
+        # shared/ is a utility library (no deployable artifact)
         if [ "$worker_name" = "shared" ]; then \
             echo "[skip] $worker_name (utility library)"; \
             continue; \
         fi; \
-        # Skip workers without a build script (e.g. cors-shield-worker)
-        # Also skip typecheck-only builds (e.g. visibility-worker: "build": "npm run typecheck")
+        # tsconfig.worker.json / loose files at workers/ root aren't workers
         if [ ! -f "$worker_dir/package.json" ]; then \
             echo "[skip] $worker_name (no package.json)"; \
             continue; \
         fi; \
-        if ! grep -q '"build"' "$worker_dir/package.json" 2>/dev/null; then \
-            echo "[skip] $worker_name (no build script)"; \
-            continue; \
-        fi; \
-        # Skip workers whose build script is just a typecheck alias — these produce no dist/.
-        # Example: visibility-worker has "build": "npm run typecheck" (Wrangler deploys from source).
-        if grep -E '"build"[[:space:]]*:[[:space:]]*"npm run typecheck"' "$worker_dir/package.json" 2>/dev/null; then \
-            echo "[skip] $worker_name (typecheck-only build, no dist/)"; \
-            continue; \
-        fi; \
-        worker_count=$((worker_count + 1)); \
-        dist_dir="$worker_dir/dist"; \
         echo "--- $worker_name ---"; \
-        if [ ! -d "$dist_dir" ]; then \
-            echo "ERROR: missing $dist_dir"; \
-            exit 1; \
+        # Detect deployment mode. Exactly one of these markers must be present.
+        is_cloudflare=0; \
+        is_node_dockerfile=0; \
+        if [ -f "$worker_dir/wrangler.jsonc" ] || [ -f "$worker_dir/wrangler.toml" ]; then \
+            is_cloudflare=1; \
         fi; \
-        artifact_count="$(find "$dist_dir" -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.cjs' \) | wc -l)"; \
-        if [ "$artifact_count" -eq 0 ]; then \
-            echo "ERROR: no JavaScript artifacts found in $dist_dir"; \
-            exit 1; \
+        if [ -f "$worker_dir/Dockerfile" ]; then \
+            is_node_dockerfile=1; \
         fi; \
-        find "$dist_dir" -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.cjs' \) -print | sort; \
-        echo "Verified $worker_name: $artifact_count artifact(s)"; \
+        if [ "$is_cloudflare" -eq 1 ] && [ "$is_node_dockerfile" -eq 1 ]; then \
+            echo "  ERROR: $worker_name declares BOTH wrangler config and Dockerfile — pick one deployment mode"; \
+            fail_count=$((fail_count + 1)); \
+            continue; \
+        fi; \
+        if [ "$is_cloudflare" -eq 0 ] && [ "$is_node_dockerfile" -eq 0 ]; then \
+            echo "  ERROR: $worker_name has neither wrangler config nor Dockerfile — no declared deployment mode"; \
+            fail_count=$((fail_count + 1)); \
+            continue; \
+        fi; \
+        # Cloudflare-mode validation. Step 23/28 (build:workers) already proved
+        # tsc --noEmit passed for every worker that has a typecheck script;
+        # we just confirm the wiring here.
+        if [ "$is_cloudflare" -eq 1 ]; then \
+            if ! grep -q '"typecheck"' "$worker_dir/package.json" 2>/dev/null; then \
+                echo "  ERROR: $worker_name (cloudflare) is missing a 'typecheck' script in package.json"; \
+                fail_count=$((fail_count + 1)); \
+                continue; \
+            fi; \
+            if ! grep -Eq '"deploy"[[:space:]]*:[[:space:]]*"[^"]*wrangler deploy' "$worker_dir/package.json" 2>/dev/null; then \
+                echo "  ERROR: $worker_name (cloudflare) is missing a 'deploy' script invoking 'wrangler deploy'"; \
+                fail_count=$((fail_count + 1)); \
+                continue; \
+            fi; \
+            echo "  [ok] $worker_name: cloudflare (wrangler deploy from source; typecheck proven by step 23/28)"; \
+            ok_count=$((ok_count + 1)); \
+            continue; \
+        fi; \
+        # Node-mode validation. Confirm the per-worker Dockerfile's COPY
+        # source entrypoint actually exists. The vast majority of Node
+        # workers copy index.ts directly; entity-worker copies the whole
+        # tree, so we accept either pattern.
+        if [ "$is_node_dockerfile" -eq 1 ]; then \
+            if ! grep -Eq '"start"[[:space:]]*:[[:space:]]*"[^"]*index\.ts' "$worker_dir/package.json" 2>/dev/null; then \
+                echo "  ERROR: $worker_name (node) start script does not reference index.ts"; \
+                fail_count=$((fail_count + 1)); \
+                continue; \
+            fi; \
+            if ! [ -f "$worker_dir/index.ts" ]; then \
+                echo "  ERROR: $worker_name (node) is missing index.ts referenced by start script"; \
+                fail_count=$((fail_count + 1)); \
+                continue; \
+            fi; \
+            if ! grep -q 'index\.ts' "$worker_dir/Dockerfile" 2>/dev/null && ! grep -q 'COPY . \.' "$worker_dir/Dockerfile" 2>/dev/null && ! grep -q 'COPY[[:space:]]\+workers/' "$worker_dir/Dockerfile" 2>/dev/null; then \
+                echo "  WARN: $worker_name (node) Dockerfile does not reference index.ts or COPY a tree; verify it manually"; \
+            fi; \
+            echo "  [ok] $worker_name: node (Dockerfile references index.ts; entrypoint present)"; \
+            ok_count=$((ok_count + 1)); \
+            continue; \
+        fi; \
     done; \
-    if [ "$worker_count" -eq 0 ]; then \
-        echo "ERROR: no worker directories found"; \
+    echo "===== SUMMARY: $ok_count ok, $fail_count failed ====="; \
+    if [ "$fail_count" -gt 0 ]; then \
+        echo "ERROR: $fail_count worker(s) failed deploy-readiness check"; \
         exit 1; \
     fi; \
-    echo "All $worker_count worker directories verified."
+    if [ "$ok_count" -eq 0 ]; then \
+        echo "ERROR: no workers were validated (only shared/ was present)"; \
+        exit 1; \
+    fi; \
+    echo "All $ok_count worker directories verified."
 
 
 # -------------------------

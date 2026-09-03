@@ -38,6 +38,15 @@ const HARDCODED_TRUSTED = new Set([
   'https://api.aivis.biz',
 ]);
 
+/**
+ * Localhost origins — only trusted when ALLOW_LOCAL_DEV_ORIGINS env var is "true".
+ * This prevents production deployments from accidentally trusting local dev servers.
+ */
+const LOCAL_DEV_ORIGINS = new Set([
+  'http://localhost:5173',
+  'http://localhost:3000',
+]);
+
 function sanitizeOriginInput(raw: string): string {
   return String(raw || '').trim().replace(/^['"]+|['"]+$/g, '');
 }
@@ -124,6 +133,11 @@ function isTrustedOrigin(origin: string, env: Env): boolean {
 
   // Extra origins from env
   if (allowedOriginsNormalized.includes(normalized)) return true;
+
+  // Local dev origins — only trusted when explicitly enabled in env
+  const allowLocalDev =
+    String(env.ALLOW_LOCAL_DEV_ORIGINS ?? 'false').trim().toLowerCase() !== 'false';
+  if (allowLocalDev && LOCAL_DEV_ORIGINS.has(normalized)) return true;
 
   return false;
 }
@@ -258,6 +272,11 @@ export default {
           const h = new Headers(request.headers);
           h.delete('host');
           h.set('X-Forwarded-Host', url.hostname);
+          h.set('X-Forwarded-Proto', url.protocol.replace(':', ''));
+          h.set(
+            'X-Real-IP',
+            request.headers.get('CF-Connecting-IP') ?? '',
+          );
           return h;
         })(),
         body: ['GET', 'HEAD'].includes(request.method) ? null : request.body,
@@ -276,21 +295,30 @@ export default {
       );
     }
 
+    // Timeout: prevent Worker from hanging indefinitely when Railway is unresponsive.
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15_000);
+
     let upstream: Response;
     try {
-      upstream = await fetch(proxyRequest);
-    } catch (err) {
-      // Network-level failure (Railway completely unreachable)
+      upstream = await fetch(proxyRequest, { signal: controller.signal });
+    } catch (err: unknown) {
+      clearTimeout(timeout);
+      // Distinguish abort (timeout) from other network errors
+      const isTimeout = err instanceof Error && err.name === 'AbortError';
       const errHeaders = corsHeaders ?? new Headers();
       errHeaders.set('Content-Type', 'application/json');
       return new Response(
         JSON.stringify({
-          error: 'API gateway: upstream unreachable',
+          error: isTimeout
+            ? 'API gateway: upstream timed out after 15 seconds'
+            : 'API gateway: upstream unreachable',
           detail: err instanceof Error ? err.message : String(err),
         }),
-        { status: 503, headers: errHeaders },
+        { status: isTimeout ? 504 : 503, headers: errHeaders },
       );
     }
+    clearTimeout(timeout);
 
     // Always inject CORS headers, this is the core purpose of this worker.
     // On 5xx responses during Railway deploy windows, the upstream response

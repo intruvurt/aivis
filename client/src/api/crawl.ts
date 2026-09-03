@@ -1,0 +1,245 @@
+/**
+ * api/crawl.ts — Site Crawl + AI Visibility Site Crawl + job management
+ */
+import { apiFetch } from './core.js';
+
+// ── SEO Site Crawl ────────────────────────────────────────────────────────────
+export function startSiteCrawl(payload: { url: string; maxPages?: number; maxDepth?: number }) {
+  return apiFetch<{ success: boolean; data: SiteCrawlResult }>('/api/seo/crawl', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function listSiteCrawls() {
+  return apiFetch<{ success: boolean; data: SiteCrawlSummary[] }>('/api/seo/crawls');
+}
+
+export function getSiteCrawl(id: string) {
+  return apiFetch<{ success: boolean; data: SiteCrawlResult }>(`/api/seo/crawl/${encodeURIComponent(id)}`);
+}
+
+export interface SiteCrawlPage {
+  url: string;
+  depth: number;
+  status: string;
+  seo_diagnostics: Record<string, { status: string; label?: string; detail?: string }>;
+  issues: string[];
+  links_discovered: number;
+  canonical_url?: string;
+  word_count?: number;
+  title?: string;
+  error?: string;
+}
+
+export interface SiteCrawlResult {
+  crawl_id: string;
+  root_url: string;
+  total_pages_crawled: number;
+  max_pages: number;
+  pages_with_errors: number;
+  average_word_count: number;
+  issue_counts: { pass: number; warn: number; fail: number };
+  started_at: string;
+  completed_at: string;
+  pages: SiteCrawlPage[];
+}
+
+export interface SiteCrawlSummary {
+  crawl_id: string;
+  root_url: string;
+  total_pages_crawled: number;
+  max_pages: number;
+  pages_with_errors: number;
+  average_word_count: number;
+  issue_counts: { pass: number; warn: number; fail: number };
+  started_at: string;
+  completed_at: string;
+  created_at: string;
+}
+
+// ── AI Visibility Site Crawl ─────────────────────────────────────────────────
+export interface AiCrawlPage {
+  url: string;
+  depth: number;
+  status: 'ok' | 'error';
+  title?: string;
+  canonical_url?: string;
+  word_count: number;
+  links_discovered: number;
+  scrape_method?: string;
+  visibility_score: number;
+  rule_score?: number;
+  top_failing_rules?: string[];
+  nist_rmf_profile: Record<string, unknown> | null;
+  nist_profile_source: 'audit_cache' | 'none';
+  issues: string[];
+  error?: string;
+}
+
+export interface AiSiteCrawlResult {
+  discovery: {
+    method_used: string;
+    total_urls_discovered: number;
+    urls_analyzed: number;
+    urls_queued: number;
+    discovery_time_ms: number;
+  };
+  budget: {
+    tier: string;
+    max_pages: number;
+    max_depth: number;
+    processing_budget_ms: number;
+    parallelism: number;
+    elapsed_ms: number;
+    timed_out: boolean;
+  };
+  pages: AiCrawlPage[];
+  aggregate: {
+    avg_visibility: number;
+    avg_transparency: number;
+    avg_interpretability: number;
+    avg_reliability: number;
+    avg_composite_trustworthiness: number;
+    critical_pages: string[];
+    top_remediations: { action: string; count: number }[];
+  };
+  navigation_graph: {
+    root: string;
+    nodes: { id: string; label: string; depth: number }[];
+    edges: { source: string; target: string }[];
+    depth: number;
+  };
+}
+
+export function startAiSiteCrawl(payload: {
+  url: string;
+  maxPages?: number;
+  maxDepth?: number;
+  discoveryMethod?: 'sitemap' | 'navigation' | 'hybrid';
+}) {
+  return apiFetch<{ success: boolean; data: AiSiteCrawlResult }>('/api/analyze/site-crawl', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+// ── Site Crawl Jobs ───────────────────────────────────────────────────────────
+export interface SiteCrawlJobStartResponse {
+  success: boolean;
+  status: string;
+  job_id: string;
+  root_url: string;
+  input_source: string;
+  page_cap: number;
+  concurrency: number;
+  message: string;
+}
+
+export interface SiteCrawlJobProgress {
+  job_id: string;
+  total: number;
+  completed: number;
+  failed: number;
+  skipped: number;
+  running: number;
+  pending: number;
+  percent: number;
+  eta_seconds: number | null;
+  avg_score: number | null;
+  lowest_scoring: Array<{ url: string; score: number }>;
+  top_issues: Array<{ rule: string; count: number }>;
+}
+
+export function startSiteCrawlJob(payload: {
+  rootUrl: string;
+  inputSource?: 'sitemap' | 'deep_discovery' | 'csv' | 'json' | 'txt';
+  pageCap?: number;
+  options?: Record<string, unknown>;
+  urls?: string[];
+}) {
+  return apiFetch<SiteCrawlJobStartResponse>('/api/site-crawl/start', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getSiteCrawlJobProgress(jobId: string) {
+  return apiFetch<SiteCrawlJobProgress>(`/api/site-crawl/${encodeURIComponent(jobId)}/progress`, {
+    method: 'GET',
+    // Long-running job polling — allow override to 120s
+    timeoutMs: 120_000,
+  });
+}
+
+export function getSiteCrawlJobReport(jobId: string) {
+  return apiFetch<{ success: boolean; report: Record<string, unknown> | null }>(
+    `/api/site-crawl/${encodeURIComponent(jobId)}/report`,
+    { method: 'GET', timeoutMs: 30_000 },
+  );
+}
+
+export type SiteHealthSeverity = 'critical' | 'warning' | 'info';
+export type SiteHealthIssueType =
+  | 'broken_link' | 'redirect' | 'duplicate_title' | 'missing_title'
+  | 'duplicate_meta_description' | 'missing_meta_description'
+  | 'generic_meta_description' | 'missing_h1' | 'thin_content'
+  | 'orphaned_page' | 'no_index' | 'slow_page' | 'redirect_chain';
+
+export interface SiteHealthIssue {
+  type: SiteHealthIssueType;
+  severity: SiteHealthSeverity;
+  url: string;
+  detail: string;
+}
+
+export interface SiteHealthPageDetail {
+  url: string;
+  http_status_code: number | null;
+  page_title: string | null;
+  meta_description: string | null;
+  h1: string | null;
+  word_count: number | null;
+  response_time_ms: number | null;
+  is_indexable: boolean | null;
+  visibility_score: number | null;
+  inlink_count: number;
+  issues: SiteHealthIssueType[];
+}
+
+export interface SiteHealthReport {
+  job_id: string;
+  root_url: string;
+  generated_at: string;
+  summary: {
+    pages_crawled: number;
+    pages_200: number;
+    pages_404: number;
+    pages_redirect: number;
+    pages_error: number;
+    pages_indexable: number;
+    pages_thin_content: number;
+    pages_missing_meta: number;
+    pages_duplicate_meta: number;
+    pages_missing_h1: number;
+    pages_orphaned: number;
+    avg_word_count: number;
+    avg_response_time_ms: number;
+    avg_visibility_score: number | null;
+  };
+  issues: SiteHealthIssue[];
+  pages: SiteHealthPageDetail[];
+}
+
+export function getSiteCrawlHealthReport(jobId: string) {
+  return apiFetch<{ success: boolean; report: SiteHealthReport }>(
+    `/api/site-crawl/${encodeURIComponent(jobId)}/health`,
+    { method: 'GET', timeoutMs: 30_000 },
+  );
+}
+
+export function cancelSiteCrawlJob(jobId: string) {
+  return apiFetch<{ success: boolean }>(`/api/site-crawl/${encodeURIComponent(jobId)}/cancel`, {
+    method: 'POST',
+  });
+}

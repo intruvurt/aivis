@@ -26,6 +26,11 @@ export interface Env {
    */
   CLOUDFLARE_PAGES_PREVIEW_PREFIX?: string;
   ALLOW_CLOUDFLARE_PAGES_PREVIEW_ORIGINS?: string;
+  /**
+   * Toggle local dev origins (http://localhost:5173, http://localhost:3000).
+   * Must be explicitly "true" to trust them. Defaults to "false".
+   */
+  ALLOW_LOCAL_DEV_ORIGINS?: string;
 }
 
 // ---------------------------------------------------------------------------

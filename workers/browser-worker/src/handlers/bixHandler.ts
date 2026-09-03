@@ -14,8 +14,6 @@
  * 4. evidence_details — Return audit evidence collection with confidence ranking
  */
 
-import type { Request } from 'itty-router';
-
 export interface BixContextRequest extends Request {
     userId?: string;
     workspaceId?: string;
@@ -129,10 +127,10 @@ export async function validateBixRequest(req: BixContextRequest): Promise<{
  * This is called by each BIX tool to enforce workspace isolation
  */
 export async function resolveBixAudit(
-    auditId: string,
-    userId: string,
-    expectedWorkspaceId: string,
-    env: any, // Cloudflare env (for KV + secrets)
+    _auditId: string,
+    _userId: string,
+    _expectedWorkspaceId: string,
+    _env: any, // Cloudflare env (for KV + secrets)
 ): Promise<{
     ok: boolean;
     audit?: Record<string, any>;

@@ -26,6 +26,8 @@ import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { scrapeWebsite } from '../services/scraper.js';
 import { runAnalysisEngines } from '../services/engines/engineComposer.js';
 import { persistAuditRecord } from '../services/auditPersistenceService.js';
+import { extractEvidenceFromScrape } from '../services/evidenceExtractor.js';
+import { attachGroundedAuditToResult } from '../services/audit/grounding/index.js';
 import { lookupDomainAgeYears } from '../lib/utils/domainAge.js';
 import { getPool } from '../services/postgresql.js';
 import {
@@ -1148,6 +1150,24 @@ export async function runEntityAuditHandler(req: Request, res: Response) {
       scanId,
       seqRef,
     });
+
+    // ── Stage 2c: attach grounded audit intelligence to analysis before persistence ──
+    // Re-runs SSFR evidence extraction from the same scrape so the canonical
+    // `domain_intelligence.grounded_findings` / `grounded_summary` / etc. block
+    // lands in audits.result JSONB. Non-throwing; helper no-ops if scrape-derived
+    // evidence is unavailable. See services/audit/grounding/index.ts for contract.
+    try {
+      const ssfrEvidence = extractEvidenceFromScrape(scraped);
+      attachGroundedAuditToResult(
+        analysis as unknown as Record<string, unknown>,
+        targetUrl,
+        ssfrEvidence,
+      );
+    } catch (groundedErr: any) {
+      console.warn(
+        `[entity-audit] grounded audit attach failed (non-fatal): ${groundedErr?.message || groundedErr}`,
+      );
+    }
 
     const visibilityScore = clampPercent(Number(analysis.overall_ai_visibility_score || 0));
     const auditId = await persistAuditRecord({

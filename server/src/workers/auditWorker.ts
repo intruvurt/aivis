@@ -26,6 +26,8 @@ import {
 } from '../infra/queues/auditQueue.js';
 import { markQueueHeartbeat, observeQueueDepth } from '../services/queueObservability.js';
 import { extractEvidenceFromScrapedData, type EvidenceItem } from '../services/audit/evidenceLedger.js';
+import { extractEvidenceFromScrape } from '../services/evidenceExtractor.js';
+import { attachGroundedAuditToResult } from '../services/audit/grounding/index.js';
 import { parseGFHTML, mergeEvidenceWithGF, injectGFOnlyItems } from '../services/audit/evidenceMerger.js';
 import { fetchGeekflareHTMLForCrossRef, fetchGeekflareMetaSignals, fetchScreenshot, isGeekflareAvailable } from '../services/geekflareService.js';
 import { persistRemoteScreenshot } from '../services/screenshotArtifactStore.js';
@@ -3294,6 +3296,20 @@ async function runSingleJobInner(
       };
     } catch (interpretErr: any) {
       console.warn(`[audit-worker] interpretation drift snapshot skipped (non-fatal): ${interpretErr?.message || interpretErr}`);
+    }
+
+    // ── Stage 2a: attach grounded audit intelligence to result before persistence ──
+    // Re-runs SSFR evidence extraction from the same scrape so the canonical
+    // `domain_intelligence.grounded_findings` / `grounded_summary` / etc. block
+    // lands in audits.result JSONB. Non-throwing; helper no-ops if scrape-derived
+    // evidence is unavailable. See services/audit/grounding/index.ts for contract.
+    try {
+      const ssfrEvidence = extractEvidenceFromScrape(scraped);
+      attachGroundedAuditToResult(finalResult, scraped.url, ssfrEvidence);
+    } catch (groundedErr: any) {
+      console.warn(
+        `[audit-worker] grounded audit attach failed (non-fatal): ${groundedErr?.message || groundedErr}`,
+      );
     }
 
     // Update audit record with real score and result

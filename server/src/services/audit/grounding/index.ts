@@ -153,9 +153,13 @@ export function attachGroundedAuditToResult(
   if (!hasMeaningfulFindings) {
     // Cast through unknown: GroundedFinding[] (an array of an interface type,
     // no index signature) cannot be assigned directly to a
-    // Record<string, unknown> slot without TS2352. The runtime shape is
-    // preserved; the cast only satisfies the index-signature check.
-    nextDI.grounded_findings = groundedAudit.findings as unknown as Record<string, unknown>;
+    // Record<string, unknown> slot without TS2352. Two-step cast via a
+    // local typed as `unknown` is the canonical fix; chained `as unknown
+    // as X` was rejected at strict mode with the same TS2352 error. The
+    // runtime shape is preserved; the cast only satisfies the
+    // index-signature check.
+    const findingsForRecord: unknown = groundedAudit.findings;
+    nextDI.grounded_findings = findingsForRecord as Record<string, unknown>;
   }
   if (groundedAudit.entityClarity && typeof groundedAudit.entityClarity === 'object') {
     const ec = groundedAudit.entityClarity as Record<string, unknown>;
@@ -172,15 +176,21 @@ export function attachGroundedAuditToResult(
   }
   if (!Array.isArray(nextDI.model_analysis) || (nextDI.model_analysis as unknown[]).length === 0) {
     if (Array.isArray(groundedAudit.modelAnalysis) && groundedAudit.modelAnalysis.length > 0) {
-      nextDI.model_analysis = groundedAudit.modelAnalysis;
+      // Cast through unknown: ModelCitationResult[] (an array of an
+      // interface type, no index signature) cannot be assigned directly
+      // to a Record<string, unknown> slot without TS2352.
+      const modelAnalysisForRecord: unknown = groundedAudit.modelAnalysis;
+      nextDI.model_analysis = modelAnalysisForRecord as Record<string, unknown>;
     }
   }
   if (nextDI.grounding_validation === undefined && groundedAudit.validation) {
     // Cast through unknown: GroundingValidation (an interface, no index
     // signature) cannot be assigned directly to a Record<string, unknown>
-    // slot without TS2352. The runtime shape is preserved; the cast only
-    // satisfies the index-signature check.
-    nextDI.grounding_validation = groundedAudit.validation as unknown as Record<string, unknown>;
+    // slot without TS2352. Two-step cast via a local typed as
+    // `unknown` is the canonical fix; chained `as unknown as X` was
+    // rejected at strict mode with the same TS2352 error.
+    const validationForRecord: unknown = groundedAudit.validation;
+    nextDI.grounding_validation = validationForRecord as Record<string, unknown>;
   }
 
   result.domain_intelligence = nextDI;

@@ -367,11 +367,21 @@ export async function attachDeterministicToAudit(
   // additions.grounding_summary / additions.grounding_validation) and stores
   // it at result.deterministic.*. PublicReportPage.tsx reads from
   // result.domain_intelligence.*, so we promote the same data into the
-  // public-facing contract without re-generating evidence. The promotion
-  // is a shallow merge of the domain_intelligence subobject: any keys the
-  // wired /api/analyze path (or any prior attach) already wrote are kept;
-  // only the grounded_* keys from this deterministic run are added.
-  // No-op when additions has no grounded output (empty/undefined).
+  // public-facing contract without re-generating evidence.
+  //
+  // Prefer-existing semantics: the wired /api/analyze path at server.ts:17467
+  // already writes grounded_findings / grounded_summary / grounding_validation
+  // into result.domain_intelligence, then attachDeterministicToAudit runs
+  // in a background setImmediate. Without per-key guards, a raw jsonb_set
+  // would clobber the wired-path data with the deterministic copy. The
+  // contract — "never write over richer existing data" — is enforced here
+  // by reading the existing subobject first and only inserting keys that
+  // are missing or empty. This keeps the determinism guarantee idempotent
+  // and matches attachGroundedAuditToResult's preferExisting: true default.
+  //
+  // No-op when additions has no grounded output (all three keys absent or
+  // empty). No-op when the existing subobject already has all three keys
+  // populated.
   if (
     !additions ||
     (additions.grounded_findings === undefined &&
@@ -381,22 +391,66 @@ export async function attachDeterministicToAudit(
     return;
   }
 
-  const domainIntelligencePayload: Record<string, unknown> = {};
+  // Build the candidate payload first (drop empty / undefined values).
+  const candidate: Record<string, unknown> = {};
   if (Array.isArray(additions.grounded_findings) && additions.grounded_findings.length > 0) {
-    domainIntelligencePayload.grounded_findings = additions.grounded_findings;
+    candidate.grounded_findings = additions.grounded_findings;
   }
   if (typeof additions.grounding_summary === 'string' && additions.grounding_summary.trim().length > 0) {
-    domainIntelligencePayload.grounded_summary = additions.grounding_summary;
+    candidate.grounded_summary = additions.grounding_summary;
   }
   if (additions.grounding_validation && typeof additions.grounding_validation === 'object') {
-    domainIntelligencePayload.grounding_validation = additions.grounding_validation;
+    candidate.grounding_validation = additions.grounding_validation;
   }
 
-  if (Object.keys(domainIntelligencePayload).length === 0) {
+  if (Object.keys(candidate).length === 0) {
     return;
   }
 
   try {
+    // Read existing result.domain_intelligence subobject to honor
+    // prefer-existing per key. One extra round-trip; runs in background
+    // setImmediate so the cost is negligible.
+    const existingRes = await pool.query(
+      `SELECT result->'domain_intelligence'->'grounded_findings'   AS existing_findings,
+              result->'domain_intelligence'->>'grounded_summary'   AS existing_summary,
+              result->'domain_intelligence'->'grounding_validation' AS existing_validation
+         FROM audits
+        WHERE id = $1
+        LIMIT 1`,
+      [auditRunId],
+    );
+    const existing = existingRes.rows?.[0] || {};
+
+    // Per-key prefer-existing guard: keep richer existing values.
+    const toWrite: Record<string, unknown> = {};
+    if (
+      'grounded_findings' in candidate &&
+      (existing.existing_findings === null ||
+        existing.existing_findings === undefined ||
+        (Array.isArray(existing.existing_findings) && existing.existing_findings.length === 0))
+    ) {
+      toWrite.grounded_findings = candidate.grounded_findings;
+    }
+    if (
+      'grounded_summary' in candidate &&
+      (existing.existing_summary === null ||
+        existing.existing_summary === undefined ||
+        String(existing.existing_summary).trim().length === 0)
+    ) {
+      toWrite.grounded_summary = candidate.grounded_summary;
+    }
+    if (
+      'grounding_validation' in candidate &&
+      (existing.existing_validation === null || existing.existing_validation === undefined)
+    ) {
+      toWrite.grounding_validation = candidate.grounding_validation;
+    }
+
+    if (Object.keys(toWrite).length === 0) {
+      return;
+    }
+
     await pool.query(
       `UPDATE audits
        SET result = jsonb_set(
@@ -407,7 +461,7 @@ export async function attachDeterministicToAudit(
            ),
            updated_at = NOW()
        WHERE id = $1`,
-      [auditRunId, JSON.stringify(domainIntelligencePayload)],
+      [auditRunId, JSON.stringify(toWrite)],
     );
   } catch (err: any) {
     console.warn(

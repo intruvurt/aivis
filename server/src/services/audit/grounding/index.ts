@@ -164,9 +164,11 @@ export function attachGroundedAuditToResult(
     }
     // Cast through unknown: EntityClarityResult (an interface, no index
     // signature) cannot be assigned directly to a Record<string, unknown>
-    // slot without TS2352. The runtime shape is preserved; the cast only
-    // satisfies the index-signature check.
-    nextDI.entity_clarity_detail = groundedAudit.entityClarity as unknown as Record<string, unknown>;
+    // slot without TS2352. Two-step cast via a local typed as
+    // `unknown` is the canonical fix; chained `as unknown as X` was
+    // rejected at strict mode with the same TS2352 error.
+    const ecForRecord: unknown = groundedAudit.entityClarity;
+    nextDI.entity_clarity_detail = ecForRecord as Record<string, unknown>;
   }
   if (!Array.isArray(nextDI.model_analysis) || (nextDI.model_analysis as unknown[]).length === 0) {
     if (Array.isArray(groundedAudit.modelAnalysis) && groundedAudit.modelAnalysis.length > 0) {

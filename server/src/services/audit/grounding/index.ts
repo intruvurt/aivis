@@ -151,14 +151,22 @@ export function attachGroundedAuditToResult(
     nextDI.grounded_summary = groundedAudit.summary;
   }
   if (!hasMeaningfulFindings) {
-    nextDI.grounded_findings = groundedAudit.findings;
+    // Cast through unknown: GroundedFinding[] (an array of an interface type,
+    // no index signature) cannot be assigned directly to a
+    // Record<string, unknown> slot without TS2352. The runtime shape is
+    // preserved; the cast only satisfies the index-signature check.
+    nextDI.grounded_findings = groundedAudit.findings as unknown as Record<string, unknown>;
   }
   if (groundedAudit.entityClarity && typeof groundedAudit.entityClarity === 'object') {
     const ec = groundedAudit.entityClarity as Record<string, unknown>;
     if (typeof ec.score === 'number' && nextDI.entity_clarity_score === undefined) {
       nextDI.entity_clarity_score = ec.score;
     }
-    nextDI.entity_clarity_detail = groundedAudit.entityClarity;
+    // Cast through unknown: EntityClarityResult (an interface, no index
+    // signature) cannot be assigned directly to a Record<string, unknown>
+    // slot without TS2352. The runtime shape is preserved; the cast only
+    // satisfies the index-signature check.
+    nextDI.entity_clarity_detail = groundedAudit.entityClarity as unknown as Record<string, unknown>;
   }
   if (!Array.isArray(nextDI.model_analysis) || (nextDI.model_analysis as unknown[]).length === 0) {
     if (Array.isArray(groundedAudit.modelAnalysis) && groundedAudit.modelAnalysis.length > 0) {
@@ -166,7 +174,11 @@ export function attachGroundedAuditToResult(
     }
   }
   if (nextDI.grounding_validation === undefined && groundedAudit.validation) {
-    nextDI.grounding_validation = groundedAudit.validation;
+    // Cast through unknown: GroundingValidation (an interface, no index
+    // signature) cannot be assigned directly to a Record<string, unknown>
+    // slot without TS2352. The runtime shape is preserved; the cast only
+    // satisfies the index-signature check.
+    nextDI.grounding_validation = groundedAudit.validation as unknown as Record<string, unknown>;
   }
 
   result.domain_intelligence = nextDI;

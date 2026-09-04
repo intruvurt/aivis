@@ -347,6 +347,8 @@ export async function attachDeterministicToAudit(
 ): Promise<void> {
   const pool = getPool();
 
+  // Existing: write the deterministic block to result.deterministic.*
+  // (preserved unchanged — no breaking change to that contract).
   try {
     await pool.query(
       `UPDATE audits
@@ -357,5 +359,60 @@ export async function attachDeterministicToAudit(
     );
   } catch (err: any) {
     console.error(`[DeterministicPipeline] Failed to attach to audit ${auditRunId}:`, err?.message);
+  }
+
+  // ── Stage 2d: promote the deterministic grounded output to domain_intelligence ──
+  // The deterministic pipeline already produces a GroundedAudit (via
+  // buildDeterministicResponseAdditions -> additions.grounded_findings /
+  // additions.grounding_summary / additions.grounding_validation) and stores
+  // it at result.deterministic.*. PublicReportPage.tsx reads from
+  // result.domain_intelligence.*, so we promote the same data into the
+  // public-facing contract without re-generating evidence. The promotion
+  // is a shallow merge of the domain_intelligence subobject: any keys the
+  // wired /api/analyze path (or any prior attach) already wrote are kept;
+  // only the grounded_* keys from this deterministic run are added.
+  // No-op when additions has no grounded output (empty/undefined).
+  if (
+    !additions ||
+    (additions.grounded_findings === undefined &&
+      additions.grounding_summary === undefined &&
+      additions.grounding_validation === undefined)
+  ) {
+    return;
+  }
+
+  const domainIntelligencePayload: Record<string, unknown> = {};
+  if (Array.isArray(additions.grounded_findings) && additions.grounded_findings.length > 0) {
+    domainIntelligencePayload.grounded_findings = additions.grounded_findings;
+  }
+  if (typeof additions.grounding_summary === 'string' && additions.grounding_summary.trim().length > 0) {
+    domainIntelligencePayload.grounded_summary = additions.grounding_summary;
+  }
+  if (additions.grounding_validation && typeof additions.grounding_validation === 'object') {
+    domainIntelligencePayload.grounding_validation = additions.grounding_validation;
+  }
+
+  if (Object.keys(domainIntelligencePayload).length === 0) {
+    return;
+  }
+
+  try {
+    await pool.query(
+      `UPDATE audits
+       SET result = jsonb_set(
+             result,
+             '{domain_intelligence}',
+             COALESCE(result->'domain_intelligence', '{}'::jsonb) || $2::jsonb,
+             true
+           ),
+           updated_at = NOW()
+       WHERE id = $1`,
+      [auditRunId, JSON.stringify(domainIntelligencePayload)],
+    );
+  } catch (err: any) {
+    console.warn(
+      `[DeterministicPipeline] domain_intelligence promotion failed (non-fatal) for ${auditRunId}:`,
+      (err as Error)?.message,
+    );
   }
 }

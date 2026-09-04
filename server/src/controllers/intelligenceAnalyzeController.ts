@@ -17,6 +17,8 @@ import { runAnalysisEngines } from "../services/engines/engineComposer.js";
 import { getPool, getConnection, resetPool, isDatabaseAvailable } from "../services/postgresql.js";
 import { persistAuditRecord } from "../services/auditPersistenceService.js";
 import { createAuditEvidenceEntry } from "../services/citeLedgerService.js";
+import { extractEvidenceFromScrape } from "../services/evidenceExtractor.js";
+import { attachGroundedAuditToResult } from "../services/audit/grounding/index.js";
 import { normalizePublicHttpUrl } from "../lib/urlSafety.js";
 import type { CanonicalTier } from "@aivis/shared-types";
 import { uiTierFromCanonical, getTierLimits, meetsMinimumTier } from "@aivis/shared-types";
@@ -192,6 +194,24 @@ export async function intelligenceAnalyzeHandler(
       scanId: requestId,
       seqRef,
     });
+
+    // ── Stage 2b: attach grounded audit intelligence to analysis before persistence ──
+    // Re-runs SSFR evidence extraction from the same scrape so the canonical
+    // `domain_intelligence.grounded_findings` / `grounded_summary` / etc. block
+    // lands in audits.result JSONB. Non-throwing; helper no-ops if scrape-derived
+    // evidence is unavailable. See services/audit/grounding/index.ts for contract.
+    try {
+      const ssfrEvidence = extractEvidenceFromScrape(scraped);
+      attachGroundedAuditToResult(
+        analysis as unknown as Record<string, unknown>,
+        targetUrl,
+        ssfrEvidence,
+      );
+    } catch (groundedErr: any) {
+      console.warn(
+        `[${requestId}] grounded audit attach failed (non-fatal): ${groundedErr?.message || groundedErr}`,
+      );
+    }
 
     // ====================================================================
     // SAVE AUDIT RECORD - workspace_id required for share-link lookup

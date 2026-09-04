@@ -11,7 +11,7 @@
  * Pure/deterministic. Never throws.
  */
 
-import type { SSFREvidenceItem } from '@aivis/shared-types';
+import type { SSFREvidenceItem, SSFREvidenceStatus } from '@aivis/shared-types';
 import type { GroundedFinding } from './findingGenerator.js';
 import { scanForSelfReferences } from './selfReferenceGuard.js';
 
@@ -102,4 +102,46 @@ export function validateGrounding(
     warnings,
     errors,
   };
+}
+
+/**
+ * Derive a per-finding three-value confidence band from the per-key
+ * evidence statuses. The validation gate owns the definition so the
+ * generation pipeline and any future consumer agree on the semantics.
+ *
+ * Rules (per the user-locked spec, option B):
+ *   - 'high':   all evidence keys for this finding are 'present', and
+ *               there are at least 2 keys (a single-key finding has
+ *               inherently lower coverage)
+ *   - 'medium': at least 1 key is 'present', no key is 'missing' (the
+ *               remaining keys are 'partial' or absent from the run)
+ *   - 'low':    any key is 'missing', or only 1 evidence key total
+ *
+ * The per-key statuses are passed in as a Record<evidence_key, status>.
+ * If a key is not present in the Record, it is treated as 'missing'
+ * (defensive: a finding should never have an evidence_key without a
+ * corresponding status, but if one slips through, the conservative
+ * default is to mark confidence as 'low' so the UI does not over-claim).
+ */
+export function deriveConfidenceBand(
+  evidenceStatuses: Record<string, SSFREvidenceStatus>,
+  evidenceKeys: ReadonlyArray<string>,
+): 'high' | 'medium' | 'low' {
+  if (evidenceKeys.length === 0) return 'low';
+  if (evidenceKeys.length === 1) return 'low';
+
+  let hasMissing = false;
+  let hasPresent = false;
+  for (const key of evidenceKeys) {
+    const status = evidenceStatuses[key];
+    if (status === undefined || status === 'missing') {
+      hasMissing = true;
+    } else if (status === 'present') {
+      hasPresent = true;
+    }
+  }
+
+  if (!hasMissing && hasPresent) return 'high';
+  if (hasPresent) return 'medium';
+  return 'low';
 }

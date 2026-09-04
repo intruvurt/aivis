@@ -25,6 +25,7 @@ import {
   CATEGORY_DISPLAY_NAMES,
   CORE_CATEGORY_WEIGHTS,
 } from '../../scoringEngine.js';
+import { deriveConfidenceBand } from './groundingValidator.js';
 
 export interface GroundedFinding {
   dimension: ScoringCategory;
@@ -37,6 +38,37 @@ export interface GroundedFinding {
   evidenceKeys: string[];
   /** Real extracted values, for the UI/expandable detail + validation. */
   values: Record<string, unknown>;
+  /**
+   * Per-key evidence statuses, captured at generation time so the public
+   * page (and downstream validators) can derive per-finding confidence
+   * without re-running the scrape. Keyed by evidence_key. Optional for
+   * backward compatibility with tests that construct GroundedFinding
+   * objects manually.
+   */
+  evidenceStatuses?: Record<string, SSFREvidenceStatus>;
+  /**
+   * Deterministic impact statement derived from weight + status. Examples
+   * (for a 14-weight dimension with status='missing'):
+   *   "High citation dimension missing — strongly reduces AI citation
+   *    probability for this surface."
+   * Optional; populated by generateGroundedFindings.
+   */
+  impact?: string;
+  /**
+   * Deterministic recommendation derived from the gaps array. When the
+   * finding has no gaps, this field is undefined (no action required).
+   * Optional; populated by generateGroundedFindings.
+   */
+  recommendation?: string;
+  /**
+   * Three-value confidence band derived from per-key statuses. Maps the
+   * per-finding derivation defined in groundingValidator.ts:
+   *   - 'high':   all evidence keys present, ≥2 keys
+   *   - 'medium': ≥1 key present, no key missing
+   *   - 'low':    any key missing, or only 1 evidence key total
+   * Optional; populated by generateGroundedFindings.
+   */
+  confidence_band?: 'high' | 'medium' | 'low';
 }
 
 const WEIGHT_BY_CATEGORY = new Map<ScoringCategory, number>(
@@ -54,6 +86,57 @@ const FINDING_EXTRA_KEYS: Partial<Record<ScoringCategory, string[]>> = {
   // Cloudflare Markdown for Agents impacts crawlability and ai consumption
   crawlability_bot_access: ['cf_markdown_agents'],
 };
+
+/**
+ * Per-finding impact statement derived deterministically from the canonical
+ * weight band (CORE_CATEGORY_WEIGHTS) and the finding's status. No LLM, no
+ * invented business copy. The template is intentionally narrow so a finding
+ * is structurally incapable of describing content that wasn't measured.
+ */
+function deriveImpact(
+  dimensionLabel: string,
+  weight: number,
+  status: GroundedFinding['status'],
+): string {
+  // Weight band aligns with the avs-v3 public scoring model (sum = 100).
+  const weightBand: 'high' | 'medium' | 'low' =
+    weight >= 14 ? 'high' : weight >= 10 ? 'medium' : 'low';
+
+  if (status === 'present') {
+    return weightBand === 'high'
+      ? `Major ${dimensionLabel.toLowerCase()} dimension is in place; consolidation, not correction, is the leverage.`
+      : `${dimensionLabel} is present; refinement at the edge is the remaining leverage.`;
+  }
+
+  if (status === 'missing') {
+    return weightBand === 'high'
+      ? `${dimensionLabel} is missing in a high-weight dimension — this directly suppresses AI citation probability.`
+      : `${dimensionLabel} is absent; closing this gap is necessary before citation probability can improve.`;
+  }
+
+  // status === 'partial'
+  return weightBand === 'high'
+    ? `${dimensionLabel} is partially present in a high-weight dimension — high-leverage to complete.`
+    : `${dimensionLabel} is partially present; closing the gap is incremental, not blocking.`;
+}
+
+/**
+ * Per-finding recommendation derived from the gaps array captured during
+ * generation. When the finding has no gaps, returns undefined (no action
+ * required). Recommendation text is the first gap clause phrased as a
+ * directive, prefixed with the dimension label for context.
+ */
+function deriveRecommendation(
+  dimensionLabel: string,
+  gaps: string[],
+  status: GroundedFinding['status'],
+): string | undefined {
+  if (gaps.length === 0 || status === 'present') return undefined;
+  // Use the first gap clause as the actionable directive. Strip any trailing
+  // period for consistency; the template supplies punctuation.
+  const firstGap = gaps[0].replace(/\.\s*$/, '').trim();
+  return `${dimensionLabel}: ${firstGap}.`;
+}
 
 function hostOf(url: string): string {
   try {
@@ -223,10 +306,12 @@ export function generateGroundedFindings(
     const gaps: string[] = [];
     const values: Record<string, unknown> = {};
     const evidenceKeys: string[] = [];
+    const evidenceStatuses: Record<string, SSFREvidenceStatus> = {};
 
     for (const item of items) {
       evidenceKeys.push(item.evidence_key);
       values[item.evidence_key] = item.value;
+      evidenceStatuses[item.evidence_key] = item.status;
       const { have: h, gap } = describeKey(item);
       if (h) have.push(h);
       if (gap) gaps.push(gap);
@@ -242,14 +327,29 @@ export function generateGroundedFindings(
     const gapClause = gaps.length ? `. Gaps: ${gaps.join('; ')}.` : '.';
     const statement = `${label}, ${haveClause}${gapClause}`;
 
+    // Stage 3: derive per-finding impact + recommendation + confidence_band
+    // deterministically from the same evidence array we just enumerated.
+    // No LLM, no fabricated copy — these fields are templates over data
+    // already in scope. Confidence derivation lives in groundingValidator.ts
+    // so the validation gate owns the definition; the result is cached on
+    // the finding for downstream consumers.
+    const weight = WEIGHT_BY_CATEGORY.get(dimension) ?? 0;
+    const impact = deriveImpact(label, weight, status);
+    const recommendation = deriveRecommendation(label, gaps, status);
+    const confidence_band = deriveConfidenceBand(evidenceStatuses, evidenceKeys);
+
     findings.push({
       dimension,
       dimensionLabel: label,
-      weight: WEIGHT_BY_CATEGORY.get(dimension) ?? 0,
+      weight,
       status,
       statement,
       evidenceKeys,
       values,
+      evidenceStatuses,
+      impact,
+      recommendation,
+      confidence_band,
     });
   }
 

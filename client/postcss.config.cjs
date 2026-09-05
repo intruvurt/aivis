@@ -1,4 +1,13 @@
-const plugins = [require('tailwindcss')];
+// Tailwind CSS v4 moved the PostCSS plugin to @tailwindcss/postcss.
+// v3 still uses the legacy tailwindcss package. Support both.
+let tailwindPlugin;
+try {
+  tailwindPlugin = require('@tailwindcss/postcss');
+} catch {
+  tailwindPlugin = require('tailwindcss');
+}
+
+const plugins = [tailwindPlugin];
 
 try {
   const autoprefixer = require('autoprefixer');

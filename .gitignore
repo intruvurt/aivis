@@ -201,3 +201,4 @@ failure-*.log
 *lint-out*.txt
 *capture*.txt
 shared-build-*.txt
+build_output.txt

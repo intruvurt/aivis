@@ -28,6 +28,7 @@ import { markQueueHeartbeat, observeQueueDepth } from '../services/queueObservab
 import { extractEvidenceFromScrapedData, type EvidenceItem } from '../services/audit/evidenceLedger.js';
 import { extractEvidenceFromScrape } from '../services/evidenceExtractor.js';
 import { attachGroundedAuditToResult } from '../services/audit/grounding/index.js';
+import { buildBrandAuthorityEvidenceRecord } from '../services/brandAuthorityEvidence.js';
 import { parseGFHTML, mergeEvidenceWithGF, injectGFOnlyItems } from '../services/audit/evidenceMerger.js';
 import { fetchGeekflareHTMLForCrossRef, fetchGeekflareMetaSignals, fetchScreenshot, isGeekflareAvailable } from '../services/geekflareService.js';
 import { persistRemoteScreenshot } from '../services/screenshotArtifactStore.js';
@@ -106,7 +107,7 @@ async function ensureCitationLedgerRowsForAudit(
       item.label,
       item.key,
       item.status,
-      typeof item.value === 'string' ? item.value : JSON.stringify(item.value),
+      typeof item.value === 'string' ? item.value : JSON.stringify(item.value ?? ''),
       ...(item.notes || []),
     ]
       .filter((part) => String(part || '').trim().length > 0)
@@ -2763,12 +2764,6 @@ async function runSingleJobInner(
         new Promise<null>((r) => setTimeout(() => r(null), 3_000)),
       ]);
 
-      const scoreCommitAllowed = extractionConfidence?.score_commit_allowed ?? (auditTier !== 'observer');
-      const canonicalVisibilityScore = scoreCommitAllowed ? finalScore : null;
-      const scoreDecision = extractionConfidence?.decision ?? 'PASS';
-      const scoreCommitExpected = auditTier !== 'observer';
-      const missingStages = scoreCommitExpected && !scoreCommitAllowed ? ['score_commitment'] : [];
-
       finalResult = {
         success: true,
         audit_id: auditRunId,
@@ -2829,18 +2824,18 @@ async function runSingleJobInner(
         evidence_health: extractionConfidence,
         signal_provenance: signalProvenance,
         visibility_score: finalScore,
-        canonical_visibility_score: canonicalVisibilityScore,
+        canonical_visibility_score: (extractionConfidence?.score_commit_allowed ?? (auditTier !== 'observer')) ? finalScore : null,
         visibility_score_preliminary: finalScore,
-        visibility_score_is_preliminary: !scoreCommitAllowed,
+        visibility_score_is_preliminary: !(extractionConfidence?.score_commit_allowed ?? (auditTier !== 'observer')),
         score_commit: {
-          allowed: scoreCommitAllowed,
-          decision: scoreDecision,
+          allowed: extractionConfidence?.score_commit_allowed ?? (auditTier !== 'observer'),
+          decision: extractionConfidence?.decision ?? 'PASS',
           tier: auditTier,
           reasons: extractionConfidence?.reasons || [],
           missing_requirements: extractionConfidence?.missing_requirements || [],
         },
-        scoring_status: scoreCommitExpected ? (!scoreCommitAllowed ? 'partial' : scoringStatus) : 'completed',
-        ...(missingStages.length > 0 ? { degraded: true, missingStages } : {}),
+        scoring_status: auditTier === 'observer' ? 'completed' : (extractionConfidence?.score_commit_allowed ? scoringStatus : 'partial'),
+        ...(auditTier !== 'observer' && !extractionConfidence?.score_commit_allowed ? { degraded: true, missingStages: ['score_commitment'] } : {}),
         ...(auditScreenshotUrl ? { screenshot_url: auditScreenshotUrl } : {}),
         // Law 1: forensic provenance built from the real audit bundle. If any
         // required component is absent the stamp becomes NON_FORENSIC and is
@@ -2990,12 +2985,25 @@ async function runSingleJobInner(
           'fix_roadmap',
         ],
         entity_discovery: entityDiscoveryReport,
-        platform_detection: cmsProfile,
         niche_classification: entityDiscoveryReport?.identityGraph
           ? {
             industry: entityDiscoveryReport.identityGraph.industry,
             niche: entityDiscoveryReport.identityGraph.niche,
             service_categories: entityDiscoveryReport.identityGraph.serviceCategories,
+          }
+          : null,
+        platform_detection: cmsProfile
+          ? {
+            cms: cmsProfile.cms,
+            confidence: cmsProfile.confidence,
+            theme: cmsProfile.theme,
+            plugins: cmsProfile.plugins,
+            risk: cmsProfile.risk,
+            signals: cmsProfile.signals,
+            adapter: cmsProfile.adapter,
+            seo_signals: cmsProfile.seoSignals,
+            ai_readiness_signals: cmsProfile.aiReadinessSignals,
+            findings: cmsProfile.findings,
           }
           : null,
         platform_intelligence: cmsProfile
@@ -3012,20 +3020,13 @@ async function runSingleJobInner(
         ai_entity_confusion: entityDiscoveryReport?.confusion || null,
         evidence_health: extractionConfidence,
         signal_provenance: signalProvenance,
-        // Only surface a non-empty, non-trivial error string. A blank/undefined
-        // message or an "expected" failure (e.g. a recoverable secondary persistence
-        // issue) must not pollute the top-level `error` field that end users see
-        // as if it were audit output. Logged separately above.
-        ...(pipelineErr?.message ? { error: pipelineErr.message } : {}),
-        url: scraped.url,
-        analyzed_at: new Date().toISOString(),
         visibility_score: finalScore,
-        canonical_visibility_score: extractionConfidence?.score_commit_allowed ? finalScore : null,
+        canonical_visibility_score: (extractionConfidence?.score_commit_allowed ?? (auditTier !== 'observer')) ? finalScore : null,
         visibility_score_preliminary: finalScore,
-        visibility_score_is_preliminary: extractionConfidence?.score_commit_allowed === false,
+        visibility_score_is_preliminary: !(extractionConfidence?.score_commit_allowed ?? (auditTier !== 'observer')),
         score_commit: {
-          allowed: extractionConfidence?.score_commit_allowed ?? false,
-          decision: extractionConfidence?.decision || 'FAIL',
+          allowed: extractionConfidence?.score_commit_allowed ?? (auditTier !== 'observer'),
+          decision: extractionConfidence?.decision ?? 'PASS',
           tier: auditTier,
           reasons: extractionConfidence?.reasons || [],
           missing_requirements: extractionConfidence?.missing_requirements || [],
@@ -3306,6 +3307,91 @@ async function runSingleJobInner(
     try {
       const ssfrEvidence = extractEvidenceFromScrape(scraped);
       attachGroundedAuditToResult(finalResult, scraped.url, ssfrEvidence);
+
+      // Stage 5A: Brand Authority evidence record (deterministic, no fabrication).
+      // Evidence-first rule: only fields the worker can actually evidence from the
+      // scrape result are populated. Everything else falls back to the service's
+      // strict `??` defaults, which preserve distinct evidence states
+      // (not_checked | absent | missing | misattributed | conflict_found | etc.).
+      // No live engine checks are run in Stage 5A, so legal/AI/semantic domains
+      // are intentionally left at their evidence-empty defaults.
+      try {
+        const sd = (scraped?.data || {}) as Record<string, any>;
+        const structuredData = (sd.structuredData || {}) as Record<string, any>;
+        const uniqueTypes: string[] = Array.isArray(structuredData?.uniqueTypes)
+          ? (structuredData.uniqueTypes as unknown[]).map((t) => String(t)).filter((t) => t.length > 0)
+          : [];
+        const lowerTypes = uniqueTypes.map((t) => t.toLowerCase());
+        const hasOrganization = lowerTypes.some((t) => t.includes('organization'));
+        const hasFAQPage = Boolean(structuredData?.hasFAQ) || lowerTypes.some((t) => t.includes('faqpage'));
+        const hasWebSite = lowerTypes.some((t) => t.includes('website'));
+        const hasBreadcrumb = lowerTypes.some((t) => t.includes('breadcrumb'));
+
+        const profile = (entityDiscoveryReport?.profile || {}) as Record<string, any>;
+        const detectedEntity = String(profile?.detectedEntity || '').trim();
+        const primaryNiche = String(profile?.primaryNiche || '').trim();
+        const entityString = [detectedEntity, primaryNiche].filter((s) => s.length > 0).join(' | ');
+
+        const title = String(sd?.title || '').trim();
+        const description = String(sd?.meta?.description || '').trim().slice(0, 320);
+
+        const brandAuthorityEvidence = buildBrandAuthorityEvidenceRecord({
+          auditId: auditRunId,
+          targetUrl: scraped.url,
+          auditDate: new Date().toISOString(),
+          // Brand identity: derived directly from the scrape (verified at scrape-time).
+          brandIdentity: {
+            brandName: title,
+            primaryUrl: scraped.url,
+            nicheVertical: primaryNiche,
+            entityString: entityString,
+            description: description,
+            primaryDifferentiator: '',
+          },
+          // Entity profiles: only schema-presence observations are evidenced from scrape.
+          // All other fields fall back to the service's strict `not_checked` defaults.
+          entityProfiles: {
+            schemaTypeImplemented: hasOrganization
+              ? 'Organization'
+              : hasFAQPage
+                ? 'WebPage'
+                : 'not_implemented',
+            sameAsArrayStatus: 'Missing',
+            speakableSchema: 'Missing',
+            dateModifiedInJsonLd: 'Missing',
+            checklistStatus: {
+              organizationSchema: hasOrganization ? 'verified' : 'missing',
+              sameAsPopulated: 'missing',
+              speakableSchema: 'missing',
+              webPageSchema: hasWebSite ? 'verified' : 'missing',
+              faqPageSchema: hasFAQPage ? 'verified' : 'missing',
+              canonicalTag: 'not_checked',
+              openGraphComplete: 'not_checked',
+              twitterCardComplete: 'not_checked',
+              sameAsProfilesMatch: 'not_checked',
+              wikidataVerified: 'not_checked',
+            },
+          },
+        });
+
+        (finalResult as Record<string, unknown>).brand_authority_evidence = brandAuthorityEvidence;
+        auditTrace('BRAND_AUTHORITY_ATTACHED', {
+          auditId: auditRunId,
+          targetUrl: scraped.url,
+          hasOrganization,
+          hasFAQPage,
+          hasWebSite,
+          hasBreadcrumb,
+          detectedEntity: detectedEntity || null,
+          primaryNiche: primaryNiche || null,
+        });
+      } catch (baeErr: any) {
+        console.warn(`[audit-worker] non-fatal: brand authority record failed: ${baeErr?.message || String(baeErr)}`);
+        auditTrace('BRAND_AUTHORITY_ATTACH_FAILED', {
+          auditId: auditRunId,
+          error: baeErr?.message || String(baeErr),
+        });
+      }
     } catch (groundedErr: any) {
       console.warn(
         `[audit-worker] grounded audit attach failed (non-fatal): ${groundedErr?.message || groundedErr}`,

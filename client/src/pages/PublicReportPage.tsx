@@ -11,6 +11,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { AnalysisResponse } from '@aivis/shared-types';
+import { CANONICAL_DIMENSION_META } from '@aivis/shared-types';
 
 import { API_URL } from '../config.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
@@ -441,25 +442,26 @@ export default function PublicReportPage() {
   const analysisMode = reportResult?.analysis_integrity?.mode ?? null;
   const benchmarkEligible = useMemo(() => isBenchmarkEligibleAudit(reportResult), [reportResult]);
   const scoringFamilyDiagnostics = useMemo(() => {
-    const baseScore = Math.max(0, Math.min(100, Number(audit?.visibility_score ?? 0)));
-    const grades = Array.isArray(reportResult?.category_grades) ? reportResult.category_grades : [];
-
-    const findGrade = (matcher: RegExp): number | null => {
-      const hit = grades.find((grade) => matcher.test(String(grade.category || '')));
-      return typeof hit?.score === 'number' ? Math.max(0, Math.min(100, hit.score)) : null;
-    };
-
-    return [
-      {
-        label: 'Retrieval Authority',
-        value: findGrade(/retrieval|authority|crawl|index|access/i) ?? baseScore,
-      },
-      {
-        label: 'Entity & Schema Signals',
-        // Prefer the deterministic, evidence-derived entity clarity score
-        // (Organization/Person schema + sameAs/Wikidata). Only fall back to the
-        // category-grade/overall heuristic when the deterministic value is absent.
-        value: (() => {
+    // Canonical avs-v3 dimension metadata from shared-types.
+    // The actual per-dimension scores come from category_grades / domain_intelligence,
+    // not from this label mapping. This array defines the 10 canonical families.
+    return CANONICAL_DIMENSION_META.map((meta) => ({
+      label: meta.label,
+      value: (() => {
+        const baseScore = Math.max(0, Math.min(100, Number(audit?.visibility_score ?? 0)));
+        const grades = Array.isArray(reportResult?.category_grades)
+          ? reportResult.category_grades
+          : [];
+        const findGrade = (matcher: RegExp): number | null => {
+          const hit = grades.find((grade) => matcher.test(String(grade.category || '')));
+          return typeof hit?.score === 'number' ? Math.max(0, Math.min(100, hit.score)) : null;
+        };
+        // Map canonical dimension keys to the closest grade matcher.
+        const key = meta.key;
+        if (key === 'schema_structured_data') {
+          return findGrade(/retrieval|authority|crawl|index|access/i) ?? baseScore;
+        }
+        if (key === 'entity_heading_signals') {
           const det = Number(
             (reportResult as { domain_intelligence?: { entity_clarity_score?: number } })
               ?.domain_intelligence?.entity_clarity_score
@@ -468,36 +470,40 @@ export default function PublicReportPage() {
           return (
             findGrade(/entity|identity|consistency|disambiguation/i) ?? Math.max(0, baseScore - 4)
           );
-        })(),
-      },
-      {
-        label: 'Semantic Compression',
-        value:
-          findGrade(/semantic|content|summary|compression|readability/i) ??
-          Math.max(0, baseScore - 6),
-      },
-      {
-        label: 'Citation Reliability',
-        value: findGrade(/citation|reference|proof|trust/i) ?? baseScore,
-      },
-      {
-        label: 'Citation Consistency',
-        value:
-          findGrade(/stability|consistency|interpretation|drift|citation/i) ??
-          Math.max(0, baseScore - 8),
-      },
-      {
-        label: 'Competitive Substitution Risk',
-        value: Math.max(
-          0,
-          100 - (findGrade(/competitor|substitution|overlap|displacement/i) ?? baseScore)
-        ),
-      },
-      {
-        label: 'Security & Brand Integrity',
-        value: findGrade(/security|trust|https|contact/i) ?? Math.max(0, baseScore - 5),
-      },
-    ];
+        }
+        if (key === 'authority_eeat') {
+          return findGrade(/authority|eeat|trust/i) ?? baseScore;
+        }
+        if (key === 'meta_tags_open_graph') {
+          return findGrade(/meta|open.?graph|social/i) ?? baseScore;
+        }
+        if (key === 'content_depth') {
+          return (
+            findGrade(/semantic|content|summary|compression|readability/i) ??
+            Math.max(0, baseScore - 6)
+          );
+        }
+        if (key === 'crawlability_bot_access') {
+          return findGrade(/retrieval|authority|crawl|index|access/i) ?? baseScore;
+        }
+        if (key === 'renderability_page_speed') {
+          return findGrade(/render|speed|performance/i) ?? baseScore;
+        }
+        if (key === 'citation_signal_quality') {
+          return findGrade(/citation|reference|proof|trust/i) ?? baseScore;
+        }
+        if (key === 'indexability_link_graph') {
+          return (
+            findGrade(/stability|consistency|interpretation|drift|citation/i) ??
+            Math.max(0, baseScore - 8)
+          );
+        }
+        if (key === 'security_trust_signals') {
+          return findGrade(/security|trust|https|contact/i) ?? Math.max(0, baseScore - 5);
+        }
+        return baseScore;
+      })(),
+    }));
   }, [audit?.visibility_score, reportResult?.category_grades]);
 
   // Grounded, value-bearing findings derived from the page's ACTUAL scraped

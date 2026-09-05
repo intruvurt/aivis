@@ -20,6 +20,7 @@
     "build:client": "npm run build -w client",
     "build:server": "npm run build -w server",
     "build:workers": "node ./tools/build-workers.cjs",
+    "deploy": "wrangler deploy",
     "check:avs-v3-terminology": "node ./tools/check-avs-v3-terminology.mjs",
     "build": "npm run check:avs-v3-terminology && npm run build:shared && npm run verify:shared-contract && npm run build:workers && npm run build:client && npm run build:server && node ./tools/copy-public-assets.mjs",
     "deps:integrity": "npm run verify:shared-contract && npm run verify:shared-declarations",
@@ -49,7 +50,8 @@
     "@types/jest": "^29.5.3",
     "@types/node": "^26.1.0",
     "eslint": "^9.7.0",
-    "shx": "^0.4.0"
+    "shx": "^0.4.0",
+    "wrangler": "^4.129.0"
   },
   "overrides": {
     "yargs-parser": "^21.0.1",

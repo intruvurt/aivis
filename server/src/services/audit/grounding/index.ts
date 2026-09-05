@@ -162,9 +162,15 @@ export function attachGroundedAuditToResult(
     nextDI.grounded_findings = findingsForRecord as Record<string, unknown>;
   }
   if (groundedAudit.entityClarity && typeof groundedAudit.entityClarity === 'object') {
-    const ec = groundedAudit.entityClarity as Record<string, unknown>;
-    if (typeof ec.score === 'number' && nextDI.entity_clarity_score === undefined) {
-      nextDI.entity_clarity_score = ec.score;
+    // Read the score field directly without casting through Record<string, unknown>.
+    // The earlier pattern (`const ec = ... as Record<string, unknown>`) fails
+    // TS2352 because EntityClarityResult is an interface with no index
+    // signature; the local-intermediate pattern (assign to a local typed as
+    // `unknown` first) is required to satisfy strict mode. We don't need
+    // the Record view here at all — only the typed `score` field.
+    const ecScore = (groundedAudit.entityClarity as { score?: unknown }).score;
+    if (typeof ecScore === 'number' && nextDI.entity_clarity_score === undefined) {
+      nextDI.entity_clarity_score = ecScore;
     }
     // Cast through unknown: EntityClarityResult (an interface, no index
     // signature) cannot be assigned directly to a Record<string, unknown>

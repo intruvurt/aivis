@@ -138,6 +138,8 @@ export interface IndexAuditGraphResult {
   source: 'anthropic_native' | 'openrouter' | 'none';
   /** Count of nodes that received a semantic vector(1536) embedding. */
   embedded?: number;
+  /** Set by the worker on completion; 'ok' | 'empty_graph' | 'community_failed'. */
+  product_status?: 'ok' | 'empty_graph' | 'community_failed';
 }
 
 /**

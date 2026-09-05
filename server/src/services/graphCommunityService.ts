@@ -69,8 +69,13 @@ function labelPropagation(nodes: NodeRow[], edges: EdgeRow[]): Map<string, strin
   return labels;
 }
 
-export async function detectAndPersistCommunities(auditRunId: string): Promise<{ communities: number; summarized: number }> {
-  if (!dbConfigured || !auditRunId) return { communities: 0, summarized: 0 };
+export async function detectAndPersistCommunities(
+  auditRunId: string,
+): Promise<
+  | { ok: true; communities: number; summarized: number }
+  | { ok: false; communities: number; summarized: number; error: string }
+> {
+  if (!dbConfigured || !auditRunId) return { ok: false, communities: 0, summarized: 0, error: 'not configured' };
   const pool = getPool();
   try {
     const { rows: nodeRows } = await pool.query(
@@ -82,7 +87,7 @@ export async function detectAndPersistCommunities(auditRunId: string): Promise<{
         LIMIT 2000`,
       [auditRunId],
     );
-    if (nodeRows.length < 2) return { communities: 0, summarized: 0 };
+    if (nodeRows.length < 2) return { ok: false, communities: 0, summarized: 0, error: 'fewer than 2 nodes' };
 
     const { rows: edgeRows } = await pool.query(
       `SELECT ge.source_node_id::text AS source, ge.target_node_id::text AS target, ge.weight
@@ -161,9 +166,9 @@ export async function detectAndPersistCommunities(auditRunId: string): Promise<{
     }
 
     console.info(`[graphCommunity] audit=${auditRunId} communities=${communities.length} summarized=${summarized}`);
-    return { communities: communities.length, summarized };
+    return { ok: true as const, communities: communities.length, summarized };
   } catch (err: any) {
     console.warn('[graphCommunity] detection failed (non-fatal):', err?.message || err);
-    return { communities: 0, summarized: 0 };
+    return { ok: false as const, communities: 0, summarized: 0, error: err?.message || String(err) };
   }
 }

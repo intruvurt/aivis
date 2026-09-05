@@ -21,6 +21,19 @@ import {
 
 let workerInstance: Worker<GraphRagJobData> | null = null;
 
+/** Product-level errors mapped to BullMQ failed state. */
+export class GraphRagProductError extends Error {
+  readonly code: 'EMPTY_GRAPH' | 'COMMUNITY_FAILED';
+  readonly result: Record<string, unknown>;
+
+  constructor(code: 'EMPTY_GRAPH' | 'COMMUNITY_FAILED', result: Record<string, unknown>, message: string) {
+    super(message);
+    this.name = 'GraphRagProductError';
+    this.code = code;
+    this.result = result;
+  }
+}
+
 export function startGraphRagWorker(): void {
   const connection = getBullMQConnection();
   if (!connection) {
@@ -32,15 +45,53 @@ export function startGraphRagWorker(): void {
   workerInstance = new Worker<GraphRagJobData>(
     'graphrag-index',
     async (job) => {
+      // ── 1. Index the audit graph from citation_ledger evidence ──────────
       const result = await indexAuditGraph(job.data);
-      let communities = 0;
-      if (job.data.scanId) {
-        const c = await detectAndPersistCommunities(job.data.auditRunId).catch(() => ({ communities: 0, summarized: 0 }));
-        communities = c.communities;
+
+      // ── 2. requireGraph policy: empty graph is a product failure ──────────
+      // Signal-tier / forensic path (requireGraph defaults to true).
+      // Preview/observer jobs can legally finish empty (requireGraph=false).
+      if (job.data.requireGraph !== false && result.nodes === 0) {
+        const failResult = {
+          auditRunId: job.data.auditRunId,
+          nodes: 0,
+          edges: 0,
+          rejected: 0,
+          citeRows: result.citeRows,
+          source: result.source,
+          product_status: 'empty_graph' as const,
+        };
+        throw new GraphRagProductError(
+          'EMPTY_GRAPH',
+          failResult,
+          'GRAPH_RAG_EMPTY_GRAPH: GraphRAG job produced zero nodes. Audit may lack sufficient citation evidence for graph extraction.',
+        );
       }
-      // Per-audit structured outcome, a completed job that produced an EMPTY
-      // graph (zero nodes) is a silent product failure for Signal-tier GraphRAG,
-      // so surface it at WARN, not just success metrics.
+
+      // ── 3. Community detection (always runs on auditRunId) ───────────────
+      // scanId is correlation only; community persistence is per audit run.
+      let communities = 0;
+      const communityResult = await detectAndPersistCommunities(job.data.auditRunId);
+      if (!communityResult.ok) {
+        const failResult = {
+          auditRunId: job.data.auditRunId,
+          nodes: result.nodes,
+          edges: result.edges,
+          rejected: result.rejected,
+          citeRows: result.citeRows,
+          source: result.source,
+          embedded: result.embedded ?? 0,
+          product_status: 'community_failed' as const,
+        };
+        throw new GraphRagProductError(
+          'COMMUNITY_FAILED',
+          failResult,
+          `GRAPH_RAG_COMMUNITY_FAILED: Community detection returned ok:false — ${communityResult.error ?? 'unknown error'}`,
+        );
+      }
+      communities = communityResult.communities;
+
+      // ── 4. Structured outcome on success ─────────────────────────────────
       const line = JSON.stringify({
         auditRunId: job.data.auditRunId,
         nodes: result.nodes,
@@ -50,10 +101,15 @@ export function startGraphRagWorker(): void {
         source: result.source,
         embedded: result.embedded ?? 0,
         communities,
+        product_status: 'ok' as const,
       });
-      if (result.nodes > 0) console.log(`[GraphRagWorker] indexed ${line}`);
-      else console.warn(`[GraphRagWorker] EMPTY GRAPH (no nodes) ${line}`);
-      return result;
+      console.log(`[GraphRagWorker] indexed ${line}`);
+
+      return {
+        ...result,
+        communities,
+        product_status: 'ok' as const,
+      };
     },
     {
       connection,
@@ -75,14 +131,24 @@ export function startGraphRagWorker(): void {
 
   workerInstance.on('failed', (job, err) => {
     observeQueueJobFailed('graphrag-index', 'graphrag-worker', err, job);
-    console.error(
-      `[GraphRagWorker] Job ${job?.id ?? 'unknown'} failed: ${(err as Error)?.message ?? String(err)}`,
-    );
+    const productErr = err instanceof GraphRagProductError ? err : null;
+    if (productErr) {
+      console.error(
+        `[GraphRagWorker] [${productErr.code}] Job ${job?.id ?? 'unknown'}: ${productErr.message}`,
+      );
+    } else {
+      console.error(
+        `[GraphRagWorker] Job ${job?.id ?? 'unknown'} failed: ${(err as Error)?.message ?? String(err)}`,
+      );
+    }
   });
 
   console.log('[GraphRagWorker] started (queue: graphrag-index)');
 }
 
 export function stopGraphRagWorker(): Promise<void> {
-  return workerInstance?.close() ?? Promise.resolve();
+  if (!workerInstance) return Promise.resolve();
+  const instance = workerInstance;
+  workerInstance = null; // null BEFORE close() so a later start() rebinds cleanly
+  return instance.close();
 }

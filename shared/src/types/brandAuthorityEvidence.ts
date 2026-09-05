@@ -1,3 +1,98 @@
+/**
+ * PublicBrandAuthorityEvidence — DTO for non-observer public audit shares.
+ *
+ * Wire-safety classification applied per field:
+ *   Category 1 — Publicly safe factual information
+ *   Category 2 — Publicly shareable analytical output
+ *   Category 3 — Internal implementation / security / integrity metadata  ← EXCLUDED
+ *   Category 4 — Proprietary methodology                                  ← EXCLUDED
+ *   Category 5 — Product-tier data allowed for non-observer tiers
+ *
+ * Excluded fields:
+ *   - legalVerification.whoisRegistrationDate   (Category 3: infra metadata)
+ *   - legalVerification.domainRegistrar          (Category 3: infra metadata)
+ *   - legalVerification.checklistStatus          (Category 3: internal assessment)
+ *   - entityProfiles.checklistStatus             (Category 3: internal assessment)
+ *   - aiFidelity.queryUsed                        (Category 4: proprietary methodology)
+ *   - aiFidelity.checklistStatus                  (Category 3: internal checklist)
+ *   - semanticDrift (all fields)                  (Category 3: internal analysis)
+ *   - evidenceProvenance (all fields)              (Category 3: audit integrity metadata)
+ */
+export interface PublicBrandAuthorityEvidence {
+    // ── Category 1: Publicly safe factual information ──────────────────────
+    brandIdentity: {
+        brandName: string;
+        primaryUrl: string;
+        nicheVertical: string;
+        entityString: string;
+        description: string;
+        primaryDifferentiator: string;
+    };
+
+    legalVerification: {
+        legalEntityName?: string;
+        registryLink?: string;
+        foundingDate?: string;
+        trademarkRegistration?: string;
+        trademarkClass?: string;
+        // EXCLUDED: whoisRegistrationDate, domainRegistrar, checklistStatus
+    };
+
+    entityProfiles: {
+        wikidataId?: string;
+        wikipediaArticle?: string;
+        googleKnowledgePanel?: string;
+        linkedInUrl?: string;
+        crunchbaseUrl?: string;
+        twitterXUrl?: string;
+        additionalSameAsProfiles?: string[];
+        schemaTypeImplemented?: 'Organization' | 'SoftwareApplication' | 'WebPage' | 'not_implemented';
+        sameAsArrayStatus?: 'Complete' | 'Partial' | 'Missing';
+        speakableSchema?: 'Implemented' | 'Missing';
+        dateModifiedInJsonLd?: 'Present' | 'Missing';
+        // EXCLUDED: checklistStatus
+    };
+
+    // ── Category 2: Publicly shareable analytical output ──────────────────
+    aiFidelity: {
+        chatgpt: {
+            status: 'confirmed' | 'partially_confirmed' | 'misattributed' | 'absent' | 'not_checked';
+            returnedDescription?: string;
+            citedUrl?: string;
+            sourcesCited?: string[];
+        };
+        perplexity: {
+            status: 'confirmed' | 'partially_confirmed' | 'misattributed' | 'absent' | 'not_checked';
+            returnedDescription?: string;
+            citedUrl?: string;
+            sourcesCited?: string[];
+        };
+        gemini: {
+            status: 'confirmed' | 'partially_confirmed' | 'misattributed' | 'absent' | 'not_checked';
+            returnedDescription?: string;
+            citedUrl?: string;
+            sourcesCited?: string[];
+        };
+        auditDate?: string;
+        nextAuditDate?: string;
+        // EXCLUDED: queryUsed (Category 4: proprietary methodology)
+        // EXCLUDED: checklistStatus
+    };
+
+    /** Category 5: Product-tier data — non-observer only */
+    remediationPriority?: string[];
+
+    /** Category 2: Publicly shareable score summary */
+    scoreSummary: {
+        legalSignals: { score: number; max: number; status: 'verified' | 'partial' | 'missing' | 'not_checked' };
+        entityProfiles: { score: number; max: number; status: 'verified' | 'partial' | 'missing' | 'not_checked' };
+        aiCitationStatus: { score: number; max: number; status: 'verified' | 'partial' | 'missing' | 'not_checked' };
+        overallRiskLevel: 'High' | 'Medium' | 'Low';
+    };
+    // EXCLUDED: evidenceProvenance (all fields — Category 3)
+    // EXCLUDED: semanticDrift (all fields — Category 3)
+}
+
 export interface BrandAuthorityEvidenceRecord {
     auditId: string;
     targetUrl: string;

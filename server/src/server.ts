@@ -147,15 +147,11 @@ import {
   getTextSummaryDepth,
   getTierDisplayName,
 } from "@aivis/shared-types";
-import type {
-  CanonicalTier,
-  LegacyTier,
-  PipelineScanStage,
-  StrictRubricSystem,
-  SchemaMarkup,
-  ScanEvent,
-} from "@aivis/shared-types";
 import { signUserToken, verifyRefreshToken, verifyUserToken } from "./lib/utils/jwt.js";
+import {
+  buildPublicSharedResult,
+  toPublicBrandAuthorityEvidence,
+} from "./utils/publicAuditSerialization.js";
 import { clearSessionCookie, getRefreshCookieToken, getRequestAuthToken, setSessionCookie } from "./lib/authSession.js";
 import { getRedis } from "./infra/redis.js";
 import { assessCitationStrength } from "./services/citationStrength.js";
@@ -2488,95 +2484,10 @@ function renderPublicAuditHtml(args: {
 </html>`;
 }
 
-function buildPublicSharedResult(
-  result: any,
-  ownerTierRaw: CanonicalTier | LegacyTier | string,
-) {
-  const ownerTier = uiTierFromCanonical(
-    (ownerTierRaw as CanonicalTier | LegacyTier) || "observer",
-  );
-  const normalizedResult = normalizeAuditResultDimensions(result);
-
-  // Always attach a text summary to the public view at the owner's depth
-  const textSummaryDepth = getTextSummaryDepth(ownerTier as CanonicalTier);
-  const textSummary = normalizedResult
-    ? generateTextSummary(normalizedResult as any, textSummaryDepth)
-    : undefined;
-
-  if (ownerTier !== "observer") {
-    return {
-      result: { ...(normalizedResult as any), text_summary: textSummary },
-      redacted: false,
-      redaction_note: null,
-    };
-  }
-
-  const safeResult =
-    normalizedResult && typeof normalizedResult === "object"
-      ? (normalizedResult as Record<string, unknown>)
-      : {};
-  const evidenceTeaser = (() => {
-    const manifest = (safeResult as any).evidence_manifest;
-    if (!manifest || typeof manifest !== "object") return [] as Array<any>;
-
-    return Object.entries(manifest as Record<string, unknown>)
-      .slice(0, 10)
-      .map(([id, raw]) => {
-        const source = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : null;
-        const status = String(source?.status || source?.severity || "unknown").toLowerCase();
-        const title = String(
-          source?.title || source?.label || source?.signal || source?.name || id,
-        ).slice(0, 180);
-        const excerpt = String(
-          source?.raw_excerpt || source?.excerpt || source?.detail || source?.evidence || "",
-        ).slice(0, 220);
-        return {
-          evidence_id: id,
-          status,
-          title,
-          preview_excerpt: excerpt,
-          trace_locked: true,
-        };
-      });
-  })();
-  const recommendations = Array.isArray(safeResult.recommendations)
-    ? safeResult.recommendations
-    : [];
-  const redactedRecommendations = recommendations
-    .slice(0, 3)
-    .map((item: any) => ({
-      ...item,
-      implementation:
-        "Redacted on Observer public links. Upgrade to view full implementation guidance.",
-    }));
-
-  // Observer share gets minimal text summary (2 findings, no fixes)
-  const observerTextSummary = normalizedResult
-    ? generateTextSummary(normalizedResult as any, "minimal")
-    : undefined;
-
-  const redacted = {
-    ...safeResult,
-    recommendations: redactedRecommendations,
-    evidence_teaser: evidenceTeaser,
-    text_summary: observerTextSummary,
-    evidence_manifest: undefined,
-    keyword_intelligence: undefined,
-    content_highlights: undefined,
-    recommendation_evidence_summary: undefined,
-    evidence_fix_plan: undefined,
-    citation_parity_audit: undefined,
-    rail_evidence_audit: undefined,
-    strict_rubric: undefined,
-  };
-
-  return {
-    result: redacted,
-    redacted: true,
-    redaction_note:
-      "Observer public links include a redacted snapshot for safe distribution.",
-  };
-}
+// Re-export from utility module for testability.
+// buildPublicSharedResult and toPublicBrandAuthorityEvidence are defined in
+// server/src/utils/publicAuditSerialization.ts and re-exported here so route
+// handlers continue to use the same implementations.
 
 /**
  * Strip technical implementation details from Observer tier responses.

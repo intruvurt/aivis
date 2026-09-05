@@ -11,7 +11,14 @@ import { getBullMQConnection, registerQueueReset } from './connection.js';
 import { buildSafeBullJobId } from './jobId.js';
 import type { IndexAuditGraphOptions } from '../../services/graphRagIndexer.js';
 
-export type GraphRagJobData = IndexAuditGraphOptions;
+export type GraphRagJobData = IndexAuditGraphOptions & {
+  /**
+   * When true (Signal/forensic path, the default), an empty graph (zero nodes)
+   * is a BullMQ failure (EMPTY_GRAPH). Set false for observer/preview jobs that
+   * may legally finish with no graph.
+   */
+  requireGraph?: boolean;
+};
 
 let instance: Queue<GraphRagJobData> | null = null;
 registerQueueReset(() => {

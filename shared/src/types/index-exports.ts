@@ -31,6 +31,6 @@ export type {
 export type { CanonicalDimension, CanonicalDimensionMeta, CANONICAL_DIMENSIONS, CANONICAL_WEIGHTS, CANONICAL_DIMENSION_META } from './scoring';
 
 // ── Brand authority evidence types ─────────────────────────────────────
-export type { PublicBrandAuthorityEvidence } from './brandAuthorityEvidence';
+export type { PublicBrandAuthorityEvidence } from '../../types/brandAuthorityEvidence';
 
 // Add other compatibility re-exports here if server build reports missing names.

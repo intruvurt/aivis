@@ -3,23 +3,20 @@
     "composite": false,
     "declaration": true,
     "declarationMap": true,
-
-    "rootDir": ".",
+    "rootDir": "./src",
     "baseUrl": ".",
     "paths": {
       "@aivis/shared-types": ["types/index.ts"],
       "@aivis/shared-types/*": ["types/*"]
     },
     "outDir": "./dist",
-
     "strict": true,
     "module": "ES2022",
     "moduleResolution": "node",
     "target": "ES2022",
-
     "emitDeclarationOnly": true,
     "skipLibCheck": true
   },
-  "include": ["**/*.ts"],
-  "exclude": ["dist", "node_modules", "types/client"]
+  "include": ["src/**/*"],
+  "exclude": ["dist", "node_modules", "types"]
 }

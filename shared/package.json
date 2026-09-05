@@ -83,6 +83,11 @@
       "import": "./dist/entitlements.js",
       "types": "./dist/entitlements.d.ts"
     },
+    "./canonicalEntity": {
+      "node": "./dist/canonicalEntity.js",
+      "import": "./dist/canonicalEntity.js",
+      "types": "./dist/canonicalEntity.d.ts"
+    },
     "./*": {
       "node": "./dist/*.js",
       "import": "./dist/*.js",

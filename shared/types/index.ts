@@ -59,7 +59,7 @@ export * from "./user.js";
 export * from "./probeLab.js";
 export * from "../domain.js";
 export * from "./brandAuthorityEvidence.js";
-export * from "../canonicalEntity.js";
+export * from "../src/canonicalEntity.js";
 export * from "../entityTemplates.js";
 export * from "../extension.js";
 export * from "./plans.js";

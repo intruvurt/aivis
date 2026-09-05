@@ -367,21 +367,27 @@ export default function PublicReportPage() {
         : null,
     [reportResult]
   );
-  const competitorScorePreview = useMemo(
-    () => Math.min(100, Math.max(0, (audit?.visibility_score || 0) + 19)),
-    [audit?.visibility_score]
-  );
 
   // Platform citation readiness average
   const platformScores = useMemo(() => {
     const ps = reportResult?.ai_platform_scores;
     if (!ps) return null;
+    const scores = [
+      typeof ps.chatgpt === 'number' && ps.chatgpt >= 0 ? ps.chatgpt : null,
+      typeof ps.perplexity === 'number' && ps.perplexity >= 0 ? ps.perplexity : null,
+      typeof ps.google_ai === 'number' && ps.google_ai >= 0 ? ps.google_ai : null,
+      typeof ps.claude === 'number' && ps.claude >= 0 ? ps.claude : null,
+    ];
+    const present = scores.filter((s): s is number => s !== null);
+    const average = present.length > 0
+      ? Math.round(present.reduce((a, b) => a + b, 0) / present.length)
+      : null;
     return {
       chatgpt: ps.chatgpt,
       perplexity: ps.perplexity,
       google_ai: ps.google_ai,
       claude: ps.claude,
-      average: Math.round((ps.chatgpt + ps.perplexity + ps.google_ai + ps.claude) / 4),
+      average,
     };
   }, [reportResult]);
 
@@ -448,7 +454,6 @@ export default function PublicReportPage() {
     return CANONICAL_DIMENSION_META.map((meta) => ({
       label: meta.label,
       value: (() => {
-        const baseScore = Math.max(0, Math.min(100, Number(audit?.visibility_score ?? 0)));
         const grades = Array.isArray(reportResult?.category_grades)
           ? reportResult.category_grades
           : [];
@@ -459,7 +464,7 @@ export default function PublicReportPage() {
         // Map canonical dimension keys to the closest grade matcher.
         const key = meta.key;
         if (key === 'schema_structured_data') {
-          return findGrade(/retrieval|authority|crawl|index|access/i) ?? baseScore;
+          return findGrade(/retrieval|authority|crawl|index|access/i) ?? null;
         }
         if (key === 'entity_heading_signals') {
           const det = Number(
@@ -467,41 +472,33 @@ export default function PublicReportPage() {
               ?.domain_intelligence?.entity_clarity_score
           );
           if (Number.isFinite(det) && det > 0) return Math.max(0, Math.min(100, det));
-          return (
-            findGrade(/entity|identity|consistency|disambiguation/i) ?? Math.max(0, baseScore - 4)
-          );
+          return findGrade(/entity|identity|consistency|disambiguation/i) ?? null;
         }
         if (key === 'authority_eeat') {
-          return findGrade(/authority|eeat|trust/i) ?? baseScore;
+          return findGrade(/authority|eeat|trust/i) ?? null;
         }
         if (key === 'meta_tags_open_graph') {
-          return findGrade(/meta|open.?graph|social/i) ?? baseScore;
+          return findGrade(/meta|open.?graph|social/i) ?? null;
         }
         if (key === 'content_depth') {
-          return (
-            findGrade(/semantic|content|summary|compression|readability/i) ??
-            Math.max(0, baseScore - 6)
-          );
+          return findGrade(/semantic|content|summary|compression|readability/i) ?? null;
         }
         if (key === 'crawlability_bot_access') {
-          return findGrade(/retrieval|authority|crawl|index|access/i) ?? baseScore;
+          return findGrade(/retrieval|authority|crawl|index|access/i) ?? null;
         }
         if (key === 'renderability_page_speed') {
-          return findGrade(/render|speed|performance/i) ?? baseScore;
+          return findGrade(/render|speed|performance/i) ?? null;
         }
         if (key === 'citation_signal_quality') {
-          return findGrade(/citation|reference|proof|trust/i) ?? baseScore;
+          return findGrade(/citation|reference|proof|trust/i) ?? null;
         }
         if (key === 'indexability_link_graph') {
-          return (
-            findGrade(/stability|consistency|interpretation|drift|citation/i) ??
-            Math.max(0, baseScore - 8)
-          );
+          return findGrade(/stability|consistency|interpretation|drift|citation/i) ?? null;
         }
         if (key === 'security_trust_signals') {
-          return findGrade(/security|trust|https|contact/i) ?? Math.max(0, baseScore - 5);
+          return findGrade(/security|trust|https|contact/i) ?? null;
         }
-        return baseScore;
+        return null;
       })(),
     }));
   }, [audit?.visibility_score, reportResult?.category_grades]);
@@ -877,7 +874,7 @@ export default function PublicReportPage() {
                         {metric.label}
                       </p>
                       <p className="text-xl font-semibold text-white mt-0.5">
-                        {Math.round(metric.value)}
+                        {metric.value !== null ? Math.round(metric.value) : '—'}
                       </p>
                     </div>
                   ))}
@@ -1142,24 +1139,13 @@ export default function PublicReportPage() {
             </div>
 
             <div className="rounded-2xl border border-violet-400/20 bg-violet-500/10 p-5">
-              <h2 className="text-lg font-semibold text-white">This site vs competitors</h2>
+              <h2 className="text-lg font-semibold text-white">Your visibility score</h2>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-                  <p className="text-xs uppercase tracking-wide text-white/50">This site</p>
+                  <p className="text-xs uppercase tracking-wide text-white/50">Current score</p>
                   <p className="text-2xl font-bold text-white mt-1">{audit.visibility_score}</p>
                 </div>
-                <div className="rounded-xl border border-emerald-400/20 bg-emerald-500/10 p-3">
-                  <p className="text-xs uppercase tracking-wide text-emerald-200">
-                    Competitor preview
-                  </p>
-                  <p className="text-2xl font-bold text-emerald-200 mt-1">
-                    {competitorScorePreview}
-                  </p>
-                </div>
               </div>
-              <p className="mt-3 text-sm text-white/75">
-                You can share this report - or fix it and publish the score lift.
-              </p>
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-5 space-y-3">
@@ -1190,7 +1176,7 @@ export default function PublicReportPage() {
                   to="/pricing"
                   className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/80 hover:bg-white/10"
                 >
-                  Unlock full remediation workflow
+                  View plans and pricing
                 </Link>
               </div>
             </div>
@@ -1384,9 +1370,9 @@ export default function PublicReportPage() {
         {softGateOpen && (
           <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
             <div className="w-full max-w-md rounded-2xl border border-white/15 bg-charcoal-deep p-5">
-              <h3 className="text-lg font-semibold text-white">Unlock BRAG Trace Context</h3>
+              <h3 className="text-lg font-semibold text-white">BRAG Trace Context</h3>
               <p className="mt-2 text-sm text-white/60">
-                Enter your email to inspect deeper evidence context. Fixpack payloads remain gated
+                Enter your email to access deeper evidence context. Fixpack payloads remain gated
                 to paid tiers.
               </p>
               <input

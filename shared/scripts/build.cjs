@@ -280,6 +280,48 @@ try {
     // (dist/index.d.ts) references './types/index.js', and the types barrel
     // lives at dist/types/index.d.ts. Flattening it would overwrite the root
     // index.d.ts and break the package's exports map.
+
+    // ── Strip .js extensions from dist/types/ .d.ts files ──
+    // tsc emits .d.ts files with the same import extensions as the source .ts.
+    // Since emitDeclarationOnly:true generates no runtime .js in dist/types/,
+    // any .js extension in a .d.ts import refers to a non-existent file.
+    // esbuild reads .d.ts files for type information, so .js must be removed.
+    try {
+      const typesDist = path.join(dist, "types");
+      const stripJsExt = (dir) => {
+        let count = 0;
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          const full = path.join(dir, entry.name);
+          if (entry.isDirectory()) {
+            count += stripJsExt(full);
+            continue;
+          }
+          if (!entry.isFile() || !entry.name.endsWith(".d.ts")) continue;
+          let content = fs.readFileSync(full, "utf8");
+          const updated = content
+            .replace(/from\s+["']([^"']*)\.js["']/g, 'from "$1"')
+            .replace(/import\(\s*["']([^"']*)\.js["']\s*\)/g, 'import("$1")')
+            .replace(/require\(\s*["']([^"']*)\.js["']\s*\)/g, 'require("$1")');
+          if (updated !== content) {
+            fs.writeFileSync(full, updated, "utf8");
+            count++;
+          }
+        }
+        return count;
+      };
+      const stripped = stripJsExt(typesDist);
+      if (stripped > 0) {
+        console.log(
+          `[shared] Stripped .js extensions from ${stripped} dist/types .d.ts file(s)`,
+        );
+      }
+    } catch (e) {
+      console.warn(
+        "[shared] Failed to strip .js extensions from dist/types .d.ts:",
+        e && e.message ? e.message : e,
+      );
+    }
+
     // Move service-level d.ts files if they landed under a nested services dir
     const nestedServices = path.join(dist, "src", "services");
     const distServices = path.join(dist, "services");

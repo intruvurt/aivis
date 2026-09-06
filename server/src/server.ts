@@ -147,6 +147,7 @@ import {
   getTextSummaryDepth,
   getTierDisplayName,
 } from "@aivis/shared-types";
+import type { CanonicalTier, LegacyTier } from "@aivis/shared-types";
 import { signUserToken, verifyRefreshToken, verifyUserToken } from "./lib/utils/jwt.js";
 import {
   buildPublicSharedResult,

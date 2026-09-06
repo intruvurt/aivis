@@ -20,7 +20,7 @@
     "build:client": "npm run build -w client",
     "build:server": "npm run build -w server",
     "build:workers": "node ./tools/build-workers.cjs",
-    "deploy": "wrangler deploy",
+    "deploy": "node _wrangler-deploy.cjs",
     "check:avs-v3-terminology": "node ./tools/check-avs-v3-terminology.mjs",
     "build": "npm run check:avs-v3-terminology && npm run build:shared && npm run verify:shared-contract && npm run build:workers && npm run build:client && npm run build:server && node ./tools/copy-public-assets.mjs",
     "deps:integrity": "npm run verify:shared-contract && npm run verify:shared-declarations",

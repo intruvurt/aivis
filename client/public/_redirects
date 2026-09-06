@@ -117,9 +117,7 @@
 /referrals* /index.html 200
 
 # ── 404 catch-all ────────────────────────────────────────────────────────────
-# Any path not matched above (unknown route, typo, removed page) returns the
-# real 404 page with an actual HTTP 404 status — not a 200 SPA shell. This is
-# safe from the infinite-loop rejection because /404.html is a distinct file
-# (unlike a bare "/* /index.html 200" splat). The SPA fallback rules above
-# still win for known client-side route trees.
-/* /404.html 404
+# Cloudflare Pages natively serves 404.html (copied from index.html by prerender)
+# for any unmatched path with a real HTTP 404 status — no _redirects rule needed.
+# The /* /404.html 404 syntax is invalid for _redirects (404 not a valid status
+# code) and was silently dropped; the native CF Pages behavior is correct.

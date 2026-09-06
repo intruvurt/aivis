@@ -57,7 +57,6 @@ export * from "./report.js";
 export * from "./session.js";
 export * from "./user.js";
 export * from "./probeLab.js";
-export * from "./brandAuthorityEvidence.js";
 export * from "./plans.js";
 // Re-export billing constants from the package runtime location.
 // Use ../billing.js so emitted declarations reference `dist/billing.js`.

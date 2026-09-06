@@ -105,8 +105,6 @@
       "types": "./dist/src/services/embedAll.d.ts"
     },
     "./types/brandAuthorityEvidence": {
-      "node": "./dist/types/brandAuthorityEvidence.js",
-      "import": "./dist/types/brandAuthorityEvidence.js",
       "types": "./dist/types/brandAuthorityEvidence.d.ts"
     }
   },

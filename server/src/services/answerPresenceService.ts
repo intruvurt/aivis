@@ -2826,9 +2826,9 @@ function buildFinalAnswerPresenceResult(
         domains: identity.entityGraph.domains,
         alternateNames: identity.entityGraph.alternateNames,
         sameAs: identity.entityGraph.sameAs.slice(0, 6),
-        wikipedia_url: identity.entityGraph.wikipediaUrl,
-        wikidata_url: identity.entityGraph.wikidataUrl,
-        social_profiles: identity.entityGraph.socialProfiles,
+        wikipediaUrl: identity.entityGraph.wikipediaUrl,
+        wikidataUrl: identity.entityGraph.wikidataUrl,
+        socialProfiles: identity.entityGraph.socialProfiles,
       },
       entity_signals: {
         og_site_name: identity.entitySignals.ogSiteName,

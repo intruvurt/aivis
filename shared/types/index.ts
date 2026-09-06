@@ -57,19 +57,12 @@ export * from "./report.js";
 export * from "./session.js";
 export * from "./user.js";
 export * from "./probeLab.js";
-export * from "../domain.js";
 export * from "./brandAuthorityEvidence.js";
-export * from "../canonicalEntity.js";
-export * from "../canonicalIntent.js";
-export * from "../entityTemplates.js";
-export * from "../extension.js";
 export * from "./plans.js";
 // Re-export billing constants from the package runtime location.
 // Use ../billing.js so emitted declarations reference `dist/billing.js`.
 export { BILLING_FEATURE_REQUIRED_PLAN } from "../billing.js";
 export * from "../queryTrustTypes.js";
-// evidence types are declared inline in this aggregated types file; avoid re-exporting
-// from the runtime JS barrel to prevent duplicate type declarations.
 export type { AuditFinding } from "./audit.js";
 export type { ObservabilityEvent } from "../auditObservability.js";
 export type { RedisClient as CacheRedisClient } from "../serviceAvailability.js";

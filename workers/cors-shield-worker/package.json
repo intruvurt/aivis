@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "wrangler dev",
+    "build": "npm run typecheck",
     "typecheck": "tsc --noEmit",
     "check": "wrangler deploy --dry-run",
     "deploy": "wrangler deploy"

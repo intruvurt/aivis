@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "tsx index.ts",
+    "build": "npm run typecheck",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
+    "build": "npm run typecheck",
     "typecheck": "tsc --noEmit -p tsconfig.worker.json",
     "check": "wrangler deploy --dry-run",
     "deploy": "wrangler deploy",

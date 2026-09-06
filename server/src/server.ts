@@ -8202,7 +8202,7 @@ app.post(
         });
       }
 
-      const schemaMarkup = extractSchemaSignalsFromHtml(sd.html || "");
+      const schemaMarkup = extractSchemaSignalsFromHtml(sd.html || "") as { json_ld_count: number; has_organization_schema: boolean; has_faq_schema: boolean; schema_types: string[]; validation_errors: string[]; schema_score?: { total: number; validity: { score: number; max: number; details: string[] }; typeCoverage: { score: number; max: number; details: string[] }; propertyCompleteness: { score: number; max: number; details: string[] }; entityGraph: { score: number; max: number; details: string[] }; contentAlignment: { score: number; max: number; details: string[] }; advancedVocabulary: { score: number; max: number; details: string[] }; relationshipDepth: { score: number; max: number; details: string[] }; bestPractices: { score: number; max: number; details: string[] }; evidenceSummary: string[]; declaredIds: string[]; crossReferences: string[]; issues: string[] }; };
 
       // ── Merge scraper's full-DOM structured data (not subject to HTML truncation) ──
       if (sd.structuredData) {
@@ -8314,7 +8314,7 @@ type CrawlPageResult = {
   error?: string;
 };
 
-function extractSchemaSignalsFromHtml(html: string): { json_ld_count: number; has_organization_schema: boolean; has_faq_schema: boolean; schema_types: string[]; validation_errors: string[]; } {
+function extractSchemaSignalsFromHtml(html: string): { json_ld_count: number; has_organization_schema: boolean; has_faq_schema: boolean; schema_types: string[]; validation_errors: string[]; schema_score?: { total: number; validity: { score: number; max: number; details: string[] }; typeCoverage: { score: number; max: number; details: string[] }; propertyCompleteness: { score: number; max: number; details: string[] }; entityGraph: { score: number; max: number; details: string[] }; contentAlignment: { score: number; max: number; details: string[] }; advancedVocabulary: { score: number; max: number; details: string[] }; relationshipDepth: { score: number; max: number; details: string[] }; bestPractices: { score: number; max: number; details: string[] }; evidenceSummary: string[]; declaredIds: string[]; crossReferences: string[]; issues: string[]; }; } {
   const htmlLower = (html || "").toLowerCase();
   const jsonLdMatches =
     (html || "").match(/<script[^>]*type="application\/ld\+json"[^>]*>/gi) ||
@@ -8741,7 +8741,7 @@ app.post(
         try {
           const scraped = await scrapeWebsite(current.url, { tier: canonicalTier });
           const sd = scraped.data;
-          const schemaMarkup = extractSchemaSignalsFromHtml(sd.html || "");
+          const schemaMarkup = extractSchemaSignalsFromHtml(sd.html || "") as { json_ld_count: number; has_organization_schema: boolean; has_faq_schema: boolean; schema_types: string[]; validation_errors: string[]; schema_score?: { total: number; validity: { score: number; max: number; details: string[] }; typeCoverage: { score: number; max: number; details: string[] }; propertyCompleteness: { score: number; max: number; details: string[] }; entityGraph: { score: number; max: number; details: string[] }; contentAlignment: { score: number; max: number; details: string[] }; advancedVocabulary: { score: number; max: number; details: string[] }; relationshipDepth: { score: number; max: number; details: string[] }; bestPractices: { score: number; max: number; details: string[] }; evidenceSummary: string[]; declaredIds: string[]; crossReferences: string[]; issues: string[] }; };
           const technicalSignals = {
             response_time_ms: 0,
             https_enabled: current.url.startsWith("https"),
@@ -9051,7 +9051,7 @@ app.post(
             continue;
           }
 
-          const schemaMarkup = extractSchemaSignalsFromHtml(sd.html || "");
+          const schemaMarkup = extractSchemaSignalsFromHtml(sd.html || "") as { json_ld_count: number; has_organization_schema: boolean; has_faq_schema: boolean; schema_types: string[]; validation_errors: string[]; schema_score?: { total: number; validity: { score: number; max: number; details: string[] }; typeCoverage: { score: number; max: number; details: string[] }; propertyCompleteness: { score: number; max: number; details: string[] }; entityGraph: { score: number; max: number; details: string[] }; contentAlignment: { score: number; max: number; details: string[] }; advancedVocabulary: { score: number; max: number; details: string[] }; relationshipDepth: { score: number; max: number; details: string[] }; bestPractices: { score: number; max: number; details: string[] }; evidenceSummary: string[]; declaredIds: string[]; crossReferences: string[]; issues: string[] }; };
           const technicalSignals = {
             response_time_ms: 0,
             https_enabled: current.url.startsWith("https"),
@@ -17401,7 +17401,7 @@ app.post(
         has_canonical: !!sd.canonical,
       };
 
-      const schemaMarkup = extractSchemaSignalsFromHtml(sd.html || "");
+      const schemaMarkup = extractSchemaSignalsFromHtml(sd.html || "") as { json_ld_count: number; has_organization_schema: boolean; has_faq_schema: boolean; schema_types: string[]; validation_errors: string[]; schema_score?: { total: number; validity: { score: number; max: number; details: string[] }; typeCoverage: { score: number; max: number; details: string[] }; propertyCompleteness: { score: number; max: number; details: string[] }; entityGraph: { score: number; max: number; details: string[] }; contentAlignment: { score: number; max: number; details: string[] }; advancedVocabulary: { score: number; max: number; details: string[] }; relationshipDepth: { score: number; max: number; details: string[] }; bestPractices: { score: number; max: number; details: string[] }; evidenceSummary: string[]; declaredIds: string[]; crossReferences: string[]; issues: string[] }; };
 
       // ── Merge scraper's full-DOM structured data (not subject to HTML truncation) ──
       if (sd.structuredData) {

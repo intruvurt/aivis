@@ -1,4 +1,4 @@
-import type { BrandAuthorityEvidenceRecord } from '@aivis/shared-types/types/brandAuthorityEvidence.js';
+import type { BrandAuthorityEvidenceRecord } from '@aivis/shared-types/types/brandAuthorityEvidence';
 
 /**
  * Build a deterministic BrandAuthorityEvidenceRecord from verified inputs.

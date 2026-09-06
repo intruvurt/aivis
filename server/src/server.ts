@@ -147,7 +147,7 @@ import {
   getTextSummaryDepth,
   getTierDisplayName,
 } from "@aivis/shared-types";
-import type { CanonicalTier, LegacyTier } from "@aivis/shared-types";
+import type { CanonicalTier, LegacyTier, PipelineScanStage, ScanEvent, StrictRubricSystem } from "@aivis/shared-types";
 import { signUserToken, verifyRefreshToken, verifyUserToken } from "./lib/utils/jwt.js";
 import {
   buildPublicSharedResult,
@@ -8314,7 +8314,7 @@ type CrawlPageResult = {
   error?: string;
 };
 
-function extractSchemaSignalsFromHtml(html: string): SchemaMarkup {
+function extractSchemaSignalsFromHtml(html: string): { json_ld_count: number; has_organization_schema: boolean; has_faq_schema: boolean; schema_types: string[]; validation_errors: string[]; } {
   const htmlLower = (html || "").toLowerCase();
   const jsonLdMatches =
     (html || "").match(/<script[^>]*type="application\/ld\+json"[^>]*>/gi) ||

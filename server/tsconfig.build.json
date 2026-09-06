@@ -5,8 +5,7 @@
     "outDir": "./dist",
     "declaration": true,
     "sourceMap": true,
-    "jsx": "react-jsx",
-    "paths": {}
+    "jsx": "react-jsx"
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.d.ts"],
   "exclude": [

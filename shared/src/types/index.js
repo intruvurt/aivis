@@ -41,37 +41,30 @@
  * These are the source-of-truth strings used across marketing, API responses,
  * and system prompts. Do not duplicate or redefine elsewhere.
  */
-export * from "./aiResponse.js";
-export * from "./analytics.js";
-export * from "./bragContract.js";
-export * from "../auditDegradation.js";
-export * from "./citeLedger.js";
-export * from "./error.js";
-export * from "./googleAuth.js";
-export * from "./integration.js";
-export * from "./oauth.js";
-export * from "./organization.js";
-export * from "./policy.js";
-export * from "./report.js";
-export * from "./session.js";
-export * from "./user.js";
-export * from "./probeLab.js";
-export * from "../domain.js";
-export * from "../entitlements.js";
-export * from "../entityTemplates.js";
-export * from "../extension.js";
-export * from "./plans.js";
+export * from "./aiResponse";
+export * from "./analytics";
+export * from "./bragContract";
+export * from "../auditDegradation";
+export * from "./citeLedger";
+export * from "./error";
+export * from "./googleAuth";
+export * from "./integration";
+export * from "./oauth";
+export * from "./organization";
+export * from "./policy";
+export * from "./report";
+export * from "./session";
+export * from "./user";
+export * from "./probeLab";
+export * from "./plans";
 // Re-export billing constants from the package runtime location.
-// Use ../billing.js so emitted declarations reference `dist/billing.js`.
-export { BILLING_FEATURE_REQUIRED_PLAN } from "../billing.js";
-export * from "../queryTrustTypes.js";
-export { CANONICAL_DIMENSIONS, CANONICAL_WEIGHTS, CANONICAL_DIMENSION_META } from './scoring.js';
+export { BILLING_FEATURE_REQUIRED_PLAN } from "../billing";
+export * from "../queryTrustTypes";
+export { CANONICAL_DIMENSIONS, CANONICAL_WEIGHTS, CANONICAL_DIMENSION_META } from './scoring';
 // BIX action registry — typed contract for every target-dependent action.
-export { BIX_ACTIONS, getBixAction, bixActionRequiresTarget, } from './bixActions.js';
+export { BIX_ACTIONS, getBixAction, bixActionRequiresTarget, } from './bixActions';
 // Telemetry types
-export * from './telemetry/types.js';
-// Scraper evidence pipeline types — canonical evidence contract for the scraper
-export * from './scraperEvidence.js';
+export * from './telemetry/types';
 export const AIVIS_POSITIONING = {
     core_statement: 'AIVIS Cite Ledger is the system of record for whether AI models can cite you , with immutable ledger evidence, not vanity analytics.',
     tagline: 'Not where you rank. Whether AI will quote you at all.',

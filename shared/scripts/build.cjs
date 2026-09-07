@@ -623,35 +623,37 @@ try {
 // getPlanPriceId, findPlanByStripePriceId, getPlan) live in dist/plans.d.ts.
 // We need to add `export * from "../plans"` to ensure these are reachable from
 // the types barrel for @aivis/shared-types consumers.
-console.log("[shared] Ensuring billing plan exports from ../plans in types/index.d.ts");
+console.log(
+  "[shared] Ensuring billing plan exports from ../plans in types/index.d.ts",
+);
 try {
   const typesIndexDtsPath = path.join(dist, "types", "index.d.ts");
   if (fs.existsSync(typesIndexDtsPath)) {
     let content = fs.readFileSync(typesIndexDtsPath, "utf8");
 
     // Check if re-export from ../plans is already present
-    const hasPlansReexport = content.includes("export * from \"../plans\"") ||
-                             content.includes("export * from '../plans'");
+    const hasPlansReexport =
+      content.includes('export * from "../plans"') ||
+      content.includes("export * from '../plans'");
 
     if (!hasPlansReexport) {
-      // Find the last export line (before sourceMappingURL or end of file)
+      // Find the sourceMappingURL comment or end of file, and insert before it
       const lines = content.split("\n");
-      let lastExportIdx = -1;
+      let insertIdx = lines.length;
       for (let i = lines.length - 1; i >= 0; i--) {
-        if (lines[i].includes("export") && !lines[i].includes("sourceMappingURL")) {
-          lastExportIdx = i;
+        if (lines[i].includes("sourceMappingURL")) {
+          insertIdx = i;
           break;
         }
       }
-
-      if (lastExportIdx !== -1) {
-        lines.splice(lastExportIdx + 1, 0, "export * from \"../plans\";");
-        content = lines.join("\n");
-        fs.writeFileSync(typesIndexDtsPath, content, "utf8");
-        console.log("[shared] ✓ Added ../plans re-export to types/index.d.ts");
-      }
+      lines.splice(insertIdx, 0, 'export * from "../plans";');
+      content = lines.join("\n");
+      fs.writeFileSync(typesIndexDtsPath, content, "utf8");
+      console.log("[shared] ✓ Added ../plans re-export to types/index.d.ts");
     } else {
-      console.log("[shared] ✓ ../plans re-export already present in types/index.d.ts");
+      console.log(
+        "[shared] ✓ ../plans re-export already present in types/index.d.ts",
+      );
     }
   } else {
     console.warn("[shared] Warning: types/index.d.ts not found");
@@ -675,14 +677,18 @@ try {
     let content = fs.readFileSync(rootIndexDtsPath, "utf8");
 
     // Check if re-export from ./plans is already present
-    const hasPlansReexport = content.includes("export * from \"./plans\"") ||
-                             content.includes("export * from './plans'");
+    const hasPlansReexport =
+      content.includes('export * from "./plans"') ||
+      content.includes("export * from './plans'");
 
     if (!hasPlansReexport) {
       const lines = content.split("\n");
       let lastExportIdx = -1;
       for (let i = lines.length - 1; i >= 0; i--) {
-        if (lines[i].includes("export") && !lines[i].includes("sourceMappingURL")) {
+        if (
+          lines[i].includes("export") &&
+          !lines[i].includes("sourceMappingURL")
+        ) {
           lastExportIdx = i;
           break;
         }
@@ -698,7 +704,9 @@ try {
       console.log("[shared] ✓ ./plans re-export already present in index.d.ts");
     }
   } else {
-    console.warn("[shared] Warning: index.d.ts not found at " + rootIndexDtsPath);
+    console.warn(
+      "[shared] Warning: index.d.ts not found at " + rootIndexDtsPath,
+    );
   }
 } catch (e) {
   console.warn(

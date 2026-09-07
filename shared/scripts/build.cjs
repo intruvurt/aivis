@@ -258,6 +258,8 @@ try {
                   "audit.d.ts",
                   "evidence.d.ts",
                   "bragContract.d.ts",
+                  "canonicalEntity.d.ts",
+                  "canonicalIntent.d.ts",
                 ];
                 if (subpathEntryPoints.includes(entry) && !fs.existsSync(to)) {
                   fs.copyFileSync(from, to);

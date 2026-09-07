@@ -515,19 +515,19 @@ function rewriteAllRuntimeImportsRecursive(distDir) {
           );
 
         // Fix ../src/* imports in types/index.js - these are compiled directly to dist/
-        // e.g., ../src/canonicalEntity -> ./canonicalEntity
+        // e.g., ../src/canonicalEntity -> ../canonicalEntity (from dist/types/ to dist/)
         content = content
           .replace(
             /from\s+["'](?:\.\.\/)+src\/([^"']+)["']/g,
-            `from "./$1"`,
+            `from "../$1"`,
           )
           .replace(
             /import\(\s*["'](?:\.\.\/)+src\/([^"']+)["']\s*\)/g,
-            `import("./$1")`,
+            `import("../$1")`,
           )
           .replace(
             /require\(\s*["'](?:\.\.\/)+src\/([^"']+)["']\s*\)/g,
-            `require("./$1")`,
+            `require("../$1")`,
           );
 
         if (content !== original) {

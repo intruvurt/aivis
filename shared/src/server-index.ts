@@ -29,5 +29,11 @@ export {
   getRequiredPlanForBillingFeature,
   hasPlanFeature,
 } from "./plans.js";
+export type {
+  BillingInterval,
+  BillingFeatureKey,
+  BillingFeatures,
+  PlanKey,
+} from "./plans.js";
 
 export default undefined;

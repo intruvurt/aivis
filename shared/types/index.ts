@@ -58,6 +58,13 @@ export * from "./session";
 export * from "./user";
 export * from "./probeLab";
 export * from "./plans";
+export type {
+  BillingInterval,
+  BillingFeatureKey,
+  BillingFeatures,
+  PlanKey,
+  LegacyPlanShape,
+} from "./plans";
 // Re-export canonical entity and intent from src/ (compiled to dist/)
 export * from "../src/canonicalEntity";
 export * from "../src/canonicalIntent";

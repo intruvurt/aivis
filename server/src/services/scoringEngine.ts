@@ -39,9 +39,13 @@ import {
 // model is avs-v3 (ten families); these internal groupings map to those families.
 
 // Build core category weights from the canonical avs-v3 weighting table.
-const _totalCanonicalWeight = Object.values(CANONICAL_WEIGHTS).reduce((s, v) => s + v, 0) || 100;
+const canonicalWeightMap = CANONICAL_WEIGHTS as Record<string, number>;
+const canonicalDimensionKeys = CANONICAL_DIMENSIONS as readonly string[];
+const canonicalDimensionMeta = CANONICAL_DIMENSION_META as ReadonlyArray<{ key: string; label: string }>;
+
+const _totalCanonicalWeight = Object.values(canonicalWeightMap).reduce((sum: number, value: number) => sum + value, 0) || 100;
 export const CORE_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> =
-  CANONICAL_DIMENSIONS.map((k) => [k as ScoringCategory, (CANONICAL_WEIGHTS[k] / _totalCanonicalWeight)]) as ReadonlyArray<readonly [ScoringCategory, number]>;
+  canonicalDimensionKeys.map((k) => [k as ScoringCategory, (canonicalWeightMap[k] / _totalCanonicalWeight)]) as ReadonlyArray<readonly [ScoringCategory, number]>;
 
 // No diagnostic-only categories remain, all avs-v3 internal groupings contribute
 // to the composite score. Array retained for future use without breaking
@@ -49,7 +53,7 @@ export const CORE_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, num
 const DIAGNOSTIC_CATEGORY_WEIGHTS: ReadonlyArray<readonly [ScoringCategory, number]> = [];
 
 export const CATEGORY_DISPLAY_NAMES: Record<ScoringCategory, string> = Object.fromEntries(
-  CANONICAL_DIMENSION_META.map((m) => [m.key, m.label]),
+  canonicalDimensionMeta.map((m: { key: string; label: string }) => [m.key, m.label]),
 ) as Record<ScoringCategory, string>;
 
 // ─── Evidence key → category mapping (2026+ framework) ────────────────────

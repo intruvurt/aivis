@@ -31,7 +31,7 @@
       "@aivis/shared-types": ["../shared/dist/index.d.ts"],
       "@aivis/shared-types/*": ["../shared/dist/types/*"],
       "@aivis/shared-types/services/*": ["../shared/dist/services/*"],
-      "@aivis/shared-types/server": ["../shared/dist/index.d.ts"],
+      "@aivis/shared-types/server": ["../shared/dist/server-index.d.ts"],
       "@aivis/shared-types/scoring": ["../shared/dist/types/scoring.d.ts"],
       "@aivis/shared-types/audit": ["../shared/dist/types/audit.d.ts"],
       "@aivis/shared-types/evidence": ["../shared/dist/types/evidence.d.ts"],

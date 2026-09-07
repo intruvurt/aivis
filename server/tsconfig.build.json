@@ -8,12 +8,12 @@
     "jsx": "react-jsx",
     "baseUrl": "..",
     "paths": {
-      "@aivis/shared-types": ["./shared/dist/types/index.d.ts"],
+      "@aivis/shared-types": ["./shared/dist/index.d.ts"],
       "@aivis/shared-types/*": ["./shared/dist/types/*"],
       "@aivis/shared-types/telemetry/types": [
         "./shared/dist/telemetry/types.d.ts"
       ],
-      "@aivis/shared-types/server": ["./shared/dist/index.d.ts"],
+      "@aivis/shared-types/server": ["./shared/dist/server-index.d.ts"],
       "@aivis/shared-types/services/embedAll": ["./shared/dist/services/embedAll.d.ts"],
       "@aivis/shared-types/services/embedAll.js": ["./shared/dist/services/embedAll.d.ts"]
     }

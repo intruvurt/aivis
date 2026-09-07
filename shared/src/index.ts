@@ -16,6 +16,28 @@
 // surface for named types the server imports directly. Keep the
 // compatibility barrel minimal and additive only.
 export * from '../types/index.js';
+
+// Explicitly re-export the billing contract used by server consumers. The root
+// package barrel must include these named types even though they are also
+// aggregated by ../types/index.js; explicit exports avoid the TypeScript
+// ambiguity that otherwise drops them from the generated .d.ts surface.
+export {
+	CANONICAL_BILLING_PLANS,
+	canonicalizeBillingTier,
+	getPlanPriceId,
+	findPlanByStripePriceId,
+	getPlan,
+	getRequiredPlanForBillingFeature,
+	hasPlanFeature,
+} from './plans.js';
+export type {
+	BillingInterval,
+	BillingFeatureKey,
+	BillingFeatures,
+	PlanKey,
+	LegacyPlanShape,
+} from './plans.js';
+
 // NOTE: compatibility barrel `src/types/index-exports.ts` contained named-type
 // re-exports that are already exported by ../types/index.ts. Re-exporting it
 // here causes duplicate-export errors during declaration emit. If additional

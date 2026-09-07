@@ -515,20 +515,50 @@ function rewriteAllRuntimeImportsRecursive(distDir) {
           );
 
         // Fix ../src/* imports in types/index.js - these are compiled directly to dist/
-        // e.g., ../src/canonicalEntity -> ../canonicalEntity (from dist/types/ to dist/)
+        // e.g., ../src/canonicalEntity -> ../canonicalEntity.js (from dist/types/ to dist/)
+        // Preserves the ../  but removes /src/ and adds .js extension
+        // Handles: export * from, export { X } from, export default from, and plain from
         content = content
           .replace(
-            /from\s+["'](?:\.\.\/)+src\/([^"']+)["']/g,
-            `from "../$1"`,
+            /(export\s+\*\s+from\s+)(["'])\.\.\/src\/([^"']+)\2(;?)/g,
+            `$1"../$3.js"$4`,
           )
           .replace(
-            /import\(\s*["'](?:\.\.\/)+src\/([^"']+)["']\s*\)/g,
-            `import("../$1")`,
+            /(export\s+\{[^}]+\}\s+from\s+)(["'])\.\.\/src\/([^"']+)\2(;?)/g,
+            `$1"../$3.js"$4`,
           )
           .replace(
-            /require\(\s*["'](?:\.\.\/)+src\/([^"']+)["']\s*\)/g,
-            `require("../$1")`,
+            /(export\s+default\s+from\s+)(["'])\.\.\/src\/([^"']+)\2(;?)/g,
+            `$1"../$3.js"$4`,
+          )
+          .replace(
+            /(\s+from\s+)(["'])\.\.\/src\/([^"']+)\2(;?)/g,
+            `$1"../$3.js"$4`,
+          )
+          .replace(
+            /import\(\s*(["'])\.\.\/src\/([^"']+)\1\s*\)/g,
+            `import("../$2.js")`,
+          )
+          .replace(
+            /require\(\s*(["'])\.\.\/src\/([^"']+)\1\s*\)/g,
+            `require("../$2.js")`,
           );
+
+        // Add .js extension to extensionless relative imports in ESM files
+        // Node.js ESM requires explicit .js extensions for relative imports
+        // e.g., export * from "./aiResponse" -> export * from "./aiResponse.js"
+        // Handles both double and single quotes, with or without leading whitespace
+        // Only adds .js if not already present (avoids .js.js duplicates)
+        content = content
+          .replace(/(\s*export \* from )(["'])([^"']+)\2(;)/g, (m, prefix, quote, path, suffix) => {
+            return path.endsWith('.js') || path.endsWith('.ts') ? m : `${prefix}${quote}${path}.js${quote}${suffix}`;
+          })
+          .replace(/(\s*export \{[^}]+\} from )(["'])([^"']+)\2(;)/g, (m, prefix, quote, path, suffix) => {
+            return path.endsWith('.js') || path.endsWith('.ts') ? m : `${prefix}${quote}${path}.js${quote}${suffix}`;
+          })
+          .replace(/(\s*export default from )(["'])([^"']+)\2(;)/g, (m, prefix, quote, path, suffix) => {
+            return path.endsWith('.js') || path.endsWith('.ts') ? m : `${prefix}${quote}${path}.js${quote}${suffix}`;
+          });
 
         if (content !== original) {
           fs.writeFileSync(full, content, "utf8");

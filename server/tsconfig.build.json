@@ -12,7 +12,8 @@
       "@aivis/shared-types/*": ["./shared/dist/types/*"],
       "@aivis/shared-types/telemetry/types": [
         "./shared/dist/telemetry/types.d.ts"
-      ]
+      ],
+      "@aivis/shared-types/server": ["./shared/dist/index.d.ts"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.d.ts"],

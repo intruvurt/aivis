@@ -260,6 +260,7 @@ try {
                   "bragContract.d.ts",
                   "canonicalEntity.d.ts",
                   "canonicalIntent.d.ts",
+                  "server-index.d.ts",
                 ];
                 if (subpathEntryPoints.includes(entry) && !fs.existsSync(to)) {
                   fs.copyFileSync(from, to);

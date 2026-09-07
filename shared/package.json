@@ -16,7 +16,7 @@
     "./server": {
       "node": "./dist/server-index.js",
       "import": "./dist/server-index.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/server-index.d.ts"
     },
     "./plans": {
       "node": "./dist/plans.js",

@@ -514,6 +514,22 @@ function rewriteAllRuntimeImportsRecursive(distDir) {
             `require("${relPath}$1")`,
           );
 
+        // Fix ../src/* imports in types/index.js - these are compiled directly to dist/
+        // e.g., ../src/canonicalEntity -> ./canonicalEntity
+        content = content
+          .replace(
+            /from\s+["'](?:\.\.\/)+src\/([^"']+)["']/g,
+            `from "./$1"`,
+          )
+          .replace(
+            /import\(\s*["'](?:\.\.\/)+src\/([^"']+)["']\s*\)/g,
+            `import("./$1")`,
+          )
+          .replace(
+            /require\(\s*["'](?:\.\.\/)+src\/([^"']+)["']\s*\)/g,
+            `require("./$1")`,
+          );
+
         if (content !== original) {
           fs.writeFileSync(full, content, "utf8");
           rewritten.push(full);
@@ -664,6 +680,50 @@ try {
     e && e.message,
   );
   // Non-fatal; continue build
+}
+
+// ── Fix dist/plans.d.ts stub to re-export from ../types/plans ──
+// The root barrel (dist/plans.d.ts) is a stub compiled from src/plans.ts which
+// only exports `PRICING` and `getPlanPrice`. The comprehensive billing exports
+// (CANONICAL_BILLING_PLANS, canonicalizeBillingTier, getPlanPriceId,
+// findPlanByStripePriceId, getPlan, and all billing types) live in
+// dist/types/plans.d.ts (compiled from types/plans.ts).
+// We must replace the stub with a re-export so that `export * from "./plans"`
+// in index.d.ts resolves to the comprehensive version.
+console.log("[shared] Fixing dist/plans.d.ts to re-export from ../types/plans");
+try {
+  const plansDtsPath = path.join(dist, "plans.d.ts");
+  if (fs.existsSync(plansDtsPath)) {
+    const content = fs.readFileSync(plansDtsPath, "utf8");
+    // Only fix if it's the stub (missing CANONICAL_BILLING_PLANS export)
+    if (!content.includes("CANONICAL_BILLING_PLANS")) {
+      const stub = `// Re-export comprehensive billing types from types/plans
+export * from './types/plans';
+
+// Keep minimal runtime stub (PRICING and getPlanPrice are used at runtime)
+export declare const PRICING: {
+    observer: { price: number };
+    starter: { price: number };
+    alignment: { price: number };
+    signal: { price: number };
+    agency: { price: number };
+    scorefix: { price: number };
+};
+export declare function getPlanPrice(tier: string): number | null;
+export default PRICING;
+// sourceMappingURL=plans.d.ts.map
+`;
+      fs.writeFileSync(plansDtsPath, stub, "utf8");
+      console.log("[shared] ✓ Replaced plans.d.ts stub with ../types/plans re-export");
+    } else {
+      console.log("[shared] ✓ plans.d.ts already has comprehensive exports");
+    }
+  }
+} catch (e) {
+  console.warn(
+    "[shared] Warning: Failed to fix plans.d.ts re-export:",
+    e && e.message,
+  );
 }
 
 // ── Fix root index.d.ts to also re-export from ./plans ──

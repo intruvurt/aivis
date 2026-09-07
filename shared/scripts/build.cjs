@@ -22,13 +22,10 @@ function copyRecursive(src, dest) {
     // (they should use the emitted .js and .d.ts files instead).
     // Exception: .d.ts declaration files must be copied.
     if (src.endsWith(".ts") && !src.endsWith(".d.ts")) return;
-    // Skip tsc-emitted index.js stubs in types/ directories. These are empty
-    // type-only re-exports (e.g. "export * from './foo.js'") generated when
-    // emitDeclarationOnly:true and rootDir=. cause tsc to emit a stub .js alongside
-    // every .d.ts. They have no runtime code but esbuild reads them for type
-    // information and fails on unresolved .js imports. The real types come from
-    // the corresponding .d.ts files which have correct path resolution.
-    if (src.endsWith("types/index.js")) return;
+    // NOTE: types/index.js IS copied to dist/types/index.js to overwrite the
+    // empty stub that tsc emits. Without this, esbuild in client build fails
+    // with "Could not resolve ./types/index.js" because the tsc stub has no
+    // runtime exports and the real barrel file is needed at runtime.
     fs.copyFileSync(src, dest);
   }
 }

@@ -615,3 +615,97 @@ try {
   );
   // Non-fatal; continue build
 }
+
+// ── Fix dist/types/index.d.ts to also re-export from ../plans ──
+// The types barrel (dist/types/index.d.ts) has `export * from "./plans"`
+// which resolves to dist/types/plans.d.ts (minimal stub with DEFAULT_PLANS only).
+// The comprehensive billing exports (CANONICAL_BILLING_PLANS, canonicalizeBillingTier,
+// getPlanPriceId, findPlanByStripePriceId, getPlan) live in dist/plans.d.ts.
+// We need to add `export * from "../plans"` to ensure these are reachable from
+// the types barrel for @aivis/shared-types consumers.
+console.log("[shared] Ensuring billing plan exports from ../plans in types/index.d.ts");
+try {
+  const typesIndexDtsPath = path.join(dist, "types", "index.d.ts");
+  if (fs.existsSync(typesIndexDtsPath)) {
+    let content = fs.readFileSync(typesIndexDtsPath, "utf8");
+
+    // Check if re-export from ../plans is already present
+    const hasPlansReexport = content.includes("export * from \"../plans\"") ||
+                             content.includes("export * from '../plans'");
+
+    if (!hasPlansReexport) {
+      // Find the last export line (before sourceMappingURL or end of file)
+      const lines = content.split("\n");
+      let lastExportIdx = -1;
+      for (let i = lines.length - 1; i >= 0; i--) {
+        if (lines[i].includes("export") && !lines[i].includes("sourceMappingURL")) {
+          lastExportIdx = i;
+          break;
+        }
+      }
+
+      if (lastExportIdx !== -1) {
+        lines.splice(lastExportIdx + 1, 0, "export * from \"../plans\";");
+        content = lines.join("\n");
+        fs.writeFileSync(typesIndexDtsPath, content, "utf8");
+        console.log("[shared] ✓ Added ../plans re-export to types/index.d.ts");
+      }
+    } else {
+      console.log("[shared] ✓ ../plans re-export already present in types/index.d.ts");
+    }
+  } else {
+    console.warn("[shared] Warning: types/index.d.ts not found");
+  }
+} catch (e) {
+  console.warn(
+    "[shared] Warning: Failed to fix types/index.d.ts billing exports:",
+    e && e.message,
+  );
+  // Non-fatal; continue build
+}
+
+// ── Fix root index.d.ts to also re-export from ./plans ──
+// The root barrel (dist/index.d.ts) is missing `export * from "./plans"`
+// which would provide CANONICAL_BILLING_PLANS, canonicalizeBillingTier,
+// getPlanPriceId, findPlanByStripePriceId, and getPlan. Add it if missing.
+console.log("[shared] Ensuring billing plan exports in root index.d.ts");
+try {
+  const rootIndexDtsPath = path.join(dist, "index.d.ts");
+  if (fs.existsSync(rootIndexDtsPath)) {
+    let content = fs.readFileSync(rootIndexDtsPath, "utf8");
+
+    // Check if re-export from ./plans is already present
+    const hasPlansReexport = content.includes("export * from \"./plans\"") ||
+                             content.includes("export * from './plans'");
+
+    if (!hasPlansReexport) {
+      const lines = content.split("\n");
+      let lastExportIdx = -1;
+      for (let i = lines.length - 1; i >= 0; i--) {
+        if (lines[i].includes("export") && !lines[i].includes("sourceMappingURL")) {
+          lastExportIdx = i;
+          break;
+        }
+      }
+
+      if (lastExportIdx !== -1) {
+        lines.splice(lastExportIdx + 1, 0, "export * from './plans';");
+        content = lines.join("\n");
+        fs.writeFileSync(rootIndexDtsPath, content, "utf8");
+        console.log("[shared] ✓ Added ./plans re-export to index.d.ts");
+      }
+    } else {
+      console.log("[shared] ✓ ./plans re-export already present in index.d.ts");
+    }
+  } else {
+    console.warn("[shared] Warning: index.d.ts not found at " + rootIndexDtsPath);
+  }
+} catch (e) {
+  console.warn(
+    "[shared] Warning: Failed to fix index.d.ts billing exports:",
+    e && e.message,
+  );
+  // Non-fatal; continue build
+}
+
+console.log("[shared] Build complete");

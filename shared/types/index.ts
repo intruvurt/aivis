@@ -59,11 +59,10 @@ export * from "./user";
 export * from "./probeLab";
 export * from "./plans";
 // Re-export canonical entity and intent from src/ (compiled to dist/)
-export * from "../canonicalEntity";
-export * from "../canonicalIntent";
+export * from "../src/canonicalEntity";
+export * from "../src/canonicalIntent";
 // Re-export billing constants from the package runtime location.
-export { BILLING_FEATURE_REQUIRED_PLAN } from "../billing";
-export * from "../billing";
+export { BILLING_FEATURE_REQUIRED_PLAN } from "../src/billing";
 export * from "../queryTrustTypes";
 export type { AuditFinding } from "./audit";
 export type { ObservabilityEvent } from "../auditObservability";

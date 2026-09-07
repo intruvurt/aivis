@@ -4,7 +4,7 @@
 // This module intentionally stays small and explicit so tests can
 // import it without pulling heavy runtime deps.
 
-export * from "./types/plans.js";
+export * from "../types/plans.js";
 
 function envFirst(...keys) {
   for (const k of keys) {

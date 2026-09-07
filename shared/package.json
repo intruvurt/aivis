@@ -95,14 +95,14 @@
       "types": "./dist/types/*.d.ts"
     },
     "./services/embedAll.js": {
-      "import": "./dist/src/services/embedAll.js",
-      "node": "./dist/src/services/embedAll.js",
-      "types": "./dist/src/services/embedAll.d.ts"
+      "import": "./dist/services/embedAll.js",
+      "node": "./dist/services/embedAll.js",
+      "types": "./dist/services/embedAll.d.ts"
     },
     "./services/embedAll": {
-      "import": "./dist/src/services/embedAll.js",
-      "node": "./dist/src/services/embedAll.js",
-      "types": "./dist/src/services/embedAll.d.ts"
+      "import": "./dist/services/embedAll.js",
+      "node": "./dist/services/embedAll.js",
+      "types": "./dist/services/embedAll.d.ts"
     },
     "./types/brandAuthorityEvidence": {
       "types": "./dist/types/brandAuthorityEvidence.d.ts"

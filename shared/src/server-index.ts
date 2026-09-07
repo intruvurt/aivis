@@ -1,19 +1,14 @@
 // Server-safe shared entrypoint
 // This file generates server-index.d.ts during the shared build step.
 // The actual runtime is server-index.js (hand-tuned for ESM compatibility).
+//
+// IMPORTANT: ./index.js already re-exports the full type surface from
+// ../types/index.js including plans, scoring, billing, audit types, etc.
+// Do NOT star-re-export additional modules here or Node ESM will throw
+// "conflicting star exports" at runtime.
 
-// Re-export full runtime surface used by backend code
+// Re-export the root barrel which includes all canonical types
 export * from "./index.js";
-
-// Provide lightweight runtime shims for subpath imports the server expects.
-// These modules are NOT re-exported by ./index.js so they are safe to add here.
-export * from "./audit.js";
-export * from "./auditObservability.js";
-export * from "./evidence.js";
-export * from "./telemetry.js";
-export * from "./analytics.js";
-export * from "./bragContract.js";
-export * from "./entityTemplates.js";
 
 // Export billing values explicitly to avoid reintroducing the legacy
 // getRequiredPlanForBillingFeature star-export collision.
@@ -23,9 +18,8 @@ export {
   DATASET_VERTICALS,
 } from "./billing.js";
 
-// Re-export comprehensive billing plan exports for server consumers
-// These are not star-re-exported from index.js to avoid collisions
-// Note: ./plans.js is a runtime stub; ./types/plans has the full type declarations
+// Re-export billing plan exports for server consumers from the source location
+// (./plans.ts compiles to ./plans.js, NOT ./types/plans.js)
 export {
   CANONICAL_BILLING_PLANS,
   canonicalizeBillingTier,
@@ -34,6 +28,6 @@ export {
   getPlan,
   getRequiredPlanForBillingFeature,
   hasPlanFeature,
-} from "./types/plans";
+} from "./plans.js";
 
 export default undefined;

@@ -13128,6 +13128,28 @@ app.get(
         .json({ error: "Invalid session", code: "INVALID_TOKEN" });
     }
 
+    // Establish the SSE response before waiting for a client-created progress
+    // entry or a cross-instance Redis lookup. Reverse proxies can return 502
+    // when an upstream sends no headers during that wait.
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
+    res.flushHeaders?.();
+    res.write(`data: ${JSON.stringify({ step: "connecting", percent: 0 })}\n\n`);
+    const heartbeat = setInterval(() => {
+      try { res.write(": ping\n\n"); } catch { /* client disconnected */ }
+    }, 10_000);
+    req.on("close", () => clearInterval(heartbeat));
+
+    const sendProgressError = (status: number, error: string, code: string) => {
+      try {
+        res.write(`event: error\ndata: ${JSON.stringify({ status, error, code })}\n\n`);
+        res.end();
+      } catch { /* client disconnected */ }
+      clearInterval(heartbeat);
+    };
+
     // The SSE stream may be opened before the POST handler has registered
     // the progress entry (client-generated requestId sent in parallel).
     // Poll briefly instead of returning an immediate 404.
@@ -13151,15 +13173,11 @@ app.get(
           if (meta?.owner_user_id) {
             const remoteOwnerId = String(meta.owner_user_id);
             if (remoteOwnerId !== viewerUserId) {
-              return res.status(403).json({ error: "Forbidden", code: "PROGRESS_FORBIDDEN" });
+              sendProgressError(403, "Forbidden", "PROGRESS_FORBIDDEN");
+              return;
             }
             const sub = getOrCreateAuditProgressSub();
             if (sub) {
-              res.setHeader("Content-Type", "text/event-stream");
-              res.setHeader("Cache-Control", "no-cache");
-              res.setHeader("Connection", "keep-alive");
-              res.setHeader("X-Accel-Buffering", "no");
-              res.flushHeaders?.();
               res.write(`data: ${JSON.stringify({ step: "processing", percent: 0 })}\n\n`);
 
               if (!remoteProgressListeners.has(requestId)) {
@@ -13167,12 +13185,7 @@ app.get(
               }
               remoteProgressListeners.get(requestId)!.add(res);
 
-              const heartbeatRemote = setInterval(() => {
-                try { res.write(": ping\n\n"); } catch { /* disconnected */ }
-              }, 10_000);
-
               req.on("close", () => {
-                clearInterval(heartbeatRemote);
                 const set = remoteProgressListeners.get(requestId);
                 if (set) {
                   set.delete(res);
@@ -13184,23 +13197,14 @@ app.get(
           }
         } catch { /* Redis unavailable , fall through to 404 */ }
       }
-      return res.status(404).json({
-        error: "Audit progress stream not found",
-        code: "PROGRESS_NOT_FOUND",
-      });
+      sendProgressError(404, "Audit progress stream not found", "PROGRESS_NOT_FOUND");
+      return;
     }
 
     if (entry.owner_user_id !== viewerUserId) {
-      return res
-        .status(403)
-        .json({ error: "Forbidden", code: "PROGRESS_FORBIDDEN" });
+      sendProgressError(403, "Forbidden", "PROGRESS_FORBIDDEN");
+      return;
     }
-
-    res.setHeader("Content-Type", "text/event-stream");
-    res.setHeader("Cache-Control", "no-cache");
-    res.setHeader("Connection", "keep-alive");
-    res.setHeader("X-Accel-Buffering", "no");
-    res.flushHeaders?.();
 
     entry.listeners.add(res);
 
@@ -13208,16 +13212,7 @@ app.get(
       `data: ${JSON.stringify({ step: entry.step, percent: entry.percent })}\n\n`,
     );
 
-    const heartbeat = setInterval(() => {
-      try {
-        res.write(": ping\n\n");
-      } catch {
-        /* client disconnected */
-      }
-    }, 10_000);
-
     req.on("close", () => {
-      clearInterval(heartbeat);
       entry!.listeners.delete(res);
       if (entry!.listeners.size === 0) {
         setTimeout(() => {

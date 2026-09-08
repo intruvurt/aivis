@@ -258,7 +258,7 @@ import {
   startDatabaseSelfHealLoop,
 } from "./services/postgresql.js";
 import { resolveWorkspaceForUser } from "./services/tenantService.js";
-import { persistAuditRecord } from "./services/auditPersistenceService.js";
+import { mergeAuditResultFields, persistAuditRecord } from "./services/auditPersistenceService.js";
 import {
   createAnalysisLedgerContext,
   fireLedgerEvent,
@@ -20476,7 +20476,7 @@ For each recommendation:
                     apiKey: (process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '').trim() || undefined,
                     auditId: dbAuditId || undefined,
                   }));
-                })().then((result) => {
+                })().then(async (result) => {
                   (fullPayload as Record<string, unknown>).answer_presence = result;
                   (fullPayload as Record<string, unknown>).answer_presence_status = 'ready';
 
@@ -20500,11 +20500,31 @@ For each recommendation:
                     console.warn(`[${requestId}] Citation divergence computation failed (non-fatal):`, (divErr as Error)?.message);
                   }
 
+                  if (dbAuditId) {
+                    await mergeAuditResultFields(dbAuditId, {
+                      answer_presence: result,
+                      answer_presence_status: 'ready',
+                      ...((result as any).spa_visibility_report
+                        ? { spa_visibility_report: (result as any).spa_visibility_report }
+                        : {}),
+                      ...((fullPayload as Record<string, unknown>).citation_divergence
+                        ? { citation_divergence: (fullPayload as Record<string, unknown>).citation_divergence }
+                        : {}),
+                    });
+                  }
+
                   console.log(
                     `[${requestId}] Answer presence: ${result.mentions_found}/${result.queries_tested} queries mentioned, score=${result.answer_presence_score}`,
                   );
                 }).catch((err) => {
                   (fullPayload as Record<string, unknown>).answer_presence_status = 'failed';
+                  if (dbAuditId) {
+                    mergeAuditResultFields(dbAuditId, {
+                      answer_presence_status: 'failed',
+                    }).catch((persistErr) => {
+                      console.warn(`[${requestId}] Answer presence failure status persistence failed:`, persistErr?.message || persistErr);
+                    });
+                  }
                   console.error(`[${requestId}] Answer presence failed:`, err?.message || err);
                 }),
               );

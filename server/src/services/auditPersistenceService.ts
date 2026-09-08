@@ -353,3 +353,19 @@ export async function persistAuditRecord(args: {
 
   return auditId;
 }
+
+/** Persist asynchronous evidence added after the initial audit row is created. */
+export async function mergeAuditResultFields(
+  auditId: string,
+  fields: Record<string, unknown>,
+): Promise<void> {
+  if (!auditId || Object.keys(fields).length === 0) return;
+
+  const pool = getPool();
+  await pool.query(
+    `UPDATE audits
+        SET result = COALESCE(result, '{}'::jsonb) || $2::jsonb
+      WHERE id = $1`,
+    [auditId, JSON.stringify(fields)],
+  );
+}

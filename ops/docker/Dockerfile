@@ -6,6 +6,8 @@ FROM ${NODE_BASE_IMAGE} AS builder
 
 WORKDIR /workspace
 
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+
 RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
@@ -39,6 +41,11 @@ RUN npm ci --include=optional
 # Rollup binary explicitly at the repo root so the hoisted Rollup package under
 # /workspace/node_modules can resolve it at runtime during the client build.
 RUN npm install --no-save --include=optional @rollup/rollup-linux-x64-gnu@4.62.3
+
+# Playwright's npm package does not include browser binaries. Install the
+# production Chromium artifact during the image build so browser-based audits
+# are deterministic after every Railway deploy.
+RUN ./node_modules/.bin/playwright install --with-deps chromium
 
 
 # -------------------------
@@ -237,6 +244,7 @@ RUN echo "===== SERVER ARTIFACTS =====" && \
     find /workspace/server/dist -type f -name "*.js" | sort && \
     echo "===== NODE CHECK =====" && \
     node --check /workspace/server/dist/server.js && \
+    test -d /ms-playwright && test -n "$(find /ms-playwright -mindepth 1 -maxdepth 1 -print -quit)" && \
     sha256sum /workspace/server/dist/server.js
 
 
@@ -252,6 +260,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV NPM_CONFIG_CACHE=/home/aivis/.npm
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
 
 RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/* && \
@@ -275,6 +284,7 @@ COPY --from=builder --chown=aivis:aivis /workspace/package-lock.json ./package-l
 # npm workspaces installs runtime deps at repo root (/workspace/node_modules).
 # Copy root node_modules so server dist imports resolve in runtime container.
 COPY --from=builder --chown=aivis:aivis /workspace/node_modules ./node_modules
+COPY --from=builder --chown=aivis:aivis /ms-playwright /ms-playwright
 
 COPY --from=builder --chown=aivis:aivis /workspace/server ./server
 
@@ -283,6 +293,12 @@ COPY --from=builder --chown=aivis:aivis /workspace/server ./server
 # Without this, a non-root user hits EACCES: permission denied, mkdir
 # '/app/node_modules/.vite/deps_temp_*' when Vite pre-bundles dependencies.
 RUN chown -R aivis:aivis /app/node_modules
+
+# Install Chromium's shared-library dependencies in the runtime layer. The
+# browser binary is copied from the builder, but Debian runtime layers do not
+# inherit packages installed in the builder layer.
+RUN ./node_modules/.bin/playwright install-deps chromium && \
+    test -d /ms-playwright && test -n "$(find /ms-playwright -mindepth 1 -maxdepth 1 -print -quit)"
 
 # Final runtime artifact fingerprint (verify artifact preserved after copy)
 RUN echo "=== FINAL RUNTIME ARTIFACT ===" && \

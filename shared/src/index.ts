@@ -22,20 +22,20 @@ export * from '../types/index.js';
 // aggregated by ../types/index.js; explicit exports avoid the TypeScript
 // ambiguity that otherwise drops them from the generated .d.ts surface.
 export {
-	CANONICAL_BILLING_PLANS,
-	canonicalizeBillingTier,
-	getPlanPriceId,
-	findPlanByStripePriceId,
-	getPlan,
-	getRequiredPlanForBillingFeature,
-	hasPlanFeature,
+    CANONICAL_BILLING_PLANS,
+    canonicalizeBillingTier,
+    getPlanPriceId,
+    findPlanByStripePriceId,
+    getPlan,
+    getRequiredPlanForBillingFeature,
+    hasPlanFeature,
 } from './plans.js';
 export type {
-	BillingInterval,
-	BillingFeatureKey,
-	BillingFeatures,
-	PlanKey,
-	LegacyPlanShape,
+    BillingInterval,
+    BillingFeatureKey,
+    BillingFeatures,
+    PlanKey,
+    LegacyPlanShape,
 } from './plans.js';
 
 // NOTE: compatibility barrel `src/types/index-exports.ts` contained named-type

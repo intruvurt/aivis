@@ -1,16 +1,8 @@
-// Tailwind CSS v4 moved the PostCSS plugin to @tailwindcss/postcss.
-// v3 still uses the legacy tailwindcss package. Support both.
-let tailwindPlugin: unknown;
-try {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  tailwindPlugin = require('@tailwindcss/postcss');
-} catch {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  tailwindPlugin = require('tailwindcss');
-}
-
 const plugins = [
-  tailwindPlugin as { handler?: unknown },
+  // This project uses Tailwind v3 directives and tailwind.config.ts.
+  // Do not load the v4 PostCSS adapter: it ignores the v3 config/content contract.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  require('tailwindcss'),
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   require('autoprefixer'),
 ];

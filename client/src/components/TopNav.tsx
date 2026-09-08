@@ -718,7 +718,7 @@ export default function TopNav() {
           {/* Logo + Beta badge */}
           <Link
             to="/"
-            className="group relative flex items-center py-0 min-w-0 max-w-[210px] sm:max-w-[270px] lg:max-w-[340px]"
+            className="group relative flex h-10 min-w-0 max-w-[210px] shrink-0 items-center py-0 sm:h-12 sm:max-w-[270px] lg:h-14 lg:max-w-[340px]"
             aria-label="AiVIS Cite Ledger home"
           >
             <span className="pointer-events-none absolute -inset-1.5 rounded-lg opacity-0 transition-opacity duration-300 group-hover:opacity-100 bg-[radial-gradient(ellipse_60%_80%_at_30%_50%,rgba(34,255,110,0.09)_0%,transparent_70%)]" />
@@ -727,7 +727,7 @@ export default function TopNav() {
               alt={BRAND_LOCKUP_ALT}
               width={720}
               height={308}
-              className="relative h-[72px] w-full shrink-0 rounded-md object-contain object-left max-[390px]:h-[60px] sm:h-[80px] lg:h-[88px]"
+              className="relative h-10 w-auto max-w-full shrink-0 rounded-md object-contain object-left max-[390px]:h-9 sm:h-12 lg:h-14"
             />
             <span className="absolute -bottom-1 right-0 inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-widest bg-[#22ff6e]/10 text-[#22ff6e] border border-[#22ff6e]/20 leading-none pointer-events-none">
               Beta

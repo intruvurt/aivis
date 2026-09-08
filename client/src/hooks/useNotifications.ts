@@ -208,7 +208,7 @@ export default function useNotifications() {
 
     try {
       const base = (API_URL || "").replace(/\/+$/, "");
-      const res = await apiFetch(`${base}/api/features/notifications?limit=25`, {
+      const res = await apiFetch('/api/features/notifications?limit=25', {
         method: "GET",
         credentials: "include",
       });
@@ -314,7 +314,7 @@ export default function useNotifications() {
     async (id: string) => {
       if (!id || !isAuthenticated) return;
       const base = (API_URL || "").replace(/\/+$/, "");
-      const res = await apiFetch(`${base}/api/features/notifications/${encodeURIComponent(id)}/read`, {
+      const res = await apiFetch(`/api/features/notifications/${encodeURIComponent(id)}/read`, {
         method: "POST",
         credentials: "include",
       });
@@ -331,7 +331,7 @@ export default function useNotifications() {
   const markAllRead = useCallback(async () => {
     if (!isAuthenticated) return;
     const base = (API_URL || "").replace(/\/+$/, "");
-    const res = await apiFetch(`${base}/api/features/notifications/read-all`, {
+    const res = await apiFetch('/api/features/notifications/read-all', {
       method: "POST",
       credentials: "include",
     });

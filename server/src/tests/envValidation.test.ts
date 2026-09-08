@@ -33,6 +33,7 @@ describe('envValidation', () => {
         process.env.STRIPE_SECRET_KEY = 'sk_test_123';
         process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test_123';
         process.env.REDIS_URL = 'redis://localhost:6379';
+        process.env.APP_ENCRYPTION_KEY = 'test-app-encryption-key';
         process.env.OPENAI_API_KEY = 'sk-test-abcdef1234567890abcdef123456';
         delete process.env.INTERNAL_API_SECRET;
 
@@ -49,6 +50,7 @@ describe('envValidation', () => {
         process.env.FRONTEND_URL = 'https://aivis.biz';
         process.env.STRIPE_SECRET_KEY = 'sk_test_123';
         process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test_123';
+        process.env.APP_ENCRYPTION_KEY = 'test-app-encryption-key';
         delete process.env.REDIS_URL;
 
         expect(() => validateRuntimeEnvironment({ failFast: true })).toThrow(/REDIS_URL/i);
@@ -62,6 +64,7 @@ describe('envValidation', () => {
         process.env.STRIPE_SECRET_KEY = 'sk_test_123';
         process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test_123';
         process.env.REDIS_URL = 'redis://localhost:6379';
+        process.env.APP_ENCRYPTION_KEY = 'test-app-encryption-key';
         process.env.OPENAI_API_KEY = 'sk-test-abcdef1234567890abcdef123456';
         process.env.INTERNAL_API_SECRET = 'internal';
         delete process.env.SENTRY_DSN;

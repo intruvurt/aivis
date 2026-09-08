@@ -384,6 +384,7 @@ import { getPythonEngineConfig } from "./config/pythonEngine.js";
 import { RUNTIME_MODEL_PROFILE } from "./config/runtimeModelProfile.js";
 import { validateRuntimeEnvironment, isPlaceholderValue } from "./config/envValidation.js";
 import { evaluateStartupCapabilities, verifySharedTypesExports, verifyRequiredEnvVars } from "./lib/startupChecks.js";
+import { prewarmBrowser } from "./services/scraper.js";
 import {
   normalizeAndResolvePublicHttpUrl,
   normalizePublicHttpUrl,
@@ -707,6 +708,33 @@ app.get('/health', (_req: Request, res: Response) => {
   res.status(200).json(buildHealthPayload());
 });
 
+app.get('/readiness', async (_req: Request, res: Response) => {
+  try {
+    await getPool().query('SELECT 1');
+    const payload = buildHealthPayload();
+    const ready = payload.requiredFailures.length === 0;
+    return res.status(ready ? 200 : 503).json({ ...payload, status: ready ? 'ready' : 'not_ready' });
+  } catch {
+    return res.status(503).json({ ...buildHealthPayload(), status: 'not_ready', requiredFailures: ['database'] });
+  }
+});
+
+app.get('/liveness', (_req: Request, res: Response) => {
+  res.status(200).json({ status: 'alive', timestamp: new Date().toISOString() });
+});
+
+app.get('/metrics', (_req: Request, res: Response) => {
+  const capabilities = STARTUP_CAPABILITY_SUMMARY?.capabilities || [];
+  const queueDepth = buildHealthPayload().queue.depth;
+  res.type('text/plain').send([
+    '# TYPE aivis_capability_available gauge',
+    ...capabilities.map((cap) => `aivis_capability_available{name="${cap.name}"} ${cap.available ? 1 : 0}`),
+    `aivis_startup_degraded ${STARTUP_CAPABILITY_SUMMARY?.degraded ? 1 : 0}`,
+    `aivis_queue_depth ${queueDepth}`,
+    `aivis_workers_available ${buildHealthPayload().workers.auditWorkersStatus === 'unavailable' ? 0 : 1}`,
+  ].join('\n') + '\n');
+});
+
 app.get('/ready', async (_req: Request, res: Response) => {
   try {
     await getPool().query('SELECT 1');
@@ -729,6 +757,33 @@ app.get('/live', (_req: Request, res: Response) => {
 // Provide lightweight aliases that mirror the root-level endpoints above.
 app.get('/api/health', (_req: Request, res: Response) => {
   return res.status(200).json(buildHealthPayload());
+});
+
+app.get('/api/readiness', async (_req: Request, res: Response) => {
+  try {
+    await getPool().query('SELECT 1');
+    const payload = buildHealthPayload();
+    const ready = payload.requiredFailures.length === 0;
+    return res.status(ready ? 200 : 503).json({ ...payload, status: ready ? 'ready' : 'not_ready' });
+  } catch {
+    return res.status(503).json({ ...buildHealthPayload(), status: 'not_ready', requiredFailures: ['database'] });
+  }
+});
+
+app.get('/api/liveness', (_req: Request, res: Response) => {
+  return res.status(200).json({ status: 'alive', timestamp: new Date().toISOString() });
+});
+
+app.get('/api/metrics', (_req: Request, res: Response) => {
+  const capabilities = STARTUP_CAPABILITY_SUMMARY?.capabilities || [];
+  const health = buildHealthPayload();
+  return res.type('text/plain').send([
+    '# TYPE aivis_capability_available gauge',
+    ...capabilities.map((cap) => `aivis_capability_available{name="${cap.name}"} ${cap.available ? 1 : 0}`),
+    `aivis_startup_degraded ${STARTUP_CAPABILITY_SUMMARY?.degraded ? 1 : 0}`,
+    `aivis_queue_depth ${health.queue.depth}`,
+    `aivis_workers_available ${health.workers.auditWorkersStatus === 'unavailable' ? 0 : 1}`,
+  ].join('\n') + '\n');
 });
 
 app.get('/api/ready', async (_req: Request, res: Response) => {
@@ -1441,13 +1496,27 @@ const DEPLOYMENT_FINGERPRINT = {
 let STARTUP_CAPABILITY_SUMMARY: Awaited<ReturnType<typeof evaluateStartupCapabilities>> | null = null;
 
 function buildHealthPayload() {
-  const missingOptional = (STARTUP_CAPABILITY_SUMMARY?.capabilities || [])
+  const capabilities = STARTUP_CAPABILITY_SUMMARY?.capabilities || [];
+  const queueSnapshot = getQueueObservabilitySnapshot();
+  const queueDepth = queueSnapshot.depth.reduce(
+    (total, item) => total + item.waiting + item.active + item.delayed,
+    0,
+  );
+  const missingOptional = capabilities
     .filter((cap) => !cap.required && !cap.available)
     .map((cap) => cap.name);
   return {
     ...DEPLOYMENT_FINGERPRINT,
+    status: STARTUP_CAPABILITY_SUMMARY?.requiredFailures?.length ? 'degraded' : 'ready',
     degraded: Boolean(STARTUP_CAPABILITY_SUMMARY?.degraded),
     missingOptional,
+    requiredFailures: STARTUP_CAPABILITY_SUMMARY?.requiredFailures || [],
+    capabilities,
+    workers: buildAuditWorkerRuntimeStatus(),
+    queue: {
+      depth: queueDepth,
+      retryStormQueues: queueSnapshot.retryStormQueues,
+    },
   };
 }
 let PUBLIC_REPORT_SIGNING_SECRET =
@@ -24341,6 +24410,12 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
         console.warn('[Startup] Running in degraded mode due to missing required capabilities', {
           requiredFailures: capabilitySummary.requiredFailures,
         });
+      }
+      if (IS_PRODUCTION && String(process.env.REQUIRE_BROWSER_AUTOMATION ?? 'true').toLowerCase() !== 'false') {
+        const browserReady = await prewarmBrowser();
+        if (!browserReady) {
+          throw new Error('BOOT FAILURE: Playwright Chromium is required but could not be launched');
+        }
       }
     } catch (err: any) {
       console.warn('[Startup] capability matrix check failed (non-fatal)', err?.message || err);

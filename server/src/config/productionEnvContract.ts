@@ -5,7 +5,6 @@ export const CRITICAL_ENV_KEYS = [
     'FRONTEND_URL',
     'STRIPE_SECRET_KEY',
     'STRIPE_WEBHOOK_SECRET',
-    'REDIS_URL',
 ] as const;
 
 export const STRICT_OPTIONAL_ENV_KEYS = [
@@ -60,6 +59,25 @@ export function hasAiProviderConfigured(): boolean {
     return getConfiguredAiProviderKeys().length > 0;
 }
 
+export function hasRedisConfigured(): boolean {
+    return isEnvKeyConfigured('REDIS_URL') || isEnvKeyConfigured('REDIS_HOST');
+}
+
+export function hasArtifactStorageConfigured(): boolean {
+    const keys = [
+        'AIVIS_ARTIFACTS_S3_ENDPOINT',
+        'AIVIS_ARTIFACTS_S3_BUCKET',
+        'AIVIS_ARTIFACTS_S3_ACCESS_KEY_ID',
+        'AIVIS_ARTIFACTS_S3_SECRET_ACCESS_KEY',
+    ];
+    return keys.every(isEnvKeyConfigured);
+}
+
+export function hasEncryptionKeyConfigured(): boolean {
+    return ['APP_ENCRYPTION_KEY', 'GSC_TOKEN_ENCRYPTION_KEY', 'KG_TOKEN_ENCRYPTION_KEY']
+        .some(isEnvKeyConfigured);
+}
+
 export function getMissingProductionEnvKeys(): string[] {
     const missing: string[] = [];
     for (const key of CRITICAL_ENV_KEYS) {
@@ -76,6 +94,20 @@ export function getMissingProductionEnvKeys(): string[] {
         missing.push(`AI provider key (${REQUIRED_AI_PROVIDER_LABEL})`);
     }
 
+    if (!hasRedisConfigured()) {
+        missing.push('REDIS_URL or REDIS_HOST');
+    }
+
+    const encryptionRequired = process.env.REQUIRE_ENCRYPTION_KEY !== 'false';
+    if (encryptionRequired && !hasEncryptionKeyConfigured()) {
+        missing.push('APP_ENCRYPTION_KEY (or feature-specific encryption key)');
+    }
+
+    const storageRequired = process.env.REQUIRE_ARTIFACT_STORAGE === 'true';
+    if (storageRequired && !hasArtifactStorageConfigured()) {
+        missing.push('artifact storage credentials (AIVIS_ARTIFACTS_S3_*)');
+    }
+
     return missing;
 }
 
@@ -87,7 +119,9 @@ export function getProductionEnvGroupSummary() {
         ai: hasAiProviderConfigured(),
         payments:
             isEnvKeyConfigured('STRIPE_SECRET_KEY') && isEnvKeyConfigured('STRIPE_WEBHOOK_SECRET'),
-        redis: isEnvKeyConfigured('REDIS_URL'),
+        redis: hasRedisConfigured(),
+        encryption: hasEncryptionKeyConfigured(),
+        storage: hasArtifactStorageConfigured(),
         frontend: hasFrontendUrlConfigured(),
         observability: OPTIONAL_OBSERVABILITY_ENV_KEYS.some(isEnvKeyConfigured),
     };

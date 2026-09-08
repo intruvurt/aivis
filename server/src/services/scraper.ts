@@ -1132,6 +1132,24 @@ function evaluateAgentAllowed(
 let browserInstance: Browser | null = null;
 let playwrightBinaryMissing = false;
 
+const MAX_BROWSER_CONCURRENCY = Math.max(1, Number(process.env.PLAYWRIGHT_MAX_CONCURRENCY || 2));
+let activeBrowserContexts = 0;
+const browserContextWaiters: Array<() => void> = [];
+
+async function acquireBrowserContextSlot(): Promise<void> {
+  if (activeBrowserContexts < MAX_BROWSER_CONCURRENCY) {
+    activeBrowserContexts += 1;
+    return;
+  }
+  await new Promise<void>((resolve) => browserContextWaiters.push(resolve));
+  activeBrowserContexts += 1;
+}
+
+function releaseBrowserContextSlot(): void {
+  activeBrowserContexts = Math.max(0, activeBrowserContexts - 1);
+  browserContextWaiters.shift()?.();
+}
+
 // Launch mutex to prevent concurrent browser launches
 let browserLaunchPromise: Promise<Browser> | null = null;
 
@@ -2259,6 +2277,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     const playwrightBudgetMs = Math.min(10_000, remaining - 500);
     let page: Page | null = null;
     let context: import('playwright').BrowserContext | null = null;
+    await acquireBrowserContextSlot();
 
     try {
       const browser = await getBrowser();
@@ -2615,6 +2634,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         note: (error?.message || String(error)).slice(0, 120),
       });
     } finally {
+      releaseBrowserContextSlot();
       if (page) {
         try {
           await withTimeout(page.close(), 800, 'Playwright close page');

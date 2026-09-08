@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { API_URL } from "../config.js";
-import { useAuthStore } from "./authStore.js";
+import { apiFetch } from "../api/core.js";
 
 export type WorkspaceRole = "owner" | "admin" | "member" | "viewer";
 
@@ -40,13 +39,6 @@ interface WorkspaceState {
   reset: () => void;
 }
 
-function authHeaders(): Record<string, string> {
-  const token = useAuthStore.getState().token;
-  const hdrs: Record<string, string> = { "Content-Type": "application/json" };
-  if (token) hdrs["Authorization"] = `Bearer ${token}`;
-  return hdrs;
-}
-
 export const useWorkspaceStore = create<WorkspaceState>()(
   persist(
     (set, get) => ({
@@ -78,9 +70,9 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         set({ loading: true });
         workspaceFetchInFlight = (async () => {
           try {
-            const res = await fetch(`${API_URL}/api/workspaces`, { headers: authHeaders() });
-            if (!res.ok) throw new Error("Failed to load workspaces");
-            const json = await res.json();
+            const json = await apiFetch<{ data?: unknown[] }>('/api/workspaces', {
+              method: 'GET',
+            }, { includeCredentials: true });
             const data: Workspace[] = (json.data || []).map((r: any) => ({
               workspaceId: String(r.workspaceId),
               workspaceName: String(r.workspaceName || "Workspace"),
@@ -111,16 +103,10 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       },
 
       createWorkspace: async (orgName, wsName) => {
-        const res = await fetch(`${API_URL}/api/workspaces`, {
+        const json = await apiFetch<{ data: Workspace }>('/api/workspaces', {
           method: "POST",
-          headers: authHeaders(),
           body: JSON.stringify({ organizationName: orgName, workspaceName: wsName }),
-        });
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(err.error || "Failed to create workspace");
-        }
-        const json = await res.json();
+        }, { includeCredentials: true });
         const ws: Workspace = {
           workspaceId: json.data.workspaceId,
           workspaceName: json.data.workspaceName,

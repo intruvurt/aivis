@@ -8,6 +8,9 @@ export interface StartupCapabilityStatus {
     required: boolean;
     available: boolean;
     detail?: string;
+    status?: 'ready' | 'degraded' | 'failed';
+    provider?: string;
+    reason?: string;
 }
 
 export interface StartupCapabilitySummary {
@@ -74,10 +77,13 @@ export async function evaluateStartupCapabilities(): Promise<StartupCapabilitySu
             detail: 'OPENROUTER_API_KEY/OPEN_ROUTER_API_KEY',
         },
         {
-            name: 'openai_embeddings',
+            name: 'embeddings',
             required: false,
             available: hasValue(process.env.OPENAI_API_KEY),
-            detail: 'OPENAI_API_KEY',
+            status: hasValue(process.env.OPENAI_API_KEY) ? 'ready' : 'degraded',
+            provider: hasValue(process.env.OPENAI_API_KEY) ? 'openai' : 'fallback',
+            reason: hasValue(process.env.OPENAI_API_KEY) ? undefined : 'OPENAI_API_KEY missing',
+            detail: hasValue(process.env.OPENAI_API_KEY) ? 'OPENAI_API_KEY' : 'fallback embedding provider unavailable',
         },
         {
             name: 'perplexity',
@@ -99,11 +105,34 @@ export async function evaluateStartupCapabilities(): Promise<StartupCapabilitySu
         },
     ];
 
+    const browserRequired = String(process.env.REQUIRE_BROWSER_AUTOMATION ?? 'true').toLowerCase() !== 'false';
+    const browserPath = process.env.PLAYWRIGHT_BROWSERS_PATH || '/ms-playwright';
+    let browserAvailable = false;
+    try {
+        const { existsSync, readdirSync } = await import('node:fs');
+        browserAvailable = existsSync(browserPath) && readdirSync(browserPath).length > 0;
+    } catch {
+        browserAvailable = false;
+    }
+    capabilities.push({
+        name: 'browser_automation',
+        required: browserRequired,
+        available: browserAvailable,
+        status: browserAvailable ? 'ready' : browserRequired ? 'failed' : 'degraded',
+        provider: 'playwright-chromium',
+        reason: browserAvailable ? undefined : `${browserPath} is missing or empty`,
+        detail: browserPath,
+    });
+
+    for (const capability of capabilities) {
+        capability.status ??= capability.available ? 'ready' : capability.required ? 'failed' : 'degraded';
+    }
+
     const requiredFailures = capabilities
         .filter((cap) => cap.required && !cap.available)
         .map((cap) => cap.name);
 
-    const degraded = requiredFailures.length > 0;
+    const degraded = capabilities.some((cap) => cap.status !== 'ready');
     const healthy = !degraded;
 
     const logPayload = {
@@ -117,6 +146,16 @@ export async function evaluateStartupCapabilities(): Promise<StartupCapabilitySu
         console.warn('[Startup][capability-matrix] required dependency degradation detected', logPayload);
     } else {
         console.log('[Startup][capability-matrix] required dependencies healthy', logPayload);
+    }
+
+    for (const capability of capabilities) {
+        const level = capability.status === 'ready'
+            ? 'READY'
+            : capability.status === 'failed'
+                ? 'FAILED'
+                : 'DEGRADED';
+        const suffix = capability.reason ? ` (${capability.reason})` : '';
+        console.log(`[Startup][${level}] ${capability.name}${suffix}`);
     }
 
     return { healthy, degraded, requiredFailures, capabilities };

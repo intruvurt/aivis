@@ -527,6 +527,24 @@ export default function PublicReportPage() {
     return typeof di?.grounded_summary === 'string' ? di.grounded_summary : null;
   }, [reportResult]);
 
+  const entityProfile = useMemo(() => {
+    const intelligence = reportResult?.domain_intelligence;
+    if (!intelligence) return null;
+    return {
+      name: reportResult?.answer_presence?.primary_entity || intelligence.domain,
+      description: intelligence.page_description?.trim() || null,
+      pageTitle: intelligence.page_title?.trim() || null,
+      canonicalUrl: intelligence.canonical_url?.trim() || null,
+      clarityScore:
+        typeof intelligence.entity_clarity_score === 'number'
+          ? Math.max(0, Math.min(100, intelligence.entity_clarity_score))
+          : null,
+      clarityExcerpt: intelligence.entity_clarity_excerpt?.trim() || null,
+    };
+  }, [reportResult]);
+
+  const citationTest = reportResult?.answer_presence ?? null;
+
   // Real extracted page facts (surfaces the scraped numbers, word count, headings,
   // links, images, so the audit shows the data it actually measured).
   const pageFacts = useMemo(() => {
@@ -954,6 +972,110 @@ export default function PublicReportPage() {
                   </ul>
                 </div>
               )}
+
+              <div className="rounded-xl border border-cyan-400/20 bg-cyan-500/5 p-4 space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs uppercase tracking-wide text-cyan-200/80">
+                      Entity profile
+                    </p>
+                    <h3 className="mt-1 text-base font-semibold text-white">
+                      {entityProfile?.name || 'Entity description'}
+                    </h3>
+                  </div>
+                  {entityProfile?.clarityScore != null && (
+                    <span className="shrink-0 text-sm font-semibold text-cyan-200">
+                      {Math.round(entityProfile.clarityScore)}/100 clarity
+                    </span>
+                  )}
+                </div>
+                {entityProfile?.description ? (
+                  <p className="text-sm leading-6 text-white/80">{entityProfile.description}</p>
+                ) : (
+                  <p className="text-sm leading-6 text-amber-200/80">
+                    No page description was extracted from the audited URL. AI systems have less
+                    reliable entity context when the page does not state what the entity is.
+                  </p>
+                )}
+                {entityProfile?.clarityExcerpt && entityProfile.clarityExcerpt !== entityProfile.description && (
+                  <p className="border-l-2 border-cyan-300/30 pl-3 text-xs leading-5 text-white/55">
+                    Extracted entity signal: {entityProfile.clarityExcerpt}
+                  </p>
+                )}
+                <div className="grid gap-2 text-xs text-white/55 sm:grid-cols-2">
+                  {entityProfile?.pageTitle && <p>Page title: <span className="text-white/75">{entityProfile.pageTitle}</span></p>}
+                  {entityProfile?.canonicalUrl && <p>Canonical: <span className="text-white/75 break-all">{entityProfile.canonicalUrl}</span></p>}
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-amber-400/20 bg-amber-500/5 p-4 space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs uppercase tracking-wide text-amber-200/80">
+                      Citation test
+                    </p>
+                    <p className="mt-1 text-sm text-white/70">
+                      Query evidence showing where the entity appeared or was absent.
+                    </p>
+                  </div>
+                  {citationTest && (
+                    <span className="shrink-0 text-sm font-semibold text-amber-200">
+                      {Math.round(citationTest.citation_coverage_score)}/100 coverage
+                    </span>
+                  )}
+                </div>
+                {citationTest ? (
+                  <>
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      {[
+                        { label: 'Queries tested', value: citationTest.queries_tested },
+                        { label: 'Mentions found', value: citationTest.mentions_found },
+                        { label: 'Entity clarity', value: `${Math.round(citationTest.entity_clarity_score)}/100` },
+                        { label: 'Authority alignment', value: `${Math.round(citationTest.authority_alignment_score)}/100` },
+                      ].map((metric) => (
+                        <div key={metric.label} className="rounded-lg border border-white/10 bg-black/20 px-2 py-2 text-center">
+                          <p className="text-[10px] uppercase tracking-wide text-white/40">{metric.label}</p>
+                          <p className="mt-0.5 text-lg font-semibold text-white">{metric.value}</p>
+                        </div>
+                      ))}
+                    </div>
+                    {citationTest.evidence.length > 0 ? (
+                      <div className="space-y-2">
+                        {citationTest.evidence.slice(0, 8).map((evidence, index) => (
+                          <div key={`${evidence.query}-${evidence.source}-${index}`} className="rounded-lg border border-white/10 bg-black/20 p-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                              <span className={evidence.mentioned ? 'text-emerald-300' : 'text-rose-300'}>
+                                {evidence.mentioned ? 'Mention found' : 'Not mentioned'}
+                              </span>
+                              <span className="text-white/45">{evidence.source}</span>
+                            </div>
+                            <p className="mt-1 text-xs text-white/80">{evidence.query}</p>
+                            {evidence.snippet && <p className="mt-1 text-xs leading-5 text-white/55">{evidence.snippet}</p>}
+                          </div>
+                        ))}
+                        {citationTest.evidence.length > 8 && (
+                          <p className="text-xs text-white/45">Showing 8 of {citationTest.evidence.length} tested queries.</p>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-amber-200/80">The citation test summary exists, but no per-query evidence was published.</p>
+                    )}
+                    {citationTest.gaps.length > 0 && (
+                      <div className="border-t border-white/10 pt-3">
+                        <p className="text-xs uppercase tracking-wide text-white/45">Detected citation gaps</p>
+                        <ul className="mt-2 space-y-1 text-xs text-white/70">
+                          {citationTest.gaps.slice(0, 5).map((gap, index) => <li key={`${gap.description}-${index}`}>• {gap.description}</li>)}
+                        </ul>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-sm leading-6 text-amber-200/80">
+                    No citation test was published for this audit. The score shown above is based
+                    on page evidence and cannot be treated as a live citation result.
+                  </p>
+                )}
+              </div>
 
               {/* Deterministic fallback warning */}
               {isDeterministicFallback && (

@@ -1021,9 +1021,7 @@ const AnalyzePage: React.FC = () => {
     }
     timelineUrl.searchParams.set('limit', '50');
     timelineUrl.searchParams.set('fromSeq', String(Math.max(-1, latestTimelineSeqRef.current)));
-    if (token) timelineUrl.searchParams.set('authToken', token);
-
-    const es = new EventSource(timelineUrl.toString());
+    const es = new EventSource(timelineUrl.toString(), { withCredentials: true });
     timelineSourceRef.current = es;
 
     es.addEventListener('connected', () => {
@@ -1076,7 +1074,6 @@ const AnalyzePage: React.FC = () => {
       );
       return;
     }
-    if (token) sseUrl.searchParams.set('authToken', token);
     const es = new EventSource(sseUrl.toString(), { withCredentials: true });
     progressSourceRef.current = es;
     es.onopen = () => {
@@ -1139,8 +1136,6 @@ const AnalyzePage: React.FC = () => {
     // instead of https://api.aivis.biz/api/queue/..., so async audits can complete while
     // the UI never receives the terminal result payload.
     const queueProgressUrl = new URL(queueProgressPath, API_URL);
-    if (token) queueProgressUrl.searchParams.set('authToken', token);
-
     const queueStatusPath = queueProgressPath.replace('/progress/', '/status/');
     const queueStatusUrl = new URL(queueStatusPath, API_URL);
 

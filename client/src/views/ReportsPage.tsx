@@ -1260,7 +1260,6 @@ export default function ReportsPage() {
       `${API_URL}/api/audit/progress/${encodeURIComponent(requestId)}`,
       window.location.origin
     );
-    if (token) sseUrl.searchParams.set('authToken', token);
     const source = new EventSource(sseUrl.toString(), { withCredentials: true });
     reauditProgressSourceRef.current = source;
     source.onopen = () => {

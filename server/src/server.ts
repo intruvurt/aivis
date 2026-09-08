@@ -259,6 +259,7 @@ import {
 } from "./services/postgresql.js";
 import { resolveWorkspaceForUser } from "./services/tenantService.js";
 import { mergeAuditResultFields, persistAuditRecord } from "./services/auditPersistenceService.js";
+import { deriveAuditLifecycle, toAuditStorageStatus } from "./services/auditLifecycle.js";
 import {
   createAnalysisLedgerContext,
   fireLedgerEvent,
@@ -20454,6 +20455,7 @@ For each recommendation:
               const domain = (() => { try { return new URL(targetUrl).hostname; } catch { return targetUrl; } })();
               // Mark answer_presence as pending; set to ready when complete
               (fullPayload as Record<string, unknown>).answer_presence_status = 'pending';
+              (fullPayload as Record<string, unknown>).audit_lifecycle = deriveAuditLifecycle(fullPayload);
               const traceCtx = getTraceContext();
               backgroundWithTimeout(
                 `answer-presence:${requestId}`,
@@ -20479,6 +20481,10 @@ For each recommendation:
                 })().then(async (result) => {
                   (fullPayload as Record<string, unknown>).answer_presence = result;
                   (fullPayload as Record<string, unknown>).answer_presence_status = 'ready';
+                  (fullPayload as Record<string, unknown>).audit_lifecycle = {
+                    ...deriveAuditLifecycle({ ...fullPayload, answer_presence: result, answer_presence_status: 'ready' }),
+                    status: 'ready',
+                  };
 
                   // Attach SPA visibility report if present (invisible instrumentation layer)
                   if ((result as any).spa_visibility_report) {
@@ -20504,6 +20510,7 @@ For each recommendation:
                     await mergeAuditResultFields(dbAuditId, {
                       answer_presence: result,
                       answer_presence_status: 'ready',
+                      audit_lifecycle: (fullPayload as Record<string, unknown>).audit_lifecycle,
                       ...((result as any).spa_visibility_report
                         ? { spa_visibility_report: (result as any).spa_visibility_report }
                         : {}),
@@ -20518,9 +20525,14 @@ For each recommendation:
                   );
                 }).catch((err) => {
                   (fullPayload as Record<string, unknown>).answer_presence_status = 'failed';
+                  (fullPayload as Record<string, unknown>).audit_lifecycle = {
+                    ...deriveAuditLifecycle({ ...fullPayload, answer_presence_status: 'failed' }),
+                    status: 'failed',
+                  };
                   if (dbAuditId) {
                     mergeAuditResultFields(dbAuditId, {
                       answer_presence_status: 'failed',
+                      audit_lifecycle: (fullPayload as Record<string, unknown>).audit_lifecycle,
                     }).catch((persistErr) => {
                       console.warn(`[${requestId}] Answer presence failure status persistence failed:`, persistErr?.message || persistErr);
                     });

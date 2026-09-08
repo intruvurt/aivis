@@ -1,0 +1,96 @@
+{
+  "baseline": {
+    "local_sha": "08798b45f68e6f4a4d37aaf946c7c019b7fd2397",
+    "branch": "main",
+    "working_tree": "clean at baseline inspection",
+    "production_sha": "UNKNOWN: supplied Railway log reports 36af6814c5472229dde3002407d55291bc5b90d4",
+    "source_of_truth": "repository plus supplied production startup log",
+    "inspection_date": "2026-09-08"
+  },
+  "items": {
+    "P0.1": {
+      "title": "Durable citation evidence",
+      "status": "BLOCKED",
+      "source_of_truth": ["server/src/services/auditPersistenceService.ts", "server/src/server.ts", "server/src/workers/auditWorker.ts"],
+      "affected_files": ["server/src/services/auditPersistenceService.ts", "server/src/server.ts", "server/src/workers/auditWorker.ts", "server/src/utils/publicAuditSerialization.ts"],
+      "affected_database_tables": ["audits", "audit_score_snapshots", "audit_queries", "audit_signals"],
+      "affected_api_routes": ["/api/public/audits/id/:auditId", "/api/public/audits/:token", "/api/analyze"],
+      "affected_workers": ["auditWorker", "paidAuditWorker"],
+      "existing_tests": ["server/src/tests/publicAuditBrandAuthorityContract.test.ts", "server/src/tests/auditWorker.pipeline.test.ts"],
+      "required_tests": ["async citation persistence to public report integration test", "pending/ready/failed public lifecycle contract test"],
+      "deployment_dependency": "Deploy after persistence and lifecycle changes; verify deployed SHA"
+    },
+    "P0.2": {
+      "title": "Immutable audit semantics",
+      "status": "BLOCKED",
+      "source_of_truth": ["server/src/services/auditPersistenceService.ts", "server/src/services/citationPersistenceService.ts", "server/src/tests/citationLedgerImmutability.test.ts"],
+      "affected_files": ["server/src/services/auditPersistenceService.ts", "server/src/services/citationPersistenceService.ts", "server/src/db/schema/citation_ledger.ts", "server/src/tests/citationLedgerImmutability.test.ts"],
+      "affected_database_tables": ["audits", "citation_ledger", "audit_score_snapshots"],
+      "affected_api_routes": ["/api/public/audits/id/:auditId", "/api/public/audits/:token"],
+      "affected_workers": ["auditWorker", "citationWorker", "citationVerificationWorker"],
+      "existing_tests": ["server/src/tests/citationLedgerImmutability.test.ts", "server/src/tests/citationLedgerDbTriggers.integration.test.ts"],
+      "required_tests": ["historical version retrieval", "no silent rewrite", "re-audit ancestry and stable evidence hash"],
+      "deployment_dependency": "Migration or public-claim correction required"
+    },
+    "P0.3": {
+      "title": "Explicit provider degradation",
+      "status": "DEGRADED",
+      "source_of_truth": ["server/src/config/runtimeModelProfile.ts", "server/src/services/answerPresenceService.ts", "server/src/services/aiAnswerSimulationEngine.ts", "supplied Railway startup log"],
+      "affected_files": ["server/src/config/runtimeModelProfile.ts", "server/src/services/answerPresenceService.ts", "server/src/services/aiAnswerSimulationEngine.ts", "shared/types/index.ts"],
+      "affected_database_tables": ["audits", "audit_queries", "audit_signals"],
+      "affected_api_routes": ["/api/analyze", "/api/public/audits/id/:auditId", "/api/public/audits/:token"],
+      "affected_workers": ["auditWorker", "paidAuditWorker"],
+      "existing_tests": ["server/src/tests/providerFailureTelemetry.test.ts", "server/src/tests/aiProviderNormalization.test.ts"],
+      "required_tests": ["provider available/unavailable/timeout/malformed/fallback/all unavailable"],
+      "deployment_dependency": "Production currently reports Perplexity degraded; provider contract must be deployed"
+    },
+    "P0.4": {
+      "title": "Billing acceptance matrix",
+      "status": "UNKNOWN",
+      "source_of_truth": ["shared/types/index.ts", "server/src/services/entitlements.ts", "server/src/middleware/usageGate.ts", "server/src/services/executionExchange.ts", "server/src/tests/billingPlans.test.ts"],
+      "affected_files": ["server/src/services/entitlements.ts", "server/src/middleware/usageGate.ts", "server/src/middleware/incrementUsage.ts", "server/src/middleware/billingEntitlementGate.ts", "server/src/services/executionExchange.ts"],
+      "affected_database_tables": ["usage_daily", "usage_events", "credit_ledger", "payments"],
+      "affected_api_routes": ["/api/analyze", "/api/payment/*", "/api/score-fix/*", "/api/citations/*"],
+      "affected_workers": ["auditWorker", "paidAuditWorker", "fixWorker", "prWorker"],
+      "existing_tests": ["server/src/tests/billingPlans.test.ts", "server/src/tests/reservationLifecycle.test.ts", "server/src/tests/billingLifecycleSimulation.test.ts", "server/src/tests/billingEntitlementGateIsolation.test.ts"],
+      "required_tests": ["tier/query/credit matrix", "failed and partial release", "concurrency/retry/refund/share/export/API limits"],
+      "deployment_dependency": "No production acceptance evidence supplied"
+    },
+    "P0.5": {
+      "title": "Customer-visible failure semantics",
+      "status": "BLOCKED",
+      "source_of_truth": ["server/src/server.ts", "shared/types/index.ts", "client/src/pages/PublicReportPage.tsx"],
+      "affected_files": ["server/src/server.ts", "shared/types/index.ts", "client/src/pages/PublicReportPage.tsx", "client/src/components/AuditReportCard.tsx"],
+      "affected_database_tables": ["audits"],
+      "affected_api_routes": ["/api/analyze", "/api/public/audits/id/:auditId", "/api/public/audits/:token"],
+      "affected_workers": ["auditWorker", "paidAuditWorker"],
+      "existing_tests": ["server/src/tests/analyzeRouteContract.test.ts", "server/src/tests/publicAuditBrandAuthorityContract.test.ts"],
+      "required_tests": ["queued/running/completed/degraded/failed/unavailable response contract"],
+      "deployment_dependency": "Requires lifecycle contract and public UI deployment"
+    },
+    "P1": {
+      "title": "Trust, scoring, route, SEO, security, operations, agency, Score Fix",
+      "status": "UNKNOWN",
+      "source_of_truth": ["public methodology/pricing/compliance pages", "server/src", "client/src", "server/src/tests"],
+      "affected_files": [],
+      "affected_database_tables": [],
+      "affected_api_routes": ["/citations", "/status", "workspace and Score Fix routes"],
+      "affected_workers": [],
+      "existing_tests": ["server/src/tests/citationsRoutes.test.ts", "server/src/tests/tenantIsolationAdversarial.db.test.ts", "server/src/tests/prWorkerOwnershipIsolation.test.ts"],
+      "required_tests": ["scoring authority parity", "public route smoke", "security/privacy operational verification", "agency isolation", "Score Fix authorization"],
+      "deployment_dependency": "Requires repository and live endpoint verification"
+    },
+    "P2": {
+      "title": "Product polish",
+      "status": "NOT_STARTED",
+      "source_of_truth": ["public routes and prerender output"],
+      "affected_files": [],
+      "affected_database_tables": [],
+      "affected_api_routes": [],
+      "affected_workers": [],
+      "existing_tests": [],
+      "required_tests": ["SEO/prerender/public route smoke"],
+      "deployment_dependency": "After P0/P1"
+    }
+  }
+}

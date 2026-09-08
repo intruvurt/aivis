@@ -544,6 +544,7 @@ export default function PublicReportPage() {
   }, [reportResult]);
 
   const citationTest = reportResult?.answer_presence ?? null;
+  const auditLifecycle = reportResult?.audit_lifecycle;
 
   // Real extracted page facts (surfaces the scraped numbers, word count, headings,
   // links, images, so the audit shows the data it actually measured).
@@ -661,6 +662,26 @@ export default function PublicReportPage() {
                   ? 'Redacted preview - some sections limited'
                   : 'Full audit - all sections included'}
               </span>
+            </div>
+          )}
+          {audit && auditLifecycle && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+              <span className="text-white/45">Evidence state:</span>
+              <span
+                className={`rounded-full border px-2.5 py-1 font-semibold ${
+                  auditLifecycle.status === 'ready' && !auditLifecycle.degraded
+                    ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300'
+                    : auditLifecycle.status === 'failed'
+                      ? 'border-red-500/25 bg-red-500/10 text-red-300'
+                      : 'border-amber-500/25 bg-amber-500/10 text-amber-300'
+                }`}
+              >
+                {auditLifecycle.status}
+              </span>
+              <span className="text-white/45">
+                Basis: {auditLifecycle.citation_basis.replaceAll('_', ' ')}
+              </span>
+              {auditLifecycle.degraded && <span className="text-amber-300/80">degraded</span>}
             </div>
           )}
           {audit ? (

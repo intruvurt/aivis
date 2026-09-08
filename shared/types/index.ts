@@ -1500,7 +1500,19 @@ export interface AnalysisResponse {
    * - 'ready': task completed, answer_presence field is populated
    * - 'failed': task failed, check warnings in analysis_integrity
    */
-  answer_presence_status?: 'pending' | 'ready' | 'failed';
+  answer_presence_status?: 'pending' | 'ready' | 'failed' | 'unavailable' | 'skipped';
+  /** Persisted publication state for the audit and its citation evidence. */
+  audit_lifecycle?: {
+    status: 'pending' | 'ready' | 'failed' | 'unavailable';
+    degraded: boolean;
+    citation_basis:
+      | 'live_ai_probe'
+      | 'openrouter_probe'
+      | 'web_search_corroboration'
+      | 'estimated'
+      | 'unavailable';
+    missing_stages: string[];
+  };
   /** Deterministic JavaScript visibility audit: HTML presence, dependency, hydration, and crawl loss. */
   javascript_detection?: JavaScriptDetectionReport;
   /**

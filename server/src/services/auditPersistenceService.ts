@@ -9,6 +9,7 @@ import { trackScoreImprovement } from './benchmarkService.js';
 import { generateDatasetEntriesFromAudit } from './datasetPipeline.js';
 import { computeGoogleSchemaComplianceFromResult } from './schemaComplianceService.js';
 import { persistEntityDiscoveryRun } from './entityDiscoveryPersistenceService.js';
+import { deriveAuditLifecycle, toAuditStorageStatus } from './auditLifecycle.js';
 
 function extractExecutionClass(result: Record<string, unknown>): string | null {
   const integrity = result.analysis_integrity;
@@ -46,6 +47,8 @@ export async function persistAuditRecord(args: {
     ...args.result,
     google_schema_compliance: computeGoogleSchemaComplianceFromResult(args.result),
   };
+  const lifecycle = deriveAuditLifecycle(enrichedResult);
+  enrichedResult.audit_lifecycle = lifecycle;
   const normalizedUrl = normalizeTrackedUrl(args.url);
   const createdAt = args.createdAt || new Date();
   const lineageResult = await pool.query(
@@ -82,9 +85,9 @@ export async function persistAuditRecord(args: {
     const auditInsert = await pool.query(
       `INSERT INTO audits (
          user_id, workspace_id, url, normalized_url, run_group_id, prior_run_id,
-         snapshot_kind, tier_at_analysis, visibility_score, google_ai_optimization_checklist, result, content_hash, created_at
+         snapshot_kind, tier_at_analysis, visibility_score, google_ai_optimization_checklist, result, content_hash, status, created_at
        )
-       VALUES ($1, $2, $3, $4, COALESCE($5, gen_random_uuid()), $6, $7, $8, $9, $10, $11, $12, $13)
+       VALUES ($1, $2, $3, $4, COALESCE($5, gen_random_uuid()), $6, $7, $8, $9, $10, $11, $12, $13, $14)
        RETURNING id`,
       [
         args.userId,
@@ -99,6 +102,7 @@ export async function persistAuditRecord(args: {
         googleAiOptimizationChecklist ? JSON.stringify(googleAiOptimizationChecklist) : null,
         JSON.stringify(enrichedResult),
         contentHash,
+        toAuditStorageStatus(lifecycle),
         createdAt.toISOString(),
       ]
     );
@@ -109,8 +113,8 @@ export async function persistAuditRecord(args: {
     if (insertErr?.code === '42703') {
       console.warn('[persistAudit] Full insert failed (missing column), retrying with minimal columns:', insertErr.message);
       const fallback = await pool.query(
-        `INSERT INTO audits (user_id, url, normalized_url, run_group_id, prior_run_id, snapshot_kind, visibility_score, result, created_at)
-         VALUES ($1, $2, $3, COALESCE($4, gen_random_uuid()), $5, $6, $7, $8, $9)
+        `INSERT INTO audits (user_id, url, normalized_url, run_group_id, prior_run_id, snapshot_kind, visibility_score, result, status, created_at)
+         VALUES ($1, $2, $3, COALESCE($4, gen_random_uuid()), $5, $6, $7, $8, $9, $10)
          RETURNING id`,
         [
           args.userId,
@@ -121,6 +125,7 @@ export async function persistAuditRecord(args: {
           snapshotKind,
           args.visibilityScore,
           JSON.stringify(enrichedResult),
+          toAuditStorageStatus(lifecycle),
           createdAt.toISOString(),
         ]
       );
@@ -362,10 +367,13 @@ export async function mergeAuditResultFields(
   if (!auditId || Object.keys(fields).length === 0) return;
 
   const pool = getPool();
+  const lifecycle = deriveAuditLifecycle(fields);
   await pool.query(
     `UPDATE audits
-        SET result = COALESCE(result, '{}'::jsonb) || $2::jsonb
+        SET result = COALESCE(result, '{}'::jsonb) || $2::jsonb,
+            status = $3,
+            updated_at = NOW()
       WHERE id = $1`,
-    [auditId, JSON.stringify(fields)],
+    [auditId, JSON.stringify(fields), toAuditStorageStatus(lifecycle)],
   );
 }

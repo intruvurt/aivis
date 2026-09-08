@@ -70,6 +70,7 @@ import type { CanonicalTier, CompetitorDisplacementAnalysis } from '@aivis/share
 import type { ScanEvent } from '@aivis/shared-types';
 import { emitScanTimelineEvent } from '../services/scanEventStream.js';
 import { runAnswerPresenceAnalysis } from '../services/answerPresenceService.js';
+import { deriveAuditLifecycle, toAuditStorageStatus } from '../services/auditLifecycle.js';
 import { computeCitationDivergence, computeBlendedAIVisibilityScore } from '../services/scoringEngine.js';
 import {
   claimWorkerExecution,
@@ -3098,6 +3099,10 @@ async function runSingleJobInner(
         if (answerPresence) {
           (finalResult as Record<string, unknown>).answer_presence = answerPresence;
           (finalResult as Record<string, unknown>).answer_presence_status = 'ready';
+          (finalResult as Record<string, unknown>).audit_lifecycle = {
+            ...deriveAuditLifecycle(finalResult),
+            status: 'ready',
+          };
           if (answerPresence.spa_visibility_report) {
             (finalResult as Record<string, unknown>).spa_visibility_report =
               answerPresence.spa_visibility_report;
@@ -3128,11 +3133,16 @@ async function runSingleJobInner(
           );
         } else {
           (finalResult as Record<string, unknown>).answer_presence_status = 'pending';
+          (finalResult as Record<string, unknown>).audit_lifecycle = deriveAuditLifecycle(finalResult);
           console.warn(`[audit-worker] trace=${traceId} answer presence timed out (18s); marked pending`);
         }
       }
     } catch (apErr: any) {
       (finalResult as Record<string, unknown>).answer_presence_status = 'failed';
+      (finalResult as Record<string, unknown>).audit_lifecycle = {
+        ...deriveAuditLifecycle(finalResult),
+        status: 'failed',
+      };
       const apErrorMessage = apErr?.message || String(apErr);
       console.warn(`[audit-worker] Answer presence failed (non-fatal): ${apErrorMessage}`);
       // Structured diagnostic: capture why citation testing failed so we can
@@ -3399,6 +3409,7 @@ async function runSingleJobInner(
     }
 
     // Update audit record with real score and result
+    (finalResult as Record<string, unknown>).audit_lifecycle = deriveAuditLifecycle(finalResult);
     const pool = getPool();
     const auditResult = await pool.query(
       `SELECT id FROM audits WHERE id = $1 LIMIT 1`,
@@ -3415,7 +3426,7 @@ async function runSingleJobInner(
                            snapshot_kind = $5,
                            visibility_score = $6,
                            result = $7::jsonb,
-                           status = 'completed',
+                           status = $8,
                            updated_at = NOW()
          WHERE id = $1`,
         [
@@ -3426,6 +3437,7 @@ async function runSingleJobInner(
           lineage.snapshotKind,
           finalScore,
           JSON.stringify(finalResult),
+          toAuditStorageStatus(deriveAuditLifecycle(finalResult)),
         ]
       );
     } else {
@@ -3436,7 +3448,7 @@ async function runSingleJobInner(
            id, user_id, workspace_id, url, normalized_url, run_group_id, prior_run_id,
            snapshot_kind, visibility_score, result, status, created_at, updated_at
          )
-         VALUES ($1, $2, $3, $4, $5, COALESCE($6, gen_random_uuid()), $7, $8, $9, $10::jsonb, 'completed', NOW(), NOW())`,
+         VALUES ($1, $2, $3, $4, $5, COALESCE($6, gen_random_uuid()), $7, $8, $9, $10::jsonb, $11, NOW(), NOW())`,
         [
           auditRunId,
           job.payload.userId,
@@ -3448,6 +3460,7 @@ async function runSingleJobInner(
           lineage.snapshotKind,
           finalScore,
           JSON.stringify(finalResult),
+          toAuditStorageStatus(deriveAuditLifecycle(finalResult)),
         ]
       );
     }

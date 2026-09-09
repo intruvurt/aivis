@@ -84,8 +84,8 @@ RUN_WORKERS              = "true"
 RUN_BACKGROUND_LOOPS     = "true"
 ENABLE_QUEUE             = "true"
 ENABLE_AUDIT_WORKER      = "true"
-ENABLE_MCP               = "false"
-ENABLE_X402              = "false"
+ENABLE_MCP               = "true"
+ENABLE_X402              = "true"
 # Cost firewall for agent-paid audits — these bound every job token issued by web.
 QUEUE_CONCURRENCY        = "5"
 JOB_TIMEOUT_MS           = "120000"
@@ -103,5 +103,5 @@ sleepApplication = false
 [services.automation-worker.variables]
 WORKER_ROLE              = "automation"
 RUN_BACKGROUND_LOOPS     = "true"
-ENABLE_MCP               = "true"
+ENABLE_MCP               = "false"
 ENABLE_X402              = "false"

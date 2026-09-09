@@ -1506,11 +1506,11 @@ export interface AnalysisResponse {
     status: 'pending' | 'ready' | 'failed' | 'unavailable';
     degraded: boolean;
     citation_basis:
-      | 'live_ai_probe'
-      | 'openrouter_probe'
-      | 'web_search_corroboration'
-      | 'estimated'
-      | 'unavailable';
+    | 'live_ai_probe'
+    | 'openrouter_probe'
+    | 'web_search_corroboration'
+    | 'estimated'
+    | 'unavailable';
     missing_stages: string[];
   };
   /** Deterministic JavaScript visibility audit: HTML presence, dependency, hydration, and crawl loss. */

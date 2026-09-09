@@ -379,9 +379,8 @@ export default function PublicReportPage() {
       typeof ps.claude === 'number' && ps.claude >= 0 ? ps.claude : null,
     ];
     const present = scores.filter((s): s is number => s !== null);
-    const average = present.length > 0
-      ? Math.round(present.reduce((a, b) => a + b, 0) / present.length)
-      : null;
+    const average =
+      present.length > 0 ? Math.round(present.reduce((a, b) => a + b, 0) / present.length) : null;
     return {
       chatgpt: ps.chatgpt,
       perplexity: ps.perplexity,
@@ -1018,14 +1017,24 @@ export default function PublicReportPage() {
                     reliable entity context when the page does not state what the entity is.
                   </p>
                 )}
-                {entityProfile?.clarityExcerpt && entityProfile.clarityExcerpt !== entityProfile.description && (
-                  <p className="border-l-2 border-cyan-300/30 pl-3 text-xs leading-5 text-white/55">
-                    Extracted entity signal: {entityProfile.clarityExcerpt}
-                  </p>
-                )}
+                {entityProfile?.clarityExcerpt &&
+                  entityProfile.clarityExcerpt !== entityProfile.description && (
+                    <p className="border-l-2 border-cyan-300/30 pl-3 text-xs leading-5 text-white/55">
+                      Extracted entity signal: {entityProfile.clarityExcerpt}
+                    </p>
+                  )}
                 <div className="grid gap-2 text-xs text-white/55 sm:grid-cols-2">
-                  {entityProfile?.pageTitle && <p>Page title: <span className="text-white/75">{entityProfile.pageTitle}</span></p>}
-                  {entityProfile?.canonicalUrl && <p>Canonical: <span className="text-white/75 break-all">{entityProfile.canonicalUrl}</span></p>}
+                  {entityProfile?.pageTitle && (
+                    <p>
+                      Page title: <span className="text-white/75">{entityProfile.pageTitle}</span>
+                    </p>
+                  )}
+                  {entityProfile?.canonicalUrl && (
+                    <p>
+                      Canonical:{' '}
+                      <span className="text-white/75 break-all">{entityProfile.canonicalUrl}</span>
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -1051,11 +1060,22 @@ export default function PublicReportPage() {
                       {[
                         { label: 'Queries tested', value: citationTest.queries_tested },
                         { label: 'Mentions found', value: citationTest.mentions_found },
-                        { label: 'Entity clarity', value: `${Math.round(citationTest.entity_clarity_score)}/100` },
-                        { label: 'Authority alignment', value: `${Math.round(citationTest.authority_alignment_score)}/100` },
+                        {
+                          label: 'Entity clarity',
+                          value: `${Math.round(citationTest.entity_clarity_score)}/100`,
+                        },
+                        {
+                          label: 'Authority alignment',
+                          value: `${Math.round(citationTest.authority_alignment_score)}/100`,
+                        },
                       ].map((metric) => (
-                        <div key={metric.label} className="rounded-lg border border-white/10 bg-black/20 px-2 py-2 text-center">
-                          <p className="text-[10px] uppercase tracking-wide text-white/40">{metric.label}</p>
+                        <div
+                          key={metric.label}
+                          className="rounded-lg border border-white/10 bg-black/20 px-2 py-2 text-center"
+                        >
+                          <p className="text-[10px] uppercase tracking-wide text-white/40">
+                            {metric.label}
+                          </p>
                           <p className="mt-0.5 text-lg font-semibold text-white">{metric.value}</p>
                         </div>
                       ))}
@@ -1063,37 +1083,56 @@ export default function PublicReportPage() {
                     {citationTest.evidence.length > 0 ? (
                       <div className="space-y-2">
                         {citationTest.evidence.slice(0, 8).map((evidence, index) => (
-                          <div key={`${evidence.query}-${evidence.source}-${index}`} className="rounded-lg border border-white/10 bg-black/20 p-3">
+                          <div
+                            key={`${evidence.query}-${evidence.source}-${index}`}
+                            className="rounded-lg border border-white/10 bg-black/20 p-3"
+                          >
                             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                              <span className={evidence.mentioned ? 'text-emerald-300' : 'text-rose-300'}>
+                              <span
+                                className={
+                                  evidence.mentioned ? 'text-emerald-300' : 'text-rose-300'
+                                }
+                              >
                                 {evidence.mentioned ? 'Mention found' : 'Not mentioned'}
                               </span>
                               <span className="text-white/45">{evidence.source}</span>
                             </div>
                             <p className="mt-1 text-xs text-white/80">{evidence.query}</p>
-                            {evidence.snippet && <p className="mt-1 text-xs leading-5 text-white/55">{evidence.snippet}</p>}
+                            {evidence.snippet && (
+                              <p className="mt-1 text-xs leading-5 text-white/55">
+                                {evidence.snippet}
+                              </p>
+                            )}
                           </div>
                         ))}
                         {citationTest.evidence.length > 8 && (
-                          <p className="text-xs text-white/45">Showing 8 of {citationTest.evidence.length} tested queries.</p>
+                          <p className="text-xs text-white/45">
+                            Showing 8 of {citationTest.evidence.length} tested queries.
+                          </p>
                         )}
                       </div>
                     ) : (
-                      <p className="text-sm text-amber-200/80">The citation test summary exists, but no per-query evidence was published.</p>
+                      <p className="text-sm text-amber-200/80">
+                        The citation test summary exists, but no per-query evidence was published.
+                      </p>
                     )}
                     {citationTest.gaps.length > 0 && (
                       <div className="border-t border-white/10 pt-3">
-                        <p className="text-xs uppercase tracking-wide text-white/45">Detected citation gaps</p>
+                        <p className="text-xs uppercase tracking-wide text-white/45">
+                          Detected citation gaps
+                        </p>
                         <ul className="mt-2 space-y-1 text-xs text-white/70">
-                          {citationTest.gaps.slice(0, 5).map((gap, index) => <li key={`${gap.description}-${index}`}>• {gap.description}</li>)}
+                          {citationTest.gaps.slice(0, 5).map((gap, index) => (
+                            <li key={`${gap.description}-${index}`}>• {gap.description}</li>
+                          ))}
                         </ul>
                       </div>
                     )}
                   </>
                 ) : (
                   <p className="text-sm leading-6 text-amber-200/80">
-                    No citation test was published for this audit. The score shown above is based
-                    on page evidence and cannot be treated as a live citation result.
+                    No citation test was published for this audit. The score shown above is based on
+                    page evidence and cannot be treated as a live citation result.
                   </p>
                 )}
               </div>
@@ -1515,8 +1554,8 @@ export default function PublicReportPage() {
             <div className="w-full max-w-md rounded-2xl border border-white/15 bg-charcoal-deep p-5">
               <h3 className="text-lg font-semibold text-white">BRAG Trace Context</h3>
               <p className="mt-2 text-sm text-white/60">
-                Enter your email to access deeper evidence context. Fixpack payloads remain gated
-                to paid tiers.
+                Enter your email to access deeper evidence context. Fixpack payloads remain gated to
+                paid tiers.
               </p>
               <input
                 type="email"

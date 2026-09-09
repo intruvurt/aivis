@@ -2001,7 +2001,9 @@ export default function ReportsPage() {
     if (!isAuthenticated) return;
     const auditIds = opsQueue
       .map((item) => item.auditId)
-      .filter((id): id is string => Boolean(id) && !fixpackFetchedAuditIds.current.has(id as string));
+      .filter(
+        (id): id is string => Boolean(id) && !fixpackFetchedAuditIds.current.has(id as string)
+      );
 
     if (auditIds.length === 0) return;
     auditIds.forEach((id) => fixpackFetchedAuditIds.current.add(id));

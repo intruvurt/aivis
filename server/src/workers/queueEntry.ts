@@ -58,8 +58,7 @@ console.log('[queue-worker] Starting with limits:', {
     MAX_PAGES_PER_JOB,
 });
 
-// ── Start queue consumers + scheduler ────────────────────────────────────────
-startScheduler();
+// ── Start queue consumers ──────────────────────────────────────────────────
 startAuditWorkerLoop();
 startPaidAuditWorker();
 startPaidJobsRecoveryWorker();

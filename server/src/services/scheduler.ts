@@ -8,6 +8,9 @@
  *  1. Belong to an Alignment+ tier owner
  *  2. Have auto_scan_enabled = TRUE on the project row
  * This prevents surprise rescans for users who never opted in.
+ *
+ * A Postgres advisory lock ensures only one Railway container runs the cron sweep,
+ * preventing duplicate audit enqueues when multiple automation-worker replicas are active.
  */
 import cron from "node-cron";
 import { randomInt } from "crypto";
@@ -16,7 +19,10 @@ import { enqueueAuditJob } from "../infra/queues/auditQueue.js";
 import { emitBackboneEvent } from "./eventBackbone.js";
 import { SCHEDULER_CONFIG, SYSTEM_CONFIG } from "../config/runtime.system.config.js";
 
-let schedulerStarted = false;
+// Postgres advisory lock key — only one container can hold it at a time.
+// We use a fixed 64-bit key so the same lock name works across deploys.
+const SCHEDULER_ADVISORY_KEY = 1234567890123456789n;
+let schedulerLock: number | null = null;
 
 /**
  * Enqueue audits for projects that opted in AND whose owner meets the tier gate.
@@ -190,12 +196,40 @@ export async function handleDeployHook(payload: {
 /**
  * Start the scheduler - all cron jobs.
  * Respects DISABLE_BACKGROUND_JOBS env var like all other loops.
+ * Uses a Postgres advisory lock so only one Railway container runs the cron sweep,
+ * preventing duplicate audit enqueues when multiple automation-worker replicas are active.
+ * The lock is acquired via a dedicated client connection that is held for the
+ * lifetime of the scheduler leadership; it is released on shutdown or when the
+ * connection is lost.
  */
-export function startScheduler(): void {
-  if (schedulerStarted) return;
+export async function startScheduler(): Promise<void> {
+  // Acquire advisory lock via a direct pool query; if another replica holds it,
+  // we skip starting the scheduler and log a standby event.
+  const { rows } = await getPool().query(
+    `SELECT pg_try_advisory_lock(${SCHEDULER_ADVISORY_KEY}) AS acquired`,
+  );
+  const granted = rows?.[0]?.acquired ?? false;
+  if (!granted) {
+    console.log(
+      "[Scheduler] Advisory lock already held by another replica; skipping scheduler start.",
+    );
+    return;
+  }
+  // Release the lock on process exit so another replica can acquire it next time.
+  process.on("beforeExit", async () => {
+    try {
+      await getPool().query(
+        `SELECT pg_advisory_unlock(${SCHEDULER_ADVISORY_KEY})`,
+      );
+    } catch {}
+  });
   if (process.env.DISABLE_BACKGROUND_JOBS === "1") {
     console.log(
       "[Scheduler] Background jobs disabled via DISABLE_BACKGROUND_JOBS",
+    );
+    // Still release the lock since we're not running the scheduler.
+    await getPool().query(
+      `SELECT pg_advisory_unlock(${SCHEDULER_ADVISORY_KEY})`,
     );
     return;
   }

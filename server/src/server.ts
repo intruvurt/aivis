@@ -4163,10 +4163,23 @@ app.get("/openapi.json", (_req: Request, res: Response) => {
 });
 app.use("/api/v1", externalApiV1);
 app.use("/api/oauth", oauthRoutes);
-app.use("/api/mcp", mcpServer);
-app.use("/api/webmcp", webMcpRouter);
-// x402 paid MCP tool endpoints (Phase 1: payment membrane around existing pipeline)
-app.use("/api", mcpToolsRouter);
+// MCP surfaces are gated behind ENABLE_MCP + API role so worker containers
+// (queue/automation) that import the full server do not expose MCP or x402
+// payment routes. Fail-closed: MCP is off unless ENABLE_MCP=true AND the
+// process is running in the web/api role.
+const enableMcp = process.env.ENABLE_MCP === "true";
+const mcpRawRole = (process.env.WORKER_ROLE ?? "api").trim().toLowerCase();
+const isApiRole = mcpRawRole === "api" || mcpRawRole === "web";
+if (enableMcp && isApiRole) {
+  app.use("/api/mcp", mcpServer);
+  app.use("/api/webmcp", webMcpRouter);
+  // x402 paid MCP tool endpoints (Phase 1: payment membrane around existing pipeline)
+  app.use("/api", mcpToolsRouter);
+} else {
+  console.log(
+    `[Startup] MCP routes disabled (ENABLE_MCP=${process.env.ENABLE_MCP ?? ""}, WORKER_ROLE=${mcpRawRole})`,
+  );
+}
 app.use("/api/v1/knowledge-manifest", knowledgeManifestRouter);
 app.use("/api/contact", contactRouter);
 app.use("/api/support", supportRoutes);

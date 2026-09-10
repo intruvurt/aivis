@@ -493,7 +493,7 @@ import { startCiteLedgerWorker, stopCiteLedgerWorker } from "./workers/citeLedge
 import { getProgressTracker } from "./services/workerProgressSSE.js";
 import { getQueueObservabilitySnapshot } from "./services/queueObservability.js";
 import { bootstrapInfrastructureOrchestrator } from "./services/infrastructureOrchestrator.js";
-import { startScheduler } from "./services/scheduler.js";
+import { startScheduler, stopScheduler } from "./services/scheduler.js";
 import { startSelfHealingLoop } from "./services/selfHealingService.js";
 import { startBillingReconciliationLoop } from "./services/billingReconciliation.js";
 import { detectTokenAnomalies } from "./services/modelTelemetry.js";
@@ -23988,6 +23988,7 @@ function startHttpServer() {
 // Graceful shutdown
 async function shutdown(signal: string) {
   console.log(`[${signal}] Shutting down , stopping background loops`);
+  void stopScheduler();
   stopTrialExpiryLoop();
   stopRescanLoop();
   stopFrontierRecoveryLoop();

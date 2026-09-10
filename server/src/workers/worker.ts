@@ -1,7 +1,7 @@
 import '../config/bootstrapEnv.js'; // loads dotenv + normalizes env aliases (must be first)
 import { pathToFileURL } from 'url';
 import * as Sentry from '@sentry/node';
-import { startScheduler } from '../services/scheduler.js';
+import { startScheduler, stopScheduler } from '../services/scheduler.js';
 import { startAuditWorkerLoop, stopAuditWorkerLoop } from './auditWorker.js';
 
 // ── Worker entry point ────────────────────────────────────────────────────────
@@ -38,19 +38,20 @@ process.on('unhandledRejection', (reason) => {
 });
 
 const isMainModule = (() => {
-    const entry = process.argv[1];
-    return Boolean(entry) && import.meta.url === pathToFileURL(entry).href;
+  const entry = process.argv[1];
+  return Boolean(entry) && import.meta.url === pathToFileURL(entry).href;
 })();
 
 if (isMainModule) {
-    console.log('[worker] Starting scheduler + audit worker loop');
-    startScheduler();
-    startAuditWorkerLoop();
+  console.log('[worker] Starting scheduler + audit worker loop');
+  startScheduler();
+  startAuditWorkerLoop();
 
-    const gracefulShutdown = (signal: string) => {
-        console.log(`[worker] ${signal} — draining in-flight audit jobs before exit...`);
-        stopAuditWorkerLoop(30_000).then(() => process.exit(0)).catch(() => process.exit(1));
-    };
-    process.on('SIGINT', () => gracefulShutdown('SIGINT'));
-    process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+  const gracefulShutdown = async (signal: string) => {
+    console.log(`[worker] ${signal} — stopping scheduler, then draining audit jobs...`);
+    try { await stopScheduler(); } catch { /* best-effort */ }
+    stopAuditWorkerLoop(30_000).then(() => process.exit(0)).catch(() => process.exit(1));
+  };
+  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 }

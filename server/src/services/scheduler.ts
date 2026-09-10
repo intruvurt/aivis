@@ -53,10 +53,16 @@ function haltScheduledWork(): void {
   const tasks = schedulerTasks;
   schedulerTasks = [];
   for (const task of tasks) {
-    // node-cron's non-fork tasks stop synchronously, but keep the call defensive
-    // for the public API's Promise-returning contract.
-    void task.stop().catch(() => undefined);
-    void task.destroy().catch(() => undefined);
+    // node-cron v4 stop()/destroy() return void | Promise<void>.
+    // Wrap defensively so .catch() is always callable.
+    const stopResult = task.stop();
+    if (stopResult && typeof (stopResult as Promise<void>).catch === "function") {
+      void (stopResult as Promise<void>).catch(() => undefined);
+    }
+    const destroyResult = task.destroy();
+    if (destroyResult && typeof (destroyResult as Promise<void>).catch === "function") {
+      void (destroyResult as Promise<void>).catch(() => undefined);
+    }
   }
 }
 
@@ -65,12 +71,15 @@ async function drainActiveCallbacks(): Promise<void> {
   const callbacks = Array.from(activeCallbacks);
   await Promise.race([
     Promise.allSettled(callbacks),
-    new Promise<void>((resolve) =>
-      setTimeout(() => {
-        clearTimeout(timer);
+    new Promise<void>((resolve) => {
+      const timer = setTimeout(() => {
         resolve();
-      }, SCHEDULER_SHUTDOWN_TIMEOUT_MS),
-    ),
+      }, SCHEDULER_SHUTDOWN_TIMEOUT_MS);
+      // Allow the process to exit even if the drain timer is still pending.
+      if (typeof timer === "object" && typeof (timer as NodeJS.Timeout).unref === "function") {
+        (timer as NodeJS.Timeout).unref();
+      }
+    }),
   ]);
   for (const callback of callbacks) {
     activeCallbacks.delete(callback);
@@ -304,88 +313,148 @@ export async function handleDeployHook(payload: {
 }
 
 /**
- * Start the scheduler - all cron jobs.
- * Respects DISABLE_BACKGROUND_JOBS env var like all other loops.
- * Uses a Postgres advisory lock so only one Railway container runs the cron sweep,
- * preventing duplicate audit enqueues when multiple automation-worker replicas are active.
- * The lock is acquired via a dedicated client connection that is held for the
- * lifetime of the scheduler leadership; it is released on shutdown or when the
- * connection is lost.
+ * Start the scheduler — acquires a dedicated advisory-lock client, then
+ * registers cron jobs.  Only one Railway container can hold the lock at a
+ * time; others enter standby.
+ *
+ * The same dedicated `Client` that acquires the lock is retained for the
+ * entire leadership lifetime and used to release the lock on shutdown or
+ * connection loss.
  */
 export async function startScheduler(): Promise<void> {
-  // Acquire advisory lock via a direct pool query; if another replica holds it,
-  // we skip starting the scheduler and log a standby event.
-  const { rows } = await getPool().query(
-    `SELECT pg_try_advisory_lock(${SCHEDULER_ADVISORY_KEY}) AS acquired`,
-  );
-  const granted = rows?.[0]?.acquired ?? false;
-  if (!granted) {
-    console.log(
-      "[Scheduler] Advisory lock already held by another replica; skipping scheduler start.",
-    );
+  // Re-entry guard: already leader or in the process of starting.
+  if (schedulerState === "leader" || schedulerState === "starting") {
+    console.log("[Scheduler] Already running or starting; ignoring duplicate call.");
     return;
   }
-  // Release the lock on process exit so another replica can acquire it next time.
-  process.on("beforeExit", async () => {
-    try {
-      await getPool().query(
-        `SELECT pg_advisory_unlock(${SCHEDULER_ADVISORY_KEY})`,
-      );
-    } catch { }
-  });
+
+  schedulerState = "starting";
+
   if (process.env.DISABLE_BACKGROUND_JOBS === "1") {
-    console.log(
-      "[Scheduler] Background jobs disabled via DISABLE_BACKGROUND_JOBS",
-    );
-    // Still release the lock since we're not running the scheduler.
-    await getPool().query(
-      `SELECT pg_advisory_unlock(${SCHEDULER_ADVISORY_KEY})`,
-    );
+    console.log("[Scheduler] Background jobs disabled via DISABLE_BACKGROUND_JOBS");
+    schedulerState = "idle";
     return;
   }
-  schedulerStarted = true;
 
-  // Run full project audit sweep every 6 hours
-  cron.schedule("0 */6 * * *", () => {
-    const jitter = randomInt(0, Math.max(1, SCHEDULER_CONFIG.jitterMs));
-    setTimeout(() => {
-      enqueueAllProjectsForAudit().catch((err) => {
-        console.error("[Scheduler] Audit sweep failed:", err.message);
-        emitBackboneEvent("bix.error", {
-          source: "scheduler",
-          error: String(err?.message || err),
-        });
-      });
-    }, jitter);
-  });
+  // Acquire advisory lock via a dedicated client that is held for the
+  // entire leadership lifetime.  The shared pool is used only for
+  // ordinary data queries inside callbacks.
+  let client: Client;
+  try {
+    client = createDatabaseClient("aivis-scheduler");
+    await client.connect();
+  } catch (err) {
+    console.error("[Scheduler] Failed to connect dedicated client:", (err as Error)?.message || err);
+    schedulerState = "idle";
+    return;
+  }
 
-  // Clean up stale audit jobs every hour
-  cron.schedule("0 * * * *", async () => {
-    try {
-      const pool = getPool();
-      // Mark stale queued audits as failed after 15 minutes
-      await pool.query(`
-        UPDATE v1_audits
-        SET status = 'failed',
-            updated_at = NOW()
-        WHERE status = 'queued'
-          AND COALESCE(updated_at, created_at) < NOW() - INTERVAL '15 minutes'
-      `);
+  let lockAcquired = false;
+  try {
+    const { rows } = await client.query(LOCK_ACQUIRE_SQL, [
+      SCHEDULER_LOCK_NAMESPACE,
+      SCHEDULER_LOCK_KEY,
+    ]);
+    lockAcquired = rows?.[0]?.acquired ?? false;
+  } catch (err) {
+    console.error("[Scheduler] Advisory lock query failed:", (err as Error)?.message || err);
+    await client.end().catch(() => undefined);
+    schedulerState = "idle";
+    return;
+  }
 
-      // Mark stale running audits as failed after 30 minutes
-      await pool.query(`
-        UPDATE v1_audits
-        SET status = 'failed',
-            updated_at = NOW()
-        WHERE status = 'running'
-          AND COALESCE(updated_at, created_at) < NOW() - INTERVAL '30 minutes'
-      `);
-    } catch (err: any) {
-      console.warn("[Scheduler] Stale job cleanup failed:", err.message);
+  if (!lockAcquired) {
+    console.log("[Scheduler] Advisory lock held by another replica; entering standby.");
+    await client.end().catch(() => undefined);
+    schedulerState = "standby";
+    return;
+  }
+
+  // Leadership acquired — pin the client and attach session guards.
+  schedulerClient = client;
+  attachSessionGuards(client);
+  schedulerState = "leader";
+
+  // Safety net: release lock on abnormal exit.  The primary shutdown
+  // path is stopScheduler(), not beforeExit.
+  process.on("beforeExit", () => {
+    if (schedulerClient === client && schedulerState === "leader") {
+      void releaseClient(client, true);
+      schedulerClient = null;
+      schedulerState = "idle";
     }
   });
 
-  console.log(
-    "[Scheduler] Cron scheduler started (6h audit sweep, 1h stale cleanup)",
-  );
+  // ── Cron: 6-hour audit sweep ────────────────────────────────────────────
+  const auditSweepTask = cron.schedule("0 */6 * * *", () => {
+    const jitter = randomInt(0, Math.max(1, SCHEDULER_CONFIG.jitterMs));
+    const timer = setTimeout(() => {
+      pendingJitterTimers.delete(timer);
+      trackCallback(
+        enqueueAllProjectsForAudit().catch((err) => {
+          console.error("[Scheduler] Audit sweep failed:", (err as Error)?.message || err);
+          emitBackboneEvent("bix.error", {
+            source: "scheduler",
+            error: String((err as Error)?.message || err),
+          });
+        }),
+      );
+    }, jitter);
+    pendingJitterTimers.add(timer);
+  });
+
+  // ── Cron: hourly stale-job cleanup ──────────────────────────────────────
+  const cleanupTask = cron.schedule("0 * * * *", () => {
+    trackCallback(
+      (async () => {
+        const pool = getPool();
+        await pool.query(`
+          UPDATE v1_audits
+          SET status = 'failed', updated_at = NOW()
+          WHERE status = 'queued'
+            AND COALESCE(updated_at, created_at) < NOW() - INTERVAL '15 minutes'
+        `);
+        await pool.query(`
+          UPDATE v1_audits
+          SET status = 'failed', updated_at = NOW()
+          WHERE status = 'running'
+            AND COALESCE(updated_at, created_at) < NOW() - INTERVAL '30 minutes'
+        `);
+      })().catch((err: unknown) => {
+        console.warn("[Scheduler] Stale job cleanup failed:", (err as Error)?.message || err);
+      }),
+    );
+  });
+
+  schedulerTasks.push(auditSweepTask, cleanupTask);
+  console.log("[Scheduler] Cron scheduler started — leader (6h audit sweep, 1h stale cleanup)");
+}
+
+/**
+ * Explicitly stop the scheduler: halt cron tasks, drain in-flight callbacks,
+ * release the advisory lock, and close the dedicated client.
+ *
+ * Call this on SIGTERM / SIGINT rather than relying solely on beforeExit.
+ */
+export async function stopScheduler(): Promise<void> {
+  if (schedulerState !== "leader" && schedulerState !== "starting") return;
+
+  const wasLeader = schedulerState === "leader";
+  schedulerState = "stopping";
+
+  // 1. Stop all cron tasks and pending jitter timers.
+  haltScheduledWork();
+
+  // 2. Drain in-flight callbacks with a hard timeout.
+  await drainActiveCallbacks();
+
+  // 3. Release advisory lock + close dedicated client.
+  const client = schedulerClient;
+  schedulerClient = null;
+  if (client) {
+    await releaseClient(client, wasLeader);
+  }
+
+  schedulerState = "idle";
+  console.log("[Scheduler] Scheduler stopped.");
 }

@@ -1,7 +1,7 @@
 import "dotenv/config";
 import pg from "pg";
 import format from "pg-format";
-import type { Pool, PoolClient } from "pg";
+import type { Client, ClientConfig, Pool, PoolClient } from "pg";
 import { existsSync } from "fs";
 import { createHash } from "crypto";
 import { dirname, resolve } from "path";
@@ -10,7 +10,7 @@ import { currentDir } from '../utils/runtimePaths.js';
 import { IS_PRODUCTION } from "../config/runtime.js";
 import { getTenantWorkspaceId } from "./requestContext.js";
 
-const { Pool: PgPool } = pg;
+const { Pool: PgPool, Client: PgClient } = pg;
 
 /** Railway's private network (postgres.railway.internal) speaks plaintext, SSL
  *  must NOT be forced there or the connection is reset (read ECONNRESET). Public

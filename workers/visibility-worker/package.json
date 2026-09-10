@@ -11,6 +11,6 @@
     "build": "npm run typecheck"
   },
   "devDependencies": {
-    "wrangler": "^4.85.0"
+    "wrangler": "^4.15.2"
   }
 }

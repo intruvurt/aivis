@@ -22,8 +22,15 @@
 process.env.WORKER_ROLE = 'automation';
 process.env.RUN_BACKGROUND_LOOPS = 'true';
 // Ensure x402/MCP payment surface does not boot in this container.
+// X402_ENABLED is the sole authoritative switch; ENABLE_X402 is a legacy alias
+// that is ignored by the middleware but logged at boot for migration visibility.
 process.env.ENABLE_MCP = process.env.ENABLE_MCP ?? 'false';
 process.env.ENABLE_X402 = process.env.ENABLE_X402 ?? 'false';
+if (process.env.ENABLE_X402 !== 'false' && process.env.ENABLE_X402 !== 'true') {
+  console.warn(
+    `[startup] ENABLE_X402 set to "${process.env.ENABLE_X402}"; only X402_ENABLED controls the x402 middleware.`,
+  );
+}
 
 // Delegate to the main server startup which gates on WORKER_ROLE.
 await import('../server.js');

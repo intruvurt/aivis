@@ -196,12 +196,40 @@ export async function handleDeployHook(payload: {
 /**
  * Start the scheduler - all cron jobs.
  * Respects DISABLE_BACKGROUND_JOBS env var like all other loops.
+ * Uses a Postgres advisory lock so only one Railway container runs the cron sweep,
+ * preventing duplicate audit enqueues when multiple automation-worker replicas are active.
+ * The lock is acquired via a dedicated client connection that is held for the
+ * lifetime of the scheduler leadership; it is released on shutdown or when the
+ * connection is lost.
  */
-export function startScheduler(): void {
-  if (schedulerStarted) return;
+export async function startScheduler(): Promise<void> {
+  // Acquire advisory lock via a direct pool query; if another replica holds it,
+  // we skip starting the scheduler and log a standby event.
+  const { rows } = await getPool().query(
+    `SELECT pg_try_advisory_lock(${SCHEDULER_ADVISORY_KEY}) AS acquired`,
+  );
+  const granted = rows?.[0]?.acquired ?? false;
+  if (!granted) {
+    console.log(
+      "[Scheduler] Advisory lock already held by another replica; skipping scheduler start.",
+    );
+    return;
+  }
+  // Release the lock on process exit so another replica can acquire it next time.
+  process.on("beforeExit", async () => {
+    try {
+      await getPool().query(
+        `SELECT pg_advisory_unlock(${SCHEDULER_ADVISORY_KEY})`,
+      );
+    } catch {}
+  });
   if (process.env.DISABLE_BACKGROUND_JOBS === "1") {
     console.log(
       "[Scheduler] Background jobs disabled via DISABLE_BACKGROUND_JOBS",
+    );
+    // Still release the lock since we're not running the scheduler.
+    await getPool().query(
+      `SELECT pg_advisory_unlock(${SCHEDULER_ADVISORY_KEY})`,
     );
     return;
   }

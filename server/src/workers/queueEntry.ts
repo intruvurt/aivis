@@ -24,7 +24,6 @@ import { startPaidAuditWorker, stopPaidAuditWorker } from './paidAuditWorker.js'
 import { startPaidJobsRecoveryWorker, stopPaidJobsRecoveryWorker } from './paidJobsRecoveryWorker.js';
 import startEmbeddingEnrichmentWorker from './embeddingEnrichmentWorker.js';
 let _embeddingWorker: ReturnType<typeof startEmbeddingEnrichmentWorker> | null = null;
-import { startScheduler } from '../services/scheduler.js';
 
 // ── Sentry ────────────────────────────────────────────────────────────────────
 if (process.env.SENTRY_DSN) {

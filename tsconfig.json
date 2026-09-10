@@ -3,14 +3,7 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "strict": true,
-    "skipLibCheck": true,
-    "baseUrl": ".",
-    "paths": {
-      "@aivis/shared-types": ["shared/dist/types/index.d.ts"],
-      "@aivis/shared-types/*": ["shared/dist/types/*"],
-      "@shared/types": ["shared/dist/types/index.d.ts"],
-      "@shared/types/*": ["shared/dist/types/*"]
-    }
+    "skipLibCheck": true
   },
   "references": [
     { "path": "./server" },

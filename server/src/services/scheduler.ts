@@ -17,7 +17,7 @@ import type { ScheduledTask } from "node-cron";
 import { randomInt } from "crypto";
 import type { Client } from "pg";
 import { createDatabaseClient, getPool } from "../services/postgresql.js";
-import { enqueueAuditJob } from "../infra/queues/auditQueue.js";
+import { enqueueAuditJob, cleanupStaleAuditJobs } from "../infra/queues/auditQueue.js";
 import { emitBackboneEvent } from "./eventBackbone.js";
 import { SCHEDULER_CONFIG, SYSTEM_CONFIG } from "../config/runtime.system.config.js";
 
@@ -37,8 +37,6 @@ let schedulerClient: Client | null = null;
 let schedulerTasks: ScheduledTask[] = [];
 let pendingJitterTimers = new Set<NodeJS.Timeout>();
 let activeCallbacks = new Set<Promise<void>>();
-let startPromise: Promise<void> | null = null;
-let stopPromise: Promise<void> | null = null;
 
 function isSchedulerLeader(): boolean {
   return schedulerState === "leader" && schedulerClient !== null;
@@ -404,25 +402,18 @@ export async function startScheduler(): Promise<void> {
   });
 
   // ── Cron: hourly stale-job cleanup ──────────────────────────────────────
+  // A `failed` BullMQ event is a failed *attempt*, not a final outcome.
+  // cleanupStaleAuditJobs() consults the Redis-backed retry budget before
+  // marking a Postgres row as `failed`, so jobs that are still legitimately
+  // retrying are left alone and do not trigger spurious user-facing
+  // notifications or incidents.
   const cleanupTask = cron.schedule("0 * * * *", () => {
     trackCallback(
-      (async () => {
-        const pool = getPool();
-        await pool.query(`
-          UPDATE v1_audits
-          SET status = 'failed', updated_at = NOW()
-          WHERE status = 'queued'
-            AND COALESCE(updated_at, created_at) < NOW() - INTERVAL '15 minutes'
-        `);
-        await pool.query(`
-          UPDATE v1_audits
-          SET status = 'failed', updated_at = NOW()
-          WHERE status = 'running'
-            AND COALESCE(updated_at, created_at) < NOW() - INTERVAL '30 minutes'
-        `);
-      })().catch((err: unknown) => {
-        console.warn("[Scheduler] Stale job cleanup failed:", (err as Error)?.message || err);
-      }),
+      cleanupStaleAuditJobs()
+        .then(() => undefined)
+        .catch((err: unknown) => {
+          console.warn("[Scheduler] Stale job cleanup failed:", (err as Error)?.message || err);
+        }),
     );
   });
 

@@ -23988,7 +23988,14 @@ function startHttpServer() {
 // Graceful shutdown
 async function shutdown(signal: string) {
   console.log(`[${signal}] Shutting down , stopping background loops`);
-  void stopScheduler();
+  // Scheduler must release its dedicated advisory-lock client before the
+  // process exits. Await it so the lock + connection close cannot race
+  // process.exit() below.
+  try {
+    await stopScheduler();
+  } catch (err) {
+    console.warn("[Shutdown] stopScheduler failed (non-fatal):", (err as Error)?.message || err);
+  }
   stopTrialExpiryLoop();
   stopRescanLoop();
   stopFrontierRecoveryLoop();
@@ -25554,7 +25561,10 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     }
 
     if (runAutomationLoops) {
-      startScheduler();
+      // startScheduler() is async (advisory-lock acquisition + cron registration).
+      // Fire-and-forget here is intentional: startup must not block on the lock,
+      // and the scheduler's own re-entry guard prevents duplicate registration.
+      void startScheduler();
       startSelfHealingLoop();
       bootstrapAgencyAutomation();
       startCitationRevalidationLoop();

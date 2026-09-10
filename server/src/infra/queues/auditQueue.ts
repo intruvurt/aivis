@@ -619,3 +619,107 @@ export async function getAuditJob(id: string): Promise<StoredJob | null> {
   const raw = await redis().get(JOB_KEY(id));
   return raw ? (JSON.parse(raw) as StoredJob) : null;
 }
+
+/**
+ * Stale-job cleanup for the Postgres `v1_audits` mirror.
+ *
+ * IMPORTANT: a `failed` event from BullMQ is a *failed attempt*, not a final
+ * outcome. A job may legitimately be in `queued` or `running` state in
+ * Postgres while the Redis-backed `StoredJob` is in `retrying` state waiting
+ * for its exponential backoff to elapse. Marking such a job as `failed` in
+ * Postgres would:
+ *   - fire user-facing notifications / incidents on a transient retry
+ *   - corrupt the audit ledger (the job may still succeed on its next attempt)
+ *   - double-count failures in observability metrics
+ *
+ * This function only marks a Postgres row as `failed` when the Redis-backed
+ * job is either:
+ *   1. missing entirely (truly orphaned — Redis lost the job), OR
+ *   2. present but has exhausted its retry budget (attempts >= maxAttempts).
+ *
+ * Jobs that are still legitimately retrying are left untouched so their
+ * next attempt can complete normally.
+ *
+ * Returns counts of { marked, skippedRetrying, missing } for observability.
+ */
+export async function cleanupStaleAuditJobs(opts?: {
+  queuedStaleAfterMs?: number;
+  runningStaleAfterMs?: number;
+}): Promise<{ marked: number; skippedRetrying: number; missing: number }> {
+  const queuedStaleAfterMs = Math.max(
+    60_000,
+    Number(opts?.queuedStaleAfterMs ?? 15 * 60 * 1000),
+  );
+  const runningStaleAfterMs = Math.max(
+    60_000,
+    Number(opts?.runningStaleAfterMs ?? 30 * 60 * 1000),
+  );
+
+  const pool = getPool();
+  const { rows: candidates } = await pool.query<{ id: string; status: string }>(
+    `SELECT id::text, status FROM v1_audits
+     WHERE (
+       (status = 'queued' AND COALESCE(updated_at, created_at) < NOW() - ($1::int * INTERVAL '1 millisecond'))
+       OR
+       (status = 'running' AND COALESCE(updated_at, created_at) < NOW() - ($2::int * INTERVAL '1 millisecond'))
+     )
+     ORDER BY COALESCE(updated_at, created_at) ASC
+     LIMIT 200`,
+    [queuedStaleAfterMs, runningStaleAfterMs],
+  );
+
+  let marked = 0;
+  let skippedRetrying = 0;
+  let missing = 0;
+
+  for (const row of candidates) {
+    const stored = await getAuditJob(row.id);
+    if (!stored) {
+      // Redis has no record of this job — truly orphaned. Safe to mark failed.
+      await pool.query(
+        `UPDATE v1_audits
+         SET status = 'failed', updated_at = NOW()
+         WHERE id = $1::uuid AND status IN ('queued', 'running')`,
+        [row.id],
+      );
+      missing += 1;
+      marked += 1;
+      console.warn(
+        `[StaleCleanup] queue=audit job=${row.id} marked failed (no Redis record — orphaned)`,
+      );
+      continue;
+    }
+
+    const attempts = Number(stored.attempts || 0);
+    const maxAttempts = Math.max(1, Number(stored.maxAttempts || AUDIT_MAX_ATTEMPTS));
+    const retriesExhausted = attempts >= maxAttempts;
+
+    if (!retriesExhausted) {
+      // Job still has retry budget. Leave the Postgres row alone — the next
+      // attempt may succeed. This is the critical fix: do NOT treat a stale
+      // Postgres mirror as a terminal failure when the job is still retrying.
+      skippedRetrying += 1;
+      continue;
+    }
+
+    // Retries exhausted — safe to mark as failed.
+    await pool.query(
+      `UPDATE v1_audits
+       SET status = 'failed', updated_at = NOW()
+       WHERE id = $1::uuid AND status IN ('queued', 'running')`,
+      [row.id],
+    );
+    marked += 1;
+    console.warn(
+      `[StaleCleanup] queue=audit job=${row.id} marked failed (retries exhausted ${attempts}/${maxAttempts})`,
+    );
+  }
+
+  if (marked > 0 || skippedRetrying > 0) {
+    console.info(
+      `[StaleCleanup] queue=audit summary marked=${marked} skippedRetrying=${skippedRetrying} missing=${missing}`,
+    );
+  }
+
+  return { marked, skippedRetrying, missing };
+}

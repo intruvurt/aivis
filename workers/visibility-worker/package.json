@@ -4,18 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-     "dev": "wrangler dev",
+    "dev": "wrangler dev",
     "build": "npm run typecheck",
-    "typecheck": "tsc --noEmit -p tsconfig.worker.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "check": "wrangler deploy --dry-run",
-    "deploy": "wrangler deploy"
-  },
-  "dependencies": {
-    "ioredis": "^5.3.2"
+    "deploy": "wrangler deploy",
+    "cf-typegen": "wrangler types"
   },
   "devDependencies": {
-    "tsx": "^4.7.0",
-    "typescript": "^5.4.5",
-    "@types/node": "^20.12.0"
+    "@cloudflare/workers-types": "^4.20250430.0",
+    "typescript": "^5.8.3",
+    "wrangler": "^4.15.2"
   }
 }

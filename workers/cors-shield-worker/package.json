@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "build": "npm run typecheck",
-    "typecheck": "tsc --noEmit -p tsconfig.worker.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "cf-typegen": "wrangler types",
     "check": "wrangler deploy --dry-run",
     "deploy": "wrangler deploy"
   },

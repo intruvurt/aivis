@@ -13,16 +13,126 @@
  * preventing duplicate audit enqueues when multiple automation-worker replicas are active.
  */
 import cron from "node-cron";
+import type { ScheduledTask } from "node-cron";
 import { randomInt } from "crypto";
-import { getPool } from "../services/postgresql.js";
+import type { Client } from "pg";
+import { createDatabaseClient, getPool } from "../services/postgresql.js";
 import { enqueueAuditJob } from "../infra/queues/auditQueue.js";
 import { emitBackboneEvent } from "./eventBackbone.js";
 import { SCHEDULER_CONFIG, SYSTEM_CONFIG } from "../config/runtime.system.config.js";
 
-// Postgres advisory lock key — only one container can hold it at a time.
-// We use a fixed 64-bit key so the same lock name works across deploys.
-const SCHEDULER_ADVISORY_KEY = 1234567890123456789n;
-let schedulerLock: number | null = null;
+// PostgreSQL session advisory locks are scoped to one connection. The scheduler
+// keeps this client pinned for the entire leadership lifetime; the shared pool is
+// used only for ordinary audit data queries.
+const SCHEDULER_LOCK_NAMESPACE = 0x41495649; // 1095325257
+const SCHEDULER_LOCK_KEY = 1;
+const LOCK_ACQUIRE_SQL = "SELECT pg_try_advisory_lock($1, $2) AS acquired";
+const LOCK_RELEASE_SQL = "SELECT pg_advisory_unlock($1, $2) AS released";
+const SCHEDULER_SHUTDOWN_TIMEOUT_MS = 5_000;
+
+type SchedulerState = "idle" | "starting" | "leader" | "standby" | "stopping";
+
+let schedulerState: SchedulerState = "idle";
+let schedulerClient: Client | null = null;
+let schedulerTasks: ScheduledTask[] = [];
+let pendingJitterTimers = new Set<NodeJS.Timeout>();
+let activeCallbacks = new Set<Promise<void>>();
+let startPromise: Promise<void> | null = null;
+let stopPromise: Promise<void> | null = null;
+
+function isSchedulerLeader(): boolean {
+  return schedulerState === "leader" && schedulerClient !== null;
+}
+
+function haltScheduledWork(): void {
+  for (const timer of pendingJitterTimers) {
+    clearTimeout(timer);
+  }
+  pendingJitterTimers.clear();
+
+  const tasks = schedulerTasks;
+  schedulerTasks = [];
+  for (const task of tasks) {
+    // node-cron's non-fork tasks stop synchronously, but keep the call defensive
+    // for the public API's Promise-returning contract.
+    void task.stop().catch(() => undefined);
+    void task.destroy().catch(() => undefined);
+  }
+}
+
+async function drainActiveCallbacks(): Promise<void> {
+  if (activeCallbacks.size === 0) return;
+  const callbacks = Array.from(activeCallbacks);
+  await Promise.race([
+    Promise.allSettled(callbacks),
+    new Promise<void>((resolve) =>
+      setTimeout(() => {
+        clearTimeout(timer);
+        resolve();
+      }, SCHEDULER_SHUTDOWN_TIMEOUT_MS),
+    ),
+  ]);
+  for (const callback of callbacks) {
+    activeCallbacks.delete(callback);
+  }
+}
+
+function trackCallback(callback: Promise<void>): void {
+  const tracked = callback
+    .catch((err: unknown) => {
+      console.error("[Scheduler] Background callback failed:", err);
+    })
+    .finally(() => {
+      activeCallbacks.delete(tracked);
+    });
+  activeCallbacks.add(tracked);
+}
+
+async function releaseClient(client: Client, unlock: boolean): Promise<void> {
+  if (unlock) {
+    try {
+      await client.query(LOCK_RELEASE_SQL, [
+        SCHEDULER_LOCK_NAMESPACE,
+        SCHEDULER_LOCK_KEY,
+      ]);
+    } catch (err) {
+      // A disconnected session has already released the advisory lock. Do not
+      // mask the original shutdown reason with a redundant unlock failure.
+      console.warn("[Scheduler] Advisory unlock failed:", (err as Error)?.message || err);
+    }
+  }
+
+  try {
+    await client.end();
+  } catch (err) {
+    console.warn("[Scheduler] Dedicated connection shutdown failed:", (err as Error)?.message || err);
+  }
+}
+
+async function loseLeadership(reason: string, client: Client): Promise<void> {
+  if (schedulerState !== "leader" && schedulerState !== "starting") return;
+  const wasLeader = schedulerState === "leader";
+  console.error(`[Scheduler] Leadership lost: ${reason}`);
+  schedulerState = "stopping";
+  haltScheduledWork();
+  if (schedulerClient === client) schedulerClient = null;
+  await releaseClient(client, wasLeader);
+  await drainActiveCallbacks();
+  schedulerState = "idle";
+}
+
+function attachSessionGuards(client: Client): void {
+  client.on("error", (err: Error) => {
+    if (schedulerClient === client) {
+      void loseLeadership(`PostgreSQL connection error: ${err.message}`, client);
+    }
+  });
+  client.on("end", () => {
+    if (schedulerClient === client && schedulerState !== "stopping") {
+      void loseLeadership("PostgreSQL session ended unexpectedly", client);
+    }
+  });
+}
 
 /**
  * Enqueue audits for projects that opted in AND whose owner meets the tier gate.
@@ -221,7 +331,7 @@ export async function startScheduler(): Promise<void> {
       await getPool().query(
         `SELECT pg_advisory_unlock(${SCHEDULER_ADVISORY_KEY})`,
       );
-    } catch {}
+    } catch { }
   });
   if (process.env.DISABLE_BACKGROUND_JOBS === "1") {
     console.log(

@@ -27,9 +27,9 @@ process.env.RUN_BACKGROUND_LOOPS = 'true';
 process.env.ENABLE_MCP = process.env.ENABLE_MCP ?? 'false';
 process.env.ENABLE_X402 = process.env.ENABLE_X402 ?? 'false';
 if (process.env.ENABLE_X402 !== 'false' && process.env.ENABLE_X402 !== 'true') {
-  console.warn(
-    `[startup] ENABLE_X402 set to "${process.env.ENABLE_X402}"; only X402_ENABLED controls the x402 middleware.`,
-  );
+    console.warn(
+        `[startup] ENABLE_X402 set to "${process.env.ENABLE_X402}"; only X402_ENABLED controls the x402 middleware.`,
+    );
 }
 
 // Delegate to the main server startup which gates on WORKER_ROLE.

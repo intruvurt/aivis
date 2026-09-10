@@ -396,6 +396,72 @@ export async function enforceWorkspaceRlsPolicies(
   }
 }
 
+function getDatabaseClientConfig(applicationName: string): ClientConfig {
+  // Strip sslmode/ssl params from URL so pg doesn't override our explicit ssl config
+  let connectionString = DATABASE_URL;
+  try {
+    const u = new URL(DATABASE_URL);
+    u.searchParams.delete("sslmode");
+    u.searchParams.delete("ssl");
+    connectionString = u.toString();
+  } catch {
+    // If URL parsing fails, use as-is
+  }
+
+  const config: ClientConfig = {
+    connectionString,
+    statement_timeout: 120_000,
+    connectionTimeoutMillis: Number.parseInt(
+      process.env.DB_POOL_CONNECTION_TIMEOUT_MS || "30000",
+      10,
+    ),
+    application_name: applicationName,
+  };
+
+  // SSL policy, in priority order:
+  //  1. Internal Railway Postgres (*.railway.internal) → NO SSL. The private
+  //     network is plaintext; forcing TLS there resets the connection (ECONNRESET).
+  //  2. CA cert provided → full verification.
+  //  3. Other production (public/managed) → TLS without CA verification.
+  const caCert = process.env.DATABASE_CA_CERT || process.env.PG_CA_CERT;
+  // Fail-fast in production when connecting to an external DB without a CA cert
+  // unless the operator explicitly opts-in to insecure TLS via DB_ALLOW_INSECURE_TLS=true.
+  if (
+    IS_PRODUCTION &&
+    !caCert &&
+    !isInternalNetworkDbUrl(connectionString) &&
+    process.env.DB_ALLOW_INSECURE_TLS !== "true"
+  ) {
+    throw new Error(
+      "Production DB connection requires a CA certificate (DATABASE_CA_CERT) when connecting to external hosts. To opt-in to insecure TLS set DB_ALLOW_INSECURE_TLS=true (NOT recommended).",
+    );
+  }
+  if (isInternalNetworkDbUrl(connectionString)) {
+    console.info("[DB SSL] Internal Railway Postgres, connecting without SSL (private network)");
+    config.ssl = false;
+  } else if (caCert) {
+    console.info("[DB SSL] Using CA certificate for connection");
+    config.ssl = {
+      rejectUnauthorized: true,
+      ca: [caCert],
+    };
+  } else if (IS_PRODUCTION) {
+    console.info(
+      "[DB SSL] No CA certificate provided; connecting with TLS (rejectUnauthorized=false)",
+    );
+    config.ssl = { rejectUnauthorized: false };
+  }
+
+  return config;
+}
+
+export function createDatabaseClient(applicationName = "aivis-server"): Client {
+  if (!dbConfigured) {
+    throw new Error("DATABASE_URL not configured");
+  }
+  return new PgClient(getDatabaseClientConfig(applicationName));
+}
+
 export function getPool(): Pool {
   if (!dbConfigured) {
     throw new Error("DATABASE_URL not configured");

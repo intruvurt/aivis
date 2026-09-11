@@ -1,4 +1,5 @@
 import "express";
+import type { AuditQueryContext } from '../services/auditPersistenceService.js';
 import type { RuntimeContext } from '../services/tenantContext.js';
 import type { BixAuditContext } from '../middleware/bixAuditContext.js';
 
@@ -45,6 +46,7 @@ declare global {
       usageSkipIncrement?: boolean;
       usageGateCacheHit?: boolean;
       usageReservationId?: string;
+      queryContext?: AuditQueryContext;
       preloadedAnalysisCache?: Record<string, any> | null;
       tenantId?: string;
       runtimeCtx?: RuntimeContext;

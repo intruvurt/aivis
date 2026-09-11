@@ -16,19 +16,6 @@ import { getPool } from "../services/postgresql.js";
 
 const router = Router();
 
-declare global {
-  // eslint-disable-next-line @typescript-eslint/no-namespace
-  namespace Express {
-    interface Request {
-      queryContext?: {
-        query_slug: string;
-        query_intent: string;
-        query_priority: "high" | "normal";
-      };
-    }
-  }
-}
-
 /**
  * POST /api/query-scan
  *
@@ -62,7 +49,7 @@ router.post(
       // Attach query context to request
       const queryPriority: "high" | "normal" =
         priority === "high" ? "high" : "normal";
-      (req as any).queryContext = {
+      req.queryContext = {
         query_slug: String(query_slug).trim(),
         query_intent: String(query_intent || query_slug).trim(),
         query_priority: queryPriority,

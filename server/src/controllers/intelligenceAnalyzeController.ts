@@ -83,6 +83,7 @@ export async function intelligenceAnalyzeHandler(
 
     const targetUrl = urlResult.url;
     const analysisUrl = new URL(targetUrl);
+    const queryContext = req.queryContext;
 
     // ====================================================================
     // CHECK USAGE QUOTA (WITH DATABASE RESILIENCE)
@@ -226,6 +227,7 @@ export async function intelligenceAnalyzeHandler(
         url: targetUrl,
         visibilityScore: analysis.overall_ai_visibility_score,
         result: analysis as unknown as Record<string, unknown>,
+        queryContext,
         tierAtAnalysis: tier,
       });
     } catch (err: any) {

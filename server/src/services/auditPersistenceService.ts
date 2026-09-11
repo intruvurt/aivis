@@ -33,18 +33,26 @@ function extractGoogleAiOptimizationChecklist(result: Record<string, unknown>): 
   return checklist && typeof checklist === 'object' ? checklist as Record<string, unknown> : null;
 }
 
+export interface AuditQueryContext {
+  query_slug: string;
+  query_intent: string;
+  query_priority: 'high' | 'normal';
+}
+
 export async function persistAuditRecord(args: {
   userId: string;
   workspaceId?: string | null;
   url: string;
   visibilityScore: number;
   result: Record<string, unknown>;
+  queryContext?: AuditQueryContext | null;
   tierAtAnalysis?: string | null;
   createdAt?: Date;
 }): Promise<string> {
   const pool = getPool();
   const enrichedResult: Record<string, unknown> = {
     ...args.result,
+    ...(args.queryContext ? { query_context: args.queryContext } : {}),
     google_schema_compliance: computeGoogleSchemaComplianceFromResult(args.result),
   };
   const lifecycle = deriveAuditLifecycle(enrichedResult);

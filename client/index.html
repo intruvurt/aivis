@@ -178,19 +178,6 @@
       }
     </style>
 
-    <!-- LCP image: preload the top-nav brand lockup (the element rendered in the
-         initial viewport). Keep the href in sync with BRAND_LOCKUP_WEBP in
-         src/lib/brandAssets.ts so the preload is actually consumed — a preload
-         whose href does not match the rendered <img src> is wasted and triggers
-         a "preloaded but not used" console warning. -->
-    <link
-      rel="preload"
-      as="image"
-      href="/topnavlogo-nav.webp?v=20260802-brand-refresh-v1"
-      type="image/webp"
-      fetchpriority="high"
-    />
-
     <!-- Primary body font preload: DM Sans Variable latin subset (37 KB woff2).
          Stable path in public/fonts — no content-hash drift between deploys. -->
     <link

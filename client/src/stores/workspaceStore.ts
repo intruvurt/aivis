@@ -87,11 +87,6 @@ export const useWorkspaceStore = create<WorkspaceState>()(
             if (!activeWorkspaceId && data.length > 0) {
               set({ activeWorkspaceId: data[0].workspaceId });
             }
-            // Also store resolved workspace header
-            const resolved = res.headers.get("x-workspace-id");
-            if (resolved && !activeWorkspaceId) {
-              set({ activeWorkspaceId: resolved });
-            }
           } catch {
             set({ loadError: "We could not load your workspace. Refresh the page or sign in again." });
           } finally {

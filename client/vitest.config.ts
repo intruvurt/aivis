@@ -21,5 +21,17 @@ export default defineConfig({
     restoreMocks: true,
     mockReset: true,
     exclude: ['**/node_modules/**', '**/dist/**', '**/.{idea,git,cache,output,temp}/**'],
+    // Pool + timeout tuning for build-pipeline stability.
+    // Isolated runs pass in ~18s; pipeline runs were timing out at 60s
+    // due to vitest worker lifecycle/resource contention after heavy
+    // build workload. singleFork eliminates worker coordination overhead.
+    pool: 'forks',
+    poolOptions: {
+      forks: {
+        singleFork: true,
+      },
+    },
+    testTimeout: 120000,
+    hookTimeout: 60000,
   },
 });

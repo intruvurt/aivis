@@ -1,0 +1,11 @@
+npm warn config ignoring workspace config at C:\dev\aivis.git\aivis\server/.npmrc
+
+> aivis-server@1.0.0 build
+> npm run build:server
+
+npm warn config ignoring workspace config at C:\dev\aivis.git\aivis\server/.npmrc
+
+> aivis-server@1.0.0 build:server
+> rimraf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json
+
+Exit code: 0

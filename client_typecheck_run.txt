@@ -1,0 +1,145 @@
+
+> aivis-cite-ledger@1.0.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+src/api/analysis.ts(43,9): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/analysis.ts(50,9): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/analysis.ts(59,11): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/citations.ts(17,9): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/citations.ts(24,9): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/citations.ts(31,9): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/citations.ts(36,47): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/citations.ts(42,11): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/citations.ts(53,11): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/compliance.ts(7,49): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/compliance.ts(11,49): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/compliance.ts(15,50): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/compliance.ts(26,9): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/compliance.ts(37,9): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/core.ts(16,15): error TS2305: Module '"express"' has no exported member 'RequestInit'.
+src/api/core.ts(164,32): error TS2339: Property 'method' does not exist on type 'ApiFetchOptions'.
+src/api/core.ts(191,42): error TS2339: Property 'headers' does not exist on type 'ApiFetchOptions'.
+src/api/core.ts(192,50): error TS2339: Property 'body' does not exist on type 'ApiFetchOptions'.
+src/api/core.ts(237,43): error TS2339: Property 'headers' does not exist on type 'ApiFetchOptions'.
+src/api/core.ts(238,51): error TS2339: Property 'body' does not exist on type 'ApiFetchOptions'.
+src/api/core.ts(276,30): error TS2339: Property 'code' does not exist on type '{}'.
+src/api/core.ts(281,51): error TS2339: Property 'error' does not exist on type '{}'.
+src/api/core.ts(281,67): error TS2339: Property 'message' does not exist on type '{}'.
+src/api/core.ts(283,30): error TS2339: Property 'code' does not exist on type '{}'.
+src/api/core.ts(290,24): error TS2339: Property 'code' does not exist on type '{}'.
+src/api/core.ts(300,35): error TS2339: Property 'code' does not exist on type '{}'.
+src/api/core.ts(307,49): error TS2339: Property 'headers' does not exist on type 'ApiFetchOptions'.
+src/api/core.ts(308,57): error TS2339: Property 'body' does not exist on type 'ApiFetchOptions'.
+src/api/core.ts(349,104): error TS2339: Property 'code' does not exist on type '{}'.
+src/api/core.ts(350,53): error TS2339: Property 'error' does not exist on type '{}'.
+src/api/core.ts(350,76): error TS2339: Property 'message' does not exist on type '{}'.
+src/api/core.ts(352,32): error TS2339: Property 'code' does not exist on type '{}'.
+src/api/crawl.ts(9,5): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/crawl.ts(122,5): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/crawl.ts(162,5): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/crawl.ts(169,5): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/crawl.ts(178,7): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/crawl.ts(237,7): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/crawl.ts(243,5): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/evidence.ts(7,85): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/evidence.ts(15,9): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/evidence.ts(21,85): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/forge.ts(35,5): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/github.ts(51,66): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/github.ts(57,11): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/github.ts(64,11): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/github.ts(71,11): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/graph.ts(43,11): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/graph.ts(50,11): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/queryPacks.ts(26,9): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/queryPacks.ts(33,9): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/queryPacks.ts(38,79): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/queryPacks.ts(46,9): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/queryPacks.ts(52,79): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/queryPacks.ts(58,11): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/tools.ts(14,11): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/tools.ts(20,9): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/tools.ts(27,9): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/tools.ts(34,9): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/tools.ts(41,9): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/tools.ts(48,9): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/api/tools.ts(64,78): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/components/CitationStatusPanel.tsx(46,43): error TS2339: Property 'tone' does not exist on type 'CitationStatus'.
+src/components/CitationTracker.tsx(668,29): error TS2345: Argument of type 'CitationIdentityResponse | null' is not assignable to parameter of type 'SetStateAction<CitationIdentityResponse | null>'.
+  Type 'CitationIdentityResponse' is not assignable to type 'SetStateAction<CitationIdentityResponse | null>'.
+src/components/CitationTracker.tsx(669,23): error TS2339: Property 'business_name' does not exist on type 'CitationIdentityResponse'.
+src/components/CitationTracker.tsx(672,38): error TS2339: Property 'business_name' does not exist on type 'CitationIdentityResponse'.
+src/components/CitationTracker.tsx(673,74): error TS2339: Property 'business_name' does not exist on type 'CitationIdentityResponse'.
+src/components/PromptIntelligenceTable.tsx(157,3): error TS2353: Object literal may only specify known properties, and 'product' does not exist in type 'Record<CanonicalIntentClient, { label: string; color: string; Icon: ElementType<any, keyof IntrinsicElements>; description: string; }>'.
+src/components/PromptIntelligenceTable.tsx(254,3): error TS2322: Type '"product"' is not assignable to type 'CanonicalIntentClient'.
+src/components/ScanResultScreen.tsx(1304,38): error TS2339: Property 'find' does not exist on type '{ model_id?: string | undefined; model_label: string; score: number; tier_scope?: string | undefined; used_in_pipeline?: boolean | undefined; }'.
+src/components/ScanResultScreen.tsx(2890,52): error TS2345: Argument of type '"failed" | "pending" | "ready" | "unavailable" | "skipped" | undefined' is not assignable to parameter of type '"failed" | "pending" | "ready" | undefined'.
+  Type '"unavailable"' is not assignable to type '"failed" | "pending" | "ready" | undefined'.
+src/hooks/usePlaybookProgress.tsx(28,11): error TS2339: Property 'refresh' does not exist on type 'void'.
+src/hooks/usePlaybookProgress.tsx(28,23): error TS2554: Expected 1 arguments, but got 0.
+src/pages/ContentExtractabilityPage.tsx(138,19): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'SetStateAction<ContentResult | null>'.
+src/pages/ContentExtractabilityPage.tsx(139,74): error TS18046: 'resp.result' is of type 'unknown'.
+src/pages/ContentExtractabilityPage.tsx(143,20): error TS2345: Argument of type 'unknown[]' is not assignable to parameter of type 'SetStateAction<ContentResult[]>'.
+  Type 'unknown[]' is not assignable to type 'ContentResult[]'.
+    Type 'unknown' is not assignable to type 'ContentResult'.
+src/pages/LanguageCheckerPage.tsx(150,19): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'SetStateAction<LangResult | null>'.
+src/pages/LanguageCheckerPage.tsx(153,58): error TS18046: 'resp.result' is of type 'unknown'.
+src/pages/LanguageCheckerPage.tsx(155,20): error TS2345: Argument of type 'unknown[]' is not assignable to parameter of type 'SetStateAction<LangResult[]>'.
+  Type 'unknown[]' is not assignable to type 'LangResult[]'.
+    Type 'unknown' is not assignable to type 'LangResult'.
+src/pages/RobotsCheckerPage.tsx(132,17): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'SetStateAction<RobotsResult | null>'.
+src/pages/RobotsCheckerPage.tsx(133,72): error TS18046: 'resp.result' is of type 'unknown'.
+src/pages/RobotsCheckerPage.tsx(134,18): error TS2345: Argument of type 'unknown[]' is not assignable to parameter of type 'SetStateAction<RobotsResult[]>'.
+  Type 'unknown[]' is not assignable to type 'RobotsResult[]'.
+    Type 'unknown' is not assignable to type 'RobotsResult'.
+src/pages/SchemaValidatorPage.tsx(127,19): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'SetStateAction<SchemaResult | null>'.
+src/pages/SchemaValidatorPage.tsx(128,74): error TS18046: 'resp.result' is of type 'unknown'.
+src/pages/SchemaValidatorPage.tsx(132,20): error TS2345: Argument of type 'unknown[]' is not assignable to parameter of type 'SetStateAction<SchemaResult[]>'.
+  Type 'unknown[]' is not assignable to type 'SchemaResult[]'.
+    Type 'unknown' is not assignable to type 'SchemaResult'.
+src/pages/ServerHeadersPage.tsx(222,17): error TS2345: Argument of type 'ServerHeadersCheckResult' is not assignable to parameter of type 'SetStateAction<ServerHeadersCheckResult | null>'.
+  Type 'ServerHeadersCheckResult' is missing the following properties from type 'ServerHeadersCheckResult': url, finalUrl, statusCode, ok, and 10 more.
+src/pages/ServerHeadersPage.tsx(224,61): error TS2339: Property 'url' does not exist on type 'ServerHeadersCheckResult'.
+src/pages/ServerHeadersPage.tsx(228,16): error TS2339: Property 'url' does not exist on type 'ServerHeadersCheckResult'.
+src/pages/ServerHeadersPage.tsx(229,21): error TS2339: Property 'finalUrl' does not exist on type 'ServerHeadersCheckResult'.
+src/pages/ServerHeadersPage.tsx(231,18): error TS2339: Property 'executive' does not exist on type 'ServerHeadersCheckResult'.
+src/pages/ServerHeadersPage.tsx(232,18): error TS2339: Property 'executive' does not exist on type 'ServerHeadersCheckResult'.
+src/pages/ServerHeadersPage.tsx(233,40): error TS2339: Property 'security' does not exist on type 'ServerHeadersCheckResult'.
+src/pages/ServerHeadersPage.tsx(234,22): error TS2339: Property 'executive' does not exist on type 'ServerHeadersCheckResult'.
+src/pages/ServerHeadersPage.tsx(235,27): error TS2339: Property 'responseTimeMs' does not exist on type 'ServerHeadersCheckResult'.
+src/pages/ServerHeadersPage.tsx(237,73): error TS2339: Property 'url' does not exist on type 'ServerHeadersCheckResult'.
+src/stores/workspaceStore.ts(74,15): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/stores/workspaceStore.ts(91,30): error TS2304: Cannot find name 'res'.
+src/stores/workspaceStore.ts(107,11): error TS2353: Object literal may only specify known properties, and 'method' does not exist in type 'ApiFetchOptions'.
+src/stores/workspaceStore.ts(115,27): error TS2339: Property 'membershipRole' does not exist on type 'Workspace'.
+src/views/CrossPageVisibilityForgePage.tsx(214,21): error TS2345: Argument of type 'SimulationRunResult' is not assignable to parameter of type 'SetStateAction<SimulationRunResult | null>'.
+  Type 'SimulationRunResult' is missing the following properties from type 'SimulationRunResult': primary_entity, url, scan_id, run_at, and 8 more.
+src/views/CrossPageVisibilityForgePage.tsx(217,44): error TS2339: Property 'execution_status' does not exist on type 'SimulationRunResult'.
+src/views/CrossPageVisibilityForgePage.tsx(218,46): error TS2339: Property 'successful_model_calls' does not exist on type 'SimulationRunResult'.
+src/views/CrossPageVisibilityForgePage.tsx(218,86): error TS2339: Property 'attempted_model_calls' does not exist on type 'SimulationRunResult'.
+src/views/CrossPageVisibilityForgePage.tsx(219,41): error TS2339: Property 'aggregate_avp' does not exist on type 'SimulationRunResult'.
+src/views/PlaybookPage.tsx(291,16): error TS2339: Property 'status' does not exist on type 'PlaybookProgress'.
+src/views/PlaybookPage.tsx(300,16): error TS2339: Property 'status' does not exist on type 'PlaybookProgress'.
+src/views/PlaybookPage.tsx(306,29): error TS2339: Property 'refetch' does not exist on type 'PlaybookProgress'.
+src/views/PlaybookPage.tsx(315,16): error TS2339: Property 'status' does not exist on type 'PlaybookProgress'.
+src/views/PlaybookPage.tsx(342,21): error TS2339: Property 'citationRate' does not exist on type 'PlaybookProgress'.
+src/views/PlaybookPage.tsx(342,57): error TS2339: Property 'citationRate' does not exist on type 'PlaybookProgress'.
+src/views/PlaybookPage.tsx(349,75): error TS2339: Property 'totalAuditsRun' does not exist on type 'PlaybookProgress'.
+src/views/PlaybookPage.tsx(356,30): error TS2339: Property 'currentWorkflowStep' does not exist on type 'PlaybookProgress'.
+src/views/PlaybookPage.tsx(366,35): error TS2339: Property 'status' does not exist on type '{ progress: PlaybookProgress; goToStep: (step: number) => void; refreshProgress: () => void; }'.
+src/views/PlaybookPage.tsx(388,25): error TS2740: Type '{ progress: PlaybookProgress; goToStep: (step: number) => void; refreshProgress: () => void; }' is missing the following properties from type 'PlaybookProgress': step, total, completed, currentStepLabel, and 4 more.
+src/views/PlaybookPage.tsx(404,41): error TS2339: Property 'currentWorkflowStep' does not exist on type '{ progress: PlaybookProgress; goToStep: (step: number) => void; refreshProgress: () => void; }'.
+src/views/PlaybookPage.tsx(411,70): error TS2339: Property 'currentWorkflowStep' does not exist on type '{ progress: PlaybookProgress; goToStep: (step: number) => void; refreshProgress: () => void; }'.
+src/views/PlaybookPage.tsx(578,70): error TS2339: Property 'currentGlidepathWeekIndex' does not exist on type '{ progress: PlaybookProgress; goToStep: (step: number) => void; refreshProgress: () => void; }'.
+src/views/PlaybookPage.tsx(611,70): error TS2339: Property 'currentGlidepathWeekIndex' does not exist on type '{ progress: PlaybookProgress; goToStep: (step: number) => void; refreshProgress: () => void; }'.
+src/views/PlaybookPage.tsx(721,54): error TS2339: Property 'currentWorkflowStep' does not exist on type '{ progress: PlaybookProgress; goToStep: (step: number) => void; refreshProgress: () => void; }'.
+src/views/PlaybookPage.tsx(721,117): error TS2339: Property 'currentWorkflowStep' does not exist on type '{ progress: PlaybookProgress; goToStep: (step: number) => void; refreshProgress: () => void; }'.
+src/views/PlaybookPage.tsx(727,58): error TS2339: Property 'currentWorkflowStep' does not exist on type '{ progress: PlaybookProgress; goToStep: (step: number) => void; refreshProgress: () => void; }'.
+src/views/PlaybookPage.tsx(732,41): error TS2339: Property 'currentWorkflowStep' does not exist on type '{ progress: PlaybookProgress; goToStep: (step: number) => void; refreshProgress: () => void; }'.
+npm error Lifecycle script `typecheck` failed with error:
+npm error code 1
+npm error path C:\dev\aivis.git\aivis\client
+npm error workspace aivis-cite-ledger@1.0.0
+npm error location C:\dev\aivis.git\aivis\client
+npm error command failed
+npm error command C:\WINDOWS\system32\cmd.exe /d /s /c tsc --noEmit -p tsconfig.json

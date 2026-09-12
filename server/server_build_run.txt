@@ -1,0 +1,41 @@
+npm warn config ignoring workspace config at C:\dev\aivis.git\aivis\server/.npmrc
+
+> aivis-server@1.0.0 build
+> npm run build:server
+
+npm warn config ignoring workspace config at C:\dev\aivis.git\aivis\server/.npmrc
+
+> aivis-server@1.0.0 build:server
+> rimraf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json
+
+src/services/canonicalEntityService.ts(14,5): error TS2305: Module '"@aivis/shared-types"' has no exported member 'generateEntityId'.
+src/services/canonicalEntityService.ts(15,5): error TS2305: Module '"@aivis/shared-types"' has no exported member 'normalizeEntityName'.
+src/services/canonicalEntityService.ts(16,5): error TS2305: Module '"@aivis/shared-types"' has no exported member 'detectBrokenForms'.
+src/services/canonicalEntityService.ts(17,10): error TS2305: Module '"@aivis/shared-types"' has no exported member 'CanonicalEntityIdentity'.
+src/services/canonicalEntityService.ts(18,10): error TS2305: Module '"@aivis/shared-types"' has no exported member 'EntityAlias'.
+src/services/canonicalEntityService.ts(19,10): error TS2305: Module '"@aivis/shared-types"' has no exported member 'CanonicalEntityType'.
+src/services/datasetPipeline.ts(44,26): error TS7053: Element implicitly has an 'any' type because expression of type 'DatasetVertical' can't be used to index type '{ readonly ai_governance: { readonly name: "AI Governance"; readonly description: "AI-related torts, regulations, insurance acts, and compliance frameworks"; readonly primarySources: readonly ["justia.com", "law.cornell.edu", "eur-lex.europa.eu"]; readonly schemaType: "LegalDocument"; }; readonly incident_response: ...'.
+  Property 'ecommerce_visibility' does not exist on type '{ readonly ai_governance: { readonly name: "AI Governance"; readonly description: "AI-related torts, regulations, insurance acts, and compliance frameworks"; readonly primarySources: readonly ["justia.com", "law.cornell.edu", "eur-lex.europa.eu"]; readonly schemaType: "LegalDocument"; }; readonly incident_response: ...'.
+src/services/datasetPipeline.ts(565,26): error TS7053: Element implicitly has an 'any' type because expression of type 'DatasetVertical' can't be used to index type '{ readonly ai_governance: { readonly name: "AI Governance"; readonly description: "AI-related torts, regulations, insurance acts, and compliance frameworks"; readonly primarySources: readonly ["justia.com", "law.cornell.edu", "eur-lex.europa.eu"]; readonly schemaType: "LegalDocument"; }; readonly incident_response: ...'.
+  Property 'ecommerce_visibility' does not exist on type '{ readonly ai_governance: { readonly name: "AI Governance"; readonly description: "AI-related torts, regulations, insurance acts, and compliance frameworks"; readonly primarySources: readonly ["justia.com", "law.cornell.edu", "eur-lex.europa.eu"]; readonly schemaType: "LegalDocument"; }; readonly incident_response: ...'.
+src/services/datasetPipeline.ts(621,26): error TS7053: Element implicitly has an 'any' type because expression of type 'DatasetVertical' can't be used to index type '{ readonly ai_governance: { readonly name: "AI Governance"; readonly description: "AI-related torts, regulations, insurance acts, and compliance frameworks"; readonly primarySources: readonly ["justia.com", "law.cornell.edu", "eur-lex.europa.eu"]; readonly schemaType: "LegalDocument"; }; readonly incident_response: ...'.
+  Property 'ecommerce_visibility' does not exist on type '{ readonly ai_governance: { readonly name: "AI Governance"; readonly description: "AI-related torts, regulations, insurance acts, and compliance frameworks"; readonly primarySources: readonly ["justia.com", "law.cornell.edu", "eur-lex.europa.eu"]; readonly schemaType: "LegalDocument"; }; readonly incident_response: ...'.
+src/services/intentCompatMapper.ts(16,10): error TS2305: Module '"@aivis/shared-types"' has no exported member 'resolveIntent'.
+src/services/intentCompatMapper.ts(16,30): error TS2724: '"@aivis/shared-types"' has no exported member named 'CanonicalIntent'. Did you mean 'CanonicalTier'?
+src/services/intentCompatMapper.ts(16,47): error TS2305: Module '"@aivis/shared-types"' has no exported member 'LEGACY_INTENT_MAP'.
+src/services/queryGenerator.ts(12,15): error TS2724: '"@aivis/shared-types"' has no exported member named 'CanonicalIntent'. Did you mean 'CanonicalTier'?
+src/services/queryGenerator.ts(13,10): error TS2305: Module '"@aivis/shared-types"' has no exported member 'resolveIntent'.
+npm error Lifecycle script `build:server` failed with error:
+npm error code 2
+npm error path C:\dev\aivis.git\aivis\server
+npm error workspace aivis-server@1.0.0
+npm error location C:\dev\aivis.git\aivis\server
+npm error command failed
+npm error command C:\WINDOWS\system32\cmd.exe /d /s /c rimraf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json
+npm error Lifecycle script `build` failed with error:
+npm error code 2
+npm error path C:\dev\aivis.git\aivis\server
+npm error workspace aivis-server@1.0.0
+npm error location C:\dev\aivis.git\aivis\server
+npm error command failed
+npm error command C:\WINDOWS\system32\cmd.exe /d /s /c npm run build:server

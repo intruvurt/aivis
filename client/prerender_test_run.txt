@@ -1,0 +1,15 @@
+npm warn config ignoring workspace config at C:\dev\aivis.git\aivis\client/.npmrc
+
+ RUN  v4.1.10 C:/dev/aivis.git/aivis/client
+
+ Γ£ô src/seo/prerenderQuality.test.ts > public route prerender quality > /about has route-specific prerender output 13ms
+ Γ£ô src/seo/prerenderQuality.test.ts > public route prerender quality > /blog has route-specific prerender output 6ms
+ Γ£ô src/seo/prerenderQuality.test.ts > public route prerender quality > /determinism has route-specific prerender output 4ms
+ Γ£ô src/seo/prerenderQuality.test.ts > public route prerender quality > /tools/schema-validator has route-specific prerender output 4ms
+ Γ£ô src/seo/prerenderQuality.test.ts > public route prerender quality > /tools/content-extractability has route-specific prerender output 4ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  07:04:59
+   Duration  18.33s (transform 134ms, setup 229ms, import 71ms, tests 35ms, environment 16.35s)
+

@@ -3,7 +3,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
-const root = join(scriptDir, "..", "..");
+const root = join(scriptDir, "..");
 
 const publicDir = join(root, "client", "public");
 const distDir = join(root, "client", "dist");

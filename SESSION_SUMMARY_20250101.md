@@ -26,6 +26,7 @@
 **Commit**: 5436a600 (12 files, +1132 insertions, -370 deletions)
 
 **Files Created**:
+
 1. `server/src/tests/fixtures/auth.fixture.ts` (67 lines)
    - JWT token generation for test users
    - Workspace A/B + User A/B constants
@@ -47,6 +48,7 @@
    - Central export + setup/cleanup
 
 **Tests Converted** (12 total):
+
 - ✅ Group 1: Snapshot Immutability (2 tests)
 - ✅ Group 2: Expiry Enforcement (3 tests)
 - ✅ Group 3: Revocation Enforcement (3 tests)
@@ -54,11 +56,13 @@
 - ⏸️ Group 5: Cache Isolation (1 test, .skip pending Phase 3)
 
 **Execution**:
+
 ```bash
 npm run test:server -- p0-public-link-integration.test.ts
 ```
 
 **Highest Value Test**: Workspace isolation (Group 4, Test 1)
+
 - Proves workspace A's token resolves to workspace A data
 - Documents route-layer boundary requirement
 - Demonstrates isolation at database + application layers
@@ -75,18 +79,19 @@ npm run test:server -- p0-public-link-integration.test.ts
 
 **Services Identified** (8 total):
 
-| Service | Pattern | Priority | Risk | Status |
-|---------|---------|----------|------|--------|
-| AnalysisCacheService | `analysis:${hash}` | CRITICAL | Affects ALL audits | Maps to Phase 1 |
-| citationTester | `citation:${entity}:${model}` | CRITICAL | Affects ALL citations | Maps to Phase 1 |
-| firecrawlService | `firecrawl:${hash}` | HIGH | Scraper content leakage | Maps to Phase 2 |
-| sourceTrustScoringEngine | `trust:${url}` | HIGH | Trust data leakage | Maps to Phase 2 |
-| realPlatformTests | `real_test:${model}:${host}` | MEDIUM | Verify isolation | Audit Phase 3 |
-| realtimeVisibilityEngine | `dayKey(domain)` | MEDIUM | Aggregation scope | Audit Phase 3 |
-| guestScanService | `guest:quota:${ip}` | MEDIUM | Verify scope | Audit Phase 3 |
-| geekflareService | `geekflare:${kind}:${key}` | LOW | Workspace-agnostic | Verify Phase 4 |
+| Service                  | Pattern                       | Priority | Risk                    | Status          |
+| ------------------------ | ----------------------------- | -------- | ----------------------- | --------------- |
+| AnalysisCacheService     | `analysis:${hash}`            | CRITICAL | Affects ALL audits      | Maps to Phase 1 |
+| citationTester           | `citation:${entity}:${model}` | CRITICAL | Affects ALL citations   | Maps to Phase 1 |
+| firecrawlService         | `firecrawl:${hash}`           | HIGH     | Scraper content leakage | Maps to Phase 2 |
+| sourceTrustScoringEngine | `trust:${url}`                | HIGH     | Trust data leakage      | Maps to Phase 2 |
+| realPlatformTests        | `real_test:${model}:${host}`  | MEDIUM   | Verify isolation        | Audit Phase 3   |
+| realtimeVisibilityEngine | `dayKey(domain)`              | MEDIUM   | Aggregation scope       | Audit Phase 3   |
+| guestScanService         | `guest:quota:${ip}`           | MEDIUM   | Verify scope            | Audit Phase 3   |
+| geekflareService         | `geekflare:${kind}:${key}`    | LOW      | Workspace-agnostic      | Verify Phase 4  |
 
 **Migration Plan**:
+
 - Phase 1 (CRITICAL): 2-3 hours — Blocks other work
 - Phase 2 (HIGH): 2-3 hours — Protects sensitive data
 - Phase 3 (MEDIUM): 1-2 hours — Comprehensive audit
@@ -99,6 +104,7 @@ npm run test:server -- p0-public-link-integration.test.ts
 ## 📋 Documentation Trail
 
 **Created**:
+
 1. `TRACK_AB_STATUS.md` (500+ lines)
    - Complete session summary
    - Parallel execution status
@@ -133,12 +139,14 @@ npm run test:server -- p0-public-link-integration.test.ts
 ## 🔄 Parallel Execution Status
 
 ### Track A: TEST FIXTURES
+
 - **Phase 1**: Create 5 fixture modules ✅ DONE
 - **Phase 2**: Convert 12 tests to executable ✅ DONE
 - **Phase 3**: Run tests locally ⏳ READY (next immediate action)
 - **Phase 4**: Debug if needed ⏳ STANDBY
 
 ### Track B: CACHE AUDIT
+
 - **Phase 1**: Build dependency map ✅ DONE
 - **Phase 2**: Map workspace context to call-sites ⏳ READY (can run parallel with A Phase 3)
 - **Phase 3**: Implement cache migrations ⏳ BLOCKED (depends on A Phase 3 + B Phase 2)
@@ -149,21 +157,26 @@ npm run test:server -- p0-public-link-integration.test.ts
 ## 🚀 Critical Path to P0 Completion
 
 ### Immediate (Next Session - 30 min)
+
 1. **Run tests**
+
    ```bash
    npm run test:server -- p0-public-link-integration.test.ts
    ```
+
    Expected: All 12 pass (11 active + 1 skipped)
 
 2. **If pass**: Commit test results
 3. **If fail**: Debug fixtures, fix, retry
 
 ### Short Term (1-2 hours)
+
 1. Map workspace context to CRITICAL cache services (Track B Phase 2)
 2. Create `_cache_audit/CALL_SITE_MAP.md`
 3. Identify parameter threading requirements
 
 ### Medium Term (6-9 hours, 2-3 commits)
+
 1. **Commit 2 (2-3 hrs)**: CRITICAL cache migrations
    - AnalysisCacheService + citationTester
    - Update all call-sites to pass workspaceId
@@ -180,6 +193,7 @@ npm run test:server -- p0-public-link-integration.test.ts
    - Complete P0 boundary proof
 
 ### Completion
+
 - P0 security boundary proven via integration tests
 - Cache isolation enforced at all layers
 - Ready for production deployment
@@ -189,12 +203,14 @@ npm run test:server -- p0-public-link-integration.test.ts
 ## 💡 Key Insights
 
 ### Track A: Fixtures as Infrastructure
+
 - Real service (not mock) for public link creation ensures snapshot_json captured correctly
 - Cascade delete order critical for FK constraint satisfaction
 - Workspace isolation proven at route layer (not just data hiding)
 - Fixture module enables comprehensive regression suite
 
 ### Track B: Cache Audit Reveals Architectural Issue
+
 - 8 services use cache patterns, 4 without workspace scoping
 - CRITICAL services affect 100% of audits (AnalysisCacheService + citationTester)
 - Workspace context available for 4/8 services (ready for migration)
@@ -202,6 +218,7 @@ npm run test:server -- p0-public-link-integration.test.ts
 - 2 services likely safe unchanged (guestScanService, geekflareService)
 
 ### Parallel Execution Benefits
+
 - Track A tests + Track B audit can run simultaneously
 - Both foundational for Phase 3 cache migrations
 - Forensic commit trail preserved (3 separate commits, not squashed)
@@ -211,23 +228,24 @@ npm run test:server -- p0-public-link-integration.test.ts
 
 ## 📈 Metrics
 
-| Metric | Value |
-|--------|-------|
-| Test fixtures created | 5 files |
-| Tests converted to executable | 12 tests |
-| Cache services identified | 8 services |
-| CRITICAL priority services | 2 services |
-| HIGH priority services | 2 services |
-| Total code added | ~2100 lines |
-| Documentation created | ~1400 lines |
-| Commits created | 3 commits |
-| Estimated effort remaining | 7-10 hours |
+| Metric                        | Value       |
+| ----------------------------- | ----------- |
+| Test fixtures created         | 5 files     |
+| Tests converted to executable | 12 tests    |
+| Cache services identified     | 8 services  |
+| CRITICAL priority services    | 2 services  |
+| HIGH priority services        | 2 services  |
+| Total code added              | ~2100 lines |
+| Documentation created         | ~1400 lines |
+| Commits created               | 3 commits   |
+| Estimated effort remaining    | 7-10 hours  |
 
 ---
 
 ## ✅ Success Criteria Met
 
 ### This Session
+
 - [x] 5 fixture files created with proper dependencies
 - [x] 12 tests converted from placeholders to executable code
 - [x] 8 cache services identified with risk assessment
@@ -236,6 +254,7 @@ npm run test:server -- p0-public-link-integration.test.ts
 - [x] Forensic traceability preserved (3 separate commits)
 
 ### By End of P0 Work
+
 - [ ] All tests pass locally ← NEXT STEP
 - [ ] Call-sites mapped for CRITICAL services ← NEXT STEP
 - [ ] CRITICAL cache migrations complete
@@ -273,21 +292,25 @@ npm run test:server -- p0-public-link-integration.test.ts
 ## 📞 Next Session Checklist
 
 **Before Starting**:
+
 - [ ] Review `NEXT_IMMEDIATE_ACTIONS.md`
 - [ ] Review `TRACK_AB_STATUS.md` for context
 - [ ] Review `_cache_audit/PRIORITY_MATRIX.md` for technical details
 
 **First Action**:
+
 ```bash
 npm run test:server -- p0-public-link-integration.test.ts
 ```
 
 **If Tests Pass**:
+
 1. Commit results
 2. Start Track B Phase 2: Map call-sites
 3. Prepare Phase 3 migration PRs
 
 **If Tests Fail**:
+
 1. Review error output
 2. Check `debugging.md` in user memory for common issues
 3. Fix fixtures or assertions
@@ -300,11 +323,13 @@ npm run test:server -- p0-public-link-integration.test.ts
 ## 🎖️ Session Attribution
 
 **Work Completed**:
+
 - GitHub Copilot (Anthropic Claude Haiku 4.5)
 - User guidance and architectural validation
 - AiVIS team for project context
 
 **Code Quality**:
+
 - TypeScript strict mode
 - No hardcoded values
 - Cascade delete patterns verified
@@ -316,5 +341,5 @@ npm run test:server -- p0-public-link-integration.test.ts
 ---
 
 **End of Session Summary**  
-*Generated at session end*  
-*Full conversation available at: c:\Users\Mase\AppData\Roaming\Code - Insiders\User\workspaceStorage\d2c1d4539258b6ec3085572f16bd92d6\GitHub.copilot-chat\transcripts\d80c2d9c-1bd0-404e-9852-4dcbab5df7b4.jsonl*
+_Generated at session end_  
+_Full conversation available at: c:\Users\Mase\AppData\Roaming\Code - Insiders\User\workspaceStorage\d2c1d4539258b6ec3085572f16bd92d6\GitHub.copilot-chat\transcripts\d80c2d9c-1bd0-404e-9852-4dcbab5df7b4.jsonl_

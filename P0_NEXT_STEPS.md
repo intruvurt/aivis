@@ -9,9 +9,11 @@
 ## Option A: Implement Test Fixtures (2-3 hours) — FASTEST PROOF
 
 ### Goal
+
 Convert placeholder integration tests into executable tests. Prove 4 security boundaries hold.
 
 ### Deliverable
+
 - Workspace A + B with users
 - Audit + public link test data
 - JWT token generation
@@ -20,82 +22,95 @@ Convert placeholder integration tests into executable tests. Prove 4 security bo
 ### Steps
 
 #### Step 1: Create Fixtures Directory Structure
+
 ```bash
 mkdir -p server/src/tests/fixtures
 touch server/src/tests/fixtures/{index.ts,workspace.fixture.ts,audit.fixture.ts,auth.fixture.ts}
 ```
 
 #### Step 2: Implement `auth.fixture.ts`
+
 Generate test JWT tokens for workspace A/B users.
 
 **Template**:
+
 ```typescript
 // server/src/tests/fixtures/auth.fixture.ts
-import jwt from 'jsonwebtoken';
+import jwt from "jsonwebtoken";
 
 export async function generateTestToken(userId: string, workspaceId: string) {
   return jwt.sign(
     { sub: userId, workspace_id: workspaceId },
-    process.env.JWT_SECRET || 'test-secret',
-    { expiresIn: '1h' }
+    process.env.JWT_SECRET || "test-secret",
+    { expiresIn: "1h" },
   );
 }
 
 export const TEST_AUTH = {
   workspaceA: {
-    userId: 'user-a-123',
-    workspaceId: 'workspace-a-uuid',
+    userId: "user-a-123",
+    workspaceId: "workspace-a-uuid",
   },
   workspaceB: {
-    userId: 'user-b-456',
-    workspaceId: 'workspace-b-uuid',
+    userId: "user-b-456",
+    workspaceId: "workspace-b-uuid",
   },
 };
 ```
 
 #### Step 3: Implement `workspace.fixture.ts`
+
 Create test workspaces and users in database.
 
 **Template**:
+
 ```typescript
 // server/src/tests/fixtures/workspace.fixture.ts
-import { getPool } from '../../services/postgresql.js';
+import { getPool } from "../../services/postgresql.js";
 
 export async function createTestWorkspaces() {
   const pool = getPool();
-  
+
   // Create workspace A
-  const { rows: [wsA] } = await pool.query(
+  const {
+    rows: [wsA],
+  } = await pool.query(
     `INSERT INTO workspaces (name, org_id)
      VALUES ($1, $2)
      RETURNING id, name`,
-    ['test-workspace-a', 'org-123']
+    ["test-workspace-a", "org-123"],
   );
-  
+
   // Create workspace B
-  const { rows: [wsB] } = await pool.query(
+  const {
+    rows: [wsB],
+  } = await pool.query(
     `INSERT INTO workspaces (name, org_id)
      VALUES ($1, $2)
      RETURNING id, name`,
-    ['test-workspace-b', 'org-456']
+    ["test-workspace-b", "org-456"],
   );
-  
+
   // Create user A in workspace A
-  const { rows: [userA] } = await pool.query(
+  const {
+    rows: [userA],
+  } = await pool.query(
     `INSERT INTO users (email, workspace_id)
      VALUES ($1, $2)
      RETURNING id, email`,
-    ['user-a@test.local', wsA.id]
+    ["user-a@test.local", wsA.id],
   );
-  
+
   // Create user B in workspace B
-  const { rows: [userB] } = await pool.query(
+  const {
+    rows: [userB],
+  } = await pool.query(
     `INSERT INTO users (email, workspace_id)
      VALUES ($1, $2)
      RETURNING id, email`,
-    ['user-b@test.local', wsB.id]
+    ["user-b@test.local", wsB.id],
   );
-  
+
   return { wsA, wsB, userA, userB };
 }
 
@@ -108,56 +123,64 @@ export async function cleanupTestWorkspaces(workspaceIds: string[]) {
 ```
 
 #### Step 4: Implement `audit.fixture.ts`
+
 Create test audit records with visibility scores.
 
 **Template**:
+
 ```typescript
 // server/src/tests/fixtures/audit.fixture.ts
-import { getPool } from '../../services/postgresql.js';
+import { getPool } from "../../services/postgresql.js";
 
 export async function createTestAudit(
   workspaceId: string,
   userId: string,
-  targetUrl: string = 'https://test-entity.com',
-  score: number = 75
+  targetUrl: string = "https://test-entity.com",
+  score: number = 75,
 ) {
   const pool = getPool();
-  
-  const { rows: [audit] } = await pool.query(
+
+  const {
+    rows: [audit],
+  } = await pool.query(
     `INSERT INTO audits 
      (workspace_id, user_id, target_url, visibility_score, tier_at_analysis)
      VALUES ($1, $2, $3, $4, 'observer')
      RETURNING id, visibility_score, created_at`,
-    [workspaceId, userId, targetUrl, score]
+    [workspaceId, userId, targetUrl, score],
   );
-  
+
   return audit;
 }
 
 export async function updateAuditScore(auditId: string, newScore: number) {
   const pool = getPool();
-  
-  const { rows: [audit] } = await pool.query(
+
+  const {
+    rows: [audit],
+  } = await pool.query(
     `UPDATE audits 
      SET visibility_score = $1, updated_at = NOW()
      WHERE id = $2
      RETURNING id, visibility_score, updated_at`,
-    [newScore, auditId]
+    [newScore, auditId],
   );
-  
+
   return audit;
 }
 ```
 
 #### Step 5: Implement `index.ts`
+
 Export all fixtures and cleanup helpers.
 
 **Template**:
+
 ```typescript
 // server/src/tests/fixtures/index.ts
-export * from './auth.fixture.js';
-export * from './workspace.fixture.js';
-export * from './audit.fixture.js';
+export * from "./auth.fixture.js";
+export * from "./workspace.fixture.js";
+export * from "./audit.fixture.js";
 
 export async function setupP0TestEnvironment() {
   const workspaces = await createTestWorkspaces();
@@ -174,18 +197,19 @@ export async function cleanupP0TestEnvironment(workspaceIds: string[]) {
 Open `server/src/tests/p0-public-link-integration.test.ts` and replace placeholder `expect(true).toBe(true)` with actual test bodies.
 
 **Example — Group 1, Test 1**:
+
 ```typescript
-it('captures immutable snapshot at publication time', async () => {
+it("captures immutable snapshot at publication time", async () => {
   // Given: An audit with score = 75
   const { wsA, userA } = await setupP0TestEnvironment();
-  const audit = await createTestAudit(wsA.id, userA.id, 'https://test.com', 75);
-  
+  const audit = await createTestAudit(wsA.id, userA.id, "https://test.com", 75);
+
   const auditData = {
-    entityName: 'test-entity.com',
+    entityName: "test-entity.com",
     score: 75,
     citationRate: 50,
-    topGap: 'brand_signals',
-    topModel: 'ChatGPT',
+    topGap: "brand_signals",
+    topModel: "ChatGPT",
   };
 
   // When: We create a public link
@@ -193,7 +217,7 @@ it('captures immutable snapshot at publication time', async () => {
     auditId: audit.id,
     workspaceId: wsA.id,
     userId: userA.id,
-    targetUrl: 'https://test.com',
+    targetUrl: "https://test.com",
     auditData,
   });
 
@@ -204,18 +228,20 @@ it('captures immutable snapshot at publication time', async () => {
   );
   expect(rows[0].snapshot_json.score).toBe(75);
   expect(rows[0].snapshot_json.publishedAt).toBeDefined();
-  
+
   // Cleanup
   await cleanupP0TestEnvironment([wsA.id]);
 });
 ```
 
 #### Step 7: Run Tests Locally
+
 ```bash
 npm run test:server -- p0-public-link-integration.test.ts
 ```
 
 **Expected Output**:
+
 ```
 ✓ p0-public-link-integration.test.ts (12 tests)
   ✓ P0 Integration: Snapshot Immutability
@@ -236,6 +262,7 @@ npm run test:server -- p0-public-link-integration.test.ts
 ```
 
 ### Time Estimate
+
 - Auth fixture: 20 mins
 - Workspace fixture: 30 mins
 - Audit fixture: 20 mins
@@ -244,6 +271,7 @@ npm run test:server -- p0-public-link-integration.test.ts
 - **Total**: 2 hours
 
 ### Success Criteria
+
 - All 12 tests pass
 - No cross-workspace data visible
 - Snapshots proven immutable
@@ -254,9 +282,11 @@ npm run test:server -- p0-public-link-integration.test.ts
 ## Option B: Audit Cache Call Sites (1-2 hours) — P1 PLANNING
 
 ### Goal
+
 Identify all cache operations that need workspace scoping. Prepare P1 migration PRs.
 
 ### Deliverable
+
 - Complete list of cache keys by service
 - Workspace context required for each
 - Migration PRs ready to execute
@@ -264,6 +294,7 @@ Identify all cache operations that need workspace scoping. Prepare P1 migration 
 ### Steps
 
 #### Step 1: Run Cache Key Discovery
+
 ```bash
 # Find all cache key construction patterns
 grep -rn "redis\.get\|redis\.set\|cache\.get\|cache\.set\|cacheKey" \
@@ -278,7 +309,9 @@ grep -rn "analysis:\|citation:\|firecrawl:\|trust:\|real_test:\|dayKey" \
 ```
 
 #### Step 2: Map Each Pattern to Call Site
+
 For each cache operation, document:
+
 1. Current pattern
 2. Service/file
 3. Workspace context available?
@@ -286,17 +319,21 @@ For each cache operation, document:
 5. Priority (CRITICAL / HIGH / MEDIUM / LOW)
 
 **Example Template**:
-```markdown
+
+````markdown
 ### Pattern: analysis:${urlHash}
 
 **Service**: AnalysisCacheService (cacheService.ts)
 
 **Current Code**:
+
 ```typescript
 const cacheKey = `analysis:${hashUrl(url)}`;
 ```
+````
 
 **Call Sites**:
+
 - citationTester.ts:142 → cache.get(url)
 - realPlatformTests.ts:67 → cache.set(url, result)
 - analyzeController.ts:89 → cache.get(url)
@@ -306,15 +343,17 @@ const cacheKey = `analysis:${hashUrl(url)}`;
 **Data Sensitivity**: CRITICAL (analysis results are audit-specific)
 
 **Migration Required**:
+
 ```typescript
 const cacheKey = buildTenantScopedCacheKey(
-  workspaceId, 
-  `${hashUrl(url)}:citation_scan`
+  workspaceId,
+  `${hashUrl(url)}:citation_scan`,
 );
 ```
 
 **Priority**: P1-CRITICAL
-```
+
+````
 
 #### Step 3: Create Migration PRs
 For each high-priority pattern:
@@ -334,20 +373,22 @@ Migrates [ServiceName] cache keys from workspace-agnostic to workspace-scoped.
 **After**: `analysis:${workspaceId}:${hash}`
 
 **Risk**: Cache hit ratio may drop 10-15% during transition (expected)
-**Verification**: 
+**Verification**:
 - [ ] Cache tests pass
 - [ ] Hit ratio monitored
 - [ ] No cross-workspace data visible
 - [ ] Performance acceptable
-```
+````
 
 ### Time Estimate
+
 - Discovery: 30 mins
 - Mapping: 45 mins
 - PR preparation: 30 mins
 - **Total**: 1.5 hours
 
 ### Success Criteria
+
 - All 8 patterns documented
 - Workspace context confirmed for each
 - Migration PRs ready to execute
@@ -358,23 +399,28 @@ Migrates [ServiceName] cache keys from workspace-agnostic to workspace-scoped.
 ## Option C: Production Verification (15 mins) — POST-DEPLOY
 
 ### Goal
+
 Confirm schema migration executed in production.
 
 ### Steps
 
 #### Step 1: SSH to Railway App
+
 ```bash
 # After deployment
 railway shell
 ```
 
 #### Step 2: Run Verification Script
+
 ```bash
 cd /app && npx ts-node server/src/scripts/verify-p0-schema.ts
 ```
 
 #### Step 3: Check Output
+
 **Success**:
+
 ```
 [P0] Verifying schema migrations...
 Checking table: public_report_links
@@ -388,6 +434,7 @@ Checking table: audits
 **Failure**: If any column missing, rollback migration and debug.
 
 #### Step 4: Document Migration Success
+
 ```bash
 echo "[P0] Schema migration verified at $(date)" >> DEPLOYMENT_NOTES.md
 ```
@@ -395,6 +442,7 @@ echo "[P0] Schema migration verified at $(date)" >> DEPLOYMENT_NOTES.md
 ### Time Estimate: 15 minutes
 
 ### Success Criteria
+
 - All 3 columns exist
 - Migration rollback/forward cycle tested
 - Documented in deployment notes
@@ -404,39 +452,45 @@ echo "[P0] Schema migration verified at $(date)" >> DEPLOYMENT_NOTES.md
 ## Recommended Execution Path
 
 ### Scenario: Single Developer
+
 1. **Start Option A** (fixtures) — 2 hours for full proof
 2. **Run Option C** (verification) — 15 mins post-deploy
 3. **Queue Option B** (cache audit) — P1 sprint planning
 
 ### Scenario: Two Developers (Parallel)
+
 **Developer 1**:
+
 1. Start Option A (fixtures) — 2 hours
 2. Submit PR with 12 passing tests
 
 **Developer 2**:
+
 1. Start Option B (cache audit) — 1.5 hours
 2. Prepare 4 migration PRs (P1 sprint queue)
 
-**Together**:
-3. Option C post-deploy — 15 mins
-4. Verify production security boundary complete
+**Together**: 3. Option C post-deploy — 15 mins 4. Verify production security boundary complete
 
 ### Timeline
 
 **This Session** (now):
+
 - [ ] Pick Option A or B (or both)
 - [ ] Estimate dev time available
 
 **Before Deploy**:
+
 - [ ] Complete chosen option(s)
 - [ ] All tests pass locally
 
 **After Deploy**:
+
 - [ ] Run Option C (verification)
 - [ ] Confirm schema in production
 - [ ] Monitor cache effectiveness
 
 **P1 Sprint**:
+
 - [ ] Execute cache migration PRs
 - [ ] Verify cross-workspace isolation
 - [ ] Mark P0 security boundary COMPLETE ✅
@@ -460,15 +514,15 @@ echo "[P0] Schema migration verified at $(date)" >> DEPLOYMENT_NOTES.md
 
 ## Files Ready to Edit
 
-| File | Purpose | Action |
-|------|---------|--------|
-| `server/src/tests/fixtures/index.ts` | Fixture exports | CREATE (new) |
-| `server/src/tests/fixtures/auth.fixture.ts` | Token generation | CREATE (new) |
-| `server/src/tests/fixtures/workspace.fixture.ts` | DB setup | CREATE (new) |
-| `server/src/tests/fixtures/audit.fixture.ts` | Audit records | CREATE (new) |
-| `server/src/tests/p0-public-link-integration.test.ts` | Test bodies | EDIT (replace placeholders) |
-| `server/src/scripts/verify-p0-schema.ts` | Production verify | READY TO RUN |
-| `server/src/scripts/audit-cache-call-sites.md` | Cache audit | READY TO EXECUTE |
+| File                                                  | Purpose           | Action                      |
+| ----------------------------------------------------- | ----------------- | --------------------------- |
+| `server/src/tests/fixtures/index.ts`                  | Fixture exports   | CREATE (new)                |
+| `server/src/tests/fixtures/auth.fixture.ts`           | Token generation  | CREATE (new)                |
+| `server/src/tests/fixtures/workspace.fixture.ts`      | DB setup          | CREATE (new)                |
+| `server/src/tests/fixtures/audit.fixture.ts`          | Audit records     | CREATE (new)                |
+| `server/src/tests/p0-public-link-integration.test.ts` | Test bodies       | EDIT (replace placeholders) |
+| `server/src/scripts/verify-p0-schema.ts`              | Production verify | READY TO RUN                |
+| `server/src/scripts/audit-cache-call-sites.md`        | Cache audit       | READY TO EXECUTE            |
 
 ---
 

@@ -761,17 +761,17 @@ router.get("/shared/:token", async (req, res) => {
     // P0: Fetch immutable snapshot from public_report_links (frozen at publish time)
     const { resolvePublicReportReference, validatePublicLinkAuthorization } = await import('../services/publicReportLinks.js');
     const linkRef = await resolvePublicReportReference(token);
-    
+
     if (linkRef) {
       try {
         await validatePublicLinkAuthorization(linkRef.slug || token, linkRef.resolvedBy);
-        
+
         const pool = (await import('../services/postgresql.js')).getPool();
         const { rows } = await pool.query(
           `SELECT snapshot_json FROM public_report_links WHERE ${linkRef.resolvedBy === 'token' ? 'public_token' : 'slug'} = $1 LIMIT 1`,
           [linkRef.slug || token],
         );
-        
+
         if (rows[0]?.snapshot_json) {
           return res.json({ success: true, data: rows[0].snapshot_json });
         }

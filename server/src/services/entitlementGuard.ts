@@ -132,6 +132,42 @@ async function recoverTierFromPayments(userId: string): Promise<TierRecoveryResu
   }
 }
 
+/**
+ * Fallback tier recovery from the subscriptions table.
+ * Used when the payments query fails — subscriptions.plan_key is a separate
+ * source of truth that may still be queryable.
+ *
+ * Returns the tier if an active subscription exists, or null otherwise.
+ * Never throws — returns null on any error.
+ */
+async function recoverTierFromSubscriptions(userId: string): Promise<CanonicalTier | null> {
+  try {
+    const pool = getPool();
+    const result = await pool.query(
+      `SELECT plan_key FROM subscriptions
+       WHERE user_id = $1
+         AND status IN ('active', 'trialing')
+         AND plan_key IS NOT NULL
+       ORDER BY updated_at DESC
+       LIMIT 1`,
+      [userId]
+    );
+    const planKey = result.rows[0]?.plan_key;
+    if (!planKey) return null;
+    const tier = normalizeTier(planKey);
+    if (tier === OBSERVER_TIER) return null;
+    console.log(`[EntitlementGuard] Recovered tier '${tier}' from subscriptions for user ${userId}`);
+    return tier;
+  } catch (err: any) {
+    console.error('[EntitlementGuard] recoverTierFromSubscriptions failed (non-fatal):', {
+      userId,
+      error: err?.message || String(err),
+      code: err?.code,
+    });
+    return null;
+  }
+}
+
 export async function resolveEffectiveTier(user: UserLike): Promise<CanonicalTier> {
   const normalizedTier = normalizeTier(user.tier);
 
@@ -164,14 +200,24 @@ export async function resolveEffectiveTier(user: UserLike): Promise<CanonicalTie
       // No paid record found — user genuinely is observer
       return OBSERVER_TIER;
     }
-    // recovery.status === 'error': query failed, we can't verify.
-    // CRITICAL: do NOT downgrade to observer. Return the stored tier (which is
-    // observer by definition here, but the caller should treat this as
-    // "unverified" and not enforce tier gates strictly). For now, return
-    // observer but log a warning so this is visible in production.
-    console.warn('[EntitlementGuard] Tier recovery failed for observer user; cannot verify paid status', {
+    // recovery.status === 'error': payments query failed. Try the subscriptions
+    // table as a fallback source of truth. If that also fails, we genuinely
+    // cannot verify the user's tier — return a sentinel that callers should
+    // treat as "unverified, do not enforce tier gates strictly".
+    console.warn('[EntitlementGuard] Tier recovery failed for observer user; trying subscriptions fallback', {
       userId: String(user.id),
       error: recovery.error,
+    });
+    const subscriptionTier = await recoverTierFromSubscriptions(String(user.id));
+    if (subscriptionTier) {
+      return subscriptionTier;
+    }
+    // Both sources failed. Return OBSERVER_TIER but log loudly so this is
+    // visible in production. The caller (login controller) should treat this
+    // as "tier verification unavailable" rather than "user is observer".
+    console.error('[EntitlementGuard] Tier verification unavailable for user; defaulting to observer', {
+      userId: String(user.id),
+      paymentsError: recovery.error,
     });
     return OBSERVER_TIER;
   }

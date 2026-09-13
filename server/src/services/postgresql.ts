@@ -6365,6 +6365,8 @@ export async function runMigrations(): Promise<void> {
         markDatabaseAvailable();
         console.log("[DB] Database already initialized, schema verified");
         migrationsRan = true;
+        // Release the advisory lock so other processes can proceed
+        await client.query(`SELECT pg_advisory_unlock($1)`, [0x41495649]).catch(() => undefined);
         return;
       }
 
@@ -11281,6 +11283,8 @@ export async function runMigrations(): Promise<void> {
       markDatabaseAvailable();
       migrationsRan = true;
       console.log("[DB] Database migrations complete");
+      // Release the advisory lock so other processes can proceed
+      await client.query(`SELECT pg_advisory_unlock($1)`, [0x41495649]).catch(() => undefined);
 
       // Workspace RLS enforcement is OPT-IN and off by default, so a deploy never
       // changes isolation state on its own. Uses its own connection (not the migration

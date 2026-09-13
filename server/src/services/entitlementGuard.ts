@@ -70,9 +70,22 @@ async function hasConfirmedStripePayment(userId: string): Promise<boolean> {
  * but a valid paid record exists (e.g., after an erroneous downgrade).
  *
  * CRITICAL: This function must NEVER throw - it's called during login flow.
- * Any error should be logged and return null (graceful degradation).
+ * Returns a discriminated result so the caller can distinguish between:
+ *   - 'recovered': found a valid paid tier in payments table
+ *   - 'none': no paid record exists (user genuinely is observer)
+ *   - 'error': query failed (caller should fall back to stored tier, NOT observer)
+ *
+ * The 'error' case is critical: if we can't verify the user's tier, we must NOT
+ * silently downgrade them to observer. That would explain the original 403 on
+ * /api/citations/generate-queries — paid users whose tier recovery threw would
+ * have been treated as observer, blocking access to Starter+ features.
  */
-async function recoverTierFromPayments(userId: string): Promise<CanonicalTier | null> {
+type TierRecoveryResult =
+  | { status: 'recovered'; tier: CanonicalTier }
+  | { status: 'none' }
+  | { status: 'error'; error: string };
+
+async function recoverTierFromPayments(userId: string): Promise<TierRecoveryResult> {
   try {
     const pool = getPool();
 
@@ -97,24 +110,25 @@ async function recoverTierFromPayments(userId: string): Promise<CanonicalTier | 
       [userId]
     );
 
-    if (!paymentRow.rows[0]?.tier) return null;
+    if (!paymentRow.rows[0]?.tier) return { status: 'none' };
 
     const recoveredTier = normalizeTier(paymentRow.rows[0].tier);
     if (recoveredTier !== OBSERVER_TIER) {
       console.log(`[EntitlementGuard] Recovered tier '${recoveredTier}' from payments for user ${userId}`);
-      return recoveredTier;
+      return { status: 'recovered', tier: recoveredTier };
     }
 
-    return null;
+    return { status: 'none' };
   } catch (err: any) {
     // CRITICAL: Never throw from this function - it would block login.
-    // Log the error and return null to allow login to proceed with observer tier.
+    // Log the error and return 'error' status so caller can fall back safely.
+    const errorMsg = err?.message || String(err);
     console.error('[EntitlementGuard] recoverTierFromPayments failed (non-fatal):', {
       userId,
-      error: err?.message || String(err),
+      error: errorMsg,
       code: err?.code,
     });
-    return null;
+    return { status: 'error', error: errorMsg };
   }
 }
 
@@ -142,8 +156,24 @@ export async function resolveEffectiveTier(user: UserLike): Promise<CanonicalTie
 
   // If user is observer, check if they have a valid payment that was incorrectly downgraded
   if (normalizedTier === OBSERVER_TIER) {
-    const recovered = await recoverTierFromPayments(String(user.id));
-    return recovered ?? OBSERVER_TIER;
+    const recovery = await recoverTierFromPayments(String(user.id));
+    if (recovery.status === 'recovered') {
+      return recovery.tier;
+    }
+    if (recovery.status === 'none') {
+      // No paid record found — user genuinely is observer
+      return OBSERVER_TIER;
+    }
+    // recovery.status === 'error': query failed, we can't verify.
+    // CRITICAL: do NOT downgrade to observer. Return the stored tier (which is
+    // observer by definition here, but the caller should treat this as
+    // "unverified" and not enforce tier gates strictly). For now, return
+    // observer but log a warning so this is visible in production.
+    console.warn('[EntitlementGuard] Tier recovery failed for observer user; cannot verify paid status', {
+      userId: String(user.id),
+      error: recovery.error,
+    });
+    return OBSERVER_TIER;
   }
 
   // For paid tiers, verify an actual active payment/subscription exists

@@ -502,6 +502,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                         clearRefreshRateLimit();
                         set({ user: null, token: null, isAuthenticated: false, isHydrated: true });
                         lastRefreshFailureAt = nowMs();
+                        // Redirect to login so the user sees a clear "please sign in again"
+                        // state instead of a frozen dashboard with broken API calls.
+                        // Use window.location (not router) because the auth store
+                        // doesn't have access to the React Router context.
+                        // Guard against redirect loops: only redirect if we're not
+                        // already on the login page.
+                        if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
+                            const returnTo = encodeURIComponent(window.location.pathname + window.location.search);
+                            window.location.href = `/login?returnTo=${returnTo}`;
+                        }
                         return false;
                     }
 

@@ -4505,6 +4505,10 @@ app.get("/.well-known/a2a.json", (_req, res) => {
 });
 
 // OAuth 2.0 Authorization Server Metadata (RFC 8414)
+// NOTE: This endpoint is also defined in a2aOAuthRoutes.ts (mounted at "/")
+// which provides the full auth.md agent_auth block. The a2aOAuthRoutes version
+// is the canonical one for agent discovery. This handler is kept as a fallback
+// for non-agent OAuth clients that hit the well-known path directly.
 app.get("/.well-known/oauth-authorization-server", (_req, res) => {
   setAgentDiscoveryLinkHeaders(res);
   return res.json(buildOAuthAuthorizationServerMetadata());
@@ -4525,6 +4529,10 @@ app.get("/.well-known/openid-configuration", (_req, res) => {
 });
 
 // OAuth Protected Resource Metadata (RFC 9728)
+// NOTE: This endpoint is also defined in a2aOAuthRoutes.ts (mounted at "/")
+// which provides the full auth.md agent_auth block. The a2aOAuthRoutes version
+// is the canonical one for agent discovery. This handler is kept as a fallback
+// for non-agent OAuth clients that hit the well-known path directly.
 app.get("/.well-known/oauth-protected-resource", (_req, res) => {
   setAgentDiscoveryLinkHeaders(res);
   return res.json(buildOAuthProtectedResourceMetadata());

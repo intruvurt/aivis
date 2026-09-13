@@ -35,7 +35,17 @@ function buildCacheIdentity(input: string): CacheIdentity {
     redisKey: `analysis:${urlHash}`,
   };
 }
-
+/**
+ * P0: Build tenant-scoped cache key to prevent cross-workspace reuse.
+ * @param workspaceId - Tenant context to scope the cache key
+ * @param url - Analysis target URL
+ * @returns tenant-scoped Redis key
+ */
+function buildTenantScopedCacheKey(workspaceId: string, url: string): string {
+  const identity = buildCacheIdentity(url);
+  const scopedHash = hashSha256Hex(`${workspaceId}:${identity.canonicalKey}`);
+  return `analysis:${workspaceId}:${scopedHash}`;
+}
 function computeExpiryIso(analyzedAt: string): string {
   const expiresAt = new Date(new Date(analyzedAt).getTime() + CACHE_TTL * 1000);
   return expiresAt.toISOString();

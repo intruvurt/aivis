@@ -365,11 +365,23 @@ export async function createOrRefreshPublicReportLink(args: {
   const headline = generateHeadline(reportData);
   const shareMessage = generateShareMessage(reportData, slug);
 
+  // P0: Capture immutable snapshot at publication time
+  const immutableSnapshot = {
+    auditId: args.auditId,
+    entityName: entity,
+    score,
+    citationRate: args.auditData?.citationRate,
+    authoritySources: args.auditData?.authoritySources,
+    topGap: args.auditData?.topGap,
+    topModel: args.auditData?.topModel,
+    publishedAt: new Date().toISOString(),
+  };
+
   await pool.query(
     `INSERT INTO public_report_links (
        audit_id, user_id, workspace_id, slug, public_token, expires_at, is_active,
-       entity_name, report_title, report_summary, headline, share_message, visibility_score
-     ) VALUES ($1, $2, $3, $4, $5, NULL, TRUE, $6, $7, $8, $9, $10, $11)
+       entity_name, report_title, report_summary, headline, share_message, visibility_score, snapshot_json
+     ) VALUES ($1, $2, $3, $4, $5, NULL, TRUE, $6, $7, $8, $9, $10, $11, $12)
      ON CONFLICT (audit_id)
      DO UPDATE SET
        user_id          = EXCLUDED.user_id,
@@ -383,6 +395,7 @@ export async function createOrRefreshPublicReportLink(args: {
        headline         = EXCLUDED.headline,
        share_message    = EXCLUDED.share_message,
        visibility_score = EXCLUDED.visibility_score,
+       snapshot_json    = EXCLUDED.snapshot_json,
        updated_at       = NOW()`,
     [
       args.auditId,
@@ -396,6 +409,7 @@ export async function createOrRefreshPublicReportLink(args: {
       headline,
       shareMessage,
       score || null,
+      immutableSnapshot,
     ],
   );
 
@@ -416,6 +430,34 @@ export async function createOrRefreshPublicReportLink(args: {
   };
 }
 
+/** 
+ * P0 Authorization: Verify link is active and not expired.
+ * @throws Error if link is revoked or past expiration.
+ */
+export async function validatePublicLinkAuthorization(
+  linkId: string,
+  reference: 'token' | 'slug',
+): Promise<void> {
+  const pool = getPool();
+  const { rows } = await pool.query(
+    reference === 'token'
+      ? `SELECT is_active, expires_at FROM public_report_links WHERE public_token = $1 LIMIT 1`
+      : `SELECT is_active, expires_at FROM public_report_links WHERE slug = $1 LIMIT 1`,
+    [linkId],
+  );
+
+  const link = rows[0];
+  if (!link) {
+    throw new Error('Public link not found');
+  }
+  if (!link.is_active) {
+    throw new Error('Public link has been revoked');
+  }
+  if (link.expires_at && new Date(link.expires_at) < new Date()) {
+    throw new Error('Public link has expired');
+  }
+}
+
 export async function resolvePublicReportReference(reference: string): Promise<{
   auditId: string;
   slug: string | null;
@@ -424,6 +466,12 @@ export async function resolvePublicReportReference(reference: string): Promise<{
 } | null> {
   const decoded = verifyPublicReportToken(reference);
   if (decoded) {
+    // Verify token link is still active and not expired (P0)
+    try {
+      await validatePublicLinkAuthorization(reference, 'token');
+    } catch (err) {
+      return null; // Link revoked or expired
+    }
     return {
       auditId: decoded.auditId,
       slug: null,
@@ -443,6 +491,11 @@ export async function resolvePublicReportReference(reference: string): Promise<{
 
   const match = rows[0];
   if (!match?.audit_id) return null;
+
+  // Verify slug link is not expired (P0)
+  if (match.expires_at && new Date(match.expires_at) < new Date()) {
+    return null; // Expired
+  }
 
   await pool.query(
     `UPDATE public_report_links SET last_accessed_at = NOW(), updated_at = NOW() WHERE slug = $1`,

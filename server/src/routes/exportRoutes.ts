@@ -707,7 +707,11 @@ router.post(
 /**
  * GET /export/shared/:token
  * Public endpoint that returns a sanitized payload based on the token visibility.
+ * P0: Serves immutable snapshot captured at publication time; cannot be modified later.
  * This is what your frontend /shared/:token page can call.
+ * 
+ * NOTE: P1 work requires tenant-scoped cache keys throughout the analysis pipeline
+ * to prevent cross-workspace cache reuse. See AnalysisCacheService.buildTenantScopedCacheKey().
  */
 router.get("/shared/:token", async (req, res) => {
   try {
@@ -754,6 +758,33 @@ router.get("/shared/:token", async (req, res) => {
       });
     }
 
+    // P0: Fetch immutable snapshot from public_report_links (frozen at publish time)
+    const { resolvePublicReportReference, validatePublicLinkAuthorization } = await import('../services/publicReportLinks.js');
+    const linkRef = await resolvePublicReportReference(token);
+    
+    if (linkRef) {
+      try {
+        await validatePublicLinkAuthorization(linkRef.slug || token, linkRef.resolvedBy);
+        
+        const pool = (await import('../services/postgresql.js')).getPool();
+        const { rows } = await pool.query(
+          `SELECT snapshot_json FROM public_report_links WHERE ${linkRef.resolvedBy === 'token' ? 'public_token' : 'slug'} = $1 LIMIT 1`,
+          [linkRef.slug || token],
+        );
+        
+        if (rows[0]?.snapshot_json) {
+          return res.json({ success: true, data: rows[0].snapshot_json });
+        }
+      } catch (authErr) {
+        return res.status(403).json({
+          success: false,
+          error: "Public link is not available",
+          statusCode: 403,
+        });
+      }
+    }
+
+    // Fallback: serve live audit (for legacy non-snapshot links)
     const payload = safeAuditPayload(audit);
 
     // Summary mode: strip deep raw result if you want. Keep snapshot if present.

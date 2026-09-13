@@ -7033,6 +7033,14 @@ export async function runMigrations(): Promise<void> {
       )
     `);
       _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_last_event_id ON payments(stripe_last_event_id) WHERE stripe_last_event_id IS NOT NULL`);
+      // CRITICAL FIX: Add missing columns required by entitlementGuard.ts
+      // - tier: used by recoverTierFromPayments() to recover user tier from payment history
+      // - completed_at: used for ORDER BY in tier recovery query
+      // These columns were missing from the original schema, causing 500 errors on login
+      // for Observer tier users. See PRODUCTION_ERRORS_ANALYSIS.md for details.
+      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS tier VARCHAR(40)`);
+      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ`);
+      _q(`CREATE INDEX IF NOT EXISTS idx_payments_user_status_completed ON payments(user_id, status, completed_at DESC) WHERE status = 'completed'`);
       _q(`
       CREATE TABLE IF NOT EXISTS subscriptions (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

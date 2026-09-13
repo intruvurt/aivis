@@ -13,54 +13,57 @@
  */
 
 import { API_URL } from '../config.js';
-import type { RequestInit } from 'express';
+// RequestInit is a global ambient DOM type (lib.dom.d.ts) — no import needed.
+// Previous `import type { RequestInit } from 'express'` was wrong: Express has no
+// such export, and the broken import caused ApiFetchOptions to lose its
+// method/headers/body fields, cascading into ~65 TS2353 errors across the client.
 
 // ── Tier-based timeout map (milliseconds) ─────────────────────────────────────
 const TIER_TIMEOUT_MS: Record<string, number> = {
-    GET: 10_000,        // dashboard, health, listings
-    HEAD: 5_000,
-    POST: 60_000,       // analyze, simulate, crawl start
-    PUT: 30_000,
-    DELETE: 20_000,
+  GET: 10_000,        // dashboard, health, listings
+  HEAD: 5_000,
+  POST: 60_000,       // analyze, simulate, crawl start
+  PUT: 30_000,
+  DELETE: 20_000,
 };
 
 const CRAWL_JOB_TIMEOUT_MS = 120_000; // long-running job polling
 
 function getTimeout(method: string, path: string): number {
-    if (path.includes('/site-crawl/') && method === 'GET') return CRAWL_JOB_TIMEOUT_MS;
-    return TIER_TIMEOUT_MS[method.toUpperCase()] ?? 30_000;
+  if (path.includes('/site-crawl/') && method === 'GET') return CRAWL_JOB_TIMEOUT_MS;
+  return TIER_TIMEOUT_MS[method.toUpperCase()] ?? 30_000;
 }
 
 // ── Auth store ───────────────────────────────────────────────────────────────
 interface AuthStore {
-    token?: string | null;
-    isAuthenticated: boolean;
-    refreshUser: (opts?: { force?: boolean }) => Promise<boolean>;
+  token?: string | null;
+  isAuthenticated: boolean;
+  refreshUser: (opts?: { force?: boolean }) => Promise<boolean>;
 }
 
 let _AuthStore: () => AuthStore;
 export function registerAuthStore(getStore: () => AuthStore) {
-    _AuthStore = getStore;
+  _AuthStore = getStore;
 }
 
 function useAuthStore(): AuthStore {
-    if (!_AuthStore) throw new Error('api/core: auth store not registered — call registerAuthStore first');
-    return _AuthStore();
+  if (!_AuthStore) throw new Error('api/core: auth store not registered — call registerAuthStore first');
+  return _AuthStore();
 }
 
 // ── Workspace store (optional) ───────────────────────────────────────────────
 interface WorkspaceStore {
-    setActiveWorkspaceId: (id: string | null) => void;
+  setActiveWorkspaceId: (id: string | null) => void;
 }
 
 let _WorkspaceStore: () => WorkspaceStore;
 export function registerWorkspaceStore(getStore: () => WorkspaceStore) {
-    _WorkspaceStore = getStore;
+  _WorkspaceStore = getStore;
 }
 
 function useWorkspaceStore(): WorkspaceStore {
-    if (!_WorkspaceStore) throw new Error('api/core: workspace store not registered');
-    return _WorkspaceStore();
+  if (!_WorkspaceStore) throw new Error('api/core: workspace store not registered');
+  return _WorkspaceStore();
 }
 
 // ── Shared backoff state (per anon-get path) ──────────────────────────────────
@@ -68,153 +71,167 @@ const _anonBackoff = new Map<string, number>();
 const ANON_BACKOFF_MS = 30_000;
 
 function buildAnonBackoffKey(path: string, method: string) {
-    return `${method}:${path}`;
+  return `${method}:${path}`;
 }
 
 function shouldShortCircuitAnon(key: string): boolean {
-    const lastDenied = _anonBackoff.get(key);
-    if (!lastDenied) return false;
-    return Date.now() - lastDenied < ANON_BACKOFF_MS;
+  const lastDenied = _anonBackoff.get(key);
+  if (!lastDenied) return false;
+  return Date.now() - lastDenied < ANON_BACKOFF_MS;
 }
 
 function recordAnonDenied(key: string) {
-    _anonBackoff.set(key, Date.now());
+  _anonBackoff.set(key, Date.now());
 }
 
 function clearAnonDenied(key: string) {
-    _anonBackoff.delete(key);
+  _anonBackoff.delete(key);
 }
 
 // ── In-flight anon GET deduplication ────────────────────────────────────────
 const anonInFlightGetByKey = new Map<string, Promise<unknown>>();
 
 function buildAnonInFlightGetKey(path: string): string {
-    return path;
+  return path;
 }
 
 // ── Refresh hint (cross-tab lock) ───────────────────────────────────────────
 const _refreshHint = new Map<string, number>();
 export function setRefreshHint(key: string, ts: number) {
-    _refreshHint.set(key, ts);
+  _refreshHint.set(key, ts);
 }
 export function hasRefreshHint(): boolean {
-    const ts = _refreshHint.get('refresh');
-    if (!ts) return false;
-    return Date.now() - ts < 5_000;
+  const ts = _refreshHint.get('refresh');
+  if (!ts) return false;
+  return Date.now() - ts < 5_000;
 }
 
 // ── Workspace header helper ───────────────────────────────────────────────────
 function getWorkspaceHeader(): Record<string, string> {
-    try {
-        const ws = useWorkspaceStore();
-        const id = (ws as any).activeWorkspaceId ?? (ws as any).workspaceId ?? null;
-        if (id) return { 'x-workspace-id': String(id) };
-    } catch {
-        // Workspace store may not be initialized on all pages
-    }
-    return {};
+  try {
+    const ws = useWorkspaceStore();
+    const id = (ws as any).activeWorkspaceId ?? (ws as any).workspaceId ?? null;
+    if (id) return { 'x-workspace-id': String(id) };
+  } catch {
+    // Workspace store may not be initialized on all pages
+  }
+  return {};
 }
 
 // ── Credentials helper ───────────────────────────────────────────────────────
 function shouldIncludeCredentials(path: string, opts?: { includeCredentials?: boolean }): boolean {
-    if (opts?.includeCredentials !== undefined) return opts.includeCredentials;
-    return /^\/api\/auth/i.test(path);
+  if (opts?.includeCredentials !== undefined) return opts.includeCredentials;
+  return /^\/api\/auth/i.test(path);
 }
 
 // ── JSON helper ───────────────────────────────────────────────────────────────
 function safeJson(text: string): unknown {
-    try {
-        return JSON.parse(text);
-    } catch {
-        return { error: text?.slice(0, 500) };
-    }
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { error: text?.slice(0, 500) };
+  }
 }
 
 // ── Refresh (centralized in authStore so retry gating is consistent) ─────────
 async function tryRefreshTokenOnce(): Promise<boolean> {
-    try {
-        const auth = useAuthStore();
-        const hasAuthSignal = !!auth.token || hasRefreshHint();
-        if (!hasAuthSignal) return false;
-        return await auth.refreshUser({ force: true });
-    } catch {
-        return false;
-    }
+  try {
+    const auth = useAuthStore();
+    const hasAuthSignal = !!auth.token || hasRefreshHint();
+    if (!hasAuthSignal) return false;
+    return await auth.refreshUser({ force: true });
+  } catch {
+    return false;
+  }
 }
 
 // ── Core fetch ────────────────────────────────────────────────────────────────
 export interface ApiError extends Error {
-    status?: number;
-    code?: string;
+  status?: number;
+  code?: string;
+}
+
+/**
+ * Shape of the JSON error payload returned by the AiVIS backend.
+ * The server emits `{ code, error, message }` on most error paths; some legacy
+ * routes return `{ errors: [...] }` arrays or plain strings. Callers should
+ * treat every field as optional and fall back gracefully.
+ */
+export interface ApiErrorPayload {
+  code?: string;
+  error?: string;
+  message?: string;
+  errors?: unknown[];
+  [key: string]: unknown;
 }
 
 export interface ApiFetchOptions extends RequestInit {
-    /** Override the default credentials logic for this single call */
-    includeCredentials?: boolean;
-    /** Override timeout for this single call (ms) */
-    timeoutMs?: number;
+  /** Override the default credentials logic for this single call */
+  includeCredentials?: boolean;
+  /** Override timeout for this single call (ms) */
+  timeoutMs?: number;
 }
 
 export async function apiFetch<T>(
-    path: string,
-    init: ApiFetchOptions = {},
-    opts?: { includeCredentials?: boolean },
+  path: string,
+  init: ApiFetchOptions = {},
+  opts?: { includeCredentials?: boolean },
 ): Promise<T> {
-    // Resolve token inside run() — close to the actual fetch, minimizing async gaps
-    const method = String(init.method || 'GET').toUpperCase();
-    const timeoutMs = init.timeoutMs ?? getTimeout(method, path);
-    const anonBackoffKey = buildAnonBackoffKey(path, method);
-    const anonInFlightGetKey = buildAnonInFlightGetKey(path);
-    const wsHeaders = getWorkspaceHeader();
-    const hadWorkspaceHeader = Object.keys(wsHeaders).length > 0;
+  // Resolve token inside run() — close to the actual fetch, minimizing async gaps
+  const method = String(init.method || 'GET').toUpperCase();
+  const timeoutMs = init.timeoutMs ?? getTimeout(method, path);
+  const anonBackoffKey = buildAnonBackoffKey(path, method);
+  const anonInFlightGetKey = buildAnonInFlightGetKey(path);
+  const wsHeaders = getWorkspaceHeader();
+  const hadWorkspaceHeader = Object.keys(wsHeaders).length > 0;
 
-    const isAnon = !useAuthStore().token && !useAuthStore().isAuthenticated;
+  const isAnon = !useAuthStore().token && !useAuthStore().isAuthenticated;
 
-    if (isAnon && method === 'GET') {
-        const inFlight = anonInFlightGetByKey.get(anonInFlightGetKey) as Promise<T> | undefined;
-        if (inFlight) return await inFlight;
+  if (isAnon && method === 'GET') {
+    const inFlight = anonInFlightGetByKey.get(anonInFlightGetKey) as Promise<T> | undefined;
+    if (inFlight) return await inFlight;
+  }
+
+  const includeCredentials = shouldIncludeCredentials(path, opts);
+  const credentialsMode: RequestCredentials = includeCredentials ? 'include' : 'omit';
+
+  const run = (async (): Promise<T> => {
+    if (isAnon && shouldShortCircuitAnon(anonBackoffKey)) {
+      const err: ApiError = new Error('401_UNAUTHORIZED');
+      err.status = 401;
+      err.code = 'ANON_REQUEST_BACKOFF';
+      throw err;
     }
 
-    const includeCredentials = shouldIncludeCredentials(path, opts);
-    const credentialsMode: RequestCredentials = includeCredentials ? 'include' : 'omit';
+    // Token retrieved here — after potential async wait, maximizing freshness
+    const token = useAuthStore().token;
+    const headers = new Headers(init.headers as Record<string, string> || {});
+    if (!headers.has('Content-Type') && init.body) headers.set('Content-Type', 'application/json');
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+    for (const [k, v] of Object.entries(wsHeaders)) {
+      if (!headers.has(k)) headers.set(k, v);
+    }
 
-    const run = (async (): Promise<T> => {
-        if (isAnon && shouldShortCircuitAnon(anonBackoffKey)) {
-            const err: ApiError = new Error('401_UNAUTHORIZED');
-            err.status = 401;
-            err.code = 'ANON_REQUEST_BACKOFF';
-            throw err;
-        }
+    // X-Request-Id for distributed tracing
+    const requestId = crypto.randomUUID();
+    headers.set('X-Request-Id', requestId);
 
-        // Token retrieved here — after potential async wait, maximizing freshness
-        const token = useAuthStore().token;
-        const headers = new Headers(init.headers as Record<string, string> || {});
-        if (!headers.has('Content-Type') && init.body) headers.set('Content-Type', 'application/json');
-        if (token) headers.set('Authorization', `Bearer ${token}`);
-        for (const [k, v] of Object.entries(wsHeaders)) {
-            if (!headers.has(k)) headers.set(k, v);
-        }
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
-        // X-Request-Id for distributed tracing
-        const requestId = crypto.randomUUID();
-        headers.set('X-Request-Id', requestId);
-
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), timeoutMs);
-
-        let res: Response;
-        try {
-            res = await fetch(`${API_URL}${path}`, {
-                ...init,
-                headers,
-                credentials: credentialsMode,
-                signal: controller.signal,
-            });
-        } catch (err) {
-            clearTimeout(timeout);
-            if ((err as Error).name === 'AbortError') {
-                const t = timeoutMs / 1000;
-                const terr: ApiError = new Error(`Request timeout after ${t}s`);
+    let res: Response;
+    try {
+      res = await fetch(`${API_URL}${path}`, {
+        ...init,
+        headers,
+        credentials: credentialsMode,
+        signal: controller.signal,
+      });
+    } catch (err) {
+      clearTimeout(timeout);
+      if ((err as Error).name === 'AbortError') {
+        const t = timeoutMs / 1000;
+        const terr: ApiError = new Error(`Request timeout after ${t}s`);
         terr.status = 504;
         terr.code = 'REQUEST_TIMEOUT';
         throw terr;
@@ -225,7 +242,7 @@ export async function apiFetch<T>(
     }
 
     const text = await res.text();
-    const data = safeJson(text);
+    const data = safeJson(text) as ApiErrorPayload | undefined;
 
     if (res.status === 401) {
       if (isAnon) recordAnonDenied(anonBackoffKey);
@@ -236,7 +253,7 @@ export async function apiFetch<T>(
         const token2 = useAuthStore().token;
         const headers2 = new Headers(init.headers as Record<string, string> || {});
         if (!headers2.has('Content-Type') && init.body) headers2.set('Content-Type', 'application/json');
-        if (token2) headers2.set('Authorization', `Bearer ${ token2 }`);
+        if (token2) headers2.set('Authorization', `Bearer ${token2}`);
         for (const [k, v] of Object.entries(wsHeaders)) {
           if (!headers2.has(k)) headers2.set(k, v);
         }
@@ -247,7 +264,7 @@ export async function apiFetch<T>(
 
         let res2: Response;
         try {
-          res2 = await fetch(`${ API_URL }${ path }`, {
+          res2 = await fetch(`${API_URL}${path}`, {
             ...init,
             headers: headers2,
             credentials: credentialsMode,
@@ -256,7 +273,7 @@ export async function apiFetch<T>(
         } catch (err2) {
           clearTimeout(timeout2);
           if ((err2 as Error).name === 'AbortError') {
-            const terr: ApiError = new Error(`Request timeout after ${ timeoutMs / 1000} s`);
+            const terr: ApiError = new Error(`Request timeout after ${timeoutMs / 1000} s`);
             terr.status = 504;
             terr.code = 'REQUEST_TIMEOUT';
             throw terr;
@@ -267,7 +284,7 @@ export async function apiFetch<T>(
         }
 
         const text2 = await res2.text();
-        const data2 = safeJson(text2);
+        const data2 = safeJson(text2) as ApiErrorPayload | undefined;
 
         if (res2.status === 401) {
           console.error('[client/api] API retry unauthorized', { path, status: res2.status, requestId });
@@ -278,7 +295,7 @@ export async function apiFetch<T>(
         }
         if (!res2.ok) {
           console.error('[client/api] API retry failed', { path, status: res2.status, requestId });
-          const err3: ApiError = new Error(data2?.error || data2?.message || `Request failed(${ res2.status })`);
+          const err3: ApiError = new Error(data2?.error || data2?.message || `Request failed(${res2.status})`);
           err3.status = res2.status;
           err3.code = data2?.code;
           throw err3;
@@ -307,7 +324,7 @@ export async function apiFetch<T>(
           const retryHeaders = new Headers(init.headers as Record<string, string> || {});
           if (!retryHeaders.has('Content-Type') && init.body) retryHeaders.set('Content-Type', 'application/json');
           const retryToken = useAuthStore().token;
-          if (retryToken) retryHeaders.set('Authorization', `Bearer ${ retryToken } `);
+          if (retryToken) retryHeaders.set('Authorization', `Bearer ${retryToken} `);
           // Headers are case-insensitive in Fetch API — single delete covers all casings
           retryHeaders.delete('x-workspace-id');
           retryHeaders.set('X-Request-Id', crypto.randomUUID());
@@ -317,7 +334,7 @@ export async function apiFetch<T>(
 
           let res3: Response;
           try {
-            res3 = await fetch(`${ API_URL }${ path } `, {
+            res3 = await fetch(`${API_URL}${path} `, {
               ...init,
               headers: retryHeaders,
               credentials: credentialsMode,
@@ -326,7 +343,7 @@ export async function apiFetch<T>(
           } catch (err3) {
             clearTimeout(timeout3);
             if ((err3 as Error).name === 'AbortError') {
-              const terr: ApiError = new Error(`Request timeout after ${ timeoutMs / 1000 } s`);
+              const terr: ApiError = new Error(`Request timeout after ${timeoutMs / 1000} s`);
               terr.status = 504;
               terr.code = 'REQUEST_TIMEOUT';
               throw terr;
@@ -342,12 +359,12 @@ export async function apiFetch<T>(
             return retryData as T;
           }
           const retryText = await res3.text();
-          errorPayload = safeJson(retryText);
+          errorPayload = safeJson(retryText) as ApiErrorPayload | undefined;
         }
       }
       // Log minimal info only — never expose body in production
       console.error('[client/api] API request failed', { path, status: res.status, code: errorPayload?.code, requestId });
-      const err: ApiError = new Error(errorPayload?.error || errorPayload?.message || `Request failed(${ res.status })`);
+      const err: ApiError = new Error(errorPayload?.error || errorPayload?.message || `Request failed(${res.status})`);
       err.status = res.status;
       err.code = errorPayload?.code;
       throw err;

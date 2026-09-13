@@ -68,40 +68,54 @@ async function hasConfirmedStripePayment(userId: string): Promise<boolean> {
 /**
  * Recover a user's tier from completed payments when current tier is observer
  * but a valid paid record exists (e.g., after an erroneous downgrade).
+ *
+ * CRITICAL: This function must NEVER throw - it's called during login flow.
+ * Any error should be logged and return null (graceful degradation).
  */
 async function recoverTierFromPayments(userId: string): Promise<CanonicalTier | null> {
-  const pool = getPool();
+  try {
+    const pool = getPool();
 
-  // Check if the user row has a stripe_subscription_id - look up the tier stored on the user
-  const userRow = await pool.query(
-    `SELECT tier, stripe_subscription_id FROM users WHERE id = $1`,
-    [userId]
-  );
-  if (userRow.rows[0]?.stripe_subscription_id) {
-    // The user has a subscription id but their tier was set to observer - something went wrong.
-    // Look up the most recent completed payment to find the actual tier.
+    // Check if the user row has a stripe_subscription_id - look up the tier stored on the user
+    const userRow = await pool.query(
+      `SELECT tier, stripe_subscription_id FROM users WHERE id = $1`,
+      [userId]
+    );
+    if (userRow.rows[0]?.stripe_subscription_id) {
+      // The user has a subscription id but their tier was set to observer - something went wrong.
+      // Look up the most recent completed payment to find the actual tier.
+    }
+
+    // Find the latest completed payment with a tier that isn't observer/free/scan_pack
+    const paymentRow = await pool.query(
+      `SELECT tier FROM payments
+       WHERE user_id = $1
+         AND status = 'completed'
+         AND tier NOT IN ('observer', 'free', 'scan_pack', 'unknown')
+       ORDER BY completed_at DESC NULLS LAST, created_at DESC
+       LIMIT 1`,
+      [userId]
+    );
+
+    if (!paymentRow.rows[0]?.tier) return null;
+
+    const recoveredTier = normalizeTier(paymentRow.rows[0].tier);
+    if (recoveredTier !== OBSERVER_TIER) {
+      console.log(`[EntitlementGuard] Recovered tier '${recoveredTier}' from payments for user ${userId}`);
+      return recoveredTier;
+    }
+
+    return null;
+  } catch (err: any) {
+    // CRITICAL: Never throw from this function - it would block login.
+    // Log the error and return null to allow login to proceed with observer tier.
+    console.error('[EntitlementGuard] recoverTierFromPayments failed (non-fatal):', {
+      userId,
+      error: err?.message || String(err),
+      code: err?.code,
+    });
+    return null;
   }
-
-  // Find the latest completed payment with a tier that isn't observer/free/scan_pack
-  const paymentRow = await pool.query(
-    `SELECT tier FROM payments
-     WHERE user_id = $1
-       AND status = 'completed'
-       AND tier NOT IN ('observer', 'free', 'scan_pack', 'unknown')
-     ORDER BY completed_at DESC NULLS LAST, created_at DESC
-     LIMIT 1`,
-    [userId]
-  );
-
-  if (!paymentRow.rows[0]?.tier) return null;
-
-  const recoveredTier = normalizeTier(paymentRow.rows[0].tier);
-  if (recoveredTier !== OBSERVER_TIER) {
-    console.log(`[EntitlementGuard] Recovered tier '${recoveredTier}' from payments for user ${userId}`);
-    return recoveredTier;
-  }
-
-  return null;
 }
 
 export async function resolveEffectiveTier(user: UserLike): Promise<CanonicalTier> {

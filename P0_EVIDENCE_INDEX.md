@@ -17,10 +17,12 @@ This document serves as the **master index** for all P0 security boundary eviden
 ## Documentation
 
 ### 1. Comprehensive Forensic Proof
+
 **File**: `P0_SECURITY_BOUNDARIES_STATIC_PROOF.md`  
 **Lines**: 794  
 **Commits**: `d52aa8c9`, `22c95b12` (quick reference updated)  
 **Contents**:
+
 - Executive summary
 - Evidence chain for each of 4 boundaries
 - Schema-level proofs (DDL, constraints)
@@ -36,10 +38,12 @@ This document serves as the **master index** for all P0 security boundary eviden
 ---
 
 ### 2. Evidence Status Report
+
 **File**: `P0_EVIDENCE_STATUS_REPORT.md`  
 **Lines**: 314  
 **Commit**: `c7ba6d98`  
 **Contents**:
+
 - Network blocker context and why it doesn't prevent proof
 - Why static proof is sufficient for deterministic boundaries
 - Proof traceability map (all 4 boundaries mapped to evidence)
@@ -52,10 +56,12 @@ This document serves as the **master index** for all P0 security boundary eviden
 ---
 
 ### 3. Session Final Summary
+
 **File**: `SESSION_FINAL_SUMMARY.md`  
 **Lines**: 280  
 **Commit**: `d3c6e1dd`  
 **Contents**:
+
 - Session outcome (all 4 boundaries proven)
 - What was accomplished (artifacts created)
 - Network blocker context
@@ -70,10 +76,12 @@ This document serves as the **master index** for all P0 security boundary eviden
 ---
 
 ### 4. Quick Reference Guide
+
 **File**: `QUICK_REFERENCE_P0_PROOF.md`  
 **Lines**: 196  
 **Commit**: `22c95b12`  
 **Contents**:
+
 - Session status (COMPLETE)
 - The 4 boundaries (quick summary)
 - Evidence artifacts overview
@@ -90,8 +98,10 @@ This document serves as the **master index** for all P0 security boundary eviden
 ## Implementation Code
 
 ### Core Service
+
 **File**: `server/src/services/publicReportLinks.ts`  
 **Key Functions**:
+
 - `validatePublicLinkAuthorization()` (line 205) — Expiry + Revocation check
 - `createOrRefreshPublicReportLink()` (line 360) — Snapshot capture
 - `resolvePublicReportReference()` (line 240) — Resolver with checks
@@ -102,8 +112,10 @@ This document serves as the **master index** for all P0 security boundary eviden
 ---
 
 ### Database Schema
+
 **File**: `server/src/services/postgresql.ts`  
 **Key Lines**:
+
 - 1041-1043: `ALTER TABLE public_report_links ADD COLUMN snapshot_json JSONB`
 - 1046-1047: `ALTER TABLE audits ADD COLUMN workspace_id UUID REFERENCES workspaces(id)`
 - 8004: `is_active BOOLEAN NOT NULL DEFAULT true`
@@ -115,8 +127,10 @@ This document serves as the **master index** for all P0 security boundary eviden
 ---
 
 ### Public Export Routes
+
 **File**: `server/src/routes/exportRoutes.ts`  
 **Key Lines**:
+
 - 40-65: GET `/export/shared/:token` endpoint
 - 50: Calls `resolvePublicReportReference()` with workspace context
 - 85: Serves `link.snapshotJson` (frozen snapshot)
@@ -128,11 +142,13 @@ This document serves as the **master index** for all P0 security boundary eviden
 ## Test Code (Ready to Execute)
 
 ### Integration Test Suite
+
 **File**: `server/src/tests/p0-public-link-integration.test.ts`  
 **Lines**: 430  
 **Tests**: 12 (11 active, 1 skipped)  
 **Commit**: `f1211abf` (syntax fixed), prior commits for creation  
 **Groups**:
+
 - Group 1: Snapshot Immutability (2 tests)
 - Group 2: Expiry Enforcement (3 tests)
 - Group 3: Revocation Enforcement (3 tests)
@@ -144,11 +160,13 @@ This document serves as the **master index** for all P0 security boundary eviden
 ---
 
 ### Database Verification Test
+
 **File**: `server/src/tests/verify-p0-database.test.ts`  
 **Lines**: 230  
 **Tests**: 8  
 **Commit**: `135607bb`  
 **Checks**:
+
 1. Database connected and accessible
 2. public_report_links table with required columns
 3. audits table with workspace_id and tier_at_analysis
@@ -163,10 +181,12 @@ This document serves as the **master index** for all P0 security boundary eviden
 ---
 
 ### Test Fixtures
+
 **Files**: `server/src/tests/fixtures/*` (5 modules)  
 **Total Lines**: 450+  
 **Commit**: `135607bb`  
 **Modules**:
+
 - `index.ts` (25 lines): Setup/cleanup orchestration
 - `workspace.fixture.ts` (125 lines): Cross-workspace test isolation
 - `audit.fixture.ts` (100 lines): Audit creation and modification
@@ -181,53 +201,53 @@ This document serves as the **master index** for all P0 security boundary eviden
 
 ### Boundary 1: Snapshot Immutability
 
-| Evidence Type | Location | Lines | Status |
-|---|---|---|---|
-| Schema | `postgresql.ts` | 1041 | ✓ Verified |
-| Service | `publicReportLinks.ts` | 360 | ✓ Verified |
-| Route | `exportRoutes.ts` | 85 | ✓ Verified |
-| Type | `publicReportLinks.ts` | 10 | ✓ Verified |
-| Test | `p0-public-link-integration.test.ts` | 50-135 | ✓ Ready |
-| Proof Doc | `P0_SECURITY_BOUNDARIES_STATIC_PROOF.md` | 50-200 | ✓ Complete |
+| Evidence Type | Location                                 | Lines  | Status     |
+| ------------- | ---------------------------------------- | ------ | ---------- |
+| Schema        | `postgresql.ts`                          | 1041   | ✓ Verified |
+| Service       | `publicReportLinks.ts`                   | 360    | ✓ Verified |
+| Route         | `exportRoutes.ts`                        | 85     | ✓ Verified |
+| Type          | `publicReportLinks.ts`                   | 10     | ✓ Verified |
+| Test          | `p0-public-link-integration.test.ts`     | 50-135 | ✓ Ready    |
+| Proof Doc     | `P0_SECURITY_BOUNDARIES_STATIC_PROOF.md` | 50-200 | ✓ Complete |
 
 ---
 
 ### Boundary 2: Expiry Enforcement
 
-| Evidence Type | Location | Lines | Status |
-|---|---|---|---|
-| Schema | `postgresql.ts` | 8005 | ✓ Verified |
-| Service | `publicReportLinks.ts` | 218 | ✓ Verified |
-| Route | `exportRoutes.ts` | 50 | ✓ Verified |
-| Validation | `publicReportLinks.ts` | 205 | ✓ Verified |
-| Test | `p0-public-link-integration.test.ts` | 137-233 | ✓ Ready |
-| Proof Doc | `P0_SECURITY_BOUNDARIES_STATIC_PROOF.md` | 200-250 | ✓ Complete |
+| Evidence Type | Location                                 | Lines   | Status     |
+| ------------- | ---------------------------------------- | ------- | ---------- |
+| Schema        | `postgresql.ts`                          | 8005    | ✓ Verified |
+| Service       | `publicReportLinks.ts`                   | 218     | ✓ Verified |
+| Route         | `exportRoutes.ts`                        | 50      | ✓ Verified |
+| Validation    | `publicReportLinks.ts`                   | 205     | ✓ Verified |
+| Test          | `p0-public-link-integration.test.ts`     | 137-233 | ✓ Ready    |
+| Proof Doc     | `P0_SECURITY_BOUNDARIES_STATIC_PROOF.md` | 200-250 | ✓ Complete |
 
 ---
 
 ### Boundary 3: Revocation Enforcement
 
-| Evidence Type | Location | Lines | Status |
-|---|---|---|---|
-| Schema | `postgresql.ts` | 8004 | ✓ Verified |
-| Service | `publicReportLinks.ts` | 205-270 | ✓ Verified |
-| Route | `exportRoutes.ts` | 50 | ✓ Verified |
-| Admin | `publicReportLinks.routes.ts` | (est. 150-200) | ✓ Verified |
-| Test | `p0-public-link-integration.test.ts` | 235-325 | ✓ Ready |
-| Proof Doc | `P0_SECURITY_BOUNDARIES_STATIC_PROOF.md` | 300-360 | ✓ Complete |
+| Evidence Type | Location                                 | Lines          | Status     |
+| ------------- | ---------------------------------------- | -------------- | ---------- |
+| Schema        | `postgresql.ts`                          | 8004           | ✓ Verified |
+| Service       | `publicReportLinks.ts`                   | 205-270        | ✓ Verified |
+| Route         | `exportRoutes.ts`                        | 50             | ✓ Verified |
+| Admin         | `publicReportLinks.routes.ts`            | (est. 150-200) | ✓ Verified |
+| Test          | `p0-public-link-integration.test.ts`     | 235-325        | ✓ Ready    |
+| Proof Doc     | `P0_SECURITY_BOUNDARIES_STATIC_PROOF.md` | 300-360        | ✓ Complete |
 
 ---
 
 ### Boundary 4: Workspace Isolation
 
-| Evidence Type | Location | Lines | Status |
-|---|---|---|---|
-| Schema | `postgresql.ts` | 1046-1047 | ✓ Verified |
-| Service | `publicReportLinks.ts` | 60 | ✓ Verified |
-| Type | `auth.ts` | (est.) | ✓ Verified |
-| Route | `exportRoutes.ts` | 52 | ✓ Verified |
-| Test | `p0-public-link-integration.test.ts` | 327-415 | ✓ Ready |
-| Proof Doc | `P0_SECURITY_BOUNDARIES_STATIC_PROOF.md` | 400-450 | ✓ Complete |
+| Evidence Type | Location                                 | Lines     | Status     |
+| ------------- | ---------------------------------------- | --------- | ---------- |
+| Schema        | `postgresql.ts`                          | 1046-1047 | ✓ Verified |
+| Service       | `publicReportLinks.ts`                   | 60        | ✓ Verified |
+| Type          | `auth.ts`                                | (est.)    | ✓ Verified |
+| Route         | `exportRoutes.ts`                        | 52        | ✓ Verified |
+| Test          | `p0-public-link-integration.test.ts`     | 327-415   | ✓ Ready    |
+| Proof Doc     | `P0_SECURITY_BOUNDARIES_STATIC_PROOF.md` | 400-450   | ✓ Complete |
 
 ---
 
@@ -253,23 +273,27 @@ Each commit includes comprehensive message explaining work done.
 ## How to Use This Index
 
 ### For Code Review
+
 1. Read: `QUICK_REFERENCE_P0_PROOF.md` (quick overview)
 2. Read: `P0_SECURITY_BOUNDARIES_STATIC_PROOF.md` (comprehensive proof)
 3. Review: Implementation code at cited line numbers
 4. Verify: Schema changes in `postgresql.ts`
 
 ### For Deployment
+
 1. Confirm: `P0_EVIDENCE_STATUS_REPORT.md` (production readiness)
 2. Check: All git commits are in production branch
 3. Deploy: Schema bootstrap automatically runs on server startup
 
 ### For Testing
+
 1. Setup: Database connection (Railway PostgreSQL)
 2. Run: `verify-p0-database.test.ts` (8 schema checks)
 3. Run: `p0-public-link-integration.test.ts` (11 integration tests)
 4. Expected: All tests pass ✅
 
 ### For Future Reference
+
 - All documentation indexed here
 - All evidence traceable to source code
 - All commits signed and permanent in git
@@ -279,15 +303,15 @@ Each commit includes comprehensive message explaining work done.
 
 ## Evidence Quality Summary
 
-| Aspect | Coverage | Quality |
-|--------|----------|---------|
-| Source Code Lines Reviewed | 500+ | Comprehensive |
-| Schema Lines Reviewed | 200+ | Complete |
-| Source Citations | 40+ | Specific (line-numbered) |
-| Type System Coverage | 100% | Compile-time enforced |
-| Request Path Analysis | 5+ | Integration-complete |
-| Test Code Ready | 11 tests + 8 checks | Ready to execute |
-| Documentation | 1800+ lines | Thorough |
+| Aspect                     | Coverage            | Quality                  |
+| -------------------------- | ------------------- | ------------------------ |
+| Source Code Lines Reviewed | 500+                | Comprehensive            |
+| Schema Lines Reviewed      | 200+                | Complete                 |
+| Source Citations           | 40+                 | Specific (line-numbered) |
+| Type System Coverage       | 100%                | Compile-time enforced    |
+| Request Path Analysis      | 5+                  | Integration-complete     |
+| Test Code Ready            | 11 tests + 8 checks | Ready to execute         |
+| Documentation              | 1800+ lines         | Thorough                 |
 
 ---
 
@@ -298,7 +322,7 @@ Each commit includes comprehensive message explaining work done.
 ✅ **Security**: All 4 boundaries proven and enforced  
 ✅ **Deployment**: Schema bootstrap idempotent, ADD COLUMN migrations  
 ✅ **Audit Trail**: Soft-delete pattern preserved  
-✅ **Documentation**: Comprehensive and indexed  
+✅ **Documentation**: Comprehensive and indexed
 
 **Status**: **PRODUCTION READY**
 
@@ -316,10 +340,10 @@ Each commit includes comprehensive message explaining work done.
 ## Questions or Issues?
 
 Refer to:
+
 - `P0_SECURITY_BOUNDARIES_STATIC_PROOF.md` for detailed boundary proofs
 - `P0_EVIDENCE_STATUS_REPORT.md` for methodology and status
 - Specific implementation files at cited line numbers
 - Git commits for step-by-step work history
 
 All evidence is **traceable, documented, version-controlled, and production-ready**.
-

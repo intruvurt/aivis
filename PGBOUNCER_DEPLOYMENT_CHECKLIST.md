@@ -68,6 +68,55 @@ All codebase checks passed. Environment template refined. Ready to move to Railw
 
 ---
 
+## Critical Pre-Deployment Verification
+
+### Migration Tooling Connection Pattern ⚠️ BLOCKING
+
+**Status**: `runMigrations()` in `server/src/services/postgresql.ts` currently uses `getPool().connect()`
+
+**Impact**: Migrations are routed through PgBouncer transaction pooling, which can cause:
+
+- Session state conflicts during long-running ALTER TABLE operations
+- Connection timeout issues during initial schema bootstrap
+- Migration rollback failures if connections are recycled mid-transaction
+
+**Required Fix**:
+
+1. **Modify `server/src/services/postgresql.ts`** line 843+:
+   - Currently: `client = await getPool().connect()`
+   - Change to: Use direct PostgreSQL connection via `DATABASE_DIRECT_URL` for migrations
+
+2. **Pattern to implement**:
+
+   ```typescript
+   export async function runMigrations(): Promise<void> {
+     // Use direct connection, NOT pooled connection
+     const directUrl =
+       process.env.DATABASE_DIRECT_URL || process.env.DATABASE_URL;
+     const migrationClient = new Client({ connectionString: directUrl });
+     await migrationClient.connect();
+
+     // ... run migration logic ...
+
+     await migrationClient.end();
+   }
+   ```
+
+3. **Rationale**:
+   - PgBouncer transaction mode: multiplexes connections at transaction boundary
+   - Migrations: require session-level durability (long-running ALTER TABLE)
+   - Architecture: API/Workers use PgBouncer, Migration runner uses direct connection
+
+4. **Verification**:
+   - [ ] `runMigrations()` creates new `Client` with `DATABASE_DIRECT_URL`
+   - [ ] `preflight.ts` uses `DATABASE_DIRECT_URL` (lines 10–15)
+   - [ ] All migration operations complete before `migrationsRan` flag is set
+   - [ ] P0 tests pass with new connection pattern
+
+**Acceptance**: Migration logic must bypass PgBouncer entirely. This is non-negotiable before deployment.
+
+---
+
 ## Immediate Actions (After Credential Rotation Complete)
 
 ### 1. Credential Rotation (COMPLETED ✅ or IN PROGRESS)

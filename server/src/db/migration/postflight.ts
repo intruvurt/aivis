@@ -22,9 +22,11 @@ async function hasIndex(client: Client, table: string) {
 }
 
 async function main() {
-    const DATABASE_URL = process.env.DATABASE_URL
+    // Use DATABASE_DIRECT_URL for migrations (bypasses PgBouncer pooling)
+    // Fall back to DATABASE_URL if DIRECT_URL is not configured
+    const DATABASE_URL = process.env.DATABASE_DIRECT_URL || process.env.DATABASE_URL
     if (!DATABASE_URL) {
-        console.error('DATABASE_URL required')
+        console.error('DATABASE_DIRECT_URL or DATABASE_URL required')
         process.exit(2)
     }
 

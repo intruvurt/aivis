@@ -840,12 +840,36 @@ function assertLegacySnapshotRetired(): void {
   }
 }
 
+/** Create a direct PostgreSQL connection for migrations (bypasses PgBouncer pooling).
+ *  Migrations must use direct connections because:
+ *  1. PgBouncer transaction mode recycles connections between transactions
+ *  2. Long-running ALTER TABLE operations need session-level durability
+ *  3. Initial schema bootstrap must complete atomically
+ */
+async function createMigrationClient(): Promise<pg.Client> {
+  // Use DATABASE_DIRECT_URL if available (bypasses PgBouncer)
+  // Fall back to DATABASE_URL for environments without separate pooler
+  const directUrl = process.env.DATABASE_DIRECT_URL || process.env.DATABASE_URL;
+  if (!directUrl) {
+    throw new Error('DATABASE_URL and DATABASE_DIRECT_URL are not configured');
+  }
+
+  const client = new PgClient({
+    connectionString: normalizeDatabaseUrl(directUrl),
+    // Migrations often take longer; allow up to 3 minutes
+    statement_timeout: 180000,
+  });
+
+  await client.connect();
+  return client;
+}
+
 export async function runMigrations(): Promise<void> {
   if (migrationsRan || !dbConfigured) return;
 
   assertLegacySnapshotRetired();
 
-  let client: PoolClient | null = null;
+  let client: pg.Client | null = null;
   const retriesFromEnv = Number(process.env.DB_MIGRATION_MAX_RETRIES || "");
   const maxRetries =
     Number.isFinite(retriesFromEnv) && retriesFromEnv > 0
@@ -855,7 +879,8 @@ export async function runMigrations(): Promise<void> {
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
-      client = await getPool().connect();
+      // Use direct connection for migrations, not pooled connection
+      client = await createMigrationClient();
 
       // Check if core tables already exist
       const coreTablesExist = await checkDatabaseInitialized(client);
@@ -11241,7 +11266,15 @@ export async function runMigrations(): Promise<void> {
         await new Promise((resolve) => setTimeout(resolve, delayMs));
       }
     } finally {
-      if (client) client.release();
+      // Direct migration client must use .end(), not .release()
+      if (client) {
+        try {
+          await client.end();
+        } catch (endErr: any) {
+          // Log but don't throw; connection cleanup failure shouldn't block error handling
+          console.warn('[DB] Migration client end() error:', String(endErr?.message || endErr).slice(0, 100));
+        }
+      }
     }
   }
 

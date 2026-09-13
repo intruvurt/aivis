@@ -888,40 +888,12 @@ export async function runMigrations(): Promise<void> {
       //   - Index creation races ("relation already exists")
       //   - Constraint creation conflicts
       //   - Transaction isolation violations
-      // The lock is session-scoped (released when client disconnects) and
-      // uses a fixed key so all processes coordinate on the same lock.
-      // If another process holds the lock, we wait up to 30s then skip.
+      // Use pg_advisory_xact_lock (transaction-scoped, auto-releases at
+      // transaction end, compatible with PgBouncer transaction-mode pooling)
+      // instead of pg_try_advisory_lock (session-scoped, may run on a
+      // different backend than the one holding the lock, causing a leak).
       const lockKey = 0x41495649; // 'AIVI' in ASCII
-      const lockResult = await client.query(
-        `SELECT pg_try_advisory_lock($1) AS acquired`,
-        [lockKey]
-      );
-      const acquired = lockResult.rows[0]?.acquired === true;
-      if (!acquired) {
-        console.log('[DB] Another process holds the migration lock; waiting...');
-        // Wait up to 30s for the lock
-        for (let wait = 0; wait < 30; wait++) {
-          await new Promise((resolve) => setTimeout(resolve, 1000));
-          const retryResult = await client.query(
-            `SELECT pg_try_advisory_lock($1) AS acquired`,
-            [lockKey]
-          );
-          if (retryResult.rows[0]?.acquired === true) {
-            console.log('[DB] Migration lock acquired after waiting');
-            break;
-          }
-        }
-        // If still not acquired, skip migrations (another process is handling it)
-        const finalCheck = await client.query(
-          `SELECT pg_try_advisory_lock($1) AS acquired`,
-          [lockKey]
-        );
-        if (finalCheck.rows[0]?.acquired !== true) {
-          console.warn('[DB] Migration lock not acquired after 30s; skipping (another process is handling migrations)');
-          migrationsRan = true; // Assume the other process will complete them
-          return;
-        }
-      }
+      await client.query(`SELECT pg_advisory_xact_lock($1)`, [lockKey]);
 
       // Check if core tables already exist
       const coreTablesExist = await checkDatabaseInitialized(client);

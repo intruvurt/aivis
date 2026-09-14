@@ -906,53 +906,53 @@ export async function runMigrations(): Promise<void> {
       try {
         await client.query(`SELECT pg_advisory_xact_lock($1)`, [lockKey]);
 
-      // Check if core tables already exist
-      const coreTablesExist = await checkDatabaseInitialized(client);
-      if (coreTablesExist) {
-        // Tables exist, but we still need to run idempotent ALTER/CREATE statements
-        // to ensure newer columns and tables added after initial deployment are present.
-        // Each statement runs independently so one failure doesn't block the rest.
-        {
-          const patchStatements = [
-            `CREATE EXTENSION IF NOT EXISTS pgcrypto`,
-            `ALTER TABLE analysis_cache ADD COLUMN IF NOT EXISTS raw_url TEXT`,
-            `ALTER TABLE analysis_cache ADD COLUMN IF NOT EXISTS url_hash TEXT`,
-            `ALTER TABLE analysis_cache ADD COLUMN IF NOT EXISTS status VARCHAR(20) DEFAULT 'fresh'`,
-            `ALTER TABLE analysis_cache ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ`,
-            `ALTER TABLE analysis_cache ADD COLUMN IF NOT EXISTS last_accessed_at TIMESTAMPTZ`,
-            `ALTER TABLE analysis_cache ADD COLUMN IF NOT EXISTS invalidated_at TIMESTAMPTZ`,
-            `ALTER TABLE analysis_cache ADD COLUMN IF NOT EXISTS hit_count INTEGER DEFAULT 0`,
-            `UPDATE analysis_cache SET raw_url = COALESCE(raw_url, url) WHERE raw_url IS NULL`,
-            `UPDATE analysis_cache SET url_hash = encode(digest(COALESCE(url, raw_url), 'sha256'), 'hex') WHERE url_hash IS NULL AND COALESCE(url, raw_url) IS NOT NULL`,
-            `UPDATE analysis_cache SET analyzed_at = COALESCE(analyzed_at, created_at, NOW()) WHERE analyzed_at IS NULL`,
-            `UPDATE analysis_cache SET expires_at = COALESCE(expires_at, analyzed_at + INTERVAL '7 days', NOW() + INTERVAL '7 days') WHERE expires_at IS NULL`,
-            `UPDATE analysis_cache SET status = CASE
+        // Check if core tables already exist
+        const coreTablesExist = await checkDatabaseInitialized(client);
+        if (coreTablesExist) {
+          // Tables exist, but we still need to run idempotent ALTER/CREATE statements
+          // to ensure newer columns and tables added after initial deployment are present.
+          // Each statement runs independently so one failure doesn't block the rest.
+          {
+            const patchStatements = [
+              `CREATE EXTENSION IF NOT EXISTS pgcrypto`,
+              `ALTER TABLE analysis_cache ADD COLUMN IF NOT EXISTS raw_url TEXT`,
+              `ALTER TABLE analysis_cache ADD COLUMN IF NOT EXISTS url_hash TEXT`,
+              `ALTER TABLE analysis_cache ADD COLUMN IF NOT EXISTS status VARCHAR(20) DEFAULT 'fresh'`,
+              `ALTER TABLE analysis_cache ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ`,
+              `ALTER TABLE analysis_cache ADD COLUMN IF NOT EXISTS last_accessed_at TIMESTAMPTZ`,
+              `ALTER TABLE analysis_cache ADD COLUMN IF NOT EXISTS invalidated_at TIMESTAMPTZ`,
+              `ALTER TABLE analysis_cache ADD COLUMN IF NOT EXISTS hit_count INTEGER DEFAULT 0`,
+              `UPDATE analysis_cache SET raw_url = COALESCE(raw_url, url) WHERE raw_url IS NULL`,
+              `UPDATE analysis_cache SET url_hash = encode(digest(COALESCE(url, raw_url), 'sha256'), 'hex') WHERE url_hash IS NULL AND COALESCE(url, raw_url) IS NOT NULL`,
+              `UPDATE analysis_cache SET analyzed_at = COALESCE(analyzed_at, created_at, NOW()) WHERE analyzed_at IS NULL`,
+              `UPDATE analysis_cache SET expires_at = COALESCE(expires_at, analyzed_at + INTERVAL '7 days', NOW() + INTERVAL '7 days') WHERE expires_at IS NULL`,
+              `UPDATE analysis_cache SET status = CASE
                WHEN invalidated_at IS NOT NULL THEN 'invalidated'
                WHEN expires_at <= NOW() THEN 'expired'
                WHEN analyzed_at <= NOW() - INTERVAL '1 day' THEN 'stale'
                ELSE COALESCE(status, 'fresh')
              END`,
-            // Guarded NOT NULL enforcement moved below: ALTER ... SET NOT NULL is only applied
-            // when the table contains no NULLs for the column to avoid partial migration failures.
-            `ALTER TABLE analysis_cache ALTER COLUMN hit_count SET DEFAULT 0`,
-            `ALTER TABLE analysis_cache ALTER COLUMN hit_count SET NOT NULL`,
-            `ALTER TABLE analysis_cache DROP CONSTRAINT IF EXISTS analysis_cache_url_key`,
-            `ALTER TABLE analysis_cache DROP CONSTRAINT IF EXISTS unique_url_hash`,
-            `ALTER TABLE analysis_cache DROP CONSTRAINT IF EXISTS analysis_cache_status_check`,
-            `ALTER TABLE analysis_cache ADD CONSTRAINT analysis_cache_status_check CHECK (status IN ('fresh', 'stale', 'expired', 'invalidated', 'revalidated'))`,
-            `CREATE UNIQUE INDEX IF NOT EXISTS idx_analysis_cache_url_hash_unique ON analysis_cache(url_hash)`,
-            `CREATE INDEX IF NOT EXISTS idx_analysis_cache_url_hash ON analysis_cache(url_hash)`,
-            `CREATE INDEX IF NOT EXISTS idx_analysis_cache_status_expires ON analysis_cache(status, expires_at)`,
-            `ALTER TABLE analysis_cache DROP COLUMN IF EXISTS analyzed_at_timestamp`,
-            `CREATE TABLE IF NOT EXISTS extraction_cache (
+              // Guarded NOT NULL enforcement moved below: ALTER ... SET NOT NULL is only applied
+              // when the table contains no NULLs for the column to avoid partial migration failures.
+              `ALTER TABLE analysis_cache ALTER COLUMN hit_count SET DEFAULT 0`,
+              `ALTER TABLE analysis_cache ALTER COLUMN hit_count SET NOT NULL`,
+              `ALTER TABLE analysis_cache DROP CONSTRAINT IF EXISTS analysis_cache_url_key`,
+              `ALTER TABLE analysis_cache DROP CONSTRAINT IF EXISTS unique_url_hash`,
+              `ALTER TABLE analysis_cache DROP CONSTRAINT IF EXISTS analysis_cache_status_check`,
+              `ALTER TABLE analysis_cache ADD CONSTRAINT analysis_cache_status_check CHECK (status IN ('fresh', 'stale', 'expired', 'invalidated', 'revalidated'))`,
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_analysis_cache_url_hash_unique ON analysis_cache(url_hash)`,
+              `CREATE INDEX IF NOT EXISTS idx_analysis_cache_url_hash ON analysis_cache(url_hash)`,
+              `CREATE INDEX IF NOT EXISTS idx_analysis_cache_status_expires ON analysis_cache(status, expires_at)`,
+              `ALTER TABLE analysis_cache DROP COLUMN IF EXISTS analyzed_at_timestamp`,
+              `CREATE TABLE IF NOT EXISTS extraction_cache (
               url_hash CHAR(64) PRIMARY KEY,
               url TEXT NOT NULL,
               data JSONB NOT NULL,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               CONSTRAINT chk_extraction_cache_url_hash_format CHECK (url_hash ~ '^[0-9a-f]{64}$')
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_extraction_created_at ON extraction_cache(created_at DESC)`,
-            `CREATE TABLE IF NOT EXISTS prompt_citation_monitor_runs (
+              `CREATE INDEX IF NOT EXISTS idx_extraction_created_at ON extraction_cache(created_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS prompt_citation_monitor_runs (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               tested_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -974,11 +974,11 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_prompt_monitor_user_tested_at ON prompt_citation_monitor_runs(user_id, tested_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_prompt_monitor_user_platform ON prompt_citation_monitor_runs(user_id, platform)`,
-            `CREATE INDEX IF NOT EXISTS idx_prompt_monitor_user_intent ON prompt_citation_monitor_runs(user_id, intent_type)`,
-            `CREATE INDEX IF NOT EXISTS idx_prompt_monitor_next_test ON prompt_citation_monitor_runs(user_id, next_test_date) WHERE next_test_date IS NOT NULL`,
-            `CREATE TABLE IF NOT EXISTS prompt_phrase_stability (
+              `CREATE INDEX IF NOT EXISTS idx_prompt_monitor_user_tested_at ON prompt_citation_monitor_runs(user_id, tested_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_prompt_monitor_user_platform ON prompt_citation_monitor_runs(user_id, platform)`,
+              `CREATE INDEX IF NOT EXISTS idx_prompt_monitor_user_intent ON prompt_citation_monitor_runs(user_id, intent_type)`,
+              `CREATE INDEX IF NOT EXISTS idx_prompt_monitor_next_test ON prompt_citation_monitor_runs(user_id, next_test_date) WHERE next_test_date IS NOT NULL`,
+              `CREATE TABLE IF NOT EXISTS prompt_phrase_stability (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               phrase TEXT NOT NULL,
@@ -991,39 +991,39 @@ export async function runMigrations(): Promise<void> {
               best_match_score SMALLINT NOT NULL DEFAULT 0 CHECK (best_match_score BETWEEN 0 AND 5),
               UNIQUE (user_id, phrase)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_phrase_stability_user_score ON prompt_phrase_stability(user_id, stability_score DESC, frequency_count DESC)`,
-            `DROP INDEX IF EXISTS idx_user_sessions_token`,
-            `ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS session_token_hash VARCHAR(128)`,
-            `ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS session_token_last4 VARCHAR(4)`,
-            `ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS revoked_at TIMESTAMPTZ`,
-            `ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS last_active_at TIMESTAMPTZ DEFAULT NOW()`,
-            `UPDATE user_sessions SET session_token_hash = encode(digest(session_token, 'sha256'), 'hex') WHERE session_token_hash IS NULL AND session_token IS NOT NULL`,
-            `UPDATE user_sessions SET session_token_last4 = RIGHT(session_token, 4) WHERE session_token_last4 IS NULL AND session_token IS NOT NULL`,
-            `ALTER TABLE user_sessions ALTER COLUMN session_token_hash SET NOT NULL`,
-            `CREATE UNIQUE INDEX IF NOT EXISTS idx_user_sessions_token_hash ON user_sessions(session_token_hash)`,
-            `CREATE INDEX IF NOT EXISTS idx_user_sessions_active ON user_sessions(user_id, revoked_at, expires_at DESC)`,
-            `ALTER TABLE usage_daily ADD COLUMN IF NOT EXISTS scan_units NUMERIC(12,2) NOT NULL DEFAULT 1`,
-            `ALTER TABLE usage_daily ADD COLUMN IF NOT EXISTS compute_units INTEGER NOT NULL DEFAULT 0`,
-            `ALTER TABLE usage_daily ADD COLUMN IF NOT EXISTS entities_extracted INTEGER NOT NULL DEFAULT 0`,
-            `ALTER TABLE usage_daily ADD COLUMN IF NOT EXISTS citations_generated INTEGER NOT NULL DEFAULT 0`,
-            `ALTER TABLE payments ADD COLUMN IF NOT EXISTS last_synced_at TIMESTAMPTZ`,
-            `ALTER TABLE payments ADD COLUMN IF NOT EXISTS stripe_last_event_id VARCHAR(255)`,
-            `CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_last_event_id ON payments(stripe_last_event_id) WHERE stripe_last_event_id IS NOT NULL`,
-            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS normalized_url TEXT`,
-            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS run_group_id UUID DEFAULT gen_random_uuid()`,
-            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS prior_run_id UUID REFERENCES audits(id) ON DELETE SET NULL`,
-            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS snapshot_kind VARCHAR(20) DEFAULT 'snapshot'`,
-            `UPDATE audits SET normalized_url = COALESCE(normalized_url, url) WHERE normalized_url IS NULL`,
-            `UPDATE audits SET run_group_id = COALESCE(run_group_id, gen_random_uuid()) WHERE run_group_id IS NULL`,
-            `UPDATE audits SET snapshot_kind = COALESCE(snapshot_kind, CASE WHEN prior_run_id IS NULL THEN 'snapshot' ELSE 'delta' END) WHERE snapshot_kind IS NULL`,
-            `ALTER TABLE audits ALTER COLUMN run_group_id SET NOT NULL`,
-            `ALTER TABLE audits ALTER COLUMN snapshot_kind SET NOT NULL`,
-            `ALTER TABLE audits DROP CONSTRAINT IF EXISTS audits_snapshot_kind_check`,
-            `ALTER TABLE audits ADD CONSTRAINT audits_snapshot_kind_check CHECK (snapshot_kind IN ('snapshot', 'delta'))`,
-            `CREATE INDEX IF NOT EXISTS idx_audits_normalized_url_created ON audits(normalized_url, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_audits_run_group_created ON audits(run_group_id, created_at DESC)`,
-            // ── Workspace infrastructure (may be missing if initial DDL batch failed partway) ──
-            `CREATE TABLE IF NOT EXISTS organizations (
+              `CREATE INDEX IF NOT EXISTS idx_phrase_stability_user_score ON prompt_phrase_stability(user_id, stability_score DESC, frequency_count DESC)`,
+              `DROP INDEX IF EXISTS idx_user_sessions_token`,
+              `ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS session_token_hash VARCHAR(128)`,
+              `ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS session_token_last4 VARCHAR(4)`,
+              `ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS revoked_at TIMESTAMPTZ`,
+              `ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS last_active_at TIMESTAMPTZ DEFAULT NOW()`,
+              `UPDATE user_sessions SET session_token_hash = encode(digest(session_token, 'sha256'), 'hex') WHERE session_token_hash IS NULL AND session_token IS NOT NULL`,
+              `UPDATE user_sessions SET session_token_last4 = RIGHT(session_token, 4) WHERE session_token_last4 IS NULL AND session_token IS NOT NULL`,
+              `ALTER TABLE user_sessions ALTER COLUMN session_token_hash SET NOT NULL`,
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_user_sessions_token_hash ON user_sessions(session_token_hash)`,
+              `CREATE INDEX IF NOT EXISTS idx_user_sessions_active ON user_sessions(user_id, revoked_at, expires_at DESC)`,
+              `ALTER TABLE usage_daily ADD COLUMN IF NOT EXISTS scan_units NUMERIC(12,2) NOT NULL DEFAULT 1`,
+              `ALTER TABLE usage_daily ADD COLUMN IF NOT EXISTS compute_units INTEGER NOT NULL DEFAULT 0`,
+              `ALTER TABLE usage_daily ADD COLUMN IF NOT EXISTS entities_extracted INTEGER NOT NULL DEFAULT 0`,
+              `ALTER TABLE usage_daily ADD COLUMN IF NOT EXISTS citations_generated INTEGER NOT NULL DEFAULT 0`,
+              `ALTER TABLE payments ADD COLUMN IF NOT EXISTS last_synced_at TIMESTAMPTZ`,
+              `ALTER TABLE payments ADD COLUMN IF NOT EXISTS stripe_last_event_id VARCHAR(255)`,
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_last_event_id ON payments(stripe_last_event_id) WHERE stripe_last_event_id IS NOT NULL`,
+              `ALTER TABLE audits ADD COLUMN IF NOT EXISTS normalized_url TEXT`,
+              `ALTER TABLE audits ADD COLUMN IF NOT EXISTS run_group_id UUID DEFAULT gen_random_uuid()`,
+              `ALTER TABLE audits ADD COLUMN IF NOT EXISTS prior_run_id UUID REFERENCES audits(id) ON DELETE SET NULL`,
+              `ALTER TABLE audits ADD COLUMN IF NOT EXISTS snapshot_kind VARCHAR(20) DEFAULT 'snapshot'`,
+              `UPDATE audits SET normalized_url = COALESCE(normalized_url, url) WHERE normalized_url IS NULL`,
+              `UPDATE audits SET run_group_id = COALESCE(run_group_id, gen_random_uuid()) WHERE run_group_id IS NULL`,
+              `UPDATE audits SET snapshot_kind = COALESCE(snapshot_kind, CASE WHEN prior_run_id IS NULL THEN 'snapshot' ELSE 'delta' END) WHERE snapshot_kind IS NULL`,
+              `ALTER TABLE audits ALTER COLUMN run_group_id SET NOT NULL`,
+              `ALTER TABLE audits ALTER COLUMN snapshot_kind SET NOT NULL`,
+              `ALTER TABLE audits DROP CONSTRAINT IF EXISTS audits_snapshot_kind_check`,
+              `ALTER TABLE audits ADD CONSTRAINT audits_snapshot_kind_check CHECK (snapshot_kind IN ('snapshot', 'delta'))`,
+              `CREATE INDEX IF NOT EXISTS idx_audits_normalized_url_created ON audits(normalized_url, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_audits_run_group_created ON audits(run_group_id, created_at DESC)`,
+              // ── Workspace infrastructure (may be missing if initial DDL batch failed partway) ──
+              `CREATE TABLE IF NOT EXISTS organizations (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               name TEXT NOT NULL,
               slug VARCHAR(60) NOT NULL,
@@ -1033,7 +1033,7 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (owner_user_id, slug)
             )`,
-            `CREATE TABLE IF NOT EXISTS workspaces (
+              `CREATE TABLE IF NOT EXISTS workspaces (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
               name TEXT NOT NULL,
@@ -1044,16 +1044,16 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (organization_id, slug)
             )`,
-            // Backfill: workspaces created before organization_id was added to the schema
-            `ALTER TABLE workspaces ADD COLUMN IF NOT EXISTS organization_id UUID REFERENCES organizations(id) ON DELETE CASCADE`,
-            `CREATE TABLE IF NOT EXISTS workspace_members (
+              // Backfill: workspaces created before organization_id was added to the schema
+              `ALTER TABLE workspaces ADD COLUMN IF NOT EXISTS organization_id UUID REFERENCES organizations(id) ON DELETE CASCADE`,
+              `CREATE TABLE IF NOT EXISTS workspace_members (
               workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               role VARCHAR(20) NOT NULL DEFAULT 'member',
               joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               PRIMARY KEY (workspace_id, user_id)
             )`,
-            `CREATE TABLE IF NOT EXISTS workspace_invites (
+              `CREATE TABLE IF NOT EXISTS workspace_invites (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
               email TEXT NOT NULL,
@@ -1064,10 +1064,10 @@ export async function runMigrations(): Promise<void> {
               accepted_at TIMESTAMPTZ,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `ALTER TABLE workspace_invites ADD COLUMN IF NOT EXISTS invited_by UUID REFERENCES users(id) ON DELETE CASCADE`,
-            `CREATE INDEX IF NOT EXISTS idx_workspace_invites_token ON workspace_invites(token)`,
-            `CREATE INDEX IF NOT EXISTS idx_workspace_invites_workspace ON workspace_invites(workspace_id)`,
-            `CREATE TABLE IF NOT EXISTS public_report_links (
+              `ALTER TABLE workspace_invites ADD COLUMN IF NOT EXISTS invited_by UUID REFERENCES users(id) ON DELETE CASCADE`,
+              `CREATE INDEX IF NOT EXISTS idx_workspace_invites_token ON workspace_invites(token)`,
+              `CREATE INDEX IF NOT EXISTS idx_workspace_invites_workspace ON workspace_invites(workspace_id)`,
+              `CREATE TABLE IF NOT EXISTS public_report_links (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               audit_id UUID NOT NULL UNIQUE REFERENCES audits(id) ON DELETE CASCADE,
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -1081,18 +1081,18 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS share_message TEXT`,
-            `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS entity_name TEXT`,
-            `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS report_title TEXT`,
-            `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS report_summary TEXT`,
-            `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS headline TEXT`,
-            `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS visibility_score INTEGER`,
-            `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS snapshot_json JSONB`,
-            `CREATE INDEX IF NOT EXISTS idx_public_report_links_slug ON public_report_links(slug)`,
-            `CREATE INDEX IF NOT EXISTS idx_public_report_links_workspace ON public_report_links(workspace_id)`,
-            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
-            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS tier_at_analysis VARCHAR(40)`,
-            `CREATE TABLE IF NOT EXISTS github_app_installations (
+              `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS share_message TEXT`,
+              `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS entity_name TEXT`,
+              `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS report_title TEXT`,
+              `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS report_summary TEXT`,
+              `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS headline TEXT`,
+              `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS visibility_score INTEGER`,
+              `ALTER TABLE public_report_links ADD COLUMN IF NOT EXISTS snapshot_json JSONB`,
+              `CREATE INDEX IF NOT EXISTS idx_public_report_links_slug ON public_report_links(slug)`,
+              `CREATE INDEX IF NOT EXISTS idx_public_report_links_workspace ON public_report_links(workspace_id)`,
+              `ALTER TABLE audits ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
+              `ALTER TABLE audits ADD COLUMN IF NOT EXISTS tier_at_analysis VARCHAR(40)`,
+              `CREATE TABLE IF NOT EXISTS github_app_installations (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id VARCHAR(255) NOT NULL,
               workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE,
@@ -1105,10 +1105,10 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_github_app_inst_user ON github_app_installations(user_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_github_app_inst_workspace ON github_app_installations(workspace_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_github_app_inst_id ON github_app_installations(installation_id)`,
-            `CREATE TABLE IF NOT EXISTS workspace_activity_log (
+              `CREATE INDEX IF NOT EXISTS idx_github_app_inst_user ON github_app_installations(user_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_github_app_inst_workspace ON github_app_installations(workspace_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_github_app_inst_id ON github_app_installations(installation_id)`,
+              `CREATE TABLE IF NOT EXISTS workspace_activity_log (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
               user_id UUID REFERENCES users(id) ON DELETE SET NULL,
@@ -1116,10 +1116,10 @@ export async function runMigrations(): Promise<void> {
               metadata JSONB NOT NULL DEFAULT '{}',
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_workspace_activity_ws ON workspace_activity_log(workspace_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_workspace_activity_user ON workspace_activity_log(user_id, created_at DESC)`,
-            // ── Support tickets (added post-launch) ──
-            `CREATE TABLE IF NOT EXISTS support_tickets (
+              `CREATE INDEX IF NOT EXISTS idx_workspace_activity_ws ON workspace_activity_log(workspace_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_workspace_activity_user ON workspace_activity_log(user_id, created_at DESC)`,
+              // ── Support tickets (added post-launch) ──
+              `CREATE TABLE IF NOT EXISTS support_tickets (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               ticket_number VARCHAR(16) NOT NULL UNIQUE,
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -1133,10 +1133,10 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               resolved_at TIMESTAMPTZ
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_support_tickets_user ON support_tickets(user_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_support_tickets_status ON support_tickets(status)`,
-            `CREATE INDEX IF NOT EXISTS idx_support_tickets_number ON support_tickets(ticket_number)`,
-            `CREATE TABLE IF NOT EXISTS support_ticket_messages (
+              `CREATE INDEX IF NOT EXISTS idx_support_tickets_user ON support_tickets(user_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_support_tickets_status ON support_tickets(status)`,
+              `CREATE INDEX IF NOT EXISTS idx_support_tickets_number ON support_tickets(ticket_number)`,
+              `CREATE TABLE IF NOT EXISTS support_ticket_messages (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               ticket_id UUID NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE,
               sender_type VARCHAR(16) NOT NULL DEFAULT 'user',
@@ -1144,15 +1144,15 @@ export async function runMigrations(): Promise<void> {
               message TEXT NOT NULL,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_ticket_messages_ticket ON support_ticket_messages(ticket_id)`,
-            // ── audits columns for MCP queue processor ──
-            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS status VARCHAR(20) DEFAULT 'completed'`,
-            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ`,
-            `CREATE INDEX IF NOT EXISTS idx_audits_status ON audits(status) WHERE status = 'queued'`,
-            // ── Registry Memory: drift score tracking ──
-            `ALTER TABLE drift_scores ADD COLUMN IF NOT EXISTS drift_delta NUMERIC`,
-            // ── Incremental audit page hashes ──
-            `CREATE TABLE IF NOT EXISTS audit_page_hashes (
+              `CREATE INDEX IF NOT EXISTS idx_ticket_messages_ticket ON support_ticket_messages(ticket_id)`,
+              // ── audits columns for MCP queue processor ──
+              `ALTER TABLE audits ADD COLUMN IF NOT EXISTS status VARCHAR(20) DEFAULT 'completed'`,
+              `ALTER TABLE audits ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ`,
+              `CREATE INDEX IF NOT EXISTS idx_audits_status ON audits(status) WHERE status = 'queued'`,
+              // ── Registry Memory: drift score tracking ──
+              `ALTER TABLE drift_scores ADD COLUMN IF NOT EXISTS drift_delta NUMERIC`,
+              // ── Incremental audit page hashes ──
+              `CREATE TABLE IF NOT EXISTS audit_page_hashes (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               domain TEXT NOT NULL,
               path TEXT NOT NULL,
@@ -1164,9 +1164,9 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (domain, path)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_audit_page_hashes_domain ON audit_page_hashes(domain)`,
-            // ── Self-healing loop state ──
-            `CREATE TABLE IF NOT EXISTS self_healing_preferences (
+              `CREATE INDEX IF NOT EXISTS idx_audit_page_hashes_domain ON audit_page_hashes(domain)`,
+              // ── Self-healing loop state ──
+              `CREATE TABLE IF NOT EXISTS self_healing_preferences (
               user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
               mode VARCHAR(20) NOT NULL DEFAULT 'manual',
               enabled BOOLEAN NOT NULL DEFAULT TRUE,
@@ -1174,7 +1174,7 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE TABLE IF NOT EXISTS self_healing_events (
+              `CREATE TABLE IF NOT EXISTS self_healing_events (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               domain TEXT NOT NULL,
@@ -1190,9 +1190,9 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_self_healing_events_user_time ON self_healing_events(user_id, created_at DESC)`,
-            // ── Agency portfolio control system ──
-            `CREATE TABLE IF NOT EXISTS portfolio_projects (
+              `CREATE INDEX IF NOT EXISTS idx_self_healing_events_user_time ON self_healing_events(user_id, created_at DESC)`,
+              // ── Agency portfolio control system ──
+              `CREATE TABLE IF NOT EXISTS portfolio_projects (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
               owner_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -1204,8 +1204,8 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE(workspace_id, domain)
             )`,
-            `ALTER TABLE portfolio_projects ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
-            `UPDATE portfolio_projects p
+              `ALTER TABLE portfolio_projects ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
+              `UPDATE portfolio_projects p
                 SET workspace_id = (
                   SELECT wm.workspace_id
                     FROM workspace_members wm
@@ -1214,10 +1214,10 @@ export async function runMigrations(): Promise<void> {
                    LIMIT 1
                 )
               WHERE p.workspace_id IS NULL`,
-            `CREATE INDEX IF NOT EXISTS idx_portfolio_projects_owner ON portfolio_projects(owner_user_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_portfolio_projects_workspace ON portfolio_projects(workspace_id, created_at DESC)`,
-            `CREATE UNIQUE INDEX IF NOT EXISTS idx_portfolio_projects_workspace_domain ON portfolio_projects(workspace_id, domain) WHERE workspace_id IS NOT NULL`,
-            `CREATE TABLE IF NOT EXISTS portfolio_agents (
+              `CREATE INDEX IF NOT EXISTS idx_portfolio_projects_owner ON portfolio_projects(owner_user_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_portfolio_projects_workspace ON portfolio_projects(workspace_id, created_at DESC)`,
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_portfolio_projects_workspace_domain ON portfolio_projects(workspace_id, domain) WHERE workspace_id IS NOT NULL`,
+              `CREATE TABLE IF NOT EXISTS portfolio_agents (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               project_id UUID NOT NULL REFERENCES portfolio_projects(id) ON DELETE CASCADE,
               agent_type VARCHAR(40) NOT NULL,
@@ -1227,8 +1227,8 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE(project_id, agent_type)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_portfolio_agents_project ON portfolio_agents(project_id)`,
-            `CREATE TABLE IF NOT EXISTS portfolio_tasks (
+              `CREATE INDEX IF NOT EXISTS idx_portfolio_agents_project ON portfolio_agents(project_id)`,
+              `CREATE TABLE IF NOT EXISTS portfolio_tasks (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               project_id UUID NOT NULL REFERENCES portfolio_projects(id) ON DELETE CASCADE,
               workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
@@ -1242,16 +1242,16 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `ALTER TABLE portfolio_tasks ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
-            `UPDATE portfolio_tasks t
+              `ALTER TABLE portfolio_tasks ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
+              `UPDATE portfolio_tasks t
                 SET workspace_id = p.workspace_id
                FROM portfolio_projects p
               WHERE t.workspace_id IS NULL
                 AND t.project_id = p.id`,
-            `CREATE INDEX IF NOT EXISTS idx_portfolio_tasks_owner ON portfolio_tasks(owner_user_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_portfolio_tasks_workspace ON portfolio_tasks(workspace_id, created_at DESC)`,
-            // ── Scans workspace migration (late addition to workspace infrastructure) ──
-            `DO $$
+              `CREATE INDEX IF NOT EXISTS idx_portfolio_tasks_owner ON portfolio_tasks(owner_user_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_portfolio_tasks_workspace ON portfolio_tasks(workspace_id, created_at DESC)`,
+              // ── Scans workspace migration (late addition to workspace infrastructure) ──
+              `DO $$
               BEGIN
                 IF NOT EXISTS (
                   SELECT 1
@@ -1263,9 +1263,9 @@ export async function runMigrations(): Promise<void> {
                 END IF;
               END
               $$`,
-            `UPDATE scans s SET workspace_id = a.workspace_id FROM audits a WHERE s.audit_id = a.id AND s.workspace_id IS NULL`,
-            // ── Product-led growth engine ──
-            `CREATE TABLE IF NOT EXISTS growth_leads (
+              `UPDATE scans s SET workspace_id = a.workspace_id FROM audits a WHERE s.audit_id = a.id AND s.workspace_id IS NULL`,
+              // ── Product-led growth engine ──
+              `CREATE TABLE IF NOT EXISTS growth_leads (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               owner_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               domain TEXT NOT NULL,
@@ -1275,8 +1275,8 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE(owner_user_id, domain)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_growth_leads_owner ON growth_leads(owner_user_id, created_at DESC)`,
-            `CREATE TABLE IF NOT EXISTS growth_referrals (
+              `CREATE INDEX IF NOT EXISTS idx_growth_leads_owner ON growth_leads(owner_user_id, created_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS growth_referrals (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               owner_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               referral_code VARCHAR(100) NOT NULL,
@@ -1285,9 +1285,9 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE(owner_user_id, referral_code, converted_user_id)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_growth_referrals_owner ON growth_referrals(owner_user_id, created_at DESC)`,
-            // ── Agent task queue ──
-            `CREATE TABLE IF NOT EXISTS agent_tasks (
+              `CREATE INDEX IF NOT EXISTS idx_growth_referrals_owner ON growth_referrals(owner_user_id, created_at DESC)`,
+              // ── Agent task queue ──
+              `CREATE TABLE IF NOT EXISTS agent_tasks (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               task_type VARCHAR(40) NOT NULL,
@@ -1299,10 +1299,10 @@ export async function runMigrations(): Promise<void> {
               started_at TIMESTAMPTZ,
               completed_at TIMESTAMPTZ
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_agent_tasks_user ON agent_tasks(user_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_agent_tasks_status ON agent_tasks(status) WHERE status = 'pending'`,
-            // ── Niche Discovery Jobs (added post-launch) ──
-            `CREATE TABLE IF NOT EXISTS niche_discovery_jobs (
+              `CREATE INDEX IF NOT EXISTS idx_agent_tasks_user ON agent_tasks(user_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_tasks_status ON agent_tasks(status) WHERE status = 'pending'`,
+              // ── Niche Discovery Jobs (added post-launch) ──
+              `CREATE TABLE IF NOT EXISTS niche_discovery_jobs (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               workspace_id UUID NOT NULL,
@@ -1316,9 +1316,9 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ DEFAULT NOW(),
               updated_at TIMESTAMPTZ DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_niche_discovery_user ON niche_discovery_jobs(user_id)`,
-            // ── Auto Score Fix Jobs (added post-launch) ──
-            `CREATE TABLE IF NOT EXISTS auto_score_fix_jobs (
+              `CREATE INDEX IF NOT EXISTS idx_niche_discovery_user ON niche_discovery_jobs(user_id)`,
+              // ── Auto Score Fix Jobs (added post-launch) ──
+              `CREATE TABLE IF NOT EXISTS auto_score_fix_jobs (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE,
@@ -1363,13 +1363,13 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_asf_jobs_user ON auto_score_fix_jobs(user_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_asf_jobs_status ON auto_score_fix_jobs(status)`,
-            `CREATE INDEX IF NOT EXISTS idx_asf_jobs_expires ON auto_score_fix_jobs(expires_at) WHERE status IN ('pending_approval', 'pending')`,
-            `CREATE INDEX IF NOT EXISTS idx_asf_jobs_workspace ON auto_score_fix_jobs(workspace_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_asf_jobs_rescan_status ON auto_score_fix_jobs(rescan_status)`,
-            // ── VCS Tokens (added post-launch) ──
-            `CREATE TABLE IF NOT EXISTS vcs_tokens (
+              `CREATE INDEX IF NOT EXISTS idx_asf_jobs_user ON auto_score_fix_jobs(user_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_asf_jobs_status ON auto_score_fix_jobs(status)`,
+              `CREATE INDEX IF NOT EXISTS idx_asf_jobs_expires ON auto_score_fix_jobs(expires_at) WHERE status IN ('pending_approval', 'pending')`,
+              `CREATE INDEX IF NOT EXISTS idx_asf_jobs_workspace ON auto_score_fix_jobs(workspace_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_asf_jobs_rescan_status ON auto_score_fix_jobs(rescan_status)`,
+              // ── VCS Tokens (added post-launch) ──
+              `CREATE TABLE IF NOT EXISTS vcs_tokens (
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               provider VARCHAR(20) NOT NULL,
               encrypted_token TEXT NOT NULL,
@@ -1379,9 +1379,9 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               PRIMARY KEY(user_id, provider)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_vcs_tokens_user ON vcs_tokens(user_id)`,
-            // ── OAuth 2.0 Tables (added post-launch) ──
-            `CREATE TABLE IF NOT EXISTS oauth_clients (
+              `CREATE INDEX IF NOT EXISTS idx_vcs_tokens_user ON vcs_tokens(user_id)`,
+              // ── OAuth 2.0 Tables (added post-launch) ──
+              `CREATE TABLE IF NOT EXISTS oauth_clients (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               client_id VARCHAR(64) NOT NULL UNIQUE,
               client_secret_hash VARCHAR(128) NOT NULL,
@@ -1392,9 +1392,9 @@ export async function runMigrations(): Promise<void> {
               enabled BOOLEAN NOT NULL DEFAULT TRUE,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_oauth_clients_user ON oauth_clients(user_id)`,
-            `CREATE UNIQUE INDEX IF NOT EXISTS idx_oauth_clients_client_id ON oauth_clients(client_id)`,
-            `CREATE TABLE IF NOT EXISTS oauth_authorization_codes (
+              `CREATE INDEX IF NOT EXISTS idx_oauth_clients_user ON oauth_clients(user_id)`,
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_oauth_clients_client_id ON oauth_clients(client_id)`,
+              `CREATE TABLE IF NOT EXISTS oauth_authorization_codes (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               code_hash VARCHAR(128) NOT NULL,
               client_id VARCHAR(64) NOT NULL,
@@ -1405,8 +1405,8 @@ export async function runMigrations(): Promise<void> {
               expires_at TIMESTAMPTZ NOT NULL,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_oauth_codes_hash ON oauth_authorization_codes(code_hash)`,
-            `CREATE TABLE IF NOT EXISTS oauth_tokens (
+              `CREATE INDEX IF NOT EXISTS idx_oauth_codes_hash ON oauth_authorization_codes(code_hash)`,
+              `CREATE TABLE IF NOT EXISTS oauth_tokens (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               token_hash VARCHAR(128) NOT NULL,
               client_id VARCHAR(64) NOT NULL,
@@ -1416,10 +1416,10 @@ export async function runMigrations(): Promise<void> {
               expires_at TIMESTAMPTZ NOT NULL,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_oauth_tokens_hash ON oauth_tokens(token_hash)`,
-            `CREATE INDEX IF NOT EXISTS idx_oauth_tokens_user ON oauth_tokens(user_id)`,
-            // ── Visibility Snapshots (added post-launch) ──
-            `CREATE TABLE IF NOT EXISTS visibility_snapshots (
+              `CREATE INDEX IF NOT EXISTS idx_oauth_tokens_hash ON oauth_tokens(token_hash)`,
+              `CREATE INDEX IF NOT EXISTS idx_oauth_tokens_user ON oauth_tokens(user_id)`,
+              // ── Visibility Snapshots (added post-launch) ──
+              `CREATE TABLE IF NOT EXISTS visibility_snapshots (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               prompt TEXT NOT NULL,
               engine VARCHAR(64) NOT NULL,
@@ -1431,11 +1431,11 @@ export async function runMigrations(): Promise<void> {
               raw_text TEXT,
               captured_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_vs_engine_time ON visibility_snapshots(engine, captured_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_vs_brand_time ON visibility_snapshots(brand_found, captured_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_vs_captured ON visibility_snapshots(captured_at DESC)`,
-            // ── Fixpack Status (added post-launch) ──
-            `CREATE TABLE IF NOT EXISTS fixpack_status (
+              `CREATE INDEX IF NOT EXISTS idx_vs_engine_time ON visibility_snapshots(engine, captured_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_vs_brand_time ON visibility_snapshots(brand_found, captured_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_vs_captured ON visibility_snapshots(captured_at DESC)`,
+              // ── Fixpack Status (added post-launch) ──
+              `CREATE TABLE IF NOT EXISTS fixpack_status (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               audit_id UUID NOT NULL REFERENCES audits(id) ON DELETE CASCADE,
@@ -1456,24 +1456,24 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE(user_id, audit_id, fixpack_id)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_fixpack_status_user ON fixpack_status(user_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_fixpack_status_audit ON fixpack_status(audit_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_fixpack_status_lifecycle_state ON fixpack_status(lifecycle_state)`,
-            `CREATE INDEX IF NOT EXISTS idx_fixpack_status_status ON fixpack_status(status)`,
-            `CREATE INDEX IF NOT EXISTS idx_fixpack_status_verification_status ON fixpack_status(verification_status)`,
-            // Extend fixpack_status with evidence-remediation tracking (BRAG evidence chain)
-            `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS evidence_ids UUID[] DEFAULT '{}'::uuid[]`,
-            `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS evidence_selectors JSONB DEFAULT '{}'::jsonb`,
-            `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS remediation_outcome VARCHAR(20) DEFAULT 'pending' CHECK (remediation_outcome IN ('pending','applied','verified','failed'))`,
-            `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS remediation_verified_at TIMESTAMPTZ`,
-            `CREATE INDEX IF NOT EXISTS idx_fixpack_status_remediation_outcome ON fixpack_status(remediation_outcome)`,
-            // Extend audit_evidence with remediation tracking
-            `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS remediation_id UUID REFERENCES fixpack_status(id) ON DELETE SET NULL`,
-            `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS remediation_status VARCHAR(20) DEFAULT 'awaiting_fix' CHECK (remediation_status IN ('awaiting_fix','fixed','not_fixed'))`,
-            `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS post_fix_check_date TIMESTAMPTZ`,
-            `CREATE INDEX IF NOT EXISTS idx_audit_evidence_remediation ON audit_evidence(remediation_id, remediation_status)`,
-            // ── Phase 3: Score Decay & Persistence (longitudinal tracking moat) ──
-            `CREATE TABLE IF NOT EXISTS score_trends (
+              `CREATE INDEX IF NOT EXISTS idx_fixpack_status_user ON fixpack_status(user_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_fixpack_status_audit ON fixpack_status(audit_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_fixpack_status_lifecycle_state ON fixpack_status(lifecycle_state)`,
+              `CREATE INDEX IF NOT EXISTS idx_fixpack_status_status ON fixpack_status(status)`,
+              `CREATE INDEX IF NOT EXISTS idx_fixpack_status_verification_status ON fixpack_status(verification_status)`,
+              // Extend fixpack_status with evidence-remediation tracking (BRAG evidence chain)
+              `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS evidence_ids UUID[] DEFAULT '{}'::uuid[]`,
+              `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS evidence_selectors JSONB DEFAULT '{}'::jsonb`,
+              `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS remediation_outcome VARCHAR(20) DEFAULT 'pending' CHECK (remediation_outcome IN ('pending','applied','verified','failed'))`,
+              `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS remediation_verified_at TIMESTAMPTZ`,
+              `CREATE INDEX IF NOT EXISTS idx_fixpack_status_remediation_outcome ON fixpack_status(remediation_outcome)`,
+              // Extend audit_evidence with remediation tracking
+              `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS remediation_id UUID REFERENCES fixpack_status(id) ON DELETE SET NULL`,
+              `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS remediation_status VARCHAR(20) DEFAULT 'awaiting_fix' CHECK (remediation_status IN ('awaiting_fix','fixed','not_fixed'))`,
+              `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS post_fix_check_date TIMESTAMPTZ`,
+              `CREATE INDEX IF NOT EXISTS idx_audit_evidence_remediation ON audit_evidence(remediation_id, remediation_status)`,
+              // ── Phase 3: Score Decay & Persistence (longitudinal tracking moat) ──
+              `CREATE TABLE IF NOT EXISTS score_trends (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               entity_id TEXT REFERENCES entities(id) ON DELETE CASCADE,
               date DATE NOT NULL,
@@ -1482,9 +1482,9 @@ export async function runMigrations(): Promise<void> {
               trend_basis VARCHAR(16) NOT NULL DEFAULT 'audit' CHECK (trend_basis IN ('audit','interpolated','forecasted')),
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE UNIQUE INDEX IF NOT EXISTS idx_score_trends_entity_date ON score_trends(entity_id, date, trend_basis)`,
-            `CREATE INDEX IF NOT EXISTS idx_score_trends_entity_created ON score_trends(entity_id, created_at DESC)`,
-            `CREATE TABLE IF NOT EXISTS decay_forecasts (
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_score_trends_entity_date ON score_trends(entity_id, date, trend_basis)`,
+              `CREATE INDEX IF NOT EXISTS idx_score_trends_entity_created ON score_trends(entity_id, created_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS decay_forecasts (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               entity_id TEXT REFERENCES entities(id) ON DELETE CASCADE,
               forecast_date DATE NOT NULL,
@@ -1493,10 +1493,10 @@ export async function runMigrations(): Promise<void> {
               decay_factors JSONB NOT NULL DEFAULT '{}',
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_decay_forecasts_entity_date ON decay_forecasts(entity_id, forecast_date DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_decay_forecasts_created ON decay_forecasts(created_at DESC)`,
-            // ── GSC Intelligence Console (added post-launch) ──
-            `CREATE TABLE IF NOT EXISTS gsc_connections (
+              `CREATE INDEX IF NOT EXISTS idx_decay_forecasts_entity_date ON decay_forecasts(entity_id, forecast_date DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_decay_forecasts_created ON decay_forecasts(created_at DESC)`,
+              // ── GSC Intelligence Console (added post-launch) ──
+              `CREATE TABLE IF NOT EXISTS gsc_connections (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               google_account_email VARCHAR(320) NOT NULL,
@@ -1509,8 +1509,8 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE(user_id, google_sub)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_gsc_connections_user ON gsc_connections(user_id)`,
-            `CREATE TABLE IF NOT EXISTS gsc_properties (
+              `CREATE INDEX IF NOT EXISTS idx_gsc_connections_user ON gsc_connections(user_id)`,
+              `CREATE TABLE IF NOT EXISTS gsc_properties (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               gsc_connection_id UUID NOT NULL REFERENCES gsc_connections(id) ON DELETE CASCADE,
@@ -1522,9 +1522,9 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE(user_id, site_url)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_gsc_properties_user ON gsc_properties(user_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_gsc_properties_conn ON gsc_properties(gsc_connection_id)`,
-            `CREATE TABLE IF NOT EXISTS gsc_snapshots (
+              `CREATE INDEX IF NOT EXISTS idx_gsc_properties_user ON gsc_properties(user_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_gsc_properties_conn ON gsc_properties(gsc_connection_id)`,
+              `CREATE TABLE IF NOT EXISTS gsc_snapshots (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               property_id UUID NOT NULL REFERENCES gsc_properties(id) ON DELETE CASCADE,
               source_mode VARCHAR(20) NOT NULL DEFAULT 'snapshot',
@@ -1532,8 +1532,8 @@ export async function runMigrations(): Promise<void> {
               end_date DATE NOT NULL,
               captured_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_gsc_snapshots_prop ON gsc_snapshots(property_id)`,
-            `CREATE TABLE IF NOT EXISTS gsc_snapshots_pages (
+              `CREATE INDEX IF NOT EXISTS idx_gsc_snapshots_prop ON gsc_snapshots(property_id)`,
+              `CREATE TABLE IF NOT EXISTS gsc_snapshots_pages (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               property_id UUID NOT NULL REFERENCES gsc_properties(id) ON DELETE CASCADE,
               start_date DATE NOT NULL,
@@ -1543,8 +1543,8 @@ export async function runMigrations(): Promise<void> {
               impressions DOUBLE PRECISION NOT NULL DEFAULT 0,
               captured_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_gsc_snap_pages_prop ON gsc_snapshots_pages(property_id, start_date, end_date)`,
-            `CREATE TABLE IF NOT EXISTS gsc_snapshots_queries (
+              `CREATE INDEX IF NOT EXISTS idx_gsc_snap_pages_prop ON gsc_snapshots_pages(property_id, start_date, end_date)`,
+              `CREATE TABLE IF NOT EXISTS gsc_snapshots_queries (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               property_id UUID NOT NULL REFERENCES gsc_properties(id) ON DELETE CASCADE,
               start_date DATE NOT NULL,
@@ -1555,8 +1555,8 @@ export async function runMigrations(): Promise<void> {
               impressions DOUBLE PRECISION NOT NULL DEFAULT 0,
               captured_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_gsc_snap_queries_prop ON gsc_snapshots_queries(property_id, start_date, end_date)`,
-            `CREATE TABLE IF NOT EXISTS gsc_tool_runs (
+              `CREATE INDEX IF NOT EXISTS idx_gsc_snap_queries_prop ON gsc_snapshots_queries(property_id, start_date, end_date)`,
+              `CREATE TABLE IF NOT EXISTS gsc_tool_runs (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               property_id UUID NOT NULL REFERENCES gsc_properties(id) ON DELETE CASCADE,
@@ -1566,9 +1566,9 @@ export async function runMigrations(): Promise<void> {
               output_summary JSONB NOT NULL DEFAULT '{}',
               executed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_gsc_tool_runs_user ON gsc_tool_runs(user_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_gsc_tool_runs_prop ON gsc_tool_runs(property_id)`,
-            `CREATE TABLE IF NOT EXISTS gsc_evidence_links (
+              `CREATE INDEX IF NOT EXISTS idx_gsc_tool_runs_user ON gsc_tool_runs(user_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_gsc_tool_runs_prop ON gsc_tool_runs(property_id)`,
+              `CREATE TABLE IF NOT EXISTS gsc_evidence_links (
               evidence_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               property_id UUID NOT NULL REFERENCES gsc_properties(id) ON DELETE CASCADE,
@@ -1577,9 +1577,9 @@ export async function runMigrations(): Promise<void> {
               payload JSONB NOT NULL DEFAULT '{}',
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_gsc_evidence_user ON gsc_evidence_links(user_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_gsc_evidence_prop ON gsc_evidence_links(property_id)`,
-            `CREATE TABLE IF NOT EXISTS gsc_snapshot_jobs (
+              `CREATE INDEX IF NOT EXISTS idx_gsc_evidence_user ON gsc_evidence_links(user_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_gsc_evidence_prop ON gsc_evidence_links(property_id)`,
+              `CREATE TABLE IF NOT EXISTS gsc_snapshot_jobs (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               property_id UUID NOT NULL REFERENCES gsc_properties(id) ON DELETE CASCADE,
@@ -1589,12 +1589,12 @@ export async function runMigrations(): Promise<void> {
               finished_at TIMESTAMPTZ,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_gsc_snapshot_jobs_user ON gsc_snapshot_jobs(user_id)`,
-            // ── SSFR + Deterministic pipeline column reconciliation ──
-            // These columns are required by the audit pipeline but were only
-            // created inside the full DDL batch (which never runs after first deploy).
-            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS content_hash VARCHAR(64)`,
-            `CREATE TABLE IF NOT EXISTS audit_evidence (
+              `CREATE INDEX IF NOT EXISTS idx_gsc_snapshot_jobs_user ON gsc_snapshot_jobs(user_id)`,
+              // ── SSFR + Deterministic pipeline column reconciliation ──
+              // These columns are required by the audit pipeline but were only
+              // created inside the full DDL batch (which never runs after first deploy).
+              `ALTER TABLE audits ADD COLUMN IF NOT EXISTS content_hash VARCHAR(64)`,
+              `CREATE TABLE IF NOT EXISTS audit_evidence (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               audit_run_id UUID,
               url TEXT,
@@ -1610,20 +1610,20 @@ export async function runMigrations(): Promise<void> {
               notes_json JSONB DEFAULT '[]'::jsonb,
               created_at TIMESTAMPTZ DEFAULT NOW()
             )`,
-            `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS audit_id UUID`,
-            `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS family VARCHAR(20)`,
-            `ALTER TABLE audit_evidence ALTER COLUMN family TYPE TEXT`,
-            `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS evidence_key TEXT`,
-            `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS value JSONB DEFAULT '{}'`,
-            `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS source TEXT DEFAULT 'scraper'`,
-            `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS confidence NUMERIC(5,2) DEFAULT 1.0`,
-            `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS notes JSONB`,
-            `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS evidence_id VARCHAR(20)`,
-            `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS entity_id TEXT`,
-            `ALTER TABLE audit_evidence ALTER COLUMN category DROP NOT NULL`,
-            `ALTER TABLE audit_evidence ALTER COLUMN key DROP NOT NULL`,
-            `ALTER TABLE audit_evidence ALTER COLUMN label DROP NOT NULL`,
-            `CREATE TABLE IF NOT EXISTS audit_rule_results (
+              `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS audit_id UUID`,
+              `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS family VARCHAR(20)`,
+              `ALTER TABLE audit_evidence ALTER COLUMN family TYPE TEXT`,
+              `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS evidence_key TEXT`,
+              `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS value JSONB DEFAULT '{}'`,
+              `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS source TEXT DEFAULT 'scraper'`,
+              `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS confidence NUMERIC(5,2) DEFAULT 1.0`,
+              `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS notes JSONB`,
+              `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS evidence_id VARCHAR(20)`,
+              `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS entity_id TEXT`,
+              `ALTER TABLE audit_evidence ALTER COLUMN category DROP NOT NULL`,
+              `ALTER TABLE audit_evidence ALTER COLUMN key DROP NOT NULL`,
+              `ALTER TABLE audit_evidence ALTER COLUMN label DROP NOT NULL`,
+              `CREATE TABLE IF NOT EXISTS audit_rule_results (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               audit_id UUID,
               rule_id VARCHAR(120) NOT NULL,
@@ -1636,16 +1636,16 @@ export async function runMigrations(): Promise<void> {
               explanation TEXT,
               created_at TIMESTAMPTZ DEFAULT NOW()
             )`,
-            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS audit_id UUID`,
-            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS family VARCHAR(20)`,
-            `ALTER TABLE audit_rule_results ALTER COLUMN family TYPE TEXT`,
-            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS is_hard_blocker BOOLEAN NOT NULL DEFAULT FALSE`,
-            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS evidence_ids UUID[]`,
-            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS score_cap INTEGER`,
-            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS details JSONB`,
-            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS title TEXT`,
-            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS severity VARCHAR(12)`,
-            `CREATE TABLE IF NOT EXISTS audit_score_snapshots (
+              `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS audit_id UUID`,
+              `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS family VARCHAR(20)`,
+              `ALTER TABLE audit_rule_results ALTER COLUMN family TYPE TEXT`,
+              `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS is_hard_blocker BOOLEAN NOT NULL DEFAULT FALSE`,
+              `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS evidence_ids UUID[]`,
+              `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS score_cap INTEGER`,
+              `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS details JSONB`,
+              `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS title TEXT`,
+              `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS severity VARCHAR(12)`,
+              `CREATE TABLE IF NOT EXISTS audit_score_snapshots (
               audit_id UUID PRIMARY KEY,
               user_id UUID NOT NULL,
               url TEXT NOT NULL,
@@ -1653,34 +1653,34 @@ export async function runMigrations(): Promise<void> {
               visibility_score NUMERIC(6,2) NOT NULL,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS prior_run_id UUID`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS workspace_id UUID`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS execution_class VARCHAR(40)`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS information_gain VARCHAR(20)`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS contradiction_status VARCHAR(20)`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS blocker_count INTEGER NOT NULL DEFAULT 0`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS geo_signal_profile JSONB`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS contradiction_report JSONB`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS family_scores JSONB`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS final_score NUMERIC(6,2)`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS score_cap INTEGER`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS score_version VARCHAR(20)`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS framework_detected VARCHAR(60)`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS crawlability_score NUMERIC(5,2)`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS indexability_score NUMERIC(5,2)`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS renderability_score NUMERIC(5,2)`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS metadata_score NUMERIC(5,2)`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS schema_score NUMERIC(5,2)`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS entity_score NUMERIC(5,2)`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS content_score NUMERIC(5,2)`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS citation_score NUMERIC(5,2)`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS trust_score NUMERIC(5,2)`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS consensus_score NUMERIC(8,6)`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS divergence_index NUMERIC(8,6)`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS agreement_label VARCHAR(20)`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS per_model_scores JSONB`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS scored_at TIMESTAMPTZ`,
-            `DO $$ BEGIN
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS prior_run_id UUID`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS workspace_id UUID`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS execution_class VARCHAR(40)`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS information_gain VARCHAR(20)`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS contradiction_status VARCHAR(20)`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS blocker_count INTEGER NOT NULL DEFAULT 0`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS geo_signal_profile JSONB`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS contradiction_report JSONB`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS family_scores JSONB`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS final_score NUMERIC(6,2)`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS score_cap INTEGER`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS score_version VARCHAR(20)`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS framework_detected VARCHAR(60)`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS crawlability_score NUMERIC(5,2)`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS indexability_score NUMERIC(5,2)`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS renderability_score NUMERIC(5,2)`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS metadata_score NUMERIC(5,2)`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS schema_score NUMERIC(5,2)`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS entity_score NUMERIC(5,2)`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS content_score NUMERIC(5,2)`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS citation_score NUMERIC(5,2)`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS trust_score NUMERIC(5,2)`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS consensus_score NUMERIC(8,6)`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS divergence_index NUMERIC(8,6)`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS agreement_label VARCHAR(20)`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS per_model_scores JSONB`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS scored_at TIMESTAMPTZ`,
+              `DO $$ BEGIN
               IF NOT EXISTS (
                 SELECT 1 FROM pg_constraint WHERE conname = 'fk_audit_score_snapshots_audit_id'
               ) THEN
@@ -1689,7 +1689,7 @@ export async function runMigrations(): Promise<void> {
                   FOREIGN KEY (audit_id) REFERENCES audits(id) ON DELETE CASCADE NOT VALID;
               END IF;
             END $$`,
-            `CREATE OR REPLACE FUNCTION enforce_audit_score_snapshot_ownership()
+              `CREATE OR REPLACE FUNCTION enforce_audit_score_snapshot_ownership()
              RETURNS trigger AS $$
              DECLARE
                audit_owner UUID;
@@ -1717,17 +1717,17 @@ export async function runMigrations(): Promise<void> {
                RETURN NEW;
              END;
              $$ LANGUAGE plpgsql`,
-            `DROP TRIGGER IF EXISTS trg_enforce_audit_score_snapshot_ownership ON audit_score_snapshots`,
-            `CREATE TRIGGER trg_enforce_audit_score_snapshot_ownership
+              `DROP TRIGGER IF EXISTS trg_enforce_audit_score_snapshot_ownership ON audit_score_snapshots`,
+              `CREATE TRIGGER trg_enforce_audit_score_snapshot_ownership
              BEFORE INSERT OR UPDATE OF audit_id, user_id, workspace_id
              ON audit_score_snapshots
              FOR EACH ROW
              EXECUTE FUNCTION enforce_audit_score_snapshot_ownership()`,
 
-            // ── Ensure audit_score_snapshots has pkey (may be missing after restore) ──
-            // Dedup first: keep the row with the latest created_at per audit_id before
-            // adding the constraint to avoid "could not create unique index" failures.
-            `DO $$ BEGIN
+              // ── Ensure audit_score_snapshots has pkey (may be missing after restore) ──
+              // Dedup first: keep the row with the latest created_at per audit_id before
+              // adding the constraint to avoid "could not create unique index" failures.
+              `DO $$ BEGIN
               IF NOT EXISTS (
                 SELECT 1 FROM pg_constraint
                 WHERE conrelid = 'audit_score_snapshots'::regclass AND contype = 'p'
@@ -1741,8 +1741,8 @@ export async function runMigrations(): Promise<void> {
                 ALTER TABLE audit_score_snapshots ADD PRIMARY KEY (audit_id);
               END IF;
             END $$`,
-            // ── V1 Infrastructure Tables (projects, issues, fixes, PRs) ──
-            `CREATE TABLE IF NOT EXISTS v1_projects (
+              // ── V1 Infrastructure Tables (projects, issues, fixes, PRs) ──
+              `CREATE TABLE IF NOT EXISTS v1_projects (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               org_id UUID NOT NULL,
               domain TEXT NOT NULL,
@@ -1753,10 +1753,10 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `ALTER TABLE v1_projects ADD COLUMN IF NOT EXISTS auto_scan_enabled BOOLEAN NOT NULL DEFAULT FALSE`,
-            `CREATE INDEX IF NOT EXISTS idx_v1_projects_org ON v1_projects(org_id)`,
-            `CREATE UNIQUE INDEX IF NOT EXISTS idx_v1_projects_org_domain ON v1_projects(org_id, domain)`,
-            `CREATE TABLE IF NOT EXISTS v1_audits (
+              `ALTER TABLE v1_projects ADD COLUMN IF NOT EXISTS auto_scan_enabled BOOLEAN NOT NULL DEFAULT FALSE`,
+              `CREATE INDEX IF NOT EXISTS idx_v1_projects_org ON v1_projects(org_id)`,
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_v1_projects_org_domain ON v1_projects(org_id, domain)`,
+              `CREATE TABLE IF NOT EXISTS v1_audits (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               project_id UUID REFERENCES v1_projects(id) ON DELETE CASCADE,
               score INT,
@@ -1765,16 +1765,16 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_v1_audits_project ON v1_audits(project_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_v1_audits_status ON v1_audits(status)`,
-            `CREATE TABLE IF NOT EXISTS v1_audit_categories (
+              `CREATE INDEX IF NOT EXISTS idx_v1_audits_project ON v1_audits(project_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_v1_audits_status ON v1_audits(status)`,
+              `CREATE TABLE IF NOT EXISTS v1_audit_categories (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               audit_id UUID NOT NULL REFERENCES v1_audits(id) ON DELETE CASCADE,
               name TEXT NOT NULL,
               score INT NOT NULL DEFAULT 0
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_v1_audit_categories_audit ON v1_audit_categories(audit_id)`,
-            `CREATE TABLE IF NOT EXISTS v1_issues (
+              `CREATE INDEX IF NOT EXISTS idx_v1_audit_categories_audit ON v1_audit_categories(audit_id)`,
+              `CREATE TABLE IF NOT EXISTS v1_issues (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               audit_id UUID NOT NULL REFERENCES v1_audits(id) ON DELETE CASCADE,
               severity VARCHAR(20) NOT NULL DEFAULT 'medium',
@@ -1784,17 +1784,17 @@ export async function runMigrations(): Promise<void> {
               auto_fixable BOOLEAN NOT NULL DEFAULT FALSE,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_v1_issues_audit ON v1_issues(audit_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_v1_issues_severity ON v1_issues(severity)`,
-            `CREATE TABLE IF NOT EXISTS v1_evidence (
+              `CREATE INDEX IF NOT EXISTS idx_v1_issues_audit ON v1_issues(audit_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_v1_issues_severity ON v1_issues(severity)`,
+              `CREATE TABLE IF NOT EXISTS v1_evidence (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               issue_id UUID NOT NULL REFERENCES v1_issues(id) ON DELETE CASCADE,
               url TEXT,
               message TEXT,
               raw JSONB DEFAULT '{}'
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_v1_evidence_issue ON v1_evidence(issue_id)`,
-            `CREATE TABLE IF NOT EXISTS v1_fixes (
+              `CREATE INDEX IF NOT EXISTS idx_v1_evidence_issue ON v1_evidence(issue_id)`,
+              `CREATE TABLE IF NOT EXISTS v1_fixes (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               issue_id UUID NOT NULL REFERENCES v1_issues(id) ON DELETE CASCADE,
               status VARCHAR(30) NOT NULL DEFAULT 'pending',
@@ -1803,9 +1803,9 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_v1_fixes_issue ON v1_fixes(issue_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_v1_fixes_status ON v1_fixes(status)`,
-            `CREATE TABLE IF NOT EXISTS v1_pull_requests (
+              `CREATE INDEX IF NOT EXISTS idx_v1_fixes_issue ON v1_fixes(issue_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_v1_fixes_status ON v1_fixes(status)`,
+              `CREATE TABLE IF NOT EXISTS v1_pull_requests (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               project_id UUID REFERENCES v1_projects(id) ON DELETE CASCADE,
               fix_id UUID REFERENCES v1_fixes(id) ON DELETE SET NULL,
@@ -1815,10 +1815,10 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_v1_prs_project ON v1_pull_requests(project_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_v1_prs_status ON v1_pull_requests(status)`,
-            // ── Audit score timeline (added post-launch - visibility timeline) ──
-            `CREATE TABLE IF NOT EXISTS audit_score_timeline (
+              `CREATE INDEX IF NOT EXISTS idx_v1_prs_project ON v1_pull_requests(project_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_v1_prs_status ON v1_pull_requests(status)`,
+              // ── Audit score timeline (added post-launch - visibility timeline) ──
+              `CREATE TABLE IF NOT EXISTS audit_score_timeline (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id VARCHAR(255) NOT NULL,
               workspace_id UUID,
@@ -1831,10 +1831,10 @@ export async function runMigrations(): Promise<void> {
               fix_id UUID,
               captured_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_ast_user_url ON audit_score_timeline(user_id, url)`,
-            `CREATE INDEX IF NOT EXISTS idx_ast_captured_at ON audit_score_timeline(captured_at DESC)`,
-            // ── IndexNow Submissions (added post-launch) ──
-            `CREATE TABLE IF NOT EXISTS indexnow_submissions (
+              `CREATE INDEX IF NOT EXISTS idx_ast_user_url ON audit_score_timeline(user_id, url)`,
+              `CREATE INDEX IF NOT EXISTS idx_ast_captured_at ON audit_score_timeline(captured_at DESC)`,
+              // ── IndexNow Submissions (added post-launch) ──
+              `CREATE TABLE IF NOT EXISTS indexnow_submissions (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               urls JSONB NOT NULL DEFAULT '[]',
@@ -1843,9 +1843,9 @@ export async function runMigrations(): Promise<void> {
               error TEXT,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_indexnow_submissions_user ON indexnow_submissions(user_id)`,
-            // ── Agent Tasks (added post-launch) ──
-            `CREATE TABLE IF NOT EXISTS agent_tasks (
+              `CREATE INDEX IF NOT EXISTS idx_indexnow_submissions_user ON indexnow_submissions(user_id)`,
+              // ── Agent Tasks (added post-launch) ──
+              `CREATE TABLE IF NOT EXISTS agent_tasks (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               task_type VARCHAR(60) NOT NULL,
@@ -1857,10 +1857,10 @@ export async function runMigrations(): Promise<void> {
               started_at TIMESTAMPTZ,
               completed_at TIMESTAMPTZ
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_agent_tasks_user_status ON agent_tasks(user_id, status)`,
-            `CREATE INDEX IF NOT EXISTS idx_agent_tasks_pending ON agent_tasks(status, created_at) WHERE status = 'pending'`,
-            // ── Partnership agreements (dual-party signing + tamper-lock) ──
-            `CREATE TABLE IF NOT EXISTS partnership_agreements (
+              `CREATE INDEX IF NOT EXISTS idx_agent_tasks_user_status ON agent_tasks(user_id, status)`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_tasks_pending ON agent_tasks(status, created_at) WHERE status = 'pending'`,
+              // ── Partnership agreements (dual-party signing + tamper-lock) ──
+              `CREATE TABLE IF NOT EXISTS partnership_agreements (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               slug VARCHAR(120) UNIQUE NOT NULL,
               title VARCHAR(300) NOT NULL,
@@ -1891,16 +1891,16 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_agreements_slug ON partnership_agreements(slug)`,
-            `CREATE INDEX IF NOT EXISTS idx_agreements_status ON partnership_agreements(status)`,
-            // ── Partnership agreements v2: OTP, access token, referral links, reminders ──
-            `ALTER TABLE partnership_agreements ADD COLUMN IF NOT EXISTS access_token VARCHAR(64)`,
-            `ALTER TABLE partnership_agreements ADD COLUMN IF NOT EXISTS otp_code_hash VARCHAR(128)`,
-            `ALTER TABLE partnership_agreements ADD COLUMN IF NOT EXISTS otp_party VARCHAR(1)`,
-            `ALTER TABLE partnership_agreements ADD COLUMN IF NOT EXISTS otp_expires_at TIMESTAMPTZ`,
-            `ALTER TABLE partnership_agreements ADD COLUMN IF NOT EXISTS otp_attempts INT DEFAULT 0`,
-            `ALTER TABLE partnership_agreements ADD COLUMN IF NOT EXISTS reminders_sent JSONB DEFAULT '[]'`,
-            `CREATE TABLE IF NOT EXISTS agreement_referral_links (
+              `CREATE INDEX IF NOT EXISTS idx_agreements_slug ON partnership_agreements(slug)`,
+              `CREATE INDEX IF NOT EXISTS idx_agreements_status ON partnership_agreements(status)`,
+              // ── Partnership agreements v2: OTP, access token, referral links, reminders ──
+              `ALTER TABLE partnership_agreements ADD COLUMN IF NOT EXISTS access_token VARCHAR(64)`,
+              `ALTER TABLE partnership_agreements ADD COLUMN IF NOT EXISTS otp_code_hash VARCHAR(128)`,
+              `ALTER TABLE partnership_agreements ADD COLUMN IF NOT EXISTS otp_party VARCHAR(1)`,
+              `ALTER TABLE partnership_agreements ADD COLUMN IF NOT EXISTS otp_expires_at TIMESTAMPTZ`,
+              `ALTER TABLE partnership_agreements ADD COLUMN IF NOT EXISTS otp_attempts INT DEFAULT 0`,
+              `ALTER TABLE partnership_agreements ADD COLUMN IF NOT EXISTS reminders_sent JSONB DEFAULT '[]'`,
+              `CREATE TABLE IF NOT EXISTS agreement_referral_links (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               agreement_slug VARCHAR(120) NOT NULL,
               code VARCHAR(20) UNIQUE NOT NULL,
@@ -1909,19 +1909,19 @@ export async function runMigrations(): Promise<void> {
               clicks INT DEFAULT 0,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_referral_links_code ON agreement_referral_links(code)`,
-            `CREATE INDEX IF NOT EXISTS idx_referral_links_slug ON agreement_referral_links(agreement_slug)`,
-            `CREATE TABLE IF NOT EXISTS agreement_referral_visits (
+              `CREATE INDEX IF NOT EXISTS idx_referral_links_code ON agreement_referral_links(code)`,
+              `CREATE INDEX IF NOT EXISTS idx_referral_links_slug ON agreement_referral_links(agreement_slug)`,
+              `CREATE TABLE IF NOT EXISTS agreement_referral_visits (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               link_code VARCHAR(20) NOT NULL,
               visitor_hash VARCHAR(64),
               referrer TEXT,
               visited_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_referral_visits_code ON agreement_referral_visits(link_code)`,
+              `CREATE INDEX IF NOT EXISTS idx_referral_visits_code ON agreement_referral_visits(link_code)`,
 
-            // Partnership invoices – private PayPal payment tracking for partnership agreements
-            `CREATE TABLE IF NOT EXISTS partnership_invoices (
+              // Partnership invoices – private PayPal payment tracking for partnership agreements
+              `CREATE TABLE IF NOT EXISTS partnership_invoices (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               agreement_slug VARCHAR(120) NOT NULL,
               description TEXT NOT NULL,
@@ -1934,11 +1934,11 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_partnership_invoices_slug ON partnership_invoices(agreement_slug)`,
-            `CREATE INDEX IF NOT EXISTS idx_partnership_invoices_status ON partnership_invoices(status)`,
+              `CREATE INDEX IF NOT EXISTS idx_partnership_invoices_slug ON partnership_invoices(agreement_slug)`,
+              `CREATE INDEX IF NOT EXISTS idx_partnership_invoices_status ON partnership_invoices(status)`,
 
-            // ── Badge embed tracking (dofollow backlink badges) ──
-            `CREATE TABLE IF NOT EXISTS badge_events (
+              // ── Badge embed tracking (dofollow backlink badges) ──
+              `CREATE TABLE IF NOT EXISTS badge_events (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               event_type VARCHAR(12) NOT NULL CHECK (event_type IN ('impression','click')),
               badge_owner_id UUID REFERENCES users(id) ON DELETE SET NULL,
@@ -1948,12 +1948,12 @@ export async function runMigrations(): Promise<void> {
               user_agent TEXT,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_badge_events_type ON badge_events(event_type)`,
-            `CREATE INDEX IF NOT EXISTS idx_badge_events_owner ON badge_events(badge_owner_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_badge_events_created ON badge_events(created_at)`,
+              `CREATE INDEX IF NOT EXISTS idx_badge_events_type ON badge_events(event_type)`,
+              `CREATE INDEX IF NOT EXISTS idx_badge_events_owner ON badge_events(badge_owner_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_badge_events_created ON badge_events(created_at)`,
 
-            // ── Fix outcomes (ROI tracking for fix learning) ──
-            `CREATE TABLE IF NOT EXISTS fix_outcomes (
+              // ── Fix outcomes (ROI tracking for fix learning) ──
+              `CREATE TABLE IF NOT EXISTS fix_outcomes (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               fix_type VARCHAR(40) NOT NULL,
@@ -1964,14 +1964,14 @@ export async function runMigrations(): Promise<void> {
               url TEXT NOT NULL,
               captured_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_fix_outcomes_user ON fix_outcomes(user_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_fix_outcomes_type ON fix_outcomes(fix_type)`,
-            `CREATE INDEX IF NOT EXISTS idx_fix_outcomes_url ON fix_outcomes(url)`,
+              `CREATE INDEX IF NOT EXISTS idx_fix_outcomes_user ON fix_outcomes(user_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_fix_outcomes_type ON fix_outcomes(fix_type)`,
+              `CREATE INDEX IF NOT EXISTS idx_fix_outcomes_url ON fix_outcomes(url)`,
 
-            // ── Ensure audits.id has a PRIMARY KEY constraint (may be missing after a
-            //    partial init batch or DB restore), pipeline_runs FKs require it.
-            //    First deduplicate any orphan id collisions, then add the constraint. ──
-            `DO $$ BEGIN
+              // ── Ensure audits.id has a PRIMARY KEY constraint (may be missing after a
+              //    partial init batch or DB restore), pipeline_runs FKs require it.
+              //    First deduplicate any orphan id collisions, then add the constraint. ──
+              `DO $$ BEGIN
               IF NOT EXISTS (
                 SELECT 1 FROM pg_constraint
                 WHERE conrelid = 'audits'::regclass AND contype = 'p'
@@ -1983,8 +1983,8 @@ export async function runMigrations(): Promise<void> {
               END IF;
             END $$`,
 
-            // ── Pipeline runs (self-healing audit pipeline orchestration) ──
-            `CREATE TABLE IF NOT EXISTS pipeline_runs (
+              // ── Pipeline runs (self-healing audit pipeline orchestration) ──
+              `CREATE TABLE IF NOT EXISTS pipeline_runs (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               workspace_id UUID REFERENCES workspaces(id) ON DELETE SET NULL,
@@ -2001,24 +2001,24 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_pipeline_runs_user ON pipeline_runs(user_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_pipeline_runs_status ON pipeline_runs(status)`,
-            `CREATE INDEX IF NOT EXISTS idx_pipeline_runs_url ON pipeline_runs(target_url)`,
-            // ── Multi-tenant AI citation/mention tracker ──
-            `CREATE TABLE IF NOT EXISTS tenants (
+              `CREATE INDEX IF NOT EXISTS idx_pipeline_runs_user ON pipeline_runs(user_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_pipeline_runs_status ON pipeline_runs(status)`,
+              `CREATE INDEX IF NOT EXISTS idx_pipeline_runs_url ON pipeline_runs(target_url)`,
+              // ── Multi-tenant AI citation/mention tracker ──
+              `CREATE TABLE IF NOT EXISTS tenants (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               name TEXT NOT NULL DEFAULT 'Personal',
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE TABLE IF NOT EXISTS tenant_users (
+              `CREATE TABLE IF NOT EXISTS tenant_users (
               tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               role VARCHAR(20) NOT NULL DEFAULT 'owner',
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               PRIMARY KEY (tenant_id, user_id)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_tenant_users_user ON tenant_users(user_id)`,
-            `CREATE TABLE IF NOT EXISTS tracking_projects (
+              `CREATE INDEX IF NOT EXISTS idx_tenant_users_user ON tenant_users(user_id)`,
+              `CREATE TABLE IF NOT EXISTS tracking_projects (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
               domain TEXT NOT NULL,
@@ -2026,15 +2026,15 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_tracking_projects_tenant ON tracking_projects(tenant_id, created_at DESC)`,
-            `CREATE TABLE IF NOT EXISTS tracking_queries (
+              `CREATE INDEX IF NOT EXISTS idx_tracking_projects_tenant ON tracking_projects(tenant_id, created_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS tracking_queries (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               project_id UUID NOT NULL REFERENCES tracking_projects(id) ON DELETE CASCADE,
               query TEXT NOT NULL,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_tracking_queries_project ON tracking_queries(project_id)`,
-            `CREATE TABLE IF NOT EXISTS tracking_runs (
+              `CREATE INDEX IF NOT EXISTS idx_tracking_queries_project ON tracking_queries(project_id)`,
+              `CREATE TABLE IF NOT EXISTS tracking_runs (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               project_id UUID NOT NULL REFERENCES tracking_projects(id) ON DELETE CASCADE,
               status VARCHAR(20) NOT NULL DEFAULT 'queued',
@@ -2045,9 +2045,9 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               completed_at TIMESTAMPTZ
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_tracking_runs_project ON tracking_runs(project_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_tracking_runs_status ON tracking_runs(status)`,
-            `CREATE TABLE IF NOT EXISTS tracking_results (
+              `CREATE INDEX IF NOT EXISTS idx_tracking_runs_project ON tracking_runs(project_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_tracking_runs_status ON tracking_runs(status)`,
+              `CREATE TABLE IF NOT EXISTS tracking_results (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               run_id UUID NOT NULL REFERENCES tracking_runs(id) ON DELETE CASCADE,
               query_id UUID NOT NULL REFERENCES tracking_queries(id) ON DELETE CASCADE,
@@ -2059,17 +2059,17 @@ export async function runMigrations(): Promise<void> {
               competitor_mentions JSONB NOT NULL DEFAULT '[]'::jsonb,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_tracking_results_run ON tracking_results(run_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_tracking_results_query ON tracking_results(query_id)`,
-            `CREATE TABLE IF NOT EXISTS tracking_citations (
+              `CREATE INDEX IF NOT EXISTS idx_tracking_results_run ON tracking_results(run_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_tracking_results_query ON tracking_results(query_id)`,
+              `CREATE TABLE IF NOT EXISTS tracking_citations (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               result_id UUID NOT NULL REFERENCES tracking_results(id) ON DELETE CASCADE,
               url TEXT NOT NULL,
               domain TEXT NOT NULL,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_tracking_citations_result ON tracking_citations(result_id)`,
-            `CREATE TABLE IF NOT EXISTS tracking_query_cache (
+              `CREATE INDEX IF NOT EXISTS idx_tracking_citations_result ON tracking_citations(result_id)`,
+              `CREATE TABLE IF NOT EXISTS tracking_query_cache (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               query_hash VARCHAR(64) NOT NULL,
               model VARCHAR(80) NOT NULL,
@@ -2078,9 +2078,9 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (query_hash, model)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_tracking_qcache_hash ON tracking_query_cache(query_hash, model)`,
-            `CREATE INDEX IF NOT EXISTS idx_tracking_qcache_expires ON tracking_query_cache(expires_at)`,
-            `CREATE TABLE IF NOT EXISTS llm_visibility_supervisor_runs (
+              `CREATE INDEX IF NOT EXISTS idx_tracking_qcache_hash ON tracking_query_cache(query_hash, model)`,
+              `CREATE INDEX IF NOT EXISTS idx_tracking_qcache_expires ON tracking_query_cache(expires_at)`,
+              `CREATE TABLE IF NOT EXISTS llm_visibility_supervisor_runs (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               tenant_id UUID REFERENCES tenants(id) ON DELETE SET NULL,
               user_id UUID REFERENCES users(id) ON DELETE SET NULL,
@@ -2099,16 +2099,16 @@ export async function runMigrations(): Promise<void> {
               flags JSONB NOT NULL DEFAULT '[]'::jsonb,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_llm_supervisor_tenant_created ON llm_visibility_supervisor_runs(tenant_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_llm_supervisor_run_query ON llm_visibility_supervisor_runs(run_id, query_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_llm_supervisor_status ON llm_visibility_supervisor_runs(status, created_at DESC)`,
-            `CREATE TABLE IF NOT EXISTS competitors (
+              `CREATE INDEX IF NOT EXISTS idx_llm_supervisor_tenant_created ON llm_visibility_supervisor_runs(tenant_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_llm_supervisor_run_query ON llm_visibility_supervisor_runs(run_id, query_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_llm_supervisor_status ON llm_visibility_supervisor_runs(status, created_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS competitors (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               domain TEXT UNIQUE NOT NULL,
               first_seen TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_competitors_domain ON competitors(domain)`,
-            `CREATE TABLE IF NOT EXISTS project_competitors (
+              `CREATE INDEX IF NOT EXISTS idx_competitors_domain ON competitors(domain)`,
+              `CREATE TABLE IF NOT EXISTS project_competitors (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               project_id UUID NOT NULL REFERENCES tracking_projects(id) ON DELETE CASCADE,
               competitor_id UUID NOT NULL REFERENCES competitors(id) ON DELETE CASCADE,
@@ -2116,8 +2116,8 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (project_id, competitor_id)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_project_competitors_project ON project_competitors(project_id, score DESC)`,
-            `CREATE TABLE IF NOT EXISTS competitor_metrics (
+              `CREATE INDEX IF NOT EXISTS idx_project_competitors_project ON project_competitors(project_id, score DESC)`,
+              `CREATE TABLE IF NOT EXISTS competitor_metrics (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               run_id UUID NOT NULL REFERENCES tracking_runs(id) ON DELETE CASCADE,
               competitor_id UUID NOT NULL REFERENCES competitors(id) ON DELETE CASCADE,
@@ -2126,9 +2126,9 @@ export async function runMigrations(): Promise<void> {
               avg_position FLOAT,
               UNIQUE (run_id, competitor_id)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_competitor_metrics_run ON competitor_metrics(run_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_competitor_metrics_competitor ON competitor_metrics(competitor_id)`,
-            `CREATE TABLE IF NOT EXISTS entity_snapshots (
+              `CREATE INDEX IF NOT EXISTS idx_competitor_metrics_run ON competitor_metrics(run_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_competitor_metrics_competitor ON competitor_metrics(competitor_id)`,
+              `CREATE TABLE IF NOT EXISTS entity_snapshots (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               run_id UUID NOT NULL REFERENCES tracking_runs(id) ON DELETE CASCADE,
               query_id UUID NOT NULL REFERENCES tracking_queries(id) ON DELETE CASCADE,
@@ -2141,14 +2141,14 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (run_id, query_id, model)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_snapshots_run ON entity_snapshots(run_id)`,
-            // citation_results additive columns (needed on already-initialized DBs)
-            `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS mention_quality_score SMALLINT`,
-            `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS is_false_positive BOOLEAN`,
-            `ALTER TABLE citation_results ALTER COLUMN is_false_positive DROP DEFAULT`,
-            `ALTER TABLE citation_tests ADD COLUMN IF NOT EXISTS brand_name TEXT`,
-            // ── MentionJuice Score snapshots ──
-            `CREATE TABLE IF NOT EXISTS mention_juice_snapshots (
+              `CREATE INDEX IF NOT EXISTS idx_entity_snapshots_run ON entity_snapshots(run_id)`,
+              // citation_results additive columns (needed on already-initialized DBs)
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS mention_quality_score SMALLINT`,
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS is_false_positive BOOLEAN`,
+              `ALTER TABLE citation_results ALTER COLUMN is_false_positive DROP DEFAULT`,
+              `ALTER TABLE citation_tests ADD COLUMN IF NOT EXISTS brand_name TEXT`,
+              // ── MentionJuice Score snapshots ──
+              `CREATE TABLE IF NOT EXISTS mention_juice_snapshots (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               brand TEXT NOT NULL,
@@ -2162,9 +2162,9 @@ export async function runMigrations(): Promise<void> {
               evidence_ids JSONB NOT NULL DEFAULT '[]',
               computed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_mjs_user_brand ON mention_juice_snapshots(user_id, brand, computed_at DESC)`,
-            // ── CitationRankScore snapshots ──
-            `CREATE TABLE IF NOT EXISTS citation_rank_snapshots (
+              `CREATE INDEX IF NOT EXISTS idx_mjs_user_brand ON mention_juice_snapshots(user_id, brand, computed_at DESC)`,
+              // ── CitationRankScore snapshots ──
+              `CREATE TABLE IF NOT EXISTS citation_rank_snapshots (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               brand TEXT NOT NULL,
@@ -2177,14 +2177,14 @@ export async function runMigrations(): Promise<void> {
               found_count INTEGER NOT NULL DEFAULT 0,
               computed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_crs_user_url ON citation_rank_snapshots(user_id, url, computed_at DESC)`,
-            // ── Fix: public_report_links.expires_at must allow NULL (permanent links) ──
-            `ALTER TABLE public_report_links ALTER COLUMN expires_at DROP NOT NULL`,
-            // ── Fix: evidence_ids column type mismatch (UUID[] → JSONB) to match fresh-DB schema ──
-            `ALTER TABLE audit_rule_results ALTER COLUMN evidence_ids TYPE JSONB USING COALESCE(to_jsonb(evidence_ids), '[]'::jsonb)`,
-            `ALTER TABLE audit_rule_results ALTER COLUMN evidence_ids SET DEFAULT '[]'::jsonb`,
-            // ── Fix: alert_subscriptions + alert_notifications missing on existing DBs ──
-            `CREATE TABLE IF NOT EXISTS alert_subscriptions (
+              `CREATE INDEX IF NOT EXISTS idx_crs_user_url ON citation_rank_snapshots(user_id, url, computed_at DESC)`,
+              // ── Fix: public_report_links.expires_at must allow NULL (permanent links) ──
+              `ALTER TABLE public_report_links ALTER COLUMN expires_at DROP NOT NULL`,
+              // ── Fix: evidence_ids column type mismatch (UUID[] → JSONB) to match fresh-DB schema ──
+              `ALTER TABLE audit_rule_results ALTER COLUMN evidence_ids TYPE JSONB USING COALESCE(to_jsonb(evidence_ids), '[]'::jsonb)`,
+              `ALTER TABLE audit_rule_results ALTER COLUMN evidence_ids SET DEFAULT '[]'::jsonb`,
+              // ── Fix: alert_subscriptions + alert_notifications missing on existing DBs ──
+              `CREATE TABLE IF NOT EXISTS alert_subscriptions (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id VARCHAR(255) NOT NULL,
               channel VARCHAR(20) NOT NULL,
@@ -2195,8 +2195,8 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (user_id, channel)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_alert_sub_user ON alert_subscriptions(user_id)`,
-            `CREATE TABLE IF NOT EXISTS alert_notifications (
+              `CREATE INDEX IF NOT EXISTS idx_alert_sub_user ON alert_subscriptions(user_id)`,
+              `CREATE TABLE IF NOT EXISTS alert_notifications (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id VARCHAR(255) NOT NULL,
               alert_type VARCHAR(50) NOT NULL,
@@ -2206,18 +2206,18 @@ export async function runMigrations(): Promise<void> {
               read_at TIMESTAMPTZ,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_alert_notif_user ON alert_notifications(user_id, created_at DESC)`,
-            // ── Evidence-first architecture: entities, drift_scores, job_queue_log ──
-            `CREATE TABLE IF NOT EXISTS entities (
+              `CREATE INDEX IF NOT EXISTS idx_alert_notif_user ON alert_notifications(user_id, created_at DESC)`,
+              // ── Evidence-first architecture: entities, drift_scores, job_queue_log ──
+              `CREATE TABLE IF NOT EXISTS entities (
               id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
               name TEXT NOT NULL,
               domain TEXT,
               user_id UUID REFERENCES users(id) ON DELETE CASCADE,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_entities_user ON entities(user_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_entities_domain ON entities(domain)`,
-            `CREATE TABLE IF NOT EXISTS drift_scores (
+              `CREATE INDEX IF NOT EXISTS idx_entities_user ON entities(user_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_entities_domain ON entities(domain)`,
+              `CREATE TABLE IF NOT EXISTS drift_scores (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
               score INTEGER NOT NULL DEFAULT 0,
@@ -2226,8 +2226,8 @@ export async function runMigrations(): Promise<void> {
               drift_delta NUMERIC,
               computed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_drift_scores_entity ON drift_scores(entity_id, computed_at DESC)`,
-            `CREATE TABLE IF NOT EXISTS job_queue_log (
+              `CREATE INDEX IF NOT EXISTS idx_drift_scores_entity ON drift_scores(entity_id, computed_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS job_queue_log (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               url TEXT NOT NULL,
               entity_id TEXT REFERENCES entities(id) ON DELETE SET NULL,
@@ -2236,25 +2236,25 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               completed_at TIMESTAMPTZ
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_job_queue_status ON job_queue_log(status, created_at DESC)`,
-            // ── Entity OS Core: pgvector + enhanced entity identity schema ──────
-            // pgvector extension (non-fatal if unavailable on this host)
-            `CREATE EXTENSION IF NOT EXISTS vector`,
-            // Enhance the existing entities table with Entity OS Core columns
-            `ALTER TABLE entities ADD COLUMN IF NOT EXISTS canonical_name TEXT`,
-            `ALTER TABLE entities ADD COLUMN IF NOT EXISTS normalized_name TEXT`,
-            `ALTER TABLE entities ADD COLUMN IF NOT EXISTS description TEXT`,
-            `ALTER TABLE entities ADD COLUMN IF NOT EXISTS embedding vector(1536)`,
-            `ALTER TABLE entities ADD COLUMN IF NOT EXISTS entity_type TEXT`,
-            `ALTER TABLE entities ADD COLUMN IF NOT EXISTS collision_score FLOAT DEFAULT 0`,
-            `ALTER TABLE entities ADD COLUMN IF NOT EXISTS clarity_score FLOAT DEFAULT 0`,
-            `ALTER TABLE entities ADD COLUMN IF NOT EXISTS authority_score FLOAT DEFAULT 0`,
-            `ALTER TABLE entities ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'active'`,
-            `ALTER TABLE entities ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW()`,
-            // Unique index on normalized_name for fast entity resolution
-            `CREATE UNIQUE INDEX IF NOT EXISTS idx_entities_normalized ON entities(normalized_name) WHERE normalized_name IS NOT NULL`,
-            // Entity Variants: name collision surface (same entity, different surface names across sources)
-            `CREATE TABLE IF NOT EXISTS entity_variants (
+              `CREATE INDEX IF NOT EXISTS idx_job_queue_status ON job_queue_log(status, created_at DESC)`,
+              // ── Entity OS Core: pgvector + enhanced entity identity schema ──────
+              // pgvector extension (non-fatal if unavailable on this host)
+              `CREATE EXTENSION IF NOT EXISTS vector`,
+              // Enhance the existing entities table with Entity OS Core columns
+              `ALTER TABLE entities ADD COLUMN IF NOT EXISTS canonical_name TEXT`,
+              `ALTER TABLE entities ADD COLUMN IF NOT EXISTS normalized_name TEXT`,
+              `ALTER TABLE entities ADD COLUMN IF NOT EXISTS description TEXT`,
+              `ALTER TABLE entities ADD COLUMN IF NOT EXISTS embedding vector(1536)`,
+              `ALTER TABLE entities ADD COLUMN IF NOT EXISTS entity_type TEXT`,
+              `ALTER TABLE entities ADD COLUMN IF NOT EXISTS collision_score FLOAT DEFAULT 0`,
+              `ALTER TABLE entities ADD COLUMN IF NOT EXISTS clarity_score FLOAT DEFAULT 0`,
+              `ALTER TABLE entities ADD COLUMN IF NOT EXISTS authority_score FLOAT DEFAULT 0`,
+              `ALTER TABLE entities ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'active'`,
+              `ALTER TABLE entities ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW()`,
+              // Unique index on normalized_name for fast entity resolution
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_entities_normalized ON entities(normalized_name) WHERE normalized_name IS NOT NULL`,
+              // Entity Variants: name collision surface (same entity, different surface names across sources)
+              `CREATE TABLE IF NOT EXISTS entity_variants (
             id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
             entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
             surface_name TEXT NOT NULL,
@@ -2265,10 +2265,10 @@ export async function runMigrations(): Promise<void> {
             is_conflict BOOLEAN DEFAULT FALSE,
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
           )`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_variants_entity ON entity_variants(entity_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_variants_surface ON entity_variants(surface_name)`,
-            // Entity Evidence: CITE backbone, deduplicated cross-source evidence per entity
-            `CREATE TABLE IF NOT EXISTS entity_evidence (
+              `CREATE INDEX IF NOT EXISTS idx_entity_variants_entity ON entity_variants(entity_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_variants_surface ON entity_variants(surface_name)`,
+              // Entity Evidence: CITE backbone, deduplicated cross-source evidence per entity
+              `CREATE TABLE IF NOT EXISTS entity_evidence (
             id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
             entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
             evidence_type TEXT,
@@ -2279,11 +2279,11 @@ export async function runMigrations(): Promise<void> {
             weight FLOAT DEFAULT 1.0,
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
           )`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_evidence_entity ON entity_evidence(entity_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_evidence_hash ON entity_evidence(hash)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_evidence_type ON entity_evidence(evidence_type)`,
-            // Entity Collisions: moat table, semantic/name/category collision detection
-            `CREATE TABLE IF NOT EXISTS entity_collisions (
+              `CREATE INDEX IF NOT EXISTS idx_entity_evidence_entity ON entity_evidence(entity_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_evidence_hash ON entity_evidence(hash)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_evidence_type ON entity_evidence(evidence_type)`,
+              // Entity Collisions: moat table, semantic/name/category collision detection
+              `CREATE TABLE IF NOT EXISTS entity_collisions (
             id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
             entity_a TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
             entity_b TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
@@ -2293,31 +2293,31 @@ export async function runMigrations(): Promise<void> {
             resolved BOOLEAN DEFAULT FALSE,
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
           )`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_collisions_a ON entity_collisions(entity_a)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_collisions_b ON entity_collisions(entity_b)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_collisions_type ON entity_collisions(collision_type)`,
-            // Composite unique: prevent duplicate collision pairs regardless of direction
-            `CREATE UNIQUE INDEX IF NOT EXISTS idx_entity_collisions_pair ON entity_collisions(LEAST(entity_a, entity_b), GREATEST(entity_a, entity_b), collision_type)`,
-            // Link audits to the Entity OS identity layer
-            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS entity_id TEXT REFERENCES entities(id) ON DELETE SET NULL`,
-            `CREATE INDEX IF NOT EXISTS idx_audits_entity_id ON audits(entity_id)`,
-            // HNSW vector indexes for embedding similarity search (non-fatal if pgvector absent)
-            `CREATE INDEX IF NOT EXISTS idx_entities_embedding ON entities USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_evidence_embedding ON entity_evidence USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_variants_embedding ON entity_variants USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64)`,
-            // ── Forensic Pipeline: event log, ledger, and registry (append-only truth) ──────────
-            // EVENT LOG (append-only truth)
-            `CREATE TABLE IF NOT EXISTS scan_events (
+              `CREATE INDEX IF NOT EXISTS idx_entity_collisions_a ON entity_collisions(entity_a)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_collisions_b ON entity_collisions(entity_b)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_collisions_type ON entity_collisions(collision_type)`,
+              // Composite unique: prevent duplicate collision pairs regardless of direction
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_entity_collisions_pair ON entity_collisions(LEAST(entity_a, entity_b), GREATEST(entity_a, entity_b), collision_type)`,
+              // Link audits to the Entity OS identity layer
+              `ALTER TABLE audits ADD COLUMN IF NOT EXISTS entity_id TEXT REFERENCES entities(id) ON DELETE SET NULL`,
+              `CREATE INDEX IF NOT EXISTS idx_audits_entity_id ON audits(entity_id)`,
+              // HNSW vector indexes for embedding similarity search (non-fatal if pgvector absent)
+              `CREATE INDEX IF NOT EXISTS idx_entities_embedding ON entities USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_evidence_embedding ON entity_evidence USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_variants_embedding ON entity_variants USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64)`,
+              // ── Forensic Pipeline: event log, ledger, and registry (append-only truth) ──────────
+              // EVENT LOG (append-only truth)
+              `CREATE TABLE IF NOT EXISTS scan_events (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               scan_id UUID NOT NULL,
               event_type TEXT NOT NULL,
               payload JSONB NOT NULL DEFAULT '{}',
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_scan_events_scan ON scan_events(scan_id, created_at ASC)`,
-            `CREATE INDEX IF NOT EXISTS idx_scan_events_type ON scan_events(event_type)`,
-            // ── Audit Trace Sessions (homepage/public immutable execution artifacts) ───────────
-            `CREATE TABLE IF NOT EXISTS audit_sessions (
+              `CREATE INDEX IF NOT EXISTS idx_scan_events_scan ON scan_events(scan_id, created_at ASC)`,
+              `CREATE INDEX IF NOT EXISTS idx_scan_events_type ON scan_events(event_type)`,
+              // ── Audit Trace Sessions (homepage/public immutable execution artifacts) ───────────
+              `CREATE TABLE IF NOT EXISTS audit_sessions (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               target_url TEXT NOT NULL,
               status VARCHAR(16) NOT NULL DEFAULT 'queued',
@@ -2334,9 +2334,9 @@ export async function runMigrations(): Promise<void> {
               CHECK (session_type IN ('homepage', 'user_url', 'api_call')),
               CHECK (source IN ('homepage_autorun', 'user_request', 'api'))
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_audit_sessions_target_completed ON audit_sessions(target_url, completed_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_audit_sessions_status_created ON audit_sessions(status, created_at DESC)`,
-            `CREATE TABLE IF NOT EXISTS audit_events (
+              `CREATE INDEX IF NOT EXISTS idx_audit_sessions_target_completed ON audit_sessions(target_url, completed_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_audit_sessions_status_created ON audit_sessions(status, created_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS audit_events (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               session_id UUID NOT NULL REFERENCES audit_sessions(id) ON DELETE CASCADE,
               event_type TEXT NOT NULL,
@@ -2345,30 +2345,30 @@ export async function runMigrations(): Promise<void> {
               sequence_index INT NOT NULL,
               UNIQUE(session_id, sequence_index)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_audit_events_session_seq ON audit_events(session_id, sequence_index ASC)`,
-            `CREATE INDEX IF NOT EXISTS idx_audit_events_type_created ON audit_events(event_type, created_at DESC)`,
-            `CREATE TABLE IF NOT EXISTS audit_session_cache (
+              `CREATE INDEX IF NOT EXISTS idx_audit_events_session_seq ON audit_events(session_id, sequence_index ASC)`,
+              `CREATE INDEX IF NOT EXISTS idx_audit_events_type_created ON audit_events(event_type, created_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS audit_session_cache (
               url TEXT PRIMARY KEY,
               session_id UUID NOT NULL REFERENCES audit_sessions(id) ON DELETE CASCADE,
               last_updated TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               ttl_expires_at TIMESTAMPTZ NOT NULL
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_audit_session_cache_ttl ON audit_session_cache(ttl_expires_at)`,
-            `CREATE OR REPLACE FUNCTION block_audit_events_mutation()
+              `CREATE INDEX IF NOT EXISTS idx_audit_session_cache_ttl ON audit_session_cache(ttl_expires_at)`,
+              `CREATE OR REPLACE FUNCTION block_audit_events_mutation()
              RETURNS trigger AS $$
              BEGIN
                RAISE EXCEPTION 'audit_events is append-only';
              END;
              $$ LANGUAGE plpgsql`,
-            `DROP TRIGGER IF EXISTS trg_block_audit_events_update ON audit_events`,
-            `CREATE TRIGGER trg_block_audit_events_update
+              `DROP TRIGGER IF EXISTS trg_block_audit_events_update ON audit_events`,
+              `CREATE TRIGGER trg_block_audit_events_update
              BEFORE UPDATE ON audit_events
              FOR EACH ROW EXECUTE FUNCTION block_audit_events_mutation()`,
-            `DROP TRIGGER IF EXISTS trg_block_audit_events_delete ON audit_events`,
-            `CREATE TRIGGER trg_block_audit_events_delete
+              `DROP TRIGGER IF EXISTS trg_block_audit_events_delete ON audit_events`,
+              `CREATE TRIGGER trg_block_audit_events_delete
              BEFORE DELETE ON audit_events
              FOR EACH ROW EXECUTE FUNCTION block_audit_events_mutation()`,
-            `CREATE OR REPLACE FUNCTION block_finalized_audit_session_mutation()
+              `CREATE OR REPLACE FUNCTION block_finalized_audit_session_mutation()
              RETURNS trigger AS $$
              BEGIN
                IF OLD.status IN ('completed', 'failed')
@@ -2378,12 +2378,12 @@ export async function runMigrations(): Promise<void> {
                RETURN NEW;
              END;
              $$ LANGUAGE plpgsql`,
-            `DROP TRIGGER IF EXISTS trg_block_finalized_audit_session_update ON audit_sessions`,
-            `CREATE TRIGGER trg_block_finalized_audit_session_update
+              `DROP TRIGGER IF EXISTS trg_block_finalized_audit_session_update ON audit_sessions`,
+              `CREATE TRIGGER trg_block_finalized_audit_session_update
              BEFORE UPDATE ON audit_sessions
              FOR EACH ROW EXECUTE FUNCTION block_finalized_audit_session_mutation()`,
-            // SCANS (root entity, maps 1:1 to audits but decoupled for forensic replay)
-            `CREATE TABLE IF NOT EXISTS scan_runs (
+              // SCANS (root entity, maps 1:1 to audits but decoupled for forensic replay)
+              `CREATE TABLE IF NOT EXISTS scan_runs (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               audit_id UUID REFERENCES audits(id) ON DELETE SET NULL,
               url TEXT NOT NULL,
@@ -2392,10 +2392,10 @@ export async function runMigrations(): Promise<void> {
               status TEXT NOT NULL DEFAULT 'pending',
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_scan_runs_audit ON scan_runs(audit_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_scan_runs_domain ON scan_runs(domain)`,
-            // QUERIES (generated intent layer)
-            `CREATE TABLE IF NOT EXISTS scan_queries (
+              `CREATE INDEX IF NOT EXISTS idx_scan_runs_audit ON scan_runs(audit_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_scan_runs_domain ON scan_runs(domain)`,
+              // QUERIES (generated intent layer)
+              `CREATE TABLE IF NOT EXISTS scan_queries (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               scan_id UUID NOT NULL REFERENCES scan_runs(id) ON DELETE CASCADE,
               query TEXT NOT NULL,
@@ -2403,9 +2403,9 @@ export async function runMigrations(): Promise<void> {
               priority INT DEFAULT 0,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_scan_queries_scan ON scan_queries(scan_id)`,
-            // SOURCES (authority layer, deduplicated by domain)
-            `CREATE TABLE IF NOT EXISTS sources (
+              `CREATE INDEX IF NOT EXISTS idx_scan_queries_scan ON scan_queries(scan_id)`,
+              // SOURCES (authority layer, deduplicated by domain)
+              `CREATE TABLE IF NOT EXISTS sources (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               domain TEXT NOT NULL,
               url TEXT NOT NULL,
@@ -2414,9 +2414,9 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE(url)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_sources_domain ON sources(domain)`,
-            // CITATION LEDGER (core immutable evidence, append-only, never update rows)
-            `CREATE TABLE IF NOT EXISTS citation_ledger (
+              `CREATE INDEX IF NOT EXISTS idx_sources_domain ON sources(domain)`,
+              // CITATION LEDGER (core immutable evidence, append-only, never update rows)
+              `CREATE TABLE IF NOT EXISTS citation_ledger (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               scan_id UUID NOT NULL REFERENCES scan_runs(id) ON DELETE CASCADE,
               query_id UUID NOT NULL REFERENCES scan_queries(id),
@@ -2435,12 +2435,12 @@ export async function runMigrations(): Promise<void> {
               ledger_hash TEXT NOT NULL,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_citation_ledger_scan ON citation_ledger(scan_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_citation_ledger_query ON citation_ledger(query_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_citation_ledger_source ON citation_ledger(source_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_citation_ledger_cited ON citation_ledger(scan_id, cited)`,
-            // Phase 5a: Author/Publisher Entity Specialization (CITE LEDGER moat)
-            `CREATE TABLE IF NOT EXISTS authors (
+              `CREATE INDEX IF NOT EXISTS idx_citation_ledger_scan ON citation_ledger(scan_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_citation_ledger_query ON citation_ledger(query_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_citation_ledger_source ON citation_ledger(source_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_citation_ledger_cited ON citation_ledger(scan_id, cited)`,
+              // Phase 5a: Author/Publisher Entity Specialization (CITE LEDGER moat)
+              `CREATE TABLE IF NOT EXISTS authors (
               id TEXT PRIMARY KEY,
               entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
               canonical_author_id TEXT UNIQUE,
@@ -2450,11 +2450,11 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ DEFAULT NOW()
             )`,
-            `ALTER TABLE authors ADD COLUMN IF NOT EXISTS entity_id TEXT REFERENCES entities(id) ON DELETE CASCADE`,
-            `CREATE INDEX IF NOT EXISTS idx_authors_entity ON authors(entity_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_authors_canonical ON authors(canonical_author_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_authors_authority ON authors(authority_score DESC)`,
-            `CREATE TABLE IF NOT EXISTS publishers (
+              `ALTER TABLE authors ADD COLUMN IF NOT EXISTS entity_id TEXT REFERENCES entities(id) ON DELETE CASCADE`,
+              `CREATE INDEX IF NOT EXISTS idx_authors_entity ON authors(entity_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_authors_canonical ON authors(canonical_author_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_authors_authority ON authors(authority_score DESC)`,
+              `CREATE TABLE IF NOT EXISTS publishers (
               id TEXT PRIMARY KEY,
               entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
               canonical_publisher_id TEXT UNIQUE,
@@ -2464,18 +2464,18 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ DEFAULT NOW()
             )`,
-            `ALTER TABLE publishers ADD COLUMN IF NOT EXISTS entity_id TEXT REFERENCES entities(id) ON DELETE CASCADE`,
-            `CREATE INDEX IF NOT EXISTS idx_publishers_entity ON publishers(entity_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_publishers_canonical ON publishers(canonical_publisher_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_publishers_domain ON publishers(domain)`,
-            `CREATE INDEX IF NOT EXISTS idx_publishers_authority ON publishers(authority_score DESC)`,
-            // Extend citation_ledger with author and publisher references
-            `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS author_id TEXT REFERENCES authors(id) ON DELETE SET NULL`,
-            `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS publisher_id TEXT REFERENCES publishers(id) ON DELETE SET NULL`,
-            `CREATE INDEX IF NOT EXISTS idx_citation_ledger_author ON citation_ledger(author_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_citation_ledger_publisher ON citation_ledger(publisher_id)`,
-            // FIX ARTIFACTS (evidence-bound executable patches)
-            `CREATE TABLE IF NOT EXISTS fix_jobs (
+              `ALTER TABLE publishers ADD COLUMN IF NOT EXISTS entity_id TEXT REFERENCES entities(id) ON DELETE CASCADE`,
+              `CREATE INDEX IF NOT EXISTS idx_publishers_entity ON publishers(entity_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_publishers_canonical ON publishers(canonical_publisher_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_publishers_domain ON publishers(domain)`,
+              `CREATE INDEX IF NOT EXISTS idx_publishers_authority ON publishers(authority_score DESC)`,
+              // Extend citation_ledger with author and publisher references
+              `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS author_id TEXT REFERENCES authors(id) ON DELETE SET NULL`,
+              `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS publisher_id TEXT REFERENCES publishers(id) ON DELETE SET NULL`,
+              `CREATE INDEX IF NOT EXISTS idx_citation_ledger_author ON citation_ledger(author_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_citation_ledger_publisher ON citation_ledger(publisher_id)`,
+              // FIX ARTIFACTS (evidence-bound executable patches)
+              `CREATE TABLE IF NOT EXISTS fix_jobs (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               legacy_fix_id UUID REFERENCES v1_fixes(id) ON DELETE SET NULL,
               issue_id UUID REFERENCES v1_issues(id) ON DELETE SET NULL,
@@ -2486,11 +2486,11 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `ALTER TABLE fix_jobs ADD COLUMN IF NOT EXISTS legacy_fix_id UUID REFERENCES v1_fixes(id) ON DELETE SET NULL`,
-            `CREATE INDEX IF NOT EXISTS idx_fix_jobs_issue ON fix_jobs(issue_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_fix_jobs_cite_ledger ON fix_jobs(cite_ledger_id)`,
-            `CREATE UNIQUE INDEX IF NOT EXISTS idx_fix_jobs_legacy_fix ON fix_jobs(legacy_fix_id) WHERE legacy_fix_id IS NOT NULL`,
-            `CREATE TABLE IF NOT EXISTS fix_artifacts (
+              `ALTER TABLE fix_jobs ADD COLUMN IF NOT EXISTS legacy_fix_id UUID REFERENCES v1_fixes(id) ON DELETE SET NULL`,
+              `CREATE INDEX IF NOT EXISTS idx_fix_jobs_issue ON fix_jobs(issue_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_fix_jobs_cite_ledger ON fix_jobs(cite_ledger_id)`,
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_fix_jobs_legacy_fix ON fix_jobs(legacy_fix_id) WHERE legacy_fix_id IS NOT NULL`,
+              `CREATE TABLE IF NOT EXISTS fix_artifacts (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               fix_job_id UUID NOT NULL REFERENCES fix_jobs(id),
               issue_fingerprint TEXT NOT NULL,
@@ -2501,21 +2501,21 @@ export async function runMigrations(): Promise<void> {
               target_url TEXT NOT NULL,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_fix_artifacts_fix_job ON fix_artifacts(fix_job_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_fix_artifacts_cite_ledger ON fix_artifacts(cite_ledger_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_fix_artifacts_fingerprint ON fix_artifacts(issue_fingerprint)`,
-            // ENTITY MENTIONS (link layer, entity_id references existing entities table)
-            `CREATE TABLE IF NOT EXISTS entity_mention_links (
+              `CREATE INDEX IF NOT EXISTS idx_fix_artifacts_fix_job ON fix_artifacts(fix_job_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_fix_artifacts_cite_ledger ON fix_artifacts(cite_ledger_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_fix_artifacts_fingerprint ON fix_artifacts(issue_fingerprint)`,
+              // ENTITY MENTIONS (link layer, entity_id references existing entities table)
+              `CREATE TABLE IF NOT EXISTS entity_mention_links (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
               citation_id UUID NOT NULL REFERENCES citation_ledger(id) ON DELETE CASCADE,
               relevance FLOAT DEFAULT 1.0,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_mention_links_entity ON entity_mention_links(entity_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_mention_links_citation ON entity_mention_links(citation_id)`,
-            // ENTITY MENTIONS (cite-ledger-native graph ingestion links)
-            `CREATE TABLE IF NOT EXISTS entity_mentions (
+              `CREATE INDEX IF NOT EXISTS idx_entity_mention_links_entity ON entity_mention_links(entity_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_mention_links_citation ON entity_mention_links(citation_id)`,
+              // ENTITY MENTIONS (cite-ledger-native graph ingestion links)
+              `CREATE TABLE IF NOT EXISTS entity_mentions (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
               scan_id UUID NOT NULL REFERENCES scan_runs(id) ON DELETE CASCADE,
@@ -2525,17 +2525,17 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (cite_ledger_id, entity_id, claim_text)
             )`,
-            `ALTER TABLE entity_mentions ADD COLUMN IF NOT EXISTS cite_ledger_id UUID REFERENCES citation_ledger(id) ON DELETE CASCADE`,
-            `ALTER TABLE entity_mentions ADD COLUMN IF NOT EXISTS evidence_hash TEXT`,
-            `DELETE FROM entity_mentions WHERE cite_ledger_id IS NULL OR evidence_hash IS NULL`,
-            `ALTER TABLE entity_mentions ALTER COLUMN cite_ledger_id SET NOT NULL`,
-            `ALTER TABLE entity_mentions ALTER COLUMN evidence_hash SET NOT NULL`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_mentions_scan ON entity_mentions(scan_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_mentions_entity ON entity_mentions(entity_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_mentions_cite_ledger ON entity_mentions(cite_ledger_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_mentions_evidence_hash ON entity_mentions(evidence_hash)`,
-            // VISIBILITY REGISTRY (derived queryable state, upserted by pipeline)
-            `CREATE TABLE IF NOT EXISTS visibility_registry (
+              `ALTER TABLE entity_mentions ADD COLUMN IF NOT EXISTS cite_ledger_id UUID REFERENCES citation_ledger(id) ON DELETE CASCADE`,
+              `ALTER TABLE entity_mentions ADD COLUMN IF NOT EXISTS evidence_hash TEXT`,
+              `DELETE FROM entity_mentions WHERE cite_ledger_id IS NULL OR evidence_hash IS NULL`,
+              `ALTER TABLE entity_mentions ALTER COLUMN cite_ledger_id SET NOT NULL`,
+              `ALTER TABLE entity_mentions ALTER COLUMN evidence_hash SET NOT NULL`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_mentions_scan ON entity_mentions(scan_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_mentions_entity ON entity_mentions(entity_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_mentions_cite_ledger ON entity_mentions(cite_ledger_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_mentions_evidence_hash ON entity_mentions(evidence_hash)`,
+              // VISIBILITY REGISTRY (derived queryable state, upserted by pipeline)
+              `CREATE TABLE IF NOT EXISTS visibility_registry (
               scan_id UUID PRIMARY KEY REFERENCES scan_runs(id) ON DELETE CASCADE,
               entity_clarity FLOAT,
               citation_coverage FLOAT,
@@ -2543,8 +2543,8 @@ export async function runMigrations(): Promise<void> {
               answer_presence FLOAT,
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            // QUERY COVERAGE (derived per-query state)
-            `CREATE TABLE IF NOT EXISTS query_coverage (
+              // QUERY COVERAGE (derived per-query state)
+              `CREATE TABLE IF NOT EXISTS query_coverage (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               scan_id UUID NOT NULL REFERENCES scan_runs(id) ON DELETE CASCADE,
               query_id UUID NOT NULL REFERENCES scan_queries(id) ON DELETE CASCADE,
@@ -2554,9 +2554,9 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE(scan_id, query_id)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_query_coverage_scan ON query_coverage(scan_id)`,
-            // AUTHORITY REGISTRY (derived per-source state)
-            `CREATE TABLE IF NOT EXISTS authority_registry (
+              `CREATE INDEX IF NOT EXISTS idx_query_coverage_scan ON query_coverage(scan_id)`,
+              // AUTHORITY REGISTRY (derived per-source state)
+              `CREATE TABLE IF NOT EXISTS authority_registry (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               scan_id UUID NOT NULL REFERENCES scan_runs(id) ON DELETE CASCADE,
               source_id UUID NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
@@ -2565,9 +2565,9 @@ export async function runMigrations(): Promise<void> {
               alignment_score FLOAT DEFAULT 0,
               UNIQUE(scan_id, source_id)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_authority_registry_scan ON authority_registry(scan_id)`,
-            // GAPS (what users pay for, visibility failure surface)
-            `CREATE TABLE IF NOT EXISTS scan_gaps (
+              `CREATE INDEX IF NOT EXISTS idx_authority_registry_scan ON authority_registry(scan_id)`,
+              // GAPS (what users pay for, visibility failure surface)
+              `CREATE TABLE IF NOT EXISTS scan_gaps (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               scan_id UUID NOT NULL REFERENCES scan_runs(id) ON DELETE CASCADE,
               gap_type TEXT NOT NULL,
@@ -2577,11 +2577,11 @@ export async function runMigrations(): Promise<void> {
               severity FLOAT DEFAULT 0.5,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_scan_gaps_scan ON scan_gaps(scan_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_scan_gaps_type ON scan_gaps(gap_type)`,
-            `CREATE INDEX IF NOT EXISTS idx_scan_gaps_severity ON scan_gaps(scan_id, severity DESC)`,
-            // Analyze compiler ledger (deterministic scan -> page pipeline)
-            `CREATE TABLE IF NOT EXISTS analyze_jobs (
+              `CREATE INDEX IF NOT EXISTS idx_scan_gaps_scan ON scan_gaps(scan_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_scan_gaps_type ON scan_gaps(gap_type)`,
+              `CREATE INDEX IF NOT EXISTS idx_scan_gaps_severity ON scan_gaps(scan_id, severity DESC)`,
+              // Analyze compiler ledger (deterministic scan -> page pipeline)
+              `CREATE TABLE IF NOT EXISTS analyze_jobs (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID REFERENCES users(id) ON DELETE SET NULL,
               workspace_id UUID,
@@ -2599,10 +2599,10 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_analyze_jobs_state_created ON analyze_jobs(state, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_analyze_jobs_user_created ON analyze_jobs(user_id, created_at DESC)`,
-            `CREATE UNIQUE INDEX IF NOT EXISTS idx_analyze_jobs_idempotency ON analyze_jobs(user_id, idempotency_key) WHERE idempotency_key IS NOT NULL`,
-            `CREATE TABLE IF NOT EXISTS analyze_job_events (
+              `CREATE INDEX IF NOT EXISTS idx_analyze_jobs_state_created ON analyze_jobs(state, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_analyze_jobs_user_created ON analyze_jobs(user_id, created_at DESC)`,
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_analyze_jobs_idempotency ON analyze_jobs(user_id, idempotency_key) WHERE idempotency_key IS NOT NULL`,
+              `CREATE TABLE IF NOT EXISTS analyze_job_events (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               job_id UUID NOT NULL REFERENCES analyze_jobs(id) ON DELETE CASCADE,
               sequence BIGINT NOT NULL,
@@ -2615,10 +2615,10 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (job_id, sequence)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_analyze_job_events_job_seq ON analyze_job_events(job_id, sequence ASC)`,
-            `ALTER TABLE analyze_job_events DROP CONSTRAINT IF EXISTS analyze_job_events_event_type_check`,
-            `ALTER TABLE analyze_job_events ADD CONSTRAINT analyze_job_events_event_type_check CHECK (event_type IN ('SCAN_CREATED','ENTITIES_RESOLVED','GAP_ANALYZED','PAGE_SPEC_CREATED','PAGE_COMPILED','SCHEMA_BOUND','GRAPH_LINKED','READY_REACHED','PAGE_PUBLISHED','RESCAN_COMPLETED','STAGE_FAILED'))`,
-            `CREATE TABLE IF NOT EXISTS entity_nodes (
+              `CREATE INDEX IF NOT EXISTS idx_analyze_job_events_job_seq ON analyze_job_events(job_id, sequence ASC)`,
+              `ALTER TABLE analyze_job_events DROP CONSTRAINT IF EXISTS analyze_job_events_event_type_check`,
+              `ALTER TABLE analyze_job_events ADD CONSTRAINT analyze_job_events_event_type_check CHECK (event_type IN ('SCAN_CREATED','ENTITIES_RESOLVED','GAP_ANALYZED','PAGE_SPEC_CREATED','PAGE_COMPILED','SCHEMA_BOUND','GRAPH_LINKED','READY_REACHED','PAGE_PUBLISHED','RESCAN_COMPLETED','STAGE_FAILED'))`,
+              `CREATE TABLE IF NOT EXISTS entity_nodes (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               job_id UUID NOT NULL REFERENCES analyze_jobs(id) ON DELETE CASCADE,
               entity_key TEXT NOT NULL,
@@ -2629,7 +2629,7 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (job_id, entity_key)
             )`,
-            `CREATE TABLE IF NOT EXISTS entity_edges (
+              `CREATE TABLE IF NOT EXISTS entity_edges (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               job_id UUID NOT NULL REFERENCES analyze_jobs(id) ON DELETE CASCADE,
               from_entity_key TEXT NOT NULL,
@@ -2640,7 +2640,7 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (job_id, from_entity_key, to_entity_key, edge_type)
             )`,
-            `CREATE TABLE IF NOT EXISTS entity_gap_models (
+              `CREATE TABLE IF NOT EXISTS entity_gap_models (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               job_id UUID NOT NULL REFERENCES analyze_jobs(id) ON DELETE CASCADE,
               entity_key TEXT NOT NULL,
@@ -2654,7 +2654,7 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (job_id, entity_key)
             )`,
-            `CREATE TABLE IF NOT EXISTS page_specs (
+              `CREATE TABLE IF NOT EXISTS page_specs (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               job_id UUID NOT NULL REFERENCES analyze_jobs(id) ON DELETE CASCADE,
               entity_key TEXT NOT NULL,
@@ -2669,7 +2669,7 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (job_id, slug)
             )`,
-            `CREATE TABLE IF NOT EXISTS page_builds (
+              `CREATE TABLE IF NOT EXISTS page_builds (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               job_id UUID NOT NULL REFERENCES analyze_jobs(id) ON DELETE CASCADE,
               page_spec_id UUID NOT NULL REFERENCES page_specs(id) ON DELETE CASCADE,
@@ -2684,7 +2684,7 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (job_id, page_spec_id)
             )`,
-            `CREATE TABLE IF NOT EXISTS page_schema_bindings (
+              `CREATE TABLE IF NOT EXISTS page_schema_bindings (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               job_id UUID NOT NULL REFERENCES analyze_jobs(id) ON DELETE CASCADE,
               page_build_id UUID NOT NULL REFERENCES page_builds(id) ON DELETE CASCADE,
@@ -2693,7 +2693,7 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (page_build_id)
             )`,
-            `CREATE TABLE IF NOT EXISTS page_link_graph (
+              `CREATE TABLE IF NOT EXISTS page_link_graph (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               job_id UUID NOT NULL REFERENCES analyze_jobs(id) ON DELETE CASCADE,
               from_page_build_id UUID NOT NULL REFERENCES page_builds(id) ON DELETE CASCADE,
@@ -2702,7 +2702,7 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (job_id, from_page_build_id, to_page_build_id, reason)
             )`,
-            `CREATE TABLE IF NOT EXISTS publish_artifacts (
+              `CREATE TABLE IF NOT EXISTS publish_artifacts (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               job_id UUID NOT NULL REFERENCES analyze_jobs(id) ON DELETE CASCADE,
               page_build_id UUID NOT NULL REFERENCES page_builds(id) ON DELETE CASCADE,
@@ -2714,7 +2714,7 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (page_build_id, format)
             )`,
-            `CREATE TABLE IF NOT EXISTS analyze_rescan_results (
+              `CREATE TABLE IF NOT EXISTS analyze_rescan_results (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               job_id UUID NOT NULL REFERENCES analyze_jobs(id) ON DELETE CASCADE,
               page_build_id UUID REFERENCES page_builds(id) ON DELETE SET NULL,
@@ -2725,8 +2725,8 @@ export async function runMigrations(): Promise<void> {
               ai_answer_presence BOOLEAN,
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            // Deterministic audit ledger must exist for replay/event persistence.
-            `CREATE TABLE IF NOT EXISTS audit_ledger_events (
+              // Deterministic audit ledger must exist for replay/event persistence.
+              `CREATE TABLE IF NOT EXISTS audit_ledger_events (
               event_id TEXT PRIMARY KEY,
               trace_id TEXT NOT NULL,
               sequence BIGINT NOT NULL,
@@ -2749,10 +2749,10 @@ export async function runMigrations(): Promise<void> {
               event_hash TEXT NOT NULL,
               UNIQUE (trace_id, sequence)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_ale_trace_seq ON audit_ledger_events (trace_id, sequence ASC)`,
-            `CREATE INDEX IF NOT EXISTS idx_ale_ts ON audit_ledger_events (ts)`,
-            `CREATE INDEX IF NOT EXISTS idx_ale_event_type ON audit_ledger_events (event_type)`,
-            `CREATE TABLE IF NOT EXISTS audit_snapshots (
+              `CREATE INDEX IF NOT EXISTS idx_ale_trace_seq ON audit_ledger_events (trace_id, sequence ASC)`,
+              `CREATE INDEX IF NOT EXISTS idx_ale_ts ON audit_ledger_events (ts)`,
+              `CREATE INDEX IF NOT EXISTS idx_ale_event_type ON audit_ledger_events (event_type)`,
+              `CREATE TABLE IF NOT EXISTS audit_snapshots (
               id TEXT PRIMARY KEY DEFAULT gen_random_uuid(),
               trace_id TEXT NOT NULL,
               sequence_at BIGINT NOT NULL,
@@ -2762,8 +2762,8 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (trace_id, sequence_at, reducer_version)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_as_trace_seq ON audit_snapshots (trace_id, sequence_at DESC)`,
-            `CREATE TABLE IF NOT EXISTS cite_ledger (
+              `CREATE INDEX IF NOT EXISTS idx_as_trace_seq ON audit_snapshots (trace_id, sequence_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS cite_ledger (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               audit_run_id UUID NOT NULL,
               sequence INTEGER NOT NULL,
@@ -2773,11 +2773,11 @@ export async function runMigrations(): Promise<void> {
               chain_hash VARCHAR(128) NOT NULL,
               created_at TIMESTAMPTZ DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_cite_ledger_run ON cite_ledger(audit_run_id)`,
-            `CREATE UNIQUE INDEX IF NOT EXISTS idx_cite_ledger_run_seq ON cite_ledger(audit_run_id, sequence)`,
-            `ALTER TABLE cite_ledger ADD COLUMN IF NOT EXISTS entity_id TEXT`,
-            `ALTER TABLE cite_ledger ADD COLUMN IF NOT EXISTS evidence_id VARCHAR(20)`,
-            `CREATE TABLE IF NOT EXISTS cite_ledger_entity_links (
+              `CREATE INDEX IF NOT EXISTS idx_cite_ledger_run ON cite_ledger(audit_run_id)`,
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_cite_ledger_run_seq ON cite_ledger(audit_run_id, sequence)`,
+              `ALTER TABLE cite_ledger ADD COLUMN IF NOT EXISTS entity_id TEXT`,
+              `ALTER TABLE cite_ledger ADD COLUMN IF NOT EXISTS evidence_id VARCHAR(20)`,
+              `CREATE TABLE IF NOT EXISTS cite_ledger_entity_links (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               cite_ledger_id UUID NOT NULL REFERENCES cite_ledger(id) ON DELETE CASCADE,
               audit_run_id UUID NOT NULL,
@@ -2786,11 +2786,11 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE(cite_ledger_id, entity_id)
             )`,
-            `ALTER TABLE cite_ledger_entity_links ADD COLUMN IF NOT EXISTS role TEXT DEFAULT 'subject' CHECK (role IN ('author','publisher','subject'))`,
-            `CREATE INDEX IF NOT EXISTS idx_clel_entity ON cite_ledger_entity_links(entity_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_clel_audit_run ON cite_ledger_entity_links(audit_run_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_clel_role ON cite_ledger_entity_links(role)`,
-            `CREATE OR REPLACE FUNCTION block_citation_ledger_mutation()
+              `ALTER TABLE cite_ledger_entity_links ADD COLUMN IF NOT EXISTS role TEXT DEFAULT 'subject' CHECK (role IN ('author','publisher','subject'))`,
+              `CREATE INDEX IF NOT EXISTS idx_clel_entity ON cite_ledger_entity_links(entity_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_clel_audit_run ON cite_ledger_entity_links(audit_run_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_clel_role ON cite_ledger_entity_links(role)`,
+              `CREATE OR REPLACE FUNCTION block_citation_ledger_mutation()
              RETURNS trigger AS $$
              BEGIN
                IF COALESCE(current_setting('app.allow_ledger_mutation', true), 'off') = 'on' THEN
@@ -2802,33 +2802,33 @@ export async function runMigrations(): Promise<void> {
                RAISE EXCEPTION 'immutable citation ledger: % is not allowed on %.%', TG_OP, TG_TABLE_SCHEMA, TG_TABLE_NAME;
              END;
              $$ LANGUAGE plpgsql`,
-            `DROP TRIGGER IF EXISTS trg_block_citation_ledger_update ON citation_ledger`,
-            `DROP TRIGGER IF EXISTS trg_block_citation_ledger_delete ON citation_ledger`,
-            `CREATE TRIGGER trg_block_citation_ledger_update
+              `DROP TRIGGER IF EXISTS trg_block_citation_ledger_update ON citation_ledger`,
+              `DROP TRIGGER IF EXISTS trg_block_citation_ledger_delete ON citation_ledger`,
+              `CREATE TRIGGER trg_block_citation_ledger_update
              BEFORE UPDATE ON citation_ledger
              FOR EACH ROW EXECUTE FUNCTION block_citation_ledger_mutation()`,
-            `CREATE TRIGGER trg_block_citation_ledger_delete
+              `CREATE TRIGGER trg_block_citation_ledger_delete
              BEFORE DELETE ON citation_ledger
              FOR EACH ROW EXECUTE FUNCTION block_citation_ledger_mutation()`,
-            `DROP TRIGGER IF EXISTS trg_block_cite_ledger_update ON cite_ledger`,
-            `DROP TRIGGER IF EXISTS trg_block_cite_ledger_delete ON cite_ledger`,
-            `CREATE TRIGGER trg_block_cite_ledger_update
+              `DROP TRIGGER IF EXISTS trg_block_cite_ledger_update ON cite_ledger`,
+              `DROP TRIGGER IF EXISTS trg_block_cite_ledger_delete ON cite_ledger`,
+              `CREATE TRIGGER trg_block_cite_ledger_update
              BEFORE UPDATE ON cite_ledger
              FOR EACH ROW EXECUTE FUNCTION block_citation_ledger_mutation()`,
-            `CREATE TRIGGER trg_block_cite_ledger_delete
+              `CREATE TRIGGER trg_block_cite_ledger_delete
              BEFORE DELETE ON cite_ledger
              FOR EACH ROW EXECUTE FUNCTION block_citation_ledger_mutation()`,
-            `DROP TRIGGER IF EXISTS trg_block_fix_artifacts_update ON fix_artifacts`,
-            `DROP TRIGGER IF EXISTS trg_block_fix_artifacts_delete ON fix_artifacts`,
-            `CREATE TRIGGER trg_block_fix_artifacts_update
+              `DROP TRIGGER IF EXISTS trg_block_fix_artifacts_update ON fix_artifacts`,
+              `DROP TRIGGER IF EXISTS trg_block_fix_artifacts_delete ON fix_artifacts`,
+              `CREATE TRIGGER trg_block_fix_artifacts_update
              BEFORE UPDATE ON fix_artifacts
              FOR EACH ROW EXECUTE FUNCTION block_citation_ledger_mutation()`,
-            `CREATE TRIGGER trg_block_fix_artifacts_delete
+              `CREATE TRIGGER trg_block_fix_artifacts_delete
              BEFORE DELETE ON fix_artifacts
              FOR EACH ROW EXECUTE FUNCTION block_citation_ledger_mutation()`,
-            `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS evidence_hash TEXT`,
-            `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS ledger_hash TEXT`,
-            `CREATE TABLE IF NOT EXISTS audit_score_citation_refs (
+              `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS evidence_hash TEXT`,
+              `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS ledger_hash TEXT`,
+              `CREATE TABLE IF NOT EXISTS audit_score_citation_refs (
               audit_id UUID NOT NULL REFERENCES audit_score_snapshots(audit_id) ON DELETE CASCADE,
               layer VARCHAR(24) NOT NULL CHECK (layer IN ('crawl','semantic','authority','citation','trust','final')),
               cite_hash VARCHAR(128) NOT NULL,
@@ -2837,9 +2837,9 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               PRIMARY KEY (audit_id, layer, cite_ledger_id)
             )`,
-            `ALTER TABLE audit_score_citation_refs ADD COLUMN IF NOT EXISTS cite_ledger_id UUID REFERENCES citation_ledger(id)`,
-            `ALTER TABLE audit_score_citation_refs ADD COLUMN IF NOT EXISTS evidence_hash TEXT`,
-            `UPDATE audit_score_citation_refs refs
+              `ALTER TABLE audit_score_citation_refs ADD COLUMN IF NOT EXISTS cite_ledger_id UUID REFERENCES citation_ledger(id)`,
+              `ALTER TABLE audit_score_citation_refs ADD COLUMN IF NOT EXISTS evidence_hash TEXT`,
+              `UPDATE audit_score_citation_refs refs
                SET cite_ledger_id = cl.id,
                    evidence_hash = cl.evidence_hash
               FROM audit_score_snapshots snap
@@ -2848,21 +2848,21 @@ export async function runMigrations(): Promise<void> {
              WHERE refs.audit_id = snap.audit_id
                AND refs.cite_ledger_id IS NULL
                AND refs.cite_hash = cl.evidence_hash`,
-            `DELETE FROM audit_score_citation_refs WHERE cite_ledger_id IS NULL OR evidence_hash IS NULL`,
-            `ALTER TABLE audit_score_citation_refs ALTER COLUMN cite_ledger_id SET NOT NULL`,
-            `ALTER TABLE audit_score_citation_refs ALTER COLUMN evidence_hash SET NOT NULL`,
-            `DELETE FROM audit_score_citation_refs a
+              `DELETE FROM audit_score_citation_refs WHERE cite_ledger_id IS NULL OR evidence_hash IS NULL`,
+              `ALTER TABLE audit_score_citation_refs ALTER COLUMN cite_ledger_id SET NOT NULL`,
+              `ALTER TABLE audit_score_citation_refs ALTER COLUMN evidence_hash SET NOT NULL`,
+              `DELETE FROM audit_score_citation_refs a
                USING audit_score_citation_refs b
               WHERE a.audit_id = b.audit_id
                 AND a.layer = b.layer
                 AND a.cite_ledger_id = b.cite_ledger_id
                 AND a.ctid < b.ctid`,
-            `ALTER TABLE audit_score_citation_refs DROP CONSTRAINT IF EXISTS audit_score_citation_refs_pkey`,
-            `ALTER TABLE audit_score_citation_refs ADD PRIMARY KEY (audit_id, layer, cite_ledger_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_ascr_audit_layer ON audit_score_citation_refs(audit_id, layer)`,
-            `CREATE INDEX IF NOT EXISTS idx_ascr_cite_ledger ON audit_score_citation_refs(cite_ledger_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_ascr_evidence_hash ON audit_score_citation_refs(evidence_hash)`,
-            `CREATE OR REPLACE FUNCTION enforce_audit_score_cite_ref_lineage()
+              `ALTER TABLE audit_score_citation_refs DROP CONSTRAINT IF EXISTS audit_score_citation_refs_pkey`,
+              `ALTER TABLE audit_score_citation_refs ADD PRIMARY KEY (audit_id, layer, cite_ledger_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_ascr_audit_layer ON audit_score_citation_refs(audit_id, layer)`,
+              `CREATE INDEX IF NOT EXISTS idx_ascr_cite_ledger ON audit_score_citation_refs(cite_ledger_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_ascr_evidence_hash ON audit_score_citation_refs(evidence_hash)`,
+              `CREATE OR REPLACE FUNCTION enforce_audit_score_cite_ref_lineage()
              RETURNS trigger AS $$
              DECLARE
                lineage_ok BOOLEAN;
@@ -2882,13 +2882,13 @@ export async function runMigrations(): Promise<void> {
                RETURN NEW;
              END;
              $$ LANGUAGE plpgsql`,
-            `DROP TRIGGER IF EXISTS trg_enforce_audit_score_cite_ref_lineage ON audit_score_citation_refs`,
-            `CREATE TRIGGER trg_enforce_audit_score_cite_ref_lineage
+              `DROP TRIGGER IF EXISTS trg_enforce_audit_score_cite_ref_lineage ON audit_score_citation_refs`,
+              `CREATE TRIGGER trg_enforce_audit_score_cite_ref_lineage
              BEFORE INSERT OR UPDATE OF audit_id, cite_ledger_id
              ON audit_score_citation_refs
              FOR EACH ROW
              EXECUTE FUNCTION enforce_audit_score_cite_ref_lineage()`,
-            `CREATE OR REPLACE FUNCTION enforce_audit_score_citation_refs()
+              `CREATE OR REPLACE FUNCTION enforce_audit_score_citation_refs()
              RETURNS trigger AS $$
              DECLARE
                required_layers TEXT[] := ARRAY['crawl','semantic','authority','citation','trust','final'];
@@ -2919,12 +2919,12 @@ export async function runMigrations(): Promise<void> {
                RETURN NEW;
              END;
              $$ LANGUAGE plpgsql`,
-            `DROP TRIGGER IF EXISTS trg_enforce_audit_score_citation_refs ON audit_score_snapshots`,
-            `CREATE CONSTRAINT TRIGGER trg_enforce_audit_score_citation_refs
+              `DROP TRIGGER IF EXISTS trg_enforce_audit_score_citation_refs ON audit_score_snapshots`,
+              `CREATE CONSTRAINT TRIGGER trg_enforce_audit_score_citation_refs
              AFTER INSERT OR UPDATE ON audit_score_snapshots
              DEFERRABLE INITIALLY DEFERRED
              FOR EACH ROW EXECUTE FUNCTION enforce_audit_score_citation_refs()`,
-            `DO $$
+              `DO $$
             DECLARE
               rec RECORD;
             BEGIN
@@ -2939,8 +2939,8 @@ export async function runMigrations(): Promise<void> {
               END LOOP;
             END
             $$`,
-            // ── Agent Crew: autonomous publishing + evidence-backed content pipeline ──
-            `CREATE TABLE IF NOT EXISTS crew_workflows (
+              // ── Agent Crew: autonomous publishing + evidence-backed content pipeline ──
+              `CREATE TABLE IF NOT EXISTS crew_workflows (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE,
@@ -2952,9 +2952,9 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_crew_workflows_user ON crew_workflows(user_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_crew_workflows_workspace ON crew_workflows(workspace_id)`,
-            `CREATE TABLE IF NOT EXISTS publishing_credentials (
+              `CREATE INDEX IF NOT EXISTS idx_crew_workflows_user ON crew_workflows(user_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_crew_workflows_workspace ON crew_workflows(workspace_id)`,
+              `CREATE TABLE IF NOT EXISTS publishing_credentials (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE,
@@ -2966,8 +2966,8 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE(user_id, platform)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_pub_creds_user ON publishing_credentials(user_id)`,
-            `CREATE TABLE IF NOT EXISTS crew_discovery_threads (
+              `CREATE INDEX IF NOT EXISTS idx_pub_creds_user ON publishing_credentials(user_id)`,
+              `CREATE TABLE IF NOT EXISTS crew_discovery_threads (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               workflow_id UUID NOT NULL REFERENCES crew_workflows(id) ON DELETE CASCADE,
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -2979,8 +2979,8 @@ export async function runMigrations(): Promise<void> {
               score INT NOT NULL DEFAULT 0,
               discovered_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_crew_discovery_workflow ON crew_discovery_threads(workflow_id, discovered_at DESC)`,
-            `CREATE TABLE IF NOT EXISTS crew_drafts (
+              `CREATE INDEX IF NOT EXISTS idx_crew_discovery_workflow ON crew_discovery_threads(workflow_id, discovered_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS crew_drafts (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               workflow_id UUID NOT NULL REFERENCES crew_workflows(id) ON DELETE CASCADE,
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -2999,9 +2999,9 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_crew_drafts_workflow ON crew_drafts(workflow_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_crew_drafts_user_status ON crew_drafts(user_id, status)`,
-            `CREATE TABLE IF NOT EXISTS crew_citation_checks (
+              `CREATE INDEX IF NOT EXISTS idx_crew_drafts_workflow ON crew_drafts(workflow_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_crew_drafts_user_status ON crew_drafts(user_id, status)`,
+              `CREATE TABLE IF NOT EXISTS crew_citation_checks (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               workflow_id UUID NOT NULL REFERENCES crew_workflows(id) ON DELETE CASCADE,
               post_id UUID NOT NULL REFERENCES crew_drafts(id) ON DELETE CASCADE,
@@ -3011,27 +3011,27 @@ export async function runMigrations(): Promise<void> {
               results JSONB NOT NULL DEFAULT '[]',
               checked_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_crew_citations_workflow ON crew_citation_checks(workflow_id, checked_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_crew_citations_post ON crew_citation_checks(post_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_crew_citations_workflow ON crew_citation_checks(workflow_id, checked_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_crew_citations_post ON crew_citation_checks(post_id)`,
 
-            // ── Intelligence Index (PR1: DDL + eligibility projection) ───────────
-            // Privacy-safe, versioned aggregate layer over completed audit evidence.
-            // See: server/src/migrations/migrate_intelligenceIndex.ts for full spec.
-            `CREATE EXTENSION IF NOT EXISTS pgcrypto`,
-            `DO $$ BEGIN
+              // ── Intelligence Index (PR1: DDL + eligibility projection) ───────────
+              // Privacy-safe, versioned aggregate layer over completed audit evidence.
+              // See: server/src/migrations/migrate_intelligenceIndex.ts for full spec.
+              `CREATE EXTENSION IF NOT EXISTS pgcrypto`,
+              `DO $$ BEGIN
               IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'intelligence_release_status') THEN
                 CREATE TYPE intelligence_release_status AS ENUM ('draft', 'published', 'retracted');
               END IF;
             END $$;`,
-            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ`,
-            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS industry TEXT`,
-            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS market TEXT`,
-            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS evidence_schema_version TEXT`,
-            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS methodology_version TEXT`,
-            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS exclude_from_aggregate_research BOOLEAN DEFAULT FALSE`,
-            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`,
-            `UPDATE audits SET methodology_version = '2026.1' WHERE methodology_version IS NULL AND status = 'completed'`,
-            `CREATE TABLE IF NOT EXISTS intelligence_index_releases (
+              `ALTER TABLE audits ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ`,
+              `ALTER TABLE audits ADD COLUMN IF NOT EXISTS industry TEXT`,
+              `ALTER TABLE audits ADD COLUMN IF NOT EXISTS market TEXT`,
+              `ALTER TABLE audits ADD COLUMN IF NOT EXISTS evidence_schema_version TEXT`,
+              `ALTER TABLE audits ADD COLUMN IF NOT EXISTS methodology_version TEXT`,
+              `ALTER TABLE audits ADD COLUMN IF NOT EXISTS exclude_from_aggregate_research BOOLEAN DEFAULT FALSE`,
+              `ALTER TABLE audits ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`,
+              `UPDATE audits SET methodology_version = '2026.1' WHERE methodology_version IS NULL AND status = 'completed'`,
+              `CREATE TABLE IF NOT EXISTS intelligence_index_releases (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               release_key TEXT NOT NULL UNIQUE,
               methodology_version TEXT NOT NULL,
@@ -3049,7 +3049,7 @@ export async function runMigrations(): Promise<void> {
                 OR status <> 'published'
               )
             )`,
-            `CREATE TABLE IF NOT EXISTS intelligence_index_rollups (
+              `CREATE TABLE IF NOT EXISTS intelligence_index_rollups (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               release_id UUID NOT NULL
                 REFERENCES intelligence_index_releases(id)
@@ -3070,9 +3070,9 @@ export async function runMigrations(): Promise<void> {
               CHECK (confidence_low <= metric_value AND metric_value <= confidence_high),
               UNIQUE (release_id, metric_key, engine, industry, market, period_start, period_end, segment)
             )`,
-            `CREATE INDEX IF NOT EXISTS intelligence_rollups_published_lookup_idx
+              `CREATE INDEX IF NOT EXISTS intelligence_rollups_published_lookup_idx
               ON intelligence_index_rollups (metric_key, engine, period_start, period_end)`,
-            `CREATE OR REPLACE VIEW intelligence_eligible_citation_observations AS
+              `CREATE OR REPLACE VIEW intelligence_eligible_citation_observations AS
               SELECT
                 encode(
                   digest(a.id::text || ':' || COALESCE(current_setting('app.intelligence_salt', true), 'default-salt'), 'sha256'),
@@ -3107,95 +3107,95 @@ export async function runMigrations(): Promise<void> {
                 AND COALESCE(a.exclude_from_aggregate_research, FALSE) = FALSE
                 AND a.evidence_schema_version IS NOT NULL
                 AND a.methodology_version IS NOT NULL`,
-          ];
-          // ── Patch version gate: skip 400+ serial round-trips if hash matches ──
-          await ensurePatchVersionTable(client);
-          const patchHash = computePatchHash(patchStatements);
-          const alreadyApplied = await isPatchVersionApplied(client, patchHash);
-          if (alreadyApplied) {
-            console.log(
-              `[DB] Schema patch skipped, version ${patchHash} already applied`,
-            );
-          } else {
-            let patchOk = 0;
-            let patchFail = 0;
-            for (const stmt of patchStatements) {
+            ];
+            // ── Patch version gate: skip 400+ serial round-trips if hash matches ──
+            await ensurePatchVersionTable(client);
+            const patchHash = computePatchHash(patchStatements);
+            const alreadyApplied = await isPatchVersionApplied(client, patchHash);
+            if (alreadyApplied) {
+              console.log(
+                `[DB] Schema patch skipped, version ${patchHash} already applied`,
+              );
+            } else {
+              let patchOk = 0;
+              let patchFail = 0;
+              for (const stmt of patchStatements) {
+                try {
+                  await client.query(stmt);
+                  patchOk++;
+                } catch (stmtErr: any) {
+                  patchFail++;
+                  // Log first 100 chars of the failing statement + error for debuggability
+                  const stmtPreview = stmt.replace(/\s+/g, " ").substring(0, 100);
+                  console.warn(
+                    `[DB] Patch stmt failed (non-fatal): ${stmtPreview}... | ${stmtErr?.message?.substring(0, 80)}`,
+                  );
+                }
+              }
+              // Guarded NOT NULL enforcement for analysis_cache columns. Only apply NOT NULL
+              // after backfill UPDATEs succeeded and there are no NULL values remaining.
               try {
-                await client.query(stmt);
-                patchOk++;
-              } catch (stmtErr: any) {
-                patchFail++;
-                // Log first 100 chars of the failing statement + error for debuggability
-                const stmtPreview = stmt.replace(/\s+/g, " ").substring(0, 100);
-                console.warn(
-                  `[DB] Patch stmt failed (non-fatal): ${stmtPreview}... | ${stmtErr?.message?.substring(0, 80)}`,
+                const chkRaw = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE raw_url IS NULL`);
+                if (Number(chkRaw.rows[0]?.cnt || 0) === 0) {
+                  try {
+                    const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'raw_url');
+                    await client.query(sql);
+                  } catch (e: unknown) {
+                    const message = e instanceof Error ? e.message : String(e);
+                    console.error('[DB] Failed to set NOT NULL on analysis_cache.raw_url:', message.slice(0, 200));
+                  }
+                }
+                const chkUrlHash = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE url_hash IS NULL`);
+                if (Number(chkUrlHash.rows[0]?.cnt || 0) === 0) {
+                  try {
+                    const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'url_hash');
+                    await client.query(sql);
+                  } catch (e: unknown) {
+                    const message = e instanceof Error ? e.message : String(e);
+                    console.error('[DB] Failed to set NOT NULL on analysis_cache.url_hash:', message.slice(0, 200));
+                  }
+                }
+                const chkAnalyzedAt = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE analyzed_at IS NULL`);
+                if (Number(chkAnalyzedAt.rows[0]?.cnt || 0) === 0) {
+                  try {
+                    const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'analyzed_at');
+                    await client.query(sql);
+                  } catch (e: unknown) {
+                    const message = e instanceof Error ? e.message : String(e);
+                    console.error('[DB] Failed to set NOT NULL on analysis_cache.analyzed_at:', message.slice(0, 200));
+                  }
+                }
+                const chkExpiresAt = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE expires_at IS NULL`);
+                if (Number(chkExpiresAt.rows[0]?.cnt || 0) === 0) {
+                  try {
+                    const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'expires_at');
+                    await client.query(sql);
+                  } catch (e: unknown) {
+                    const message = e instanceof Error ? e.message : String(e);
+                    console.error('[DB] Failed to set NOT NULL on analysis_cache.expires_at:', message.slice(0, 200));
+                  }
+                }
+              } catch (err) {
+                console.error('[DB] Guarded NOT NULL enforcement check failed:', String((err as any)?.message || err).slice(0, 200));
+              }
+
+              if (patchFail === 0) {
+                await recordPatchVersion(client, patchHash);
+              } else {
+                console.error(
+                  `[DB] Patch ${patchHash} NOT recorded: ${patchFail} statement(s) failed - will retry on next boot`,
                 );
               }
-            }
-            // Guarded NOT NULL enforcement for analysis_cache columns. Only apply NOT NULL
-            // after backfill UPDATEs succeeded and there are no NULL values remaining.
-            try {
-              const chkRaw = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE raw_url IS NULL`);
-              if (Number(chkRaw.rows[0]?.cnt || 0) === 0) {
-                try {
-                  const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'raw_url');
-                  await client.query(sql);
-                } catch (e: unknown) {
-                  const message = e instanceof Error ? e.message : String(e);
-                  console.error('[DB] Failed to set NOT NULL on analysis_cache.raw_url:', message.slice(0, 200));
-                }
-              }
-              const chkUrlHash = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE url_hash IS NULL`);
-              if (Number(chkUrlHash.rows[0]?.cnt || 0) === 0) {
-                try {
-                  const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'url_hash');
-                  await client.query(sql);
-                } catch (e: unknown) {
-                  const message = e instanceof Error ? e.message : String(e);
-                  console.error('[DB] Failed to set NOT NULL on analysis_cache.url_hash:', message.slice(0, 200));
-                }
-              }
-              const chkAnalyzedAt = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE analyzed_at IS NULL`);
-              if (Number(chkAnalyzedAt.rows[0]?.cnt || 0) === 0) {
-                try {
-                  const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'analyzed_at');
-                  await client.query(sql);
-                } catch (e: unknown) {
-                  const message = e instanceof Error ? e.message : String(e);
-                  console.error('[DB] Failed to set NOT NULL on analysis_cache.analyzed_at:', message.slice(0, 200));
-                }
-              }
-              const chkExpiresAt = await client.query(`SELECT COUNT(*)::int AS cnt FROM analysis_cache WHERE expires_at IS NULL`);
-              if (Number(chkExpiresAt.rows[0]?.cnt || 0) === 0) {
-                try {
-                  const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'expires_at');
-                  await client.query(sql);
-                } catch (e: unknown) {
-                  const message = e instanceof Error ? e.message : String(e);
-                  console.error('[DB] Failed to set NOT NULL on analysis_cache.expires_at:', message.slice(0, 200));
-                }
-              }
-            } catch (err) {
-              console.error('[DB] Guarded NOT NULL enforcement check failed:', String((err as any)?.message || err).slice(0, 200));
-            }
-
-            if (patchFail === 0) {
-              await recordPatchVersion(client, patchHash);
-            } else {
-              console.error(
-                `[DB] Patch ${patchHash} NOT recorded: ${patchFail} statement(s) failed - will retry on next boot`,
+              console.log(
+                `[DB] Schema patch complete: ${patchOk} applied, ${patchFail} skipped (hash ${patchHash})`,
               );
             }
-            console.log(
-              `[DB] Schema patch complete: ${patchOk} applied, ${patchFail} skipped (hash ${patchHash})`,
-            );
           }
-        }
-        // ── Incremental patch 026: brand_integrity_configs + brand_threats ──
-        // Separate hash-gated block so it runs even if the main patch hash is already applied.
-        {
-          const inc026: string[] = [
-            `CREATE TABLE IF NOT EXISTS brand_integrity_configs (
+          // ── Incremental patch 026: brand_integrity_configs + brand_threats ──
+          // Separate hash-gated block so it runs even if the main patch hash is already applied.
+          {
+            const inc026: string[] = [
+              `CREATE TABLE IF NOT EXISTS brand_integrity_configs (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               monitoring_enabled BOOLEAN DEFAULT true,
@@ -3208,8 +3208,8 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ DEFAULT NOW(),
               UNIQUE(user_id)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_brand_integrity_next_check ON brand_integrity_configs(next_check_at) WHERE monitoring_enabled = true`,
-            `CREATE TABLE IF NOT EXISTS brand_threats (
+              `CREATE INDEX IF NOT EXISTS idx_brand_integrity_next_check ON brand_integrity_configs(next_check_at) WHERE monitoring_enabled = true`,
+              `CREATE TABLE IF NOT EXISTS brand_threats (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               type VARCHAR(64) NOT NULL,
@@ -3226,49 +3226,49 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ DEFAULT NOW(),
               updated_at TIMESTAMPTZ DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_brand_threats_user_unresolved ON brand_threats(user_id, detected_at DESC) WHERE resolved_at IS NULL`,
-            `CREATE INDEX IF NOT EXISTS idx_brand_threats_severity ON brand_threats(severity, detected_at DESC)`,
-          ];
-          await ensurePatchVersionTable(client);
-          const inc026Hash = computePatchHash(inc026);
-          const inc026Applied = await isPatchVersionApplied(client, inc026Hash);
-          if (inc026Applied) {
-            console.log(`[DB] Incremental patch 026 skipped, already applied`);
-          } else {
-            let ok026 = 0;
-            let fail026 = 0;
-            for (const stmt of inc026) {
-              try {
-                await client.query(stmt);
-                ok026++;
-              } catch (stmtErr: any) {
-                fail026++;
-                console.warn(`[DB] Inc026 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
-              }
-            }
-            if (fail026 === 0) {
-              await recordPatchVersion(client, inc026Hash);
+              `CREATE INDEX IF NOT EXISTS idx_brand_threats_user_unresolved ON brand_threats(user_id, detected_at DESC) WHERE resolved_at IS NULL`,
+              `CREATE INDEX IF NOT EXISTS idx_brand_threats_severity ON brand_threats(severity, detected_at DESC)`,
+            ];
+            await ensurePatchVersionTable(client);
+            const inc026Hash = computePatchHash(inc026);
+            const inc026Applied = await isPatchVersionApplied(client, inc026Hash);
+            if (inc026Applied) {
+              console.log(`[DB] Incremental patch 026 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc026Hash} NOT recorded: ${fail026} statement(s) failed - will retry on next boot`,
-              );
+              let ok026 = 0;
+              let fail026 = 0;
+              for (const stmt of inc026) {
+                try {
+                  await client.query(stmt);
+                  ok026++;
+                } catch (stmtErr: any) {
+                  fail026++;
+                  console.warn(`[DB] Inc026 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
+                }
+              }
+              if (fail026 === 0) {
+                await recordPatchVersion(client, inc026Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc026Hash} NOT recorded: ${fail026} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 026 complete: ${ok026} applied, ${fail026} skipped`);
             }
-            console.log(`[DB] Incremental patch 026 complete: ${ok026} applied, ${fail026} skipped`);
           }
-        }
 
-        // ── Incremental patch 027: graph scans/claims workspace_id drift repair ──
-        // Ensures graph ingestion can write workspace-scoped rows even when older
-        // patch hashes were recorded after partial statement failures.
-        {
-          const inc027: string[] = [
-            `ALTER TABLE scans ADD COLUMN IF NOT EXISTS workspace_id UUID`,
-            `ALTER TABLE claims ADD COLUMN IF NOT EXISTS workspace_id UUID`,
-            `UPDATE scans s SET workspace_id = a.workspace_id FROM audits a WHERE s.audit_id = a.id AND s.workspace_id IS NULL`,
-            `UPDATE claims c SET workspace_id = s.workspace_id FROM scans s WHERE c.scan_id = s.id AND c.workspace_id IS NULL`,
-            `CREATE INDEX IF NOT EXISTS idx_scans_workspace ON scans (workspace_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_claims_workspace ON claims (workspace_id)`,
-            `DO $$
+          // ── Incremental patch 027: graph scans/claims workspace_id drift repair ──
+          // Ensures graph ingestion can write workspace-scoped rows even when older
+          // patch hashes were recorded after partial statement failures.
+          {
+            const inc027: string[] = [
+              `ALTER TABLE scans ADD COLUMN IF NOT EXISTS workspace_id UUID`,
+              `ALTER TABLE claims ADD COLUMN IF NOT EXISTS workspace_id UUID`,
+              `UPDATE scans s SET workspace_id = a.workspace_id FROM audits a WHERE s.audit_id = a.id AND s.workspace_id IS NULL`,
+              `UPDATE claims c SET workspace_id = s.workspace_id FROM scans s WHERE c.scan_id = s.id AND c.workspace_id IS NULL`,
+              `CREATE INDEX IF NOT EXISTS idx_scans_workspace ON scans (workspace_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_claims_workspace ON claims (workspace_id)`,
+              `DO $$
               BEGIN
                 IF NOT EXISTS (
                   SELECT 1
@@ -3280,83 +3280,83 @@ export async function runMigrations(): Promise<void> {
                 END IF;
               END
               $$`,
-          ];
-          await ensurePatchVersionTable(client);
-          const inc027Hash = computePatchHash(inc027);
-          const inc027Applied = await isPatchVersionApplied(client, inc027Hash);
-          if (inc027Applied) {
-            console.log(`[DB] Incremental patch 027 skipped, already applied`);
-          } else {
-            let ok027 = 0;
-            let fail027 = 0;
-            for (const stmt of inc027) {
-              try {
-                await client.query(stmt);
-                ok027++;
-              } catch (stmtErr: any) {
-                fail027++;
-                console.warn(`[DB] Inc027 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
-              }
-            }
-            if (fail027 === 0) {
-              await recordPatchVersion(client, inc027Hash);
+            ];
+            await ensurePatchVersionTable(client);
+            const inc027Hash = computePatchHash(inc027);
+            const inc027Applied = await isPatchVersionApplied(client, inc027Hash);
+            if (inc027Applied) {
+              console.log(`[DB] Incremental patch 027 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc027Hash} NOT recorded: ${fail027} statement(s) failed - will retry on next boot`,
-              );
+              let ok027 = 0;
+              let fail027 = 0;
+              for (const stmt of inc027) {
+                try {
+                  await client.query(stmt);
+                  ok027++;
+                } catch (stmtErr: any) {
+                  fail027++;
+                  console.warn(`[DB] Inc027 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
+                }
+              }
+              if (fail027 === 0) {
+                await recordPatchVersion(client, inc027Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc027Hash} NOT recorded: ${fail027} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 027 complete: ${ok027} applied, ${fail027} skipped`);
             }
-            console.log(`[DB] Incremental patch 027 complete: ${ok027} applied, ${fail027} skipped`);
           }
-        }
 
-        // ── Incremental patch 028: audit checklist column repair ──
-        // Restores the Google AI optimization checklist column for older databases
-        // that recorded the schema version before the column existed.
-        {
-          const inc028: string[] = [
-            `ALTER TABLE audits ADD COLUMN IF NOT EXISTS google_ai_optimization_checklist JSONB`,
-            `UPDATE audits
+          // ── Incremental patch 028: audit checklist column repair ──
+          // Restores the Google AI optimization checklist column for older databases
+          // that recorded the schema version before the column existed.
+          {
+            const inc028: string[] = [
+              `ALTER TABLE audits ADD COLUMN IF NOT EXISTS google_ai_optimization_checklist JSONB`,
+              `UPDATE audits
                 SET google_ai_optimization_checklist = result->'google_ai_optimization_checklist'
               WHERE google_ai_optimization_checklist IS NULL
                 AND result ? 'google_ai_optimization_checklist'`,
-            `CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_gin ON audits USING GIN (google_ai_optimization_checklist)`,
-            `CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_status ON audits ((google_ai_optimization_checklist->>'checklist_status'))`,
-            `CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_score ON audits (((google_ai_optimization_checklist->>'checklist_score')::numeric))`,
-          ];
-          await ensurePatchVersionTable(client);
-          const inc028Hash = computePatchHash(inc028);
-          const inc028Applied = await isPatchVersionApplied(client, inc028Hash);
-          if (inc028Applied) {
-            console.log(`[DB] Incremental patch 028 skipped, already applied`);
-          } else {
-            let ok028 = 0;
-            let fail028 = 0;
-            for (const stmt of inc028) {
-              try {
-                await client.query(stmt);
-                ok028++;
-              } catch (stmtErr: any) {
-                fail028++;
-                console.warn(`[DB] Inc028 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
-              }
-            }
-            if (fail028 === 0) {
-              await recordPatchVersion(client, inc028Hash);
+              `CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_gin ON audits USING GIN (google_ai_optimization_checklist)`,
+              `CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_status ON audits ((google_ai_optimization_checklist->>'checklist_status'))`,
+              `CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_score ON audits (((google_ai_optimization_checklist->>'checklist_score')::numeric))`,
+            ];
+            await ensurePatchVersionTable(client);
+            const inc028Hash = computePatchHash(inc028);
+            const inc028Applied = await isPatchVersionApplied(client, inc028Hash);
+            if (inc028Applied) {
+              console.log(`[DB] Incremental patch 028 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc028Hash} NOT recorded: ${fail028} statement(s) failed - will retry on next boot`,
-              );
+              let ok028 = 0;
+              let fail028 = 0;
+              for (const stmt of inc028) {
+                try {
+                  await client.query(stmt);
+                  ok028++;
+                } catch (stmtErr: any) {
+                  fail028++;
+                  console.warn(`[DB] Inc028 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
+                }
+              }
+              if (fail028 === 0) {
+                await recordPatchVersion(client, inc028Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc028Hash} NOT recorded: ${fail028} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 028 complete: ${ok028} applied, ${fail028} skipped`);
             }
-            console.log(`[DB] Incremental patch 028 complete: ${ok028} applied, ${fail028} skipped`);
           }
-        }
 
-        // ── Incremental patch 029: MCP deduction recovery + agent metering tables ──
-        // Required for deployments that already recorded prior schema hashes before
-        // these tables existed.
-        {
-          const inc029: string[] = [
-            `CREATE TABLE IF NOT EXISTS agent_api_keys (
+          // ── Incremental patch 029: MCP deduction recovery + agent metering tables ──
+          // Required for deployments that already recorded prior schema hashes before
+          // these tables existed.
+          {
+            const inc029: string[] = [
+              `CREATE TABLE IF NOT EXISTS agent_api_keys (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               workspace_id UUID REFERENCES workspaces(id) ON DELETE SET NULL,
@@ -3370,10 +3370,10 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ DEFAULT NOW(),
               updated_at TIMESTAMPTZ DEFAULT NOW()
             )`,
-            `CREATE UNIQUE INDEX IF NOT EXISTS idx_agent_api_keys_key_hash ON agent_api_keys(key_hash)`,
-            `CREATE INDEX IF NOT EXISTS idx_agent_api_keys_user_active ON agent_api_keys(user_id, is_active)`,
-            `CREATE INDEX IF NOT EXISTS idx_agent_api_keys_workspace ON agent_api_keys(workspace_id)`,
-            `CREATE TABLE IF NOT EXISTS agent_usage (
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_agent_api_keys_key_hash ON agent_api_keys(key_hash)`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_api_keys_user_active ON agent_api_keys(user_id, is_active)`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_api_keys_workspace ON agent_api_keys(workspace_id)`,
+              `CREATE TABLE IF NOT EXISTS agent_usage (
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               date DATE NOT NULL,
               credits_remaining INTEGER NOT NULL DEFAULT 0,
@@ -3382,8 +3382,8 @@ export async function runMigrations(): Promise<void> {
               PRIMARY KEY (user_id, date),
               CONSTRAINT chk_agent_usage_credits_non_negative CHECK (credits_remaining >= 0)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_agent_usage_date ON agent_usage(date)`,
-            `CREATE TABLE IF NOT EXISTS mcp_credit_deduction_failures (
+              `CREATE INDEX IF NOT EXISTS idx_agent_usage_date ON agent_usage(date)`,
+              `CREATE TABLE IF NOT EXISTS mcp_credit_deduction_failures (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               tool_name VARCHAR(120) NOT NULL,
@@ -3402,10 +3402,10 @@ export async function runMigrations(): Promise<void> {
               CONSTRAINT chk_mcp_credit_deduction_status CHECK (status IN ('pending', 'completed', 'failed')),
               CONSTRAINT chk_mcp_credit_deduction_attempts_non_negative CHECK (attempts >= 0)
             )`,
-            `CREATE UNIQUE INDEX IF NOT EXISTS idx_mcp_credit_deduction_dedupe ON mcp_credit_deduction_failures(dedupe_key)`,
-            `CREATE INDEX IF NOT EXISTS idx_mcp_credit_deduction_status_next ON mcp_credit_deduction_failures(status, next_attempt_at)`,
-            `CREATE INDEX IF NOT EXISTS idx_mcp_credit_deduction_user_created ON mcp_credit_deduction_failures(user_id, created_at DESC)`,
-            `CREATE TABLE IF NOT EXISTS agent_request_log (
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_mcp_credit_deduction_dedupe ON mcp_credit_deduction_failures(dedupe_key)`,
+              `CREATE INDEX IF NOT EXISTS idx_mcp_credit_deduction_status_next ON mcp_credit_deduction_failures(status, next_attempt_at)`,
+              `CREATE INDEX IF NOT EXISTS idx_mcp_credit_deduction_user_created ON mcp_credit_deduction_failures(user_id, created_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS agent_request_log (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               trace_id VARCHAR(120) NOT NULL,
               user_id UUID REFERENCES users(id) ON DELETE SET NULL,
@@ -3428,45 +3428,45 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ DEFAULT NOW(),
               completed_at TIMESTAMPTZ
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_agent_request_log_user_created ON agent_request_log(user_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_agent_request_log_source_created ON agent_request_log(source, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_agent_request_log_tool_created ON agent_request_log(canonical_tool, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_agent_request_log_status_created ON agent_request_log(status, created_at DESC)`,
-          ];
-          await ensurePatchVersionTable(client);
-          const inc029Hash = computePatchHash(inc029);
-          const inc029Applied = await isPatchVersionApplied(client, inc029Hash);
-          if (inc029Applied) {
-            console.log(`[DB] Incremental patch 029 skipped, already applied`);
-          } else {
-            let ok029 = 0;
-            let fail029 = 0;
-            for (const stmt of inc029) {
-              try {
-                await client.query(stmt);
-                ok029++;
-              } catch (stmtErr: any) {
-                fail029++;
-                console.warn(`[DB] Inc029 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
-              }
-            }
-            if (fail029 === 0) {
-              await recordPatchVersion(client, inc029Hash);
+              `CREATE INDEX IF NOT EXISTS idx_agent_request_log_user_created ON agent_request_log(user_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_request_log_source_created ON agent_request_log(source, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_request_log_tool_created ON agent_request_log(canonical_tool, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_request_log_status_created ON agent_request_log(status, created_at DESC)`,
+            ];
+            await ensurePatchVersionTable(client);
+            const inc029Hash = computePatchHash(inc029);
+            const inc029Applied = await isPatchVersionApplied(client, inc029Hash);
+            if (inc029Applied) {
+              console.log(`[DB] Incremental patch 029 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc029Hash} NOT recorded: ${fail029} statement(s) failed - will retry on next boot`,
-              );
+              let ok029 = 0;
+              let fail029 = 0;
+              for (const stmt of inc029) {
+                try {
+                  await client.query(stmt);
+                  ok029++;
+                } catch (stmtErr: any) {
+                  fail029++;
+                  console.warn(`[DB] Inc029 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
+                }
+              }
+              if (fail029 === 0) {
+                await recordPatchVersion(client, inc029Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc029Hash} NOT recorded: ${fail029} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 029 complete: ${ok029} applied, ${fail029} skipped`);
             }
-            console.log(`[DB] Incremental patch 029 complete: ${ok029} applied, ${fail029} skipped`);
           }
-        }
 
-        // ── Incremental patch 030: mention digest dispatch ledger backfill ──
-        // Some initialized environments can miss this table when base DDL evolved
-        // after their initial schema bootstrap.
-        {
-          const inc030: string[] = [
-            `CREATE TABLE IF NOT EXISTS mention_digest_dispatches (
+          // ── Incremental patch 030: mention digest dispatch ledger backfill ──
+          // Some initialized environments can miss this table when base DDL evolved
+          // after their initial schema bootstrap.
+          {
+            const inc030: string[] = [
+              `CREATE TABLE IF NOT EXISTS mention_digest_dispatches (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
               digest_week_key VARCHAR(16) NOT NULL,
@@ -3476,133 +3476,133 @@ export async function runMigrations(): Promise<void> {
               sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE(user_id, digest_week_key)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_mention_digest_dispatches_user_sent ON mention_digest_dispatches(user_id, sent_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_mention_digest_dispatches_week ON mention_digest_dispatches(digest_week_key)`,
-          ];
-          await ensurePatchVersionTable(client);
-          const inc030Hash = computePatchHash(inc030);
-          const inc030Applied = await isPatchVersionApplied(client, inc030Hash);
-          if (inc030Applied) {
-            console.log(`[DB] Incremental patch 030 skipped, already applied`);
-          } else {
-            let ok030 = 0;
-            let fail030 = 0;
-            for (const stmt of inc030) {
-              try {
-                await client.query(stmt);
-                ok030++;
-              } catch (stmtErr: any) {
-                fail030++;
-                console.warn(`[DB] Inc030 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
-              }
-            }
-            if (fail030 === 0) {
-              await recordPatchVersion(client, inc030Hash);
+              `CREATE INDEX IF NOT EXISTS idx_mention_digest_dispatches_user_sent ON mention_digest_dispatches(user_id, sent_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_mention_digest_dispatches_week ON mention_digest_dispatches(digest_week_key)`,
+            ];
+            await ensurePatchVersionTable(client);
+            const inc030Hash = computePatchHash(inc030);
+            const inc030Applied = await isPatchVersionApplied(client, inc030Hash);
+            if (inc030Applied) {
+              console.log(`[DB] Incremental patch 030 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc030Hash} NOT recorded: ${fail030} statement(s) failed - will retry on next boot`,
-              );
-            }
-            console.log(`[DB] Incremental patch 030 complete: ${ok030} applied, ${fail030} skipped`);
-          }
-        }
-
-        // ── Incremental patch 031: benchmark anti-join index coverage ──
-        {
-          const inc031: string[] = [
-            `CREATE INDEX IF NOT EXISTS idx_audits_url ON audits(url) WHERE url IS NOT NULL`,
-            `CREATE INDEX IF NOT EXISTS idx_analysis_cache_url_visibility ON analysis_cache(url) WHERE result->>'visibility_score' IS NOT NULL`,
-          ];
-          await ensurePatchVersionTable(client);
-          const inc031Hash = computePatchHash(inc031);
-          const inc031Applied = await isPatchVersionApplied(client, inc031Hash);
-          if (inc031Applied) {
-            console.log(`[DB] Incremental patch 031 skipped, already applied`);
-          } else {
-            let ok031 = 0;
-            let fail031 = 0;
-            for (const stmt of inc031) {
-              try {
-                await client.query(stmt);
-                ok031++;
-              } catch (stmtErr: any) {
-                fail031++;
-                console.warn(`[DB] Inc031 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
+              let ok030 = 0;
+              let fail030 = 0;
+              for (const stmt of inc030) {
+                try {
+                  await client.query(stmt);
+                  ok030++;
+                } catch (stmtErr: any) {
+                  fail030++;
+                  console.warn(`[DB] Inc030 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
+                }
               }
-            }
-            if (fail031 === 0) {
-              await recordPatchVersion(client, inc031Hash);
-            } else {
-              console.error(
-                `[DB] Patch ${inc031Hash} NOT recorded: ${fail031} statement(s) failed - will retry on next boot`,
-              );
-            }
-            console.log(`[DB] Incremental patch 031 complete: ${ok031} applied, ${fail031} skipped`);
-          }
-        }
-
-        // ── Incremental patch 032: Auto Score Fix post-merge column backfill ──
-        // Existing production databases may have initialized auto_score_fix_jobs
-        // before screenshot capture and rollback metadata were added to the base
-        // DDL. The post-merge rescan loop selects these columns every minute, so
-        // backfill them independently from the already-applied base schema hash.
-        {
-          const inc032: string[] = [
-            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS deterministic_patches_count INTEGER DEFAULT 0`,
-            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS idempotency_key VARCHAR(256) UNIQUE`,
-            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS auto_rolled_back BOOLEAN DEFAULT FALSE`,
-            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS screenshot_mode VARCHAR(8) NOT NULL DEFAULT 'auto'`,
-            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS screenshot_capture_status VARCHAR(24) NOT NULL DEFAULT 'not_requested'`,
-            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS screenshot_capture_error TEXT`,
-            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS before_screenshot_url TEXT`,
-            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS before_screenshot_captured_at TIMESTAMPTZ`,
-            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS after_screenshot_url TEXT`,
-            `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS after_screenshot_captured_at TIMESTAMPTZ`,
-          ];
-          await ensurePatchVersionTable(client);
-          const inc032Hash = computePatchHash(inc032);
-          const inc032Applied = await isPatchVersionApplied(client, inc032Hash);
-          if (inc032Applied) {
-            console.log(`[DB] Incremental patch 032 skipped, already applied`);
-          } else {
-            let ok032 = 0;
-            let fail032 = 0;
-            for (const stmt of inc032) {
-              try {
-                await client.query(stmt);
-                ok032++;
-              } catch (stmtErr: any) {
-                fail032++;
-                console.warn(`[DB] Inc032 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
+              if (fail030 === 0) {
+                await recordPatchVersion(client, inc030Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc030Hash} NOT recorded: ${fail030} statement(s) failed - will retry on next boot`,
+                );
               }
+              console.log(`[DB] Incremental patch 030 complete: ${ok030} applied, ${fail030} skipped`);
             }
-            if (fail032 === 0) {
-              await recordPatchVersion(client, inc032Hash);
-            } else {
-              console.error(
-                `[DB] Patch ${inc032Hash} NOT recorded: ${fail032} statement(s) failed - will retry on next boot`,
-              );
-            }
-            console.log(`[DB] Incremental patch 032 complete: ${ok032} applied, ${fail032} skipped`);
           }
-        }
 
-        // ── Incremental patch 033: citation_ledger hash-integrity column repair ──
-        // CRITICAL: production databases initialized before the cite-ledger hash
-        // chain was added have a citation_ledger table WITHOUT evidence_hash /
-        // ledger_hash. CREATE TABLE IF NOT EXISTS never adds columns to an existing
-        // table, so the main schema patch's "UPDATE audit_score_citation_refs SET
-        // evidence_hash = cl.evidence_hash" failed with "column cl.evidence_hash does
-        // not exist". That breaks loadCanonicalScoreCiteRows() (SELECT evidence_hash),
-        // which throws inside persistScoreSnapshot(), degrading EVERY audit to a blank
-        // success:false / score:0 result. This patch restores the columns, backfills
-        // deterministic hashes, and re-runs the score->cite linkage.
-        {
-          const inc033: string[] = [
-            `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS evidence_hash TEXT`,
-            `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS ledger_hash TEXT`,
-            // Deterministic backfill: sha256(raw_evidence | source_type | extracted_signal)
-            `UPDATE citation_ledger
+          // ── Incremental patch 031: benchmark anti-join index coverage ──
+          {
+            const inc031: string[] = [
+              `CREATE INDEX IF NOT EXISTS idx_audits_url ON audits(url) WHERE url IS NOT NULL`,
+              `CREATE INDEX IF NOT EXISTS idx_analysis_cache_url_visibility ON analysis_cache(url) WHERE result->>'visibility_score' IS NOT NULL`,
+            ];
+            await ensurePatchVersionTable(client);
+            const inc031Hash = computePatchHash(inc031);
+            const inc031Applied = await isPatchVersionApplied(client, inc031Hash);
+            if (inc031Applied) {
+              console.log(`[DB] Incremental patch 031 skipped, already applied`);
+            } else {
+              let ok031 = 0;
+              let fail031 = 0;
+              for (const stmt of inc031) {
+                try {
+                  await client.query(stmt);
+                  ok031++;
+                } catch (stmtErr: any) {
+                  fail031++;
+                  console.warn(`[DB] Inc031 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
+                }
+              }
+              if (fail031 === 0) {
+                await recordPatchVersion(client, inc031Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc031Hash} NOT recorded: ${fail031} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 031 complete: ${ok031} applied, ${fail031} skipped`);
+            }
+          }
+
+          // ── Incremental patch 032: Auto Score Fix post-merge column backfill ──
+          // Existing production databases may have initialized auto_score_fix_jobs
+          // before screenshot capture and rollback metadata were added to the base
+          // DDL. The post-merge rescan loop selects these columns every minute, so
+          // backfill them independently from the already-applied base schema hash.
+          {
+            const inc032: string[] = [
+              `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS deterministic_patches_count INTEGER DEFAULT 0`,
+              `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS idempotency_key VARCHAR(256) UNIQUE`,
+              `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS auto_rolled_back BOOLEAN DEFAULT FALSE`,
+              `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS screenshot_mode VARCHAR(8) NOT NULL DEFAULT 'auto'`,
+              `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS screenshot_capture_status VARCHAR(24) NOT NULL DEFAULT 'not_requested'`,
+              `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS screenshot_capture_error TEXT`,
+              `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS before_screenshot_url TEXT`,
+              `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS before_screenshot_captured_at TIMESTAMPTZ`,
+              `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS after_screenshot_url TEXT`,
+              `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS after_screenshot_captured_at TIMESTAMPTZ`,
+            ];
+            await ensurePatchVersionTable(client);
+            const inc032Hash = computePatchHash(inc032);
+            const inc032Applied = await isPatchVersionApplied(client, inc032Hash);
+            if (inc032Applied) {
+              console.log(`[DB] Incremental patch 032 skipped, already applied`);
+            } else {
+              let ok032 = 0;
+              let fail032 = 0;
+              for (const stmt of inc032) {
+                try {
+                  await client.query(stmt);
+                  ok032++;
+                } catch (stmtErr: any) {
+                  fail032++;
+                  console.warn(`[DB] Inc032 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
+                }
+              }
+              if (fail032 === 0) {
+                await recordPatchVersion(client, inc032Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc032Hash} NOT recorded: ${fail032} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 032 complete: ${ok032} applied, ${fail032} skipped`);
+            }
+          }
+
+          // ── Incremental patch 033: citation_ledger hash-integrity column repair ──
+          // CRITICAL: production databases initialized before the cite-ledger hash
+          // chain was added have a citation_ledger table WITHOUT evidence_hash /
+          // ledger_hash. CREATE TABLE IF NOT EXISTS never adds columns to an existing
+          // table, so the main schema patch's "UPDATE audit_score_citation_refs SET
+          // evidence_hash = cl.evidence_hash" failed with "column cl.evidence_hash does
+          // not exist". That breaks loadCanonicalScoreCiteRows() (SELECT evidence_hash),
+          // which throws inside persistScoreSnapshot(), degrading EVERY audit to a blank
+          // success:false / score:0 result. This patch restores the columns, backfills
+          // deterministic hashes, and re-runs the score->cite linkage.
+          {
+            const inc033: string[] = [
+              `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS evidence_hash TEXT`,
+              `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS ledger_hash TEXT`,
+              // Deterministic backfill: sha256(raw_evidence | source_type | extracted_signal)
+              `UPDATE citation_ledger
                SET evidence_hash = encode(
                  digest(
                    coalesce(raw_evidence, '') || '|' ||
@@ -3611,8 +3611,8 @@ export async function runMigrations(): Promise<void> {
                    'sha256'
                  ), 'hex')
              WHERE evidence_hash IS NULL`,
-            // Chain anchor: sha256(evidence_hash | scan_id | id)
-            `UPDATE citation_ledger
+              // Chain anchor: sha256(evidence_hash | scan_id | id)
+              `UPDATE citation_ledger
                SET ledger_hash = encode(
                  digest(
                    coalesce(evidence_hash, '') || '|' ||
@@ -3621,9 +3621,9 @@ export async function runMigrations(): Promise<void> {
                    'sha256'
                  ), 'hex')
              WHERE ledger_hash IS NULL`,
-            `CREATE INDEX IF NOT EXISTS idx_citation_ledger_evidence_hash ON citation_ledger(evidence_hash)`,
-            // Re-run the score->cite linkage the main patch could not complete.
-            `UPDATE audit_score_citation_refs refs
+              `CREATE INDEX IF NOT EXISTS idx_citation_ledger_evidence_hash ON citation_ledger(evidence_hash)`,
+              // Re-run the score->cite linkage the main patch could not complete.
+              `UPDATE audit_score_citation_refs refs
                SET cite_ledger_id = cl.id,
                    evidence_hash = cl.evidence_hash
               FROM audit_score_snapshots snap
@@ -3631,42 +3631,42 @@ export async function runMigrations(): Promise<void> {
               JOIN citation_ledger cl ON cl.scan_id = sr.id
              WHERE refs.audit_id = snap.audit_id
                AND refs.cite_ledger_id IS NULL`,
-          ];
-          await ensurePatchVersionTable(client);
-          const inc033Hash = computePatchHash(inc033);
-          const inc033Applied = await isPatchVersionApplied(client, inc033Hash);
-          if (inc033Applied) {
-            console.log(`[DB] Incremental patch 033 skipped, already applied`);
-          } else {
-            let ok033 = 0;
-            let fail033 = 0;
-            for (const stmt of inc033) {
-              try {
-                await client.query(stmt);
-                ok033++;
-              } catch (stmtErr: any) {
-                fail033++;
-                console.warn(`[DB] Inc033 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
-              }
-            }
-            if (fail033 === 0) {
-              await recordPatchVersion(client, inc033Hash);
+            ];
+            await ensurePatchVersionTable(client);
+            const inc033Hash = computePatchHash(inc033);
+            const inc033Applied = await isPatchVersionApplied(client, inc033Hash);
+            if (inc033Applied) {
+              console.log(`[DB] Incremental patch 033 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc033Hash} NOT recorded: ${fail033} statement(s) failed - will retry on next boot`,
-              );
+              let ok033 = 0;
+              let fail033 = 0;
+              for (const stmt of inc033) {
+                try {
+                  await client.query(stmt);
+                  ok033++;
+                } catch (stmtErr: any) {
+                  fail033++;
+                  console.warn(`[DB] Inc033 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
+              }
+              if (fail033 === 0) {
+                await recordPatchVersion(client, inc033Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc033Hash} NOT recorded: ${fail033} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 033 complete: ${ok033} applied, ${fail033} skipped`);
             }
-            console.log(`[DB] Incremental patch 033 complete: ${ok033} applied, ${fail033} skipped`);
           }
-        }
 
-        // ── Incremental patch 034: per-audit execution trace (queryable) ──
-        // Immutable, append-only stage trace for every audit job, so blank or
-        // degraded audits can be reconstructed and queried (where did the
-        // pipeline collapse, with byte/evidence/citation counts + reasons).
-        {
-          const inc034: string[] = [
-            `CREATE TABLE IF NOT EXISTS audit_execution_trace (
+          // ── Incremental patch 034: per-audit execution trace (queryable) ──
+          // Immutable, append-only stage trace for every audit job, so blank or
+          // degraded audits can be reconstructed and queried (where did the
+          // pipeline collapse, with byte/evidence/citation counts + reasons).
+          {
+            const inc034: string[] = [
+              `CREATE TABLE IF NOT EXISTS audit_execution_trace (
                id BIGSERIAL PRIMARY KEY,
                trace_id TEXT,
                job_id TEXT,
@@ -3676,49 +3676,49 @@ export async function runMigrations(): Promise<void> {
                fields JSONB NOT NULL DEFAULT '{}'::jsonb,
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_aet_trace ON audit_execution_trace(trace_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_aet_job ON audit_execution_trace(job_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_aet_stage_created ON audit_execution_trace(stage, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_aet_created ON audit_execution_trace(created_at DESC)`,
-          ];
-          await ensurePatchVersionTable(client);
-          const inc034Hash = computePatchHash(inc034);
-          const inc034Applied = await isPatchVersionApplied(client, inc034Hash);
-          if (inc034Applied) {
-            console.log(`[DB] Incremental patch 034 skipped, already applied`);
-          } else {
-            let ok034 = 0;
-            let fail034 = 0;
-            for (const stmt of inc034) {
-              try {
-                await client.query(stmt);
-                ok034++;
-              } catch (stmtErr: any) {
-                fail034++;
-                console.warn(`[DB] Inc034 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
-              }
-            }
-            if (fail034 === 0) {
-              await recordPatchVersion(client, inc034Hash);
+              `CREATE INDEX IF NOT EXISTS idx_aet_trace ON audit_execution_trace(trace_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_aet_job ON audit_execution_trace(job_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_aet_stage_created ON audit_execution_trace(stage, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_aet_created ON audit_execution_trace(created_at DESC)`,
+            ];
+            await ensurePatchVersionTable(client);
+            const inc034Hash = computePatchHash(inc034);
+            const inc034Applied = await isPatchVersionApplied(client, inc034Hash);
+            if (inc034Applied) {
+              console.log(`[DB] Incremental patch 034 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc034Hash} NOT recorded: ${fail034} statement(s) failed - will retry on next boot`,
-              );
+              let ok034 = 0;
+              let fail034 = 0;
+              for (const stmt of inc034) {
+                try {
+                  await client.query(stmt);
+                  ok034++;
+                } catch (stmtErr: any) {
+                  fail034++;
+                  console.warn(`[DB] Inc034 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
+              }
+              if (fail034 === 0) {
+                await recordPatchVersion(client, inc034Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc034Hash} NOT recorded: ${fail034} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 034 complete: ${ok034} applied, ${fail034} skipped`);
             }
-            console.log(`[DB] Incremental patch 034 complete: ${ok034} applied, ${fail034} skipped`);
           }
-        }
 
-        // ── Incremental patch 035: native Postgres GraphRAG layer (evidence-bound) ──
-        // Graph nodes/edges/communities for the GraphRAG indexer. Every node and
-        // edge is HARD-BOUND to the immutable cite ledger via cite_ledger_id
-        // (FK -> citation_ledger.id, the unique PK). evidence_hash is NOT unique,
-        // so it cannot be an FK target; it is carried as a denormalized NOT NULL
-        // traceability column. pgvector embedding columns + hnsw indexes are
-        // applied per-statement and skipped gracefully if pgvector is unavailable.
-        {
-          const inc035: string[] = [
-            `CREATE TABLE IF NOT EXISTS graph_nodes (
+          // ── Incremental patch 035: native Postgres GraphRAG layer (evidence-bound) ──
+          // Graph nodes/edges/communities for the GraphRAG indexer. Every node and
+          // edge is HARD-BOUND to the immutable cite ledger via cite_ledger_id
+          // (FK -> citation_ledger.id, the unique PK). evidence_hash is NOT unique,
+          // so it cannot be an FK target; it is carried as a denormalized NOT NULL
+          // traceability column. pgvector embedding columns + hnsw indexes are
+          // applied per-statement and skipped gracefully if pgvector is unavailable.
+          {
+            const inc035: string[] = [
+              `CREATE TABLE IF NOT EXISTS graph_nodes (
                id BIGSERIAL PRIMARY KEY,
                cite_ledger_id UUID NOT NULL REFERENCES citation_ledger(id) ON DELETE CASCADE,
                evidence_hash TEXT NOT NULL,
@@ -3729,7 +3729,7 @@ export async function runMigrations(): Promise<void> {
                properties JSONB NOT NULL DEFAULT '{}'::jsonb,
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `CREATE TABLE IF NOT EXISTS graph_edges (
+              `CREATE TABLE IF NOT EXISTS graph_edges (
                id BIGSERIAL PRIMARY KEY,
                cite_ledger_id UUID NOT NULL REFERENCES citation_ledger(id) ON DELETE CASCADE,
                evidence_hash TEXT NOT NULL,
@@ -3740,7 +3740,7 @@ export async function runMigrations(): Promise<void> {
                properties JSONB NOT NULL DEFAULT '{}'::jsonb,
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `CREATE TABLE IF NOT EXISTS graph_communities (
+              `CREATE TABLE IF NOT EXISTS graph_communities (
                id BIGSERIAL PRIMARY KEY,
                level INT NOT NULL DEFAULT 0,
                community_key TEXT NOT NULL,
@@ -3752,66 +3752,66 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                UNIQUE (level, community_key)
              )`,
-            `CREATE TABLE IF NOT EXISTS graph_community_membership (
+              `CREATE TABLE IF NOT EXISTS graph_community_membership (
                community_id BIGINT NOT NULL REFERENCES graph_communities(id) ON DELETE CASCADE,
                node_id BIGINT NOT NULL REFERENCES graph_nodes(id) ON DELETE CASCADE,
                PRIMARY KEY (community_id, node_id)
              )`,
-            // Dedup guards (idempotent indexing): one node per (cite, type, normalized label),
-            // one edge per (source, target, type).
-            `CREATE UNIQUE INDEX IF NOT EXISTS uq_graph_nodes_dedup ON graph_nodes(cite_ledger_id, node_type, norm_label)`,
-            `CREATE UNIQUE INDEX IF NOT EXISTS uq_graph_edges_dedup ON graph_edges(source_node_id, target_node_id, edge_type)`,
-            `CREATE INDEX IF NOT EXISTS idx_graph_nodes_evidence ON graph_nodes(evidence_hash)`,
-            `CREATE INDEX IF NOT EXISTS idx_graph_nodes_scan ON graph_nodes(scan_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_graph_nodes_type_label ON graph_nodes(node_type, norm_label)`,
-            `CREATE INDEX IF NOT EXISTS idx_graph_edges_source_target ON graph_edges(source_node_id, target_node_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_graph_edges_evidence ON graph_edges(evidence_hash)`,
-            `CREATE INDEX IF NOT EXISTS idx_graph_comm_scan ON graph_communities(scan_id)`,
-            // pgvector embeddings, guarded by per-statement try/catch below.
-            `ALTER TABLE graph_nodes ADD COLUMN IF NOT EXISTS embedding vector(1536)`,
-            `ALTER TABLE graph_communities ADD COLUMN IF NOT EXISTS embedding vector(1536)`,
-            `CREATE INDEX IF NOT EXISTS idx_graph_nodes_embedding ON graph_nodes USING hnsw (embedding vector_cosine_ops)`,
-            `CREATE INDEX IF NOT EXISTS idx_graph_comm_embedding ON graph_communities USING hnsw (embedding vector_cosine_ops)`,
-          ];
-          await ensurePatchVersionTable(client);
-          const inc035Hash = computePatchHash(inc035);
-          const inc035Applied = await isPatchVersionApplied(client, inc035Hash);
-          if (inc035Applied) {
-            console.log(`[DB] Incremental patch 035 skipped, already applied`);
-          } else {
-            let ok035 = 0;
-            let fail035 = 0;
-            for (const stmt of inc035) {
-              try {
-                await client.query(stmt);
-                ok035++;
-              } catch (stmtErr: any) {
-                fail035++;
-                console.warn(`[DB] Inc035 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
-              }
-            }
-            if (fail035 === 0) {
-              await recordPatchVersion(client, inc035Hash);
+              // Dedup guards (idempotent indexing): one node per (cite, type, normalized label),
+              // one edge per (source, target, type).
+              `CREATE UNIQUE INDEX IF NOT EXISTS uq_graph_nodes_dedup ON graph_nodes(cite_ledger_id, node_type, norm_label)`,
+              `CREATE UNIQUE INDEX IF NOT EXISTS uq_graph_edges_dedup ON graph_edges(source_node_id, target_node_id, edge_type)`,
+              `CREATE INDEX IF NOT EXISTS idx_graph_nodes_evidence ON graph_nodes(evidence_hash)`,
+              `CREATE INDEX IF NOT EXISTS idx_graph_nodes_scan ON graph_nodes(scan_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_graph_nodes_type_label ON graph_nodes(node_type, norm_label)`,
+              `CREATE INDEX IF NOT EXISTS idx_graph_edges_source_target ON graph_edges(source_node_id, target_node_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_graph_edges_evidence ON graph_edges(evidence_hash)`,
+              `CREATE INDEX IF NOT EXISTS idx_graph_comm_scan ON graph_communities(scan_id)`,
+              // pgvector embeddings, guarded by per-statement try/catch below.
+              `ALTER TABLE graph_nodes ADD COLUMN IF NOT EXISTS embedding vector(1536)`,
+              `ALTER TABLE graph_communities ADD COLUMN IF NOT EXISTS embedding vector(1536)`,
+              `CREATE INDEX IF NOT EXISTS idx_graph_nodes_embedding ON graph_nodes USING hnsw (embedding vector_cosine_ops)`,
+              `CREATE INDEX IF NOT EXISTS idx_graph_comm_embedding ON graph_communities USING hnsw (embedding vector_cosine_ops)`,
+            ];
+            await ensurePatchVersionTable(client);
+            const inc035Hash = computePatchHash(inc035);
+            const inc035Applied = await isPatchVersionApplied(client, inc035Hash);
+            if (inc035Applied) {
+              console.log(`[DB] Incremental patch 035 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc035Hash} NOT recorded: ${fail035} statement(s) failed - will retry on next boot`,
-              );
+              let ok035 = 0;
+              let fail035 = 0;
+              for (const stmt of inc035) {
+                try {
+                  await client.query(stmt);
+                  ok035++;
+                } catch (stmtErr: any) {
+                  fail035++;
+                  console.warn(`[DB] Inc035 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
+              }
+              if (fail035 === 0) {
+                await recordPatchVersion(client, inc035Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc035Hash} NOT recorded: ${fail035} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 035 complete: ${ok035} applied, ${fail035} skipped`);
             }
-            console.log(`[DB] Incremental patch 035 complete: ${ok035} applied, ${fail035} skipped`);
           }
-        }
 
-        // ── Incremental patch 036: restore drift repair ─────────────────────────
-        // The Neon→Railway data restore dropped several code-required tables, and
-        // the "already initialized" short-circuit never recreated them, leaving the
-        // platform in degraded mode (blank audits, empty benchmark, broken cite/
-        // graph persistence). This hash-gated, per-statement-non-fatal patch creates
-        // every confirmed-missing table idempotently, in FK-dependency order, so a
-        // future restore self-heals on deploy instead of failing one feature at a time.
-        {
-          const inc036: string[] = [
-            // credit_ledger (billing / MCP per-call charges)
-            `CREATE TABLE IF NOT EXISTS credit_ledger (
+          // ── Incremental patch 036: restore drift repair ─────────────────────────
+          // The Neon→Railway data restore dropped several code-required tables, and
+          // the "already initialized" short-circuit never recreated them, leaving the
+          // platform in degraded mode (blank audits, empty benchmark, broken cite/
+          // graph persistence). This hash-gated, per-statement-non-fatal patch creates
+          // every confirmed-missing table idempotently, in FK-dependency order, so a
+          // future restore self-heals on deploy instead of failing one feature at a time.
+          {
+            const inc036: string[] = [
+              // credit_ledger (billing / MCP per-call charges)
+              `CREATE TABLE IF NOT EXISTS credit_ledger (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
                type VARCHAR(40) NOT NULL,
@@ -3822,9 +3822,9 @@ export async function runMigrations(): Promise<void> {
                metadata JSONB,
                created_at TIMESTAMPTZ DEFAULT NOW()
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_credit_ledger_user_created ON credit_ledger(user_id, created_at DESC)`,
-            // scans → claims → claim_clusters → cluster_members (graph ingestion)
-            `CREATE TABLE IF NOT EXISTS scans (
+              `CREATE INDEX IF NOT EXISTS idx_credit_ledger_user_created ON credit_ledger(user_id, created_at DESC)`,
+              // scans → claims → claim_clusters → cluster_members (graph ingestion)
+              `CREATE TABLE IF NOT EXISTS scans (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                audit_id UUID REFERENCES audits(id) ON DELETE SET NULL,
                url TEXT NOT NULL,
@@ -3835,8 +3835,8 @@ export async function runMigrations(): Promise<void> {
                workspace_id UUID,
                created_at TIMESTAMPTZ DEFAULT now()
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_scans_audit ON scans (audit_id)`,
-            `CREATE TABLE IF NOT EXISTS claims (
+              `CREATE INDEX IF NOT EXISTS idx_scans_audit ON scans (audit_id)`,
+              `CREATE TABLE IF NOT EXISTS claims (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                scan_id UUID REFERENCES scans(id) ON DELETE CASCADE,
                subject_id TEXT REFERENCES entities(id) ON DELETE SET NULL,
@@ -3853,22 +3853,22 @@ export async function runMigrations(): Promise<void> {
                workspace_id UUID,
                created_at TIMESTAMPTZ DEFAULT now()
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_claims_scan ON claims (scan_id)`,
-            `CREATE TABLE IF NOT EXISTS claim_clusters (
+              `CREATE INDEX IF NOT EXISTS idx_claims_scan ON claims (scan_id)`,
+              `CREATE TABLE IF NOT EXISTS claim_clusters (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                subject_id TEXT REFERENCES entities(id) ON DELETE CASCADE,
                predicate TEXT NOT NULL,
                created_at TIMESTAMPTZ DEFAULT now(),
                UNIQUE (subject_id, predicate)
              )`,
-            `CREATE TABLE IF NOT EXISTS cluster_members (
+              `CREATE TABLE IF NOT EXISTS cluster_members (
                cluster_id UUID NOT NULL REFERENCES claim_clusters(id) ON DELETE CASCADE,
                claim_id UUID NOT NULL REFERENCES claims(id) ON DELETE CASCADE,
                PRIMARY KEY (cluster_id, claim_id)
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_cluster_members_claim ON cluster_members (claim_id)`,
-            // citation_scheduled_jobs (citation scheduling loop)
-            `CREATE TABLE IF NOT EXISTS citation_scheduled_jobs (
+              `CREATE INDEX IF NOT EXISTS idx_cluster_members_claim ON cluster_members (claim_id)`,
+              // citation_scheduled_jobs (citation scheduling loop)
+              `CREATE TABLE IF NOT EXISTS citation_scheduled_jobs (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
                target_url TEXT NOT NULL,
@@ -3883,9 +3883,9 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ DEFAULT NOW(),
                updated_at TIMESTAMPTZ DEFAULT NOW()
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_citation_sched_active ON citation_scheduled_jobs(is_active) WHERE is_active = TRUE`,
-            // brand_mentions (mention digest)
-            `CREATE TABLE IF NOT EXISTS brand_mentions (
+              `CREATE INDEX IF NOT EXISTS idx_citation_sched_active ON citation_scheduled_jobs(is_active) WHERE is_active = TRUE`,
+              // brand_mentions (mention digest)
+              `CREATE TABLE IF NOT EXISTS brand_mentions (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
                brand TEXT NOT NULL,
@@ -3900,9 +3900,9 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                UNIQUE(user_id, source, url)
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_brand_mentions_user_brand ON brand_mentions(user_id, LOWER(brand), detected_at DESC)`,
-            // visibility_events (SonarBenchmark source table)
-            `CREATE TABLE IF NOT EXISTS visibility_events (
+              `CREATE INDEX IF NOT EXISTS idx_brand_mentions_user_brand ON brand_mentions(user_id, LOWER(brand), detected_at DESC)`,
+              // visibility_events (SonarBenchmark source table)
+              `CREATE TABLE IF NOT EXISTS visibility_events (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                scan_id TEXT,
                entity TEXT NOT NULL,
@@ -3915,9 +3915,9 @@ export async function runMigrations(): Promise<void> {
                raw_answer TEXT,
                probed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_visibility_events_entity_probed ON visibility_events(LOWER(entity), probed_at DESC)`,
-            // RLS parity with the rest of the schema (service role bypasses; permissive policy as safety net)
-            `DO $$
+              `CREATE INDEX IF NOT EXISTS idx_visibility_events_entity_probed ON visibility_events(LOWER(entity), probed_at DESC)`,
+              // RLS parity with the rest of the schema (service role bypasses; permissive policy as safety net)
+              `DO $$
               DECLARE t TEXT;
               BEGIN
                 FOREACH t IN ARRAY ARRAY['credit_ledger','scans','claims','claim_clusters','cluster_members','citation_scheduled_jobs','brand_mentions','visibility_events'] LOOP
@@ -3931,44 +3931,44 @@ export async function runMigrations(): Promise<void> {
                 END LOOP;
               END
               $$`,
-          ];
-          await ensurePatchVersionTable(client);
-          const inc036Hash = computePatchHash(inc036);
-          const inc036Applied = await isPatchVersionApplied(client, inc036Hash);
-          if (inc036Applied) {
-            console.log(`[DB] Incremental patch 036 skipped, already applied`);
-          } else {
-            let ok036 = 0;
-            let fail036 = 0;
-            for (const stmt of inc036) {
-              try {
-                await client.query(stmt);
-                ok036++;
-              } catch (stmtErr: any) {
-                fail036++;
-                console.warn(`[DB] Inc036 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 120)}`);
-              }
-            }
-            if (fail036 === 0) {
-              await recordPatchVersion(client, inc036Hash);
+            ];
+            await ensurePatchVersionTable(client);
+            const inc036Hash = computePatchHash(inc036);
+            const inc036Applied = await isPatchVersionApplied(client, inc036Hash);
+            if (inc036Applied) {
+              console.log(`[DB] Incremental patch 036 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc036Hash} NOT recorded: ${fail036} statement(s) failed - will retry on next boot`,
-              );
+              let ok036 = 0;
+              let fail036 = 0;
+              for (const stmt of inc036) {
+                try {
+                  await client.query(stmt);
+                  ok036++;
+                } catch (stmtErr: any) {
+                  fail036++;
+                  console.warn(`[DB] Inc036 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 120)}`);
+                }
+              }
+              if (fail036 === 0) {
+                await recordPatchVersion(client, inc036Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc036Hash} NOT recorded: ${fail036} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 036 complete: ${ok036} applied, ${fail036} skipped`);
             }
-            console.log(`[DB] Incremental patch 036 complete: ${ok036} applied, ${fail036} skipped`);
           }
-        }
 
-        // ── Incremental patch 037: AI model invocation telemetry ────────────────
-        // Per-call observability for every model inference (success rate, latency,
-        // token usage, model+version) plus a per-(model,org,day) rollup that the
-        // SLA / token-anomaly / billing-reconciliation queries read instead of the
-        // raw rows. Closes the Token Governance + Model Governance + per-model
-        // reliability gaps. Capture is best-effort and never blocks inference.
-        {
-          const inc037: string[] = [
-            `CREATE TABLE IF NOT EXISTS model_invocations (
+          // ── Incremental patch 037: AI model invocation telemetry ────────────────
+          // Per-call observability for every model inference (success rate, latency,
+          // token usage, model+version) plus a per-(model,org,day) rollup that the
+          // SLA / token-anomaly / billing-reconciliation queries read instead of the
+          // raw rows. Closes the Token Governance + Model Governance + per-model
+          // reliability gaps. Capture is best-effort and never blocks inference.
+          {
+            const inc037: string[] = [
+              `CREATE TABLE IF NOT EXISTS model_invocations (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                request_id TEXT,
                trace_id TEXT,
@@ -3987,11 +3987,11 @@ export async function runMigrations(): Promise<void> {
                tokens_total INTEGER NOT NULL DEFAULT 0,
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_model_invocations_model_created ON model_invocations(model_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_model_invocations_org_created ON model_invocations(org_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_model_invocations_created ON model_invocations(created_at DESC)`,
-            // Per (model, org, day) rollup, SLA + anomaly + reconciliation source.
-            `CREATE TABLE IF NOT EXISTS model_usage_daily (
+              `CREATE INDEX IF NOT EXISTS idx_model_invocations_model_created ON model_invocations(model_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_model_invocations_org_created ON model_invocations(org_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_model_invocations_created ON model_invocations(created_at DESC)`,
+              // Per (model, org, day) rollup, SLA + anomaly + reconciliation source.
+              `CREATE TABLE IF NOT EXISTS model_usage_daily (
                day DATE NOT NULL,
                model_id TEXT NOT NULL,
                org_id UUID,
@@ -4006,11 +4006,11 @@ export async function runMigrations(): Promise<void> {
                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                PRIMARY KEY (day, model_id, org_id)
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_model_usage_daily_day ON model_usage_daily(day DESC)`,
-            // model_usage_daily org_id is part of the PK; NULL org needs a unique
-            // partial index so the upsert ON CONFLICT works for system calls.
-            `CREATE UNIQUE INDEX IF NOT EXISTS idx_model_usage_daily_nullorg ON model_usage_daily(day, model_id) WHERE org_id IS NULL`,
-            `DO $$
+              `CREATE INDEX IF NOT EXISTS idx_model_usage_daily_day ON model_usage_daily(day DESC)`,
+              // model_usage_daily org_id is part of the PK; NULL org needs a unique
+              // partial index so the upsert ON CONFLICT works for system calls.
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_model_usage_daily_nullorg ON model_usage_daily(day, model_id) WHERE org_id IS NULL`,
+              `DO $$
               BEGIN
                 IF to_regclass('public.model_invocations') IS NOT NULL THEN
                   EXECUTE 'ALTER TABLE public.model_invocations ENABLE ROW LEVEL SECURITY';
@@ -4028,62 +4028,62 @@ export async function runMigrations(): Promise<void> {
                 END IF;
               END
               $$`,
-          ];
-          await ensurePatchVersionTable(client);
-          const inc037Hash = computePatchHash(inc037);
-          const inc037Applied = await isPatchVersionApplied(client, inc037Hash);
-          if (inc037Applied) {
-            console.log(`[DB] Incremental patch 037 skipped, already applied`);
-          } else {
-            let ok037 = 0;
-            let fail037 = 0;
-            for (const stmt of inc037) {
-              try {
-                await client.query(stmt);
-                ok037++;
-              } catch (stmtErr: any) {
-                fail037++;
-                console.warn(`[DB] Inc037 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 120)}`);
-              }
-            }
-            if (fail037 === 0) {
-              await recordPatchVersion(client, inc037Hash);
+            ];
+            await ensurePatchVersionTable(client);
+            const inc037Hash = computePatchHash(inc037);
+            const inc037Applied = await isPatchVersionApplied(client, inc037Hash);
+            if (inc037Applied) {
+              console.log(`[DB] Incremental patch 037 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc037Hash} NOT recorded: ${fail037} statement(s) failed - will retry on next boot`,
-              );
+              let ok037 = 0;
+              let fail037 = 0;
+              for (const stmt of inc037) {
+                try {
+                  await client.query(stmt);
+                  ok037++;
+                } catch (stmtErr: any) {
+                  fail037++;
+                  console.warn(`[DB] Inc037 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 120)}`);
+                }
+              }
+              if (fail037 === 0) {
+                await recordPatchVersion(client, inc037Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc037Hash} NOT recorded: ${fail037} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 037 complete: ${ok037} applied, ${fail037} skipped`);
             }
-            console.log(`[DB] Incremental patch 037 complete: ${ok037} applied, ${fail037} skipped`);
           }
-        }
 
-        // ── Incremental patch 038: GraphRAG schema alignment ────────────────────
-        // Patch 035 (already applied in prod) carries the evidence-bound graph
-        // tables. This additive patch brings the live schema fully in line with the
-        // reviewed GraphRAG spec without mutating 035 (which is hash-gated): node
-        // mutation tracking (updated_at + trigger), weighted community membership,
-        // and a node_type taxonomy CHECK. Each statement is idempotent / guarded so
-        // re-running is a no-op. The indexer must emit node_type ∈ the CHECK set.
-        {
-          const inc038: string[] = [
-            // 1. graph_nodes.updated_at + BEFORE UPDATE trigger (node mutation tracking)
-            `ALTER TABLE graph_nodes ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`,
-            `CREATE OR REPLACE FUNCTION update_graph_nodes_timestamp()
+          // ── Incremental patch 038: GraphRAG schema alignment ────────────────────
+          // Patch 035 (already applied in prod) carries the evidence-bound graph
+          // tables. This additive patch brings the live schema fully in line with the
+          // reviewed GraphRAG spec without mutating 035 (which is hash-gated): node
+          // mutation tracking (updated_at + trigger), weighted community membership,
+          // and a node_type taxonomy CHECK. Each statement is idempotent / guarded so
+          // re-running is a no-op. The indexer must emit node_type ∈ the CHECK set.
+          {
+            const inc038: string[] = [
+              // 1. graph_nodes.updated_at + BEFORE UPDATE trigger (node mutation tracking)
+              `ALTER TABLE graph_nodes ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`,
+              `CREATE OR REPLACE FUNCTION update_graph_nodes_timestamp()
                RETURNS TRIGGER AS $graph_ts$
                BEGIN
                  NEW.updated_at = NOW();
                  RETURN NEW;
                END;
                $graph_ts$ LANGUAGE plpgsql`,
-            `DROP TRIGGER IF EXISTS trg_graph_nodes_updated ON graph_nodes`,
-            `CREATE TRIGGER trg_graph_nodes_updated
+              `DROP TRIGGER IF EXISTS trg_graph_nodes_updated ON graph_nodes`,
+              `CREATE TRIGGER trg_graph_nodes_updated
                BEFORE UPDATE ON graph_nodes
                FOR EACH ROW EXECUTE FUNCTION update_graph_nodes_timestamp()`,
-            // 2. weighted community membership (Leiden membership strength)
-            `ALTER TABLE graph_community_membership ADD COLUMN IF NOT EXISTS membership_score DOUBLE PRECISION NOT NULL DEFAULT 1.0`,
-            // 3. node_type taxonomy CHECK, added only if absent and no row violates it,
-            //    so it never fails the migration on legacy data.
-            `DO $graph_check$
+              // 2. weighted community membership (Leiden membership strength)
+              `ALTER TABLE graph_community_membership ADD COLUMN IF NOT EXISTS membership_score DOUBLE PRECISION NOT NULL DEFAULT 1.0`,
+              // 3. node_type taxonomy CHECK, added only if absent and no row violates it,
+              //    so it never fails the migration on legacy data.
+              `DO $graph_check$
                BEGIN
                  IF to_regclass('public.graph_nodes') IS NOT NULL
                     AND NOT EXISTS (
@@ -4102,49 +4102,49 @@ export async function runMigrations(): Promise<void> {
                  END IF;
                END
                $graph_check$`,
-          ];
-          await ensurePatchVersionTable(client);
-          const inc038Hash = computePatchHash(inc038);
-          const inc038Applied = await isPatchVersionApplied(client, inc038Hash);
-          if (inc038Applied) {
-            console.log(`[DB] Incremental patch 038 skipped, already applied`);
-          } else {
-            let ok038 = 0;
-            let fail038 = 0;
-            for (const stmt of inc038) {
-              try {
-                await client.query(stmt);
-                ok038++;
-              } catch (stmtErr: any) {
-                fail038++;
-                console.warn(`[DB] Inc038 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
-              }
-            }
-            if (fail038 === 0) {
-              await recordPatchVersion(client, inc038Hash);
+            ];
+            await ensurePatchVersionTable(client);
+            const inc038Hash = computePatchHash(inc038);
+            const inc038Applied = await isPatchVersionApplied(client, inc038Hash);
+            if (inc038Applied) {
+              console.log(`[DB] Incremental patch 038 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc038Hash} NOT recorded: ${fail038} statement(s) failed - will retry on next boot`,
-              );
+              let ok038 = 0;
+              let fail038 = 0;
+              for (const stmt of inc038) {
+                try {
+                  await client.query(stmt);
+                  ok038++;
+                } catch (stmtErr: any) {
+                  fail038++;
+                  console.warn(`[DB] Inc038 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
+              }
+              if (fail038 === 0) {
+                await recordPatchVersion(client, inc038Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc038Hash} NOT recorded: ${fail038} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 038 complete: ${ok038} applied, ${fail038} skipped`);
             }
-            console.log(`[DB] Incremental patch 038 complete: ${ok038} applied, ${fail038} skipped`);
           }
-        }
 
-        // ── Incremental patch 039: referral tables restore repair ───────────────
-        // The Neon→Railway restore dropped the referral tables (not covered by the
-        // schema-readiness check), so /api/auth/referral/me 500'd and the Profile
-        // referral section showed "Referral data unavailable". Recreate them in FK
-        // order, idempotently, with RLS, same self-heal pattern as patch 036.
-        {
-          const inc039: string[] = [
-            `CREATE TABLE IF NOT EXISTS referral_codes (
+          // ── Incremental patch 039: referral tables restore repair ───────────────
+          // The Neon→Railway restore dropped the referral tables (not covered by the
+          // schema-readiness check), so /api/auth/referral/me 500'd and the Profile
+          // referral section showed "Referral data unavailable". Recreate them in FK
+          // order, idempotently, with RLS, same self-heal pattern as patch 036.
+          {
+            const inc039: string[] = [
+              `CREATE TABLE IF NOT EXISTS referral_codes (
                user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
                code VARCHAR(24) UNIQUE NOT NULL,
                created_at TIMESTAMPTZ DEFAULT NOW(),
                updated_at TIMESTAMPTZ DEFAULT NOW()
              )`,
-            `CREATE TABLE IF NOT EXISTS referral_attributions (
+              `CREATE TABLE IF NOT EXISTS referral_attributions (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                referrer_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
                referred_user_id UUID UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -4158,9 +4158,9 @@ export async function runMigrations(): Promise<void> {
                updated_at TIMESTAMPTZ DEFAULT NOW(),
                UNIQUE(referrer_user_id, referred_user_id)
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_referral_attr_referrer ON referral_attributions(referrer_user_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_referral_attr_referred ON referral_attributions(referred_user_id)`,
-            `CREATE TABLE IF NOT EXISTS referral_credit_ledger (
+              `CREATE INDEX IF NOT EXISTS idx_referral_attr_referrer ON referral_attributions(referrer_user_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_referral_attr_referred ON referral_attributions(referred_user_id)`,
+              `CREATE TABLE IF NOT EXISTS referral_credit_ledger (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
                counterparty_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
@@ -4169,7 +4169,7 @@ export async function runMigrations(): Promise<void> {
                reason VARCHAR(80) NOT NULL,
                created_at TIMESTAMPTZ DEFAULT NOW()
              )`,
-            `DO $referral_rls$
+              `DO $referral_rls$
               DECLARE t TEXT;
               BEGIN
                 FOREACH t IN ARRAY ARRAY['referral_codes','referral_attributions','referral_credit_ledger'] LOOP
@@ -4183,44 +4183,44 @@ export async function runMigrations(): Promise<void> {
                 END LOOP;
               END
               $referral_rls$`,
-          ];
-          await ensurePatchVersionTable(client);
-          const inc039Hash = computePatchHash(inc039);
-          const inc039Applied = await isPatchVersionApplied(client, inc039Hash);
-          if (inc039Applied) {
-            console.log(`[DB] Incremental patch 039 skipped, already applied`);
-          } else {
-            let ok039 = 0;
-            let fail039 = 0;
-            for (const stmt of inc039) {
-              try {
-                await client.query(stmt);
-                ok039++;
-              } catch (stmtErr: any) {
-                fail039++;
-                console.warn(`[DB] Inc039 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
-              }
-            }
-            if (fail039 === 0) {
-              await recordPatchVersion(client, inc039Hash);
+            ];
+            await ensurePatchVersionTable(client);
+            const inc039Hash = computePatchHash(inc039);
+            const inc039Applied = await isPatchVersionApplied(client, inc039Hash);
+            if (inc039Applied) {
+              console.log(`[DB] Incremental patch 039 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc039Hash} NOT recorded: ${fail039} statement(s) failed - will retry on next boot`,
-              );
+              let ok039 = 0;
+              let fail039 = 0;
+              for (const stmt of inc039) {
+                try {
+                  await client.query(stmt);
+                  ok039++;
+                } catch (stmtErr: any) {
+                  fail039++;
+                  console.warn(`[DB] Inc039 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
+              }
+              if (fail039 === 0) {
+                await recordPatchVersion(client, inc039Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc039Hash} NOT recorded: ${fail039} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 039 complete: ${ok039} applied, ${fail039} skipped`);
             }
-            console.log(`[DB] Incremental patch 039 complete: ${ok039} applied, ${fail039} skipped`);
           }
-        }
 
-        // ── Incremental patch 040: billing tables restore repair ─────────────────
-        // The subscriptions/payments/usage tables live in the bootstrap CREATE
-        // batch, which is skipped on already-initialized (restored) databases,
-        // so a DB restored from a snapshot taken before they were added lacks
-        // them, and BillingReconciliation logs `relation "subscriptions" does not
-        // exist`. Recreate them idempotently (mirrors the bootstrap definitions).
-        {
-          const inc040: string[] = [
-            `CREATE TABLE IF NOT EXISTS payments (
+          // ── Incremental patch 040: billing tables restore repair ─────────────────
+          // The subscriptions/payments/usage tables live in the bootstrap CREATE
+          // batch, which is skipped on already-initialized (restored) databases,
+          // so a DB restored from a snapshot taken before they were added lacks
+          // them, and BillingReconciliation logs `relation "subscriptions" does not
+          // exist`. Recreate them idempotently (mirrors the bootstrap definitions).
+          {
+            const inc040: string[] = [
+              `CREATE TABLE IF NOT EXISTS payments (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
                stripe_customer_id VARCHAR(255),
@@ -4234,8 +4234,8 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ DEFAULT NOW(),
                updated_at TIMESTAMPTZ DEFAULT NOW()
              )`,
-            `CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_last_event_id ON payments(stripe_last_event_id) WHERE stripe_last_event_id IS NOT NULL`,
-            `CREATE TABLE IF NOT EXISTS subscriptions (
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_last_event_id ON payments(stripe_last_event_id) WHERE stripe_last_event_id IS NOT NULL`,
+              `CREATE TABLE IF NOT EXISTS subscriptions (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
                stripe_subscription_id VARCHAR(255) UNIQUE NOT NULL,
@@ -4245,9 +4245,9 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ DEFAULT NOW(),
                updated_at TIMESTAMPTZ DEFAULT NOW()
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_subscriptions_user_id ON subscriptions(user_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status)`,
-            `CREATE TABLE IF NOT EXISTS usage (
+              `CREATE INDEX IF NOT EXISTS idx_subscriptions_user_id ON subscriptions(user_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status)`,
+              `CREATE TABLE IF NOT EXISTS usage (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                user_id UUID NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
                audits_used INT NOT NULL DEFAULT 0,
@@ -4256,104 +4256,104 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ DEFAULT NOW(),
                updated_at TIMESTAMPTZ DEFAULT NOW()
              )`,
-          ];
-          const inc040Hash = computePatchHash(inc040);
-          const inc040Applied = await isPatchVersionApplied(client, inc040Hash);
-          if (inc040Applied) {
-            console.log(`[DB] Incremental patch 040 skipped, already applied`);
-          } else {
-            let ok040 = 0;
-            let fail040 = 0;
-            for (const stmt of inc040) {
-              try {
-                await client.query(stmt);
-                ok040++;
-              } catch (stmtErr: any) {
-                fail040++;
-                console.warn(`[DB] Inc040 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
-              }
-            }
-            if (fail040 === 0) {
-              await recordPatchVersion(client, inc040Hash);
+            ];
+            const inc040Hash = computePatchHash(inc040);
+            const inc040Applied = await isPatchVersionApplied(client, inc040Hash);
+            if (inc040Applied) {
+              console.log(`[DB] Incremental patch 040 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc040Hash} NOT recorded: ${fail040} statement(s) failed - will retry on next boot`,
-              );
-            }
-            console.log(`[DB] Incremental patch 040 complete: ${ok040} applied, ${fail040} skipped`);
-          }
-        }
-
-        // ── Incremental patch 041: audit evidence persistence reconciliation ────────
-        // Restored databases may have audit_rule_results without audit_run_id, or
-        // with audit_id NOT NULL even when queue audit IDs are not rows in audits.
-        // The audit worker must never lose ledger evidence because this secondary
-        // table drifted, so reconcile the table before workers start.
-        try {
-          const inc041: string[] = [
-            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS audit_run_id UUID`,
-            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS audit_id UUID`,
-            `ALTER TABLE audit_rule_results ALTER COLUMN audit_id DROP NOT NULL`,
-            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS description TEXT`,
-            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS score_impact NUMERIC(5,2) DEFAULT 0`,
-            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS hard_blocker BOOLEAN DEFAULT FALSE`,
-            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS evidence_ids_json JSONB DEFAULT '[]'::jsonb`,
-            `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS remediation_key VARCHAR(80)`,
-            `ALTER TABLE scan_runs ALTER COLUMN audit_id DROP NOT NULL`,
-            `CREATE INDEX IF NOT EXISTS idx_audit_rule_results_run ON audit_rule_results(audit_run_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_scan_runs_audit_nullable ON scan_runs(audit_id) WHERE audit_id IS NOT NULL`,
-          ];
-          const inc041Hash = computePatchHash(inc041);
-          const inc041Applied = await isPatchVersionApplied(client, inc041Hash);
-          if (inc041Applied) {
-            console.log(`[DB] Incremental patch 041 skipped, already applied`);
-          } else {
-            let ok041 = 0;
-            let fail041 = 0;
-            for (const stmt of inc041) {
-              try {
-                await client.query(stmt);
-                ok041++;
-              } catch (stmtErr: any) {
-                fail041++;
-                console.warn(`[DB] Inc041 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              let ok040 = 0;
+              let fail040 = 0;
+              for (const stmt of inc040) {
+                try {
+                  await client.query(stmt);
+                  ok040++;
+                } catch (stmtErr: any) {
+                  fail040++;
+                  console.warn(`[DB] Inc040 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
               }
+              if (fail040 === 0) {
+                await recordPatchVersion(client, inc040Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc040Hash} NOT recorded: ${fail040} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 040 complete: ${ok040} applied, ${fail040} skipped`);
             }
-            if (fail041 === 0) {
-              await recordPatchVersion(client, inc041Hash);
-            } else {
-              console.error(
-                `[DB] Patch ${inc041Hash} NOT recorded: ${fail041} statement(s) failed - will retry on next boot`,
-              );
-            }
-            console.log(`[DB] Incremental patch 041 complete: ${ok041} applied, ${fail041} skipped`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 041 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 042: billing entitlement tables + subscriptions cols ──
-        // The canonical entitlement service (services/entitlements.ts) queries
-        // workspace_usage and one_time_purchases, and reads plan_key /
-        // billing_interval / workspace_id / current_period_start / trial_end /
-        // cancel_at_period_end / stripe_customer_id / stripe_price_id from
-        // subscriptions. Those two tables are never created in the bootstrap, and
-        // the subscriptions ALTERs live in the bootstrap batch that the
-        // already-initialized short-circuit skips, so on restored databases
-        // getWorkspaceEntitlements() throws and every workspace silently falls
-        // back to observer. Create/extend them idempotently here.
-        try {
-          const inc042: string[] = [
-            `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS workspace_id UUID`,
-            `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT`,
-            `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS stripe_price_id TEXT`,
-            `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS plan_key TEXT`,
-            `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS billing_interval TEXT`,
-            `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS current_period_start TIMESTAMPTZ`,
-            `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS cancel_at_period_end BOOLEAN DEFAULT FALSE`,
-            `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS trial_end TIMESTAMPTZ`,
-            `CREATE INDEX IF NOT EXISTS idx_subscriptions_workspace_status ON subscriptions(workspace_id, status, updated_at DESC)`,
-            `CREATE TABLE IF NOT EXISTS workspace_usage (
+          // ── Incremental patch 041: audit evidence persistence reconciliation ────────
+          // Restored databases may have audit_rule_results without audit_run_id, or
+          // with audit_id NOT NULL even when queue audit IDs are not rows in audits.
+          // The audit worker must never lose ledger evidence because this secondary
+          // table drifted, so reconcile the table before workers start.
+          try {
+            const inc041: string[] = [
+              `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS audit_run_id UUID`,
+              `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS audit_id UUID`,
+              `ALTER TABLE audit_rule_results ALTER COLUMN audit_id DROP NOT NULL`,
+              `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS description TEXT`,
+              `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS score_impact NUMERIC(5,2) DEFAULT 0`,
+              `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS hard_blocker BOOLEAN DEFAULT FALSE`,
+              `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS evidence_ids_json JSONB DEFAULT '[]'::jsonb`,
+              `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS remediation_key VARCHAR(80)`,
+              `ALTER TABLE scan_runs ALTER COLUMN audit_id DROP NOT NULL`,
+              `CREATE INDEX IF NOT EXISTS idx_audit_rule_results_run ON audit_rule_results(audit_run_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_scan_runs_audit_nullable ON scan_runs(audit_id) WHERE audit_id IS NOT NULL`,
+            ];
+            const inc041Hash = computePatchHash(inc041);
+            const inc041Applied = await isPatchVersionApplied(client, inc041Hash);
+            if (inc041Applied) {
+              console.log(`[DB] Incremental patch 041 skipped, already applied`);
+            } else {
+              let ok041 = 0;
+              let fail041 = 0;
+              for (const stmt of inc041) {
+                try {
+                  await client.query(stmt);
+                  ok041++;
+                } catch (stmtErr: any) {
+                  fail041++;
+                  console.warn(`[DB] Inc041 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
+              }
+              if (fail041 === 0) {
+                await recordPatchVersion(client, inc041Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc041Hash} NOT recorded: ${fail041} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 041 complete: ${ok041} applied, ${fail041} skipped`);
+            }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 041 skipped due to error: ${err?.message || 'unknown error'}`);
+          }
+
+          // ── Incremental patch 042: billing entitlement tables + subscriptions cols ──
+          // The canonical entitlement service (services/entitlements.ts) queries
+          // workspace_usage and one_time_purchases, and reads plan_key /
+          // billing_interval / workspace_id / current_period_start / trial_end /
+          // cancel_at_period_end / stripe_customer_id / stripe_price_id from
+          // subscriptions. Those two tables are never created in the bootstrap, and
+          // the subscriptions ALTERs live in the bootstrap batch that the
+          // already-initialized short-circuit skips, so on restored databases
+          // getWorkspaceEntitlements() throws and every workspace silently falls
+          // back to observer. Create/extend them idempotently here.
+          try {
+            const inc042: string[] = [
+              `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS workspace_id UUID`,
+              `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT`,
+              `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS stripe_price_id TEXT`,
+              `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS plan_key TEXT`,
+              `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS billing_interval TEXT`,
+              `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS current_period_start TIMESTAMPTZ`,
+              `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS cancel_at_period_end BOOLEAN DEFAULT FALSE`,
+              `ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS trial_end TIMESTAMPTZ`,
+              `CREATE INDEX IF NOT EXISTS idx_subscriptions_workspace_status ON subscriptions(workspace_id, status, updated_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS workspace_usage (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                workspace_id UUID NOT NULL,
                usage_key TEXT NOT NULL,
@@ -4366,8 +4366,8 @@ export async function runMigrations(): Promise<void> {
                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                UNIQUE (workspace_id, usage_key, period_start, period_end)
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_workspace_usage_lookup ON workspace_usage(workspace_id, usage_key, period_end DESC)`,
-            `CREATE TABLE IF NOT EXISTS one_time_purchases (
+              `CREATE INDEX IF NOT EXISTS idx_workspace_usage_lookup ON workspace_usage(workspace_id, usage_key, period_end DESC)`,
+              `CREATE TABLE IF NOT EXISTS one_time_purchases (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                workspace_id UUID,
                user_id UUID NOT NULL,
@@ -4383,87 +4383,87 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_one_time_purchases_owner ON one_time_purchases(user_id, plan_key, status, expires_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_one_time_purchases_workspace ON one_time_purchases(workspace_id, status, expires_at DESC)`,
-          ];
-          const inc042Hash = computePatchHash(inc042);
-          const inc042Applied = await isPatchVersionApplied(client, inc042Hash);
-          if (inc042Applied) {
-            console.log(`[DB] Incremental patch 042 skipped, already applied`);
-          } else {
-            let ok042 = 0;
-            let fail042 = 0;
-            for (const stmt of inc042) {
-              try {
-                await client.query(stmt);
-                ok042++;
-              } catch (stmtErr: any) {
-                fail042++;
-                console.warn(`[DB] Inc042 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
-              }
-            }
-            if (fail042 === 0) {
-              await recordPatchVersion(client, inc042Hash);
+              `CREATE INDEX IF NOT EXISTS idx_one_time_purchases_owner ON one_time_purchases(user_id, plan_key, status, expires_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_one_time_purchases_workspace ON one_time_purchases(workspace_id, status, expires_at DESC)`,
+            ];
+            const inc042Hash = computePatchHash(inc042);
+            const inc042Applied = await isPatchVersionApplied(client, inc042Hash);
+            if (inc042Applied) {
+              console.log(`[DB] Incremental patch 042 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc042Hash} NOT recorded: ${fail042} statement(s) failed - will retry on next boot`,
-              );
-            }
-            console.log(`[DB] Incremental patch 042 complete: ${ok042} applied, ${fail042} skipped`);
-          }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 042 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
-
-        // ── Incremental patch 043: users billing/test columns restore repair ───────
-        // These user columns are added only via the bootstrap additive-ALTER batch,
-        // which the already-initialized short-circuit skips on restored DBs. The
-        // billing reconciliation reads u.is_test and u.stripe_subscription_id, and the
-        // entitlement fallback reads u.tier; without these columns the reconciliation
-        // query errors (`column u.is_test does not exist`). Add them idempotently.
-        try {
-          const inc043: string[] = [
-            `ALTER TABLE users ADD COLUMN IF NOT EXISTS is_test BOOLEAN DEFAULT FALSE`,
-            `ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_subscription_id VARCHAR(255)`,
-            `ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_customer_id VARCHAR(255)`,
-            `ALTER TABLE users ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ`,
-            `ALTER TABLE users ADD COLUMN IF NOT EXISTS last_reset_date TIMESTAMPTZ`,
-          ];
-          const inc043Hash = computePatchHash(inc043);
-          const inc043Applied = await isPatchVersionApplied(client, inc043Hash);
-          if (inc043Applied) {
-            console.log(`[DB] Incremental patch 043 skipped, already applied`);
-          } else {
-            let ok043 = 0;
-            let fail043 = 0;
-            for (const stmt of inc043) {
-              try {
-                await client.query(stmt);
-                ok043++;
-              } catch (stmtErr: any) {
-                fail043++;
-                console.warn(`[DB] Inc043 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              let ok042 = 0;
+              let fail042 = 0;
+              for (const stmt of inc042) {
+                try {
+                  await client.query(stmt);
+                  ok042++;
+                } catch (stmtErr: any) {
+                  fail042++;
+                  console.warn(`[DB] Inc042 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
               }
+              if (fail042 === 0) {
+                await recordPatchVersion(client, inc042Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc042Hash} NOT recorded: ${fail042} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 042 complete: ${ok042} applied, ${fail042} skipped`);
             }
-            if (fail043 === 0) {
-              await recordPatchVersion(client, inc043Hash);
-            } else {
-              console.error(
-                `[DB] Patch ${inc043Hash} NOT recorded: ${fail043} statement(s) failed - will retry on next boot`,
-              );
-            }
-            console.log(`[DB] Incremental patch 043 complete: ${ok043} applied, ${fail043} skipped`);
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 042 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 043 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 043e: evidence credit ledger ───────────────────
-        // Immutable reserve/commit/release ledger for Evidence Credits. This is
-        // the billing-grade trace surface for multimodal extraction metering.
-        try {
-          const inc043e: string[] = [
-            `CREATE TABLE IF NOT EXISTS evidence_credit_ledger (
+          // ── Incremental patch 043: users billing/test columns restore repair ───────
+          // These user columns are added only via the bootstrap additive-ALTER batch,
+          // which the already-initialized short-circuit skips on restored DBs. The
+          // billing reconciliation reads u.is_test and u.stripe_subscription_id, and the
+          // entitlement fallback reads u.tier; without these columns the reconciliation
+          // query errors (`column u.is_test does not exist`). Add them idempotently.
+          try {
+            const inc043: string[] = [
+              `ALTER TABLE users ADD COLUMN IF NOT EXISTS is_test BOOLEAN DEFAULT FALSE`,
+              `ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_subscription_id VARCHAR(255)`,
+              `ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_customer_id VARCHAR(255)`,
+              `ALTER TABLE users ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ`,
+              `ALTER TABLE users ADD COLUMN IF NOT EXISTS last_reset_date TIMESTAMPTZ`,
+            ];
+            const inc043Hash = computePatchHash(inc043);
+            const inc043Applied = await isPatchVersionApplied(client, inc043Hash);
+            if (inc043Applied) {
+              console.log(`[DB] Incremental patch 043 skipped, already applied`);
+            } else {
+              let ok043 = 0;
+              let fail043 = 0;
+              for (const stmt of inc043) {
+                try {
+                  await client.query(stmt);
+                  ok043++;
+                } catch (stmtErr: any) {
+                  fail043++;
+                  console.warn(`[DB] Inc043 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
+              }
+              if (fail043 === 0) {
+                await recordPatchVersion(client, inc043Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc043Hash} NOT recorded: ${fail043} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 043 complete: ${ok043} applied, ${fail043} skipped`);
+            }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 043 skipped due to error: ${err?.message || 'unknown error'}`);
+          }
+
+          // ── Incremental patch 043e: evidence credit ledger ───────────────────
+          // Immutable reserve/commit/release ledger for Evidence Credits. This is
+          // the billing-grade trace surface for multimodal extraction metering.
+          try {
+            const inc043e: string[] = [
+              `CREATE TABLE IF NOT EXISTS evidence_credit_ledger (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -4484,82 +4484,82 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                UNIQUE (workspace_id, idempotency_key)
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_evidence_credit_ledger_reservation ON evidence_credit_ledger(workspace_id, reservation_key, created_at ASC)`,
-            `CREATE INDEX IF NOT EXISTS idx_evidence_credit_ledger_billing_period ON evidence_credit_ledger(workspace_id, billing_period, event_type, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_evidence_credit_ledger_audit ON evidence_credit_ledger(audit_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_evidence_credit_ledger_evidence_entry ON evidence_credit_ledger(evidence_entry_id, created_at DESC)`,
-          ];
-          const inc043eHash = computePatchHash(inc043e);
-          const inc043eApplied = await isPatchVersionApplied(client, inc043eHash);
-          if (inc043eApplied) {
-            console.log(`[DB] Incremental patch 043e skipped, already applied`);
-          } else {
-            let ok043e = 0;
-            let fail043e = 0;
-            for (const stmt of inc043e) {
-              try {
-                await client.query(stmt);
-                ok043e++;
-              } catch (stmtErr: any) {
-                fail043e++;
-                console.warn(`[DB] Inc043e stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
-              }
-            }
-            if (fail043e === 0) {
-              await recordPatchVersion(client, inc043eHash);
+              `CREATE INDEX IF NOT EXISTS idx_evidence_credit_ledger_reservation ON evidence_credit_ledger(workspace_id, reservation_key, created_at ASC)`,
+              `CREATE INDEX IF NOT EXISTS idx_evidence_credit_ledger_billing_period ON evidence_credit_ledger(workspace_id, billing_period, event_type, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_evidence_credit_ledger_audit ON evidence_credit_ledger(audit_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_evidence_credit_ledger_evidence_entry ON evidence_credit_ledger(evidence_entry_id, created_at DESC)`,
+            ];
+            const inc043eHash = computePatchHash(inc043e);
+            const inc043eApplied = await isPatchVersionApplied(client, inc043eHash);
+            if (inc043eApplied) {
+              console.log(`[DB] Incremental patch 043e skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc043eHash} NOT recorded: ${fail043e} statement(s) failed - will retry on next boot`,
-              );
-            }
-            console.log(`[DB] Incremental patch 043e complete: ${ok043e} applied, ${fail043e} skipped`);
-          }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 043e skipped due to error: ${err?.message || 'unknown error'}`);
-        }
-
-        try {
-          const inc043f: string[] = [
-            `ALTER TABLE evidence_credit_ledger ADD COLUMN IF NOT EXISTS included_credit_amount INTEGER NOT NULL DEFAULT 0`,
-            `ALTER TABLE evidence_credit_ledger ADD COLUMN IF NOT EXISTS purchased_credit_amount NUMERIC(12,2) NOT NULL DEFAULT 0`,
-            `ALTER TABLE evidence_credit_ledger ADD COLUMN IF NOT EXISTS purchased_credit_reservation_id UUID`,
-            `ALTER TABLE evidence_credit_ledger ADD COLUMN IF NOT EXISTS funding_source TEXT`,
-          ];
-          const inc043fHash = computePatchHash(inc043f);
-          const inc043fApplied = await isPatchVersionApplied(client, inc043fHash);
-          if (inc043fApplied) {
-            console.log(`[DB] Incremental patch 043f skipped, already applied`);
-          } else {
-            let ok043f = 0;
-            let fail043f = 0;
-            for (const stmt of inc043f) {
-              try {
-                await client.query(stmt);
-                ok043f++;
-              } catch (stmtErr: any) {
-                fail043f++;
-                console.warn(`[DB] Inc043f stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              let ok043e = 0;
+              let fail043e = 0;
+              for (const stmt of inc043e) {
+                try {
+                  await client.query(stmt);
+                  ok043e++;
+                } catch (stmtErr: any) {
+                  fail043e++;
+                  console.warn(`[DB] Inc043e stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
               }
+              if (fail043e === 0) {
+                await recordPatchVersion(client, inc043eHash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc043eHash} NOT recorded: ${fail043e} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 043e complete: ${ok043e} applied, ${fail043e} skipped`);
             }
-            if (fail043f === 0) {
-              await recordPatchVersion(client, inc043fHash);
-            } else {
-              console.error(`[DB] Patch ${inc043fHash} NOT recorded: ${fail043f} statement(s) failed - will retry on next boot`);
-            }
-            console.log(`[DB] Incremental patch 043f complete: ${ok043f} applied, ${fail043f} skipped`);
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 043e skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 043f skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 044: multi-agent teams orchestration traceability ──
-        // Lightweight native orchestration storage for coordinated agent teams. The
-        // tables distinguish workspace-member deployed teams from agent-runtime
-        // execution traces, while preserving evidence traceability through scan_id,
-        // citation hashes, and optional cite-ledger FK rows.
-        try {
-          const inc044: string[] = [
-            `CREATE TABLE IF NOT EXISTS user_agent_teams (
+          try {
+            const inc043f: string[] = [
+              `ALTER TABLE evidence_credit_ledger ADD COLUMN IF NOT EXISTS included_credit_amount INTEGER NOT NULL DEFAULT 0`,
+              `ALTER TABLE evidence_credit_ledger ADD COLUMN IF NOT EXISTS purchased_credit_amount NUMERIC(12,2) NOT NULL DEFAULT 0`,
+              `ALTER TABLE evidence_credit_ledger ADD COLUMN IF NOT EXISTS purchased_credit_reservation_id UUID`,
+              `ALTER TABLE evidence_credit_ledger ADD COLUMN IF NOT EXISTS funding_source TEXT`,
+            ];
+            const inc043fHash = computePatchHash(inc043f);
+            const inc043fApplied = await isPatchVersionApplied(client, inc043fHash);
+            if (inc043fApplied) {
+              console.log(`[DB] Incremental patch 043f skipped, already applied`);
+            } else {
+              let ok043f = 0;
+              let fail043f = 0;
+              for (const stmt of inc043f) {
+                try {
+                  await client.query(stmt);
+                  ok043f++;
+                } catch (stmtErr: any) {
+                  fail043f++;
+                  console.warn(`[DB] Inc043f stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
+              }
+              if (fail043f === 0) {
+                await recordPatchVersion(client, inc043fHash);
+              } else {
+                console.error(`[DB] Patch ${inc043fHash} NOT recorded: ${fail043f} statement(s) failed - will retry on next boot`);
+              }
+              console.log(`[DB] Incremental patch 043f complete: ${ok043f} applied, ${fail043f} skipped`);
+            }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 043f skipped due to error: ${err?.message || 'unknown error'}`);
+          }
+
+          // ── Incremental patch 044: multi-agent teams orchestration traceability ──
+          // Lightweight native orchestration storage for coordinated agent teams. The
+          // tables distinguish workspace-member deployed teams from agent-runtime
+          // execution traces, while preserving evidence traceability through scan_id,
+          // citation hashes, and optional cite-ledger FK rows.
+          try {
+            const inc044: string[] = [
+              `CREATE TABLE IF NOT EXISTS user_agent_teams (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
                workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE,
@@ -4575,7 +4575,7 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `CREATE TABLE IF NOT EXISTS team_agents (
+              `CREATE TABLE IF NOT EXISTS team_agents (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                team_id UUID NOT NULL REFERENCES user_agent_teams(id) ON DELETE CASCADE,
                agent_key TEXT NOT NULL,
@@ -4588,7 +4588,7 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                UNIQUE (team_id, agent_key)
              )`,
-            `CREATE TABLE IF NOT EXISTS agent_orchestrations (
+              `CREATE TABLE IF NOT EXISTS agent_orchestrations (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                team_id UUID NOT NULL REFERENCES user_agent_teams(id) ON DELETE CASCADE,
                scan_id UUID REFERENCES scans(id) ON DELETE SET NULL,
@@ -4603,7 +4603,7 @@ export async function runMigrations(): Promise<void> {
                metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
                error_message TEXT
              )`,
-            `CREATE TABLE IF NOT EXISTS agent_execution_steps (
+              `CREATE TABLE IF NOT EXISTS agent_execution_steps (
                id BIGSERIAL PRIMARY KEY,
                orchestration_id UUID NOT NULL REFERENCES agent_orchestrations(id) ON DELETE CASCADE,
                team_agent_id UUID NOT NULL REFERENCES team_agents(id) ON DELETE CASCADE,
@@ -4620,79 +4620,79 @@ export async function runMigrations(): Promise<void> {
                citations_used JSONB,
                metadata JSONB NOT NULL DEFAULT '{}'::jsonb
              )`,
-            `CREATE TABLE IF NOT EXISTS agent_execution_step_citations (
+              `CREATE TABLE IF NOT EXISTS agent_execution_step_citations (
                step_id BIGINT NOT NULL REFERENCES agent_execution_steps(id) ON DELETE CASCADE,
                cite_ledger_id UUID NOT NULL REFERENCES citation_ledger(id) ON DELETE CASCADE,
                evidence_hash TEXT NOT NULL,
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                PRIMARY KEY (step_id, cite_ledger_id)
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_user_agent_teams_user ON user_agent_teams(user_id, status)`,
-            `CREATE INDEX IF NOT EXISTS idx_user_agent_teams_workspace ON user_agent_teams(workspace_id, status) WHERE workspace_id IS NOT NULL`,
-            `CREATE INDEX IF NOT EXISTS idx_user_agent_teams_next_run ON user_agent_teams(next_run_at) WHERE status = 'active'`,
-            `CREATE INDEX IF NOT EXISTS idx_team_agents_team ON team_agents(team_id, order_index)`,
-            `CREATE INDEX IF NOT EXISTS idx_agent_orchestrations_team ON agent_orchestrations(team_id, started_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_agent_orchestrations_scan ON agent_orchestrations(scan_id) WHERE scan_id IS NOT NULL`,
-            `CREATE INDEX IF NOT EXISTS idx_agent_execution_steps_orch ON agent_execution_steps(orchestration_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_agent_execution_steps_cite ON agent_execution_steps(cite_ledger_id) WHERE cite_ledger_id IS NOT NULL`,
-            `CREATE INDEX IF NOT EXISTS idx_agent_execution_steps_scan ON agent_execution_steps(scan_id) WHERE scan_id IS NOT NULL`,
-            `CREATE INDEX IF NOT EXISTS idx_agent_execution_step_citations_cite ON agent_execution_step_citations(cite_ledger_id)`,
-            `CREATE OR REPLACE FUNCTION update_agent_teams_timestamp()
+              `CREATE INDEX IF NOT EXISTS idx_user_agent_teams_user ON user_agent_teams(user_id, status)`,
+              `CREATE INDEX IF NOT EXISTS idx_user_agent_teams_workspace ON user_agent_teams(workspace_id, status) WHERE workspace_id IS NOT NULL`,
+              `CREATE INDEX IF NOT EXISTS idx_user_agent_teams_next_run ON user_agent_teams(next_run_at) WHERE status = 'active'`,
+              `CREATE INDEX IF NOT EXISTS idx_team_agents_team ON team_agents(team_id, order_index)`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_orchestrations_team ON agent_orchestrations(team_id, started_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_orchestrations_scan ON agent_orchestrations(scan_id) WHERE scan_id IS NOT NULL`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_execution_steps_orch ON agent_execution_steps(orchestration_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_execution_steps_cite ON agent_execution_steps(cite_ledger_id) WHERE cite_ledger_id IS NOT NULL`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_execution_steps_scan ON agent_execution_steps(scan_id) WHERE scan_id IS NOT NULL`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_execution_step_citations_cite ON agent_execution_step_citations(cite_ledger_id)`,
+              `CREATE OR REPLACE FUNCTION update_agent_teams_timestamp()
              RETURNS TRIGGER AS $$
              BEGIN
                NEW.updated_at = NOW();
                RETURN NEW;
              END;
              $$ LANGUAGE plpgsql`,
-            `DROP TRIGGER IF EXISTS trg_user_agent_teams_updated ON user_agent_teams`,
-            `CREATE TRIGGER trg_user_agent_teams_updated
+              `DROP TRIGGER IF EXISTS trg_user_agent_teams_updated ON user_agent_teams`,
+              `CREATE TRIGGER trg_user_agent_teams_updated
              BEFORE UPDATE ON user_agent_teams
              FOR EACH ROW EXECUTE FUNCTION update_agent_teams_timestamp()`,
-          ];
-          const inc044Hash = computePatchHash(inc044);
-          const inc044Applied = await isPatchVersionApplied(client, inc044Hash);
-          if (inc044Applied) {
-            console.log(`[DB] Incremental patch 044 skipped, already applied`);
-          } else {
-            let ok044 = 0;
-            let fail044 = 0;
-            for (const stmt of inc044) {
-              try {
-                await client.query(stmt);
-                ok044++;
-              } catch (stmtErr: any) {
-                fail044++;
-                console.warn(`[DB] Inc044 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
-              }
-            }
-            if (fail044 === 0) {
-              await recordPatchVersion(client, inc044Hash);
+            ];
+            const inc044Hash = computePatchHash(inc044);
+            const inc044Applied = await isPatchVersionApplied(client, inc044Hash);
+            if (inc044Applied) {
+              console.log(`[DB] Incremental patch 044 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc044Hash} NOT recorded: ${fail044} statement(s) failed - will retry on next boot`,
-              );
+              let ok044 = 0;
+              let fail044 = 0;
+              for (const stmt of inc044) {
+                try {
+                  await client.query(stmt);
+                  ok044++;
+                } catch (stmtErr: any) {
+                  fail044++;
+                  console.warn(`[DB] Inc044 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
+              }
+              if (fail044 === 0) {
+                await recordPatchVersion(client, inc044Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc044Hash} NOT recorded: ${fail044} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 044 complete: ${ok044} applied, ${fail044} skipped`);
             }
-            console.log(`[DB] Incremental patch 044 complete: ${ok044} applied, ${fail044} skipped`);
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 044 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 044 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 045: dataset pipeline + citations restore repair ──
-        // dataset_entries, dataset_citations and citations live in the bootstrap
-        // CREATE batch, which is skipped on already-initialized / restored
-        // databases. A DB restored from a snapshot taken before they were added
-        // (or where the bootstrap batch aborted partway) lacks them, producing
-        // repeating `relation "dataset_entries"/"citations" does not exist`
-        // errors and silently dropping every dataset-capture insert. Recreate
-        // them idempotently here so they exist even though the main patch hash is
-        // already applied. The vertical CHECK is widened to the full DatasetVertical
-        // enum (see datasetPipeline.ts) — the previous 3-value constraint did not
-        // match the application and would have rejected citation_remediation /
-        // ecommerce_visibility rows even once the table existed.
-        try {
-          const inc045: string[] = [
-            `CREATE TABLE IF NOT EXISTS dataset_entries (
+          // ── Incremental patch 045: dataset pipeline + citations restore repair ──
+          // dataset_entries, dataset_citations and citations live in the bootstrap
+          // CREATE batch, which is skipped on already-initialized / restored
+          // databases. A DB restored from a snapshot taken before they were added
+          // (or where the bootstrap batch aborted partway) lacks them, producing
+          // repeating `relation "dataset_entries"/"citations" does not exist`
+          // errors and silently dropping every dataset-capture insert. Recreate
+          // them idempotently here so they exist even though the main patch hash is
+          // already applied. The vertical CHECK is widened to the full DatasetVertical
+          // enum (see datasetPipeline.ts) — the previous 3-value constraint did not
+          // match the application and would have rejected citation_remediation /
+          // ecommerce_visibility rows even once the table existed.
+          try {
+            const inc045: string[] = [
+              `CREATE TABLE IF NOT EXISTS dataset_entries (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                user_id UUID NOT NULL,
                vertical VARCHAR(30) NOT NULL CHECK (vertical IN ('ai_governance','incident_response','agentic_interaction','citation_remediation','ecommerce_visibility')),
@@ -4711,15 +4711,15 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS source_audit_id UUID REFERENCES audits(id) ON DELETE SET NULL`,
-            `ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS source_dedupe_key VARCHAR(128)`,
-            `CREATE INDEX IF NOT EXISTS idx_dataset_entries_user ON dataset_entries(user_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_dataset_entries_vertical ON dataset_entries(vertical)`,
-            `CREATE INDEX IF NOT EXISTS idx_dataset_entries_stage ON dataset_entries(stage)`,
-            `CREATE INDEX IF NOT EXISTS idx_dataset_entries_origin ON dataset_entries(origin)`,
-            `CREATE INDEX IF NOT EXISTS idx_dataset_entries_audit_hash ON dataset_entries(audit_hash) WHERE audit_hash IS NOT NULL`,
-            `CREATE UNIQUE INDEX IF NOT EXISTS idx_dataset_entries_audit_dedupe_unique ON dataset_entries(user_id, source_audit_id, source_dedupe_key) WHERE source_audit_id IS NOT NULL AND source_dedupe_key IS NOT NULL`,
-            `CREATE TABLE IF NOT EXISTS dataset_citations (
+              `ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS source_audit_id UUID REFERENCES audits(id) ON DELETE SET NULL`,
+              `ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS source_dedupe_key VARCHAR(128)`,
+              `CREATE INDEX IF NOT EXISTS idx_dataset_entries_user ON dataset_entries(user_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_dataset_entries_vertical ON dataset_entries(vertical)`,
+              `CREATE INDEX IF NOT EXISTS idx_dataset_entries_stage ON dataset_entries(stage)`,
+              `CREATE INDEX IF NOT EXISTS idx_dataset_entries_origin ON dataset_entries(origin)`,
+              `CREATE INDEX IF NOT EXISTS idx_dataset_entries_audit_hash ON dataset_entries(audit_hash) WHERE audit_hash IS NOT NULL`,
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_dataset_entries_audit_dedupe_unique ON dataset_entries(user_id, source_audit_id, source_dedupe_key) WHERE source_audit_id IS NOT NULL AND source_dedupe_key IS NOT NULL`,
+              `CREATE TABLE IF NOT EXISTS dataset_citations (
                id                  UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
                dataset_entry_id    UUID         NOT NULL REFERENCES dataset_entries(id) ON DELETE CASCADE,
                user_id             UUID         NOT NULL,
@@ -4732,10 +4732,10 @@ export async function runMigrations(): Promise<void> {
                created_at          TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
                CONSTRAINT uq_dataset_citations_hash UNIQUE (citation_hash)
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_dc_entry      ON dataset_citations(dataset_entry_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_dc_user       ON dataset_citations(user_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_dc_retrieval  ON dataset_citations(retrieval_event_id)`,
-            `CREATE TABLE IF NOT EXISTS citations (
+              `CREATE INDEX IF NOT EXISTS idx_dc_entry      ON dataset_citations(dataset_entry_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_dc_user       ON dataset_citations(user_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_dc_retrieval  ON dataset_citations(retrieval_event_id)`,
+              `CREATE TABLE IF NOT EXISTS citations (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                analysis_run_id UUID REFERENCES analysis_runs(id) ON DELETE SET NULL,
                extracted_entity_id UUID REFERENCES extracted_entities(id) ON DELETE SET NULL,
@@ -4748,52 +4748,52 @@ export async function runMigrations(): Promise<void> {
                run_id UUID,
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `ALTER TABLE citations ADD COLUMN IF NOT EXISTS run_id UUID`,
-            `CREATE INDEX IF NOT EXISTS idx_citations_url_hash ON citations(url_hash)`,
-            `CREATE INDEX IF NOT EXISTS idx_citations_source ON citations(source)`,
-            `CREATE INDEX IF NOT EXISTS idx_citations_target_entity ON citations(target_entity)`,
-            `CREATE INDEX IF NOT EXISTS idx_citations_run_id ON citations(run_id)`,
-          ];
-          await ensurePatchVersionTable(client);
-          const inc045Hash = computePatchHash(inc045);
-          const inc045Applied = await isPatchVersionApplied(client, inc045Hash);
-          if (inc045Applied) {
-            console.log(`[DB] Incremental patch 045 skipped, already applied`);
-          } else {
-            let ok045 = 0;
-            let fail045 = 0;
-            for (const stmt of inc045) {
-              try {
-                await client.query(stmt);
-                ok045++;
-              } catch (stmtErr: any) {
-                fail045++;
-                console.warn(`[DB] Inc045 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
-              }
-            }
-            if (fail045 === 0) {
-              await recordPatchVersion(client, inc045Hash);
+              `ALTER TABLE citations ADD COLUMN IF NOT EXISTS run_id UUID`,
+              `CREATE INDEX IF NOT EXISTS idx_citations_url_hash ON citations(url_hash)`,
+              `CREATE INDEX IF NOT EXISTS idx_citations_source ON citations(source)`,
+              `CREATE INDEX IF NOT EXISTS idx_citations_target_entity ON citations(target_entity)`,
+              `CREATE INDEX IF NOT EXISTS idx_citations_run_id ON citations(run_id)`,
+            ];
+            await ensurePatchVersionTable(client);
+            const inc045Hash = computePatchHash(inc045);
+            const inc045Applied = await isPatchVersionApplied(client, inc045Hash);
+            if (inc045Applied) {
+              console.log(`[DB] Incremental patch 045 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc045Hash} NOT recorded: ${fail045} statement(s) failed - will retry on next boot`,
-              );
+              let ok045 = 0;
+              let fail045 = 0;
+              for (const stmt of inc045) {
+                try {
+                  await client.query(stmt);
+                  ok045++;
+                } catch (stmtErr: any) {
+                  fail045++;
+                  console.warn(`[DB] Inc045 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
+              }
+              if (fail045 === 0) {
+                await recordPatchVersion(client, inc045Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc045Hash} NOT recorded: ${fail045} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 045 complete: ${ok045} applied, ${fail045} skipped`);
             }
-            console.log(`[DB] Incremental patch 045 complete: ${ok045} applied, ${fail045} skipped`);
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 045 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 045 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 046: user agent deployments + execution trace ──
-        // Mirrors migrations/034_user_agent_deployments.sql for already-initialized
-        // databases, MINUS the Supabase-style auth.uid() RLS policies (this runs on
-        // self-managed Postgres with no `auth` schema; RLS is enforced app-side, the
-        // same way the sibling user_agent_teams table is). userAgentService.ts polls
-        // user_agents on a schedule, so its absence floods logs with
-        // `relation "user_agents" does not exist`.
-        try {
-          const inc046: string[] = [
-            `CREATE TABLE IF NOT EXISTS user_agents (
+          // ── Incremental patch 046: user agent deployments + execution trace ──
+          // Mirrors migrations/034_user_agent_deployments.sql for already-initialized
+          // databases, MINUS the Supabase-style auth.uid() RLS policies (this runs on
+          // self-managed Postgres with no `auth` schema; RLS is enforced app-side, the
+          // same way the sibling user_agent_teams table is). userAgentService.ts polls
+          // user_agents on a schedule, so its absence floods logs with
+          // `relation "user_agents" does not exist`.
+          try {
+            const inc046: string[] = [
+              `CREATE TABLE IF NOT EXISTS user_agents (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
                name TEXT NOT NULL,
@@ -4807,9 +4807,9 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_user_agents_user_created ON user_agents(user_id, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_user_agents_due ON user_agents(next_run_at ASC) WHERE status = 'active' AND next_run_at IS NOT NULL`,
-            `CREATE TABLE IF NOT EXISTS agent_executions (
+              `CREATE INDEX IF NOT EXISTS idx_user_agents_user_created ON user_agents(user_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_user_agents_due ON user_agents(next_run_at ASC) WHERE status = 'active' AND next_run_at IS NOT NULL`,
+              `CREATE TABLE IF NOT EXISTS agent_executions (
                id BIGSERIAL PRIMARY KEY,
                user_agent_id UUID NOT NULL REFERENCES user_agents(id) ON DELETE CASCADE,
                audit_id UUID REFERENCES audits(id) ON DELETE SET NULL,
@@ -4820,72 +4820,72 @@ export async function runMigrations(): Promise<void> {
                completed_at TIMESTAMPTZ,
                metadata JSONB NOT NULL DEFAULT '{}'::jsonb
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_agent_executions_agent_ran ON agent_executions(user_agent_id, ran_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_agent_executions_audit ON agent_executions(audit_id) WHERE audit_id IS NOT NULL`,
-            `CREATE OR REPLACE FUNCTION touch_user_agents_updated_at()
+              `CREATE INDEX IF NOT EXISTS idx_agent_executions_agent_ran ON agent_executions(user_agent_id, ran_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_executions_audit ON agent_executions(audit_id) WHERE audit_id IS NOT NULL`,
+              `CREATE OR REPLACE FUNCTION touch_user_agents_updated_at()
              RETURNS TRIGGER AS $$
              BEGIN
                NEW.updated_at = NOW();
                RETURN NEW;
              END;
              $$ LANGUAGE plpgsql`,
-            `DROP TRIGGER IF EXISTS trg_user_agents_updated_at ON user_agents`,
-            `CREATE TRIGGER trg_user_agents_updated_at
+              `DROP TRIGGER IF EXISTS trg_user_agents_updated_at ON user_agents`,
+              `CREATE TRIGGER trg_user_agents_updated_at
                BEFORE UPDATE ON user_agents
                FOR EACH ROW
                EXECUTE FUNCTION touch_user_agents_updated_at()`,
-          ];
-          await ensurePatchVersionTable(client);
-          const inc046Hash = computePatchHash(inc046);
-          const inc046Applied = await isPatchVersionApplied(client, inc046Hash);
-          if (inc046Applied) {
-            console.log(`[DB] Incremental patch 046 skipped, already applied`);
-          } else {
-            let ok046 = 0;
-            let fail046 = 0;
-            for (const stmt of inc046) {
-              try {
-                await client.query(stmt);
-                ok046++;
-              } catch (stmtErr: any) {
-                fail046++;
-                console.warn(`[DB] Inc046 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
-              }
-            }
-            if (fail046 === 0) {
-              await recordPatchVersion(client, inc046Hash);
+            ];
+            await ensurePatchVersionTable(client);
+            const inc046Hash = computePatchHash(inc046);
+            const inc046Applied = await isPatchVersionApplied(client, inc046Hash);
+            if (inc046Applied) {
+              console.log(`[DB] Incremental patch 046 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc046Hash} NOT recorded: ${fail046} statement(s) failed - will retry on next boot`,
-              );
+              let ok046 = 0;
+              let fail046 = 0;
+              for (const stmt of inc046) {
+                try {
+                  await client.query(stmt);
+                  ok046++;
+                } catch (stmtErr: any) {
+                  fail046++;
+                  console.warn(`[DB] Inc046 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
+              }
+              if (fail046 === 0) {
+                await recordPatchVersion(client, inc046Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc046Hash} NOT recorded: ${fail046} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 046 complete: ${ok046} applied, ${fail046} skipped`);
             }
-            console.log(`[DB] Incremental patch 046 complete: ${ok046} applied, ${fail046} skipped`);
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 046 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 046 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 047: orphaned graph-expansion + cloudflare tables ──
-        // Mirrors migrations/014_cloudflare_visibility_signals.sql and the still-
-        // orphaned tables from migrations/019_graph_expansion_pipeline.sql
-        // (entity_relationships, content_pages, rss_events). visibility_events from
-        // 019 is already created inline above, so it is intentionally NOT repeated.
-        // These four tables are read/written by live code with NO CREATE anywhere
-        // (cloudflareMetricsService.ts, entityRelationshipEngine.ts,
-        // graphExportService.ts, contentExpansionEngine.ts, rssFeedService.ts,
-        // visibilityEventLedger.ts) — same orphaned-table class of bug as inc046.
-        // Deviations from the .sql spec, required by the inline schema on prod:
-        //   • entity_relationships.from/to_entity_id are TEXT and reference the
-        //     Graph Knowledge Layer's graph_entities(id) (TEXT) — NOT the Entity OS
-        //     `entities` table. The graph layer resolves nodes by canonical_name
-        //     (see entityRelationshipEngine.resolveEntityId), so its edges belong to
-        //     graph_entities. On existing DBs inc048 repoints this FK.
-        //   • No Supabase-style RLS (prod has no `auth` schema; enforced app-side).
-        // content_pages is created before rss_events for its page_id FK.
-        try {
-          const inc047: string[] = [
-            `CREATE EXTENSION IF NOT EXISTS pgcrypto`,
-            `CREATE TABLE IF NOT EXISTS cloudflare_metrics (
+          // ── Incremental patch 047: orphaned graph-expansion + cloudflare tables ──
+          // Mirrors migrations/014_cloudflare_visibility_signals.sql and the still-
+          // orphaned tables from migrations/019_graph_expansion_pipeline.sql
+          // (entity_relationships, content_pages, rss_events). visibility_events from
+          // 019 is already created inline above, so it is intentionally NOT repeated.
+          // These four tables are read/written by live code with NO CREATE anywhere
+          // (cloudflareMetricsService.ts, entityRelationshipEngine.ts,
+          // graphExportService.ts, contentExpansionEngine.ts, rssFeedService.ts,
+          // visibilityEventLedger.ts) — same orphaned-table class of bug as inc046.
+          // Deviations from the .sql spec, required by the inline schema on prod:
+          //   • entity_relationships.from/to_entity_id are TEXT and reference the
+          //     Graph Knowledge Layer's graph_entities(id) (TEXT) — NOT the Entity OS
+          //     `entities` table. The graph layer resolves nodes by canonical_name
+          //     (see entityRelationshipEngine.resolveEntityId), so its edges belong to
+          //     graph_entities. On existing DBs inc048 repoints this FK.
+          //   • No Supabase-style RLS (prod has no `auth` schema; enforced app-side).
+          // content_pages is created before rss_events for its page_id FK.
+          try {
+            const inc047: string[] = [
+              `CREATE EXTENSION IF NOT EXISTS pgcrypto`,
+              `CREATE TABLE IF NOT EXISTS cloudflare_metrics (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                user_id UUID REFERENCES users(id) ON DELETE SET NULL,
                workspace_id UUID REFERENCES workspaces(id) ON DELETE SET NULL,
@@ -4904,10 +4904,10 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                CONSTRAINT chk_cloudflare_metrics_url_hash_format CHECK (url_hash ~ '^[0-9a-f]{64}$')
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_cloudflare_metrics_url_hash_observed ON cloudflare_metrics (url_hash, observed_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_cloudflare_metrics_workspace_observed ON cloudflare_metrics (workspace_id, observed_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_cloudflare_metrics_user_observed ON cloudflare_metrics (user_id, observed_at DESC)`,
-            `CREATE TABLE IF NOT EXISTS entity_relationships (
+              `CREATE INDEX IF NOT EXISTS idx_cloudflare_metrics_url_hash_observed ON cloudflare_metrics (url_hash, observed_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_cloudflare_metrics_workspace_observed ON cloudflare_metrics (workspace_id, observed_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_cloudflare_metrics_user_observed ON cloudflare_metrics (user_id, observed_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS entity_relationships (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                from_entity_id TEXT REFERENCES graph_entities(id) ON DELETE CASCADE,
                to_entity_id TEXT REFERENCES graph_entities(id) ON DELETE CASCADE,
@@ -4923,11 +4923,11 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `CREATE UNIQUE INDEX IF NOT EXISTS entity_relationships_dedup ON entity_relationships (from_entity_id, to_entity_id, relationship_type)`,
-            `CREATE INDEX IF NOT EXISTS entity_relationships_from_idx ON entity_relationships (from_entity_id, relationship_type)`,
-            `CREATE INDEX IF NOT EXISTS entity_relationships_to_idx ON entity_relationships (to_entity_id, relationship_type)`,
-            `CREATE INDEX IF NOT EXISTS entity_relationships_scan_idx ON entity_relationships (scan_id) WHERE scan_id IS NOT NULL`,
-            `CREATE TABLE IF NOT EXISTS content_pages (
+              `CREATE UNIQUE INDEX IF NOT EXISTS entity_relationships_dedup ON entity_relationships (from_entity_id, to_entity_id, relationship_type)`,
+              `CREATE INDEX IF NOT EXISTS entity_relationships_from_idx ON entity_relationships (from_entity_id, relationship_type)`,
+              `CREATE INDEX IF NOT EXISTS entity_relationships_to_idx ON entity_relationships (to_entity_id, relationship_type)`,
+              `CREATE INDEX IF NOT EXISTS entity_relationships_scan_idx ON entity_relationships (scan_id) WHERE scan_id IS NOT NULL`,
+              `CREATE TABLE IF NOT EXISTS content_pages (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                scan_id UUID REFERENCES scans(id) ON DELETE SET NULL,
                entity TEXT NOT NULL,
@@ -4945,10 +4945,10 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `CREATE INDEX IF NOT EXISTS content_pages_entity_idx ON content_pages (entity)`,
-            `CREATE INDEX IF NOT EXISTS content_pages_type_status_idx ON content_pages (page_type, status)`,
-            `CREATE INDEX IF NOT EXISTS content_pages_slug_idx ON content_pages (slug)`,
-            `CREATE TABLE IF NOT EXISTS rss_events (
+              `CREATE INDEX IF NOT EXISTS content_pages_entity_idx ON content_pages (entity)`,
+              `CREATE INDEX IF NOT EXISTS content_pages_type_status_idx ON content_pages (page_type, status)`,
+              `CREATE INDEX IF NOT EXISTS content_pages_slug_idx ON content_pages (slug)`,
+              `CREATE TABLE IF NOT EXISTS rss_events (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                event_type TEXT NOT NULL
                  CHECK (event_type IN (
@@ -4963,66 +4963,66 @@ export async function runMigrations(): Promise<void> {
                page_id UUID REFERENCES content_pages(id) ON DELETE CASCADE,
                emitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `CREATE INDEX IF NOT EXISTS rss_events_emitted_idx ON rss_events (emitted_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS rss_events_type_idx ON rss_events (event_type, emitted_at DESC)`,
-          ];
-          await ensurePatchVersionTable(client);
-          const inc047Hash = computePatchHash(inc047);
-          const inc047Applied = await isPatchVersionApplied(client, inc047Hash);
-          if (inc047Applied) {
-            console.log(`[DB] Incremental patch 047 skipped, already applied`);
-          } else {
-            let ok047 = 0;
-            let fail047 = 0;
-            for (const stmt of inc047) {
-              try {
-                await client.query(stmt);
-                ok047++;
-              } catch (stmtErr: any) {
-                fail047++;
-                console.warn(`[DB] Inc047 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
-              }
-            }
-            if (fail047 === 0) {
-              await recordPatchVersion(client, inc047Hash);
+              `CREATE INDEX IF NOT EXISTS rss_events_emitted_idx ON rss_events (emitted_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS rss_events_type_idx ON rss_events (event_type, emitted_at DESC)`,
+            ];
+            await ensurePatchVersionTable(client);
+            const inc047Hash = computePatchHash(inc047);
+            const inc047Applied = await isPatchVersionApplied(client, inc047Hash);
+            if (inc047Applied) {
+              console.log(`[DB] Incremental patch 047 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc047Hash} NOT recorded: ${fail047} statement(s) failed - will retry on next boot`,
-              );
+              let ok047 = 0;
+              let fail047 = 0;
+              for (const stmt of inc047) {
+                try {
+                  await client.query(stmt);
+                  ok047++;
+                } catch (stmtErr: any) {
+                  fail047++;
+                  console.warn(`[DB] Inc047 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
+              }
+              if (fail047 === 0) {
+                await recordPatchVersion(client, inc047Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc047Hash} NOT recorded: ${fail047} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 047 complete: ${ok047} applied, ${fail047} skipped`);
             }
-            console.log(`[DB] Incremental patch 047 complete: ${ok047} applied, ${fail047} skipped`);
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 047 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 047 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 048: split graph entity registry into graph_entities ──
-        // The Graph Knowledge Layer (claims/claim_clusters/entity_edges/
-        // entity_relationships) previously FK-referenced the Entity OS `entities`
-        // table, whose shape (name NOT NULL, entity_type, vector(1536)) is
-        // INCOMPATIBLE with the graph layer's inserts (canonical_name, type,
-        // vector(768)). The collision made graphIngestionService fail on every
-        // audit (swallowed as GRAPH_PERSIST_DEGRADED), so the graph layer never
-        // populated. This patch creates the dedicated graph_entities table and
-        // repoints every graph FK to it. The graph tables have never populated, so
-        // the FK swap operates on empty data and is safe. The Entity OS `entities`
-        // table is left untouched.
-        try {
-          const inc048: string[] = [
-            `CREATE EXTENSION IF NOT EXISTS vector`,
-            `CREATE TABLE IF NOT EXISTS graph_entities (
+          // ── Incremental patch 048: split graph entity registry into graph_entities ──
+          // The Graph Knowledge Layer (claims/claim_clusters/entity_edges/
+          // entity_relationships) previously FK-referenced the Entity OS `entities`
+          // table, whose shape (name NOT NULL, entity_type, vector(1536)) is
+          // INCOMPATIBLE with the graph layer's inserts (canonical_name, type,
+          // vector(768)). The collision made graphIngestionService fail on every
+          // audit (swallowed as GRAPH_PERSIST_DEGRADED), so the graph layer never
+          // populated. This patch creates the dedicated graph_entities table and
+          // repoints every graph FK to it. The graph tables have never populated, so
+          // the FK swap operates on empty data and is safe. The Entity OS `entities`
+          // table is left untouched.
+          try {
+            const inc048: string[] = [
+              `CREATE EXTENSION IF NOT EXISTS vector`,
+              `CREATE TABLE IF NOT EXISTS graph_entities (
                id             TEXT        PRIMARY KEY DEFAULT gen_random_uuid()::text,
                canonical_name TEXT        NOT NULL,
                type           TEXT,
                embedding      vector(768),
                created_at     TIMESTAMPTZ DEFAULT now()
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_graph_entities_name ON graph_entities (canonical_name)`,
-            // Repoint each graph FK from entities → graph_entities. Introspect the
-            // existing constraint name (Postgres auto-names vary), drop it, re-add
-            // pointing at graph_entities. Guarded so a fresh DB (already pointing at
-            // graph_entities) is a no-op.
-            `DO $repoint_claims$
+              `CREATE INDEX IF NOT EXISTS idx_graph_entities_name ON graph_entities (canonical_name)`,
+              // Repoint each graph FK from entities → graph_entities. Introspect the
+              // existing constraint name (Postgres auto-names vary), drop it, re-add
+              // pointing at graph_entities. Guarded so a fresh DB (already pointing at
+              // graph_entities) is a no-op.
+              `DO $repoint_claims$
              DECLARE cname text;
              BEGIN
                IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='claims') THEN
@@ -5040,7 +5040,7 @@ export async function runMigrations(): Promise<void> {
                END IF;
              END
              $repoint_claims$`,
-            `DO $repoint_clusters$
+              `DO $repoint_clusters$
              DECLARE cname text;
              BEGIN
                IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='claim_clusters') THEN
@@ -5058,7 +5058,7 @@ export async function runMigrations(): Promise<void> {
                END IF;
              END
              $repoint_clusters$`,
-            `DO $repoint_edges$
+              `DO $repoint_edges$
              DECLARE cname text;
              BEGIN
                IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='entity_edges' AND column_name='from_entity') THEN
@@ -5084,7 +5084,7 @@ export async function runMigrations(): Promise<void> {
                END IF;
              END
              $repoint_edges$`,
-            `DO $repoint_rels$
+              `DO $repoint_rels$
              DECLARE cname text;
              BEGIN
                IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='entity_relationships') THEN
@@ -5110,43 +5110,43 @@ export async function runMigrations(): Promise<void> {
                END IF;
              END
              $repoint_rels$`,
-          ];
-          await ensurePatchVersionTable(client);
-          const inc048Hash = computePatchHash(inc048);
-          const inc048Applied = await isPatchVersionApplied(client, inc048Hash);
-          if (inc048Applied) {
-            console.log(`[DB] Incremental patch 048 skipped, already applied`);
-          } else {
-            let ok048 = 0;
-            let fail048 = 0;
-            for (const stmt of inc048) {
-              try {
-                await client.query(stmt);
-                ok048++;
-              } catch (stmtErr: any) {
-                fail048++;
-                console.warn(`[DB] Inc048 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
-              }
-            }
-            if (fail048 === 0) {
-              await recordPatchVersion(client, inc048Hash);
+            ];
+            await ensurePatchVersionTable(client);
+            const inc048Hash = computePatchHash(inc048);
+            const inc048Applied = await isPatchVersionApplied(client, inc048Hash);
+            if (inc048Applied) {
+              console.log(`[DB] Incremental patch 048 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc048Hash} NOT recorded: ${fail048} statement(s) failed - will retry on next boot`,
-              );
+              let ok048 = 0;
+              let fail048 = 0;
+              for (const stmt of inc048) {
+                try {
+                  await client.query(stmt);
+                  ok048++;
+                } catch (stmtErr: any) {
+                  fail048++;
+                  console.warn(`[DB] Inc048 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
+              }
+              if (fail048 === 0) {
+                await recordPatchVersion(client, inc048Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc048Hash} NOT recorded: ${fail048} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 048 complete: ${ok048} applied, ${fail048} skipped`);
             }
-            console.log(`[DB] Incremental patch 048 complete: ${ok048} applied, ${fail048} skipped`);
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 048 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 048 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 049: GraphRAG telemetry schema (entities + events) ────
-        // Supports presence/persistence probes, entity graph tracking, and remediation pipelines.
-        // Dual-persists with in-memory graph (fast) + PostgreSQL (durable).
-        try {
-          const inc049: string[] = [
-            `CREATE TABLE IF NOT EXISTS telemetry_events (
+          // ── Incremental patch 049: GraphRAG telemetry schema (entities + events) ────
+          // Supports presence/persistence probes, entity graph tracking, and remediation pipelines.
+          // Dual-persists with in-memory graph (fast) + PostgreSQL (durable).
+          try {
+            const inc049: string[] = [
+              `CREATE TABLE IF NOT EXISTS telemetry_events (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                type TEXT NOT NULL CHECK (type IN ('presence_probe', 'persistence_probe', 'graph_update', 'remediation')),
                url TEXT NOT NULL,
@@ -5158,11 +5158,11 @@ export async function runMigrations(): Promise<void> {
                timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_telemetry_events_url ON telemetry_events(url, timestamp DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_telemetry_events_type ON telemetry_events(type, timestamp DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_telemetry_events_telemetry_id ON telemetry_events(telemetry_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_telemetry_events_url ON telemetry_events(url, timestamp DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_telemetry_events_type ON telemetry_events(type, timestamp DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_telemetry_events_telemetry_id ON telemetry_events(telemetry_id)`,
 
-            `CREATE TABLE IF NOT EXISTS entity_nodes (
+              `CREATE TABLE IF NOT EXISTS entity_nodes (
                id TEXT PRIMARY KEY,
                name TEXT NOT NULL,
                type TEXT DEFAULT 'concept',
@@ -5174,11 +5174,11 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                updated_at TIMESTAMPTZ DEFAULT NOW()
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_nodes_name ON entity_nodes(name)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_nodes_presence ON entity_nodes(presence_score DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_nodes_persistence ON entity_nodes(persistence_score DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_nodes_name ON entity_nodes(name)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_nodes_presence ON entity_nodes(presence_score DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_nodes_persistence ON entity_nodes(persistence_score DESC)`,
 
-            `CREATE TABLE IF NOT EXISTS entity_edges (
+              `CREATE TABLE IF NOT EXISTS entity_edges (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                from_entity TEXT NOT NULL REFERENCES entity_nodes(id) ON DELETE CASCADE,
                to_entity TEXT NOT NULL REFERENCES entity_nodes(id) ON DELETE CASCADE,
@@ -5187,68 +5187,68 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                UNIQUE(from_entity, to_entity, type)
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_edges_from ON entity_edges(from_entity)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_edges_to ON entity_edges(to_entity)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_edges_type ON entity_edges(type)`,
-          ];
+              `CREATE INDEX IF NOT EXISTS idx_entity_edges_from ON entity_edges(from_entity)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_edges_to ON entity_edges(to_entity)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_edges_type ON entity_edges(type)`,
+            ];
 
-          await ensurePatchVersionTable(client);
-          const inc049Hash = computePatchHash(inc049);
-          const inc049Applied = await isPatchVersionApplied(client, inc049Hash);
+            await ensurePatchVersionTable(client);
+            const inc049Hash = computePatchHash(inc049);
+            const inc049Applied = await isPatchVersionApplied(client, inc049Hash);
 
-          if (inc049Applied) {
-            console.log(`[DB] Incremental patch 049 skipped, already applied`);
-          } else {
-            let ok049 = 0;
-            let fail049 = 0;
-            for (const stmt of inc049) {
-              try {
-                await client.query(stmt);
-                ok049++;
-              } catch (stmtErr: any) {
-                fail049++;
-                console.warn(`[DB] Inc049 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
-              }
-            }
-            if (fail049 === 0) {
-              await recordPatchVersion(client, inc049Hash);
+            if (inc049Applied) {
+              console.log(`[DB] Incremental patch 049 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc049Hash} NOT recorded: ${fail049} statement(s) failed - will retry on next boot`,
-              );
+              let ok049 = 0;
+              let fail049 = 0;
+              for (const stmt of inc049) {
+                try {
+                  await client.query(stmt);
+                  ok049++;
+                } catch (stmtErr: any) {
+                  fail049++;
+                  console.warn(`[DB] Inc049 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
+              }
+              if (fail049 === 0) {
+                await recordPatchVersion(client, inc049Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc049Hash} NOT recorded: ${fail049} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 049 complete: ${ok049} applied, ${fail049} skipped`);
             }
-            console.log(`[DB] Incremental patch 049 complete: ${ok049} applied, ${fail049} skipped`);
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 049 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 049 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 050: GraphRAG telemetry schema repair (resolve bootstrap collisions) ──
-        // The bootstrap schema creates entity_nodes / entity_edges for analyze_jobs (with entity_type / job_id).
-        // Patch 049 tries to create different tables for telemetry (with type / from_entity / to_entity),
-        // but they're skipped because tables already exist. This patch:
-        // 1. Adds missing telemetry columns to the existing entity_nodes
-        // 2. Renames the old analyze_jobs entity_edges to entity_edges_analyze_jobs so patch 049's
-        //    new entity_edges can be created
-        // 3. Creates telemetry_events if it doesn't exist
-        try {
-          const inc050: string[] = [
-            // Add missing telemetry columns to existing entity_nodes (bootstrap schema)
-            `ALTER TABLE entity_nodes ADD COLUMN IF NOT EXISTS type TEXT DEFAULT 'concept'`,
-            `ALTER TABLE entity_nodes ADD COLUMN IF NOT EXISTS canonical_url TEXT`,
-            `ALTER TABLE entity_nodes ADD COLUMN IF NOT EXISTS presence_score DOUBLE PRECISION DEFAULT 0`,
-            `ALTER TABLE entity_nodes ADD COLUMN IF NOT EXISTS persistence_score DOUBLE PRECISION DEFAULT 1.0`,
-            `ALTER TABLE entity_nodes ADD COLUMN IF NOT EXISTS mentions INTEGER DEFAULT 0`,
-            `ALTER TABLE entity_nodes ADD COLUMN IF NOT EXISTS last_seen TIMESTAMPTZ DEFAULT NOW()`,
-            // Create indexes for the new columns (helps GraphRAG queries)
-            `CREATE INDEX IF NOT EXISTS idx_entity_nodes_type ON entity_nodes(type)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_nodes_presence_score ON entity_nodes(presence_score DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_nodes_persistence_score ON entity_nodes(persistence_score DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_nodes_last_seen ON entity_nodes(last_seen DESC)`,
-            // Rename old entity_edges (bootstrap, keyed to analyze_jobs) to free the name for new telemetry edges
-            `ALTER TABLE IF EXISTS entity_edges RENAME TO entity_edges_analyze_jobs`,
-            // Create the new entity_edges for GraphRAG telemetry
-            `CREATE TABLE IF NOT EXISTS entity_edges (
+          // ── Incremental patch 050: GraphRAG telemetry schema repair (resolve bootstrap collisions) ──
+          // The bootstrap schema creates entity_nodes / entity_edges for analyze_jobs (with entity_type / job_id).
+          // Patch 049 tries to create different tables for telemetry (with type / from_entity / to_entity),
+          // but they're skipped because tables already exist. This patch:
+          // 1. Adds missing telemetry columns to the existing entity_nodes
+          // 2. Renames the old analyze_jobs entity_edges to entity_edges_analyze_jobs so patch 049's
+          //    new entity_edges can be created
+          // 3. Creates telemetry_events if it doesn't exist
+          try {
+            const inc050: string[] = [
+              // Add missing telemetry columns to existing entity_nodes (bootstrap schema)
+              `ALTER TABLE entity_nodes ADD COLUMN IF NOT EXISTS type TEXT DEFAULT 'concept'`,
+              `ALTER TABLE entity_nodes ADD COLUMN IF NOT EXISTS canonical_url TEXT`,
+              `ALTER TABLE entity_nodes ADD COLUMN IF NOT EXISTS presence_score DOUBLE PRECISION DEFAULT 0`,
+              `ALTER TABLE entity_nodes ADD COLUMN IF NOT EXISTS persistence_score DOUBLE PRECISION DEFAULT 1.0`,
+              `ALTER TABLE entity_nodes ADD COLUMN IF NOT EXISTS mentions INTEGER DEFAULT 0`,
+              `ALTER TABLE entity_nodes ADD COLUMN IF NOT EXISTS last_seen TIMESTAMPTZ DEFAULT NOW()`,
+              // Create indexes for the new columns (helps GraphRAG queries)
+              `CREATE INDEX IF NOT EXISTS idx_entity_nodes_type ON entity_nodes(type)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_nodes_presence_score ON entity_nodes(presence_score DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_nodes_persistence_score ON entity_nodes(persistence_score DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_nodes_last_seen ON entity_nodes(last_seen DESC)`,
+              // Rename old entity_edges (bootstrap, keyed to analyze_jobs) to free the name for new telemetry edges
+              `ALTER TABLE IF EXISTS entity_edges RENAME TO entity_edges_analyze_jobs`,
+              // Create the new entity_edges for GraphRAG telemetry
+              `CREATE TABLE IF NOT EXISTS entity_edges (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                from_entity TEXT NOT NULL REFERENCES entity_nodes(id) ON DELETE CASCADE,
                to_entity TEXT NOT NULL REFERENCES entity_nodes(id) ON DELETE CASCADE,
@@ -5257,11 +5257,11 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                UNIQUE(from_entity, to_entity, type)
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_edges_from ON entity_edges(from_entity)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_edges_to ON entity_edges(to_entity)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_edges_type ON entity_edges(type)`,
-            // Create telemetry_events if it doesn't exist (patch 049 CREATE TABLE IF NOT EXISTS would be skipped)
-            `CREATE TABLE IF NOT EXISTS telemetry_events (
+              `CREATE INDEX IF NOT EXISTS idx_entity_edges_from ON entity_edges(from_entity)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_edges_to ON entity_edges(to_entity)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_edges_type ON entity_edges(type)`,
+              // Create telemetry_events if it doesn't exist (patch 049 CREATE TABLE IF NOT EXISTS would be skipped)
+              `CREATE TABLE IF NOT EXISTS telemetry_events (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                type TEXT NOT NULL CHECK (type IN ('presence_probe', 'persistence_probe', 'graph_update', 'remediation')),
                url TEXT NOT NULL,
@@ -5273,51 +5273,51 @@ export async function runMigrations(): Promise<void> {
                timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_telemetry_events_url ON telemetry_events(url, timestamp DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_telemetry_events_type ON telemetry_events(type, timestamp DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_telemetry_events_telemetry_id ON telemetry_events(telemetry_id)`,
-          ];
+              `CREATE INDEX IF NOT EXISTS idx_telemetry_events_url ON telemetry_events(url, timestamp DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_telemetry_events_type ON telemetry_events(type, timestamp DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_telemetry_events_telemetry_id ON telemetry_events(telemetry_id)`,
+            ];
 
-          await ensurePatchVersionTable(client);
-          const inc050Hash = computePatchHash(inc050);
-          const inc050Applied = await isPatchVersionApplied(client, inc050Hash);
+            await ensurePatchVersionTable(client);
+            const inc050Hash = computePatchHash(inc050);
+            const inc050Applied = await isPatchVersionApplied(client, inc050Hash);
 
-          if (inc050Applied) {
-            console.log(`[DB] Incremental patch 050 skipped, already applied`);
-          } else {
-            let ok050 = 0;
-            let fail050 = 0;
-            for (const stmt of inc050) {
-              try {
-                await client.query(stmt);
-                ok050++;
-              } catch (stmtErr: any) {
-                fail050++;
-                console.warn(`[DB] Inc050 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
-              }
-            }
-            if (fail050 === 0) {
-              await recordPatchVersion(client, inc050Hash);
+            if (inc050Applied) {
+              console.log(`[DB] Incremental patch 050 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc050Hash} NOT recorded: ${fail050} statement(s) failed - will retry on next boot`,
-              );
+              let ok050 = 0;
+              let fail050 = 0;
+              for (const stmt of inc050) {
+                try {
+                  await client.query(stmt);
+                  ok050++;
+                } catch (stmtErr: any) {
+                  fail050++;
+                  console.warn(`[DB] Inc050 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
+              }
+              if (fail050 === 0) {
+                await recordPatchVersion(client, inc050Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc050Hash} NOT recorded: ${fail050} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 050 complete: ${ok050} applied, ${fail050} skipped`);
             }
-            console.log(`[DB] Incremental patch 050 complete: ${ok050} applied, ${fail050} skipped`);
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 050 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 050 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 051: entity_edges + telemetry_events (no FK, TEXT ids) ──
-        // Patch 050 failed to create entity_edges because the FK constraint
-        // (from_entity TEXT REFERENCES entity_nodes(id)) is invalid when entity_nodes.id
-        // is UUID type. GraphRAGTelemetryService uses TEXT canonical ids (e.g. "my_entity"),
-        // not UUIDs. Create entity_edges WITHOUT FK constraints so both systems coexist.
-        // Also create telemetry_events with nullable telemetry_id to match _persistEvent INSERT.
-        try {
-          const inc051: string[] = [
-            `CREATE TABLE IF NOT EXISTS entity_edges (
+          // ── Incremental patch 051: entity_edges + telemetry_events (no FK, TEXT ids) ──
+          // Patch 050 failed to create entity_edges because the FK constraint
+          // (from_entity TEXT REFERENCES entity_nodes(id)) is invalid when entity_nodes.id
+          // is UUID type. GraphRAGTelemetryService uses TEXT canonical ids (e.g. "my_entity"),
+          // not UUIDs. Create entity_edges WITHOUT FK constraints so both systems coexist.
+          // Also create telemetry_events with nullable telemetry_id to match _persistEvent INSERT.
+          try {
+            const inc051: string[] = [
+              `CREATE TABLE IF NOT EXISTS entity_edges (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                from_entity TEXT NOT NULL,
                to_entity TEXT NOT NULL,
@@ -5326,10 +5326,10 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                UNIQUE(from_entity, to_entity, type)
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_edges_from ON entity_edges(from_entity)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_edges_to ON entity_edges(to_entity)`,
-            `CREATE INDEX IF NOT EXISTS idx_entity_edges_type ON entity_edges(type)`,
-            `CREATE TABLE IF NOT EXISTS telemetry_events (
+              `CREATE INDEX IF NOT EXISTS idx_entity_edges_from ON entity_edges(from_entity)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_edges_to ON entity_edges(to_entity)`,
+              `CREATE INDEX IF NOT EXISTS idx_entity_edges_type ON entity_edges(type)`,
+              `CREATE TABLE IF NOT EXISTS telemetry_events (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                type TEXT NOT NULL,
                url TEXT NOT NULL,
@@ -5341,50 +5341,50 @@ export async function runMigrations(): Promise<void> {
                timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_telemetry_events_url ON telemetry_events(url, timestamp DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_telemetry_events_type ON telemetry_events(type, timestamp DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_telemetry_events_ts ON telemetry_events(timestamp DESC)`,
-          ];
+              `CREATE INDEX IF NOT EXISTS idx_telemetry_events_url ON telemetry_events(url, timestamp DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_telemetry_events_type ON telemetry_events(type, timestamp DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_telemetry_events_ts ON telemetry_events(timestamp DESC)`,
+            ];
 
-          await ensurePatchVersionTable(client);
-          const inc051Hash = computePatchHash(inc051);
-          const inc051Applied = await isPatchVersionApplied(client, inc051Hash);
+            await ensurePatchVersionTable(client);
+            const inc051Hash = computePatchHash(inc051);
+            const inc051Applied = await isPatchVersionApplied(client, inc051Hash);
 
-          if (inc051Applied) {
-            console.log(`[DB] Incremental patch 051 skipped, already applied`);
-          } else {
-            let ok051 = 0;
-            let fail051 = 0;
-            for (const stmt of inc051) {
-              try {
-                await client.query(stmt);
-                ok051++;
-              } catch (stmtErr: any) {
-                fail051++;
-                console.warn(`[DB] Inc051 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
-              }
-            }
-            if (fail051 === 0) {
-              await recordPatchVersion(client, inc051Hash);
+            if (inc051Applied) {
+              console.log(`[DB] Incremental patch 051 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc051Hash} NOT recorded: ${fail051} statement(s) failed - will retry on next boot`,
-              );
+              let ok051 = 0;
+              let fail051 = 0;
+              for (const stmt of inc051) {
+                try {
+                  await client.query(stmt);
+                  ok051++;
+                } catch (stmtErr: any) {
+                  fail051++;
+                  console.warn(`[DB] Inc051 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
+              }
+              if (fail051 === 0) {
+                await recordPatchVersion(client, inc051Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc051Hash} NOT recorded: ${fail051} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 051 complete: ${ok051} applied, ${fail051} skipped`);
             }
-            console.log(`[DB] Incremental patch 051 complete: ${ok051} applied, ${fail051} skipped`);
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 051 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 051 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 052: team features (watch assignments, share links, digest) ──
-        // Citation Watch assignments: a tracked query/competitor/url assigned to a
-        // teammate with status + due date. Share links: revocable read-only viewer
-        // tokens scoped to one workspace+domain. Digest settings: per-workspace
-        // weekly team digest preferences + dispatch ledger.
-        try {
-          const inc052: string[] = [
-            `CREATE TABLE IF NOT EXISTS workspace_watch_assignments (
+          // ── Incremental patch 052: team features (watch assignments, share links, digest) ──
+          // Citation Watch assignments: a tracked query/competitor/url assigned to a
+          // teammate with status + due date. Share links: revocable read-only viewer
+          // tokens scoped to one workspace+domain. Digest settings: per-workspace
+          // weekly team digest preferences + dispatch ledger.
+          try {
+            const inc052: string[] = [
+              `CREATE TABLE IF NOT EXISTS workspace_watch_assignments (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                workspace_id UUID NOT NULL,
                assignee_user_id UUID NOT NULL,
@@ -5398,9 +5398,9 @@ export async function runMigrations(): Promise<void> {
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_watch_assignments_ws ON workspace_watch_assignments(workspace_id, status, created_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_watch_assignments_assignee ON workspace_watch_assignments(assignee_user_id, status)`,
-            `CREATE TABLE IF NOT EXISTS workspace_share_links (
+              `CREATE INDEX IF NOT EXISTS idx_watch_assignments_ws ON workspace_watch_assignments(workspace_id, status, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_watch_assignments_assignee ON workspace_watch_assignments(assignee_user_id, status)`,
+              `CREATE TABLE IF NOT EXISTS workspace_share_links (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                workspace_id UUID NOT NULL,
                created_by_user_id UUID NOT NULL,
@@ -5413,8 +5413,8 @@ export async function runMigrations(): Promise<void> {
                last_viewed_at TIMESTAMPTZ,
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_share_links_ws ON workspace_share_links(workspace_id, created_at DESC)`,
-            `CREATE TABLE IF NOT EXISTS workspace_digest_settings (
+              `CREATE INDEX IF NOT EXISTS idx_share_links_ws ON workspace_share_links(workspace_id, created_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS workspace_digest_settings (
                workspace_id UUID PRIMARY KEY,
                enabled BOOLEAN NOT NULL DEFAULT FALSE,
                frequency TEXT NOT NULL DEFAULT 'weekly' CHECK (frequency IN ('weekly')),
@@ -5422,48 +5422,48 @@ export async function runMigrations(): Promise<void> {
                updated_by_user_id UUID,
                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-          ];
+            ];
 
-          await ensurePatchVersionTable(client);
-          const inc052Hash = computePatchHash(inc052);
-          const inc052Applied = await isPatchVersionApplied(client, inc052Hash);
+            await ensurePatchVersionTable(client);
+            const inc052Hash = computePatchHash(inc052);
+            const inc052Applied = await isPatchVersionApplied(client, inc052Hash);
 
-          if (inc052Applied) {
-            console.log(`[DB] Incremental patch 052 skipped, already applied`);
-          } else {
-            let ok052 = 0;
-            let fail052 = 0;
-            for (const stmt of inc052) {
-              try {
-                await client.query(stmt);
-                ok052++;
-              } catch (stmtErr: any) {
-                fail052++;
-                console.warn(`[DB] Inc052 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
-              }
-            }
-            if (fail052 === 0) {
-              await recordPatchVersion(client, inc052Hash);
+            if (inc052Applied) {
+              console.log(`[DB] Incremental patch 052 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc052Hash} NOT recorded: ${fail052} statement(s) failed - will retry on next boot`,
-              );
+              let ok052 = 0;
+              let fail052 = 0;
+              for (const stmt of inc052) {
+                try {
+                  await client.query(stmt);
+                  ok052++;
+                } catch (stmtErr: any) {
+                  fail052++;
+                  console.warn(`[DB] Inc052 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
+              }
+              if (fail052 === 0) {
+                await recordPatchVersion(client, inc052Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc052Hash} NOT recorded: ${fail052} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 052 complete: ${ok052} applied, ${fail052} skipped`);
             }
-            console.log(`[DB] Incremental patch 052 complete: ${ok052} applied, ${fail052} skipped`);
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 052 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 052 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 053: citation persistence (longitudinal observations + embeddings) ──
-        // One row per query × model × scan so persistence rate, citation half-life,
-        // per-model volatility, and model agreement are computable over time.
-        // Response excerpts are embedded (pgvector) so semantic persistence survives
-        // rewording. The embeddings table is separate so the observation stream
-        // works even if pgvector is unavailable on this instance.
-        try {
-          const inc053: string[] = [
-            `CREATE TABLE IF NOT EXISTS citation_observations (
+          // ── Incremental patch 053: citation persistence (longitudinal observations + embeddings) ──
+          // One row per query × model × scan so persistence rate, citation half-life,
+          // per-model volatility, and model agreement are computable over time.
+          // Response excerpts are embedded (pgvector) so semantic persistence survives
+          // rewording. The embeddings table is separate so the observation stream
+          // works even if pgvector is unavailable on this instance.
+          try {
+            const inc053: string[] = [
+              `CREATE TABLE IF NOT EXISTS citation_observations (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                user_id UUID NOT NULL,
                domain TEXT NOT NULL,
@@ -5474,9 +5474,9 @@ export async function runMigrations(): Promise<void> {
                excerpt TEXT,
                observed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_citation_obs_user_domain ON citation_observations(user_id, domain, observed_at DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_citation_obs_measurement ON citation_observations(measurement_id)`,
-            `CREATE TABLE IF NOT EXISTS citation_response_embeddings (
+              `CREATE INDEX IF NOT EXISTS idx_citation_obs_user_domain ON citation_observations(user_id, domain, observed_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_citation_obs_measurement ON citation_observations(measurement_id)`,
+              `CREATE TABLE IF NOT EXISTS citation_response_embeddings (
                observation_id UUID PRIMARY KEY REFERENCES citation_observations(id) ON DELETE CASCADE,
                embedding VECTOR(1536),
                embedding_model TEXT NOT NULL,
@@ -5484,90 +5484,90 @@ export async function runMigrations(): Promise<void> {
                dimensions INTEGER NOT NULL,
                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_citation_resp_emb ON citation_response_embeddings
+              `CREATE INDEX IF NOT EXISTS idx_citation_resp_emb ON citation_response_embeddings
                USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100)`,
-          ];
+            ];
 
-          await ensurePatchVersionTable(client);
-          const inc053Hash = computePatchHash(inc053);
-          const inc053Applied = await isPatchVersionApplied(client, inc053Hash);
+            await ensurePatchVersionTable(client);
+            const inc053Hash = computePatchHash(inc053);
+            const inc053Applied = await isPatchVersionApplied(client, inc053Hash);
 
-          if (inc053Applied) {
-            console.log(`[DB] Incremental patch 053 skipped, already applied`);
-          } else {
-            let ok053 = 0;
-            let fail053 = 0;
-            for (const stmt of inc053) {
-              try {
-                await client.query(stmt);
-                ok053++;
-              } catch (stmtErr: any) {
-                fail053++;
-                console.warn(`[DB] Inc053 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
-              }
-            }
-            if (fail053 === 0) {
-              await recordPatchVersion(client, inc053Hash);
+            if (inc053Applied) {
+              console.log(`[DB] Incremental patch 053 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc053Hash} NOT recorded: ${fail053} statement(s) failed - will retry on next boot`,
-              );
-            }
-            console.log(`[DB] Incremental patch 053 complete: ${ok053} applied, ${fail053} skipped`);
-          }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 053 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
-
-        // ── Incremental patch 053a: citation observation metadata columns ──
-        // Adds provider_name + prompt_version so model/provider drift is auditable
-        // across historical runs even after model upgrades.
-        try {
-          const inc053a: string[] = [
-            `ALTER TABLE citation_observations ADD COLUMN IF NOT EXISTS provider_name TEXT NOT NULL DEFAULT 'unknown'`,
-            `ALTER TABLE citation_observations ADD COLUMN IF NOT EXISTS prompt_version TEXT NOT NULL DEFAULT 'unknown'`,
-            `CREATE INDEX IF NOT EXISTS idx_citation_obs_model_provider ON citation_observations(model_name, provider_name, observed_at DESC)`,
-          ];
-
-          await ensurePatchVersionTable(client);
-          const inc053aHash = computePatchHash(inc053a);
-          const inc053aApplied = await isPatchVersionApplied(client, inc053aHash);
-
-          if (inc053aApplied) {
-            console.log(`[DB] Incremental patch 053a skipped, already applied`);
-          } else {
-            let ok053a = 0;
-            let fail053a = 0;
-            for (const stmt of inc053a) {
-              try {
-                await client.query(stmt);
-                ok053a++;
-              } catch (stmtErr: any) {
-                fail053a++;
-                console.warn(`[DB] Inc053a stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+              let ok053 = 0;
+              let fail053 = 0;
+              for (const stmt of inc053) {
+                try {
+                  await client.query(stmt);
+                  ok053++;
+                } catch (stmtErr: any) {
+                  fail053++;
+                  console.warn(`[DB] Inc053 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
               }
+              if (fail053 === 0) {
+                await recordPatchVersion(client, inc053Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc053Hash} NOT recorded: ${fail053} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 053 complete: ${ok053} applied, ${fail053} skipped`);
             }
-            if (fail053a === 0) {
-              await recordPatchVersion(client, inc053aHash);
-            } else {
-              console.error(
-                `[DB] Patch ${inc053aHash} NOT recorded: ${fail053a} statement(s) failed - will retry on next boot`,
-              );
-            }
-            console.log(`[DB] Incremental patch 053a complete: ${ok053a} applied, ${fail053a} skipped`);
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 053 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 053a skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 054: fix_pattern_registry table + citation_ledger columns ──
-        // fix_pattern_registry was added to the initial DDL but never backfilled via a patch,
-        // so it never existed on already-initialized databases.
-        // citation_ledger.audit_run_id and citation_ledger.llm_provider were added to the
-        // CREATE TABLE but the table already existed without those columns — ALTER TABLE backfills them.
-        try {
-          const inc054: string[] = [
-            `CREATE TABLE IF NOT EXISTS fix_pattern_registry (
+          // ── Incremental patch 053a: citation observation metadata columns ──
+          // Adds provider_name + prompt_version so model/provider drift is auditable
+          // across historical runs even after model upgrades.
+          try {
+            const inc053a: string[] = [
+              `ALTER TABLE citation_observations ADD COLUMN IF NOT EXISTS provider_name TEXT NOT NULL DEFAULT 'unknown'`,
+              `ALTER TABLE citation_observations ADD COLUMN IF NOT EXISTS prompt_version TEXT NOT NULL DEFAULT 'unknown'`,
+              `CREATE INDEX IF NOT EXISTS idx_citation_obs_model_provider ON citation_observations(model_name, provider_name, observed_at DESC)`,
+            ];
+
+            await ensurePatchVersionTable(client);
+            const inc053aHash = computePatchHash(inc053a);
+            const inc053aApplied = await isPatchVersionApplied(client, inc053aHash);
+
+            if (inc053aApplied) {
+              console.log(`[DB] Incremental patch 053a skipped, already applied`);
+            } else {
+              let ok053a = 0;
+              let fail053a = 0;
+              for (const stmt of inc053a) {
+                try {
+                  await client.query(stmt);
+                  ok053a++;
+                } catch (stmtErr: any) {
+                  fail053a++;
+                  console.warn(`[DB] Inc053a stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
+              }
+              if (fail053a === 0) {
+                await recordPatchVersion(client, inc053aHash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc053aHash} NOT recorded: ${fail053a} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 053a complete: ${ok053a} applied, ${fail053a} skipped`);
+            }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 053a skipped due to error: ${err?.message || 'unknown error'}`);
+          }
+
+          // ── Incremental patch 054: fix_pattern_registry table + citation_ledger columns ──
+          // fix_pattern_registry was added to the initial DDL but never backfilled via a patch,
+          // so it never existed on already-initialized databases.
+          // citation_ledger.audit_run_id and citation_ledger.llm_provider were added to the
+          // CREATE TABLE but the table already existed without those columns — ALTER TABLE backfills them.
+          try {
+            const inc054: string[] = [
+              `CREATE TABLE IF NOT EXISTS fix_pattern_registry (
                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                issue_signature VARCHAR(256) NOT NULL,
                route_key VARCHAR(120),
@@ -5591,54 +5591,54 @@ export async function runMigrations(): Promise<void> {
                updated_at TIMESTAMPTZ DEFAULT NOW(),
                UNIQUE(issue_signature, route_key, viewport_bucket, platform, tier)
              )`,
-            `CREATE INDEX IF NOT EXISTS idx_fpr_sig ON fix_pattern_registry(issue_signature)`,
-            `CREATE INDEX IF NOT EXISTS idx_fpr_success ON fix_pattern_registry(success_rate DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_fpr_updated ON fix_pattern_registry(updated_at DESC)`,
-            `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS audit_run_id UUID`,
-            `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS llm_provider VARCHAR(50)`,
-          ];
+              `CREATE INDEX IF NOT EXISTS idx_fpr_sig ON fix_pattern_registry(issue_signature)`,
+              `CREATE INDEX IF NOT EXISTS idx_fpr_success ON fix_pattern_registry(success_rate DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_fpr_updated ON fix_pattern_registry(updated_at DESC)`,
+              `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS audit_run_id UUID`,
+              `ALTER TABLE citation_ledger ADD COLUMN IF NOT EXISTS llm_provider VARCHAR(50)`,
+            ];
 
-          await ensurePatchVersionTable(client);
-          const inc054Hash = computePatchHash(inc054);
-          const inc054Applied = await isPatchVersionApplied(client, inc054Hash);
+            await ensurePatchVersionTable(client);
+            const inc054Hash = computePatchHash(inc054);
+            const inc054Applied = await isPatchVersionApplied(client, inc054Hash);
 
-          if (inc054Applied) {
-            console.log(`[DB] Incremental patch 054 skipped, already applied`);
-          } else {
-            let ok054 = 0;
-            let fail054 = 0;
-            for (const stmt of inc054) {
-              try {
-                await client.query(stmt);
-                ok054++;
-              } catch (stmtErr: any) {
-                fail054++;
-                console.warn(`[DB] Inc054 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
-              }
-            }
-            if (fail054 === 0) {
-              await recordPatchVersion(client, inc054Hash);
+            if (inc054Applied) {
+              console.log(`[DB] Incremental patch 054 skipped, already applied`);
             } else {
-              console.error(
-                `[DB] Patch ${inc054Hash} NOT recorded: ${fail054} statement(s) failed - will retry on next boot`,
-              );
+              let ok054 = 0;
+              let fail054 = 0;
+              for (const stmt of inc054) {
+                try {
+                  await client.query(stmt);
+                  ok054++;
+                } catch (stmtErr: any) {
+                  fail054++;
+                  console.warn(`[DB] Inc054 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 140)}`);
+                }
+              }
+              if (fail054 === 0) {
+                await recordPatchVersion(client, inc054Hash);
+              } else {
+                console.error(
+                  `[DB] Patch ${inc054Hash} NOT recorded: ${fail054} statement(s) failed - will retry on next boot`,
+                );
+              }
+              console.log(`[DB] Incremental patch 054 complete: ${ok054} applied, ${fail054} skipped`);
             }
-            console.log(`[DB] Incremental patch 054 complete: ${ok054} applied, ${fail054} skipped`);
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 054 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 054 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 055: Phase 3 longitudinal decay + score trending ──
-        // score_trends: per-entity daily score snapshots for trend graphing.
-        // decay_forecasts: exponential-decay predictions per entity.
-        // audit_score_snapshots extensions: freshness_scores, decay_vector, prior_decay_rate.
-        // These tables are referenced by scoreTrendingService, decayForecaster, and
-        // scoreDecayService. All statements are idempotent (IF NOT EXISTS / ADD COLUMN IF NOT EXISTS).
-        try {
-          const inc055: string[] = [
-            // score_trends: longitudinal score snapshots for trend analysis
-            `CREATE TABLE IF NOT EXISTS score_trends (
+          // ── Incremental patch 055: Phase 3 longitudinal decay + score trending ──
+          // score_trends: per-entity daily score snapshots for trend graphing.
+          // decay_forecasts: exponential-decay predictions per entity.
+          // audit_score_snapshots extensions: freshness_scores, decay_vector, prior_decay_rate.
+          // These tables are referenced by scoreTrendingService, decayForecaster, and
+          // scoreDecayService. All statements are idempotent (IF NOT EXISTS / ADD COLUMN IF NOT EXISTS).
+          try {
+            const inc055: string[] = [
+              // score_trends: longitudinal score snapshots for trend analysis
+              `CREATE TABLE IF NOT EXISTS score_trends (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
               date DATE NOT NULL,
@@ -5648,10 +5648,10 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (entity_id, date, trend_basis)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_score_trends_entity_date ON score_trends(entity_id, date DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_score_trends_date ON score_trends(date DESC)`,
-            // decay_forecasts: exponential-decay predictions per entity
-            `CREATE TABLE IF NOT EXISTS decay_forecasts (
+              `CREATE INDEX IF NOT EXISTS idx_score_trends_entity_date ON score_trends(entity_id, date DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_score_trends_date ON score_trends(date DESC)`,
+              // decay_forecasts: exponential-decay predictions per entity
+              `CREATE TABLE IF NOT EXISTS decay_forecasts (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
               forecast_date DATE NOT NULL,
@@ -5661,163 +5661,163 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (entity_id, forecast_date)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_decay_forecasts_entity_date ON decay_forecasts(entity_id, forecast_date DESC)`,
-            `CREATE INDEX IF NOT EXISTS idx_decay_forecasts_date ON decay_forecasts(forecast_date DESC)`,
-            // Extend audit_score_snapshots with freshness and decay tracking
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS freshness_scores JSONB`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS decay_vector TEXT`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS prior_decay_rate FLOAT`,
-          ];
-          await ensurePatchVersionTable(client);
-          const inc055Hash = computePatchHash(inc055);
-          const inc055Applied = await isPatchVersionApplied(client, inc055Hash);
-          if (inc055Applied) {
-            console.log(`[DB] Incremental patch 055 skipped, already applied`);
-          } else {
-            let ok055 = 0;
-            let fail055 = 0;
-            for (const stmt of inc055) {
-              try {
-                await client.query(stmt);
-                ok055++;
-              } catch (stmtErr: any) {
-                fail055++;
-                console.warn(`[DB] Inc055 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
+              `CREATE INDEX IF NOT EXISTS idx_decay_forecasts_entity_date ON decay_forecasts(entity_id, forecast_date DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_decay_forecasts_date ON decay_forecasts(forecast_date DESC)`,
+              // Extend audit_score_snapshots with freshness and decay tracking
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS freshness_scores JSONB`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS decay_vector TEXT`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS prior_decay_rate FLOAT`,
+            ];
+            await ensurePatchVersionTable(client);
+            const inc055Hash = computePatchHash(inc055);
+            const inc055Applied = await isPatchVersionApplied(client, inc055Hash);
+            if (inc055Applied) {
+              console.log(`[DB] Incremental patch 055 skipped, already applied`);
+            } else {
+              let ok055 = 0;
+              let fail055 = 0;
+              for (const stmt of inc055) {
+                try {
+                  await client.query(stmt);
+                  ok055++;
+                } catch (stmtErr: any) {
+                  fail055++;
+                  console.warn(`[DB] Inc055 stmt failed (non-fatal): ${stmtErr?.message?.substring(0, 100)}`);
+                }
               }
+              await recordPatchVersion(client, inc055Hash);
+              console.log(`[DB] Incremental patch 055 complete: ${ok055} applied, ${fail055} skipped`);
             }
-            await recordPatchVersion(client, inc055Hash);
-            console.log(`[DB] Incremental patch 055 complete: ${ok055} applied, ${fail055} skipped`);
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 055 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 055 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
-        // ── Incremental patch 056: fix entity_mentions FK to reference graph_entities ──
-        // entity_mentions.entity_id was created with REFERENCES entities(id) but
-        // resolveOrCreateEntity inserts into graph_entities, causing FK violations
-        // on every audit (swallowed as GRAPH_PERSIST_DEGRADED). Re-point the FK.
-        try {
-          const inc056Stmts = [
-            `ALTER TABLE entity_mentions DROP CONSTRAINT IF EXISTS entity_mentions_entity_id_fkey`,
-            `ALTER TABLE entity_mentions ADD CONSTRAINT entity_mentions_entity_id_fkey
+          // ── Incremental patch 056: fix entity_mentions FK to reference graph_entities ──
+          // entity_mentions.entity_id was created with REFERENCES entities(id) but
+          // resolveOrCreateEntity inserts into graph_entities, causing FK violations
+          // on every audit (swallowed as GRAPH_PERSIST_DEGRADED). Re-point the FK.
+          try {
+            const inc056Stmts = [
+              `ALTER TABLE entity_mentions DROP CONSTRAINT IF EXISTS entity_mentions_entity_id_fkey`,
+              `ALTER TABLE entity_mentions ADD CONSTRAINT entity_mentions_entity_id_fkey
                FOREIGN KEY (entity_id) REFERENCES graph_entities(id) ON DELETE CASCADE`,
-          ];
-          const inc056Hash = 'inc056:entity_mentions_fk_graph_entities';
-          const inc056Already = await isPatchVersionApplied(client, inc056Hash);
-          if (inc056Already) {
-            console.log(`[DB] Incremental patch 056 skipped, already applied`);
-          } else {
-            let ok056 = 0, fail056 = 0;
-            for (const stmt of inc056Stmts) {
-              try {
-                await client.query(stmt);
-                ok056++;
-              } catch {
-                fail056++;
+            ];
+            const inc056Hash = 'inc056:entity_mentions_fk_graph_entities';
+            const inc056Already = await isPatchVersionApplied(client, inc056Hash);
+            if (inc056Already) {
+              console.log(`[DB] Incremental patch 056 skipped, already applied`);
+            } else {
+              let ok056 = 0, fail056 = 0;
+              for (const stmt of inc056Stmts) {
+                try {
+                  await client.query(stmt);
+                  ok056++;
+                } catch {
+                  fail056++;
+                }
               }
+              await recordPatchVersion(client, inc056Hash);
+              console.log(`[DB] Incremental patch 056 complete: ${ok056} applied, ${fail056} skipped`);
             }
-            await recordPatchVersion(client, inc056Hash);
-            console.log(`[DB] Incremental patch 056 complete: ${ok056} applied, ${fail056} skipped`);
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 056 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 056 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 056b: site_profile column on workspaces ──
-        // Stores per-workspace query generation config (brand, site_type, query families).
-        try {
-          const inc056b = [
-            `ALTER TABLE workspaces ADD COLUMN IF NOT EXISTS site_profile JSONB`,
-          ];
-          const inc056bHash = 'inc056b:workspaces_site_profile';
-          const inc056bAlready = await isPatchVersionApplied(client, inc056bHash);
-          if (inc056bAlready) {
-            console.log(`[DB] Incremental patch 056b skipped, already applied`);
-          } else {
-            await client.query(inc056b[0]);
-            await recordPatchVersion(client, inc056bHash);
-            console.log(`[DB] Incremental patch 056b complete`);
+          // ── Incremental patch 056b: site_profile column on workspaces ──
+          // Stores per-workspace query generation config (brand, site_type, query families).
+          try {
+            const inc056b = [
+              `ALTER TABLE workspaces ADD COLUMN IF NOT EXISTS site_profile JSONB`,
+            ];
+            const inc056bHash = 'inc056b:workspaces_site_profile';
+            const inc056bAlready = await isPatchVersionApplied(client, inc056bHash);
+            if (inc056bAlready) {
+              console.log(`[DB] Incremental patch 056b skipped, already applied`);
+            } else {
+              await client.query(inc056b[0]);
+              await recordPatchVersion(client, inc056bHash);
+              console.log(`[DB] Incremental patch 056b complete`);
+            }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 056b skipped: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 056b skipped: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 057: structural_score + authority_score columns ──
-        // Decouples page-structural health from ecosystem/authority signals so the
-        // gap diagnostic has separate denominators for each score type.
-        try {
-          const inc057 = [
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS structural_score NUMERIC(5,2)`,
-            `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS authority_score NUMERIC(5,2)`,
-          ];
-          const inc057Hash = 'inc057:structural_authority_score_columns';
-          const inc057Already = await isPatchVersionApplied(client, inc057Hash);
-          if (inc057Already) {
-            console.log(`[DB] Incremental patch 057 skipped, already applied`);
-          } else {
-            let ok057 = 0, fail057 = 0;
-            for (const stmt of inc057) {
-              try {
-                await client.query(stmt);
-                ok057++;
-              } catch {
-                fail057++;
+          // ── Incremental patch 057: structural_score + authority_score columns ──
+          // Decouples page-structural health from ecosystem/authority signals so the
+          // gap diagnostic has separate denominators for each score type.
+          try {
+            const inc057 = [
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS structural_score NUMERIC(5,2)`,
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS authority_score NUMERIC(5,2)`,
+            ];
+            const inc057Hash = 'inc057:structural_authority_score_columns';
+            const inc057Already = await isPatchVersionApplied(client, inc057Hash);
+            if (inc057Already) {
+              console.log(`[DB] Incremental patch 057 skipped, already applied`);
+            } else {
+              let ok057 = 0, fail057 = 0;
+              for (const stmt of inc057) {
+                try {
+                  await client.query(stmt);
+                  ok057++;
+                } catch {
+                  fail057++;
+                }
               }
+              await recordPatchVersion(client, inc057Hash);
+              console.log(`[DB] Incremental patch 057 complete: ${ok057} applied, ${fail057} skipped`);
             }
-            await recordPatchVersion(client, inc057Hash);
-            console.log(`[DB] Incremental patch 057 complete: ${ok057} applied, ${fail057} skipped`);
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 057 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 057 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── schema_patches bootstrap (required by patch 058+) ───────────────────
-        await client.query(`
+          // ── schema_patches bootstrap (required by patch 058+) ───────────────────
+          await client.query(`
           CREATE TABLE IF NOT EXISTS schema_patches (
             patch_id   TEXT PRIMARY KEY,
             applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
           )
         `).catch(() => undefined);
 
-        // ── Incremental patch 058: grant owner account signal tier ──────────────
-        try {
-          const { rows: p058 } = await client.query(
-            `SELECT 1 FROM schema_patches WHERE patch_id = '058' LIMIT 1`,
-          );
-          if (!p058.length) {
-            const ownerEmail = process.env.OWNER_EMAIL || 'dobleduche@gmail.com';
-            await client.query(
-              `UPDATE users
+          // ── Incremental patch 058: grant owner account signal tier ──────────────
+          try {
+            const { rows: p058 } = await client.query(
+              `SELECT 1 FROM schema_patches WHERE patch_id = '058' LIMIT 1`,
+            );
+            if (!p058.length) {
+              const ownerEmail = process.env.OWNER_EMAIL || 'dobleduche@gmail.com';
+              await client.query(
+                `UPDATE users
                SET tier = 'signal',
                    trial_ends_at = NOW() + INTERVAL '10 years',
                    updated_at = NOW()
                WHERE LOWER(email) = LOWER($1)
                  AND tier IN ('observer', 'starter')`,
-              [ownerEmail],
-            );
-            await client.query(
-              `INSERT INTO schema_patches (patch_id, applied_at) VALUES ('058', NOW())
+                [ownerEmail],
+              );
+              await client.query(
+                `INSERT INTO schema_patches (patch_id, applied_at) VALUES ('058', NOW())
                ON CONFLICT (patch_id) DO NOTHING`,
-            );
-            console.log(`[DB] Incremental patch 058 complete: owner account elevated to signal tier`);
-          } else {
-            console.log(`[DB] Incremental patch 058 skipped, already applied`);
+              );
+              console.log(`[DB] Incremental patch 058 complete: owner account elevated to signal tier`);
+            } else {
+              console.log(`[DB] Incremental patch 058 skipped, already applied`);
+            }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 058 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 058 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 059: json_ld_entities — structured-data ledger ──
-        // Stores every JSON-LD entity extracted during an audit so we can track
-        // entity presence, type coverage, and content drift across runs.
-        // Schema notes vs. user DDL:
-        //   • GIN index is partial (WHERE name IS NOT NULL) — Postgres rejects
-        //     to_tsvector() on NULL and the column is optional.
-        //   • extraction_method carries a CHECK constraint to prevent free-text drift.
-        //   • confidence_score uses NUMERIC(4,3) so the full 0.000–1.000 range fits
-        //     without overflow (NUMERIC(3,2) would cap at 9.99, not 1.00).
-        try {
-          const inc059: string[] = [
-            `CREATE TABLE IF NOT EXISTS json_ld_entities (
+          // ── Incremental patch 059: json_ld_entities — structured-data ledger ──
+          // Stores every JSON-LD entity extracted during an audit so we can track
+          // entity presence, type coverage, and content drift across runs.
+          // Schema notes vs. user DDL:
+          //   • GIN index is partial (WHERE name IS NOT NULL) — Postgres rejects
+          //     to_tsvector() on NULL and the column is optional.
+          //   • extraction_method carries a CHECK constraint to prevent free-text drift.
+          //   • confidence_score uses NUMERIC(4,3) so the full 0.000–1.000 range fits
+          //     without overflow (NUMERIC(3,2) would cap at 9.99, not 1.00).
+          try {
+            const inc059: string[] = [
+              `CREATE TABLE IF NOT EXISTS json_ld_entities (
               id                UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
               audit_id          UUID        REFERENCES audits(id) ON DELETE CASCADE,
               source_url        TEXT        NOT NULL,
@@ -5839,65 +5839,65 @@ export async function runMigrations(): Promise<void> {
               extracted_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_audit_id
+              `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_audit_id
                ON json_ld_entities(audit_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_source_host
+              `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_source_host
                ON json_ld_entities(source_host)`,
-            `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_entity_type
+              `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_entity_type
                ON json_ld_entities(entity_type)`,
-            `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_entity_id
+              `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_entity_id
                ON json_ld_entities(entity_id)
                WHERE entity_id IS NOT NULL`,
-            // Partial GIN — to_tsvector() rejects NULL; the WHERE guard keeps
-            // the index tight and prevents insertion failures on unnamed entities.
-            `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_name_fts
+              // Partial GIN — to_tsvector() rejects NULL; the WHERE guard keeps
+              // the index tight and prevents insertion failures on unnamed entities.
+              `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_name_fts
                ON json_ld_entities
                USING gin(to_tsvector('english', name))
                WHERE name IS NOT NULL`,
-            `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_evidence_hash
+              `CREATE INDEX IF NOT EXISTS idx_json_ld_entities_evidence_hash
                ON json_ld_entities(evidence_hash)
                WHERE evidence_hash IS NOT NULL`,
-          ];
-          const inc059Hash = 'inc059:json_ld_entities';
-          const inc059Already = await isPatchVersionApplied(client, inc059Hash);
-          if (inc059Already) {
-            console.log(`[DB] Incremental patch 059 skipped, already applied`);
-          } else {
-            let ok059 = 0, fail059 = 0;
-            for (const stmt of inc059) {
-              try {
-                await client.query(stmt);
-                ok059++;
-              } catch (stmtErr: any) {
-                fail059++;
-                console.warn(
-                  `[DB] Patch 059 stmt failed (non-fatal): ${stmt.replace(/\s+/g, ' ').substring(0, 100)}... | ${stmtErr?.message?.substring(0, 80)}`,
+            ];
+            const inc059Hash = 'inc059:json_ld_entities';
+            const inc059Already = await isPatchVersionApplied(client, inc059Hash);
+            if (inc059Already) {
+              console.log(`[DB] Incremental patch 059 skipped, already applied`);
+            } else {
+              let ok059 = 0, fail059 = 0;
+              for (const stmt of inc059) {
+                try {
+                  await client.query(stmt);
+                  ok059++;
+                } catch (stmtErr: any) {
+                  fail059++;
+                  console.warn(
+                    `[DB] Patch 059 stmt failed (non-fatal): ${stmt.replace(/\s+/g, ' ').substring(0, 100)}... | ${stmtErr?.message?.substring(0, 80)}`,
+                  );
+                }
+              }
+              if (fail059 === 0) {
+                await recordPatchVersion(client, inc059Hash);
+                console.log(`[DB] Incremental patch 059 complete: ${ok059} statements applied`);
+              } else {
+                console.error(
+                  `[DB] Patch 059 NOT recorded: ${fail059} statement(s) failed — will retry on next boot`,
                 );
               }
             }
-            if (fail059 === 0) {
-              await recordPatchVersion(client, inc059Hash);
-              console.log(`[DB] Incremental patch 059 complete: ${ok059} statements applied`);
-            } else {
-              console.error(
-                `[DB] Patch 059 NOT recorded: ${fail059} statement(s) failed — will retry on next boot`,
-              );
-            }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 059 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 059 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 060: external entity linking schema ────────────────
-        // Extends json_ld_entities with knowledge-graph anchors (Wikidata / Wikipedia)
-        // and adds entity_external_links table for cross-reference tracking.
-        try {
-          const inc060: string[] = [
-            `ALTER TABLE json_ld_entities ADD COLUMN IF NOT EXISTS wikidata_id VARCHAR(40)`,
-            `ALTER TABLE json_ld_entities ADD COLUMN IF NOT EXISTS wikipedia_url TEXT`,
-            `ALTER TABLE json_ld_entities ADD COLUMN IF NOT EXISTS external_ids JSONB`,
-            `ALTER TABLE json_ld_entities ADD COLUMN IF NOT EXISTS external_description TEXT`,
-            `CREATE TABLE IF NOT EXISTS entity_external_links (
+          // ── Incremental patch 060: external entity linking schema ────────────────
+          // Extends json_ld_entities with knowledge-graph anchors (Wikidata / Wikipedia)
+          // and adds entity_external_links table for cross-reference tracking.
+          try {
+            const inc060: string[] = [
+              `ALTER TABLE json_ld_entities ADD COLUMN IF NOT EXISTS wikidata_id VARCHAR(40)`,
+              `ALTER TABLE json_ld_entities ADD COLUMN IF NOT EXISTS wikipedia_url TEXT`,
+              `ALTER TABLE json_ld_entities ADD COLUMN IF NOT EXISTS external_ids JSONB`,
+              `ALTER TABLE json_ld_entities ADD COLUMN IF NOT EXISTS external_description TEXT`,
+              `CREATE TABLE IF NOT EXISTS entity_external_links (
               id              UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
               entity_name     TEXT         NOT NULL,
               entity_type     TEXT         NOT NULL DEFAULT 'Organization',
@@ -5916,42 +5916,42 @@ export async function runMigrations(): Promise<void> {
               resolved_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
               UNIQUE (entity_name, source, external_id)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_eel_entity_name ON entity_external_links(entity_name)`,
-            `CREATE INDEX IF NOT EXISTS idx_eel_source ON entity_external_links(source)`,
-            `CREATE INDEX IF NOT EXISTS idx_eel_external_id ON entity_external_links(external_id)`,
-          ];
-          const inc060Hash = 'inc060:entity_external_links';
-          const inc060Already = await isPatchVersionApplied(client, inc060Hash);
-          if (inc060Already) {
-            console.log(`[DB] Incremental patch 060 skipped, already applied`);
-          } else {
-            let ok060 = 0, fail060 = 0;
-            for (const stmt of inc060) {
-              try {
-                await client.query(stmt);
-                ok060++;
-              } catch (e: any) {
-                console.warn(`[DB] Patch 060 stmt failed: ${e?.message}`);
-                fail060++;
+              `CREATE INDEX IF NOT EXISTS idx_eel_entity_name ON entity_external_links(entity_name)`,
+              `CREATE INDEX IF NOT EXISTS idx_eel_source ON entity_external_links(source)`,
+              `CREATE INDEX IF NOT EXISTS idx_eel_external_id ON entity_external_links(external_id)`,
+            ];
+            const inc060Hash = 'inc060:entity_external_links';
+            const inc060Already = await isPatchVersionApplied(client, inc060Hash);
+            if (inc060Already) {
+              console.log(`[DB] Incremental patch 060 skipped, already applied`);
+            } else {
+              let ok060 = 0, fail060 = 0;
+              for (const stmt of inc060) {
+                try {
+                  await client.query(stmt);
+                  ok060++;
+                } catch (e: any) {
+                  console.warn(`[DB] Patch 060 stmt failed: ${e?.message}`);
+                  fail060++;
+                }
+              }
+              if (fail060 === 0) {
+                await recordPatchVersion(client, inc060Hash);
+                console.log(`[DB] Incremental patch 060 complete: ${ok060} statements applied`);
+              } else {
+                console.error(
+                  `[DB] Patch 060 NOT recorded: ${fail060} statement(s) failed — will retry on next boot`,
+                );
               }
             }
-            if (fail060 === 0) {
-              await recordPatchVersion(client, inc060Hash);
-              console.log(`[DB] Incremental patch 060 complete: ${ok060} statements applied`);
-            } else {
-              console.error(
-                `[DB] Patch 060 NOT recorded: ${fail060} statement(s) failed — will retry on next boot`,
-              );
-            }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 060 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 060 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Patch 061: agent_refresh_tokens table ──────────────────────────────
-        try {
-          const inc061: string[] = [
-            `CREATE TABLE IF NOT EXISTS agent_refresh_tokens (
+          // ── Patch 061: agent_refresh_tokens table ──────────────────────────────
+          try {
+            const inc061: string[] = [
+              `CREATE TABLE IF NOT EXISTS agent_refresh_tokens (
               id              UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
               token_hash      TEXT        UNIQUE NOT NULL,
               agent_id        TEXT        NOT NULL,
@@ -5961,34 +5961,34 @@ export async function runMigrations(): Promise<void> {
               revoked_at      TIMESTAMPTZ,
               used_at         TIMESTAMPTZ
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_art_agent   ON agent_refresh_tokens(agent_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_art_expires ON agent_refresh_tokens(expires_at)`,
-          ];
-          const inc061Hash = 'inc061:agent_refresh_tokens';
-          const inc061Already = await isPatchVersionApplied(client, inc061Hash);
-          if (inc061Already) {
-            console.log(`[DB] Incremental patch 061 skipped, already applied`);
-          } else {
-            let ok061 = 0, fail061 = 0;
-            for (const stmt of inc061) {
-              try { await client.query(stmt); ok061++; }
-              catch (e: any) { console.warn(`[DB] Patch 061 stmt failed: ${e?.message}`); fail061++; }
-            }
-            if (fail061 === 0) {
-              await recordPatchVersion(client, inc061Hash);
-              console.log(`[DB] Incremental patch 061 complete: ${ok061} statements applied`);
+              `CREATE INDEX IF NOT EXISTS idx_art_agent   ON agent_refresh_tokens(agent_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_art_expires ON agent_refresh_tokens(expires_at)`,
+            ];
+            const inc061Hash = 'inc061:agent_refresh_tokens';
+            const inc061Already = await isPatchVersionApplied(client, inc061Hash);
+            if (inc061Already) {
+              console.log(`[DB] Incremental patch 061 skipped, already applied`);
             } else {
-              console.error(`[DB] Patch 061 NOT recorded: ${fail061} statement(s) failed — will retry on next boot`);
+              let ok061 = 0, fail061 = 0;
+              for (const stmt of inc061) {
+                try { await client.query(stmt); ok061++; }
+                catch (e: any) { console.warn(`[DB] Patch 061 stmt failed: ${e?.message}`); fail061++; }
+              }
+              if (fail061 === 0) {
+                await recordPatchVersion(client, inc061Hash);
+                console.log(`[DB] Incremental patch 061 complete: ${ok061} statements applied`);
+              } else {
+                console.error(`[DB] Patch 061 NOT recorded: ${fail061} statement(s) failed — will retry on next boot`);
+              }
             }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 061 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 061 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Patch 062: QTE audit_queries + audit_signals tables ────────────
-        try {
-          const inc062: string[] = [
-            `CREATE TABLE IF NOT EXISTS audit_queries (
+          // ── Patch 062: QTE audit_queries + audit_signals tables ────────────
+          try {
+            const inc062: string[] = [
+              `CREATE TABLE IF NOT EXISTS audit_queries (
               id                  TEXT        PRIMARY KEY,
               audit_id            TEXT        NOT NULL,
               query_text          TEXT        NOT NULL,
@@ -6003,8 +6003,8 @@ export async function runMigrations(): Promise<void> {
               verdict             TEXT,
               created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_aq_audit_id ON audit_queries(audit_id)`,
-            `CREATE TABLE IF NOT EXISTS audit_signals (
+              `CREATE INDEX IF NOT EXISTS idx_aq_audit_id ON audit_queries(audit_id)`,
+              `CREATE TABLE IF NOT EXISTS audit_signals (
               id                      TEXT        PRIMARY KEY,
               query_id                TEXT        NOT NULL,
               audit_id                TEXT        NOT NULL,
@@ -6018,185 +6018,185 @@ export async function runMigrations(): Promise<void> {
               evidence_state          TEXT,
               created_at              TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_as_query_id  ON audit_signals(query_id)`,
-            `CREATE INDEX IF NOT EXISTS idx_as_audit_id  ON audit_signals(audit_id)`,
-          ];
-          const inc062Hash = 'inc062:audit_queries_audit_signals';
-          const inc062Already = await isPatchVersionApplied(client, inc062Hash);
-          if (inc062Already) {
-            console.log(`[DB] Incremental patch 062 skipped, already applied`);
-          } else {
-            let ok062 = 0, fail062 = 0;
-            for (const stmt of inc062) {
-              try { await client.query(stmt); ok062++; }
-              catch (e: any) { console.warn(`[DB] Patch 062 stmt failed: ${e?.message}`); fail062++; }
-            }
-            if (fail062 === 0) {
-              await recordPatchVersion(client, inc062Hash);
-              console.log(`[DB] Incremental patch 062 complete: ${ok062} statements applied`);
+              `CREATE INDEX IF NOT EXISTS idx_as_query_id  ON audit_signals(query_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_as_audit_id  ON audit_signals(audit_id)`,
+            ];
+            const inc062Hash = 'inc062:audit_queries_audit_signals';
+            const inc062Already = await isPatchVersionApplied(client, inc062Hash);
+            if (inc062Already) {
+              console.log(`[DB] Incremental patch 062 skipped, already applied`);
             } else {
-              console.error(`[DB] Patch 062 NOT recorded: ${fail062} statement(s) failed — will retry on next boot`);
+              let ok062 = 0, fail062 = 0;
+              for (const stmt of inc062) {
+                try { await client.query(stmt); ok062++; }
+                catch (e: any) { console.warn(`[DB] Patch 062 stmt failed: ${e?.message}`); fail062++; }
+              }
+              if (fail062 === 0) {
+                await recordPatchVersion(client, inc062Hash);
+                console.log(`[DB] Incremental patch 062 complete: ${ok062} statements applied`);
+              } else {
+                console.error(`[DB] Patch 062 NOT recorded: ${fail062} statement(s) failed — will retry on next boot`);
+              }
             }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 062 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 062 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 063: server-persisted onboarding progress ──────
-        // Persists the onboarding tour step (analyze → results → scorefix → done)
-        // on the users row so progress survives across devices/logins and tier
-        // upgrades. Client reads it via /api/auth/me and writes via PUT profile.
-        try {
-          const inc063: string[] = [
-            `ALTER TABLE users ADD COLUMN IF NOT EXISTS onboarding_step VARCHAR(20) DEFAULT 'analyze'`,
-          ];
-          const inc063Hash = 'inc063:users_onboarding_step';
-          const inc063Already = await isPatchVersionApplied(client, inc063Hash);
-          if (inc063Already) {
-            console.log(`[DB] Incremental patch 063 skipped, already applied`);
-          } else {
-            let ok063 = 0, fail063 = 0;
-            for (const stmt of inc063) {
-              try { await client.query(stmt); ok063++; }
-              catch (e: any) { console.warn(`[DB] Patch 063 stmt failed: ${e?.message}`); fail063++; }
-            }
-            if (fail063 === 0) {
-              await recordPatchVersion(client, inc063Hash);
-              console.log(`[DB] Incremental patch 063 complete: ${ok063} statements applied`);
+          // ── Incremental patch 063: server-persisted onboarding progress ──────
+          // Persists the onboarding tour step (analyze → results → scorefix → done)
+          // on the users row so progress survives across devices/logins and tier
+          // upgrades. Client reads it via /api/auth/me and writes via PUT profile.
+          try {
+            const inc063: string[] = [
+              `ALTER TABLE users ADD COLUMN IF NOT EXISTS onboarding_step VARCHAR(20) DEFAULT 'analyze'`,
+            ];
+            const inc063Hash = 'inc063:users_onboarding_step';
+            const inc063Already = await isPatchVersionApplied(client, inc063Hash);
+            if (inc063Already) {
+              console.log(`[DB] Incremental patch 063 skipped, already applied`);
             } else {
-              console.error(`[DB] Patch 063 NOT recorded: ${fail063} statement(s) failed — will retry on next boot`);
+              let ok063 = 0, fail063 = 0;
+              for (const stmt of inc063) {
+                try { await client.query(stmt); ok063++; }
+                catch (e: any) { console.warn(`[DB] Patch 063 stmt failed: ${e?.message}`); fail063++; }
+              }
+              if (fail063 === 0) {
+                await recordPatchVersion(client, inc063Hash);
+                console.log(`[DB] Incremental patch 063 complete: ${ok063} statements applied`);
+              } else {
+                console.error(`[DB] Patch 063 NOT recorded: ${fail063} statement(s) failed — will retry on next boot`);
+              }
             }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 063 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 063 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 064: event outbox (events + event_outbox) ─────
-        // Durable event bus: `events` holds the canonical event row and
-        // `event_outbox` tracks Redis delivery. Both are written in the same
-        // transaction by app/api-node/src/eventHub.ts; the outbox publisher
-        // worker (server/src/workers/eventOutboxPublisher.ts) replays any row
-        // whose Redis XADD did not complete before a crash. This makes event
-        // delivery at-least-once instead of "Postgres, then best-effort Redis".
-        try {
-          const inc064: string[] = [
-            `CREATE TABLE IF NOT EXISTS events (
+          // ── Incremental patch 064: event outbox (events + event_outbox) ─────
+          // Durable event bus: `events` holds the canonical event row and
+          // `event_outbox` tracks Redis delivery. Both are written in the same
+          // transaction by app/api-node/src/eventHub.ts; the outbox publisher
+          // worker (server/src/workers/eventOutboxPublisher.ts) replays any row
+          // whose Redis XADD did not complete before a crash. This makes event
+          // delivery at-least-once instead of "Postgres, then best-effort Redis".
+          try {
+            const inc064: string[] = [
+              `CREATE TABLE IF NOT EXISTS events (
                id uuid PRIMARY KEY,
                job_id uuid NULL,
                type text NOT NULL,
                payload jsonb NOT NULL DEFAULT '{}'::jsonb,
                ts timestamptz NOT NULL DEFAULT now()
              )`,
-            `CREATE INDEX IF NOT EXISTS events_job_id_ts_idx ON events (job_id, ts DESC)`,
-            `CREATE INDEX IF NOT EXISTS events_type_ts_idx ON events (type, ts DESC)`,
-            `CREATE TABLE IF NOT EXISTS event_outbox (
+              `CREATE INDEX IF NOT EXISTS events_job_id_ts_idx ON events (job_id, ts DESC)`,
+              `CREATE INDEX IF NOT EXISTS events_type_ts_idx ON events (type, ts DESC)`,
+              `CREATE TABLE IF NOT EXISTS event_outbox (
                event_id uuid PRIMARY KEY REFERENCES events(id) ON DELETE CASCADE,
                published_at timestamptz NULL,
                attempts integer NOT NULL DEFAULT 0,
                last_error text NULL,
                created_at timestamptz NOT NULL DEFAULT now()
              )`,
-            `CREATE INDEX IF NOT EXISTS event_outbox_pending_idx
+              `CREATE INDEX IF NOT EXISTS event_outbox_pending_idx
                ON event_outbox (created_at ASC)
                WHERE published_at IS NULL`,
-          ];
-          const inc064Hash = 'inc064:event_outbox';
-          const inc064Already = await isPatchVersionApplied(client, inc064Hash);
-          if (inc064Already) {
-            console.log(`[DB] Incremental patch 064 skipped, already applied`);
-          } else {
-            let ok064 = 0, fail064 = 0;
-            for (const stmt of inc064) {
-              try { await client.query(stmt); ok064++; }
-              catch (e: any) { console.warn(`[DB] Patch 064 stmt failed: ${e?.message}`); fail064++; }
-            }
-            if (fail064 === 0) {
-              await recordPatchVersion(client, inc064Hash);
-              console.log(`[DB] Incremental patch 064 complete: ${ok064} statements applied`);
+            ];
+            const inc064Hash = 'inc064:event_outbox';
+            const inc064Already = await isPatchVersionApplied(client, inc064Hash);
+            if (inc064Already) {
+              console.log(`[DB] Incremental patch 064 skipped, already applied`);
             } else {
-              console.error(`[DB] Patch 064 NOT recorded: ${fail064} statement(s) failed — will retry on next boot`);
+              let ok064 = 0, fail064 = 0;
+              for (const stmt of inc064) {
+                try { await client.query(stmt); ok064++; }
+                catch (e: any) { console.warn(`[DB] Patch 064 stmt failed: ${e?.message}`); fail064++; }
+              }
+              if (fail064 === 0) {
+                await recordPatchVersion(client, inc064Hash);
+                console.log(`[DB] Incremental patch 064 complete: ${ok064} statements applied`);
+              } else {
+                console.error(`[DB] Patch 064 NOT recorded: ${fail064} statement(s) failed — will retry on next boot`);
+              }
             }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 064 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 064 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        try {
-          // inc065: ensure notifications.type exists. verifyCriticalSchema()
-          // requires it, and brandIntegrityService inserts into it. The
-          // reconciler also converges this column every boot, but a dedicated
-          // hash-gated patch keeps the migration trail explicit.
-          const inc065: string[] = [
-            `ALTER TABLE notifications ADD COLUMN IF NOT EXISTS type VARCHAR(80)`,
-          ];
-          const inc065Hash = 'inc065:notifications_type';
-          const inc065Already = await isPatchVersionApplied(client, inc065Hash);
-          if (inc065Already) {
-            console.log(`[DB] Incremental patch 065 skipped, already applied`);
-          } else {
-            let ok065 = 0, fail065 = 0;
-            for (const stmt of inc065) {
-              try { await client.query(stmt); ok065++; }
-              catch (e: any) { console.warn(`[DB] Patch 065 stmt failed: ${e?.message}`); fail065++; }
-            }
-            if (fail065 === 0) {
-              await recordPatchVersion(client, inc065Hash);
-              console.log(`[DB] Incremental patch 065 complete: ${ok065} statements applied`);
+          try {
+            // inc065: ensure notifications.type exists. verifyCriticalSchema()
+            // requires it, and brandIntegrityService inserts into it. The
+            // reconciler also converges this column every boot, but a dedicated
+            // hash-gated patch keeps the migration trail explicit.
+            const inc065: string[] = [
+              `ALTER TABLE notifications ADD COLUMN IF NOT EXISTS type VARCHAR(80)`,
+            ];
+            const inc065Hash = 'inc065:notifications_type';
+            const inc065Already = await isPatchVersionApplied(client, inc065Hash);
+            if (inc065Already) {
+              console.log(`[DB] Incremental patch 065 skipped, already applied`);
             } else {
-              console.error(`[DB] Patch 065 NOT recorded: ${fail065} statement(s) failed — will retry on next boot`);
+              let ok065 = 0, fail065 = 0;
+              for (const stmt of inc065) {
+                try { await client.query(stmt); ok065++; }
+                catch (e: any) { console.warn(`[DB] Patch 065 stmt failed: ${e?.message}`); fail065++; }
+              }
+              if (fail065 === 0) {
+                await recordPatchVersion(client, inc065Hash);
+                console.log(`[DB] Incremental patch 065 complete: ${ok065} statements applied`);
+              } else {
+                console.error(`[DB] Patch 065 NOT recorded: ${fail065} statement(s) failed — will retry on next boot`);
+              }
             }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 065 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 065 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 066: entity_gap_models evidence-bound schema ──
-        // Adds 'unavailable' status and metadata column for evidence tracking.
-        // The 'unavailable' status is required when no evidence exists to determine
-        // citation state — prevents fabricated gap assessments.
-        try {
-          const inc066: string[] = [
-            // Drop old CHECK constraint that only allowed represented/underrepresented/uncited
-            `DO $$ BEGIN
+          // ── Incremental patch 066: entity_gap_models evidence-bound schema ──
+          // Adds 'unavailable' status and metadata column for evidence tracking.
+          // The 'unavailable' status is required when no evidence exists to determine
+          // citation state — prevents fabricated gap assessments.
+          try {
+            const inc066: string[] = [
+              // Drop old CHECK constraint that only allowed represented/underrepresented/uncited
+              `DO $$ BEGIN
               ALTER TABLE entity_gap_models DROP CONSTRAINT IF EXISTS entity_gap_models_status_check;
             EXCEPTION WHEN undefined_object THEN NULL;
             END $$`,
-            // Add new CHECK constraint that includes 'unavailable'
-            `DO $$ BEGIN
+              // Add new CHECK constraint that includes 'unavailable'
+              `DO $$ BEGIN
               ALTER TABLE entity_gap_models ADD CONSTRAINT entity_gap_models_status_check
                 CHECK (status IN ('represented', 'underrepresented', 'uncited', 'unavailable'));
             EXCEPTION WHEN duplicate_object THEN NULL;
             END $$`,
-            // Add metadata column for evidence IDs and unavailability reasons
-            `ALTER TABLE entity_gap_models ADD COLUMN IF NOT EXISTS metadata JSONB NOT NULL DEFAULT '{}'::jsonb`,
-          ];
-          const inc066Hash = 'inc066:entity_gap_models_evidence_bound';
-          const inc066Already = await isPatchVersionApplied(client, inc066Hash);
-          if (inc066Already) {
-            console.log(`[DB] Incremental patch 066 skipped, already applied`);
-          } else {
-            let ok066 = 0, fail066 = 0;
-            for (const stmt of inc066) {
-              try { await client.query(stmt); ok066++; }
-              catch (e: any) { console.warn(`[DB] Patch 066 stmt failed: ${e?.message}`); fail066++; }
-            }
-            if (fail066 === 0) {
-              await recordPatchVersion(client, inc066Hash);
-              console.log(`[DB] Incremental patch 066 complete: ${ok066} statements applied`);
+              // Add metadata column for evidence IDs and unavailability reasons
+              `ALTER TABLE entity_gap_models ADD COLUMN IF NOT EXISTS metadata JSONB NOT NULL DEFAULT '{}'::jsonb`,
+            ];
+            const inc066Hash = 'inc066:entity_gap_models_evidence_bound';
+            const inc066Already = await isPatchVersionApplied(client, inc066Hash);
+            if (inc066Already) {
+              console.log(`[DB] Incremental patch 066 skipped, already applied`);
             } else {
-              console.error(`[DB] Patch 066 NOT recorded: ${fail066} statement(s) failed — will retry on next boot`);
+              let ok066 = 0, fail066 = 0;
+              for (const stmt of inc066) {
+                try { await client.query(stmt); ok066++; }
+                catch (e: any) { console.warn(`[DB] Patch 066 stmt failed: ${e?.message}`); fail066++; }
+              }
+              if (fail066 === 0) {
+                await recordPatchVersion(client, inc066Hash);
+                console.log(`[DB] Incremental patch 066 complete: ${ok066} statements applied`);
+              } else {
+                console.error(`[DB] Patch 066 NOT recorded: ${fail066} statement(s) failed — will retry on next boot`);
+              }
             }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 066 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 066 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 067: canonical_entities table ──
-        // Stores one authoritative identity record per audited entity.
-        // Enforces uniqueness on (normalized_name, primary_domain).
-        try {
-          const inc067: string[] = [
-            `CREATE TABLE IF NOT EXISTS canonical_entities (
+          // ── Incremental patch 067: canonical_entities table ──
+          // Stores one authoritative identity record per audited entity.
+          // Enforces uniqueness on (normalized_name, primary_domain).
+          try {
+            const inc067: string[] = [
+              `CREATE TABLE IF NOT EXISTS canonical_entities (
               entity_id TEXT PRIMARY KEY,
               workspace_id UUID REFERENCES workspaces(id) ON DELETE SET NULL,
               display_name TEXT NOT NULL,
@@ -6213,168 +6213,168 @@ export async function runMigrations(): Promise<void> {
               updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
               UNIQUE (normalized_name, primary_domain)
             )`,
-            `CREATE INDEX IF NOT EXISTS idx_canonical_entities_domain ON canonical_entities(primary_domain)`,
-            `CREATE INDEX IF NOT EXISTS idx_canonical_entities_workspace ON canonical_entities(workspace_id) WHERE workspace_id IS NOT NULL`,
-            `CREATE INDEX IF NOT EXISTS idx_canonical_entities_normalized ON canonical_entities(normalized_name, primary_domain)`,
-          ];
-          const inc067Hash = 'inc067:canonical_entities';
-          const inc067Already = await isPatchVersionApplied(client, inc067Hash);
-          if (inc067Already) {
-            console.log(`[DB] Incremental patch 067 skipped, already applied`);
-          } else {
-            let ok067 = 0, fail067 = 0;
-            for (const stmt of inc067) {
-              try { await client.query(stmt); ok067++; }
-              catch (e: any) { console.warn(`[DB] Patch 067 stmt failed: ${e?.message}`); fail067++; }
-            }
-            if (fail067 === 0) {
-              await recordPatchVersion(client, inc067Hash);
-              console.log(`[DB] Incremental patch 067 complete: ${ok067} statements applied`);
+              `CREATE INDEX IF NOT EXISTS idx_canonical_entities_domain ON canonical_entities(primary_domain)`,
+              `CREATE INDEX IF NOT EXISTS idx_canonical_entities_workspace ON canonical_entities(workspace_id) WHERE workspace_id IS NOT NULL`,
+              `CREATE INDEX IF NOT EXISTS idx_canonical_entities_normalized ON canonical_entities(normalized_name, primary_domain)`,
+            ];
+            const inc067Hash = 'inc067:canonical_entities';
+            const inc067Already = await isPatchVersionApplied(client, inc067Hash);
+            if (inc067Already) {
+              console.log(`[DB] Incremental patch 067 skipped, already applied`);
             } else {
-              console.error(`[DB] Patch 067 NOT recorded: ${fail067} statement(s) failed — will retry on next boot`);
+              let ok067 = 0, fail067 = 0;
+              for (const stmt of inc067) {
+                try { await client.query(stmt); ok067++; }
+                catch (e: any) { console.warn(`[DB] Patch 067 stmt failed: ${e?.message}`); fail067++; }
+              }
+              if (fail067 === 0) {
+                await recordPatchVersion(client, inc067Hash);
+                console.log(`[DB] Incremental patch 067 complete: ${ok067} statements applied`);
+              } else {
+                console.error(`[DB] Patch 067 NOT recorded: ${fail067} statement(s) failed — will retry on next boot`);
+              }
             }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 067 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 067 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 068: canonical_intent column on citation_results ──
-        // Adds nullable canonical_intent to stored query/evidence records.
-        // New runs write canonical intent; historic rows mapped in reversible migration.
-        try {
-          const inc068: string[] = [
-            `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS canonical_intent TEXT`,
-            `ALTER TABLE citation_tests ADD COLUMN IF NOT EXISTS canonical_intent TEXT`,
-          ];
-          const inc068Hash = 'inc068:canonical_intent_columns';
-          const inc068Already = await isPatchVersionApplied(client, inc068Hash);
-          if (inc068Already) {
-            console.log(`[DB] Incremental patch 068 skipped, already applied`);
-          } else {
-            let ok068 = 0, fail068 = 0;
-            for (const stmt of inc068) {
-              try { await client.query(stmt); ok068++; }
-              catch (e: any) { console.warn(`[DB] Patch 068 stmt failed: ${e?.message}`); fail068++; }
-            }
-            if (fail068 === 0) {
-              await recordPatchVersion(client, inc068Hash);
-              console.log(`[DB] Incremental patch 068 complete: ${ok068} statements applied`);
+          // ── Incremental patch 068: canonical_intent column on citation_results ──
+          // Adds nullable canonical_intent to stored query/evidence records.
+          // New runs write canonical intent; historic rows mapped in reversible migration.
+          try {
+            const inc068: string[] = [
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS canonical_intent TEXT`,
+              `ALTER TABLE citation_tests ADD COLUMN IF NOT EXISTS canonical_intent TEXT`,
+            ];
+            const inc068Hash = 'inc068:canonical_intent_columns';
+            const inc068Already = await isPatchVersionApplied(client, inc068Hash);
+            if (inc068Already) {
+              console.log(`[DB] Incremental patch 068 skipped, already applied`);
             } else {
-              console.error(`[DB] Patch 068 NOT recorded: ${fail068} statement(s) failed — will retry on next boot`);
+              let ok068 = 0, fail068 = 0;
+              for (const stmt of inc068) {
+                try { await client.query(stmt); ok068++; }
+                catch (e: any) { console.warn(`[DB] Patch 068 stmt failed: ${e?.message}`); fail068++; }
+              }
+              if (fail068 === 0) {
+                await recordPatchVersion(client, inc068Hash);
+                console.log(`[DB] Incremental patch 068 complete: ${ok068} statements applied`);
+              } else {
+                console.error(`[DB] Patch 068 NOT recorded: ${fail068} statement(s) failed — will retry on next boot`);
+              }
             }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 068 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 068 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        // ── Incremental patch 069: citation_results entity match metadata ─────
-        // Adds columns for canonical entity match provenance, persisted alias
-        // evidence, and canonical intent to citation_results. The canonical_intent
-        // column was already added by patch 068 — this patch adds the entity match
-        // metadata columns that enable end-to-end pipeline propagation.
-        try {
-          const inc069: string[] = [
-            `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS canonical_entity_id TEXT`,
-            `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS matched_alias TEXT`,
-            `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS match_rule VARCHAR(20) DEFAULT 'no_match'`,
-            `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS match_evidence_ids JSONB DEFAULT '[]'::jsonb`,
-            `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS match_confidence NUMERIC(4,3) DEFAULT 0`,
-            `CREATE INDEX IF NOT EXISTS idx_citation_results_canonical_entity ON citation_results(canonical_entity_id) WHERE canonical_entity_id IS NOT NULL`,
-            `CREATE INDEX IF NOT EXISTS idx_citation_results_match_rule ON citation_results(match_rule)`,
-          ];
-          const inc069Hash = 'inc069:citation_results_entity_match_metadata';
-          const inc069Already = await isPatchVersionApplied(client, inc069Hash);
-          if (inc069Already) {
-            console.log(`[DB] Incremental patch 069 skipped, already applied`);
-          } else {
-            let ok069 = 0, fail069 = 0;
-            for (const stmt of inc069) {
-              try { await client.query(stmt); ok069++; }
-              catch (e: any) { console.warn(`[DB] Patch 069 stmt failed: ${e?.message}`); fail069++; }
-            }
-            if (fail069 === 0) {
-              await recordPatchVersion(client, inc069Hash);
-              console.log(`[DB] Incremental patch 069 complete: ${ok069} statements applied`);
+          // ── Incremental patch 069: citation_results entity match metadata ─────
+          // Adds columns for canonical entity match provenance, persisted alias
+          // evidence, and canonical intent to citation_results. The canonical_intent
+          // column was already added by patch 068 — this patch adds the entity match
+          // metadata columns that enable end-to-end pipeline propagation.
+          try {
+            const inc069: string[] = [
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS canonical_entity_id TEXT`,
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS matched_alias TEXT`,
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS match_rule VARCHAR(20) DEFAULT 'no_match'`,
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS match_evidence_ids JSONB DEFAULT '[]'::jsonb`,
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS match_confidence NUMERIC(4,3) DEFAULT 0`,
+              `CREATE INDEX IF NOT EXISTS idx_citation_results_canonical_entity ON citation_results(canonical_entity_id) WHERE canonical_entity_id IS NOT NULL`,
+              `CREATE INDEX IF NOT EXISTS idx_citation_results_match_rule ON citation_results(match_rule)`,
+            ];
+            const inc069Hash = 'inc069:citation_results_entity_match_metadata';
+            const inc069Already = await isPatchVersionApplied(client, inc069Hash);
+            if (inc069Already) {
+              console.log(`[DB] Incremental patch 069 skipped, already applied`);
             } else {
-              console.error(`[DB] Patch 069 NOT recorded: ${fail069} statement(s) failed — will retry on next boot`);
+              let ok069 = 0, fail069 = 0;
+              for (const stmt of inc069) {
+                try { await client.query(stmt); ok069++; }
+                catch (e: any) { console.warn(`[DB] Patch 069 stmt failed: ${e?.message}`); fail069++; }
+              }
+              if (fail069 === 0) {
+                await recordPatchVersion(client, inc069Hash);
+                console.log(`[DB] Incremental patch 069 complete: ${ok069} statements applied`);
+              } else {
+                console.error(`[DB] Patch 069 NOT recorded: ${fail069} statement(s) failed — will retry on next boot`);
+              }
             }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 069 skipped due to error: ${err?.message || 'unknown error'}`);
           }
-        } catch (err: any) {
-          console.warn(`[DB] Incremental patch 069 skipped due to error: ${err?.message || 'unknown error'}`);
-        }
 
-        try {
-          await ensureProbeLabTables(client);
-        } catch (err: any) {
-          console.error(`[DB] Probe Lab table bootstrap failed: ${err?.message || 'unknown error'}`);
-        }
-
-        // ── Self-healing reconciler: converge critical tables to canonical
-        // columns every boot (un-gated; ~no-op when schema is already correct).
-        try {
-          await reconcileCriticalTableColumns(client);
-        } catch (err: any) {
-          console.error(`[DB] Critical-table reconciler failed: ${err?.message || 'unknown error'}`);
-        }
-
-        // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
-        // above are the source of truth and fully functional without it. Attempt
-        // best-effort enablement each boot; never block startup if AGE is absent
-        // (it is not in the standard Railway Postgres build).
-        try {
-          // Pre-check availability so we don't trigger a server-side ERROR log on
-          // images that don't ship AGE (e.g. the standard Railway Postgres build).
-          const ageAvail = await client.query(
-            `SELECT 1 FROM pg_available_extensions WHERE name = 'age' LIMIT 1`,
-          );
-          if ((ageAvail.rowCount ?? 0) === 0) {
-            throw new Error('extension "age" is not available on this Postgres image');
+          try {
+            await ensureProbeLabTables(client);
+          } catch (err: any) {
+            console.error(`[DB] Probe Lab table bootstrap failed: ${err?.message || 'unknown error'}`);
           }
-          await client.query(`CREATE EXTENSION IF NOT EXISTS age`);
-          await client.query(`LOAD 'age'`);
-          await client.query(`SET search_path = ag_catalog, "$user", public`);
-          await client.query(
-            `SELECT create_graph('aivis_knowledge_graph') WHERE NOT EXISTS (
+
+          // ── Self-healing reconciler: converge critical tables to canonical
+          // columns every boot (un-gated; ~no-op when schema is already correct).
+          try {
+            await reconcileCriticalTableColumns(client);
+          } catch (err: any) {
+            console.error(`[DB] Critical-table reconciler failed: ${err?.message || 'unknown error'}`);
+          }
+
+          // Apache AGE is OPTIONAL openCypher sugar. The relational graph_* tables
+          // above are the source of truth and fully functional without it. Attempt
+          // best-effort enablement each boot; never block startup if AGE is absent
+          // (it is not in the standard Railway Postgres build).
+          try {
+            // Pre-check availability so we don't trigger a server-side ERROR log on
+            // images that don't ship AGE (e.g. the standard Railway Postgres build).
+            const ageAvail = await client.query(
+              `SELECT 1 FROM pg_available_extensions WHERE name = 'age' LIMIT 1`,
+            );
+            if ((ageAvail.rowCount ?? 0) === 0) {
+              throw new Error('extension "age" is not available on this Postgres image');
+            }
+            await client.query(`CREATE EXTENSION IF NOT EXISTS age`);
+            await client.query(`LOAD 'age'`);
+            await client.query(`SET search_path = ag_catalog, "$user", public`);
+            await client.query(
+              `SELECT create_graph('aivis_knowledge_graph') WHERE NOT EXISTS (
                SELECT 1 FROM ag_catalog.ag_graph WHERE name = 'aivis_knowledge_graph'
              )`,
-          );
-          console.log('[DB] Apache AGE enabled (openCypher graph available)');
-        } catch (ageErr: any) {
-          console.info(
-            `[DB] Apache AGE unavailable, using relational graph_* tables (openCypher disabled): ${String(ageErr?.message || ageErr).slice(0, 120)}`,
-          );
+            );
+            console.log('[DB] Apache AGE enabled (openCypher graph available)');
+          } catch (ageErr: any) {
+            console.info(
+              `[DB] Apache AGE unavailable, using relational graph_* tables (openCypher disabled): ${String(ageErr?.message || ageErr).slice(0, 120)}`,
+            );
+          }
+
+          markDatabaseAvailable();
+          console.log("[DB] Database already initialized, schema verified");
+          migrationsRan = true;
+          // Release the advisory lock so other processes can proceed
+          await client.query(`SELECT pg_advisory_unlock($1)`, [0x41495649]).catch(() => undefined);
+          return;
         }
 
-        markDatabaseAvailable();
-        console.log("[DB] Database already initialized, schema verified");
-        migrationsRan = true;
-        // Release the advisory lock so other processes can proceed
-        await client.query(`SELECT pg_advisory_unlock($1)`, [0x41495649]).catch(() => undefined);
-        return;
-      }
-
-      console.log(
-        `[DB] Running database migrations (non-transactional) - attempt ${attempt}/${maxRetries}...`,
-      );
-      try {
-        await client.query(`CREATE EXTENSION IF NOT EXISTS pgcrypto`);
-      } catch (_extErr) {
-        console.warn("[DB] pgcrypto extension unavailable; digest-based schema backfills may be skipped");
-      }
-      // Ensure pgvector extension is available before any vector column DDL
-      try {
-        await client.query(`CREATE EXTENSION IF NOT EXISTS vector`);
-      } catch (_extErr) {
-        // pgvector not installed in this Postgres instance, vector columns will be skipped
-        console.warn("[DB] pgvector extension unavailable; vector indexes will not be created");
-      }
-      // Batch all DDL into a single round-trip to minimize connection overhead
-      // (~200 queries → 1 query = ~99% reduction in compute time)
-      const _ddl: string[] = [];
-      const _q = (sql: string) => {
-        _ddl.push(sql.trim().replace(/;\s*$/, ""));
-      };
-      _q(`
+        console.log(
+          `[DB] Running database migrations (non-transactional) - attempt ${attempt}/${maxRetries}...`,
+        );
+        try {
+          await client.query(`CREATE EXTENSION IF NOT EXISTS pgcrypto`);
+        } catch (_extErr) {
+          console.warn("[DB] pgcrypto extension unavailable; digest-based schema backfills may be skipped");
+        }
+        // Ensure pgvector extension is available before any vector column DDL
+        try {
+          await client.query(`CREATE EXTENSION IF NOT EXISTS vector`);
+        } catch (_extErr) {
+          // pgvector not installed in this Postgres instance, vector columns will be skipped
+          console.warn("[DB] pgvector extension unavailable; vector indexes will not be created");
+        }
+        // Batch all DDL into a single round-trip to minimize connection overhead
+        // (~200 queries → 1 query = ~99% reduction in compute time)
+        const _ddl: string[] = [];
+        const _q = (sql: string) => {
+          _ddl.push(sql.trim().replace(/;\s*$/, ""));
+        };
+        _q(`
       CREATE TABLE IF NOT EXISTS analysis_cache (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         raw_url TEXT NOT NULL,
@@ -6392,15 +6392,15 @@ export async function runMigrations(): Promise<void> {
         CONSTRAINT analysis_cache_status_check CHECK (status IN ('fresh', 'stale', 'expired', 'invalidated', 'revalidated'))
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_analysis_cache_url ON analysis_cache(url)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_analysis_cache_url_visibility ON analysis_cache(url) WHERE result->>'visibility_score' IS NOT NULL`,
-      );
-      _q(`CREATE INDEX IF NOT EXISTS idx_analysis_cache_url_hash ON analysis_cache(url_hash)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_analysis_cache_status_expires ON analysis_cache(status, expires_at)`);
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_analysis_cache_url ON analysis_cache(url)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_analysis_cache_url_visibility ON analysis_cache(url) WHERE result->>'visibility_score' IS NOT NULL`,
+        );
+        _q(`CREATE INDEX IF NOT EXISTS idx_analysis_cache_url_hash ON analysis_cache(url_hash)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_analysis_cache_status_expires ON analysis_cache(status, expires_at)`);
+        _q(`
       CREATE TABLE IF NOT EXISTS users (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         email VARCHAR(255) UNIQUE NOT NULL,
@@ -6415,10 +6415,10 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)`);
-      _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower_unique ON users ((LOWER(email)))`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_users_tier ON users(tier)`);
-      _q(`
+        _q(`CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)`);
+        _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower_unique ON users ((LOWER(email)))`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_users_tier ON users(tier)`);
+        _q(`
       CREATE TABLE IF NOT EXISTS user_sessions (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -6432,13 +6432,13 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_user_sessions_token_hash ON user_sessions(session_token_hash)`,
-      );
-      _q(`CREATE INDEX IF NOT EXISTS idx_user_sessions_active ON user_sessions(user_id, revoked_at, expires_at DESC)`);
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_user_sessions_token_hash ON user_sessions(session_token_hash)`,
+        );
+        _q(`CREATE INDEX IF NOT EXISTS idx_user_sessions_active ON user_sessions(user_id, revoked_at, expires_at DESC)`);
 
-      // ─── Organizations / Workspaces (must be created early - many tables reference workspaces) ───
-      _q(`
+        // ─── Organizations / Workspaces (must be created early - many tables reference workspaces) ───
+        _q(`
       CREATE TABLE IF NOT EXISTS organizations (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         name TEXT NOT NULL,
@@ -6449,14 +6449,14 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_organizations_owner ON organizations(owner_user_id)`,
-      );
-      _q(
-        `CREATE UNIQUE INDEX IF NOT EXISTS idx_organizations_personal_owner ON organizations(owner_user_id) WHERE is_personal = TRUE`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_organizations_owner ON organizations(owner_user_id)`,
+        );
+        _q(
+          `CREATE UNIQUE INDEX IF NOT EXISTS idx_organizations_personal_owner ON organizations(owner_user_id) WHERE is_personal = TRUE`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS workspaces (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -6469,14 +6469,14 @@ export async function runMigrations(): Promise<void> {
         UNIQUE (organization_id, slug)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_workspaces_org ON workspaces(organization_id)`,
-      );
-      _q(
-        `CREATE UNIQUE INDEX IF NOT EXISTS idx_workspaces_default_org ON workspaces(organization_id) WHERE is_default = TRUE`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_workspaces_org ON workspaces(organization_id)`,
+        );
+        _q(
+          `CREATE UNIQUE INDEX IF NOT EXISTS idx_workspaces_default_org ON workspaces(organization_id) WHERE is_default = TRUE`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS workspace_members (
         workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -6485,11 +6485,11 @@ export async function runMigrations(): Promise<void> {
         PRIMARY KEY (workspace_id, user_id)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_workspace_members_user ON workspace_members(user_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_workspace_members_user ON workspace_members(user_id)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS workspace_invites (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
@@ -6502,18 +6502,18 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_workspace_invites_token ON workspace_invites(token)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_workspace_invites_workspace ON workspace_invites(workspace_id)`,
-      );
-      // Ensure invited_by column exists for tables created before it was added to the schema
-      _q(
-        `ALTER TABLE workspace_invites ADD COLUMN IF NOT EXISTS invited_by UUID REFERENCES users(id) ON DELETE CASCADE`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_workspace_invites_token ON workspace_invites(token)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_workspace_invites_workspace ON workspace_invites(workspace_id)`,
+        );
+        // Ensure invited_by column exists for tables created before it was added to the schema
+        _q(
+          `ALTER TABLE workspace_invites ADD COLUMN IF NOT EXISTS invited_by UUID REFERENCES users(id) ON DELETE CASCADE`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS usage_daily (
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         date DATE NOT NULL,
@@ -6525,7 +6525,7 @@ export async function runMigrations(): Promise<void> {
         PRIMARY KEY (user_id, date)
       )
     `);
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS scan_pack_credits (
         user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
         credits_remaining NUMERIC(12,2) NOT NULL DEFAULT 0,
@@ -6533,7 +6533,7 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS agent_api_keys (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -6549,10 +6549,10 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_agent_api_keys_key_hash ON agent_api_keys(key_hash)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_agent_api_keys_user_active ON agent_api_keys(user_id, is_active)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_agent_api_keys_workspace ON agent_api_keys(workspace_id)`);
-      _q(`
+        _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_agent_api_keys_key_hash ON agent_api_keys(key_hash)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_agent_api_keys_user_active ON agent_api_keys(user_id, is_active)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_agent_api_keys_workspace ON agent_api_keys(workspace_id)`);
+        _q(`
       CREATE TABLE IF NOT EXISTS agent_usage (
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         date DATE NOT NULL,
@@ -6563,8 +6563,8 @@ export async function runMigrations(): Promise<void> {
         CONSTRAINT chk_agent_usage_credits_non_negative CHECK (credits_remaining >= 0)
       )
     `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_agent_usage_date ON agent_usage(date)`);
-      _q(`
+        _q(`CREATE INDEX IF NOT EXISTS idx_agent_usage_date ON agent_usage(date)`);
+        _q(`
       CREATE TABLE IF NOT EXISTS agent_request_log (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         trace_id VARCHAR(120) NOT NULL,
@@ -6589,11 +6589,11 @@ export async function runMigrations(): Promise<void> {
         completed_at TIMESTAMPTZ
       )
     `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_agent_request_log_user_created ON agent_request_log(user_id, created_at DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_agent_request_log_source_created ON agent_request_log(source, created_at DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_agent_request_log_tool_created ON agent_request_log(canonical_tool, created_at DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_agent_request_log_status_created ON agent_request_log(status, created_at DESC)`);
-      _q(`
+        _q(`CREATE INDEX IF NOT EXISTS idx_agent_request_log_user_created ON agent_request_log(user_id, created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_agent_request_log_source_created ON agent_request_log(source, created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_agent_request_log_tool_created ON agent_request_log(canonical_tool, created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_agent_request_log_status_created ON agent_request_log(status, created_at DESC)`);
+        _q(`
       CREATE TABLE IF NOT EXISTS stripe_events (
         id TEXT PRIMARY KEY,
         type TEXT NOT NULL,
@@ -6610,24 +6610,24 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_stripe_events_type_created ON stripe_events(type, created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_stripe_events_processed ON stripe_events(processed_at DESC)`,
-      );
-      // Reconcile stripe_events to be a superset of stripe_webhook_events schema (migration 024)
-      _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS received_at TIMESTAMPTZ`);
-      _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS processing_status TEXT`);
-      _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS livemode BOOLEAN DEFAULT FALSE`);
-      _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS processing_ms INTEGER`);
-      _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS error_reason TEXT`);
-      _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS signature_verified BOOLEAN DEFAULT FALSE`);
-      _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS customer_id TEXT`);
-      _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS subscription_id TEXT`);
-      _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS idempotency_key TEXT`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_stripe_events_livemode ON stripe_events(livemode)`);
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_stripe_events_type_created ON stripe_events(type, created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_stripe_events_processed ON stripe_events(processed_at DESC)`,
+        );
+        // Reconcile stripe_events to be a superset of stripe_webhook_events schema (migration 024)
+        _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS received_at TIMESTAMPTZ`);
+        _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS processing_status TEXT`);
+        _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS livemode BOOLEAN DEFAULT FALSE`);
+        _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS processing_ms INTEGER`);
+        _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS error_reason TEXT`);
+        _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS signature_verified BOOLEAN DEFAULT FALSE`);
+        _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS customer_id TEXT`);
+        _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS subscription_id TEXT`);
+        _q(`ALTER TABLE stripe_events ADD COLUMN IF NOT EXISTS idempotency_key TEXT`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_stripe_events_livemode ON stripe_events(livemode)`);
+        _q(`
       CREATE TABLE IF NOT EXISTS credit_ledger (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -6640,16 +6640,16 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_credit_ledger_user_created ON credit_ledger(user_id, created_at DESC)`,
-      );
-      _q(
-        `CREATE UNIQUE INDEX IF NOT EXISTS idx_credit_ledger_user_request_id ON credit_ledger(user_id, request_id) WHERE request_id IS NOT NULL`,
-      );
-      _q(
-        `CREATE UNIQUE INDEX IF NOT EXISTS idx_credit_ledger_stripe_event_id ON credit_ledger(stripe_event_id) WHERE stripe_event_id IS NOT NULL`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_credit_ledger_user_created ON credit_ledger(user_id, created_at DESC)`,
+        );
+        _q(
+          `CREATE UNIQUE INDEX IF NOT EXISTS idx_credit_ledger_user_request_id ON credit_ledger(user_id, request_id) WHERE request_id IS NOT NULL`,
+        );
+        _q(
+          `CREATE UNIQUE INDEX IF NOT EXISTS idx_credit_ledger_stripe_event_id ON credit_ledger(stripe_event_id) WHERE stripe_event_id IS NOT NULL`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS credit_reservations (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -6664,13 +6664,13 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_credit_reservations_user_status ON credit_reservations(user_id, status, expires_at)`,
-      );
-      _q(
-        `CREATE UNIQUE INDEX IF NOT EXISTS idx_credit_reservations_user_request_id ON credit_reservations(user_id, request_id) WHERE request_id IS NOT NULL`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_credit_reservations_user_status ON credit_reservations(user_id, status, expires_at)`,
+        );
+        _q(
+          `CREATE UNIQUE INDEX IF NOT EXISTS idx_credit_reservations_user_request_id ON credit_reservations(user_id, request_id) WHERE request_id IS NOT NULL`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS mcp_credit_deduction_failures (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -6691,10 +6691,10 @@ export async function runMigrations(): Promise<void> {
         CONSTRAINT chk_mcp_credit_deduction_attempts_non_negative CHECK (attempts >= 0)
       )
     `);
-      _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_mcp_credit_deduction_dedupe ON mcp_credit_deduction_failures(dedupe_key)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_mcp_credit_deduction_status_next ON mcp_credit_deduction_failures(status, next_attempt_at)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_mcp_credit_deduction_user_created ON mcp_credit_deduction_failures(user_id, created_at DESC)`);
-      _q(`
+        _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_mcp_credit_deduction_dedupe ON mcp_credit_deduction_failures(dedupe_key)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_mcp_credit_deduction_status_next ON mcp_credit_deduction_failures(status, next_attempt_at)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_mcp_credit_deduction_user_created ON mcp_credit_deduction_failures(user_id, created_at DESC)`);
+        _q(`
       CREATE TABLE IF NOT EXISTS scan_pack_transactions (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -6708,25 +6708,25 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_scan_pack_tx_user_id ON scan_pack_transactions(user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_scan_pack_tx_pack_key ON scan_pack_transactions(pack_key)`,
-      );
-      _q(
-        `ALTER TABLE scan_pack_transactions ADD COLUMN IF NOT EXISTS bonus_percent INT NOT NULL DEFAULT 0`,
-      );
-      _q(
-        `ALTER TABLE scan_pack_transactions ADD COLUMN IF NOT EXISTS bonus_source VARCHAR(80)`,
-      );
-      _q(
-        `ALTER TABLE scan_pack_credits ALTER COLUMN credits_remaining TYPE NUMERIC(12,2) USING credits_remaining::numeric(12,2)`,
-      );
-      _q(
-        `ALTER TABLE scan_pack_transactions ALTER COLUMN credits_added TYPE NUMERIC(12,2) USING credits_added::numeric(12,2)`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_scan_pack_tx_user_id ON scan_pack_transactions(user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_scan_pack_tx_pack_key ON scan_pack_transactions(pack_key)`,
+        );
+        _q(
+          `ALTER TABLE scan_pack_transactions ADD COLUMN IF NOT EXISTS bonus_percent INT NOT NULL DEFAULT 0`,
+        );
+        _q(
+          `ALTER TABLE scan_pack_transactions ADD COLUMN IF NOT EXISTS bonus_source VARCHAR(80)`,
+        );
+        _q(
+          `ALTER TABLE scan_pack_credits ALTER COLUMN credits_remaining TYPE NUMERIC(12,2) USING credits_remaining::numeric(12,2)`,
+        );
+        _q(
+          `ALTER TABLE scan_pack_transactions ALTER COLUMN credits_added TYPE NUMERIC(12,2) USING credits_added::numeric(12,2)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS credit_usage_ledger (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -6737,11 +6737,11 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_credit_usage_ledger_user ON credit_usage_ledger(user_id, created_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_credit_usage_ledger_user ON credit_usage_ledger(user_id, created_at DESC)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS tier_credit_bonus_grants (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -6758,10 +6758,10 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(user_id, tier_key, billing_period, reason)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_tier_bonus_user_id ON tier_credit_bonus_grants(user_id)`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_tier_bonus_user_id ON tier_credit_bonus_grants(user_id)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS referral_codes (
         user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
         code VARCHAR(24) UNIQUE NOT NULL,
@@ -6769,11 +6769,11 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_referral_codes_code ON referral_codes(code)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_referral_codes_code ON referral_codes(code)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS referral_attributions (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         referrer_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -6789,17 +6789,17 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(referrer_user_id, referred_user_id)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_referral_attr_referrer ON referral_attributions(referrer_user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_referral_attr_referred ON referral_attributions(referred_user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_referral_attr_status ON referral_attributions(status)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_referral_attr_referrer ON referral_attributions(referrer_user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_referral_attr_referred ON referral_attributions(referred_user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_referral_attr_status ON referral_attributions(status)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS referral_credit_ledger (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -6810,14 +6810,14 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_referral_ledger_user ON referral_credit_ledger(user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_referral_ledger_attr ON referral_credit_ledger(attribution_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_referral_ledger_user ON referral_credit_ledger(user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_referral_ledger_attr ON referral_credit_ledger(attribution_id)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS user_milestones (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -6827,11 +6827,11 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(user_id, milestone_key)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_user_milestones_user ON user_milestones(user_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_user_milestones_user ON user_milestones(user_id)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS tool_usage_monthly (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -6842,11 +6842,11 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(user_id, tool_action, month_key)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_tool_usage_monthly_user_month ON tool_usage_monthly(user_id, month_key)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_tool_usage_monthly_user_month ON tool_usage_monthly(user_id, month_key)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS newsletter_dispatches (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -6857,13 +6857,13 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(user_id, edition_key)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_newsletter_dispatches_edition ON newsletter_dispatches(edition_key)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_newsletter_dispatches_user ON newsletter_dispatches(user_id)`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_newsletter_dispatches_edition ON newsletter_dispatches(edition_key)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_newsletter_dispatches_user ON newsletter_dispatches(user_id)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS mention_digest_dispatches (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -6875,23 +6875,23 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(user_id, digest_week_key)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_mention_digest_dispatches_user_sent ON mention_digest_dispatches(user_id, sent_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_mention_digest_dispatches_week ON mention_digest_dispatches(digest_week_key)`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_mention_digest_dispatches_user_sent ON mention_digest_dispatches(user_id, sent_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_mention_digest_dispatches_week ON mention_digest_dispatches(digest_week_key)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS admin_runtime_settings (
         key VARCHAR(100) PRIMARY KEY,
         value JSONB NOT NULL,
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_admin_runtime_settings_updated ON admin_runtime_settings(updated_at DESC)`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_admin_runtime_settings_updated ON admin_runtime_settings(updated_at DESC)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS newsletter_editions (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         edition_key VARCHAR(64) UNIQUE NOT NULL,
@@ -6905,13 +6905,13 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_newsletter_editions_status_created ON newsletter_editions(status, created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_newsletter_editions_key ON newsletter_editions(edition_key)`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_newsletter_editions_status_created ON newsletter_editions(status, created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_newsletter_editions_key ON newsletter_editions(edition_key)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS user_notification_preferences (
         user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
         email_notifications BOOLEAN NOT NULL DEFAULT TRUE,
@@ -6919,43 +6919,43 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `ALTER TABLE user_notification_preferences ADD COLUMN IF NOT EXISTS share_link_expiration_days INTEGER`,
-      );
-      _q(
-        `UPDATE user_notification_preferences SET share_link_expiration_days = 30 WHERE share_link_expiration_days IS NULL`,
-      );
-      _q(
-        `ALTER TABLE user_notification_preferences ALTER COLUMN share_link_expiration_days SET DEFAULT 30`,
-      );
-      _q(
-        `ALTER TABLE user_notification_preferences ALTER COLUMN share_link_expiration_days SET NOT NULL`,
-      );
-      _q(
-        `ALTER TABLE user_notification_preferences DROP CONSTRAINT IF EXISTS user_notification_preferences_share_link_expiration_days_check`,
-      );
-      _q(`
+        _q(
+          `ALTER TABLE user_notification_preferences ADD COLUMN IF NOT EXISTS share_link_expiration_days INTEGER`,
+        );
+        _q(
+          `UPDATE user_notification_preferences SET share_link_expiration_days = 30 WHERE share_link_expiration_days IS NULL`,
+        );
+        _q(
+          `ALTER TABLE user_notification_preferences ALTER COLUMN share_link_expiration_days SET DEFAULT 30`,
+        );
+        _q(
+          `ALTER TABLE user_notification_preferences ALTER COLUMN share_link_expiration_days SET NOT NULL`,
+        );
+        _q(
+          `ALTER TABLE user_notification_preferences DROP CONSTRAINT IF EXISTS user_notification_preferences_share_link_expiration_days_check`,
+        );
+        _q(`
       ALTER TABLE user_notification_preferences
       ADD CONSTRAINT user_notification_preferences_share_link_expiration_days_check
       CHECK (share_link_expiration_days IN (0, 7, 14, 30, 90))
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_user_notification_email ON user_notification_preferences(email_notifications)`,
-      );
-      // Granular notification preferences - per-category and channel toggles (2026-03-29)
-      _q(
-        `ALTER TABLE user_notification_preferences ADD COLUMN IF NOT EXISTS in_app_enabled BOOLEAN NOT NULL DEFAULT TRUE`,
-      );
-      _q(
-        `ALTER TABLE user_notification_preferences ADD COLUMN IF NOT EXISTS sound_enabled BOOLEAN NOT NULL DEFAULT TRUE`,
-      );
-      _q(
-        `ALTER TABLE user_notification_preferences ADD COLUMN IF NOT EXISTS browser_enabled BOOLEAN NOT NULL DEFAULT FALSE`,
-      );
-      _q(
-        `ALTER TABLE user_notification_preferences ADD COLUMN IF NOT EXISTS muted_categories TEXT[] NOT NULL DEFAULT '{}'`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_user_notification_email ON user_notification_preferences(email_notifications)`,
+        );
+        // Granular notification preferences - per-category and channel toggles (2026-03-29)
+        _q(
+          `ALTER TABLE user_notification_preferences ADD COLUMN IF NOT EXISTS in_app_enabled BOOLEAN NOT NULL DEFAULT TRUE`,
+        );
+        _q(
+          `ALTER TABLE user_notification_preferences ADD COLUMN IF NOT EXISTS sound_enabled BOOLEAN NOT NULL DEFAULT TRUE`,
+        );
+        _q(
+          `ALTER TABLE user_notification_preferences ADD COLUMN IF NOT EXISTS browser_enabled BOOLEAN NOT NULL DEFAULT FALSE`,
+        );
+        _q(
+          `ALTER TABLE user_notification_preferences ADD COLUMN IF NOT EXISTS muted_categories TEXT[] NOT NULL DEFAULT '{}'`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS notifications (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID REFERENCES users(id) ON DELETE CASCADE,
@@ -6971,21 +6971,21 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(`ALTER TABLE notifications ADD COLUMN IF NOT EXISTS type VARCHAR(80)`);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications(user_id, created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_notifications_scope_created ON notifications(scope, created_at DESC)`,
-      );
-      _q(`ALTER TABLE notifications ADD COLUMN IF NOT EXISTS reference_id TEXT`);
-      _q(
-        `CREATE UNIQUE INDEX IF NOT EXISTS idx_notifications_user_reference ON notifications(user_id, event_type, reference_id) WHERE reference_id IS NOT NULL`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_notifications_unread ON notifications(is_read, created_at DESC)`,
-      );
-      _q(`
+        _q(`ALTER TABLE notifications ADD COLUMN IF NOT EXISTS type VARCHAR(80)`);
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications(user_id, created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_notifications_scope_created ON notifications(scope, created_at DESC)`,
+        );
+        _q(`ALTER TABLE notifications ADD COLUMN IF NOT EXISTS reference_id TEXT`);
+        _q(
+          `CREATE UNIQUE INDEX IF NOT EXISTS idx_notifications_user_reference ON notifications(user_id, event_type, reference_id) WHERE reference_id IS NOT NULL`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_notifications_unread ON notifications(is_read, created_at DESC)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS email_deliveries (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID REFERENCES users(id) ON DELETE CASCADE,
@@ -7000,13 +7000,13 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_email_deliveries_user_id ON email_deliveries(user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_email_deliveries_status ON email_deliveries(status, updated_at DESC)`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_email_deliveries_user_id ON email_deliveries(user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_email_deliveries_status ON email_deliveries(status, updated_at DESC)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS notification_reads (
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         notification_id UUID NOT NULL REFERENCES notifications(id) ON DELETE CASCADE,
@@ -7014,13 +7014,13 @@ export async function runMigrations(): Promise<void> {
         PRIMARY KEY (user_id, notification_id)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_notification_reads_user ON notification_reads(user_id, read_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_notification_reads_notification ON notification_reads(notification_id)`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_notification_reads_user ON notification_reads(user_id, read_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_notification_reads_notification ON notification_reads(notification_id)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS scheduled_platform_notifications (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         event_type VARCHAR(80) NOT NULL DEFAULT 'platform_event',
@@ -7036,13 +7036,13 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_scheduled_platform_notifications_status_time ON scheduled_platform_notifications(status, scheduled_for ASC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_scheduled_platform_notifications_created_by ON scheduled_platform_notifications(created_by_user_id, created_at DESC)`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_scheduled_platform_notifications_status_time ON scheduled_platform_notifications(status, scheduled_for ASC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_scheduled_platform_notifications_created_by ON scheduled_platform_notifications(created_by_user_id, created_at DESC)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS payments (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -7058,16 +7058,16 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_last_event_id ON payments(stripe_last_event_id) WHERE stripe_last_event_id IS NOT NULL`);
-      // CRITICAL FIX: Add missing columns required by entitlementGuard.ts
-      // - tier: used by recoverTierFromPayments() to recover user tier from payment history
-      // - completed_at: used for ORDER BY in tier recovery query
-      // These columns were missing from the original schema, causing 500 errors on login
-      // for Observer tier users. See PRODUCTION_ERRORS_ANALYSIS.md for details.
-      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS tier VARCHAR(40)`);
-      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_payments_user_status_completed ON payments(user_id, status, completed_at DESC) WHERE status = 'completed'`);
-      _q(`
+        _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_last_event_id ON payments(stripe_last_event_id) WHERE stripe_last_event_id IS NOT NULL`);
+        // CRITICAL FIX: Add missing columns required by entitlementGuard.ts
+        // - tier: used by recoverTierFromPayments() to recover user tier from payment history
+        // - completed_at: used for ORDER BY in tier recovery query
+        // These columns were missing from the original schema, causing 500 errors on login
+        // for Observer tier users. See PRODUCTION_ERRORS_ANALYSIS.md for details.
+        _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS tier VARCHAR(40)`);
+        _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_payments_user_status_completed ON payments(user_id, status, completed_at DESC) WHERE status = 'completed'`);
+        _q(`
       CREATE TABLE IF NOT EXISTS subscriptions (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -7079,24 +7079,24 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_subscriptions_user_id ON subscriptions(user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_subscriptions_user_id ON subscriptions(user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status)`,
+        );
 
-      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`);
-      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT`);
-      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS stripe_price_id TEXT`);
-      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS plan_key TEXT`);
-      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS billing_interval TEXT`);
-      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS current_period_start TIMESTAMPTZ`);
-      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS cancel_at_period_end BOOLEAN DEFAULT FALSE`);
-      _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS trial_end TIMESTAMPTZ`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_subscriptions_workspace_status ON subscriptions(workspace_id, status, updated_at DESC)`);
+        _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`);
+        _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT`);
+        _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS stripe_price_id TEXT`);
+        _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS plan_key TEXT`);
+        _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS billing_interval TEXT`);
+        _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS current_period_start TIMESTAMPTZ`);
+        _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS cancel_at_period_end BOOLEAN DEFAULT FALSE`);
+        _q(`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS trial_end TIMESTAMPTZ`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_subscriptions_workspace_status ON subscriptions(workspace_id, status, updated_at DESC)`);
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS usage (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
@@ -7107,7 +7107,7 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS audits (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID REFERENCES users(id) ON DELETE SET NULL,
@@ -7125,21 +7125,21 @@ export async function runMigrations(): Promise<void> {
         CONSTRAINT audits_snapshot_kind_check CHECK (snapshot_kind IN ('snapshot', 'delta'))
       )
     `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_audits_user_id ON audits(user_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_audits_user_created_desc ON audits(user_id, created_at DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_audits_user_entity_id ON audits(user_id, entity_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_audits_workspace_created_desc ON audits(workspace_id, created_at DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_audits_url ON audits(url) WHERE url IS NOT NULL`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_audits_normalized_url_created ON audits(normalized_url, created_at DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_audits_run_group_created ON audits(run_group_id, created_at DESC)`);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audits_created_at ON audits(created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audits_status ON audits(status) WHERE status = 'queued'`,
-      );
+        _q(`CREATE INDEX IF NOT EXISTS idx_audits_user_id ON audits(user_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_audits_user_created_desc ON audits(user_id, created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_audits_user_entity_id ON audits(user_id, entity_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_audits_workspace_created_desc ON audits(workspace_id, created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_audits_url ON audits(url) WHERE url IS NOT NULL`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_audits_normalized_url_created ON audits(normalized_url, created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_audits_run_group_created ON audits(run_group_id, created_at DESC)`);
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audits_created_at ON audits(created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audits_status ON audits(status) WHERE status = 'queued'`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS competitor_tracking (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -7152,11 +7152,11 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(user_id, competitor_url)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_competitor_tracking_user_id ON competitor_tracking(user_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_competitor_tracking_user_id ON competitor_tracking(user_id)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS citation_tests (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -7172,17 +7172,17 @@ export async function runMigrations(): Promise<void> {
         completed_at TIMESTAMPTZ
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_citation_tests_user_id ON citation_tests(user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_citation_tests_workspace_id ON citation_tests(workspace_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_citation_tests_status ON citation_tests(status)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_citation_tests_user_id ON citation_tests(user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_citation_tests_workspace_id ON citation_tests(workspace_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_citation_tests_status ON citation_tests(status)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS citation_results (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         citation_test_id UUID NOT NULL REFERENCES citation_tests(id) ON DELETE CASCADE,
@@ -7197,16 +7197,16 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_citation_results_test_id ON citation_results(citation_test_id)`,
-      );
-      _q(
-        `CREATE UNIQUE INDEX IF NOT EXISTS idx_citation_results_test_query_platform_unique
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_citation_results_test_id ON citation_results(citation_test_id)`,
+        );
+        _q(
+          `CREATE UNIQUE INDEX IF NOT EXISTS idx_citation_results_test_query_platform_unique
          ON citation_results(citation_test_id, query, platform)`,
-      );
+        );
 
-      // ── Visibility event lineage (Sonar + forensic benchmark sources) ──────
-      _q(`
+        // ── Visibility event lineage (Sonar + forensic benchmark sources) ──────
+        _q(`
       CREATE TABLE IF NOT EXISTS visibility_events (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         scan_id TEXT,
@@ -7221,18 +7221,18 @@ export async function runMigrations(): Promise<void> {
         probed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_visibility_events_entity_probed ON visibility_events(LOWER(entity), probed_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_visibility_events_prompt_probed ON visibility_events(prompt, probed_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_visibility_events_scan ON visibility_events(scan_id, probed_at DESC) WHERE scan_id IS NOT NULL`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_visibility_events_entity_probed ON visibility_events(LOWER(entity), probed_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_visibility_events_prompt_probed ON visibility_events(prompt, probed_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_visibility_events_scan ON visibility_events(scan_id, probed_at DESC) WHERE scan_id IS NOT NULL`,
+        );
 
-      // Legacy compatibility surface used by some analytics readers.
-      _q(`
+        // Legacy compatibility surface used by some analytics readers.
+        _q(`
       DO $$
       BEGIN
         IF to_regclass('public.visibility_event_ledger') IS NULL THEN
@@ -7255,7 +7255,7 @@ export async function runMigrations(): Promise<void> {
       $$;
     `);
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS citation_prompt_ledger (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -7277,90 +7277,90 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(citation_test_id, prompt_hash, platform)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_citation_prompt_ledger_user_created ON citation_prompt_ledger(user_id, created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_citation_prompt_ledger_url_created ON citation_prompt_ledger(url, created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_citation_prompt_ledger_test ON citation_prompt_ledger(citation_test_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_citation_prompt_ledger_user_created ON citation_prompt_ledger(user_id, created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_citation_prompt_ledger_url_created ON citation_prompt_ledger(url, created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_citation_prompt_ledger_test ON citation_prompt_ledger(citation_test_id)`,
+        );
 
-      // ─── Additive column migrations (safe to re-run) ─────────────────────────
-      // users: columns added after initial schema
-      const userCols: [string, string][] = [
-        ["name", "VARCHAR(255)"],
-        ["role", "VARCHAR(20) DEFAULT 'user'"],
-        ["verification_token", "VARCHAR(128)"],
-        ["verification_token_expires", "TIMESTAMPTZ"],
-        ["stripe_subscription_id", "VARCHAR(255)"],
-        ["stripe_customer_id", "VARCHAR(255)"],
-        ["login_attempts", "INTEGER DEFAULT 0"],
-        ["locked_until", "TIMESTAMPTZ"],
-        ["last_login", "TIMESTAMPTZ"],
-        ["mfa_secret", "VARCHAR(32)"],
-        ["company", "VARCHAR(255)"],
-        ["website", "TEXT"],
-        ["bio", "TEXT"],
-        ["avatar_url", "TEXT"],
-        ["timezone", "VARCHAR(80)"],
-        ["language", "VARCHAR(32)"],
-        ["org_description", "TEXT"],
-        ["org_logo_url", "TEXT"],
-        ["org_favicon_url", "TEXT"],
-        ["org_phone", "VARCHAR(64)"],
-        ["org_address", "TEXT"],
-        ["org_verified", "BOOLEAN DEFAULT FALSE"],
-        ["org_verification_confidence", "INTEGER"],
-        ["org_verification_reasons", "JSONB"],
-        ["trial_ends_at", "TIMESTAMPTZ"],
-        ["trial_used", "BOOLEAN DEFAULT FALSE"],
-        ["trial_tier", "TEXT"],
-        ["trial_started_at", "TIMESTAMPTZ"],
-        ["trial_converted", "BOOLEAN DEFAULT FALSE"],
-        ["last_reset_date", "TIMESTAMPTZ"],
-        ["is_test", "BOOLEAN DEFAULT FALSE"],
-      ];
-      for (const [col, def] of userCols) {
-        _q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS ${col} ${def}`);
-      }
+        // ─── Additive column migrations (safe to re-run) ─────────────────────────
+        // users: columns added after initial schema
+        const userCols: [string, string][] = [
+          ["name", "VARCHAR(255)"],
+          ["role", "VARCHAR(20) DEFAULT 'user'"],
+          ["verification_token", "VARCHAR(128)"],
+          ["verification_token_expires", "TIMESTAMPTZ"],
+          ["stripe_subscription_id", "VARCHAR(255)"],
+          ["stripe_customer_id", "VARCHAR(255)"],
+          ["login_attempts", "INTEGER DEFAULT 0"],
+          ["locked_until", "TIMESTAMPTZ"],
+          ["last_login", "TIMESTAMPTZ"],
+          ["mfa_secret", "VARCHAR(32)"],
+          ["company", "VARCHAR(255)"],
+          ["website", "TEXT"],
+          ["bio", "TEXT"],
+          ["avatar_url", "TEXT"],
+          ["timezone", "VARCHAR(80)"],
+          ["language", "VARCHAR(32)"],
+          ["org_description", "TEXT"],
+          ["org_logo_url", "TEXT"],
+          ["org_favicon_url", "TEXT"],
+          ["org_phone", "VARCHAR(64)"],
+          ["org_address", "TEXT"],
+          ["org_verified", "BOOLEAN DEFAULT FALSE"],
+          ["org_verification_confidence", "INTEGER"],
+          ["org_verification_reasons", "JSONB"],
+          ["trial_ends_at", "TIMESTAMPTZ"],
+          ["trial_used", "BOOLEAN DEFAULT FALSE"],
+          ["trial_tier", "TEXT"],
+          ["trial_started_at", "TIMESTAMPTZ"],
+          ["trial_converted", "BOOLEAN DEFAULT FALSE"],
+          ["last_reset_date", "TIMESTAMPTZ"],
+          ["is_test", "BOOLEAN DEFAULT FALSE"],
+        ];
+        for (const [col, def] of userCols) {
+          _q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS ${col} ${def}`);
+        }
 
-      // payments: expand to hold full Stripe lifecycle data
-      const paymentCols: [string, string][] = [
-        ["tier", "VARCHAR(50) DEFAULT 'observer'"],
-        ["method", "VARCHAR(20) DEFAULT 'stripe'"],
-        ["stripe_session_id", "VARCHAR(255)"],
-        ["stripe_price_id", "VARCHAR(255)"],
-        ["amount_cents", "INTEGER"],
-        ["currency", "VARCHAR(10) DEFAULT 'usd'"],
-        ["completed_at", "TIMESTAMPTZ"],
-        ["failed_at", "TIMESTAMPTZ"],
-        ["canceled_at", "TIMESTAMPTZ"],
-        ["subscription_status", "VARCHAR(30)"],
-        ["cancel_at_period_end", "BOOLEAN DEFAULT FALSE"],
-        ["last_payment_at", "TIMESTAMPTZ"],
-        ["last_invoice_id", "VARCHAR(255)"],
-        ["last_failed_payment_at", "TIMESTAMPTZ"],
-        ["failed_invoice_id", "VARCHAR(255)"],
-        ["last_synced_at", "TIMESTAMPTZ"],
-        ["stripe_last_event_id", "VARCHAR(255)"],
-        ["metadata", "JSONB"],
-      ];
-      for (const [col, def] of paymentCols) {
-        _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS ${col} ${def}`);
-      }
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_payments_stripe_session ON payments(stripe_session_id) WHERE stripe_session_id IS NOT NULL`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_payments_stripe_sub ON payments(stripe_subscription_id) WHERE stripe_subscription_id IS NOT NULL`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_payments_user_id ON payments(user_id)`,
-      );
+        // payments: expand to hold full Stripe lifecycle data
+        const paymentCols: [string, string][] = [
+          ["tier", "VARCHAR(50) DEFAULT 'observer'"],
+          ["method", "VARCHAR(20) DEFAULT 'stripe'"],
+          ["stripe_session_id", "VARCHAR(255)"],
+          ["stripe_price_id", "VARCHAR(255)"],
+          ["amount_cents", "INTEGER"],
+          ["currency", "VARCHAR(10) DEFAULT 'usd'"],
+          ["completed_at", "TIMESTAMPTZ"],
+          ["failed_at", "TIMESTAMPTZ"],
+          ["canceled_at", "TIMESTAMPTZ"],
+          ["subscription_status", "VARCHAR(30)"],
+          ["cancel_at_period_end", "BOOLEAN DEFAULT FALSE"],
+          ["last_payment_at", "TIMESTAMPTZ"],
+          ["last_invoice_id", "VARCHAR(255)"],
+          ["last_failed_payment_at", "TIMESTAMPTZ"],
+          ["failed_invoice_id", "VARCHAR(255)"],
+          ["last_synced_at", "TIMESTAMPTZ"],
+          ["stripe_last_event_id", "VARCHAR(255)"],
+          ["metadata", "JSONB"],
+        ];
+        for (const [col, def] of paymentCols) {
+          _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS ${col} ${def}`);
+        }
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_payments_stripe_session ON payments(stripe_session_id) WHERE stripe_session_id IS NOT NULL`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_payments_stripe_sub ON payments(stripe_subscription_id) WHERE stripe_subscription_id IS NOT NULL`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_payments_user_id ON payments(user_id)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS payment_state_mutations (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -7377,87 +7377,87 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_payment_state_mutations_user_created ON payment_state_mutations(user_id, created_at DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_payment_state_mutations_payment_created ON payment_state_mutations(payment_id, created_at DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_payment_state_mutations_type_created ON payment_state_mutations(mutation_type, created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_payment_state_mutations_user_created ON payment_state_mutations(user_id, created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_payment_state_mutations_payment_created ON payment_state_mutations(payment_id, created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_payment_state_mutations_type_created ON payment_state_mutations(mutation_type, created_at DESC)`);
 
-      // analysis_cache: columns added after initial schema
-      const cacheCols: [string, string][] = [
-        ["raw_url", "TEXT"],
-        ["url_hash", "TEXT"],
-        ["analyzed_at", "TIMESTAMPTZ"],
-        ["expires_at", "TIMESTAMPTZ"],
-        ["status", "VARCHAR(20) DEFAULT 'fresh'"],
-        ["last_accessed_at", "TIMESTAMPTZ"],
-        ["invalidated_at", "TIMESTAMPTZ"],
-        ["hit_count", "INTEGER DEFAULT 0"],
-        ["updated_at", "TIMESTAMPTZ DEFAULT NOW()"],
-      ];
-      for (const [col, def] of cacheCols) {
-        _q(`ALTER TABLE analysis_cache ADD COLUMN IF NOT EXISTS ${col} ${def}`);
-      }
-      _q(`UPDATE analysis_cache SET raw_url = COALESCE(raw_url, url) WHERE raw_url IS NULL`);
-      _q(`UPDATE analysis_cache SET url_hash = encode(digest(COALESCE(url, raw_url), 'sha256'), 'hex') WHERE url_hash IS NULL AND COALESCE(url, raw_url) IS NOT NULL`);
-      _q(`
+        // analysis_cache: columns added after initial schema
+        const cacheCols: [string, string][] = [
+          ["raw_url", "TEXT"],
+          ["url_hash", "TEXT"],
+          ["analyzed_at", "TIMESTAMPTZ"],
+          ["expires_at", "TIMESTAMPTZ"],
+          ["status", "VARCHAR(20) DEFAULT 'fresh'"],
+          ["last_accessed_at", "TIMESTAMPTZ"],
+          ["invalidated_at", "TIMESTAMPTZ"],
+          ["hit_count", "INTEGER DEFAULT 0"],
+          ["updated_at", "TIMESTAMPTZ DEFAULT NOW()"],
+        ];
+        for (const [col, def] of cacheCols) {
+          _q(`ALTER TABLE analysis_cache ADD COLUMN IF NOT EXISTS ${col} ${def}`);
+        }
+        _q(`UPDATE analysis_cache SET raw_url = COALESCE(raw_url, url) WHERE raw_url IS NULL`);
+        _q(`UPDATE analysis_cache SET url_hash = encode(digest(COALESCE(url, raw_url), 'sha256'), 'hex') WHERE url_hash IS NULL AND COALESCE(url, raw_url) IS NOT NULL`);
+        _q(`
       UPDATE analysis_cache
       SET analyzed_at = COALESCE(analyzed_at, created_at, NOW())
       WHERE analyzed_at IS NULL
     `);
-      _q(`UPDATE analysis_cache SET expires_at = COALESCE(expires_at, analyzed_at + INTERVAL '7 days', NOW() + INTERVAL '7 days') WHERE expires_at IS NULL`);
-      _q(`UPDATE analysis_cache SET status = CASE WHEN invalidated_at IS NOT NULL THEN 'invalidated' WHEN expires_at <= NOW() THEN 'expired' WHEN analyzed_at <= NOW() - INTERVAL '1 day' THEN 'stale' ELSE COALESCE(status, 'fresh') END`);
-      _q(`ALTER TABLE analysis_cache DROP COLUMN IF EXISTS analyzed_at_timestamp`);
-      _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_analysis_cache_url_hash_unique ON analysis_cache(url_hash)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_analysis_cache_status_expires ON analysis_cache(status, expires_at)`);
+        _q(`UPDATE analysis_cache SET expires_at = COALESCE(expires_at, analyzed_at + INTERVAL '7 days', NOW() + INTERVAL '7 days') WHERE expires_at IS NULL`);
+        _q(`UPDATE analysis_cache SET status = CASE WHEN invalidated_at IS NOT NULL THEN 'invalidated' WHEN expires_at <= NOW() THEN 'expired' WHEN analyzed_at <= NOW() - INTERVAL '1 day' THEN 'stale' ELSE COALESCE(status, 'fresh') END`);
+        _q(`ALTER TABLE analysis_cache DROP COLUMN IF EXISTS analyzed_at_timestamp`);
+        _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_analysis_cache_url_hash_unique ON analysis_cache(url_hash)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_analysis_cache_status_expires ON analysis_cache(status, expires_at)`);
 
-      const sessionCols: [string, string][] = [
-        ["session_token_hash", "VARCHAR(128)"],
-        ["session_token_last4", "VARCHAR(4)"],
-        ["revoked_at", "TIMESTAMPTZ"],
-        ["last_active_at", "TIMESTAMPTZ DEFAULT NOW()"],
-      ];
-      for (const [col, def] of sessionCols) {
-        _q(`ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS ${col} ${def}`);
-      }
-      _q(`UPDATE user_sessions SET session_token_hash = encode(digest(session_token, 'sha256'), 'hex') WHERE session_token_hash IS NULL AND session_token IS NOT NULL`);
-      _q(`UPDATE user_sessions SET session_token_last4 = RIGHT(session_token, 4) WHERE session_token_last4 IS NULL AND session_token IS NOT NULL`);
-      _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_user_sessions_token_hash ON user_sessions(session_token_hash)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_user_sessions_active ON user_sessions(user_id, revoked_at, expires_at DESC)`);
+        const sessionCols: [string, string][] = [
+          ["session_token_hash", "VARCHAR(128)"],
+          ["session_token_last4", "VARCHAR(4)"],
+          ["revoked_at", "TIMESTAMPTZ"],
+          ["last_active_at", "TIMESTAMPTZ DEFAULT NOW()"],
+        ];
+        for (const [col, def] of sessionCols) {
+          _q(`ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS ${col} ${def}`);
+        }
+        _q(`UPDATE user_sessions SET session_token_hash = encode(digest(session_token, 'sha256'), 'hex') WHERE session_token_hash IS NULL AND session_token IS NOT NULL`);
+        _q(`UPDATE user_sessions SET session_token_last4 = RIGHT(session_token, 4) WHERE session_token_last4 IS NULL AND session_token IS NOT NULL`);
+        _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_user_sessions_token_hash ON user_sessions(session_token_hash)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_user_sessions_active ON user_sessions(user_id, revoked_at, expires_at DESC)`);
 
-      const usageCols: [string, string][] = [
-        ["scan_units", "NUMERIC(12,2) NOT NULL DEFAULT 1"],
-        ["compute_units", "INTEGER NOT NULL DEFAULT 0"],
-        ["entities_extracted", "INTEGER NOT NULL DEFAULT 0"],
-        ["citations_generated", "INTEGER NOT NULL DEFAULT 0"],
-      ];
-      for (const [col, def] of usageCols) {
-        _q(`ALTER TABLE usage_daily ADD COLUMN IF NOT EXISTS ${col} ${def}`);
-      }
+        const usageCols: [string, string][] = [
+          ["scan_units", "NUMERIC(12,2) NOT NULL DEFAULT 1"],
+          ["compute_units", "INTEGER NOT NULL DEFAULT 0"],
+          ["entities_extracted", "INTEGER NOT NULL DEFAULT 0"],
+          ["citations_generated", "INTEGER NOT NULL DEFAULT 0"],
+        ];
+        for (const [col, def] of usageCols) {
+          _q(`ALTER TABLE usage_daily ADD COLUMN IF NOT EXISTS ${col} ${def}`);
+        }
 
-      const auditCols: [string, string][] = [
-        ["normalized_url", "TEXT"],
-        ["run_group_id", "UUID DEFAULT gen_random_uuid()"],
-        ["prior_run_id", "UUID REFERENCES audits(id) ON DELETE SET NULL"],
-        ["snapshot_kind", "VARCHAR(20) DEFAULT 'snapshot'"],
-        ["google_ai_optimization_checklist", "JSONB"],
-      ];
-      for (const [col, def] of auditCols) {
-        _q(`ALTER TABLE audits ADD COLUMN IF NOT EXISTS ${col} ${def}`);
-      }
-      _q(`UPDATE audits SET normalized_url = COALESCE(normalized_url, url) WHERE normalized_url IS NULL`);
-      _q(`UPDATE audits SET run_group_id = COALESCE(run_group_id, gen_random_uuid()) WHERE run_group_id IS NULL`);
-      _q(`UPDATE audits SET snapshot_kind = COALESCE(snapshot_kind, CASE WHEN prior_run_id IS NULL THEN 'snapshot' ELSE 'delta' END) WHERE snapshot_kind IS NULL`);
-      _q(`UPDATE audits
+        const auditCols: [string, string][] = [
+          ["normalized_url", "TEXT"],
+          ["run_group_id", "UUID DEFAULT gen_random_uuid()"],
+          ["prior_run_id", "UUID REFERENCES audits(id) ON DELETE SET NULL"],
+          ["snapshot_kind", "VARCHAR(20) DEFAULT 'snapshot'"],
+          ["google_ai_optimization_checklist", "JSONB"],
+        ];
+        for (const [col, def] of auditCols) {
+          _q(`ALTER TABLE audits ADD COLUMN IF NOT EXISTS ${col} ${def}`);
+        }
+        _q(`UPDATE audits SET normalized_url = COALESCE(normalized_url, url) WHERE normalized_url IS NULL`);
+        _q(`UPDATE audits SET run_group_id = COALESCE(run_group_id, gen_random_uuid()) WHERE run_group_id IS NULL`);
+        _q(`UPDATE audits SET snapshot_kind = COALESCE(snapshot_kind, CASE WHEN prior_run_id IS NULL THEN 'snapshot' ELSE 'delta' END) WHERE snapshot_kind IS NULL`);
+        _q(`UPDATE audits
           SET google_ai_optimization_checklist = result->'google_ai_optimization_checklist'
           WHERE google_ai_optimization_checklist IS NULL
         AND result ? 'google_ai_optimization_checklist'`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_audits_normalized_url_created ON audits(normalized_url, created_at DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_audits_run_group_created ON audits(run_group_id, created_at DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_gin ON audits USING GIN (google_ai_optimization_checklist)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_status ON audits ((google_ai_optimization_checklist->>'checklist_status'))`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_score ON audits (((google_ai_optimization_checklist->>'checklist_score')::numeric))`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_audits_normalized_url_created ON audits(normalized_url, created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_audits_run_group_created ON audits(run_group_id, created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_gin ON audits USING GIN (google_ai_optimization_checklist)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_status ON audits ((google_ai_optimization_checklist->>'checklist_status'))`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_score ON audits (((google_ai_optimization_checklist->>'checklist_score')::numeric))`);
 
-      // ─── License tables ───────────────────────────────────────────────────────
-      _q(`
+        // ─── License tables ───────────────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS licenses (
         id VARCHAR(255) PRIMARY KEY,
         license_key VARCHAR(255) UNIQUE NOT NULL,
@@ -7475,7 +7475,7 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS license_activations (
         id VARCHAR(255) PRIMARY KEY,
         license_id VARCHAR(255) REFERENCES licenses(id),
@@ -7487,7 +7487,7 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(license_id, machine_id)
       )
     `);
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS license_verifications (
         id VARCHAR(255) PRIMARY KEY,
         license_id VARCHAR(255) REFERENCES licenses(id),
@@ -7495,22 +7495,22 @@ export async function runMigrations(): Promise<void> {
         metadata JSONB DEFAULT '{}'
       )
     `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_licenses_email ON licenses(email)`);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_licenses_key ON licenses(license_key)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_activations_license ON license_activations(license_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_activations_machine ON license_activations(machine_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_verifications_license ON license_verifications(license_id)`,
-      );
+        _q(`CREATE INDEX IF NOT EXISTS idx_licenses_email ON licenses(email)`);
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_licenses_key ON licenses(license_key)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_activations_license ON license_activations(license_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_activations_machine ON license_activations(machine_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_verifications_license ON license_verifications(license_id)`,
+        );
 
-      // ─── Assistant usage tracking ─────────────────────────────────────────────
-      _q(`
+        // ─── Assistant usage tracking ─────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS assistant_usage (
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         date DATE NOT NULL,
@@ -7519,8 +7519,8 @@ export async function runMigrations(): Promise<void> {
       )
     `);
 
-      // ─── SEO crawl persistence ───────────────────────────────────────────────
-      _q(`
+        // ─── SEO crawl persistence ───────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS seo_crawls (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -7535,14 +7535,14 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_seo_crawls_user ON seo_crawls(user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_seo_crawls_created ON seo_crawls(created_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_seo_crawls_user ON seo_crawls(user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_seo_crawls_created ON seo_crawls(created_at DESC)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS seo_crawl_pages (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         crawl_id UUID NOT NULL REFERENCES seo_crawls(id) ON DELETE CASCADE,
@@ -7560,12 +7560,12 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(crawl_id, url)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_seo_crawl_pages_crawl ON seo_crawl_pages(crawl_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_seo_crawl_pages_crawl ON seo_crawl_pages(crawl_id)`,
+        );
 
-      // ─── Scheduled Rescans ────────────────────────────────────────────────────
-      _q(`
+        // ─── Scheduled Rescans ────────────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS scheduled_rescans (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -7580,15 +7580,15 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(user_id, url)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_scheduled_rescans_user ON scheduled_rescans(user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_scheduled_rescans_next ON scheduled_rescans(next_run_at) WHERE enabled = TRUE`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_scheduled_rescans_user ON scheduled_rescans(user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_scheduled_rescans_next ON scheduled_rescans(next_run_at) WHERE enabled = TRUE`,
+        );
 
-      // ─── Audit Score Snapshots ─────────────────────────────────────────────
-      _q(`
+        // ─── Audit Score Snapshots ─────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS audit_score_snapshots (
         audit_id UUID PRIMARY KEY REFERENCES audits(id) ON DELETE CASCADE,
         prior_run_id UUID REFERENCES audit_score_snapshots(audit_id) ON DELETE SET NULL,
@@ -7606,76 +7606,76 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audit_score_snapshots_user_url ON audit_score_snapshots(user_id, normalized_url, created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audit_score_snapshots_workspace_url ON audit_score_snapshots(workspace_id, normalized_url, created_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audit_score_snapshots_user_url ON audit_score_snapshots(user_id, normalized_url, created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audit_score_snapshots_workspace_url ON audit_score_snapshots(workspace_id, normalized_url, created_at DESC)`,
+        );
 
-      // ── Reconcile audit_score_snapshots schema: add SSFR pipeline columns ──
-      _q(
-        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS family_scores JSONB`,
-      );
-      _q(
-        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS final_score NUMERIC(6,2)`,
-      );
-      _q(
-        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS score_cap INTEGER`,
-      );
-      _q(
-        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS score_version VARCHAR(20)`,
-      );
-      _q(
-        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS framework_detected VARCHAR(60)`,
-      );
-      _q(
-        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS crawlability_score NUMERIC(5,2)`,
-      );
-      _q(
-        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS indexability_score NUMERIC(5,2)`,
-      );
-      _q(
-        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS renderability_score NUMERIC(5,2)`,
-      );
-      _q(
-        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS metadata_score NUMERIC(5,2)`,
-      );
-      _q(
-        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS schema_score NUMERIC(5,2)`,
-      );
-      _q(
-        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS entity_score NUMERIC(5,2)`,
-      );
-      _q(
-        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS content_score NUMERIC(5,2)`,
-      );
-      _q(
-        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS citation_score NUMERIC(5,2)`,
-      );
-      _q(
-        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS trust_score NUMERIC(5,2)`,
-      );
-      _q(
-        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS consensus_score NUMERIC(8,6)`,
-      );
-      _q(
-        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS divergence_index NUMERIC(8,6)`,
-      );
-      _q(
-        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS agreement_label VARCHAR(20)`,
-      );
-      _q(
-        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS per_model_scores JSONB`,
-      );
-      _q(
-        `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS scored_at TIMESTAMPTZ`,
-      );
+        // ── Reconcile audit_score_snapshots schema: add SSFR pipeline columns ──
+        _q(
+          `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS family_scores JSONB`,
+        );
+        _q(
+          `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS final_score NUMERIC(6,2)`,
+        );
+        _q(
+          `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS score_cap INTEGER`,
+        );
+        _q(
+          `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS score_version VARCHAR(20)`,
+        );
+        _q(
+          `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS framework_detected VARCHAR(60)`,
+        );
+        _q(
+          `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS crawlability_score NUMERIC(5,2)`,
+        );
+        _q(
+          `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS indexability_score NUMERIC(5,2)`,
+        );
+        _q(
+          `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS renderability_score NUMERIC(5,2)`,
+        );
+        _q(
+          `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS metadata_score NUMERIC(5,2)`,
+        );
+        _q(
+          `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS schema_score NUMERIC(5,2)`,
+        );
+        _q(
+          `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS entity_score NUMERIC(5,2)`,
+        );
+        _q(
+          `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS content_score NUMERIC(5,2)`,
+        );
+        _q(
+          `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS citation_score NUMERIC(5,2)`,
+        );
+        _q(
+          `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS trust_score NUMERIC(5,2)`,
+        );
+        _q(
+          `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS consensus_score NUMERIC(8,6)`,
+        );
+        _q(
+          `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS divergence_index NUMERIC(8,6)`,
+        );
+        _q(
+          `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS agreement_label VARCHAR(20)`,
+        );
+        _q(
+          `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS per_model_scores JSONB`,
+        );
+        _q(
+          `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS scored_at TIMESTAMPTZ`,
+        );
 
-      // NOTE: audit_rule_results reconciliation ALTERs moved to after CREATE TABLE (line ~1315)
+        // NOTE: audit_rule_results reconciliation ALTERs moved to after CREATE TABLE (line ~1315)
 
-      // ─── Deploy Hook Endpoints ─────────────────────────────────────────────
-      _q(`
+        // ─── Deploy Hook Endpoints ─────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS deploy_hook_endpoints (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -7690,12 +7690,12 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_deploy_hook_endpoints_workspace ON deploy_hook_endpoints(workspace_id, created_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_deploy_hook_endpoints_workspace ON deploy_hook_endpoints(workspace_id, created_at DESC)`,
+        );
 
-      // ─── Deploy Verification Jobs ───────────────────────────────────────────
-      _q(`
+        // ─── Deploy Verification Jobs ───────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS deploy_verification_jobs (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -7722,18 +7722,18 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_deploy_verification_jobs_user ON deploy_verification_jobs(user_id, created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_deploy_verification_jobs_workspace ON deploy_verification_jobs(workspace_id, created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_deploy_verification_jobs_due ON deploy_verification_jobs(scheduled_for ASC) WHERE status IN ('pending', 'failed', 'running')`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_deploy_verification_jobs_user ON deploy_verification_jobs(user_id, created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_deploy_verification_jobs_workspace ON deploy_verification_jobs(workspace_id, created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_deploy_verification_jobs_due ON deploy_verification_jobs(scheduled_for ASC) WHERE status IN ('pending', 'failed', 'running')`,
+        );
 
-      // ─── API Keys ─────────────────────────────────────────────────────────────
-      _q(`
+        // ─── API Keys ─────────────────────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS api_keys (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -7747,13 +7747,13 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_api_keys_user ON api_keys(user_id)`);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_api_keys_hash ON api_keys(key_hash) WHERE enabled = TRUE`,
-      );
+        _q(`CREATE INDEX IF NOT EXISTS idx_api_keys_user ON api_keys(user_id)`);
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_api_keys_hash ON api_keys(key_hash) WHERE enabled = TRUE`,
+        );
 
-      // ─── External API Metering ───────────────────────────────────────────────
-      _q(`
+        // ─── External API Metering ───────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS api_usage_daily (
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
@@ -7763,15 +7763,15 @@ export async function runMigrations(): Promise<void> {
         PRIMARY KEY (user_id, workspace_id, api_key_id, date)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_api_usage_workspace_date ON api_usage_daily(workspace_id, date)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_api_usage_key_date ON api_usage_daily(api_key_id, date)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_api_usage_workspace_date ON api_usage_daily(workspace_id, date)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_api_usage_key_date ON api_usage_daily(api_key_id, date)`,
+        );
 
-      // ─── MCP API Metering ───────────────────────────────────────────────────
-      _q(`
+        // ─── MCP API Metering ───────────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS mcp_usage_daily (
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
@@ -7782,15 +7782,15 @@ export async function runMigrations(): Promise<void> {
         PRIMARY KEY (user_id, workspace_id, auth_type, api_key_id, date)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_mcp_usage_workspace_date ON mcp_usage_daily(workspace_id, date)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_mcp_usage_auth_type_date ON mcp_usage_daily(auth_type, date)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_mcp_usage_workspace_date ON mcp_usage_daily(workspace_id, date)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_mcp_usage_auth_type_date ON mcp_usage_daily(auth_type, date)`,
+        );
 
-      // ─── Query analytics ledger ─────────────────────────────────────────────
-      _q(`
+        // ─── Query analytics ledger ─────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS query_analytics (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         query_slug VARCHAR(255) NOT NULL,
@@ -7801,15 +7801,15 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_query_analytics_created ON query_analytics(created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_query_analytics_user_created ON query_analytics(user_id, created_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_query_analytics_created ON query_analytics(created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_query_analytics_user_created ON query_analytics(user_id, created_at DESC)`,
+        );
 
-      // ─── External API Page Validation Records ───────────────────────────────
-      _q(`
+        // ─── External API Page Validation Records ───────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS api_page_validations (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -7820,12 +7820,12 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_api_page_validations_workspace_created ON api_page_validations(workspace_id, created_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_api_page_validations_workspace_created ON api_page_validations(workspace_id, created_at DESC)`,
+        );
 
-      // ─── MCP Export Tokens ──────────────────────────────────────────────────
-      _q(`
+        // ─── MCP Export Tokens ──────────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS mcp_export_tokens (
         token UUID PRIMARY KEY,
         audit_id UUID NOT NULL REFERENCES audits(id) ON DELETE CASCADE,
@@ -7835,12 +7835,12 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_mcp_export_tokens_expires ON mcp_export_tokens(expires_at)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_mcp_export_tokens_expires ON mcp_export_tokens(expires_at)`,
+        );
 
-      // ─── Authority Check Cache ──────────────────────────────────────────────
-      _q(`
+        // ─── Authority Check Cache ──────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS authority_check_cache (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -7849,15 +7849,15 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_authority_cache_key ON authority_check_cache(user_id, cache_key)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_authority_cache_created ON authority_check_cache(created_at)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_authority_cache_key ON authority_check_cache(user_id, cache_key)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_authority_cache_created ON authority_check_cache(created_at)`,
+        );
 
-      // ─── Consent / Compliance Persistence ───────────────────────────────────
-      _q(`
+        // ─── Consent / Compliance Persistence ───────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS user_consents (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -7872,12 +7872,12 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(user_id, workspace_id, consent_type)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_user_consents_workspace ON user_consents(workspace_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_user_consents_workspace ON user_consents(workspace_id)`,
+        );
 
-      // ─── Webhooks ─────────────────────────────────────────────────────────────
-      _q(`
+        // ─── Webhooks ─────────────────────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS webhooks (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -7893,10 +7893,10 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_webhooks_user ON webhooks(user_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_webhooks_user ON webhooks(user_id)`);
 
-      // ─── User Branding (White-Label) ──────────────────────────────────────────
-      _q(`
+        // ─── User Branding (White-Label) ──────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS user_branding (
         user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
         company_name VARCHAR(255),
@@ -7910,119 +7910,119 @@ export async function runMigrations(): Promise<void> {
       )
     `);
 
-      // Workspace foreign keys for tenant-scoped resources
-      _q(
-        `ALTER TABLE audits ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
-      );
-      _q(
-        `ALTER TABLE audits ADD COLUMN IF NOT EXISTS tier_at_analysis VARCHAR(40)`,
-      );
-      _q(
-        `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
-      );
-      _q(
-        `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS monitoring_enabled BOOLEAN NOT NULL DEFAULT TRUE`,
-      );
-      _q(
-        `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS monitor_frequency VARCHAR(20) NOT NULL DEFAULT 'daily'`,
-      );
-      _q(
-        `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS next_monitor_at TIMESTAMPTZ`,
-      );
-      _q(
-        `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS last_checked_at TIMESTAMPTZ`,
-      );
-      _q(
-        `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS last_change_detected_at TIMESTAMPTZ`,
-      );
-      _q(
-        `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS last_change_fingerprint TEXT`,
-      );
-      _q(
-        `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS last_change_snapshot JSONB`,
-      );
-      _q(
-        `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS last_change_evidence JSONB`,
-      );
-      _q(
-        `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS last_score_change_reason JSONB`,
-      );
-      _q(
-        `ALTER TABLE citation_tests ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
-      );
-      _q(
-        `ALTER TABLE citation_tests ADD COLUMN IF NOT EXISTS query_source VARCHAR(32) NOT NULL DEFAULT 'user_authored'`,
-      );
-      _q(
-        `ALTER TABLE citation_tests ADD COLUMN IF NOT EXISTS query_generation_meta JSONB`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_citation_tests_workspace_id ON citation_tests(workspace_id)`,
-      );
-      _q(
-        `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS source_type VARCHAR(20)`,
-      );
-      _q(
-        `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS citation_urls JSONB`,
-      );
-      _q(
-        `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS attribution JSONB`,
-      );
-      _q(
-        `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS model_used TEXT`,
-      );
-      _q(
-        `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS model_role VARCHAR(20)`,
-      );
-      _q(
-        `ALTER TABLE scheduled_rescans ADD COLUMN IF NOT EXISTS workspace_id UUID`,
-      );
-      _q(
-        `ALTER TABLE scheduled_rescans ADD COLUMN IF NOT EXISTS last_checked_at TIMESTAMPTZ`,
-      );
-      _q(
-        `ALTER TABLE scheduled_rescans ADD COLUMN IF NOT EXISTS last_change_fingerprint TEXT`,
-      );
-      _q(
-        `ALTER TABLE scheduled_rescans ADD COLUMN IF NOT EXISTS last_change_snapshot JSONB`,
-      );
-      _q(
-        `ALTER TABLE scheduled_rescans ADD COLUMN IF NOT EXISTS last_change_evidence JSONB`,
-      );
-      _q(
-        `ALTER TABLE scheduled_rescans ADD COLUMN IF NOT EXISTS last_score_change_reason JSONB`,
-      );
-      _q(
-        `ALTER TABLE api_keys ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
-      );
-      _q(
-        `ALTER TABLE webhooks ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
-      );
-      _q(
-        `ALTER TABLE webhooks ADD COLUMN IF NOT EXISTS provider VARCHAR(20) NOT NULL DEFAULT 'generic'`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_webhooks_provider ON webhooks(provider)`,
-      );
-      _q(
-        `ALTER TABLE webhooks ADD COLUMN IF NOT EXISTS display_name VARCHAR(120)`,
-      );
-      _q(
-        `ALTER TABLE user_branding ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
-      );
-      _q(
-        `ALTER TABLE user_branding ADD COLUMN IF NOT EXISTS tagline VARCHAR(255)`,
-      );
-      _q(
-        `ALTER TABLE user_branding ADD COLUMN IF NOT EXISTS contact_email VARCHAR(255)`,
-      );
-      _q(`ALTER TABLE user_branding ADD COLUMN IF NOT EXISTS website_url TEXT`);
-      _q(
-        `ALTER TABLE user_branding ADD COLUMN IF NOT EXISTS show_cover_page BOOLEAN DEFAULT FALSE`,
-      );
+        // Workspace foreign keys for tenant-scoped resources
+        _q(
+          `ALTER TABLE audits ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
+        );
+        _q(
+          `ALTER TABLE audits ADD COLUMN IF NOT EXISTS tier_at_analysis VARCHAR(40)`,
+        );
+        _q(
+          `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
+        );
+        _q(
+          `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS monitoring_enabled BOOLEAN NOT NULL DEFAULT TRUE`,
+        );
+        _q(
+          `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS monitor_frequency VARCHAR(20) NOT NULL DEFAULT 'daily'`,
+        );
+        _q(
+          `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS next_monitor_at TIMESTAMPTZ`,
+        );
+        _q(
+          `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS last_checked_at TIMESTAMPTZ`,
+        );
+        _q(
+          `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS last_change_detected_at TIMESTAMPTZ`,
+        );
+        _q(
+          `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS last_change_fingerprint TEXT`,
+        );
+        _q(
+          `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS last_change_snapshot JSONB`,
+        );
+        _q(
+          `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS last_change_evidence JSONB`,
+        );
+        _q(
+          `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS last_score_change_reason JSONB`,
+        );
+        _q(
+          `ALTER TABLE citation_tests ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
+        );
+        _q(
+          `ALTER TABLE citation_tests ADD COLUMN IF NOT EXISTS query_source VARCHAR(32) NOT NULL DEFAULT 'user_authored'`,
+        );
+        _q(
+          `ALTER TABLE citation_tests ADD COLUMN IF NOT EXISTS query_generation_meta JSONB`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_citation_tests_workspace_id ON citation_tests(workspace_id)`,
+        );
+        _q(
+          `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS source_type VARCHAR(20)`,
+        );
+        _q(
+          `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS citation_urls JSONB`,
+        );
+        _q(
+          `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS attribution JSONB`,
+        );
+        _q(
+          `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS model_used TEXT`,
+        );
+        _q(
+          `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS model_role VARCHAR(20)`,
+        );
+        _q(
+          `ALTER TABLE scheduled_rescans ADD COLUMN IF NOT EXISTS workspace_id UUID`,
+        );
+        _q(
+          `ALTER TABLE scheduled_rescans ADD COLUMN IF NOT EXISTS last_checked_at TIMESTAMPTZ`,
+        );
+        _q(
+          `ALTER TABLE scheduled_rescans ADD COLUMN IF NOT EXISTS last_change_fingerprint TEXT`,
+        );
+        _q(
+          `ALTER TABLE scheduled_rescans ADD COLUMN IF NOT EXISTS last_change_snapshot JSONB`,
+        );
+        _q(
+          `ALTER TABLE scheduled_rescans ADD COLUMN IF NOT EXISTS last_change_evidence JSONB`,
+        );
+        _q(
+          `ALTER TABLE scheduled_rescans ADD COLUMN IF NOT EXISTS last_score_change_reason JSONB`,
+        );
+        _q(
+          `ALTER TABLE api_keys ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
+        );
+        _q(
+          `ALTER TABLE webhooks ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
+        );
+        _q(
+          `ALTER TABLE webhooks ADD COLUMN IF NOT EXISTS provider VARCHAR(20) NOT NULL DEFAULT 'generic'`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_webhooks_provider ON webhooks(provider)`,
+        );
+        _q(
+          `ALTER TABLE webhooks ADD COLUMN IF NOT EXISTS display_name VARCHAR(120)`,
+        );
+        _q(
+          `ALTER TABLE user_branding ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
+        );
+        _q(
+          `ALTER TABLE user_branding ADD COLUMN IF NOT EXISTS tagline VARCHAR(255)`,
+        );
+        _q(
+          `ALTER TABLE user_branding ADD COLUMN IF NOT EXISTS contact_email VARCHAR(255)`,
+        );
+        _q(`ALTER TABLE user_branding ADD COLUMN IF NOT EXISTS website_url TEXT`);
+        _q(
+          `ALTER TABLE user_branding ADD COLUMN IF NOT EXISTS show_cover_page BOOLEAN DEFAULT FALSE`,
+        );
 
-      // ─── Automatic Report Delivery Targets ───────────────────────────────────
-      _q(`
+        // ─── Automatic Report Delivery Targets ───────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS report_delivery_targets (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -8040,14 +8040,14 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_report_delivery_targets_user ON report_delivery_targets(user_id)`,
-      );
-      _q(
-        `ALTER TABLE report_delivery_targets ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_report_delivery_targets_user ON report_delivery_targets(user_id)`,
+        );
+        _q(
+          `ALTER TABLE report_delivery_targets ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS public_report_links (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         audit_id UUID NOT NULL UNIQUE REFERENCES audits(id) ON DELETE CASCADE,
@@ -8062,17 +8062,17 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_public_report_links_slug ON public_report_links(slug)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_public_report_links_slug ON public_report_links(slug)`,
+        );
 
-      // Share links are now permanent, drop the NOT NULL constraint on expires_at
-      _q(
-        `ALTER TABLE public_report_links ALTER COLUMN expires_at DROP NOT NULL`,
-      );
+        // Share links are now permanent, drop the NOT NULL constraint on expires_at
+        _q(
+          `ALTER TABLE public_report_links ALTER COLUMN expires_at DROP NOT NULL`,
+        );
 
-      // ─── IndexNow Submissions ─────────────────────────────────────────────────
-      _q(`
+        // ─── IndexNow Submissions ─────────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS indexnow_submissions (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -8083,12 +8083,12 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_indexnow_submissions_user ON indexnow_submissions(user_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_indexnow_submissions_user ON indexnow_submissions(user_id)`,
+        );
 
-      // ─── Agent Tasks (GuideBot task queue) ─────────────────────────────────
-      _q(`
+        // ─── Agent Tasks (GuideBot task queue) ─────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS agent_tasks (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -8102,15 +8102,15 @@ export async function runMigrations(): Promise<void> {
         completed_at TIMESTAMPTZ
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_agent_tasks_user_status ON agent_tasks(user_id, status)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_agent_tasks_pending ON agent_tasks(status, created_at) WHERE status = 'pending'`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_agent_tasks_user_status ON agent_tasks(user_id, status)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_agent_tasks_pending ON agent_tasks(status, created_at) WHERE status = 'pending'`,
+        );
 
-      // ─── SSFR Audit Evidence ────────────────────────────────────────────────
-      _q(`
+        // ─── SSFR Audit Evidence ────────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS audit_evidence (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         audit_id UUID NOT NULL REFERENCES audits(id) ON DELETE CASCADE,
@@ -8124,42 +8124,42 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audit_evidence_audit ON audit_evidence(audit_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audit_evidence_family ON audit_evidence(audit_id, family)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audit_evidence_audit ON audit_evidence(audit_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audit_evidence_family ON audit_evidence(audit_id, family)`,
+        );
 
-      // ── Reconcile audit_evidence: add columns used by SSFR pipeline ──
-      // The legacy deterministic-pipeline definition (line ~1825) lacks these columns.
-      // If the table was created from that definition first, these must be added.
-      _q(`ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS audit_id UUID`);
-      _q(
-        `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS family VARCHAR(20)`,
-      );
-      _q(
-        `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS evidence_key TEXT`,
-      );
-      _q(
-        `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS value JSONB DEFAULT '{}'`,
-      );
-      _q(
-        `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS source TEXT DEFAULT 'scraper'`,
-      );
-      _q(
-        `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS status VARCHAR(20) DEFAULT 'present'`,
-      );
-      _q(
-        `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS confidence NUMERIC(5,2) DEFAULT 1.0`,
-      );
-      _q(`ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS notes JSONB`);
-      _q(`ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS evidence_id VARCHAR(20)`);
-      _q(`ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS entity_id TEXT`);
-      _q(`ALTER TABLE audit_evidence ALTER COLUMN key DROP NOT NULL`);
+        // ── Reconcile audit_evidence: add columns used by SSFR pipeline ──
+        // The legacy deterministic-pipeline definition (line ~1825) lacks these columns.
+        // If the table was created from that definition first, these must be added.
+        _q(`ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS audit_id UUID`);
+        _q(
+          `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS family VARCHAR(20)`,
+        );
+        _q(
+          `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS evidence_key TEXT`,
+        );
+        _q(
+          `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS value JSONB DEFAULT '{}'`,
+        );
+        _q(
+          `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS source TEXT DEFAULT 'scraper'`,
+        );
+        _q(
+          `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS status VARCHAR(20) DEFAULT 'present'`,
+        );
+        _q(
+          `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS confidence NUMERIC(5,2) DEFAULT 1.0`,
+        );
+        _q(`ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS notes JSONB`);
+        _q(`ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS evidence_id VARCHAR(20)`);
+        _q(`ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS entity_id TEXT`);
+        _q(`ALTER TABLE audit_evidence ALTER COLUMN key DROP NOT NULL`);
 
-      // ─── SSFR Rule Results ──────────────────────────────────────────────────
-      _q(`
+        // ─── SSFR Rule Results ──────────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS audit_rule_results (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         audit_id UUID NOT NULL REFERENCES audits(id) ON DELETE CASCADE,
@@ -8175,69 +8175,69 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audit_rule_results_audit ON audit_rule_results(audit_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audit_rule_results_blocker ON audit_rule_results(audit_id) WHERE is_hard_blocker = TRUE`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audit_rule_results_audit ON audit_rule_results(audit_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audit_rule_results_blocker ON audit_rule_results(audit_id) WHERE is_hard_blocker = TRUE`,
+        );
 
-      // ── Reconcile audit_rule_results: add columns used by ruleEngine inserts ──
-      // These columns exist in the legacy second definition but not in the primary one above.
-      // ADD COLUMN IF NOT EXISTS is safe for both fresh and existing tables.
-      // audit_id may be missing if the table was originally created with the legacy schema (audit_run_id).
-      _q(
-        `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS audit_id UUID`,
-      );
-      _q(`ALTER TABLE audit_rule_results ALTER COLUMN audit_id DROP NOT NULL`);
-      _q(
-        `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS description TEXT`,
-      );
-      _q(
-        `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS score_impact NUMERIC(5,2) DEFAULT 0`,
-      );
-      _q(
-        `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS hard_blocker BOOLEAN DEFAULT FALSE`,
-      );
-      _q(
-        `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS evidence_ids_json JSONB DEFAULT '[]'::jsonb`,
-      );
-      _q(
-        `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS remediation_key VARCHAR(80)`,
-      );
-      _q(
-        `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS family VARCHAR(20)`,
-      );
-      _q(`ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS title TEXT`);
-      _q(
-        `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS passed BOOLEAN DEFAULT FALSE`,
-      );
-      _q(
-        `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS severity VARCHAR(12) DEFAULT 'medium'`,
-      );
-      _q(
-        `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS is_hard_blocker BOOLEAN DEFAULT FALSE`,
-      );
-      _q(
-        `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS score_cap INTEGER`,
-      );
-      _q(
-        `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS evidence_ids JSONB DEFAULT '[]'`,
-      );
-      _q(
-        `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS details JSONB`,
-      );
-      _q(
-        `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS audit_run_id UUID`,
-      );
-      _q(
-        `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS details JSONB`,
-      );
+        // ── Reconcile audit_rule_results: add columns used by ruleEngine inserts ──
+        // These columns exist in the legacy second definition but not in the primary one above.
+        // ADD COLUMN IF NOT EXISTS is safe for both fresh and existing tables.
+        // audit_id may be missing if the table was originally created with the legacy schema (audit_run_id).
+        _q(
+          `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS audit_id UUID`,
+        );
+        _q(`ALTER TABLE audit_rule_results ALTER COLUMN audit_id DROP NOT NULL`);
+        _q(
+          `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS description TEXT`,
+        );
+        _q(
+          `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS score_impact NUMERIC(5,2) DEFAULT 0`,
+        );
+        _q(
+          `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS hard_blocker BOOLEAN DEFAULT FALSE`,
+        );
+        _q(
+          `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS evidence_ids_json JSONB DEFAULT '[]'::jsonb`,
+        );
+        _q(
+          `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS remediation_key VARCHAR(80)`,
+        );
+        _q(
+          `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS family VARCHAR(20)`,
+        );
+        _q(`ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS title TEXT`);
+        _q(
+          `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS passed BOOLEAN DEFAULT FALSE`,
+        );
+        _q(
+          `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS severity VARCHAR(12) DEFAULT 'medium'`,
+        );
+        _q(
+          `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS is_hard_blocker BOOLEAN DEFAULT FALSE`,
+        );
+        _q(
+          `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS score_cap INTEGER`,
+        );
+        _q(
+          `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS evidence_ids JSONB DEFAULT '[]'`,
+        );
+        _q(
+          `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS details JSONB`,
+        );
+        _q(
+          `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS audit_run_id UUID`,
+        );
+        _q(
+          `ALTER TABLE audit_rule_results ADD COLUMN IF NOT EXISTS details JSONB`,
+        );
 
-      // ── Fix evidence_ids column type: legacy schema created it as UUID[] but
-      //    the rule engine stores string keys (e.g. 'organization_schema'), not UUIDs.
-      //    Convert to JSONB so JSON.stringify(r.evidence_ids) inserts cleanly.
-      _q(`
+        // ── Fix evidence_ids column type: legacy schema created it as UUID[] but
+        //    the rule engine stores string keys (e.g. 'organization_schema'), not UUIDs.
+        //    Convert to JSONB so JSON.stringify(r.evidence_ids) inserts cleanly.
+        _q(`
         DO $$ BEGIN
           IF EXISTS (
             SELECT 1 FROM information_schema.columns
@@ -8253,8 +8253,8 @@ export async function runMigrations(): Promise<void> {
         END $$
       `);
 
-      // ─── SSFR Fixpacks ─────────────────────────────────────────────────────
-      _q(`
+        // ─── SSFR Fixpacks ─────────────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS audit_fixpacks (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         audit_id UUID NOT NULL REFERENCES audits(id) ON DELETE CASCADE,
@@ -8269,21 +8269,21 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audit_fixpacks_audit ON audit_fixpacks(audit_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audit_fixpacks_priority ON audit_fixpacks(audit_id, priority)`,
-      );
-      _q(
-        `ALTER TABLE audit_fixpacks ADD COLUMN IF NOT EXISTS audit_run_id UUID`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audit_fixpacks_audit ON audit_fixpacks(audit_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audit_fixpacks_priority ON audit_fixpacks(audit_id, priority)`,
+        );
+        _q(
+          `ALTER TABLE audit_fixpacks ADD COLUMN IF NOT EXISTS audit_run_id UUID`,
+        );
 
-      // ── Legacy SSFR width reconciliation ──
-      // Some deployed databases still have varchar(20)-sized columns from older
-      // bootstrap DDL. Current SSFR payloads can exceed that (for example,
-      // rule_id like "signal_heading_hierarchy"), causing background writes to fail.
-      _q(`
+        // ── Legacy SSFR width reconciliation ──
+        // Some deployed databases still have varchar(20)-sized columns from older
+        // bootstrap DDL. Current SSFR payloads can exceed that (for example,
+        // rule_id like "signal_heading_hierarchy"), causing background writes to fail.
+        _q(`
         DO $$
         DECLARE
           v_data_type text;
@@ -8324,8 +8324,8 @@ export async function runMigrations(): Promise<void> {
         END $$;
       `);
 
-      // Seed personal organization/workspace for existing users (idempotent)
-      _q(`
+        // Seed personal organization/workspace for existing users (idempotent)
+        _q(`
       INSERT INTO organizations (name, slug, owner_user_id, is_personal)
       SELECT
         COALESCE(NULLIF(u.name, ''), split_part(u.email, '@', 1) || '''s Organization') AS name,
@@ -8338,7 +8338,7 @@ export async function runMigrations(): Promise<void> {
       )
     `);
 
-      _q(`
+        _q(`
       INSERT INTO workspaces (organization_id, name, slug, created_by_user_id, is_default)
       SELECT o.id, 'Personal Workspace', 'default', o.owner_user_id, TRUE
       FROM organizations o
@@ -8348,7 +8348,7 @@ export async function runMigrations(): Promise<void> {
         )
     `);
 
-      _q(`
+        _q(`
       INSERT INTO workspace_members (workspace_id, user_id, role)
       SELECT w.id, o.owner_user_id, 'owner'
       FROM organizations o
@@ -8357,101 +8357,101 @@ export async function runMigrations(): Promise<void> {
       ON CONFLICT (workspace_id, user_id) DO NOTHING
     `);
 
-      // Backfill workspace_id on existing rows via user's default workspace
-      _q(`
+        // Backfill workspace_id on existing rows via user's default workspace
+        _q(`
       UPDATE audits a
       SET workspace_id = wm.workspace_id
       FROM workspace_members wm
       JOIN workspaces w ON w.id = wm.workspace_id AND w.is_default = TRUE
       WHERE a.workspace_id IS NULL AND a.user_id = wm.user_id
     `);
-      _q(`
+        _q(`
       UPDATE competitor_tracking ct
       SET workspace_id = wm.workspace_id
       FROM workspace_members wm
       JOIN workspaces w ON w.id = wm.workspace_id AND w.is_default = TRUE
       WHERE ct.workspace_id IS NULL AND ct.user_id = wm.user_id
     `);
-      _q(`
+        _q(`
       UPDATE competitor_tracking
       SET next_monitor_at = NOW() + INTERVAL '24 hours'
       WHERE next_monitor_at IS NULL
     `);
-      _q(
-        `ALTER TABLE competitor_tracking ALTER COLUMN next_monitor_at SET DEFAULT (NOW() + INTERVAL '24 hours')`,
-      );
-      _q(`
+        _q(
+          `ALTER TABLE competitor_tracking ALTER COLUMN next_monitor_at SET DEFAULT (NOW() + INTERVAL '24 hours')`,
+        );
+        _q(`
       UPDATE citation_tests t
       SET workspace_id = wm.workspace_id
       FROM workspace_members wm
       JOIN workspaces w ON w.id = wm.workspace_id AND w.is_default = TRUE
       WHERE t.workspace_id IS NULL AND t.user_id = wm.user_id
     `);
-      _q(`
+        _q(`
       UPDATE scheduled_rescans sr
       SET workspace_id = wm.workspace_id
       FROM workspace_members wm
       JOIN workspaces w ON w.id = wm.workspace_id AND w.is_default = TRUE
       WHERE sr.workspace_id IS NULL AND sr.user_id = wm.user_id
     `);
-      _q(`
+        _q(`
       UPDATE api_keys ak
       SET workspace_id = wm.workspace_id
       FROM workspace_members wm
       JOIN workspaces w ON w.id = wm.workspace_id AND w.is_default = TRUE
       WHERE ak.workspace_id IS NULL AND ak.user_id = wm.user_id
     `);
-      _q(`
+        _q(`
       UPDATE webhooks wh
       SET workspace_id = wm.workspace_id
       FROM workspace_members wm
       JOIN workspaces w ON w.id = wm.workspace_id AND w.is_default = TRUE
       WHERE wh.workspace_id IS NULL AND wh.user_id = wm.user_id
     `);
-      _q(`
+        _q(`
       UPDATE user_branding ub
       SET workspace_id = wm.workspace_id
       FROM workspace_members wm
       JOIN workspaces w ON w.id = wm.workspace_id AND w.is_default = TRUE
       WHERE ub.workspace_id IS NULL AND ub.user_id = wm.user_id
     `);
-      _q(`
+        _q(`
       UPDATE public_report_links prl
       SET workspace_id = a.workspace_id
       FROM audits a
       WHERE prl.workspace_id IS NULL AND prl.audit_id = a.id
     `);
 
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audits_workspace ON audits(workspace_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_competitor_tracking_workspace ON competitor_tracking(workspace_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_competitor_tracking_next_monitor ON competitor_tracking(next_monitor_at) WHERE monitoring_enabled = TRUE`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_citation_tests_workspace ON citation_tests(workspace_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_scheduled_rescans_workspace ON scheduled_rescans(workspace_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_api_keys_workspace ON api_keys(workspace_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_webhooks_workspace ON webhooks(workspace_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_report_delivery_targets_workspace ON report_delivery_targets(workspace_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_public_report_links_workspace ON public_report_links(workspace_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audits_workspace ON audits(workspace_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_competitor_tracking_workspace ON competitor_tracking(workspace_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_competitor_tracking_next_monitor ON competitor_tracking(next_monitor_at) WHERE monitoring_enabled = TRUE`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_citation_tests_workspace ON citation_tests(workspace_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_scheduled_rescans_workspace ON scheduled_rescans(workspace_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_api_keys_workspace ON api_keys(workspace_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_webhooks_workspace ON webhooks(workspace_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_report_delivery_targets_workspace ON report_delivery_targets(workspace_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_public_report_links_workspace ON public_report_links(workspace_id)`,
+        );
 
-      // ─── Niche Competitive Ranking Table ─────────────────────────────────────
-      _q(`
+        // ─── Niche Competitive Ranking Table ─────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS citation_niche_rankings (
         id VARCHAR(64) PRIMARY KEY,
         user_id UUID REFERENCES users(id) ON DELETE SET NULL,
@@ -8472,21 +8472,21 @@ export async function runMigrations(): Promise<void> {
         ran_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_niche_rankings_user ON citation_niche_rankings(user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_niche_rankings_url ON citation_niche_rankings(target_url)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_niche_rankings_ran_at ON citation_niche_rankings(ran_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_niche_rankings_in_top50 ON citation_niche_rankings(in_top_50) WHERE in_top_50 = TRUE`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_niche_rankings_user ON citation_niche_rankings(user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_niche_rankings_url ON citation_niche_rankings(target_url)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_niche_rankings_ran_at ON citation_niche_rankings(ran_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_niche_rankings_in_top50 ON citation_niche_rankings(in_top_50) WHERE in_top_50 = TRUE`,
+        );
 
-      // ─── GDPR fix: change citation_niche_rankings from SET NULL → CASCADE ──
-      _q(`DO $$ BEGIN
+        // ─── GDPR fix: change citation_niche_rankings from SET NULL → CASCADE ──
+        _q(`DO $$ BEGIN
       IF EXISTS (
         SELECT 1 FROM information_schema.table_constraints
         WHERE constraint_name = 'citation_niche_rankings_user_id_fkey'
@@ -8499,8 +8499,8 @@ export async function runMigrations(): Promise<void> {
       END IF;
     END $$`);
 
-      // ─── Scheduled Citation Ranking Jobs ─────────────────────────────────────
-      _q(`
+        // ─── Scheduled Citation Ranking Jobs ─────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS citation_scheduled_jobs (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -8517,20 +8517,20 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_citation_sched_user ON citation_scheduled_jobs(user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_citation_sched_active ON citation_scheduled_jobs(is_active) WHERE is_active = TRUE`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_citation_sched_next_run ON citation_scheduled_jobs(next_run_at ASC) WHERE is_active = TRUE`,
-      );
-      _q(
-        `CREATE UNIQUE INDEX IF NOT EXISTS idx_user_branding_workspace ON user_branding(workspace_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_citation_sched_user ON citation_scheduled_jobs(user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_citation_sched_active ON citation_scheduled_jobs(is_active) WHERE is_active = TRUE`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_citation_sched_next_run ON citation_scheduled_jobs(next_run_at ASC) WHERE is_active = TRUE`,
+        );
+        _q(
+          `CREATE UNIQUE INDEX IF NOT EXISTS idx_user_branding_workspace ON user_branding(workspace_id)`,
+        );
 
-      _q(`
+        _q(`
       DO $$
       BEGIN
         IF EXISTS (
@@ -8541,12 +8541,12 @@ export async function runMigrations(): Promise<void> {
         END IF;
       END $$;
     `);
-      _q(`DROP INDEX IF EXISTS idx_scheduled_rescans_user_workspace_url`);
-      _q(
-        `CREATE UNIQUE INDEX IF NOT EXISTS idx_scheduled_rescans_user_ws_url ON scheduled_rescans(user_id, COALESCE(workspace_id, '00000000-0000-0000-0000-000000000000'::uuid), url)`,
-      );
+        _q(`DROP INDEX IF EXISTS idx_scheduled_rescans_user_workspace_url`);
+        _q(
+          `CREATE UNIQUE INDEX IF NOT EXISTS idx_scheduled_rescans_user_ws_url ON scheduled_rescans(user_id, COALESCE(workspace_id, '00000000-0000-0000-0000-000000000000'::uuid), url)`,
+        );
 
-      _q(`
+        _q(`
       DO $$
       BEGIN
         IF EXISTS (
@@ -8573,7 +8573,7 @@ export async function runMigrations(): Promise<void> {
       END $$;
     `);
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS query_packs (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -8589,17 +8589,17 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_query_packs_user ON query_packs(user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_query_packs_workspace ON query_packs(workspace_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_query_packs_created ON query_packs(created_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_query_packs_user ON query_packs(user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_query_packs_workspace ON query_packs(workspace_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_query_packs_created ON query_packs(created_at DESC)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS query_pack_executions (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         query_pack_id UUID NOT NULL REFERENCES query_packs(id) ON DELETE CASCADE,
@@ -8609,14 +8609,14 @@ export async function runMigrations(): Promise<void> {
         executed_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_pack_executions_pack ON query_pack_executions(query_pack_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_pack_executions_test ON query_pack_executions(citation_test_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_pack_executions_pack ON query_pack_executions(query_pack_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_pack_executions_test ON query_pack_executions(citation_test_id)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS citation_evidences (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         citation_result_id UUID NOT NULL REFERENCES citation_results(id) ON DELETE CASCADE,
@@ -8632,24 +8632,24 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(citation_result_id, evidence_key)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_citation_evidences_result ON citation_evidences(citation_result_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_citation_evidences_pack ON citation_evidences(query_pack_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_citation_evidences_curated ON citation_evidences(curated) WHERE curated = TRUE`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_citation_evidences_starred ON citation_evidences(starred) WHERE starred = TRUE`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_citation_evidences_confidence ON citation_evidences(confidence_score DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_citation_evidences_result ON citation_evidences(citation_result_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_citation_evidences_pack ON citation_evidences(query_pack_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_citation_evidences_curated ON citation_evidences(curated) WHERE curated = TRUE`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_citation_evidences_starred ON citation_evidences(starred) WHERE starred = TRUE`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_citation_evidences_confidence ON citation_evidences(confidence_score DESC)`,
+        );
 
-      // ─── Auto Score Fix Jobs ──────────────────────────────────────────────────
-      _q(`
+        // ─── Auto Score Fix Jobs ──────────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS auto_score_fix_jobs (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -8696,88 +8696,88 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_asf_jobs_user ON auto_score_fix_jobs(user_id, created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_asf_jobs_status ON auto_score_fix_jobs(status)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_asf_jobs_expires ON auto_score_fix_jobs(expires_at) WHERE status IN ('pending_approval', 'pending')`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_asf_jobs_workspace ON auto_score_fix_jobs(workspace_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_asf_jobs_user ON auto_score_fix_jobs(user_id, created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_asf_jobs_status ON auto_score_fix_jobs(status)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_asf_jobs_expires ON auto_score_fix_jobs(expires_at) WHERE status IN ('pending_approval', 'pending')`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_asf_jobs_workspace ON auto_score_fix_jobs(workspace_id)`,
+        );
 
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS implementation_duration_minutes INTEGER`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS checks_status VARCHAR(32) NOT NULL DEFAULT 'unknown'`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS github_pr_merged_at TIMESTAMPTZ`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS rescan_status VARCHAR(24) NOT NULL DEFAULT 'not_scheduled'`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_asf_jobs_rescan_status ON auto_score_fix_jobs(rescan_status)`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS rescan_scheduled_for TIMESTAMPTZ`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS rescan_started_at TIMESTAMPTZ`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS rescan_completed_at TIMESTAMPTZ`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS rescan_audit_id UUID REFERENCES audits(id) ON DELETE SET NULL`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS score_before NUMERIC(6,2)`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS score_after NUMERIC(6,2)`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS score_delta NUMERIC(6,2)`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS deterministic_patches_count INTEGER DEFAULT 0`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS idempotency_key VARCHAR(256) UNIQUE`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS auto_rolled_back BOOLEAN DEFAULT FALSE`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS screenshot_mode VARCHAR(8) NOT NULL DEFAULT 'auto'`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS screenshot_capture_status VARCHAR(24) NOT NULL DEFAULT 'not_requested'`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS screenshot_capture_error TEXT`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS before_screenshot_url TEXT`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS before_screenshot_captured_at TIMESTAMPTZ`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS after_screenshot_url TEXT`,
-      );
-      _q(
-        `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS after_screenshot_captured_at TIMESTAMPTZ`,
-      );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS implementation_duration_minutes INTEGER`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS checks_status VARCHAR(32) NOT NULL DEFAULT 'unknown'`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS github_pr_merged_at TIMESTAMPTZ`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS rescan_status VARCHAR(24) NOT NULL DEFAULT 'not_scheduled'`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_asf_jobs_rescan_status ON auto_score_fix_jobs(rescan_status)`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS rescan_scheduled_for TIMESTAMPTZ`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS rescan_started_at TIMESTAMPTZ`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS rescan_completed_at TIMESTAMPTZ`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS rescan_audit_id UUID REFERENCES audits(id) ON DELETE SET NULL`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS score_before NUMERIC(6,2)`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS score_after NUMERIC(6,2)`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS score_delta NUMERIC(6,2)`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS deterministic_patches_count INTEGER DEFAULT 0`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS idempotency_key VARCHAR(256) UNIQUE`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS auto_rolled_back BOOLEAN DEFAULT FALSE`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS screenshot_mode VARCHAR(8) NOT NULL DEFAULT 'auto'`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS screenshot_capture_status VARCHAR(24) NOT NULL DEFAULT 'not_requested'`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS screenshot_capture_error TEXT`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS before_screenshot_url TEXT`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS before_screenshot_captured_at TIMESTAMPTZ`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS after_screenshot_url TEXT`,
+        );
+        _q(
+          `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS after_screenshot_captured_at TIMESTAMPTZ`,
+        );
 
-      // ─── VCS Tokens (encrypted at rest) ──────────────────────────────────────
-      _q(`
+        // ─── VCS Tokens (encrypted at rest) ──────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS vcs_tokens (
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         provider VARCHAR(20) NOT NULL,
@@ -8789,12 +8789,12 @@ export async function runMigrations(): Promise<void> {
         PRIMARY KEY(user_id, provider)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_vcs_tokens_user ON vcs_tokens(user_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_vcs_tokens_user ON vcs_tokens(user_id)`,
+        );
 
-      // ─── Visibility Snapshots (self-hosted tracker) ───────────────────────────
-      _q(`
+        // ─── Visibility Snapshots (self-hosted tracker) ───────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS visibility_snapshots (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         prompt TEXT NOT NULL,
@@ -8808,18 +8808,18 @@ export async function runMigrations(): Promise<void> {
         captured_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_vs_engine_time ON visibility_snapshots(engine, captured_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_vs_brand_time ON visibility_snapshots(brand_found, captured_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_vs_captured ON visibility_snapshots(captured_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_vs_engine_time ON visibility_snapshots(engine, captured_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_vs_brand_time ON visibility_snapshots(brand_found, captured_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_vs_captured ON visibility_snapshots(captured_at DESC)`,
+        );
 
-      // ─── Fixpack completion tracking ─────────────────────────────────────────
-      _q(`
+        // ─── Fixpack completion tracking ─────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS fixpack_status (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -8835,45 +8835,45 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(user_id, audit_id, fixpack_id)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_fixpack_status_user ON fixpack_status(user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_fixpack_status_audit ON fixpack_status(audit_id)`,
-      );
-      _q(
-        `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS blocked_at TIMESTAMPTZ`,
-      );
-      _q(
-        `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS resolved_at TIMESTAMPTZ`,
-      );
-      _q(
-        `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS reopened_at TIMESTAMPTZ`,
-      );
-      _q(
-        `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS blocker_reason TEXT`,
-      );
-      _q(
-        `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS lifecycle_state VARCHAR(32) NOT NULL DEFAULT 'opened'`,
-      );
-      _q(
-        `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS verification_status VARCHAR(24) NOT NULL DEFAULT 'not_requested'`,
-      );
-      _q(
-        `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS verification_notes TEXT`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_fixpack_status_lifecycle_state ON fixpack_status(lifecycle_state)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_fixpack_status_status ON fixpack_status(status)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_fixpack_status_verification_status ON fixpack_status(verification_status)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_fixpack_status_user ON fixpack_status(user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_fixpack_status_audit ON fixpack_status(audit_id)`,
+        );
+        _q(
+          `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS blocked_at TIMESTAMPTZ`,
+        );
+        _q(
+          `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS resolved_at TIMESTAMPTZ`,
+        );
+        _q(
+          `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS reopened_at TIMESTAMPTZ`,
+        );
+        _q(
+          `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS blocker_reason TEXT`,
+        );
+        _q(
+          `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS lifecycle_state VARCHAR(32) NOT NULL DEFAULT 'opened'`,
+        );
+        _q(
+          `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS verification_status VARCHAR(24) NOT NULL DEFAULT 'not_requested'`,
+        );
+        _q(
+          `ALTER TABLE fixpack_status ADD COLUMN IF NOT EXISTS verification_notes TEXT`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_fixpack_status_lifecycle_state ON fixpack_status(lifecycle_state)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_fixpack_status_status ON fixpack_status(status)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_fixpack_status_verification_status ON fixpack_status(verification_status)`,
+        );
 
-      // ─── Deterministic audit pipeline tables ──────────────────────────────────
-      _q(`
+        // ─── Deterministic audit pipeline tables ──────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS audit_evidence (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         audit_run_id UUID NOT NULL,
@@ -8891,41 +8891,41 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audit_evidence_run ON audit_evidence(audit_run_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audit_evidence_url ON audit_evidence(url)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audit_evidence_created ON audit_evidence(created_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audit_evidence_run ON audit_evidence(audit_run_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audit_evidence_url ON audit_evidence(url)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audit_evidence_created ON audit_evidence(created_at DESC)`,
+        );
 
-      // NOTE: audit_rule_results is already created at line ~1315 with the
-      // correct schema (audit_id FK, is_hard_blocker, evidence_ids, etc.).
-      // Legacy duplicate definition removed to prevent schema confusion.
-      // The ALTER TABLE reconciliation at line ~1030 adds any missing columns.
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audit_rule_results_audit_id ON audit_rule_results(audit_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audit_rule_results_created ON audit_rule_results(created_at DESC)`,
-      );
+        // NOTE: audit_rule_results is already created at line ~1315 with the
+        // correct schema (audit_id FK, is_hard_blocker, evidence_ids, etc.).
+        // Legacy duplicate definition removed to prevent schema confusion.
+        // The ALTER TABLE reconciliation at line ~1030 adds any missing columns.
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audit_rule_results_audit_id ON audit_rule_results(audit_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audit_rule_results_created ON audit_rule_results(created_at DESC)`,
+        );
 
-      // NOTE: audit_score_snapshots is already created at line ~739 with the
-      // correct schema (audit_id PK, prior_run_id, normalized_url, etc.).
-      // Legacy duplicate definition removed to prevent schema confusion.
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audit_score_snap_user ON audit_score_snapshots(user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audit_score_snap_url ON audit_score_snapshots(url)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audit_score_snap_created ON audit_score_snapshots(created_at DESC)`,
-      );
+        // NOTE: audit_score_snapshots is already created at line ~739 with the
+        // correct schema (audit_id PK, prior_run_id, normalized_url, etc.).
+        // Legacy duplicate definition removed to prevent schema confusion.
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audit_score_snap_user ON audit_score_snapshots(user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audit_score_snap_url ON audit_score_snapshots(url)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audit_score_snap_created ON audit_score_snapshots(created_at DESC)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS fixpacks (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         audit_run_id UUID NOT NULL,
@@ -8946,15 +8946,15 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_fixpacks_run ON fixpacks(audit_run_id)`,
-      );
-      _q(`CREATE INDEX IF NOT EXISTS idx_fixpacks_user ON fixpacks(user_id)`);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_fixpacks_created ON fixpacks(created_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_fixpacks_run ON fixpacks(audit_run_id)`,
+        );
+        _q(`CREATE INDEX IF NOT EXISTS idx_fixpacks_user ON fixpacks(user_id)`);
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_fixpacks_created ON fixpacks(created_at DESC)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS fixpack_assets (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         fixpack_id UUID NOT NULL REFERENCES fixpacks(id) ON DELETE CASCADE,
@@ -8964,11 +8964,11 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_fixpack_assets_fp ON fixpack_assets(fixpack_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_fixpack_assets_fp ON fixpack_assets(fixpack_id)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS verification_runs (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL,
@@ -8983,14 +8983,14 @@ export async function runMigrations(): Promise<void> {
         completed_at TIMESTAMPTZ
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_verification_runs_user ON verification_runs(user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_verification_runs_created ON verification_runs(created_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_verification_runs_user ON verification_runs(user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_verification_runs_created ON verification_runs(created_at DESC)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS brag_trail (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         audit_run_id UUID NOT NULL,
@@ -9004,15 +9004,15 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_brag_trail_run ON brag_trail(audit_run_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_brag_trail_created ON brag_trail(created_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_brag_trail_run ON brag_trail(audit_run_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_brag_trail_created ON brag_trail(created_at DESC)`,
+        );
 
-      // ── ScoreFix Learning Ledger, append-only truth for fix patterns ──
-      _q(`
+        // ── ScoreFix Learning Ledger, append-only truth for fix patterns ──
+        _q(`
       CREATE TABLE IF NOT EXISTS fix_learning_ledger (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         tenant_id UUID,
@@ -9039,21 +9039,21 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_fll_issue_sig ON fix_learning_ledger(issue_signature, created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_fll_user_job ON fix_learning_ledger(user_id, job_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_fll_route ON fix_learning_ledger(route_key, viewport_bucket, created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_fll_event ON fix_learning_ledger(lifecycle_event, created_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_fll_issue_sig ON fix_learning_ledger(issue_signature, created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_fll_user_job ON fix_learning_ledger(user_id, job_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_fll_route ON fix_learning_ledger(route_key, viewport_bucket, created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_fll_event ON fix_learning_ledger(lifecycle_event, created_at DESC)`,
+        );
 
-      // ── ScoreFix Pattern Registry, derived aggregates for pre-gen lookup ──
-      _q(`
+        // ── ScoreFix Pattern Registry, derived aggregates for pre-gen lookup ──
+        _q(`
       CREATE TABLE IF NOT EXISTS fix_pattern_registry (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         issue_signature VARCHAR(256) NOT NULL,
@@ -9079,18 +9079,18 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(issue_signature, route_key, viewport_bucket, platform, tier)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_fpr_sig ON fix_pattern_registry(issue_signature)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_fpr_success ON fix_pattern_registry(success_rate DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_fpr_updated ON fix_pattern_registry(updated_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_fpr_sig ON fix_pattern_registry(issue_signature)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_fpr_success ON fix_pattern_registry(success_rate DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_fpr_updated ON fix_pattern_registry(updated_at DESC)`,
+        );
 
-      // ── ScoreFix Job Lock, idempotency guard for concurrent multi-tenant execution ──
-      _q(`
+        // ── ScoreFix Job Lock, idempotency guard for concurrent multi-tenant execution ──
+        _q(`
       CREATE TABLE IF NOT EXISTS fix_job_locks (
         job_id UUID PRIMARY KEY,
         user_id UUID NOT NULL,
@@ -9102,15 +9102,15 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(job_id, lock_token)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_fjl_user ON fix_job_locks(user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_fjl_expires ON fix_job_locks(lock_expires_at)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_fjl_user ON fix_job_locks(user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_fjl_expires ON fix_job_locks(lock_expires_at)`,
+        );
 
-      // ── Cite Ledger, cryptographic hash chain for BRAG validation trail ──
-      _q(`
+        // ── Cite Ledger, cryptographic hash chain for BRAG validation trail ──
+        _q(`
       CREATE TABLE IF NOT EXISTS cite_ledger (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         audit_run_id UUID NOT NULL,
@@ -9122,16 +9122,16 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_cite_ledger_run ON cite_ledger(audit_run_id)`,
-      );
-      _q(
-        `CREATE UNIQUE INDEX IF NOT EXISTS idx_cite_ledger_run_seq ON cite_ledger(audit_run_id, sequence)`,
-      );
-      _q(`ALTER TABLE cite_ledger ADD COLUMN IF NOT EXISTS entity_id TEXT`);
-      _q(`ALTER TABLE cite_ledger ADD COLUMN IF NOT EXISTS evidence_id VARCHAR(20)`);
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_cite_ledger_run ON cite_ledger(audit_run_id)`,
+        );
+        _q(
+          `CREATE UNIQUE INDEX IF NOT EXISTS idx_cite_ledger_run_seq ON cite_ledger(audit_run_id, sequence)`,
+        );
+        _q(`ALTER TABLE cite_ledger ADD COLUMN IF NOT EXISTS entity_id TEXT`);
+        _q(`ALTER TABLE cite_ledger ADD COLUMN IF NOT EXISTS evidence_id VARCHAR(20)`);
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS trial_email_log (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL,
@@ -9140,11 +9140,11 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(user_id, email_type)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_trial_email_log_user ON trial_email_log(user_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_trial_email_log_user ON trial_email_log(user_id)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS rate_limit_events (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID,
@@ -9155,14 +9155,14 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_rate_limit_events_created ON rate_limit_events(created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_rate_limit_events_user ON rate_limit_events(user_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_rate_limit_events_created ON rate_limit_events(created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_rate_limit_events_user ON rate_limit_events(user_id)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS quota_events (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL,
@@ -9176,11 +9176,11 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_quota_events_user_created ON quota_events(user_id, created_at DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_quota_events_action ON quota_events(action, created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_quota_events_user_created ON quota_events(user_id, created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_quota_events_action ON quota_events(action, created_at DESC)`);
 
-      // ─── Citation Intelligence Tables ─────────────────────────────────────────
-      _q(`
+        // ─── Citation Intelligence Tables ─────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS citation_mention_trends (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -9193,14 +9193,14 @@ export async function runMigrations(): Promise<void> {
         sampled_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_cite_trends_user_url ON citation_mention_trends(user_id, url, sampled_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_cite_trends_sampled ON citation_mention_trends(sampled_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_cite_trends_user_url ON citation_mention_trends(user_id, url, sampled_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_cite_trends_sampled ON citation_mention_trends(sampled_at DESC)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS citation_competitor_share (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -9214,11 +9214,11 @@ export async function runMigrations(): Promise<void> {
         computed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_cite_share_user_url ON citation_competitor_share(user_id, url, computed_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_cite_share_user_url ON citation_competitor_share(user_id, url, computed_at DESC)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS citation_drop_alerts (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -9232,11 +9232,11 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_cite_alerts_user ON citation_drop_alerts(user_id, dismissed, created_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_cite_alerts_user ON citation_drop_alerts(user_id, dismissed, created_at DESC)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS citation_cooccurrences (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -9250,21 +9250,21 @@ export async function runMigrations(): Promise<void> {
         found_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_cite_cooccur_user_url ON citation_cooccurrences(user_id, url, found_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_cite_cooccur_user_url ON citation_cooccurrences(user_id, url, found_at DESC)`,
+        );
 
-      _q(
-        `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS mention_quality_score SMALLINT`,
-      );
-      // Verification status columns — stamped by citationVerificationWorker after pipeline completes
-      _q(`ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS verified_at TIMESTAMPTZ`);
-      _q(`ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS verification_status VARCHAR(20)`);
-      _q(`ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS verification_score NUMERIC(4,3)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_citation_results_verified ON citation_results(verified_at) WHERE verified_at IS NOT NULL`);
+        _q(
+          `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS mention_quality_score SMALLINT`,
+        );
+        // Verification status columns — stamped by citationVerificationWorker after pipeline completes
+        _q(`ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS verified_at TIMESTAMPTZ`);
+        _q(`ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS verification_status VARCHAR(20)`);
+        _q(`ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS verification_score NUMERIC(4,3)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_citation_results_verified ON citation_results(verified_at) WHERE verified_at IS NOT NULL`);
 
-      // ─── Citation Verification Pipeline ────────────────────────────────
-      _q(`
+        // ─── Citation Verification Pipeline ────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS citation_verification_results (
         id UUID PRIMARY KEY,
         claim TEXT NOT NULL,
@@ -9294,24 +9294,24 @@ export async function runMigrations(): Promise<void> {
         verified_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_cite_verify_user_time ON citation_verification_results(user_id, verified_at DESC) WHERE user_id IS NOT NULL`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_cite_verify_url ON citation_verification_results(cited_url, verified_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_cite_verify_verdict ON citation_verification_results(overall_verdict, verified_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_cite_verify_ledger ON citation_verification_results(ledger_id) WHERE ledger_id IS NOT NULL`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_cite_verify_audit ON citation_verification_results(audit_id) WHERE audit_id IS NOT NULL`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_cite_verify_user_time ON citation_verification_results(user_id, verified_at DESC) WHERE user_id IS NOT NULL`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_cite_verify_url ON citation_verification_results(cited_url, verified_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_cite_verify_verdict ON citation_verification_results(overall_verdict, verified_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_cite_verify_ledger ON citation_verification_results(ledger_id) WHERE ledger_id IS NOT NULL`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_cite_verify_audit ON citation_verification_results(audit_id) WHERE audit_id IS NOT NULL`,
+        );
 
-      // ─── SOC1 Compliance Tables ─────────────────────────────────────────
-      _q(`
+        // ─── SOC1 Compliance Tables ─────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS security_audit_log (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         actor_id UUID REFERENCES users(id) ON DELETE SET NULL,
@@ -9326,21 +9326,21 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_sec_audit_log_created ON security_audit_log(created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_sec_audit_log_actor ON security_audit_log(actor_id, created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_sec_audit_log_action ON security_audit_log(action, created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_sec_audit_log_category ON security_audit_log(category, created_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_sec_audit_log_created ON security_audit_log(created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_sec_audit_log_actor ON security_audit_log(actor_id, created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_sec_audit_log_action ON security_audit_log(action, created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_sec_audit_log_category ON security_audit_log(category, created_at DESC)`,
+        );
 
-      // ─── Brand Mention Tracker ───────────────────────────────────────────
-      _q(`
+        // ─── Brand Mention Tracker ───────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS brand_mentions (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -9356,27 +9356,27 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(user_id, source, url)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_brand_mentions_user_brand ON brand_mentions(user_id, LOWER(brand), detected_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_brand_mentions_source ON brand_mentions(user_id, source)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_brand_mentions_user_brand ON brand_mentions(user_id, LOWER(brand), detected_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_brand_mentions_source ON brand_mentions(user_id, source)`,
+        );
 
-      // ─── Mention sentiment + KPI ─────────────────────────────────────────────
-      _q(
-        `ALTER TABLE brand_mentions ADD COLUMN IF NOT EXISTS sentiment VARCHAR(10) DEFAULT 'neutral'`,
-      );
-      _q(
-        `ALTER TABLE brand_mentions ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_brand_mentions_workspace_brand ON brand_mentions(workspace_id, LOWER(brand), detected_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_brand_mentions_workspace_source ON brand_mentions(workspace_id, source)`,
-      );
-      _q(`
+        // ─── Mention sentiment + KPI ─────────────────────────────────────────────
+        _q(
+          `ALTER TABLE brand_mentions ADD COLUMN IF NOT EXISTS sentiment VARCHAR(10) DEFAULT 'neutral'`,
+        );
+        _q(
+          `ALTER TABLE brand_mentions ADD COLUMN IF NOT EXISTS workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_brand_mentions_workspace_brand ON brand_mentions(workspace_id, LOWER(brand), detected_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_brand_mentions_workspace_source ON brand_mentions(workspace_id, source)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS mention_kpi_snapshots (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -9394,12 +9394,12 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(user_id, brand, snapshot_date)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_mention_kpi_user_brand ON mention_kpi_snapshots(user_id, LOWER(brand), snapshot_date DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_mention_kpi_user_brand ON mention_kpi_snapshots(user_id, LOWER(brand), snapshot_date DESC)`,
+        );
 
-      // ─── NER run entities ────────────────────────────────────────────────────
-      _q(`
+        // ─── NER run entities ────────────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS ner_run_entities (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         run_id UUID NOT NULL REFERENCES tracking_runs(id) ON DELETE CASCADE,
@@ -9412,12 +9412,12 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(run_id, entity_text)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_ner_run_entities_run ON ner_run_entities(run_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_ner_run_entities_run ON ner_run_entities(run_id)`,
+        );
 
-      // ─── SERP snapshots (structured SERP data per user/domain) ──────────────
-      _q(`
+        // ─── SERP snapshots (structured SERP data per user/domain) ──────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS serp_snapshots (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -9435,35 +9435,35 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(user_id, domain, snapshot_date)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_serp_snapshots_user_domain ON serp_snapshots(user_id, LOWER(domain), snapshot_date DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_serp_snapshots_user_domain ON serp_snapshots(user_id, LOWER(domain), snapshot_date DESC)`,
+        );
 
-      _q(
-        `ALTER TABLE audits ADD COLUMN IF NOT EXISTS content_hash VARCHAR(64)`,
-      );
+        _q(
+          `ALTER TABLE audits ADD COLUMN IF NOT EXISTS content_hash VARCHAR(64)`,
+        );
 
-      // ─── MCP audit queue columns ────────────────────────────────────────────
-      _q(
-        `ALTER TABLE audits ADD COLUMN IF NOT EXISTS status VARCHAR(24) NOT NULL DEFAULT 'complete'`,
-      );
-      _q(`ALTER TABLE audits ADD COLUMN IF NOT EXISTS goal TEXT`);
-      _q(`ALTER TABLE audits ADD COLUMN IF NOT EXISTS platform_focus JSONB`);
-      _q(`ALTER TABLE audits ADD COLUMN IF NOT EXISTS google_ai_optimization_checklist JSONB`);
-      _q(
-        `ALTER TABLE audits ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW()`,
-      );
-      _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_gin ON audits USING GIN (google_ai_optimization_checklist)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_status ON audits ((google_ai_optimization_checklist->>'checklist_status'))`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_score ON audits (((google_ai_optimization_checklist->>'checklist_score')::numeric))`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_audits_user_created_desc ON audits(user_id, created_at DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_audits_workspace_created_desc ON audits(workspace_id, created_at DESC)`);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_audits_status ON audits(status) WHERE status IN ('queued', 'scanning', 'analyzing')`,
-      );
+        // ─── MCP audit queue columns ────────────────────────────────────────────
+        _q(
+          `ALTER TABLE audits ADD COLUMN IF NOT EXISTS status VARCHAR(24) NOT NULL DEFAULT 'complete'`,
+        );
+        _q(`ALTER TABLE audits ADD COLUMN IF NOT EXISTS goal TEXT`);
+        _q(`ALTER TABLE audits ADD COLUMN IF NOT EXISTS platform_focus JSONB`);
+        _q(`ALTER TABLE audits ADD COLUMN IF NOT EXISTS google_ai_optimization_checklist JSONB`);
+        _q(
+          `ALTER TABLE audits ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW()`,
+        );
+        _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_gin ON audits USING GIN (google_ai_optimization_checklist)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_status ON audits ((google_ai_optimization_checklist->>'checklist_status'))`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_audits_google_ai_checklist_score ON audits (((google_ai_optimization_checklist->>'checklist_score')::numeric))`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_audits_user_created_desc ON audits(user_id, created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_audits_workspace_created_desc ON audits(workspace_id, created_at DESC)`);
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_audits_status ON audits(status) WHERE status IN ('queued', 'scanning', 'analyzing')`,
+        );
 
-      // ─── Niche Discovery Jobs ───────────────────────────────────────────────
-      _q(`
+        // ─── Niche Discovery Jobs ───────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS niche_discovery_jobs (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -9479,12 +9479,12 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_niche_discovery_user ON niche_discovery_jobs(user_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_niche_discovery_user ON niche_discovery_jobs(user_id)`,
+        );
 
-      // ─── OAuth 2.0 Tables ────────────────────────────────────────────────────
-      _q(`
+        // ─── OAuth 2.0 Tables ────────────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS oauth_clients (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         client_id VARCHAR(64) NOT NULL UNIQUE,
@@ -9497,14 +9497,14 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_oauth_clients_user ON oauth_clients(user_id)`,
-      );
-      _q(
-        `CREATE UNIQUE INDEX IF NOT EXISTS idx_oauth_clients_client_id ON oauth_clients(client_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_oauth_clients_user ON oauth_clients(user_id)`,
+        );
+        _q(
+          `CREATE UNIQUE INDEX IF NOT EXISTS idx_oauth_clients_client_id ON oauth_clients(client_id)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS oauth_authorization_codes (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         code_hash VARCHAR(128) NOT NULL,
@@ -9517,11 +9517,11 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_oauth_codes_hash ON oauth_authorization_codes(code_hash)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_oauth_codes_hash ON oauth_authorization_codes(code_hash)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS oauth_tokens (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         token_hash VARCHAR(128) NOT NULL,
@@ -9533,15 +9533,15 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_oauth_tokens_hash ON oauth_tokens(token_hash)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_oauth_tokens_user ON oauth_tokens(user_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_oauth_tokens_hash ON oauth_tokens(token_hash)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_oauth_tokens_user ON oauth_tokens(user_id)`,
+        );
 
-      // ─── Support tickets ──────────────────────────────────────────────────────
-      _q(`
+        // ─── Support tickets ──────────────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS support_tickets (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         ticket_number VARCHAR(16) NOT NULL UNIQUE,
@@ -9557,17 +9557,17 @@ export async function runMigrations(): Promise<void> {
         resolved_at TIMESTAMPTZ
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_support_tickets_user ON support_tickets(user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_support_tickets_status ON support_tickets(status)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_support_tickets_number ON support_tickets(ticket_number)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_support_tickets_user ON support_tickets(user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_support_tickets_status ON support_tickets(status)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_support_tickets_number ON support_tickets(ticket_number)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS support_ticket_messages (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         ticket_id UUID NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE,
@@ -9577,12 +9577,12 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_ticket_messages_ticket ON support_ticket_messages(ticket_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_ticket_messages_ticket ON support_ticket_messages(ticket_id)`,
+        );
 
-      // ── Agent task queue ──
-      _q(`
+        // ── Agent task queue ──
+        _q(`
       CREATE TABLE IF NOT EXISTS agent_tasks (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -9596,15 +9596,15 @@ export async function runMigrations(): Promise<void> {
         completed_at TIMESTAMPTZ
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_agent_tasks_user ON agent_tasks(user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_agent_tasks_status ON agent_tasks(status) WHERE status = 'pending'`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_agent_tasks_user ON agent_tasks(user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_agent_tasks_status ON agent_tasks(status) WHERE status = 'pending'`,
+        );
 
-      // ── GitHub App installations ──
-      _q(`
+        // ── GitHub App installations ──
+        _q(`
       CREATE TABLE IF NOT EXISTS github_app_installations (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id VARCHAR(255) NOT NULL,
@@ -9619,17 +9619,17 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_github_app_inst_user ON github_app_installations(user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_github_app_inst_workspace ON github_app_installations(workspace_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_github_app_inst_id ON github_app_installations(installation_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_github_app_inst_user ON github_app_installations(user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_github_app_inst_workspace ON github_app_installations(workspace_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_github_app_inst_id ON github_app_installations(installation_id)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS workspace_activity_log (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
@@ -9639,15 +9639,15 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_workspace_activity_ws ON workspace_activity_log(workspace_id, created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_workspace_activity_user ON workspace_activity_log(user_id, created_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_workspace_activity_ws ON workspace_activity_log(workspace_id, created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_workspace_activity_user ON workspace_activity_log(user_id, created_at DESC)`,
+        );
 
-      // ── Audit score timeline (Level 4 – Visibility Timeline) ─────────────────
-      _q(`
+        // ── Audit score timeline (Level 4 – Visibility Timeline) ─────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS audit_score_timeline (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id VARCHAR(255) NOT NULL,
@@ -9662,15 +9662,15 @@ export async function runMigrations(): Promise<void> {
         captured_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_ast_user_url ON audit_score_timeline(user_id, url)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_ast_captured_at ON audit_score_timeline(captured_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_ast_user_url ON audit_score_timeline(user_id, url)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_ast_captured_at ON audit_score_timeline(captured_at DESC)`,
+        );
 
-      // ── Alert subscriptions (Level 4 – Alert Service) ────────────────────────
-      _q(`
+        // ── Alert subscriptions (Level 4 – Alert Service) ────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS alert_subscriptions (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id VARCHAR(255) NOT NULL,
@@ -9683,12 +9683,12 @@ export async function runMigrations(): Promise<void> {
         UNIQUE (user_id, channel)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_alert_sub_user ON alert_subscriptions(user_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_alert_sub_user ON alert_subscriptions(user_id)`,
+        );
 
-      // ── In-app alert notifications (Level 4 – Alert Service) ─────────────────
-      _q(`
+        // ── In-app alert notifications (Level 4 – Alert Service) ─────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS alert_notifications (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id VARCHAR(255) NOT NULL,
@@ -9700,15 +9700,15 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_alert_notif_user ON alert_notifications(user_id, created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_alert_notif_unread ON alert_notifications(user_id) WHERE read_at IS NULL`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_alert_notif_user ON alert_notifications(user_id, created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_alert_notif_unread ON alert_notifications(user_id) WHERE read_at IS NULL`,
+        );
 
-      // ── Fix outcomes / ROI tracking (Level 4 – Fix Learning) ─────────────────
-      _q(`
+        // ── Fix outcomes / ROI tracking (Level 4 – Fix Learning) ─────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS fix_outcomes (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id VARCHAR(255) NOT NULL,
@@ -9721,15 +9721,15 @@ export async function runMigrations(): Promise<void> {
         captured_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_fix_outcomes_user ON fix_outcomes(user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_fix_outcomes_type ON fix_outcomes(fix_type)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_fix_outcomes_user ON fix_outcomes(user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_fix_outcomes_type ON fix_outcomes(fix_type)`,
+        );
 
-      // ── Level 5: VaaS - Industry benchmarks ───────────────────────────────────
-      _q(`
+        // ── Level 5: VaaS - Industry benchmarks ───────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS industry_benchmarks (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         category VARCHAR(100) NOT NULL,
@@ -9743,15 +9743,15 @@ export async function runMigrations(): Promise<void> {
         computed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_industry_benchmarks_category ON industry_benchmarks(category)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_industry_benchmarks_computed ON industry_benchmarks(computed_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_industry_benchmarks_category ON industry_benchmarks(category)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_industry_benchmarks_computed ON industry_benchmarks(computed_at DESC)`,
+        );
 
-      // ── Level 5: VaaS - Embeddable widget tokens ──────────────────────────────
-      _q(`
+        // ── Level 5: VaaS - Embeddable widget tokens ──────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS widget_embed_tokens (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -9766,15 +9766,15 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_widget_tokens_user ON widget_embed_tokens(user_id)`,
-      );
-      _q(
-        `CREATE UNIQUE INDEX IF NOT EXISTS idx_widget_tokens_token ON widget_embed_tokens(token)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_widget_tokens_user ON widget_embed_tokens(user_id)`,
+        );
+        _q(
+          `CREATE UNIQUE INDEX IF NOT EXISTS idx_widget_tokens_token ON widget_embed_tokens(token)`,
+        );
 
-      // ── Level 5: VaaS - Bulk fix jobs ─────────────────────────────────────────
-      _q(`
+        // ── Level 5: VaaS - Bulk fix jobs ─────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS bulk_fix_jobs (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -9788,15 +9788,15 @@ export async function runMigrations(): Promise<void> {
         completed_at TIMESTAMPTZ
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_bulk_fix_jobs_user ON bulk_fix_jobs(user_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_bulk_fix_jobs_status ON bulk_fix_jobs(status, created_at DESC)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_bulk_fix_jobs_user ON bulk_fix_jobs(user_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_bulk_fix_jobs_status ON bulk_fix_jobs(status, created_at DESC)`,
+        );
 
-      // ── AI Answer Simulation Engine (temporal drift / AVP tracking) ─────────
-      _q(`
+        // ── AI Answer Simulation Engine (temporal drift / AVP tracking) ─────────
+        _q(`
       CREATE TABLE IF NOT EXISTS simulation_runs (
         id              UUID             PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id         UUID             NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -9814,13 +9814,13 @@ export async function runMigrations(): Promise<void> {
         created_at      TIMESTAMPTZ      NOT NULL DEFAULT NOW()
       )
     `);
-      _q(`ALTER TABLE simulation_runs ADD COLUMN IF NOT EXISTS minute_bucket BIGINT`);
-      _q(`
+        _q(`ALTER TABLE simulation_runs ADD COLUMN IF NOT EXISTS minute_bucket BIGINT`);
+        _q(`
         UPDATE simulation_runs
         SET minute_bucket = FLOOR(EXTRACT(EPOCH FROM run_at) / 60)::BIGINT
         WHERE minute_bucket IS NULL
       `);
-      _q(`
+        _q(`
         WITH ranked AS (
           SELECT
             id,
@@ -9836,20 +9836,20 @@ export async function runMigrations(): Promise<void> {
         WHERE s.id = r.id
           AND r.rn > 1
       `);
-      _q(`DROP INDEX IF EXISTS simulation_runs_user_url_minute`);
-      _q(`DROP INDEX IF EXISTS simulation_runs_user_url_time`);
-      _q(
-        `CREATE UNIQUE INDEX IF NOT EXISTS simulation_runs_user_url_minute_bucket ON simulation_runs (user_id, LOWER(url), minute_bucket) WHERE minute_bucket IS NOT NULL`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS simulation_runs_user_url_idx ON simulation_runs (user_id, LOWER(url), run_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS simulation_runs_workspace_idx ON simulation_runs (workspace_id, run_at DESC) WHERE workspace_id IS NOT NULL`,
-      );
+        _q(`DROP INDEX IF EXISTS simulation_runs_user_url_minute`);
+        _q(`DROP INDEX IF EXISTS simulation_runs_user_url_time`);
+        _q(
+          `CREATE UNIQUE INDEX IF NOT EXISTS simulation_runs_user_url_minute_bucket ON simulation_runs (user_id, LOWER(url), minute_bucket) WHERE minute_bucket IS NOT NULL`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS simulation_runs_user_url_idx ON simulation_runs (user_id, LOWER(url), run_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS simulation_runs_workspace_idx ON simulation_runs (workspace_id, run_at DESC) WHERE workspace_id IS NOT NULL`,
+        );
 
-      // ── V1 Infrastructure Tables (projects, issues, evidence, fixes, PRs) ──
-      _q(`
+        // ── V1 Infrastructure Tables (projects, issues, evidence, fixes, PRs) ──
+        _q(`
       CREATE TABLE IF NOT EXISTS v1_projects (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         org_id UUID NOT NULL,
@@ -9862,17 +9862,17 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_v1_projects_org ON v1_projects(org_id)`,
-      );
-      _q(
-        `CREATE UNIQUE INDEX IF NOT EXISTS idx_v1_projects_org_domain ON v1_projects(org_id, domain)`,
-      );
-      _q(
-        `ALTER TABLE v1_projects ADD COLUMN IF NOT EXISTS auto_scan_enabled BOOLEAN NOT NULL DEFAULT FALSE`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_v1_projects_org ON v1_projects(org_id)`,
+        );
+        _q(
+          `CREATE UNIQUE INDEX IF NOT EXISTS idx_v1_projects_org_domain ON v1_projects(org_id, domain)`,
+        );
+        _q(
+          `ALTER TABLE v1_projects ADD COLUMN IF NOT EXISTS auto_scan_enabled BOOLEAN NOT NULL DEFAULT FALSE`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS v1_audits (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         project_id UUID REFERENCES v1_projects(id) ON DELETE CASCADE,
@@ -9883,14 +9883,14 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_v1_audits_project ON v1_audits(project_id, created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_v1_audits_status ON v1_audits(status)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_v1_audits_project ON v1_audits(project_id, created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_v1_audits_status ON v1_audits(status)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS v1_audit_categories (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         audit_id UUID NOT NULL REFERENCES v1_audits(id) ON DELETE CASCADE,
@@ -9898,11 +9898,11 @@ export async function runMigrations(): Promise<void> {
         score INT NOT NULL DEFAULT 0
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_v1_audit_categories_audit ON v1_audit_categories(audit_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_v1_audit_categories_audit ON v1_audit_categories(audit_id)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS v1_issues (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         audit_id UUID NOT NULL REFERENCES v1_audits(id) ON DELETE CASCADE,
@@ -9914,14 +9914,14 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_v1_issues_audit ON v1_issues(audit_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_v1_issues_severity ON v1_issues(severity)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_v1_issues_audit ON v1_issues(audit_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_v1_issues_severity ON v1_issues(severity)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS v1_evidence (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         issue_id UUID NOT NULL REFERENCES v1_issues(id) ON DELETE CASCADE,
@@ -9930,11 +9930,11 @@ export async function runMigrations(): Promise<void> {
         raw JSONB DEFAULT '{}'
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_v1_evidence_issue ON v1_evidence(issue_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_v1_evidence_issue ON v1_evidence(issue_id)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS v1_fixes (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         issue_id UUID NOT NULL REFERENCES v1_issues(id) ON DELETE CASCADE,
@@ -9945,10 +9945,10 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_v1_fixes_issue ON v1_fixes(issue_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_v1_fixes_status ON v1_fixes(status)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_v1_fixes_issue ON v1_fixes(issue_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_v1_fixes_status ON v1_fixes(status)`);
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS v1_pull_requests (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         project_id UUID REFERENCES v1_projects(id) ON DELETE CASCADE,
@@ -9960,15 +9960,15 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_v1_prs_project ON v1_pull_requests(project_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_v1_prs_status ON v1_pull_requests(status)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_v1_prs_project ON v1_pull_requests(project_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_v1_prs_status ON v1_pull_requests(status)`,
+        );
 
-      // ── Partnership agreements (dual-party signing + tamper-lock) ──────────
-      _q(`
+        // ── Partnership agreements (dual-party signing + tamper-lock) ──────────
+        _q(`
       CREATE TABLE IF NOT EXISTS partnership_agreements (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         slug VARCHAR(120) UNIQUE NOT NULL,
@@ -10007,14 +10007,14 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_agreements_slug ON partnership_agreements(slug)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_agreements_status ON partnership_agreements(status)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_agreements_slug ON partnership_agreements(slug)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_agreements_status ON partnership_agreements(status)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS agreement_referral_links (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         agreement_slug VARCHAR(120) NOT NULL,
@@ -10025,14 +10025,14 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_referral_links_code ON agreement_referral_links(code)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_referral_links_slug ON agreement_referral_links(agreement_slug)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_referral_links_code ON agreement_referral_links(code)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_referral_links_slug ON agreement_referral_links(agreement_slug)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS agreement_referral_visits (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         link_code VARCHAR(20) NOT NULL,
@@ -10041,12 +10041,12 @@ export async function runMigrations(): Promise<void> {
         visited_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_referral_visits_code ON agreement_referral_visits(link_code)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_referral_visits_code ON agreement_referral_visits(link_code)`,
+        );
 
-      /* ── Score-improvement benchmarks (public proof) ───────────── */
-      _q(`
+        /* ── Score-improvement benchmarks (public proof) ───────────── */
+        _q(`
       CREATE TABLE IF NOT EXISTS score_improvements (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -10062,15 +10062,15 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE UNIQUE INDEX IF NOT EXISTS idx_score_improvements_user_url ON score_improvements(user_id, url_hash)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_score_improvements_delta ON score_improvements(delta DESC)`,
-      );
+        _q(
+          `CREATE UNIQUE INDEX IF NOT EXISTS idx_score_improvements_user_url ON score_improvements(user_id, url_hash)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_score_improvements_delta ON score_improvements(delta DESC)`,
+        );
 
-      // ── Entity fingerprint system (per-user entity disambiguation) ────────
-      _q(`
+        // ── Entity fingerprint system (per-user entity disambiguation) ────────
+        _q(`
       CREATE TABLE IF NOT EXISTS entity_fingerprints (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -10088,11 +10088,11 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(user_id)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_entity_fingerprints_user ON entity_fingerprints(user_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_entity_fingerprints_user ON entity_fingerprints(user_id)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS entity_blocklists (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -10103,11 +10103,11 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_entity_blocklists_user ON entity_blocklists(user_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_entity_blocklists_user ON entity_blocklists(user_id)`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS entity_audit_runs (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -10120,50 +10120,50 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_entity_audit_runs_user ON entity_audit_runs(user_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_entity_audit_runs_user ON entity_audit_runs(user_id)`,
+        );
 
-      // Extend existing tables for entity-safe tracking
-      // NOTE: DEFAULT NULL (not FALSE) so revalidation service can find un-processed rows via IS NULL.
-      _q(
-        `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS is_false_positive BOOLEAN`,
-      );
-      // Add brand_name to citation_tests (used by revalidation + false-positive gates)
-      _q(
-        `ALTER TABLE citation_tests ADD COLUMN IF NOT EXISTS brand_name TEXT`,
-      );
-      // Post-launch fix: remove erroneous DEFAULT FALSE from is_false_positive so
-      // the revalidation service can detect un-processed rows via IS NULL.
-      // Also reset rows that were silently defaulted to FALSE (never explicitly evaluated).
-      _q(
-        `ALTER TABLE citation_results ALTER COLUMN is_false_positive DROP DEFAULT`,
-      );
-      _q(
-        `UPDATE citation_results SET is_false_positive = NULL WHERE is_false_positive = FALSE AND excerpt IS NOT NULL`,
-      );
-      _q(
-        `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS canonical_domain TEXT`,
-      );
-      _q(
-        `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS track_keywords JSONB DEFAULT '[]'`,
-      );
-      _q(
-        `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS screenshot_url TEXT`,
-      );
-      _q(
-        `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS auto_discovered BOOLEAN NOT NULL DEFAULT FALSE`,
-      );
+        // Extend existing tables for entity-safe tracking
+        // NOTE: DEFAULT NULL (not FALSE) so revalidation service can find un-processed rows via IS NULL.
+        _q(
+          `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS is_false_positive BOOLEAN`,
+        );
+        // Add brand_name to citation_tests (used by revalidation + false-positive gates)
+        _q(
+          `ALTER TABLE citation_tests ADD COLUMN IF NOT EXISTS brand_name TEXT`,
+        );
+        // Post-launch fix: remove erroneous DEFAULT FALSE from is_false_positive so
+        // the revalidation service can detect un-processed rows via IS NULL.
+        // Also reset rows that were silently defaulted to FALSE (never explicitly evaluated).
+        _q(
+          `ALTER TABLE citation_results ALTER COLUMN is_false_positive DROP DEFAULT`,
+        );
+        _q(
+          `UPDATE citation_results SET is_false_positive = NULL WHERE is_false_positive = FALSE AND excerpt IS NOT NULL`,
+        );
+        _q(
+          `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS canonical_domain TEXT`,
+        );
+        _q(
+          `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS track_keywords JSONB DEFAULT '[]'`,
+        );
+        _q(
+          `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS screenshot_url TEXT`,
+        );
+        _q(
+          `ALTER TABLE competitor_tracking ADD COLUMN IF NOT EXISTS auto_discovered BOOLEAN NOT NULL DEFAULT FALSE`,
+        );
 
-      // ── Multi-tenant AI citation/mention tracker ──
-      _q(`
+        // ── Multi-tenant AI citation/mention tracker ──
+        _q(`
       CREATE TABLE IF NOT EXISTS tenants (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         name TEXT NOT NULL DEFAULT 'Personal',
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS tenant_users (
         tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -10172,10 +10172,10 @@ export async function runMigrations(): Promise<void> {
         PRIMARY KEY (tenant_id, user_id)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_tenant_users_user ON tenant_users(user_id)`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_tenant_users_user ON tenant_users(user_id)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS tracking_projects (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
@@ -10185,10 +10185,10 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_tracking_projects_tenant ON tracking_projects(tenant_id, created_at DESC)`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_tracking_projects_tenant ON tracking_projects(tenant_id, created_at DESC)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS tracking_queries (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         project_id UUID NOT NULL REFERENCES tracking_projects(id) ON DELETE CASCADE,
@@ -10196,10 +10196,10 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_tracking_queries_project ON tracking_queries(project_id)`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_tracking_queries_project ON tracking_queries(project_id)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS tracking_runs (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         project_id UUID NOT NULL REFERENCES tracking_projects(id) ON DELETE CASCADE,
@@ -10212,13 +10212,13 @@ export async function runMigrations(): Promise<void> {
         completed_at TIMESTAMPTZ
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_tracking_runs_project ON tracking_runs(project_id, created_at DESC)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_tracking_runs_status ON tracking_runs(status)`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_tracking_runs_project ON tracking_runs(project_id, created_at DESC)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_tracking_runs_status ON tracking_runs(status)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS tracking_results (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         run_id UUID NOT NULL REFERENCES tracking_runs(id) ON DELETE CASCADE,
@@ -10232,13 +10232,13 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_tracking_results_run ON tracking_results(run_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_tracking_results_query ON tracking_results(query_id)`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_tracking_results_run ON tracking_results(run_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_tracking_results_query ON tracking_results(query_id)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS tracking_citations (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         result_id UUID NOT NULL REFERENCES tracking_results(id) ON DELETE CASCADE,
@@ -10247,10 +10247,10 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_tracking_citations_result ON tracking_citations(result_id)`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_tracking_citations_result ON tracking_citations(result_id)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS tracking_query_cache (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         query_hash VARCHAR(64) NOT NULL,
@@ -10261,23 +10261,23 @@ export async function runMigrations(): Promise<void> {
         UNIQUE (query_hash, model)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_tracking_qcache_hash ON tracking_query_cache(query_hash, model)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_tracking_qcache_expires ON tracking_query_cache(expires_at)`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_tracking_qcache_hash ON tracking_query_cache(query_hash, model)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_tracking_qcache_expires ON tracking_query_cache(expires_at)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS competitors (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         domain TEXT UNIQUE NOT NULL,
         first_seen TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_competitors_domain ON competitors(domain)`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_competitors_domain ON competitors(domain)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS project_competitors (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         project_id UUID NOT NULL REFERENCES tracking_projects(id) ON DELETE CASCADE,
@@ -10287,10 +10287,10 @@ export async function runMigrations(): Promise<void> {
         UNIQUE (project_id, competitor_id)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_project_competitors_project ON project_competitors(project_id, score DESC)`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_project_competitors_project ON project_competitors(project_id, score DESC)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS competitor_metrics (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         run_id UUID NOT NULL REFERENCES tracking_runs(id) ON DELETE CASCADE,
@@ -10301,13 +10301,13 @@ export async function runMigrations(): Promise<void> {
         UNIQUE (run_id, competitor_id)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_competitor_metrics_run ON competitor_metrics(run_id)`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_competitor_metrics_competitor ON competitor_metrics(competitor_id)`,
-      );
-      _q(`
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_competitor_metrics_run ON competitor_metrics(run_id)`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_competitor_metrics_competitor ON competitor_metrics(competitor_id)`,
+        );
+        _q(`
       CREATE TABLE IF NOT EXISTS entity_snapshots (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         run_id UUID NOT NULL REFERENCES tracking_runs(id) ON DELETE CASCADE,
@@ -10322,12 +10322,12 @@ export async function runMigrations(): Promise<void> {
         UNIQUE (run_id, query_id, model)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_entity_snapshots_run ON entity_snapshots(run_id)`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_entity_snapshots_run ON entity_snapshots(run_id)`,
+        );
 
-      /* ── Dataset Pipeline (Audit-Verified) ── */
-      _q(`
+        /* ── Dataset Pipeline (Audit-Verified) ── */
+        _q(`
       CREATE TABLE IF NOT EXISTS dataset_entries (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL,
@@ -10348,16 +10348,16 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_dataset_entries_user ON dataset_entries(user_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_dataset_entries_vertical ON dataset_entries(vertical)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_dataset_entries_stage ON dataset_entries(stage)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_dataset_entries_origin ON dataset_entries(origin)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_dataset_entries_audit_hash ON dataset_entries(audit_hash) WHERE audit_hash IS NOT NULL`);
-      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS source_audit_id UUID REFERENCES audits(id) ON DELETE SET NULL`);
-      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS source_dedupe_key VARCHAR(128)`);
-      _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_dataset_entries_audit_dedupe_unique ON dataset_entries(user_id, source_audit_id, source_dedupe_key) WHERE source_audit_id IS NOT NULL AND source_dedupe_key IS NOT NULL`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_dataset_entries_user ON dataset_entries(user_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_dataset_entries_vertical ON dataset_entries(vertical)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_dataset_entries_stage ON dataset_entries(stage)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_dataset_entries_origin ON dataset_entries(origin)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_dataset_entries_audit_hash ON dataset_entries(audit_hash) WHERE audit_hash IS NOT NULL`);
+        _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS source_audit_id UUID REFERENCES audits(id) ON DELETE SET NULL`);
+        _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS source_dedupe_key VARCHAR(128)`);
+        _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_dataset_entries_audit_dedupe_unique ON dataset_entries(user_id, source_audit_id, source_dedupe_key) WHERE source_audit_id IS NOT NULL AND source_dedupe_key IS NOT NULL`);
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS dataset_audit_proofs (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         entry_id UUID NOT NULL REFERENCES dataset_entries(id) ON DELETE CASCADE,
@@ -10370,11 +10370,11 @@ export async function runMigrations(): Promise<void> {
         UNIQUE (entry_id, audit_hash)
       )
     `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_dataset_audit_proofs_entry ON dataset_audit_proofs(entry_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_dataset_audit_proofs_hash ON dataset_audit_proofs(audit_hash)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_dataset_audit_proofs_entry ON dataset_audit_proofs(entry_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_dataset_audit_proofs_hash ON dataset_audit_proofs(audit_hash)`);
 
-      /* ── Full Domain / Full Website Audit ── */
-      _q(`
+        /* ── Full Domain / Full Website Audit ── */
+        _q(`
       CREATE TABLE IF NOT EXISTS domain_audit_runs (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL,
@@ -10395,11 +10395,11 @@ export async function runMigrations(): Promise<void> {
         completed_at TIMESTAMPTZ
       )
     `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_domain_audit_runs_user ON domain_audit_runs(user_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_domain_audit_runs_status ON domain_audit_runs(status)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_domain_audit_runs_created ON domain_audit_runs(created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_domain_audit_runs_user ON domain_audit_runs(user_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_domain_audit_runs_status ON domain_audit_runs(status)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_domain_audit_runs_created ON domain_audit_runs(created_at DESC)`);
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS domain_audit_pages (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         run_id UUID NOT NULL REFERENCES domain_audit_runs(id) ON DELETE CASCADE,
@@ -10418,11 +10418,11 @@ export async function runMigrations(): Promise<void> {
         UNIQUE (run_id, url)
       )
     `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_domain_audit_pages_run ON domain_audit_pages(run_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_domain_audit_pages_status ON domain_audit_pages(status)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_domain_audit_pages_run ON domain_audit_pages(run_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_domain_audit_pages_status ON domain_audit_pages(status)`);
 
-      /* ── Solana USDC agent payments (x402 settlement) ── */
-      _q(`
+        /* ── Solana USDC agent payments (x402 settlement) ── */
+        _q(`
       CREATE TABLE IF NOT EXISTS solana_payments (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID,
@@ -10441,18 +10441,18 @@ export async function runMigrations(): Promise<void> {
         expires_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '30 minutes')
       )
     `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_solana_payments_user ON solana_payments(user_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_solana_payments_status ON solana_payments(status)`);
-      // Idempotency: a given on-chain signature can settle at most one payment.
-      _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_solana_payments_signature_unique ON solana_payments(signature) WHERE signature IS NOT NULL`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_solana_payments_user ON solana_payments(user_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_solana_payments_status ON solana_payments(status)`);
+        // Idempotency: a given on-chain signature can settle at most one payment.
+        _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_solana_payments_signature_unique ON solana_payments(signature) WHERE signature IS NOT NULL`);
 
-      // ── Migration 025: Dataset Visibility Distribution + Traceability Layer ──
-      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS visibility_score       FLOAT`);
-      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS drift_index            FLOAT`);
-      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS citation_probability   FLOAT`);
-      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS last_visibility_update TIMESTAMPTZ`);
-      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS retrieval_context      JSONB`);
-      _q(`
+        // ── Migration 025: Dataset Visibility Distribution + Traceability Layer ──
+        _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS visibility_score       FLOAT`);
+        _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS drift_index            FLOAT`);
+        _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS citation_probability   FLOAT`);
+        _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS last_visibility_update TIMESTAMPTZ`);
+        _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS retrieval_context      JSONB`);
+        _q(`
       CREATE TABLE IF NOT EXISTS dataset_visibility (
         id                  UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
         dataset_entry_id    UUID         NOT NULL REFERENCES dataset_entries(id) ON DELETE CASCADE,
@@ -10469,11 +10469,11 @@ export async function runMigrations(): Promise<void> {
         created_at          TIMESTAMPTZ  NOT NULL DEFAULT NOW()
       )
       `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_dv_entry      ON dataset_visibility(dataset_entry_id, last_seen DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_dv_user       ON dataset_visibility(user_id, last_seen DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_dv_score      ON dataset_visibility(visibility_score DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_dv_supervisor ON dataset_visibility(supervisor_run_id) WHERE supervisor_run_id IS NOT NULL`);
-      _q(`
+        _q(`CREATE INDEX IF NOT EXISTS idx_dv_entry      ON dataset_visibility(dataset_entry_id, last_seen DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_dv_user       ON dataset_visibility(user_id, last_seen DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_dv_score      ON dataset_visibility(visibility_score DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_dv_supervisor ON dataset_visibility(supervisor_run_id) WHERE supervisor_run_id IS NOT NULL`);
+        _q(`
       CREATE OR REPLACE FUNCTION enforce_dataset_visibility_owner_match()
       RETURNS trigger AS $$
       DECLARE
@@ -10496,15 +10496,15 @@ export async function runMigrations(): Promise<void> {
       END;
       $$ LANGUAGE plpgsql
       `);
-      _q(`DROP TRIGGER IF EXISTS trg_enforce_dataset_visibility_owner_match ON dataset_visibility`);
-      _q(`
+        _q(`DROP TRIGGER IF EXISTS trg_enforce_dataset_visibility_owner_match ON dataset_visibility`);
+        _q(`
       CREATE TRIGGER trg_enforce_dataset_visibility_owner_match
       BEFORE INSERT OR UPDATE OF dataset_entry_id, user_id
       ON dataset_visibility
       FOR EACH ROW
       EXECUTE FUNCTION enforce_dataset_visibility_owner_match()
       `);
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS dataset_citations (
         id                  UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
         dataset_entry_id    UUID         NOT NULL REFERENCES dataset_entries(id) ON DELETE CASCADE,
@@ -10519,22 +10519,22 @@ export async function runMigrations(): Promise<void> {
         CONSTRAINT uq_dataset_citations_hash UNIQUE (citation_hash)
       )
       `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_dc_entry      ON dataset_citations(dataset_entry_id, created_at DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_dc_user       ON dataset_citations(user_id, created_at DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_dc_retrieval  ON dataset_citations(retrieval_event_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_dc_authority  ON dataset_citations(authority_weight DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_dc_vertical   ON dataset_citations(vertical) WHERE vertical IS NOT NULL`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_de_visibility_score ON dataset_entries(visibility_score DESC) WHERE visibility_score IS NOT NULL`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_de_drift_index      ON dataset_entries(drift_index DESC) WHERE drift_index IS NOT NULL`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_de_last_vis_update  ON dataset_entries(last_visibility_update DESC) WHERE last_visibility_update IS NOT NULL`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_dc_entry      ON dataset_citations(dataset_entry_id, created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_dc_user       ON dataset_citations(user_id, created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_dc_retrieval  ON dataset_citations(retrieval_event_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_dc_authority  ON dataset_citations(authority_weight DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_dc_vertical   ON dataset_citations(vertical) WHERE vertical IS NOT NULL`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_de_visibility_score ON dataset_entries(visibility_score DESC) WHERE visibility_score IS NOT NULL`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_de_drift_index      ON dataset_entries(drift_index DESC) WHERE drift_index IS NOT NULL`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_de_last_vis_update  ON dataset_entries(last_visibility_update DESC) WHERE last_visibility_update IS NOT NULL`);
 
-      // ── Migration 026: Pre-Publication Visibility Simulation Layer ──
-      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS prepub_visibility_score FLOAT DEFAULT 0.0`);
-      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS prepub_simulation_id UUID`);
-      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS prepub_estimated_lift FLOAT DEFAULT 0.0`);
-      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS prepub_recommendations JSONB`);
-      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS last_simulation_at TIMESTAMPTZ`);
-      _q(`
+        // ── Migration 026: Pre-Publication Visibility Simulation Layer ──
+        _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS prepub_visibility_score FLOAT DEFAULT 0.0`);
+        _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS prepub_simulation_id UUID`);
+        _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS prepub_estimated_lift FLOAT DEFAULT 0.0`);
+        _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS prepub_recommendations JSONB`);
+        _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS last_simulation_at TIMESTAMPTZ`);
+        _q(`
       CREATE TABLE IF NOT EXISTS visibility_simulations (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         dataset_entry_id UUID NOT NULL REFERENCES dataset_entries(id) ON DELETE CASCADE,
@@ -10557,10 +10557,10 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
       `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_visibility_simulations_entry ON visibility_simulations(dataset_entry_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_visibility_simulations_user_score ON visibility_simulations(user_id, overall_score DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_visibility_simulations_ts ON visibility_simulations(simulation_timestamp DESC)`);
-      _q(`
+        _q(`CREATE INDEX IF NOT EXISTS idx_visibility_simulations_entry ON visibility_simulations(dataset_entry_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_visibility_simulations_user_score ON visibility_simulations(user_id, overall_score DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_visibility_simulations_ts ON visibility_simulations(simulation_timestamp DESC)`);
+        _q(`
       CREATE TABLE IF NOT EXISTS dataset_visibility_links (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         dataset_entry_id UUID NOT NULL REFERENCES dataset_entries(id) ON DELETE CASCADE,
@@ -10571,21 +10571,21 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(dataset_entry_id, simulation_id)
       )
       `);
-      _q(`COMMENT ON TABLE visibility_simulations IS 'Pre-publication AI visibility forecasts tied to MPEGS + CPERN'`);
+        _q(`COMMENT ON TABLE visibility_simulations IS 'Pre-publication AI visibility forecasts tied to MPEGS + CPERN'`);
 
-      // ── Migration 027: ADWIN Drift Enhancement ──
-      _q(`ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS adwin_window_size INTEGER DEFAULT 0`);
-      _q(`ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS adwin_mean FLOAT`);
-      _q(`ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS last_adwin_drift_at TIMESTAMPTZ`);
-      _q(`ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS drift_type TEXT`);
-      _q(`ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS semantic_drift_index FLOAT`);
-      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS last_adwin_drift_at TIMESTAMPTZ`);
-      _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS semantic_drift_index FLOAT`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_dataset_visibility_adwin_drift ON dataset_visibility(user_id, last_adwin_drift_at DESC) WHERE last_adwin_drift_at IS NOT NULL`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_dataset_visibility_semantic_drift ON dataset_visibility(user_id, semantic_drift_index DESC) WHERE semantic_drift_index IS NOT NULL`);
+        // ── Migration 027: ADWIN Drift Enhancement ──
+        _q(`ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS adwin_window_size INTEGER DEFAULT 0`);
+        _q(`ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS adwin_mean FLOAT`);
+        _q(`ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS last_adwin_drift_at TIMESTAMPTZ`);
+        _q(`ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS drift_type TEXT`);
+        _q(`ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS semantic_drift_index FLOAT`);
+        _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS last_adwin_drift_at TIMESTAMPTZ`);
+        _q(`ALTER TABLE dataset_entries ADD COLUMN IF NOT EXISTS semantic_drift_index FLOAT`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_dataset_visibility_adwin_drift ON dataset_visibility(user_id, last_adwin_drift_at DESC) WHERE last_adwin_drift_at IS NOT NULL`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_dataset_visibility_semantic_drift ON dataset_visibility(user_id, semantic_drift_index DESC) WHERE semantic_drift_index IS NOT NULL`);
 
-      // ── Migration 028: E-commerce integration persistence layer ──
-      _q(`
+        // ── Migration 028: E-commerce integration persistence layer ──
+        _q(`
       CREATE TABLE IF NOT EXISTS ecommerce_connections (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -10597,8 +10597,8 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
       `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_ecom_connections_user ON ecommerce_connections(user_id, created_at DESC)`);
-      _q(`
+        _q(`CREATE INDEX IF NOT EXISTS idx_ecom_connections_user ON ecommerce_connections(user_id, created_at DESC)`);
+        _q(`
       CREATE TABLE IF NOT EXISTS ecommerce_products (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -10613,8 +10613,8 @@ export async function runMigrations(): Promise<void> {
         UNIQUE (user_id, connection_id, source_product_id)
       )
       `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_ecom_products_user ON ecommerce_products(user_id, updated_at DESC)`);
-      _q(`
+        _q(`CREATE INDEX IF NOT EXISTS idx_ecom_products_user ON ecommerce_products(user_id, updated_at DESC)`);
+        _q(`
       CREATE TABLE IF NOT EXISTS ecommerce_product_optimizations (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -10626,8 +10626,8 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
       `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_ecom_opts_user_scan ON ecommerce_product_optimizations(user_id, scan_id, created_at DESC)`);
-      _q(`
+        _q(`CREATE INDEX IF NOT EXISTS idx_ecom_opts_user_scan ON ecommerce_product_optimizations(user_id, scan_id, created_at DESC)`);
+        _q(`
       CREATE TABLE IF NOT EXISTS ecommerce_publish_events (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -10638,10 +10638,10 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
       `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_ecom_publish_user ON ecommerce_publish_events(user_id, created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_ecom_publish_user ON ecommerce_publish_events(user_id, created_at DESC)`);
 
-      // ── Evidence-first architecture: entities, drift_scores, job_queue_log ──
-      _q(`
+        // ── Evidence-first architecture: entities, drift_scores, job_queue_log ──
+        _q(`
       CREATE TABLE IF NOT EXISTS entities (
         id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
         name TEXT NOT NULL,
@@ -10650,9 +10650,9 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_entities_user ON entities(user_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_entities_domain ON entities(domain)`);
-      _q(`
+        _q(`CREATE INDEX IF NOT EXISTS idx_entities_user ON entities(user_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_entities_domain ON entities(domain)`);
+        _q(`
       CREATE TABLE IF NOT EXISTS drift_scores (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         entity_id TEXT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
@@ -10663,8 +10663,8 @@ export async function runMigrations(): Promise<void> {
         computed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_drift_scores_entity ON drift_scores(entity_id, computed_at DESC)`);
-      _q(`
+        _q(`CREATE INDEX IF NOT EXISTS idx_drift_scores_entity ON drift_scores(entity_id, computed_at DESC)`);
+        _q(`
       CREATE TABLE IF NOT EXISTS job_queue_log (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         url TEXT NOT NULL,
@@ -10675,13 +10675,13 @@ export async function runMigrations(): Promise<void> {
         completed_at TIMESTAMPTZ
       )
     `);
-      _q(`CREATE INDEX IF NOT EXISTS idx_job_queue_status ON job_queue_log(status, created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_job_queue_status ON job_queue_log(status, created_at DESC)`);
 
-      // ── TRUTH CONTRACT: unified citation_ledger is canonical.
-      _q(`DROP TABLE IF EXISTS audit_evidence_entries CASCADE`);
+        // ── TRUTH CONTRACT: unified citation_ledger is canonical.
+        _q(`DROP TABLE IF EXISTS audit_evidence_entries CASCADE`);
 
-      // ── INGESTION PIPELINE LEDGER (migration 012) ───────────────────────
-      _q(`
+        // ── INGESTION PIPELINE LEDGER (migration 012) ───────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS ingestion_jobs (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         url TEXT NOT NULL,
@@ -10699,11 +10699,11 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         CONSTRAINT ingestion_jobs_url_hash_unique UNIQUE (url_hash)
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_ingestion_jobs_status ON ingestion_jobs(status)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_ingestion_jobs_url_hash ON ingestion_jobs(url_hash)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_ingestion_jobs_schedule ON ingestion_jobs(status, scheduled_at, priority DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_ingestion_jobs_status ON ingestion_jobs(status)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_ingestion_jobs_url_hash ON ingestion_jobs(url_hash)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_ingestion_jobs_schedule ON ingestion_jobs(status, scheduled_at, priority DESC)`);
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS crawl_snapshots (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         ingestion_job_id UUID REFERENCES ingestion_jobs(id) ON DELETE SET NULL,
@@ -10715,11 +10715,11 @@ export async function runMigrations(): Promise<void> {
         text_content TEXT,
         fetched_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_crawl_snapshots_url_hash ON crawl_snapshots(url_hash)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_crawl_snapshots_job ON crawl_snapshots(ingestion_job_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_crawl_snapshots_fetched_at ON crawl_snapshots(fetched_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_crawl_snapshots_url_hash ON crawl_snapshots(url_hash)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_crawl_snapshots_job ON crawl_snapshots(ingestion_job_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_crawl_snapshots_fetched_at ON crawl_snapshots(fetched_at DESC)`);
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS extracted_entities (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         crawl_snapshot_id UUID REFERENCES crawl_snapshots(id) ON DELETE CASCADE,
@@ -10730,11 +10730,11 @@ export async function runMigrations(): Promise<void> {
         context TEXT,
         extracted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_extracted_entities_url_hash ON extracted_entities(url_hash)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_extracted_entities_snapshot ON extracted_entities(crawl_snapshot_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_extracted_entities_type_value ON extracted_entities(entity_type, entity_value)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_extracted_entities_url_hash ON extracted_entities(url_hash)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_extracted_entities_snapshot ON extracted_entities(crawl_snapshot_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_extracted_entities_type_value ON extracted_entities(entity_type, entity_value)`);
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS analysis_results (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         url_hash TEXT NOT NULL UNIQUE,
@@ -10747,10 +10747,10 @@ export async function runMigrations(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_analysis_results_expires ON analysis_results(expires_at)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_analysis_results_analyzed ON analysis_results(analyzed_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_analysis_results_expires ON analysis_results(expires_at)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_analysis_results_analyzed ON analysis_results(analyzed_at DESC)`);
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS analysis_runs (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         url_hash TEXT NOT NULL,
@@ -10761,11 +10761,11 @@ export async function runMigrations(): Promise<void> {
         result_snapshot JSONB,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_analysis_runs_url_hash ON analysis_runs(url_hash)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_analysis_runs_run_id ON analysis_runs(run_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_analysis_runs_created_at ON analysis_runs(created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_analysis_runs_url_hash ON analysis_runs(url_hash)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_analysis_runs_run_id ON analysis_runs(run_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_analysis_runs_created_at ON analysis_runs(created_at DESC)`);
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS citations (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         analysis_run_id UUID REFERENCES analysis_runs(id) ON DELETE SET NULL,
@@ -10778,13 +10778,13 @@ export async function runMigrations(): Promise<void> {
         context JSONB,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_citations_url_hash ON citations(url_hash)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_citations_source ON citations(source)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_citations_target_entity ON citations(target_entity)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_citations_url_hash ON citations(url_hash)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_citations_source ON citations(source)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_citations_target_entity ON citations(target_entity)`);
 
-      // ── GRAPH KNOWLEDGE LAYER (migration 010) ────────────────────────────
-      // scans: pipeline execution records, separate from user-facing audits
-      _q(`
+        // ── GRAPH KNOWLEDGE LAYER (migration 010) ────────────────────────────
+        // scans: pipeline execution records, separate from user-facing audits
+        _q(`
       CREATE TABLE IF NOT EXISTS scans (
         id              UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
         audit_id        UUID        REFERENCES audits(id) ON DELETE SET NULL,
@@ -10796,20 +10796,20 @@ export async function runMigrations(): Promise<void> {
         triple_check    BOOLEAN     DEFAULT FALSE,
         created_at      TIMESTAMPTZ DEFAULT now()
       )`);
-      _q(`ALTER TABLE scans ADD COLUMN IF NOT EXISTS workspace_id UUID`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_scans_audit   ON scans (audit_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_scans_url     ON scans (url)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_scans_created ON scans (created_at DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_scans_workspace ON scans (workspace_id)`);
+        _q(`ALTER TABLE scans ADD COLUMN IF NOT EXISTS workspace_id UUID`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_scans_audit   ON scans (audit_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_scans_url     ON scans (url)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_scans_created ON scans (created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_scans_workspace ON scans (workspace_id)`);
 
-      // graph_entities: the Graph Knowledge Layer's own entity registry. This is
-      // INTENTIONALLY SEPARATE from the Entity OS `entities` table (~line 1674):
-      // that one is name+domain+user_id with a vector(1536) embedding, while the
-      // graph layer needs canonical_name+type with a vector(768) embedding. The two
-      // cannot share one pgvector column, so they live in distinct tables. All graph
-      // FKs (claims.subject_id, claim_clusters.subject_id, entity_edges.from/to,
-      // entity_relationships.from/to_entity_id) reference graph_entities(id).
-      _q(`
+        // graph_entities: the Graph Knowledge Layer's own entity registry. This is
+        // INTENTIONALLY SEPARATE from the Entity OS `entities` table (~line 1674):
+        // that one is name+domain+user_id with a vector(1536) embedding, while the
+        // graph layer needs canonical_name+type with a vector(768) embedding. The two
+        // cannot share one pgvector column, so they live in distinct tables. All graph
+        // FKs (claims.subject_id, claim_clusters.subject_id, entity_edges.from/to,
+        // entity_relationships.from/to_entity_id) reference graph_entities(id).
+        _q(`
       CREATE TABLE IF NOT EXISTS graph_entities (
         id             TEXT        PRIMARY KEY DEFAULT gen_random_uuid()::text,
         canonical_name TEXT        NOT NULL,
@@ -10817,10 +10817,10 @@ export async function runMigrations(): Promise<void> {
         embedding      vector(768),
         created_at     TIMESTAMPTZ DEFAULT now()
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_graph_entities_name ON graph_entities (canonical_name)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_graph_entities_name ON graph_entities (canonical_name)`);
 
-      // claims: atomic SPO truth units extracted per scan
-      _q(`
+        // claims: atomic SPO truth units extracted per scan
+        _q(`
       CREATE TABLE IF NOT EXISTS claims (
         id               UUID              PRIMARY KEY DEFAULT gen_random_uuid(),
         scan_id          UUID              REFERENCES scans(id) ON DELETE CASCADE,
@@ -10837,13 +10837,13 @@ export async function runMigrations(): Promise<void> {
         embedding        vector(768),
         created_at       TIMESTAMPTZ       DEFAULT now()
       )`);
-      _q(`ALTER TABLE claims ADD COLUMN IF NOT EXISTS workspace_id UUID`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_claims_subject_pred ON claims (subject_id, predicate)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_claims_workspace ON claims (workspace_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_claims_scan         ON claims (scan_id)`);
+        _q(`ALTER TABLE claims ADD COLUMN IF NOT EXISTS workspace_id UUID`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_claims_subject_pred ON claims (subject_id, predicate)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_claims_workspace ON claims (workspace_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_claims_scan         ON claims (scan_id)`);
 
-      // ── Brand Integrity Monitoring, 24/7 hallucination & misattribution detection ──
-      _q(`
+        // ── Brand Integrity Monitoring, 24/7 hallucination & misattribution detection ──
+        _q(`
       CREATE TABLE IF NOT EXISTS brand_integrity_configs (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -10858,11 +10858,11 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(user_id)
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_brand_integrity_next_check ON brand_integrity_configs(next_check_at) WHERE monitoring_enabled = true`,
-      );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_brand_integrity_next_check ON brand_integrity_configs(next_check_at) WHERE monitoring_enabled = true`,
+        );
 
-      _q(`
+        _q(`
       CREATE TABLE IF NOT EXISTS brand_threats (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -10881,16 +10881,16 @@ export async function runMigrations(): Promise<void> {
         updated_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_brand_threats_user_unresolved ON brand_threats(user_id, detected_at DESC) WHERE resolved_at IS NULL`,
-      );
-      _q(
-        `CREATE INDEX IF NOT EXISTS idx_brand_threats_severity ON brand_threats(severity, detected_at DESC)`,
-      );
-      _q(`CREATE INDEX IF NOT EXISTS idx_claims_predicate    ON claims (predicate)`);
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_brand_threats_user_unresolved ON brand_threats(user_id, detected_at DESC) WHERE resolved_at IS NULL`,
+        );
+        _q(
+          `CREATE INDEX IF NOT EXISTS idx_brand_threats_severity ON brand_threats(severity, detected_at DESC)`,
+        );
+        _q(`CREATE INDEX IF NOT EXISTS idx_claims_predicate    ON claims (predicate)`);
 
-      // claim_edges: append-only conflict/support/duplicate graph
-      _q(`
+        // claim_edges: append-only conflict/support/duplicate graph
+        _q(`
       CREATE TABLE IF NOT EXISTS claim_edges (
         id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
         claim_a    UUID        NOT NULL REFERENCES claims(id) ON DELETE CASCADE,
@@ -10901,15 +10901,15 @@ export async function runMigrations(): Promise<void> {
         CONSTRAINT claim_edges_no_self_loop CHECK (claim_a <> claim_b),
         CONSTRAINT claim_edges_ordered      CHECK (claim_a < claim_b)
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_claim_edges_a    ON claim_edges (claim_a)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_claim_edges_b    ON claim_edges (claim_b)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_claim_edges_type ON claim_edges (edge_type)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_claim_edges_a    ON claim_edges (claim_a)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_claim_edges_b    ON claim_edges (claim_b)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_claim_edges_type ON claim_edges (edge_type)`);
 
-      // entity_edges: legacy knowledge-graph relationships between entities.
-      // Page compiler migrations also use the entity_edges table name with a
-      // different column shape, so only create/query these indexes when the
-      // graph-schema columns are actually present.
-      _q(`
+        // entity_edges: legacy knowledge-graph relationships between entities.
+        // Page compiler migrations also use the entity_edges table name with a
+        // different column shape, so only create/query these indexes when the
+        // graph-schema columns are actually present.
+        _q(`
       DO $entity_edges$
       BEGIN
         IF NOT EXISTS (
@@ -10929,7 +10929,7 @@ export async function runMigrations(): Promise<void> {
         END IF;
       END
       $entity_edges$`);
-      _q(`
+        _q(`
       DO $entity_edges_indexes$
       BEGIN
         IF EXISTS (
@@ -10954,8 +10954,8 @@ export async function runMigrations(): Promise<void> {
       END
       $entity_edges_indexes$`);
 
-      // claim_clusters: one cluster per (subject_id, predicate), materialized
-      _q(`
+        // claim_clusters: one cluster per (subject_id, predicate), materialized
+        _q(`
       CREATE TABLE IF NOT EXISTS claim_clusters (
         id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
         subject_id  TEXT        REFERENCES graph_entities(id) ON DELETE CASCADE,
@@ -10963,19 +10963,19 @@ export async function runMigrations(): Promise<void> {
         created_at  TIMESTAMPTZ DEFAULT now(),
         UNIQUE (subject_id, predicate)
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_claim_clusters_subj_pred ON claim_clusters (subject_id, predicate)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_claim_clusters_subj_pred ON claim_clusters (subject_id, predicate)`);
 
-      // cluster_members: claim membership within clusters
-      _q(`
+        // cluster_members: claim membership within clusters
+        _q(`
       CREATE TABLE IF NOT EXISTS cluster_members (
         cluster_id UUID NOT NULL REFERENCES claim_clusters(id) ON DELETE CASCADE,
         claim_id   UUID NOT NULL REFERENCES claims(id)         ON DELETE CASCADE,
         PRIMARY KEY (cluster_id, claim_id)
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_cluster_members_claim ON cluster_members (claim_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_cluster_members_claim ON cluster_members (claim_id)`);
 
-      // resolutions: probabilistic verdict per cluster, multiple candidates allowed
-      _q(`
+        // resolutions: probabilistic verdict per cluster, multiple candidates allowed
+        _q(`
       CREATE TABLE IF NOT EXISTS resolutions (
         id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
         cluster_id  UUID        NOT NULL REFERENCES claim_clusters(id) ON DELETE CASCADE,
@@ -10985,11 +10985,11 @@ export async function runMigrations(): Promise<void> {
         status      TEXT        CHECK (status IN ('VERIFIED','DEGRADED','CONTRADICTORY')),
         created_at  TIMESTAMPTZ DEFAULT now()
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_resolutions_cluster ON resolutions (cluster_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_resolutions_cluster ON resolutions (cluster_id)`);
 
-      // ── A2A OAuth Tables (RFC 9728, auth.md, RFC 7523, RFC 7009) ──────────────────
-      // Agent registration state: tracks pending/completed registrations with claim ceremony tokens
-      _q(`
+        // ── A2A OAuth Tables (RFC 9728, auth.md, RFC 7523, RFC 7009) ──────────────────
+        // Agent registration state: tracks pending/completed registrations with claim ceremony tokens
+        _q(`
       CREATE TABLE IF NOT EXISTS agent_registrations (
         registration_id TEXT        PRIMARY KEY,
         registration_type TEXT      NOT NULL CHECK (registration_type IN ('identity_assertion','service_auth','anonymous')),
@@ -11005,13 +11005,13 @@ export async function runMigrations(): Promise<void> {
         created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_at      TIMESTAMPTZ DEFAULT NOW()
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_agent_registrations_claim ON agent_registrations(claim_token)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_agent_registrations_code ON agent_registrations(user_code)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_agent_registrations_agent ON agent_registrations(agent_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_agent_registrations_email ON agent_registrations(agent_email)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_agent_registrations_claim ON agent_registrations(claim_token)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_agent_registrations_code ON agent_registrations(user_code)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_agent_registrations_agent ON agent_registrations(agent_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_agent_registrations_email ON agent_registrations(agent_email)`);
 
-      // Agent access tokens: stores issued tokens with scope and expiration
-      _q(`
+        // Agent access tokens: stores issued tokens with scope and expiration
+        _q(`
       CREATE TABLE IF NOT EXISTS agent_tokens (
         token_id        UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
         token_hash      TEXT        UNIQUE NOT NULL,
@@ -11022,12 +11022,12 @@ export async function runMigrations(): Promise<void> {
         revoked_at      TIMESTAMPTZ,
         jti             TEXT        UNIQUE
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_agent_tokens_agent ON agent_tokens(agent_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_agent_tokens_expires ON agent_tokens(expires_at)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_agent_tokens_revoked ON agent_tokens(revoked_at)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_agent_tokens_agent ON agent_tokens(agent_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_agent_tokens_expires ON agent_tokens(expires_at)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_agent_tokens_revoked ON agent_tokens(revoked_at)`);
 
-      // Agent identities: maps agents to verified email addresses
-      _q(`
+        // Agent identities: maps agents to verified email addresses
+        _q(`
       CREATE TABLE IF NOT EXISTS agent_identities (
         agent_id        TEXT        PRIMARY KEY,
         email           TEXT        UNIQUE NOT NULL,
@@ -11038,11 +11038,11 @@ export async function runMigrations(): Promise<void> {
         created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_at      TIMESTAMPTZ DEFAULT NOW()
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_agent_identities_email ON agent_identities(email)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_agent_identities_jag ON agent_identities(id_jag_iss, id_jag_sub)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_agent_identities_email ON agent_identities(email)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_agent_identities_jag ON agent_identities(id_jag_iss, id_jag_sub)`);
 
-      // Security Event Token (RFC 8935) delivery log: tracks SET events pushed to agents
-      _q(`
+        // Security Event Token (RFC 8935) delivery log: tracks SET events pushed to agents
+        _q(`
       CREATE TABLE IF NOT EXISTS set_events (
         event_id        UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
         agent_id        TEXT        NOT NULL,
@@ -11055,11 +11055,11 @@ export async function runMigrations(): Promise<void> {
         delivered_at    TIMESTAMPTZ,
         created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_set_events_agent ON set_events(agent_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_set_events_delivered ON set_events(delivered_at)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_set_events_agent ON set_events(agent_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_set_events_delivered ON set_events(delivered_at)`);
 
-      // ── Competitor Change Events ─────────────────────────────────────────────
-      _q(`
+        // ── Competitor Change Events ─────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS competitor_change_events (
         id              UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
         competitor_id   UUID        NOT NULL REFERENCES competitor_tracking(id) ON DELETE CASCADE,
@@ -11078,13 +11078,13 @@ export async function runMigrations(): Promise<void> {
         detected_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_cce_competitor ON competitor_change_events(competitor_id, detected_at DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_cce_user ON competitor_change_events(user_id, detected_at DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_cce_workspace ON competitor_change_events(workspace_id, detected_at DESC) WHERE workspace_id IS NOT NULL`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_cce_status ON competitor_change_events(reviewer_status) WHERE reviewer_status = 'pending'`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_cce_competitor ON competitor_change_events(competitor_id, detected_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_cce_user ON competitor_change_events(user_id, detected_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_cce_workspace ON competitor_change_events(workspace_id, detected_at DESC) WHERE workspace_id IS NOT NULL`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_cce_status ON competitor_change_events(reviewer_status) WHERE reviewer_status = 'pending'`);
 
-      // ── Competitor Alert Rules ───────────────────────────────────────────────
-      _q(`
+        // ── Competitor Alert Rules ───────────────────────────────────────────────
+        _q(`
       CREATE TABLE IF NOT EXISTS competitor_alert_rules (
         id                    UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
         user_id               UUID        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -11101,14 +11101,14 @@ export async function runMigrations(): Promise<void> {
         UNIQUE(user_id)
       )`);
 
-      // ── Phase 5d: Multi-Tenant RLS Policies ─────────────────────────────────────
-      // Row-Level Security for tenant isolation. Each table with tenant_id gets a policy:
-      // - User can read/write rows where tenant_id matches current_setting('app.tenant_id')
-      // - Admins/service accounts can override via current_setting('app.bypass_rls')
-      // - System tables (no tenant_id) have no RLS
+        // ── Phase 5d: Multi-Tenant RLS Policies ─────────────────────────────────────
+        // Row-Level Security for tenant isolation. Each table with tenant_id gets a policy:
+        // - User can read/write rows where tenant_id matches current_setting('app.tenant_id')
+        // - Admins/service accounts can override via current_setting('app.bypass_rls')
+        // - System tables (no tenant_id) have no RLS
 
-      // Helper: Create RLS policy for a tenant-aware table
-      _q(`
+        // Helper: Create RLS policy for a tenant-aware table
+        _q(`
       DO $$
       DECLARE
         tables_with_tenant TEXT[] := ARRAY[
@@ -11148,10 +11148,10 @@ export async function runMigrations(): Promise<void> {
       END
       $$`);
 
-      // ── Migration 029: x402 Paid Job Orchestration Layer ──────────────────
-      // Immutable payment ledger, bridge table between payment and audit workers,
-      // and per-wallet rate-limit controls.  All writes from paidJobsService.ts.
-      _q(`
+        // ── Migration 029: x402 Paid Job Orchestration Layer ──────────────────
+        // Immutable payment ledger, bridge table between payment and audit workers,
+        // and per-wallet rate-limit controls.  All writes from paidJobsService.ts.
+        _q(`
       CREATE TABLE IF NOT EXISTS payments (
         id               UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
         network          TEXT        NOT NULL,
@@ -11166,29 +11166,29 @@ export async function runMigrations(): Promise<void> {
         raw_header       TEXT,
         created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_payments_payer ON payments(payer_wallet, created_at DESC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_payments_tx    ON payments(transaction_hash) WHERE transaction_hash IS NOT NULL`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_payments_tool  ON payments(tool_name, status, created_at DESC)`);
-      // The `payments` table is shared between the Stripe billing schema (created
-      // earlier in this batch) and the x402 crypto paid-job ledger. On a fresh DB
-      // the Stripe CREATE wins, so the x402 CREATE TABLE IF NOT EXISTS above is a
-      // no-op and these crypto columns would never materialize — yet
-      // paidJobsService.ts inserts into them. Add them idempotently (nullable so
-      // existing Stripe rows are not blocked) to converge the shared table.
-      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS network TEXT`);
-      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS asset TEXT DEFAULT 'USDC'`);
-      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS amount NUMERIC(20,8)`);
-      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS payer_wallet TEXT`);
-      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS payee_wallet TEXT DEFAULT ''`);
-      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS transaction_hash TEXT`);
-      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS tool_name TEXT`);
-      _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS raw_header TEXT`);
-      // Replay protection: the x402 CREATE TABLE IF NOT EXISTS above is a no-op on
-      // fresh DBs (Stripe payments wins), so the UNIQUE(transaction_hash) declared
-      // there never materializes. Enforce it here so duplicate x402 payments are
-      // rejected at the DB level (paidJobsService relies on this).
-      _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_transaction_hash ON payments(transaction_hash) WHERE transaction_hash IS NOT NULL`);
-      _q(`
+        _q(`CREATE INDEX IF NOT EXISTS idx_payments_payer ON payments(payer_wallet, created_at DESC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_payments_tx    ON payments(transaction_hash) WHERE transaction_hash IS NOT NULL`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_payments_tool  ON payments(tool_name, status, created_at DESC)`);
+        // The `payments` table is shared between the Stripe billing schema (created
+        // earlier in this batch) and the x402 crypto paid-job ledger. On a fresh DB
+        // the Stripe CREATE wins, so the x402 CREATE TABLE IF NOT EXISTS above is a
+        // no-op and these crypto columns would never materialize — yet
+        // paidJobsService.ts inserts into them. Add them idempotently (nullable so
+        // existing Stripe rows are not blocked) to converge the shared table.
+        _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS network TEXT`);
+        _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS asset TEXT DEFAULT 'USDC'`);
+        _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS amount NUMERIC(20,8)`);
+        _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS payer_wallet TEXT`);
+        _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS payee_wallet TEXT DEFAULT ''`);
+        _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS transaction_hash TEXT`);
+        _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS tool_name TEXT`);
+        _q(`ALTER TABLE payments ADD COLUMN IF NOT EXISTS raw_header TEXT`);
+        // Replay protection: the x402 CREATE TABLE IF NOT EXISTS above is a no-op on
+        // fresh DBs (Stripe payments wins), so the UNIQUE(transaction_hash) declared
+        // there never materializes. Enforce it here so duplicate x402 payments are
+        // rejected at the DB level (paidJobsService relies on this).
+        _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_transaction_hash ON payments(transaction_hash) WHERE transaction_hash IS NOT NULL`);
+        _q(`
       CREATE TABLE IF NOT EXISTS paid_jobs (
         id               UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
         workspace_id     UUID        NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
@@ -11215,10 +11215,10 @@ export async function runMigrations(): Promise<void> {
         UNIQUE (payment_id),
         UNIQUE (idempotency_key)
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_paid_jobs_status    ON paid_jobs(status, created_at ASC)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_paid_jobs_payment   ON paid_jobs(payment_id)`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_paid_jobs_workspace ON paid_jobs(workspace_id)`);
-      _q(`
+        _q(`CREATE INDEX IF NOT EXISTS idx_paid_jobs_status    ON paid_jobs(status, created_at ASC)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_paid_jobs_payment   ON paid_jobs(payment_id)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_paid_jobs_workspace ON paid_jobs(workspace_id)`);
+        _q(`
       CREATE TABLE IF NOT EXISTS agent_budget_limits (
         wallet           TEXT        PRIMARY KEY,
         daily_limit      NUMERIC(20,8) NOT NULL DEFAULT 10.00,
@@ -11229,10 +11229,10 @@ export async function runMigrations(): Promise<void> {
         created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )`);
-      _q(`CREATE INDEX IF NOT EXISTS idx_agent_budget_wallet ON agent_budget_limits(wallet)`);
+        _q(`CREATE INDEX IF NOT EXISTS idx_agent_budget_wallet ON agent_budget_limits(wallet)`);
 
-      // Enforce RLS on all public tables created by bootstrap migrations.
-      _q(`
+        // Enforce RLS on all public tables created by bootstrap migrations.
+        _q(`
       DO $$
       DECLARE
         rec RECORD;
@@ -11249,41 +11249,41 @@ export async function runMigrations(): Promise<void> {
       END
       $$`);
 
-      if (_ddl.length > 0) {
-        console.log(
-          `[DB] Executing ${_ddl.length} DDL statements in single batch...`,
-        );
-        await client.query(_ddl.join(";\n"));
-      }
-
-      try {
-        await ensureProbeLabTables(client);
-      } catch (err: any) {
-        console.error(`[DB] Probe Lab table bootstrap failed: ${err?.message || 'unknown error'}`);
-      }
-
-      // Migration complete — COMMIT releases the xact-scoped advisory lock.
-      // pg_advisory_xact_lock auto-releases at COMMIT/ROLLBACK, so we do NOT
-      // call pg_advisory_unlock here (that is for session-scoped locks and
-      // would error against an xact-scoped lock anyway).
-      await client.query('COMMIT');
-      markDatabaseAvailable();
-      migrationsRan = true;
-      console.log("[DB] Database migrations complete");
-
-      // Workspace RLS enforcement is OPT-IN and off by default, so a deploy never
-      // changes isolation state on its own. Uses its own connection (not the migration
-      // client) and is fully fail-safe — see enforceWorkspaceRlsPolicies().
-      if (process.env.TENANT_RLS_ENFORCE === "true") {
-        try {
-          await enforceWorkspaceRlsPolicies();
-        } catch (rlsErr) {
-          console.warn(
-            `[RLS] enforceWorkspaceRlsPolicies failed (non-fatal): ${(rlsErr as Error).message}`,
+        if (_ddl.length > 0) {
+          console.log(
+            `[DB] Executing ${_ddl.length} DDL statements in single batch...`,
           );
+          await client.query(_ddl.join(";\n"));
         }
-      }
-      return;
+
+        try {
+          await ensureProbeLabTables(client);
+        } catch (err: any) {
+          console.error(`[DB] Probe Lab table bootstrap failed: ${err?.message || 'unknown error'}`);
+        }
+
+        // Migration complete — COMMIT releases the xact-scoped advisory lock.
+        // pg_advisory_xact_lock auto-releases at COMMIT/ROLLBACK, so we do NOT
+        // call pg_advisory_unlock here (that is for session-scoped locks and
+        // would error against an xact-scoped lock anyway).
+        await client.query('COMMIT');
+        markDatabaseAvailable();
+        migrationsRan = true;
+        console.log("[DB] Database migrations complete");
+
+        // Workspace RLS enforcement is OPT-IN and off by default, so a deploy never
+        // changes isolation state on its own. Uses its own connection (not the migration
+        // client) and is fully fail-safe — see enforceWorkspaceRlsPolicies().
+        if (process.env.TENANT_RLS_ENFORCE === "true") {
+          try {
+            await enforceWorkspaceRlsPolicies();
+          } catch (rlsErr) {
+            console.warn(
+              `[RLS] enforceWorkspaceRlsPolicies failed (non-fatal): ${(rlsErr as Error).message}`,
+            );
+          }
+        }
+        return;
       } finally {
         // Ensure the transaction is closed even if COMMIT was never reached.
         // The connection is about to be .end()'d in the outer finally, so a

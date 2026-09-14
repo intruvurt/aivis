@@ -196,29 +196,49 @@ export async function resolveEffectiveTier(user: UserLike): Promise<CanonicalTie
     if (recovery.status === 'recovered') {
       return recovery.tier;
     }
-    if (recovery.status === 'none') {
-      // No paid record found — user genuinely is observer
-      return OBSERVER_TIER;
+    // Both 'none' and 'error' cases need the subscriptions fallback.
+    // 'none' = payments query succeeded but found no row (e.g., subscription
+    //   created without an immediate invoice/payment record — trial, comp,
+    //   proration edge case). Without checking subscriptions, these users
+    //   would be silently downgraded to observer.
+    // 'error' = payments query failed (transient DB error). Try subscriptions
+    //   as a separate source of truth.
+    if (recovery.status === 'error') {
+      console.warn('[EntitlementGuard] Tier recovery failed for observer user; trying subscriptions fallback', {
+        userId: String(user.id),
+        error: recovery.error,
+      });
     }
-    // recovery.status === 'error': payments query failed. Try the subscriptions
-    // table as a fallback source of truth. If that also fails, we genuinely
-    // cannot verify the user's tier — return a sentinel that callers should
-    // treat as "unverified, do not enforce tier gates strictly".
-    console.warn('[EntitlementGuard] Tier recovery failed for observer user; trying subscriptions fallback', {
-      userId: String(user.id),
-      error: recovery.error,
-    });
     const subscriptionTier = await recoverTierFromSubscriptions(String(user.id));
     if (subscriptionTier) {
       return subscriptionTier;
     }
-    // Both sources failed. Return OBSERVER_TIER but log loudly so this is
-    // visible in production. The caller (login controller) should treat this
-    // as "tier verification unavailable" rather than "user is observer".
-    console.error('[EntitlementGuard] Tier verification unavailable for user; defaulting to observer', {
-      userId: String(user.id),
-      paymentsError: recovery.error,
-    });
+    // Both sources failed or returned nothing. Return OBSERVER_TIER but log
+    // loudly so this is visible in production. The caller (login controller)
+    // should treat this as "tier verification unavailable" rather than
+    // "user is observer".
+    if (recovery.status === 'error') {
+      console.error('[EntitlementGuard] Tier verification unavailable for user; defaulting to observer', {
+        userId: String(user.id),
+        paymentsError: recovery.error,
+      });
+    }onsole.error('[EntitlementGuard] Tier verification unavailable for user; defaulting to observer', {
+        userId: String(user.id),
+        paymentsError: recovery.error,
+      });
+    }onsole.error('[EntitlementGuard] Tier verification unavailable for user; defaulting to observer', {
+        userId: String(user.id),
+        paymentsError: recovery.error,
+      });
+    }onsole.error('[EntitlementGuard] Tier verification unavailable for user; defaulting to observer', {
+        userId: String(user.id),
+        paymentsError: recovery.error,
+      });
+    }onsole.error('[EntitlementGuard] Tier verification unavailable for user; defaulting to observer', {
+        userId: String(user.id),
+        paymentsError: recovery.error,
+      });
+    }
     return OBSERVER_TIER;
   }
 

@@ -230,6 +230,36 @@ function rendererForMethod(method: string): string {
   return normalized || 'unknown';
 }
 
+/**
+ * Build content_highlights from real evidence items.
+ * Frontend AuditReportCard reads `content_highlights` and uses it as a
+ * fallback when `category_grades` is empty. Without this, the card returns
+ * null and the user sees an empty report.
+ */
+function buildContentHighlightsFromEvidence(
+  items: Array<EvidenceItem | Record<string, unknown>>,
+): Array<Record<string, unknown>> {
+  if (!Array.isArray(items) || items.length === 0) return [];
+  return items.slice(0, 12).map((item, idx) => {
+    const ev = item as Record<string, unknown>;
+    const category = String(ev.category || ev.type || 'evidence');
+    const title = String(ev.title || ev.summary || ev.finding || `${category} signal`);
+    const description = String(
+      ev.description || ev.detail || ev.excerpt || ev.evidence || '',
+    ).slice(0, 280);
+    const severity = String(ev.severity || ev.grade || 'info').toLowerCase();
+    return {
+      id: String(ev.id || `highlight-${idx}`),
+      category,
+      title,
+      description,
+      severity,
+      source: String(ev.source || ev.method || 'audit'),
+      evidence_id: String(ev.id || ''),
+    };
+  });
+}
+
 function computeExtractionConfidence(input: {
   tier: CanonicalTier;
   scraped: Awaited<ReturnType<typeof scrapeWebsite>>;
@@ -1937,6 +1967,7 @@ async function runSingleJobInner(
     // Execute full audit pipeline
     // ─────────────────────────────────────────────────────────────────────────────
     const auditRunId = job.id;
+    const pipelineStartMs = Date.now();
     let finalScore = 0;
     let finalResult: Record<string, unknown> = {};
     let entityDiscoveryReport: EntityDiscoveryResult | null = null;
@@ -1947,6 +1978,12 @@ async function runSingleJobInner(
     // Hoisted so the degraded catch block can reference real measured platform
     // scores (if any were read) instead of inventing per-platform numbers.
     let _measuredPlatformScores: Awaited<ReturnType<typeof loadMeasuredPlatformScores>> | null = null;
+    // Hoisted so the degraded catch block can still emit category_grades and
+    // recommendations when the pipeline partially succeeds. Without these the
+    // frontend AuditReportCard returns null and the user sees an empty report.
+    let _categoryGrades: unknown[] = [];
+    let _recommendations: unknown[] = [];
+    let tripleCheckMeta: Record<string, unknown> | null = null;
 
     try {
       await safeUpdateAuditJobProgress(job.id, 'entity_discovery', 44, [
@@ -2172,7 +2209,6 @@ async function runSingleJobInner(
       }
 
       // 4. Signal scoring enhancement (non-blocking for deterministic pipeline)
-      let tripleCheckMeta: Record<string, unknown> | null = null;
       let tripleCheckSnapshot: ReturnType<typeof computeTripleCheck> | null = null;
       if (auditTier === 'signal' || auditTier === 'agency' || auditTier === 'scorefix') {
         console.log(`[audit-worker] Triple-Check ENABLED for tier: ${auditTier}`);
@@ -2671,7 +2707,7 @@ async function runSingleJobInner(
       const _fs = scoreSnapshot.familyScores;
       const _avgFs = (...ns: number[]) => (ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : 0);
       const _headingScore = deriveHeadingStructureScore(evidence.items);
-      const _categoryGrades = [
+      _categoryGrades = [
         { label: 'Schema & Structured Data', ..._mkGrade100(_fs.schema) },
         { label: 'Content Depth', ..._mkGrade100(_fs.content) },
         { label: 'Technical Trust', ..._mkGrade100(_avgFs(_fs.crawlability, _fs.indexability, _fs.renderability)) },
@@ -2741,7 +2777,7 @@ async function runSingleJobInner(
       (finalResult as Record<string, unknown>).score_snapshot = _scoreSnapshot;
 
       // Derive recommendations from failed rule results (severity-mapped priority).
-      const _recommendations = ruleResults
+      _recommendations = ruleResults
         .filter((r) => !r.passed)
         .sort((a, b) => {
           const order: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 };
@@ -2940,6 +2976,30 @@ async function runSingleJobInner(
             },
           }
           : {}),
+        // ── Frontend contract fields ──────────────────────────────────────
+        // AuditReportCard reads these directly. Without them the card returns
+        // null (grades.length === 0 && highlights.length === 0) and the user
+        // sees an empty report even though the audit produced real evidence.
+        content_highlights: buildContentHighlightsFromEvidence(evidence?.items || []),
+        audit_version: {
+          version: '1.0',
+          timestamp: new Date().toISOString(),
+          models: auditModelChain,
+          audit_id: auditRunId,
+        },
+        scrape_info: {
+          url: scraped.url,
+          status_code: (scraped?.data as any)?.status_code || 200,
+          content_type: (scraped?.data as any)?.content_type || 'text/html',
+          bytes: (scraped?.data as any)?.html?.length || (scraped?.data as any)?.body?.length || 0,
+          scraped_at: (scraped?.data as any)?.scraped_at || new Date().toISOString(),
+          methods_used: successfulScrapeMethods,
+        },
+        processing_time_ms: Date.now() - pipelineStartMs,
+        // Frontend reads `triple_check_summary`; worker emits `triple_check`.
+        // Emit both names so the contract holds regardless of which the
+        // frontend version expects.
+        ...(tripleCheckMeta ? { triple_check_summary: tripleCheckMeta } : {}),
       };
     } catch (pipelineErr: any) {
       console.error(`[audit-worker] Pipeline execution error: ${pipelineErr?.message || pipelineErr}`);
@@ -3048,6 +3108,31 @@ async function runSingleJobInner(
         ai_platform_scores: _measuredPlatformScores?.scores ?? null,
         ai_platform_basis: _measuredPlatformScores?.basis ?? 'unavailable',
         scrape: scraped.data,
+        // ── Frontend contract fields (degraded path) ──────────────────────
+        // The success path emits these; the degraded path must too, otherwise
+        // AuditReportCard returns null and the user sees an empty report.
+        // Use empty arrays (not undefined) so the frontend's null-guard
+        // `grades.length === 0 && highlights.length === 0` still passes when
+        // evidence exists but grading failed.
+        category_grades: _categoryGrades || [],
+        recommendations: _recommendations || [],
+        content_highlights: buildContentHighlightsFromEvidence(evidence?.items || []),
+        audit_version: {
+          version: '1.0',
+          timestamp: new Date().toISOString(),
+          models: auditModelChain,
+          audit_id: auditRunId,
+        },
+        scrape_info: {
+          url: scraped.url,
+          status_code: (scraped?.data as any)?.status_code || 200,
+          content_type: (scraped?.data as any)?.content_type || 'text/html',
+          bytes: (scraped?.data as any)?.html?.length || (scraped?.data as any)?.body?.length || 0,
+          scraped_at: (scraped?.data as any)?.scraped_at || new Date().toISOString(),
+          methods_used: successfulScrapeMethods,
+        },
+        processing_time_ms: Date.now() - pipelineStartMs,
+        ...(tripleCheckMeta ? { triple_check: tripleCheckMeta, triple_check_summary: tripleCheckMeta } : {}),
       };
     }
 

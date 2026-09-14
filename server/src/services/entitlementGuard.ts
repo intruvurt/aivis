@@ -222,22 +222,6 @@ export async function resolveEffectiveTier(user: UserLike): Promise<CanonicalTie
         userId: String(user.id),
         paymentsError: recovery.error,
       });
-    }onsole.error('[EntitlementGuard] Tier verification unavailable for user; defaulting to observer', {
-        userId: String(user.id),
-        paymentsError: recovery.error,
-      });
-    }onsole.error('[EntitlementGuard] Tier verification unavailable for user; defaulting to observer', {
-        userId: String(user.id),
-        paymentsError: recovery.error,
-      });
-    }onsole.error('[EntitlementGuard] Tier verification unavailable for user; defaulting to observer', {
-        userId: String(user.id),
-        paymentsError: recovery.error,
-      });
-    }onsole.error('[EntitlementGuard] Tier verification unavailable for user; defaulting to observer', {
-        userId: String(user.id),
-        paymentsError: recovery.error,
-      });
     }
     return OBSERVER_TIER;
   }

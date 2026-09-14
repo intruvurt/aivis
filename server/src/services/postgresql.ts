@@ -883,17 +883,28 @@ export async function runMigrations(): Promise<void> {
       client = await createMigrationClient();
 
       // CRITICAL: Acquire a Postgres advisory lock before running DDL.
-      // With multiple processes (web + workers × N replicas) all running
-      // runMigrations() on startup, concurrent DDL can cause:
-      //   - Index creation races ("relation already exists")
-      //   - Constraint creation conflicts
-      //   - Transaction isolation violations
-      // Use pg_advisory_xact_lock (transaction-scoped, auto-releases at
-      // transaction end, compatible with PgBouncer transaction-mode pooling)
-      // instead of pg_try_advisory_lock (session-scoped, may run on a
-      // different backend than the one holding the lock, causing a leak).
+      //
+      // Multiple processes (web + workers × replicas) may execute migrations
+      // during startup. Without coordination this can cause:
+      //   - index creation races ("relation already exists")
+      //   - constraint conflicts
+      //   - inconsistent migration state
+      //
+      // Use pg_advisory_xact_lock because it is transaction-scoped and
+      // automatically released at COMMIT/ROLLBACK. This is compatible with
+      // PgBouncer transaction-mode pooling.
+      //
+      // Do NOT use pg_advisory_lock / pg_try_advisory_lock here. Those are
+      // session-scoped locks. PgBouncer may assign different backend connections
+      // between statements, making ownership and release unsafe.
+      //
+      // IMPORTANT: the lock acquisition and migration DDL must execute inside
+      // the same database transaction. We open an explicit BEGIN below and
+      // COMMIT at the end, so the lock holds for the entire migration.
       const lockKey = 0x41495649; // 'AIVI' in ASCII
-      await client.query(`SELECT pg_advisory_xact_lock($1)`, [lockKey]);
+      await client.query('BEGIN');
+      try {
+        await client.query(`SELECT pg_advisory_xact_lock($1)`, [lockKey]);
 
       // Check if core tables already exist
       const coreTablesExist = await checkDatabaseInitialized(client);
@@ -11251,12 +11262,14 @@ export async function runMigrations(): Promise<void> {
         console.error(`[DB] Probe Lab table bootstrap failed: ${err?.message || 'unknown error'}`);
       }
 
-      // Migration complete
+      // Migration complete — COMMIT releases the xact-scoped advisory lock.
+      // pg_advisory_xact_lock auto-releases at COMMIT/ROLLBACK, so we do NOT
+      // call pg_advisory_unlock here (that is for session-scoped locks and
+      // would error against an xact-scoped lock anyway).
+      await client.query('COMMIT');
       markDatabaseAvailable();
       migrationsRan = true;
       console.log("[DB] Database migrations complete");
-      // Release the advisory lock so other processes can proceed
-      await client.query(`SELECT pg_advisory_unlock($1)`, [0x41495649]).catch(() => undefined);
 
       // Workspace RLS enforcement is OPT-IN and off by default, so a deploy never
       // changes isolation state on its own. Uses its own connection (not the migration
@@ -11271,12 +11284,32 @@ export async function runMigrations(): Promise<void> {
         }
       }
       return;
+      } finally {
+        // Ensure the transaction is closed even if COMMIT was never reached.
+        // The connection is about to be .end()'d in the outer finally, so a
+        // stray open transaction would only cause a harmless ROLLBACK warning.
+        try {
+          await client.query('ROLLBACK');
+        } catch { /* connection may already be closed or not in a tx */ }
+      }
     } catch (err) {
       lastError = err;
       const msg = (err as any).message || String(err);
       console.warn(
         `[DB] Migration error on attempt ${attempt}/${maxRetries}: ${msg.substring(0, 80)}`,
       );
+
+      // ROLLBACK the explicit transaction so the xact-scoped advisory lock
+      // is released and the connection returns to a clean state for retry.
+      if (client) {
+        try {
+          await client.query('ROLLBACK');
+        } catch (rollbackErr: any) {
+          console.warn(
+            `[DB] ROLLBACK after migration error failed: ${String(rollbackErr?.message || rollbackErr).slice(0, 100)}`,
+          );
+        }
+      }
 
       if (!shouldRetryDatabaseError(err)) {
         console.warn(

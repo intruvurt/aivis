@@ -65,13 +65,13 @@ describe('Migration Runner Unit Tests', () => {
         postgresql.checkDatabaseInitialized = jest.fn(async () => true);
 
         const originalEnsurePatchVersionTable = postgresql.ensurePatchVersionTable;
-        postgresql.ensurePatchVersionTable = jest.fn(async () => { });
+        postgresql.ensurePatchVersionTable = jest.fn(async () => {});
 
         const originalIsPatchVersionApplied = postgresql.isPatchVersionApplied;
         postgresql.isPatchVersionApplied = jest.fn(async () => false);
 
         const originalRecordPatchVersion = postgresql.recordPatchVersion;
-        postgresql.recordPatchVersion = jest.fn(async () => { });
+        postgresql.recordPatchVersion = jest.fn(async () => {});
 
         // Mock runMigrationStatements inside runMigrations
         const runMigrationStatements = async (client: any) => {

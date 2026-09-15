@@ -56,10 +56,16 @@ let poolInstance: Pool | null = null;
 export let migrationsRan = false;
 /** Reset migration state for test isolation. Only call from tests. */
 export function _resetMigrationsForTest(): void {
+  if (process.env.NODE_ENV !== "test") {
+    throw new Error("_resetMigrationsForTest is test-only");
+  }
   migrationsRan = false;
 }
 /** Force migration state for test isolation. Only call from tests. */
 export function _setMigrationsRanForTest(value: boolean): void {
+  if (process.env.NODE_ENV !== "test") {
+    throw new Error("_setMigrationsRanForTest is test-only");
+  }
   migrationsRan = value;
 }
 let databaseAvailable = dbConfigured;
@@ -6361,8 +6367,9 @@ export async function runMigrations(): Promise<void> {
           markDatabaseAvailable();
           console.log("[DB] Database already initialized, schema verified");
           migrationsRan = true;
-          // Release the advisory lock so other processes can proceed
-          await client.query(`SELECT pg_advisory_unlock($1)`, [0x41495649]).catch(() => undefined);
+          // The transaction-scoped advisory lock is released automatically by
+          // COMMIT or ROLLBACK. Do not call pg_advisory_unlock(): that function
+          // applies only to session-scoped pg_advisory_lock().
           return;
         }
 

@@ -134,12 +134,12 @@ describe('runMigrations() — success path transaction ordering', () => {
     beforeEach(() => {
         capturedClient = null;
         _failOn = undefined;
-        pgService.migrationsRan = false;
+        resetMigrations();
         ensureDbUrl();
     });
 
     it('short-circuits without creating a client when migrationsRan is already true', async () => {
-        pgService.migrationsRan = true;
+        setMigrationsRan(true);
         await pgService.runMigrations();
         expect(capturedClient).toBeNull();
     });
@@ -195,7 +195,7 @@ describe('runMigrations() — Probe Lab bootstrap failure', () => {
     beforeEach(() => {
         capturedClient = null;
         _failOn = /probe_lab_runs/i;
-        pgService.migrationsRan = false;
+        resetMigrations();
         ensureDbUrl();
     });
 
@@ -235,6 +235,10 @@ describe('runMigrations() — idempotency', () => {
         capturedClient = null;
         _failOn = undefined;
         resetMigrations();
+        ensureDbUrl();
+    });
+
+    it('does not create a second client if called again after success', async () => {
         await pgService.runMigrations();
         const firstClient = capturedClient;
         capturedClient = null;

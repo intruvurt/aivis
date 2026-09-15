@@ -84,7 +84,7 @@ describe('REGRESSION-1: unconditional ROLLBACK after COMMIT in inner finally', (
     beforeEach(() => {
         capturedClient = null;
         _failOn = undefined;
-        pgService.migrationsRan = false;
+        resetMigrations();
         ensureDbUrl();
     });
 
@@ -163,7 +163,7 @@ describe('REGRESSION-3: runner must use pg_advisory_xact_lock, not pg_advisory_l
     beforeEach(() => {
         capturedClient = null;
         _failOn = undefined;
-        pgService.migrationsRan = false;
+        resetMigrations();
         ensureDbUrl();
     });
 
@@ -199,7 +199,7 @@ describe('REGRESSION-3: runner must use pg_advisory_xact_lock, not pg_advisory_l
 describe('REGRESSION-4: client.end() called on every code path', () => {
     beforeEach(() => {
         capturedClient = null;
-        pgService.migrationsRan = false;
+        resetMigrations();
         ensureDbUrl();
     });
 

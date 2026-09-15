@@ -572,7 +572,7 @@ export function getPool(): Pool {
 }
 
 async function runSingleMigration(
-  client: PoolClient,
+  client: Client,
   query: string,
   description?: string,
 ): Promise<boolean> {
@@ -588,7 +588,7 @@ async function runSingleMigration(
   }
 }
 
-async function checkDatabaseInitialized(client: PoolClient): Promise<boolean> {
+async function checkDatabaseInitialized(client: Client): Promise<boolean> {
   try {
     const requiredTables = [
       "users",
@@ -619,7 +619,7 @@ function computePatchHash(stmts: string[]): string {
     .slice(0, 16);
 }
 
-async function ensurePatchVersionTable(client: PoolClient): Promise<void> {
+async function ensurePatchVersionTable(client: Client): Promise<void> {
   await client.query(`
     CREATE TABLE IF NOT EXISTS schema_patch_versions (
       version_hash  TEXT        PRIMARY KEY,
@@ -629,7 +629,7 @@ async function ensurePatchVersionTable(client: PoolClient): Promise<void> {
 }
 
 async function isPatchVersionApplied(
-  client: PoolClient,
+  client: Client,
   hash: string,
 ): Promise<boolean> {
   try {
@@ -644,7 +644,7 @@ async function isPatchVersionApplied(
 }
 
 async function recordPatchVersion(
-  client: PoolClient,
+  client: Client,
   hash: string,
 ): Promise<void> {
   await client.query(
@@ -671,7 +671,7 @@ async function recordPatchVersion(
  *
  * Failures here are logged as ERRORS (never swallowed silently).
  */
-async function reconcileCriticalTableColumns(client: PoolClient): Promise<void> {
+async function reconcileCriticalTableColumns(client: Client): Promise<void> {
   // Ensure paid_jobs exists — it is defined only in the inline _ddl batch and
   // not in any .sql migration file, so a DB restored from a pre-deployment
   // snapshot will be missing it. The reconciler below only adds columns to
@@ -778,7 +778,7 @@ async function reconcileCriticalTableColumns(client: PoolClient): Promise<void> 
   }
 }
 
-async function ensureProbeLabTables(client: PoolClient): Promise<void> {
+async function ensureProbeLabTables(client: Client): Promise<void> {
   const statements: string[] = [
     `CREATE TABLE IF NOT EXISTS probe_lab_runs (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -11472,7 +11472,7 @@ export async function getConnection(): Promise<PoolClient> {
  * All subsequent queries in this connection will be filtered by tenant_id.
  */
 export async function setTenantContext(
-  client: PoolClient,
+  client: Client,
   tenantId: string | null,
   bypassRls: boolean = false,
 ): Promise<void> {
@@ -11492,7 +11492,7 @@ export async function setTenantContext(
 /**
  * Clear tenant context (reset to no tenant restriction).
  */
-export async function clearTenantContext(client: PoolClient): Promise<void> {
+export async function clearTenantContext(client: Client): Promise<void> {
   await client.query("SELECT set_config('app.tenant_id', NULL, false)");
   await client.query("SELECT set_config('app.bypass_rls', 'false', false)");
 }
@@ -11502,7 +11502,7 @@ export async function clearTenantContext(client: PoolClient): Promise<void> {
  * Reads tenant_id from async local storage and applies it to the connection.
  * This ensures RLS policies filter results by the current request's tenant.
  */
-export async function setTenantContextFromTrace(client: PoolClient): Promise<void> {
+export async function setTenantContextFromTrace(client: Client): Promise<void> {
   try {
     // Import traceContext dynamically to avoid circular dependency
     const { getTraceContext } = await import('./traceContext.js');

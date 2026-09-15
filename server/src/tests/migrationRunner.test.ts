@@ -90,6 +90,8 @@ vi.mock('pg', async (importOriginal) => {
 // ---------------------------------------------------------------------------
 
 import * as pgService from '../services/postgresql.js';
+const resetMigrations = () => pgService._resetMigrationsForTest();
+const setMigrationsRan = (v: boolean) => pgService._setMigrationsRanForTest(v);
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -232,11 +234,7 @@ describe('runMigrations() — idempotency', () => {
     beforeEach(() => {
         capturedClient = null;
         _failOn = undefined;
-        pgService.migrationsRan = false;
-        ensureDbUrl();
-    });
-
-    it('does not create a second client if called again after success', async () => {
+    resetMigrations();
         await pgService.runMigrations();
         const firstClient = capturedClient;
         capturedClient = null;

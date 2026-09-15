@@ -58,6 +58,8 @@ vi.mock('pg', async (importOriginal) => {
 });
 
 import * as pgService from '../services/postgresql.js';
+const resetMigrations = () => pgService._resetMigrationsForTest();
+const setMigrationsRan = (v: boolean) => pgService._setMigrationsRanForTest(v);
 
 function pos(calls: QueryCall[], p: RegExp | string) {
     return calls.findIndex(c => typeof p === 'string' ? c.sql.includes(p) : p.test(c.sql));
@@ -121,7 +123,7 @@ describe('REGRESSION-1: unconditional ROLLBACK after COMMIT in inner finally', (
 describe('REGRESSION-2: migrationsRan must not be true after any failure', () => {
     beforeEach(() => {
         capturedClient = null;
-        pgService.migrationsRan = false;
+        resetMigrations();
         ensureDbUrl();
     });
 

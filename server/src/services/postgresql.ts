@@ -58,6 +58,10 @@ export let migrationsRan = false;
 export function _resetMigrationsForTest(): void {
   migrationsRan = false;
 }
+/** Force migration state for test isolation. Only call from tests. */
+export function _setMigrationsRanForTest(value: boolean): void {
+  migrationsRan = value;
+}
 let databaseAvailable = dbConfigured;
 let lastDatabaseError: string | null = dbConfigured
   ? null

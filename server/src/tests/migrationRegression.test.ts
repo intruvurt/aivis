@@ -40,6 +40,12 @@ function makeClient(failOn?: RegExp): FakeClient {
     };
 }
 
+vi.hoisted(() => {
+    process.env.NODE_ENV = 'test';
+    process.env.DATABASE_URL ??= 'postgres://test:test@localhost:5432/test_migration';
+    process.env.DATABASE_DIRECT_URL ??= process.env.DATABASE_URL;
+});
+
 let capturedClient: FakeClient | null = null;
 let _failOn: RegExp | undefined;
 
@@ -49,7 +55,7 @@ vi.mock('pg', async (importOriginal) => {
         ...actual,
         default: {
             ...(actual as any).default,
-            Client: vi.fn().mockImplementation(() => {
+            Client: vi.fn(function MockClient() {
                 capturedClient = makeClient(_failOn);
                 return capturedClient;
             }),

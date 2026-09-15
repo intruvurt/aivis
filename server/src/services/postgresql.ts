@@ -6366,6 +6366,12 @@ export async function runMigrations(): Promise<void> {
 
           markDatabaseAvailable();
           console.log("[DB] Database already initialized, schema verified");
+          // Commit the transaction before returning. This path still acquired
+          // the transaction-scoped advisory lock and may have applied patches,
+          // so returning without COMMIT would roll those changes back in the
+          // inner finally block and force the work to repeat on the next boot.
+          await client.query('COMMIT');
+          txCommitted = true;
           migrationsRan = true;
           // The transaction-scoped advisory lock is released automatically by
           // COMMIT or ROLLBACK. Do not call pg_advisory_unlock(): that function

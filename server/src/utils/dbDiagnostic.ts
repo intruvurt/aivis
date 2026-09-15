@@ -61,7 +61,10 @@ async function runDiagnostic() {
     max: 2,
     min: 1,
     connectionTimeoutMillis: 8000,
-    statement_timeout: 10000,
+    // NOTE: statement_timeout is intentionally NOT set here. Some managed
+    // proxies (PgBouncer, Supavisor, etc.) reject unknown startup parameters
+    // and refuse the connection. The diagnostic applies statement_timeout via
+    // SET LOCAL after checkout so the connection can be established first.
     application_name: 'aivis-diagnostic',
   };
 

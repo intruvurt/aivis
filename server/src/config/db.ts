@@ -17,7 +17,11 @@ function getLegacyPool(): pg.Pool {
       max: 3,
       idleTimeoutMillis: 10_000,
       connectionTimeoutMillis: 15_000,
-      statement_timeout: 30_000,
+      // NOTE: statement_timeout is intentionally NOT set here. Some managed
+      // proxies (PgBouncer, Supavisor, etc.) reject unknown startup parameters
+      // and refuse the connection. Apply statement_timeout via SET LOCAL after
+      // BEGIN in the migration runner, or via set_config() after checkout for
+      // pooled request clients.
     });
 
     _pool.on('error', (err) => {

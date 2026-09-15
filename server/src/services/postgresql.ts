@@ -424,7 +424,11 @@ function getDatabaseClientConfig(applicationName: string): ClientConfig {
 
   const config: ClientConfig = {
     connectionString,
-    statement_timeout: 120_000,
+    // NOTE: statement_timeout is intentionally NOT set here. Some managed
+    // proxies (PgBouncer, Supavisor, etc.) reject unknown startup parameters
+    // and refuse the connection. Apply statement_timeout via SET LOCAL after
+    // BEGIN in the migration runner, or via set_config() after checkout for
+    // pooled request clients.
     connectionTimeoutMillis: Number.parseInt(
       process.env.DB_POOL_CONNECTION_TIMEOUT_MS || "30000",
       10,
@@ -507,7 +511,11 @@ export function getPool(): Pool {
       min: Number.isFinite(poolMin) ? poolMin : 2,
       idleTimeoutMillis: Number.isFinite(poolIdleTimeoutMillis) ? poolIdleTimeoutMillis : 45_000,
       connectionTimeoutMillis: Number.isFinite(poolConnectionTimeoutMillis) ? poolConnectionTimeoutMillis : 30_000,
-      statement_timeout: 120_000, // 2 minutes for queries (was 30s, too short for large scans)
+      // NOTE: statement_timeout is intentionally NOT set here. Some managed
+      // proxies (PgBouncer, Supavisor, etc.) reject unknown startup parameters
+      // and refuse the connection. Apply statement_timeout via SET LOCAL after
+      // BEGIN in the migration runner, or via set_config() after checkout for
+      // pooled request clients.
       allowExitOnIdle: false, // Keep pool alive even if idle
       application_name: 'aivis-server',
     };
@@ -870,8 +878,13 @@ async function createMigrationClient(): Promise<pg.Client> {
 
   const client = new PgClient({
     connectionString: normalizeDatabaseUrl(directUrl),
-    // Migrations often take longer; allow up to 3 minutes
-    statement_timeout: 180000,
+    // NOTE: statement_timeout is intentionally NOT set here. Some managed
+    // proxies (PgBouncer, Supavisor, etc.) reject unknown startup parameters
+    // and refuse the connection. The migration runner applies statement_timeout
+    // and lock_timeout via SET LOCAL after BEGIN so the values are scoped to
+    // the migration transaction and never leak through a pooled backend.
+    connectionTimeoutMillis: 30_000,
+    application_name: "aivis-migrations",
   });
 
   await client.connect();

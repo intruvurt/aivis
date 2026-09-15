@@ -54,6 +54,10 @@ export const dbConfigured = DATABASE_URL.length > 0;
 
 let poolInstance: Pool | null = null;
 export let migrationsRan = false;
+/** Reset migration state for test isolation. Only call from tests. */
+export function _resetMigrationsForTest(): void {
+  migrationsRan = false;
+}
 let databaseAvailable = dbConfigured;
 let lastDatabaseError: string | null = dbConfigured
   ? null

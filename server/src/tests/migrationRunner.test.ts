@@ -234,7 +234,7 @@ describe('runMigrations() — idempotency', () => {
     beforeEach(() => {
         capturedClient = null;
         _failOn = undefined;
-    resetMigrations();
+        resetMigrations();
         await pgService.runMigrations();
         const firstClient = capturedClient;
         capturedClient = null;

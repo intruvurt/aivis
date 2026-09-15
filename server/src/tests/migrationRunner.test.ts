@@ -256,3 +256,63 @@ describe('runMigrations() — idempotency', () => {
         expect(firstClient!.end).toHaveBeenCalledOnce();
     });
 });
+
+// ---------------------------------------------------------------------------
+// REGRESSION: statement timeout (SQLSTATE 57014) handling
+//
+// Background: PostgreSQL returns SQLSTATE 57014 ("canceling statement due to
+// statement timeout") when a statement exceeds the configured timeout. The
+// migration runner must treat this as a failure: ROLLBACK the transaction,
+// release the client, leave migrationsRan false, and let the retry policy
+// decide whether to retry. A timed-out migration must never be reported as
+// initialized.
+// ---------------------------------------------------------------------------
+
+describe('runMigrations() — statement timeout (SQLSTATE 57014)', () => {
+    beforeEach(() => {
+        capturedClient = null;
+        _failOn = undefined;
+        resetMigrations();
+        ensureDbUrl();
+    });
+
+    it('rolls back, releases the client, and leaves migrationsRan false when a migration statement times out', async () => {
+        // Force a timeout on the first DDL statement after the advisory lock.
+        // The runner should: ROLLBACK, end() the client, leave migrationsRan false.
+        _failOn = /CREATE TABLE IF NOT EXISTS users/i;
+
+        await pgService.runMigrations();
+
+        const calls = capturedClient!.calls;
+
+        // COMMIT must NOT appear — a timed-out migration must never commit.
+        expect(pos(calls, 'COMMIT')).toBe(-1);
+
+        // ROLLBACK must appear — the transaction must be rolled back.
+        expect(pos(calls, 'ROLLBACK')).toBeGreaterThan(-1);
+
+        // ROLLBACK must fire after the advisory lock (the lock is xact-scoped
+        // and must be released by the rollback).
+        assertBefore(calls, /pg_advisory_xact_lock/, 'ROLLBACK');
+
+        // client.end() must be called exactly once — no leaked connections.
+        expect(capturedClient!.end).toHaveBeenCalledOnce();
+
+        // migrationsRan must remain false — a timed-out migration is not initialized.
+        expect(pgService.migrationsRan).toBe(false);
+    });
+
+    it('treats SQLSTATE 57014 as a retryable failure (does not silently succeed)', async () => {
+        // The runner retries up to DB_MIGRATION_MAX_RETRIES times. A timeout
+        // must not be swallowed or treated as success.
+        _failOn = /CREATE TABLE IF NOT EXISTS users/i;
+
+        await pgService.runMigrations();
+
+        // migrationsRan must remain false after all retries are exhausted.
+        expect(pgService.migrationsRan).toBe(false);
+
+        // client.end() must be called — the connection must be released.
+        expect(capturedClient!.end).toHaveBeenCalledOnce();
+    });
+});

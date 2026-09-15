@@ -6305,8 +6305,12 @@ export async function runMigrations(): Promise<void> {
 
           try {
             await ensureProbeLabTables(client);
-          } catch (err: any) {
-            console.error(`[DB] Probe Lab table bootstrap failed: ${err?.message || 'unknown error'}`);
+          } catch (error) {
+            console.error("[DB] Probe Lab table bootstrap failed", {
+              error: error instanceof Error ? error.message : String(error),
+            });
+
+            throw error;
           }
 
           // ── Self-healing reconciler: converge critical tables to canonical
@@ -11258,8 +11262,12 @@ export async function runMigrations(): Promise<void> {
 
         try {
           await ensureProbeLabTables(client);
-        } catch (err: any) {
-          console.error(`[DB] Probe Lab table bootstrap failed: ${err?.message || 'unknown error'}`);
+        } catch (error) {
+          console.error("[DB] Probe Lab table bootstrap failed", {
+            error: error instanceof Error ? error.message : String(error),
+          });
+
+          throw error;
         }
 
         // Migration complete — COMMIT releases the xact-scoped advisory lock.

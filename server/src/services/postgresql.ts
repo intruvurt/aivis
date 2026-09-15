@@ -932,6 +932,16 @@ export async function runMigrations(): Promise<void> {
       await client.query('BEGIN');
       let txCommitted = false;
       try {
+        // Apply transaction-scoped timeouts via SET LOCAL so they never leak
+        // through a pooled backend after COMMIT/ROLLBACK. These are NOT set in
+        // the pg.Client startup config because some managed proxies (PgBouncer,
+        // Supavisor, etc.) reject unknown startup parameters and refuse the
+        // connection. lock_timeout bounds how long pg_advisory_xact_lock can
+        // block waiting for another runner; statement_timeout bounds individual
+        // DDL statements inside the migration transaction.
+        await client.query("SET LOCAL lock_timeout = '60s'");
+        await client.query("SET LOCAL statement_timeout = '180s'");
+
         await client.query(`SELECT pg_advisory_xact_lock($1)`, [lockKey]);
 
         // Check if core tables already exist

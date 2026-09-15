@@ -28,6 +28,17 @@ import { describe, it, expect, beforeEach, vi, type MockInstance } from 'vitest'
 
 interface QueryCall { sql: string; params?: unknown[] }
 
+interface ForcedQueryFailure {
+    pattern: RegExp;
+    code?: string;
+    message?: string;
+}
+
+interface ForcedFailureRecord {
+    code?: string;
+    message: string;
+}
+
 interface FakeClient {
     calls: QueryCall[];
     connect: MockInstance;
@@ -35,7 +46,9 @@ interface FakeClient {
     query: MockInstance;
 }
 
-function makeClient(failOn?: RegExp): FakeClient {
+let capturedFailures: ForcedFailureRecord[] = [];
+
+function makeClient(failure?: ForcedQueryFailure): FakeClient {
     const calls: QueryCall[] = [];
 
     const client: FakeClient = {
@@ -46,8 +59,15 @@ function makeClient(failOn?: RegExp): FakeClient {
             const normalised = sql.replace(/\s+/g, ' ').trim();
             calls.push({ sql: normalised, params });
 
-            if (failOn && failOn.test(normalised)) {
-                throw new Error(`[test] forced failure: ${normalised.slice(0, 80)}`);
+            if (failure?.pattern.test(normalised)) {
+                const error = new Error(
+                    failure.message ?? `[test] forced failure: ${normalised.slice(0, 80)}`,
+                );
+                if (failure.code) {
+                    (error as Error & { code?: string }).code = failure.code;
+                }
+                capturedFailures.push({ code: failure.code, message: error.message });
+                throw error;
             }
 
             // checkDatabaseInitialized expects present_count
@@ -75,7 +95,8 @@ vi.hoisted(() => {
 // ---------------------------------------------------------------------------
 
 let capturedClient: FakeClient | null = null;
-let _failOn: RegExp | undefined;
+let createdClients: FakeClient[] = [];
+let _failure: ForcedQueryFailure | undefined;
 
 vi.mock('pg', async (importOriginal) => {
     const actual = await importOriginal<typeof import('pg')>();
@@ -84,7 +105,8 @@ vi.mock('pg', async (importOriginal) => {
         default: {
             ...(actual as any).default,
             Client: vi.fn(function MockClient() {
-                capturedClient = makeClient(_failOn);
+                capturedClient = makeClient(_failure);
+                createdClients.push(capturedClient);
                 return capturedClient;
             }),
         },
@@ -139,7 +161,9 @@ function ensureDbUrl() {
 describe('runMigrations() — success path transaction ordering', () => {
     beforeEach(() => {
         capturedClient = null;
-        _failOn = undefined;
+        createdClients = [];
+        capturedFailures = [];
+        _failure = undefined;
         resetMigrations();
         ensureDbUrl();
     });
@@ -200,7 +224,11 @@ describe('runMigrations() — success path transaction ordering', () => {
 describe('runMigrations() — Probe Lab bootstrap failure', () => {
     beforeEach(() => {
         capturedClient = null;
-        _failOn = /probe_lab_runs/i;
+        createdClients = [];
+        capturedFailures = [];
+        _failure = {
+            pattern: /CREATE TABLE IF NOT EXISTS probe_lab_runs/i,
+        };
         resetMigrations();
         ensureDbUrl();
     });
@@ -240,7 +268,9 @@ describe('runMigrations() — Probe Lab bootstrap failure', () => {
 describe('runMigrations() — idempotency', () => {
     beforeEach(() => {
         capturedClient = null;
-        _failOn = undefined;
+        createdClients = [];
+        capturedFailures = [];
+        _failure = undefined;
         resetMigrations();
         ensureDbUrl();
     });

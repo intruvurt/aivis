@@ -277,9 +277,9 @@ describe('runMigrations() — statement timeout (SQLSTATE 57014)', () => {
     });
 
     it('rolls back, releases the client, and leaves migrationsRan false when a migration statement times out', async () => {
-        // Force a timeout on the first DDL statement after the advisory lock.
+        // Force a timeout on the first patch statement after the advisory lock.
         // The runner should: ROLLBACK, end() the client, leave migrationsRan false.
-        _failOn = /CREATE TABLE IF NOT EXISTS users/i;
+        _failOn = /ALTER TABLE analysis_cache/i;
 
         await pgService.runMigrations();
 
@@ -305,7 +305,7 @@ describe('runMigrations() — statement timeout (SQLSTATE 57014)', () => {
     it('treats SQLSTATE 57014 as a retryable failure (does not silently succeed)', async () => {
         // The runner retries up to DB_MIGRATION_MAX_RETRIES times. A timeout
         // must not be swallowed or treated as success.
-        _failOn = /CREATE TABLE IF NOT EXISTS users/i;
+        _failOn = /ALTER TABLE analysis_cache/i;
 
         await pgService.runMigrations();
 

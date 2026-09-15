@@ -903,6 +903,7 @@ export async function runMigrations(): Promise<void> {
       // COMMIT at the end, so the lock holds for the entire migration.
       const lockKey = 0x41495649; // 'AIVI' in ASCII
       await client.query('BEGIN');
+      let txCommitted = false;
       try {
         await client.query(`SELECT pg_advisory_xact_lock($1)`, [lockKey]);
 
@@ -11275,6 +11276,7 @@ export async function runMigrations(): Promise<void> {
         // call pg_advisory_unlock here (that is for session-scoped locks and
         // would error against an xact-scoped lock anyway).
         await client.query('COMMIT');
+        txCommitted = true;
         markDatabaseAvailable();
         migrationsRan = true;
         console.log("[DB] Database migrations complete");
@@ -11293,12 +11295,15 @@ export async function runMigrations(): Promise<void> {
         }
         return;
       } finally {
-        // Ensure the transaction is closed even if COMMIT was never reached.
-        // The connection is about to be .end()'d in the outer finally, so a
-        // stray open transaction would only cause a harmless ROLLBACK warning.
-        try {
-          await client.query('ROLLBACK');
-        } catch { /* connection may already be closed or not in a tx */ }
+        // Only issue ROLLBACK if COMMIT was never reached. After a successful
+        // COMMIT the transaction is closed and the xact-scoped advisory lock
+        // auto-released; issuing ROLLBACK against an already-committed
+        // connection is an error ("there is no transaction in progress").
+        if (!txCommitted) {
+          try {
+            await client.query('ROLLBACK');
+          } catch { /* connection may already be closed or not in a tx */ }
+        }
       }
     } catch (err) {
       lastError = err;

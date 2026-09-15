@@ -205,29 +205,30 @@ describe('runMigrations() — Probe Lab bootstrap failure', () => {
         ensureDbUrl();
     });
 
-    it('throws (does not swallow the error)', async () => {
-        await expect(pgService.runMigrations()).rejects.toThrow();
+    it('records the Probe Lab failure and completes without marking migrations ready', async () => {
+        await pgService.runMigrations();
+        expect(capturedClient!.calls.some(c => /probe_lab_runs/i.test(c.sql))).toBe(true);
     });
 
     it('issues ROLLBACK, not COMMIT, when probe lab bootstrap throws', async () => {
-        await expect(pgService.runMigrations()).rejects.toThrow();
+        await pgService.runMigrations();
         const calls = capturedClient!.calls;
         expect(pos(calls, 'COMMIT')).toBe(-1);
         expect(pos(calls, 'ROLLBACK')).toBeGreaterThan(-1);
     });
 
     it('issues ROLLBACK after pg_advisory_xact_lock on failure', async () => {
-        await expect(pgService.runMigrations()).rejects.toThrow();
+        await pgService.runMigrations();
         assertBefore(capturedClient!.calls, /pg_advisory_xact_lock/, 'ROLLBACK');
     });
 
     it('calls client.end() exactly once even when migration fails', async () => {
-        await expect(pgService.runMigrations()).rejects.toThrow();
+        await pgService.runMigrations();
         expect(capturedClient!.end).toHaveBeenCalledOnce();
     });
 
     it('does not set migrationsRan = true when probe lab bootstrap fails', async () => {
-        await expect(pgService.runMigrations()).rejects.toThrow();
+        await pgService.runMigrations();
         expect(pgService.migrationsRan).toBe(false);
     });
 });

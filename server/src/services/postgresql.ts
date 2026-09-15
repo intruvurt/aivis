@@ -410,7 +410,7 @@ export async function enforceWorkspaceRlsPolicies(
   }
 }
 
-function getDatabaseClientConfig(applicationName: string): ClientConfig {
+export function getDatabaseClientConfig(applicationName: string): ClientConfig {
   // Strip sslmode/ssl params from URL so pg doesn't override our explicit ssl config
   let connectionString = DATABASE_URL;
   try {

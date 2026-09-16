@@ -7,6 +7,7 @@ export * from './entitlements.js';
 export * from './entityTemplates.js';
 export * from './queryTrustTypes.js';
 export * from './auditObservability.js';
+export * from './canonicalEvidence.js';
 // Avoid re-exporting `serviceAvailability.js` at the runtime barrel because
 // it defines a `RedisClient` type that is also exported from
 // `auditObservability.js`. Re-exporting both with `export *` can cause

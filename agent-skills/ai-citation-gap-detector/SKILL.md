@@ -113,7 +113,7 @@ Check target page for:
 - Perplexity: [confirmed / misattributed / absent]
 - Gemini: [confirmed / misattributed / absent]
 
-**What is being cited instead:** [Name, URL, why they have stronger signals]
+**What/Whom is being cited instead:** [Name, URL, why they have stronger signals]
 
 ### Gap evidence
 [For each gap type detected, specific evidence from page or schema]

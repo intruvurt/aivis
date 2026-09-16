@@ -1,0 +1,1 @@
+npm warn config ignoring workspace config at C:\dev\aivis.git\aivis\server/.npmrc

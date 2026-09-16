@@ -51,7 +51,7 @@
     "@types/node": "^26.1.0",
     "eslint": "^9.7.0",
     "shx": "^0.4.0",
-    "wrangler": "^4.15.2"
+    "wrangler": "^4.132.0"
   },
   "overrides": {
     "yargs-parser": "^21.0.1",

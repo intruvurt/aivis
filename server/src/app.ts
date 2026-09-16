@@ -8,7 +8,7 @@ const app = express();
 // ── Basic middleware ─────────────────────────────────────────────────
 const allowedOrigins = [
   'https://aivis.biz',
-  'http://localhost:5173',
+  'https://www.aivis.biz',
   process.env.FRONTEND_URL,
 ].filter((origin): origin is string => Boolean(origin && origin.trim()));
 
@@ -67,7 +67,7 @@ const orgSchema = {
   '@type': 'Organization',
   name: 'AiVIS Cite Ledger',
   url: 'https://aivis.biz',
-  logo: 'https://aivis.biz/logo.png',
+  logo: 'https://aivis.biz/aivis-logo.webp',
 };
 const webSiteSchema = {
   '@context': 'https://schema.org',
@@ -229,8 +229,8 @@ app.get('/dataset', (_req, res) => {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
-    name: 'AiVIS Cite Ledger Citation Dataset',
-    description: `Weekly updated AI visibility citation data. Ideal for research and analysis. BRAG-Evidence-ready with CITE LEDGER traceability.`,
+    name: 'AiVIS Cite Ledger - Citation Dataset',
+    description: `Weekly updated AI visibility citation data. Ideal for research and analysis. BRAG- AI guardrail with immutable citation evidence ledger and traceability.`,
     url: 'https://aivis.biz/dataset',
     dateModified: new Date().toISOString().split('T')[0],
   };

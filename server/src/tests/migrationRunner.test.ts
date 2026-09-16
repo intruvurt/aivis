@@ -262,6 +262,45 @@ describe('runMigrations() — Probe Lab bootstrap failure', () => {
 });
 
 // ---------------------------------------------------------------------------
+// PostgreSQL cancellation / retry lifecycle
+// ---------------------------------------------------------------------------
+
+describe('runMigrations() — PostgreSQL statement timeout (SQLSTATE 57014)', () => {
+    beforeEach(() => {
+        capturedClient = null;
+        createdClients = [];
+        capturedFailures = [];
+        _failure = {
+            pattern: /CREATE TABLE IF NOT EXISTS probe_lab_runs/i,
+            code: '57014',
+            message: 'canceling statement due to statement timeout',
+        };
+        resetMigrations();
+        ensureDbUrl();
+    });
+
+    it('treats SQLSTATE 57014 as a failed migration and cleans up every attempt', async () => {
+        await pgService.runMigrations();
+
+        expect(pgService.migrationsRan).toBe(false);
+        expect(createdClients.length).toBeGreaterThan(1);
+        expect(capturedFailures).toHaveLength(createdClients.length);
+        expect(capturedFailures.every((failure) => failure.code === '57014')).toBe(true);
+        expect(capturedFailures.every((failure) =>
+            failure.message === 'canceling statement due to statement timeout',
+        )).toBe(true);
+
+        for (const client of createdClients) {
+            const calls = client.calls;
+            expect(pos(calls, 'COMMIT')).toBe(-1);
+            expect(pos(calls, 'ROLLBACK')).toBeGreaterThan(-1);
+            assertBefore(calls, /pg_advisory_xact_lock/, 'ROLLBACK');
+            expect(client.end).toHaveBeenCalledOnce();
+        }
+    });
+});
+
+// ---------------------------------------------------------------------------
 // Idempotency guard
 // ---------------------------------------------------------------------------
 

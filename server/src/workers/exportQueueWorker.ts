@@ -19,7 +19,10 @@
  */
 
 import { randomUUID, createHmac } from "crypto";
-import { getPool } from "../services/postgresql.js";
+import {
+  isDatabaseAvailable,
+  getPool,
+} from "../services/postgresql.js";
 import { loadAccessibleAuditWithColumns } from "../services/auditAccess.js";
 import httpFetch from '../lib/httpClient.js';
 import { safeJsonParse } from "../lib/jsonUtils.js";
@@ -509,10 +512,14 @@ async function processExportJob(data: ExportJobPayload): Promise<void> {
  * Also runs the startup reconciliation (DB-authoritative recovery for rows
  * stuck in `queued` after a Redis outage) and the periodic reconciler.
  */
-export function startExportQueueWorker(): void {
+export function startExportQueueWorker(databaseReady = isDatabaseAvailable()): void {
   const connection = getBullMQConnection();
   if (!connection) {
     console.log('[ExportWorker] Redis not configured, worker disabled');
+    return;
+  }
+  if (!databaseReady) {
+    console.warn('[ExportWorker] Database unavailable, worker disabled');
     return;
   }
   if (workerInstance) return;

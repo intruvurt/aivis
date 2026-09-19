@@ -1,0 +1,176 @@
+- generic [ref=e12]:
+  - link "Skip to content" [ref=e13] [cursor=pointer]:
+    - /url: "#main-content"
+  - navigation "Main navigation" [ref=e688]:
+    - generic [ref=e689]:
+      - link "AiVIS Cite Ledger home" [ref=e691] [cursor=pointer]:
+        - /url: /
+        - img "AiVIS Cite Ledger primary brand lockup" [ref=e692]
+        - generic: Beta
+      - generic [ref=e693]:
+        - button "Switch to light mode" [ref=e694] [cursor=pointer]
+        - button "Change language" [ref=e702] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e706]: 🇺🇸
+          - generic [ref=e707]: en
+        - button "Toggle menu" [ref=e708] [cursor=pointer]
+        - button "What's New" [ref=e713] [cursor=pointer]:
+          - generic [ref=e717]: "27"
+        - link "Log in" [ref=e718] [cursor=pointer]:
+          - /url: /auth?mode=signin
+        - generic [ref=e719]: FREE
+        - link "Check AI Presence" [ref=e720] [cursor=pointer]:
+          - /url: /auth?mode=signup
+  - main [active] [ref=e14]:
+    - heading "Scan" [level=1] [ref=e721]
+    - generic [ref=e724]:
+      - link "AiVIS Cite Ledger" [ref=e725] [cursor=pointer]:
+        - /url: /
+      - heading "Free AI citation audit , no account required" [level=1] [ref=e726]
+      - paragraph [ref=e727]: Your full visibility score and all ten scoring family grades. One free audit, then create a free account for evidence IDs, competitor analysis, and fixes.
+      - generic [ref=e728]:
+        - generic [ref=e729]:
+          - textbox "yoursite.com" [disabled] [ref=e730]: https://example.com
+          - button "Paste URL from clipboard" [disabled] [ref=e731]: Paste
+        - button "Auditing…" [disabled] [ref=e737]
+      - generic [ref=e740]:
+        - generic [ref=e741]:
+          - generic [ref=e742]: Working…
+          - generic [ref=e745]: 44%
+        - paragraph [ref=e748]: Running the real evidence pipeline, usually 30–60 seconds. Large sites can take a few minutes.
+  - contentinfo [ref=e749]:
+    - generic [ref=e751]:
+      - generic [ref=e752]:
+        - generic [ref=e753]:
+          - img "AiVIS Cite Ledger primary brand lockup" [ref=e755]
+          - paragraph [ref=e756]: AiVIS Cite Ledger is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER and BRAG, the zero-hallucination evidence gate, producing a verifiable record of how a brand is extracted, attributed, and cited within AI-generated answers.
+          - paragraph [ref=e757]: Survive the answer.
+          - generic [ref=e758]:
+            - generic [ref=e759]:
+              - link "support@aivis.biz" [ref=e760] [cursor=pointer]:
+                - /url: /contact
+              - link "+1-706-907-5299" [ref=e764] [cursor=pointer]:
+                - /url: tel:+1-706-907-5299
+            - link "aivis.biz" [ref=e767] [cursor=pointer]:
+              - /url: https://aivis.biz
+            - generic [ref=e771]:
+              - link "ORCID" [ref=e772] [cursor=pointer]:
+                - /url: https://orcid.org/0009-0008-3844-4738
+              - link "EEAT article" [ref=e773] [cursor=pointer]:
+                - /url: https://open.substack.com/pub/dobleduche/p/google-doesnt-trust-you-yet-the-eeat?r=iut19&utm_campaign=post-expanded-share&utm_medium=web
+              - link "GitHub" [ref=e774] [cursor=pointer]:
+                - /url: https://github.com/dobleduche
+              - link "ProductHunt" [ref=e775] [cursor=pointer]:
+                - /url: https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit
+        - generic [ref=e777]:
+          - heading "Platform" [level=4] [ref=e778]
+          - list [ref=e779]:
+            - listitem [ref=e780]:
+              - link "Run Audit" [ref=e781] [cursor=pointer]:
+                - /url: /
+            - listitem [ref=e782]:
+              - link "Pricing" [ref=e783] [cursor=pointer]:
+                - /url: /pricing/
+            - listitem [ref=e784]:
+              - link "Methodology" [ref=e785] [cursor=pointer]:
+                - /url: /methodology/
+            - listitem [ref=e786]:
+              - link "Integrations" [ref=e787] [cursor=pointer]:
+                - /url: /integrations/
+            - listitem [ref=e788]:
+              - link "API Docs" [ref=e789] [cursor=pointer]:
+                - /url: /api-docs/
+            - listitem [ref=e790]:
+              - link "DoFollow Backlink" [ref=e791] [cursor=pointer]:
+                - /url: /badge/
+        - generic [ref=e793]:
+          - heading "Resources" [level=4] [ref=e794]
+          - list [ref=e795]:
+            - listitem [ref=e796]:
+              - link "Insights" [ref=e797] [cursor=pointer]:
+                - /url: /insights/
+            - listitem [ref=e798]:
+              - link "Free Tools" [ref=e799] [cursor=pointer]:
+                - /url: /tools/
+            - listitem [ref=e800]:
+              - link "Blog" [ref=e801] [cursor=pointer]:
+                - /url: /blog/
+            - listitem [ref=e802]:
+              - link "Guide" [ref=e803] [cursor=pointer]:
+                - /url: /guide/
+            - listitem [ref=e804]:
+              - link "System Status" [ref=e805] [cursor=pointer]:
+                - /url: /system-status-pipeline/
+            - listitem [ref=e806]:
+              - link "FAQ" [ref=e807] [cursor=pointer]:
+                - /url: /faq/
+            - listitem [ref=e808]:
+              - link "Help Center" [ref=e809] [cursor=pointer]:
+                - /url: /help/
+            - listitem [ref=e810]:
+              - link "How LLMs Cite Pages" [ref=e811] [cursor=pointer]:
+                - /url: /rag-internals/
+            - listitem [ref=e812]:
+              - link "Substack" [ref=e813] [cursor=pointer]:
+                - /url: https://dobleduche.substack.com/
+        - generic [ref=e819]:
+          - heading "Foundations" [level=4] [ref=e820]
+          - list [ref=e821]:
+            - listitem [ref=e822]:
+              - link "About AiVIS Cite Ledger" [ref=e823] [cursor=pointer]:
+                - /url: /about-aivis/
+            - listitem [ref=e824]:
+              - link "What Is AiVIS Cite Ledger" [ref=e825] [cursor=pointer]:
+                - /url: /what-is-aivis/
+            - listitem [ref=e826]:
+              - link "Why AiVIS Cite Ledger Exists" [ref=e827] [cursor=pointer]:
+                - /url: /why-aivis-exists/
+            - listitem [ref=e828]:
+              - link "Observer Tier" [ref=e829] [cursor=pointer]:
+                - /url: /observer-tier/
+            - listitem [ref=e830]:
+              - link "Starter Tier" [ref=e831] [cursor=pointer]:
+                - /url: /starter-tier/
+        - generic [ref=e833]:
+          - heading "Company" [level=4] [ref=e834]
+          - list [ref=e835]:
+            - listitem [ref=e836]:
+              - link "About" [ref=e837] [cursor=pointer]:
+                - /url: /about/
+            - listitem [ref=e838]:
+              - link "Contact Us" [ref=e839] [cursor=pointer]:
+                - /url: /contact/
+            - listitem [ref=e840]:
+              - link "Press" [ref=e841] [cursor=pointer]:
+                - /url: /press/
+            - listitem [ref=e842]:
+              - link "White Paper" [ref=e843] [cursor=pointer]:
+                - /url: /white-paper/
+            - listitem [ref=e844]:
+              - link "Trust Anchor" [ref=e845] [cursor=pointer]:
+                - /url: /trust/
+            - listitem [ref=e846]:
+              - link "Privacy" [ref=e847] [cursor=pointer]:
+                - /url: /privacy/
+            - listitem [ref=e848]:
+              - link "Terms" [ref=e849] [cursor=pointer]:
+                - /url: /terms/
+            - listitem [ref=e850]:
+              - link "Disclosures" [ref=e851] [cursor=pointer]:
+                - /url: /disclosures/
+      - generic [ref=e853]:
+        - generic [ref=e854]:
+          - generic [ref=e855]: TLS encrypted
+          - generic [ref=e860]: No data resale
+          - generic [ref=e864]: GDPR compliant
+          - link "Protected by Cloudflare" [ref=e868] [cursor=pointer]:
+            - /url: https://www.cloudflare.com
+        - generic [ref=e875]:
+          - button "Change language" [ref=e877] [cursor=pointer]:
+            - generic [aria-hidden] [ref=e881]: 🇺🇸
+            - generic [ref=e882]: en
+          - paragraph [ref=e883]: © 2026 AiVIS Cite Ledger. All rights reserved.
+      - paragraph [ref=e885]:
+        - link "Active Search Results (ASR)" [ref=e886] [cursor=pointer]:
+          - /url: https://www.activesearchresults.com
+        - text: is an independent Internet Search Engine using a proprietary page ranking technology with Millions of popular Web sites indexed.
+  - button "Scroll to top"

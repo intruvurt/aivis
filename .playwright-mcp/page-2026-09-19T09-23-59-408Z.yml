@@ -1,0 +1,650 @@
+- generic [ref=e3]:
+  - dialog [ref=e4]:
+    - generic [ref=e5]:
+      - heading "Storage & Analytics Preferences" [level=2] [ref=e6]
+      - paragraph [ref=e7]: Necessary browser session storage is always enabled. Optional analytics remain disabled unless accepted. The preference is saved on this browser.
+      - generic [ref=e8]:
+        - button "Reject non-essential" [ref=e9] [cursor=pointer]
+        - button "Close consent dialog" [ref=e10] [cursor=pointer]: ×
+        - button "Accept" [ref=e11] [cursor=pointer]
+  - generic [ref=e12]:
+    - link "Skip to content" [ref=e13] [cursor=pointer]:
+      - /url: "#main-content"
+    - main [ref=e14]:
+      - heading "AiVIS Cite Ledger Home" [level=1] [ref=e15]
+      - generic [ref=e17]:
+        - navigation "Main navigation" [ref=e18]:
+          - generic [ref=e19]:
+            - link "AiVIS Cite Ledger | aivis.biz - homepage" [ref=e20] [cursor=pointer]:
+              - /url: /
+              - img "AiVIS Cite Ledger primary brand lockup" [ref=e21]
+            - generic [ref=e22]:
+              - link "Methodology" [ref=e23] [cursor=pointer]:
+                - /url: /methodology
+              - link "Guide" [ref=e24] [cursor=pointer]:
+                - /url: /guide
+              - link "Pricing" [ref=e25] [cursor=pointer]:
+                - /url: /pricing
+              - link "Compare" [ref=e26] [cursor=pointer]:
+                - /url: /compare
+              - link "Blog" [ref=e27] [cursor=pointer]:
+                - /url: /blog
+              - link "FAQ" [ref=e28] [cursor=pointer]:
+                - /url: /faq
+              - link "API" [ref=e29] [cursor=pointer]:
+                - /url: /api-docs
+              - link "Run Free Audit Free · 60 seconds · no credit card" [ref=e30] [cursor=pointer]:
+                - /url: /dashboard/scans/new
+              - link "Log in" [ref=e33] [cursor=pointer]:
+                - /url: /auth?mode=signin
+        - text: /
+        - generic [ref=e35]:
+          - generic [ref=e36]:
+            - generic [ref=e37]: Measure · Explain · Fix · Verify · Track · Benchmark
+            - region "TL;DR summary" [ref=e39]:
+              - paragraph [ref=e40]: "TL;DR: AiVIS Cite Ledger is an AI search citation readiness workflow tool - not a SEO checker or generic reporting tool. It measures LLM visibility, explains why your score is what it is, prioritizes the fixes that helps your get cited and attributed, verifies the outcome and tracks your brand progress vs competitors over time."
+            - heading "Measure AI Answers. Understand why AI ignores your site. Fix the evidence-backed issues, then monitor whether visibility improves. Verify it worked." [level=1] [ref=e41]: Measure AI Answers.Understand why AI ignores your site. Fix the evidence-backed issues, then monitor whether visibility improves.Verify it worked.
+            - generic [ref=e42]:
+              - textbox "Your website URL" [ref=e43]:
+                - /placeholder: yoursite.com
+              - button "Scan Website Enter or Paste Site URL · full interpretation diagnostic in ~60s" [ref=e44] [cursor=pointer]
+              - link "Explore deterministic detection methodology" [ref=e47] [cursor=pointer]:
+                - /url: /methodology
+            - generic [ref=e48]:
+              - generic [ref=e49]: ChatGPT
+              - generic [ref=e50]: Perplexity
+              - generic [ref=e51]: Claude
+              - generic [ref=e52]: Google Gemini
+              - generic [ref=e53]: · Free monthly audits · No Credit-card · Less than ~60 seconds
+              - generic [ref=e54]: · Upgrade tier to access deeper multi-site crawls, automated monitoring and competitor benchmarking
+            - generic [ref=e55]:
+              - link "API Docs" [ref=e56] [cursor=pointer]:
+                - /url: /api-docs
+              - link "openapi.json" [ref=e60] [cursor=pointer]:
+                - /url: /api/v1/openapi.json
+          - generic [ref=e64]:
+            - generic [ref=e65]: yoursite.com – Interpretation Checks
+            - generic [ref=e71]:
+              - generic [ref=e72]:
+                - generic [ref=e73]: "0"
+                - generic [ref=e78]:
+                  - generic [ref=e79]: Content Extraction Difficulty Index
+                  - generic [ref=e80]: "Risk: Moderate Risk"
+                  - generic [ref=e81]: 1 failure classes · 3 active risks
+              - generic [ref=e82]:
+                - generic [ref=e83]: Retrieval Authority
+                - generic [ref=e84]: B
+              - generic [ref=e86]:
+                - generic [ref=e87]: Semantic Compression
+                - generic [ref=e88]: D
+              - generic [ref=e90]:
+                - generic [ref=e91]: Citation Reliability
+                - generic [ref=e92]: C
+              - generic [ref=e94]:
+                - generic [ref=e95]: Entity & Heading Signals
+                - generic [ref=e96]: A
+              - generic [ref=e98]:
+                - generic [ref=e99]: Answer Stability
+                - generic [ref=e100]: C
+              - generic [ref=e102]:
+                - generic [ref=e103]: Interpretation Drift
+                - generic [ref=e104]: D
+              - generic [ref=e106]:
+                - generic [ref=e107]: Substitution Risk
+                - generic [ref=e108]: B
+        - region [ref=e110]:
+          - generic [ref=e111]:
+            - generic [ref=e112]: TL;DR
+            - heading "What is AiVIS Cite Ledger?" [level=2] [ref=e113]
+            - paragraph [ref=e114]:
+              - strong [ref=e115]: AiVIS.biz shows you why AI tools may not be citing your website and what to fix to potentially improve citation lift, the score is just a visible guage that strategically and semantically observes and measures what can be validated across the web and externally trusted as a grounded authority.
+              - text: The engine evaluates your site across interpretation families that reflect how AI models such as ChatGPT, Perplexity, Claude and Gemini may read and interpret your content. Every finding is backed by a traceable evidence record. When an issue is detected, the operational pipeline deterministically identifies the specific likely cause—not a generic list of SEO suggestions.
+            - generic [ref=e116]:
+              - generic [ref=e117]:
+                - heading "How is AiVIS.biz different from traditional SEO and AEO/GEO AI tools?" [level=3] [ref=e118]
+                - paragraph [ref=e119]:
+                  - text: Semrush and Ahrefs optimize for keyword ranking in blue links. AiVIS audits
+                  - emphasis [ref=e120]: citation readiness
+                  - text: ", whether AI answer engines actually retrieve and cite your content. A page can rank #1 on Google and be invisible to AI answer synthesis."
+              - generic [ref=e121]:
+                - heading "What does the audit score measure?" [level=3] [ref=e122]
+                - paragraph [ref=e123]: Crawl accessibility, content depth, schema & structured data, AI interpretability, entity clarity, on-page citation readiness, and external authority, each weighted by its real impact on AI citation, not on-page vanity.
+              - generic [ref=e124]:
+                - heading "Why does every finding carry an evidence ID?" [level=3] [ref=e125]
+                - paragraph [ref=e126]: So no result is a generic nor a guess. Each of the evident finding ties back to a specific, traceable on-page element a heading, schema block or meta tags, JSON-LD, content distribution, internal linking, that you can open, verify and recheck after a fix. Uncited claims are labeled as gaps, never fabricated scores.
+            - generic [ref=e127]:
+              - generic [ref=e128]:
+                - generic [ref=e129]: Customer Mockup
+                - heading "What a real team sees after the first analysis." [level=3] [ref=e130]: What a real team seesafter the first analysis.
+                - paragraph [ref=e131]: "This is the moment that should convert: a named domain, a visible risk state, the exact blockers suppressing citation and the next action tied to evidence, instead of generic SEO advice."
+              - 'figure "Mock customer report panel: a first run business audit showing visible risk, missing entity grounding, evidence-backed blockers and the highest leverage recommended repair treatment." [ref=e132]':
+                - generic [ref=e133]:
+                  - generic [ref=e134]:
+                    - generic [ref=e135]: First audit · founder team
+                    - generic [ref=e136]: Acme Security Systems
+                  - generic [ref=e137]: Evidence-linked report
+                - img "Customer mockup showing a first audit report with risk score, citation share, blockers, and evidence-linked next steps for a live business site." [ref=e138]:
+                  - generic [ref=e139]:
+                    - generic [ref=e140]:
+                      - img "Customer-facing AiVIS audit panel with extraction risk, citation share, and blocker stack."
+                    - generic [ref=e141]:
+                      - generic [ref=e142]: acmesecuritysystems.com · Homepage audit
+                      - generic [ref=e143]: AI can crawl the site. It still cannot explain the brand correctly.
+                      - generic [ref=e144]: Entity extraction is partial, schema is thin, and answer-engine summaries substitute category-level language instead of naming the company directly.
+                      - generic [ref=e145]:
+                        - generic [ref=e146]:
+                          - generic [ref=e147]: Content Extraction Difficulty
+                          - generic [ref=e148]: "62"
+                        - generic [ref=e149]:
+                          - generic [ref=e150]: Citation Share
+                          - generic [ref=e151]: 28%
+                  - generic [ref=e152]:
+                    - generic [ref=e153]:
+                      - generic [ref=e154]: D
+                      - generic [ref=e155]: Organization entity missing linked identity references, so answer engines cannot confidently validate product claims back to the brand.
+                    - generic [ref=e156]:
+                      - generic [ref=e157]: C
+                      - generic [ref=e158]: Service pages explain the offer, but they do not expose concise answer-first paragraphs or text blocks that AI systems can trust, compress or consolidate it findings, quickly quote, leads to fully attributed repeated citations.
+                    - generic [ref=e159]:
+                      - generic [ref=e160]: Fix
+                      - generic [ref=e161]: Add canonical Organization and Service schema, then surface one extractable outcome statement paragraph per service page before rerunning the audit.
+                    - generic "Evidence visuals from live audit artifacts" [ref=e162]:
+                      - figure "Explain Results" [ref=e163]:
+                        - img "AiVIS explain-results visual showing evidence-backed diagnostics and action ordering." [ref=e164]
+                      - figure "Citation Layer" [ref=e166]:
+                        - img "AiVIS Cite Ledger interface aesthetic representing citation intelligence evidence flow." [ref=e167]
+        - region "Who AiVIS Cite Ledger is built for" [ref=e170]:
+          - generic [ref=e171]:
+            - paragraph [ref=e172]: Built for the people doing the actual work
+            - heading "If AI answer engines can't cite a brand, that brand has no citation trust in AI to the next generation of search, regardless of your Google rank." [level=2] [ref=e173]
+            - paragraph [ref=e174]: AiVIS.biz gives any team a deterministic audit of which signals are blocking AI citation and a fix plan ranked by citation impact, not guesswork.
+            - generic [ref=e175]:
+              - generic [ref=e176]: Solo & Founders
+              - generic [ref=e183]: Web App Developers
+              - generic [ref=e190]: Content & Writers
+              - generic [ref=e195]: SEO / AEO
+              - generic [ref=e201]: Agencies & SMBs
+        - region [ref=e210]:
+          - generic [ref=e212]:
+            - generic [ref=e213]:
+              - generic [ref=e214]: The Reality in 2026
+              - heading "You rank on Google. AI has never heard of you." [level=2] [ref=e215]: You rank on Google.AI has never heard of you.
+              - paragraph [ref=e216]:
+                - text: Over half of all searches now end without a click, the answer is composed and served directly by AI. If your content isn't structured for machine retrieval,
+                - strong [ref=e217]: you don't exist in that answer.
+                - text: Your competitor who fixed their schema last month does.
+              - paragraph [ref=e218]:
+                - text: Traditional SEO tools measure keyword rank. That's no longer the full game. Answer engines evaluate schema coverage, entity clarity, heading hierarchy, and content depth
+                - emphasis [ref=e219]: before
+                - text: they consider citing you. Most pages fail three of those four without knowing it.
+              - 'link "Source: SparkToro · 2026 Zero-Click Search Study" [ref=e220] [cursor=pointer]':
+                - /url: https://sparktoro.com/blog/2026-zero-click-search-study/
+              - generic [ref=e223]:
+                - generic [ref=e224]: AiVIS vs.
+                - generic [ref=e225]:
+                  - link "Profound" [ref=e226] [cursor=pointer]:
+                    - /url: /compare/aivis-vs-profound
+                  - link "Semrush" [ref=e227] [cursor=pointer]:
+                    - /url: /compare/aivis-vs-semrush
+                  - link "Ahrefs" [ref=e228] [cursor=pointer]:
+                    - /url: /compare/aivis-vs-ahrefs
+                  - link "Clearscope" [ref=e229] [cursor=pointer]:
+                    - /url: /compare/aivis-vs-clearscope
+                  - link "Peec.ai" [ref=e230] [cursor=pointer]:
+                    - /url: /compare/aivis-vs-peec-ai
+                  - link "HubSpot" [ref=e231] [cursor=pointer]:
+                    - /url: /compare/aivis-vs-hubspot
+                - link "Full comparison →" [ref=e232] [cursor=pointer]:
+                  - /url: /compare
+            - generic [ref=e233]:
+              - generic [ref=e234]:
+                - generic [ref=e235]: 58.5%
+                - generic [ref=e236]: of Google searches end with zero clicks in 2026
+                - link "SparkToro 2026" [ref=e237] [cursor=pointer]:
+                  - /url: https://sparktoro.com/blog/2026-zero-click-search-study/
+              - generic [ref=e240]:
+                - generic [ref=e241]: ~72%
+                - generic [ref=e242]: of audited pages are never cited by AI despite ranking on Google
+                - generic [ref=e243]: AiVIS audit data
+              - generic [ref=e244]:
+                - generic [ref=e245]: "10"
+                - generic [ref=e246]: diagnostic families in every interpretation profile
+                - link "AiVIS Methodology" [ref=e247] [cursor=pointer]:
+                  - /url: /methodology
+              - generic [ref=e250]:
+                - generic [ref=e251]: "30"
+                - generic [ref=e252]: deterministic scoring rules, each tied to traceable page evidence
+                - link "Evidence methodology" [ref=e253] [cursor=pointer]:
+                  - /url: /methodology
+        - region [ref=e256]:
+          - generic [ref=e257]:
+            - generic [ref=e258]: What Gets Measured
+            - heading "Ten diagnostic families. Each with an evidence trail." [level=2] [ref=e259]: Ten diagnostic families.Each with an evidence trail.
+            - paragraph [ref=e260]:
+              - text: Every interpretation diagnostic grades your entity across ten evidence-backed families, each bound to observable page evidence, not a black-box estimate.
+              - link "Read the full methodology →" [ref=e261] [cursor=pointer]:
+                - /url: /methodology
+            - generic [ref=e262]:
+              - generic [ref=e263]:
+                - article [ref=e264]:
+                  - generic [ref=e265]:
+                    - generic [ref=e266]: 📡
+                    - generic [ref=e267]: Critical diagnostic
+                  - heading "Retrieval Authority" [level=3] [ref=e269]
+                  - paragraph [ref=e270]: Measures whether LLM systems treat your entity as a credible, citable source at all. Low retrieval authority means AI answers bypass your content regardless of its quality—the entity is not in the candidate set.
+                - article [ref=e272]:
+                  - generic [ref=e273]:
+                    - generic [ref=e274]: 🧬
+                    - generic [ref=e275]: Critical diagnostic
+                  - heading "Semantic Compression" [level=3] [ref=e277]
+                  - paragraph [ref=e278]: "Can your entity's core claim survive extraction into a 1–2 sentence AI answer? This is the most common failure class: pages that are correct but not compressible get paraphrased incorrectly or silently dropped."
+                - article [ref=e280]:
+                  - generic [ref=e281]:
+                    - generic [ref=e282]: 📊
+                    - generic [ref=e283]: Primary diagnostic
+                  - heading "Citation Reliability" [level=3] [ref=e285]
+                  - paragraph [ref=e286]: Consistency of citation across model families (ChatGPT, Perplexity, Claude, Gemini) and query intent types. Inconsistent citation means your entity is on the margin—one model cites you, another substitutes a competitor.
+                - article [ref=e288]:
+                  - generic [ref=e289]:
+                    - generic [ref=e290]: 🏷️
+                    - generic [ref=e291]: Primary diagnostic
+                  - heading "Entity & Heading Signals" [level=3] [ref=e293]
+                  - paragraph [ref=e294]: Stability and unambiguity of your entity in AI-structured representations. If models cannot reliably resolve your entity name to a unique, consistent identity, extraction is unpredictable—and so is attribution.
+                - article [ref=e296]:
+                  - generic [ref=e297]:
+                    - generic [ref=e298]: 🔁
+                    - generic [ref=e299]: Core diagnostic
+                  - heading "Answer Stability" [level=3] [ref=e301]
+                  - paragraph [ref=e302]: Consistency of AI characterization across repeated queries and time. Unstable answers indicate the model has weak evidence about your entity—leaving it vulnerable to substitution or mischaracterization.
+                - article [ref=e304]:
+                  - generic [ref=e305]:
+                    - generic [ref=e306]: 📉
+                    - generic [ref=e307]: Core diagnostic
+                  - heading "Interpretation Drift" [level=3] [ref=e309]
+                  - paragraph [ref=e310]: The delta between how AI models describe your entity today vs. an established baseline. Positive drift tracks improvements from remediation. Negative drift is an early signal of content decay or competitive displacement.
+                - article [ref=e312]:
+                  - generic [ref=e313]:
+                    - generic [ref=e314]: ⚔️
+                    - generic [ref=e315]: Core diagnostic
+                  - heading "Substitution Risk" [level=3] [ref=e317]
+                  - paragraph [ref=e318]: Likelihood of a competitor being cited in your place for queries where you should be the source. High substitution risk is the most commercially urgent failure class—direct revenue leakage from extraction failure.
+                - article [ref=e320]:
+                  - generic [ref=e321]:
+                    - generic [ref=e322]: 🗺️
+                    - generic [ref=e323]: Supporting diagnostic
+                  - heading "Topical Grounding" [level=3] [ref=e325]
+                  - paragraph [ref=e326]: Semantic coherence of your entity across the query contexts where it appears. Poor grounding means AI answers about adjacent topics omit your entity even when it is directly relevant—context blindness.
+                - article [ref=e328]:
+                  - generic [ref=e329]:
+                    - generic [ref=e330]: 🛡️
+                    - generic [ref=e331]: Supporting diagnostic
+                  - heading "Technical Trust" [level=3] [ref=e333]
+                  - paragraph [ref=e334]: Low-level technical signals (HTTPS, HSTS, canonical URLs, structured headers, and crawlability) that allow automated agents to fetch and trust your content. Technical failures block many models from using your page even when content is correct.
+                - article [ref=e336]:
+                  - generic [ref=e337]:
+                    - generic [ref=e338]: 🧾
+                    - generic [ref=e339]: Supporting diagnostic
+                  - heading "Structured Data Coverage" [level=3] [ref=e341]
+                  - paragraph [ref=e342]: Completeness and correctness of schema.org and JSON-LD blocks that make entity attributes machine-readable. Rich, consistent structured data increases the chance an LLM will surface and attribute facts to your entity.
+              - generic [ref=e344]:
+                - button "Show Retrieval Authority" [ref=e345] [cursor=pointer]
+                - button "Show Semantic Compression" [ref=e346] [cursor=pointer]
+                - button "Show Citation Reliability" [ref=e347] [cursor=pointer]
+                - button "Show Entity & Heading Signals" [ref=e348] [cursor=pointer]
+                - button "Show Answer Stability" [ref=e349] [cursor=pointer]
+                - button "Show Interpretation Drift" [ref=e350] [cursor=pointer]
+                - button "Show Substitution Risk" [ref=e351] [cursor=pointer]
+                - button "Show Topical Grounding" [ref=e352] [cursor=pointer]
+                - button "Show Technical Trust" [ref=e353] [cursor=pointer]
+                - button "Show Structured Data Coverage" [ref=e354] [cursor=pointer]
+            - link "Run Your Free Interpretation Diagnostic" [ref=e356] [cursor=pointer]:
+              - /url: /analyze
+        - region [ref=e359]:
+          - generic [ref=e360]:
+            - generic [ref=e361]: Process
+            - heading "From invisible to cited. Four steps. No guesswork." [level=2] [ref=e362]: From invisible to cited.Four steps. No guesswork.
+            - paragraph [ref=e363]: Every finding has a source. Every fix has a priority. Nothing floats without a traceable evidence ID underneath it.
+            - generic [ref=e364]:
+              - generic [ref=e365]:
+                - generic [ref=e366]: STEP 01
+                - generic [ref=e367]: 🔍
+                - heading "Paste Your URL" [level=3] [ref=e368]
+                - paragraph [ref=e369]: Enter any page URL. Our multi-step fetch pipeline captures your live page signals—schema blocks, headers, meta tags, content structure—in real-time. No extension, no tag, no install.
+              - generic [ref=e370]:
+                - generic [ref=e371]: STEP 02
+                - generic [ref=e372]: ⚡
+                - heading "Evidence Binding" [level=3] [ref=e373]
+                - paragraph [ref=e374]: 30 deterministic scoring rules run against your extracted page data. Each finding is bound to a BRAG evidence ID, a specific, traceable element, not a floating assumption your team has to guess at.
+              - generic [ref=e375]:
+                - generic [ref=e376]: STEP 03
+                - generic [ref=e377]: 📊
+                - heading "Score & Grade" [level=3] [ref=e378]
+                - paragraph [ref=e379]: Your interpretation diagnostic profile is produced. Each failure family gets a grade and classification. Priority ranking surfaces the highest-impact failure class first.
+              - generic [ref=e380]:
+                - generic [ref=e381]: STEP 04
+                - generic [ref=e382]: 🔧
+                - heading "Fix Pack Delivered" [level=3] [ref=e383]
+                - paragraph [ref=e384]: Semantic remediation is deployed precision-targeted to specific failure classes — not generic recommendations. Signal tiers add multi-model consensus measurement; Score Fix deploys repairs as GitHub PRs.
+            - link "Read the Full Methodology" [ref=e386] [cursor=pointer]:
+              - /url: /methodology
+        - region [ref=e387]:
+          - generic [ref=e388]:
+            - generic [ref=e389]: Evidence Framework
+            - heading "Evidence you can trace. Not guesses you have to trust." [level=2] [ref=e390]: Evidence you can trace.Not guesses you have to trust.
+            - paragraph [ref=e391]:
+              - text: BRAG is the audit backbone of every CITE LEDGER report. Every finding has an evidence ID you can open, verify, and recheck, not a confidence score a model invented.
+              - link "Open source on GitHub →" [ref=e392] [cursor=pointer]:
+                - /url: https://github.com/dobleduche/brag
+            - generic [ref=e393]:
+              - generic [ref=e394]:
+                - generic [ref=e395]:
+                  - generic [ref=e396]:
+                    - generic [ref=e397]: B
+                    - generic [ref=e398]:
+                      - generic [ref=e399]: Based
+                      - generic [ref=e400]: Every finding is derived from real, crawl-observable evidence from your live page in this run. Nothing is assumed. Nothing is synthesized from training data. We extracted it, you can verify it.
+                  - generic [ref=e401]:
+                    - generic [ref=e402]: R
+                    - generic [ref=e403]:
+                      - generic [ref=e404]: Retrieval
+                      - generic [ref=e405]: "The audit focuses entirely on citation readiness—the specific signals that determine whether an AI model includes your content in its generated answer. Not traditional search ranking. Not \"brandability.\" On higher paid plans, real queries are sent to Perplexity, ChatGPT, Gemini, and Claude to check actual model output. Starter and free audits measure structural readiness: the on-page signals that predict citation."
+                  - generic [ref=e406]:
+                    - generic [ref=e407]: A
+                    - generic [ref=e408]:
+                      - generic [ref=e409]: Auditable
+                      - generic [ref=e410]: Every finding includes a traceable evidence ID. Open it, and you see the exact schema block, heading, meta tag, or content section that triggered the finding. You can verify it yourself, right now. No waiting for support, no guessing.
+                  - generic [ref=e411]:
+                    - generic [ref=e412]: G
+                    - generic [ref=e413]:
+                      - generic [ref=e414]: Grading
+                      - generic [ref=e415]: Findings are graded A–D by citation impact. A = doesn't block citation. D = actively suppresses it. Fix the D's first. They're the loudest silence.
+                - link "Open Source · github.com/dobleduche/brag" [ref=e417] [cursor=pointer]:
+                  - /url: https://github.com/dobleduche/brag
+              - generic [ref=e420]:
+                - generic [ref=e421]:
+                  - generic [ref=e422]: ●
+                  - generic [ref=e423]: CITE LEDGER · Sample Evidence Chain
+                - generic [ref=e424]:
+                  - generic [ref=e425]:
+                    - generic [ref=e426]: BRAG-SC-001
+                    - generic [ref=e427]: Organization schema present—legalName, @id, and sameAs populated and anchored
+                    - generic [ref=e428]: A
+                  - generic [ref=e429]:
+                    - generic [ref=e430]: BRAG-CD-007
+                    - generic [ref=e431]: Answer-first content block detected—methodology, score dimensions, and remediation outputs are stated in crawlable page text
+                    - generic [ref=e432]: A
+                  - generic [ref=e433]:
+                    - generic [ref=e434]: BRAG-HS-003
+                    - generic [ref=e435]: Single H1 with H2/H3 hierarchy detected—page outline maps product definition, evidence model, methodology, pricing, and FAQ sections
+                    - generic [ref=e436]: A
+                  - generic [ref=e437]:
+                    - generic [ref=e438]: BRAG-AR-002
+                    - generic [ref=e439]: llms.txt discovery file published, AI retrieval workflows receive canonical methodology, pricing, guide, and interface links
+                    - generic [ref=e440]: A
+                  - generic [ref=e441]:
+                    - generic [ref=e442]: BRAG-MT-004
+                    - generic [ref=e443]: Canonical tag present and self-referencing correctly, no ambiguity for attribution
+                    - generic [ref=e444]: A
+                  - generic [ref=e445]:
+                    - generic [ref=e446]: BRAG-TT-011
+                    - generic [ref=e447]: HTTPS enforced, HSTS header confirmed, technical trust baseline passes
+                    - generic [ref=e448]: B
+        - region [ref=e449]:
+          - generic [ref=e450]:
+            - generic [ref=e451]: Multi-Model Validation
+            - heading "One model has opinions. Three have consensus." [level=2] [ref=e452]: One model has opinions.Three have consensus.
+            - paragraph [ref=e453]: The Triple-Check Methodology runs your findings through three independent AI models and requires agreement before surfacing an issue. Because a single model's opinion is not an audit, it's a suggestion.
+            - generic [ref=e454]:
+              - generic [ref=e455]:
+                - generic [ref=e456]: "01"
+                - generic [ref=e457]: Stage One
+                - heading "Live Evidence Capture" [level=3] [ref=e458]
+                - paragraph [ref=e459]: A multi-step fetch pipeline captures your live page—HTML, schema blocks, response headers, meta tags, and full content structure—in real-time. No cached proxies, no stale data.
+              - generic [ref=e460]:
+                - generic [ref=e461]: "02"
+                - generic [ref=e462]: Stage Two
+                - heading "Deterministic Scoring" [level=3] [ref=e463]
+                - paragraph [ref=e464]: 30 deterministic rules bind extracted evidence to BRAG IDs. Every recommendation in your report must cite an evidence ID, no recommendations without a traceable source underneath them.
+              - generic [ref=e465]:
+                - generic [ref=e466]: "03"
+                - generic [ref=e467]: Stage Three
+                - heading "Multi-Model Consensus" [level=3] [ref=e468]
+                - paragraph [ref=e469]: Three independent AI models validate each finding. A finding surfaces in your report only when all three agree. Disagreements are flagged and explained, they're never averaged away silently.
+            - generic [ref=e470]:
+              - text: Full three-stage Triple-Check is available on
+              - link "Signal ($149/mo)" [ref=e471] [cursor=pointer]:
+                - /url: /pricing
+              - text: and
+              - link "Score Fix ($299 one-time)" [ref=e472] [cursor=pointer]:
+                - /url: /pricing
+              - text: tiers. Single-stage audits are available free.
+              - link "Read the full protocol →" [ref=e473] [cursor=pointer]:
+                - /url: /triple-check-methodology
+        - region [ref=e474]:
+          - generic [ref=e475]:
+            - generic [ref=e476]: Pricing
+            - heading "Start free. Scale when it matters." [level=2] [ref=e477]: Start free.Scale when it matters.
+            - paragraph [ref=e478]: No credit card for the free tier. Upgrade when you need multi-model validation, competitive analysis, or automated fixes shipped to your repo.
+            - generic [ref=e479]:
+              - generic [ref=e480]:
+                - generic [ref=e481]: Observer
+                - generic [ref=e482]:
+                  - generic [ref=e483]: $
+                  - generic [ref=e484]: "0"
+                  - generic [ref=e485]: /mo
+                - paragraph [ref=e486]: Get the full interpretation diagnostic with zero friction. No card, no signup wall. See exactly which failure classes affect your entity.
+                - list [ref=e487]:
+                  - listitem [ref=e488]: ✓ 3 diagnostics per month
+                  - listitem [ref=e489]: ✓ All diagnostic family grades
+                  - listitem [ref=e490]: ✓ Extraction Risk Index
+                  - listitem [ref=e491]: ✓ Public share links
+                  - listitem [ref=e492]: ", Evidence IDs"
+                  - listitem [ref=e493]: ", Competitor analysis"
+                  - listitem [ref=e494]: ", Prioritized fix packs"
+                - link "Start Free, No Card" [ref=e495] [cursor=pointer]:
+                  - /url: /scan
+              - generic [ref=e496]:
+                - generic [ref=e497]: Starter
+                - generic [ref=e498]:
+                  - generic [ref=e499]: $
+                  - generic [ref=e500]: "15"
+                  - generic [ref=e501]: /mo
+                - paragraph [ref=e502]: For founders and solo teams who need the evidence trail behind the diagnostic. Full evidence IDs, failure-class detail, remediation tracking over time.
+                - list [ref=e503]:
+                  - listitem [ref=e504]: ✓ 30 audits per month
+                  - listitem [ref=e505]: ✓ Full evidence IDs
+                  - listitem [ref=e506]: ✓ Priority-ranked findings
+                  - listitem [ref=e507]: ✓ Fix recommendations
+                  - listitem [ref=e508]: ", Multi-model validation"
+                  - listitem [ref=e509]: ", GitHub PR generation"
+                - link "Get Starter" [ref=e510] [cursor=pointer]:
+                  - /url: /auth?mode=signup&redirect=%2Fpricing%3Ftier%3Dstarter%26confirm%3D1
+              - generic [ref=e511]:
+                - generic [ref=e512]: Most Popular
+                - generic [ref=e513]: Alignment
+                - generic [ref=e514]:
+                  - generic [ref=e515]: $
+                  - generic [ref=e516]: "49"
+                  - generic [ref=e517]: /mo
+                - paragraph [ref=e518]: For teams tracking interpretation failure over time. Multi-entity diagnostics, competitor substitution analysis, and historical drift tracking across model families.
+                - list [ref=e519]:
+                  - listitem [ref=e520]: ✓ 100 audits per month
+                  - listitem [ref=e521]: ✓ Full evidence IDs
+                  - listitem [ref=e522]: ✓ Competitor retrieval analysis
+                  - listitem [ref=e523]: ✓ Historical score tracking
+                  - listitem [ref=e524]: ✓ Priority fix packs
+                  - listitem [ref=e525]: ", Triple-Check consensus"
+                - link "Start Free Trial" [ref=e526] [cursor=pointer]:
+                  - /url: /auth?mode=signup&redirect=%2Fpricing%3Ftier%3Dalignment%26confirm%3D1
+                - paragraph [ref=e527]: 14 days free · then $49/mo · cancel anytime
+              - generic [ref=e528]:
+                - generic [ref=e529]: Signal
+                - generic [ref=e530]:
+                  - generic [ref=e531]: $
+                  - generic [ref=e532]: "149"
+                  - generic [ref=e533]: /mo
+                - paragraph [ref=e534]: For agencies that need multi-model consensus and measured extraction evidence. Triple-Check runs live LLM probes across model families — real queries, real output, model-version-stamped evidence records.
+                - list [ref=e535]:
+                  - listitem [ref=e536]: ✓ 400 audits per month
+                  - listitem [ref=e537]: ✓ Full Triple-Check (3 models)
+                  - listitem [ref=e538]: ✓ Multi-model consensus
+                  - listitem [ref=e539]: ✓ White-label reports
+                  - listitem [ref=e540]: ✓ API access
+                  - listitem [ref=e541]: ", GitHub PR generation"
+                - link "Get Signal" [ref=e542] [cursor=pointer]:
+                  - /url: /auth?mode=signup&redirect=%2Fpricing%3Ftier%3Dsignal%26confirm%3D1
+              - generic [ref=e543]:
+                - generic [ref=e544]: Score Fix
+                - generic [ref=e545]:
+                  - generic [ref=e546]: $
+                  - generic [ref=e547]: "299"
+                  - generic [ref=e548]: one-time
+                - paragraph [ref=e549]: Precision semantic remediation for specific failure classes. Deep diagnostic on your entity, root-cause failure mapping, and targeted semantic repairs deployed as GitHub PRs.
+                - list [ref=e550]:
+                  - listitem [ref=e551]: ✓ Single-URL deep audit
+                  - listitem [ref=e552]: ✓ Full Triple-Check pipeline
+                  - listitem [ref=e553]: ✓ 250 repair credits
+                  - listitem [ref=e554]: ✓ Evidence-linked GitHub PRs
+                  - listitem [ref=e555]: ✓ Batch remediation workflows
+                  - listitem [ref=e556]: ✓ Continuous ledger repair
+                - link "Get Score Fix" [ref=e557] [cursor=pointer]:
+                  - /url: /auth?mode=signup&redirect=%2Fpricing%3Ftier%3Dscorefix%26confirm%3D1
+            - paragraph [ref=e558]:
+              - text: All plans include evidence-linked findings. Prices in USD.
+              - link "Full plan comparison →" [ref=e559] [cursor=pointer]:
+                - /url: /pricing
+        - region [ref=e560]:
+          - generic [ref=e561]:
+            - generic [ref=e562]: FAQ
+            - heading "Common questions. Direct answers." [level=2] [ref=e563]: Common questions.Direct answers.
+            - generic [ref=e564]:
+              - generic [ref=e565]:
+                - button "What exactly does AiVIS diagnose?" [ref=e566] [cursor=pointer]
+                - generic [ref=e569]: AiVIS runs an interpretation diagnostic across multiple failure families (see Interpretation Ledger). Each family gets its own grade and evidence trail — hash-locked citations, query patterns, timestamps, and model versions. The output is an interpretation failure map, not a single composite score.
+              - generic [ref=e570]:
+                - button "How is this different from Semrush, Ahrefs, or traditional SEO tools?" [ref=e571] [cursor=pointer]
+                - generic [ref=e574]: "SEO tools optimize for keyword ranking in blue-link search. AiVIS diagnoses LLM extraction failure — the specific failure classes that cause AI answer engines to misinterpret, misattribute, or substitute your entity. A page can rank #1 on Google and be completely invisible or mischaracterized by AI answer synthesis. These are separate infrastructure problems."
+              - generic [ref=e575]:
+                - button "What is BRAG and why does the evidence layer matter?" [ref=e576] [cursor=pointer]
+                - generic [ref=e579]: "BRAG (Based-Retrieval-Auditable-Grading) ties every diagnostic finding to a real, verifiable element — each carrying a unique evidence ID you can open and verify immediately. The evidence record is immutable: hash-locked to the specific crawl state when the failure was detected. This is the core moat: a provable paper trail of interpretation failure (and post-remediation improvement) that no generated report can replicate."
+              - generic [ref=e580]:
+                - button "What happens when a failure class is detected?" [ref=e581] [cursor=pointer]
+                - generic [ref=e584]: Remediation is deployed as a precision operation targeting the specific failure class — not a generic fix pack. Persistent Semantic Compression or Entity Signal failures trigger structured semantic repair. The remediation is tracked in the evidence ledger so you can prove the intervention and measure its effect on subsequent diagnostic runs.
+              - generic [ref=e585]:
+                - 'button "My site ranks #1 for my target keyword. Why would AI still get my entity wrong?" [ref=e586] [cursor=pointer]'
+                - generic [ref=e589]: "Ranking signals and LLM extraction signals are orthogonal. AI models use different criteria: entity disambiguation, semantic compressibility, cross-query consistency, and model-family consensus. A page that ranks #1 can still fail Semantic Compression (the model paraphrases your claim incorrectly) or Substitution Risk (a competitor gets cited for queries that should resolve to you). AiVIS makes these failures observable and addressable."
+            - link "See all FAQs →" [ref=e591] [cursor=pointer]:
+              - /url: /faq
+        - region [ref=e592]:
+          - generic [ref=e594]:
+            - generic [ref=e595]: Free · No Card · 60 Seconds
+            - heading "Diagnose your entity right now." [level=2] [ref=e596]: Diagnose your entityright now.
+            - paragraph [ref=e597]: Paste your URL. Get a full interpretation diagnostic — Extraction Risk Index, failure classes, and evidence trail. No account required, just a URL and 60 seconds.
+            - generic [ref=e598]:
+              - textbox "Enter URL to audit" [ref=e599]:
+                - /placeholder: yoursite.com
+              - button "Analyze → Get your visibility score in ~60s" [ref=e600] [cursor=pointer]
+            - paragraph [ref=e601]: Free · No credit card · No account required
+        - generic [ref=e602]:
+          - generic [ref=e603]:
+            - generic [ref=e604]:
+              - link "AiVIS AiVIS Cite Ledger" [ref=e605] [cursor=pointer]:
+                - /url: /
+                - img "AiVIS" [ref=e606]
+                - generic [ref=e607]: AiVIS Cite Ledger
+              - paragraph [ref=e608]: Evidence-backed AI citation audits. BRAG-scored findings. Prioritized fixes for ChatGPT, Perplexity, Claude, and Google AI.
+              - generic [ref=e609]:
+                - link "𝕏 (X, formerly Twitter)" [ref=e610] [cursor=pointer]:
+                  - /url: https://x.com/aivis_biz
+                  - text: 𝕏 𝕏 (X, formerly Twitter)
+                - link "GitHub, BRAG" [ref=e611] [cursor=pointer]:
+                  - /url: https://github.com/dobleduche/brag
+                  - text: ⌥ GitHub, BRAG
+                - link "LinkedIn" [ref=e612] [cursor=pointer]:
+                  - /url: https://linkedin.com/in/web4aidev
+                  - text: in LinkedIn
+                - link "Bluesky" [ref=e613] [cursor=pointer]:
+                  - /url: https://bsky.app/profile/intruvurt.bsky.social
+                  - text: ☁ Bluesky
+                - link "Reddit" [ref=e614] [cursor=pointer]:
+                  - /url: https://www.reddit.com/user/intruvurt
+                  - text: ⊙ Reddit
+            - generic [ref=e615]:
+              - generic [ref=e616]: Product
+              - list [ref=e617]:
+                - listitem [ref=e618]:
+                  - link "Run Free Audit" [ref=e619] [cursor=pointer]:
+                    - /url: /analyze
+                - listitem [ref=e620]:
+                  - link "Pricing" [ref=e621] [cursor=pointer]:
+                    - /url: /pricing
+                - listitem [ref=e622]:
+                  - link "Compare" [ref=e623] [cursor=pointer]:
+                    - /url: /compare
+                - listitem [ref=e624]:
+                  - link "Schema Validator" [ref=e625] [cursor=pointer]:
+                    - /url: /tools/schema-validator
+                - listitem [ref=e626]:
+                  - link "Robots Checker" [ref=e627] [cursor=pointer]:
+                    - /url: /tools/robots-checker
+            - generic [ref=e628]:
+              - generic [ref=e629]: Learn
+              - list [ref=e630]:
+                - listitem [ref=e631]:
+                  - link "Audit Methodology" [ref=e632] [cursor=pointer]:
+                    - /url: /methodology
+                - listitem [ref=e633]:
+                  - link "Triple-Check Protocol" [ref=e634] [cursor=pointer]:
+                    - /url: /triple-check-methodology
+                - listitem [ref=e635]:
+                  - link "Visibility Guide" [ref=e636] [cursor=pointer]:
+                    - /url: /guide
+                - listitem [ref=e637]:
+                  - link "Blog" [ref=e638] [cursor=pointer]:
+                    - /url: /blog
+                - listitem [ref=e639]:
+                  - link "FAQ" [ref=e640] [cursor=pointer]:
+                    - /url: /faq
+            - generic [ref=e641]:
+              - generic [ref=e642]: Community
+              - list [ref=e643]:
+                - listitem [ref=e644]:
+                  - link "BRAG on GitHub" [ref=e645] [cursor=pointer]:
+                    - /url: https://github.com/dobleduche/brag
+                - listitem [ref=e646]:
+                  - link "Substack" [ref=e647] [cursor=pointer]:
+                    - /url: https://dobleduche.substack.com/
+                - listitem [ref=e648]:
+                  - link "dev.to" [ref=e649] [cursor=pointer]:
+                    - /url: https://dev.to/aivisbiz
+                - listitem [ref=e650]:
+                  - link "Product Hunt" [ref=e651] [cursor=pointer]:
+                    - /url: https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit
+            - generic [ref=e652]:
+              - generic [ref=e653]: Company
+              - list [ref=e654]:
+                - listitem [ref=e655]:
+                  - link "About AiVIS Cite Ledger" [ref=e656] [cursor=pointer]:
+                    - /url: /about
+                - listitem [ref=e657]:
+                  - link "support@aivis.biz" [ref=e658] [cursor=pointer]:
+                    - /url: mailto:support@aivis.biz
+                - listitem [ref=e659]:
+                  - link "+1-706-907-5299" [ref=e660] [cursor=pointer]:
+                    - /url: tel:+17069075299
+                - listitem [ref=e661]:
+                  - link "Privacy Policy" [ref=e662] [cursor=pointer]:
+                    - /url: /privacy
+                - listitem [ref=e663]:
+                  - link "Terms of Service" [ref=e664] [cursor=pointer]:
+                    - /url: /terms
+          - generic [ref=e665]:
+            - generic [ref=e666]: © 2026 AiVIS Cite Ledger (AVCL). Founded by Ryan Mason. All rights reserved.
+            - generic [ref=e667]:
+              - link "Privacy" [ref=e668] [cursor=pointer]:
+                - /url: /privacy
+              - link "Terms" [ref=e669] [cursor=pointer]:
+                - /url: /terms
+              - link "Sitemap" [ref=e670] [cursor=pointer]:
+                - /url: /sitemap.xml
+    - button "Scroll to top"

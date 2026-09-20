@@ -122,7 +122,27 @@ export {
   generateAIFiles,
   getAIFilesGenerationJob,
 } from './api/tools.js';
-export type { ServerHeadersCheckResult } from './api/tools.js';
+export type {
+  AIFilesGenerationJob,
+  AIFilesGenerationStatus,
+  AIFilesJobResponse,
+  ContentExtractabilityApiResponse,
+  ContentExtractabilityResult,
+  GenerateAIFilesResponse,
+  LanguageCheckResult,
+  LanguageCheckerApiResponse,
+  LanguageHreflangTag,
+  RobotsAccessResult,
+  RobotsBotDirective,
+  RobotsCheckerApiResponse,
+  SchemaValidationResult,
+  SchemaValidatorApiResponse,
+  ServerHeadersCheckApiResponse,
+  ServerHeadersCheckResult,
+  ToolFailure,
+  ToolFailureCode,
+  ToolResponse,
+} from './api/tools.js';
 
 // ── Graph ─────────────────────────────────────────────────────────────────────
 export {

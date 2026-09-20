@@ -218,6 +218,9 @@ export default function ServerHeadersPage() {
 
     try {
       const response = await checkServerHeaders({ url });
+      if (!response.success || !response.result) {
+        throw new Error(response.error || 'Server headers check did not return a result.');
+      }
       const r = response.result;
       setResult(r);
 

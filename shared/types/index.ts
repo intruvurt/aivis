@@ -3291,6 +3291,246 @@ export interface ServerHeadersCheckResult {
   };
 }
 
+/* ── Public diagnostic tool API contracts ──────────────────────────────────── */
+/**
+ * Transport-level contracts for the /api/tools/* public diagnostic endpoints.
+ *
+ * These mirror the exact successful `result` payloads emitted by the server
+ * route handlers in `server/src/routes/freeToolsRoutes.ts` and
+ * `server/src/server.ts` (handleServerHeadersCheck). They exist so the client
+ * transport layer (`client/src/api/tools.ts`) can bind each route to a known,
+ * concrete DTO instead of defaulting a generic result type to `unknown`.
+ *
+ * Failure payloads currently use the legacy envelope (`{ success: false; error;
+ * code? }`), so a transitional `LegacyToolResponse<T>` is provided. The
+ * destination remains a discriminated `ToolResponse<T>` union where a success
+ * state guarantees data and a failure state guarantees a typed error.
+ */
+
+/** Structured failure code emitted by the public tool endpoints. */
+export type ToolFailureCode =
+  | 'INVALID_URL'
+  | 'TARGET_NOT_ALLOWED'
+  | 'FETCH_FAILED'
+  | 'TIMEOUT'
+  | 'TOOL_UNAVAILABLE'
+  | 'VALIDATION_FAILED'
+  | 'INTERNAL_ERROR'
+  | 'SCHEMA_CHECK_FAILED'
+  | 'ROBOTS_CHECK_FAILED'
+  | 'CONTENT_CHECK_FAILED'
+  | 'HEADER_CHECK_FAILED'
+  | 'HEADER_CHECK_TIMEOUT'
+  | 'PRIVATE_REDIRECT_BLOCKED'
+  | 'INVALID_FINAL_URL';
+
+/** Typed failure payload for a public tool endpoint. */
+export interface ToolFailure {
+  code: ToolFailureCode;
+  message: string;
+  request_id?: string;
+  retryable: boolean;
+}
+
+/**
+ * Discriminated success/failure transport envelope (destination contract).
+ * A success state guarantees `result`; a failure state guarantees `error`.
+ */
+export type ToolResponse<T> =
+  | { success: true; result: T; request_id?: string }
+  | { success: false; error: ToolFailure; request_id?: string };
+
+/**
+ * Legacy transport envelope currently emitted by the server. `result` is
+ * optional and `error` is an untyped string, so callers must narrow
+ * defensively. This bridge lets the client adopt concrete result DTOs without
+ * a simultaneous server-side envelope migration.
+ */
+export interface LegacyToolResponse<T> {
+  success: boolean;
+  result?: T;
+  error?: string;
+  code?: string;
+  request_id?: string;
+}
+
+/** Result shape returned by /api/tools/schema-validator */
+export interface SchemaValidationResult {
+  url: string;
+  status: number;
+  responseTimeMs: number;
+  score: number;
+  grade: string;
+  jsonLd: {
+    count: number;
+    types: string[];
+    raw: unknown[];
+  };
+  openGraph: Record<string, string>;
+  twitterCard: Record<string, string>;
+  metaDescription: string;
+  canonical: string;
+  signals: {
+    hasFAQ: boolean;
+    hasArticle: boolean;
+    hasHowTo: boolean;
+    hasOrg: boolean;
+    hasPerson: boolean;
+    hasProduct: boolean;
+    hasBreadcrumb: boolean;
+    hasWebSite: boolean;
+    hasWebPage: boolean;
+  };
+  issues: string[];
+  validationErrors: string[];
+  checkedAt: string;
+}
+
+/** Per-crawler directive returned by /api/tools/robots-checker */
+export interface RobotsBotDirective {
+  name: string;
+  owner: string;
+  status: 'allowed' | 'blocked' | 'not-specified';
+  critical: boolean;
+  score: number;
+  grade: string;
+}
+
+/** Result shape returned by /api/tools/robots-checker */
+export interface RobotsAccessResult {
+  url: string;
+  robotsUrl: string;
+  robotsFound: boolean;
+  robots: RobotsBotDirective[];
+  meta: {
+    metaRobots: string;
+    xRobotsTag: string;
+    metaNoindex: boolean;
+    metaNofollow: boolean;
+    headerNoindex: boolean;
+    headerNofollow: boolean;
+  };
+  summary: {
+    totalBots: number;
+    allowed: number;
+    blocked: number;
+    notSpecified: number;
+    criticalAllowed: number;
+    criticalBlocked: number;
+  };
+  score: number;
+  grade: string;
+  issues: string[];
+  checkedAt: string;
+}
+
+/** Result shape returned by /api/tools/content-extractability */
+export interface ContentExtractabilityResult {
+  url: string;
+  status: number;
+  responseTimeMs: number;
+  score: number;
+  grade: string;
+  headings: {
+    h1: string[];
+    h2: string[];
+    h3: string[];
+    h4: string[];
+    hierarchyScore: number;
+  };
+  content: {
+    wordCount: number;
+    paragraphCount: number;
+    answerBlocks: number;
+    avgSentenceWords: number;
+    orderedLists: number;
+    unorderedLists: number;
+    tables: number;
+    faqPatterns: number;
+    definitionLists: number;
+    detailsElements: number;
+    contentScore: number;
+  };
+  issues: string[];
+  checkedAt: string;
+}
+
+/** Hreflang tag entry returned by /api/tools/language-checker */
+export interface LanguageHreflangTag {
+  lang: string;
+  href: string;
+  validLang: boolean;
+}
+
+/** Result shape returned by /api/tools/language-checker */
+export interface LanguageCheckResult {
+  url: string;
+  status: number;
+  responseTimeMs: number;
+  score: number;
+  grade: string;
+  htmlLang: string | null;
+  htmlLangValid: boolean;
+  charset: string | null;
+  contentLanguageHeader: string | null;
+  dir: string | null;
+  isRtl: boolean;
+  hreflang: {
+    count: number;
+    tags: LanguageHreflangTag[];
+    hasXDefault: boolean;
+    selfReferencing: boolean;
+    languages: string[];
+    invalidCodes: string[];
+  };
+  issues: string[];
+  checkedAt: string;
+}
+
+/** Lifecycle status for an AI-files generation job. */
+export type AIFilesGenerationStatus =
+  | 'pending'
+  | 'crawling_sitemap'
+  | 'crawling_pages'
+  | 'generating'
+  | 'completed'
+  | 'error';
+
+/** Job record returned by GET /api/tools/ai-files-generator */
+export interface AIFilesGenerationJob {
+  status: AIFilesGenerationStatus;
+  progress: number;
+  message: string;
+  files?: Record<string, string>;
+  errors?: string[];
+  crawledPages?: Array<{
+    url: string;
+    success: boolean;
+    priority: number;
+    failure_reason?: string;
+  }>;
+}
+
+/** Response to POST /api/tools/ai-files-generator */
+export interface GenerateAIFilesResponse {
+  success: boolean;
+  jobId: string;
+  accessToken?: string;
+}
+
+/** Response to GET /api/tools/ai-files-generator */
+export interface AIFilesJobResponse {
+  success: boolean;
+  job: AIFilesGenerationJob;
+}
+
+/** Concrete legacy transport DTOs per public tool endpoint. */
+export type ServerHeadersCheckApiResponse = LegacyToolResponse<ServerHeadersCheckResult>;
+export type SchemaValidatorApiResponse = LegacyToolResponse<SchemaValidationResult>;
+export type RobotsCheckerApiResponse = LegacyToolResponse<RobotsAccessResult>;
+export type ContentExtractabilityApiResponse = LegacyToolResponse<ContentExtractabilityResult>;
+export type LanguageCheckerApiResponse = LegacyToolResponse<LanguageCheckResult>;
+
 export const SUPPORT_TICKET_CATEGORIES: ReadonlyArray<{ value: SupportTicketCategory; label: string }> = [
   { value: 'general', label: 'General' },
   { value: 'billing', label: 'Billing' },

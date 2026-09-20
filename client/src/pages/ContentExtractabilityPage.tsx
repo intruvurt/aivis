@@ -1,6 +1,7 @@
 import { useState, useCallback, FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import { checkContentExtractability } from '../api.js';
+import type { ContentExtractabilityResult } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import FeatureInstruction from '../components/FeatureInstruction.js';
 import ConversionCTA from '../components/ConversionCTA.js';
@@ -37,35 +38,7 @@ const CONTENT_EXTRACTABILITY_FAQ = [
 
 const HISTORY_KEY = 'aivis-content-extractability';
 
-interface ContentResult {
-  url: string;
-  status: number;
-  responseTimeMs: number;
-  score: number;
-  grade: string;
-  headings: {
-    h1: string[];
-    h2: string[];
-    h3: string[];
-    h4: string[];
-    hierarchyScore: number;
-  };
-  content: {
-    wordCount: number;
-    paragraphCount: number;
-    answerBlocks: number;
-    avgSentenceWords: number;
-    orderedLists: number;
-    unorderedLists: number;
-    tables: number;
-    faqPatterns: number;
-    definitionLists: number;
-    detailsElements: number;
-    contentScore: number;
-  };
-  issues: string[];
-  checkedAt: string;
-}
+type ContentResult = ContentExtractabilityResult;
 
 function gradeColor(g: string) {
   if (g === 'A') return 'text-emerald-400';
@@ -133,8 +106,10 @@ export default function ContentExtractabilityPage() {
       setError('');
       setResult(null);
       try {
-        const resp = await checkContentExtractability<ContentResult>({ url: trimmed });
-        if (!resp.success) throw new Error((resp as any).error || 'Check failed');
+        const resp = await checkContentExtractability({ url: trimmed });
+        if (!resp.success || !resp.result) {
+          throw new Error(resp.error || 'Content extractability check did not return a result.');
+        }
         setResult(resp.result);
         const updated = [resp.result, ...history.filter((h) => h.url !== resp.result.url)].slice(
           0,

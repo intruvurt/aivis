@@ -1,6 +1,7 @@
 import { useState, useCallback, FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import { checkSchemaMarkup } from '../api.js';
+import type { SchemaValidationResult } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import FeatureInstruction from '../components/FeatureInstruction.js';
 import ConversionCTA from '../components/ConversionCTA.js';
@@ -37,21 +38,7 @@ const SCHEMA_FAQ = [
 
 const HISTORY_KEY = 'aivis-schema-checks';
 
-interface SchemaResult {
-  url: string;
-  status: number;
-  responseTimeMs: number;
-  score: number;
-  grade: string;
-  jsonLd: { count: number; types: string[]; raw: any[] };
-  openGraph: Record<string, string>;
-  twitterCard: Record<string, string>;
-  metaDescription: string;
-  canonical: string;
-  signals: Record<string, boolean>;
-  issues: string[];
-  checkedAt: string;
-}
+type SchemaResult = SchemaValidationResult;
 
 function gradeColor(g: string) {
   if (g === 'A') return 'text-emerald-400';
@@ -123,7 +110,9 @@ export default function SchemaValidatorPage() {
       setResult(null);
       try {
         const resp = await checkSchemaMarkup({ url: trimmed });
-        if (!resp.success) throw new Error((resp as any).error || 'Check failed');
+        if (!resp.success || !resp.result) {
+          throw new Error(resp.error || 'Schema validation did not return a result.');
+        }
         setResult(resp.result);
         const updated = [resp.result, ...history.filter((h) => h.url !== resp.result.url)].slice(
           0,

@@ -2,6 +2,7 @@ import { useState, useCallback, FormEvent } from 'react';
 import { UrlInputWithPaste } from '../components/ui/UrlInputWithPaste.js';
 import { motion } from 'framer-motion';
 import { checkLanguage } from '../api.js';
+import type { LanguageCheckResult } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import FeatureInstruction from '../components/FeatureInstruction.js';
 import ConversionCTA from '../components/ConversionCTA.js';
@@ -38,35 +39,7 @@ const LANGUAGE_CHECKER_FAQ = [
 
 const HISTORY_KEY = 'aivis-language-checks';
 
-interface HreflangTag {
-  lang: string;
-  href: string;
-  validLang: boolean;
-}
-
-interface LangResult {
-  url: string;
-  status: number;
-  responseTimeMs: number;
-  score: number;
-  grade: string;
-  htmlLang: string | null;
-  htmlLangValid: boolean;
-  charset: string | null;
-  contentLanguageHeader: string | null;
-  dir: string | null;
-  isRtl: boolean;
-  hreflang: {
-    count: number;
-    tags: HreflangTag[];
-    hasXDefault: boolean;
-    selfReferencing: boolean;
-    languages: string[];
-    invalidCodes: string[];
-  };
-  issues: string[];
-  checkedAt: string;
-}
+type LangResult = LanguageCheckResult;
 
 function gradeColor(g: string) {
   if (g === 'A') return 'text-emerald-400';
@@ -145,8 +118,10 @@ export default function LanguageCheckerPage() {
       setError('');
       setResult(null);
       try {
-        const resp = await checkLanguage<LangResult>({ url: trimmed });
-        if (!resp.success) throw new Error((resp as any).error || 'Check failed');
+        const resp = await checkLanguage({ url: trimmed });
+        if (!resp.success || !resp.result) {
+          throw new Error(resp.error || 'Language check did not return a result.');
+        }
         setResult(resp.result);
         const updated = [
           resp.result,
@@ -393,8 +368,8 @@ export default function LanguageCheckerPage() {
 
             {result.issues.length === 0 && (
               <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.04] p-4 text-center text-sm text-emerald-400">
-                No language signal issues detected, this page is well-configured for multilingual
-                AI routing.
+                No language signal issues detected, this page is well-configured for multilingual AI
+                routing.
               </div>
             )}
           </motion.section>
@@ -490,11 +465,11 @@ export default function LanguageCheckerPage() {
                 <code className="text-white/85 bg-white/10 px-1 rounded text-xs">
                   &lt;html lang=&quot;en-US&quot;&gt;
                 </code>
-               ,{' '}
+                ,{' '}
                 <code className="text-white/85 bg-white/10 px-1 rounded text-xs">
                   &lt;meta charset=&quot;UTF-8&quot;&gt;
                 </code>
-               , and hreflang annotations covering all language variants including a
+                , and hreflang annotations covering all language variants including a
                 self-referencing tag and an
                 <code className="text-white/85 bg-white/10 px-1 rounded text-xs">
                   x-default
@@ -579,4 +554,3 @@ export default function LanguageCheckerPage() {
     </>
   );
 }
-

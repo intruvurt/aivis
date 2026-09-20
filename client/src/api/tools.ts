@@ -2,11 +2,9 @@
  * api/tools.ts — Server diagnostics tools (headers, schema, robots, language, AI-files)
  */
 import { apiFetch } from './core.js';
+import type { ServerHeadersCheckResult } from '@aivis/shared-types';
 
-export interface ServerHeadersCheckResult {
-    headers: Record<string, string>;
-    issues: string[];
-}
+export type { ServerHeadersCheckResult };
 
 export function checkServerHeaders(payload: { url: string }) {
     return apiFetch<{ success: boolean; result: ServerHeadersCheckResult }>(
@@ -15,29 +13,29 @@ export function checkServerHeaders(payload: { url: string }) {
     );
 }
 
-export function checkSchemaMarkup(payload: { url: string }) {
-    return apiFetch<{ success: boolean; result: unknown }>('/api/tools/schema-validator', {
+export function checkSchemaMarkup<T = unknown>(payload: { url: string }) {
+    return apiFetch<{ success: boolean; result: T }>('/api/tools/schema-validator', {
         method: 'POST',
         body: JSON.stringify(payload),
     });
 }
 
-export function checkRobotsAccess(payload: { url: string }) {
-    return apiFetch<{ success: boolean; result: unknown }>('/api/tools/robots-checker', {
+export function checkRobotsAccess<T = unknown>(payload: { url: string }) {
+    return apiFetch<{ success: boolean; result: T }>('/api/tools/robots-checker', {
         method: 'POST',
         body: JSON.stringify(payload),
     });
 }
 
-export function checkContentExtractability(payload: { url: string }) {
-    return apiFetch<{ success: boolean; result: unknown }>('/api/tools/content-extractability', {
+export function checkContentExtractability<T = unknown>(payload: { url: string }) {
+    return apiFetch<{ success: boolean; result: T }>('/api/tools/content-extractability', {
         method: 'POST',
         body: JSON.stringify(payload),
     });
 }
 
-export function checkLanguage(payload: { url: string }) {
-    return apiFetch<{ success: boolean; result: unknown }>('/api/tools/language-checker', {
+export function checkLanguage<T = unknown>(payload: { url: string }) {
+    return apiFetch<{ success: boolean; result: T }>('/api/tools/language-checker', {
         method: 'POST',
         body: JSON.stringify(payload),
     });

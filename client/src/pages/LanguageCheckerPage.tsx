@@ -145,7 +145,7 @@ export default function LanguageCheckerPage() {
       setError('');
       setResult(null);
       try {
-        const resp = await checkLanguage({ url: trimmed });
+        const resp = await checkLanguage<LangResult>({ url: trimmed });
         if (!resp.success) throw new Error((resp as any).error || 'Check failed');
         setResult(resp.result);
         const updated = [

@@ -133,7 +133,7 @@ export default function ContentExtractabilityPage() {
       setError('');
       setResult(null);
       try {
-        const resp = await checkContentExtractability({ url: trimmed });
+        const resp = await checkContentExtractability<ContentResult>({ url: trimmed });
         if (!resp.success) throw new Error((resp as any).error || 'Check failed');
         setResult(resp.result);
         const updated = [resp.result, ...history.filter((h) => h.url !== resp.result.url)].slice(

@@ -10,7 +10,7 @@
  * 3. No service may define its own intent values. No client-side reclassification.
  * 4. The taxonomy covers the full buyer journey from awareness to decision.
  */
-export type CanonicalIntent = 'definition' | 'problem' | 'education' | 'comparison' | 'alternative' | 'evaluation' | 'recommendation' | 'buyer_intent' | 'category_leader' | 'industry_authority' | 'trust' | 'brand' | 'competitor' | 'local' | 'research' | 'technical';
+export type CanonicalIntent = 'definition' | 'problem' | 'education' | 'comparison' | 'alternative' | 'evaluation' | 'recommendation' | 'buyer_intent' | 'category_leader' | 'industry_authority' | 'trust' | 'brand' | 'competitor' | 'local' | 'research' | 'technical' | 'product';
 export interface IntentMeta {
     /** Canonical intent value */
     intent: CanonicalIntent;

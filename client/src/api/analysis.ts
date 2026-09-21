@@ -2,6 +2,7 @@
  * api/analysis.ts — Analyze + simulation endpoints
  */
 import { apiFetch } from './core.js';
+import type { SimulationRunResult } from '@aivis/shared-types';
 
 export interface RunAnswerSimulationPayload {
     url: string;
@@ -9,14 +10,6 @@ export interface RunAnswerSimulationPayload {
     aliases?: string[];
     queries?: string[];
     scanId?: string | null;
-}
-
-export interface SimulationRunResult {
-    run_id: string;
-    status: string;
-    score: number;
-    queries: Array<{ query: string; answer?: string; score?: number }>;
-    created_at: string;
 }
 
 export interface RunAnswerSimulationResponse {

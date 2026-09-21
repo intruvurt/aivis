@@ -125,6 +125,13 @@ export const CANONICAL_INTENTS = {
         stage: 'research',
         citationTestRelevant: true,
     },
+    product: {
+        intent: 'product',
+        label: 'Product',
+        color: 'emerald',
+        stage: 'evaluation',
+        citationTestRelevant: true,
+    },
 };
 // ── Mapping from legacy intent values to canonical ──
 // Use this to migrate existing data without breaking references.
@@ -148,7 +155,7 @@ export const LEGACY_INTENT_MAP = {
     'desired_outcome': 'recommendation',
     'evaluation': 'evaluation',
     // From QueryWithIntent.intent (#6) — the unbounded string
-    'product': 'evaluation',
+    'product': 'product',
     'research': 'research',
     'buyer_intent': 'buyer_intent',
     // From systemGeneratedQueries.queryType (#7)

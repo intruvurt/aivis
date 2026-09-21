@@ -2,15 +2,9 @@
  * api/citations.ts — Citations API (queries, test, identity, authority)
  */
 import { apiFetch } from './core.js';
-import type { AuthorityCheckResponse } from '@aivis/shared-types';
+import type { AuthorityCheckResponse, CitationIdentityResponse } from '@aivis/shared-types';
 
-export interface CitationIdentityResponse {
-    url: string;
-    domain: string;
-    name?: string;
-    type?: string;
-    authority_signals?: Record<string, unknown>;
-}
+export type { CitationIdentityResponse } from '@aivis/shared-types';
 
 export function generateCitationQueries(payload: { url: string }) {
     return apiFetch('/api/citations/generate-queries', {

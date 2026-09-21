@@ -119,14 +119,18 @@ export default function LanguageCheckerPage() {
       setResult(null);
       try {
         const resp = await checkLanguage({ url: trimmed });
-        if (!resp.success || !resp.result) {
+        if (!resp.success) {
           throw new Error(resp.error || 'Language check did not return a result.');
         }
-        setResult(resp.result);
-        const updated = [
-          resp.result,
-          ...history.filter((h: LangResult) => h.url !== resp.result.url),
-        ].slice(0, 20);
+        const result = resp.result;
+        if (!result) {
+          throw new Error('Language check did not return a result.');
+        }
+        setResult(result);
+        const updated = [result, ...history.filter((h: LangResult) => h.url !== result.url)].slice(
+          0,
+          20
+        );
         setHistory(updated);
         localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
       } catch (err: any) {

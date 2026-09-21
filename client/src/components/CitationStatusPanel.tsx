@@ -31,19 +31,36 @@ interface CitationStatusPanelProps {
   detail?: string;
 }
 
-const STATUS_META: Record<CitationStatus, { label: string; tone: 'amber' | 'cyan' | 'emerald' | 'red' | 'slate'; icon: React.ElementType }> = {
+const STATUS_META: Record<
+  CitationStatus,
+  { label: string; tone: CitationTone; icon: React.ElementType }
+> = {
   not_entitled: { label: 'Citation testing requires Signal tier', tone: 'slate', icon: Eye },
-  not_started: { label: 'Citation testing has not started for this audit', tone: 'slate', icon: Clock },
-  awaiting_confirmation: { label: 'Awaiting confirmation before citation testing', tone: 'amber', icon: Clock },
+  not_started: {
+    label: 'Citation testing has not started for this audit',
+    tone: 'slate',
+    icon: Clock,
+  },
+  awaiting_confirmation: {
+    label: 'Awaiting confirmation before citation testing',
+    tone: 'amber',
+    icon: Clock,
+  },
   queued: { label: 'Citation testing queued', tone: 'amber', icon: Loader2 },
   running: { label: 'Citation testing in progress', tone: 'cyan', icon: Loader2 },
   partial: { label: 'Citation testing partially complete', tone: 'amber', icon: AlertTriangle },
   completed: { label: 'Citation testing complete', tone: 'emerald', icon: CheckCircle2 },
   failed: { label: 'Citation testing failed', tone: 'red', icon: XCircle },
-  unavailable_for_legacy_audit: { label: 'Citation data unavailable for this legacy audit', tone: 'slate', icon: Clock },
+  unavailable_for_legacy_audit: {
+    label: 'Citation data unavailable for this legacy audit',
+    tone: 'slate',
+    icon: Clock,
+  },
 };
 
-const TONE_CLASSES: Record<CitationStatus['tone'], string> = {
+type CitationTone = 'amber' | 'cyan' | 'emerald' | 'red' | 'slate';
+
+const TONE_CLASSES: Record<CitationTone, string> = {
   amber: 'border-amber-500/25 bg-amber-500/[0.05] text-amber-300',
   cyan: 'border-cyan-500/25 bg-cyan-500/[0.05] text-cyan-300',
   emerald: 'border-emerald-500/25 bg-emerald-500/[0.05] text-emerald-300',
@@ -51,7 +68,12 @@ const TONE_CLASSES: Record<CitationStatus['tone'], string> = {
   slate: 'border-white/10 bg-white/[0.02] text-white/60',
 };
 
-export default function CitationStatusPanel({ status, completedScenarios, approvedScenarios, detail }: CitationStatusPanelProps) {
+export default function CitationStatusPanel({
+  status,
+  completedScenarios,
+  approvedScenarios,
+  detail,
+}: CitationStatusPanelProps) {
   const meta = STATUS_META[status];
   const Icon = meta.icon;
   const toneClass = TONE_CLASSES[meta.tone];
@@ -59,7 +81,9 @@ export default function CitationStatusPanel({ status, completedScenarios, approv
   return (
     <div className={`rounded-3xl border ${toneClass} p-8`}>
       <div className="flex items-start gap-3">
-        <Icon className={`h-5 w-5 shrink-0 mt-0.5 ${status === 'running' || status === 'queued' ? 'animate-spin' : ''}`} />
+        <Icon
+          className={`h-5 w-5 shrink-0 mt-0.5 ${status === 'running' || status === 'queued' ? 'animate-spin' : ''}`}
+        />
         <div className="min-w-0">
           <p className="text-sm font-semibold">{meta.label}</p>
           {typeof completedScenarios === 'number' && typeof approvedScenarios === 'number' && (
@@ -80,8 +104,8 @@ export default function CitationStatusPanel({ status, completedScenarios, approv
  */
 export function deriveCitationStatus(
   answerPresence: unknown,
-  answerPresenceStatus: 'pending' | 'ready' | 'failed' | undefined,
-  tier: string,
+  answerPresenceStatus: 'pending' | 'ready' | 'failed' | 'unavailable' | 'skipped' | undefined,
+  tier: string
 ): CitationStatus {
   // Not entitled to citation testing.
   if (tier !== 'signal' && tier !== 'agency' && tier !== 'scorefix') {

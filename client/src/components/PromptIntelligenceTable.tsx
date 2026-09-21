@@ -58,7 +58,8 @@ export type CanonicalIntentClient =
   | 'competitor'
   | 'local'
   | 'research'
-  | 'technical';
+  | 'technical'
+  | 'product';
 
 export type QueryIntentCategory = CanonicalIntentClient;
 

@@ -41,7 +41,8 @@ export type CanonicalIntent =
 
     // Research: deep investigation
     | 'research'             // "How do AI models select sources?"
-    | 'technical';           // "Schema.org requirements for AI crawlers"
+    | 'technical'            // "Schema.org requirements for AI crawlers"
+    | 'product';             // "Product-specific query — schema markup and entity clarity determine citation"
 
 // ── Intent metadata for display and routing ──
 export interface IntentMeta {
@@ -172,6 +173,13 @@ export const CANONICAL_INTENTS: Record<CanonicalIntent, IntentMeta> = {
         stage: 'research',
         citationTestRelevant: true,
     },
+    product: {
+        intent: 'product',
+        label: 'Product',
+        color: 'emerald',
+        stage: 'evaluation',
+        citationTestRelevant: true,
+    },
 };
 
 // ── Mapping from legacy intent values to canonical ──
@@ -199,7 +207,7 @@ export const LEGACY_INTENT_MAP: Record<string, CanonicalIntent> = {
     'evaluation': 'evaluation',
 
     // From QueryWithIntent.intent (#6) — the unbounded string
-    'product': 'evaluation',
+    'product': 'product',
     'research': 'research',
     'buyer_intent': 'buyer_intent',
 

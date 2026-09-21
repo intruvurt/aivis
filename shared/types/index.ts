@@ -1390,13 +1390,13 @@ export interface AnalysisResponse {
   /** Structured executive summary (intro, findings, priority order, closing) generated alongside the analysis. */
   text_summary?: TextSummary;
   /** Per-model methodology benchmark scores; `used_in_pipeline` flags models that actually scored this audit. */
-  ai_model_scores?: {
+  ai_model_scores?: Array<{
     model_id?: string;
     model_label: string;
     score: number;
     tier_scope?: string;
     used_in_pipeline?: boolean;
-  };
+  }>;
   /**
    * Cross-scan registry learning surfaced from prior scans of this domain.
    * Additive context only , never folded into the deterministic score (no drift).

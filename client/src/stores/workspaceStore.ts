@@ -98,7 +98,16 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       },
 
       createWorkspace: async (orgName, wsName) => {
-        const json = await apiFetch<{ data: Workspace }>('/api/workspaces', {
+        const json = await apiFetch<{
+          data: {
+            workspaceId: string;
+            workspaceName: string;
+            organizationId: string;
+            organizationName: string;
+            membershipRole: WorkspaceRole;
+            isDefaultWorkspace: boolean;
+          };
+        }>('/api/workspaces', {
           method: "POST",
           body: JSON.stringify({ organizationName: orgName, workspaceName: wsName }),
         }, { includeCredentials: true });
@@ -107,7 +116,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           workspaceName: json.data.workspaceName,
           organizationId: json.data.organizationId,
           organizationName: json.data.organizationName,
-          role: json.data.membershipRole || "owner",
+          role: json.data.membershipRole,
           isDefaultWorkspace: json.data.isDefaultWorkspace === true,
         };
         set((s) => ({ workspaces: [...s.workspaces, ws], activeWorkspaceId: ws.workspaceId }));

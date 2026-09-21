@@ -179,7 +179,7 @@ describe('Canonical Intent Taxonomy', () => {
 
         it('resolves legacy query generator values', () => {
             expect(resolveIntent('desired_outcome')).toBe('recommendation');
-            expect(resolveIntent('product')).toBe('evaluation');
+            expect(resolveIntent('product')).toBe('product');
         });
 
         it('resolves legacy deterministicCitationRate values', () => {

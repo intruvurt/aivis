@@ -186,6 +186,20 @@ describe('Proof: Canonical intent consistency', () => {
         expect(resolveIntent('')).toBe('research');
         expect(resolveIntent(null as any)).toBe('research');
     });
+
+    it('product is a first-class canonical intent, not folded into evaluation', () => {
+        // Regression: `product` must exist in the runtime registry as its own
+        // intent, and the legacy map must point it at `product` (not `evaluation`).
+        expect(CANONICAL_INTENTS['product']).toBeDefined();
+        expect(resolveIntent('product')).toBe('product');
+    });
+
+    it('every runtime registry entry resolves to itself (registry/legacy alignment)', () => {
+        const registered = Object.keys(CANONICAL_INTENTS) as CanonicalIntent[];
+        for (const intent of registered) {
+            expect(resolveIntent(intent)).toBe(intent);
+        }
+    });
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -661,8 +661,8 @@ router.get('/notifications', async (req: Request, res: Response) => {
     let notifications: any[] = [];
     let unreadCount = 0;
     try {
-      notifications = await listNotificationsForUser(userId, limit);
-      unreadCount = await getUnreadNotificationCount(userId);
+      notifications = await notificationService.listNotificationsForUser(userId, limit);
+      unreadCount = await notificationService.getUnreadNotificationCount(userId);
     } catch (notifErr: any) {
       console.error('[Notifications] Subsystem error:', notifErr?.message || notifErr);
       res.setHeader('X-System-Degraded', 'notifications');

@@ -785,7 +785,7 @@ router.put('/notifications/preferences', async (req: Request, res: Response) => 
     if (typeof body.browserEnabled === 'boolean') updates.browserEnabled = body.browserEnabled;
     if (Array.isArray(body.mutedCategories)) updates.mutedCategories = body.mutedCategories;
 
-    const saved = await upsertNotificationPreferences(userId, updates as any);
+    const saved = await notificationService.upsertNotificationPreferences(userId, updates as any);
     return res.json({ success: true, data: saved });
   } catch (err: any) {
     console.error('[features/notifications/preferences] Unhandled error:', err?.message ?? err, err?.stack);

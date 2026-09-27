@@ -697,11 +697,11 @@ router.post('/notifications/:id/read', async (req: Request, res: Response) => {
     const id = String(req.params.id || '').trim();
     if (!id) return res.status(400).json({ success: false, error: 'Notification id is required' });
 
-    const updated = await markNotificationReadForUser(userId, id);
+    const updated = await notificationService.markNotificationReadForUser(userId, id);
     if (!updated) return res.status(404).json({ success: false, error: 'Notification not found' });
 
     notificationsCache.delete(featureCacheKey(userId, req.workspace?.id));
-    const unreadCount = await getUnreadNotificationCount(userId);
+    const unreadCount = await notificationService.getUnreadNotificationCount(userId);
     return res.json({ success: true, data: { unreadCount } });
   } catch (err: any) {
     console.error('[features/notifications/:id/read] Unhandled error:', err?.message ?? err, err?.stack);
@@ -723,7 +723,7 @@ router.post('/notifications/read-all', async (req: Request, res: Response) => {
     if (!userId) {
       return res.status(401).json({ success: false, error: 'Not authenticated. Please log in.', code: 'UNAUTHENTICATED' });
     }
-    const updated = await markAllNotificationsReadForUser(userId);
+    const updated = await notificationService.markAllNotificationsReadForUser(userId);
     notificationsCache.delete(featureCacheKey(userId, req.workspace?.id));
     return res.json({ success: true, data: { updated, unreadCount: 0 } });
   } catch (err: any) {
@@ -748,7 +748,7 @@ router.get('/notifications/preferences', async (req: Request, res: Response) => 
     if (!userId) {
       return res.status(401).json({ success: false, error: 'Not authenticated. Please log in.', code: 'UNAUTHENTICATED' });
     }
-    const prefs = await getNotificationPreferences(userId);
+    const prefs = await notificationService.getNotificationPreferences(userId);
     return res.json({
       success: true,
       data: {

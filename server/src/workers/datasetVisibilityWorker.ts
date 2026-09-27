@@ -9,7 +9,7 @@
  * Concurrency: 16 (lightweight DB writes, no external I/O)
  */
 
-import { Worker } from 'bullmq';
+import { Worker, type ConnectionOptions } from 'bullmq';
 import { getBullMQConnection } from '../infra/queues/connection.js';
 import type { DatasetVisibilityJobData } from '../infra/queues/datasetVisibilityQueue.js';
 import {
@@ -78,15 +78,10 @@ async function processVisibilityJob(data: DatasetVisibilityJobData): Promise<voi
     }
 }
 
-export function startDatasetVisibilityWorker(): void {
-    const connection = getBullMQConnection();
-    if (!connection) {
-        console.log('[DatasetVisibilityWorker] Redis not configured, worker disabled');
-        return;
-    }
-    if (workerInstance) return;
-
-    workerInstance = new Worker<DatasetVisibilityJobData>(
+export function createDatasetVisibilityWorker(
+    connection: ConnectionOptions,
+): Worker<DatasetVisibilityJobData> {
+    const worker = new Worker<DatasetVisibilityJobData>(
         'dataset-visibility',
         async (job) => {
             await processVisibilityJob(job.data);
@@ -100,16 +95,16 @@ export function startDatasetVisibilityWorker(): void {
     // Single source of truth for queue metrics. Each BullMQ lifecycle event
     // produces exactly one observability mutation; do NOT also observe inside
     // the processor (would double-count `completed` and `failed`).
-    workerInstance.on('active', (job) => {
+    worker.on('active', (job) => {
         markQueueHeartbeat('dataset-visibility', 'dataset-visibility-worker');
         observeQueueJobStart('dataset-visibility', 'dataset-visibility-worker', job);
     });
 
-    workerInstance.on('completed', (job) => {
+    worker.on('completed', (job) => {
         observeQueueJobCompleted('dataset-visibility', 'dataset-visibility-worker', job);
     });
 
-    workerInstance.on('failed', (job, err) => {
+    worker.on('failed', (job, err) => {
         observeQueueJobFailed('dataset-visibility', 'dataset-visibility-worker', err, job);
         console.error(
             `[DatasetVisibilityWorker] Job ${job?.id ?? 'unknown'} failed: ${(err as Error)?.message ?? String(err)}`,
@@ -117,8 +112,34 @@ export function startDatasetVisibilityWorker(): void {
     });
 
     console.log('[DatasetVisibilityWorker] started (queue: dataset-visibility)');
+    return worker;
 }
 
-export function stopDatasetVisibilityWorker(): Promise<void> {
-    return workerInstance?.close() ?? Promise.resolve();
+let legacyWorker: Worker<DatasetVisibilityJobData> | null = null;
+
+export async function startDatasetVisibilityWorker(): Promise<Worker<DatasetVisibilityJobData> | null> {
+    if (legacyWorker) return legacyWorker;
+
+    const connection = getBullMQConnection();
+    if (!connection) {
+        console.log('[DatasetVisibilityWorker] Redis not configured, worker disabled');
+        return null;
+    }
+
+    legacyWorker = createDatasetVisibilityWorker(connection);
+    try {
+        await legacyWorker.waitUntilReady();
+        return legacyWorker;
+    } catch (error) {
+        const failedWorker = legacyWorker;
+        legacyWorker = null;
+        await failedWorker.close().catch(() => undefined);
+        throw error;
+    }
+}
+
+export async function stopDatasetVisibilityWorker(): Promise<void> {
+    const worker = legacyWorker;
+    legacyWorker = null;
+    if (worker) await worker.close();
 }

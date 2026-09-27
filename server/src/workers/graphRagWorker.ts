@@ -7,7 +7,7 @@
  * lifetime.
  */
 
-import { Worker } from 'bullmq';
+import { Worker, type ConnectionOptions } from 'bullmq';
 import { getBullMQConnection } from '../infra/queues/connection.js';
 import type { GraphRagJobData } from '../infra/queues/graphRagQueue.js';
 import { indexAuditGraph } from '../services/graphRagIndexer.js';
@@ -19,14 +19,16 @@ import {
   observeQueueJobStart,
 } from '../services/queueObservability.js';
 
-let workerInstance: Worker<GraphRagJobData> | null = null;
-
 /** Product-level errors mapped to BullMQ failed state. */
 export class GraphRagProductError extends Error {
   readonly code: 'EMPTY_GRAPH' | 'COMMUNITY_FAILED';
   readonly result: Record<string, unknown>;
 
-  constructor(code: 'EMPTY_GRAPH' | 'COMMUNITY_FAILED', result: Record<string, unknown>, message: string) {
+  constructor(
+    code: 'EMPTY_GRAPH' | 'COMMUNITY_FAILED',
+    result: Record<string, unknown>,
+    message: string,
+  ) {
     super(message);
     this.name = 'GraphRagProductError';
     this.code = code;
@@ -34,15 +36,8 @@ export class GraphRagProductError extends Error {
   }
 }
 
-export function startGraphRagWorker(): void {
-  const connection = getBullMQConnection();
-  if (!connection) {
-    console.log('[GraphRagWorker] Redis not configured, worker disabled');
-    return;
-  }
-  if (workerInstance) return;
-
-  workerInstance = new Worker<GraphRagJobData>(
+export function createGraphRagWorker(connection: ConnectionOptions): Worker<GraphRagJobData> {
+  const worker = new Worker<GraphRagJobData>(
     'graphrag-index',
     async (job) => {
       // ── 1. Index the audit graph from citation_ledger evidence ──────────
@@ -120,16 +115,16 @@ export function startGraphRagWorker(): void {
   // Single source of truth for queue metrics. Each BullMQ lifecycle event
   // produces exactly one observability mutation; do NOT also observe inside
   // the processor (would double-count `completed` and `failed`).
-  workerInstance.on('active', (job) => {
+  worker.on('active', (job) => {
     markQueueHeartbeat('graphrag-index', 'graphrag-worker');
     observeQueueJobStart('graphrag-index', 'graphrag-worker', job);
   });
 
-  workerInstance.on('completed', (job) => {
+  worker.on('completed', (job) => {
     observeQueueJobCompleted('graphrag-index', 'graphrag-worker', job);
   });
 
-  workerInstance.on('failed', (job, err) => {
+  worker.on('failed', (job, err) => {
     observeQueueJobFailed('graphrag-index', 'graphrag-worker', err, job);
     const productErr = err instanceof GraphRagProductError ? err : null;
     if (productErr) {
@@ -144,11 +139,34 @@ export function startGraphRagWorker(): void {
   });
 
   console.log('[GraphRagWorker] started (queue: graphrag-index)');
+  return worker;
 }
 
-export function stopGraphRagWorker(): Promise<void> {
-  if (!workerInstance) return Promise.resolve();
-  const instance = workerInstance;
-  workerInstance = null; // null BEFORE close() so a later start() rebinds cleanly
-  return instance.close();
+let legacyWorker: Worker<GraphRagJobData> | null = null;
+
+export async function startGraphRagWorker(): Promise<Worker<GraphRagJobData> | null> {
+  if (legacyWorker) return legacyWorker;
+
+  const connection = getBullMQConnection();
+  if (!connection) {
+    console.log('[GraphRagWorker] Redis not configured, worker disabled');
+    return null;
+  }
+
+  legacyWorker = createGraphRagWorker(connection);
+  try {
+    await legacyWorker.waitUntilReady();
+    return legacyWorker;
+  } catch (error) {
+    const failedWorker = legacyWorker;
+    legacyWorker = null;
+    await failedWorker.close().catch(() => undefined);
+    throw error;
+  }
+}
+
+export async function stopGraphRagWorker(): Promise<void> {
+  const worker = legacyWorker;
+  legacyWorker = null;
+  if (worker) await worker.close();
 }

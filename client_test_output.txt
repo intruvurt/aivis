@@ -1,0 +1,146 @@
+npm warn config ignoring workspace config at C:\dev\aivis.git\aivis\client/.npmrc
+ DEPRECATED  `test.poolOptions` was removed in Vitest 4. All previous `poolOptions` are now top-level options. Please, refer to the migration guide: https://vitest.dev/guide/migration#pool-rework
+
+ RUN  v4.1.10 C:/dev/aivis.git/aivis/client
+
+ Γ¥» src/utils/targetKey.test.ts (5 tests | 3 failed) 47ms
+     ├ù normalizes host casing and strips trailing slash 22ms
+     ├ù adds https for bare domains 7ms
+     ├ù extracts a public URL from pasted surrounding text 5ms
+ Γ¥» src/lib/seoSchema.test.ts (5 tests | 2 failed) 32ms
+     ├ù should include company authority profile URLs in Organization sameAs 16ms
+     ├ù should include stronger founder sameAs profiles 5ms
+3:56:56 AM [vite] (client) Failed to load source map for C:/dev/aivis.git/aivis/shared/dist/types/telemetry/types.js.
+Error: An error occurred while trying to read the map file at types.js.map
+Error: ENOENT: no such file or directory, open 'C:\dev\aivis.git\aivis\shared\dist\types\telemetry\types.js.map'
+    at open (node:internal/fs/promises:639:25)
+    at Object.readFile (node:internal/fs/promises:1249:14)
+    at extractSourcemapFromFile (file:///C:/dev/aivis.git/aivis/node_modules/vite/dist/node/chunks/config.js:8066:65)
+    at loadAndTransform (file:///C:/dev/aivis.git/aivis/node_modules/vite/dist/node/chunks/config.js:22717:22)
+ Γ¥» src/data/sitemapExpansions.test.ts (2 tests | 1 failed) 75ms
+     ├ù does not advertise exports or share links on Observer 52ms
+ Γ¥» tests/nav-overlap.spec.ts (0 test)
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Suites 1 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+
+ FAIL  tests/nav-overlap.spec.ts [ tests/nav-overlap.spec.ts ]
+Error: Playwright Test did not expect test.describe() to be called here.
+Most common reasons include:
+- You are calling test.describe() in a configuration file.
+- You are calling test.describe() in a file that is imported by the configuration file.
+- You have two different versions of @playwright/test. This usually happens
+  when one of the dependencies in your package.json depends on @playwright/test.
+- You are calling test.describe() from an async test.describe() block. Only sync ones are supported.
+ Γ¥» _TestTypeImpl._currentSuite ../node_modules/playwright/lib/common/index.js:2266:13
+ Γ¥» _TestTypeImpl._describe ../node_modules/playwright/lib/common/index.js:2307:24
+ Γ¥» Function.describe ../node_modules/playwright/lib/common/index.js:1212:12
+ Γ¥» tests/nav-overlap.spec.ts:13:6
+     11| const NAV_PAGE_PATH = process.env.NAV_TEST_PATH || '/guide';
+     12|
+     13| test.describe('Navigation dropdown overlap', () => {
+       |      ^
+     14|   test('landing nav dropdowns do not stack', async ({ page }) => {
+     15|     await page.goto(`${BASE_URL}${NAV_PAGE_PATH}`, {
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/7]ΓÄ»
+
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 6 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+
+ FAIL  src/data/sitemapExpansions.test.ts > tier page feature generation > does not advertise exports or share links on Observer
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ Γ¥» src/data/sitemapExpansions.test.ts:37:87
+     35|
+     36|     expect(features.some((feature) => /multi-format exports/i.test(feaΓÇª
+     37|     expect(features.some((feature) => /shareable public report link/i.ΓÇª
+       |                                                                                       ^
+     38|   });
+     39| });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[2/7]ΓÄ»
+
+ FAIL  src/lib/seoSchema.test.ts > seoSchema - Founder Person & Organization Entity Linkage > should include company authority profile URLs in Organization sameAs
+AssertionError: expected [ 'https://aivis.biz', ΓÇª(10) ] to include 'https://github.com/intruvurt'
+ Γ¥» src/lib/seoSchema.test.ts:15:20
+     13|
+     14|     expect(sameAs).toContain('https://linkedin.com/company/aivis-cite-ΓÇª
+     15|     expect(sameAs).toContain('https://github.com/intruvurt');
+       |                    ^
+     16|   });
+     17|
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[3/7]ΓÄ»
+
+ FAIL  src/lib/seoSchema.test.ts > seoSchema - Founder Person & Organization Entity Linkage > should include stronger founder sameAs profiles
+AssertionError: expected [ ΓÇª(16) ] to include 'https://twitter.com/aivis_biz'
+ Γ¥» src/lib/seoSchema.test.ts:32:20
+     30|     const sameAs = founder.sameAs as string[];
+     31|
+     32|     expect(sameAs).toContain('https://twitter.com/aivis_biz');
+       |                    ^
+     33|     expect(sameAs).toContain('https://linkedin.com/in/web4aidev');
+     34|     expect(sameAs).toContain('https://www.reddit.com/user/intruvurt');
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[4/7]ΓÄ»
+
+ FAIL  src/utils/targetKey.test.ts > targetKey URL normalization > normalizes host casing and strips trailing slash
+AssertionError: expected 'https://example.com' to be 'https://example.com/' // Object.is equality
+
+Expected: "https://example.com/"
+Received: "https://example.com"
+
+ Γ¥» src/utils/targetKey.test.ts:6:61
+      4| describe('targetKey URL normalization', () => {
+      5|   it('normalizes host casing and strips trailing slash', () => {
+      6|     expect(normalizePublicUrlInput('HTTPS://Example.COM/')).toBe('httpΓÇª
+       |                                                             ^
+      7|   });
+      8|
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[5/7]ΓÄ»
+
+ FAIL  src/utils/targetKey.test.ts > targetKey URL normalization > adds https for bare domains
+AssertionError: expected 'https://example.com' to be 'https://example.com/' // Object.is equality
+
+Expected: "https://example.com/"
+Received: "https://example.com"
+
+ Γ¥» src/utils/targetKey.test.ts:10:52
+      8|
+      9|   it('adds https for bare domains', () => {
+     10|     expect(normalizePublicUrlInput('example.com')).toBe('https://exampΓÇª
+       |                                                    ^
+     11|   });
+     12|
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[6/7]ΓÄ»
+
+ FAIL  src/utils/targetKey.test.ts > targetKey URL normalization > extracts a public URL from pasted surrounding text
+AssertionError: expected 'https://aivis.biz' to be 'https://aivis.biz/' // Object.is equality
+
+Expected: "https://aivis.biz/"
+Received: "https://aivis.biz"
+
+ Γ¥» src/utils/targetKey.test.ts:17:58
+     15|       'https://example.com/path'
+     16|     );
+     17|     expect(normalizePublicUrlInput('site => aivis.biz')).toBe('https:/ΓÇª
+       |                                                          ^
+     18|   });
+     19| });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[7/7]ΓÄ»
+
+
+ Test Files  4 failed | 9 passed | 1 skipped (14)
+      Tests  6 failed | 66 passed | 1 skipped (73)
+   Start at  03:56:02
+   Duration  99.93s (transform 5.72s, setup 1.23s, import 43.14s, tests 1.20s, environment 207.12s)
+

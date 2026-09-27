@@ -6,7 +6,7 @@
  * is not configured (the service then scans inline with a bounded pool).
  */
 
-import { Worker } from 'bullmq';
+import { Worker, type ConnectionOptions } from 'bullmq';
 import { getBullMQConnection } from '../infra/queues/connection.js';
 import {
   DOMAIN_AUDIT_PAGE_QUEUE,
@@ -14,17 +14,9 @@ import {
 } from '../infra/queues/domainAuditQueue.js';
 import { scanOnePage, finalizeIfAllScanned } from '../services/domainAudit/domainAuditService.js';
 
-let worker: Worker<DomainAuditPageJobData> | null = null;
-
-export function startDomainAuditWorker(): void {
-  if (worker) return;
-  const connection = getBullMQConnection();
-  if (!connection) {
-    console.log('[DomainAuditWorker] Redis not configured, domain audits will run inline.');
-    return;
-  }
+export function createDomainAuditWorker(connection: ConnectionOptions): Worker<DomainAuditPageJobData> {
   const concurrency = Math.max(1, Number(process.env.DOMAIN_AUDIT_CONCURRENCY || 4));
-  worker = new Worker<DomainAuditPageJobData>(
+  const worker = new Worker<DomainAuditPageJobData>(
     DOMAIN_AUDIT_PAGE_QUEUE,
     async (job) => {
       const { runId } = job.data;
@@ -51,4 +43,34 @@ export function startDomainAuditWorker(): void {
   });
 
   console.log(`[DomainAuditWorker] started (concurrency=${concurrency}).`);
+  return worker;
+}
+
+let legacyWorker: Worker<DomainAuditPageJobData> | null = null;
+
+export async function startDomainAuditWorker(): Promise<Worker<DomainAuditPageJobData> | null> {
+  if (legacyWorker) return legacyWorker;
+
+  const connection = getBullMQConnection();
+  if (!connection) {
+    console.log('[DomainAuditWorker] Redis not configured, domain audits will run inline.');
+    return null;
+  }
+
+  legacyWorker = createDomainAuditWorker(connection);
+  try {
+    await legacyWorker.waitUntilReady();
+    return legacyWorker;
+  } catch (error) {
+    const failedWorker = legacyWorker;
+    legacyWorker = null;
+    await failedWorker.close().catch(() => undefined);
+    throw error;
+  }
+}
+
+export async function stopDomainAuditWorker(): Promise<void> {
+  const worker = legacyWorker;
+  legacyWorker = null;
+  if (worker) await worker.close();
 }

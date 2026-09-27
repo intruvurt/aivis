@@ -1,4 +1,4 @@
-import { Worker } from 'bullmq';
+import { Worker, type ConnectionOptions } from 'bullmq';
 import { getBullMQConnection } from '../infra/queues/connection.js';
 import { enqueueAnalyzeCompilerJob, type AnalyzeCompilerJobData } from '../infra/queues/analyzeCompilerQueue.js';
 import {
@@ -12,12 +12,7 @@ import {
     observeQueueJobFailed,
     observeQueueJobStart,
 } from '../services/queueObservability.js';
-// Observability contract: each BullMQ lifecycle event produces exactly one
-// metric increment. We register observers on `active`/`completed`/`failed`
-// events and the processor itself is observation-free.
 import { commitUsage, releaseUsage } from '../services/usageLedger.js';
-
-let workerInstance: Worker<AnalyzeCompilerJobData> | null = null;
 
 const NEXT_STAGE: Record<AnalyzeStageCommand, AnalyzeStageCommand | null> = {
     scan: 'entities',
@@ -57,15 +52,8 @@ async function settleReservation(
     }
 }
 
-export function startAnalyzeCompilerWorker(): void {
-    const connection = getBullMQConnection();
-    if (!connection) {
-        console.log('[AnalyzeCompilerWorker] Redis not configured - worker disabled');
-        return;
-    }
-    if (workerInstance) return;
-
-    workerInstance = new Worker<AnalyzeCompilerJobData>(
+export function createAnalyzeCompilerWorker(connection: ConnectionOptions): Worker<AnalyzeCompilerJobData> {
+    const worker = new Worker<AnalyzeCompilerJobData>(
         'analyze-compiler',
         async (job) => {
             const reservationId = job.data.usageReservationId;
@@ -101,19 +89,49 @@ export function startAnalyzeCompilerWorker(): void {
     // Single source of truth for queue metrics. Each BullMQ lifecycle event
     // produces exactly one observability mutation; do NOT also observe inside
     // the processor (would double-count `completed` and `failed`).
-    workerInstance.on('active', (job) => {
+    worker.on('active', (job) => {
         markQueueHeartbeat('analyze-compiler', 'analyze-compiler-worker');
         observeQueueJobStart('analyze-compiler', 'analyze-compiler-worker', job);
     });
 
-    workerInstance.on('completed', (job) => {
+    worker.on('completed', (job) => {
         observeQueueJobCompleted('analyze-compiler', 'analyze-compiler-worker', job);
     });
 
-    workerInstance.on('failed', (job, err) => {
+    worker.on('failed', (job, err) => {
         console.error(`[AnalyzeCompilerWorker] Job ${job?.id ?? 'unknown'} failed: ${err?.message || String(err)}`);
         observeQueueJobFailed('analyze-compiler', 'analyze-compiler-worker', err, job);
     });
 
     console.log('[AnalyzeCompilerWorker] started');
+    return worker;
+}
+
+let legacyWorker: Worker<AnalyzeCompilerJobData> | null = null;
+
+export async function startAnalyzeCompilerWorker(): Promise<Worker<AnalyzeCompilerJobData> | null> {
+    if (legacyWorker) return legacyWorker;
+
+    const connection = getBullMQConnection();
+    if (!connection) {
+        console.log('[AnalyzeCompilerWorker] Redis not configured - worker disabled');
+        return null;
+    }
+
+    legacyWorker = createAnalyzeCompilerWorker(connection);
+    try {
+        await legacyWorker.waitUntilReady();
+        return legacyWorker;
+    } catch (error) {
+        const failedWorker = legacyWorker;
+        legacyWorker = null;
+        await failedWorker.close().catch(() => undefined);
+        throw error;
+    }
+}
+
+export async function stopAnalyzeCompilerWorker(): Promise<void> {
+    const worker = legacyWorker;
+    legacyWorker = null;
+    if (worker) await worker.close();
 }

@@ -1,4 +1,4 @@
-import { Worker } from 'bullmq';
+import { Worker, type ConnectionOptions } from 'bullmq';
 import crypto from 'node:crypto';
 import { getBullMQConnection } from '../infra/queues/connection.js';
 import { getPool } from '../services/postgresql.js';
@@ -171,17 +171,8 @@ async function processTrackingJob(data: TrackingJobData): Promise<void> {
   }
 }
 
-let workerInstance: Worker<TrackingJobData> | null = null;
-
-export function startTrackingWorker(): void {
-  const connection = getBullMQConnection();
-  if (!connection) {
-    console.log('[TrackingWorker] Redis not configured - tracking worker disabled');
-    return;
-  }
-  if (workerInstance) return;
-
-  workerInstance = new Worker<TrackingJobData>(
+export function createTrackingWorker(connection: ConnectionOptions): Worker<TrackingJobData> {
+  const worker = new Worker<TrackingJobData>(
     'tracking',
     async (job) => {
       const traceId = String((job.data as any)?.traceId || crypto.randomUUID());
@@ -247,19 +238,49 @@ export function startTrackingWorker(): void {
   // Single source of truth for queue metrics. Each BullMQ lifecycle event
   // produces exactly one observability mutation; do NOT also observe inside
   // the processor (would double-count `completed` and `failed`).
-  workerInstance.on('active', (job) => {
+  worker.on('active', (job) => {
     markQueueHeartbeat('tracking', 'tracking-worker');
     observeQueueJobStart('tracking', 'tracking-worker', job);
   });
 
-  workerInstance.on('completed', (job) => {
+  worker.on('completed', (job) => {
     observeQueueJobCompleted('tracking', 'tracking-worker', job);
   });
 
-  workerInstance.on('failed', (job, err) => {
+  worker.on('failed', (job, err) => {
     observeQueueJobFailed('tracking', 'tracking-worker', err, job);
     console.error(`[TrackingWorker] Job ${job?.id ?? 'unknown'} failed: ${err?.message || String(err)}`);
   });
 
   console.log('[TrackingWorker] Tracking worker started');
+  return worker;
+}
+
+let legacyWorker: Worker<TrackingJobData> | null = null;
+
+export async function startTrackingWorker(): Promise<Worker<TrackingJobData> | null> {
+  if (legacyWorker) return legacyWorker;
+
+  const connection = getBullMQConnection();
+  if (!connection) {
+    console.log('[TrackingWorker] Redis not configured - tracking worker disabled');
+    return null;
+  }
+
+  legacyWorker = createTrackingWorker(connection);
+  try {
+    await legacyWorker.waitUntilReady();
+    return legacyWorker;
+  } catch (error) {
+    const failedWorker = legacyWorker;
+    legacyWorker = null;
+    await failedWorker.close().catch(() => undefined);
+    throw error;
+  }
+}
+
+export async function stopTrackingWorker(): Promise<void> {
+  const worker = legacyWorker;
+  legacyWorker = null;
+  if (worker) await worker.close();
 }

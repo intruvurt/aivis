@@ -18,6 +18,9 @@ export * from "./milestones.js";
 // Re-exports are explicit above.
 // Future shared modules (tiers, audit, plans) should be exported here.
 
+// Canonical evidence contract and public-report gates
+export * from "./canonicalEvidence.js";
+
 // Canonical entity identity and intent taxonomy
 export * from "./canonicalEntity.js";
 export * from "./canonicalIntent.js";

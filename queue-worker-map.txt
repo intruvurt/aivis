@@ -1,0 +1,508 @@
+AiVIS Queue and Worker Map
+Generated: 2026-09-21T15:37:26.3969594-04:00
+
+=== Worker construction ===
+
+=== Queue construction ===
+
+=== QueueEvents construction ===
+C:\dev\aivis.git\aivis\server\src\infra\queues\rawDocumentQueue.ts:80: const queueEvents = new QueueEvents('raw-document', { connection });
+
+=== Queue job creation ===
+C:\dev\aivis.git\aivis\server\src\server.ts:1889: conflicts.add("TLDR/summary already detected in crawl evidence");
+C:\dev\aivis.git\aivis\server\src\server.ts:1897: conflicts.add(
+C:\dev\aivis.git\aivis\server\src\server.ts:1903: conflicts.add("Exactly one H1 already detected in crawl evidence");
+C:\dev\aivis.git\aivis\server\src\server.ts:1907: conflicts.add(
+C:\dev\aivis.git\aivis\server\src\server.ts:1917: conflicts.add(
+C:\dev\aivis.git\aivis\server\src\server.ts:1926: conflicts.add(
+C:\dev\aivis.git\aivis\server\src\server.ts:1932: conflicts.add(
+C:\dev\aivis.git\aivis\server\src\server.ts:2963: candidates.add(normalized);
+C:\dev\aivis.git\aivis\server\src\server.ts:3008: rows.forEach((r) => _rlOwnerIds.add(String(r.id)));
+C:\dev\aivis.git\aivis\server\src\server.ts:6591: for (const e of emails) entry.emails.add(e);
+C:\dev\aivis.git\aivis\server\src\server.ts:6592: for (const p of phones) entry.phones.add(p);
+C:\dev\aivis.git\aivis\server\src\server.ts:7812: if (value) types.add(value);
+C:\dev\aivis.git\aivis\server\src\server.ts:8754: queued.add(normalizeCrawlUrl(rootUrl));
+C:\dev\aivis.git\aivis\server\src\server.ts:8811: for (const candidate of rootSitemapUrls) discoveredSeedUrls.add(candidate);
+C:\dev\aivis.git\aivis\server\src\server.ts:8814: for (const candidate of rootLinks) discoveredSeedUrls.add(candidate);
+C:\dev\aivis.git\aivis\server\src\server.ts:8821: queued.add(candidate);
+C:\dev\aivis.git\aivis\server\src\server.ts:8929: visited.add(current.url);
+C:\dev\aivis.git\aivis\server\src\server.ts:8933: edgeSet.add(`${current.url}||${target}`);
+C:\dev\aivis.git\aivis\server\src\server.ts:8940: queued.add(target);
+C:\dev\aivis.git\aivis\server\src\server.ts:9111: queued.add(normalizeCrawlUrl(rootUrl));
+C:\dev\aivis.git\aivis\server\src\server.ts:9119: visited.add(current.url);
+C:\dev\aivis.git\aivis\server\src\server.ts:9181: queued.add(nextUrl);
+C:\dev\aivis.git\aivis\server\src\server.ts:11571: if (aiBlocked) codes.add('CRAWLER_BLOCKED');
+C:\dev\aivis.git\aivis\server\src\server.ts:11572: if ((schema?.json_ld_count || 0) === 0) codes.add('NO_STRUCTURED_DATA');
+C:\dev\aivis.git\aivis\server\src\server.ts:11578: codes.add('MISSING_ENTITY_IDENTITY');
+C:\dev\aivis.git\aivis\server\src\server.ts:11580: if (!title || title.length < 20) codes.add('NO_TITLE_OR_WEAK_TITLE');
+C:\dev\aivis.git\aivis\server\src\server.ts:11581: if (!metaDescription || metaDescription.length < 70) codes.add('NO_META_DESCRIPTION');
+C:\dev\aivis.git\aivis\server\src\server.ts:11582: if (wordCount < 500) codes.add('THIN_OR_NON_ANSWER_CONTENT');
+C:\dev\aivis.git\aivis\server\src\server.ts:11583: if (headingCount < 3) codes.add('WEAK_HEADING_STRUCTURE');
+C:\dev\aivis.git\aivis\server\src\server.ts:11584: if (llmsFetched && !llmsPresent) codes.add('MISSING_LLM_GUIDANCE');
+C:\dev\aivis.git\aivis\server\src\server.ts:11585: if (externalLinks < 1) codes.add('LOW_TRUST_LINK_SIGNALS');
+C:\dev\aivis.git\aivis\server\src\server.ts:11586: if (pageLoad > 3000) codes.add('SLOW_OR_UNSTABLE_TECHNICAL_SURFACE');
+C:\dev\aivis.git\aivis\server\src\server.ts:13208: remoteProgressListeners.get(requestId)!.add(res);
+C:\dev\aivis.git\aivis\server\src\server.ts:13231: entry.listeners.add(res);
+C:\dev\aivis.git\aivis\server\src\server.ts:13289: seen.add(kw.keyword);
+C:\dev\aivis.git\aivis\server\src\agents\crewOrchestrator.ts:237: async enqueue(task: Omit<AgentTask, 'createdAt' | 'attempts' | 'maxAttempts'> & Partial<Pick<AgentTask, 'maxAttempts'>>): Promise<boolean> {
+C:\dev\aivis.git\aivis\server\src\agents\strategy\AgentRegistry.ts:116: inStack.add(id);
+C:\dev\aivis.git\aivis\server\src\agents\strategy\AgentRegistry.ts:124: visited.add(id);
+C:\dev\aivis.git\aivis\server\src\agents\strategy\AgentRegistry.ts:143: seen.add(key);
+C:\dev\aivis.git\aivis\server\src\agents\strategy\ContentExtractor.ts:75: seen.add(k);
+C:\dev\aivis.git\aivis\server\src\agents\strategy\ContentExtractor.ts:100: if (typeof t === 'string') types.add(t);
+C:\dev\aivis.git\aivis\server\src\agents\strategy\ContentExtractor.ts:101: if (Array.isArray(t)) t.forEach(v => typeof v === 'string' && types.add(v));
+C:\dev\aivis.git\aivis\server\src\agents\strategy\ContentExtractor.ts:105: if (typeof nt === 'string') types.add(nt);
+C:\dev\aivis.git\aivis\server\src\controllers\assistantController.ts:44: seen.add(key);
+C:\dev\aivis.git\aivis\server\src\controllers\citations.controllers.ts:290: unique.add(next);
+C:\dev\aivis.git\aivis\server\src\controllers\citations.controllers.ts:748: seen.add(normalized);
+C:\dev\aivis.git\aivis\server\src\controllers\citations.controllers.ts:1024: kwSeen.add(w);
+C:\dev\aivis.git\aivis\server\src\controllers\citations.controllers.ts:1033: kwSeen.add(phrase);
+C:\dev\aivis.git\aivis\server\src\controllers\citations.controllers.ts:1418: seenHref.add(row.href);
+C:\dev\aivis.git\aivis\server\src\controllers\citations.controllers.ts:1437: seenHref.add(row.href);
+C:\dev\aivis.git\aivis\server\src\controllers\citations.controllers.ts:1448: seenHref.add(row.href);
+C:\dev\aivis.git\aivis\server\src\controllers\citations.controllers.ts:1474: seenHref.add(row.href);
+C:\dev\aivis.git\aivis\server\src\controllers\citations.controllers.ts:1525: seenHref.add(rssHref);
+C:\dev\aivis.git\aivis\server\src\controllers\competitors.controllers.ts:311: excludeDomains.add(targetDomain);
+C:\dev\aivis.git\aivis\server\src\controllers\competitors.controllers.ts:313: try { excludeDomains.add(new URL(row.competitor_url).hostname.replace(/^www\./, '').toLowerCase()); }
+C:\dev\aivis.git\aivis\server\src\controllers\competitors.controllers.ts:347: excludeDomains.add(domain);
+C:\dev\aivis.git\aivis\server\src\controllers\competitors.controllers.ts:450: seenDomains.add(domain);
+C:\dev\aivis.git\aivis\server\src\controllers\competitors.controllers.ts:457: excludeDomains.add(domain);
+C:\dev\aivis.git\aivis\server\src\infra\queues\analyzeCompilerQueue.ts:39: const job = await queue.add(`stage:${data.stage}`, data, {
+C:\dev\aivis.git\aivis\server\src\infra\queues\citationVerificationQueue.ts:91: await queue.add('verify-citation', job, { jobId });
+C:\dev\aivis.git\aivis\server\src\infra\queues\citeLedgerQueue.ts:58: await queue.add('run-cite-ledger-pipeline', data, { jobId });
+C:\dev\aivis.git\aivis\server\src\infra\queues\competitorFixQueue.ts:45: const job = await queue.add('generate-competitor-fix', data, {
+C:\dev\aivis.git\aivis\server\src\infra\queues\datasetVisibilityQueue.ts:70: await queue.add('observe-visibility', data, { jobId });
+C:\dev\aivis.git\aivis\server\src\infra\queues\embeddingEnrichmentQueue.ts:44: await queue.add('enrich', job, { jobId });
+C:\dev\aivis.git\aivis\server\src\infra\queues\exportQueue.ts:63: await queue.add('export', data, { jobId: data.jobId });
+C:\dev\aivis.git\aivis\server\src\infra\queues\exportQueue.ts:78: await queue.add('export', data, { jobId: bullJobId });
+C:\dev\aivis.git\aivis\server\src\infra\queues\fixQueue.ts:50: const job = await queue.add('generate-fix', data, { priority: 2 });
+C:\dev\aivis.git\aivis\server\src\infra\queues\frontierQueue.ts:137: async enqueue(input: FrontierEnqueueInput): Promise<boolean> {
+C:\dev\aivis.git\aivis\server\src\infra\queues\frontierQueue.ts:177: const ok = await this.enqueue(input);
+C:\dev\aivis.git\aivis\server\src\infra\queues\graphRagQueue.ts:56: await queue.add('index-audit-graph', data, { jobId });
+C:\dev\aivis.git\aivis\server\src\infra\queues\prQueue.ts:67: const job = await queue.add('create-pr', data, { priority: 1 });
+C:\dev\aivis.git\aivis\server\src\infra\queues\rawDocumentQueue.ts:58: const job = await queue.add('process-raw-document', data, {
+C:\dev\aivis.git\aivis\server\src\infra\queues\rawDocumentQueue.ts:75: const job = await queue.add('process-raw-document', data, {
+C:\dev\aivis.git\aivis\server\src\infra\queues\rescanQueue.ts:60: const job = await queue.add('rescan', data, {
+C:\dev\aivis.git\aivis\server\src\infra\queues\trackingQueue.ts:43: const job = await queue.add('run-tracking', data, {
+C:\dev\aivis.git\aivis\server\src\lib\contactUtils.ts:11: emails.add(match[0]);
+C:\dev\aivis.git\aivis\server\src\lib\contactUtils.ts:15: phones.add(match[0]);
+C:\dev\aivis.git\aivis\server\src\lib\safeLogging.ts:105: seen.add(input);
+C:\dev\aivis.git\aivis\server\src\lib\utils\contentExtractor.ts:123: if (id) { if (_seenLdIds.has(id)) return; _seenLdIds.add(id); }
+C:\dev\aivis.git\aivis\server\src\lib\utils\forensicRiskEngine.ts:41: seen.add(r.recommendation);
+C:\dev\aivis.git\aivis\server\src\routes\aloeRoutes.ts:878: if ((result?.scores?.structured_data_quality ?? result?.scores?.schema_structured_data ?? 0) > 50) sections.add('Schema markup');
+C:\dev\aivis.git\aivis\server\src\routes\aloeRoutes.ts:879: if ((result?.scores?.entity_heading_signals ?? result?.scores?.heading_structure ?? 0) > 50) sections.add('Heading structure');
+C:\dev\aivis.git\aivis\server\src\routes\aloeRoutes.ts:880: if ((result?.scores?.interpretation_stability ?? result?.scores?.meta_tags_open_graph ?? 0) > 50) sections.add('Meta description');
+C:\dev\aivis.git\aivis\server\src\routes\aloeRoutes.ts:881: if ((result?.scores?.content_depth ?? result?.scores?.content_depth_quality ?? 0) > 60) sections.add('Main body content');
+C:\dev\aivis.git\aivis\server\src\routes\aloeRoutes.ts:882: if (recs.some((r) => /faq/i.test(r.title))) sections.add('FAQ section');
+C:\dev\aivis.git\aivis\server\src\routes\freeToolsRoutes.ts:712: seenLangs.add(lang);
+C:\dev\aivis.git\aivis\server\src\routes\aloe\autofix.ts:148: await fixQueue.add('aloe-autofix', { fixJobId }, { priority: 1 });
+C:\dev\aivis.git\aivis\server\src\schemas\citeLedgerValidator.ts:188: seenNames.add(parsed.name);
+C:\dev\aivis.git\aivis\server\src\services\actionGraphCompiler.ts:361: seen.add(key);
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:130: if (w.length > 2) vocab.add(w);
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:140: if (w.length > 2) vocab.add(w);
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:154: .forEach(([w]) => vocab.add(w));
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:291: coveredFamilies.add(fam);
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:548: seen.add(lower);
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:931: if (key && !seen.has(key)) { seen.add(key); unique.push(c); }
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:1119: graphAliases.add(n);
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:1123: graphAliases.add(noSpace);
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:1127: if (camelSplit !== n) graphAliases.add(camelSplit);
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:1130: if (firstWord && firstWord.length >= 4 && firstWord !== n) graphAliases.add(firstWord);
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:1136: graphAliases.add(domainRoot);
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:1148: graphDomains.add(host);
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:1734: seen.add(key);
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:1918: forms.add(brandName.toLowerCase().trim());
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:1922: if (shortBrand && shortBrand.length > 2) forms.add(shortBrand);
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:1926: if (camelSplit !== brandName.toLowerCase()) forms.add(camelSplit);
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:1930: if (upperFirst !== camelSplit) forms.add(upperFirst);
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:1934: if (domainRoot) forms.add(domainRoot);
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:1938: if (domainShort && domainShort.length > 2) forms.add(domainShort);
+C:\dev\aivis.git\aivis\server\src\services\answerPresenceService.ts:1944: if (al.length > 2) forms.add(al);
+C:\dev\aivis.git\aivis\server\src\services\auditV2PostGenerationValidators.ts:226: seen.add(key);
+C:\dev\aivis.git\aivis\server\src\services\backlinkSignal.ts:171: referringDomains.add(d);
+C:\dev\aivis.git\aivis\server\src\services\brandAuditEngine.ts:259: matchedQueryIds.add(item.queryId);
+C:\dev\aivis.git\aivis\server\src\services\brandIntegrityService.ts:34: brandTerms.add(emailPrefix);
+C:\dev\aivis.git\aivis\server\src\services\brandIntegrityService.ts:46: brandTerms.add(leadingBrandPhrase);
+C:\dev\aivis.git\aivis\server\src\services\canonicalResultAssembler.ts:188: executed.add(key);
+C:\dev\aivis.git\aivis\server\src\services\canonicalResultAssembler.ts:190: successful.add(key);
+C:\dev\aivis.git\aivis\server\src\services\canonicalResultAssembler.ts:192: failed.add(key);
+C:\dev\aivis.git\aivis\server\src\services\canonicalResultAssembler.ts:197: executed.add(key);
+C:\dev\aivis.git\aivis\server\src\services\canonicalResultAssembler.ts:198: successful.add(key);
+C:\dev\aivis.git\aivis\server\src\services\categoryOwnershipEngine.ts:406: prev.domains.add(b.domain);
+C:\dev\aivis.git\aivis\server\src\services\categoryOwnershipEngine.ts:408: prev.intents.add(b.category_match);
+C:\dev\aivis.git\aivis\server\src\services\changeDetectionService.ts:170: seen.add(chunk);
+C:\dev\aivis.git\aivis\server\src\services\citationEvolutionEngine.ts:133: citations.add(`${platform}: "${gap.entity}", citation absent`);
+C:\dev\aivis.git\aivis\server\src\services\citationEvolutionEngine.ts:136: citations.add(`query: "${query}" → entity not surfaced`);
+C:\dev\aivis.git\aivis\server\src\services\citationGraphPersistence.ts:272: touchedEntities.add(subjectId);
+C:\dev\aivis.git\aivis\server\src\services\citationGraphPersistence.ts:326: touchedClusters.add(clusterId);
+C:\dev\aivis.git\aivis\server\src\services\citationGraphQueryService.ts:151: sourceNodes.add(sourceNodeId);
+C:\dev\aivis.git\aivis\server\src\services\citationIntelligenceService.ts:166: entry.platforms.add(row.platform);
+C:\dev\aivis.git\aivis\server\src\services\citationPersistenceService.ts:290: set.add(key);
+C:\dev\aivis.git\aivis\server\src\services\citationPersistenceService.ts:298: set.add(key);
+C:\dev\aivis.git\aivis\server\src\services\citationRankingEngine.ts:223: patterns.add(`\\b${escapeRegex(loose).replace(/\s+/g, '\\s+')}\\b`);
+C:\dev\aivis.git\aivis\server\src\services\citationRankingEngine.ts:224: patterns.add(`\\b${escapeRegex(loose).replace(/\s+/g, '[-\\s]*')}\\b`);
+C:\dev\aivis.git\aivis\server\src\services\citationRankingEngine.ts:228: patterns.add(`\\b${escapeRegex(tight)}\\b`);
+C:\dev\aivis.git\aivis\server\src\services\citationRankingEngine.ts:232: patterns.add(`\\b${tokens.map(escapeRegex).join('[-\\s]+')}\\b`);
+C:\dev\aivis.git\aivis\server\src\services\citationRankingEngine.ts:318: seen.add(rank);
+C:\dev\aivis.git\aivis\server\src\services\citationStrength.ts:73: seen.add(domain);
+C:\dev\aivis.git\aivis\server\src\services\citationTester.ts:339: patterns.add(`\\b${escapeRegExp(compactBrand)}\\b`);
+C:\dev\aivis.git\aivis\server\src\services\citationTester.ts:344: patterns.add(`\\b${escapeRegExp(brandNoSpace)}\\b`);
+C:\dev\aivis.git\aivis\server\src\services\citationTester.ts:354: patterns.add(`\\b${escapeRegExp(camelSplit)}\\b`);
+C:\dev\aivis.git\aivis\server\src\services\citationTester.ts:362: patterns.add(`\\b${escapeRegExp(firstWord)}\\b`);
+C:\dev\aivis.git\aivis\server\src\services\citationTester.ts:369: patterns.add(`\\b${escapeRegExp(hostname)}\\b`);
+C:\dev\aivis.git\aivis\server\src\services\citationTester.ts:373: patterns.add(`\\b${escapeRegExp(domainRoot)}\\b`);
+C:\dev\aivis.git\aivis\server\src\services\citationTester.ts:380: if (a && a.length >= 3) patterns.add(`\\b${escapeRegExp(a)}\\b`);
+C:\dev\aivis.git\aivis\server\src\services\citationTester.ts:483: seen.add(competitorUrl);
+C:\dev\aivis.git\aivis\server\src\services\citeLedgerService.ts:770: if (opts.brandName && opts.brandName.trim()) surfaceNames.add(opts.brandName.trim());
+C:\dev\aivis.git\aivis\server\src\services\citeLedgerService.ts:773: if (host) surfaceNames.add(host);
+C:\dev\aivis.git\aivis\server\src\services\citeLedgerService.ts:775: if (opts.domain && opts.domain.trim()) surfaceNames.add(opts.domain.trim().replace(/^www\./, ''));
+C:\dev\aivis.git\aivis\server\src\services\citeLedgerService.ts:1329: seenIds.add(entryId);
+C:\dev\aivis.git\aivis\server\src\services\citeLedgerService.ts:1362: seenIds.add(mismatchId);
+C:\dev\aivis.git\aivis\server\src\services\contentExpansionEngine.ts:475: generatedSlugs.add(slug);
+C:\dev\aivis.git\aivis\server\src\services\contentExpansionEngine.ts:519: typesGenerated.add(page_type);
+C:\dev\aivis.git\aivis\server\src\services\contentExpansionEngine.ts:523: generatedSlugs.add(slug);
+C:\dev\aivis.git\aivis\server\src\services\contextExtractor.ts:79: if (!skip.has(token) && token.length > 2 && token.length < 60) found.add(token);
+C:\dev\aivis.git\aivis\server\src\services\costMetering.ts:145: if (event.audit_id) audits.add(event.audit_id);
+C:\dev\aivis.git\aivis\server\src\services\deterministicContractService.ts:76: droppedConstraints.add(constraint);
+C:\dev\aivis.git\aivis\server\src\services\entityCollisionEngine.ts:64: visited.add(i);
+C:\dev\aivis.git\aivis\server\src\services\entityCollisionEngine.ts:75: visited.add(idx);
+C:\dev\aivis.git\aivis\server\src\services\entityCollisionEngine.ts:82: clusterIndices.add(idx);
+C:\dev\aivis.git\aivis\server\src\services\entityCollisionEngine.ts:88: for (const idx of clusterIndices) assigned.add(idx);
+C:\dev\aivis.git\aivis\server\src\services\entityDiscoveryService.ts:247: if (/seo|search|rank|serp|citation/.test(corpus)) interpretations.add('SEO SaaS');
+C:\dev\aivis.git\aivis\server\src\services\entityDiscoveryService.ts:248: if (/security|vulnerability|threat|scanner/.test(corpus)) interpretations.add('Security SaaS');
+C:\dev\aivis.git\aivis\server\src\services\entityDiscoveryService.ts:249: if (/marketing|demand gen|campaign|growth/.test(corpus)) interpretations.add('Marketing Automation');
+C:\dev\aivis.git\aivis\server\src\services\entityDiscoveryService.ts:250: if (/ecommerce|shop|catalog|merchant/.test(corpus)) interpretations.add('Ecommerce Platform');
+C:\dev\aivis.git\aivis\server\src\services\entityGraphBuilder.ts:216: if (!edgeSeen.has(key)) { edgeSeen.add(key); edges.push(e); }
+C:\dev\aivis.git\aivis\server\src\services\entityInfluenceGraph.ts:185: sourceSet.add(source);
+C:\dev\aivis.git\aivis\server\src\services\exaService.ts:129: seen.add(key);
+C:\dev\aivis.git\aivis\server\src\services\existenceProbe.ts:145: for (const w of webResults) w.competitorsDomains.forEach(c => competitorSet.add(c));
+C:\dev\aivis.git\aivis\server\src\services\existenceProbe.ts:146: for (const a of aiResults) a.competitorsInstead.forEach(c => competitorSet.add(c));
+C:\dev\aivis.git\aivis\server\src\services\firecrawlService.ts:203: const result = (await getQueue().add(
+C:\dev\aivis.git\aivis\server\src\services\fixDiffService.ts:84: if (op.type !== 'eq') changeAt.add(idx);
+C:\dev\aivis.git\aivis\server\src\services\fixDiffService.ts:92: keep.add(k);
+C:\dev\aivis.git\aivis\server\src\services\forensicWorkbenchService.ts:199: if (d) domains.add(d);
+C:\dev\aivis.git\aivis\server\src\services\forgeGraphService.ts:55: if (token.length >= 3) candidates.add(token);
+C:\dev\aivis.git\aivis\server\src\services\forgeGraphService.ts:60: if (acronym.length >= 2) candidates.add(acronym);
+C:\dev\aivis.git\aivis\server\src\services\forgeGraphService.ts:68: candidates.add(normalized.charAt(0).toUpperCase() + normalized.slice(1));
+C:\dev\aivis.git\aivis\server\src\services\forgeGraphService.ts:87: current.pages.add(page.id);
+C:\dev\aivis.git\aivis\server\src\services\graphFeedbackLoop.ts:115: _activeFeedbackRuns.add(input.scan_id);
+C:\dev\aivis.git\aivis\server\src\services\gscQueryEnrichment.ts:236: seen.add(norm);
+C:\dev\aivis.git\aivis\server\src\services\gscQueryEnrichment.ts:396: verifiedSeen.add(norm);
+C:\dev\aivis.git\aivis\server\src\services\keywordEnrichment.ts:71: allSuggestions.add(s.toLowerCase().trim());
+C:\dev\aivis.git\aivis\server\src\services\llmVisibilitySupervisor.ts:55: unique.add(url.trim());
+C:\dev\aivis.git\aivis\server\src\services\mentionJuiceService.ts:158: seenUrls.add(url);
+C:\dev\aivis.git\aivis\server\src\services\mentionJuiceService.ts:169: seenSnippetFingerprints.add(fingerprint);
+C:\dev\aivis.git\aivis\server\src\services\mentionTracker.ts:280: aliases.add(domainRoot.replace(/-/g, ' '));
+C:\dev\aivis.git\aivis\server\src\services\mentionTracker.ts:281: aliases.add(domainRoot.replace(/_/g, ' '));
+C:\dev\aivis.git\aivis\server\src\services\mentionTracker.ts:285: if (token.length >= 4) aliases.add(token);
+C:\dev\aivis.git\aivis\server\src\services\mentionTracker.ts:303: if (token.length >= 3) aliasTokens.add(token);
+C:\dev\aivis.git\aivis\server\src\services\mentionTracker.ts:465: seen.add(r.href);
+C:\dev\aivis.git\aivis\server\src\services\mentionTracker.ts:502: seen.add(href);
+C:\dev\aivis.git\aivis\server\src\services\mentionTracker.ts:719: seenUrls.add(linkMatch[1]);
+C:\dev\aivis.git\aivis\server\src\services\mentionTracker.ts:887: seenUrls.add(href);
+C:\dev\aivis.git\aivis\server\src\services\mentionTracker.ts:1035: seen.add(href);
+C:\dev\aivis.git\aivis\server\src\services\mentionTracker.ts:1134: seenUrls.add(enriched.url);
+C:\dev\aivis.git\aivis\server\src\services\monitoringUrlDiscoveryService.ts:40: discovered.add(normalized);
+C:\dev\aivis.git\aivis\server\src\services\newsletterService.ts:57: unique.add(normalized);
+C:\dev\aivis.git\aivis\server\src\services\nicheDiscoveryService.ts:153: seenDomains.add(rootDomain);
+C:\dev\aivis.git\aivis\server\src\services\nicheDiscoveryService.ts:176: seenDomains.add(rootDomain);
+C:\dev\aivis.git\aivis\server\src\services\nicheDiscoveryService.ts:256: for (const row of rescans.rows) existing.add(String(row.url).toLowerCase().trim());
+C:\dev\aivis.git\aivis\server\src\services\nicheDiscoveryService.ts:257: for (const row of competitors.rows) existing.add(String(row.competitor_url).toLowerCase().trim());
+C:\dev\aivis.git\aivis\server\src\services\platformDirectSearch.ts:308: seen.add(href);
+C:\dev\aivis.git\aivis\server\src\services\platformDirectSearch.ts:329: seen.add(href);
+C:\dev\aivis.git\aivis\server\src\services\platformDirectSearch.ts:368: seen.add(href);
+C:\dev\aivis.git\aivis\server\src\services\platformDirectSearch.ts:423: seen.add(href);
+C:\dev\aivis.git\aivis\server\src\services\platformDirectSearch.ts:442: seen.add(item.href);
+C:\dev\aivis.git\aivis\server\src\services\platformDirectSearch.ts:479: seen.add(href);
+C:\dev\aivis.git\aivis\server\src\services\platformDirectSearch.ts:493: seen.add(item.href);
+C:\dev\aivis.git\aivis\server\src\services\platformDirectSearch.ts:515: seen.add(item.href);
+C:\dev\aivis.git\aivis\server\src\services\platformDirectSearch.ts:527: seen.add(item.href);
+C:\dev\aivis.git\aivis\server\src\services\platformDirectSearch.ts:563: seen.add(href);
+C:\dev\aivis.git\aivis\server\src\services\platformDirectSearch.ts:585: seen.add(item.href);
+C:\dev\aivis.git\aivis\server\src\services\platformDirectSearch.ts:595: seen.add(item.href);
+C:\dev\aivis.git\aivis\server\src\services\platformDirectSearch.ts:634: seen.add(href);
+C:\dev\aivis.git\aivis\server\src\services\platformDirectSearch.ts:651: seen.add(item.href);
+C:\dev\aivis.git\aivis\server\src\services\platformDirectSearch.ts:696: seen.add(href);
+C:\dev\aivis.git\aivis\server\src\services\platformEntityGuard.ts:48: for (const d of STATIC_PLATFORM_DOMAINS) set.add(normalizeDomain(d));
+C:\dev\aivis.git\aivis\server\src\services\platformEntityGuard.ts:49: for (const d of envPlatformDomains()) set.add(d);
+C:\dev\aivis.git\aivis\server\src\services\privateExposureScanService.ts:125: out.add(key.toLowerCase());
+C:\dev\aivis.git\aivis\server\src\services\privateExposureScanService.ts:147: if (match[1]) out.add(match[1]);
+C:\dev\aivis.git\aivis\server\src\services\privateExposureScanService.ts:158: if (route.length <= 120) out.add(route);
+C:\dev\aivis.git\aivis\server\src\services\privateExposureScanService.ts:185: if (finding.fix_path[0]) actions.add(finding.fix_path[0]);
+C:\dev\aivis.git\aivis\server\src\services\privateExposureScanService.ts:478: for (const route of routeMatches) discoveredRoutes.add(route);
+C:\dev\aivis.git\aivis\server\src\services\publicEntityNodes.ts:82: if (typeof takeaway === 'string' && takeaway.trim()) signals.add(takeaway.trim());
+C:\dev\aivis.git\aivis\server\src\services\publicEntityNodes.ts:87: signals.add(`Structured data detected: ${schemaType.trim()}`);
+C:\dev\aivis.git\aivis\server\src\services\publicEntityNodes.ts:92: signals.add(`Entity clarity: ${String(result.domain_intelligence.entity_clarity_excerpt).trim()}`);
+C:\dev\aivis.git\aivis\server\src\services\publicEntityNodes.ts:96: signals.add('HTTPS is enabled on the audited target.');
+C:\dev\aivis.git\aivis\server\src\services\queryIntelligenceSynthesis.ts:154: seenStems.add(stem);
+C:\dev\aivis.git\aivis\server\src\services\querySanitizer.ts:109: seen.add(key);
+C:\dev\aivis.git\aivis\server\src\services\scanOrchestrator.ts:167: seen.add(key);
+C:\dev\aivis.git\aivis\server\src\services\scanOrchestrator.ts:414: if (abs) candidates.add(abs);
+C:\dev\aivis.git\aivis\server\src\services\scanOrchestrator.ts:418: if (abs) candidates.add(abs);
+C:\dev\aivis.git\aivis\server\src\services\scanOrchestrator.ts:1111: seenFamilies.add(item.family);
+C:\dev\aivis.git\aivis\server\src\services\scanOrchestrator.ts:1142: interpretedFamilies.add(item.family);
+C:\dev\aivis.git\aivis\server\src\services\scheduledRescanService.ts:123: await frontier.enqueue({
+C:\dev\aivis.git\aivis\server\src\services\scheduledRescanService.ts:195: trackedDomains.add(String(t.canonical_domain).toLowerCase());
+C:\dev\aivis.git\aivis\server\src\services\scheduledRescanService.ts:199: trackedDomains.add(toCanonicalDomain(String(t.competitor_url || '')));
+C:\dev\aivis.git\aivis\server\src\services\scheduledRescanService.ts:204: trackedDomains.add(userDomain);
+C:\dev\aivis.git\aivis\server\src\services\scheduledRescanService.ts:224: trackedDomains.add(canonical);
+C:\dev\aivis.git\aivis\server\src\services\scheduledRescanService.ts:927: trackedDomains.add(userDomain);
+C:\dev\aivis.git\aivis\server\src\services\scheduledRescanService.ts:969: trackedDomains.add(domain);
+C:\dev\aivis.git\aivis\server\src\services\scheduler.ts:95: activeCallbacks.add(tracked);
+C:\dev\aivis.git\aivis\server\src\services\scheduler.ts:401: pendingJitterTimers.add(timer);
+C:\dev\aivis.git\aivis\server\src\services\schemaScorer.ts:141: if (typeof e?.['@id'] === 'string' && e['@id']) ids.add(e['@id']);
+C:\dev\aivis.git\aivis\server\src\services\schemaScorer.ts:157: refs.add(id);
+C:\dev\aivis.git\aivis\server\src\services\scoringEngine.ts:276: if (mappedReason) citationReasonCodes.add(mappedReason);
+C:\dev\aivis.git\aivis\server\src\services\scoringEngine.ts:282: fixClasses.add(fixClass);
+C:\dev\aivis.git\aivis\server\src\services\scoringEngine.ts:309: fixClasses.add(fixClass);
+C:\dev\aivis.git\aivis\server\src\services\scraper.ts:1491: visited.add(node);
+C:\dev\aivis.git\aivis\server\src\services\scraper.ts:1515: if (id) seenIds.add(id);
+C:\dev\aivis.git\aivis\server\src\services\scraper.ts:1654: seen.add(key);
+C:\dev\aivis.git\aivis\server\src\services\scraper.ts:2017: localMatches.forEach((signal) => matchedSignals.add(signal));
+C:\dev\aivis.git\aivis\server\src\services\scraper.ts:2195: attemptedMethods.add('http_fetch');
+C:\dev\aivis.git\aivis\server\src\services\scraper.ts:2265: attemptedMethods.add('playwright');
+C:\dev\aivis.git\aivis\server\src\services\scraper.ts:2652: attemptedMethods.add('geekflare_scrape');
+C:\dev\aivis.git\aivis\server\src\services\scraper.ts:2708: attemptedMethods.add('firecrawl');
+C:\dev\aivis.git\aivis\server\src\services\scraper.ts:2764: attemptedMethods.add('cf_browser_run');
+C:\dev\aivis.git\aivis\server\src\services\scraper.ts:2818: attemptedMethods.add('browser_worker');
+C:\dev\aivis.git\aivis\server\src\services\searchOperatorIntelligence.ts:102: seen.add(key);
+C:\dev\aivis.git\aivis\server\src\services\topicClassifier.ts:386: seen.add(key);
+C:\dev\aivis.git\aivis\server\src\services\trackingService.ts:76: seen.add(key);
+C:\dev\aivis.git\aivis\server\src\services\trackingService.ts:87: if (host) out.add(host);
+C:\dev\aivis.git\aivis\server\src\services\trackingService.ts:111: seen.add(key);
+C:\dev\aivis.git\aivis\server\src\services\webSearch.ts:841: seen.add(url);
+C:\dev\aivis.git\aivis\server\src\services\workerProgressSSE.ts:234: this.missingGroupNotified.add(noticeKey);
+C:\dev\aivis.git\aivis\server\src\services\audit\auditOrchestrator.ts:136: seen.add(item.id);
+C:\dev\aivis.git\aivis\server\src\services\audit\contentAnalysis.ts:619: if (typeof typeValue === 'string') types.add(typeValue);
+C:\dev\aivis.git\aivis\server\src\services\audit\contentAnalysis.ts:622: if (typeof item === 'string') types.add(item);
+C:\dev\aivis.git\aivis\server\src\services\audit\entityClarity.ts:285: if (typeof rawType === 'string' && allowed.has(rawType)) types.add(rawType);
+C:\dev\aivis.git\aivis\server\src\services\audit\entityClarity.ts:288: if (typeof item === 'string' && allowed.has(item)) types.add(item);
+C:\dev\aivis.git\aivis\server\src\services\audit\entityClarity.ts:291: if (typeof name === 'string' && name.trim()) names.add(name.trim());
+C:\dev\aivis.git\aivis\server\src\services\audit\entityClarity.ts:292: if (typeof sameAsValue === 'string' && sameAsValue.trim()) sameAs.add(sameAsValue.trim());
+C:\dev\aivis.git\aivis\server\src\services\audit\entityClarity.ts:295: if (typeof item === 'string' && item.trim()) sameAs.add(item.trim());
+C:\dev\aivis.git\aivis\server\src\services\audit\entityClarity.ts:310: profiles.add(resolved);
+C:\dev\aivis.git\aivis\server\src\services\audit\entityClarity.ts:311: if (/\/p\//.test(resolved) || /medium\.com\/.+-.+/i.test(resolved)) suspiciousPostLinks.add(resolved);
+C:\dev\aivis.git\aivis\server\src\services\audit\entityClarity.ts:367: seen.add(norm);
+C:\dev\aivis.git\aivis\server\src\services\audit\grounding\selfReferenceGuard.ts:53: if (lower.includes(token.toLowerCase())) hits.add(token);
+C:\dev\aivis.git\aivis\server\src\services\audit\grounding\selfReferenceGuard.ts:67: for (const t of findTokens(text)) matched.add(t);
+C:\dev\aivis.git\aivis\server\src\services\brag\gates\basedGate.ts:120: seen.add(item.key);
+C:\dev\aivis.git\aivis\server\src\services\brag\gates\basedGate.ts:138: seen.add(key);
+C:\dev\aivis.git\aivis\server\src\services\domainAudit\discoveryService.ts:89: seen.add(homepageKey);
+C:\dev\aivis.git\aivis\server\src\services\domainAudit\discoveryService.ts:101: seen.add(key);
+C:\dev\aivis.git\aivis\server\src\services\engines\engineComposer.ts:91: seen.add(key);
+C:\dev\aivis.git\aivis\server\src\services\engines\entityEngine.ts:83: if (title) mentions.add(title);
+C:\dev\aivis.git\aivis\server\src\services\engines\entityEngine.ts:88: if (txt && txt.length < 100) mentions.add(txt);
+C:\dev\aivis.git\aivis\server\src\services\engines\entityEngine.ts:93: if (ogSiteName) mentions.add(ogSiteName);
+C:\dev\aivis.git\aivis\server\src\services\engines\entityEngine.ts:102: if (name && name.length > 2) mentions.add(name);
+C:\dev\aivis.git\aivis\server\src\services\engines\entityEngine.ts:149: processed.add(mention);
+C:\dev\aivis.git\aivis\server\src\services\engines\entityEngine.ts:154: processed.add(other);
+C:\dev\aivis.git\aivis\server\src\services\engines\trustEngine.ts:38: emails.add(email.toLowerCase());
+C:\dev\aivis.git\aivis\server\src\services\engines\trustEngine.ts:45: phoneMatches.forEach((phone) => phones.add(phone));
+C:\dev\aivis.git\aivis\server\src\services\engines\trustEngine.ts:50: addressMatches.forEach((addr) => addresses.add(addr));
+C:\dev\aivis.git\aivis\server\src\services\memory\activeMemoryStore.ts:131: seen.add(text);
+C:\dev\aivis.git\aivis\server\src\services\memory\consolidationEngine.ts:69: merged.add(drop.id);
+C:\dev\aivis.git\aivis\server\src\services\memory\memoryGraph.ts:127: if (String(n.label) !== seed) related.add(String(n.label));
+C:\dev\aivis.git\aivis\server\src\services\memory\memoryGraph.ts:140: for (const n of twoHop) related.add(String(n.label));
+C:\dev\aivis.git\aivis\server\src\services\pageCompiler\pageTransformers.ts:33: used.add(finalSlug);
+C:\dev\aivis.git\aivis\server\src\services\siteCrawl\urlDiscovery.ts:141: visited.add(sitemapUrl);
+C:\dev\aivis.git\aivis\server\src\services\siteCrawl\urlDiscovery.ts:318: crawled.add(current.url);
+C:\dev\aivis.git\aivis\server\src\services\visibility\evidenceValidation\SchemaEvidenceValidator.ts:92: if (Array.isArray(t)) t.forEach((x: string) => entitiesFound.add(String(x)));
+C:\dev\aivis.git\aivis\server\src\services\visibility\evidenceValidation\SchemaEvidenceValidator.ts:93: else entitiesFound.add(String(t));
+C:\dev\aivis.git\aivis\server\src\telemetry\graphRAGTelemetryService.ts:378: // await remediationQueue.add({ url, persistenceResult, scanId });
+C:\dev\aivis.git\aivis\server\src\tests\adversarialEvaluation.integration.ts:530: r.laws_that_should_have_caught.forEach((law) => allLaws.add(law));
+C:\dev\aivis.git\aivis\server\src\tests\webhook-replay-invariant.test.ts:29: state.insertedKeys.add(key);
+C:\dev\aivis.git\aivis\server\src\utils\contentExtractor.ts:113: seenIds.add(id);
+C:\dev\aivis.git\aivis\server\src\workers\auditWorker.ts:792: visited.add(sitemapUrl);
+C:\dev\aivis.git\aivis\server\src\workers\auditWorker.ts:833: discoveredPaths.add(normalizePathname(parsed.pathname || '/'));
+C:\dev\aivis.git\aivis\server\src\workers\probeQueueWorker.ts:178: return probeQueue.add('probe', jobData as any, {
+C:\dev\aivis.git\aivis\server\src\workers\probeQueueWorker.ts:203: return probeQueue.add('probe', jobData as any, {
+
+=== Worker startup/registration ===
+C:\dev\aivis.git\aivis\server\src\server.ts:128: startExportQueueWorker,
+C:\dev\aivis.git\aivis\server\src\server.ts:132: import { startEventOutboxPublisher } from "./workers/eventOutboxPublisher.js";
+C:\dev\aivis.git\aivis\server\src\server.ts:219: import { startProbeQueueWorker, stopProbeQueueWorker, enqueuePresenceProbe, enqueuePersistenceProbe, getProbeQueueStats } from "./workers/probeQueueWorker.js";
+C:\dev\aivis.git\aivis\server\src\server.ts:297: startFrontierConsumerWorker,
+C:\dev\aivis.git\aivis\server\src\server.ts:352: startRescanQueueWorker,
+C:\dev\aivis.git\aivis\server\src\server.ts:357: startAutoScoreFixWorkerLoop,
+C:\dev\aivis.git\aivis\server\src\server.ts:474: import { startTaskWorker } from "./services/agentTaskService.js";
+C:\dev\aivis.git\aivis\server\src\server.ts:475: import { startUserAgentWorker } from "./services/userAgentService.js";
+C:\dev\aivis.git\aivis\server\src\server.ts:476: import { startAuditWorkerLoop } from "./workers/auditWorker.js";
+C:\dev\aivis.git\aivis\server\src\server.ts:477: import { startDomainAuditWorker } from "./workers/domainAuditWorker.js";
+C:\dev\aivis.git\aivis\server\src\server.ts:478: import { startFixWorker } from "./workers/fixWorker.js";
+C:\dev\aivis.git\aivis\server\src\server.ts:479: import { startCompetitorFixWorker } from "./workers/competitorFixWorker.js";
+C:\dev\aivis.git\aivis\server\src\server.ts:480: import { startTrackingWorker } from "./workers/trackingWorker.js";
+C:\dev\aivis.git\aivis\server\src\server.ts:481: import { startPRWorker } from "./workers/prWorker.js";
+C:\dev\aivis.git\aivis\server\src\server.ts:482: import { startRawDocumentWorker } from "./workers/rawDocument.worker.js";
+C:\dev\aivis.git\aivis\server\src\server.ts:483: import { startAnalyzeCompilerWorker } from "./workers/analyzeCompilerWorker.js";
+C:\dev\aivis.git\aivis\server\src\server.ts:484: import { startDatasetVisibilityWorker } from "./workers/datasetVisibilityWorker.js";
+C:\dev\aivis.git\aivis\server\src\server.ts:485: import { startGraphRagWorker, stopGraphRagWorker } from "./workers/graphRagWorker.js";
+C:\dev\aivis.git\aivis\server\src\server.ts:486: import { startCitationWorker } from "./workers/citationWorker.js";
+C:\dev\aivis.git\aivis\server\src\server.ts:487: import { startGscPullWorker, stopGscPullWorker } from "./workers/gscPullWorker.js";
+C:\dev\aivis.git\aivis\server\src\server.ts:492: import { startCiteLedgerWorker, stopCiteLedgerWorker } from "./workers/citeLedgerWorker.js";
+C:\dev\aivis.git\aivis\server\src\server.ts:4180: `[Startup] MCP routes disabled (ENABLE_MCP=${process.env.ENABLE_MCP ?? ""}, WORKER_ROLE=${mcpRawRole})`,
+C:\dev\aivis.git\aivis\server\src\server.ts:21861: workers_registered: workers,
+C:\dev\aivis.git\aivis\server\src\server.ts:24068: /tesseract\.js.*createWorker/i.test(stack) ||
+C:\dev\aivis.git\aivis\server\src\server.ts:24259: console.warn(`[Startup] Unknown WORKER_ROLE="${rawWorkerRole}"; treating as "web" (valid: web | api | queue | audit | automation | fix | all)`);
+C:\dev\aivis.git\aivis\server\src\server.ts:24280: console.log(`[Startup] Worker role: ${workerRole} (queue=${runQueueWorkers} automation=${runAutomationLoops} fix=${runFixPrWorkers})`);
+C:\dev\aivis.git\aivis\server\src\server.ts:24283: "[Startup][warn] Queue-core workers are disabled in production. Live /api/analyze audit queues may stall unless a queue worker container is running.",
+C:\dev\aivis.git\aivis\server\src\server.ts:24310: console.warn("[Startup] WARNING: REDIS_URL not configured. Disabling queue workers, automation loops, and fix workers.");
+C:\dev\aivis.git\aivis\server\src\server.ts:24311: console.warn("[Startup] API will continue to serve requests. Set REDIS_URL and restart to enable workers.");
+C:\dev\aivis.git\aivis\server\src\server.ts:24773: console.log(`[Startup] Citation scheduler bootstrap skipped (role=${workerRole})`);
+C:\dev\aivis.git\aivis\server\src\server.ts:24783: startExportQueueWorker();
+C:\dev\aivis.git\aivis\server\src\server.ts:24785: console.warn("[Startup] Export queue worker skipped (Redis unavailable)");
+C:\dev\aivis.git\aivis\server\src\server.ts:24787: console.warn("[Startup] Export queue worker skipped (database unavailable)");
+C:\dev\aivis.git\aivis\server\src\server.ts:24789: console.log(`[Startup] Export queue worker skipped (role=${workerRole})`);
+C:\dev\aivis.git\aivis\server\src\server.ts:24796: console.log(`[Startup] Extraction cache cleanup skipped (role=${workerRole})`);
+C:\dev\aivis.git\aivis\server\src\server.ts:24811: console.log(`[Startup] Memory consolidation scheduler skipped (role=${workerRole})`);
+C:\dev\aivis.git\aivis\server\src\server.ts:24998: "[Startup] Redis unavailable - skipping Redis-backed queue workers to preserve API health",
+C:\dev\aivis.git\aivis\server\src\server.ts:25237: startFrontierConsumerWorker();
+C:\dev\aivis.git\aivis\server\src\server.ts:25240: "[Startup] Frontier consumer worker skipped (Redis unavailable)",
+C:\dev\aivis.git\aivis\server\src\server.ts:25250: startAutoScoreFixWorkerLoop();
+C:\dev\aivis.git\aivis\server\src\server.ts:25452: startTaskWorker();
+C:\dev\aivis.git\aivis\server\src\server.ts:25453: startUserAgentWorker();
+C:\dev\aivis.git\aivis\server\src\server.ts:25462: progressTracker.registerWorker('audit_worker', { transport: 'queue' });
+C:\dev\aivis.git\aivis\server\src\server.ts:25463: progressTracker.registerWorker('tracking_worker', { transport: 'queue' });
+C:\dev\aivis.git\aivis\server\src\server.ts:25464: progressTracker.registerWorker('citation_worker', { transport: 'queue' });
+C:\dev\aivis.git\aivis\server\src\server.ts:25465: progressTracker.registerWorker('raw_document_worker', { transport: 'queue' });
+C:\dev\aivis.git\aivis\server\src\server.ts:25466: progressTracker.registerWorker('analyze_compiler_worker', { transport: 'queue' });
+C:\dev\aivis.git\aivis\server\src\server.ts:25467: progressTracker.registerWorker('dataset_visibility_worker', { transport: 'queue' });
+C:\dev\aivis.git\aivis\server\src\server.ts:25468: progressTracker.registerWorker('graphrag_worker', { transport: 'queue' });
+C:\dev\aivis.git\aivis\server\src\server.ts:25469: progressTracker.registerWorker('cite_ledger_worker', { transport: 'queue' });
+C:\dev\aivis.git\aivis\server\src\server.ts:25472: progressTracker.registerWorker('frontier_consumer_worker', { transport: 'queue' });
+C:\dev\aivis.git\aivis\server\src\server.ts:25474: progressTracker.registerWorker('mcp_audit_loop', { transport: 'loop' });
+C:\dev\aivis.git\aivis\server\src\server.ts:25476: progressTracker.registerWorker('rescan_loop', { transport: 'loop' });
+C:\dev\aivis.git\aivis\server\src\server.ts:25477: progressTracker.registerWorker('competitor_autopilot_loop', { transport: 'loop' });
+C:\dev\aivis.git\aivis\server\src\server.ts:25478: progressTracker.registerWorker('citation_revalidation_loop', { transport: 'loop' });
+C:\dev\aivis.git\aivis\server\src\server.ts:25481: progressTracker.registerWorker('fix_worker', { transport: 'queue' });
+C:\dev\aivis.git\aivis\server\src\server.ts:25482: progressTracker.registerWorker('pr_worker', { transport: 'queue' });
+C:\dev\aivis.git\aivis\server\src\server.ts:25487: startAuditWorkerLoop();
+C:\dev\aivis.git\aivis\server\src\server.ts:25488: startTrackingWorker();
+C:\dev\aivis.git\aivis\server\src\server.ts:25489: startCompetitorFixWorker();
+C:\dev\aivis.git\aivis\server\src\server.ts:25490: startRawDocumentWorker();
+C:\dev\aivis.git\aivis\server\src\server.ts:25491: startAnalyzeCompilerWorker();
+C:\dev\aivis.git\aivis\server\src\server.ts:25492: startDatasetVisibilityWorker();
+C:\dev\aivis.git\aivis\server\src\server.ts:25493: startGraphRagWorker();
+C:\dev\aivis.git\aivis\server\src\server.ts:25494: startCiteLedgerWorker();
+C:\dev\aivis.git\aivis\server\src\server.ts:25495: startCitationWorker();
+C:\dev\aivis.git\aivis\server\src\server.ts:25497: const { startCitationVerificationWorker } = await import('./workers/citationVerificationWorker.js');
+C:\dev\aivis.git\aivis\server\src\server.ts:25498: startCitationVerificationWorker();
+C:\dev\aivis.git\aivis\server\src\server.ts:25502: startGscPullWorker();
+C:\dev\aivis.git\aivis\server\src\server.ts:25503: startRescanQueueWorker(analyzeInternally);
+C:\dev\aivis.git\aivis\server\src\server.ts:25504: startDomainAuditWorker();
+C:\dev\aivis.git\aivis\server\src\server.ts:25515: startFixWorker();
+C:\dev\aivis.git\aivis\server\src\server.ts:25516: startPRWorker();
+C:\dev\aivis.git\aivis\server\src\server.ts:25535: startProbeQueueWorker();
+C:\dev\aivis.git\aivis\server\src\server.ts:25603: "[Startup] Skipping DB-backed worker loops because database is unavailable",
+C:\dev\aivis.git\aivis\server\src\server.ts:25607: "[Startup] Background worker loops disabled via RUN_BACKGROUND_LOOPS/RUN_WORKERS",
+C:\dev\aivis.git\aivis\server\src\controllers\siteCrawlController.ts:30: import { getWorkerStatus, startCrawlWorker, stopCrawlWorker, type AuditRunner } from "../services/siteCrawl/crawlWorker.js";
+C:\dev\aivis.git\aivis\server\src\controllers\siteCrawlController.ts:213: await startCrawlWorker(current, runner);
+C:\dev\aivis.git\aivis\server\src\infra\queues\auditQueue.ts:362: observeQueueJobStart(AUDIT_QUEUE_OBS_NAME, obsWorkerId(job), obsJob(job));
+C:\dev\aivis.git\aivis\server\src\routes\workerProgressRoutes.ts:118: * Get current status of all registered workers (polling endpoint).
+C:\dev\aivis.git\aivis\server\src\services\agentTaskService.ts:396: export function startTaskWorker(): void {
+C:\dev\aivis.git\aivis\server\src\services\agentTaskService.ts:398: console.log('[AgentTaskService] Starting background task worker');
+C:\dev\aivis.git\aivis\server\src\services\auditLangGraph.ts:460: * Call this at the START of an audit job (alongside the existing worker logic).
+C:\dev\aivis.git\aivis\server\src\services\autoScoreFixService.ts:1630: export function startAutoScoreFixWorkerLoop(): void {
+C:\dev\aivis.git\aivis\server\src\services\autoScoreFixService.ts:1638: // Register worker with exponential backoff config: 1s to 60s with 2x multiplier
+C:\dev\aivis.git\aivis\server\src\services\autoScoreFixService.ts:1639: workerRetryBackoff.registerWorker('autoscorefix_worker', {
+C:\dev\aivis.git\aivis\server\src\services\brandIntegrityService.ts:76: // Register worker with exponential backoff config: 1s to 60s with 2x multiplier
+C:\dev\aivis.git\aivis\server\src\services\brandIntegrityService.ts:77: workerRetryBackoff.registerWorker('brand_integrity_loop', {
+C:\dev\aivis.git\aivis\server\src\services\controlPlane.ts:201: CREATE TABLE IF NOT EXISTS worker_job_executions (
+C:\dev\aivis.git\aivis\server\src\services\paidJobsService.ts:122: * Create a paid_jobs row bridging the verified payment to the worker queue.
+C:\dev\aivis.git\aivis\server\src\services\queueObservability.ts:9: // from inside the processor AND registering `worker.on('failed', ...)` / `worker.on('completed', ...)`
+C:\dev\aivis.git\aivis\server\src\services\scheduledRescanService.ts:1022: // Register workers with exponential backoff config
+C:\dev\aivis.git\aivis\server\src\services\scheduledRescanService.ts:1023: workerRetryBackoff.registerWorker('competitor_autopilot_loop', {
+C:\dev\aivis.git\aivis\server\src\services\scheduledRescanService.ts:1028: workerRetryBackoff.registerWorker('competitor_discovery_loop', {
+C:\dev\aivis.git\aivis\server\src\services\scheduledRescanService.ts:1112: // Register workers with exponential backoff config: 1s to 60s with 2x multiplier
+C:\dev\aivis.git\aivis\server\src\services\scheduledRescanService.ts:1113: workerRetryBackoff.registerWorker('scheduled_rescan_loop', {
+C:\dev\aivis.git\aivis\server\src\services\scheduledRescanService.ts:1118: workerRetryBackoff.registerWorker('interpretation_drift_loop', {
+C:\dev\aivis.git\aivis\server\src\services\userAgentService.ts:1011: export function startUserAgentWorker(): void {
+C:\dev\aivis.git\aivis\server\src\services\userAgentService.ts:1013: console.log('[UserAgentService] Starting user agent runtime worker');
+C:\dev\aivis.git\aivis\server\src\services\workerProgressSSE.ts:90: * Register a worker and start tracking its progress.
+C:\dev\aivis.git\aivis\server\src\services\workerProgressSSE.ts:92: registerWorker(
+C:\dev\aivis.git\aivis\server\src\services\workerProgressSSE.ts:135: console.log(`[WorkerProgressTracker] Registered worker: ${workerId}`);
+C:\dev\aivis.git\aivis\server\src\services\workerProgressSSE.ts:207: * Get all registered workers.
+C:\dev\aivis.git\aivis\server\src\services\workerRetryBackoff.ts:40: * Register a worker with optional custom backoff config
+C:\dev\aivis.git\aivis\server\src\services\workerRetryBackoff.ts:42: registerWorker(workerId: string, config?: BackoffConfig): void {
+C:\dev\aivis.git\aivis\server\src\services\workerRetryBackoff.ts:57: this.registerWorker(workerId);
+C:\dev\aivis.git\aivis\server\src\services\workerRetryBackoff.ts:79: this.registerWorker(workerId);
+C:\dev\aivis.git\aivis\server\src\services\workerRetryBackoff.ts:157: workerRetryBackoff.registerWorker(workerId, config);
+C:\dev\aivis.git\aivis\server\src\services\siteCrawl\crawlWorker.ts:33: export async function startCrawlWorker(job: SiteCrawlJob, auditRunner: AuditRunner): Promise<void> {
+C:\dev\aivis.git\aivis\server\src\tests\citationVerificationWorkerOwnershipIsolation.test.ts:44: const { startCitationVerificationWorker } = await import('../workers/citationVerificationWorker.js');
+C:\dev\aivis.git\aivis\server\src\tests\citationVerificationWorkerOwnershipIsolation.test.ts:78: startCitationVerificationWorker();
+C:\dev\aivis.git\aivis\server\src\tests\e2e.audit.test.ts:44: it('should create audit, process through workers, return result', async () => {
+C:\dev\aivis.git\aivis\server\src\tests\exportQueueWorkerStartupGuard.test.ts:44: it('does not create a BullMQ worker while PostgreSQL is unavailable', async () => {
+C:\dev\aivis.git\aivis\server\src\tests\exportQueueWorkerStartupGuard.test.ts:48: const { startExportQueueWorker } = await import('../workers/exportQueueWorker.js');
+C:\dev\aivis.git\aivis\server\src\tests\exportQueueWorkerStartupGuard.test.ts:49: startExportQueueWorker();
+C:\dev\aivis.git\aivis\server\src\tests\exportQueueWorkerStartupGuard.test.ts:54: it('creates a BullMQ worker when PostgreSQL is available', async () => {
+C:\dev\aivis.git\aivis\server\src\tests\exportQueueWorkerStartupGuard.test.ts:58: const { startExportQueueWorker } = await import('../workers/exportQueueWorker.js');
+C:\dev\aivis.git\aivis\server\src\tests\exportQueueWorkerStartupGuard.test.ts:59: startExportQueueWorker();
+C:\dev\aivis.git\aivis\server\src\tests\fixWorkerOwnershipIsolation.test.ts:65: const { startFixWorker } = await import('../workers/fixWorker.js');
+C:\dev\aivis.git\aivis\server\src\tests\fixWorkerOwnershipIsolation.test.ts:77: startFixWorker();
+C:\dev\aivis.git\aivis\server\src\tests\prWorkerOwnershipIsolation.test.ts:49: const { startPRWorker } = await import('../workers/prWorker.js');
+C:\dev\aivis.git\aivis\server\src\tests\prWorkerOwnershipIsolation.test.ts:61: startPRWorker();
+C:\dev\aivis.git\aivis\server\src\tests\queueObservability.test.ts:19: observeQueueJobStart('audit-queue', 'audit-worker', { id: 'job-1' } as any);
+C:\dev\aivis.git\aivis\server\src\tests\queueObservability.test.ts:34: observeQueueJobStart('audit-queue', 'audit-worker', { id: 'job-2' } as any);
+C:\dev\aivis.git\aivis\server\src\tests\queueObservability.test.ts:114: observeQueueJobStart('audit-queue', 'audit-worker', { id: 'job-1' } as any);
+C:\dev\aivis.git\aivis\server\src\tests\queueObservability.test.ts:123: // registers both an inline call AND a `worker.on('completed', ...)`
+C:\dev\aivis.git\aivis\server\src\workers\analyzeCompilerWorker.ts:60: export function startAnalyzeCompilerWorker(): void {
+C:\dev\aivis.git\aivis\server\src\workers\analyzeCompilerWorker.ts:106: observeQueueJobStart('analyze-compiler', 'analyze-compiler-worker', job);
+C:\dev\aivis.git\aivis\server\src\workers\auditWorker.ts:3746: export function startAuditWorkerLoop() {
+C:\dev\aivis.git\aivis\server\src\workers\automationEntry.ts:35: // Delegate to the main server startup which gates on WORKER_ROLE.
+C:\dev\aivis.git\aivis\server\src\workers\citation.worker.ts:5: import { startCitationWorker, stopCitationWorker } from './citationWorker.js';
+C:\dev\aivis.git\aivis\server\src\workers\citation.worker.ts:6: import { startCitationVerificationWorker, stopCitationVerificationWorker } from './citationVerificationWorker.js';
+C:\dev\aivis.git\aivis\server\src\workers\citation.worker.ts:14: console.log('[citation-worker] starting citation scheduler + citation queue worker + revalidation loop + verification worker');
+C:\dev\aivis.git\aivis\server\src\workers\citation.worker.ts:16: startCitationWorker();
+C:\dev\aivis.git\aivis\server\src\workers\citation.worker.ts:18: startCitationVerificationWorker();
+C:\dev\aivis.git\aivis\server\src\workers\citationVerificationWorker.ts:106: export function startCitationVerificationWorker(): Worker<CitationVerificationJob> | null {
+C:\dev\aivis.git\aivis\server\src\workers\citationVerificationWorker.ts:164: const worker = startCitationVerificationWorker();
+C:\dev\aivis.git\aivis\server\src\workers\citationWorker.ts:162: * Start the citation worker loop
+C:\dev\aivis.git\aivis\server\src\workers\citationWorker.ts:165: export function startCitationWorker(): void {
+C:\dev\aivis.git\aivis\server\src\workers\citeLedgerWorker.ts:14: export function startCiteLedgerWorker(): void {
+C:\dev\aivis.git\aivis\server\src\workers\citeLedgerWorker.ts:38: observeQueueJobStart('cite-ledger', 'cite-ledger-worker', job);
+C:\dev\aivis.git\aivis\server\src\workers\competitorFixWorker.ts:17: export function startCompetitorFixWorker(): void {
+C:\dev\aivis.git\aivis\server\src\workers\datasetVisibilityWorker.ts:81: export function startDatasetVisibilityWorker(): void {
+C:\dev\aivis.git\aivis\server\src\workers\datasetVisibilityWorker.ts:105: observeQueueJobStart('dataset-visibility', 'dataset-visibility-worker', job);
+C:\dev\aivis.git\aivis\server\src\workers\domainAuditWorker.ts:19: export function startDomainAuditWorker(): void {
+C:\dev\aivis.git\aivis\server\src\workers\embeddingEnrichmentWorker.ts:11: export default function startEmbeddingEnrichmentWorker(): Worker | null {
+C:\dev\aivis.git\aivis\server\src\workers\embeddingEnrichmentWorker.ts:18: observeQueueJobStart(EMBEDDING_ENRICHMENT_QUEUE, workerId, job);
+C:\dev\aivis.git\aivis\server\src\workers\exportQueueWorker.ts:511: * Start the BullMQ worker. Safe to call multiple times, only one worker runs.
+C:\dev\aivis.git\aivis\server\src\workers\exportQueueWorker.ts:515: export function startExportQueueWorker(databaseReady = isDatabaseAvailable()): void {
+C:\dev\aivis.git\aivis\server\src\workers\exportQueueWorker.ts:543: observeQueueJobStart(EXPORT_QUEUE_NAME, EXPORT_WORKER_ID, job);
+C:\dev\aivis.git\aivis\server\src\workers\fix.worker.ts:3: import { startFixWorker } from './fixWorker.js';
+C:\dev\aivis.git\aivis\server\src\workers\fix.worker.ts:4: import { startPRWorker } from './prWorker.js';
+C:\dev\aivis.git\aivis\server\src\workers\fix.worker.ts:12: console.log('[fix-worker] starting dedicated fix + Repository Pull Request workers');
+C:\dev\aivis.git\aivis\server\src\workers\fix.worker.ts:13: startFixWorker();
+C:\dev\aivis.git\aivis\server\src\workers\fix.worker.ts:14: startPRWorker();
+C:\dev\aivis.git\aivis\server\src\workers\fixWorker.ts:870: export function startFixWorker(): void {
+C:\dev\aivis.git\aivis\server\src\workers\frontierConsumerWorker.ts:79: export function startFrontierConsumerWorker(): void {
+C:\dev\aivis.git\aivis\server\src\workers\graphRagWorker.ts:37: export function startGraphRagWorker(): void {
+C:\dev\aivis.git\aivis\server\src\workers\graphRagWorker.ts:125: observeQueueJobStart('graphrag-index', 'graphrag-worker', job);
+C:\dev\aivis.git\aivis\server\src\workers\gscPullWorker.ts:33: export function startGscPullWorker(options?: { intervalMs?: number }) {
+C:\dev\aivis.git\aivis\server\src\workers\ingestion.worker.ts:3: import { startRawDocumentWorker } from './rawDocument.worker.js';
+C:\dev\aivis.git\aivis\server\src\workers\ingestion.worker.ts:11: console.log('[ingestion-worker] starting raw-document processing worker');
+C:\dev\aivis.git\aivis\server\src\workers\ingestion.worker.ts:12: startRawDocumentWorker();
+C:\dev\aivis.git\aivis\server\src\workers\paidAuditWorker.ts:132: export function startPaidAuditWorker(): void {
+C:\dev\aivis.git\aivis\server\src\workers\paidJobsRecoveryWorker.ts:15: export function startPaidJobsRecoveryWorker(): void {
+C:\dev\aivis.git\aivis\server\src\workers\paidJobsRecoveryWorker.ts:47: export default startPaidJobsRecoveryWorker;
+C:\dev\aivis.git\aivis\server\src\workers\probeQueueWorker.ts:109: * Start the probe queue worker
+C:\dev\aivis.git\aivis\server\src\workers\probeQueueWorker.ts:113: export function startProbeQueueWorker() {
+C:\dev\aivis.git\aivis\server\src\workers\probeQueueWorker.ts:231: startProbeQueueWorker,
+C:\dev\aivis.git\aivis\server\src\workers\prWorker.ts:100: export function startPRWorker(): void {
+C:\dev\aivis.git\aivis\server\src\workers\queueEntry.ts:22: import { startAuditWorkerLoop, stopAuditWorkerLoop } from './auditWorker.js';
+C:\dev\aivis.git\aivis\server\src\workers\queueEntry.ts:23: import { startPaidAuditWorker, stopPaidAuditWorker } from './paidAuditWorker.js';
+C:\dev\aivis.git\aivis\server\src\workers\queueEntry.ts:24: import { startPaidJobsRecoveryWorker, stopPaidJobsRecoveryWorker } from './paidJobsRecoveryWorker.js';
+C:\dev\aivis.git\aivis\server\src\workers\queueEntry.ts:25: import startEmbeddingEnrichmentWorker from './embeddingEnrichmentWorker.js';
+C:\dev\aivis.git\aivis\server\src\workers\queueEntry.ts:26: let _embeddingWorker: ReturnType<typeof startEmbeddingEnrichmentWorker> | null = null;
+C:\dev\aivis.git\aivis\server\src\workers\queueEntry.ts:61: startAuditWorkerLoop();
+C:\dev\aivis.git\aivis\server\src\workers\queueEntry.ts:62: startPaidAuditWorker();
+C:\dev\aivis.git\aivis\server\src\workers\queueEntry.ts:63: startPaidJobsRecoveryWorker();
+C:\dev\aivis.git\aivis\server\src\workers\queueEntry.ts:66: _embeddingWorker = startEmbeddingEnrichmentWorker();
+C:\dev\aivis.git\aivis\server\src\workers\rawDocument.worker.ts:57: export function startRawDocumentWorker(): void {
+C:\dev\aivis.git\aivis\server\src\workers\rawDocument.worker.ts:81: observeQueueJobStart('raw-document', 'raw-document-worker', job);
+C:\dev\aivis.git\aivis\server\src\workers\rescanWorker.ts:92: export function startRescanQueueWorker(analyzeInternally: AnalyzeInternally): void {
+C:\dev\aivis.git\aivis\server\src\workers\rescanWorker.ts:118: observeQueueJobStart('scheduled-rescans', 'rescan-worker', job);
+C:\dev\aivis.git\aivis\server\src\workers\trackingWorker.ts:176: export function startTrackingWorker(): void {
+C:\dev\aivis.git\aivis\server\src\workers\trackingWorker.ts:252: observeQueueJobStart('tracking', 'tracking-worker', job);
+C:\dev\aivis.git\aivis\server\src\workers\worker.ts:5: import { startAuditWorkerLoop, stopAuditWorkerLoop } from './auditWorker.js';
+C:\dev\aivis.git\aivis\server\src\workers\worker.ts:46: console.log('[worker] Starting scheduler + audit worker loop');
+C:\dev\aivis.git\aivis\server\src\workers\worker.ts:48: startAuditWorkerLoop();

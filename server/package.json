@@ -41,6 +41,8 @@
     "worker:citations:prod": "node ./startup/entry.mjs dist/workers/citation.worker.js",
     "worker:cite-verify:prod": "node ./startup/entry.mjs dist/workers/citationVerificationWorker.js",
     "worker:fix:prod": "node ./startup/entry.mjs dist/workers/fix.worker.js",
+    "bullmq:dedicated": "tsx src/workers/bullmq-dedicated/bullmqEntry.ts",
+    "bullmq:dedicated:prod": "node ./startup/entry.mjs dist/workers/bullmq-dedicated/bullmqEntry.js",
     "db:preflight": "tsx src/db/migration/preflight.ts",
     "db:postflight": "tsx src/db/migration/postflight.ts",
     "migrate": "npm run db:migrate:canonical",

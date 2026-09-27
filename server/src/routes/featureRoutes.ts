@@ -63,15 +63,7 @@ import {
   updateReportDelivery,
 } from '../services/reportDeliveryService.js';
 import { consumePackCredits, getAvailablePackCredits } from '../services/scanPackCredits.js';
-import {
-  getUnreadNotificationCount,
-  listNotificationsForUser,
-  markAllNotificationsReadForUser,
-  markNotificationReadForUser,
-  getNotificationPreferences,
-  upsertNotificationPreferences,
-  NOTIFICATION_CATEGORIES,
-} from '../services/notificationService.js';
+import * as notificationService from '../services/notificationService.js';
 import {
   cancelScheduledPlatformNotification,
   listScheduledPlatformNotifications,

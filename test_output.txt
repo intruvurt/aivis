@@ -1,0 +1,151 @@
+
+ RUN  v4.1.10 C:/dev/aivis.git/aivis
+
+ Γ¥» server/src/tests/publicAuditBrandAuthorityContract.test.ts (45 tests | 1 failed) 125ms
+     ├ù returns undefined for missing input 28ms
+3:26:36 AM [vite] (ssr) Failed to load source map for C:/dev/aivis.git/aivis/shared/dist/types/telemetry/types.js.
+Error: An error occurred while trying to read the map file at types.js.map
+Error: ENOENT: no such file or directory, open 'C:\dev\aivis.git\aivis\shared\dist\types\telemetry\types.js.map'
+    at open (node:internal/fs/promises:639:25)
+    at Object.readFile (node:internal/fs/promises:1249:14)
+    at extractSourcemapFromFile (file:///C:/dev/aivis.git/aivis/node_modules/vite/dist/node/chunks/config.js:8066:65)
+    at loadAndTransform (file:///C:/dev/aivis.git/aivis/node_modules/vite/dist/node/chunks/config.js:22717:22)
+ Γ¥» server/src/tests/mcpServerRoutes.test.ts (0 test)
+ Γ¥» server/src/tests/featureStatusRoute.test.ts (6 tests | 3 failed) 416ms
+     ├ù returns 401 (not 500) when the request is unauthenticated (no req.user) 63ms
+     ├ù returns 200 with notifications and unread count for an authenticated user 32ms
+     ├ù returns 503 degraded (not 500) on transient DB disconnect 31ms
+ Γ¥» server/src/tests/e2e.audit.test.ts (0 test)
+ Γ¥» server/src/tests/p0-public-link-integration.test.ts (12 tests | 11 failed | 1 skipped) 179ms
+     ├ù captures immutable snapshot at publication time 107ms
+     ├ù preserves snapshot even after audit score is modified 2ms
+     ├ù returns null when resolving expired token 3ms
+     ├ù returns null when resolving expired slug 2ms
+     ├ù validatePublicLinkAuthorization throws on expired link 1ms
+     ├ù returns null when resolving revoked token 5ms
+     ├ù returns null when resolving revoked slug 10ms
+     ├ù validatePublicLinkAuthorization throws on revoked link 13ms
+     ├ù workspace B cannot resolve workspace A public link token 5ms
+     ├ù public link snapshot carries workspace identity 3ms
+     ├ù cross-workspace isolation requires explicit workspace context check 1ms
+stderr | server/src/tests/citationsRoutes.test.ts
+stdout | server/src/tests/citationsRoutes.test.ts
+[AI Providers]  OpenRouter API key not configured - OpenRouter features will be unavailable
+[Redis] no REDIS_URL or REDIS_HOST configured - running without Redis
+
+stdout | server/src/tests/citationsRoutes.test.ts
+[AI Providers]  DeepSeek native API key not configured (using OpenRouter fallback)
+[AI Providers]  Ollama base URL not configured
+
+ Γ¥» server/src/tests/citationsRoutes.test.ts (0 test)
+
+stderr | server/src/tests/signalRouteParity.test.ts
+[AI Providers]  OpenRouter API key not configured - OpenRouter features will be unavailable
+
+stdout | server/src/tests/signalRouteParity.test.ts
+[Redis] no REDIS_URL or REDIS_HOST configured - running without Redis
+
+stdout | server/src/tests/signalRouteParity.test.ts
+[AI Providers]  DeepSeek native API key not configured (using OpenRouter fallback)
+[AI Providers]  Ollama base URL not configured
+
+ Γ¥» server/src/tests/signalRouteParity.test.ts (5 tests | 3 failed) 726ms
+     ├ù denies signal-only prompt ledger below signal and allows signal 259ms
+     ├ù keeps query packs and scheduling locked to signal 144ms
+     ├ù keeps signal-only citation intelligence add-ons locked to signal 187ms
+stdout | server/src/tests/competitorsRoutes.test.ts
+[Redis] no REDIS_URL or REDIS_HOST configured - running without Redis
+stderr | server/src/tests/competitorsRoutes.test.ts
+[AI Providers]  OpenRouter API key not configured - OpenRouter features will be unavailable
+
+
+stdout | server/src/tests/competitorsRoutes.test.ts
+[urlscan.io]  API key not configured - urlscan features unavailable
+
+stdout | server/src/tests/competitorsRoutes.test.ts
+[AI Providers]  DeepSeek native API key not configured (using OpenRouter fallback)
+[AI Providers]  Ollama base URL not configured
+
+ Γ¥» server/src/tests/competitorsRoutes.test.ts (14 tests | 14 failed) 862ms
+       ├ù blocks observer tier with 403 174ms
+       ├ù allows alignment tier 75ms
+       ├ù allows signal tier 42ms
+       ├ù returns competitors list on success 19ms
+       ├ù handles SQL errors gracefully 97ms
+       ├ù returns niche suggestions without query param 15ms
+       ├ù returns suggestions for a specific niche 28ms
+       ├ù rejects missing URL 126ms
+       ├ù rejects missing nickname 41ms
+       ├ù rejects private/localhost URLs 33ms
+       ├ù creates competitor successfully 66ms
+       ├ù enforces tier competitor limit 21ms
+       ├ù deletes existing competitor 54ms
+       ├ù returns 404 for non-existent competitor 60ms
+stdout | server/src/tests/tenantIsolationRoutes.test.ts
+[AI Providers]  DeepSeek native API key not configured (using OpenRouter fallback)
+[AI Providers]  Ollama base URL not configured
+stderr | server/src/tests/tenantIsolationRoutes.test.ts
+[AI Providers]  OpenRouter API key not configured - OpenRouter features will be unavailable
+
+
+stdout | server/src/tests/tenantIsolationRoutes.test.ts
+[Redis] no REDIS_URL or REDIS_HOST configured - running without Redis
+
+ Γ¥» server/src/tests/tenantIsolationRoutes.test.ts (11 tests | 2 failed) 1418ms
+     ├ù allows the owning tenant to fetch its audit 244ms
+     ├ù allows a workspace member to fetch an audit in the shared workspace 139ms
+stdout | server/src/tests/autoScoreFixModes.test.ts > AutoScoreFixService, mode enforcement > dry_run returns serialised plan without creating a DB job
+[Redis] no REDIS_URL or REDIS_HOST configured - running without Redis
+
+ Γ¥» server/src/tests/autoScoreFixModes.test.ts (7 tests | 1 failed) 12015ms
+     ├ù dry_run returns serialised plan without creating a DB job 11902ms
+ Γ¥» server/src/tests/verify-p0-database.test.ts (8 tests | 8 skipped) 147ms
+ Γ¥» server/src/tests/scoringEngine.benchmark.test.ts (8 tests | 3 failed) 124ms
+     ├ù uses mathematically correct confidence-weighted averaging 12ms
+     ├ù chooses highest-confidence evidence for duplicate evidence keys 3ms
+     ├ù changes score when evidence changes materially 12ms
+ Γ¥» server/src/tests/auditAuthorizationBoundary.test.ts (4 tests | 2 failed) 276ms
+     ├ù rejects unrelated workspace users for audit analysis 55ms
+     ├ù returns a non-leaking response when the audit is missing 4ms
+stdout | server/src/tests/schemaGeneratorRoutes.test.ts
+[Redis] no REDIS_URL or REDIS_HOST configured - running without Redis
+
+ Γ¥» server/src/tests/schemaGeneratorRoutes.test.ts (8 tests | 8 failed) 727ms
+     ├ù returns 403 for observer tier 365ms
+     ├ù returns 400 when url is missing 48ms
+     ├ù returns Organization + WebPage schemas without AI when no recommendations 34ms
+     ├ù generates FAQPage schema via AI when recommendations are provided 23ms
+     ├ù returns schemas without FAQ when AI call fails (graceful degradation) 36ms
+     ├ù allows signal tier users 113ms
+     ├ù allows scorefix tier users 46ms
+     ├ù includes topics as keywords in WebPage schema 52ms
+ Γ¥» server/src/tests/p0-public-link-authorization.test.ts (15 tests | 2 failed) 180ms
+       ├ù throws error when link is not found 24ms
+       ├ù returns null when reference is invalid token 95ms
+stdout | server/src/tests/emailService.test.ts > emailService billing email idempotency > sends a billing email once and skips duplicate request IDs
+[Email] No valid RESEND_API_KEY - console fallback: To: owner@example.com | Subject: Payment confirmed
+stderr | server/src/tests/emailService.test.ts
+[Email] ΓÜá∩╕Å  RESEND_API_KEY is missing or invalid - all emails will be logged to console only. Set a valid Resend API key (starts with re_) for production email delivery.
+
+
+stdout | server/src/tests/emailService.test.ts
+[Email] FROM: AiVIS Cite Ledger <hello@aivis.biz> | FRONTEND_URL: https://aivis.biz | DEV_MODE: false | API_KEY_SET: false
+
+ Γ¥» server/src/tests/emailService.test.ts (1 test | 1 failed) 87ms
+     ├ù sends a billing email once and skips duplicate request IDs 80ms
+ Γ¥» server/src/tests/evidenceValidation/evidenceFactory.test.ts (0 test)
+ Γ¥» server/src/tests/rules/software_identity.test.ts (5 tests | 5 failed) 45ms
+     ├ù is NOT_APPLICABLE for non-software industry 30ms
+     ├ù returns NO_EVIDENCE when no schema evidence present 3ms
+     ├ù PASSED when SoftwareApplication detected 2ms
+     ├ù VERIFIED when Organization present but SoftwareApplication missing 2ms
+     ├ù detects missing WebApplication and Product 2ms
+ Γ¥» server/src/tests/evidenceValidation/FindingVerifier.integration.test.ts (0 test)
+ Γ¥» server/src/tests/agentCrewRoutes.test.ts (3 tests | 3 failed) 413ms
+     ├ù keeps capabilities route discoverable during closed beta with canonical tiering 259ms
+     ├ù returns explicit closed beta status endpoint 89ms
+     ├ù blocks operational routes while closed beta is active 58ms
+ Γ¥» server/src/tests/services/queryIntentGenerator.test.ts (3 tests | 2 failed) 263ms
+     ├ù generates candidates across families 169ms
+     ├ù includes entity and geo grounding 51ms
+ Γ¥» server/src/tests/evidenceValidation/evidenceConflictResolver.test.ts (0 test)

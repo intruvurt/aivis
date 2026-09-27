@@ -64,6 +64,7 @@ import {
 } from '../services/reportDeliveryService.js';
 import { consumePackCredits, getAvailablePackCredits } from '../services/scanPackCredits.js';
 import * as notificationService from '../services/notificationService.js';
+import { NOTIFICATION_CATEGORIES } from '../services/notificationService.js';
 import {
   cancelScheduledPlatformNotification,
   listScheduledPlatformNotifications,
@@ -355,7 +356,7 @@ router.get('/status', async (req: Request, res: Response) => {
     const brandingConfigured = Boolean(brandingResult?.company_name && (brandingResult?.logo_url || brandingResult?.logo_base64));
     // Guarded: this was the only bare await without .catch() — a DB hiccup here
     // was causing the entire /status handler to throw a 500.
-    const unreadNotifications = await Promise.resolve(getUnreadNotificationCount(req.user!.id)).catch((err) => {
+    const unreadNotifications = await Promise.resolve(notificationService.getUnreadNotificationCount(req.user!.id)).catch((err) => {
       console.warn('[features/status] getUnreadNotificationCount failed (returning 0):', err?.message ?? err);
       return 0;
     });

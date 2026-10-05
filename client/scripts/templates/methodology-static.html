@@ -107,7 +107,7 @@
                 "name": "What is the CITE LEDGER?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "The CITE LEDGER is the structured record each AiVIS Cite Ledger audit produces, the transformation layer that converts BRAG-scraped evidence into deterministic, citable ground truth. It uses an ML-driven pipeline with three phases: Extraction (denoising raw DOM), Alignment (semantic mapping to entity schemas), and Validation (hallucination scoring against stable DOM anchors). Only evidence scoring above a 0.98 reliability threshold earns a citation handle."
+                  "text": "The CITE LEDGER stores an auditable record of evidence collected during AiVIS audits, including crawl observations and citation-test context where those tests run. A Citation Handle is a hash-backed reference issued when evidence passes the deterministic citation filter threshold of 0.98; it identifies the evidence record and its source provenance. It does not prove that an answer engine cited the page or reveal private model internals. AiVIS reports evidence-backed, probabilistic diagnostics rather than direct telemetry from those platforms."
                 }
               }
             ]
@@ -1116,11 +1116,11 @@
       <h2 id="cite-ledger">CITE LEDGER, from BRAG evidence to citable data</h2>
       <p>
         BRAG (Based-Retrieval-Auditable-Grading) is the evidence protocol.
-        <strong>CITE LEDGER</strong> is the structured record each audit produces, the
-        transformation layer that converts messy scraped content into deterministic, citable ground
-        truth. ML in this pipeline operates as a <strong>deterministic filter</strong>: its job is
-        to reject any scraped evidence that does not meet the structural requirements for a valid
-        citation.
+        <strong>CITE LEDGER</strong> is the structured record of evidence collected during an AiVIS
+        audit, including crawl observations and citation-test context where those tests run. The
+        deterministic citation filter evaluates evidence against stability and provenance rules. A
+        Citation Handle is a hash-backed reference to qualifying evidence, not proof that an answer
+        engine cited the page or a view into private model internals.
       </p>
       <pre class="formula-block"><code>ledger_entry {
   query
@@ -1133,19 +1133,19 @@
   confidence_score
 }</code></pre>
 
-      <h3>The audit-fix ML feedback loop</h3>
+      <h3>Evidence capture and validation</h3>
       <p>
-        The ML model is trained on audit failures (where citations were rejected or incorrect) and
-        manual fixes (human corrections to data). Each phase transforms the data closer to
-        citation-ready state.
+        These stages describe how observed page data is extracted, aligned to evidence fields, and
+        checked for source stability. Customer corrections are not represented as model training
+        unless a separately documented training process applies.
       </p>
 
-      <table class="dim-table" aria-label="CITE LEDGER ML pipeline phases">
+      <table class="dim-table" aria-label="CITE LEDGER evidence pipeline phases">
         <thead>
           <tr>
             <th>Phase</th>
             <th>Input</th>
-            <th>ML Transformation</th>
+            <th>Evidence processing</th>
             <th>Output</th>
           </tr>
         </thead>
@@ -1154,33 +1154,33 @@
             <td>Extraction</td>
             <td>Raw DOM / HTML</td>
             <td>
-              Denoising, ML identifies non-content elements (ads, sidebars, boilerplate) based on
-              patterns learned from previous audit removals.
+              Parses the captured page into observable fields such as text, headings, metadata,
+              links, and structured data.
             </td>
-            <td>Cleaned Data Packet</td>
+            <td>Captured page evidence</td>
           </tr>
           <tr>
             <td>Alignment</td>
-            <td>Cleaned Packet</td>
+            <td>Captured page evidence</td>
             <td>
-              Semantic Mapping, ML aligns extracted text to known entity schemas found in
-              historically successful citations.
+              Maps observed fields to the entity, claim, and evidence categories used by the audit;
+              it does not generate or publish JSON-LD.
             </td>
-            <td>Structured JSON-LD</td>
+            <td>Normalized evidence fields</td>
           </tr>
           <tr>
             <td>Validation</td>
-            <td>Structured Data</td>
+            <td>Normalized evidence fields</td>
             <td>
-              Hallucination Scoring, Cross-references the citation coordinates with the stable DOM
-              anchor to confirm the data was actually observed on the page.
+              The deterministic citation filter evaluates evidence stability and provenance against
+              the captured source.
             </td>
-            <td>Citable Evidence</td>
+            <td>Validated evidence references</td>
           </tr>
         </tbody>
       </table>
 
-      <h3>Transforming scraped evidence into citations</h3>
+      <h3>Tracing evidence to its source</h3>
       <p>
         For data to be citable, it must transition from subjective interpretation to objective
         reference. The pipeline enforces this through three layers:
@@ -1191,14 +1191,15 @@
         immutable base layer of every CITE LEDGER record.
       </p>
       <p>
-        <strong>ML Auditor, Stability classification.</strong> A classifier trained on citable vs.
-        non-citable data evaluates DOM element stability. If an element's ID or class varies too
-        much across audit logs, the ML flags it as volatile and requests a more stable anchor.
+        <strong>Deterministic stability checks.</strong> The citation filter applies documented
+        rules to evidence fields and rejects evidence that is missing, unstable, or otherwise
+        ineligible. It does not train a classifier from audit corrections.
       </p>
       <p>
-        <strong>Downstream, Reliability scoring.</strong> ML generates a reliability score from 0.0
-        to 1.0. Only data scoring above 0.98 earns a citation handle, a unique, auditable reference
-        that resolves back to the original rendered source.
+        <strong>Downstream, evidence reference.</strong> The deterministic filter evaluates a
+        reliability score under its configured rules. Evidence meeting the 0.98 threshold can
+        receive a hash-backed Citation Handle linked to its source snapshot; that handle does not
+        claim an external model cited the page.
       </p>
 
       <h3>Pipeline principles</h3>
@@ -1206,33 +1207,33 @@
         <div class="pipeline-step">
           <div class="step-num">1</div>
           <div class="step-content">
-            <strong>Lock the upstream</strong
+            <strong>Preserve source provenance</strong
             ><span
-              >The SERP fetch → Cloudflare Render path is the only source of truth. No extraction
-              bypasses, no manual content injection. The pipeline is deterministic from crawl to
-              evidence.</span
+              >Audit findings remain traceable to the captured page or citation-test result that
+              supports them. Reports distinguish direct observations from model-assisted
+              interpretation.</span
             >
           </div>
         </div>
         <div class="pipeline-step">
           <div class="step-num">2</div>
           <div class="step-content">
-            <strong>Audit-integrated scoring</strong
+            <strong>Deterministic evidence filtering</strong
             ><span
-              >ML scoring runs after DOM stabilization but before citation finalization. Evidence
-              that passes the reliability threshold (≥ 0.98) earns a citation handle. Evidence below
-              the threshold is flagged as volatile and excluded from the citable record.</span
+              >The deterministic citation filter applies the configured 0.98 reliability threshold
+              before issuing a hash-backed Citation Handle. The handle records qualifying evidence
+              provenance; it does not represent an external model citation.</span
             >
           </div>
         </div>
         <div class="pipeline-step">
           <div class="step-num">3</div>
           <div class="step-content">
-            <strong>Fix-cycle training</strong
+            <strong>Reviewable remediation</strong
             ><span
-              >Every manual correction to a citation produces a delta between the scraped value and
-              the fixed value. That delta is fed back into the ML model to refine future extraction
-              , turning each audit-fix cycle into a training signal.</span
+              >A manual correction can be compared with the observed value and retained as a
+              remediation record where supported. Customer corrections are not claimed as training
+              data for an ML model.</span
             >
           </div>
         </div>
@@ -1241,9 +1242,9 @@
           <div class="step-content">
             <strong>Deterministic mapping</strong
             ><span
-              >Every citation contains a unique hash that resolves back to the original rendered
-              HTML source. The audit trail is fully reversible: from final citation handle →
-              structured evidence → cleaned extraction → raw DOM snapshot.</span
+              >A Citation Handle is a hash-backed reference to qualifying evidence and its source
+              snapshot. It supports traceability to retained evidence; it does not certify that a
+              model selected or cited that source.</span
             >
           </div>
         </div>
@@ -1251,11 +1252,10 @@
 
       <div class="callout callout-info">
         <p>
-          <strong>Design constraint:</strong> ML in the CITE LEDGER pipeline is a deterministic
-          filter, not a generator. Its job is to say "no" to any scraped evidence that does not
-          perfectly align with the structure required for a valid citation. By the time data reaches
-          the user, it is not just scraped information, it is a verified asset backed by the history
-          of the system's audits and fixes.
+          <strong>Design constraint:</strong> The CITE LEDGER filter applies deterministic
+          eligibility and provenance rules; it is not a generator. A Citation Handle identifies
+          qualifying retained evidence, but does not establish that an external answer engine cited
+          it. Findings and model-assisted interpretation must remain distinguishable in the report.
         </p>
       </div>
 

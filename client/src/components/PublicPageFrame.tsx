@@ -26,7 +26,7 @@ export function derivePublicLeadHeading(title: string): string {
   if (!normalizedTitle) return 'What this page covers';
 
   if (/^(what|how|why|when|where|who|which|can|does|is|are)\b/i.test(normalizedTitle)) {
-    return normalizedTitle;
+    return `Overview: ${normalizedTitle}`;
   }
 
   return `What ${normalizedTitle} covers`;

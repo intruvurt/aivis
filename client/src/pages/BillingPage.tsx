@@ -515,8 +515,35 @@ export default function BillingPage() {
     subscription?.totalAuditCreditsAvailable ??
       Number((subscription?.usage?.remainingThisMonth || 0) + packCreditsRemaining)
   );
-  const formatCreditBalance = (value: number) =>
-    Number.isInteger(value) ? String(value) : value.toFixed(2);
+
+  /**
+   * Format credit balance for display.
+   * Product contract:
+   * - real zero (0) → "0"
+   * - valid integer (12) → "12"
+   * - valid fractional (12.5) → "12.50"
+   * - null/undefined (unavailable/omitted) → "Unavailable"
+   * - NaN/Infinity (malformed) → "Unavailable"
+   * - unlimited entitlement (Infinity with plan signal/agency) → "Unlimited"
+   * Loading state is handled at component level (skeleton), not here.
+   */
+  const formatCreditBalance = (
+    value: number | undefined | null,
+    options?: { isUnlimited?: boolean }
+  ): string => {
+    // Unlimited entitlement takes precedence
+    if (options?.isUnlimited && typeof value === 'number' && value === Infinity) {
+      return 'Unlimited';
+    }
+
+    // Valid finite number
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      return Number.isInteger(value) ? String(value) : value.toFixed(2);
+    }
+
+    // null, undefined, NaN, Infinity (without unlimited flag) → unavailable
+    return 'Unavailable';
+  };
   const formatLedgerReason = (reason: string) => {
     const raw = String(reason || 'usage')
       .replace(/_/g, ' ')
@@ -525,6 +552,7 @@ export default function BillingPage() {
   };
   const packCreditsLabel = formatCreditBalance(packCreditsRemaining);
   const totalAuditCreditsLabel = formatCreditBalance(totalAuditCreditsAvailable);
+  const isUnlimitedTier = userTier === 'signal' || userTier === 'agency';
   const usageSnapshot = subscription?.usage || {
     monthlyLimit: Number(featureStatus?.usage?.monthlyLimit || 0),
     usedThisMonth: Number(featureStatus?.usage?.usedThisMonth || 0),
@@ -877,7 +905,7 @@ export default function BillingPage() {
                   Pack credits wallet: {packCreditsLabel}
                 </p>
                 <p className="text-sm text-white/60 dark:text-white/55">
-                  Total audits available now: {formatCreditBalance(totalAuditCreditsAvailable)}
+                  Total audits available now: {formatCreditBalance(totalAuditCreditsAvailable, { isUnlimited: isUnlimitedTier })}
                 </p>
                 <p className="text-sm text-violet-200/90">
                   Referral credits earned: +{referralCreditsEarnedTotal}. Program details and invite
@@ -995,7 +1023,7 @@ export default function BillingPage() {
                 <p className="text-xs text-white/60 mb-3">
                   Total audit credits available now:{' '}
                   <span className="text-white/80 font-semibold">
-                    {formatCreditBalance(totalAuditCreditsAvailable)}
+                    {formatCreditBalance(totalAuditCreditsAvailable, { isUnlimited: isUnlimitedTier })}
                   </span>
                 </p>
                 <p className="text-xs text-white/55 mb-4 rounded-lg border border-white/10 bg-white/5 p-3">
@@ -1224,7 +1252,7 @@ export default function BillingPage() {
                 Credits remaining
               </p>
               <p className="text-lg font-bold text-amber-300">
-                {formatCreditBalance(totalAuditCreditsAvailable)}
+                {formatCreditBalance(totalAuditCreditsAvailable, { isUnlimited: isUnlimitedTier })}
               </p>
               <p className="text-[10px] text-white/40">monthly + pack credits</p>
             </div>

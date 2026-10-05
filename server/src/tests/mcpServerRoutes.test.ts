@@ -415,7 +415,7 @@ describe('mcpServer tool access', () => {
   it('runs scorefix page validation and returns validation metrics', async () => {
     setupApiKeyAuth('scorefix');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-      text: async () => '<html><head><title>Test</title><meta name="description" content="desc"><link rel="canonical" href="https://example.com"><script type="application/ld+json">{}<\/script></head><body><h1>Hi</h1><p>word word word</p></body></html>',
+      text: async () => "<html><head><title>Test</title><meta name=\"description\" content=\"desc\"><link rel=\"canonical\" href=\"https://example.com\"><script type=\"application/ld+json\">{}</script></head><body><h1>Hi</h1><p>word word word</p></body></html>",
     }));
 
     const app = makeApp();

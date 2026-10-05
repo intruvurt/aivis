@@ -46,7 +46,7 @@ export interface AttributionInput {
 
 const LIST_PATTERNS = [
     /\b(best|top|leading|most recommended|alternatives?|comparison|vs\.?|versus)\b/i,
-    /^\s*[\d\-\*•]+\s+/m,
+    /^\s*[\d\-*•]+\s+/m,
 ];
 
 function normalizeUrl(raw: string): string {

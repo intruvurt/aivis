@@ -60,7 +60,7 @@ export async function httpFetch(url: string, opts: HttpClientOptions = {}): Prom
 
     // All attempts failed
     const err = new Error(`httpFetch failed for ${url}: ${String(lastErr?.message || lastErr)}`);
-    // @ts-ignore attach original
+    // @ts-expect-error attach original
     err.original = lastErr;
     throw err;
 }

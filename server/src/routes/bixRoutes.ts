@@ -302,14 +302,11 @@ export async function getEvidenceDetails(req: Request, res: Response): Promise<v
  * Handlers receive a fully typed `req.bixAuditContext` and never touch
  * `req as any`, request params directly, or raw headers.
  */
-export function registerBixRoutes(app: any): void {
+export async function registerBixRoutes(app: any): Promise<void> {
     // Import the shared middleware chain
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { authRequired } = require('../middleware/authRequired.js');
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { workspaceRequired } = require('../middleware/workspaceRequired.js');
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { resolveTenantContext } = require('../middleware/tenantContext.js');
+    const { authRequired } = await import('../middleware/authRequired.js');
+    const { workspaceRequired } = await import('../middleware/workspaceRequired.js');
+    const { resolveTenantContext } = await import('../middleware/tenantContext.js');
 
     const bixChain = [authRequired, workspaceRequired, resolveTenantContext, bixAuditContext];
 

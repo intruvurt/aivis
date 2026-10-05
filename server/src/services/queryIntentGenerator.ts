@@ -92,7 +92,7 @@ function jaccard(a: string, b: string) {
 function scoreNaturalness(q: string) {
     // simple heuristic: penalize excessive punctuation and unnatural length
     const len = q.length;
-    const punc = (q.match(/[!\?\(\)\[\]]/g) || []).length;
+    const punc = (q.match(/[!?()[\]]/g) || []).length;
     let base = 1 - Math.min(0.6, Math.abs(len - 60) / 200);
     base -= Math.min(0.4, punc * 0.05);
     return Math.max(0, Math.min(1, base));

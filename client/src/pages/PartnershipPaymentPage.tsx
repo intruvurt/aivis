@@ -148,84 +148,93 @@ export default function PartnershipPaymentPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Capture after PayPal redirect
+  const handleCapture = useCallback(
+    async (invoiceId: string) => {
+      if (!verifiedEmail) return;
+      setCaptureMsg(null);
+      setCaptureError(null);
+      try {
+        const res = await fetch(
+          `${API_URL}/api/agreements/${encodeURIComponent(slug)}/invoices/${encodeURIComponent(invoiceId)}/capture?token=${encodeURIComponent(token)}&email=${encodeURIComponent(verifiedEmail)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: verifiedEmail }),
+          }
+        );
+        const data = await res.json();
+        if (data.captured) {
+          setCaptureMsg('Payment captured successfully. Thank you!');
+          // Refresh invoices
+          await fetchData(verifiedEmail);
+        } else {
+          setCaptureError(
+            `Payment not yet completed. PayPal status: ${data.paypal_status || 'unknown'}`
+          );
+        }
+      } catch (err: any) {
+        setCaptureError(err.message || 'Capture failed.');
+      }
+    },
+    [slug, token, verifiedEmail, fetchData]
+  );
+
   // Auto-capture after PayPal redirect
   useEffect(() => {
     if (params.capture && params.invoiceId && verifiedEmail) {
       handleCapture(params.invoiceId);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [verifiedEmail]);
+  }, [verifiedEmail, handleCapture]);
 
   // Email gate submit
-  const handleEmailGate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const email = gateEmail.trim().toLowerCase();
-    if (!email || !email.includes('@')) {
-      setGateEmailError('Enter a valid email address.');
-      return;
-    }
-    setGateEmailError(null);
-    setGateEmailLoading(true);
-    await fetchData(email);
-    setGateEmailLoading(false);
-  };
+  const handleEmailGate = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      const email = gateEmail.trim().toLowerCase();
+      if (!email || !email.includes('@')) {
+        setGateEmailError('Enter a valid email address.');
+        return;
+      }
+      setGateEmailError(null);
+      setGateEmailLoading(true);
+      await fetchData(email);
+      setGateEmailLoading(false);
+    },
+    [fetchData]
+  );
 
   // Pay invoice via PayPal
-  const handlePay = async (invoiceId: string) => {
-    if (!verifiedEmail) return;
-    setPayingInvoiceId(invoiceId);
-    try {
-      const res = await fetch(
-        `${API_URL}/api/agreements/${encodeURIComponent(slug)}/invoices/${encodeURIComponent(invoiceId)}/pay?token=${encodeURIComponent(token)}&email=${encodeURIComponent(verifiedEmail)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: verifiedEmail }),
-        }
-      );
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(body.error || 'Failed to create payment.');
-      }
-      const data = await res.json();
-      if (data.approvalUrl) {
-        window.location.href = data.approvalUrl;
-      }
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setPayingInvoiceId(null);
-    }
-  };
-
-  // Capture after PayPal redirect
-  const handleCapture = async (invoiceId: string) => {
-    if (!verifiedEmail) return;
-    setCaptureMsg(null);
-    setCaptureError(null);
-    try {
-      const res = await fetch(
-        `${API_URL}/api/agreements/${encodeURIComponent(slug)}/invoices/${encodeURIComponent(invoiceId)}/capture?token=${encodeURIComponent(token)}&email=${encodeURIComponent(verifiedEmail)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: verifiedEmail }),
-        }
-      );
-      const data = await res.json();
-      if (data.captured) {
-        setCaptureMsg('Payment captured successfully. Thank you!');
-        // Refresh invoices
-        await fetchData(verifiedEmail);
-      } else {
-        setCaptureError(
-          `Payment not yet completed. PayPal status: ${data.paypal_status || 'unknown'}`
+  const handlePay = useCallback(
+    async (invoiceId: string) => {
+      if (!verifiedEmail) return;
+      setPayingInvoiceId(invoiceId);
+      try {
+        const res = await fetch(
+          `${API_URL}/api/agreements/${encodeURIComponent(slug)}/invoices/${encodeURIComponent(invoiceId)}/pay?token=${encodeURIComponent(token)}&email=${encodeURIComponent(verifiedEmail)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: verifiedEmail }),
+          }
         );
+        if (!res.ok) {
+          const body = await res.json().catch(() => ({}));
+          throw new Error(body.error || 'Failed to create payment.');
+        }
+        const data = await res.json();
+        if (data.approvalUrl) {
+          window.location.href = data.approvalUrl;
+        }
+      } catch (err: any) {
+        setError(err.message);
+      } finally {
+        setPayingInvoiceId(null);
       }
-    } catch (err: any) {
-      setCaptureError(err.message || 'Capture failed.');
-    }
-  };
+    },
+    [slug, token, verifiedEmail]
+  );
 
   // ── Render ──
 
@@ -552,4 +561,3 @@ export default function PartnershipPaymentPage() {
     </PublicPageFrame>
   );
 }
-

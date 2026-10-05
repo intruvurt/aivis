@@ -14,7 +14,7 @@ describe('parseJSON', () => {
     it('handles unicode surrogate pairs', () => {
         const s = '{"emoji": "\\uD83D\\uDE00"}';
         const parsed = parseJSON(s);
-        expect(parsed.emoji).toBe('\uD83D\uDE00' || '😀');
+        expect(parsed.emoji).toBe('\uD83D\uDE00');
     });
 
     it('throws JSONParseError with position', () => {

@@ -23,10 +23,10 @@ import type {
 
 const BOILERPLATE_SELECTORS = 'nav, header, footer, [role="navigation"], .cookie-banner, .cookie-notice, [class*="cookie"], [class*="nav"], [class*="footer"], [class*="header"], [id*="nav"], [id*="footer"], [id*="header"]';
 const CTA_RE = /\b(get started|sign up|start free|buy now|subscribe|try for free|request demo|book a demo|contact us|learn more|see pricing)\b/gi;
-const MARKETING_RE = /\b(world.class|industry.leading|cutting.edge|state.of.the.art|revolutionary|game.changing|best.in.class|award.winning)\b/gi;
+const MARKETING_RE = /\b(world\.class|industry\.leading|cutting\.edge|state\.of\.the\.art|revolutionary|game\.changing|best\.in\.class|award\.winning)\b/gi;
 const DEFINITION_RE = /^(what is|what are|definition of|[a-z ]{3,50} is (a |an |the )?[a-z])/i;
 const TLDR_RE = /\b(tl;dr|summary|in short|key takeaway|bottom line)\b/i;
-const STEP_RE = /^\s*(\d+[\.\)]\s+|step\s+\d+)/im;
+const STEP_RE = /^\s*(\d+[.)]\s+|step\s+\d+)/im;
 const CODE_RE = /<code|<pre/i;
 const COMPARISON_RE = /\b(vs\.?|versus|compared to|difference between|pros and cons|alternative)\b/i;
 

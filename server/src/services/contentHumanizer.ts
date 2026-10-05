@@ -121,7 +121,7 @@ export function mechanicalHumanize(text: string): { text: string; changes: strin
   if (out !== beforeQuotes) changes.push('Replaced curly quotes with straight quotes');
 
   // Pattern 17 — Strip emojis from headings and bullet points
-  const emojiRe = /[\u{1F000}-\u{1FFFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}✅🔍⚠️💡🚀❌✓→←↑↓]/gu;
+  const emojiRe = /[\u{1F000}-\u{1FFFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu;
   out = out.replace(/^(#{1,6}\s*)(.+)$/gm, (_, hashes, content) => {
     const clean = content.replace(emojiRe, '').trim();
     return clean !== content ? `${hashes}${clean}` : _;

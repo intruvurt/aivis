@@ -197,8 +197,7 @@ export async function verifySharedTypesExports(requiredExports?: string[]) {
     try {
         // attempt to require the runtime entry and list its own keys
         // Use require to read the CommonJS-compatible export surface when possible
-        // eslint-disable-next-line @typescript-eslint/no-var-requires
-        const mod = req(resolvedEntry) as Record<string, unknown> | Function;
+        const mod = req(resolvedEntry) as Record<string, unknown> | ((...args: unknown[]) => unknown);
         if (mod && typeof mod === 'object') {
             runtimeExports = Object.keys(mod as Record<string, unknown>);
         } else if (mod && typeof mod === 'function') {

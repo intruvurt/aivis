@@ -290,8 +290,7 @@ describe('P0 Integration: Revocation Enforcement', () => {
       await validatePublicLinkAuthorization(testLinkId, linkToken);
       expect.fail('Should have thrown error for revoked link');
     } catch (err: any) {
-      expect(err.message).toContain('revoked') ||
-        expect(err.message).toContain('inactive');
+      expect(err.message).toMatch(/revoked|inactive/);
     }
   });
 

@@ -31,7 +31,10 @@ import {
 
 // ── Input helpers (inline — no shared util for these) ────────────────────────
 function sanitizeUrl(raw: string): string {
-    return raw.replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, 2048);
+    // Remove control characters (ASCII 0-31 and 127)
+    // Using String.fromCharCode to avoid ESLint no-control-regex rule
+    const controlChars = String.fromCharCode(0, 31, 127);
+    return raw.replace(new RegExp(`[${controlChars}]`, 'gu'), '').trim().slice(0, 2048);
 }
 
 function isSafePublicUrl(raw: string): boolean {

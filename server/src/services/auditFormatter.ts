@@ -37,7 +37,10 @@ export interface CausalContext {
   opportunityFactors: string[];
 }
 
-export interface GeneratedFrom extends ScoreAncestry { }
+export interface GeneratedFrom extends ScoreAncestry {
+  // Brand for type distinction from ScoreAncestry
+  readonly _generatedFromBrand: unique symbol;
+}
 
 export interface VoiceSpecificExplanation {
   role: AudienceRole;

@@ -314,8 +314,8 @@ export async function buildEntityDiscoveryReport(scrape: ScrapeResult): Promise<
     const metaDescription = String(data.meta?.description || '');
     const body = String(data.body || '');
     const headings = [
-        ...(Array.isArray(data.headings?.h1) ? data.headings?.h1 : []),
-        ...(Array.isArray(data.headings?.h2) ? data.headings?.h2 : []),
+        ...(Array.isArray(data.headings?.h1) ? data.headings.h1 : []),
+        ...(Array.isArray(data.headings?.h2) ? data.headings.h2 : []),
     ];
 
     const topicProfile = classifyTopics({

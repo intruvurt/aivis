@@ -61,7 +61,7 @@ export function containsBrandAlias(text: string, brandName: string): boolean {
   if (brandTokens.length === 0) return false;
 
   const escapedBrand = escapeRegExp(normalizedBrand);
-  const boundaryPattern = new RegExp(`(^|[^\\p{L}\p{N}])${escapedBrand}([^\\p{L}\p{N}]|$)`, 'iu');
+  const boundaryPattern = new RegExp(`(^|[^\\p{L}\\p{N}])${escapedBrand}([^\\p{L}\\p{N}]|$)`, 'iu');
   if (boundaryPattern.test(normalizedText)) return true;
 
   return brandTokens.every(token => normalizedText.includes(token));

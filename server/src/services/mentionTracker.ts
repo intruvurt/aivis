@@ -1028,7 +1028,7 @@ async function scanDorkFallback(brand: string, host: string): Promise<MentionRow
     const seen = new Set<string>();
     while ((block = blockRegex.exec(html)) !== null && rows.length < 12) {
       const inner = block[1];
-      const linkMatch = inner.match(/<a[^>]*href="(https?:\/\/[^\"]+)"[^>]*>([\s\S]*?)<\/a>/i);
+      const linkMatch = inner.match(/<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/i);
       if (!linkMatch) continue;
       const href = linkMatch[1];
       if (seen.has(href)) continue;

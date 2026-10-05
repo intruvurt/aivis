@@ -239,7 +239,7 @@ async function openrouterChatRaw(
     }
 
     if (citedSources.length === 0) {
-        const linkPattern = /\[([a-zA-Z0-9.\-]+\.[a-zA-Z]{2,})\]\((https?:\/\/[^\s)]+)\)/g;
+        const linkPattern = /\[([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\]\((https?:\/\/[^\s)]+)\)/g;
         let match: RegExpExecArray | null;
         while ((match = linkPattern.exec(content)) !== null) {
             try {

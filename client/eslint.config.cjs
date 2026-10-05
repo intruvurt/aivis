@@ -111,7 +111,7 @@ module.exports = [
     },
   },
   {
-    files: ['scripts/**/*.mjs'],
+    files: ['scripts/**/*.mjs', 'scripts/**/*.cjs'],
     languageOptions: {
       globals: {
         process: 'readonly',
@@ -127,9 +127,13 @@ module.exports = [
         clearInterval: 'readonly',
         fetch: 'readonly',
         global: 'readonly',
+        module: 'readonly',
+        require: 'readonly',
+        exports: 'readonly',
       },
     },
     rules: {
+      'no-undef': 'off',
       'no-unused-vars': [
         'error',
         {

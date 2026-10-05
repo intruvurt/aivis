@@ -19,7 +19,6 @@ export async function runGscPullOnce(): Promise<void> {
       try {
         // Fire-and-forget snapshot; this will create gsc_snapshots and related rows.
         // We call snapshotProperty from the module which handles token refresh and snapshot orchestration.
-        // eslint-disable-next-line no-await-in-loop
         await snapshotProperty(row.user_id, row.property_id);
       } catch (err) {
         console.error('[gscPullWorker] snapshot failed for property %s: %s', row.property_id, err);

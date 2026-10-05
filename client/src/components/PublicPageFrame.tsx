@@ -21,6 +21,17 @@ interface PublicPageFrameProps {
   startHere?: { heading?: string; answer?: string };
 }
 
+export function derivePublicLeadHeading(title: string): string {
+  const normalizedTitle = title.trim();
+  if (!normalizedTitle) return 'What this page covers';
+
+  if (/^(what|how|why|when|where|who|which|can|does|is|are)\b/i.test(normalizedTitle)) {
+    return normalizedTitle;
+  }
+
+  return `What ${normalizedTitle} covers`;
+}
+
 export default function PublicPageFrame({
   icon: Icon,
   title,
@@ -67,7 +78,7 @@ export default function PublicPageFrame({
         {/* Answer-first, page-specific lead. Derived from this page's own title +
             summary so it is unique per page (no shared "Start Here" boilerplate). */}
         {(() => {
-          const leadHeading = startHere?.heading || `What ${title} does`;
+          const leadHeading = startHere?.heading || derivePublicLeadHeading(title);
           const leadText =
             startHere?.answer ||
             routeSummary ||

@@ -2,7 +2,7 @@ const { spawn } = require("child_process");
 const path = require("path");
 const fs = require("fs");
 
-const repoRoot = path.resolve(__dirname, "..");
+const repoRoot = path.resolve(__dirname);
 const distPath = path.join(repoRoot, "client", "dist");
 
 const wranglerPath =
@@ -28,13 +28,7 @@ if (!fs.existsSync(distPath)) {
 
 const child = spawn(
   wranglerPath,
-  [
-    "pages",
-    "deploy",
-    distPath,
-    "--project-name=aivis",
-    "--commit-dirty=true",
-  ],
+  ["pages", "deploy", distPath, "--project-name=aivis", "--commit-dirty=true"],
   {
     cwd: repoRoot,
     stdio: "inherit",

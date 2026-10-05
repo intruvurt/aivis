@@ -1,0 +1,1 @@
+This folder contains the built output assets for the worker "cors-shield-worker" generated at 2026-10-05T06:15:02.410Z.

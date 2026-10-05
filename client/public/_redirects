@@ -90,6 +90,8 @@
 
 # ── Removed /methodology/* sub-pages → /methodology/ ───────────────────────
 
+/methodology/ /methodology/index.html 200
+/methodology/index.html /methodology/index.html 200
 /methodology/:page /methodology/ 301
 
 # ── SPA fallback (client-side routes) ────────────────────────────────────────

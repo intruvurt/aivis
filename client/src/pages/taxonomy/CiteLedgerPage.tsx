@@ -14,6 +14,31 @@ import { usePageMeta } from '../../hooks/usePageMeta.js';
 import PublicPageFrame from '../../components/PublicPageFrame.js';
 import { BRAG_ACRONYM } from '@aivis/shared-types';
 import { buildWebPageSchema, buildBreadcrumbSchema } from '../../lib/seoSchema.js';
+import {
+  CANONICAL_DIMENSIONS,
+  CANONICAL_WEIGHTS,
+  CANONICAL_DIMENSION_LABELS,
+} from '@aivis/shared-types';
+
+const CITE_LEDGER_DIMENSIONS_TABLE = CANONICAL_DIMENSIONS.map((dim) => ({
+  label: CANONICAL_DIMENSION_LABELS[dim],
+  weight: `${CANONICAL_WEIGHTS[dim]}%`,
+  description: {
+    schema_structured_data:
+      'Entity typing, Organization/WebSite/FAQ alignment, schema completeness.',
+    entity_heading_signals: 'H1/H2 hierarchy, entity declaration clarity, title-to-OG consistency.',
+    authority_eeat:
+      'Knowledge Graph entity record, SERP top-10 presence, featured snippet ownership.',
+    meta_tags_open_graph: 'Title/description quality, OG consistency, canonical precision.',
+    content_depth: 'Coverage density, self-contained explanations, answerability.',
+    crawlability_bot_access: 'Robots.txt, AI crawler permissions, llms.txt, canonical access.',
+    renderability_page_speed: 'Page load, LCP, image alt coverage, semantic HTML landmarks.',
+    citation_signal_quality: 'Meta description length, meta/OG consistency, TL;DR positioning.',
+    indexability_link_graph: 'Canonical URL, internal/external links, XML sitemap accessibility.',
+    security_trust_signals:
+      'HTTPS integrity, hreflang consistency, zero schema-content contradictions.',
+  }[dim],
+}));
 
 export default function CiteLedgerPage() {
   const canonicalPath = '/methodology/cite-ledger';
@@ -127,6 +152,7 @@ export default function CiteLedgerPage() {
 
       <section className="mb-10">
         <h2 className="text-2xl font-bold text-white mb-4">Weighted signal model</h2>
+        ...
         <div className="overflow-x-auto rounded-xl border border-white/10">
           <table className="w-full min-w-[680px] table-fixed text-sm text-left text-slate-300">
             <thead className="text-xs uppercase text-slate-500 border-b border-white/10 bg-black/20">
@@ -137,59 +163,15 @@ export default function CiteLedgerPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
-              <tr>
-                <td className="py-2 px-4 text-cyan-300 align-top break-words">
-                  Schema and structured data
-                </td>
-                <td className="py-2 px-4">20%</td>
-                <td className="py-2 px-4 align-top break-words leading-relaxed">
-                  Entity typing, Organization/WebSite/FAQ alignment, schema completeness.
-                </td>
-              </tr>
-              <tr>
-                <td className="py-2 px-4 text-cyan-300 align-top break-words">Content depth</td>
-                <td className="py-2 px-4">18%</td>
-                <td className="py-2 px-4 align-top break-words leading-relaxed">
-                  Coverage density, self-contained explanations, and answerability.
-                </td>
-              </tr>
-              <tr>
-                <td className="py-2 px-4 text-cyan-300 align-top break-words">Technical trust</td>
-                <td className="py-2 px-4">15%</td>
-                <td className="py-2 px-4 align-top break-words leading-relaxed">
-                  Crawlability, canonical integrity, and machine accessibility signals.
-                </td>
-              </tr>
-              <tr>
-                <td className="py-2 px-4 text-cyan-300 align-top break-words">Meta tags</td>
-                <td className="py-2 px-4">15%</td>
-                <td className="py-2 px-4 align-top break-words leading-relaxed">
-                  Title/description quality, consistency, and identity precision.
-                </td>
-              </tr>
-              <tr>
-                <td className="py-2 px-4 text-cyan-300 align-top break-words">AI readability</td>
-                <td className="py-2 px-4">12%</td>
-                <td className="py-2 px-4 align-top break-words leading-relaxed">
-                  Sentence clarity, extraction friendliness, and ambiguity reduction.
-                </td>
-              </tr>
-              <tr>
-                <td className="py-2 px-4 text-cyan-300 align-top break-words">Heading structure</td>
-                <td className="py-2 px-4">10%</td>
-                <td className="py-2 px-4 align-top break-words leading-relaxed">
-                  Logical heading hierarchy and topic segmentation.
-                </td>
-              </tr>
-              <tr>
-                <td className="py-2 px-4 text-cyan-300 align-top break-words">
-                  Security and trust
-                </td>
-                <td className="py-2 px-4">10%</td>
-                <td className="py-2 px-4 align-top break-words leading-relaxed">
-                  Transport/security confidence and trust-bearing on-page cues.
-                </td>
-              </tr>
+              {CITE_LEDGER_DIMENSIONS_TABLE.map((row) => (
+                <tr key={row.label}>
+                  <td className="py-2 px-4 text-cyan-300 align-top break-words">{row.label}</td>
+                  <td className="py-2 px-4">{row.weight}</td>
+                  <td className="py-2 px-4 align-top break-words leading-relaxed">
+                    {row.description}
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>

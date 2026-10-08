@@ -292,7 +292,7 @@ export function getTierAudience(tier: CanonicalTier): string {
 }
 
 /* ----------------- Canonical scoring metadata (re-export safe file) ----------------- */
-export { CANONICAL_DIMENSIONS, CANONICAL_DIMENSION_META, CANONICAL_WEIGHTS } from '../scoring.js';
+export { CANONICAL_DIMENSIONS, CANONICAL_DIMENSION_META, CANONICAL_WEIGHTS, CANONICAL_DIMENSION_LABELS, CANONICAL_DIMENSION_SHORT_LABELS } from '../../index.js';
 
 /* ----------------- Execution class helpers (client) ----------------- */
 export type AnalysisExecutionClass = 'LIVE' | 'DETERMINISTIC_FALLBACK' | 'SCRAPE_ONLY' | 'UPLOAD';

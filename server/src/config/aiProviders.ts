@@ -10,6 +10,28 @@ import {
   mapEvidenceKeyToCitationReason,
 } from '../constants/citationGuideRegistry.js';
 import { RUNTIME_MODEL_PROFILE } from './runtimeModelProfile.js';
+import {
+  FREE_MODEL_REGISTRY,
+  PAID_MODEL_REGISTRY,
+  TIER_MODEL_POLICY,
+  getTierModelPolicy,
+  getModelsForTier,
+  getFreeModelsForTier,
+  getPaidModelsForTier,
+  isCreditExhaustionError,
+  isProviderUnavailableError,
+  isRateLimitError,
+  classifyFallbackReason,
+  selectBestFreeModel,
+  buildAttemptSequence,
+  createModelProvenance,
+  type ModelRegistryEntry,
+  type ModelProvenance,
+  type ModelAttempt,
+  type FallbackReason,
+  type ModelCapability,
+  type ModelTier,
+} from './modelPolicy.js';
 
 // Uses env vars already loaded by server.ts (import 'dotenv/config')
 // Railway uses OPENROUTER_API_KEY; legacy code used OPENROUTER_API_KEY — accept both.

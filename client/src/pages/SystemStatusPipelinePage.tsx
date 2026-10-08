@@ -38,7 +38,7 @@ const STATUS_BLOCKS = [
     label: 'Crawler Governance Checks',
     value: 'Policy + access controls',
     detail:
-      'Robots, technical trust, access, and parser controls are validated before score conclusions are accepted.',
+      'Robots, security & trust signals, access, and parser controls are validated before score conclusions are accepted.',
     icon: ShieldCheck,
   },
   {

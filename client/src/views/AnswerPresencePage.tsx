@@ -31,6 +31,11 @@ import PlatformProofLoopCard from '../components/PlatformProofLoopCard.js';
 import { normalizePublicUrlInput } from '../utils/targetKey.js';
 import PageQASection from '../components/PageQASection.js';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
+import {
+  CANONICAL_DIMENSIONS,
+  CANONICAL_WEIGHTS,
+  CANONICAL_DIMENSION_LABELS,
+} from '@aivis/shared-types';
 
 /* ── Static data ────────────────────────────────────── */
 const AI_PLATFORMS = [
@@ -317,68 +322,104 @@ function mapExistenceToEngineReport(existence: any): EngineReport {
       (authoritySignals.hasOrgSchema ? 20 : 0)
   );
 
-  const dimensions = [
-    {
-      name: 'Content Depth',
-      weight: 25,
-      score: contentDepthScore,
-      evidence: `${totalMentions}/${queriesTested} tested prompts returned a brand mention.`,
-      gap:
-        contentDepthScore >= 70
-          ? 'Coverage is broad across prompt classes.'
-          : 'Brand remains absent in too many intent-bearing prompts.',
-    },
-    {
-      name: 'Schema Coverage',
-      weight: 22,
-      score: schemaCoverageScore,
-      evidence: `${Array.isArray(primaryEntity?.schemaTypes) ? primaryEntity.schemaTypes.length : 0} schema types and ${Array.isArray(primaryEntity?.sameAsLinks) ? primaryEntity.sameAsLinks.length : 0} sameAs links were detected.`,
-      gap:
-        schemaCoverageScore >= 70
-          ? 'Entity schema is broadly present.'
-          : 'Entity and relationship schema coverage is incomplete for disambiguation.',
-    },
-    {
-      name: 'AI Readability',
-      weight: 20,
-      score: aiReadabilityScore,
-      evidence: `${totalCitations}/${queriesTested} probes produced direct citation outcomes.`,
-      gap:
-        aiReadabilityScore >= 70
-          ? 'Prompt-to-answer extraction is consistent.'
-          : 'Content is still under-cited in generated answers.',
-    },
-    {
-      name: 'Metadata Quality',
-      weight: 15,
-      score: metadataQualityScore,
-      evidence: `Signals observed: org schema=${Boolean(authoritySignals.hasOrgSchema)}, llms.txt=${Boolean(authoritySignals.hasLLMsTxt)}, crawler access=${Boolean(authoritySignals.robotsAllowsAICrawlers)}.`,
-      gap:
-        metadataQualityScore >= 70
-          ? 'Metadata stack appears coherent.'
-          : 'Metadata and machine-context signals are not complete or consistent.',
-    },
-    {
-      name: 'Heading Structure',
-      weight: 10,
-      score: headingStructureScore,
-      evidence: `${Array.isArray(primaryEntity?.headings) ? primaryEntity.headings.length : 0} heading signals were extracted from the audited page.`,
-      gap:
-        headingStructureScore >= 70
-          ? 'Heading hierarchy offers sufficient extraction anchors.'
-          : 'Heading hierarchy is too thin for reliable extraction blocks.',
-    },
-    {
-      name: 'Technical Trust',
-      weight: 8,
-      score: technicalTrustScore,
-      evidence: `Crawler access and machine trust signals were ${technicalTrustScore >= 70 ? 'detected' : 'partially missing'}.`,
-      gap:
-        technicalTrustScore >= 70
-          ? 'Technical trust baseline is healthy.'
-          : 'Technical trust posture blocks or weakens AI retrieval confidence.',
-    },
-  ];
+  const dimensions = CANONICAL_DIMENSIONS.map((dim) => {
+    const weight = CANONICAL_WEIGHTS[dim];
+    const label = CANONICAL_DIMENSION_LABELS[dim];
+    let score = 0;
+    let evidence = '';
+    let gap = '';
+
+    switch (dim) {
+      case 'schema_structured_data':
+        score = schemaCoverageScore;
+        evidence = `${Array.isArray(primaryEntity?.schemaTypes) ? primaryEntity.schemaTypes.length : 0} schema types and ${Array.isArray(primaryEntity?.sameAsLinks) ? primaryEntity.sameAsLinks.length : 0} sameAs links were detected.`;
+        gap =
+          schemaCoverageScore >= 70
+            ? 'Entity schema is broadly present.'
+            : 'Entity and relationship schema coverage is incomplete for disambiguation.';
+        break;
+      case 'entity_heading_signals':
+        score = headingStructureScore;
+        evidence = `${Array.isArray(primaryEntity?.headings) ? primaryEntity.headings.length : 0} heading signals were extracted from the audited page.`;
+        gap =
+          headingStructureScore >= 70
+            ? 'Heading hierarchy offers sufficient extraction anchors.'
+            : 'Heading hierarchy is too thin for reliable extraction blocks.';
+        break;
+      case 'authority_eeat':
+        score = entityClarityScore;
+        evidence = `Entity signals: org schema=${Boolean(authoritySignals.hasOrgSchema)}, sameAs=${authoritySignals.sameAsCount}, author=${Boolean(authoritySignals.hasAuthorSchema)}.`;
+        gap =
+          entityClarityScore >= 70
+            ? 'Entity identity is well-defined for AI extraction.'
+            : 'Entity identity is ambiguous or missing, reducing citation probability.';
+        break;
+      case 'meta_tags_open_graph':
+        score = metadataQualityScore;
+        evidence = `Signals observed: org schema=${Boolean(authoritySignals.hasOrgSchema)}, llms.txt=${Boolean(authoritySignals.hasLLMsTxt)}, crawler access=${Boolean(authoritySignals.robotsAllowsAICrawlers)}.`;
+        gap =
+          metadataQualityScore >= 70
+            ? 'Metadata stack appears coherent.'
+            : 'Metadata and machine-context signals are not complete or consistent.';
+        break;
+      case 'content_depth':
+        score = contentDepthScore;
+        evidence = `${totalMentions}/${queriesTested} tested prompts returned a brand mention.`;
+        gap =
+          contentDepthScore >= 70
+            ? 'Coverage is broad across prompt classes.'
+            : 'Brand remains absent in too many intent-bearing prompts.';
+        break;
+      case 'crawlability_bot_access':
+        score = technicalTrustScore;
+        evidence = `Crawler access and machine trust signals were ${technicalTrustScore >= 70 ? 'detected' : 'partially missing'}.`;
+        gap =
+          technicalTrustScore >= 70
+            ? 'Crawlability baseline is healthy.'
+            : 'Crawlability posture blocks or weakens AI retrieval confidence.';
+        break;
+      case 'renderability_page_speed':
+        score = technicalTrustScore;
+        evidence = `Crawler access and machine trust signals were ${technicalTrustScore >= 70 ? 'detected' : 'partially missing'}.`;
+        gap =
+          technicalTrustScore >= 70
+            ? 'Renderability baseline is healthy.'
+            : 'Renderability posture blocks or weakens AI retrieval confidence.';
+        break;
+      case 'citation_signal_quality':
+        score = aiReadabilityScore;
+        evidence = `${totalCitations}/${queriesTested} probes produced direct citation outcomes.`;
+        gap =
+          aiReadabilityScore >= 70
+            ? 'Prompt-to-answer extraction is consistent.'
+            : 'Content is still under-cited in generated answers.';
+        break;
+      case 'indexability_link_graph':
+        score = headingStructureScore;
+        evidence = `${Array.isArray(primaryEntity?.headings) ? primaryEntity.headings.length : 0} heading signals were extracted from the audited page.`;
+        gap =
+          headingStructureScore >= 70
+            ? 'Indexability hierarchy offers sufficient extraction anchors.'
+            : 'Indexability hierarchy is too thin for reliable extraction blocks.';
+        break;
+      case 'security_trust_signals':
+        score = technicalTrustScore;
+        evidence = `Crawler access and machine trust signals were ${technicalTrustScore >= 70 ? 'detected' : 'partially missing'}.`;
+        gap =
+          technicalTrustScore >= 70
+            ? 'Security & trust baseline is healthy.'
+            : 'Security & trust posture blocks or weakens AI retrieval confidence.';
+        break;
+    }
+
+    return {
+      name: CANONICAL_DIMENSION_LABELS[dim],
+      weight,
+      score,
+      evidence,
+      gap,
+    };
+  });
 
   const weightedComposite = clampScore(
     dimensions.reduce((sum, d) => sum + d.score * (d.weight / 100), 0)
@@ -472,7 +513,7 @@ function mapExistenceToEngineReport(existence: any): EngineReport {
         : String(gap?.type || '').includes('competition')
           ? 'Content Depth'
           : String(gap?.type || '').includes('trust')
-            ? 'Technical Trust'
+            ? 'Security & Trust Signals'
             : 'AI Readability';
 
     return {
@@ -504,7 +545,7 @@ function mapExistenceToEngineReport(existence: any): EngineReport {
     return {
       rank: index + 1,
       action: String(action?.instruction || 'Implement evidence-linked remediation.'),
-      dimension: String(action?.category || 'Technical Trust'),
+      dimension: String(action?.category || 'Security & Trust Signals'),
       estimatedScoreLift,
       effort,
     };

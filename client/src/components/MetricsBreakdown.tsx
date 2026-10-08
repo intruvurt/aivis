@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
 import { ChevronDown, ExternalLink, AlertTriangle, CheckCircle2, Info } from 'lucide-react';
+import {
+  CANONICAL_DIMENSIONS,
+  CANONICAL_WEIGHTS,
+  CANONICAL_DIMENSION_LABELS,
+} from '@aivis/shared-types';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -47,33 +52,42 @@ export interface MetricsBreakdownProps {
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
-export const SCORING_FAMILY_WEIGHTS: Record<string, number> = {
-  'Schema & Structured Data':    18,
-  'Entity & Headings':           14,
-  'Authority / E-E-A-T':         12,
-  'Content Depth & Readability': 12,
-  'Technical Trust':             11,
-  'AI Interpretability':         10,
-  'Prompt Fit':                   9,
-  'Citation Signals':             8,
-  'Meta & Open Graph':            4,
-  'External Authority':           2,
-};
+export const SCORING_FAMILY_WEIGHTS: Record<string, number> = Object.fromEntries(
+  CANONICAL_DIMENSIONS.map((dim) => [CANONICAL_DIMENSION_LABELS[dim], CANONICAL_WEIGHTS[dim]])
+) as Record<string, number>;
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 function scoreColor(score: number, blocker?: boolean) {
-  if (blocker || score < 40) return { bar: 'bg-red-500/75',     text: 'text-red-400',     ring: 'border-red-500/20 bg-red-500/5' };
-  if (score < 65)            return { bar: 'bg-orange-400/75',  text: 'text-orange-400',  ring: 'border-orange-500/20 bg-orange-500/5' };
-  if (score < 80)            return { bar: 'bg-amber-400/75',   text: 'text-amber-400',   ring: 'border-amber-500/20 bg-amber-500/5' };
-  return                            { bar: 'bg-emerald-500/75', text: 'text-emerald-400', ring: 'border-emerald-500/20 bg-emerald-500/5' };
+  if (blocker || score < 40)
+    return { bar: 'bg-red-500/75', text: 'text-red-400', ring: 'border-red-500/20 bg-red-500/5' };
+  if (score < 65)
+    return {
+      bar: 'bg-orange-400/75',
+      text: 'text-orange-400',
+      ring: 'border-orange-500/20 bg-orange-500/5',
+    };
+  if (score < 80)
+    return {
+      bar: 'bg-amber-400/75',
+      text: 'text-amber-400',
+      ring: 'border-amber-500/20 bg-amber-500/5',
+    };
+  return {
+    bar: 'bg-emerald-500/75',
+    text: 'text-emerald-400',
+    ring: 'border-emerald-500/20 bg-emerald-500/5',
+  };
 }
 
 function priorityColor(p: MetricFix['priority']) {
-  return p === 'critical' ? 'text-red-400 bg-red-500/10 border-red-500/25'
-    : p === 'high'        ? 'text-orange-400 bg-orange-500/10 border-orange-500/25'
-    : p === 'medium'      ? 'text-amber-400 bg-amber-500/10 border-amber-500/25'
-    :                       'text-slate-400 bg-slate-500/10 border-slate-500/25';
+  return p === 'critical'
+    ? 'text-red-400 bg-red-500/10 border-red-500/25'
+    : p === 'high'
+      ? 'text-orange-400 bg-orange-500/10 border-orange-500/25'
+      : p === 'medium'
+        ? 'text-amber-400 bg-amber-500/10 border-amber-500/25'
+        : 'text-slate-400 bg-slate-500/10 border-slate-500/25';
 }
 
 function ownerLabel(o?: string) {
@@ -94,13 +108,7 @@ function ProgressBar({ score, blocker }: { score: number; blocker?: boolean }) {
   );
 }
 
-function EvidenceTag({
-  ev,
-  bragBasePath,
-}: {
-  ev: MetricEvidence;
-  bragBasePath?: string;
-}) {
+function EvidenceTag({ ev, bragBasePath }: { ev: MetricEvidence; bragBasePath?: string }) {
   const href = ev.href ?? (bragBasePath ? `${bragBasePath}?ev=${ev.id}` : undefined);
   const classes = ev.passed
     ? 'border-emerald-500/25 bg-emerald-500/8 text-emerald-300'
@@ -124,7 +132,9 @@ function EvidenceTag({
       {content}
     </a>
   ) : (
-    <span className={`inline-flex items-center gap-0.5 rounded border px-1.5 py-0.5 text-[10px] font-medium leading-none ${classes}`}>
+    <span
+      className={`inline-flex items-center gap-0.5 rounded border px-1.5 py-0.5 text-[10px] font-medium leading-none ${classes}`}
+    >
       {content}
     </span>
   );
@@ -133,7 +143,9 @@ function EvidenceTag({
 function FixRow({ fix }: { fix: MetricFix }) {
   return (
     <li className="flex items-start gap-2 text-[12px] leading-snug text-white/80">
-      <span className={`mt-0.5 shrink-0 inline-flex items-center rounded border px-1 py-px text-[8px] font-bold uppercase tracking-widest ${priorityColor(fix.priority)}`}>
+      <span
+        className={`mt-0.5 shrink-0 inline-flex items-center rounded border px-1 py-px text-[8px] font-bold uppercase tracking-widest ${priorityColor(fix.priority)}`}
+      >
         {fix.priority}
       </span>
       <span className="flex-1">{fix.action}</span>
@@ -163,10 +175,13 @@ function CategoryRow({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const c = scoreColor(cat.score, cat.isHardBlocker);
-  const hasBody = (showFixes && cat.fixes?.length) || (showEvidence && cat.evidence?.length) || cat.description;
+  const hasBody =
+    (showFixes && cat.fixes?.length) || (showEvidence && cat.evidence?.length) || cat.description;
 
   return (
-    <div className={`rounded-xl border transition-colors ${open && hasBody ? c.ring : 'border-white/6 bg-transparent'}`}>
+    <div
+      className={`rounded-xl border transition-colors ${open && hasBody ? c.ring : 'border-white/6 bg-transparent'}`}
+    >
       <button
         type="button"
         onClick={() => hasBody && setOpen((o) => !o)}
@@ -263,8 +278,12 @@ export default function MetricsBreakdown({
 }: MetricsBreakdownProps) {
   if (!categories.length) {
     return (
-      <div className={`rounded-xl border border-dashed border-white/10 py-10 text-center ${className}`}>
-        <p className="text-sm text-white/40">No scoring data available yet. Run an audit to see category breakdown.</p>
+      <div
+        className={`rounded-xl border border-dashed border-white/10 py-10 text-center ${className}`}
+      >
+        <p className="text-sm text-white/40">
+          No scoring data available yet. Run an audit to see category breakdown.
+        </p>
       </div>
     );
   }
@@ -299,8 +318,8 @@ export default function MetricsBreakdown({
           </span>
         )}
         <span className="text-white/40">
-          <span className="text-emerald-400 font-semibold">{passingCount}</span>
-          /{sorted.length} passing
+          <span className="text-emerald-400 font-semibold">{passingCount}</span>/{sorted.length}{' '}
+          passing
         </span>
         {liftPts > 0 && (
           <span className="ml-auto text-emerald-400 font-semibold">
@@ -349,25 +368,25 @@ export function adaptAnalysisToCategories(result: any): ScoringCategory[] {
   // Prefer explicit category_grades from API
   if (Array.isArray(result?.category_grades) && result.category_grades.length > 0) {
     return result.category_grades.map((g: any): ScoringCategory => ({
-      name:          g.category ?? g.name ?? 'Unknown',
-      score:         typeof g.score === 'number' ? Math.round(g.score) : 0,
-      weight:        g.weight ?? SCORING_FAMILY_WEIGHTS[g.category ?? g.name ?? ''] ?? 5,
-      grade:         g.grade,
+      name: g.category ?? g.name ?? 'Unknown',
+      score: typeof g.score === 'number' ? Math.round(g.score) : 0,
+      weight: g.weight ?? SCORING_FAMILY_WEIGHTS[g.category ?? g.name ?? ''] ?? 5,
+      grade: g.grade,
       isHardBlocker: Boolean(g.is_blocker ?? g.blocker),
-      description:   g.description,
+      description: g.description,
       evidence: Array.isArray(g.evidence)
         ? g.evidence.map((e: any): MetricEvidence => ({
-            id:     e.id ?? `ev-${Math.random().toString(36).slice(2, 9)}`,
-            label:  e.label ?? e.description ?? 'Evidence',
-            href:   e.href,
+            id: e.id ?? `ev-${Math.random().toString(36).slice(2, 9)}`,
+            label: e.label ?? e.description ?? 'Evidence',
+            href: e.href,
             passed: Boolean(e.passed ?? e.present),
           }))
         : undefined,
       fixes: Array.isArray(g.fixes)
         ? g.fixes.map((f: any): MetricFix => ({
             priority: f.priority ?? 'medium',
-            action:   f.action ?? f.description ?? '',
-            owner:    f.owner,
+            action: f.action ?? f.description ?? '',
+            owner: f.owner,
           }))
         : undefined,
     }));
@@ -377,12 +396,12 @@ export function adaptAnalysisToCategories(result: any): ScoringCategory[] {
   const dims = result?.strict_rubric?.dimensions;
   if (Array.isArray(dims) && dims.length > 0) {
     return dims.map((d: any): ScoringCategory => ({
-      name:          d.name ?? d.dimension ?? 'Unknown',
-      score:         typeof d.score === 'number' ? Math.round(d.score) : 0,
-      weight:        d.weight ?? SCORING_FAMILY_WEIGHTS[d.name ?? ''] ?? 5,
-      grade:         d.grade,
+      name: d.name ?? d.dimension ?? 'Unknown',
+      score: typeof d.score === 'number' ? Math.round(d.score) : 0,
+      weight: d.weight ?? SCORING_FAMILY_WEIGHTS[d.name ?? ''] ?? 5,
+      grade: d.grade,
       isHardBlocker: Boolean(d.is_hard_blocker ?? d.blocker),
-      description:   d.description,
+      description: d.description,
     }));
   }
 

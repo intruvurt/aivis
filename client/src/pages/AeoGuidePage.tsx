@@ -249,7 +249,7 @@ const FAQ: FaqItem[] = [
   {
     question: 'What is the visibility score?',
     answer:
-      "The visibility score is AiVIS.biz's 0-100 composite pre-citation readiness score. It combines ten evidence-backed scoring families: Schema & Structured Data (18%), Entity & Headings (14%), Authority / E-E-A-T (12%), Content Depth & Readability (12%), Technical Trust (11%), AI Interpretability (10%), Prompt Fit (9%), Citation Signals (8%), Meta & Open Graph (4%), and External Authority (2%). Hard-blocker caps apply when critical signals are missing.",
+      "The visibility score is AiVIS.biz's 0-100 composite pre-citation readiness score. It combines ten evidence-backed scoring families (avs-v3): Schema & Structured Data (18%), Entity & Heading Signals (14%), Authority & E-E-A-T (12%), Meta Tags & Open Graph (10%), Content Depth (10%), Crawlability & Bot Access (8%), Renderability & Page Speed (8%), Citation Signal Quality (8%), Indexability & Link Graph (6%), and Security & Trust Signals (6%). Hard-blocker caps apply when critical signals are missing.",
   },
   {
     question: 'How does AiVIS.biz fit into an AEO workflow?',

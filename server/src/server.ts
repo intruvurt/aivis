@@ -208,6 +208,26 @@ import {
   isProviderInBackoff,
   clearProviderBackoff,
 } from "./services/aiProviders.js";
+import {
+  getTierModelPolicy,
+  getModelsForTier,
+  getFreeModelsForTier,
+  getPaidModelsForTier,
+  isCreditExhaustionError,
+  isProviderUnavailableError,
+  isRateLimitError,
+  classifyFallbackReason,
+  selectBestFreeModel,
+  buildAttemptSequence,
+  createModelProvenance,
+  type ModelRegistryEntry,
+  type ModelProvenance,
+  type ModelAttempt,
+  type FallbackReason,
+  type ModelCapability,
+  type ModelTier,
+  type TierModelPolicy,
+} from "./config/modelPolicy.js";
 import { runDeterministicProviderFallback } from "./services/aiContractGuard.js";
 import { runCryptoScan } from "./services/cryptoScanner.js";
 import { runPrivateExposureScan } from "./services/privateExposureScanService.js";
@@ -18210,6 +18230,13 @@ For each recommendation:
         let lastErr: Error = new Error("AI1 not started");
         let openRouterFreeRouteBlocked = false;
 
+        // Model provenance tracking for AI1
+        let ai1Provenance: ModelProvenance | null = null;
+        const ai1Attempts: ModelAttempt[] = [];
+        const ai1RequestedModel = providers[0]?.model || '';
+        const ai1RequestedProvider = providers[0]?.provider || 'openrouter';
+        const ai1RequestedTier: ModelTier = 'paid';
+
         // ── AI1 fallback loop: try each provider in order until one yields valid JSON ──
         for (let pi = 0; pi < providers.length; pi++) {
           const prov = providers[pi];
@@ -18289,6 +18316,29 @@ For each recommendation:
             if (ai1Raw) {
               const parsed = safeJsonParse<any>(ai1Raw);
               if (parsed.ok && isUsableAiAnalysisPayload(parsed.value)) {
+                // Record successful AI1 provenance
+                ai1Attempts.push({
+                  modelId: prov.model,
+                  provider: prov.provider,
+                  tier: 'paid',
+                  success: true,
+                  latencyMs: 0, // Will be updated if we have timing
+                  timestamp: new Date().toISOString(),
+                });
+
+                ai1Provenance = createModelProvenance(
+                  'extraction',
+                  ai1RequestedModel,
+                  ai1RequestedProvider,
+                  ai1RequestedTier,
+                  prov.model,
+                  prov.provider,
+                  'paid',
+                  false,
+                  undefined,
+                  ai1Attempts
+                );
+
                 ai1ParseResult = parsed;
                 break; // success - stop iterating
               } else if (parsed.ok) {
@@ -18361,6 +18411,23 @@ For each recommendation:
               prov.model,
               provErr?.message || provErr,
             );
+
+            // Record failed attempt for provenance
+            ai1Attempts.push({
+              modelId: prov.model,
+              provider: prov.provider,
+              tier: 'paid',
+              success: false,
+              error: provErr?.message || String(provErr),
+              httpStatus: provErr?.response?.status,
+              timestamp: new Date().toISOString(),
+            });
+
+            // Check if this is a credit exhaustion error
+            if (isCreditExhaustionError(provErr)) {
+              console.warn(`[${requestId}] Credit exhaustion detected for AI1 model ${prov.model}, will attempt free models`);
+              // We'll handle free model fallback after the paid model loop
+            }
 
             if (
               isFree &&
@@ -19750,6 +19817,12 @@ For each recommendation:
           ai3_recommended_score: tripleCheckResult.enabled
             ? tripleCheckResult.ai3_recommended_score
             : undefined,
+        },
+        // Model provenance tracking for audit transparency
+        modelProvenance: {
+          observer: ai1Provenance,
+          alignment: ai1Provenance, // AI1 is used for alignment tier
+          signal: ai1Provenance, // AI1 is used for signal tier
         },
         model_count: tripleCheckResult.enabled ? 3 : providerCount,
         ...(scrapeWarning ? { scrape_warning: scrapeWarning } : {}),

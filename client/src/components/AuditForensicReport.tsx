@@ -122,29 +122,36 @@ function scoreToVerdict(score: number): { short: string; color: string } {
 }
 
 /* ─── Category weight map ────────────────────────────────────────────── */
-// Canonical weights, must stay in sync with scoring engine
-const CATEGORY_WEIGHT_MAP: Record<string, number> = {
-  'Schema & Structured Data': 20,
-  'Content Depth': 18,
-  'Technical Trust': 15,
-  'Meta & Open Graph': 15,
-  'AI Readability': 12,
-  'Heading Structure': 10,
-  'Security & Trust': 10,
-};
+// Canonical weights from avs-v3 scoring contract (shared-types)
+import {
+  CANONICAL_DIMENSIONS,
+  CANONICAL_WEIGHTS,
+  CANONICAL_DIMENSION_LABELS,
+} from '@aivis/shared-types';
+
+const CATEGORY_WEIGHT_MAP: Record<string, number> = Object.fromEntries(
+  CANONICAL_DIMENSIONS.map((dim) => [CANONICAL_DIMENSION_LABELS[dim], CANONICAL_WEIGHTS[dim]])
+) as Record<string, number>;
 
 function getCategoryWeight(label: string): number {
   // Try exact match first
   if (CATEGORY_WEIGHT_MAP[label] !== undefined) return CATEGORY_WEIGHT_MAP[label];
-  // Fuzzy match on key words
+  // Fuzzy match on key words (fallback for legacy labels)
   const lower = label.toLowerCase();
-  if (lower.includes('schema')) return 20;
-  if (lower.includes('content')) return 18;
-  if (lower.includes('technical')) return 15;
-  if (lower.includes('meta') || lower.includes('og')) return 15;
-  if (lower.includes('ai') || lower.includes('read')) return 12;
-  if (lower.includes('head')) return 10;
-  if (lower.includes('security') || lower.includes('trust')) return 10;
+  if (lower.includes('schema')) return CANONICAL_WEIGHTS.schema_structured_data;
+  if (lower.includes('content')) return CANONICAL_WEIGHTS.content_depth;
+  if (lower.includes('technical') || lower.includes('crawl') || lower.includes('render'))
+    return CANONICAL_WEIGHTS.crawlability_bot_access + CANONICAL_WEIGHTS.renderability_page_speed;
+  if (lower.includes('meta') || lower.includes('og')) return CANONICAL_WEIGHTS.meta_tags_open_graph;
+  if (lower.includes('ai') || lower.includes('read'))
+    return CANONICAL_WEIGHTS.citation_signal_quality;
+  if (lower.includes('head')) return CANONICAL_WEIGHTS.entity_heading_signals;
+  if (lower.includes('security') || lower.includes('trust'))
+    return CANONICAL_WEIGHTS.security_trust_signals;
+  if (lower.includes('authority') || lower.includes('eeat'))
+    return CANONICAL_WEIGHTS.authority_eeat;
+  if (lower.includes('index') || lower.includes('link'))
+    return CANONICAL_WEIGHTS.indexability_link_graph;
   return 10;
 }
 

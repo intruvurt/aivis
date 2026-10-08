@@ -481,7 +481,7 @@ function getStageMicrocopy(step: string): string[] {
     return [
       'Checking canonicals and HTTPS',
       'Reviewing crawl and answer-engine access',
-      'Scoring technical trust',
+      'Scoring security & trust signals',
     ];
   if (normalized.includes('security'))
     return [

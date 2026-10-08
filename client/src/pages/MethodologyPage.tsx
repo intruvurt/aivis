@@ -47,43 +47,26 @@ const dimensions = CITE_LEDGER_DIMENSIONS.map(
   })
 );
 
-/* ─── Score bands ────────────────────────────────────────────────────── */
+/* ─── Citation readiness classification ──────────────────────────────── */
 
-const scoreBands = [
+const citationReadinessBands = [
   {
-    badge: 'A, Elite',
-    range: '85 – 100',
+    badge: 'Citable',
     tone: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/20',
     description:
       'Consistently cited across answer engines. Strong entity clarity, complete schema, and extractable answer blocks. Competes on high-intent and contested queries.',
   },
   {
-    badge: 'B, Ready',
-    range: '70 – 84',
-    tone: 'bg-green-500/15 text-green-300 border-green-400/20',
-    description:
-      'Citation-ready for most queries. Minor gaps in schema relationships or content depth. Competes well on mid-tier and informational queries.',
-  },
-  {
-    badge: 'C, Partial',
-    range: '50 – 69',
+    badge: 'Emerging',
     tone: 'bg-amber-500/15 text-amber-300 border-amber-400/20',
     description:
       'Parseable but deprioritized. Cited only on low-competition queries or when all competing pages are weaker. Structural fixes are needed before content improvements matter.',
   },
   {
-    badge: 'D, Blocked',
-    range: '30 – 49',
-    tone: 'bg-orange-500/15 text-orange-300 border-orange-400/20',
-    description:
-      'Structural barriers present. Answer engines can technically reach the page but extraction confidence is low. Citation is unreliable even when the page is the best source available.',
-  },
-  {
-    badge: 'F, Invisible',
-    range: '0 – 29',
+    badge: 'Uncited',
     tone: 'bg-red-500/15 text-red-300 border-red-400/20',
     description:
-      'Critical failures across multiple dimensions. Not practically citable in current state. Requires foundational remediation before any citation optimization is meaningful.',
+      'Structural barriers present. Answer engines can technically reach the page but extraction confidence is low. Not practically citable in current state. Requires foundational remediation.',
   },
 ] as const;
 
@@ -451,7 +434,7 @@ const failureModes = [
   {
     rank: '07',
     title: 'Content structure buries claims in prose rather than exposing them',
-    stat: '61% of D-grade and F-grade pages',
+    stat: '61% of Uncited pages',
     detail:
       'Prose-heavy narrative that embeds claims inside long sentences compresses poorly. AI models extract from pages that lead with atomic, independently verifiable claims supported by context. Pages written as essays produce weaker, less faithful reconstructions than pages written as claim-first structured content.',
     fix: 'Lead every section with a direct answer or claim. Follow with supporting evidence. Use FAQ blocks, numbered steps, and definition callouts to surface extractable claims at the paragraph boundary.',
@@ -1079,9 +1062,9 @@ export default function MethodologyPage() {
                 </p>
                 <h4 className="text-base font-semibold text-white">Evidence capture</h4>
                 <p className="mt-2 text-sm leading-6 text-white/64">
-                  The system captures the DOM snapshot and Computed CSS at the moment of extraction.
-                  This evidence is non-negotiable and forms the permanent base layer of every CITE
-                  LEDGER record.
+                  The system captures the DOM snapshot (raw HTML) at the moment of extraction. This
+                  evidence is non-negotiable and forms the permanent base layer of every CITE LEDGER
+                  record. Computed CSS capture is not currently implemented.
                 </p>
               </article>
               <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
@@ -1226,18 +1209,72 @@ export default function MethodologyPage() {
               access; citation and indexability signals influence attribution; and trust/security
               supports source legitimacy checks during retrieval.
             </p>
+
+            <div className="mt-6 p-4 rounded-xl border border-white/10 bg-white/[0.03]">
+              <h3 className="text-base font-semibold text-white mb-3">
+                Observed vs. Not Observable
+              </h3>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <h4 className="text-sm font-semibold text-emerald-300 mb-2">
+                    Observed (what we measure)
+                  </h4>
+                  <ul className="space-y-1 text-sm text-white/64">
+                    <li>• Retrieved source URLs and snippets from DDG/Bing</li>
+                    <li>• Page structure, HTML, JSON-LD, meta tags, heading hierarchy</li>
+                    <li>• Structured data completeness and validity</li>
+                    <li>• Search-result evidence (SERP position, features)</li>
+                    <li>• Model-generated simulation output (OpenAI, multi-model)</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold text-red-300 mb-2">
+                    Not observable (what we cannot measure)
+                  </h4>
+                  <ul className="space-y-1 text-sm text-white/64">
+                    <li>• Proprietary answer-engine ranking logic</li>
+                    <li>• Private model retrieval state</li>
+                    <li>• Internal citation-selection decisions</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* ── Score bands ──────────────────────────────────────────────── */}
+        {/* ── Deterministic output contract ───────────────────────────────── */}
+        <section className="mt-12 scroll-mt-24">
+          <h2 className="text-2xl font-semibold tracking-tight text-white">
+            Deterministic output contract
+          </h2>
+          <p className="mt-3 text-base leading-7 text-white/64">
+            The scoring layer is deterministic for a fixed evidence set, configuration, and scoring
+            version. Evidence collection, external retrieval, browser rendering, and model-assisted
+            interpretation may vary between runs.
+          </p>
+          <p className="mt-3 text-sm leading-6 text-white/50">
+            Formal clause:
+            <strong className="text-white">
+              The scoring layer is deterministic for a fixed evidence set, configuration, and
+              scoring version. Evidence collection, external retrieval, browser rendering, and
+              model-assisted interpretation may vary between runs.
+            </strong>
+          </p>
+        </section>
+
+        {/* ── Citation readiness classification ──────────────────────────────── */}
         <section id="methodology-faq" className="mt-12 scroll-mt-24">
-          <h2 className="text-2xl font-semibold tracking-tight text-white">Score bands</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-white">
+            Citation readiness classification
+          </h2>
           <p className="mt-3 text-base leading-7 text-white/60">
-            Score bands translate the 0–100 composite into actionable tiers, calibrated from
-            aggregate citation and extraction quality patterns across audited pages.
+            The implemented three-band model classifies citation readiness from retrieval evidence.
+            An alternative five-band visibility classification is used in platform reporting:
+            Invisible (0–29), Minimal (30–49), Found (50–69), Recognized (70–84), Prominent
+            (85–100). Both derive from the same avs-v3 composite score.
           </p>
           <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {scoreBands.map((tier) => (
+            {citationReadinessBands.map((tier) => (
               <article
                 key={tier.badge}
                 className="rounded-3xl border border-white/10 bg-white/[0.03] p-5"
@@ -1247,8 +1284,7 @@ export default function MethodologyPage() {
                 >
                   {tier.badge}
                 </div>
-                <p className="mt-3 text-sm font-medium text-white">{tier.range}</p>
-                <p className="mt-2 text-sm leading-6 text-white/64">{tier.description}</p>
+                <p className="mt-3 text-sm leading-6 text-white/64">{tier.description}</p>
               </article>
             ))}
           </div>

@@ -407,25 +407,17 @@
         font-size: 12px;
         font-weight: 700;
       }
-      .tier-a {
+      .tier-citable {
         background: var(--success-bg);
         color: var(--success);
       }
-      .tier-b {
+      .tier-emerging {
         background: #d1fae5;
         color: #065f46;
       }
-      .tier-c {
+      .tier-uncited {
         background: var(--warn-bg);
         color: var(--warn);
-      }
-      .tier-d {
-        background: #ffedd5;
-        color: #9a3412;
-      }
-      .tier-f {
-        background: var(--danger-bg);
-        color: var(--danger);
       }
       .tier-desc {
         color: var(--ink-secondary);
@@ -568,15 +560,18 @@
       {
         "page": "https://aivis.biz/methodology",
         "title": "AiVIS Cite Ledger Methodology | CITE LEDGER & BRAG Evidence Protocol",
-        "timestamp": "2026-04-19",
+        "timestamp": "2026-10-05",
         "scores": {
-          "crawl_readiness": 0,
-          "schema_clarity": 0,
+          "schema_structured_data": 0,
+          "entity_heading_signals": 0,
+          "authority_eeat": 0,
+          "meta_tags_open_graph": 0,
           "content_depth": 0,
-          "entity_clarity": 0,
-          "metadata_quality": 0,
-          "authority_signals": 0,
-          "technical_trust": 0
+          "crawlability_bot_access": 0,
+          "renderability_page_speed": 0,
+          "citation_signal_quality": 0,
+          "indexability_link_graph": 0,
+          "security_trust_signals": 0
         },
         "evidence": {
           "cites": [],
@@ -799,56 +794,47 @@
         </p>
       </div>
 
-      <h2>Score tiers and citation readiness</h2>
+      <h2>Citation readiness classification</h2>
       <p>
-        AiVIS Cite Ledger maps composite scores to five citation readiness tiers. These thresholds
-        reflect observed behavior across Perplexity, ChatGPT Browse, and Google AI Overviews - not
-        theoretical ideals. Pages below 50 face structural extraction barriers that content
-        improvements alone cannot resolve.
+        AiVIS Cite Ledger classifies citation readiness using the implemented three-band model
+        derived from retrieval evidence. These thresholds reflect observed behavior across
+        Perplexity, ChatGPT Browse, and Google AI Overviews - not theoretical ideals.
       </p>
 
       <div style="margin: 1.5rem 0 2rem">
         <div class="tier-row">
-          <span class="tier-badge tier-a">A - Elite</span>
+          <span class="tier-badge tier-citable">Citable</span>
           <span class="tier-desc"
             >Consistently cited across answer engines. Strong entity clarity, complete schema,
             extractable answer blocks.</span
           >
-          <span class="tier-range">85–100</span>
+          <span class="tier-range">High confidence</span>
         </div>
         <div class="tier-row">
-          <span class="tier-badge tier-b">B - Ready</span>
-          <span class="tier-desc"
-            >Citation-ready for most queries. Minor gaps in schema relationships or content depth.
-            Competes well.</span
-          >
-          <span class="tier-range">70–84</span>
-        </div>
-        <div class="tier-row">
-          <span class="tier-badge tier-c">C - Partial</span>
+          <span class="tier-badge tier-emerging">Emerging</span>
           <span class="tier-desc"
             >Parseable but deprioritized. Cited only on low-competition queries or when competitors
             are weaker.</span
           >
-          <span class="tier-range">50–69</span>
+          <span class="tier-range">Medium confidence</span>
         </div>
         <div class="tier-row">
-          <span class="tier-badge tier-d">D - Blocked</span>
+          <span class="tier-badge tier-uncited">Uncited</span>
           <span class="tier-desc"
             >Structural barriers present. Answer engines can reach the page but extraction
-            confidence is low.</span
+            confidence is low. Not practically citable in current state.</span
           >
-          <span class="tier-range">30–49</span>
-        </div>
-        <div class="tier-row">
-          <span class="tier-badge tier-f">F - Invisible</span>
-          <span class="tier-desc"
-            >Critical failures across multiple dimensions. Not practically citable in current
-            state.</span
-          >
-          <span class="tier-range">0–29</span>
+          <span class="tier-range">Low confidence</span>
         </div>
       </div>
+
+      <p>
+        An alternative five-band visibility classification is also used in platform reporting:
+        <strong>Invisible</strong> (0–29), <strong>Minimal</strong> (30–49),
+        <strong>Found</strong> (50–69), <strong>Recognized</strong> (70–84),
+        <strong>Prominent</strong> (85–100). Both classifications derive from the same avs-v3
+        composite score.
+      </p>
 
       <h2>The BRAG trail protocol</h2>
       <p>
@@ -1017,8 +1003,8 @@
 
       <p>
         The most common optimization failure mode is fixing all technical issues first while leaving
-        content depth and structured data untouched. Technical Trust accounts for only 15% of the
-        composite score. A page can achieve a perfect technical trust score and still sit at 30
+        content depth and structured data untouched. Security & Trust Signals accounts for only 6%
+        of the composite score. A page can achieve a perfect security score and still sit at 30
         overall if content depth and structured data are near zero. Always prioritize dimension
         weight when sequencing fixes.
       </p>
@@ -1036,51 +1022,50 @@
       <h2>What answer engines actually extract</h2>
       <p>
         AiVIS Cite Ledger scoring is grounded in the extraction behavior of retrieval-augmented
-        generation pipelines. When Perplexity, ChatGPT, or Gemini answers a question using web
-        sources, the selection and extraction process follows a predictable pattern:
+        generation pipelines. The implementation uses DDG/Bing retrieval, OpenAI model simulation,
+        and multi-model simulation for higher tiers. It does <strong>not</strong> directly inspect
+        private internal retrieval/citation decisions of ChatGPT, Perplexity, Gemini, or Claude.
       </p>
 
       <p>
-        <strong>Entity resolution first.</strong> The model identifies what the page is about by
-        reading the title, H1, first paragraph, and any schema with a <code>name</code> or
-        <code>description</code> field. Pages with ambiguous or inconsistent entity signals are
-        assigned lower retrieval priority regardless of content quality.
+        <strong>Observed (what we measure):</strong>
       </p>
+      <ul>
+        <li>Retrieved source URLs and snippets from DDG/Bing</li>
+        <li>Page structure, HTML, JSON-LD, meta tags, heading hierarchy</li>
+        <li>Structured data completeness and validity</li>
+        <li>Search-result evidence (SERP position, features)</li>
+        <li>Model-generated simulation output (OpenAI, multi-model)</li>
+      </ul>
 
       <p>
-        <strong>Passage extraction second.</strong> The model scans for short, self-contained answer
-        units - sentences or paragraphs that fully answer a question without requiring surrounding
-        context. This is why direct answer blocks and FAQ-style sections outperform long narrative
-        content in citation selection even when the narrative is higher quality.
+        <strong>Not observable (what we cannot measure):</strong>
       </p>
+      <ul>
+        <li>Proprietary answer-engine ranking logic</li>
+        <li>Private model retrieval state</li>
+        <li>Internal citation-selection decisions</li>
+      </ul>
 
       <p>
-        <strong>Trust verification third.</strong> The model cross-references the source against
-        signals that indicate authority: presence of a methodology or about page, internal links to
-        trust documents like privacy and terms, external corroboration from other indexed sources,
-        and schema that asserts organizational identity. Pages without these signals are cited less
-        frequently on contested or consequential queries.
+        AiVIS Cite Ledger scores each extraction phase through its dimension framework. Content
+        depth and AI readability measure extractability. Structured data and heading structure
+        measure entity resolution quality. Meta tags, crawlability, and security & trust measure
+        reliability and accessibility. Improving all ten scoring families together is the only
+        reliable path to consistent citation across answer engines.
       </p>
-
-      <p>
-        AiVIS Cite Ledger scores each of these extraction phases through its dimension framework.
-        Content depth and AI readability measure extractability. Structured data and heading
-        structure measure entity resolution quality. Meta tags, technical trust, and security &amp;
-        trust measure reliability and accessibility. Improving all ten scoring families together is
-        the only reliable path to consistent citation across answer engines.
-      </p>
-
       <h2>Deterministic output contract</h2>
       <p>
-        The methodology enforces a deterministic query-layer contract: same input URL + same entity
-        seed + same configuration produces the same query set and scoring rules. Model variance is
-        isolated to model output generation, not to query construction or weighting.
+        The scoring layer is deterministic for a fixed evidence set, configuration, and scoring
+        version. Evidence collection, external retrieval, browser rendering, and model-assisted
+        interpretation may vary between runs.
       </p>
       <p>
         Formal clause:
         <strong
-          >All evaluations are deterministic at the query layer. Variance is isolated to model
-          output, not system design.</strong
+          >The scoring layer is deterministic for a fixed evidence set, configuration, and scoring
+          version. Evidence collection, external retrieval, browser rendering, and model-assisted
+          interpretation may vary between runs.</strong
         >
       </p>
 
@@ -1099,9 +1084,12 @@
 
       <h2>Confidence scoring logic</h2>
       <p>
-        Confidence combines four numeric inputs: frequency across queries, position stability,
-        source authority weighting, and cross-query agreement. Output is normalized to High
-        (>=0.80), Medium (0.55-0.79), and Low (<0.55).
+        Confidence is derived from the citation filter's reliability score, which combines: base
+        extractor confidence, value volatility penalty, structured-data bonus, and fix-cycle delta
+        corrections. Output is normalized to High (&ge;0.80), Medium (0.55&ndash;0.79), and Low
+        (<0.55). The four-input model described in earlier documentation is not implemented; the
+        current system uses the deterministic citation filter at 0.98 threshold for Citation Handle
+        issuance.
       </p>
 
       <h2>Failure modes and limits</h2>
@@ -1186,9 +1174,9 @@
         reference. The pipeline enforces this through three layers:
       </p>
       <p>
-        <strong>Upstream, Immutable capture.</strong> The system captures the DOM snapshot and
-        Computed CSS at the moment of extraction. This evidence is non-negotiable and forms the
-        immutable base layer of every CITE LEDGER record.
+        <strong>Upstream, Immutable capture.</strong> The system captures the DOM snapshot (raw
+        HTML) at the moment of extraction. This evidence is non-negotiable and forms the immutable
+        base layer of every CITE LEDGER record. Computed CSS capture is not currently implemented.
       </p>
       <p>
         <strong>Deterministic stability checks.</strong> The citation filter applies documented

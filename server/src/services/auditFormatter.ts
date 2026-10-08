@@ -25,6 +25,7 @@
  */
 
 import { buildScoreAncestry, type ScoreAncestry } from './scoreAncestry.js';
+import type { AuditModelProvenance, ModelProvenance } from '@aivis/shared-types';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -72,6 +73,8 @@ export interface AuditApiResponse {
     audience?: string[];
     confidence?: number;
   };
+  /** Model provenance tracking for audit transparency */
+  modelProvenance?: AuditModelProvenance;
 }
 
 type OutputMode = 'full' | 'summary' | 'scores_only';
@@ -400,6 +403,12 @@ export function buildAuditApiResponse(
         .map(r => [r, explanations[r]])
         .filter(([, v]) => v !== undefined)
     ) as Partial<Record<AudienceRole, VoiceSpecificExplanation>>;
+  }
+
+  // Include model provenance if available in the result
+  const modelProvenance = (result as any).modelProvenance || (normalized as any).modelProvenance;
+  if (modelProvenance && typeof modelProvenance === 'object') {
+    response.modelProvenance = modelProvenance as AuditModelProvenance;
   }
 
   response.raw = normalized;

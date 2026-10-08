@@ -30,9 +30,42 @@ export const CANONICAL_WEIGHTS: Record<CanonicalDimension, number> = {
 
 export const TOTAL_WEIGHT_SUM = Object.values(CANONICAL_WEIGHTS).reduce((s, v) => s + v, 0);
 
+/**
+ * Human-readable display labels for each canonical dimension.
+ * These are the authoritative display names used across server, client, and documentation.
+ */
+export const CANONICAL_DIMENSION_LABELS: Record<CanonicalDimension, string> = {
+    schema_structured_data: 'Schema & Structured Data',
+    entity_heading_signals: 'Entity & Heading Signals',
+    authority_eeat: 'Authority & E-E-A-T',
+    meta_tags_open_graph: 'Meta Tags & Open Graph',
+    content_depth: 'Content Depth',
+    crawlability_bot_access: 'Crawlability & Bot Access',
+    renderability_page_speed: 'Renderability & Page Speed',
+    citation_signal_quality: 'Citation Signal Quality',
+    indexability_link_graph: 'Indexability & Link Graph',
+    security_trust_signals: 'Security & Trust Signals',
+};
+
+/**
+ * Short labels for compact UI display (e.g., table headers, badges).
+ */
+export const CANONICAL_DIMENSION_SHORT_LABELS: Record<CanonicalDimension, string> = {
+    schema_structured_data: 'Schema',
+    entity_heading_signals: 'Entity & Headings',
+    authority_eeat: 'Authority',
+    meta_tags_open_graph: 'Meta & OG',
+    content_depth: 'Content Depth',
+    crawlability_bot_access: 'Crawlability',
+    renderability_page_speed: 'Renderability',
+    citation_signal_quality: 'Citation Signals',
+    indexability_link_graph: 'Indexability',
+    security_trust_signals: 'Security',
+};
+
 export const CANONICAL_DIMENSION_META = CANONICAL_DIMENSIONS.map((k) => ({
     key: k,
-    label: k.replace(/_/g, ' '),
+    label: CANONICAL_DIMENSION_LABELS[k],
     description: `Canonical metric for ${k}`,
     weight: CANONICAL_WEIGHTS[k],
 }));
@@ -59,6 +92,8 @@ export default {
     CANONICAL_WEIGHTS,
     TOTAL_WEIGHT_SUM,
     CANONICAL_DIMENSION_META,
+    CANONICAL_DIMENSION_LABELS,
+    CANONICAL_DIMENSION_SHORT_LABELS,
 };
 
 // Sanity guard: ensure AVS-v3 contract remains exactly 10 canonical dimensions.

@@ -1,25 +1,21 @@
 import React from 'react';
+import {
+  CANONICAL_DIMENSIONS,
+  CANONICAL_WEIGHTS,
+  CANONICAL_DIMENSION_LABELS,
+} from '@aivis/shared-types';
 
-// Category weights matching AiVIS scoring system
-export const CATEGORY_WEIGHTS: Record<string, number> = {
-  'Schema & Structured Data':      18,
-  'Entity & Headings':             14,
-  'Authority / E-E-A-T':           12,
-  'Content Depth & Readability':   12,
-  'Technical Trust':               11,
-  'AI Interpretability':           10,
-  'Prompt Fit':                     9,
-  'Citation Signals':               8,
-  'Meta & Open Graph':              4,
-  'External Authority':             2,
-};
+// Category weights derived from canonical avs-v3 scoring contract
+export const CATEGORY_WEIGHTS: Record<string, number> = Object.fromEntries(
+  CANONICAL_DIMENSIONS.map((dim) => [CANONICAL_DIMENSION_LABELS[dim], CANONICAL_WEIGHTS[dim]])
+) as Record<string, number>;
 
 export interface CategoryGrade {
   category: string;
-  score: number;       // 0-100
-  weight?: number;     // override from API
-  grade?: string;      // A / B+ / C- etc
-  gap?: number;        // potential points to gain
+  score: number; // 0-100
+  weight?: number; // override from API
+  grade?: string; // A / B+ / C- etc
+  gap?: number; // potential points to gain
   blocker?: boolean;
 }
 
@@ -32,16 +28,16 @@ interface CategoryBreakdownProps {
 
 function barColor(score: number, blocker?: boolean) {
   if (blocker || score < 40) return 'bg-red-500/70';
-  if (score < 65)            return 'bg-orange-400/70';
-  if (score < 80)            return 'bg-amber-400/70';
-  return                          'bg-emerald-500/70';
+  if (score < 65) return 'bg-orange-400/70';
+  if (score < 80) return 'bg-amber-400/70';
+  return 'bg-emerald-500/70';
 }
 
 function textColor(score: number, blocker?: boolean) {
   if (blocker || score < 40) return 'text-red-400';
-  if (score < 65)            return 'text-orange-400';
-  if (score < 80)            return 'text-amber-400';
-  return                          'text-emerald-400';
+  if (score < 65) return 'text-orange-400';
+  if (score < 80) return 'text-amber-400';
+  return 'text-emerald-400';
 }
 
 export default function CategoryBreakdown({
@@ -60,9 +56,9 @@ export default function CategoryBreakdown({
 
   // Estimate score lift from top-3 gaps
   const topGaps = sorted
-    .filter(g => g.score < 80)
+    .filter((g) => g.score < 80)
     .slice(0, 3)
-    .map(g => {
+    .map((g) => {
       const weight = (g.weight ?? CATEGORY_WEIGHTS[g.category] ?? 5) / 100;
       return Math.round((80 - g.score) * weight);
     });
@@ -89,7 +85,10 @@ export default function CategoryBreakdown({
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs text-white/65 flex items-center gap-1.5">
                   {g.blocker && (
-                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" title="Hard blocker" />
+                    <span
+                      className="inline-block w-1.5 h-1.5 rounded-full bg-red-500 shrink-0"
+                      title="Hard blocker"
+                    />
                   )}
                   {g.category}
                   <span className="text-white/25">{weight}%</span>

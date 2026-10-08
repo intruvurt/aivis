@@ -63,7 +63,7 @@ export * from "../src/canonicalIntent";
 // Re-export billing constants from the package runtime location.
 export { BILLING_FEATURE_REQUIRED_PLAN } from "../src/billing";
 export * from "../queryTrustTypes";
-export { CANONICAL_DIMENSIONS, CANONICAL_WEIGHTS, CANONICAL_DIMENSION_META } from './scoring';
+export { CANONICAL_DIMENSIONS, CANONICAL_WEIGHTS, CANONICAL_DIMENSION_META, CANONICAL_DIMENSION_LABELS, CANONICAL_DIMENSION_SHORT_LABELS } from '../src/scoring';
 // BIX action registry — typed contract for every target-dependent action.
 export { BIX_ACTIONS, getBixAction, bixActionRequiresTarget, } from './bixActions';
 // Telemetry types

@@ -89,6 +89,12 @@ const gradeColor: Record<DimGrade, string> = {
   D: '#ef4444',
 };
 
+import {
+  CANONICAL_DIMENSIONS,
+  CANONICAL_WEIGHTS,
+  CANONICAL_DIMENSION_LABELS,
+} from '@aivis/shared-types';
+
 const DIMS: Array<{
   color: string;
   icon: string;
@@ -97,88 +103,64 @@ const DIMS: Array<{
   desc: string;
   bar: number;
   beta?: boolean;
-}> = [
-  {
-    color: 'var(--signal)',
-    icon: '📡',
-    wt: 'Critical diagnostic',
-    name: 'Retrieval Authority',
-    desc: 'Measures whether LLM systems treat your entity as a credible, citable source at all. Low retrieval authority means AI answers bypass your content regardless of its quality—the entity is not in the candidate set.',
-    bar: 100,
-  },
-  {
-    color: '#8b5cf6',
-    icon: '🧬',
-    wt: 'Critical diagnostic',
-    name: 'Semantic Compression',
-    desc: "Can your entity's core claim survive extraction into a 1–2 sentence AI answer? This is the most common failure class: pages that are correct but not compressible get paraphrased incorrectly or silently dropped.",
-    bar: 95,
-  },
-  {
-    color: '#10b981',
-    icon: '📊',
-    wt: 'Primary diagnostic',
-    name: 'Citation Reliability',
-    desc: 'Consistency of citation across model families (ChatGPT, Perplexity, Claude, Gemini) and query intent types. Inconsistent citation means your entity is on the margin—one model cites you, another substitutes a competitor.',
-    bar: 85,
-  },
-  {
-    color: '#f59e0b',
-    icon: '🏷️',
-    wt: 'Primary diagnostic',
-    name: 'Entity & Heading Signals',
-    desc: 'Stability and unambiguity of your entity in AI-structured representations. If models cannot reliably resolve your entity name to a unique, consistent identity, extraction is unpredictable—and so is attribution.',
-    bar: 80,
-  },
-  {
-    color: '#3b82f6',
-    icon: '🔁',
-    wt: 'Core diagnostic',
-    name: 'Answer Stability',
-    desc: 'Consistency of AI characterization across repeated queries and time. Unstable answers indicate the model has weak evidence about your entity—leaving it vulnerable to substitution or mischaracterization.',
-    bar: 65,
-  },
-  {
-    color: '#f43f5e',
-    icon: '📉',
-    wt: 'Core diagnostic',
-    name: 'Interpretation Drift',
-    desc: 'The delta between how AI models describe your entity today vs. an established baseline. Positive drift tracks improvements from remediation. Negative drift is an early signal of content decay or competitive displacement.',
-    bar: 55,
-  },
-  {
-    color: '#ef4444',
-    icon: '⚔️',
-    wt: 'Core diagnostic',
-    name: 'Substitution Risk',
-    desc: 'Likelihood of a competitor being cited in your place for queries where you should be the source. High substitution risk is the most commercially urgent failure class—direct revenue leakage from extraction failure.',
-    bar: 50,
-  },
-  {
-    color: '#14b8a6',
-    icon: '🗺️',
-    wt: 'Supporting diagnostic',
-    name: 'Topical Grounding',
-    desc: 'Semantic coherence of your entity across the query contexts where it appears. Poor grounding means AI answers about adjacent topics omit your entity even when it is directly relevant—context blindness.',
-    bar: 45,
-  },
-  {
-    color: '#06b6d4',
-    icon: '🛡️',
-    wt: 'Supporting diagnostic',
-    name: 'Technical Trust',
-    desc: 'Low-level technical signals (HTTPS, HSTS, canonical URLs, structured headers, and crawlability) that allow automated agents to fetch and trust your content. Technical failures block many models from using your page even when content is correct.',
-    bar: 60,
-  },
-  {
-    color: '#7c3aed',
-    icon: '🧾',
-    wt: 'Supporting diagnostic',
-    name: 'Structured Data Coverage',
-    desc: 'Completeness and correctness of schema.org and JSON-LD blocks that make entity attributes machine-readable. Rich, consistent structured data increases the chance an LLM will surface and attribute facts to your entity.',
-    bar: 70,
-  },
-];
+}> = CANONICAL_DIMENSIONS.map((dim, index) => {
+  const colors = [
+    'var(--signal)',
+    '#8b5cf6',
+    '#10b981',
+    '#f59e0b',
+    '#3b82f6',
+    '#f43f5e',
+    '#ef4444',
+    '#14b8a6',
+    '#06b6d4',
+    '#7c3aed',
+  ];
+  const icons = ['📡', '🧬', '📊', '🏷️', '🔁', '📉', '⚔️', '🗺️', '🛡️', '🧾'];
+  const weights = [
+    'Critical diagnostic',
+    'Critical diagnostic',
+    'Primary diagnostic',
+    'Primary diagnostic',
+    'Core diagnostic',
+    'Core diagnostic',
+    'Core diagnostic',
+    'Supporting diagnostic',
+    'Supporting diagnostic',
+    'Supporting diagnostic',
+  ];
+  const descriptions = {
+    schema_structured_data:
+      'Completeness and correctness of schema.org and JSON-LD blocks that make entity attributes machine-readable. Rich, consistent structured data increases the chance an LLM will surface and attribute facts to your entity.',
+    entity_heading_signals:
+      'Stability and unambiguity of your entity in AI-structured representations. If models cannot reliably resolve your entity name to a unique, consistent identity, extraction is unpredictable—and so is attribution.',
+    authority_eeat:
+      'Measures whether LLM systems treat your entity as a credible, citable source at all. Low retrieval authority means AI answers bypass your content regardless of its quality—the entity is not in the candidate set.',
+    meta_tags_open_graph:
+      'Title tag, meta description, Open Graph tags, and canonical consistency. These are the fields AI systems use to attribute and contextualize pages before reading the full body.',
+    content_depth:
+      'Does the page provide enough specific, verifiable claims for a model to extract something useful? Thin pages, promotional copy with no factual claims, and pages that restate the same idea multiple times all score poorly here.',
+    crawlability_bot_access:
+      'Can answer engines reliably access, govern, and classify the page? This covers robots.txt, sitemap consistency, llms.txt, canonical access, and machine-readable delivery paths.',
+    renderability_page_speed:
+      'Can the content be extracted structurally? This measures semantic HTML quality, heading hierarchy, paragraph granularity, page load time, LCP, and image alt coverage.',
+    citation_signal_quality:
+      'Meta description length, meta/OG description consistency, TL;DR positioned near top, answer blocks with clear attribution anchors.',
+    indexability_link_graph:
+      'Canonical URL set, internal links present, external links to authoritative sources, XML sitemap accessibility.',
+    security_trust_signals:
+      'HTTPS integrity, trust-page coverage, author or organization attribution, and other site-reliability signals that reduce citation risk.',
+  };
+
+  return {
+    color: colors[index],
+    icon: icons[index],
+    wt: weights[index],
+    name: CANONICAL_DIMENSION_LABELS[dim],
+    desc: descriptions[dim as keyof typeof descriptions],
+    bar: 100 - index * 5,
+  };
+});
 
 const BRAG = [
   {
@@ -234,7 +216,7 @@ const EVIDENCE = [
   },
   {
     id: 'BRAG-TT-011',
-    finding: 'HTTPS enforced, HSTS header confirmed, technical trust baseline passes',
+    finding: 'HTTPS enforced, HSTS header confirmed, security & trust signals baseline passes',
     grade: 'B' as DimGrade,
   },
 ];

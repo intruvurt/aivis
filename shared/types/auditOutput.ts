@@ -58,16 +58,18 @@ export interface AuditResult {
   cite: CiteMetadata;
   cite_ledger: CiteLedgerReference; // Points all findings back to canonical framework
 
-  // 8-Dimension Scoring
+  // 10-Dimension Scoring (avs-v3 canonical)
   dimensions: {
-    entity_resolution: AuditDimension;
-    indexation: AuditDimension;
-    semantic_consistency: AuditDimension;
-    citation_likelihood: AuditDimension;
-    structured_data: AuditDimension;
-    distributed_signals: AuditDimension;
-    ai_parsability: AuditDimension;
-    trust_vectors: AuditDimension;
+    schema_structured_data: AuditDimension;
+    entity_heading_signals: AuditDimension;
+    authority_eeat: AuditDimension;
+    meta_tags_open_graph: AuditDimension;
+    content_depth: AuditDimension;
+    crawlability_bot_access: AuditDimension;
+    renderability_page_speed: AuditDimension;
+    citation_signal_quality: AuditDimension;
+    indexability_link_graph: AuditDimension;
+    security_trust_signals: AuditDimension;
   };
 
   // Composite Score

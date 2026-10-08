@@ -17,7 +17,10 @@ export interface ProbeLeakageFlags {
     contaminationRisk: ProbeContaminationRisk;
 }
 
-export interface ModelCapability {
+/**
+ * Model capability classification for probe lab
+ */
+export interface ProbeModelCapability {
     citationExtraction: boolean;
     structuredOutput: boolean;
     reasoningDepth: 'FAST' | 'BALANCED' | 'DEEP';

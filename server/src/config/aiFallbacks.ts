@@ -1,9 +1,53 @@
 import axios from 'axios';
 import { openrouterPrompt } from './aiProviders.js';
+import {
+  getTierModelPolicy,
+  getModelsForTier,
+  getFreeModelsForTier,
+  getPaidModelsForTier,
+  isCreditExhaustionError,
+  isProviderUnavailableError,
+  isRateLimitError,
+  classifyFallbackReason,
+  selectBestFreeModel,
+  buildAttemptSequence,
+  createModelProvenance,
+  type ModelRegistryEntry,
+  type ModelProvenance,
+  type ModelAttempt,
+  type FallbackReason,
+  type ModelCapability,
+  type ModelTier,
+  type TierModelPolicy,
+} from './modelPolicy.js';
 
 // Model fallback and embedding configuration.
 // Companion module to aiProviders.ts.
+// Now uses centralized model policy from modelPolicy.ts
 
+// Re-export model policy types and functions for backward compatibility
+export {
+  getTierModelPolicy,
+  getModelsForTier,
+  getFreeModelsForTier,
+  getPaidModelsForTier,
+  isCreditExhaustionError,
+  isProviderUnavailableError,
+  isRateLimitError,
+  classifyFallbackReason,
+  selectBestFreeModel,
+  buildAttemptSequence,
+  createModelProvenance,
+  type ModelRegistryEntry,
+  type ModelProvenance,
+  type ModelAttempt,
+  type FallbackReason,
+  type ModelCapability,
+  type ModelTier,
+  type TierModelPolicy,
+} from './modelPolicy.js';
+
+// Legacy fallback chains (kept for backward compatibility)
 export const MODEL_COST_WEIGHTS: Record<string, number> = {
   'google/gemini-2.5-flash': 0.98,
   'anthropic/claude-sonnet-4.5': 1.05,
@@ -71,21 +115,55 @@ type ChatFallbackOptions = {
   responseFormat?: 'json_object' | 'text' | 'json_schema';
   timeoutMs?: number;
   responseSchema?: unknown;
+  /** Tier for credit-aware fallback */
+  tier?: TierModelPolicy['tier'];
+  /** Capability for model selection */
+  capability?: ModelCapability;
+  /** Stage name for provenance tracking */
+  stage?: ModelCapability;
+  /** Requested model for provenance */
+  requestedModel?: string;
+  /** Requested provider for provenance */
+  requestedProvider?: string;
 };
 
+/**
+ * Credit-aware chat with fallback.
+ * Attempts paid models first, then falls back to free models on credit/quota exhaustion.
+ * Tracks model provenance for audit trail.
+ */
 export async function chatWithFallback(
   chainKey: keyof typeof MODEL_FALLBACK_CHAINS,
   promptText: string,
   opts: ChatFallbackOptions = {},
-): Promise<{ content: unknown; modelUsed: string; attempts: FallbackAttempt[] }> {
-  const chain = MODEL_FALLBACK_CHAINS[chainKey];
-  if (!chain || chain.length === 0) {
-    throw new Error(`No fallback chain configured for "${String(chainKey)}"`);
-  }
+): Promise<{
+  content: unknown;
+  modelUsed: string;
+  attempts: FallbackAttempt[];
+  provenance?: ModelProvenance;
+}> {
+  const tier = opts.tier || 'observer';
+  const capability = opts.capability || 'extraction';
+  const stage = opts.stage || capability;
+  const requestedModel = opts.requestedModel || chainKey;
+  const requestedProvider = (opts.requestedProvider as any) || 'openrouter';
+
+  const policy = getTierModelPolicy(tier);
+  const paidModels = policy.paid;
+  const freeModels = policy.free.filter(m => m.capabilities.includes(capability));
 
   const attempts: FallbackAttempt[] = [];
+  const provenanceAttempts: ModelAttempt[] = [];
+  let actualModel = requestedModel;
+  let actualProvider: any = requestedProvider;
+  let actualTier: ModelTier = 'paid';
+  let fallbackUsed = false;
+  let fallbackReason: FallbackReason | undefined;
 
-  for (const model of chain) {
+  // First, try paid models in priority order
+  for (const modelEntry of paidModels) {
+    const model = modelEntry.modelId;
+    const startTime = Date.now();
     try {
       const content = await openrouterPrompt(
         promptText,
@@ -98,26 +176,205 @@ export async function chatWithFallback(
         opts.responseFormat ?? 'json_object',
         opts.timeoutMs,
         undefined,
+        undefined,
         opts.responseSchema,
       );
-      if (attempts.length > 0) {
-        console.warn(
-          `[Fallback] "${String(chainKey)}" recovered on "${model}" after ${attempts.length} failure(s)`,
-        );
-      }
-      return { content, modelUsed: model, attempts };
+
+      const latencyMs = Date.now() - startTime;
+      provenanceAttempts.push({
+        modelId: model,
+        provider: 'openrouter',
+        tier: 'paid',
+        success: true,
+        latencyMs,
+        timestamp: new Date().toISOString(),
+      });
+
+      actualModel = model;
+      actualProvider = 'openrouter';
+      actualTier = 'paid';
+
+      const provenance = createModelProvenance(
+        stage,
+        requestedModel,
+        requestedProvider,
+        'paid',
+        actualModel,
+        actualProvider,
+        actualTier,
+        fallbackUsed,
+        fallbackReason,
+        provenanceAttempts
+      );
+
+      return { content, modelUsed: model, attempts, provenance };
     } catch (err: unknown) {
+      const latencyMs = Date.now() - startTime;
       const message = err instanceof Error ? err.message : String(err);
-      console.warn(`[Fallback] "${String(chainKey)}": model "${model}" failed - ${message}`);
+      const httpStatus = (err as any)?.response?.status;
+
+      provenanceAttempts.push({
+        modelId: model,
+        provider: 'openrouter',
+        tier: 'paid',
+        success: false,
+        error: message,
+        httpStatus,
+        latencyMs,
+        timestamp: new Date().toISOString(),
+      });
+
       attempts.push({ model, error: message });
+      console.warn(`[Fallback] "${String(chainKey)}": paid model "${model}" failed - ${message}`);
+
+      // Check if this is a credit/quota exhaustion error
+      if (isCreditExhaustionError(err)) {
+        fallbackUsed = true;
+        fallbackReason = classifyFallbackReason(err);
+        console.warn(`[Fallback] Credit exhaustion detected for "${model}", switching to free models`);
+        break; // Exit paid model loop, proceed to free models
+      }
+
+      // Check if this is a provider unavailable error - try next paid model
+      if (isProviderUnavailableError(err)) {
+        console.warn(`[Fallback] Provider unavailable for "${model}", trying next paid model`);
+        continue;
+      }
+
+      // Check if rate limited - try next paid model
+      if (isRateLimitError(err)) {
+        console.warn(`[Fallback] Rate limited for "${model}", trying next paid model`);
+        continue;
+      }
+
+      // For other errors, continue to next paid model
+      console.warn(`[Fallback] Other error for "${model}", trying next paid model`);
+      continue;
     }
   }
+
+  // If we exhausted paid models or hit credit exhaustion, try free models
+  if (fallbackUsed || attempts.length >= paidModels.length) {
+    console.log(`[Fallback] Attempting free models for tier "${tier}" capability "${capability}"`);
+
+    const excludeModels = provenanceAttempts.map(a => a.modelId);
+    let freeModel = selectBestFreeModel(tier, capability, excludeModels);
+
+    while (freeModel) {
+      const model = freeModel.modelId;
+      const startTime = Date.now();
+      try {
+        const content = await openrouterPrompt(
+          promptText,
+          undefined,
+          0,
+          model,
+          opts.maxTokens ?? 1500,
+          opts.systemPrompt,
+          opts.temperature,
+          opts.responseFormat ?? 'json_object',
+          opts.timeoutMs,
+          undefined,
+          undefined,
+          opts.responseSchema,
+        );
+
+        const latencyMs = Date.now() - startTime;
+        provenanceAttempts.push({
+          modelId: model,
+          provider: 'openrouter',
+          tier: 'free',
+          success: true,
+          latencyMs,
+          timestamp: new Date().toISOString(),
+        });
+
+        actualModel = model;
+        actualProvider = 'openrouter';
+        actualTier = 'free';
+        fallbackUsed = true;
+        fallbackReason = fallbackReason || 'paid_credits_exhausted';
+
+        const provenance = createModelProvenance(
+          stage,
+          requestedModel,
+          requestedProvider,
+          'paid',
+          actualModel,
+          actualProvider,
+          actualTier,
+          fallbackUsed,
+          fallbackReason,
+          provenanceAttempts
+        );
+
+        return { content, modelUsed: model, attempts, provenance };
+      } catch (err: unknown) {
+        const latencyMs = Date.now() - startTime;
+        const message = err instanceof Error ? err.message : String(err);
+        const httpStatus = (err as any)?.response?.status;
+
+        provenanceAttempts.push({
+          modelId: model,
+          provider: 'openrouter',
+          tier: 'free',
+          success: false,
+          error: message,
+          httpStatus,
+          latencyMs,
+          timestamp: new Date().toISOString(),
+        });
+
+        attempts.push({ model, error: message });
+        console.warn(`[Fallback] Free model "${model}" failed - ${message}`);
+
+        // Try next free model
+        excludeModels.push(model);
+        freeModel = selectBestFreeModel(tier, capability, excludeModels);
+      }
+    }
+  }
+
+  // All models exhausted
+  const provenance = createModelProvenance(
+    stage,
+    requestedModel,
+    requestedProvider,
+    'paid',
+    actualModel,
+    actualProvider,
+    actualTier,
+    fallbackUsed,
+    fallbackReason,
+    provenanceAttempts
+  );
 
   throw new Error(
     `All models in fallback chain "${String(chainKey)}" failed: ${attempts
       .map((a) => `${a.model} (${a.error})`)
-      .join(' | ')}`,
+      .join(' | ')}`
   );
+}
+opts.responseSchema,
+      );
+if (attempts.length > 0) {
+  console.warn(
+    `[Fallback] "${String(chainKey)}" recovered on "${model}" after ${attempts.length} failure(s)`,
+  );
+}
+return { content, modelUsed: model, attempts };
+    } catch (err: unknown) {
+  const message = err instanceof Error ? err.message : String(err);
+  console.warn(`[Fallback] "${String(chainKey)}": model "${model}" failed - ${message}`);
+  attempts.push({ model, error: message });
+}
+  }
+
+throw new Error(
+  `All models in fallback chain "${String(chainKey)}" failed: ${attempts
+    .map((a) => `${a.model} (${a.error})`)
+    .join(' | ')}`,
+);
 }
 
 type OpenRouterEmbeddingItem = {

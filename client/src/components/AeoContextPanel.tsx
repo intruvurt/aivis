@@ -7,7 +7,7 @@
  *  - Links into deeper platform tools and the public /aeo guide
  *
  * Usage:
- *   <AeoContextPanel score={72} scoreFamily="Technical Trust" />
+ *   <AeoContextPanel score={72} scoreFamily="Security & Trust Signals" />
  *   <AeoContextPanel variant="overview" />
  *   <AeoContextPanel variant="prompt-gap" />
  */
@@ -34,16 +34,16 @@ import {
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export type AeoContextVariant =
-  | 'overview'       // General AEO intro — show on first scan or dashboard
-  | 'score-low'      // Score < 40: critical blockers framing
-  | 'score-mid'      // Score 40-69: improvement framing
-  | 'score-high'     // Score 70+: authority-building framing
-  | 'prompt-gap'     // Prompt Intelligence: why you miss citations
-  | 'technical'      // Technical foundations: schema / crawlability
-  | 'content'        // Content structure: extractable content strategy
-  | 'authority'      // Off-site signals: third-party authority
-  | 'metrics'        // Metrics education: Citation Rate / SoV / Depth
-  | 'tech-saas'      // Tech/SaaS-specific AEO framing
+  | 'overview' // General AEO intro — show on first scan or dashboard
+  | 'score-low' // Score < 40: critical blockers framing
+  | 'score-mid' // Score 40-69: improvement framing
+  | 'score-high' // Score 70+: authority-building framing
+  | 'prompt-gap' // Prompt Intelligence: why you miss citations
+  | 'technical' // Technical foundations: schema / crawlability
+  | 'content' // Content structure: extractable content strategy
+  | 'authority' // Off-site signals: third-party authority
+  | 'metrics' // Metrics education: Citation Rate / SoV / Depth
+  | 'tech-saas'; // Tech/SaaS-specific AEO framing
 
 export interface AeoContextPanelProps {
   /** Derive variant automatically from score if supplied */
@@ -150,11 +150,11 @@ const CONTENT: Record<AeoContextVariant, PanelContent> = {
     accent: 'text-violet-400',
     label: 'Prompt gap',
     heading: 'Why you miss citations for certain queries',
-    body: 'Citation gaps happen when AI engines cannot find an answer-complete match between a user\'s conversational query and your content. The query might use different phrasing, expect a different format (comparison vs. definition), or fall in a topic area you haven\'t covered explicitly.',
+    body: "Citation gaps happen when AI engines cannot find an answer-complete match between a user's conversational query and your content. The query might use different phrasing, expect a different format (comparison vs. definition), or fall in a topic area you haven't covered explicitly.",
     bullets: [
       'AI prefers question-style headings that mirror real query phrasing',
       'Each intent type (recommendation, comparison, how-to) needs its own content format',
-      'Content gaps are often topic adjacencies — things you know but haven\'t written down',
+      "Content gaps are often topic adjacencies — things you know but haven't written down",
       '"Optimize page for this prompt" maps the exact content block needed per query',
     ],
     cta: { label: 'Run Prompt Intelligence', to: '/app/prompt-intelligence' },
@@ -214,12 +214,12 @@ const CONTENT: Record<AeoContextVariant, PanelContent> = {
     accent: 'text-cyan-400',
     label: 'AEO metrics',
     heading: 'How to measure AI citation performance',
-    body: 'AEO uses different signals than SEO. Rankings and traffic are output metrics for search. For AI citation, you track upstream signals: how often you\'re cited, how much of the topic space you own, and how accurately AI represents your content.',
+    body: "AEO uses different signals than SEO. Rankings and traffic are output metrics for search. For AI citation, you track upstream signals: how often you're cited, how much of the topic space you own, and how accurately AI represents your content.",
     bullets: [
       'Citation Rate — % of relevant queries where your site is cited',
       'Share of Voice (SoV) — your citation share vs. competitors on a topic',
       'Citation Depth — accuracy and detail level of the cited content',
-      'CITE LEDGER Score — AiVIS.biz\'s 0–100 pre-citation readiness composite',
+      "CITE LEDGER Score — AiVIS.biz's 0–100 pre-citation readiness composite",
     ],
     cta: { label: 'View my score history', to: '/app/audits' },
     learnMore: { label: 'Metrics guide', to: '/aeo#metrics' },
@@ -268,7 +268,9 @@ export default function AeoContextPanel({
   };
 
   return (
-    <div className={`rounded-2xl border border-white/8 bg-white/[0.025] overflow-hidden ${className}`}>
+    <div
+      className={`rounded-2xl border border-white/8 bg-white/[0.025] overflow-hidden ${className}`}
+    >
       {/* Header — always visible */}
       <div
         className="flex items-center gap-3 px-4 py-3 cursor-pointer select-none"
@@ -278,7 +280,9 @@ export default function AeoContextPanel({
         tabIndex={0}
         onKeyDown={(e) => e.key === 'Enter' && setOpen((v) => !v)}
       >
-        <div className={`shrink-0 flex items-center justify-center w-7 h-7 rounded-lg bg-white/5 border border-white/8`}>
+        <div
+          className={`shrink-0 flex items-center justify-center w-7 h-7 rounded-lg bg-white/5 border border-white/8`}
+        >
           <Icon className={`w-3.5 h-3.5 ${content.accent}`} />
         </div>
         <div className="flex-1 min-w-0">
@@ -290,20 +294,27 @@ export default function AeoContextPanel({
               <span className="text-[9px] text-white/30 font-medium">· {scoreFamily}</span>
             )}
           </div>
-          <p className="text-xs font-medium text-white/70 leading-tight mt-0.5">{content.heading}</p>
+          <p className="text-xs font-medium text-white/70 leading-tight mt-0.5">
+            {content.heading}
+          </p>
         </div>
         <div className="flex items-center gap-1 shrink-0">
           {dismissible && (
             <button
               type="button"
-              onClick={(e) => { e.stopPropagation(); handleDismiss(); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleDismiss();
+              }}
               className="p-1 rounded hover:bg-white/8 transition text-white/30 hover:text-white/60"
               aria-label="Dismiss"
             >
               <X className="w-3 h-3" />
             </button>
           )}
-          <ChevronDown className={`w-3.5 h-3.5 text-white/25 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+          <ChevronDown
+            className={`w-3.5 h-3.5 text-white/25 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          />
         </div>
       </div>
 
@@ -368,8 +379,12 @@ export function AeoTip({
         className="flex items-center gap-1.5 text-[10px] text-white/30 hover:text-white/55 transition"
       >
         <Icon className={`w-3 h-3 ${content.accent}`} />
-        <span>{content.label}: {content.heading}</span>
-        <ChevronDown className={`w-3 h-3 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />
+        <span>
+          {content.label}: {content.heading}
+        </span>
+        <ChevronDown
+          className={`w-3 h-3 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+        />
       </button>
       {open && (
         <div className="mt-2 rounded-xl border border-white/6 bg-white/[0.025] p-3">

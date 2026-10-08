@@ -17,44 +17,62 @@ const SAMPLE = {
     {
       name: 'Schema & Structured Data',
       score: 18,
-      weight: '20%',
+      weight: '18%',
       detail: 'Basic JSON-LD present but missing Organization, FAQ, and author entities.',
+    },
+    {
+      name: 'Entity & Heading Signals',
+      score: 35,
+      weight: '14%',
+      detail: 'H1 present but generic. Sub-headings lack question format.',
+    },
+    {
+      name: 'Authority & E-E-A-T',
+      score: 22,
+      weight: '12%',
+      detail: 'No Knowledge Graph entity record. Limited external citations.',
+    },
+    {
+      name: 'Meta Tags & Open Graph',
+      score: 55,
+      weight: '10%',
+      detail: 'Title and meta description present. Missing Open Graph image and Twitter card.',
     },
     {
       name: 'Content Depth',
       score: 42,
-      weight: '18%',
+      weight: '10%',
       detail: 'Word count adequate but lacks question-format headings and TL;DR blocks.',
     },
     {
-      name: 'Meta & Open Graph',
-      score: 55,
-      weight: '15%',
-      detail: 'Title and meta description present. Missing Open Graph image and Twitter card.',
-    },
-    {
-      name: 'Technical Trust',
-      score: 48,
-      weight: '15%',
-      detail: 'Canonical URL set. Sitemap exists but missing hreflang for multi-language.',
-    },
-    {
-      name: 'AI Readability',
+      name: 'Crawlability & Bot Access',
       score: 22,
-      weight: '12%',
+      weight: '8%',
       detail: 'AI crawlers blocked in robots.txt. No llms.txt file. Content not extractable.',
     },
     {
-      name: 'Security & Trust',
-      score: 60,
-      weight: '10%',
-      detail: 'HTTPS active. No sameAs links to authoritative profiles.',
+      name: 'Renderability & Page Speed',
+      score: 48,
+      weight: '8%',
+      detail: 'Canonical URL set. Sitemap exists but missing hreflang for multi-language.',
     },
     {
-      name: 'Heading Structure',
-      score: 35,
-      weight: '10%',
-      detail: 'H1 present but generic. Sub-headings lack question format.',
+      name: 'Citation Signal Quality',
+      score: 30,
+      weight: '8%',
+      detail: 'Meta description present but generic. No TL;DR block.',
+    },
+    {
+      name: 'Indexability & Link Graph',
+      score: 40,
+      weight: '6%',
+      detail: 'Internal links present. Limited external authoritative links.',
+    },
+    {
+      name: 'Security & Trust Signals',
+      score: 60,
+      weight: '6%',
+      detail: 'HTTPS active. No sameAs links to authoritative profiles.',
     },
   ],
   findings: [
@@ -255,4 +273,3 @@ const SampleReport = () => {
 };
 
 export default SampleReport;
-

@@ -384,7 +384,7 @@ function resolveDirectSlots(): ProbeSlot[] {
 
   // You.com Research API — agentic web research: checks if brand URL appears in cited sources.
   // High-signal because it reflects real web visibility, not just LLM training data.
-  if (process.env.SEARCH_API_KEY) {
+  if (process.env.YDC_API_KEY || process.env.SEARCH_API_KEY) {
     slots.push({ model: 'youcom_research_lite', role: 'web_research', timeoutMs: 18_000, weight: 1.30, via: 'youcom_research' });
   }
 

@@ -901,6 +901,16 @@ export async function checkOpenRouterSearchPresence(
   }
 }
 
+/** You.com key: YDC_API_KEY (You.com's documented name) or the older SEARCH_API_KEY. */
+export function getYouComApiKey(): string {
+  return (process.env.YDC_API_KEY || process.env.SEARCH_API_KEY || '').trim();
+}
+
+/** Both auth styles You.com documents; whichever the key's platform expects is honoured. */
+function youComAuthHeaders(apiKey: string): Record<string, string> {
+  return { 'X-API-Key': apiKey, Authorization: `Bearer ${apiKey}` };
+}
+
 const YOUCOM_AUTH_COOLDOWN_MS = 10 * 60_000;
 let youComDisabledUntil = 0;
 
@@ -943,7 +953,7 @@ export async function searchYouComApi(
   query: string,
   maxResults = 20
 ): Promise<Array<{ title: string; snippet: string; href: string; markdown?: string }>> {
-  const apiKey = process.env.SEARCH_API_KEY;
+  const apiKey = getYouComApiKey();
   if (!apiKey) return [];
   if (Date.now() < youComDisabledUntil) return [];
 
@@ -957,7 +967,7 @@ export async function searchYouComApi(
     const res = await fetch(endpoint, {
       method: 'POST',
       headers: {
-        'X-API-Key': apiKey,
+        ...youComAuthHeaders(apiKey),
         'Content-Type': 'application/json',
         'Accept': 'application/json',
       },
@@ -1041,7 +1051,7 @@ export async function researchYouCom(
   effort: YouResearchEffort = 'lite',
   options: { includeDomains?: string[]; excludeDomains?: string[] } = {}
 ): Promise<YouResearchResult | null> {
-  const apiKey = process.env.SEARCH_API_KEY;
+  const apiKey = getYouComApiKey();
   if (!apiKey) return null;
 
   const timeoutMs = effort === 'lite' ? 15_000 : effort === 'standard' ? 25_000 : effort === 'deep' ? 45_000 : 70_000;
@@ -1055,7 +1065,7 @@ export async function researchYouCom(
 
     const res = await fetch('https://api.you.com/v1/research', {
       method: 'POST',
-      headers: { 'X-API-Key': apiKey, 'Content-Type': 'application/json' },
+      headers: { ...youComAuthHeaders(apiKey), 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
       signal: controller.signal,
     });

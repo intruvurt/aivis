@@ -240,7 +240,7 @@ router.get('/health/services', async (_req: Request, res: Response) => {
       { service: 'openrouter_lm', available: !!process.env.OPENROUTER_API_KEY || !!process.env.OPEN_ROUTER_API_KEY, critical: true },
       { service: 'cloudflare_browser_run', available: !!process.env.CF_API_TOKEN || !!process.env.CF_BROWSER_RUN_API_TOKEN, critical: true },
       { service: 'playwright_scraper', available: true, critical: true },
-      { service: 'web_search_you', available: !!process.env.SEARCH_API_KEY, critical: true },
+      { service: 'web_search_you', available: !!(process.env.YDC_API_KEY || process.env.SEARCH_API_KEY), critical: true },
       { service: 'serp_api', available: !!process.env.SERP_API_KEY || !!process.env.SERPAPI_KEY, critical: false },
       { service: 'geekflare_metrics', available: !!process.env.GEEKFLARE_API_KEY || !!process.env.GF_API_KEY, critical: false },
       { service: 'knowledge_graph', available: true, critical: false },

@@ -32,6 +32,7 @@ import {
   type ModelCapability,
   type ModelTier,
 } from './modelPolicy.js';
+import { useDirectVendorKey } from '../lib/openRouterChat.js';
 
 // Uses env vars already loaded by server.ts (import 'dotenv/config')
 // Railway uses OPENROUTER_API_KEY; legacy code used OPENROUTER_API_KEY — accept both.
@@ -949,7 +950,8 @@ const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY || '';
 const ANTHROPIC_API_VERSION = process.env.ANTHROPIC_API_VERSION || '2023-06-01';
 
 export function hasNativeAnthropic(): boolean {
-  return ANTHROPIC_API_KEY.trim().length > 0;
+  // OpenRouter is preferred when configured; see lib/openRouterChat.ts.
+  return useDirectVendorKey(ANTHROPIC_API_KEY);
 }
 
 /** Map an OpenRouter slug to a native Anthropic model id. */

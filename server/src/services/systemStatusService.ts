@@ -166,7 +166,11 @@ export const PROVIDER_PROBES: ProviderProbe[] = [
     name: 'Anthropic (native)',
     role: 'Fallback AI provider',
     backoffKey: 'anthropic',
-    configured: (env) => Boolean((env.ANTHROPIC_API_KEY || '').trim()),
+    // Only probed when actually in use: OpenRouter takes precedence when configured.
+    configured: (env) =>
+      Boolean((env.ANTHROPIC_API_KEY || '').trim()) &&
+      (String(env.PREFER_DIRECT_AI_KEYS || '').toLowerCase() === 'true' ||
+        !(env.OPENROUTER_API_KEY || env.OPEN_ROUTER_API_KEY || '').trim()),
     request: (env) => ({
       url: 'https://api.anthropic.com/v1/models?limit=1',
       headers: {

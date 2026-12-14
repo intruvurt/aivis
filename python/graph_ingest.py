@@ -33,9 +33,19 @@ OPENAI_EMBEDDING_MODEL = os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-s
 OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
 EMBEDDING_DIM = 768  # matches schema (text-embedding-3-small supports truncation)
 
-# OpenRouter, used for all LLM inference calls (matching the rest of the stack).
-# Embeddings remain on direct OpenAI because OpenRouter does not proxy embeddings.
-OPENROUTER_KEY = os.getenv("OPENROUTER_API_KEY", os.getenv("OPENROUTER_API_KEY", ""))
+# OpenRouter, used for all LLM inference calls (matching the rest of the stack)
+# and for embeddings (openai/text-embedding-3-small) unless OpenRouter is not
+# configured or PREFER_DIRECT_AI_KEYS=true.
+OPENROUTER_KEY = os.getenv("OPENROUTER_API_KEY", os.getenv("OPEN_ROUTER_API_KEY", ""))
+OPENROUTER_EMBEDDINGS_URL = "https://openrouter.ai/api/v1/embeddings"
+OPENROUTER_EMBEDDING_MODEL = os.getenv("OPENROUTER_EMBEDDING_MODEL", "openai/text-embedding-3-small")
+_PREFER_DIRECT = os.getenv("PREFER_DIRECT_AI_KEYS", "").lower() == "true"
+if OPENROUTER_KEY and not _PREFER_DIRECT:
+    EMBED_URL, EMBED_KEY, EMBED_MODEL = OPENROUTER_EMBEDDINGS_URL, OPENROUTER_KEY, OPENROUTER_EMBEDDING_MODEL
+elif OPENAI_KEY:
+    EMBED_URL, EMBED_KEY, EMBED_MODEL = f"{OPENAI_BASE_URL}/embeddings", OPENAI_KEY, OPENAI_EMBEDDING_MODEL
+else:
+    EMBED_URL, EMBED_KEY, EMBED_MODEL = "", "", "hash-fallback"
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 # Model for claim validation. Use OpenRouter namespaced format, e.g. "openai/gpt-4o-mini".
 OPENROUTER_VALIDATION_MODEL = os.getenv("OPENROUTER_VALIDATION_MODEL", "openai/gpt-4o-mini")
@@ -143,16 +153,16 @@ class IngestResponse(BaseModel):
 
 
 async def _embed_texts(texts: list[str]) -> list[list[float]]:
-    """Call OpenAI embeddings API. Falls back to deterministic hash-based vectors."""
-    if not OPENAI_KEY:
+    """Call the embeddings API (OpenRouter or OpenAI). Falls back to deterministic hash-based vectors."""
+    if not EMBED_KEY:
         return [_hash_embed(t) for t in texts]
 
     try:
         async with httpx.AsyncClient(timeout=30) as client:
             resp = await client.post(
-                f"{OPENAI_BASE_URL}/embeddings",
-                headers={"Authorization": f"Bearer {OPENAI_KEY}"},
-                json={"model": OPENAI_EMBEDDING_MODEL, "input": texts, "dimensions": EMBEDDING_DIM},
+                EMBED_URL,
+                headers={"Authorization": f"Bearer {EMBED_KEY}"},
+                json={"model": EMBED_MODEL, "input": texts, "dimensions": EMBEDDING_DIM},
             )
         if resp.status_code != 200:
             logger.warning("Embedding API error %s, using fallback", resp.status_code)
@@ -696,7 +706,7 @@ async def handle_ingest(req: IngestRequest) -> IngestResponse:
     mentions = _build_mentions(all_entities, all_claims)
 
     model_used = (
-        OPENAI_EMBEDDING_MODEL if OPENAI_KEY else "hash-fallback"
+        EMBED_MODEL if EMBED_KEY else "hash-fallback"
     )
 
     return IngestResponse(

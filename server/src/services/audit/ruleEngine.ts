@@ -147,7 +147,7 @@ const SCORE_VERSION = 'avs-v3';
 // hygiene was reduced from 52 → 32 because it is table-stakes, not a
 // differentiator. A tidy but anonymous, uncited site now scores in the
 // mid-50s–60s instead of the low-70s. Sum = 100.
-const FAMILY_WEIGHT: Record<RuleFamily, number> = {
+export const FAMILY_WEIGHT: Record<RuleFamily, number> = {
   crawlability: 8,   // was 15
   indexability: 6,   // was 10
   renderability: 8,  // was 12

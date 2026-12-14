@@ -179,7 +179,7 @@ export async function createUserNotification(args: {
   await pool.query(
     `INSERT INTO notifications (user_id, scope, event_type, title, message, metadata, reference_id)
      VALUES ($1, 'user', $2, $3, $4, $5, NULLIF($6, ''))
-     ON CONFLICT (user_id, event_type, reference_id) DO NOTHING`,
+     ON CONFLICT (user_id, event_type, reference_id) WHERE reference_id IS NOT NULL DO NOTHING`,
     [
       args.userId,
       args.eventType,

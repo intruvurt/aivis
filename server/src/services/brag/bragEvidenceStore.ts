@@ -54,19 +54,21 @@ export async function persistSnapshot(
     snapshot: BragSnapshot,
     userId: string,
     workspaceId?: string | null,
+    url?: string,
 ): Promise<void> {
     try {
+        // The audit's own snapshot row (if any) keeps its score; BRAG only adds
+        // the content hash used by the AUDITABLE gate on the next run.
         await getPool().query(
             `INSERT INTO audit_score_snapshots (audit_id, user_id, workspace_id, url, normalized_url, visibility_score, content_hash, created_at)
        VALUES ($1, $2, $3, $4, $4, $5, $6, $7)
        ON CONFLICT (audit_id) DO UPDATE
-         SET visibility_score = EXCLUDED.visibility_score,
-             content_hash = EXCLUDED.content_hash`,
+         SET content_hash = EXCLUDED.content_hash`,
             [
                 snapshot.id,
                 userId,
                 workspaceId ?? null,
-                snapshot.scanId,
+                url || snapshot.scanId,
                 snapshot.score,
                 snapshot.contentHash,
                 snapshot.createdAt,

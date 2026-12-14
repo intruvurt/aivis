@@ -20,13 +20,14 @@
  * Env vars:
  *   LANGCHAIN_API_KEY   — LangSmith API key (starts with ls__)
  *   LANGCHAIN_PROJECT   — project name (default: aivis)
- *   OPENAI_API_KEY      — used for AI insight on signal/agency tiers
- *   ANTHROPIC_API_KEY      — preferred over OpenAI when both present
+ *   OPENROUTER_API_KEY  — AI insight on signal/agency tiers (Claude/Mistral/GPT via OpenRouter)
+ *   ANTHROPIC_API_KEY / OPENAI_API_KEY — optional, used only without OpenRouter
  */
 
 import { StateGraph, END, Annotation } from '@langchain/langgraph';
 import { ChatAnthropic } from '@langchain/anthropic';
 import { ChatOpenAI } from '@langchain/openai';
+import { openRouterChat, hasOpenRouterKey, OPENROUTER_EQUIVALENTS } from '../lib/openRouterChat.js';
 import { langsmithEnabled, withLangSmithTrace } from './langsmithTrace.js';
 import { getPool } from './postgresql.js';
 import { isHighClassTier } from './aiProviders.js';
@@ -369,35 +370,32 @@ async function generateAIInsight(
     const weakest = Object.entries(dims).sort((a, b) => a[1] - b[1])[0]?.[0] ?? 'unknown';
     const prompt = `CITE LEDGER audit for ${url}: score ${score}/100, grade ${grade}. Weakest dimension: ${weakest}. One sentence (≤20 words), primary citation risk, no filler.`;
 
-    // Use fallback chain: Sonnet → Mistral (OpenRouter) → GPT-4o-mini
-    type AnyLLM = { invoke(msgs: { role: string; content: string }[]): Promise<{ content: unknown }> };
+    // Fallback chain, all through OpenRouter: Claude Sonnet → Mistral Small → GPT-4o-mini.
+    // A first-party Anthropic/OpenAI key is used only if OpenRouter is not configured.
+    if (hasOpenRouterKey()) {
+      for (const model of [OPENROUTER_EQUIVALENTS.anthropic, 'mistralai/mistral-small-3.2-24b-instruct', OPENROUTER_EQUIVALENTS.openai]) {
+        try {
+          const r = await openRouterChat({ model, prompt, maxTokens: 80, timeoutMs: 15_000, title: 'AiVIS Audit Insight' });
+          return r.content.trim().slice(0, 200);
+        } catch { /* try next model */ }
+      }
+      return '';
+    }
 
+    type AnyLLM = { invoke(msgs: { role: string; content: string }[]): Promise<{ content: unknown }> };
     if (process.env.ANTHROPIC_API_KEY) {
       try {
-        const sonnet: AnyLLM = new ChatAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY, model: 'claude-sonnet-4-5-20251001', maxTokens: 80 });
+        const sonnet: AnyLLM = new ChatAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY, model: 'claude-sonnet-4-5', maxTokens: 80 });
         const resp = await sonnet.invoke([{ role: 'user', content: prompt }]);
         return (typeof resp.content === 'string' ? resp.content : '').trim().slice(0, 200);
       } catch { /* fall through */ }
     }
-
-    const openRouterKey = process.env.OPENROUTER_API_KEY;
-    if (openRouterKey) {
-      try {
-        const mistral: AnyLLM = new ChatOpenAI({
-          apiKey: openRouterKey,
-          configuration: { baseURL: 'https://openrouter.ai/api/v1' },
-          model: 'mistralai/mistral-small-3.2-24b-instruct',
-          maxTokens: 80,
-        });
-        const resp = await mistral.invoke([{ role: 'user', content: prompt }]);
-        return (typeof resp.content === 'string' ? resp.content : '').trim().slice(0, 200);
-      } catch { /* fall through */ }
+    if (process.env.OPENAI_API_KEY) {
+      const gpt: AnyLLM = new ChatOpenAI({ apiKey: process.env.OPENAI_API_KEY, model: 'gpt-4o-mini', maxTokens: 80 });
+      const resp = await gpt.invoke([{ role: 'user', content: prompt }]);
+      return (typeof resp.content === 'string' ? resp.content : '').trim().slice(0, 200);
     }
-
-    // Final fallback: GPT-4o mini
-    const gpt: AnyLLM = new ChatOpenAI({ apiKey: process.env.OPENAI_API_KEY, model: 'gpt-4o-mini-2024-07-18', maxTokens: 80 });
-    const resp = await gpt.invoke([{ role: 'user', content: prompt }]);
-    return (typeof resp.content === 'string' ? resp.content : '').trim().slice(0, 200);
+    return '';
   } catch (err) {
     console.warn('[AuditGraph] generateAiInsight all models failed:', err);
     return '';

@@ -78,6 +78,14 @@ const CATEGORY_LABELS: Record<string, CitationDimensionKey> = {
   'Meta Tags & Open Graph': 'trust_architecture',
   'Technical Trust': 'technical_crawl_integrity',
   'AI Readability': 'content_query_alignment',
+  // avs-v3 ten-family labels
+  'Entity & Heading Signals': 'answer_density',
+  'Crawlability & Bot Access': 'technical_crawl_integrity',
+  'Indexability & Link Graph': 'technical_crawl_integrity',
+  'Renderability & Page Speed': 'technical_crawl_integrity',
+  'Citation Signal Quality': 'citation_surface_area',
+  'Authority & E-E-A-T': 'topical_authority_depth',
+  'Security & Trust Signals': 'trust_architecture',
 };
 
 function clamp(value: number, min = 0, max = 10): number {

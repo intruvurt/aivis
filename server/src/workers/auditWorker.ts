@@ -32,7 +32,7 @@ import { buildBrandAuthorityEvidenceRecord } from '../services/brandAuthorityEvi
 import { parseGFHTML, mergeEvidenceWithGF, injectGFOnlyItems } from '../services/audit/evidenceMerger.js';
 import { fetchGeekflareHTMLForCrossRef, fetchGeekflareMetaSignals, fetchScreenshot, isGeekflareAvailable } from '../services/geekflareService.js';
 import { persistRemoteScreenshot } from '../services/screenshotArtifactStore.js';
-import { evaluateRules, computeScore, persistRuleResults, persistScoreSnapshot } from '../services/audit/ruleEngine.js';
+import { evaluateRules, computeScore, persistRuleResults, persistScoreSnapshot, FAMILY_WEIGHT } from '../services/audit/ruleEngine.js';
 import type { RuleResult, ScoreSnapshot } from '../services/audit/ruleEngine.js';
 import {
   assertScoreIntegrity,
@@ -45,7 +45,7 @@ import {
 } from '../services/audit/scoreIntegrity.js';
 import { computeGapDiagnostic, computeCitationCoverage } from '../services/audit/gapDiagnostic.js';
 import { runBragValidationGate, persistBragTrail, persistCiteLedger } from '../services/bragGate.js';
-import { runBragFramework } from '../services/brag/index.js';
+import { runBragFramework, persistBragFrameworkResult } from '../services/brag/index.js';
 import { createAuditEvidenceEntry, runCiteLedgerPipeline } from '../services/citeLedgerService.js';
 import { buildAuditProvenance } from '../services/audit/forensicProvenance.js';
 import { buildInterpretationModel } from '../services/interpretationEngine.js';
@@ -93,7 +93,6 @@ import { getDomainLearnedPriors, type DomainLearnedPriors } from '../services/re
 import { synthesizeResults } from '../services/synthesis.js';
 import { ingestEntityGraph, type CiteLedgerRow } from '../services/graphIngestionService.js';
 import { loadMeasuredPlatformScores, loadEvidenceMetrics, triggerLiveCitationMeasurement } from '../services/auditCitationMeasurement.js';
-import { deriveHeadingStructureScore } from '../services/headingStructureProjection.js';
 import { buildEntityDiscoveryReport, type EntityDiscoveryResult } from '../services/entityDiscoveryService.js';
 import { detectCmsProfile, type CmsDetectionResult } from '../services/cmsDetectorService.js';
 
@@ -2017,6 +2016,8 @@ async function runSingleJobInner(
     let _categoryGrades: unknown[] = [];
     let _recommendations: unknown[] = [];
     let tripleCheckMeta: Record<string, unknown> | null = null;
+    let bragFrameworkResult: Awaited<ReturnType<typeof runBragFramework>> | null = null;
+    let bragFrameworkInput: Parameters<typeof runBragFramework>[0] | null = null;
 
     try {
       await safeUpdateAuditJobProgress(job.id, 'entity_discovery', 44, [
@@ -2402,9 +2403,8 @@ async function runSingleJobInner(
       // ── BRAG Framework (four-gate orchestration) ─────────────────────────
       // Runs the richer BASED/RETRIEVAL/AUDITABLE/GRADING framework over the
       // same evidence. NON-FATAL: a framework failure must not discard the audit.
-      let bragFrameworkResult: Awaited<ReturnType<typeof runBragFramework>> | null = null;
       try {
-        bragFrameworkResult = await runBragFramework(
+        bragFrameworkInput = (
           {
             auditId: auditRunId,
             url: scraped.url,
@@ -2420,8 +2420,12 @@ async function runSingleJobInner(
               canonical: scraped.data?.canonical,
               headings: scraped.data?.headings,
             },
-          },
-          { userId: job.payload.userId, workspaceId: job.payload.workspaceId ?? null, persist: true },
+          }
+        );
+        bragFrameworkResult = await runBragFramework(
+          bragFrameworkInput,
+          // Writes wait until the audits row exists (snapshot FK -> audits.id).
+          { userId: job.payload.userId, workspaceId: job.payload.workspaceId ?? null, persist: true, deferWrites: true },
         );
       } catch (bragFrameworkErr: any) {
         console.warn(
@@ -2731,23 +2735,33 @@ async function runSingleJobInner(
       // aliases are available. The condition is serialised into finalResult as
       // ai_platform_basis = 'estimated' and checked there to avoid scope issues.
 
-      // Canonical 7-dimension breakdown, mapped from the REAL deterministic rule
+      // Canonical 10-family breakdown, mapped from the REAL deterministic rule
       // family scores (scoreSnapshot.familyScores, 0–100). This is the single
       // platform-wide dimension model — the previous 5-dim "retrieval" view is
       // collapsed into it. Grade bands are canonical (A85/B70/C50/D30).
       const _gradeFromScore = (s: number) => s >= 85 ? 'A' : s >= 70 ? 'B' : s >= 50 ? 'C' : s >= 30 ? 'D' : 'F';
       const _mkGrade100 = (s: number) => { const v = Math.round(Math.max(0, Math.min(100, s))); return { score: v, grade: _gradeFromScore(v) }; };
-      const _fs = scoreSnapshot.familyScores;
+      // familyScores are points out of each family's FAMILY_WEIGHT (schema max 18,
+      // trust max 6, ...), not 0-100. Normalize before grading, or every
+      // dimension reads as F under a D/C headline.
+      const _fsRaw = scoreSnapshot.familyScores;
+      const _famMax: Record<string, number> = FAMILY_WEIGHT;
+      const _fs = Object.fromEntries(
+        Object.entries(_fsRaw).map(([k, v]) => [k, _famMax[k] ? (Number(v) / _famMax[k]) * 100 : Number(v)]),
+      ) as unknown as typeof _fsRaw;
       const _avgFs = (...ns: number[]) => (ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : 0);
-      const _headingScore = deriveHeadingStructureScore(evidence.items);
+      // Ten canonical scoring families (avs-v3), labels from CANONICAL_DIMENSION_LABELS.
       _categoryGrades = [
         { label: 'Schema & Structured Data', ..._mkGrade100(_fs.schema) },
-        { label: 'Content Depth', ..._mkGrade100(_fs.content) },
-        { label: 'Technical Trust', ..._mkGrade100(_avgFs(_fs.crawlability, _fs.indexability, _fs.renderability)) },
+        { label: 'Entity & Heading Signals', ..._mkGrade100(_fs.entity) },
+        { label: 'Authority & E-E-A-T', ..._mkGrade100(_fs.authority) },
         { label: 'Meta Tags & Open Graph', ..._mkGrade100(_fs.metadata) },
-        { label: 'AI Readability', ..._mkGrade100(_avgFs(_fs.entity, _fs.citation)) },
-        { label: 'Heading Structure', ..._mkGrade100(_headingScore) },
-        { label: 'Security & Trust', ..._mkGrade100(_avgFs(_fs.trust, _fs.authority)) },
+        { label: 'Content Depth', ..._mkGrade100(_fs.content) },
+        { label: 'Crawlability & Bot Access', ..._mkGrade100(_fs.crawlability) },
+        { label: 'Renderability & Page Speed', ..._mkGrade100(_fs.renderability) },
+        { label: 'Citation Signal Quality', ..._mkGrade100(_fs.citation) },
+        { label: 'Indexability & Link Graph', ..._mkGrade100(_fs.indexability) },
+        { label: 'Security & Trust Signals', ..._mkGrade100(_fs.trust) },
       ];
 
       // ── Finalized score snapshot (single source of truth) ──────────────────
@@ -2771,13 +2785,13 @@ async function runSingleJobInner(
         entity: 'Entity & Heading Signals',
         content: 'Content Depth',
         citation: 'Citation Signal Quality',
-        trust: 'Security & Trust',
-        authority: 'Authority / E-E-A-T',
+        trust: 'Security & Trust Signals',
+        authority: 'Authority & E-E-A-T',
       };
       const _dimensions: DimensionResult[] = Object.keys(_familyWeights)
         .filter((k) => _familyWeights[k] > 0)
         .map((k) => {
-          const raw = _fs[k as keyof typeof _fs] ?? 0;
+          const raw = _fsRaw[k as keyof typeof _fsRaw] ?? 0;
           const normalized = Math.round(Math.max(0, Math.min(100, (raw / _familyWeights[k]) * 100)));
           return {
             key: _familyLabels[k] ?? k,
@@ -2786,10 +2800,14 @@ async function runSingleJobInner(
             normalizedScore: normalized,
             grade: gradeFromScore(normalized),
             weight: _familyWeights[k] / 100,
-            evidenceIds: (evidence?.items ?? [])
-              .filter((e) => e.category === k || e.key === k)
-              .map((e) => e.evidence_id)
-              .filter(Boolean),
+            // Evidence items tagged with the family, plus the evidence behind the
+            // rules that scored it (renderability has no tagged items of its own).
+            evidenceIds: [...new Set([
+              ...(evidence?.items ?? [])
+                .filter((e) => e.category === k || e.key === k)
+                .map((e) => e.evidence_id),
+              ...ruleResults.filter((r) => r.family === k).flatMap((r) => r.evidenceIds ?? []),
+            ].filter(Boolean))],
             engine: 'rule_engine',
             scorerVersion: _scoringVersion,
           };
@@ -3583,6 +3601,17 @@ async function runSingleJobInner(
       );
     }
 
+    // BRAG snapshot + trail now that the audits row exists.
+    if (bragFrameworkInput && bragFrameworkResult) {
+      await persistBragFrameworkResult(bragFrameworkInput, bragFrameworkResult, {
+        userId: job.payload.userId,
+        workspaceId: job.payload.workspaceId ?? null,
+        visibilityScore: finalScore,
+      }).catch((err: unknown) => {
+        console.warn(`[audit-worker] BRAG persistence failed (non-fatal): ${(err as Error)?.message || err}`);
+      });
+    }
+
     await completeAuditJob(job.id, {
       success: true,
       audit_id: auditRunId,
@@ -3604,7 +3633,14 @@ async function runSingleJobInner(
     });
 
     // Persist score trend snapshot (feeds trend charts and decay forecasting)
-    import('../services/scoreTrendingService.js').then(({ persistScoreTrends }) => {
+    Promise.all([
+      import('../services/scoreTrendingService.js'),
+      import('../services/entityService.js'),
+    ]).then(async ([{ persistScoreTrends }, { resolveEntity }]) => {
+      // score_trends.entity_id references entities(id), not audits.
+      const trendHost = (() => { try { return new URL(scraped.url).hostname; } catch { return ''; } })();
+      if (!trendHost) return;
+      const trendEntityId = await resolveEntity(job.payload.userId || null, trendHost);
       const categoryScores: Record<string, number> = {};
       if (Array.isArray((finalResult as any).categories)) {
         for (const cat of (finalResult as any).categories as Array<{ id?: string; name?: string; score?: number }>) {
@@ -3614,7 +3650,7 @@ async function runSingleJobInner(
       }
       persistScoreTrends([{
         id: '',
-        entity_id: auditRunId,
+        entity_id: trendEntityId,
         date: new Date().toISOString().slice(0, 10),
         score_0_100: finalScore,
         category_scores: categoryScores,
@@ -3623,19 +3659,23 @@ async function runSingleJobInner(
       }]).catch((err: unknown) => {
         console.warn(`[audit-worker] persistScoreTrends failed (non-fatal): ${(err as Error)?.message || err}`);
       });
-    }).catch(() => { /* non-fatal */ });
+    }).catch((err: unknown) => {
+      console.warn(`[audit-worker] score trend entity resolve failed (non-fatal): ${(err as Error)?.message || err}`);
+    });
 
     // Queue real platform tests for Signal+ tier (async, non-blocking)
     // These will run after audit completes and merge results back into DB
     setImmediate(() => {
       const signalPlusTiers = ['signal', 'agency', 'scorefix'];
-      if (signalPlusTiers.includes(auditTier) && process.env.ANTHROPIC_API_KEY) {
+      if (signalPlusTiers.includes(auditTier) && (process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY)) {
         import('../services/realPlatformTests.js').then(({ runAllRealTests }) => {
           runAllRealTests(auditRunId, scraped.url, scraped.data.html).then(testResults => {
             // Merge real test results into audit record
-            if (testResults && testResults.length > 0) {
+            if (testResults && testResults.some((r) => !r.error)) {
               const realScores: Record<string, number> = {};
               testResults.forEach(result => {
+                // A failed probe is missing evidence, not a measured zero.
+                if (result.error) return;
                 if (result.platform === 'claude') realScores.claude = result.score;
                 if (result.platform === 'perplexity') realScores.perplexity = result.score;
               });

@@ -1,3 +1,4 @@
+import { extractJsonValue } from '../lib/jsonUtils.js';
 import {
   callAIProvider,
   ALIGNMENT_PRIMARY,
@@ -268,8 +269,11 @@ export async function generateQueries(
       if (!response) continue;
 
       // Clean and parse JSON
-      const cleaned = response.trim().replace(/^```(?:json)?\s*\n?/i, '').replace(/\n?```\s*$/i, '');
-      const parsed = JSON.parse(cleaned);
+      const parsed = extractJsonValue<any>(response);
+      if (!parsed || typeof parsed !== 'object') {
+        console.warn(`[QueryGen] ${model} returned no parseable JSON; trying next model`);
+        continue;
+      }
 
       if (!Array.isArray(parsed.queries) || parsed.queries.length === 0) continue;
 
@@ -473,8 +477,11 @@ export async function generateUnknownBrandQueries(
       });
       if (!response) continue;
 
-      const cleaned = response.trim().replace(/^```(?:json)?\s*\n?/i, '').replace(/\n?```\s*$/i, '');
-      const parsed = JSON.parse(cleaned);
+      const parsed = extractJsonValue<any>(response);
+      if (!parsed || typeof parsed !== 'object') {
+        console.warn(`[QueryGen] ${model} returned no parseable JSON; trying next model`);
+        continue;
+      }
       if (!Array.isArray(parsed.queries) || parsed.queries.length === 0) continue;
 
       // Normalize + entity-leak check every generated query.

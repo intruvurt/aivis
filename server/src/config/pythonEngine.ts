@@ -52,10 +52,22 @@ function tryParseUrl(value: string): URL | null {
   }
 }
 
+/**
+ * Railway private networking has no default port: http://svc.railway.internal
+ * resolves but nothing listens on :80. The Python service listens on 3002
+ * (PYTHON_SERVICE_PORT to override), so add it when the URL names none.
+ */
+export function withRailwayInternalPort(url: string): string {
+  const parsed = tryParseUrl(url);
+  if (!parsed || parsed.port || !parsed.hostname.endsWith('.railway.internal')) return url;
+  parsed.port = String(process.env.PYTHON_SERVICE_PORT || '3002');
+  return normalizeUrl(parsed.toString());
+}
+
 export function getPythonEngineConfig(overrides?: Partial<PythonEngineConfig>): PythonEngineConfig {
-  const baseUrl = normalizeUrl(
+  const baseUrl = withRailwayInternalPort(normalizeUrl(
     String(overrides?.baseUrl || process.env.PYTHON_SERVICE_URL || DEFAULT_BASE_URL),
-  );
+  ));
 
   return {
     baseUrl,

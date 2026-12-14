@@ -1,6 +1,7 @@
 import { createHash } from 'crypto';
 import httpFetch from '../lib/httpClient.js';
 import { EMBEDDING_FALLBACK_CHAIN } from '../config/aiFallbacks.js';
+import { useDirectVendorKey } from '../lib/openRouterChat.js';
 
 export interface EmbeddingResult {
     embedding: number[];
@@ -10,7 +11,9 @@ export interface EmbeddingResult {
     fromFallback?: boolean;
 }
 
-const OPENAI_KEY = process.env.OPENAI_API_KEY || '';
+// Direct OpenAI embeddings only when OpenRouter is not configured (or
+// PREFER_DIRECT_AI_KEYS=true); OpenRouter serves openai/text-embedding-3-small.
+const OPENAI_KEY = useDirectVendorKey(process.env.OPENAI_API_KEY) ? (process.env.OPENAI_API_KEY || '') : '';
 const OPENROUTER_KEY = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
 
 const OPENAI_BASE_URL = (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, '');
@@ -145,8 +148,8 @@ async function embedViaOpenRouter(text: string): Promise<EmbeddingResult> {
 /**
  * Primary embedding API used by Entity OS.
  * Preference order:
- * 1) OPENAI_API_KEY
- * 2) OPENROUTER_API_KEY / OPENROUTER_API_KEY
+ * 1) OPENROUTER_API_KEY (or OPENAI_API_KEY when OpenRouter is absent / PREFER_DIRECT_AI_KEYS=true)
+ * 2) OPENROUTER_API_KEY
  * 3) deterministic fallback embedding (keeps pipeline online)
  */
 export async function embedText(text: string): Promise<EmbeddingResult> {

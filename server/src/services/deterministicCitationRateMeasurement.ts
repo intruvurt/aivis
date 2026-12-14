@@ -28,6 +28,7 @@ import { createHash, randomUUID } from 'crypto';
 import { callAIProvider } from './aiProviders.js';
 import { renderPrompt } from './promptRegistry.js';
 import { researchYouCom } from './webSearch.js';
+import { useDirectVendorKey } from '../lib/openRouterChat.js';
 
 // ── 7-model OpenRouter probe chain ────────────────────────────────────────────
 
@@ -367,8 +368,8 @@ function resolveDirectSlots(): ProbeSlot[] {
   const slots: ProbeSlot[] = [];
 
   // Direct Anthropic (claude-sonnet-4.5) — benchmarks against openrouter routing
-  if (process.env.ANTHROPIC_API_KEY) {
-    slots.push({ model: 'claude-sonnet-4-5-20251001', role: 'general_llm', timeoutMs: 20_000, weight: 1.00, via: 'direct' });
+  if (useDirectVendorKey(process.env.ANTHROPIC_API_KEY)) {
+    slots.push({ model: 'claude-sonnet-4-5', role: 'general_llm', timeoutMs: 20_000, weight: 1.00, via: 'direct' });
   }
 
   // Direct Google Gemini (gemini-2.5-flash) via Gemini API
@@ -377,7 +378,7 @@ function resolveDirectSlots(): ProbeSlot[] {
   }
 
   // Direct OpenAI (gpt-4o-mini) — most consistent baseline for training data
-  if (process.env.OPENAI_API_KEY) {
+  if (useDirectVendorKey(process.env.OPENAI_API_KEY)) {
     slots.push({ model: 'gpt-4o-mini', role: 'general_llm', timeoutMs: 14_000, weight: 1.00, via: 'direct' });
   }
 
@@ -409,7 +410,7 @@ async function probeModelDirect(
           'anthropic-version': '2023-06-01',
         },
         body: JSON.stringify({
-          model: 'claude-sonnet-4-5-20251001',
+          model: 'claude-sonnet-4-5',
           max_tokens: 250,
           temperature: 0.2,
           messages: [{ role: 'user', content: query }],

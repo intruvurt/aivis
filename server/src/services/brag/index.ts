@@ -10,7 +10,7 @@
  *   const result = await runBragFramework(input, { userId, workspaceId });
  */
 
-export { runBragFramework } from './bragOrchestrator.js';
+export { runBragFramework, persistBragFrameworkResult } from './bragOrchestrator.js';
 export type { BragResult, BragGateInput, BragSnapshot, BragGateName } from './bragTypes.js';
 export type { BasedGateResult, RetrievalGateResult, AuditableGateResult, GradingGateResult } from './bragTypes.js';
 export { runBasedGate } from './gates/basedGate.js';

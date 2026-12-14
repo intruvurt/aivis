@@ -18,6 +18,7 @@ import { renderPrompt } from './promptRegistry.js';
 import type { WebSearchPresenceResult } from '@aivis/shared-types';
 import { textContainsBrand } from './entityResolver.js';
 import type { CanonicalPageIdentity } from './entityResolver.js';
+import { useDirectVendorKey } from '../lib/openRouterChat.js';
 
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 const PROBE_ANALYSIS_MODEL = 'google/gemini-2.5-flash-lite';
@@ -267,7 +268,9 @@ async function runSingleEngineProbe(
     // Otherwise route via OpenRouter so the chain still completes for that engine.
     let rawResponse = '';
     let via: 'direct' | 'openrouter' = 'openrouter';
-    const directKey = slot.directKeyEnv ? (process.env[slot.directKeyEnv] || '').trim() : '';
+    const rawDirectKey = slot.directKeyEnv ? (process.env[slot.directKeyEnv] || '').trim() : '';
+    // OpenAI/Anthropic go through OpenRouter when it is configured (see lib/openRouterChat.ts).
+    const directKey = slot.directKeyEnv === 'GEMINI_API_KEY' || useDirectVendorKey(rawDirectKey) ? rawDirectKey : '';
 
     if (directKey) {
         try {
@@ -464,7 +467,7 @@ async function callAnthropicDirect(query: string, systemPrompt: string, apiKey: 
                 'anthropic-version': '2023-06-01',
             },
             body: JSON.stringify({
-                model: 'claude-sonnet-4-5-20251001',
+                model: 'claude-sonnet-4-5',
                 system: systemPrompt,
                 messages: [{ role: 'user', content: query }],
                 temperature: PROBE_TEMPERATURE,

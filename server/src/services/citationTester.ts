@@ -11,6 +11,7 @@ import { evaluateEmbeddingConsensus } from './embeddingEnsemble.js';
 import { enqueueEmbeddingEnrichment } from '../infra/queues/embeddingEnrichmentQueue.js';
 import { MODEL_FALLBACK_CHAINS } from '../config/aiFallbacks.js';
 import { parseAttribution, isRealCitation } from './citationAttribution.js';
+import { openRouterChat, OPENROUTER_EQUIVALENTS, useDirectVendorKey } from '../lib/openRouterChat.js';
 
 type ModelRole = 'primary' | 'fallback';
 type CitationPlatform = 'chatgpt' | 'perplexity' | 'claude' | 'google_ai';
@@ -229,12 +230,17 @@ function getGeminiApiKey(): string | null {
   return process.env.GEMINI_API_KEY || null;
 }
 
+// First-party keys are used only when OpenRouter is not configured (or
+// PREFER_DIRECT_AI_KEYS=true); otherwise the same model family runs through
+// OpenRouter. See lib/openRouterChat.ts.
 function getOpenAIApiKey(): string | null {
-  return process.env.OPENAI_API_KEY || null;
+  const key = process.env.OPENAI_API_KEY || null;
+  return useDirectVendorKey(key) ? key : null;
 }
 
 function getAnthropicApiKey(): string | null {
-  return process.env.ANTHROPIC_API_KEY || null;
+  const key = process.env.ANTHROPIC_API_KEY || null;
+  return useDirectVendorKey(key) ? key : null;
 }
 
 const DIRECT_API_TIMEOUT_MS = 30_000;
@@ -915,6 +921,36 @@ async function callGeminiGrounded(query: string): Promise<GeminiDirectResult & {
 }
 
 /** Real first-party Anthropic call (Claude engine) when ANTHROPIC_API_KEY is set. */
+/**
+ * Web-grounded answer for chatgpt / claude / google_ai through OpenRouter's web
+ * plugin, used when that vendor's own key is not configured. The answer carries
+ * real url_citation annotations, so the citation decision rests on retrieved
+ * sources instead of model recall.
+ */
+async function callOpenRouterWebGrounded(
+  platform: 'chatgpt' | 'claude' | 'google_ai',
+  query: string,
+): Promise<GeminiDirectResult & { citedUrls: string[] }> {
+  const model =
+    platform === 'chatgpt' ? OPENROUTER_EQUIVALENTS.openai
+      : platform === 'claude' ? OPENROUTER_EQUIVALENTS.anthropic
+        : OPENROUTER_EQUIVALENTS.google;
+  const r = await openRouterChat({
+    model,
+    prompt: query,
+    maxTokens: 600,
+    temperature: 0.2,
+    timeoutMs: DIRECT_API_TIMEOUT_MS,
+    webSearch: true,
+    title: 'AiVIS Citation Probe',
+  });
+  const augmented = r.citedUrls.length
+    ? `${r.content}\n\nSources considered:\n${r.citedUrls.map((u) => extractHostname(u)).join(', ')}`
+    : r.content;
+  console.log(`[CitationTester] ${platform} via OpenRouter web (${model}): query="${query.slice(0, 60)}", citedUrls=${r.citedUrls.length}`);
+  return { content: augmented, model: `${model}:online`, citedUrls: r.citedUrls };
+}
+
 async function callAnthropicDirect(query: string, searchResults?: Array<{ url: string; title: string; snippet: string }>): Promise<GeminiDirectResult> {
   const apiKey = getAnthropicApiKey();
   if (!apiKey) throw new Error('ANTHROPIC_API_KEY not configured');
@@ -1360,13 +1396,18 @@ async function testSinglePlatform(
   //   google_ai  → Gemini grounded (google_search_retrieval, returns groundingChunks)
   //               fallback: Gemini direct scoring prompt
   //   claude     → Anthropic direct scoring prompt
+  //   (any of the three without its own key → same model family via
+  //    OpenRouter with the web plugin, returning url_citation annotations)
   type DirectResult = GeminiDirectResult & { citedUrls?: string[] };
   const directCaller: (() => Promise<DirectResult>) | null =
     platform === 'perplexity' ? () => callPerplexityDirect(query, brandName, url, apiKey)
       : platform === 'chatgpt' && getOpenAIApiKey() ? () => callOpenAIWebSearch(query).catch(() => callOpenAIDirect(query, searchResults))
         : platform === 'google_ai' && getGeminiApiKey() ? () => callGeminiGrounded(query).catch(() => callGeminiDirect(query, searchResults))
           : platform === 'claude' && getAnthropicApiKey() ? () => callAnthropicDirect(query, searchResults)
-            : null;
+            // No first-party key: same engine family through OpenRouter, web-grounded.
+            : (platform === 'chatgpt' || platform === 'claude' || platform === 'google_ai') && apiKey
+              ? () => callOpenRouterWebGrounded(platform, query)
+              : null;
   if (directCaller) {
     try {
       const direct = await directCaller();

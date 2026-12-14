@@ -19,6 +19,7 @@
  *   - Brand name sanitized to ASCII word characters before query construction
  */
 
+import { extractJsonValue } from '../lib/jsonUtils.js';
 import * as cheerio from 'cheerio';
 import Fuse from 'fuse.js';
 import type { AnswerPresenceResult, QueryEvidence, GapItem, MatchConfidence } from '@aivis/shared-types';
@@ -2285,11 +2286,12 @@ async function verifyModelMention(
   // Enable by setting `ENABLE_LLM_JUDGE=true` and configuring OpenRouter / provider env keys.
   if (process.env.ENABLE_LLM_JUDGE === 'true') {
     try {
-      const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || process.env.OPENAI_API_KEY || '';
+      const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
       const prompt = `Judge whether the following text snippet mentions the brand or entity named "${brandName}".\n\nSnippet:\n"""${text}\n"""\n\nAliases: ${entityAliases.join(', ')}\n\nRespond with JSON: {"mentioned": true|false, "confidence": <0-100>, "reason": "short explanation"}. Only emit JSON.`;
       const raw = await callAIProvider({ providerInput: SIGNAL_AI1.model, prompt, apiKey, opts: { timeoutMs: 8000, responseFormat: 'text' } });
       try {
-        const parsed = JSON.parse(String(raw).trim());
+        const parsed = extractJsonValue<{ mentioned?: unknown; confidence?: unknown }>(raw);
+        if (!parsed) throw new Error('judge returned no JSON');
         const mentioned = !!parsed?.mentioned;
         const confNum = Number(parsed?.confidence || 0);
         const confLabel: MatchConfidence = confNum >= 95 ? 'exact' : confNum >= 80 ? 'high' : confNum >= 40 ? 'partial' : 'false_positive';

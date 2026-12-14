@@ -6341,6 +6341,32 @@ export async function runMigrations(): Promise<void> {
             console.warn(`[DB] Incremental patch 069 skipped due to error: ${err?.message || 'unknown error'}`);
           }
 
+          // ── Patch 070: audit_score_snapshots.content_hash ──
+          // brag persistSnapshot/loadPriorSnapshot read and write this column.
+          try {
+            const inc070: string[] = [
+              `ALTER TABLE audit_score_snapshots ADD COLUMN IF NOT EXISTS content_hash VARCHAR(128)`,
+            ];
+            const inc070Hash = 'inc070:audit_score_snapshots_content_hash';
+            if (await isPatchVersionApplied(client, inc070Hash)) {
+              console.log(`[DB] Incremental patch 070 skipped, already applied`);
+            } else {
+              let fail070 = 0;
+              for (const stmt of inc070) {
+                try { await client.query(stmt); }
+                catch (e: any) { console.warn(`[DB] Patch 070 stmt failed: ${e?.message}`); fail070++; }
+              }
+              if (fail070 === 0) {
+                await recordPatchVersion(client, inc070Hash);
+                console.log(`[DB] Incremental patch 070 complete`);
+              } else {
+                console.error(`[DB] Patch 070 NOT recorded: ${fail070} statement(s) failed — will retry on next boot`);
+              }
+            }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 070 skipped due to error: ${err?.message || 'unknown error'}`);
+          }
+
           try {
             await ensureProbeLabTables(client);
           } catch (error) {

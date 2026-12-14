@@ -374,13 +374,13 @@ export async function claimNextAuditJob(): Promise<StoredJob | null> {
   return job;
 }
 
-export async function requeueAuditJob(id: string): Promise<void> {
+export async function requeueAuditJob(id: string, delayMs = 0): Promise<void> {
   const raw = await redis().get(JOB_KEY(id));
   if (!raw) return;
   const job = JSON.parse(raw) as StoredJob;
   job.state = 'queued';
   job.stage = 'queued';
-  job.runAt = new Date().toISOString();
+  job.runAt = new Date(Date.now() + Math.max(0, delayMs)).toISOString();
   job.lockedAt = undefined;
   job.workerId = undefined;
   job.updatedAt = new Date().toISOString();

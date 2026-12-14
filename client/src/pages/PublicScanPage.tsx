@@ -124,6 +124,13 @@ export default function PublicScanPage() {
           stopPolling();
           setProgress(100);
           const scanResult = (data.result || {}) as ScanResult;
+          const rawScore = scanResult.visibility_score;
+          if (typeof rawScore !== 'number' || !Number.isFinite(rawScore)) {
+            // Never render a missing score as 0/100.
+            setPhase('error');
+            setError('The audit finished without a score. Please run it again.');
+            return;
+          }
           posthog.capture('public_scan_completed', {
             url: scanResult.url,
             score: scanResult.visibility_score,

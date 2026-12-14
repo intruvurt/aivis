@@ -322,6 +322,13 @@ function mapExistenceToEngineReport(existence: any): EngineReport {
       (authoritySignals.hasOrgSchema ? 20 : 0)
   );
 
+  const sameAsCount = Array.isArray(primaryEntity?.sameAsLinks) ? primaryEntity.sameAsLinks.length : 0;
+  const entityClarityScore = clampScore(
+    (authoritySignals.hasOrgSchema ? 40 : 0) +
+      (authoritySignals.hasSameAs ? Math.min(40, 20 + sameAsCount * 5) : 0) +
+      (authoritySignals.hasAuthor ? 20 : 0)
+  );
+
   const dimensions = CANONICAL_DIMENSIONS.map((dim) => {
     const weight = CANONICAL_WEIGHTS[dim];
     const label = CANONICAL_DIMENSION_LABELS[dim];
@@ -348,7 +355,7 @@ function mapExistenceToEngineReport(existence: any): EngineReport {
         break;
       case 'authority_eeat':
         score = entityClarityScore;
-        evidence = `Entity signals: org schema=${Boolean(authoritySignals.hasOrgSchema)}, sameAs=${authoritySignals.sameAsCount}, author=${Boolean(authoritySignals.hasAuthorSchema)}.`;
+        evidence = `Entity signals: org schema=${Boolean(authoritySignals.hasOrgSchema)}, sameAs=${sameAsCount}, author=${Boolean(authoritySignals.hasAuthor)}.`;
         gap =
           entityClarityScore >= 70
             ? 'Entity identity is well-defined for AI extraction.'

@@ -63,10 +63,10 @@ describe('scoreEvidence benchmark suite', () => {
     ];
 
     const result = scoreEvidence(evidence);
-    const heading = result.categories.find((c) => c.category === 'answer_readiness');
+    const heading = result.categories.find((c) => c.category === 'entity_heading_signals');
     expect(heading).toBeDefined();
 
-    // h1_heading is one of 7 keys in answer_readiness; partial presence results in low score
+    // h1_heading is one of 5 keys in entity_heading_signals; partial presence results in low score
     expect(heading!.score_0_100).toBeLessThan(50);
   });
 
@@ -84,19 +84,19 @@ describe('scoreEvidence benchmark suite', () => {
     ];
 
     const result = scoreEvidence(evidence);
-    const metadata = result.categories.find((c) => c.category === 'interpretation_stability');
+    const metadata = result.categories.find((c) => c.category === 'meta_tags_open_graph');
     expect(metadata).toBeDefined();
     expect(metadata!.score_0_100).toBeGreaterThanOrEqual(80);
   });
 
-  it('applies white-paper entity-integrity-zero cap at 50', () => {
+  it('caps the composite per avs-v3 hard-blocker rules', () => {
     const fixture = loadFixture('site_2.json');
     const result = scoreEvidence(fixture.evidence);
 
-    const entityIntegrity = result.categories.find((c) => c.category === 'entity_integrity');
-    if (entityIntegrity?.score_0_100 === 0) {
-      expect(result.overall_score).toBeLessThanOrEqual(50);
-      expect(result.score_cap).toBe(50);
+    // avs-v3: 1-2 blockers cap at 79, 3+ cap at 59, none leaves the score uncapped.
+    if (result.score_cap !== null) {
+      expect([59, 79]).toContain(result.score_cap);
+      expect(result.overall_score).toBeLessThanOrEqual(result.score_cap);
       expect(result.hard_blockers.length).toBeGreaterThan(0);
     }
   });
@@ -134,8 +134,9 @@ describe('scoreEvidence benchmark suite', () => {
 
     expect(weak.overall_score).toBeLessThan(strong.overall_score);
 
-    const strongSchema = strong.categories.find((c) => c.category === 'entity_integrity');
-    const weakSchema = weak.categories.find((c) => c.category === 'entity_integrity');
+    // organization_schema feeds entity_heading_signals (avs-v3 canonical dimensions).
+    const strongSchema = strong.categories.find((c) => c.category === 'entity_heading_signals');
+    const weakSchema = weak.categories.find((c) => c.category === 'entity_heading_signals');
     expect(weakSchema?.score_0_100).toBeLessThan((strongSchema?.score_0_100 ?? 0));
   });
 });

@@ -48,6 +48,7 @@ export const softwareIdentityRule: EvidenceRule = {
             evidence: [schema],
             confidence: 0.92,
             reason: 'Website identifies the organization but does not provide structured software/product identity signals.',
+            details: { detectedEntities, missingExpectedEntities: missingExpected },
             createdAt: now,
             updatedAt: now,
         };

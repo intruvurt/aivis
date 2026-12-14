@@ -11,6 +11,7 @@ const mockListWebhooks = vi.fn();
 const mockListReportDeliveries = vi.fn();
 const mockUsageQuery = vi.fn();
 const mockGetUnreadNotificationCount = vi.fn();
+const mockListNotificationsForUser = vi.hoisted(() => vi.fn());
 const mockGetUserMilestones = vi.fn();
 const mockGetNextMilestones = vi.fn();
 const mockGetToolUsageSummary = vi.fn();
@@ -19,7 +20,11 @@ const mockUserTier = vi.hoisted(() => ({ value: 'signal' as string }));
 const mockUserId = vi.hoisted(() => ({ value: 'user_123' }));
 
 vi.mock('../middleware/authRequired.js', () => ({
-  authRequired: (req: any, _res: any, next: any) => {
+  authRequired: (req: any, res: any, next: any) => {
+    // An empty mockUserId simulates an unauthenticated request.
+    if (!mockUserId.value) {
+      return res.status(401).json({ error: 'Not authenticated. Please log in.', code: 'NO_TOKEN' });
+    }
     req.user = { id: mockUserId.value, tier: mockUserTier.value };
     next();
   },
@@ -90,7 +95,7 @@ vi.mock('../services/reportPdfService.js', () => ({
 
 vi.mock('../services/notificationService.js', () => ({
   getUnreadNotificationCount: (...args: unknown[]) => mockGetUnreadNotificationCount(...args),
-  listNotificationsForUser: vi.fn(),
+  listNotificationsForUser: (...args: unknown[]) => mockListNotificationsForUser(...args),
   markAllNotificationsReadForUser: vi.fn(),
   markNotificationReadForUser: vi.fn(),
 }));
@@ -328,64 +333,56 @@ describe('GET /api/features/status', () => {
 });
 
 describe('GET /api/features/notifications', () => {
+  // Each test uses its own user id: the route caches per user, so a shared id
+  // would serve one test's payload to the next.
+  function makeApp() {
+    const app = express();
+    app.use(express.json());
+    app.use('/api/features', featureRoutes);
+    return app;
+  }
+
   beforeEach(() => {
     vi.clearAllMocks();
-    mockUserId.value = 'user_123';
   });
 
   it('returns 401 (not 500) when the request is unauthenticated (no req.user)', async () => {
-    // Simulate an unauthenticated request by clearing req.user in the auth mock.
-    const originalAuth = (await import('../middleware/authRequired.js')) as any;
-    const originalAuthRequired = originalAuth.authRequired;
-    originalAuth.authRequired = (_req: any, res: any) => {
-      return res.status(401).json({ error: 'Not authenticated. Please log in.', code: 'NO_TOKEN' });
-    };
-
+    mockUserId.value = '';
     try {
-      const app = express();
-      app.use(express.json());
-      app.use('/api/features', featureRoutes);
-
-      const res = await request(app).get('/api/features/notifications?limit=25');
+      const res = await request(makeApp()).get('/api/features/notifications?limit=25');
       expect(res.status).toBe(401);
       expect(res.body.code).toBe('NO_TOKEN');
     } finally {
-      originalAuth.authRequired = originalAuthRequired;
+      mockUserId.value = 'user_123';
     }
   });
 
   it('returns 200 with notifications and unread count for an authenticated user', async () => {
-    const mockListNotifications = vi.fn().mockResolvedValue([{ id: 'n1', title: 'Hello' }]);
-    const mockGetUnread = vi.fn().mockResolvedValue(3);
-    const notifService = (await import('../services/notificationService.js')) as any;
-    notifService.listNotificationsForUser = mockListNotifications;
-    notifService.getUnreadNotificationCount = mockGetUnread;
-
-    const app = express();
-    app.use(express.json());
-    app.use('/api/features', featureRoutes);
-
-    const res = await request(app).get('/api/features/notifications?limit=25');
-    expect(res.status).toBe(200);
-    expect(res.body.success).toBe(true);
-    expect(res.body.data.notifications).toEqual([{ id: 'n1', title: 'Hello' }]);
-    expect(res.body.data.unreadCount).toBe(3);
-    expect(mockListNotifications).toHaveBeenCalledWith('user_123', 25);
+    mockUserId.value = 'user_notif_ok';
+    mockListNotificationsForUser.mockResolvedValue([{ id: 'n1', title: 'Hello' }]);
+    mockGetUnreadNotificationCount.mockResolvedValue(3);
+    try {
+      const res = await request(makeApp()).get('/api/features/notifications?limit=25');
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.notifications).toEqual([{ id: 'n1', title: 'Hello' }]);
+      expect(res.body.data.unreadCount).toBe(3);
+      expect(mockListNotificationsForUser).toHaveBeenCalledWith('user_notif_ok', 25);
+    } finally {
+      mockUserId.value = 'user_123';
+    }
   });
 
   it('returns 503 degraded (not 500) on transient DB disconnect', async () => {
-    const notifService = (await import('../services/notificationService.js')) as any;
-    notifService.listNotificationsForUser = vi
-      .fn()
-      .mockRejectedValue(new Error('Connection terminated unexpectedly'));
-    notifService.getUnreadNotificationCount = vi.fn();
-
-    const app = express();
-    app.use(express.json());
-    app.use('/api/features', featureRoutes);
-
-    const res = await request(app).get('/api/features/notifications?limit=25');
-    expect(res.status).toBe(503);
-    expect(res.body.code).toBe('NOTIFICATIONS_TEMPORARILYRILY_UNAVAILABLE');
+    mockUserId.value = 'user_notif_db_down';
+    mockListNotificationsForUser.mockRejectedValue(new Error('Connection terminated unexpectedly'));
+    try {
+      const res = await request(makeApp()).get('/api/features/notifications?limit=25');
+      expect(res.status).toBe(503);
+      expect(res.body.code).toBe('SERVICE_UNAVAILABLE');
+      expect(res.body.degraded).toBe(true);
+    } finally {
+      mockUserId.value = 'user_123';
+    }
   });
 });

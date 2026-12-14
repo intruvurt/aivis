@@ -187,6 +187,8 @@ export function normalizeAuditResultDimensions(result: unknown): unknown {
 type PublicBAE = Record<string, unknown>;
 
 export function toPublicBrandAuthorityEvidence(bae: any): Record<string, unknown> | undefined {
+    // No evidence in, no evidence block out (never an object of undefined fields).
+    if (!bae || typeof bae !== 'object') return undefined;
     const legal: Record<string, unknown> | undefined = bae?.legalVerification
         ? {
             legalEntityName: bae.legalVerification.legalEntityName,

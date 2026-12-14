@@ -199,10 +199,17 @@ export function generateQueryCandidates(
         return normalizeWhitespace(v).replace(/\s+,/g, ',');
     };
 
-    // Generate base candidates
+    // Generate base candidates per family. Templates without {attribute} render
+    // the same string for every attribute, so dedupe; then interleave families
+    // so the first families can't crowd the rest out of maxCandidates.
+    const byFamily = new Map<QueryIntentFamily, QueryCandidate[]>();
+    const seenQueries = new Set<string>();
     for (const fam of families) {
+        const perTemplate: QueryCandidate[][] = [];
         const tList = templates[fam] || [];
         for (const tmpl of tList) {
+            const tmplOut: QueryCandidate[] = [];
+            perTemplate.push(tmplOut);
             // produce variants: with entity, with attribute, with competitor
             const attrList = ctx.attributes && ctx.attributes.length ? ctx.attributes : [undefined];
             const candidatesForTemplate: string[] = [];
@@ -221,18 +228,33 @@ export function generateQueryCandidates(
                     }
                 }
             }
-            // shuffle deterministically small permutation
-            for (const c of candidatesForTemplate) {
-                const n = c;
+            for (const n of candidatesForTemplate) {
+                const key = normalizeWhitespace(n.toLowerCase());
+                if (seenQueries.has(key)) continue;
+                seenQueries.add(key);
                 const intentDepthScore = scoreIntentDepth(fam, ctx);
                 const naturalnessScore = scoreNaturalness(n);
                 const entityMatchScore = n.toLowerCase().includes(ctx.entity.toLowerCase()) ? 1 : 0.5;
-                out.push({ query: n, family: fam, intentDepthScore, naturalnessScore, entityMatchScore });
-                if (out.length >= conf.maxCandidates) break;
+                tmplOut.push({ query: n, family: fam, intentDepthScore, naturalnessScore, entityMatchScore });
             }
+        }
+        // Interleave templates too, so each template phrasing gets represented.
+        const famOut: QueryCandidate[] = [];
+        for (let i = 0; perTemplate.some((t) => i < t.length); i += 1) {
+            for (const t of perTemplate) if (t[i]) famOut.push(t[i]);
+        }
+        byFamily.set(fam, famOut);
+    }
+    for (let round = 0; out.length < conf.maxCandidates; round += 1) {
+        let added = false;
+        for (const fam of families) {
+            const next = byFamily.get(fam)?.[round];
+            if (!next) continue;
+            out.push(next);
+            added = true;
             if (out.length >= conf.maxCandidates) break;
         }
-        if (out.length >= conf.maxCandidates) break;
+        if (!added) break;
     }
 
     // Geo expansion: generate context-driven variants instead of hard-coded nearby towns.

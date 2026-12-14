@@ -550,6 +550,7 @@ import { runBragValidationGate, persistBragTrail, persistCiteLedger } from "./se
 import { migrationsRan, verifyCriticalSchema, dbConfigured } from "./services/postgresql.js";
 import { runCiteLedgerPipeline } from "./services/citeLedgerService.js";
 import { buildAuditProvenance } from "./services/audit/forensicProvenance.js";
+import statusRoutes from "./routes/statusRoutes.js";
 import { runAnswerPresenceAnalysis } from "./services/answerPresenceService.js";
 import {
   extractEvidenceFromScrape,
@@ -821,6 +822,10 @@ app.get('/api/ready', async (_req: Request, res: Response) => {
 app.get('/api/live', (_req: Request, res: Response) => {
   return res.status(200).json({ status: 'alive', timestamp: new Date().toISOString() });
 });
+
+// Public status snapshot for the /status page: API, database, AI providers.
+// Cached server-side (30s) so it cannot be used to amplify upstream probes.
+app.use('/api/status', statusRoutes);
 
 // Robots.txt for search engine crawlers
 app.get('/robots.txt', (_req: Request, res: Response) => {

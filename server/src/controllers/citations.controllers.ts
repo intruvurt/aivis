@@ -47,6 +47,16 @@ import { fetchBrowserWorkerCitableSignals } from '../services/browserWorkerClien
 import { uiTierFromCanonical, TIER_LIMITS, meetsMinimumTier } from '@aivis/shared-types/server';
 import type { CanonicalTier } from '@aivis/shared-types';
 
+/**
+ * Law 2: template-generated queries (all AI providers failed) must carry the
+ * verbatim SYNTHETIC labels so the UI can never present them as AI output.
+ */
+const TEMPLATE_QUERY_SYNTHETIC_REASON =
+  'AI query generation unavailable; template-generated queries';
+function queryGenerationProvenance(fallback: boolean) {
+  return fallback ? syntheticProvenance(TEMPLATE_QUERY_SYNTHETIC_REASON) : undefined;
+}
+
 /** Safe JSON.parse with fallback, prevents one corrupted record from crashing entire response */
 function safeParseJson<T>(raw: string | null | undefined, fallback: T): T {
   if (raw == null) return fallback;
@@ -74,6 +84,7 @@ import {
   computeMentionQuality,
 } from '../services/citationIntelligenceService.js';
 import { sendAiError } from '../utils/aiErrorResponse.js';
+import { syntheticProvenance } from '../services/audit/forensicProvenance.js';
 import type {
   CitationMentionTrend,
   CitationCompetitorShareEntry,
@@ -1753,6 +1764,7 @@ export async function generateTestQueries(req: Request, res: Response) {
       industry: queryBundle.industry,
       topics: queryBundle.topics,
       fallback: queryBundle.fallback,
+      provenance: queryGenerationProvenance(queryBundle.fallback),
       generating_model: queryBundle.generatingModel,
       worker_enrichment: queryBundle.workerEnrichment,
       coverage_diagnostics: queryBundle.coverageDiagnostics,
@@ -3739,6 +3751,7 @@ export async function runCitationRankScoreHandler(req: Request, res: Response) {
           industry: generatedQueryContext.industry,
           topics: generatedQueryContext.topics,
           fallback: generatedQueryContext.fallback,
+          provenance: queryGenerationProvenance(generatedQueryContext.fallback),
           worker_enrichment: generatedQueryContext.workerEnrichment,
           coverage_diagnostics: generatedQueryContext.coverageDiagnostics,
           prompt_mapping: generatedQueryContext.promptMapping,

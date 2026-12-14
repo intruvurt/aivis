@@ -1,0 +1,10 @@
+npm warn config ignoring workspace config at C:\dev\aivis.git\aivis\server/.npmrc
+
+ RUN  v4.1.10 C:/dev/aivis.git/aivis/server
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  03:13:12
+   Duration  2.64s (transform 183ms, setup 149ms, import 128ms, tests 27ms, environment 0ms)
+

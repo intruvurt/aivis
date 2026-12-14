@@ -95,6 +95,7 @@ import { ingestEntityGraph, type CiteLedgerRow } from '../services/graphIngestio
 import { loadMeasuredPlatformScores, loadEvidenceMetrics, triggerLiveCitationMeasurement } from '../services/auditCitationMeasurement.js';
 import { buildEntityDiscoveryReport, type EntityDiscoveryResult } from '../services/entityDiscoveryService.js';
 import { buildSiteEntityProfile, type SiteEntityProfile } from '../services/siteEntityProfile.js';
+import { buildContentHighlightsFromEvidence } from '../services/audit/contentHighlights.js';
 import { detectCmsProfile, type CmsDetectionResult } from '../services/cmsDetectorService.js';
 
 
@@ -228,36 +229,6 @@ function rendererForMethod(method: string): string {
   if (normalized === 'browser_worker' || normalized === 'cf_browser_run') return 'browser_runtime';
   if (normalized === 'geekflare_scrape' || normalized === 'firecrawl') return 'third_party_fetcher';
   return normalized || 'unknown';
-}
-
-/**
- * Build content_highlights from real evidence items.
- * Frontend AuditReportCard reads `content_highlights` and uses it as a
- * fallback when `category_grades` is empty. Without this, the card returns
- * null and the user sees an empty report.
- */
-function buildContentHighlightsFromEvidence(
-  items: Array<EvidenceItem | Record<string, unknown>>,
-): Array<Record<string, unknown>> {
-  if (!Array.isArray(items) || items.length === 0) return [];
-  return items.slice(0, 12).map((item, idx) => {
-    const ev = item as Record<string, unknown>;
-    const category = String(ev.category || ev.type || 'evidence');
-    const title = String(ev.title || ev.summary || ev.finding || `${category} signal`);
-    const description = String(
-      ev.description || ev.detail || ev.excerpt || ev.evidence || '',
-    ).slice(0, 280);
-    const severity = String(ev.severity || ev.grade || 'info').toLowerCase();
-    return {
-      id: String(ev.id || `highlight-${idx}`),
-      category,
-      title,
-      description,
-      severity,
-      source: String(ev.source || ev.method || 'audit'),
-      evidence_id: String(ev.id || ''),
-    };
-  });
 }
 
 function computeExtractionConfidence(input: {

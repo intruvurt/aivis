@@ -126,12 +126,24 @@ export default function PublicLayout() {
     if (priorFallback) priorFallback.remove();
 
     const realHeading = main.querySelector('h1:not([data-aivis-fallback="true"])');
+    let headingObserver: MutationObserver | null = null;
     if (!realHeading) {
       const h1 = document.createElement('h1');
       h1.setAttribute('data-aivis-fallback', 'true');
       h1.className = 'sr-only';
       h1.textContent = buildFallbackHeading(location.pathname);
       main.prepend(h1);
+      // Lazy routes render their own H1 after this effect runs. Drop the
+      // fallback as soon as one appears, so the page never has two H1s.
+      if (typeof MutationObserver !== 'undefined') {
+        headingObserver = new MutationObserver(() => {
+          if (main.querySelector('h1:not([data-aivis-fallback="true"])')) {
+            h1.remove();
+            headingObserver?.disconnect();
+          }
+        });
+        headingObserver.observe(main, { childList: true, subtree: true });
+      }
     }
 
     // CITE LEDGER fallback: ensure script exists for page traceability.
@@ -152,6 +164,7 @@ export default function PublicLayout() {
     } else if (existingLedger.getAttribute('data-aivis-fallback') === 'true') {
       existingLedger.textContent = JSON.stringify(fallbackPayload);
     }
+    return () => headingObserver?.disconnect();
   }, [location.pathname]);
 
   return (

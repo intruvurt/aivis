@@ -39,6 +39,7 @@ import { API_URL } from '../config.js';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
 import SemanticQueryPanel from '../components/SemanticQueryPanel.js';
 import { EmptyStatePromptIntelligence } from '../components/EmptyState.js';
+import SyntheticResultBanner from '../components/SyntheticResultBanner.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -805,6 +806,7 @@ export default function PromptIntelligencePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isFallback, setIsFallback] = useState(false);
+  const [queryProvenance, setQueryProvenance] = useState<Record<string, unknown> | null>(null);
 
   // ── Query data ──
   const [queryResults, setQueryResults] = useState<any[] | null>(null);
@@ -1015,6 +1017,9 @@ export default function PromptIntelligencePage() {
         setCoverageDiagnostics(data.coverage_diagnostics || null);
         setIdentity(data.identity || null);
         setIsFallback(data.fallback === true);
+        setQueryProvenance(
+          data.provenance && typeof data.provenance === 'object' ? data.provenance : null
+        );
 
         const firstPrompt =
           (mapping[0]?.prompt && typeof mapping[0].prompt === 'string' ? mapping[0].prompt : '') ||
@@ -1228,6 +1233,11 @@ export default function PromptIntelligencePage() {
         <div className="space-y-6">
           {/* AEO context: prompt gap education */}
           <AeoContextPanel variant="prompt-gap" collapsed dismissible />
+
+          <SyntheticResultBanner
+            result={{ fallback: isFallback, provenance: queryProvenance as any }}
+            subject="query set"
+          />
 
           {/* Metadata strip */}
           {(isFallback || generatingModel) && (

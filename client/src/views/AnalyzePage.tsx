@@ -52,6 +52,7 @@ import {
 } from '../utils/onboardingTour.js';
 import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
 import { CITE_LEDGER_WEIGHT_SUMMARY } from '../config/citeLedgerDimensions.js';
+import SyntheticResultBanner from '../components/SyntheticResultBanner.js';
 
 const AnalyzeCognitionView = React.lazy(() => import('./AnalyzeCognitionView.js'));
 const ScanResultScreen = React.lazy(() => import('../components/ScanResultScreen.js'));
@@ -3078,6 +3079,7 @@ function _LegacyRender_UNUSED(props: {
       {/* ── Post-scan result detail strip ── */}
       {result && (
         <section id="analysis-report" className="mt-8 space-y-4">
+          <SyntheticResultBanner result={result as any} subject="audit" />
           <div className="rounded-2xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-5 shadow-2xl sm:p-6 space-y-5">
             {/* Badge + share strip */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

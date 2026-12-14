@@ -87,6 +87,7 @@ const PrivacyPage = React.lazy(() => import('./pages/PrivacyPage.js'));
 const TermsPage = React.lazy(() => import('./pages/TermsPage.js'));
 const WebMcpPolicyPage = React.lazy(() => import('./pages/WebMcpPolicyPage.js'));
 const DisclosuresPage = React.lazy(() => import('./pages/DisclosuresPage.js'));
+const StatusPage = React.lazy(() => import('./pages/StatusPage.js'));
 const VerifyEmailPage = React.lazy(() => import('./pages/VerifyEmailPage.js'));
 const VerifyLicensePage = React.lazy(() => import('./pages/VerifyLicensePage.js'));
 const PaymentSuccessPage = React.lazy(() => import('./pages/PaymentSuccessPage.js'));
@@ -577,6 +578,7 @@ export default function App() {
               <Route path="/webmcp-policy" element={<WebMcpPolicyPage />} />
               <Route path="/compliance" element={<CompliancePage />} />
               <Route path="/disclosures" element={<DisclosuresPage />} />
+              <Route path="/status" element={<StatusPage />} />
               <Route path="/trust" element={<TrustPage />} />
               <Route path="/security" element={<SecurityPage />} />
               <Route path="/acknowledgements" element={<AcknowledgementsPage />} />

@@ -42,6 +42,7 @@ const publicRoutes = new Set([
   '/privacy',
   '/terms',
   '/disclosures',
+  '/status',
   '/payment-success',
   '/payment-canceled',
   '/tools',

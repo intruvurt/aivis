@@ -21,6 +21,7 @@ import AuditReportCard from '../components/AuditReportCard.js';
 import { RecommendationList } from '../components/RecommendationList.js';
 import PlatformProofLoopCard from '../components/PlatformProofLoopCard.js';
 import TextSummaryView from '../components/TextSummaryView.js';
+import SyntheticResultBanner from '../components/SyntheticResultBanner.js';
 
 interface PublicAuditResponse {
   id: string;
@@ -755,6 +756,7 @@ export default function PublicReportPage() {
 
         {publicAuditState === 'audit_found' && audit && reportResult && (
           <>
+            <SyntheticResultBanner result={reportResult} subject="audit" />
             <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-5 text-sm text-white/75 flex flex-col gap-2">
               <p>
                 URL:{' '}

@@ -20,7 +20,8 @@ export default defineConfig({
     clearMocks: true,
     restoreMocks: true,
     mockReset: true,
-    exclude: ['**/node_modules/**', '**/dist/**', '**/.{idea,git,cache,output,temp}/**'],
+    // tests/ holds Playwright specs and fixtures; they run under Playwright, not vitest.
+    exclude: ['**/node_modules/**', '**/dist/**', '**/.{idea,git,cache,output,temp}/**', 'tests/**'],
     // Pool + timeout tuning for build-pipeline stability.
     // Isolated runs pass in ~18s; pipeline runs were timing out at 60s
     // due to vitest worker lifecycle/resource contention after heavy

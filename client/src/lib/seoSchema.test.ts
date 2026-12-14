@@ -12,7 +12,7 @@ describe('seoSchema - Founder Person & Organization Entity Linkage', () => {
     const sameAs = orgSchema.sameAs as string[];
 
     expect(sameAs).toContain('https://linkedin.com/company/aivis-cite-ledger');
-    expect(sameAs).toContain('https://github.com/intruvurt');
+    expect(sameAs).toContain('https://github.com/dobleduche');
   });
 
   it('should build founder Person schema with verified profile links', () => {
@@ -29,7 +29,7 @@ describe('seoSchema - Founder Person & Organization Entity Linkage', () => {
     const founder = buildFounderPersonSchema();
     const sameAs = founder.sameAs as string[];
 
-    expect(sameAs).toContain('https://twitter.com/aivis_biz');
+    expect(sameAs).toContain('https://x.com/dobleduche');
     expect(sameAs).toContain('https://linkedin.com/in/web4aidev');
     expect(sameAs).toContain('https://www.reddit.com/user/intruvurt');
     expect(sameAs).toContain('https://github.com/dobleduche');

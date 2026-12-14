@@ -53,10 +53,11 @@ export function parseJSON(input: string, opts: ParseOptions = {}): any {
         if (ch === '"') {
             let j = i + 1;
             let out = '';
+            let closed = false;
             while (j < len) {
                 const c = input[j];
                 if (c === '"') {
-                    tokens.push({ type: 'STRING', value: out, pos: i }); i = j + 1; break;
+                    tokens.push({ type: 'STRING', value: out, pos: i }); i = j + 1; closed = true; break;
                 }
                 if (c === '\\') {
                     j++;
@@ -95,7 +96,9 @@ export function parseJSON(input: string, opts: ParseOptions = {}): any {
                 out += c;
                 j++;
             }
-            if (i === j) throwAt('Unterminated string');
+            // Without this, an unterminated string left i unchanged and the
+            // outer loop re-lexed the same string forever (hung the process).
+            if (!closed) throwAt('Unterminated string', i);
             continue;
         }
         if (ch === '-' || isDigit(ch)) {

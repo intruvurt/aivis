@@ -15264,8 +15264,13 @@ app.post(
         liveChecks: (() => {
           const ap = auditResult?.answer_presence;
           const tested = Number(ap?.queries_tested ?? 0);
-          return tested > 0 ? { tested, mentioned: Number(ap?.mentions_found ?? 0) } : undefined;
+          if (tested > 0) return { tested, mentioned: Number(ap?.mentions_found ?? 0) };
+          const cm = auditResult?.citation_measurement;
+          const judged = Number(cm?.answers_judged ?? 0);
+          return judged > 0 ? { tested: judged, mentioned: Number(cm?.answers_mentioning ?? 0) } : undefined;
         })(),
+        liveChecksPending: auditResult?.answer_presence_status === 'pending',
+        preliminary: auditResult?.scoring_status === 'partial' || auditResult?.score_commit?.allowed === false,
       };
 
       const shareLink = await createOrRefreshPublicReportLink({
@@ -15459,8 +15464,13 @@ app.post(
         liveChecks: (() => {
           const ap = publicAuditResult?.answer_presence;
           const tested = Number(ap?.queries_tested ?? 0);
-          return tested > 0 ? { tested, mentioned: Number(ap?.mentions_found ?? 0) } : undefined;
+          if (tested > 0) return { tested, mentioned: Number(ap?.mentions_found ?? 0) };
+          const cm = publicAuditResult?.citation_measurement;
+          const judged = Number(cm?.answers_judged ?? 0);
+          return judged > 0 ? { tested: judged, mentioned: Number(cm?.answers_mentioning ?? 0) } : undefined;
         })(),
+        liveChecksPending: publicAuditResult?.answer_presence_status === 'pending',
+        preliminary: publicAuditResult?.scoring_status === 'partial' || publicAuditResult?.score_commit?.allowed === false,
       };
 
       const shareLink = await createOrRefreshPublicReportLink({

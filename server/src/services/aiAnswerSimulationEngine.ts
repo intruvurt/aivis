@@ -236,8 +236,12 @@ async function simulateOneModel(
             apiKey,
             opts: {
                 temperature: 0.3,
-                max_tokens: 400,
+                // Reasoning models (gpt-5-mini, glm) returned empty content at 400.
+                max_tokens: 700,
                 timeoutMs: 18_000,
+                // The prompt asks for a prose answer followed by a JSON line.
+                // JSON mode made Sonar's prose answer fail as "non-JSON content".
+                responseFormat: 'text',
             },
         });
     } catch (err) {

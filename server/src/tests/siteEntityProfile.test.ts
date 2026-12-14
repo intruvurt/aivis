@@ -6,6 +6,7 @@ import {
   extractFacts,
   findCandidateUrls,
   INSUFFICIENT_EVIDENCE,
+  isSameSite,
 } from '../services/siteEntityProfile.js';
 
 const longText = (s: string) => `${s} `.repeat(30);
@@ -123,6 +124,33 @@ describe('site entity profile', () => {
     const s = scrape();
     s.data.links.internalAnchors = [{ href: 'https://www.acme.example.com/help/privacy-policy', text: 'Privacy', context: 'footer' }];
     expect(findCandidateUrls(s, 'privacy')[0]).toBe('https://www.acme.example.com/help/privacy-policy');
+  });
+
+  it('treats subdomains of the audited site as the same site, but not lookalikes', () => {
+    const base = new URL('https://nike.com/');
+    expect(isSameSite(new URL('https://about.nike.com/'), base)).toBe(true);
+    expect(isSameSite(new URL('https://agreementservice.svs.nike.com/us/en_us/rest/agreement'), base)).toBe(true);
+    expect(isSameSite(new URL('https://www.nike.com/help'), base)).toBe(true);
+    expect(isSameSite(new URL('https://evilnike.com/'), base)).toBe(false);
+    expect(isSameSite(new URL('https://nike.com.evil.net/'), base)).toBe(false);
+  });
+
+  it('finds footer About and legal links past the first 50 links (older cached scrapes: from raw HTML)', () => {
+    const s = scrape();
+    s.url = 'https://nike.com/';
+    s.data.links.internalAnchors = Array.from({ length: 50 }, (_, i) => ({ href: `/w/item-${i}`, text: `Item ${i}`, context: 'content' }));
+    s.data.html = `<footer><a href="https://about.nike.com/">About Nike</a> <a href="https://agreementservice.svs.nike.com/us/en_us/rest/agreement?agreementType=privacyPolicy">Privacy Policy</a></footer>`;
+    expect(findCandidateUrls(s, 'about')[0]).toBe('https://about.nike.com/');
+    expect(findCandidateUrls(s, 'privacy')[0]).toContain('agreementservice.svs.nike.com');
+  });
+
+  it('keeps an About page that lives on its own subdomain root', async () => {
+    const s = scrape();
+    s.url = 'https://nike.com/';
+    s.data.links.internalAnchors = [{ href: 'https://about.nike.com/', text: 'About Nike', context: 'footer' }];
+    const f = vi.fn(async (url: string) => ({ ok: url === 'https://about.nike.com/', status: 200, html: `<p>${longText('Nike, Inc. designs and markets athletic footwear and apparel.')}</p>`, finalUrl: url }));
+    const p = await buildSiteEntityProfile('run-7', s, { fetcher: f, summarize: async () => 'Nike designs athletic footwear.' });
+    expect(p.sources.find((x) => x.kind === 'about')?.url).toBe('https://about.nike.com/');
   });
 
   it('finds candidate URLs from on-page links first, same origin only', () => {

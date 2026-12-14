@@ -1365,6 +1365,8 @@ export interface AnalysisResponse {
     models_responded: number | null;
     per_model_mention_rate_pct: Record<string, number>;
     basis: 'measured' | 'partial' | 'insufficient_quorum';
+    /** True when reused from an earlier probe of the same URL (probes are rate-limited per URL). */
+    reused?: boolean;
   };
   /**
    * Heuristic prediction scores (always populated).

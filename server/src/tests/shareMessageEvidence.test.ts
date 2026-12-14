@@ -20,3 +20,16 @@ describe('share text makes citation claims only from live checks', () => {
     expect(msg).toContain('Score: 44/100');
   });
 });
+
+describe('share text for pending checks and preliminary scores', () => {
+  it('says checks were still running instead of "did not complete"', () => {
+    const msg = generateShareMessage({ entityName: 'nike.com', score: 44, liveChecksPending: true }, 'nike');
+    expect(msg).toContain('still running');
+    expect(msg).not.toContain('did not complete');
+  });
+
+  it('labels a score the confidence gate did not commit as preliminary', () => {
+    expect(generateShareMessage({ entityName: 'nike.com', score: 44, preliminary: true }, 'nike')).toContain('Score: 44/100 (preliminary');
+    expect(generateShareMessage({ entityName: 'nike.com', score: 44 }, 'nike')).not.toContain('preliminary');
+  });
+});

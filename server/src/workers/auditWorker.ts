@@ -45,7 +45,7 @@ import {
 } from '../services/audit/scoreIntegrity.js';
 import { computeGapDiagnostic, computeCitationCoverage } from '../services/audit/gapDiagnostic.js';
 import { runBragValidationGate, persistBragTrail, persistCiteLedger } from '../services/bragGate.js';
-import { runBragFramework } from '../services/brag/index.js';
+import { runBragFramework, persistBragFrameworkResult } from '../services/brag/index.js';
 import { createAuditEvidenceEntry, runCiteLedgerPipeline } from '../services/citeLedgerService.js';
 import { buildAuditProvenance } from '../services/audit/forensicProvenance.js';
 import { buildInterpretationModel } from '../services/interpretationEngine.js';
@@ -2017,6 +2017,8 @@ async function runSingleJobInner(
     let _categoryGrades: unknown[] = [];
     let _recommendations: unknown[] = [];
     let tripleCheckMeta: Record<string, unknown> | null = null;
+    let bragFrameworkResult: Awaited<ReturnType<typeof runBragFramework>> | null = null;
+    let bragFrameworkInput: Parameters<typeof runBragFramework>[0] | null = null;
 
     try {
       await safeUpdateAuditJobProgress(job.id, 'entity_discovery', 44, [
@@ -2402,9 +2404,8 @@ async function runSingleJobInner(
       // ── BRAG Framework (four-gate orchestration) ─────────────────────────
       // Runs the richer BASED/RETRIEVAL/AUDITABLE/GRADING framework over the
       // same evidence. NON-FATAL: a framework failure must not discard the audit.
-      let bragFrameworkResult: Awaited<ReturnType<typeof runBragFramework>> | null = null;
       try {
-        bragFrameworkResult = await runBragFramework(
+        bragFrameworkInput = (
           {
             auditId: auditRunId,
             url: scraped.url,
@@ -2420,8 +2421,12 @@ async function runSingleJobInner(
               canonical: scraped.data?.canonical,
               headings: scraped.data?.headings,
             },
-          },
-          { userId: job.payload.userId, workspaceId: job.payload.workspaceId ?? null, persist: true },
+          }
+        );
+        bragFrameworkResult = await runBragFramework(
+          bragFrameworkInput,
+          // Writes wait until the audits row exists (snapshot FK -> audits.id).
+          { userId: job.payload.userId, workspaceId: job.payload.workspaceId ?? null, persist: true, deferWrites: true },
         );
       } catch (bragFrameworkErr: any) {
         console.warn(
@@ -3583,6 +3588,17 @@ async function runSingleJobInner(
       );
     }
 
+    // BRAG snapshot + trail now that the audits row exists.
+    if (bragFrameworkInput && bragFrameworkResult) {
+      await persistBragFrameworkResult(bragFrameworkInput, bragFrameworkResult, {
+        userId: job.payload.userId,
+        workspaceId: job.payload.workspaceId ?? null,
+        visibilityScore: finalScore,
+      }).catch((err: unknown) => {
+        console.warn(`[audit-worker] BRAG persistence failed (non-fatal): ${(err as Error)?.message || err}`);
+      });
+    }
+
     await completeAuditJob(job.id, {
       success: true,
       audit_id: auditRunId,
@@ -3604,7 +3620,14 @@ async function runSingleJobInner(
     });
 
     // Persist score trend snapshot (feeds trend charts and decay forecasting)
-    import('../services/scoreTrendingService.js').then(({ persistScoreTrends }) => {
+    Promise.all([
+      import('../services/scoreTrendingService.js'),
+      import('../services/entityService.js'),
+    ]).then(async ([{ persistScoreTrends }, { resolveEntity }]) => {
+      // score_trends.entity_id references entities(id), not audits.
+      const trendHost = (() => { try { return new URL(scraped.url).hostname; } catch { return ''; } })();
+      if (!trendHost) return;
+      const trendEntityId = await resolveEntity(job.payload.userId || null, trendHost);
       const categoryScores: Record<string, number> = {};
       if (Array.isArray((finalResult as any).categories)) {
         for (const cat of (finalResult as any).categories as Array<{ id?: string; name?: string; score?: number }>) {
@@ -3614,7 +3637,7 @@ async function runSingleJobInner(
       }
       persistScoreTrends([{
         id: '',
-        entity_id: auditRunId,
+        entity_id: trendEntityId,
         date: new Date().toISOString().slice(0, 10),
         score_0_100: finalScore,
         category_scores: categoryScores,
@@ -3623,7 +3646,9 @@ async function runSingleJobInner(
       }]).catch((err: unknown) => {
         console.warn(`[audit-worker] persistScoreTrends failed (non-fatal): ${(err as Error)?.message || err}`);
       });
-    }).catch(() => { /* non-fatal */ });
+    }).catch((err: unknown) => {
+      console.warn(`[audit-worker] score trend entity resolve failed (non-fatal): ${(err as Error)?.message || err}`);
+    });
 
     // Queue real platform tests for Signal+ tier (async, non-blocking)
     // These will run after audit completes and merge results back into DB

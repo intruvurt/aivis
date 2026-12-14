@@ -57,9 +57,15 @@ export async function runBragFramework(
         userId?: string;
         workspaceId?: string | null;
         persist?: boolean;
+        /**
+         * Read the prior snapshot but skip writes. Callers whose audits row is
+         * not saved yet must use this, then call persistBragFrameworkResult
+         * once it is (audit_score_snapshots.audit_id references audits.id).
+         */
+        deferWrites?: boolean;
     } = {},
 ): Promise<BragResult> {
-    const { userId, workspaceId, persist = true } = opts;
+    const { userId, workspaceId, persist = true, deferWrites = false } = opts;
 
     // ── Load prior snapshot for AUDITABLE gate ─────────────────────────────
     let priorSnapshot: BragSnapshot | null = null;
@@ -121,13 +127,22 @@ export async function runBragFramework(
     };
 
     // ── Persistence ────────────────────────────────────────────────────────
-    if (persist) {
-        if (userId) {
-            const snapshot = buildSnapshot(input, score);
-            await persistSnapshot(snapshot, userId, workspaceId);
-        }
-        await persistBragTrail(input.auditId, findings);
+    if (persist && !deferWrites) {
+        await persistBragFrameworkResult(input, result, { userId, workspaceId });
     }
 
     return result;
+}
+
+/** Write the BRAG snapshot and trail. The audits row for input.auditId must exist. */
+export async function persistBragFrameworkResult(
+    input: BragGateInput,
+    result: BragResult,
+    opts: { userId?: string; workspaceId?: string | null; visibilityScore?: number },
+): Promise<void> {
+    if (opts.userId) {
+        const snapshot = buildSnapshot(input, opts.visibilityScore ?? result.score);
+        await persistSnapshot(snapshot, opts.userId, opts.workspaceId, input.url);
+    }
+    await persistBragTrail(input.auditId, result.findings);
 }

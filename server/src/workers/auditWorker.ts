@@ -486,6 +486,18 @@ async function appendForensicScanEvent(
 }
 
 const JOB_TIMEOUT_MS = 55_000;
+// A claim older than the queue's stuck-lock threshold belongs to an attempt
+// the queue has already given up on (recoverStuckAuditJobs uses the same
+// value), e.g. a container killed by a redeploy mid-scan.
+const AUDIT_CLAIM_STALE_MS = Math.max(
+  30_000,
+  Number(process.env.AUDIT_QUEUE_STUCK_LOCK_MS || 3.5 * 60 * 1000),
+);
+
+// Jobs this process has claimed and not finished, so shutdown can hand them
+// back to the queue instead of leaving them locked until stale recovery.
+const inFlightAuditJobs = new Map<string, string>();
+const SHUTDOWN_REQUEUE_DELAY_MS = 10_000;
 const FAST_FETCH_TIMEOUT_MS = 6_500;
 const PROGRESS_UPDATE_TIMEOUT_MS = Math.max(
   800,
@@ -1431,7 +1443,13 @@ async function runSingleJob() {
       worker_id: 'audit-worker',
       started_at: new Date().toISOString(),
     },
-    () => runSingleJobInner(job, traceId),
+    async () => {
+      try {
+        return await runSingleJobInner(job, traceId);
+      } finally {
+        inFlightAuditJobs.delete(String(job.id));
+      }
+    },
   );
 }
 
@@ -1476,18 +1494,33 @@ async function runSingleJobInner(
       dedupeKey,
       traceId,
       costUnits: 1,
+      // An attempt can't legitimately hold its claim past the global deadline
+      // (plus slack for persistence), so anything older was abandoned.
+      staleAfterMs: AUDIT_CLAIM_STALE_MS,
     });
 
     if (claim.status !== 'claimed') {
-      await completeAuditJob(job.id, {
-        success: true,
-        deduped: true,
-        traceId,
-      });
+      // Never mark a duplicate as a successful audit with an empty payload:
+      // that overwrote the job result and the UI rendered a fabricated 0/100.
+      const existingResult = job.result as Record<string, unknown> | undefined;
+      if (claim.status === 'already_completed' && existingResult && typeof existingResult.score === 'number') {
+        // Result already delivered by the earlier attempt; keep it as is.
+        await completeAuditJob(job.id, existingResult);
+      } else if (claim.status === 'in_progress') {
+        // Another attempt is still running; check back after it should be done.
+        await failAuditJob(job.id, 'Another attempt of this audit is still running', { retriable: true });
+      } else {
+        await failAuditJob(
+          job.id,
+          'Audit result unavailable: a duplicate attempt found no stored result. Please run the audit again.',
+          { retriable: false },
+        );
+      }
       console.log(`[audit-worker] trace=${traceId} skipped duplicate execution for job ${job.id} (${claim.status})`);
       return;
     }
     workerClaimed = true;
+    inFlightAuditJobs.set(String(job.id), dedupeKey);
     // BIX mobile seam — dormant unless BIX_MOBILE_EVENTS_ENABLED=true. Never throws.
     void emitAuditInitiated({
       userId: String(job.payload.userId || ''),
@@ -3826,6 +3859,23 @@ export async function stopAuditWorkerLoop(drainTimeoutMs = 30_000): Promise<void
   if (workerInterval) { clearInterval(workerInterval); workerInterval = null; }
   if (recoveryInterval) { clearInterval(recoveryInterval); recoveryInterval = null; }
   if (heartbeatInterval) { clearInterval(heartbeatInterval); heartbeatInterval = null; }
+
+  // Hand in-flight jobs back to the queue right away. The platform may kill
+  // this container before the drain below finishes; without this, the job
+  // stays locked until stale recovery (~3.5 min) and the user sees a stall.
+  // A job that still finishes during the drain wins: completeAuditJob marks
+  // it completed and the queue will not claim it again.
+  const releases = Array.from(inFlightAuditJobs.entries()).map(async ([jobId, dedupeKey]) => {
+    try {
+      await failWorkerExecution({ jobType: 'audit', jobId, dedupeKey });
+      await requeueAuditJob(jobId, SHUTDOWN_REQUEUE_DELAY_MS);
+      console.warn(`[AuditWorker] Shutdown: requeued in-flight job ${jobId}`);
+    } catch (err: any) {
+      console.warn(`[AuditWorker] Shutdown: failed to requeue job ${jobId}:`, err?.message || err);
+    }
+  });
+  await Promise.all(releases);
+
   // Wait for in-flight jobs to finish, up to drainTimeoutMs.
   const deadline = Date.now() + drainTimeoutMs;
   while (active > 0 && Date.now() < deadline) {

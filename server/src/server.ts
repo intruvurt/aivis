@@ -495,7 +495,7 @@ import {
 } from "./services/trialService.js";
 import { startTaskWorker } from "./services/agentTaskService.js";
 import { startUserAgentWorker } from "./services/userAgentService.js";
-import { startAuditWorkerLoop } from "./workers/auditWorker.js";
+import { startAuditWorkerLoop, stopAuditWorkerLoop } from "./workers/auditWorker.js";
 import { startDomainAuditWorker } from "./workers/domainAuditWorker.js";
 import { startFixWorker } from "./workers/fixWorker.js";
 import { startCompetitorFixWorker } from "./workers/competitorFixWorker.js";
@@ -24169,6 +24169,12 @@ async function shutdown(signal: string) {
     await stopScheduler();
   } catch (err) {
     console.warn("[Shutdown] stopScheduler failed (non-fatal):", (err as Error)?.message || err);
+  }
+  // Requeue in-flight audits first so a redeploy doesn't leave scans locked.
+  try {
+    await stopAuditWorkerLoop(8_000);
+  } catch (err) {
+    console.warn("[Shutdown] stopAuditWorkerLoop failed (non-fatal):", (err as Error)?.message || err);
   }
   stopTrialExpiryLoop();
   stopRescanLoop();

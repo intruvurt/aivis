@@ -130,7 +130,7 @@ router.get('/scan/:sessionId', async (req: Request, res: Response) => {
     return res.status(404).json({ error: 'Scan not found or expired.', code: 'GUEST_SCAN_NOT_FOUND' });
   }
 
-  if (job.state === 'failed') {
+  if (job.state === 'failed' || job.state === 'dead') {
     // Give the visitor their free-scan slot back, a worker failure shouldn't
     // count against the quota. Idempotent per scan, fire-and-forget.
     void refundGuestQuota(clientIp(req), sessionId);
@@ -140,6 +140,20 @@ router.get('/scan/:sessionId', async (req: Request, res: Response) => {
   if (job.state === 'completed') {
     const result = job.result as { analysis_result?: unknown; audit_id?: string; slug?: string; share_message?: string } | undefined;
     const payload = (result?.analysis_result ?? result) ?? null;
+
+    // A completed job without a real score (e.g. a duplicate-execution marker)
+    // must not be shown as a 0/100 audit. Report it as a failure instead and
+    // give the visitor their free scan back.
+    const visibilityScore = (payload as { visibility_score?: unknown } | null)?.visibility_score;
+    if (typeof visibilityScore !== 'number' || !Number.isFinite(visibilityScore)) {
+      void refundGuestQuota(clientIp(req), sessionId);
+      return res.json({
+        state: 'failed',
+        progress: 100,
+        stage: 'failed',
+        error: 'The audit finished without a score. Please run it again.',
+      });
+    }
 
     // Include slug and message if available
     const response: any = {

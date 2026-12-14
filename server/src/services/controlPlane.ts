@@ -223,6 +223,12 @@ export async function claimWorkerExecution(args: {
   dedupeKey: string;
   traceId: string;
   costUnits: number;
+  /**
+   * An 'in_progress' claim older than this is treated as abandoned (the
+   * worker that held it crashed or was timed out by the queue) and may be
+   * taken over. Omit to never take over a live claim.
+   */
+  staleAfterMs?: number;
 }): Promise<{ status: 'claimed' } | { status: 'already_completed' } | { status: 'in_progress' }> {
   await ensureWorkerExecutionTable();
   const pool = getPool();
@@ -249,6 +255,31 @@ export async function claimWorkerExecution(args: {
   );
 
   if ((inserted.rowCount || 0) > 0) return { status: 'claimed' };
+
+  // A retry of a job whose earlier attempt failed (or was abandoned) must be
+  // able to run again. Without this, every retry after failWorkerExecution()
+  // looked like a duplicate and the job was "completed" with no result.
+  const staleAfterMs = Number(args.staleAfterMs);
+  const reclaimed = await pool.query(
+    `UPDATE worker_job_executions
+     SET status = 'in_progress', trace_id = $4, worker_name = $5, started_at = NOW(),
+         completed_at = NULL, result_hash = NULL
+     WHERE job_type = $1 AND job_id = $2 AND dedupe_key = $3
+       AND (
+         status = 'failed'
+         OR ($6::bigint > 0 AND status = 'in_progress'
+             AND started_at < NOW() - ($6::bigint * INTERVAL '1 millisecond'))
+       )`,
+    [
+      args.jobType,
+      args.jobId,
+      args.dedupeKey,
+      args.traceId,
+      args.workerName,
+      Number.isFinite(staleAfterMs) && staleAfterMs > 0 ? Math.floor(staleAfterMs) : 0,
+    ],
+  );
+  if ((reclaimed.rowCount || 0) > 0) return { status: 'claimed' };
 
   const { rows } = await pool.query(
     `SELECT status FROM worker_job_executions

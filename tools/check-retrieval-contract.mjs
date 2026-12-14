@@ -1,19 +1,12 @@
 #!/usr/bin/env node
 import fs from "fs";
 import path from "path";
-import { pathToFileURL } from "url";
+import { fileURLToPath, pathToFileURL } from "url";
 
-const __dirname = path.resolve(new URL(".", import.meta.url).pathname, "..");
-const root = path.resolve(__dirname, "..");
-const serverDistBase = path.join(
-  root,
-  "server",
-  "dist",
-  "server",
-  "src",
-  "services",
-  "retrieval",
-);
+// Repo root: this file lives in <root>/tools/.
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// build:server emits server/src/** to server/dist/** (rootDir = src).
+const serverDistBase = path.join(root, "server", "dist", "services", "retrieval");
 
 const expectedAdapters = [
   "perplexityAdapter.js",

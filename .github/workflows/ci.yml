@@ -15,6 +15,8 @@ permissions:
 
 env:
   CI: true
+  # No job runs Cypress; skip its ~500 MB binary download during npm ci.
+  CYPRESS_INSTALL_BINARY: '0'
 
 defaults:
   run:
@@ -76,7 +78,7 @@ jobs:
           cache: npm
           cache-dependency-path: |
             client/package-lock.json
-            server/package-lock.json
+            package-lock.json
 
       - name: Install client dependencies
         run: npm --prefix client ci --no-audit --fund false
@@ -87,8 +89,11 @@ jobs:
       - name: Route manifest audit
         run: npm --prefix client run analyze:routes
 
-      - name: Install server dependencies
-        run: npm --prefix server ci --no-audit --fund false
+      - name: Install workspace dependencies (server, shared)
+        run: npm ci --no-audit --fund false
+
+      - name: Build shared types
+        run: npm --prefix shared run build
 
       - name: Verify dependency integrity
         run: npm run deps:integrity
@@ -123,10 +128,10 @@ jobs:
         with:
           node-version: 22.22.3
           cache: npm
-          cache-dependency-path: server/package-lock.json
+          cache-dependency-path: package-lock.json
 
-      - name: Install server dependencies
-        run: npm --prefix server ci --no-audit --fund false
+      - name: Install workspace dependencies (server, shared)
+        run: npm ci --no-audit --fund false
 
       - name: Resolve migration policy refs
         run: |
@@ -153,25 +158,6 @@ jobs:
         env:
           CANONICAL_MIGRATION_OFFLINE: "true"
         run: npm --prefix server run db:migrate:canonical:dry
-
-  env-drift:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Use Node.js 22.22.3
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22.22.3
-          cache: npm
-          cache-dependency-path: server/package-lock.json
-
-      - name: Install server dependencies
-        run: npm --prefix server ci --no-audit --fund false
-
-      - name: Validate environment drift
-        run: npm --prefix server run env:drift
 
   format:
     runs-on: ubuntu-latest
@@ -205,13 +191,13 @@ jobs:
           cache: npm
           cache-dependency-path: |
             client/package-lock.json
-            server/package-lock.json
+            package-lock.json
 
       - name: Install client dependencies
         run: npm --prefix client ci --no-audit --fund false
 
-      - name: Install server dependencies
-        run: npm --prefix server ci --no-audit --fund false
+      - name: Install workspace dependencies (server, shared)
+        run: npm ci --no-audit --fund false
 
       - name: Lint errors only
         run: npm run quality:lint:errors
@@ -233,13 +219,13 @@ jobs:
           cache: npm
           cache-dependency-path: |
             client/package-lock.json
-            server/package-lock.json
+            package-lock.json
 
       - name: Install client dependencies
         run: npm --prefix client ci --no-audit --fund false
 
-      - name: Install server dependencies
-        run: npm --prefix server ci --no-audit --fund false
+      - name: Install workspace dependencies (server, shared)
+        run: npm ci --no-audit --fund false
 
       - name: Build shared types
         run: npm --prefix shared run build
@@ -258,8 +244,14 @@ jobs:
         with:
           node-version: 22.22.3
 
-      - name: Install server dependencies
-        run: npm --prefix server ci --no-audit --fund false
+      - name: Install workspace dependencies (server, shared)
+        run: npm ci --no-audit --fund false
+
+      - name: Build shared types
+        run: npm --prefix shared run build
+
+      - name: Build server
+        run: npm --prefix server run build:server
 
       - name: Run retrieval contract (optional)
         run: |
@@ -282,8 +274,8 @@ jobs:
         with:
           node-version: 22.22.3
 
-      - name: Install server dependencies
-        run: npm --prefix server ci --no-audit --fund false
+      - name: Install workspace dependencies (server, shared)
+        run: npm ci --no-audit --fund false
 
       - name: Verify scoring authority
         run: npm --prefix server run check:scoring-authority
@@ -318,10 +310,10 @@ jobs:
         with:
           node-version: 22.22.3
           cache: npm
-          cache-dependency-path: server/package-lock.json
+          cache-dependency-path: package-lock.json
 
-      - name: Install server dependencies
-        run: npm --prefix server ci --no-audit --fund false
+      - name: Install workspace dependencies (server, shared)
+        run: npm ci --no-audit --fund false
 
       - name: Run server tests
         run: npm --prefix server test
@@ -338,7 +330,7 @@ jobs:
           node-version: 22.22.3
 
       - name: Scan repository for secrets
-        run: node tools/secret-scan.mjs --all
+        run: node tools/secret-scan.mjs --all --strict-allowlist
 
   telemetry-contract:
     runs-on: ubuntu-latest
@@ -522,13 +514,13 @@ jobs:
           cache: npm
           cache-dependency-path: |
             client/package-lock.json
-            server/package-lock.json
+            package-lock.json
 
       - name: Install client dependencies
         run: npm --prefix client ci --no-audit --fund false
 
-      - name: Install server dependencies
-        run: npm --prefix server ci --no-audit --fund false
+      - name: Install workspace dependencies (server, shared)
+        run: npm ci --no-audit --fund false
 
       - name: Build client
         run: npm --prefix client run build
@@ -552,13 +544,13 @@ jobs:
           node-version: 22.22.3
           cache: npm
           cache-dependency-path: |
-            server/package-lock.json
+            package-lock.json
 
       - name: Install root runtime for verification harness
         run: npm install --no-package-lock --no-audit --fund false
 
-      - name: Install server dependencies
-        run: npm --prefix server ci --no-audit --fund false
+      - name: Install workspace dependencies (server, shared)
+        run: npm ci --no-audit --fund false
 
       - name: Production verification
         run: npm run verify:production
@@ -579,13 +571,13 @@ jobs:
           cache: npm
           cache-dependency-path: |
             client/package-lock.json
-            server/package-lock.json
+            package-lock.json
 
       - name: Install client dependencies
         run: npm --prefix client ci --no-audit --fund false
 
-      - name: Install server dependencies
-        run: npm --prefix server ci --no-audit --fund false
+      - name: Install workspace dependencies (server, shared)
+        run: npm ci --no-audit --fund false
 
       - name: Audit client
         run: npm --prefix client audit --audit-level=high

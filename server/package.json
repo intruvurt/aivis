@@ -25,7 +25,7 @@
     "typecheck:prod": "npm run check:esm && npm --prefix ../shared run build && npm run check:shared-contract && npm run typecheck",
     "typecheck:test": "tsc --noEmit -p tsconfig.tests.json",
     "build:tools": "tsc -p tsconfig.tools.json",
-    "retrieval:contract": "node ../../tools/check-retrieval-contract.mjs",
+    "retrieval:contract": "node ../tools/check-retrieval-contract.mjs",
     "lint": "eslint \"src/**/*.ts\" \"tools/**/*.ts\"",
     "lint:errors": "eslint \"src/**/*.ts\" \"tools/**/*.ts\" --quiet",
     "test": "vitest run",

@@ -17788,10 +17788,16 @@ app.post(
               : " Consider SSR/SSG or a prerendered marketing/documentation route for AI visibility."),
         });
 
-        const thinCreditCharge = await consumeAuditCreditsOrThrow();
-        if (thinCreditCharge) {
-          (thinResult as any).credit_charge = thinCreditCharge;
-        }
+        // Thin-content (scrape-only) results ran no AI analysis, so they are
+        // not billed: no pack credits, and any metered monthly scan is refunded.
+        req.usageSkipIncrement = true;
+        const thinBilling = await refundSyntheticAuditUsage({
+          userId: ownerUserId,
+          requestId,
+          kind: "thin_content",
+          dailyIncrements: Number(req.usageDailyIncrements || 0),
+          reservationId: req.usageReservationId,
+        });
 
         try {
           await AnalysisCacheService.set(cacheKey, thinResult as any);
@@ -17833,9 +17839,16 @@ app.post(
           );
         }
 
+        // Billing is per-request, so it rides on the response, not the cache entry.
         const thinPayload = {
           ...thinResult,
           request_id: requestId,
+          billing: thinBilling,
+          credit_charge: {
+            total: 0,
+            reasons: [],
+            funding_source: thinBilling.funding_source,
+          },
           text_summary: generateTextSummary(
             thinResult as any,
             getTextSummaryDepth(normalizedRequestTier as CanonicalTier),

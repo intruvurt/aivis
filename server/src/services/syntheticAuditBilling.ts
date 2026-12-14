@@ -10,6 +10,9 @@
  *   - any monthly scan the request already metered is given back
  *     (usage_daily decrement and/or usage ledger reservation release).
  *
+ * The same rule covers thin-content (scrape-only) audits, where the page had
+ * too little crawlable text for any AI analysis to run.
+ *
  * The response carries an explicit `billing` block so the client can show
  * "Not billed" next to the "Deterministic Fallback" label.
  */
@@ -21,10 +24,31 @@ export const SYNTHETIC_FALLBACK_BILLING_REASON =
 
 export const SYNTHETIC_FALLBACK_FUNDING_SOURCE = 'not_billed_synthetic_fallback' as const;
 
+export const THIN_CONTENT_BILLING_REASON =
+  'Too little crawlable content for AI analysis; scrape-only results are not billed';
+
+export const THIN_CONTENT_FUNDING_SOURCE = 'not_billed_thin_content' as const;
+
+/** Which non-billable outcome is being refunded. */
+export type NonBillableAuditKind = 'synthetic_fallback' | 'thin_content';
+
+const KIND_META: Record<NonBillableAuditKind, { reason: string; funding_source: string; release_reason: string }> = {
+  synthetic_fallback: {
+    reason: SYNTHETIC_FALLBACK_BILLING_REASON,
+    funding_source: SYNTHETIC_FALLBACK_FUNDING_SOURCE,
+    release_reason: 'synthetic_fallback_not_billed',
+  },
+  thin_content: {
+    reason: THIN_CONTENT_BILLING_REASON,
+    funding_source: THIN_CONTENT_FUNDING_SOURCE,
+    release_reason: 'thin_content_not_billed',
+  },
+};
+
 export interface SyntheticAuditBilling {
   charged: false;
   credits_charged: 0;
-  funding_source: typeof SYNTHETIC_FALLBACK_FUNDING_SOURCE;
+  funding_source: string;
   reason: string;
   monthly_scans_refunded: number;
   usage_reservation_released: boolean;
@@ -34,6 +58,8 @@ export interface SyntheticAuditBilling {
 export interface RefundSyntheticAuditUsageOptions {
   userId: string | null | undefined;
   requestId: string;
+  /** Defaults to 'synthetic_fallback'. */
+  kind?: NonBillableAuditKind;
   /** How many usage_daily rows this request incremented before falling back. */
   dailyIncrements: number;
   /** Usage ledger reservation created by incrementUsage, if any. */
@@ -55,6 +81,7 @@ export async function refundSyntheticAuditUsage(
   const runTx = opts.deps?.executeTransaction ?? executeTransaction;
   const release = opts.deps?.releaseUsage ?? releaseUsage;
   const errors: string[] = [];
+  const meta = KIND_META[opts.kind ?? 'synthetic_fallback'] ?? KIND_META.synthetic_fallback;
 
   let monthlyScansRefunded = 0;
   const increments = Math.max(0, Math.floor(Number(opts.dailyIncrements) || 0));
@@ -80,7 +107,7 @@ export async function refundSyntheticAuditUsage(
   if (opts.reservationId) {
     try {
       const released = await release(opts.reservationId, {
-        reason: 'synthetic_fallback_not_billed',
+        reason: meta.release_reason,
       });
       reservationReleased = Boolean(released);
     } catch (err: any) {
@@ -93,8 +120,8 @@ export async function refundSyntheticAuditUsage(
   return {
     charged: false,
     credits_charged: 0,
-    funding_source: SYNTHETIC_FALLBACK_FUNDING_SOURCE,
-    reason: SYNTHETIC_FALLBACK_BILLING_REASON,
+    funding_source: meta.funding_source,
+    reason: meta.reason,
     monthly_scans_refunded: monthlyScansRefunded,
     usage_reservation_released: reservationReleased,
     ...(errors.length ? { refund_errors: errors } : {}),

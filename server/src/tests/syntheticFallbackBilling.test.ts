@@ -6,6 +6,7 @@ import { currentDir } from '../utils/runtimePaths.js';
 import {
   refundSyntheticAuditUsage,
   SYNTHETIC_FALLBACK_FUNDING_SOURCE,
+  THIN_CONTENT_FUNDING_SOURCE,
 } from '../services/syntheticAuditBilling.js';
 
 const __dirname = currentDir(import.meta.url);
@@ -128,6 +129,29 @@ describe('refundSyntheticAuditUsage', () => {
     expect(billing.refund_errors).toHaveLength(2);
   });
 
+  it('labels thin-content refunds with their own reason and release tag', async () => {
+    const deps = makeDeps();
+    const billing = await refundSyntheticAuditUsage({
+      userId: 'user_1',
+      requestId: 'req_thin',
+      kind: 'thin_content',
+      dailyIncrements: 1,
+      reservationId: 'res_thin',
+      deps: deps as any,
+    });
+    expect(billing).toMatchObject({
+      charged: false,
+      credits_charged: 0,
+      funding_source: THIN_CONTENT_FUNDING_SOURCE,
+      monthly_scans_refunded: 1,
+      usage_reservation_released: true,
+    });
+    expect(billing.reason).toMatch(/scrape-only/);
+    expect(deps.releaseUsage).toHaveBeenCalledWith('res_thin', {
+      reason: 'thin_content_not_billed',
+    });
+  });
+
   it('reports an already-settled reservation as not released', async () => {
     const deps = makeDeps({ released: false });
     const billing = await refundSyntheticAuditUsage({
@@ -170,6 +194,23 @@ describe('/api/analyze synthetic fallback billing wiring (regression: Phase 13 G
     const block = syntheticFallbackBlock();
     expect(block).toMatch(/provenance:\s*buildAuditProvenance\(\{\s*scoreSource:\s*"deterministic_fallback"/);
     expect(block).toMatch(/fallback_mode:\s*"partial-analysis-failure"/);
+  });
+
+  it('does not consume audit credits on the thin-content (scrape-only) path', () => {
+    const start = source.indexOf('const thinResult = attachTruthSignals({');
+    expect(start).toBeGreaterThan(-1);
+    const end = source.indexOf('applyTierResultStripping(thinPayload', start);
+    expect(end).toBeGreaterThan(start);
+    const block = source.slice(start, end);
+    expect(block).not.toMatch(/consumeAuditCreditsOrThrow\s*\(/);
+    expect(block).not.toMatch(/consumePackCredits\s*\(/);
+    expect(block).toMatch(/kind:\s*"thin_content"/);
+    expect(block).toMatch(/billing:\s*thinBilling/);
+  });
+
+  it('only the live AI path charges credits', () => {
+    const calls = source.match(/await consumeAuditCreditsOrThrow\(\)/g) || [];
+    expect(calls).toHaveLength(1);
   });
 
   it('still charges credits on the live AI path', () => {

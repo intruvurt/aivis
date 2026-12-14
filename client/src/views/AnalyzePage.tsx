@@ -3101,6 +3101,21 @@ function _LegacyRender_UNUSED(props: {
                 >
                   {scoreSourceLabel(result)}
                 </div>
+                {(result as any)?.billing?.charged === false && (
+                  <div
+                    className={[
+                      'inline-flex items-center gap-2 rounded-full px-3 py-1',
+                      'border border-emerald-500/30 bg-emerald-500/10',
+                      'text-[11px] uppercase tracking-wide text-emerald-300',
+                    ].join(' ')}
+                    title={
+                      (result as any)?.billing?.reason ||
+                      'Deterministic fallback results are not billed'
+                    }
+                  >
+                    Not billed
+                  </div>
+                )}
               </div>
               <ShareButtons
                 url={result.url}

@@ -261,6 +261,7 @@ import { workspaceRequired } from "./middleware/workspaceRequired.js";
 import { requireWorkspacePermission } from "./middleware/workspacePermission.js";
 import { usageGate } from "./middleware/usageGate.js";
 import { incrementUsage } from "./middleware/incrementUsage.js";
+import { refundSyntheticAuditUsage } from "./services/syntheticAuditBilling.js";
 import { billingUsageGate, consumeBillingAuditUsage } from "./middleware/billingEntitlementGate.js";
 import { enforceApiProtection } from "./middleware/apiProtection.js";
 import { x402PaymentGate, logPaymentEvents, verifyX402Payment } from "./middleware/x402PaymentGate.js";
@@ -16853,6 +16854,7 @@ app.post(
               [ownerUserId],
             );
           });
+          req.usageDailyIncrements = Number(req.usageDailyIncrements || 0) + 1;
         } catch (meterErr: any) {
           console.error(
             `[${requestId}] CRITICAL: Metering write failed:`,
@@ -17787,10 +17789,16 @@ app.post(
               : " Consider SSR/SSG or a prerendered marketing/documentation route for AI visibility."),
         });
 
-        const thinCreditCharge = await consumeAuditCreditsOrThrow();
-        if (thinCreditCharge) {
-          (thinResult as any).credit_charge = thinCreditCharge;
-        }
+        // Thin-content (scrape-only) results ran no AI analysis, so they are
+        // not billed: no pack credits, and any metered monthly scan is refunded.
+        req.usageSkipIncrement = true;
+        const thinBilling = await refundSyntheticAuditUsage({
+          userId: ownerUserId,
+          requestId,
+          kind: "thin_content",
+          dailyIncrements: Number(req.usageDailyIncrements || 0),
+          reservationId: req.usageReservationId,
+        });
 
         try {
           await AnalysisCacheService.set(cacheKey, thinResult as any);
@@ -17832,9 +17840,16 @@ app.post(
           );
         }
 
+        // Billing is per-request, so it rides on the response, not the cache entry.
         const thinPayload = {
           ...thinResult,
           request_id: requestId,
+          billing: thinBilling,
+          credit_charge: {
+            total: 0,
+            reasons: [],
+            funding_source: thinBilling.funding_source,
+          },
           text_summary: generateTextSummary(
             thinResult as any,
             getTextSummaryDepth(normalizedRequestTier as CanonicalTier),
@@ -19272,10 +19287,16 @@ For each recommendation:
             : {}),
         });
 
-        const deterministicCreditCharge = await consumeAuditCreditsOrThrow();
-        if (deterministicCreditCharge) {
-          (partial as any).credit_charge = deterministicCreditCharge;
-        }
+        // SYNTHETIC results are never billed (Phase 13 G4 / Phase 14 P0.4).
+        // Do not consume pack credits, and give back any monthly scan this
+        // request already metered (usage_daily and/or ledger reservation).
+        req.usageSkipIncrement = true;
+        const syntheticBilling = await refundSyntheticAuditUsage({
+          userId: ownerUserId,
+          requestId,
+          dailyIncrements: Number(req.usageDailyIncrements || 0),
+          reservationId: req.usageReservationId,
+        });
 
         AnalysisCacheService.set(cacheKey, partial as any).catch((e: any) =>
           console.error(
@@ -19283,9 +19304,16 @@ For each recommendation:
             e?.message,
           ),
         );
+        // Billing is per-request, so it rides on the response, not the cache entry.
         const partialPayload = {
           ...partial,
           request_id: requestId,
+          billing: syntheticBilling,
+          credit_charge: {
+            total: 0,
+            reasons: [],
+            funding_source: syntheticBilling.funding_source,
+          },
           ...(meteringDegraded ? { metering_degraded: true } : {}),
           text_summary: generateTextSummary(
             partial as any,

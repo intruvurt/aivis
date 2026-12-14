@@ -46,6 +46,8 @@ declare global {
       usageSkipIncrement?: boolean;
       usageGateCacheHit?: boolean;
       usageReservationId?: string;
+      /** usage_daily increments made by this request (for refunds on non-billable outcomes). */
+      usageDailyIncrements?: number;
       queryContext?: AuditQueryContext;
       preloadedAnalysisCache?: Record<string, any> | null;
       tenantId?: string;

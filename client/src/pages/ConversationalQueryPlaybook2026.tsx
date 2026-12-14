@@ -67,20 +67,25 @@ const QUERY_SOURCES = [
 ];
 
 export default function ConversationalQueryPlaybook2026() {
-  if (!ARTICLE) return null;
+  // Hooks can't follow an early return, so render the page body only once
+  // the article is known to exist.
+  return ARTICLE ? <ConversationalQueryPlaybook2026Content article={ARTICLE} /> : null;
+}
+
+function ConversationalQueryPlaybook2026Content({ article }: { article: NonNullable<typeof ARTICLE> }) {
 
   usePageMeta({
     title: 'Conversational Query Playbook 2026 | AI Search',
-    description: ARTICLE.description,
-    path: ARTICLE.path,
-    ogTitle: ARTICLE.title,
+    description: article.description,
+    path: article.path,
+    ogTitle: article.title,
     structuredData: [
       buildArticleSchema({
-        title: ARTICLE.title,
-        description: ARTICLE.description,
-        path: ARTICLE.path,
-        datePublished: ARTICLE.publishedAt,
-        keywords: ARTICLE.keywords,
+        title: article.title,
+        description: article.description,
+        path: article.path,
+        datePublished: article.publishedAt,
+        keywords: article.keywords,
         mentions: [
           { name: 'AiVIS Cite Ledger', url: 'https://aivis.biz' },
           { name: 'Conversational query optimization' },
@@ -110,7 +115,7 @@ export default function ConversationalQueryPlaybook2026() {
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
         { name: 'Insights', path: '/insights' },
-        { name: ARTICLE.title, path: ARTICLE.path },
+        { name: article.title, path: article.path },
       ]),
       buildSharedProductSchema(),
     ],
@@ -119,8 +124,8 @@ export default function ConversationalQueryPlaybook2026() {
   return (
     <PublicPageFrame
       icon={MessagesSquare}
-      title={ARTICLE.title}
-      subtitle={ARTICLE.description}
+      title={article.title}
+      subtitle={article.description}
       backTo="/insights"
       maxWidthClass="max-w-5xl"
     >
@@ -134,7 +139,7 @@ export default function ConversationalQueryPlaybook2026() {
         >
           <div>
             <h1 id="conversational-query-heading" className="sr-only">
-              {ARTICLE.title}
+              {article.title}
             </h1>
             <p className="text-sm leading-7 text-white/68">
               Conversational queries do not behave like short keywords. They carry context,
@@ -221,7 +226,7 @@ export default function ConversationalQueryPlaybook2026() {
           <div>
             <h2 className="text-2xl font-semibold tracking-tight text-white">Reference Q&A</h2>
             <div className="mt-5 space-y-3">
-              {ARTICLE.faq.map((item) => (
+              {article.faq.map((item) => (
                 <details
                   key={item.question}
                   className="group rounded-3xl border border-white/10 bg-white/[0.03] p-5"

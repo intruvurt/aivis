@@ -482,7 +482,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                 const headers: Record<string, string> = {};
                 if (currentToken) headers["Authorization"] = `Bearer ${currentToken}`;
 
-                let response = await fetchWithTimeout(`${config.API_URL}/api/user/refresh`, {
+                const response = await fetchWithTimeout(`${config.API_URL}/api/user/refresh`, {
                     method: "POST",
                     headers,
                     credentials: "include",

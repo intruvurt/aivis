@@ -46,7 +46,7 @@ export function registerAuthStore(getStore: () => AuthStore) {
   _AuthStore = getStore;
 }
 
-function useAuthStore(): AuthStore {
+function getAuthStore(): AuthStore {
   if (!_AuthStore) throw new Error('api/core: auth store not registered — call registerAuthStore first');
   return _AuthStore();
 }
@@ -61,7 +61,7 @@ export function registerWorkspaceStore(getStore: () => WorkspaceStore) {
   _WorkspaceStore = getStore;
 }
 
-function useWorkspaceStore(): WorkspaceStore {
+function getWorkspaceStore(): WorkspaceStore {
   if (!_WorkspaceStore) throw new Error('api/core: workspace store not registered');
   return _WorkspaceStore();
 }
@@ -109,7 +109,7 @@ export function hasRefreshHint(): boolean {
 // ── Workspace header helper ───────────────────────────────────────────────────
 function getWorkspaceHeader(): Record<string, string> {
   try {
-    const ws = useWorkspaceStore();
+    const ws = getWorkspaceStore();
     const id = (ws as any).activeWorkspaceId ?? (ws as any).workspaceId ?? null;
     if (id) return { 'x-workspace-id': String(id) };
   } catch {
@@ -136,7 +136,7 @@ function safeJson(text: string): unknown {
 // ── Refresh (centralized in authStore so retry gating is consistent) ─────────
 async function tryRefreshTokenOnce(): Promise<boolean> {
   try {
-    const auth = useAuthStore();
+    const auth = getAuthStore();
     const hasAuthSignal = !!auth.token || hasRefreshHint();
     if (!hasAuthSignal) return false;
     return await auth.refreshUser({ force: true });
@@ -185,7 +185,7 @@ export async function apiFetch<T>(
   const wsHeaders = getWorkspaceHeader();
   const hadWorkspaceHeader = Object.keys(wsHeaders).length > 0;
 
-  const isAnon = !useAuthStore().token && !useAuthStore().isAuthenticated;
+  const isAnon = !getAuthStore().token && !getAuthStore().isAuthenticated;
 
   if (isAnon && method === 'GET') {
     const inFlight = anonInFlightGetByKey.get(anonInFlightGetKey) as Promise<T> | undefined;
@@ -204,7 +204,7 @@ export async function apiFetch<T>(
     }
 
     // Token retrieved here — after potential async wait, maximizing freshness
-    const token = useAuthStore().token;
+    const token = getAuthStore().token;
     const headers = new Headers(init.headers as Record<string, string> || {});
     if (!headers.has('Content-Type') && init.body) headers.set('Content-Type', 'application/json');
     if (token) headers.set('Authorization', `Bearer ${token}`);
@@ -250,7 +250,7 @@ export async function apiFetch<T>(
       console.error('[client/api] API unauthorized', { path, status: res.status, requestId });
       const refreshed = await tryRefreshTokenOnce();
       if (refreshed) {
-        const token2 = useAuthStore().token;
+        const token2 = getAuthStore().token;
         const headers2 = new Headers(init.headers as Record<string, string> || {});
         if (!headers2.has('Content-Type') && init.body) headers2.set('Content-Type', 'application/json');
         if (token2) headers2.set('Authorization', `Bearer ${token2}`);
@@ -317,13 +317,13 @@ export async function apiFetch<T>(
         const code = String(data?.code || '').toUpperCase();
         if (code === 'WORKSPACE_ACCESS_DENIED') {
           try {
-            useWorkspaceStore().setActiveWorkspaceId(null);
+            getWorkspaceStore().setActiveWorkspaceId(null);
           } catch {
             // Continue with original failure if workspace store update fails
           }
           const retryHeaders = new Headers(init.headers as Record<string, string> || {});
           if (!retryHeaders.has('Content-Type') && init.body) retryHeaders.set('Content-Type', 'application/json');
-          const retryToken = useAuthStore().token;
+          const retryToken = getAuthStore().token;
           if (retryToken) retryHeaders.set('Authorization', `Bearer ${retryToken} `);
           // Headers are case-insensitive in Fetch API — single delete covers all casings
           retryHeaders.delete('x-workspace-id');

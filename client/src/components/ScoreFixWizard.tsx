@@ -1738,7 +1738,9 @@ export default function ScoreFixWizard({
             pollRef.current = null;
           }
         }
-      } catch {}
+      } catch {
+      // best-effort; failure here is non-fatal
+    }
     },
     [token]
   );

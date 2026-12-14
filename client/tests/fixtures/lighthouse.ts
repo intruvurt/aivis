@@ -90,6 +90,8 @@ export const test = base.extend<LighthouseFixtures>({
             ],
         })
 
+        // Playwright fixture `use`, not a React hook.
+        // eslint-disable-next-line react-hooks/rules-of-hooks
         await use(async (url: string, config: Config = desktopConfig): Promise<LighthouseRunResult> => {
             const page = await browser.newPage()
 

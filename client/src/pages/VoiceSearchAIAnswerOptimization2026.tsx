@@ -20,20 +20,25 @@ const CHECKLIST = [
 ];
 
 export default function VoiceSearchAIAnswerOptimization2026() {
-  if (!ARTICLE) return null;
+  // Hooks can't follow an early return, so render the page body only once
+  // the article is known to exist.
+  return ARTICLE ? <VoiceSearchAIAnswerOptimization2026Content article={ARTICLE} /> : null;
+}
+
+function VoiceSearchAIAnswerOptimization2026Content({ article }: { article: NonNullable<typeof ARTICLE> }) {
 
   usePageMeta({
     title: 'Voice Search & AI Answer Optimization 2026',
-    description: ARTICLE.description,
-    path: ARTICLE.path,
-    ogTitle: ARTICLE.title,
+    description: article.description,
+    path: article.path,
+    ogTitle: article.title,
     structuredData: [
       buildArticleSchema({
-        title: ARTICLE.title,
-        description: ARTICLE.description,
-        path: ARTICLE.path,
-        datePublished: ARTICLE.publishedAt,
-        keywords: ARTICLE.keywords,
+        title: article.title,
+        description: article.description,
+        path: article.path,
+        datePublished: article.publishedAt,
+        keywords: article.keywords,
         mentions: [
           { name: 'AiVIS Cite Ledger', url: 'https://aivis.biz' },
           { name: 'Voice search optimization' },
@@ -61,7 +66,7 @@ export default function VoiceSearchAIAnswerOptimization2026() {
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
         { name: 'Insights', path: '/insights' },
-        { name: ARTICLE.title, path: ARTICLE.path },
+        { name: article.title, path: article.path },
       ]),
       buildSharedProductSchema(),
     ],
@@ -74,8 +79,8 @@ export default function VoiceSearchAIAnswerOptimization2026() {
           <p className="text-xs font-semibold tracking-wide uppercase text-white/85 mb-3">
             Voice + AI Answers
           </p>
-          <h1 className="text-3xl md:text-4xl brand-title-lg mb-4">{ARTICLE.title}</h1>
-          <p className="text-white/75 leading-relaxed">{ARTICLE.description}</p>
+          <h1 className="text-3xl md:text-4xl brand-title-lg mb-4">{article.title}</h1>
+          <p className="text-white/75 leading-relaxed">{article.description}</p>
         </header>
 
         <section className="mb-10 rounded-2xl border border-white/10/70 bg-charcoal p-6">
@@ -196,7 +201,7 @@ export default function VoiceSearchAIAnswerOptimization2026() {
         <section className="mb-10">
           <h2 className="text-2xl brand-title mb-4">Q/A Reference</h2>
           <div className="space-y-4">
-            {ARTICLE.faq.map((item) => (
+            {article.faq.map((item) => (
               <article
                 key={item.question}
                 className="rounded-xl border border-white/10 bg-charcoal p-5"

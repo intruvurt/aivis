@@ -68,11 +68,8 @@ export default function IntegrationsHubPage() {
     ],
   });
 
-  const { token, user, isAuthenticated } = useAuthStore();
-  const { status: featureStatus, updatedAtLabel, refresh } = useFeatureStatus();
-
-  const uiTier = uiTierFromCanonical((user?.tier || 'observer') as any);
-  const tierLimits = getClientTierLimits(uiTier);
+  const { user } = useAuthStore();
+  const tierLimits = getClientTierLimits(uiTierFromCanonical((user?.tier || 'observer') as any));
 
   // Free plan gate - integrations are paid-plan only
   if (!tierLimits.hasApiAccess) {
@@ -125,6 +122,17 @@ export default function IntegrationsHubPage() {
       </div>
     );
   }
+
+  // The hub's hooks live in IntegrationsHubContent so none follow the gate above.
+  return <IntegrationsHubContent />;
+}
+
+function IntegrationsHubContent() {
+  const { token, user, isAuthenticated } = useAuthStore();
+  const { status: featureStatus, updatedAtLabel, refresh } = useFeatureStatus();
+
+  const uiTier = uiTierFromCanonical((user?.tier || 'observer') as any);
+  const tierLimits = getClientTierLimits(uiTier);
 
   const [checks, setChecks] = useState<EndpointCheck[]>([
     {

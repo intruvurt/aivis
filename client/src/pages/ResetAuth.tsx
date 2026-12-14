@@ -11,7 +11,9 @@ export default function ResetAuth() {
       localStorage.removeItem("auth-storage");
       localStorage.removeItem("aivis_auth_v1");
       localStorage.removeItem("aivis_auth_v2");
-    } catch {}
+    } catch {
+      // best-effort; failure here is non-fatal
+    }
     useAuthStore.getState().logout();
     window.location.href = "/auth?mode=signin";
   }, []);

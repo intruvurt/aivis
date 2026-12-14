@@ -322,28 +322,6 @@ export default function AgencyPage() {
 
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // ── Gate: agency tier minimum ─────────────────────────────────────────────
-
-  if (!meetsMinimumTier(tier, 'agency')) {
-    return (
-      <div className="aurora-page-container flex items-center justify-center min-h-[60vh]">
-        <div className="text-center max-w-sm">
-          <Building2 className="w-12 h-12 text-indigo-400 mx-auto mb-4 opacity-60" />
-          <h2 className="text-white font-semibold text-lg mb-2">Agency Dashboard</h2>
-          <p className="text-white/50 text-sm mb-6">
-            Manage dozens of client sites from one command center. Requires Agency tier or higher.
-          </p>
-          <button
-            className="aurora-btn aurora-btn-primary"
-            onClick={() => navigate('/app/billing')}
-          >
-            Upgrade to Agency
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   // ── Data loading ───────────────────────────────────────────────────────────
 
   async function load() {
@@ -364,8 +342,9 @@ export default function AgencyPage() {
   }
 
   useEffect(() => {
+    if (!meetsMinimumTier(tier, 'agency')) return;
     load();
-  }, []);
+  }, [tier]);
 
   // ── Poll active bulk-fix job ───────────────────────────────────────────────
 
@@ -392,6 +371,28 @@ export default function AgencyPage() {
     },
     []
   );
+
+  // ── Gate: agency tier minimum (after all hooks, so hook order is stable) ─────────────────────────────────────────────
+
+  if (!meetsMinimumTier(tier, 'agency')) {
+    return (
+      <div className="aurora-page-container flex items-center justify-center min-h-[60vh]">
+        <div className="text-center max-w-sm">
+          <Building2 className="w-12 h-12 text-indigo-400 mx-auto mb-4 opacity-60" />
+          <h2 className="text-white font-semibold text-lg mb-2">Agency Dashboard</h2>
+          <p className="text-white/50 text-sm mb-6">
+            Manage dozens of client sites from one command center. Requires Agency tier or higher.
+          </p>
+          <button
+            className="aurora-btn aurora-btn-primary"
+            onClick={() => navigate('/app/billing')}
+          >
+            Upgrade to Agency
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   // ── Bulk actions ───────────────────────────────────────────────────────────
 
@@ -459,7 +460,8 @@ export default function AgencyPage() {
   function toggleOne(id: string) {
     setSelected((prev) => {
       const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
       return next;
     });
   }
@@ -626,7 +628,7 @@ export default function AgencyPage() {
                     onClick={() => toggleSort('domain')}
                   >
                     <span className="flex items-center gap-1">
-                      Domain <SortIcon field="domain" />
+                      Domain {SortIcon({ field: "domain" })}
                     </span>
                   </th>
                   <th className="text-left p-3 hidden sm:table-cell">Client</th>
@@ -635,7 +637,7 @@ export default function AgencyPage() {
                     onClick={() => toggleSort('latest_score')}
                   >
                     <span className="flex items-center gap-1">
-                      Score <SortIcon field="latest_score" />
+                      Score {SortIcon({ field: "latest_score" })}
                     </span>
                   </th>
                   <th className="text-left p-3">Change</th>
@@ -644,7 +646,7 @@ export default function AgencyPage() {
                     onClick={() => toggleSort('status')}
                   >
                     <span className="flex items-center gap-1">
-                      Status <SortIcon field="status" />
+                      Status {SortIcon({ field: "status" })}
                     </span>
                   </th>
                   <th className="text-left p-3 hidden lg:table-cell">Last scan</th>

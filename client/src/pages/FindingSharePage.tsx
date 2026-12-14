@@ -113,7 +113,9 @@ function CopyButton({ value }: { value: string }) {
       await navigator.clipboard.writeText(value);
       setState('copied');
       setTimeout(() => setState('idle'), 2000);
-    } catch {}
+    } catch {
+      // best-effort; failure here is non-fatal
+    }
   }
   return (
     <button

@@ -11,6 +11,11 @@ module.exports = [
     linterOptions: {
       reportUnusedDisableDirectives: false,
     },
+  },
+  {
+    // Global ignores: in flat config, `ignores` only applies globally when it
+    // is the only key in its object. Alongside linterOptions it was ignored,
+    // so dist/ bundles and .tmp_* scratch files were linted.
     ignores: [
       'dist/**',
       'node_modules/**',
@@ -102,6 +107,11 @@ module.exports = [
       'react-hooks/exhaustive-deps': 'off',
       'react-hooks/refs': 'off',
       'react-hooks/preserve-manual-memoization': 'off',
+      // React Compiler-only rules (this app does not use the compiler). Date.now()
+      // in render and calling a const callback from an effect declared above it
+      // are both safe at runtime without the compiler.
+      'react-hooks/purity': 'off',
+      'react-hooks/immutability': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-unused-vars': 'off',
       'no-console': 'off',

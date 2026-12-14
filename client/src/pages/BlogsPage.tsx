@@ -111,7 +111,7 @@ export default function BlogsPage() {
 
   // Filter entries
   const filteredEntries = useMemo(() => {
-    let results = filterEntries({
+    const results = filterEntries({
       tags: selectedTags.length > 0 ? selectedTags : undefined,
       categories: selectedCategories.length > 0 ? selectedCategories : undefined,
       searchQuery: searchQuery || undefined,

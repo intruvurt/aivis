@@ -224,7 +224,8 @@ export async function runSuite(
   console.log(`  Suite: ${name}`)
   console.log(`${'─'.repeat(60)}`)
 
-  let passed = 0, failed = 0, skipped = 0
+  let passed = 0, failed = 0
+  const skipped = 0
 
   for (const [caseName, fn] of Object.entries(cases)) {
     const start = Date.now()

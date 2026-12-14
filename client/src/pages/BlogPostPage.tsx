@@ -315,11 +315,8 @@ async function copyText(text: string): Promise<boolean> {
 }
 
 export default function BlogPostPage() {
-  const navigate = useNavigate();
   const { category, slug } = useParams<{ category?: string; slug: string }>();
   const entry = slug ? getBlogBySlug(slug) : undefined;
-  const relatedPosts = entry ? getRelatedPosts(entry) : [];
-  const hasMirroredContent = Boolean(entry?.content?.trim());
 
   if (!entry) return <NotFound />;
 
@@ -327,6 +324,21 @@ export default function BlogPostPage() {
   if (!category || category !== entry.category) {
     return <Navigate to={canonicalPath} replace />;
   }
+
+  // Hooks live in BlogPostContent so none of them follow the early returns above.
+  return <BlogPostContent entry={entry} canonicalPath={canonicalPath} />;
+}
+
+function BlogPostContent({
+  entry,
+  canonicalPath,
+}: {
+  entry: NonNullable<ReturnType<typeof getBlogBySlug>>;
+  canonicalPath: string;
+}) {
+  const navigate = useNavigate();
+  const relatedPosts = getRelatedPosts(entry);
+  const hasMirroredContent = Boolean(entry.content?.trim());
 
   const sourceLabel = getSourceLabel(entry.sourceMediumUrl);
   const hasExternalCanonicalSource = (() => {

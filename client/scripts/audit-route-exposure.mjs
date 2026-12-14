@@ -32,7 +32,7 @@ const FORBIDDEN_WIRING_PATTERNS = [
   },
   {
     name: 'forbidden explicit route',
-    regex: /<Route\s+path=['\"][^'\"]*\/drift-agent[^'\"]*['\"]/i,
+    regex: /<Route\s+path=['"][^'"]*\/drift-agent[^'"]*['"]/i,
   },
 ];
 

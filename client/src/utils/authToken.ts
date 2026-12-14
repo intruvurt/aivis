@@ -15,6 +15,7 @@ export function normalizeAuthToken(raw: unknown): string | null {
   if (!token) return null;
 
   // Authorization header values cannot contain control chars or whitespace.
+  // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u001F\u007F\s]/.test(token)) return null;
 
   return token;

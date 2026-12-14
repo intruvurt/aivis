@@ -20,6 +20,20 @@ export const NistRmfProfileCard: React.FC<NistRmfProfileCardProps> = ({
   compact = false,
   showFindings = true,
 }) => {
+  const sortedFindings = useMemo(() => {
+    if (!showFindings || !profile?.findings) return [];
+    return [...profile.findings]
+      .sort((a, b) => {
+        // Sort by pillar order, then by score descending
+        const pillarOrder = { transparency: 0, interpretability: 1, reliability: 2 };
+        const pillars = pillarOrder[a.pillar as keyof typeof pillarOrder] ?? 3;
+        const pillarB = pillarOrder[b.pillar as keyof typeof pillarOrder] ?? 3;
+        if (pillars !== pillarB) return pillars - pillarB;
+        return b.score - a.score;
+      })
+      .slice(0, compact ? 3 : 10);
+  }, [profile?.findings, compact, showFindings]);
+
   if (!profile) return null;
 
   const scoreColor = (score: number): string => {
@@ -62,19 +76,6 @@ export const NistRmfProfileCard: React.FC<NistRmfProfileCardProps> = ({
     },
   ];
 
-  const sortedFindings = useMemo(() => {
-    if (!showFindings || !profile.findings) return [];
-    return [...profile.findings]
-      .sort((a, b) => {
-        // Sort by pillar order, then by score descending
-        const pillarOrder = { transparency: 0, interpretability: 1, reliability: 2 };
-        const pillars = pillarOrder[a.pillar as keyof typeof pillarOrder] ?? 3;
-        const pillarB = pillarOrder[b.pillar as keyof typeof pillarOrder] ?? 3;
-        if (pillars !== pillarB) return pillars - pillarB;
-        return b.score - a.score;
-      })
-      .slice(0, compact ? 3 : 10);
-  }, [profile.findings, compact, showFindings]);
 
   return (
     <div className="space-y-4">

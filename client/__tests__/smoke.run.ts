@@ -90,7 +90,7 @@ async function main(): Promise<void> {
   console.log(`  Time:   ${new Date().toISOString()}`)
   console.log('══════════════════════════════════════════════════════════\n')
 
-  let totalPassed = 0
+  const totalPassed = 0
   let totalFailed = 0
   const results: Record<string, 'passed' | 'failed' | 'error'> = {}
 

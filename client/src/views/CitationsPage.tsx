@@ -248,16 +248,6 @@ export default function CitationsPage() {
   const hasAccess = meetsMinimumTier(userTier, 'starter');
   const hasSignal = meetsMinimumTier(userTier, 'signal');
 
-  if (!isHydrated) {
-    return (
-      <div className="space-y-4">
-        <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-6">
-          <p className="text-sm text-white/70">Loading citation workspace…</p>
-        </div>
-      </div>
-    );
-  }
-
   /* URL input state - defaults to latest audited URL if available */
   const defaultUrl = latestResult?.url || '';
   const [urlInput, setUrlInput] = useState(defaultUrl);
@@ -415,6 +405,16 @@ export default function CitationsPage() {
     { id: 'automation', label: 'Automation & Agency', icon: Users, minTier: 'signal' },
   ];
 
+  // Hydration gate sits after every hook so hook order never changes.
+  if (!isHydrated) {
+    return (
+      <div className="space-y-4">
+        <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-6">
+          <p className="text-sm text-white/70">Loading citation workspace…</p>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className={`citations-page space-y-6 ${isLightTheme ? 'citations-page--light' : ''}`}>
       {/* Page heading */}

@@ -325,14 +325,14 @@ describe('End-to-End Audit Flow: Create → Analyze → Display', () => {
 
     // also set window.fetch if present
     try {
-      // @ts-ignore
+      // @ts-expect-error -- test-only global
       if (typeof window !== 'undefined') window.fetch = globalThis.fetch;
     } catch (e) {
       // ignore
     }
 
     // persist original fetch for afterAll
-    // @ts-ignore
+    // @ts-expect-error -- test-only global
     globalThis.__original_fetch_for_tests = originalFetch;
 
     try {
@@ -347,14 +347,16 @@ describe('End-to-End Audit Flow: Create → Analyze → Display', () => {
   // Cleanup: restore original fetch
   afterAll(async () => {
     try {
-      // @ts-ignore
+      // @ts-expect-error -- test-only global
       const orig = globalThis.__original_fetch_for_tests;
       if (orig) {
         globalThis.fetch = orig;
         try {
-          // @ts-ignore
+          // @ts-expect-error -- test-only global
           if (typeof window !== 'undefined') window.fetch = orig;
-        } catch (e) { }
+        } catch {
+          // window may be read-only in this environment
+        }
       }
     } catch (err) {
       // ignore
@@ -437,7 +439,8 @@ describe('End-to-End Audit Flow: Create → Analyze → Display', () => {
 
     // Check for result object
     const result = auditData.result || auditData;
-    expect(result.url).toContain(TEST_URL) || expect(result.url).toBeDefined();
+    expect(result.url).toBeDefined();
+    expect(String(result.url)).toContain(TEST_URL);
     expect(result.visibility_score !== undefined).toBe(true);
     expect(result.analyzed_at).toBeDefined();
   });

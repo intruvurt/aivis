@@ -64,7 +64,7 @@ function extractCandidates(text: string): string[] {
     if (acronym.length >= 2) candidates.add(acronym);
   }
 
-  const keywordMatches = clean.match(/\b[a-z][a-z0-9\-]{3,24}\b/gi) || [];
+  const keywordMatches = clean.match(/\b[a-z][a-z0-9-]{3,24}\b/gi) || [];
   for (const word of keywordMatches) {
     const normalized = word.toLowerCase();
     if (STOP_WORDS.has(normalized)) continue;

@@ -75,20 +75,25 @@ const ACTIONS = [
 ] as const;
 
 export default function AICitationStandards2026() {
-  if (!ARTICLE) return null;
+  // Hooks can't follow an early return, so render the page body only once
+  // the article is known to exist.
+  return ARTICLE ? <AICitationStandards2026Content article={ARTICLE} /> : null;
+}
+
+function AICitationStandards2026Content({ article }: { article: NonNullable<typeof ARTICLE> }) {
 
   usePageMeta({
-    title: ARTICLE.title,
-    description: ARTICLE.description,
-    path: ARTICLE.path,
-    ogTitle: ARTICLE.title,
+    title: article.title,
+    description: article.description,
+    path: article.path,
+    ogTitle: article.title,
     structuredData: [
       buildArticleSchema({
-        title: ARTICLE.title,
-        description: ARTICLE.description,
-        path: ARTICLE.path,
-        datePublished: ARTICLE.publishedAt,
-        keywords: ARTICLE.keywords,
+        title: article.title,
+        description: article.description,
+        path: article.path,
+        datePublished: article.publishedAt,
+        keywords: article.keywords,
         mentions: [
           { name: 'AiVIS Cite Ledger', url: 'https://aivis.biz' },
           { name: 'CITE LEDGER', url: 'https://aivis.biz/methodology/cite-ledger' },
@@ -124,7 +129,7 @@ export default function AICitationStandards2026() {
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
         { name: 'Insights', path: '/insights' },
-        { name: ARTICLE.title, path: ARTICLE.path },
+        { name: article.title, path: article.path },
       ]),
       buildSharedProductSchema(),
     ],
@@ -132,14 +137,14 @@ export default function AICitationStandards2026() {
 
   return (
     <div className="text-white">
-      <FAQSchema count={8} path={ARTICLE.path} />
+      <FAQSchema count={8} path={article.path} />
       <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
         <header className="mb-8 rounded-2xl border border-white/10 bg-white/[0.04] p-8">
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-cyan-300">
             2026 Citation Standards
           </p>
-          <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{ARTICLE.title}</h1>
-          <p className="mt-4 text-white/75">{ARTICLE.description}</p>
+          <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{article.title}</h1>
+          <p className="mt-4 text-white/75">{article.description}</p>
         </header>
 
         <section className="mb-8 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
@@ -268,7 +273,7 @@ export default function AICitationStandards2026() {
         <section className="mb-8">
           <h2 className="mb-4 text-2xl font-semibold">Q/A reference</h2>
           <div className="space-y-4">
-            {ARTICLE.faq.map((item) => (
+            {article.faq.map((item) => (
               <article
                 key={item.question}
                 className="rounded-xl border border-white/10 bg-white/[0.03] p-5"

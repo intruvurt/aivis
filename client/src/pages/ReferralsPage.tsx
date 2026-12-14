@@ -64,14 +64,8 @@ export default function ReferralsPage() {
     ],
   });
 
-  if (!isAuthenticated) {
-    const redirectTarget = `${location.pathname}${location.search}${location.hash}`;
-    return (
-      <Navigate to={`/auth?mode=signin&redirect=${encodeURIComponent(redirectTarget)}`} replace />
-    );
-  }
-
   useEffect(() => {
+    if (!isAuthenticated) return;
     let cancelled = false;
 
     async function loadSummary() {
@@ -113,7 +107,7 @@ export default function ReferralsPage() {
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, [isAuthenticated, token]);
 
   const inviteLink = useMemo(() => {
     if (!summary?.code) return '';
@@ -226,6 +220,13 @@ export default function ReferralsPage() {
     window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, '_blank', 'noopener');
   };
 
+  // Auth redirect sits after every hook so hook order never changes.
+  if (!isAuthenticated) {
+    const redirectTarget = `${location.pathname}${location.search}${location.hash}`;
+    return (
+      <Navigate to={`/auth?mode=signin&redirect=${encodeURIComponent(redirectTarget)}`} replace />
+    );
+  }
   return (
     <div className="space-y-6 text-white">
       <div className="space-y-6">

@@ -163,7 +163,7 @@ function stripHtml(html) {
 }
 
 function extractTagText(html, tagName) {
-  const match = html.match(new RegExp(`<${tagName}\\b[\\s\\S]*?>([\\s\\S]*?)<\/${tagName}>`, 'i'));
+  const match = html.match(new RegExp(`<${tagName}\\b[\\s\\S]*?>([\\s\\S]*?)</${tagName}>`, 'i'));
   return match ? stripHtml(match[1]) : '';
 }
 
@@ -574,7 +574,7 @@ function parseImageNodes(html) {
   for (const match of html.matchAll(/<img\b[^>]*>/gi)) {
     const tag = match[0];
     const getAttr = (name) =>
-      (tag.match(new RegExp(`\\b${name}=(['\"])(.*?)\\1`, 'i')) || [])[2] || '';
+      (tag.match(new RegExp(`\\b${name}=(['"])(.*?)\\1`, 'i')) || [])[2] || '';
     const src = getAttr('src');
     const alt = getAttr('alt');
     const loading = getAttr('loading');
@@ -901,7 +901,7 @@ function detectSourceImageMetadata(sourceRoot) {
     for (const match of text.matchAll(/<img\b[\s\S]*?>/gi)) {
       const tag = match[0];
       const attrValue = (name) => {
-        const quoted = tag.match(new RegExp(`\\b${name}\\s*=\\s*(['\"])(.*?)\\1`, 'i'));
+        const quoted = tag.match(new RegExp(`\\b${name}\\s*=\\s*(['"])(.*?)\\1`, 'i'));
         if (quoted?.[2]) return quoted[2].trim();
         const expr = tag.match(new RegExp(`\\b${name}\\s*=\\s*\\{([^}]*)\\}`, 'i'));
         if (expr?.[1]) return `{${expr[1].trim()}}`;
@@ -941,7 +941,7 @@ function detectSourceImageMetadata(sourceRoot) {
     for (const block of text.matchAll(/featuredImage\s*:\s*\{([\s\S]*?)\}/gi)) {
       const payload = block[1];
       const fieldValue = (field) => {
-        const quoted = payload.match(new RegExp(`${field}\\s*:\\s*(['\"])(.*?)\\1`, 'i'));
+        const quoted = payload.match(new RegExp(`${field}\\s*:\\s*(['"])(.*?)\\1`, 'i'));
         if (quoted?.[2]) return quoted[2].trim();
         const numberValue = payload.match(new RegExp(`${field}\\s*:\\s*(\\d+)`, 'i'));
         if (numberValue?.[1]) return numberValue[1];
@@ -1479,10 +1479,10 @@ async function main() {
     duplicateContent: duplicateContent,
   };
 
-  const routeSnapshots = routeGraphRows.map(({ rawHtml, similarityTokens, ...row }) => row);
+  const routeSnapshots = routeGraphRows.map(({ rawHtml: _rawHtml, similarityTokens: _similarityTokens, ...row }) => row);
   const routeIssueReport = routeIssues
     .filter((row) => row.issues.length > 0)
-    .map(({ rawHtml, similarityTokens, ...row }) => row);
+    .map(({ rawHtml: _rawHtml, similarityTokens: _similarityTokens, ...row }) => row);
 
   if (sourceImageAudit.totalImageDefinitions > 0) {
     console.log(

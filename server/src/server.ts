@@ -27,6 +27,7 @@
   };
 }
 
+import { buildFacilitatorConfig } from "./lib/x402FacilitatorAuth.js";
 import "./config/bootstrapEnv.js"; // loads dotenv + normalizes env aliases (must be first)
 
 // ── Canonical scoring categories (typed, type‑inferred) ───────────────────────
@@ -1330,9 +1331,7 @@ async function configureX402Middleware(app: express.Express): Promise<void> {
       import("@x402/evm/exact/server"),
     ]);
 
-    const facilitatorClient = new HTTPFacilitatorClient({
-      url: facilitatorUrl,
-    });
+    const facilitatorClient = new HTTPFacilitatorClient(buildFacilitatorConfig(facilitatorUrl));
 
     const resourceServer = new x402ResourceServer(facilitatorClient);
     registerExactEvmScheme(resourceServer, {

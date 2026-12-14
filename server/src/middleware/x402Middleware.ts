@@ -5,6 +5,7 @@
 import { paymentMiddleware, x402ResourceServer } from '@x402/express';
 import { ExactEvmScheme } from '@x402/evm/exact/server';
 import { HTTPFacilitatorClient } from '@x402/core/server';
+import { buildFacilitatorConfig } from '../lib/x402FacilitatorAuth.js';
 import {
     X402_NETWORK,
     AIVIS_WALLET,
@@ -22,7 +23,7 @@ function isTruthy(value: unknown): boolean {
 function buildResourceServer() {
     // Validate config early to avoid registering a scheme against an incompatible network.
     validateX402ConfigOrThrow();
-    const facilitatorClient = new HTTPFacilitatorClient({ url: X402_FACILITATOR_URL });
+    const facilitatorClient = new HTTPFacilitatorClient(buildFacilitatorConfig(X402_FACILITATOR_URL));
     // Register may throw if the remote facilitator does not advertise support
     // for the requested scheme/network combination. Wrap in try/catch so a
     // misconfiguration does not crash the whole process — instead we surface

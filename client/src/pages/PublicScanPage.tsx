@@ -44,6 +44,8 @@ interface ScanResult {
     google_ai?: number;
     claude?: number;
   };
+  /** Live answer-engine probes, when they completed for this scan. */
+  answer_presence?: { mentions_found?: number; queries_tested?: number };
 }
 
 const base = (API_URL || '').replace(/\/+$/, '');
@@ -364,7 +366,12 @@ export default function PublicScanPage() {
 
         {/* Result */}
         {phase === 'done' && result && (
-          <ScanResultPanel score={score} dims={dims} url={result.url ?? ''} />
+          <ScanResultPanel
+            score={score}
+            dims={dims}
+            url={result.url ?? ''}
+            answerPresence={result.answer_presence}
+          />
         )}
       </div>
     </div>
@@ -384,10 +391,12 @@ function ScanResultPanel({
   score,
   dims,
   url,
+  answerPresence,
 }: {
   score: number;
   dims: DimensionGrade[];
   url: string;
+  answerPresence?: ScanResult['answer_presence'];
 }) {
   useEffect(() => {
     posthog.capture('public_scan_result_viewed', { url, score });
@@ -424,15 +433,23 @@ function ScanResultPanel({
     };
   }, []);
 
-  // Score-contextual headline
-  const headline =
+  // The score measures citation READINESS (page signals). Only live probe
+  // results may say whether engines actually mention the site, so the headline
+  // never claims "skipping" or "appears in" without them.
+  const readinessHeadline =
     tier === 'critical'
-      ? 'AI answer engines are skipping your site entirely.'
+      ? 'Your page is missing most of the signals AI answer engines use to pick sources.'
       : tier === 'weak'
-        ? 'Your site appears in a fraction of AI answers it should.'
+        ? 'Your page has major gaps in the signals AI answer engines use to pick sources.'
         : tier === 'fair'
-          ? 'Your site is partially visible to AI answer engines.'
-          : 'Your site is citation-ready across most AI engines.';
+          ? 'Your page has some of the signals AI answer engines use, with clear gaps.'
+          : 'Your page has the core signals AI answer engines use to pick sources.';
+  const probesTested = Number(answerPresence?.queries_tested ?? 0);
+  const probesMentioned = Number(answerPresence?.mentions_found ?? 0);
+  const headline =
+    probesTested > 0
+      ? `${readinessHeadline} In live checks, AI engines mentioned you in ${probesMentioned} of ${probesTested} answers.`
+      : readinessHeadline;
 
   const headlineColor =
     tier === 'critical'

@@ -18,6 +18,8 @@
  *  - The exact prompt is hashed (sha256) and returned for reproducibility.
  */
 
+import { extractJsonValue } from '../lib/jsonUtils.js';
+import { getOpenRouterKey } from '../lib/openRouterChat.js';
 import { createHash } from 'node:crypto';
 import { callAIProvider, SIGNAL_AI1 } from './aiProviders.js';
 
@@ -102,6 +104,15 @@ const MARKETING_STEMS: RegExp[] = [
   /\b(helping you|built for|designed for) (teams?|businesses?|companies?)\b/i,
 ];
 
+/**
+ * Whole-word match. Substring matching made brand tokens like "cite" or
+ * "domain" hit "citations" / "domains", rejecting nearly every model query.
+ */
+function hasWord(text: string, token: string): boolean {
+  const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i').test(text);
+}
+
 function normalizeQuery(q: string): string {
   return q
     .toLowerCase()
@@ -145,7 +156,7 @@ export function rejectReason(
     .split(/\s+/)
     .filter((t) => t.length >= 3);
   const categorySlot = /\b(best|top|leading|cheapest|fastest|good)\b/.test(q);
-  if (categorySlot && brandTokens.some((t) => q.includes(t))) {
+  if (categorySlot && brandTokens.some((t) => hasWord(q, t))) {
     return 'brand_in_category_slot';
   }
 
@@ -192,8 +203,9 @@ function buildSynthesisPrompt(
     ...disambiguationBlock,
     `CRITICAL: Determine what this product ACTUALLY DOES from the body excerpt, not from the H1 or meta tagline. If the H1 says "AI Marketing Platform" but the body describes "SEO tools", "backlink analysis", "keyword research", generate queries about SEO tools — not about AI marketing platforms.`,
     ``,
-    `Produce exactly ${MAX_QUERIES} queries as a JSON array. Each element:`,
-    `{"text": "<the query, 5-14 words, natural phrasing, niche-specific>", "intent": "direct|intent|comparative|longtail", "rationale": "<one short sentence: why a real user asks this>"}`,
+    `Produce exactly ${MAX_QUERIES} queries as ONE JSON object of the form {"queries": [ ... ]}. Each element of "queries":`,
+    `{"text": "<the query, 5-14 words, natural phrasing, niche-specific>", "intent": "<one of: direct, intent, comparative, longtail>", "rationale": "<one short sentence: why a real user asks this>"}`,
+    `Intent meanings: direct = names the brand (reputation/trust); intent = problem or buyer need, no brand; comparative = compares options or asks for alternatives; longtail = specific, multi-constraint need.`,
     ``,
     `Rules:`,
     `- Cover: recommendations, comparisons, buyer-intent, category leadership, definitions a buyer would ask, competitor discovery, research, product specifics${identity.addressLocality ? ', local discovery' : ''}.`,
@@ -201,25 +213,36 @@ function buildSynthesisPrompt(
     `- 2-3 queries MAY use the brand name (reputation/trust checks) — intent "direct".`,
     `- Long-tail and specific beats generic: "chiropractor that takes walk-ins and bills United in Gainesville" beats "best chiropractor".`,
     `- Queries must reflect the FUNCTIONAL category from body copy, not the H1 marketing tagline.`,
-    `- Output ONLY the JSON array. No prose, no markdown fences.`,
+    `- Output ONLY the JSON object. No prose, no markdown fences.`,
   ];
   return lines.filter(Boolean).join('\n');
 }
 
-function parseModelJson(raw: string): Array<{ text?: string; intent?: string; rationale?: string }> {
-  const cleaned = raw
-    .replace(/^```(?:json)?/m, '')
-    .replace(/```\s*$/m, '')
-    .trim();
-  const start = cleaned.indexOf('[');
-  const end = cleaned.lastIndexOf(']');
-  if (start === -1 || end === -1 || end <= start) return [];
-  try {
-    const parsed = JSON.parse(cleaned.slice(start, end + 1));
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
+/**
+ * Accepts {"queries": [...]}, a bare array, a single query object (some
+ * json_object-mode models return one), or any of those wrapped in prose/fences.
+ */
+export function parseModelJson(raw: string): Array<{ text?: string; intent?: string; rationale?: string }> {
+  const value = extractJsonValue<unknown>(raw);
+  const asItems = (v: unknown): Array<{ text?: string; intent?: string; rationale?: string }> => {
+    if (Array.isArray(v)) return v.filter((x) => x && typeof x === 'object');
+    if (v && typeof v === 'object') {
+      const o = v as Record<string, unknown>;
+      for (const key of ['queries', 'items', 'results', 'data']) {
+        if (Array.isArray(o[key])) return asItems(o[key]);
+      }
+      if (typeof o.text === 'string' || typeof o.query === 'string') return [o as { text?: string }];
+    }
     return [];
-  }
+  };
+  return asItems(value).map((item) => {
+    const o = item as Record<string, unknown>;
+    return {
+      text: typeof o.text === 'string' ? o.text : typeof o.query === 'string' ? o.query : undefined,
+      intent: typeof o.intent === 'string' ? o.intent.trim().toLowerCase() : undefined,
+      rationale: typeof o.rationale === 'string' ? o.rationale : undefined,
+    };
+  });
 }
 
 const VALID_INTENTS = new Set<SynthesizedIntent>(['direct', 'intent', 'comparative', 'longtail', 'category']);
@@ -245,7 +268,7 @@ export async function synthesizeQueriesFromCorpus(args: {
     fallback_reason: reason,
   });
 
-  const apiKey = process.env.OPENROUTER_API_KEY || '';
+  const apiKey = getOpenRouterKey();
   if (!apiKey) return labelTemplates('no_api_key');
   if (String(process.env.AUDIT_QUERY_SYNTHESIS || 'true').trim().toLowerCase() === 'false') {
     return labelTemplates('disabled_by_env');
@@ -260,7 +283,7 @@ export async function synthesizeQueriesFromCorpus(args: {
       providerInput: SIGNAL_AI1,
       prompt,
       apiKey,
-      opts: { temperature: 0.4, max_tokens: 2000, timeoutMs: SYNTH_TIMEOUT_MS },
+      opts: { temperature: 0.4, max_tokens: 2000, timeoutMs: SYNTH_TIMEOUT_MS, responseFormat: 'json_object' },
     });
   } catch (err) {
     return labelTemplates(
@@ -283,7 +306,7 @@ export async function synthesizeQueriesFromCorpus(args: {
     // LLM-generated query that uses a brand token without the domain/category qualifier.
     if (queryContext && !queryContext.allowBrandOnly) {
       const brandTokens = identity.primaryEntity.toLowerCase().split(/\s+/).filter((t) => t.length >= 3);
-      const hasBrandToken = brandTokens.some((t) => text.includes(t));
+      const hasBrandToken = brandTokens.some((t) => hasWord(text, t));
       const hasQualifier =
         text.includes(queryContext.canonicalDomain) ||
         (queryContext.canonicalCategory && text.includes(queryContext.canonicalCategory.toLowerCase()));

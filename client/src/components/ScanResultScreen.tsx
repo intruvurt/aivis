@@ -1244,12 +1244,26 @@ function ModelBreakdown({
   platformBasis,
   modelScores,
   tier,
+  derivation,
 }: {
   platformScores: AnalysisResponse['ai_platform_scores'];
   platformBasis: AnalysisResponse['ai_platform_basis'];
   modelScores?: AnalysisResponse['ai_model_scores'];
   tier: Tier;
+  /** Present on 'estimated' scores: the page signals and weights behind each engine. */
+  derivation?: {
+    summary?: string;
+    inputs?: Record<string, number | null>;
+    weights?: Record<string, Record<string, number>>;
+  };
 }) {
+  const SIGNAL_LABELS: Record<string, string> = {
+    extraction: 'content extraction',
+    entity: 'entity clarity',
+    llmInterpretability: 'interpretability',
+    citation: 'citation signals',
+    crawlerAccessibility: 'crawler access',
+  };
   const MODEL_META: Record<string, { label: string; share: string; desc: string }> = {
     chatgpt: {
       label: 'ChatGPT',
@@ -1330,6 +1344,17 @@ function ModelBreakdown({
                 />
               </div>
               <p className="text-xs text-white/45 leading-relaxed">{meta.desc}</p>
+              {!isMeasured && derivation?.weights?.[key] && (
+                <p className="mt-1 text-[11px] text-white/35 leading-relaxed">
+                  Derived from:{' '}
+                  {Object.entries(derivation.weights[key])
+                    .map(([sig, w]) => {
+                      const v = derivation.inputs?.[sig];
+                      return `${SIGNAL_LABELS[sig] ?? sig} ${Math.round(w * 100)}%${typeof v === 'number' ? ` (signal ${Math.round(v * 100)})` : ''}`;
+                    })
+                    .join(', ')}
+                </p>
+              )}
             </div>
           );
         })}
@@ -3041,6 +3066,7 @@ export default function ScanResultScreen({
               <ModelBreakdown
                 platformScores={result.ai_platform_scores}
                 platformBasis={result.ai_platform_basis}
+                derivation={(result as { ai_platform_derivation?: any }).ai_platform_derivation}
                 modelScores={result.ai_model_scores}
                 tier={tier}
               />

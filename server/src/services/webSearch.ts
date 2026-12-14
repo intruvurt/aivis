@@ -950,17 +950,26 @@ export async function searchYouComApi(
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15_000);
   try {
-    const url = new URL('https://api.ydc-index.io/search');
-    url.searchParams.set('query', query);
-    url.searchParams.set('count', String(Math.min(maxResults, 20)));
-    url.searchParams.set('livecrawl', 'all');
-    url.searchParams.set('livecrawl_formats', 'markdown');
-
-    const res = await fetch(url.toString(), {
+    // Current documented API: POST https://ydc-index.io/v1/search with a JSON
+    // body. This replaces the legacy GET api.ydc-index.io/search, which returned
+    // 403 in production. YOUCOM_SEARCH_URL overrides the endpoint.
+    const endpoint = process.env.YOUCOM_SEARCH_URL || 'https://ydc-index.io/v1/search';
+    const res = await fetch(endpoint, {
+      method: 'POST',
       headers: {
         'X-API-Key': apiKey,
+        'Content-Type': 'application/json',
         'Accept': 'application/json',
       },
+      body: JSON.stringify({
+        query,
+        count: Math.min(maxResults, 20),
+        extraction: {
+          extraction_mode: 'full_page',
+          extraction_source: 'blend',
+          full_page: { extraction_formats: ['markdown'] },
+        },
+      }),
       signal: controller.signal,
     });
 
@@ -982,7 +991,7 @@ export async function searchYouComApi(
           title?: string;
           description?: string;
           snippets?: string[];
-          contents?: { markdown?: string };
+          contents?: { markdown?: string; highlights?: string[] };
         }>;
       };
     };
@@ -991,7 +1000,7 @@ export async function searchYouComApi(
       .filter((r) => r.url && r.title)
       .map((r) => ({
         title: r.title ?? '',
-        snippet: r.snippets?.[0] ?? r.description ?? '',
+        snippet: r.contents?.highlights?.[0] ?? r.snippets?.[0] ?? r.description ?? '',
         href: r.url ?? '',
         markdown: r.contents?.markdown,
       }))

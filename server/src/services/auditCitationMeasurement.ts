@@ -276,11 +276,19 @@ export async function triggerLiveCitationMeasurement(args: {
     if (!args.userId || !args.url) return skip('missing_user_or_url');
     if (await hasRecentCitationTest(args.userId, args.url)) {
       const recent = await loadRecentAuditMeasurement(args.userId, args.url);
+      // Only reuse a check that actually judged answers. An earlier probe whose
+      // results never saved (0/0) is not a measurement: run a fresh one.
+      if (recent && recent.answers_judged > 0) {
+        console.log(
+          `[audit-measurement] live probe skipped url=${args.url} reason=probed_within_${PROBE_DEDUP_HOURS}h ` +
+          `reusing=${recent.citation_test_id} (${recent.answers_mentioning}/${recent.answers_judged})`,
+        );
+        return recent;
+      }
       console.log(
-        `[audit-measurement] live probe skipped url=${args.url} reason=probed_within_${PROBE_DEDUP_HOURS}h ` +
-        `reusing=${recent ? `${recent.citation_test_id} (${recent.answers_mentioning}/${recent.answers_judged})` : 'none'}`,
+        `[audit-measurement] recent probe for url=${args.url} has no judged answers ` +
+        `(${recent ? recent.citation_test_id : 'none completed'}); running a fresh probe`,
       );
-      return recent;
     }
 
     const brand = (args.brandName || brandFromUrl(args.url)).trim();

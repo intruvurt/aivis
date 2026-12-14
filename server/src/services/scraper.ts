@@ -472,6 +472,8 @@ export interface ScrapeResult {
       hasLastmod?: boolean;
       freshestMod?: string;
       sitemapUrls?: string[];
+      source?: 'default_path' | 'robots_directive';
+      url?: string;
     };
     /** /ai.txt, per-agent AI usage policy (training/inference/citation) */
     aiTxt?: {
@@ -660,6 +662,8 @@ type EvalData = {
     hasLastmod?: boolean;
     freshestMod?: string;
     sitemapUrls?: string[];
+    source?: 'default_path' | 'robots_directive';
+    url?: string;
   };
   aiCrawlerAccess?: Record<string, boolean>;
 };
@@ -714,10 +718,11 @@ export async function fetchSameSiteFollow(target: string, init: RequestInit, max
  */
 async function refreshSiteFiles(parsedUrl: URL, data: ScrapeResult['data']): Promise<void> {
   try {
+    const robotsPromise = fetchRobotsForOrigin(parsedUrl.origin);
     const [robotsResult, llmsResult, sitemapResult, aiTxtResult, contentSignalsResult, cfMarkdownResult] = await Promise.all([
-      fetchRobotsForOrigin(parsedUrl.origin),
+      robotsPromise,
       fetchLlmsTxt(parsedUrl.origin),
-      fetchSitemap(parsedUrl.origin),
+      robotsPromise.then((r) => fetchSitemap(parsedUrl.origin, r.sitemapDirectives || [])),
       fetchAiTxt(parsedUrl.origin),
       fetchContentSignals(parsedUrl.origin),
       fetchCfMarkdownAgents(parsedUrl.href),
@@ -1057,7 +1062,7 @@ async function fetchCfMarkdownAgents(url: string): Promise<NonNullable<ScrapeRes
  * extract lastmod dates, and return first 100 URLs for crawl seeding.
  * 4-second timeout; never throws.
  */
-async function fetchSitemap(origin: string): Promise<{
+type SitemapResult = {
   fetched: boolean;
   present: boolean;
   urlCount?: number;
@@ -1066,10 +1071,45 @@ async function fetchSitemap(origin: string): Promise<{
   hasLastmod?: boolean;
   freshestMod?: string;
   sitemapUrls?: string[];
-}> {
+  /** Where the sitemap was found: the default /sitemap.xml or a robots.txt Sitemap: line. */
+  source?: 'default_path' | 'robots_directive';
+  /** The sitemap URL that was read. */
+  url?: string;
+};
+
+/**
+ * Sitemap at /sitemap.xml, else the first readable `Sitemap:` URL declared in
+ * robots.txt (same site, public hosts only). nike.com has no /sitemap.xml but
+ * lists 7 sitemaps in robots.txt; checking only the default path called that
+ * "missing".
+ */
+export async function fetchSitemap(origin: string, robotsDirectives: string[] = []): Promise<SitemapResult> {
+  const base = origin.replace(/\/$/, '');
+  const primary = await fetchSitemapAt(`${base}/sitemap.xml`);
+  if (primary.present) return { ...primary, source: 'default_path', url: `${base}/sitemap.xml` };
+  const originHost = bareHost(new URL(base).hostname);
+  const candidates = [...new Set(robotsDirectives)]
+    .filter((u) => {
+      try {
+        const h = bareHost(new URL(u).hostname);
+        return normalizePublicHttpUrl(u).ok && (h === originHost || h.endsWith(`.${originHost}`));
+      } catch {
+        return false;
+      }
+    })
+    .slice(0, 3);
+  let anyFetched = primary.fetched;
+  for (const url of candidates) {
+    const r = await fetchSitemapAt(url);
+    anyFetched = anyFetched || r.fetched;
+    if (r.present) return { ...r, source: 'robots_directive', url };
+  }
+  return { fetched: anyFetched, present: false };
+}
+
+async function fetchSitemapAt(target: string): Promise<SitemapResult> {
   const controller = new AbortController();
   const t = setTimeout(() => controller.abort(), 4000);
-  const target = `${origin.replace(/\/$/, '')}/sitemap.xml`;
   try {
     const res = await fetchSameSiteFollow(target, {
       signal: controller.signal,
@@ -1078,6 +1118,8 @@ async function fetchSitemap(origin: string): Promise<{
     });
     if (!res.ok) return { fetched: true, present: false };
     const raw = (await res.text()).slice(0, MAX_SITEMAP_CHARS);
+    // A 200 HTML page (soft 404) is not a sitemap.
+    if (!/<(urlset|sitemapindex)\b/i.test(raw)) return { fetched: true, present: false };
 
     // Detect sitemap index vs urlset
     const isIndex = /<sitemapindex/i.test(raw);
@@ -1952,7 +1994,7 @@ async function fetchFallback(url: string, timeoutMs: number): Promise<ScrapeResu
       const [robotsResult, llmsResult, sitemapResult, aiTxtResult, contentSignalsResult, cfMarkdownResult] = await Promise.all([
         fetchRobotsForOrigin(new URL(url).origin),
         fetchLlmsTxt(new URL(url).origin),
-        fetchSitemap(new URL(url).origin),
+        fetchRobotsForOrigin(new URL(url).origin).then((r) => fetchSitemap(new URL(url).origin, r.sitemapDirectives || [])),
         fetchAiTxt(new URL(url).origin),
         fetchContentSignals(new URL(url).origin),
         fetchCfMarkdownAgents(url),

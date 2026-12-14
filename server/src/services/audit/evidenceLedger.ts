@@ -472,12 +472,18 @@ function sitemapEvidence(sitemap?: {
   urlCount?: number;
   hasLastmod?: boolean;
   freshestMod?: string;
+  isIndex?: boolean;
+  indexCount?: number;
+  source?: 'default_path' | 'robots_directive';
+  url?: string;
 }): RawEvidenceItem {
   const notes: string[] = [];
   const present = sitemap?.present ?? false;
 
-  if (!present) notes.push('No sitemap.xml found - search engines and AI crawlers cannot discover pages efficiently.');
-  if (present && (sitemap?.urlCount ?? 0) === 0) notes.push('Sitemap exists but contains no URL entries.');
+  if (!present) notes.push('No sitemap found at /sitemap.xml or in robots.txt Sitemap: lines - search engines and AI crawlers cannot discover pages efficiently.');
+  if (present && sitemap?.source === 'robots_directive') notes.push(`Sitemap declared in robots.txt: ${sitemap.url}.`);
+  if (present && sitemap?.isIndex) notes.push(`Sitemap index lists ${sitemap.indexCount ?? 0} sitemaps.`);
+  if (present && !sitemap?.isIndex && (sitemap?.urlCount ?? 0) === 0) notes.push('Sitemap exists but contains no URL entries.');
   if (present && (sitemap?.urlCount ?? 0) > 0) notes.push(`Sitemap contains ${sitemap!.urlCount} URLs.`);
   if (present && sitemap?.hasLastmod) {
     notes.push(`Sitemap exposes lastmod freshness signals${sitemap.freshestMod ? ` (freshest: ${sitemap.freshestMod})` : ''}.`);
@@ -492,6 +498,10 @@ function sitemapEvidence(sitemap?: {
       urlCount: sitemap?.urlCount ?? 0,
       hasLastmod: sitemap?.hasLastmod ?? false,
       freshestMod: sitemap?.freshestMod ?? null,
+      isIndex: sitemap?.isIndex ?? false,
+      indexCount: sitemap?.indexCount ?? 0,
+      source: sitemap?.source ?? null,
+      url: sitemap?.url ?? null,
     },
     status: present ? 'present' : 'absent',
     confidence: sitemap?.fetched ? 1.0 : 0.3,

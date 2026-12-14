@@ -41,8 +41,10 @@ const CLOSED_BETA_PAYLOAD = {
 } as const;
 
 function isAgentCrewClosedBeta(): boolean {
-  const raw = String(process.env.AGENT_CREW_CLOSED_BETA ?? 'false').trim().toLowerCase();
-  return raw !== 'true' && raw !== '0' && raw !== 'off';
+  // Closed beta unless explicitly turned off. Unset still means closed beta
+  // (same as before), but AGENT_CREW_CLOSED_BETA=true used to *disable* it.
+  const raw = String(process.env.AGENT_CREW_CLOSED_BETA ?? 'true').trim().toLowerCase();
+  return raw !== 'false' && raw !== '0' && raw !== 'off';
 }
 
 // ── Zod schemas ───────────────────────────────────────────────────────────────

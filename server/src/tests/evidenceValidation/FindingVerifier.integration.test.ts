@@ -1,6 +1,6 @@
-import FindingVerifier from '../../../services/visibility/evidenceValidation/FindingVerifier';
-import ledger from '../../../services/visibility/evidenceValidation/evidenceLedger';
-import { resolveEvidenceConflicts } from '../../../services/visibility/evidenceValidation/evidenceConflictResolver';
+import FindingVerifier from '../../services/visibility/evidenceValidation/FindingVerifier';
+import ledger from '../../services/visibility/evidenceValidation/evidenceLedger';
+import { resolveEvidenceConflicts } from '../../services/visibility/evidenceValidation/evidenceConflictResolver';
 
 // simple good rule
 const goodRule = {
@@ -56,7 +56,8 @@ describe('FindingVerifier integration', () => {
 
         const persisted = await ledger.listFindings();
         expect(Array.isArray(persisted)).toBe(true);
-        expect(persisted.find((p: any) => p.category === 'evidence_conflict_detected')).toBeTruthy();
+        // DB rows expose the finding key as `category`; the in-memory fallback keeps `key`.
+        expect(persisted.find((p: any) => (p.category ?? p.key) === 'evidence_conflict_detected')).toBeTruthy();
 
         // ensure bad rule produced a FAILURE finding but didn't stop others
         expect(findings.some(f => f.key === 'good_rule')).toBeTruthy();

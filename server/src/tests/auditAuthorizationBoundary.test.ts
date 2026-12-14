@@ -9,6 +9,9 @@ const sendAiErrorMock = vi.hoisted(() => vi.fn());
 
 vi.mock('../services/auditAccess.js', () => ({
     loadAccessibleAuditWithColumns: (...args: unknown[]) => loadAccessibleAuditWithColumnsMock(...args),
+    // aiController calls loadAccessibleAudit, which wraps the columns variant.
+    loadAccessibleAudit: (auditId: unknown, userId: unknown, db: unknown) =>
+        loadAccessibleAuditWithColumnsMock(auditId, userId, 'a.*', db),
 }));
 
 vi.mock('../services/postgresql.js', () => ({

@@ -1246,7 +1246,9 @@ function ModelBreakdown({
   modelScores,
   tier,
   derivation,
+  liveMeasurement,
 }: {
+  liveMeasurement?: AnalysisResponse['citation_measurement'];
   platformScores: AnalysisResponse['ai_platform_scores'];
   platformBasis: AnalysisResponse['ai_platform_basis'];
   modelScores?: AnalysisResponse['ai_model_scores'];
@@ -1310,6 +1312,39 @@ function ModelBreakdown({
         </p>
       </div>
 
+      {liveMeasurement && liveMeasurement.answers_judged > 0 && (
+        <div className="px-4 sm:px-8 py-5 border-b border-white/6 bg-cyan-400/[0.03]">
+          <div className="flex items-center gap-2 mb-1">
+            <p className="text-sm font-semibold text-white/90">Live AI answer check</p>
+            <ProvenanceBadge source="measured" />
+          </div>
+          <p className="text-xs text-white/55 leading-relaxed">
+            Mentioned in {liveMeasurement.answers_mentioning} of {liveMeasurement.answers_judged}{' '}
+            model answers ({liveMeasurement.mention_rate_pct}%) across{' '}
+            {liveMeasurement.queries_tested} queries
+            {liveMeasurement.models_responded != null && liveMeasurement.models_attempted != null
+              ? `, ${liveMeasurement.models_responded} of ${liveMeasurement.models_attempted} models responded`
+              : ''}
+            . Measured {new Date(liveMeasurement.measured_at).toLocaleString()}.
+          </p>
+          {Object.keys(liveMeasurement.per_model_mention_rate_pct || {}).length > 0 && (
+            <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
+              {Object.entries(liveMeasurement.per_model_mention_rate_pct).map(([model, rate]) => (
+                <li key={model} className="flex justify-between text-[11px] text-white/50">
+                  <span className="truncate pr-2">{model}</span>
+                  <span className="font-mono">{rate}%</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {!isMeasured && (
+            <p className="mt-2 text-[11px] text-white/35">
+              The per-engine numbers below are still readiness estimates from page signals.
+            </p>
+          )}
+        </div>
+      )}
+
       <div className="divide-y divide-white/6">
         {Object.entries(platformScores ?? {}).map(([key, score]: [string, any]) => {
           const meta = MODEL_META[key];
@@ -1361,7 +1396,7 @@ function ModelBreakdown({
         })}
       </div>
 
-      {!isMeasured && (
+      {!isMeasured && !liveMeasurement && (
         <div className="px-4 sm:px-8 pb-6">
           <TierGate
             requiredTier="alignment"
@@ -3071,6 +3106,7 @@ export default function ScanResultScreen({
                 platformScores={result.ai_platform_scores}
                 platformBasis={result.ai_platform_basis}
                 derivation={(result as { ai_platform_derivation?: any }).ai_platform_derivation}
+                liveMeasurement={result.citation_measurement}
                 modelScores={result.ai_model_scores}
                 tier={tier}
               />

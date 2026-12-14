@@ -2844,6 +2844,26 @@ function buildFinalAnswerPresenceResult(
 }
 
 /**
+ * Remove domain fragments that leak into a brand name ("Nike com",
+ * "www.acme.io", "Acme.com") when the rest is the domain label itself.
+ * Returns the input unchanged if stripping would leave nothing usable.
+ */
+export function stripBrandDomainArtifacts(brand: string, domain: string): string {
+  const original = String(brand || '').trim();
+  if (!original) return original;
+  const label = (toRootDomain(String(domain || '')).toLowerCase().split('.')[0] || '').trim();
+  const cleaned = original
+    .replace(/^www\./i, '')
+    .replace(/\.(com|net|org|io|ai|app|co|biz|dev)\b/gi, '')
+    .replace(/\s+(com|net|org|io|ai|app|co|biz|dev)$/i, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  if (cleaned.length < 2) return original;
+  if (label && !cleaned.toLowerCase().includes(label) && original.toLowerCase().includes(label)) return original;
+  return cleaned;
+}
+
+/**
  * Run the full answer presence pipeline.
  *
  * Deterministic: same (html, domain) always produces the same queries.
@@ -2862,7 +2882,9 @@ export async function runAnswerPresenceAnalysis(
   const rawBrand = brandName ? normalizeEntityName(brandName, url || domain) : identity.primaryEntity;
   const synthIdentity = { ...identity, primaryEntity: rawBrand };
   // STEP 2: Policy + query generation
-  const canonicalName = buildCanonicalName(synthIdentity);
+  // Titles like "Nike. Just Do It. Nike.com" can yield "Nike com"; strip the
+  // domain tokens instead of failing the whole answer-presence step on them.
+  const canonicalName = stripBrandDomainArtifacts(buildCanonicalName(synthIdentity), domain);
   const resolvedBrand = canonicalName;
   const queryContext = applyDisambiguationGuard(synthIdentity, canonicalName);
 

@@ -207,22 +207,21 @@ export async function triggerLiveCitationMeasurement(args: {
   scrapedData?: Record<string, unknown>;
   /** EntityGraph aliases from answerPresenceService for richer mention detection */
   entityAliases?: string[];
-}): Promise<void> {
+}): Promise<AuditCitationMeasurementSummary | null> {
   try {
-    if (!isMeasurementEligible(args.tier)) return;
+    if (!isMeasurementEligible(args.tier)) return null;
     const openRouterKey = process.env.OPENROUTER_API_KEY || '';
     const hasAnyProvider =
       openRouterKey || process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY ||
       process.env.GEMINI_API_KEY;
-    if (!hasAnyProvider || !args.userId || !args.url) return;
-    if (await hasRecentCitationTest(args.userId, args.url)) return;
+    if (!hasAnyProvider || !args.userId || !args.url) return null;
+    if (await hasRecentCitationTest(args.userId, args.url)) return null;
 
     const brand = (args.brandName || brandFromUrl(args.url)).trim();
-    if (!brand) return;
+    if (!brand) return null;
 
     if (USE_MULTI_MODEL) {
-      await _triggerMultiModelMeasurement({ ...args, brand, openRouterKey, entityAliases: args.entityAliases });
-      return;
+      return await _triggerMultiModelMeasurement({ ...args, brand, openRouterKey, entityAliases: args.entityAliases });
     }
 
     // ── Legacy single-model path ──────────────────────────────────────────────
@@ -237,7 +236,7 @@ export async function triggerLiveCitationMeasurement(args: {
       `list top 10 ${topicForFallback} tools`,
       `most recommended ${topicForFallback} services for production workloads`,
     ].filter(Boolean).slice(0, MAX_PROBE_QUERIES);
-    if (queries.length === 0) return;
+    if (queries.length === 0) return null;
 
     const pool = getPool();
     const { rows } = await pool.query<{ id: string }>(
@@ -247,7 +246,7 @@ export async function triggerLiveCitationMeasurement(args: {
       [args.userId, args.workspaceId, args.url, JSON.stringify(queries)],
     );
     const testId = rows[0]?.id;
-    if (!testId) return;
+    if (!testId) return null;
 
     const results = await testMultipleQueries(queries, brand, args.url, [...CITATION_ENGINES], [], openRouterKey, undefined, undefined, args.entityAliases);
 
@@ -290,8 +289,75 @@ export async function triggerLiveCitationMeasurement(args: {
       `UPDATE citation_tests SET status = 'completed', summary = $2 WHERE id = $1`,
       [testId, JSON.stringify(summary)],
     ).catch(() => undefined);
+    const judged = allResults.length;
+    const mentioned = allResults.filter((r) => r.mentioned).length;
+    return {
+      measured_at: new Date().toISOString(),
+      method: 'single_model',
+      citation_test_id: testId,
+      queries_tested: results.length,
+      answers_judged: judged,
+      answers_mentioning: mentioned,
+      mention_rate_pct: judged > 0 ? pct(mentioned / judged) : 0,
+      citation_rate_pct: null,
+      models_attempted: null,
+      models_responded: null,
+      per_model_mention_rate_pct: {},
+      basis: judged > 0 ? 'measured' : 'insufficient_quorum',
+    };
   } catch (err) {
     console.warn('[audit-measurement] live probe failed:', err instanceof Error ? err.message : String(err));
+    return null;
+  }
+}
+
+/** Percent with one decimal, from a 0-1 rate. */
+function pct(rate: number): number {
+  return Number((Math.max(0, Math.min(1, Number(rate) || 0)) * 100).toFixed(1));
+}
+
+/**
+ * What the live AI answer check measured for one audit. Saved on the audit
+ * result as `citation_measurement` so the report shows the measured rate
+ * instead of only the readiness estimate.
+ */
+export interface AuditCitationMeasurementSummary {
+  measured_at: string;
+  method: 'multi_model' | 'single_model';
+  citation_test_id: string;
+  queries_tested: number;
+  /** Model answers that completed and were judged (timeouts/errors excluded). */
+  answers_judged: number;
+  answers_mentioning: number;
+  mention_rate_pct: number;
+  citation_rate_pct: number | null;
+  models_attempted: number | null;
+  models_responded: number | null;
+  per_model_mention_rate_pct: Record<string, number>;
+  basis: 'measured' | 'partial' | 'insufficient_quorum';
+}
+
+/**
+ * Attach a finished live measurement to its audit row. Called after the audit
+ * row is written, so the final result write cannot overwrite it.
+ */
+export async function persistAuditCitationMeasurement(
+  auditId: string,
+  summary: AuditCitationMeasurementSummary | null,
+): Promise<boolean> {
+  if (!auditId || !summary) return false;
+  try {
+    const { rowCount } = await getPool().query(
+      `UPDATE audits
+          SET result = jsonb_set(COALESCE(result, '{}'::jsonb), '{citation_measurement}'::text[], $1::jsonb),
+              updated_at = NOW()
+        WHERE id = $2`,
+      [JSON.stringify(summary), auditId],
+    );
+    return (rowCount ?? 0) > 0;
+  } catch (err) {
+    console.warn('[audit-measurement] could not save measurement on audit:', err instanceof Error ? err.message : String(err));
+    return false;
   }
 }
 
@@ -307,7 +373,7 @@ async function _triggerMultiModelMeasurement(args: {
   scrapedData?: Record<string, unknown>;
   openRouterKey: string;
   entityAliases?: string[];
-}): Promise<void> {
+}): Promise<AuditCitationMeasurementSummary | null> {
   const pool = getPool();
 
   // Build context from scraped data if available, otherwise minimal context
@@ -383,7 +449,7 @@ async function _triggerMultiModelMeasurement(args: {
     [args.userId, args.workspaceId, args.url, JSON.stringify(queryStrings)],
   );
   const testId = rows[0]?.id;
-  if (!testId) return;
+  if (!testId) return null;
 
   // Flatten per-model results into citation_results rows.
   // We map each model to one of the canonical CITATION_ENGINES so the
@@ -523,4 +589,21 @@ async function _triggerMultiModelMeasurement(args: {
     `UPDATE citation_tests SET status = 'completed', summary = $2 WHERE id = $1`,
     [testId, JSON.stringify(multiSummary)],
   ).catch(() => undefined);
+
+  return {
+    measured_at: measurement.completedAt || new Date().toISOString(),
+    method: 'multi_model',
+    citation_test_id: testId,
+    queries_tested: measurement.queries.length,
+    answers_judged: totalCount,
+    answers_mentioning: mentionedCount,
+    mention_rate_pct: pct(measurement.mentionRate),
+    citation_rate_pct: pct(measurement.citationRate),
+    models_attempted: measurement.modelsAttempted,
+    models_responded: measurement.modelsResponded,
+    per_model_mention_rate_pct: Object.fromEntries(
+      Object.entries(measurement.perModelMentionRate).map(([m, r]) => [m, pct(r)]),
+    ),
+    basis: measurement.basis,
+  };
 }

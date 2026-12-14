@@ -1348,6 +1348,25 @@ export interface AnalysisResponse {
    */
   ai_platform_scores_real?: AIPlatformScores;
   /**
+   * Live AI answer check for this audit (multi-model probe). Attached after the
+   * audit is saved, so it can be absent on the first response and present on
+   * reload. Rates are 0-100 percentages of judged model answers.
+   */
+  citation_measurement?: {
+    measured_at: string;
+    method: 'multi_model' | 'single_model';
+    citation_test_id: string;
+    queries_tested: number;
+    answers_judged: number;
+    answers_mentioning: number;
+    mention_rate_pct: number;
+    citation_rate_pct: number | null;
+    models_attempted: number | null;
+    models_responded: number | null;
+    per_model_mention_rate_pct: Record<string, number>;
+    basis: 'measured' | 'partial' | 'insufficient_quorum';
+  };
+  /**
    * Heuristic prediction scores (always populated).
    * Based on page structure analysis, not live platform testing.
    * Compared against real scores to validate prediction accuracy.

@@ -70,7 +70,8 @@ export default function EntityProfilePanel({ profile }: { profile: SiteEntityPro
 
       {profile.missing?.length > 0 && (
         <p className="mt-4 text-xs text-amber-300/80">
-          Not found on the site: {profile.missing.map((k) => KIND_LABEL[k] || k).join(', ')}.
+          Not collected in this audit (the site may still have them):{' '}
+          {profile.missing.map((k) => KIND_LABEL[k] || k).join(', ')}.
         </p>
       )}
 

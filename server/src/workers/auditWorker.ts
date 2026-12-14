@@ -92,7 +92,7 @@ import { detectAndPersistCommunities } from '../services/graphCommunityService.j
 import { getDomainLearnedPriors, type DomainLearnedPriors } from '../services/registryLearningService.js';
 import { synthesizeResults } from '../services/synthesis.js';
 import { ingestEntityGraph, type CiteLedgerRow } from '../services/graphIngestionService.js';
-import { loadMeasuredPlatformScores, loadEvidenceMetrics, triggerLiveCitationMeasurement } from '../services/auditCitationMeasurement.js';
+import { loadMeasuredPlatformScores, loadEvidenceMetrics, triggerLiveCitationMeasurement, persistAuditCitationMeasurement } from '../services/auditCitationMeasurement.js';
 import { buildEntityDiscoveryReport, type EntityDiscoveryResult } from '../services/entityDiscoveryService.js';
 import { buildSiteEntityProfile, type SiteEntityProfile } from '../services/siteEntityProfile.js';
 import { buildContentHighlightsFromEvidence } from '../services/audit/contentHighlights.js';
@@ -3244,6 +3244,12 @@ async function runSingleJobInner(
             domain: apDomain,
             html: apHtml,
             scrapeResult: scraped,
+            // Entity discovery already resolved the brand (e.g. "Nike", 0.94);
+            // re-deriving it from the title produced "Nike com" and a crash.
+            brandName:
+              entityDiscoveryReport && entityDiscoveryReport.profile.entityConfidence >= 60
+                ? entityDiscoveryReport.profile.detectedEntity
+                : undefined,
             tier: auditTier as 'observer' | 'starter' | 'alignment' | 'signal' | 'agency' | 'scorefix',
             apiKey: (process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '').trim() || undefined,
             auditId: auditRunId,
@@ -3318,6 +3324,7 @@ async function runSingleJobInner(
     // Fire citation measurement now that we have entity aliases from answer presence.
     // Self-gates on tier + AUDIT_AUTO_CITATION_TEST + dedup; never blocks this audit.
     // 'estimated' means no real measured data existed → probe is warranted.
+    let _liveMeasurementPromise: ReturnType<typeof triggerLiveCitationMeasurement> | null = null;
     if ((finalResult as any).ai_platform_basis === 'estimated') {
       const _apResult = (finalResult as any).answer_presence;
       const _entityAliases: string[] | undefined =
@@ -3325,11 +3332,15 @@ async function runSingleJobInner(
           (_apResult.identity_debug.entity_graph.aliases as string[]).length > 0
           ? (_apResult.identity_debug.entity_graph.aliases as string[])
           : undefined;
-      void triggerLiveCitationMeasurement({
+      const _probeBrand = typeof _apResult?.primary_entity === 'string' && _apResult.primary_entity.trim().length >= 2
+        ? _apResult.primary_entity.trim()
+        : undefined;
+      _liveMeasurementPromise = triggerLiveCitationMeasurement({
         userId: job.payload.userId,
         workspaceId: job.payload.workspaceId ?? null,
         url: scraped.url,
         tier: auditTier,
+        brandName: _probeBrand,
         scrapedData: scraped as unknown as Record<string, unknown>,
         entityAliases: _entityAliases,
       });
@@ -3620,6 +3631,15 @@ async function runSingleJobInner(
       );
     }
 
+    // The live AI answer check runs in the background; attach its measured
+    // result once it finishes. Chained after the row write above, so the final
+    // result write can never overwrite it.
+    if (_liveMeasurementPromise) {
+      void _liveMeasurementPromise
+        .then((summary) => persistAuditCitationMeasurement(auditRunId, summary))
+        .catch(() => undefined);
+    }
+
     // BRAG snapshot + trail now that the audits row exists.
     if (bragFrameworkInput && bragFrameworkResult) {
       await persistBragFrameworkResult(bragFrameworkInput, bragFrameworkResult, {
@@ -3704,12 +3724,11 @@ async function runSingleJobInner(
                 try {
                   const pool = getPool();
                   await pool.query(
+                    // Only the probed engines are stored here. ai_platform_basis
+                    // stays as it was: the headline ai_platform_scores are still
+                    // the readiness estimate, so calling them "real" mislabels them.
                     `UPDATE audits
-                     SET result = jsonb_set(
-                       jsonb_set(result, '{ai_platform_scores_real}'::text[], $1::jsonb),
-                       '{ai_platform_basis}'::text[],
-                       '"real"'::jsonb
-                     )
+                     SET result = jsonb_set(result, '{ai_platform_scores_real}'::text[], $1::jsonb)
                      WHERE id = $2`,
                     [JSON.stringify(realScores), auditRunId]
                   );

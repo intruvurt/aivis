@@ -18220,6 +18220,8 @@ For each recommendation:
         });
       };
 
+      // Model provenance tracking for AI1 (hoisted: read later when building the response)
+      let ai1Provenance: ModelProvenance | null = null;
       try {
         let ai1Raw: string | null = null;
         let ai1ParseResult:
@@ -18231,7 +18233,7 @@ For each recommendation:
         let openRouterFreeRouteBlocked = false;
 
         // Model provenance tracking for AI1
-        let ai1Provenance: ModelProvenance | null = null;
+        // ai1Provenance is declared above the try so the response builder can read it
         const ai1Attempts: ModelAttempt[] = [];
         const ai1RequestedModel = providers[0]?.model || '';
         const ai1RequestedProvider = providers[0]?.provider || 'openrouter';

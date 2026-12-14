@@ -15,14 +15,21 @@
  * and unit-tested in isolation. Downstream writers MUST honor
  * `suitable_for_scoring` / `included_in_ledger`.
  */
+import type {
+  AuditProvenance,
+  EvidenceProvenanceTag,
+  ForensicComponent,
+  ForensicStatus,
+} from '@aivis/shared-types';
+// Runtime values come from the types barrel directly: the package root also
+// star-exports shared/dist/runtimeShims.js, whose empty stubs
+// (SYNTHETIC_LABELS = {}, REQUIRED_FORENSIC_COMPONENTS = []) shadow the real
+// constants. With the stubs, every synthetic result threw on spread and every
+// audit was marked FORENSIC.
 import {
   REQUIRED_FORENSIC_COMPONENTS,
   SYNTHETIC_LABELS,
-  type AuditProvenance,
-  type EvidenceProvenanceTag,
-  type ForensicComponent,
-  type ForensicStatus,
-} from '@aivis/shared-types';
+} from '@aivis/shared-types/types/index';
 
 /** The forensic bundle a real audit must produce. Presence = truthy & non-empty. */
 export interface ForensicBundle {

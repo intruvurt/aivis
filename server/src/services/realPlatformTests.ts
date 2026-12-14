@@ -9,11 +9,7 @@
  */
 
 import redis from '../config/redis.js';
-import { Anthropic } from '@anthropic-ai/sdk';
-
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-});
+import { openRouterChat, citesDomain, hasOpenRouterKey, OPENROUTER_EQUIVALENTS } from '../lib/openRouterChat.js';
 
 export interface RealPlatformTestResult {
   platform: 'claude' | 'perplexity';
@@ -61,31 +57,21 @@ export async function testClaudeWebFetch(
     const domain = new URL(url).hostname;
     const domainWithoutWww = domain.replace(/^www\./, '');
 
-    // Convert HTML to plain text (Claude prefers markdown-like content)
-    const text = htmlContent.substring(0, 8000); // Limit to 8KB to avoid token bloat
-
-    // Call Claude via web_fetch with the page content
-    const claudeModel = process.env.ANTHROPIC_MODEL || 'claude-opus-4-8';
-    const message = await anthropic.messages.create({
-      model: claudeModel,
-      max_tokens: 500,
-      messages: [
-        {
-          role: 'user',
-          content: `Please summarize this page and cite it in your response. Use the URL as the citation source.\n\nPage URL: ${url}\n\nPage content:\n${text}`,
-        },
-      ],
+    // Ask Claude (via OpenRouter, web plugin on) about the site WITHOUT handing
+    // it the page. Only a retrieved source on this domain counts as a citation;
+    // the domain merely appearing in the answer text does not, because the
+    // question itself names it.
+    const r = await openRouterChat({
+      model: OPENROUTER_EQUIVALENTS.anthropic,
+      prompt: `Search the web and summarize what ${domainWithoutWww} is and what it offers. Cite your sources.`,
+      maxTokens: 500,
+      timeoutMs: 30_000,
+      webSearch: true,
+      title: 'AiVIS Real Platform Test',
     });
-
-    const responseText =
-      message.content[0].type === 'text' ? message.content[0].text : '';
+    const responseText = r.content;
     const duration = Date.now() - start;
-
-    // Check if Claude cited the URL or domain
-    const cited =
-      responseText.includes(url) ||
-      responseText.includes(domain) ||
-      responseText.includes(domainWithoutWww);
+    const cited = citesDomain(r.citedUrls, domainWithoutWww);
 
     const result: RealPlatformTestResult = {
       platform: 'claude',
@@ -196,7 +182,12 @@ export async function testPerplexitySonar(
       });
       clearTimeout(timeout);
 
-      if (resp.ok) {
+      if (!resp.ok) {
+        const body = await resp.text().catch(() => '');
+        // Do not record (and cache) a failed call as "not cited".
+        throw new Error(`perplexity/sonar HTTP ${resp.status}: ${body.slice(0, 200)}`);
+      }
+      {
         const data = await resp.json() as any;
         responseText = data?.choices?.[0]?.message?.content || '';
         // Perplexity/sonar returns citations in a separate field
@@ -209,14 +200,9 @@ export async function testPerplexitySonar(
 
     const duration = Date.now() - start;
 
-    const inText =
-      responseText.includes(url) ||
-      responseText.includes(domain) ||
-      responseText.includes(domainWithoutWww);
-    const inCitations = citations.some(
-      (c) => c.includes(domain) || c.includes(domainWithoutWww),
-    );
-    const cited = inText || inCitations;
+    // The prompt names the domain, so the answer text mentioning it proves
+    // nothing. Only a returned source on this domain counts.
+    const cited = citesDomain(citations, domainWithoutWww);
 
     const result: RealPlatformTestResult = {
       platform: 'perplexity',
@@ -259,8 +245,8 @@ export async function runAllRealTests(
 ): Promise<RealPlatformTestResult[]> {
   const results: RealPlatformTestResult[] = [];
 
-  // Only run if Anthropic API key is configured
-  if (!process.env.ANTHROPIC_API_KEY) {
+  // Both tests run through OpenRouter (Claude and Perplexity Sonar models).
+  if (!hasOpenRouterKey()) {
     return results;
   }
 

@@ -56,6 +56,7 @@ async function probeDatabaseAvailability(): Promise<{ available: boolean; detail
 export async function evaluateStartupCapabilities(): Promise<StartupCapabilitySummary> {
     const db = await probeDatabaseAvailability();
     const redis = await probeRedisAvailability();
+    const hasOpenRouter = hasValue(process.env.OPENROUTER_API_KEY) || hasValue(process.env.OPEN_ROUTER_API_KEY);
 
     const capabilities: StartupCapabilityStatus[] = [
         {
@@ -79,23 +80,23 @@ export async function evaluateStartupCapabilities(): Promise<StartupCapabilitySu
         {
             name: 'embeddings',
             required: false,
-            available: hasValue(process.env.OPENAI_API_KEY),
-            status: hasValue(process.env.OPENAI_API_KEY) ? 'ready' : 'degraded',
-            provider: hasValue(process.env.OPENAI_API_KEY) ? 'openai' : 'fallback',
-            reason: hasValue(process.env.OPENAI_API_KEY) ? undefined : 'OPENAI_API_KEY missing',
-            detail: hasValue(process.env.OPENAI_API_KEY) ? 'OPENAI_API_KEY' : 'fallback embedding provider unavailable',
+            available: hasValue(process.env.OPENAI_API_KEY) || hasOpenRouter,
+            status: hasValue(process.env.OPENAI_API_KEY) || hasOpenRouter ? 'ready' : 'degraded',
+            provider: hasValue(process.env.OPENAI_API_KEY) ? 'openai' : hasOpenRouter ? 'openrouter' : 'fallback',
+            reason: hasValue(process.env.OPENAI_API_KEY) || hasOpenRouter ? undefined : 'OPENAI_API_KEY and OPENROUTER_API_KEY missing',
+            detail: hasValue(process.env.OPENAI_API_KEY) ? 'OPENAI_API_KEY' : hasOpenRouter ? 'OPENROUTER_API_KEY (openai/text-embedding-3-small)' : 'fallback embedding provider unavailable',
         },
         {
             name: 'perplexity',
             required: false,
-            available: hasValue(process.env.PERPLEXITY_API_KEY),
-            detail: 'PERPLEXITY_API_KEY',
+            available: hasValue(process.env.PERPLEXITY_API_KEY) || hasOpenRouter,
+            detail: hasValue(process.env.PERPLEXITY_API_KEY) ? 'PERPLEXITY_API_KEY' : 'perplexity/sonar via OPENROUTER_API_KEY',
         },
         {
             name: 'anthropic',
             required: false,
-            available: hasValue(process.env.ANTHROPIC_API_KEY) || hasValue(process.env.CLAUDE_API_KEY),
-            detail: 'ANTHROPIC_API_KEY/CLAUDE_API_KEY',
+            available: hasValue(process.env.ANTHROPIC_API_KEY) || hasValue(process.env.CLAUDE_API_KEY) || hasOpenRouter,
+            detail: hasValue(process.env.ANTHROPIC_API_KEY) || hasValue(process.env.CLAUDE_API_KEY) ? 'ANTHROPIC_API_KEY/CLAUDE_API_KEY' : 'anthropic/* via OPENROUTER_API_KEY',
         },
         {
             name: 'google_ai',

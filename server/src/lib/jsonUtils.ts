@@ -129,3 +129,43 @@ function extractPartialAnalysis(raw: string): any | null {
   }
   return null;
 }
+
+/**
+ * Parse the first JSON object or array out of an LLM reply.
+ * Handles code fences anywhere in the text, <think> blocks, and prose before
+ * or after the JSON (common with OpenRouter-routed models). Returns null when
+ * no balanced JSON value parses; never invents content.
+ */
+export function extractJsonValue<T = unknown>(raw: unknown): T | null {
+  if (raw === null || raw === undefined) return null;
+  let text = String(raw).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  if (!text) return null;
+  try { return JSON.parse(text) as T; } catch { /* keep going */ }
+  const fenced = text.match(/```(?:json)?\s*\n?([\s\S]*?)```/i);
+  if (fenced) {
+    try { return JSON.parse(fenced[1].trim()) as T; } catch { text = fenced[1].trim() || text; }
+  }
+  for (let start = 0; start < text.length; start++) {
+    const open = text[start];
+    if (open !== '{' && open !== '[') continue;
+    const close = open === '{' ? '}' : ']';
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    for (let i = start; i < text.length; i++) {
+      const ch = text[i];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (ch === '\\') escaped = true;
+        else if (ch === '"') inString = false;
+        continue;
+      }
+      if (ch === '"') inString = true;
+      else if (ch === open) depth++;
+      else if (ch === close && --depth === 0) {
+        try { return JSON.parse(text.slice(start, i + 1)) as T; } catch { break; }
+      }
+    }
+  }
+  return null;
+}

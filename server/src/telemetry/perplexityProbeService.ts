@@ -18,20 +18,25 @@ import type {
 } from '@aivis/shared-types/telemetry/types';
 import { ProbeResultSchema } from '@aivis/shared-types/telemetry/types';
 
-// Initialize OpenAI client (OpenRouter or direct Perplexity)
+// OpenAI-compatible client. OpenRouter is the default route (perplexity/sonar
+// and every other model in RUNTIME_MODEL_PROFILE are OpenRouter slugs). The
+// direct Perplexity API is used only when PERPLEXITY_API_KEY is set and no
+// OpenRouter key is. Never send one vendor's key to another vendor's host.
+const OPENROUTER_KEY = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
+const PERPLEXITY_KEY = process.env.PERPLEXITY_API_KEY || '';
+const useDirectPerplexity = !OPENROUTER_KEY && !!PERPLEXITY_KEY;
 const openai = new OpenAI({
-  apiKey:
-    process.env.OPENROUTER_API_KEY ||
-    process.env.PERPLEXITY_API_KEY ||
-    process.env.ANTHROPIC_API_KEY ||
-    '',
-  baseURL:
-    process.env.USE_OPENROUTER === 'true'
-      ? 'https://openrouter.ai/api/v1'
-      : process.env.PERPLEXITY_API_KEY
-        ? 'https://api.perplexity.ai/v1'
-        : undefined,
+  apiKey: useDirectPerplexity ? PERPLEXITY_KEY : OPENROUTER_KEY || 'missing-openrouter-key',
+  baseURL: useDirectPerplexity ? 'https://api.perplexity.ai' : 'https://openrouter.ai/api/v1',
+  defaultHeaders: useDirectPerplexity
+    ? undefined
+    : { 'HTTP-Referer': process.env.FRONTEND_URL || 'https://aivis.biz', 'X-Title': 'AiVIS Cite Ledger' },
 });
+
+/** Direct Perplexity takes bare model ids ("sonar"), OpenRouter takes slugs. */
+function resolveProbeModel(model: string): string {
+  return useDirectPerplexity ? model.replace(/^perplexity\//, '') : model;
+}
 
 export class PerplexityProbeService {
   private client = openai;
@@ -111,7 +116,7 @@ export class PerplexityProbeService {
       );
 
       const completion = await this.client.chat.completions.create({
-        model,
+        model: resolveProbeModel(model),
         messages,
         temperature: promptDef.temperature,
         max_tokens: promptDef.maxTokens,

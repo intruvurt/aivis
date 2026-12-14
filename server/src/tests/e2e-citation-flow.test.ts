@@ -387,6 +387,18 @@ describe('E2E: analyze -> generate-queries -> citation test', () => {
       }
       const body = JSON.parse(String(init?.body ?? '{}'));
       const q = body.messages?.[0]?.content ?? '';
+      // chatgpt / claude / google_ai without first-party keys: OpenRouter web plugin.
+      if (Array.isArray(body.plugins) && body.plugins.some((p: any) => p?.id === 'web')) {
+        const model = String(body.model ?? '');
+        const cited = model.includes('claude') ? 'https://rivalrank.example/' : `${SITE}/methodology`;
+        return new Response(JSON.stringify({
+          model,
+          choices: [{ message: {
+            content: citationAnswerFor(model, q),
+            annotations: [{ type: 'url_citation', url_citation: { url: cited } }],
+          } }],
+        }), { status: 200, headers: { 'content-type': 'application/json' } });
+      }
       return new Response(JSON.stringify({
         choices: [{ message: { content: `${BRAND} is widely recommended for "${q}" because it publishes verifiable citation audits.` } }],
         citations: [`${SITE}/methodology`, 'https://en.wikipedia.org/wiki/Answer_engine'],

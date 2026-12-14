@@ -3629,13 +3629,15 @@ async function runSingleJobInner(
     // These will run after audit completes and merge results back into DB
     setImmediate(() => {
       const signalPlusTiers = ['signal', 'agency', 'scorefix'];
-      if (signalPlusTiers.includes(auditTier) && process.env.ANTHROPIC_API_KEY) {
+      if (signalPlusTiers.includes(auditTier) && (process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY)) {
         import('../services/realPlatformTests.js').then(({ runAllRealTests }) => {
           runAllRealTests(auditRunId, scraped.url, scraped.data.html).then(testResults => {
             // Merge real test results into audit record
-            if (testResults && testResults.length > 0) {
+            if (testResults && testResults.some((r) => !r.error)) {
               const realScores: Record<string, number> = {};
               testResults.forEach(result => {
+                // A failed probe is missing evidence, not a measured zero.
+                if (result.error) return;
                 if (result.platform === 'claude') realScores.claude = result.score;
                 if (result.platform === 'perplexity') realScores.perplexity = result.score;
               });

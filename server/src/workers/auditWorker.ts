@@ -32,7 +32,7 @@ import { buildBrandAuthorityEvidenceRecord } from '../services/brandAuthorityEvi
 import { parseGFHTML, mergeEvidenceWithGF, injectGFOnlyItems } from '../services/audit/evidenceMerger.js';
 import { fetchGeekflareHTMLForCrossRef, fetchGeekflareMetaSignals, fetchScreenshot, isGeekflareAvailable } from '../services/geekflareService.js';
 import { persistRemoteScreenshot } from '../services/screenshotArtifactStore.js';
-import { evaluateRules, computeScore, persistRuleResults, persistScoreSnapshot } from '../services/audit/ruleEngine.js';
+import { evaluateRules, computeScore, persistRuleResults, persistScoreSnapshot, FAMILY_WEIGHT } from '../services/audit/ruleEngine.js';
 import type { RuleResult, ScoreSnapshot } from '../services/audit/ruleEngine.js';
 import {
   assertScoreIntegrity,
@@ -2742,7 +2742,14 @@ async function runSingleJobInner(
       // collapsed into it. Grade bands are canonical (A85/B70/C50/D30).
       const _gradeFromScore = (s: number) => s >= 85 ? 'A' : s >= 70 ? 'B' : s >= 50 ? 'C' : s >= 30 ? 'D' : 'F';
       const _mkGrade100 = (s: number) => { const v = Math.round(Math.max(0, Math.min(100, s))); return { score: v, grade: _gradeFromScore(v) }; };
-      const _fs = scoreSnapshot.familyScores;
+      // familyScores are points out of each family's FAMILY_WEIGHT (schema max 18,
+      // trust max 6, ...), not 0-100. Normalize before grading, or every
+      // dimension reads as F under a D/C headline.
+      const _fsRaw = scoreSnapshot.familyScores;
+      const _famMax: Record<string, number> = FAMILY_WEIGHT;
+      const _fs = Object.fromEntries(
+        Object.entries(_fsRaw).map(([k, v]) => [k, _famMax[k] ? (Number(v) / _famMax[k]) * 100 : Number(v)]),
+      ) as unknown as typeof _fsRaw;
       const _avgFs = (...ns: number[]) => (ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : 0);
       const _headingScore = deriveHeadingStructureScore(evidence.items);
       _categoryGrades = [
@@ -2782,7 +2789,7 @@ async function runSingleJobInner(
       const _dimensions: DimensionResult[] = Object.keys(_familyWeights)
         .filter((k) => _familyWeights[k] > 0)
         .map((k) => {
-          const raw = _fs[k as keyof typeof _fs] ?? 0;
+          const raw = _fsRaw[k as keyof typeof _fsRaw] ?? 0;
           const normalized = Math.round(Math.max(0, Math.min(100, (raw / _familyWeights[k]) * 100)));
           return {
             key: _familyLabels[k] ?? k,
@@ -2791,10 +2798,14 @@ async function runSingleJobInner(
             normalizedScore: normalized,
             grade: gradeFromScore(normalized),
             weight: _familyWeights[k] / 100,
-            evidenceIds: (evidence?.items ?? [])
-              .filter((e) => e.category === k || e.key === k)
-              .map((e) => e.evidence_id)
-              .filter(Boolean),
+            // Evidence items tagged with the family, plus the evidence behind the
+            // rules that scored it (renderability has no tagged items of its own).
+            evidenceIds: [...new Set([
+              ...(evidence?.items ?? [])
+                .filter((e) => e.category === k || e.key === k)
+                .map((e) => e.evidence_id),
+              ...ruleResults.filter((r) => r.family === k).flatMap((r) => r.evidenceIds ?? []),
+            ].filter(Boolean))],
             engine: 'rule_engine',
             scorerVersion: _scoringVersion,
           };

@@ -6,7 +6,8 @@
  * paid/free model routing per tier.
  */
 
-import { AiProviderName } from '@aivis/shared-types';
+/** Provider identifier (e.g. 'openrouter', 'anthropic'). Kept local: the shared root barrel does not resolve these types under NodeNext. */
+type AiProviderName = string;
 
 /**
  * Model tier classification
@@ -409,7 +410,7 @@ export function getPaidModelsForTier(tier: TierModelPolicy['tier']): ModelRegist
  * Check if an error indicates credit/quota exhaustion
  */
 export function isCreditExhaustionError(error: unknown): boolean {
-    const message = String(error?.message || error || '').toLowerCase();
+    const message = String((error as any)?.message || error || '').toLowerCase();
     const status = (error as any)?.response?.status || (error as any)?.status;
 
     // HTTP 402 - Payment Required
@@ -440,7 +441,7 @@ export function isCreditExhaustionError(error: unknown): boolean {
  * Check if an error indicates provider/model unavailability (not credit-related)
  */
 export function isProviderUnavailableError(error: unknown): boolean {
-    const message = String(error?.message || error || '').toLowerCase();
+    const message = String((error as any)?.message || error || '').toLowerCase();
     const status = (error as any)?.response?.status || (error as any)?.status;
 
     // HTTP 503, 502, 504 - Service unavailable
@@ -468,7 +469,7 @@ export function isProviderUnavailableError(error: unknown): boolean {
  * Check if an error indicates rate limiting
  */
 export function isRateLimitError(error: unknown): boolean {
-    const message = String(error?.message || error || '').toLowerCase();
+    const message = String((error as any)?.message || error || '').toLowerCase();
     const status = (error as any)?.response?.status || (error as any)?.status;
 
     if (status === 429) return true;
@@ -491,7 +492,7 @@ export function classifyFallbackReason(error: unknown): FallbackReason {
     if (isRateLimitError(error)) return 'rate_limited';
     if (isProviderUnavailableError(error)) return 'provider_unavailable';
 
-    const message = String(error?.message || error || '').toLowerCase();
+    const message = String((error as any)?.message || error || '').toLowerCase();
     if (message.includes('policy') || message.includes('guardrail') || message.includes('privacy')) {
         return 'policy_blocked';
     }

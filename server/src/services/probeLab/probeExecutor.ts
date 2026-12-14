@@ -1,6 +1,6 @@
 import { callAIProvider, normalizeAiProvider, type AiProviderInput } from '../aiProviders.js';
 import type {
-    ModelCapability,
+    ProbeModelCapability as ModelCapability,
     ProbeRouter,
     ProbeModelSnapshot,
     ProbeResultRecord,

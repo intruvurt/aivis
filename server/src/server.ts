@@ -139,14 +139,15 @@ import {
 } from "./middleware/agentMeteringGate.js";
 import { getUserById } from "./models/User.js";
 import {
-  BRAG_TRAIL_LABEL,
   TIER_LIMITS,
   PRICING,
   uiTierFromCanonical,
   meetsMinimumTier,
-  getTextSummaryDepth,
   getTierDisplayName,
 } from "@aivis/shared-types";
+// Imported from the types barrel: the package root's runtimeShims.js stubs
+// shadow these (BRAG_TRAIL_LABEL = "brag-trail", getTextSummaryDepth() => 0).
+import { BRAG_TRAIL_LABEL, getTextSummaryDepth } from "@aivis/shared-types/types/index";
 import type { CanonicalTier, LegacyTier, PipelineScanStage, ScanEvent, StrictRubricSystem } from "@aivis/shared-types";
 import { signUserToken, verifyRefreshToken, verifyUserToken } from "./lib/utils/jwt.js";
 import {

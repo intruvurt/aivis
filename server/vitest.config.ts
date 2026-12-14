@@ -10,7 +10,7 @@ export default defineConfig({
       { find: '@shared', replacement: path.resolve(__dirname, '../shared') },
       // Prefer the built runtime surface for imports during tests
       { find: '@aivis/shared-types/server', replacement: path.resolve(__dirname, '..', 'shared', 'dist', 'server-index.js') },
-      { find: '@aivis/shared-types', replacement: path.resolve(__dirname, '..', 'shared', 'dist', 'index.js') },
+      { find: /^@aivis\/shared-types$/, replacement: path.resolve(__dirname, '..', 'shared', 'dist', 'index.js') },
       { find: /^@aivis\/shared-types\/(.*)$/, replacement: path.resolve(__dirname, '..', 'shared', 'dist') + '/$1.js' },
       // Use the test Redis mock to avoid requiring a running Redis instance
       { find: 'ioredis', replacement: path.resolve(__dirname, 'src', 'tests', '__mocks__', 'ioredisMock.ts') },

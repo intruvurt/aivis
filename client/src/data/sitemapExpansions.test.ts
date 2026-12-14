@@ -30,10 +30,11 @@ describe('tier page feature generation', () => {
     }
   });
 
-  it('does not advertise exports or share links on Observer', () => {
+  it('does not advertise exports on Observer, but does advertise share links', () => {
     const features = getTierPageFeatures('observer');
 
     expect(features.some((feature) => /multi-format exports/i.test(feature))).toBe(false);
-    expect(features.some((feature) => /shareable public report link/i.test(feature))).toBe(false);
+    // Observer includes shareable public report links (TIER_LIMITS.observer.hasShareableLink).
+    expect(features.some((feature) => /shareable public report link/i.test(feature))).toBe(true);
   });
 });

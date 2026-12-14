@@ -177,9 +177,16 @@ export async function createUserNotification(args: {
 
   const pool = args.client || getPool();
   await pool.query(
+    // Dedupe without ON CONFLICT: production may lack the partial unique index
+    // (its creation fails while duplicate rows exist), and ON CONFLICT then
+    // errors on every insert. NOT EXISTS works with or without the index.
     `INSERT INTO notifications (user_id, scope, event_type, title, message, metadata, reference_id)
-     VALUES ($1, 'user', $2, $3, $4, $5, NULLIF($6, ''))
-     ON CONFLICT (user_id, event_type, reference_id) WHERE reference_id IS NOT NULL DO NOTHING`,
+     SELECT $1::uuid, 'user', $2::varchar, $3::varchar, $4::varchar, $5::jsonb, NULLIF($6::text, '')
+     WHERE NULLIF($6, '') IS NULL
+        OR NOT EXISTS (
+          SELECT 1 FROM notifications
+          WHERE user_id = $1 AND event_type = $2 AND reference_id = NULLIF($6, '')
+        )`,
     [
       args.userId,
       args.eventType,

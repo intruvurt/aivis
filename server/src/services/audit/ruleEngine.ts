@@ -1253,6 +1253,22 @@ export function evaluateRules(
 
 // ─── Score computation ────────────────────────────────────────────────────────
 
+/**
+ * Authority is earned only from evidence. AU01-AU04 pass with no evidence keys
+ * when the KG / SERP / link data is unavailable; counting those as passes gave
+ * every site (example.com included) authority 100. A rule with no evidence
+ * earns nothing, and the family scales by the verified share of rule weight.
+ */
+function authorityPoints(rules: RuleResult[], maxWeight: number): number {
+  const ruleWeight = (id: string) => RULES.find((r) => r.id === id)?.weight ?? 0;
+  const total = rules.reduce((sum, r) => sum + ruleWeight(r.ruleId), 0);
+  if (total <= 0) return 0;
+  const earned = rules
+    .filter((r) => r.passed && r.evidenceIds.length > 0)
+    .reduce((sum, r) => sum + ruleWeight(r.ruleId), 0);
+  return Math.round(maxWeight * (earned / total) * 100) / 100;
+}
+
 export function computeScore(
   ruleResults: RuleResult[],
   evidence: EvidenceItem[] = [],
@@ -1277,6 +1293,10 @@ export function computeScore(
   for (const family of families) {
     const maxWeight = FAMILY_WEIGHT[family];
     const familyRules = ruleResults.filter((r) => r.family === family);
+    if (family === 'authority') {
+      familyScores[family] = authorityPoints(familyRules, maxWeight);
+      continue;
+    }
     const totalPenalty = familyRules.reduce((sum, r) => sum + (r.passed ? 0 : Math.abs(r.scoreImpact)), 0);
     familyScores[family] = Math.max(0, maxWeight - totalPenalty);
   }

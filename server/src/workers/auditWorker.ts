@@ -2705,15 +2705,35 @@ async function runSingleJobInner(
         }
         return wsum > 0 ? acc / wsum : 0;
       };
-      const _estimatedPlatformScores = {
+      const _platformReadinessWeights: Record<'chatgpt' | 'perplexity' | 'google_ai' | 'claude', Record<string, number>> = {
         // ChatGPT: content extraction + entity identity, with interpretability.
-        chatgpt: _clamp01to100(_blend({ extraction: 0.35, entity: 0.30, llmInterpretability: 0.20, citation: 0.15 })),
+        chatgpt: { extraction: 0.35, entity: 0.30, llmInterpretability: 0.20, citation: 0.15 },
         // Perplexity: citation/sourcing-led, then extractable content.
-        perplexity: _clamp01to100(_blend({ citation: 0.40, extraction: 0.30, crawlerAccessibility: 0.15, entity: 0.15 })),
+        perplexity: { citation: 0.40, extraction: 0.30, crawlerAccessibility: 0.15, entity: 0.15 },
         // Google AI Overviews: index/schema + crawlability.
-        google_ai: _clamp01to100(_blend({ entity: 0.35, crawlerAccessibility: 0.25, extraction: 0.20, llmInterpretability: 0.20 })),
+        google_ai: { entity: 0.35, crawlerAccessibility: 0.25, extraction: 0.20, llmInterpretability: 0.20 },
         // Claude: interpretability + entity trust, attribution-cautious.
-        claude: _clamp01to100(_blend({ llmInterpretability: 0.35, entity: 0.30, citation: 0.20, extraction: 0.15 })),
+        claude: { llmInterpretability: 0.35, entity: 0.30, citation: 0.20, extraction: 0.15 },
+      };
+      const _estimatedPlatformScores = {
+        chatgpt: _clamp01to100(_blend(_platformReadinessWeights.chatgpt)),
+        perplexity: _clamp01to100(_blend(_platformReadinessWeights.perplexity)),
+        google_ai: _clamp01to100(_blend(_platformReadinessWeights.google_ai)),
+        claude: _clamp01to100(_blend(_platformReadinessWeights.claude)),
+      };
+      // Stated derivation for 'estimated' scores: which on-page retrieval signals
+      // (0-1, from retrieval_state) were weighted for each engine. No engine was
+      // queried; measured citation rates replace these when a citation test exists.
+      const _platformScoresDerivation = {
+        method: 'readiness_model',
+        summary: 'Estimated from on-page retrieval signals; no AI engine was queried. Run a citation test for measured rates.',
+        inputs: Object.fromEntries(
+          ['extraction', 'entity', 'llmInterpretability', 'citation', 'crawlerAccessibility'].map((k) => [
+            k,
+            typeof (_rs as Record<string, unknown>)[k] === 'number' ? Math.round(((_rs as Record<string, number>)[k]) * 1000) / 1000 : null,
+          ]),
+        ),
+        weights: _platformReadinessWeights,
       };
 
       // Prefer REAL measured per-engine citation rates when a recent citation test
@@ -2844,6 +2864,8 @@ async function runSingleJobInner(
           impact: `+${Math.abs(r.scoreImpact)} score points`,
           difficulty: (r.hardBlocker ? 'hard' : Math.abs(r.scoreImpact) >= 8 ? 'medium' : 'easy') as 'easy' | 'medium' | 'hard',
           implementation: r.remediationKey || '',
+          // The evidence the failing rule evaluated (EV-hash ids in the ledger).
+          evidence_ids: [...new Set(r.evidenceIds ?? [])],
         }));
 
       // Settle screenshot (Signal+ tier only; has been running in parallel since before Playwright).
@@ -2942,6 +2964,7 @@ async function runSingleJobInner(
         }),
         ai_platform_scores: _platformScores,
         ai_platform_basis: _platformScoresBasis,
+        ...(_platformScoresBasis === 'estimated' ? { ai_platform_derivation: _platformScoresDerivation } : {}),
         category_grades: _categoryGrades,
         recommendations: _recommendations,
         retrieval_state: _retrievalState,

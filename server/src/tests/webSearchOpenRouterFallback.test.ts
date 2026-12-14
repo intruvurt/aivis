@@ -41,6 +41,21 @@ describe('searchOpenRouterWebRaw', () => {
   });
 });
 
+describe('searchYouComApi request', () => {
+  it('POSTs to the v1 search endpoint and maps results.web', async () => {
+    process.env.SEARCH_API_KEY = 'good';
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      results: { web: [{ url: 'https://example.com/a', title: 'A', description: 'desc', contents: { highlights: ['hl'], markdown: '# A' } }] },
+    }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const r = await searchYouComApi('acme citations', 5);
+    expect(fetchMock.mock.calls[0][0]).toBe('https://ydc-index.io/v1/search');
+    expect(fetchMock.mock.calls[0][1].method).toBe('POST');
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ query: 'acme citations', count: 5 });
+    expect(r).toEqual([{ title: 'A', snippet: 'hl', href: 'https://example.com/a', markdown: '# A' }]);
+  });
+});
+
 describe('searchYouComApi cooldown', () => {
   it('stops calling You.com after a 403', async () => {
     process.env.SEARCH_API_KEY = 'bad';

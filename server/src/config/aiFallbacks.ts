@@ -176,7 +176,6 @@ export async function chatWithFallback(
         opts.responseFormat ?? 'json_object',
         opts.timeoutMs,
         undefined,
-        undefined,
         opts.responseSchema,
       );
 
@@ -275,7 +274,6 @@ export async function chatWithFallback(
           opts.responseFormat ?? 'json_object',
           opts.timeoutMs,
           undefined,
-          undefined,
           opts.responseSchema,
         );
 
@@ -354,27 +352,6 @@ export async function chatWithFallback(
       .map((a) => `${a.model} (${a.error})`)
       .join(' | ')}`
   );
-}
-opts.responseSchema,
-      );
-if (attempts.length > 0) {
-  console.warn(
-    `[Fallback] "${String(chainKey)}" recovered on "${model}" after ${attempts.length} failure(s)`,
-  );
-}
-return { content, modelUsed: model, attempts };
-    } catch (err: unknown) {
-  const message = err instanceof Error ? err.message : String(err);
-  console.warn(`[Fallback] "${String(chainKey)}": model "${model}" failed - ${message}`);
-  attempts.push({ model, error: message });
-}
-  }
-
-throw new Error(
-  `All models in fallback chain "${String(chainKey)}" failed: ${attempts
-    .map((a) => `${a.model} (${a.error})`)
-    .join(' | ')}`,
-);
 }
 
 type OpenRouterEmbeddingItem = {

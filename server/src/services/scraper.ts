@@ -1265,7 +1265,11 @@ function isPlaywrightBinaryMissingError(error: unknown): boolean {
 }
 
 /** Extract structured data from raw HTML string (used by the fetch fallback) */
-function parseHtml(html: string, baseUrl: string): ScrapeResult['data'] {
+export function parseHtml(html: string, baseUrl: string, opts: { rendered?: boolean } = {}): ScrapeResult['data'] {
+  // In browser-rendered HTML, <noscript> fallback markup is not part of the
+  // visible page; counting its headings double-counts H1s (e.g. a noscript H1
+  // plus the rendered hero H1). Raw HTML keeps it: non-JS crawlers read it.
+  const headingHtml = opts.rendered ? html.replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ') : html;
   const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
   const title = titleMatch
     ? titleMatch[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim()
@@ -1317,7 +1321,7 @@ function parseHtml(html: string, baseUrl: string): ScrapeResult['data'] {
     const re = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'gi');
     const results: string[] = [];
     let m: RegExpExecArray | null;
-    while ((m = re.exec(html)) !== null) {
+    while ((m = re.exec(headingHtml)) !== null) {
       const text = m[1].replace(/<[^>]+>/g, '').trim();
       if (text) results.push(text);
     }
@@ -1329,7 +1333,7 @@ function parseHtml(html: string, baseUrl: string): ScrapeResult['data'] {
     const allHeadingRe = /<(h[1-6])[^>]*>([\s\S]*?)<\/\1>/gi;
     const sequence: Array<{ level: 1 | 2 | 3 | 4 | 5 | 6; text: string }> = [];
     let m: RegExpExecArray | null;
-    while ((m = allHeadingRe.exec(html)) !== null) {
+    while ((m = allHeadingRe.exec(headingHtml)) !== null) {
       const level = parseInt(m[1].charAt(1)) as 1 | 2 | 3 | 4 | 5 | 6;
       const text = m[2].replace(/<[^>]+>/g, '').trim();
       if (text && sequence.length < 60) {  // Cap to prevent memory issues
@@ -2775,7 +2779,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     try {
       const cfTimeout = Math.min(10_000, remaining - 500);
       const { html: cfHtml, browserMs } = await cfFetchContent(parsedUrl.href, cfTimeout);
-      const parsed = parseHtml(cfHtml, parsedUrl.href);
+      const parsed = parseHtml(cfHtml, parsedUrl.href, { rendered: true });
       parsed.html = cfHtml.substring(0, MAX_HTML_CAPTURE_CHARS);
       await enrichParsedData(parsed);
       const result: ScrapeResult = {

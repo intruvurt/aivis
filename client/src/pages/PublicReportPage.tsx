@@ -275,7 +275,8 @@ export default function PublicReportPage() {
         const tokenPath = isDirectId
           ? `/api/public/audits/id/${encodeURIComponent(shareId)}`
           : `/api/public/audits/${encodeURIComponent(shareId)}`;
-        const candidates = [tokenPath, `${API_URL}${tokenPath}`].filter(
+        // API origin first: aivis.biz does not proxy /api, so the relative path 404s.
+        const candidates = [`${API_URL}${tokenPath}`, tokenPath].filter(
           (value, index, arr) => arr.indexOf(value) === index
         );
 

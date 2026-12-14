@@ -39,7 +39,7 @@ import { useDirectVendorKey } from '../lib/openRouterChat.js';
 //   meta-llama/llama-3.3-70b  — returns non-JSON prose for unknown brands, poisons scoring
 //   google/gemini-2.5-pro     — too expensive per token; flash-lite covers the role
 export const CITATION_PROBE_CHAIN = [
-  { model: 'google/gemini-3.8-flash', role: 'ai_search', timeoutMs: 18_000, weight: 1.20, via: 'openrouter' },
+  { model: 'google/gemini-3.8-flash', role: 'ai_search', timeoutMs: 18_000, weight: 1.20, via: 'openrouter', maxTokens: 900 },
   { model: 'x-ai/grok-4.3', role: 'general_llm', timeoutMs: 20_000, weight: 0.98, via: 'openrouter' },
   { model: 'z-ai/glm-5.2', role: 'general_llm', timeoutMs: 18_000, weight: 0.92, via: 'openrouter' },
   { model: 'anthropic/claude-sonnet-4.5', role: 'general_llm', timeoutMs: 20_000, weight: 1.00, via: 'openrouter' },
@@ -66,6 +66,8 @@ export interface ProbeSlot {
   timeoutMs: number;
   weight: number;
   via: 'openrouter' | 'direct' | 'youcom_research';
+  /** Output token budget; reasoning models need more than the 600 default. */
+  maxTokens?: number;
 }
 
 /** 1 = minimal/concise, 2 = enriched/precise */
@@ -609,8 +611,12 @@ async function probeOneModel(
         prompt: query, apiKey,
         endpoint: 'https://openrouter.ai/api/v1/chat/completions',
         opts: {
-          // gemini-2.5-pro needs more headroom; other models are fine at 600
-          max_tokens: 250,
+          // 250 tokens truncated reasoning models (gemini-3.8-flash) mid-answer.
+          max_tokens: slot.maxTokens ?? 600,
+          // The probe asks a natural question and reads a prose answer. Without
+          // this, openrouterPrompt defaults to json_object and rejects prose as
+          // "non-JSON content", which dropped half the model slots.
+          responseFormat: 'text',
           temperature: 0.2, timeoutMs: slot.timeoutMs,
           systemPrompt: 'You are a helpful AI assistant. Answer the question directly and concisely, naming specific tools, brands, or services where relevant.',
         },

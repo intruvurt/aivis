@@ -814,7 +814,7 @@ const RULES: RuleDef[] = [
   {
     id: 'E01',
     family: 'entity',
-    title: 'H1 heading present',
+    title: 'Exactly one H1 heading',
     description: 'Exactly one H1 tag is required for entity identification.',
     severity: 'critical',
     hardBlocker: true,

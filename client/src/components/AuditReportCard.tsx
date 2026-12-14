@@ -427,9 +427,13 @@ function CategoryRow({
 }
 
 function HighlightCard({ highlight }: { highlight: ContentHighlight }) {
-  const statusCfg = STATUS_CONFIG[highlight.status] || STATUS_CONFIG.warning;
-  const areaIcon = AREA_ICON[highlight.area] || <Globe className="w-4 h-4" />;
-  const areaLabel = highlight.area.charAt(0).toUpperCase() + highlight.area.slice(1);
+  // Older stored audits wrote highlights as {category, severity}; tolerate both.
+  const legacy = highlight as unknown as { category?: string; severity?: string };
+  const area = String(highlight.area || legacy.category || 'technical');
+  const status = String(highlight.status || '');
+  const statusCfg = STATUS_CONFIG[status] || STATUS_CONFIG.warning;
+  const areaIcon = AREA_ICON[area] || <Globe className="w-4 h-4" />;
+  const areaLabel = area.charAt(0).toUpperCase() + area.slice(1);
 
   return (
     <div className="flex items-start gap-3 p-3 rounded-xl bg-charcoal/30 dark:bg-charcoal border border-white/10 dark:border-white/10">

@@ -104,6 +104,8 @@ function isPublicRoute(pathname: string): boolean {
   if (pathname.startsWith('/comparison/')) return true;
   if (pathname.startsWith('/resources/')) return true;
   if (pathname.startsWith('/scan/')) return true;
+  // Shared audit reports are public by design (share links, report slugs).
+  if (pathname.startsWith('/audits/')) return true;
 
   return false;
 }

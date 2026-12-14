@@ -113,6 +113,7 @@
 /dashboard* / 200
 /app* / 200
 /scan* / 200
+/audits/* / 200
 /analyze* / 200
 /settings* / 200
 /profile* / 200

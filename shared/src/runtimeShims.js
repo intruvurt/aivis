@@ -1,4 +1,8 @@
 // Minimal runtime shims for declared-but-missing exports.
+// Never shim a name another `export *` in index.js already provides: two star
+// exports of one name make it ambiguous and ES modules silently drop it.
+// (isValidTier, planById, DEFAULT_PLANS, getTierAudience and getTierPositioning
+// were removed for that reason; plans.js and tiers.js export the real ones.)
 // These provide safe defaults so consumers importing from the package root won't crash.
 // NOTE: CITATION_PRESET_HOURS, DATASET_VERTICALS, and META_TAG_CHAR_REQUIREMENTS are
 // exported from billing.js and plans.js - do NOT add shim versions here.
@@ -11,7 +15,6 @@ export const CITATION_ENGINES = [];
 export const CITATION_LEVELS = {};
 export const CLIENT_TIER_LIMITS = {};
 export const COMMON_FIELDS = [];
-export const DEFAULT_PLANS = {};
 export const DEFAULT_SITE_PROFILE = {};
 export const DISALLOWED_PHRASES = [];
 export const ENTITLEMENTS = {};
@@ -73,14 +76,8 @@ export function getTemplateLibrary() {
 export function getTextSummaryDepth() {
   return 0;
 }
-export function getTierAudience() {
-  return [];
-}
 export function getTierLabel(t) {
   return t;
-}
-export function getTierPositioning() {
-  return AIVIS_POSITIONING;
 }
 export function getTrialAdjustedLimits() {
   return {};
@@ -103,14 +100,8 @@ export function isAuthUser() {
 export function isValidAnalysisResponse() {
   return false;
 }
-export function isValidTier() {
-  return true;
-}
 export function normalizePlan(p) {
   return p;
-}
-export function planById(id) {
-  return (DEFAULT_PLANS && DEFAULT_PLANS[id]) || null;
 }
 export function shouldFlagAsIncomplete() {
   return false;

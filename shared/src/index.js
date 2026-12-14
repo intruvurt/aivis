@@ -24,3 +24,9 @@ export * from "./canonicalEvidence.js";
 // Canonical entity identity and intent taxonomy
 export * from "./canonicalEntity.js";
 export * from "./canonicalIntent.js";
+
+// Runtime values declared in types/index.ts but not reachable through the
+// star exports above.
+export { AuditObserver, collectSystemMetrics } from "./auditObservability.js";
+export { DATASET_VERTICALS } from "./billing.js";
+export { BIX_ACTIONS, getBixAction, bixActionRequiresTarget } from "./types/bixActions.js";

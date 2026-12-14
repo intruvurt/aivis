@@ -2,8 +2,8 @@
  * PublicScanPage, the "first audit, no account" experience.
  *
  * Fulfills the homepage promise: an anonymous visitor pastes a URL, watches the
- * real audit run, and sees their composite visibility score + all ten scoring
- * dimension grades, BEFORE any signup wall. Paid-only output (evidence IDs,
+ * real audit run, and sees their composite visibility score + every scoring
+ * dimension grade, BEFORE any signup wall. Paid-only output (evidence IDs,
  * competitor analysis, prioritized fixes) is teased and gated behind a free
  * account. Backed by POST/GET /api/public/scan (one free audit per IP/day).
  */
@@ -59,6 +59,11 @@ const STAGE_COPY: Record<string, string> = {
   completed: 'Done!',
 };
 
+/** Canonical CITE LEDGER bands (A85/B70/C50/D30), same as the server's gradeFromScore. */
+function gradeFromScore(score: number): string {
+  return score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 50 ? 'C' : score >= 30 ? 'D' : 'F';
+}
+
 function gradeColor(grade: string): string {
   const g = (grade || '').toUpperCase()[0];
   if (g === 'A') return '#22ff6e';
@@ -72,7 +77,7 @@ export default function PublicScanPage() {
   usePageMeta({
     title: 'Free AI Visibility Audit, No Account Needed',
     description:
-      'See how AI sees your website in under a minute. Get your full 0-100 visibility score and all ten scoring family grades free, then fix what AI misses. No account required.',
+      'See how AI sees your website in under a minute. Get your full 0-100 visibility score and every scoring dimension grade free, then fix what AI misses. No account required.',
     path: '/scan',
   });
 
@@ -228,7 +233,12 @@ export default function PublicScanPage() {
   }, []);
 
   const score = Math.round(Number(result?.visibility_score ?? 0));
-  const dims = result?.category_grades || [];
+  // Re-grade dimensions on the same bands as the headline grade; model-written
+  // letters used a different scale and showed all-F dimensions under a D.
+  const dims = (result?.category_grades || []).map((d) => ({
+    ...d,
+    grade: Number.isFinite(Number(d.score)) ? gradeFromScore(Number(d.score)) : d.grade,
+  }));
 
   return (
     <div className="min-h-screen bg-[#05070f] text-white">
@@ -243,7 +253,7 @@ export default function PublicScanPage() {
           Free AI citation audit <span className="text-[#7dffaf]">, no account required</span>
         </h1>
         <p className="mt-1 text-sm text-white/55">
-          Your full visibility score and all ten scoring family grades. One free audit, then create
+          Your full visibility score and every scoring dimension grade. One free audit, then create
           a free account for evidence IDs, competitor analysis, and fixes.
         </p>
 
@@ -463,7 +473,7 @@ function ScanResultPanel({
     }
   }
 
-  const grade = score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 50 ? 'C' : score >= 30 ? 'D' : 'F';
+  const grade = gradeFromScore(score);
 
   return (
     <div className="mt-6 space-y-4">
@@ -640,31 +650,19 @@ function ScanResultPanel({
                 {worstDim.score < 30
                   ? ' This is blocking citation across all major answer engines.'
                   : worstDim.score < 50
-                    ? ' Fixing this alone could lift your composite score by 8–14 points.'
+                    ? ' It is pulling your composite score down more than any other dimension.'
                     : ' Improving this will increase your citation probability on targeted queries.'}
               </p>
             </div>
-            {/* Blurred locked findings */}
-            <div className="relative mt-2 select-none">
-              <div className="space-y-1.5 blur-[3px] pointer-events-none opacity-70">
-                <div className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white/70">
-                  Add <code className="text-amber-300">Organization</code> schema with{' '}
-                  <code className="text-amber-300">sameAs</code> links to 3+ identity registries
-                </div>
-                <div className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white/70">
-                  Restructure H2/H3 hierarchy: your current heading depth is ████████ and prevents
-                  ███████
-                </div>
-              </div>
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Link
-                  to={`/auth?mode=signup&redirect=${encodeURIComponent('/app/scan')}`}
-                  className="flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-bold text-black hover:bg-amber-400 transition-colors shadow-lg"
-                >
-                  <Lock className="h-3.5 w-3.5" />
-                  See all fixes — free
-                </Link>
-              </div>
+            {/* Real next step only: the full fix list is generated per audit after signup. */}
+            <div className="mt-3">
+              <Link
+                to={`/auth?mode=signup&redirect=${encodeURIComponent('/app/scan')}`}
+                className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-bold text-black hover:bg-amber-400 transition-colors"
+              >
+                <Lock className="h-3.5 w-3.5" />
+                See the evidence-backed fixes — free
+              </Link>
             </div>
           </div>
         </div>
@@ -679,8 +677,7 @@ function ScanResultPanel({
               <p className="text-base font-bold text-white">Fix it automatically — $299 one-time</p>
               <p className="mt-1 text-sm text-white/65">
                 ScoreFix analyses your audit, generates a pull request with the exact code changes,
-                and monitors your score after merge. Average improvement:{' '}
-                <strong className="text-cyan-300">+18 points</strong>.
+                and re-scores your site after merge so you see the measured change.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Link

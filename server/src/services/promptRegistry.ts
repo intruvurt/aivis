@@ -627,7 +627,7 @@ ${args.evidenceBlock}
 DIAGNOSTIC SNAPSHOT (pre-computed from live scraped data - treat as confirmed facts):
 ${buildDiagnosticFlags(args.diagnosticFlags)}
 
-BODY (first 2000 chars):
+BODY (first ${args.bodySnippet.length} chars of page text):
 ${args.bodySnippet}
 ${args.platformIntelBlock}
 ${args.findabilityGoalsBlock}

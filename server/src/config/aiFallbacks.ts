@@ -49,7 +49,7 @@ export {
 
 // Legacy fallback chains (kept for backward compatibility)
 export const MODEL_COST_WEIGHTS: Record<string, number> = {
-  'google/gemini-2.5-flash': 0.98,
+  'google/gemini-3.8-flash': 0.98,
   'anthropic/claude-sonnet-4.5': 1.05,
   'perplexity/sonar': 0.9,
   'deepseek/deepseek-v4-flash': 0.78,
@@ -58,8 +58,8 @@ export const MODEL_COST_WEIGHTS: Record<string, number> = {
 };
 
 export const MODEL_FALLBACK_CHAINS: Record<string, string[]> = {
-  'google/gemini-2.5-flash': [
-    'google/gemini-2.5-flash',
+  'google/gemini-3.8-flash': [
+    'google/gemini-3.8-flash',
     'google/gemini-3.1-flash-lite',
     'google/gemini-3.5-flash',
     'google/gemini-2.0-flash-001',

@@ -161,7 +161,7 @@ export const aiModels = {
 } as const;
 
 export const modelWeights = {
-  "google/gemini-2.5-flash": 0.98,
+  "google/gemini-3.8-flash": 0.98,
   "google/gemini-2.5-flash-lite": 0.96,
   "anthropic/claude-sonnet-4.5": 1.05,
   "perplexity/sonar": 0.90,

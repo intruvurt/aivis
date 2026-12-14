@@ -58,6 +58,7 @@ const MODEL_SHORT_NAME_MAP: Record<string, ModelShortName> = {
   'google/gemini-3.1-pro-preview': 'Gemini 3.1 Pro',
   'google/gemini-3.1-flash-lite-preview': 'Gemini 3.1 Flash Lite',
   'google/gemini-3-flash-preview': 'Gemini 3 Flash',
+  'google/gemini-3.8-flash': 'Gemini 3.8 Flash',
   'google/gemini-2.5-flash': 'Gemini 2.5 Flash',
   'google/gemini-2.5-flash:free': 'Gemini 2.5 Flash',
   'google/gemini-2.5-flash-lite': 'Gemini 2.5 Flash Lite',
@@ -119,7 +120,7 @@ const RANKING_MODEL_CHAIN: Array<{ model: string; role: ModelRole }> = [
   { model: RUNTIME_MODEL_PROFILE.ranking, role: 'primary' },
   { model: 'anthropic/claude-sonnet-4.5', role: 'fallback' },
   { model: 'deepseek/deepseek-v3.2', role: 'fallback' },
-  { model: 'google/gemini-2.5-flash', role: 'fallback' },
+  { model: 'google/gemini-3.8-flash', role: 'fallback' },
   { model: 'x-ai/grok-4.3', role: 'fallback' },
   { model: 'meta-llama/llama-3.3-70b-instruct', role: 'fallback' },
   { model: 'mistralai/mistral-small-3.2-24b-instruct', role: 'fallback' },
@@ -129,7 +130,7 @@ const RANKING_MODEL_CHAIN: Array<{ model: string; role: ModelRole }> = [
 // Synced with PROVIDERS chain in aiProviders.ts (2026-04-10)
 const CITATION_VERIFY_CHAIN: Array<{ model: string; role: ModelRole; platform: string }> = [
   { model: RUNTIME_MODEL_PROFILE.reasoning, role: 'primary', platform: 'chatgpt' },
-  { model: 'google/gemini-2.5-flash', role: 'primary', platform: 'google_ai' },
+  { model: 'google/gemini-3.8-flash', role: 'primary', platform: 'google_ai' },
   { model: 'x-ai/grok-4.3', role: 'primary', platform: 'xai' },
   { model: 'z-ai/glm-5.2', role: 'primary', platform: 'glm' },
   { model: 'anthropic/claude-sonnet-4.5', role: 'primary', platform: 'claude' },

@@ -54,7 +54,7 @@ const CAPABILITY_MAP: Record<ProbeType, ModelCapability> = {
 const DEFAULT_MODEL_BY_PROBE: Record<ProbeType, ProbeModelSelection> = {
     BLIND_DISCOVERY: { provider: 'openrouter', model: 'openai/gpt-5-mini', temperature: 0.2, router: 'openrouter' },
     ASSISTED_EVALUATION: { provider: 'openrouter', model: 'anthropic/claude-sonnet-4.5', temperature: 0.2, router: 'openrouter' },
-    USER_SCENARIO: { provider: 'openrouter', model: 'google/gemini-2.5-flash', temperature: 0.3, router: 'openrouter' },
+    USER_SCENARIO: { provider: 'openrouter', model: 'google/gemini-3.8-flash', temperature: 0.3, router: 'openrouter' },
 };
 
 const DIRECT_NATIVE_PROVIDERS = new Set(['deepseek', 'ollama']);

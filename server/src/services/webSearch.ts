@@ -1006,7 +1006,7 @@ export async function searchYouComApi(
       };
     };
 
-    return (data?.results?.web ?? [])
+    const results = (data?.results?.web ?? [])
       .filter((r) => r.url && r.title)
       .map((r) => ({
         title: r.title ?? '',
@@ -1015,7 +1015,12 @@ export async function searchYouComApi(
         markdown: r.contents?.markdown,
       }))
       .slice(0, maxResults);
-  } catch {
+    // Success line so production checks can confirm You.com is live, not just silent.
+    console.info('[YouCom] search ok', { status: res.status, results: results.length, query: query.slice(0, 60) });
+    return results;
+  } catch (err: any) {
+    const reason = err?.name === 'AbortError' ? 'timeout' : (err?.message ?? 'unknown');
+    console.warn('[YouCom] search error', { reason, query: query.slice(0, 60) });
     return [];
   } finally {
     clearTimeout(timeout);
@@ -1084,15 +1089,20 @@ export async function researchYouCom(
     };
 
     const output = data?.output;
-    if (!output) return null;
+    if (!output) {
+      console.warn('[YouResearch] empty output', { status: res.status, query: query.slice(0, 60) });
+      return null;
+    }
 
-    return {
+    const result: YouResearchResult = {
       content: output.content ?? '',
       content_type: (output.content_type ?? 'text') as 'text' | 'object',
       sources: (output.sources ?? [])
         .map((s) => ({ url: s.url ?? '', title: s.title ?? '', snippets: s.snippets ?? [] }))
         .filter((s) => s.url),
     };
+    console.info('[YouResearch] ok', { status: res.status, sources: result.sources.length, effort, query: query.slice(0, 60) });
+    return result;
   } catch (err: any) {
     const reason = err?.name === 'AbortError' ? 'timeout' : (err?.message ?? 'unknown');
     console.warn('[YouResearch] error', { reason, query: query.slice(0, 60) });

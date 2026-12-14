@@ -10,7 +10,7 @@ export type PromptEnrichment = {
     citationPatterns: string[];
 };
 
-const DEFAULT_MODEL = process.env.OPENROUTER_WEB_SEARCH_MODEL || 'google/gemini-2.5-flash';
+const DEFAULT_MODEL = process.env.OPENROUTER_WEB_SEARCH_MODEL || 'google/gemini-3.8-flash';
 
 // Validate plugin ID at module load, must be a safe identifier string.
 // OpenRouter's legacy plugin path uses 'web-search'; the newer server tool ID is 'openrouter:web_search'.

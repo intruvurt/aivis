@@ -102,7 +102,7 @@ export default function TierPage({ slug }: Props) {
             <Link to="/audit-methodology" className={`${clr.accent} hover:underline font-medium`}>
               AiVIS Cite Ledger AI visibility audit methodology
             </Link>{' '}
-           , see how every tier connects to citation evidence.
+            , see how every tier connects to citation evidence.
           </p>
           <p className="text-white text-base font-medium leading-relaxed">{tier.directAnswer}</p>
         </section>
@@ -162,4 +162,3 @@ export default function TierPage({ slug }: Props) {
     </PublicPageFrame>
   );
 }
-

@@ -16,7 +16,7 @@ interface SwipeHandlers {
 export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
   ref: RefObject<T | null>,
   handlers: SwipeHandlers,
-  threshold = 50,
+  threshold = 50
 ): void {
   const startX = useRef(0);
   const startY = useRef(0);

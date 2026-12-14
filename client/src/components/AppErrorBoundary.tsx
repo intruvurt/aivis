@@ -19,7 +19,9 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, ErrorBou
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     console.error('[RootErrorBoundary]', error, info.componentStack);
-    Sentry.captureException(error, { contexts: { react: { componentStack: info.componentStack } } });
+    Sentry.captureException(error, {
+      contexts: { react: { componentStack: info.componentStack } },
+    });
 
     if (isRecoverableChunkError(error)) {
       recoverFromChunkError();

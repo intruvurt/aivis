@@ -2,15 +2,15 @@
 
 declare global {
   interface ImportMetaEnv {
-    readonly 'VITE_API_URL': string;
-    readonly 'VITE_SENTRY_DSN': string;
-    readonly 'VITE_NEON_AUTH_URL': string;
-    readonly 'VITE_CLARITY_ENABLED'?: string;
-    readonly 'VITE_GA_ENABLED'?: string;
-    readonly 'VITE_POSTHOG_ENABLED'?: string;
-    readonly 'VITE_BROWSER_RUN_MODE'?: string;
-    readonly 'VITE_NOTIFICATIONS_SSE_ENABLED'?: string;
-    readonly 'VITE_NOTIFICATIONS_SSE_CROSS_ORIGIN'?: string;
+    readonly VITE_API_URL: string;
+    readonly VITE_SENTRY_DSN: string;
+    readonly VITE_NEON_AUTH_URL: string;
+    readonly VITE_CLARITY_ENABLED?: string;
+    readonly VITE_GA_ENABLED?: string;
+    readonly VITE_POSTHOG_ENABLED?: string;
+    readonly VITE_BROWSER_RUN_MODE?: string;
+    readonly VITE_NOTIFICATIONS_SSE_ENABLED?: string;
+    readonly VITE_NOTIFICATIONS_SSE_CROSS_ORIGIN?: string;
   }
 
   interface ImportMeta {
@@ -39,16 +39,16 @@ declare global {
     addEventListener(
       type: 'navigate',
       listener: (event: NavigateEvent) => void,
-      options?: AddEventListenerOptions | boolean,
+      options?: AddEventListenerOptions | boolean
     ): void;
     removeEventListener(
       type: 'navigate',
       listener: (event: NavigateEvent) => void,
-      options?: EventListenerOptions | boolean,
+      options?: EventListenerOptions | boolean
     ): void;
     navigate?(
       url: string,
-      options?: { history?: 'auto' | 'push' | 'replace'; state?: unknown },
+      options?: { history?: 'auto' | 'push' | 'replace'; state?: unknown }
     ): { committed: Promise<unknown>; finished: Promise<unknown> };
   }
 
@@ -68,4 +68,4 @@ declare global {
   }
 }
 
-export { };
+export {};

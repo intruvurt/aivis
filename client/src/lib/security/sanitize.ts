@@ -11,9 +11,35 @@ const RICH_HTML_CONFIG: DOMPurifyConfig = {
 const MARKDOWN_CONFIG: DOMPurifyConfig = {
   USE_PROFILES: { html: true },
   ALLOWED_TAGS: [
-    'p', 'br', 'strong', 'em', 'b', 'i', 'u', 'ul', 'ol', 'li',
-    'a', 'code', 'pre', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-    'table', 'thead', 'tbody', 'tr', 'th', 'td', 'hr', 'img', 'span',
+    'p',
+    'br',
+    'strong',
+    'em',
+    'b',
+    'i',
+    'u',
+    'ul',
+    'ol',
+    'li',
+    'a',
+    'code',
+    'pre',
+    'blockquote',
+    'h1',
+    'h2',
+    'h3',
+    'h4',
+    'h5',
+    'h6',
+    'table',
+    'thead',
+    'tbody',
+    'tr',
+    'th',
+    'td',
+    'hr',
+    'img',
+    'span',
   ],
   ALLOWED_ATTR: ['href', 'src', 'alt', 'title', 'class', 'target', 'rel'],
   ALLOW_DATA_ATTR: false,
@@ -26,7 +52,10 @@ const SAFE_URL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
  * Strips scripts, iframes, inline event handlers, and dangerous attributes.
  */
 export function sanitizeRichHtml(input: string): string {
-  return DOMPurify.sanitize(input, { ...RICH_HTML_CONFIG, RETURN_TRUSTED_TYPE: false } as any) as unknown as string;
+  return DOMPurify.sanitize(input, {
+    ...RICH_HTML_CONFIG,
+    RETURN_TRUSTED_TYPE: false,
+  } as any) as unknown as string;
 }
 
 /**
@@ -34,7 +63,10 @@ export function sanitizeRichHtml(input: string): string {
  * Allows structural tags used in rendered markdown output.
  */
 export function sanitizeMarkdown(input: string): string {
-  return DOMPurify.sanitize(input, { ...MARKDOWN_CONFIG, RETURN_TRUSTED_TYPE: false } as any) as unknown as string;
+  return DOMPurify.sanitize(input, {
+    ...MARKDOWN_CONFIG,
+    RETURN_TRUSTED_TYPE: false,
+  } as any) as unknown as string;
 }
 
 /**

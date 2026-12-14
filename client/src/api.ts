@@ -25,11 +25,7 @@ export { apiFetch, default } from './api/core.js';
 export type { ApiError, ApiFetchOptions } from './api/core.js';
 
 // ── Analysis + Simulation ────────────────────────────────────────────────────
-export {
-  analyzeSite,
-  runAnswerSimulation,
-  getAnswerSimulationHistory,
-} from './api/analysis.js';
+export { analyzeSite, runAnswerSimulation, getAnswerSimulationHistory } from './api/analysis.js';
 export type {
   RunAnswerSimulationPayload,
   RunAnswerSimulationResponse,
@@ -37,9 +33,7 @@ export type {
 } from './api/analysis.js';
 
 // ── Forge Entity Graph ────────────────────────────────────────────────────────
-export {
-  extractForgeEntityGraph,
-} from './api/forge.js';
+export { extractForgeEntityGraph } from './api/forge.js';
 export type {
   ForgeSourcePagePayload,
   ForgeEntityNode,
@@ -97,11 +91,7 @@ export {
 export type { QueryPack } from './api/queryPacks.js';
 
 // ── Evidence ─────────────────────────────────────────────────────────────────
-export {
-  getCitationEvidence,
-  curateEvidence,
-  getRevCiteSuggestions,
-} from './api/evidence.js';
+export { getCitationEvidence, curateEvidence, getRevCiteSuggestions } from './api/evidence.js';
 
 // ── Compliance ────────────────────────────────────────────────────────────────
 export {
@@ -145,10 +135,7 @@ export type {
 } from './api/tools.js';
 
 // ── Graph ─────────────────────────────────────────────────────────────────────
-export {
-  getGraphConflicts,
-  getGraphSubjectResolution,
-} from './api/graph.js';
+export { getGraphConflicts, getGraphSubjectResolution } from './api/graph.js';
 export type {
   GraphConflict,
   GraphSubjectResolutionMember,

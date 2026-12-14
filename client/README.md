@@ -41,4 +41,3 @@ The platform follows a closed loop:
 AiVIS Cite Ledger and CITE LEDGER are not separate products.
 CITE LEDGER is the internal attribution mechanism that powers AiVIS Cite Ledger.
 Every audit finding, every score, and every recommendation in AiVIS Cite Ledger traces back to a CITE LEDGER entry. If it cannot be traced to CITE LEDGER, it does not exist in system logic.
-

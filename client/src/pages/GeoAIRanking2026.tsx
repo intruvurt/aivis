@@ -26,7 +26,6 @@ export default function GeoAIRanking2026() {
 }
 
 function GeoAIRanking2026Content({ article }: { article: NonNullable<typeof ARTICLE> }) {
-
   usePageMeta({
     title: 'Geo AI Ranking 2026 | Local AI Visibility & Geo-Adaptive Ranking',
     description: article.description,

@@ -91,7 +91,10 @@ export default function AIFilesGeneratorPage() {
       {files ? (
         <div className="mt-8 space-y-6">
           {Object.entries(files).map(([name, content]) => (
-            <article key={name} className="overflow-hidden rounded-2xl border border-white/12 bg-[#0b0f12]">
+            <article
+              key={name}
+              className="overflow-hidden rounded-2xl border border-white/12 bg-[#0b0f12]"
+            >
               <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
                 <h2 className="text-sm font-semibold text-white">/{name}</h2>
                 <button
@@ -102,7 +105,9 @@ export default function AIFilesGeneratorPage() {
                   Copy
                 </button>
               </div>
-              <pre className="max-h-[420px] overflow-auto bg-[#080b0d] p-4 text-xs text-white/90">{content}</pre>
+              <pre className="max-h-[420px] overflow-auto bg-[#080b0d] p-4 text-xs text-white/90">
+                {content}
+              </pre>
             </article>
           ))}
         </div>

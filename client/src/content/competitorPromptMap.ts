@@ -93,4 +93,3 @@ export const COMPETITOR_PROMPT_MAP: CompetitorPromptPosition[] = [
     suggestedPromptFamilies: ['definition', 'comparison'],
   },
 ];
-

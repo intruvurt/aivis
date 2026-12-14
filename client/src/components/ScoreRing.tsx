@@ -1,20 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 interface ScoreRingProps {
-  score: number;          // 0-100
-  size?: number;          // SVG diameter in px, default 120
+  score: number; // 0-100
+  size?: number; // SVG diameter in px, default 120
   strokeWidth?: number;
-  label?: string;         // line below score, e.g. "Citation Ready"
-  sublabel?: string;      // second line, e.g. score_source
+  label?: string; // line below score, e.g. "Citation Ready"
+  sublabel?: string; // second line, e.g. score_source
   animate?: boolean;
   className?: string;
 }
 
 function scoreColor(score: number): { stroke: string; text: string; glow: string } {
   if (score >= 80) return { stroke: '#10b981', text: 'text-emerald-400', glow: '#10b98133' };
-  if (score >= 65) return { stroke: '#f4b860', text: 'text-amber-400',   glow: '#f4b86033' };
-  if (score >= 40) return { stroke: '#f97316', text: 'text-orange-400',  glow: '#f9731633' };
-  return              { stroke: '#ef4444', text: 'text-red-400',    glow: '#ef444433' };
+  if (score >= 65) return { stroke: '#f4b860', text: 'text-amber-400', glow: '#f4b86033' };
+  if (score >= 40) return { stroke: '#f97316', text: 'text-orange-400', glow: '#f9731633' };
+  return { stroke: '#ef4444', text: 'text-red-400', glow: '#ef444433' };
 }
 
 function scoreLabel(score: number): string {
@@ -38,7 +38,10 @@ export default function ScoreRing({
   const frameRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!animate) { setDisplayed(clampedScore); return; }
+    if (!animate) {
+      setDisplayed(clampedScore);
+      return;
+    }
     const duration = 900;
     const start = performance.now();
     const from = 0;
@@ -50,7 +53,9 @@ export default function ScoreRing({
       if (t < 1) frameRef.current = requestAnimationFrame(tick);
     };
     frameRef.current = requestAnimationFrame(tick);
-    return () => { if (frameRef.current) cancelAnimationFrame(frameRef.current); };
+    return () => {
+      if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    };
   }, [clampedScore, animate]);
 
   const r = (size - strokeWidth) / 2;
@@ -69,17 +74,26 @@ export default function ScoreRing({
           style={{ background: colors.glow }}
         />
 
-        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="block -rotate-90">
+        <svg
+          width={size}
+          height={size}
+          viewBox={`0 0 ${size} ${size}`}
+          className="block -rotate-90"
+        >
           {/* Track */}
           <circle
-            cx={cx} cy={cy} r={r}
+            cx={cx}
+            cy={cy}
+            r={r}
             fill="none"
             stroke="rgba(255,255,255,0.06)"
             strokeWidth={strokeWidth}
           />
           {/* Progress arc */}
           <circle
-            cx={cx} cy={cy} r={r}
+            cx={cx}
+            cy={cy}
+            r={r}
             fill="none"
             stroke={colors.stroke}
             strokeWidth={strokeWidth}
@@ -92,8 +106,10 @@ export default function ScoreRing({
 
         {/* Center number */}
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className={`font-bold leading-none tabular-nums ${colors.text}`}
-            style={{ fontSize: size * 0.27 }}>
+          <span
+            className={`font-bold leading-none tabular-nums ${colors.text}`}
+            style={{ fontSize: size * 0.27 }}
+          >
             {displayed}
           </span>
           <span className="text-white/35 font-medium mt-0.5" style={{ fontSize: size * 0.1 }}>
@@ -117,10 +133,7 @@ export default function ScoreRing({
 export function ScoreRingSkeleton({ size = 120 }: { size?: number }) {
   return (
     <div className="flex flex-col items-center animate-pulse">
-      <div
-        className="rounded-full bg-white/5"
-        style={{ width: size, height: size }}
-      />
+      <div className="rounded-full bg-white/5" style={{ width: size, height: size }} />
       <div className="mt-2 h-3 w-24 rounded bg-white/5" />
     </div>
   );

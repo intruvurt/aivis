@@ -50,7 +50,11 @@ function LayerBadge({ layer }: { layer: string }) {
   return (
     <span
       className="inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
-      style={{ background: `${meta.color}18`, color: meta.color, border: `1px solid ${meta.color}30` }}
+      style={{
+        background: `${meta.color}18`,
+        color: meta.color,
+        border: `1px solid ${meta.color}30`,
+      }}
       title={meta.description}
     >
       {meta.label}
@@ -71,7 +75,7 @@ function CopyButton({ text }: { text: string }) {
         // clipboard unavailable — silently skip
       }
     },
-    [text],
+    [text]
   );
   return (
     <button
@@ -108,7 +112,7 @@ export default function SemanticQueryPanel({
   const [competitor, setCompetitor] = useState(competitorProp);
   const [search, setSearch] = useState('');
   const [openCategories, setOpenCategories] = useState<Set<string>>(
-    compact ? new Set() : new Set(SEMANTIC_QUERY_LIBRARY.map((c) => c.id)),
+    compact ? new Set() : new Set(SEMANTIC_QUERY_LIBRARY.map((c) => c.id))
   );
 
   const toggleCategory = useCallback((id: string) => {
@@ -125,12 +129,12 @@ export default function SemanticQueryPanel({
       // Navigate to answer presence with the query pre-filled via state
       navigate('/app/answer-presence', { state: { prefillQuery: resolvedQuery } });
     },
-    [navigate],
+    [navigate]
   );
 
   const searchLower = search.toLowerCase();
   const displayCategories = SEMANTIC_QUERY_LIBRARY.filter((cat) =>
-    filterCategory ? cat.id === filterCategory : true,
+    filterCategory ? cat.id === filterCategory : true
   );
 
   return (
@@ -179,10 +183,11 @@ export default function SemanticQueryPanel({
       )}
 
       <p className="text-xs text-white/40">
-        25 semantic search operators aligned to the 4-layer citation model: Presence · Persistence · Displacement · Decay.
-        Resolve <code className="rounded bg-white/10 px-1">[ENTITY]</code> and{' '}
-        <code className="rounded bg-white/10 px-1">[COMPETITOR]</code> tokens by filling the fields above.
-        Run directly in Perplexity, ChatGPT, Claude, or Google, or fire them through Answer Presence.
+        25 semantic search operators aligned to the 4-layer citation model: Presence · Persistence ·
+        Displacement · Decay. Resolve <code className="rounded bg-white/10 px-1">[ENTITY]</code> and{' '}
+        <code className="rounded bg-white/10 px-1">[COMPETITOR]</code> tokens by filling the fields
+        above. Run directly in Perplexity, ChatGPT, Claude, or Google, or fire them through Answer
+        Presence.
       </p>
 
       {displayCategories.map((cat) => {
@@ -191,15 +196,12 @@ export default function SemanticQueryPanel({
           (t) =>
             !searchLower ||
             t.query.toLowerCase().includes(searchLower) ||
-            t.purpose.toLowerCase().includes(searchLower),
+            t.purpose.toLowerCase().includes(searchLower)
         );
         if (searchLower && filtered.length === 0) return null;
 
         return (
-          <section
-            key={cat.id}
-            className={`overflow-hidden rounded-2xl border ${cat.accentClass}`}
-          >
+          <section key={cat.id} className={`overflow-hidden rounded-2xl border ${cat.accentClass}`}>
             {/* Category header */}
             <button
               type="button"
@@ -207,10 +209,7 @@ export default function SemanticQueryPanel({
               className="flex w-full items-center justify-between px-4 py-3 text-left"
             >
               <div>
-                <span
-                  className="text-sm font-semibold"
-                  style={{ color: cat.color }}
-                >
+                <span className="text-sm font-semibold" style={{ color: cat.color }}>
                   {cat.label}
                 </span>
                 <p className="mt-0.5 text-xs text-white/50">{cat.subtitle}</p>
@@ -288,10 +287,10 @@ export default function SemanticQueryPanel({
       <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/40">Pro tip</p>
         <p className="mt-1 text-sm text-white/65">
-          Pair these operators with your <strong className="text-white/85">BRAG evidence trail</strong> —
-          run a semantic discovery query first, then log the citing source as a BRAG record. Each
-          run through Answer Presence auto-generates a BRAG evidence ID so you can track persistence
-          and decay over time.
+          Pair these operators with your{' '}
+          <strong className="text-white/85">BRAG evidence trail</strong> — run a semantic discovery
+          query first, then log the citing source as a BRAG record. Each run through Answer Presence
+          auto-generates a BRAG evidence ID so you can track persistence and decay over time.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <a

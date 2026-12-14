@@ -19,47 +19,62 @@ export const GraphView: React.FC<GraphViewProps> = ({ nodes, links }) => {
     const svg = d3.select(svgRef.current);
     svg.selectAll('*').remove();
 
-    const simulation = d3.forceSimulation(nodes as any)
-      .force('link', d3.forceLink(links).id((d: any) => d.id).distance(100))
+    const simulation = d3
+      .forceSimulation(nodes as any)
+      .force(
+        'link',
+        d3
+          .forceLink(links)
+          .id((d: any) => d.id)
+          .distance(100)
+      )
       .force('charge', d3.forceManyBody().strength(-300))
       .force('center', d3.forceCenter(width / 2, height / 2));
 
-    const link = svg.append('g')
+    const link = svg
+      .append('g')
       .selectAll('line')
       .data(links)
-      .enter().append('line')
+      .enter()
+      .append('line')
       .attr('stroke', '#4a4a4a')
       .attr('stroke-opacity', 0.6)
       .attr('stroke-width', 1);
 
-    const node = svg.append('g')
+    const node = svg
+      .append('g')
       .selectAll('g')
       .data(nodes)
-      .enter().append('g')
-      .call(d3.drag<any, any>()
-        .on('start', (event, d) => {
-          if (!event.active) simulation.alphaTarget(0.3).restart();
-          d.fx = d.x;
-          d.fy = d.y;
-        })
-        .on('drag', (event, d) => {
-          d.fx = event.x;
-          d.fy = event.y;
-        })
-        .on('end', (event, d) => {
-          if (!event.active) simulation.alphaTarget(0);
-          d.fx = null;
-          d.fy = null;
-        })
+      .enter()
+      .append('g')
+      .call(
+        d3
+          .drag<any, any>()
+          .on('start', (event, d) => {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+          })
+          .on('drag', (event, d) => {
+            d.fx = event.x;
+            d.fy = event.y;
+          })
+          .on('end', (event, d) => {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+          })
       );
 
-    node.append('circle')
-      .attr('r', (d) => 5 + (d.relevance * 10))
+    node
+      .append('circle')
+      .attr('r', (d) => 5 + d.relevance * 10)
       .attr('fill', '#f97316')
       .attr('stroke', '#0a0a0a')
       .attr('stroke-width', 2);
 
-    node.append('text')
+    node
+      .append('text')
       .text((d) => d.name)
       .attr('x', 14)
       .attr('y', 4)

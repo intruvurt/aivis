@@ -80,8 +80,8 @@ export function ConsentBanner() {
           Storage &amp; Analytics Preferences
         </h2>
         <p id="consent-desc" className="mt-3 text-sm leading-6 text-[color:var(--text-secondary)]">
-          Necessary browser session storage is always enabled. Optional analytics remain disabled unless
-          accepted. The preference is saved on this browser.
+          Necessary browser session storage is always enabled. Optional analytics remain disabled
+          unless accepted. The preference is saved on this browser.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
           <button

@@ -46,7 +46,13 @@ const LOCALE_CONFIG: Record<SupportedLanguageCode, LocaleConfig> = {
   fr: { intlLocale: 'fr-FR', currency: 'EUR', symbol: '€', dir: 'ltr', showLocalApprox: true },
   de: { intlLocale: 'de-DE', currency: 'EUR', symbol: '€', dir: 'ltr', showLocalApprox: true },
   uk: { intlLocale: 'uk-UA', currency: 'UAH', symbol: '₴', dir: 'ltr', showLocalApprox: true },
-  'pt-BR': { intlLocale: 'pt-BR', currency: 'BRL', symbol: 'R$', dir: 'ltr', showLocalApprox: true },
+  'pt-BR': {
+    intlLocale: 'pt-BR',
+    currency: 'BRL',
+    symbol: 'R$',
+    dir: 'ltr',
+    showLocalApprox: true,
+  },
   it: { intlLocale: 'it-IT', currency: 'EUR', symbol: '€', dir: 'ltr', showLocalApprox: true },
   nl: { intlLocale: 'nl-NL', currency: 'EUR', symbol: '€', dir: 'ltr', showLocalApprox: true },
   ja: { intlLocale: 'ja-JP', currency: 'JPY', symbol: '¥', dir: 'ltr', showLocalApprox: true },
@@ -65,7 +71,7 @@ export function getLocaleConfig(lang: string): LocaleConfig {
  */
 export function formatCurrencyBoth(
   usdAmount: number,
-  lang: string,
+  lang: string
 ): { usd: string; local: string | null; showLocal: boolean } {
   const cfg = getLocaleConfig(lang);
 
@@ -95,11 +101,7 @@ export function formatCurrencyBoth(
  * Compact: returns just the primary display string.
  * For en → "$49", for ru → "~₽4 508/мес" (when period provided).
  */
-export function formatCurrencyDisplay(
-  usdAmount: number,
-  lang: string,
-  period?: string,
-): string {
+export function formatCurrencyDisplay(usdAmount: number, lang: string, period?: string): string {
   const { usd, local, showLocal } = formatCurrencyBoth(usdAmount, lang);
   if (!showLocal || !local) return period ? `${usd}/${period}` : usd;
   return period ? `~${local}/${period}` : `~${local}`;
@@ -110,7 +112,7 @@ export function formatCurrencyDisplay(
 export function formatDate(
   date: Date | string | null | undefined,
   lang: string,
-  style: 'short' | 'medium' | 'long' = 'medium',
+  style: 'short' | 'medium' | 'long' = 'medium'
 ): string {
   if (!date) return '—';
   const d = typeof date === 'string' ? new Date(date) : date;
@@ -127,10 +129,7 @@ export function formatDate(
   return new Intl.DateTimeFormat(cfg.intlLocale, opts).format(d);
 }
 
-export function formatDateTime(
-  date: Date | string | null | undefined,
-  lang: string,
-): string {
+export function formatDateTime(date: Date | string | null | undefined, lang: string): string {
   if (!date) return '—';
   const d = typeof date === 'string' ? new Date(date) : date;
   if (isNaN(d.getTime())) return '—';

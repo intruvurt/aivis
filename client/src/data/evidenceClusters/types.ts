@@ -11,9 +11,7 @@
  */
 
 export type EvidenceCluster =
-  | "citation-readiness"
-  | "authority-signals"
-  | "ai-visibility-engineering";
+  'citation-readiness' | 'authority-signals' | 'ai-visibility-engineering';
 
 export interface ContentSection {
   heading: string;
@@ -42,7 +40,7 @@ export interface EvidenceGap {
 export interface EvidencePage {
   slug: string;
   cluster: EvidenceCluster;
-  pillar: "core" | "subtopic";
+  pillar: 'core' | 'subtopic';
   title: string;
   metaTitle: string;
   metaDescription: string;
@@ -68,29 +66,28 @@ export interface EvidenceClusterMeta {
 }
 
 export const EVIDENCE_CLUSTER_META: Record<EvidenceCluster, EvidenceClusterMeta> = {
-  "citation-readiness": {
-    cluster: "citation-readiness",
-    label: "Citation Readiness",
-    pillarTitle: "What is Citation Readiness?",
+  'citation-readiness': {
+    cluster: 'citation-readiness',
+    label: 'Citation Readiness',
+    pillarTitle: 'What is Citation Readiness?',
     description:
-      "Citation readiness is the measurable degree to which your content can be parsed, attributed, and cited by AI answer engines. These guides close the structural gaps that prevent citation.",
-    basePath: "/citation-readiness",
+      'Citation readiness is the measurable degree to which your content can be parsed, attributed, and cited by AI answer engines. These guides close the structural gaps that prevent citation.',
+    basePath: '/citation-readiness',
   },
-  "authority-signals": {
-    cluster: "authority-signals",
-    label: "Authority Signals",
-    pillarTitle: "Defining AI Authority: How Models Build Trust",
+  'authority-signals': {
+    cluster: 'authority-signals',
+    label: 'Authority Signals',
+    pillarTitle: 'Defining AI Authority: How Models Build Trust',
     description:
-      "AI models assign trust to entities, not domains. These guides explain how to build, repair, and defend entity authority so AI systems cite you accurately.",
-    basePath: "/authority-signals",
+      'AI models assign trust to entities, not domains. These guides explain how to build, repair, and defend entity authority so AI systems cite you accurately.',
+    basePath: '/authority-signals',
   },
-  "ai-visibility-engineering": {
-    cluster: "ai-visibility-engineering",
-    label: "AI Visibility Engineering",
-    pillarTitle: "The AiVIS Cite Ledger Engineering Workflow: From Audit to Remediation",
+  'ai-visibility-engineering': {
+    cluster: 'ai-visibility-engineering',
+    label: 'AI Visibility Engineering',
+    pillarTitle: 'The AiVIS Cite Ledger Engineering Workflow: From Audit to Remediation',
     description:
-      "AI visibility is engineered, not guessed. These guides cover the full diagnostic-to-fix pipeline: audit, evidence collection, gap analysis, and remediation.",
-    basePath: "/ai-visibility-engineering",
+      'AI visibility is engineered, not guessed. These guides cover the full diagnostic-to-fix pipeline: audit, evidence collection, gap analysis, and remediation.',
+    basePath: '/ai-visibility-engineering',
   },
 };
-

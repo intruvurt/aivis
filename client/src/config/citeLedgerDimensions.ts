@@ -73,7 +73,8 @@ export const CITE_LEDGER_DIMENSIONS = [
     methodologyName: 'Entity & Heading Signals',
     weight: 14,
     icon: Fingerprint,
-    detail: 'Whether the page declares a clear, unambiguous entity identity with proper heading structure.',
+    detail:
+      'Whether the page declares a clear, unambiguous entity identity with proper heading structure.',
     signals:
       'Single H1 presence (hard blocker if absent), H2 section structure, title-to-OG title semantic consistency, entity declaration clarity, sameAs completeness, founder/author schema with verifiable profiles.',
     whyItMatters:
@@ -84,7 +85,8 @@ export const CITE_LEDGER_DIMENSIONS = [
     methodologyName: 'Authority & E-E-A-T',
     weight: 12,
     icon: ShieldCheck,
-    detail: 'Off-page authority signals that AI systems evaluate when determining citation trustworthiness.',
+    detail:
+      'Off-page authority signals that AI systems evaluate when determining citation trustworthiness.',
     signals:
       'Knowledge Graph entity record, SERP top-10 organic presence, featured snippet or knowledge panel ownership, external source citations on-page, Review and AggregateRating schema with real data, E-E-A-T markers.',
     whyItMatters:
@@ -95,7 +97,8 @@ export const CITE_LEDGER_DIMENSIONS = [
     methodologyName: 'Meta Tags & Open Graph',
     weight: 10,
     icon: Search,
-    detail: 'Metadata completeness for AI extraction, crawler identification, and social graph parsing.',
+    detail:
+      'Metadata completeness for AI extraction, crawler identification, and social graph parsing.',
     signals:
       'Title tag (hard blocker if absent), meta description, OG title and description, OG image, HTML lang attribute, hreflang targeting.',
     whyItMatters:
@@ -128,7 +131,8 @@ export const CITE_LEDGER_DIMENSIONS = [
     methodologyName: 'Renderability & Page Speed',
     weight: 8,
     icon: Zap,
-    detail: 'Technical rendering signals that affect AI retrieval reliability and extraction completeness.',
+    detail:
+      'Technical rendering signals that affect AI retrieval reliability and extraction completeness.',
     signals:
       'Page load time under 3 seconds, LCP under 2500 ms, images present, image alt text coverage of at least 80%, semantic HTML landmarks, no render-blocking critical content.',
     whyItMatters:
@@ -150,7 +154,8 @@ export const CITE_LEDGER_DIMENSIONS = [
     methodologyName: 'Indexability & Link Graph',
     weight: 6,
     icon: RefreshCw,
-    detail: 'Link graph signals that reinforce page authority, discoverability and topical context.',
+    detail:
+      'Link graph signals that reinforce page authority, discoverability and topical context.',
     signals:
       'Canonical URL set correctly, internal links present, external links to authoritative sources, XML sitemap accessibility, sitemap lastmod freshness.',
     whyItMatters:
@@ -169,9 +174,9 @@ export const CITE_LEDGER_DIMENSIONS = [
   },
 ] as const;
 
-export const CITE_LEDGER_WEIGHT_SUMMARY = CITE_LEDGER_DIMENSIONS
-  .map((dimension) => `${dimension.methodologyName} (${dimension.weight}%)`)
-  .join(', ');
+export const CITE_LEDGER_WEIGHT_SUMMARY = CITE_LEDGER_DIMENSIONS.map(
+  (dimension) => `${dimension.methodologyName} (${dimension.weight}%)`
+).join(', ');
 
 export const CITE_LEDGER_PLAIN_LANGUAGE_SUMMARY = toOxfordList(
   CITE_LEDGER_DIMENSIONS.map((dimension) => toPlainLanguageLabel(dimension.methodologyName))

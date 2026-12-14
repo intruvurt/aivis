@@ -40,7 +40,7 @@ export function useNavigation() {
 
     const updateState = () => {
       try {
-        const nav = (window.navigation as any);
+        const nav = window.navigation as any;
 
         setNavigationState({
           url: window.location.href,

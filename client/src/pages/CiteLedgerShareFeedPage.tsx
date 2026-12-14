@@ -55,12 +55,13 @@ const PRIORITY_META: Record<
 };
 
 function ScoreRing({ score }: { score: number }) {
-  const color =
-    score >= 70 ? 'text-emerald-400' : score >= 50 ? 'text-amber-400' : 'text-red-400';
+  const color = score >= 70 ? 'text-emerald-400' : score >= 50 ? 'text-amber-400' : 'text-red-400';
   return (
     <div className="flex flex-col items-center justify-center w-14 h-14 rounded-full border-2 border-white/10 bg-white/5 shrink-0">
       <span className={`text-lg font-bold leading-none tabular-nums ${color}`}>{score}</span>
-      <span className="text-[9px] font-medium uppercase tracking-wider text-white/35 mt-0.5">NAS</span>
+      <span className="text-[9px] font-medium uppercase tracking-wider text-white/35 mt-0.5">
+        NAS
+      </span>
     </div>
   );
 }
@@ -195,7 +196,9 @@ export default function CiteLedgerShareFeedPage() {
       }
     }
     load();
-    return () => { canceled = true; };
+    return () => {
+      canceled = true;
+    };
   }, []);
 
   return (
@@ -205,7 +208,9 @@ export default function CiteLedgerShareFeedPage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
           {/* Breadcrumb */}
           <nav className="flex items-center gap-1.5 text-[11px] text-white/40 mb-5">
-            <Link to="/" className="hover:text-white/70 transition-colors">aivis.biz</Link>
+            <Link to="/" className="hover:text-white/70 transition-colors">
+              aivis.biz
+            </Link>
             <ChevronRight className="w-3 h-3" />
             <span className="text-white/70">r</span>
           </nav>
@@ -219,12 +224,8 @@ export default function CiteLedgerShareFeedPage() {
               loading="eager"
             />
             <div>
-              <h1 className="text-2xl font-bold text-white mb-1">
-                AiVIS Cite Ledger
-              </h1>
-              <p className="text-sm text-white/50">
-                Shareable reports · Permanent links
-              </p>
+              <h1 className="text-2xl font-bold text-white mb-1">AiVIS Cite Ledger</h1>
+              <p className="text-sm text-white/50">Shareable reports · Permanent links</p>
               <p className="text-[11px] text-white/35 mt-1 font-medium tracking-wide">
                 Human-readable · Entity-named · Finding-specific
               </p>
@@ -256,7 +257,9 @@ export default function CiteLedgerShareFeedPage() {
           {/* Run-your-own-audit CTA */}
           <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-xl border border-[#5dcaa5]/20 bg-[#5dcaa5]/5">
             <div>
-              <p className="text-sm font-semibold text-white">Want to see your own findings here?</p>
+              <p className="text-sm font-semibold text-white">
+                Want to see your own findings here?
+              </p>
               <p className="text-xs text-white/45 mt-0.5">
                 Run a free audit on any domain. No credit card required.
               </p>

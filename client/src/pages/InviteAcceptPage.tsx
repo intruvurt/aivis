@@ -19,7 +19,9 @@ export default function InviteAcceptPage() {
     return 'loading';
   }, [token, user, accessToken]);
 
-  const [state, setState] = useState<'loading' | 'success' | 'error' | 'auth_required'>(initialState);
+  const [state, setState] = useState<'loading' | 'success' | 'error' | 'auth_required'>(
+    initialState
+  );
   const [errorMsg, setErrorMsg] = useState(!token ? 'Invalid invite link' : '');
 
   useEffect(() => {

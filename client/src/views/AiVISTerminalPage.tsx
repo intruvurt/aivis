@@ -168,7 +168,9 @@ export default function AiVISTerminalPage() {
             </div>
 
             <div className="mt-4 text-xs text-white/50">
-              {stats.citeRate > 0 ? 'Derived from live simulation ticks above.' : 'Run a scan to populate visibility data.'}
+              {stats.citeRate > 0
+                ? 'Derived from live simulation ticks above.'
+                : 'Run a scan to populate visibility data.'}
             </div>
             <div className="mt-2 text-xs text-white/40">Ignored rate: {stats.ignoredRate}%</div>
           </div>

@@ -32,12 +32,12 @@ export interface CiteLedgerLayersInput {
   overallScore: number;
   /** citation_model_rank block from either ScanResult or AnalysisResponse */
   citationModelRank?: {
-    citationProbability: number;   // 0-1
-    stabilityScore: number;        // 0-1
-    ledgerScore: number;           // 0-100
-    finalModelRank: number;        // 0-100
-    retrievalScore: number;        // 0-1
-    trustScore: number;            // 0-1
+    citationProbability: number; // 0-1
+    stabilityScore: number; // 0-1
+    ledgerScore: number; // 0-100
+    finalModelRank: number; // 0-100
+    retrievalScore: number; // 0-1
+    trustScore: number; // 0-1
     grade: string;
     eligibleForCitation: boolean;
   };
@@ -96,7 +96,13 @@ function computePresence(input: CiteLedgerLayersInput): LayerResult {
   return {
     score,
     label: score >= 70 ? 'Strong' : score >= 45 ? 'Partial' : 'Weak',
-    sublabel: mentionCtx || (score >= 70 ? 'Actively cited in AI outputs' : score >= 45 ? 'Inconsistent citation' : 'Below citation threshold'),
+    sublabel:
+      mentionCtx ||
+      (score >= 70
+        ? 'Actively cited in AI outputs'
+        : score >= 45
+          ? 'Inconsistent citation'
+          : 'Below citation threshold'),
     status: score >= 70 ? 'green' : score >= 45 ? 'amber' : 'red',
   };
 }
@@ -113,10 +119,14 @@ function computePersistence(input: CiteLedgerLayersInput): LayerResult {
   let fromGrounding: number | null = null;
   if (fromRank === null && Array.isArray(input.groundedFindings)) {
     const stabilityDims = input.groundedFindings.filter((f) =>
-      ['retrieval_crawl_authority', 'interpretation_stability', 'external_corroboration'].includes(f.dimension)
+      ['retrieval_crawl_authority', 'interpretation_stability', 'external_corroboration'].includes(
+        f.dimension
+      )
     );
     if (stabilityDims.length > 0) {
-      const points = stabilityDims.map((f) => (f.status === 'present' ? 100 : f.status === 'partial' ? 50 : 0));
+      const points = stabilityDims.map((f) =>
+        f.status === 'present' ? 100 : f.status === 'partial' ? 50 : 0
+      );
       fromGrounding = Math.round(points.reduce((a: number, b) => a + b, 0) / points.length);
     }
   }
@@ -135,7 +145,12 @@ function computePersistence(input: CiteLedgerLayersInput): LayerResult {
   return {
     score,
     label: score >= 70 ? 'Stable' : score >= 45 ? 'At risk' : 'Fragile',
-    sublabel: score >= 70 ? 'Signal infrastructure is durable' : score >= 45 ? 'Some stability gaps' : 'Weak foundation for sustained citation',
+    sublabel:
+      score >= 70
+        ? 'Signal infrastructure is durable'
+        : score >= 45
+          ? 'Some stability gaps'
+          : 'Weak foundation for sustained citation',
     status: score >= 70 ? 'green' : score >= 45 ? 'amber' : 'red',
   };
 }
@@ -144,7 +159,7 @@ function computeDisplacement(input: CiteLedgerLayersInput): LayerResult {
   const presenceScore =
     typeof input.citationModelRank?.citationProbability === 'number'
       ? input.citationModelRank.citationProbability * 100
-      : input.answerPresence?.answer_presence_score ?? null;
+      : (input.answerPresence?.answer_presence_score ?? null);
 
   // How many gaps name a competitor?
   const competitorGaps = (input.answerPresence?.gaps ?? []).filter(
@@ -154,8 +169,7 @@ function computeDisplacement(input: CiteLedgerLayersInput): LayerResult {
 
   // Gap risk: technical score is strong but not being cited → something is
   // filling the citation slot (likely a competitor)
-  const gapRisk =
-    presenceScore !== null ? Math.max(0, input.overallScore - presenceScore) : null;
+  const gapRisk = presenceScore !== null ? Math.max(0, input.overallScore - presenceScore) : null;
 
   // Displacement score: 100 = no displacement, 0 = heavily displaced
   let score: number | null = null;
@@ -181,12 +195,11 @@ function computeDisplacement(input: CiteLedgerLayersInput): LayerResult {
   return {
     score,
     label: score >= 80 ? 'Protected' : score >= 55 ? 'Some risk' : 'Displaced',
-    sublabel:
-      hasCompetitorSignal
-        ? `${competitorGaps.length} competitor${competitorGaps.length === 1 ? '' : 's'} detected${firstCompetitor ? ` (${firstCompetitor})` : ''}`
-        : score >= 80
-          ? 'No competitors in your citation slots'
-          : 'Structural gap suggests competitor activity',
+    sublabel: hasCompetitorSignal
+      ? `${competitorGaps.length} competitor${competitorGaps.length === 1 ? '' : 's'} detected${firstCompetitor ? ` (${firstCompetitor})` : ''}`
+      : score >= 80
+        ? 'No competitors in your citation slots'
+        : 'Structural gap suggests competitor activity',
     status: score >= 80 ? 'green' : score >= 55 ? 'amber' : 'red',
   };
 }
@@ -211,7 +224,8 @@ function computeDecay(input: CiteLedgerLayersInput): LayerResult {
 
   return {
     score,
-    label: direction === 'improving' ? 'Improving' : direction === 'stable' ? 'Stable' : 'Declining',
+    label:
+      direction === 'improving' ? 'Improving' : direction === 'stable' ? 'Stable' : 'Declining',
     sublabel:
       direction === 'improving'
         ? 'Citation momentum above structural baseline'
@@ -271,9 +285,7 @@ function LayerCard({
     <div className={`rounded-xl border ${c.border} ${c.bg} p-3 flex flex-col gap-1`}>
       <div className="flex items-center gap-1.5">
         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${c.dot}`} />
-        <span className="text-[9px] font-bold uppercase tracking-widest text-white/40">
-          {name}
-        </span>
+        <span className="text-[9px] font-bold uppercase tracking-widest text-white/40">{name}</span>
       </div>
       {layer.score !== null ? (
         <span className={`text-2xl font-bold tabular-nums leading-none ${c.score}`}>
@@ -285,7 +297,9 @@ function LayerCard({
       )}
       <span className={`text-[10px] font-semibold ${c.label}`}>{layer.label}</span>
       <span className="text-[10px] text-white/40 leading-snug">{layer.sublabel}</span>
-      <span className="text-[9px] text-white/20 italic leading-snug hidden sm:block">{description}</span>
+      <span className="text-[9px] text-white/20 italic leading-snug hidden sm:block">
+        {description}
+      </span>
     </div>
   );
 }
@@ -307,26 +321,14 @@ export function CiteLedgerLayers({ input }: { input: CiteLedgerLayersInput }) {
         <span className="text-[9px] text-white/20 font-mono">four-layer telemetry</span>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <LayerCard
-          name="Presence"
-          description="Cited in AI outputs?"
-          layer={presence}
-        />
-        <LayerCard
-          name="Persistence"
-          description="Do citations hold?"
-          layer={persistence}
-        />
+        <LayerCard name="Presence" description="Cited in AI outputs?" layer={presence} />
+        <LayerCard name="Persistence" description="Do citations hold?" layer={persistence} />
         <LayerCard
           name="Displacement"
           description="Competitors taking slots?"
           layer={displacement}
         />
-        <LayerCard
-          name="Decay"
-          description="Is relevance declining?"
-          layer={decay}
-        />
+        <LayerCard name="Decay" description="Is relevance declining?" layer={decay} />
       </div>
     </div>
   );

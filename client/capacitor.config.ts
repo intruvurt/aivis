@@ -5,10 +5,8 @@ const config = {
   bundledWebRuntime: false,
   server: {
     androidScheme: 'https',
-    iosScheme: 'https'
-
-  }
+    iosScheme: 'https',
+  },
 };
 
 export default config;
-

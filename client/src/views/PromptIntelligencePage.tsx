@@ -333,9 +333,9 @@ function TopPromptsTable({
             >
               Query
             </th>
-            {SortTh({ col: "intent", label: "Intent" })}
-            {SortTh({ col: "citationLikelihood", label: "Citation %" })}
-            {SortTh({ col: "status", label: "Status" })}
+            {SortTh({ col: 'intent', label: 'Intent' })}
+            {SortTh({ col: 'citationLikelihood', label: 'Citation %' })}
+            {SortTh({ col: 'status', label: 'Status' })}
             <th
               scope="col"
               className="py-2 pr-3 text-right text-[9px] font-bold uppercase tracking-widest text-white/35"
@@ -1088,8 +1088,8 @@ export default function PromptIntelligencePage() {
           if (typeof errPayload?.detail === 'string' && errPayload.detail.trim())
             message = `${message}: ${errPayload.detail.trim()}`;
         } catch {
-      // best-effort; failure here is non-fatal
-    }
+          // best-effort; failure here is non-fatal
+        }
         throw new Error(message);
       }
       const payload = await response.json();

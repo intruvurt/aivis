@@ -51,7 +51,10 @@ export function AgentConsentModal({ request, onAllow, onDeny }: Props) {
         }}
       >
         {/* Header */}
-        <div className="flex items-start gap-3 p-5 border-b" style={{ borderColor: 'var(--border, #222)' }}>
+        <div
+          className="flex items-start gap-3 p-5 border-b"
+          style={{ borderColor: 'var(--border, #222)' }}
+        >
           <div
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
             style={{ background: 'rgba(34,255,110,0.08)' }}
@@ -59,10 +62,17 @@ export function AgentConsentModal({ request, onAllow, onDeny }: Props) {
             <Bot size={20} style={{ color: 'var(--signal, #22ff6e)' }} />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-medium uppercase tracking-widest mb-0.5" style={{ color: 'var(--muted, #888)' }}>
+            <p
+              className="text-xs font-medium uppercase tracking-widest mb-0.5"
+              style={{ color: 'var(--muted, #888)' }}
+            >
               Agent permission request
             </p>
-            <h2 id="consent-title" className="text-base font-semibold truncate" style={{ color: 'var(--fg, #f0f0f0)' }}>
+            <h2
+              id="consent-title"
+              className="text-base font-semibold truncate"
+              style={{ color: 'var(--fg, #f0f0f0)' }}
+            >
               {request.toolName}
             </h2>
           </div>

@@ -64,7 +64,7 @@ export function startMockApiServer(port = PORT) {
           });
           return res.end();
         }
-        
+
         // proceed to request handling below
       } catch (err) {
         // fall through to main handler to preserve behavior
@@ -80,7 +80,13 @@ export function startMockApiServer(port = PORT) {
           const id = `user-${Date.now()}`;
           const token = `token-${Date.now()}`;
           const workspaceId = `ws-${Date.now()}`;
-          const user = { id, email, workspace_id: workspaceId, password: body?.password || 'pwd', token };
+          const user = {
+            id,
+            email,
+            workspace_id: workspaceId,
+            password: body?.password || 'pwd',
+            token,
+          };
           users.set(email, user);
           return json(res, 201, { token, user, workspace: { id: workspaceId } }, req);
         }
@@ -129,18 +135,23 @@ export function startMockApiServer(port = PORT) {
           const id = parts[3];
           const auth = req.headers.authorization || '';
           const token = auth.split(' ')[1];
-          console.log(`[mockApi] GET /api/audits/${id} auth=${String(auth).slice(0,20)}`);
+          console.log(`[mockApi] GET /api/audits/${id} auth=${String(auth).slice(0, 20)}`);
           const user = findUserByToken(token);
           if (!user) return json(res, 401, { error: 'Unauthorized' }, req);
           const audit = audits.get(id);
           if (!audit) return json(res, 404, { error: 'Not found' }, req);
-          return json(res, 200, {
-            status: audit.status,
-            result: audit.result,
-            id: audit.id,
-            user_id: audit.user_id,
-            userId: audit.user_id,
-          }, req);
+          return json(
+            res,
+            200,
+            {
+              status: audit.status,
+              result: audit.result,
+              id: audit.id,
+              user_id: audit.user_id,
+              userId: audit.user_id,
+            },
+            req
+          );
         }
 
         return json(res, 404, { error: 'Not found' }, req);

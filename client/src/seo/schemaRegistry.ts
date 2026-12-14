@@ -186,7 +186,8 @@ export const landingSchema = {
       '@id': 'https://aivis.biz/#webpage',
       url: 'https://aivis.biz/',
       name: 'AiVIS Cite Ledger - AI Visibility Intelligence Platform',
-      description: 'Measure and improve whether AI answer engines can read, trust, and cite a domain with traceable evidence.',
+      description:
+        'Measure and improve whether AI answer engines can read, trust, and cite a domain with traceable evidence.',
       isPartOf: { '@id': SHARED_IDS.website },
       about: { '@id': SHARED_IDS.org },
     },
@@ -307,7 +308,8 @@ export const landingSchema = {
           price: '999',
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
-          description: '1500 audits/month with multi-client workspace operations and org-level controls',
+          description:
+            '1500 audits/month with multi-client workspace operations and org-level controls',
           hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
           shippingDetails: DIGITAL_SHIPPING,
         },
@@ -317,7 +319,8 @@ export const landingSchema = {
           price: '299',
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
-          description: 'One-time remediation add-on with 250 repair credits and evidence-linked auto-fix workflows',
+          description:
+            'One-time remediation add-on with 250 repair credits and evidence-linked auto-fix workflows',
           hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
           shippingDetails: DIGITAL_SHIPPING,
         },
@@ -332,7 +335,6 @@ export const landingSchema = {
         // ratingCount stays as the aggregate count; add reviewCount back only
         // when real written reviews exist.
       },
-
     },
 
     // FAQPage (homepage FAQ) — REMOVED 2026-06-06.
@@ -684,4 +686,3 @@ export const schemas = {
   vocabulary: vocabularySchema,
   dataset: datasetSchema,
 } as const;
-

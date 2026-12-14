@@ -13,7 +13,7 @@ type IdentityLike = {
 
 function firstNonEmpty(values: Array<string | null | undefined>): string | null {
   for (const value of values) {
-    if (typeof value === "string" && value.trim()) {
+    if (typeof value === 'string' && value.trim()) {
       return value.trim();
     }
   }
@@ -37,14 +37,17 @@ export function getDisplayName(identity: IdentityLike | null | undefined): strin
     identity?.display_name,
     identity?.full_name,
     identity?.name,
-    identity?.email ? identity.email.split("@")[0] : null,
+    identity?.email ? identity.email.split('@')[0] : null,
   ]);
-  return value || "User";
+  return value || 'User';
 }
 
 export function getIdentityInitials(identity: IdentityLike | null | undefined): string {
   const source = getDisplayName(identity);
-  const parts = source.split(/[\s@._-]+/).filter(Boolean).slice(0, 2);
-  const initials = parts.map((part) => part.charAt(0).toUpperCase()).join("");
-  return initials || "U";
+  const parts = source
+    .split(/[\s@._-]+/)
+    .filter(Boolean)
+    .slice(0, 2);
+  const initials = parts.map((part) => part.charAt(0).toUpperCase()).join('');
+  return initials || 'U';
 }

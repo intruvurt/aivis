@@ -470,8 +470,7 @@ function ConflictPanel({
 }) {
   const cr = result?.contradiction_report;
   const contradictions = (cr as unknown as Record<string, unknown> | undefined)?.contradictions as
-    | Array<{ label?: string; description?: string }>
-    | undefined;
+    Array<{ label?: string; description?: string }> | undefined;
   const total = (contradictions?.length ?? 0) + graphConflicts.length;
 
   if (total === 0) {

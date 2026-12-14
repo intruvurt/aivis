@@ -322,7 +322,9 @@ function mapExistenceToEngineReport(existence: any): EngineReport {
       (authoritySignals.hasOrgSchema ? 20 : 0)
   );
 
-  const sameAsCount = Array.isArray(primaryEntity?.sameAsLinks) ? primaryEntity.sameAsLinks.length : 0;
+  const sameAsCount = Array.isArray(primaryEntity?.sameAsLinks)
+    ? primaryEntity.sameAsLinks.length
+    : 0;
   const entityClarityScore = clampScore(
     (authoritySignals.hasOrgSchema ? 40 : 0) +
       (authoritySignals.hasSameAs ? Math.min(40, 20 + sameAsCount * 5) : 0) +

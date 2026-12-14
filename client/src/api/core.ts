@@ -20,9 +20,9 @@ import { API_URL } from '../config.js';
 
 // ── Tier-based timeout map (milliseconds) ─────────────────────────────────────
 const TIER_TIMEOUT_MS: Record<string, number> = {
-  GET: 10_000,        // dashboard, health, listings
+  GET: 10_000, // dashboard, health, listings
   HEAD: 5_000,
-  POST: 60_000,       // analyze, simulate, crawl start
+  POST: 60_000, // analyze, simulate, crawl start
   PUT: 30_000,
   DELETE: 20_000,
 };
@@ -47,7 +47,8 @@ export function registerAuthStore(getStore: () => AuthStore) {
 }
 
 function getAuthStore(): AuthStore {
-  if (!_AuthStore) throw new Error('api/core: auth store not registered — call registerAuthStore first');
+  if (!_AuthStore)
+    throw new Error('api/core: auth store not registered — call registerAuthStore first');
   return _AuthStore();
 }
 
@@ -175,7 +176,7 @@ export interface ApiFetchOptions extends RequestInit {
 export async function apiFetch<T>(
   path: string,
   init: ApiFetchOptions = {},
-  opts?: { includeCredentials?: boolean },
+  opts?: { includeCredentials?: boolean }
 ): Promise<T> {
   // Resolve token inside run() — close to the actual fetch, minimizing async gaps
   const method = String(init.method || 'GET').toUpperCase();
@@ -205,7 +206,7 @@ export async function apiFetch<T>(
 
     // Token retrieved here — after potential async wait, maximizing freshness
     const token = getAuthStore().token;
-    const headers = new Headers(init.headers as Record<string, string> || {});
+    const headers = new Headers((init.headers as Record<string, string>) || {});
     if (!headers.has('Content-Type') && init.body) headers.set('Content-Type', 'application/json');
     if (token) headers.set('Authorization', `Bearer ${token}`);
     for (const [k, v] of Object.entries(wsHeaders)) {
@@ -251,8 +252,9 @@ export async function apiFetch<T>(
       const refreshed = await tryRefreshTokenOnce();
       if (refreshed) {
         const token2 = getAuthStore().token;
-        const headers2 = new Headers(init.headers as Record<string, string> || {});
-        if (!headers2.has('Content-Type') && init.body) headers2.set('Content-Type', 'application/json');
+        const headers2 = new Headers((init.headers as Record<string, string>) || {});
+        if (!headers2.has('Content-Type') && init.body)
+          headers2.set('Content-Type', 'application/json');
         if (token2) headers2.set('Authorization', `Bearer ${token2}`);
         for (const [k, v] of Object.entries(wsHeaders)) {
           if (!headers2.has(k)) headers2.set(k, v);
@@ -287,7 +289,11 @@ export async function apiFetch<T>(
         const data2 = safeJson(text2) as ApiErrorPayload | undefined;
 
         if (res2.status === 401) {
-          console.error('[client/api] API retry unauthorized', { path, status: res2.status, requestId });
+          console.error('[client/api] API retry unauthorized', {
+            path,
+            status: res2.status,
+            requestId,
+          });
           const err3: ApiError = new Error('401_UNAUTHORIZED');
           err3.status = 401;
           err3.code = data2?.code;
@@ -295,7 +301,9 @@ export async function apiFetch<T>(
         }
         if (!res2.ok) {
           console.error('[client/api] API retry failed', { path, status: res2.status, requestId });
-          const err3: ApiError = new Error(data2?.error || data2?.message || `Request failed(${res2.status})`);
+          const err3: ApiError = new Error(
+            data2?.error || data2?.message || `Request failed(${res2.status})`
+          );
           err3.status = res2.status;
           err3.code = data2?.code;
           throw err3;
@@ -321,8 +329,9 @@ export async function apiFetch<T>(
           } catch {
             // Continue with original failure if workspace store update fails
           }
-          const retryHeaders = new Headers(init.headers as Record<string, string> || {});
-          if (!retryHeaders.has('Content-Type') && init.body) retryHeaders.set('Content-Type', 'application/json');
+          const retryHeaders = new Headers((init.headers as Record<string, string>) || {});
+          if (!retryHeaders.has('Content-Type') && init.body)
+            retryHeaders.set('Content-Type', 'application/json');
           const retryToken = getAuthStore().token;
           if (retryToken) retryHeaders.set('Authorization', `Bearer ${retryToken} `);
           // Headers are case-insensitive in Fetch API — single delete covers all casings
@@ -363,8 +372,15 @@ export async function apiFetch<T>(
         }
       }
       // Log minimal info only — never expose body in production
-      console.error('[client/api] API request failed', { path, status: res.status, code: errorPayload?.code, requestId });
-      const err: ApiError = new Error(errorPayload?.error || errorPayload?.message || `Request failed(${res.status})`);
+      console.error('[client/api] API request failed', {
+        path,
+        status: res.status,
+        code: errorPayload?.code,
+        requestId,
+      });
+      const err: ApiError = new Error(
+        errorPayload?.error || errorPayload?.message || `Request failed(${res.status})`
+      );
       err.status = res.status;
       err.code = errorPayload?.code;
       throw err;

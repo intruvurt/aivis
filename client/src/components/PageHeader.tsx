@@ -9,9 +9,9 @@
  *     onBack={() => navigate("/")}
  *   />
  */
-import React from "react";
-import { ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import React from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 interface PageHeaderProps {
   /** Any icon element – typically a Lucide icon with color class */
@@ -34,10 +34,10 @@ export default function PageHeader({
   icon,
   title,
   subtitle,
-  backTo = "/",
+  backTo = '/',
   onBack,
   actions,
-  className = "",
+  className = '',
 }: PageHeaderProps) {
   const navigate = useNavigate();
 
@@ -50,9 +50,7 @@ export default function PageHeader({
   };
 
   return (
-    <header
-      className={`border-b border-white/10 bg-charcoal-deep ${className}`}
-    >
+    <header className={`border-b border-white/10 bg-charcoal-deep ${className}`}>
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-4 sm:px-6 lg:px-8">
         <button
           onClick={handleBack}
@@ -71,11 +69,7 @@ export default function PageHeader({
           <p className="text-sm text-white/60 leading-relaxed">{subtitle}</p>
         </div>
 
-        {actions && (
-          <div className="flex items-center gap-2 flex-wrap">
-            {actions}
-          </div>
-        )}
+        {actions && <div className="flex items-center gap-2 flex-wrap">{actions}</div>}
       </div>
     </header>
   );

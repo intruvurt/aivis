@@ -93,9 +93,7 @@ export function failTransition(error: Error): void {
 /**
  * Wrap a render function with View Transition
  */
-export async function withViewTransition(
-  renderFn: () => void | Promise<void>
-): Promise<void> {
+export async function withViewTransition(renderFn: () => void | Promise<void>): Promise<void> {
   if (!supportsViewTransitions()) {
     await Promise.resolve(renderFn());
     return;
@@ -116,9 +114,7 @@ export async function withViewTransition(
  * Create a navigation-aware render wrapper
  * Use this to wrap your route component rendering
  */
-export function createTransitionRenderer<T>(
-  renderFn: (props: T) => void | Promise<void>
-) {
+export function createTransitionRenderer<T>(renderFn: (props: T) => void | Promise<void>) {
   return async (props: T): Promise<void> => {
     if (currentTransition && supportsViewTransitions()) {
       await withViewTransition(() => renderFn(props));

@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
-import type { FaqItem } from "../lib/seoSchema.js";
+import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import type { FaqItem } from '../lib/seoSchema.js';
 
 interface PageQASectionProps {
   items: FaqItem[];
@@ -11,7 +11,11 @@ interface PageQASectionProps {
 /** Reusable collapsible Q&A accordion for all tool/feature pages.
  *  Renders visible FAQ content that AI answer engines can extract and cite.
  *  Wire `items` to `buildFaqSchema` in `usePageMeta` for JSON-LD injection. */
-export default function PageQASection({ items, heading = "Frequently Asked Questions", className = "" }: PageQASectionProps) {
+export default function PageQASection({
+  items,
+  heading = 'Frequently Asked Questions',
+  className = '',
+}: PageQASectionProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
@@ -41,7 +45,7 @@ export default function PageQASection({ items, heading = "Frequently Asked Quest
                   {item.question}
                 </h3>
                 <ChevronDown
-                  className={`h-4 w-4 flex-shrink-0 text-slate-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                  className={`h-4 w-4 flex-shrink-0 text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
                 />
               </button>
               {isOpen && (

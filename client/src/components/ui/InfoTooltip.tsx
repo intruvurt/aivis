@@ -34,10 +34,7 @@ export default function InfoTooltip({
   className = '',
   widthRem = 15,
 }: Props) {
-  const bubblePos =
-    placement === 'top'
-      ? 'bottom-full mb-2'
-      : 'top-full mt-2';
+  const bubblePos = placement === 'top' ? 'bottom-full mb-2' : 'top-full mt-2';
   const arrowPos =
     placement === 'top'
       ? 'top-full border-t-[rgba(12,16,14,0.97)]'

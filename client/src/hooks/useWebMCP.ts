@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { isWebMcpSupported } from '../lib/webmcp.js';
 
 export interface WebMcpState {
-    supported: boolean;
-    ready: boolean;
-    error?: string;
+  supported: boolean;
+  ready: boolean;
+  error?: string;
 }
 
 /**
@@ -18,28 +18,28 @@ export interface WebMcpState {
  * noisy rejected registrations on every mount.
  */
 export function useWebMCP(): WebMcpState {
-    const [state, setState] = useState<WebMcpState>({ supported: false, ready: false });
+  const [state, setState] = useState<WebMcpState>({ supported: false, ready: false });
 
-    useEffect(() => {
-        if (!isWebMcpSupported()) {
-            setState({ supported: false, ready: false });
-            return;
-        }
+  useEffect(() => {
+    if (!isWebMcpSupported()) {
+      setState({ supported: false, ready: false });
+      return;
+    }
 
-        // A short settle window gives the page-load boot path time to finish
-        // registering before we report readiness to consumers.
-        let isMounted = true;
-        const timer = window.setTimeout(() => {
-            if (isMounted) {
-                setState({ supported: true, ready: true });
-            }
-        }, 0);
+    // A short settle window gives the page-load boot path time to finish
+    // registering before we report readiness to consumers.
+    let isMounted = true;
+    const timer = window.setTimeout(() => {
+      if (isMounted) {
+        setState({ supported: true, ready: true });
+      }
+    }, 0);
 
-        return () => {
-            isMounted = false;
-            window.clearTimeout(timer);
-        };
-    }, []);
+    return () => {
+      isMounted = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
 
-    return state;
+  return state;
 }

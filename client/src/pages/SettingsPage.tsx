@@ -229,7 +229,7 @@ const GDPR_DATA_TABLE = [
 const SettingsPage: React.FC = () => {
   const { user, token, logout, setUser } = useAuthStore();
   const s = useSettingsStore();
-  const activeWorkspaceId = useWorkspaceStore(state => state.activeWorkspaceId);
+  const activeWorkspaceId = useWorkspaceStore((state) => state.activeWorkspaceId);
   const { status: featureStatus, loading: featureStatusLoading } = useFeatureStatus();
   const [searchParams] = useSearchParams();
   const [activeSection, setActiveSection] = useState<SectionId>('profile');
@@ -1956,7 +1956,9 @@ const SettingsPage: React.FC = () => {
               {activeWorkspaceId ? (
                 <SiteProfileForm workspaceId={activeWorkspaceId} />
               ) : (
-                <p className="text-sm text-white/40">No active workspace. Switch to a workspace to configure its site profile.</p>
+                <p className="text-sm text-white/40">
+                  No active workspace. Switch to a workspace to configure its site profile.
+                </p>
               )}
             </SettingsPanel>
           )}

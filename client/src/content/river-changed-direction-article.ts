@@ -1,7 +1,7 @@
 /**
  * This file contains the long-form 2000+ word article for visibility ops guide
  * "The River Changed Direction: Why AI Answer Engines Rewrote The Web"
- * 
+ *
  * This article serves as the flagship piece explaining how AI systems changed
  * the distribution and discovery landscape, with operational examples, real evidence,
  * and credible source references.

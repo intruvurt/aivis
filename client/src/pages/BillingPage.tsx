@@ -905,7 +905,10 @@ export default function BillingPage() {
                   Pack credits wallet: {packCreditsLabel}
                 </p>
                 <p className="text-sm text-white/60 dark:text-white/55">
-                  Total audits available now: {formatCreditBalance(totalAuditCreditsAvailable, { isUnlimited: isUnlimitedTier })}
+                  Total audits available now:{' '}
+                  {formatCreditBalance(totalAuditCreditsAvailable, {
+                    isUnlimited: isUnlimitedTier,
+                  })}
                 </p>
                 <p className="text-sm text-violet-200/90">
                   Referral credits earned: +{referralCreditsEarnedTotal}. Program details and invite
@@ -1023,7 +1026,9 @@ export default function BillingPage() {
                 <p className="text-xs text-white/60 mb-3">
                   Total audit credits available now:{' '}
                   <span className="text-white/80 font-semibold">
-                    {formatCreditBalance(totalAuditCreditsAvailable, { isUnlimited: isUnlimitedTier })}
+                    {formatCreditBalance(totalAuditCreditsAvailable, {
+                      isUnlimited: isUnlimitedTier,
+                    })}
                   </span>
                 </p>
                 <p className="text-xs text-white/55 mb-4 rounded-lg border border-white/10 bg-white/5 p-3">

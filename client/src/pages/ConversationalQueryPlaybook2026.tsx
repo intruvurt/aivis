@@ -72,8 +72,11 @@ export default function ConversationalQueryPlaybook2026() {
   return ARTICLE ? <ConversationalQueryPlaybook2026Content article={ARTICLE} /> : null;
 }
 
-function ConversationalQueryPlaybook2026Content({ article }: { article: NonNullable<typeof ARTICLE> }) {
-
+function ConversationalQueryPlaybook2026Content({
+  article,
+}: {
+  article: NonNullable<typeof ARTICLE>;
+}) {
   usePageMeta({
     title: 'Conversational Query Playbook 2026 | AI Search',
     description: article.description,

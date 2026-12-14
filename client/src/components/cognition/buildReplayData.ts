@@ -10,7 +10,6 @@
 import type { CognitionData, CognitionCommit } from './types.js';
 import type { CommitNode, CommitDiff } from '../../stores/replayStore.js';
 
-
 function fallbackCommitNode(): CommitNode {
   return {
     hash: 'scan-init',
@@ -66,9 +65,7 @@ export function buildReplayData(cog: CognitionData): {
  * Build placeholder CommitNode[] for the scanning phase from the
  * scanning-phase CognitionCommit[] produced by buildScanningCommits().
  */
-export function buildScanReplayNodes(
-  commits: CognitionCommit[],
-): CommitNode[] {
+export function buildScanReplayNodes(commits: CognitionCommit[]): CommitNode[] {
   const nodes = commits.map((c, i) => ({
     hash: c.id,
     parent: i > 0 ? commits[i - 1].id : null,

@@ -12,18 +12,18 @@
  * payload into the canonical response type via a lightweight type guard.
  */
 
-import { apiFetch } from "../utils/api.js";
+import { apiFetch } from '../utils/api.js';
 import type {
-    UserVisibilityDashboardResponse,
-    UserQueryBenchmarksResponse,
-    PlatformBenchmarkResponse,
-    PlatformIndustryInsightsResponse,
-} from "../types/visibilityIntelligence.types.js";
+  UserVisibilityDashboardResponse,
+  UserQueryBenchmarksResponse,
+  PlatformBenchmarkResponse,
+  PlatformIndustryInsightsResponse,
+} from '../types/visibilityIntelligence.types.js';
 
 /** Parse a JSON body as `unknown` and narrow it to the expected shape. */
 async function parseJson<T>(response: Response): Promise<T> {
-    const payload: unknown = await response.json();
-    return payload as T;
+  const payload: unknown = await response.json();
+  return payload as T;
 }
 
 /**
@@ -31,15 +31,15 @@ async function parseJson<T>(response: Response): Promise<T> {
  * User citation rate and audit history.
  */
 export async function getUserVisibilityDashboard(
-    workspaceId: string
+  workspaceId: string
 ): Promise<UserVisibilityDashboardResponse> {
-    const response = await apiFetch(
-        `/api/visibility-intelligence/user/visibility/dashboard?workspaceId=${encodeURIComponent(workspaceId)}`
-    );
-    if (!response.ok) {
-        throw new Error(`Failed to load visibility dashboard (${response.status})`);
-    }
-    return parseJson<UserVisibilityDashboardResponse>(response);
+  const response = await apiFetch(
+    `/api/visibility-intelligence/user/visibility/dashboard?workspaceId=${encodeURIComponent(workspaceId)}`
+  );
+  if (!response.ok) {
+    throw new Error(`Failed to load visibility dashboard (${response.status})`);
+  }
+  return parseJson<UserVisibilityDashboardResponse>(response);
 }
 
 /**
@@ -47,16 +47,16 @@ export async function getUserVisibilityDashboard(
  * User's query benchmarks with pagination.
  */
 export async function getUserQueryBenchmarks(
-    workspaceId: string,
-    page: number = 1
+  workspaceId: string,
+  page: number = 1
 ): Promise<UserQueryBenchmarksResponse> {
-    const response = await apiFetch(
-        `/api/visibility-intelligence/user/query-benchmarks?workspaceId=${encodeURIComponent(workspaceId)}&page=${page}`
-    );
-    if (!response.ok) {
-        throw new Error(`Failed to load query benchmarks (${response.status})`);
-    }
-    return parseJson<UserQueryBenchmarksResponse>(response);
+  const response = await apiFetch(
+    `/api/visibility-intelligence/user/query-benchmarks?workspaceId=${encodeURIComponent(workspaceId)}&page=${page}`
+  );
+  if (!response.ok) {
+    throw new Error(`Failed to load query benchmarks (${response.status})`);
+  }
+  return parseJson<UserQueryBenchmarksResponse>(response);
 }
 
 /**
@@ -64,17 +64,17 @@ export async function getUserQueryBenchmarks(
  * Industry or global citation benchmarks.
  */
 export async function getPlatformBenchmark(
-    industry: string | null = null
+  industry: string | null = null
 ): Promise<PlatformBenchmarkResponse> {
-    const path =
-        industry === null
-            ? `/api/visibility-intelligence/platform/benchmarks`
-            : `/api/visibility-intelligence/platform/benchmarks?industry=${encodeURIComponent(industry)}`;
-    const response = await apiFetch(path);
-    if (!response.ok) {
-        throw new Error(`Failed to load platform benchmarks (${response.status})`);
-    }
-    return parseJson<PlatformBenchmarkResponse>(response);
+  const path =
+    industry === null
+      ? `/api/visibility-intelligence/platform/benchmarks`
+      : `/api/visibility-intelligence/platform/benchmarks?industry=${encodeURIComponent(industry)}`;
+  const response = await apiFetch(path);
+  if (!response.ok) {
+    throw new Error(`Failed to load platform benchmarks (${response.status})`);
+  }
+  return parseJson<PlatformBenchmarkResponse>(response);
 }
 
 /**
@@ -82,13 +82,13 @@ export async function getPlatformBenchmark(
  * Industry-level model trends and citation patterns.
  */
 export async function getPlatformIndustryInsights(
-    industry: string
+  industry: string
 ): Promise<PlatformIndustryInsightsResponse> {
-    const response = await apiFetch(
-        `/api/visibility-intelligence/platform/industry-insights?industry=${encodeURIComponent(industry)}`
-    );
-    if (!response.ok) {
-        throw new Error(`Failed to load platform industry insights (${response.status})`);
-    }
-    return parseJson<PlatformIndustryInsightsResponse>(response);
+  const response = await apiFetch(
+    `/api/visibility-intelligence/platform/industry-insights?industry=${encodeURIComponent(industry)}`
+  );
+  if (!response.ok) {
+    throw new Error(`Failed to load platform industry insights (${response.status})`);
+  }
+  return parseJson<PlatformIndustryInsightsResponse>(response);
 }

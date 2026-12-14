@@ -5,50 +5,50 @@ import { apiFetch } from './core.js';
 import type { SimulationRunResult } from '@aivis/shared-types';
 
 export interface RunAnswerSimulationPayload {
-    url: string;
-    primaryEntity: string;
-    aliases?: string[];
-    queries?: string[];
-    scanId?: string | null;
+  url: string;
+  primaryEntity: string;
+  aliases?: string[];
+  queries?: string[];
+  scanId?: string | null;
 }
 
 export interface RunAnswerSimulationResponse {
-    success: boolean;
-    data: SimulationRunResult;
-    query_source: 'user_authored' | 'system_generated';
-    system_generated_queries: boolean;
-    resolved_queries: string[];
+  success: boolean;
+  data: SimulationRunResult;
+  query_source: 'user_authored' | 'system_generated';
+  system_generated_queries: boolean;
+  resolved_queries: string[];
 }
 
 export interface SimulationRunHistoryRow {
-    run_at: string;
-    aggregate_avp: number;
-    average_overlap: number;
-    avp_delta: number | null;
-    models_used: string[];
-    query_count: number;
-    execution_status: 'complete' | 'partial' | 'failed';
-    scan_id: string | null;
+  run_at: string;
+  aggregate_avp: number;
+  average_overlap: number;
+  avp_delta: number | null;
+  models_used: string[];
+  query_count: number;
+  execution_status: 'complete' | 'partial' | 'failed';
+  scan_id: string | null;
 }
 
-export function analyzeSite(payload: { url: string;[k: string]: any }) {
-    return apiFetch('/api/analyze', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-    });
+export function analyzeSite(payload: { url: string; [k: string]: any }) {
+  return apiFetch('/api/analyze', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 }
 
 export function runAnswerSimulation(payload: RunAnswerSimulationPayload) {
-    return apiFetch<RunAnswerSimulationResponse>('/api/simulate', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-    });
+  return apiFetch<RunAnswerSimulationResponse>('/api/simulate', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 }
 
 export function getAnswerSimulationHistory(url: string, limit = 20) {
-    const params = new URLSearchParams({ url, limit: String(limit) });
-    return apiFetch<{ success: boolean; data: SimulationRunHistoryRow[] }>(
-        `/api/simulate/history?${params.toString()}`,
-        { method: 'GET' },
-    );
+  const params = new URLSearchParams({ url, limit: String(limit) });
+  return apiFetch<{ success: boolean; data: SimulationRunHistoryRow[] }>(
+    `/api/simulate/history?${params.toString()}`,
+    { method: 'GET' }
+  );
 }

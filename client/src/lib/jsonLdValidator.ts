@@ -265,12 +265,9 @@ export function formatValidationErrors(results: ValidationResult[]): string {
     return '';
   }
 
-  const lines = failures
-    .flatMap((result) =>
-      result.errors.map(
-        (err) => `  [@type: ${result.schema}] ${err.dataPath || '/'}, ${err.message}`
-      )
-    );
+  const lines = failures.flatMap((result) =>
+    result.errors.map((err) => `  [@type: ${result.schema}] ${err.dataPath || '/'}, ${err.message}`)
+  );
 
   return lines.join('\n');
 }
@@ -283,7 +280,8 @@ export function validateProductionJsonLd(htmlContent: string): string[] {
   const errors: string[] = [];
 
   // Extract JSON-LD blocks from HTML
-  const jsonLdBlocks: string[] = htmlContent.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) ?? [];
+  const jsonLdBlocks: string[] =
+    htmlContent.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) ?? [];
 
   jsonLdBlocks.forEach((block, index) => {
     try {
@@ -296,7 +294,9 @@ export function validateProductionJsonLd(htmlContent: string): string[] {
 
       validationResults.forEach((result) => {
         if (!result.isValid) {
-          errors.push(`Block #${index + 1} [@type: ${result.schema}]: ${formatValidationErrors([result])}`);
+          errors.push(
+            `Block #${index + 1} [@type: ${result.schema}]: ${formatValidationErrors([result])}`
+          );
         }
       });
     } catch (e) {

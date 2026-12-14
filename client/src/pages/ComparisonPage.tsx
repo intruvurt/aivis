@@ -244,9 +244,9 @@ export default function ComparisonPage() {
           <section className="mb-6 rounded-xl border border-cyan-400/20 bg-cyan-500/[0.08] p-4">
             <h2 className="text-lg font-semibold text-white mb-2">Quick answer</h2>
             <p className="text-sm text-white/75 leading-relaxed">
-              Traditional SEO platforms optimize page rank and backlinks. AiVIS Cite Ledger focuses on
-              answer-engine citation readiness: whether AI systems can extract, trust and cite your
-              content with evidence-linked corrective actions.
+              Traditional SEO platforms optimize page rank and backlinks. AiVIS Cite Ledger focuses
+              on answer-engine citation readiness: whether AI systems can extract, trust and cite
+              your content with evidence-linked corrective actions.
             </p>
           </section>
 
@@ -274,7 +274,9 @@ export default function ComparisonPage() {
                     const row: Record<string, string | number> = { axis };
                     row['AiVIS Cite Ledger'] = AIVIS_RADAR[axis as keyof typeof AIVIS_RADAR];
                     competitors.forEach((c, i) => {
-                      row[c.name] = buildRadarSeries(c.name, c)[axis as keyof ReturnType<typeof buildRadarSeries>];
+                      row[c.name] = buildRadarSeries(c.name, c)[
+                        axis as keyof ReturnType<typeof buildRadarSeries>
+                      ];
                     });
                     return row;
                   })}
@@ -309,8 +311,8 @@ export default function ComparisonPage() {
               </ResponsiveContainer>
             </div>
             <p className="text-xs text-white/50 mt-2">
-              Scores are derived from the capability table below (Yes = 100, Partial = 60, Limited
-              = 30, No = 0). This is a positioning snapshot, not an independent benchmark.
+              Scores are derived from the capability table below (Yes = 100, Partial = 60, Limited =
+              30, No = 0). This is a positioning snapshot, not an independent benchmark.
             </p>
           </div>
 

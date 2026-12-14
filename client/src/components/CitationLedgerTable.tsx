@@ -107,11 +107,18 @@ export default function CitationLedgerTable({ url }: { url: string }) {
           {/* Mobile: Card layout */}
           <div className="space-y-3 sm:hidden">
             {pageTests.map((test) => (
-              <div key={test.id} className="rounded-lg border border-white/10 bg-white/5 p-3 space-y-2">
+              <div
+                key={test.id}
+                className="rounded-lg border border-white/10 bg-white/5 p-3 space-y-2"
+              >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs text-white/40 font-mono">{formatIsoDate(test.created_at)}</p>
-                    <p className="text-xs text-white/60 truncate">{test.query_source || 'Generated queries'}</p>
+                    <p className="text-xs text-white/40 font-mono">
+                      {formatIsoDate(test.created_at)}
+                    </p>
+                    <p className="text-xs text-white/60 truncate">
+                      {test.query_source || 'Generated queries'}
+                    </p>
                   </div>
                   <span
                     className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${statusPill(test.status)}`}
@@ -121,7 +128,9 @@ export default function CitationLedgerTable({ url }: { url: string }) {
                 </div>
                 <div className="flex items-center justify-between text-xs text-white/70 pt-1 border-t border-white/10">
                   <span className="font-mono">
-                    {test.summary?.mention_rate !== undefined ? `${test.summary.mention_rate.toFixed(1)}%` : '—'}
+                    {test.summary?.mention_rate !== undefined
+                      ? `${test.summary.mention_rate.toFixed(1)}%`
+                      : '—'}
                   </span>
                   <span>{test.summary?.total_queries ?? '—'} queries</span>
                 </div>

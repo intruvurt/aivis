@@ -86,7 +86,10 @@ function ArcRing({ value, color }: { value: number; color: string }) {
   const dash = (displayed / 100) * CIRC;
 
   return (
-    <div className="relative flex items-center justify-center" style={{ width: SIZE, height: SIZE }}>
+    <div
+      className="relative flex items-center justify-center"
+      style={{ width: SIZE, height: SIZE }}
+    >
       <svg
         width={SIZE}
         height={SIZE}
@@ -124,7 +127,10 @@ function ArcRing({ value, color }: { value: number; color: string }) {
         <span className="text-3xl font-black tabular-nums" style={{ color }}>
           {displayed}
         </span>
-        <span className="text-[9px] font-bold uppercase tracking-widest mt-0.5" style={{ color, opacity: 0.65 }}>
+        <span
+          className="text-[9px] font-bold uppercase tracking-widest mt-0.5"
+          style={{ color, opacity: 0.65 }}
+        >
           {scoreLabel(value)}
         </span>
       </div>
@@ -184,8 +190,8 @@ export function ScorePanel({ overall, scores }: Props) {
 
       {/* Layer cells */}
       <div className="grid grid-cols-3 gap-2 flex-1">
-        <LayerCell label="Crawl"     value={scores.crawl}     delay={0.12} />
-        <LayerCell label="Semantic"  value={scores.semantic}  delay={0.20} />
+        <LayerCell label="Crawl" value={scores.crawl} delay={0.12} />
+        <LayerCell label="Semantic" value={scores.semantic} delay={0.2} />
         <LayerCell label="Authority" value={scores.authority} delay={0.28} />
       </div>
     </motion.div>

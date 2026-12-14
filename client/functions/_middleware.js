@@ -66,7 +66,7 @@ export async function onRequest(context) {
 
   const headers = new Headers({
     'Content-Type': 'text/markdown; charset=utf-8',
-    'Vary': 'Accept',
+    Vary: 'Accept',
     'Cache-Control': 'public, max-age=300, stale-while-revalidate=86400',
     'X-Markdown-Tokens': String(Math.max(1, Math.ceil(markdown.length / TOKEN_CHARS))),
     'X-Content-Type-Options': 'nosniff',

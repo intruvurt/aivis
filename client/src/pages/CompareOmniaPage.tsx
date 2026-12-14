@@ -6,7 +6,8 @@ import { buildBreadcrumbSchema, buildSharedProductSchema } from '../lib/seoSchem
 
 export default function CompareOmniaPage() {
   usePageMeta({
-    title: 'AiVIS Cite Ledger vs Omnia: AI Visibility Infrastructure vs Tracking + Action Plans (2026)',
+    title:
+      'AiVIS Cite Ledger vs Omnia: AI Visibility Infrastructure vs Tracking + Action Plans (2026)',
     description:
       'Omnia tracks AI visibility and provides action plans. AiVIS Cite Ledger audits structural root causes, verifies citations with triple-check consensus, and remediates with automated code fixes.',
     path: '/compare/aivis-vs-omnia',
@@ -14,7 +15,8 @@ export default function CompareOmniaPage() {
       {
         '@context': 'https://schema.org',
         '@type': 'Article',
-        headline: 'AiVIS Cite Ledger vs Omnia: AI Citation Infrastructure vs AI Visibility Workflow',
+        headline:
+          'AiVIS Cite Ledger vs Omnia: AI Citation Infrastructure vs AI Visibility Workflow',
         description:
           'Omnia combines AI visibility tracking with guided action plans. AiVIS Cite Ledger goes deeper: eight structural diagnostic dimensions, triple-check consensus validation, hash-locked evidence artifacts, and automated GitHub PR remediation.',
         author: { '@id': 'https://aivis.biz/#author' },
@@ -64,18 +66,24 @@ export default function CompareOmniaPage() {
             AiVIS Cite Ledger vs Omnia
           </h1>
           <p className="text-lg text-white/75 mb-8 leading-relaxed">
-            <strong className="text-white">Omnia combines AI visibility tracking with guided action plans and workflow tools.</strong>{' '}
-            <strong className="text-white">AiVIS Cite Ledger audits the structural root causes and closes them with automated code fixes.</strong>{' '}
-            Both operate in the AI visibility layer. The difference is depth of diagnosis and automated remediation.
+            <strong className="text-white">
+              Omnia combines AI visibility tracking with guided action plans and workflow tools.
+            </strong>{' '}
+            <strong className="text-white">
+              AiVIS Cite Ledger audits the structural root causes and closes them with automated
+              code fixes.
+            </strong>{' '}
+            Both operate in the AI visibility layer. The difference is depth of diagnosis and
+            automated remediation.
           </p>
 
           <section className="mb-10">
             <h2 className="text-2xl font-bold mb-3 text-white">Action Plans vs. Automated Fixes</h2>
             <p className="text-white/70 mb-4 leading-relaxed">
               Omnia's workflow approach — tracking AI visibility metrics and producing prioritized
-              action plans — is genuinely useful for marketing and content teams that want structured
-              guidance on improving AI presence. The action plan model works well for teams with
-              developers who can implement recommendations.
+              action plans — is genuinely useful for marketing and content teams that want
+              structured guidance on improving AI presence. The action plan model works well for
+              teams with developers who can implement recommendations.
             </p>
             <p className="text-white/70 leading-relaxed">
               AiVIS Cite Ledger eliminates the implementation gap entirely. Its Score Fix tier
@@ -91,34 +99,122 @@ export default function CompareOmniaPage() {
               <table className="w-full text-left border-collapse bg-white/[0.03] rounded-lg overflow-hidden">
                 <thead className="bg-white/[0.06]">
                   <tr>
-                    <th className="p-4 border-b border-white/10 font-semibold text-white/80 border-r border-r-white/10">Capability</th>
-                    <th className="p-4 border-b border-white/10 font-semibold text-cyan-300 border-r border-r-white/10">AiVIS Cite Ledger</th>
-                    <th className="p-4 border-b border-white/10 font-semibold text-white/70">Omnia</th>
+                    <th className="p-4 border-b border-white/10 font-semibold text-white/80 border-r border-r-white/10">
+                      Capability
+                    </th>
+                    <th className="p-4 border-b border-white/10 font-semibold text-cyan-300 border-r border-r-white/10">
+                      AiVIS Cite Ledger
+                    </th>
+                    <th className="p-4 border-b border-white/10 font-semibold text-white/70">
+                      Omnia
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="text-sm">
                   {[
-                    ['AI visibility tracking', 'Per-audit citation history + drift detection', 'Core product: ongoing AI visibility tracking', true, true],
-                    ['Competitive benchmarking', 'Competitor scans available', 'Cross-brand AI visibility comparison', true, true],
-                    ['Action plans / recommendations', 'Evidence-linked findings per diagnostic dimension', 'Guided action plans with prioritization', true, true],
-                    ['Content extractability audit', 'Full DOM + JSON-LD parsing for AI extraction', 'General optimization guidance', true, false],
-                    ['Schema completeness audit', 'JSON-LD validation for machine consumption', 'Not a dedicated feature', true, false],
-                    ['Entity clarity scoring', 'Author, org, product coherence for AI', 'Not measured at structural level', true, false],
-                    ['Triple-check consensus validation', '3 AI models, peer critique, validation gate', 'Not available', true, false],
-                    ['Evidence trail', 'Every finding hash-locked to artifact in Cite Ledger', 'Workflow-level reporting', true, false],
-                    ['Automated code fixes', 'Score Fix: evidence-linked GitHub PRs', 'Action plans require manual implementation', true, false],
-                    ['MCP protocol', 'AI agents invoke tools programmatically', 'Not available', true, false],
-                    ['Agency / multi-tenant', 'Agency tier with multi-site management', 'Agency workflow tooling', true, true],
-                    ['Free tier', 'Observer: 3 audits/mo, full fidelity', 'Varies by plan', true, false],
+                    [
+                      'AI visibility tracking',
+                      'Per-audit citation history + drift detection',
+                      'Core product: ongoing AI visibility tracking',
+                      true,
+                      true,
+                    ],
+                    [
+                      'Competitive benchmarking',
+                      'Competitor scans available',
+                      'Cross-brand AI visibility comparison',
+                      true,
+                      true,
+                    ],
+                    [
+                      'Action plans / recommendations',
+                      'Evidence-linked findings per diagnostic dimension',
+                      'Guided action plans with prioritization',
+                      true,
+                      true,
+                    ],
+                    [
+                      'Content extractability audit',
+                      'Full DOM + JSON-LD parsing for AI extraction',
+                      'General optimization guidance',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Schema completeness audit',
+                      'JSON-LD validation for machine consumption',
+                      'Not a dedicated feature',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Entity clarity scoring',
+                      'Author, org, product coherence for AI',
+                      'Not measured at structural level',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Triple-check consensus validation',
+                      '3 AI models, peer critique, validation gate',
+                      'Not available',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Evidence trail',
+                      'Every finding hash-locked to artifact in Cite Ledger',
+                      'Workflow-level reporting',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Automated code fixes',
+                      'Score Fix: evidence-linked GitHub PRs',
+                      'Action plans require manual implementation',
+                      true,
+                      false,
+                    ],
+                    [
+                      'MCP protocol',
+                      'AI agents invoke tools programmatically',
+                      'Not available',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Agency / multi-tenant',
+                      'Agency tier with multi-site management',
+                      'Agency workflow tooling',
+                      true,
+                      true,
+                    ],
+                    [
+                      'Free tier',
+                      'Observer: 3 audits/mo, full fidelity',
+                      'Varies by plan',
+                      true,
+                      false,
+                    ],
                   ].map(([feature, aivis, omnia, aivisYes, omniaYes], i) => (
                     <tr key={i} className="border-b border-white/5 last:border-b-0">
-                      <td className="p-3 border-r border-r-white/10 font-medium text-white/80">{feature as string}</td>
+                      <td className="p-3 border-r border-r-white/10 font-medium text-white/80">
+                        {feature as string}
+                      </td>
                       <td className="p-3 border-r border-r-white/10 text-white/70">
-                        {aivisYes ? <CheckCircle2 className="inline text-emerald-400 mr-1.5 h-4 w-4" /> : <Minus className="inline text-white/30 mr-1.5 h-4 w-4" />}
+                        {aivisYes ? (
+                          <CheckCircle2 className="inline text-emerald-400 mr-1.5 h-4 w-4" />
+                        ) : (
+                          <Minus className="inline text-white/30 mr-1.5 h-4 w-4" />
+                        )}
                         {aivis as string}
                       </td>
                       <td className="p-3 text-white/60">
-                        {omniaYes ? <CheckCircle2 className="inline text-blue-400 mr-1.5 h-4 w-4" /> : <XCircle className="inline text-white/20 mr-1.5 h-4 w-4" />}
+                        {omniaYes ? (
+                          <CheckCircle2 className="inline text-blue-400 mr-1.5 h-4 w-4" />
+                        ) : (
+                          <XCircle className="inline text-white/20 mr-1.5 h-4 w-4" />
+                        )}
                         {omnia as string}
                       </td>
                     </tr>
@@ -134,25 +230,43 @@ export default function CompareOmniaPage() {
               AiVIS Cite Ledger audits the structural causes and generates the fix. Run a free audit
               and see evidence-locked findings across eight AI visibility dimensions.
             </p>
-            <Link to="/" className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-6 py-3 font-bold text-white shadow-lg hover:bg-cyan-400 transition">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-6 py-3 font-bold text-white shadow-lg hover:bg-cyan-400 transition"
+            >
               Run Free AI Visibility Audit <ArrowRight className="h-4 w-4" />
             </Link>
           </section>
 
           <section>
-            <h3 className="text-lg font-semibold text-white/80 mb-4">Compare AiVIS Cite Ledger with other tools</h3>
+            <h3 className="text-lg font-semibold text-white/80 mb-4">
+              Compare AiVIS Cite Ledger with other tools
+            </h3>
             <div className="flex flex-wrap gap-3">
               {[
-                ['vs Profound', '/compare/aivis-vs-profound'], ['vs Peec.ai', '/compare/aivis-vs-peec-ai'],
-                ['vs Otterly', '/compare/aivis-vs-otterly'], ['vs AthenaHQ', '/compare/aivis-vs-athenahq'],
-                ['vs xSeek', '/compare/aivis-vs-xseek'], ['vs Elmo', '/compare/aivis-vs-elmo'],
-                ['vs Semrush', '/compare/aivis-vs-semrush'], ['vs Clearscope', '/compare/aivis-vs-clearscope'],
+                ['vs Profound', '/compare/aivis-vs-profound'],
+                ['vs Peec.ai', '/compare/aivis-vs-peec-ai'],
+                ['vs Otterly', '/compare/aivis-vs-otterly'],
+                ['vs AthenaHQ', '/compare/aivis-vs-athenahq'],
+                ['vs xSeek', '/compare/aivis-vs-xseek'],
+                ['vs Elmo', '/compare/aivis-vs-elmo'],
+                ['vs Semrush', '/compare/aivis-vs-semrush'],
+                ['vs Clearscope', '/compare/aivis-vs-clearscope'],
               ].map(([label, to]) => (
-                <Link key={label} to={to} className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition">{label}</Link>
+                <Link
+                  key={label}
+                  to={to}
+                  className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
+                >
+                  {label}
+                </Link>
               ))}
             </div>
           </section>
-          <p className="text-xs text-white/40 mt-6">Omnia is an independent product. This comparison reflects publicly available feature information as of June 2026. AiVIS Cite Ledger is not affiliated with Omnia.</p>
+          <p className="text-xs text-white/40 mt-6">
+            Omnia is an independent product. This comparison reflects publicly available feature
+            information as of June 2026. AiVIS Cite Ledger is not affiliated with Omnia.
+          </p>
         </div>
       </section>
     </div>

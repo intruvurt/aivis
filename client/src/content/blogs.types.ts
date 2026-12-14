@@ -1,6 +1,68 @@
-﻿
-export type BlogCategory = 'ai-search' | 'visibility-systems' | 'founder-notes' | 'infrastructure' | 'security' | 'market-analysis' | 'case-study' | 'implementation' | 'aeo' | 'seo' | 'geo' | 'eeat' | 'technology' | 'strategy' | 'comparison' | 'playbook' | 'methodology';
-export type BlogTag = 'AEO' | 'SEO' | 'GEO' | 'EEAT' | 'AI-Tech' | 'Citations' | 'Visibility' | 'Schema' | 'Extraction' | 'Foundational' | 'Advanced' | 'Case Study' | 'Strategy' | 'Technical' | 'Implementation' | 'discovery' | 'evidence' | 'Evidence' | 'query' | 'mention-monitoring' | 'Mentions' | 'Authority' | 'Technical Schema' | 'Advanced JSON-LD' | 'Structured Data' | 'Search Engine Optimization' | 'Research' | 'Comparison' | 'Migration' | 'Operations' | 'BRAG' | 'Answer Compression' | 'CITE LEDGER' | 'Signal' | 'Gap-Evidence-Fix' | 'Answer Fidelity' | 'Infrastructure' | 'Quick-Start' | 'Entity Graph' | 'Semantic Telemetry' | 'Social' | 'Google-Trust-Signals' | 'AI-Citation-Readiness' | 'Content-Authority' | 'Quality-Rater-Guidelines' | 'Playbook';
+﻿export type BlogCategory =
+  | 'ai-search'
+  | 'visibility-systems'
+  | 'founder-notes'
+  | 'infrastructure'
+  | 'security'
+  | 'market-analysis'
+  | 'case-study'
+  | 'implementation'
+  | 'aeo'
+  | 'seo'
+  | 'geo'
+  | 'eeat'
+  | 'technology'
+  | 'strategy'
+  | 'comparison'
+  | 'playbook'
+  | 'methodology';
+export type BlogTag =
+  | 'AEO'
+  | 'SEO'
+  | 'GEO'
+  | 'EEAT'
+  | 'AI-Tech'
+  | 'Citations'
+  | 'Visibility'
+  | 'Schema'
+  | 'Extraction'
+  | 'Foundational'
+  | 'Advanced'
+  | 'Case Study'
+  | 'Strategy'
+  | 'Technical'
+  | 'Implementation'
+  | 'discovery'
+  | 'evidence'
+  | 'Evidence'
+  | 'query'
+  | 'mention-monitoring'
+  | 'Mentions'
+  | 'Authority'
+  | 'Technical Schema'
+  | 'Advanced JSON-LD'
+  | 'Structured Data'
+  | 'Search Engine Optimization'
+  | 'Research'
+  | 'Comparison'
+  | 'Migration'
+  | 'Operations'
+  | 'BRAG'
+  | 'Answer Compression'
+  | 'CITE LEDGER'
+  | 'Signal'
+  | 'Gap-Evidence-Fix'
+  | 'Answer Fidelity'
+  | 'Infrastructure'
+  | 'Quick-Start'
+  | 'Entity Graph'
+  | 'Semantic Telemetry'
+  | 'Social'
+  | 'Google-Trust-Signals'
+  | 'AI-Citation-Readiness'
+  | 'Content-Authority'
+  | 'Quality-Rater-Guidelines'
+  | 'Playbook';
 
 export interface AuthorEEAT {
   name: string;
@@ -46,4 +108,3 @@ export interface BlogEntry {
   featured?: boolean; // show in featured carousel
   faqItems?: { question: string; answer: string }[];
 }
-

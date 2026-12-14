@@ -106,7 +106,7 @@ export default function HowToAiPage({ slug }: Props) {
         <Link to="/audit-methodology" className="text-orange-400 hover:underline font-medium">
           AiVIS Cite Ledger AI visibility audit methodology
         </Link>{' '}
-       , the citation readiness framework behind every recommendation.
+        , the citation readiness framework behind every recommendation.
       </p>
 
       <section className="mb-10">

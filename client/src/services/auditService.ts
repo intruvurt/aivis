@@ -1,6 +1,6 @@
-import axios from "axios";
-import { API_URL } from "../config.js";
-import { useAuthStore } from "../stores/authStore.js";
+import axios from 'axios';
+import { API_URL } from '../config.js';
+import { useAuthStore } from '../stores/authStore.js';
 
 /**
  * Base URL strategy:
@@ -11,7 +11,7 @@ import { useAuthStore } from "../stores/authStore.js";
  *   VITE_API_URL="http://localhost:8787/api"
  *   VITE_API_URL="https://api.aivis.biz"
  */
-const API_BASE = `${API_URL.replace(/\/+$/, "")}/api`;
+const API_BASE = `${API_URL.replace(/\/+$/, '')}/api`;
 
 const http = axios.create({
   baseURL: API_BASE,
@@ -21,7 +21,7 @@ const http = axios.create({
 
 // Attach auth token from authStore (sessionStorage-backed) to every request
 http.interceptors.request.use((config) => {
-  const token = useAuthStore.getState().token || sessionStorage.getItem("token");
+  const token = useAuthStore.getState().token || sessionStorage.getItem('token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -35,10 +35,7 @@ function normalizeError(err: unknown) {
     message?: string;
   };
   const message =
-    e?.response?.data?.error ||
-    e?.response?.data?.message ||
-    e?.message ||
-    "Request failed";
+    e?.response?.data?.error || e?.response?.data?.message || e?.message || 'Request failed';
   const status = e?.response?.status;
   return { message, status, raw: err };
 }
@@ -51,7 +48,7 @@ export const auditService = {
    */
   async createAudit(url: string) {
     try {
-      const res = await http.post("/audits", { url });
+      const res = await http.post('/audits', { url });
       return res.data;
     } catch (err) {
       throw normalizeError(err);
@@ -64,7 +61,7 @@ export const auditService = {
    * Returns: analyzed audit object
    */
   async analyzeWebsite(auditId: string) {
-    if (!auditId) throw { message: "Missing audit id" };
+    if (!auditId) throw { message: 'Missing audit id' };
     try {
       const res = await http.post(`/audits/${auditId}/analyze`);
       return res.data;
@@ -77,7 +74,7 @@ export const auditService = {
    * Optional helpers (use if your UI needs them)
    */
   async getAudit(auditId: string) {
-    if (!auditId) throw { message: "Missing audit id" };
+    if (!auditId) throw { message: 'Missing audit id' };
     try {
       const res = await http.get(`/audits/${auditId}`);
       return res.data;
@@ -88,7 +85,7 @@ export const auditService = {
 
   async listAudits() {
     try {
-      const res = await http.get("/audits");
+      const res = await http.get('/audits');
       return res.data;
     } catch (err) {
       throw normalizeError(err);
@@ -107,7 +104,7 @@ export const auditService = {
    * Fetch cite ledger entries for an audit (Alignment+ only)
    */
   async getCiteLedgerForAudit(auditId: string) {
-    if (!auditId) throw { message: "Missing audit id" };
+    if (!auditId) throw { message: 'Missing audit id' };
     try {
       const res = await http.get(`/cite-ledger/run/${auditId}`);
       return res.data;

@@ -81,7 +81,6 @@ export default function AICitationStandards2026() {
 }
 
 function AICitationStandards2026Content({ article }: { article: NonNullable<typeof ARTICLE> }) {
-
   usePageMeta({
     title: article.title,
     description: article.description,

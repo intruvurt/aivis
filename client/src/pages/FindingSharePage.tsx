@@ -41,7 +41,14 @@ interface FindingPayload {
 /* ── Helpers ─────────────────────────────────────────────────────────────── */
 const PRIORITY_META: Record<
   FindingPayload['priority'],
-  { label: string; Icon: typeof ShieldAlert; color: string; badge: string; ring: string; dot: string }
+  {
+    label: string;
+    Icon: typeof ShieldAlert;
+    color: string;
+    badge: string;
+    ring: string;
+    dot: string;
+  }
 > = {
   critical: {
     label: 'Critical finding',
@@ -78,27 +85,42 @@ const PRIORITY_META: Record<
 };
 
 function ScoreRing({ score }: { score: number }) {
-  const color =
-    score >= 70 ? 'text-emerald-400' : score >= 50 ? 'text-amber-400' : 'text-red-400';
+  const color = score >= 70 ? 'text-emerald-400' : score >= 50 ? 'text-amber-400' : 'text-red-400';
   const size = 72;
   const r = 28;
   const circ = 2 * Math.PI * r;
   const dash = (score / 100) * circ;
   return (
     <div className="flex flex-col items-center gap-1">
-      <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
+      <div
+        className="relative flex items-center justify-center"
+        style={{ width: size, height: size }}
+      >
         <svg width={size} height={size} className="absolute inset-0 -rotate-90">
-          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="3" />
           <circle
-            cx={size / 2} cy={size / 2} r={r} fill="none"
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            fill="none"
+            stroke="rgba(255,255,255,0.07)"
+            strokeWidth="3"
+          />
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            fill="none"
             stroke={score >= 70 ? '#4ade80' : score >= 50 ? '#fbbf24' : '#f87171'}
-            strokeWidth="3" strokeLinecap="round"
+            strokeWidth="3"
+            strokeLinecap="round"
             strokeDasharray={`${dash} ${circ - dash}`}
           />
         </svg>
         <div className="flex flex-col items-center">
           <span className={`text-2xl font-bold tabular-nums leading-none ${color}`}>{score}</span>
-          <span className="text-[9px] font-semibold uppercase tracking-wider text-white/35">NAS</span>
+          <span className="text-[9px] font-semibold uppercase tracking-wider text-white/35">
+            NAS
+          </span>
         </div>
       </div>
       <span className="text-[10px] text-white/35 font-medium">Niche Authority Score</span>
@@ -122,7 +144,11 @@ function CopyButton({ value }: { value: string }) {
       onClick={handleCopy}
       className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border border-white/15 bg-white/5 hover:bg-white/10 text-white/70 hover:text-white transition-colors"
     >
-      {state === 'copied' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+      {state === 'copied' ? (
+        <Check className="w-3.5 h-3.5 text-emerald-400" />
+      ) : (
+        <Copy className="w-3.5 h-3.5" />
+      )}
       {state === 'copied' ? 'Copied!' : 'Copy link'}
     </button>
   );
@@ -153,9 +179,10 @@ export default function FindingSharePage() {
     async function load() {
       try {
         const res = await fetch(
-          `${API_URL}/api/public/r/${encodeURIComponent(domain)}/${encodeURIComponent(findingSlug)}`,
+          `${API_URL}/api/public/r/${encodeURIComponent(domain)}/${encodeURIComponent(findingSlug)}`
         );
-        if (!res.ok) throw new Error(res.status === 404 ? 'Finding not found' : `Error ${res.status}`);
+        if (!res.ok)
+          throw new Error(res.status === 404 ? 'Finding not found' : `Error ${res.status}`);
         const data = (await res.json()) as FindingPayload;
         if (!canceled) setFinding(data);
       } catch (err) {
@@ -165,7 +192,9 @@ export default function FindingSharePage() {
       }
     }
     load();
-    return () => { canceled = true; };
+    return () => {
+      canceled = true;
+    };
   }, [domain, findingSlug]);
 
   const meta = finding ? PRIORITY_META[finding.priority] : null;
@@ -175,9 +204,13 @@ export default function FindingSharePage() {
       {/* Nav */}
       <nav className="border-b border-white/10 bg-[#0a0d0c]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-1.5 text-xs text-white/40">
-          <Link to="/" className="hover:text-white/70 transition-colors">aivis.biz</Link>
+          <Link to="/" className="hover:text-white/70 transition-colors">
+            aivis.biz
+          </Link>
           <ChevronRight className="w-3 h-3" />
-          <Link to="/r" className="hover:text-white/70 transition-colors">r</Link>
+          <Link to="/r" className="hover:text-white/70 transition-colors">
+            r
+          </Link>
           <ChevronRight className="w-3 h-3" />
           <span className="text-[#5dcaa5]/80 font-medium">{domain}</span>
           <ChevronRight className="w-3 h-3" />
@@ -210,7 +243,10 @@ export default function FindingSharePage() {
               <div>
                 <p className="font-semibold text-red-300">Finding unavailable</p>
                 <p className="text-sm text-red-400/70 mt-1">{error}</p>
-                <Link to="/r" className="mt-3 inline-block text-xs text-white/40 hover:text-white/70">
+                <Link
+                  to="/r"
+                  className="mt-3 inline-block text-xs text-white/40 hover:text-white/70"
+                >
                   ← Back to all reports
                 </Link>
               </div>
@@ -275,12 +311,10 @@ export default function FindingSharePage() {
             {/* Own-domain CTA */}
             <div className="rounded-xl border border-[#5dcaa5]/20 bg-[#5dcaa5]/5 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold text-white">
-                  Is your domain cited by AI?
-                </p>
+                <p className="text-sm font-semibold text-white">Is your domain cited by AI?</p>
                 <p className="text-xs text-white/50 mt-0.5 leading-relaxed">
-                  This is a live finding from AiVIS Cite Ledger. Run a free audit on your own
-                  domain — no credit card required.
+                  This is a live finding from AiVIS Cite Ledger. Run a free audit on your own domain
+                  — no credit card required.
                 </p>
               </div>
               <a
@@ -349,11 +383,20 @@ export default function FindingSharePage() {
             {/* Footer meta + CTA */}
             <div className="flex flex-col items-center gap-3 pt-2">
               <p className="text-[11px] text-white/25 text-center">
-                Audited {new Date(finding.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                Audited{' '}
+                {new Date(finding.createdAt).toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                })}
                 {' · '}
-                <Link to="/r" className="hover:text-white/50 transition-colors">All reports</Link>
+                <Link to="/r" className="hover:text-white/50 transition-colors">
+                  All reports
+                </Link>
                 {' · '}
-                <a href="/" className="hover:text-white/50 transition-colors">AiVIS Cite Ledger</a>
+                <a href="/" className="hover:text-white/50 transition-colors">
+                  AiVIS Cite Ledger
+                </a>
               </p>
               <a
                 href="/analyze"

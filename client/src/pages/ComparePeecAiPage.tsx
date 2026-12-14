@@ -66,9 +66,14 @@ export default function ComparePeecAiPage() {
           </h1>
 
           <p className="text-lg text-white/75 mb-8 leading-relaxed">
-            <strong className="text-white">Peec.ai monitors where your brand appears in AI-generated outputs.</strong>{' '}
-            <strong className="text-white">AiVIS Cite Ledger audits why — and fixes the structural causes.</strong>{' '}
-            Both are in the AI visibility category. The difference is observation versus infrastructure.
+            <strong className="text-white">
+              Peec.ai monitors where your brand appears in AI-generated outputs.
+            </strong>{' '}
+            <strong className="text-white">
+              AiVIS Cite Ledger audits why — and fixes the structural causes.
+            </strong>{' '}
+            Both are in the AI visibility category. The difference is observation versus
+            infrastructure.
           </p>
 
           <section className="mb-10">
@@ -76,8 +81,8 @@ export default function ComparePeecAiPage() {
             <p className="text-white/70 mb-4 leading-relaxed">
               Peec.ai and AiVIS Cite Ledger both operate in the AI brand visibility space, which
               makes this comparison meaningful. Peec.ai queries AI systems on your behalf and
-              reports whether your brand was mentioned. That data is valuable — knowing your share of
-              voice across ChatGPT, Perplexity, and Gemini tells you where you stand relative to
+              reports whether your brand was mentioned. That data is valuable — knowing your share
+              of voice across ChatGPT, Perplexity, and Gemini tells you where you stand relative to
               competitors.
             </p>
             <p className="text-white/70 leading-relaxed">
@@ -131,34 +136,122 @@ export default function ComparePeecAiPage() {
               <table className="w-full text-left border-collapse bg-white/[0.03] rounded-lg overflow-hidden">
                 <thead className="bg-white/[0.06]">
                   <tr>
-                    <th className="p-4 border-b border-white/10 font-semibold text-white/80 border-r border-r-white/10">Capability</th>
-                    <th className="p-4 border-b border-white/10 font-semibold text-cyan-300 border-r border-r-white/10">AiVIS Cite Ledger</th>
-                    <th className="p-4 border-b border-white/10 font-semibold text-white/70">Peec.ai</th>
+                    <th className="p-4 border-b border-white/10 font-semibold text-white/80 border-r border-r-white/10">
+                      Capability
+                    </th>
+                    <th className="p-4 border-b border-white/10 font-semibold text-cyan-300 border-r border-r-white/10">
+                      AiVIS Cite Ledger
+                    </th>
+                    <th className="p-4 border-b border-white/10 font-semibold text-white/70">
+                      Peec.ai
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="text-sm">
                   {[
-                    ['AI brand mention monitoring', 'Via live citation verification per audit', 'Core product: share-of-voice dashboard', true, true],
-                    ['Competitive brand comparison', 'Competitor scans available', 'Cross-brand visibility benchmarking', true, true],
-                    ['Trend tracking over time', 'Audit history and drift detection', 'Ongoing AI mention trend graphs', true, true],
-                    ['Root cause diagnosis', 'Structural audit: DOM, schema, entity, extractability', 'Not available — monitors output, not cause', true, false],
-                    ['Content extractability audit', 'Full DOM + JSON-LD parsing for AI consumption', 'Not measured', true, false],
-                    ['Schema completeness audit', 'JSON-LD validation for machine consumption', 'Not measured', true, false],
-                    ['Entity clarity scoring', 'Author, org, product entity coherence', 'Not measured', true, false],
-                    ['Triple-check consensus validation', '3 AI models, peer critique, validation gate', 'Not available', true, false],
-                    ['Automated code fixes', 'Score Fix: evidence-linked GitHub PRs', 'Not available', true, false],
-                    ['Evidence trail', 'Every finding hash-locked to evidence artifact', 'Mention counts and share-of-voice metrics', true, false],
-                    ['MCP protocol', 'AI agents can invoke tools programmatically', 'Not available', true, false],
-                    ['Free tier', 'Observer: 3 audits/mo, full fidelity', 'Limited free access', true, false],
+                    [
+                      'AI brand mention monitoring',
+                      'Via live citation verification per audit',
+                      'Core product: share-of-voice dashboard',
+                      true,
+                      true,
+                    ],
+                    [
+                      'Competitive brand comparison',
+                      'Competitor scans available',
+                      'Cross-brand visibility benchmarking',
+                      true,
+                      true,
+                    ],
+                    [
+                      'Trend tracking over time',
+                      'Audit history and drift detection',
+                      'Ongoing AI mention trend graphs',
+                      true,
+                      true,
+                    ],
+                    [
+                      'Root cause diagnosis',
+                      'Structural audit: DOM, schema, entity, extractability',
+                      'Not available — monitors output, not cause',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Content extractability audit',
+                      'Full DOM + JSON-LD parsing for AI consumption',
+                      'Not measured',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Schema completeness audit',
+                      'JSON-LD validation for machine consumption',
+                      'Not measured',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Entity clarity scoring',
+                      'Author, org, product entity coherence',
+                      'Not measured',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Triple-check consensus validation',
+                      '3 AI models, peer critique, validation gate',
+                      'Not available',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Automated code fixes',
+                      'Score Fix: evidence-linked GitHub PRs',
+                      'Not available',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Evidence trail',
+                      'Every finding hash-locked to evidence artifact',
+                      'Mention counts and share-of-voice metrics',
+                      true,
+                      false,
+                    ],
+                    [
+                      'MCP protocol',
+                      'AI agents can invoke tools programmatically',
+                      'Not available',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Free tier',
+                      'Observer: 3 audits/mo, full fidelity',
+                      'Limited free access',
+                      true,
+                      false,
+                    ],
                   ].map(([feature, aivis, peec, aivisYes, peecYes], i) => (
                     <tr key={i} className="border-b border-white/5 last:border-b-0">
-                      <td className="p-3 border-r border-r-white/10 font-medium text-white/80">{feature as string}</td>
+                      <td className="p-3 border-r border-r-white/10 font-medium text-white/80">
+                        {feature as string}
+                      </td>
                       <td className="p-3 border-r border-r-white/10 text-white/70">
-                        {aivisYes ? <CheckCircle2 className="inline text-emerald-400 mr-1.5 h-4 w-4" /> : <Minus className="inline text-white/30 mr-1.5 h-4 w-4" />}
+                        {aivisYes ? (
+                          <CheckCircle2 className="inline text-emerald-400 mr-1.5 h-4 w-4" />
+                        ) : (
+                          <Minus className="inline text-white/30 mr-1.5 h-4 w-4" />
+                        )}
                         {aivis as string}
                       </td>
                       <td className="p-3 text-white/60">
-                        {peecYes ? <CheckCircle2 className="inline text-blue-400 mr-1.5 h-4 w-4" /> : <XCircle className="inline text-white/20 mr-1.5 h-4 w-4" />}
+                        {peecYes ? (
+                          <CheckCircle2 className="inline text-blue-400 mr-1.5 h-4 w-4" />
+                        ) : (
+                          <XCircle className="inline text-white/20 mr-1.5 h-4 w-4" />
+                        )}
                         {peec as string}
                       </td>
                     </tr>
@@ -192,9 +285,9 @@ export default function ComparePeecAiPage() {
               </div>
             </div>
             <p className="text-sm text-white/55 mt-4">
-              The best teams use both: Peec.ai for continuous monitoring of AI share-of-voice,
-              AiVIS Cite Ledger for structural audits when visibility gaps appear. Monitoring finds
-              the problem. Infrastructure solves it.
+              The best teams use both: Peec.ai for continuous monitoring of AI share-of-voice, AiVIS
+              Cite Ledger for structural audits when visibility gaps appear. Monitoring finds the
+              problem. Infrastructure solves it.
             </p>
           </section>
 
@@ -224,7 +317,9 @@ export default function ComparePeecAiPage() {
           </section>
 
           <section className="rounded-2xl border border-cyan-400/20 bg-gradient-to-r from-cyan-500/[0.08] to-violet-500/[0.08] p-8 text-center">
-            <h3 className="text-2xl font-bold mb-3 text-white">Find Out Why You Are Not Being Cited</h3>
+            <h3 className="text-2xl font-bold mb-3 text-white">
+              Find Out Why You Are Not Being Cited
+            </h3>
             <p className="text-white/65 mb-5 max-w-xl mx-auto">
               Monitoring shows the gap. AiVIS Cite Ledger closes it. Run a free structural audit and
               see exactly what prevents ChatGPT, Perplexity, and Claude from citing your content.
@@ -238,7 +333,9 @@ export default function ComparePeecAiPage() {
           </section>
 
           <section className="mt-10">
-            <h3 className="text-lg font-semibold text-white/80 mb-4">Compare AiVIS Cite Ledger with other tools</h3>
+            <h3 className="text-lg font-semibold text-white/80 mb-4">
+              Compare AiVIS Cite Ledger with other tools
+            </h3>
             <div className="flex flex-wrap gap-3">
               {[
                 ['vs Otterly', '/compare/aivis-vs-otterly'],
@@ -250,7 +347,11 @@ export default function ComparePeecAiPage() {
                 ['vs RankScale', '/compare/aivis-vs-rankscale'],
                 ['vs Reaudit', '/compare/aivis-vs-reaudit'],
               ].map(([label, to]) => (
-                <Link key={label} to={to} className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition">
+                <Link
+                  key={label}
+                  to={to}
+                  className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
+                >
                   {label}
                 </Link>
               ))}

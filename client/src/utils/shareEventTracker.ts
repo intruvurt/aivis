@@ -2,11 +2,7 @@ import apiFetch from './api.js';
 
 export type ShareEventContext = 'audit' | 'blog' | 'press' | 'page';
 export type ShareEventType =
-  | 'link_created'
-  | 'share_clicked'
-  | 'share_copied'
-  | 'share_native'
-  | 'share_viewed';
+  'link_created' | 'share_clicked' | 'share_copied' | 'share_native' | 'share_viewed';
 
 export interface ShareEventPayload {
   context: ShareEventContext;

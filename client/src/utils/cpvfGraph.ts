@@ -29,13 +29,48 @@ export interface ForgeSourcePage {
 }
 
 const STOP_WORDS = new Set([
-  'the', 'and', 'for', 'with', 'that', 'from', 'this', 'your', 'into', 'are', 'was', 'were',
-  'about', 'have', 'has', 'will', 'their', 'there', 'which', 'what', 'when', 'where', 'how',
-  'can', 'could', 'should', 'would', 'our', 'you', 'its', 'than', 'then', 'also', 'not', 'but',
+  'the',
+  'and',
+  'for',
+  'with',
+  'that',
+  'from',
+  'this',
+  'your',
+  'into',
+  'are',
+  'was',
+  'were',
+  'about',
+  'have',
+  'has',
+  'will',
+  'their',
+  'there',
+  'which',
+  'what',
+  'when',
+  'where',
+  'how',
+  'can',
+  'could',
+  'should',
+  'would',
+  'our',
+  'you',
+  'its',
+  'than',
+  'then',
+  'also',
+  'not',
+  'but',
 ]);
 
 function normalizeToken(raw: string): string {
-  return raw.replace(/[^A-Za-z0-9\-\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  return raw
+    .replace(/[^A-Za-z0-9\-\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function classifyToken(name: string): ForgeNodeType {
@@ -69,7 +104,11 @@ function extractCandidates(text: string): string[] {
     const normalized = word.toLowerCase();
     if (STOP_WORDS.has(normalized)) continue;
     if (normalized.length < 5) continue;
-    if (/(visibility|citation|entity|schema|knowledge|semantic|retrieval|authority|coherence)/i.test(normalized)) {
+    if (
+      /(visibility|citation|entity|schema|knowledge|semantic|retrieval|authority|coherence)/i.test(
+        normalized
+      )
+    ) {
       candidates.add(normalized.charAt(0).toUpperCase() + normalized.slice(1));
     }
   }

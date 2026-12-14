@@ -362,8 +362,7 @@ export function ScanProvider({ children }: { children: ReactNode }) {
               accumulatedRef.current.scores[layer] = value;
 
               const refsPayload = raw.refs as
-                | { crawl?: string[]; semantic?: string[]; authority?: string[] }
-                | undefined;
+                { crawl?: string[]; semantic?: string[]; authority?: string[] } | undefined;
               const directRefs = Array.isArray(raw.citeRefs)
                 ? raw.citeRefs.filter((ref) => typeof ref === 'string')
                 : [];

@@ -63,7 +63,7 @@ class RealtimeAnalysisService {
   subscribeToRun(
     _runId: string,
     _onUpdate: PipelineListener,
-    _tier?: 'free' | 'starter' | 'alignment' | 'signal',
+    _tier?: 'free' | 'starter' | 'alignment' | 'signal'
   ): () => void {
     return () => {
       /* no-op unsubscribe */

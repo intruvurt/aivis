@@ -17,23 +17,31 @@ describe('Programmatic pages granular quality checks', () => {
       cy.request(path).its('status').should('eq', 200);
       cy.visit(path);
 
-      cy.get('h1').first().invoke('text').then((value) => {
-        expect(normalizeText(value).length, 'h1 length').to.be.greaterThan(15);
-      });
+      cy.get('h1')
+        .first()
+        .invoke('text')
+        .then((value) => {
+          expect(normalizeText(value).length, 'h1 length').to.be.greaterThan(15);
+        });
 
-      cy.get('main').invoke('text').then((text) => {
-        const normalized = normalizeText(text);
-        const words = normalized.split(' ').filter(Boolean);
+      cy.get('main')
+        .invoke('text')
+        .then((text) => {
+          const normalized = normalizeText(text);
+          const words = normalized.split(' ').filter(Boolean);
 
-        expect(words.length, 'minimum word count').to.be.greaterThan(250);
-        expect(normalized.toLowerCase()).to.not.include('lorem ipsum');
-        expect(normalized.toLowerCase()).to.not.include('coming soon');
-        expect(normalized.toLowerCase()).to.not.include('tbd');
-      });
+          expect(words.length, 'minimum word count').to.be.greaterThan(250);
+          expect(normalized.toLowerCase()).to.not.include('lorem ipsum');
+          expect(normalized.toLowerCase()).to.not.include('coming soon');
+          expect(normalized.toLowerCase()).to.not.include('tbd');
+        });
 
       cy.get('link[rel="canonical"]')
         .should('have.attr', 'href')
-        .and('match', new RegExp(`^https://aivis\\.biz${path.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}$`));
+        .and(
+          'match',
+          new RegExp(`^https://aivis\\.biz${path.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}$`)
+        );
 
       cy.get('script[type="application/ld+json"]').should('have.length.greaterThan', 0);
     });

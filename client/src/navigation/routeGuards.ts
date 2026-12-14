@@ -127,10 +127,7 @@ function checkTierAccess(pathname: string, userTier?: string): boolean {
 /**
  * Main guard check function
  */
-export async function checkRouteGuards(
-  url: URL,
-  context: GuardContext
-): Promise<GuardResult> {
+export async function checkRouteGuards(url: URL, context: GuardContext): Promise<GuardResult> {
   const pathname = url.pathname;
   const visibility = resolveRouteVisibility(pathname);
 
@@ -207,12 +204,7 @@ export async function checkRouteGuards(
  * Check if route requires email verification
  */
 function requiresVerification(pathname: string): boolean {
-  const verificationRequiredRoutes = [
-    '/billing',
-    '/settings/billing',
-    '/aloe',
-    '/scorefix',
-  ];
+  const verificationRequiredRoutes = ['/billing', '/settings/billing', '/aloe', '/scorefix'];
 
   return verificationRequiredRoutes.some(
     (route) => pathname === route || pathname.startsWith(route + '/')
@@ -222,9 +214,8 @@ function requiresVerification(pathname: string): boolean {
 /**
  * Register custom guard
  */
-const customGuards: Array<
-  (url: URL, context: GuardContext) => Promise<GuardResult> | GuardResult
-> = [];
+const customGuards: Array<(url: URL, context: GuardContext) => Promise<GuardResult> | GuardResult> =
+  [];
 
 export function registerGuard(
   guard: (url: URL, context: GuardContext) => Promise<GuardResult> | GuardResult
@@ -235,10 +226,7 @@ export function registerGuard(
 /**
  * Run all custom guards
  */
-export async function runCustomGuards(
-  url: URL,
-  context: GuardContext
-): Promise<GuardResult> {
+export async function runCustomGuards(url: URL, context: GuardContext): Promise<GuardResult> {
   for (const guard of customGuards) {
     const result = await Promise.resolve(guard(url, context));
     if (!result.allowed) {

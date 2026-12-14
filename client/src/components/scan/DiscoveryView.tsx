@@ -22,12 +22,12 @@ interface Props {
 }
 
 const INTENT_OPTIONS: Array<{ value: DiscoveryIntent; label: string }> = [
-  { value: 'cited_at_all',    label: 'Are we being cited at all?' },
-  { value: 'competitor_gap',  label: 'Why competitors appear more often' },
-  { value: 'which_systems',   label: 'Which AI systems mention us' },
+  { value: 'cited_at_all', label: 'Are we being cited at all?' },
+  { value: 'competitor_gap', label: 'Why competitors appear more often' },
+  { value: 'which_systems', label: 'Which AI systems mention us' },
   { value: 'discoverability', label: 'Whether our content is discoverable' },
-  { value: 'page_influence',  label: 'Which pages influence citations' },
-  { value: 'not_sure',        label: "I'm not sure yet" },
+  { value: 'page_influence', label: 'Which pages influence citations' },
+  { value: 'not_sure', label: "I'm not sure yet" },
 ];
 
 export function DiscoveryView({ url }: Props) {
@@ -64,9 +64,7 @@ export function DiscoveryView({ url }: Props) {
         </div>
 
         {/* Q1 — intent */}
-        <p className="text-sm text-white/85 font-semibold mb-1">
-          What are you trying to validate?
-        </p>
+        <p className="text-sm text-white/85 font-semibold mb-1">What are you trying to validate?</p>
         <p className="text-[11px] text-white/35 mb-3">
           Tell us what you believe — the scan verifies whether it&rsquo;s true.
         </p>
@@ -117,7 +115,12 @@ export function DiscoveryView({ url }: Props) {
           >
             Begin verification
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M14 5l7 7m0 0l-7 7m7-7H3"
+              />
             </svg>
           </button>
           <button

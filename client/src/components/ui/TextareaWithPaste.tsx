@@ -41,22 +41,12 @@ export function TextareaWithPaste({
   };
 
   if (!showPasteButton) {
-    return (
-      <textarea
-        {...props}
-        onChange={onChange}
-        className={className}
-      />
-    );
+    return <textarea {...props} onChange={onChange} className={className} />;
   }
 
   return (
     <div className={`relative ${wrapperClassName ?? ''}`}>
-      <textarea
-        {...props}
-        onChange={onChange}
-        className={`${className ?? ''} pr-10`}
-      />
+      <textarea {...props} onChange={onChange} className={`${className ?? ''} pr-10`} />
       <button
         type="button"
         onClick={handlePaste}

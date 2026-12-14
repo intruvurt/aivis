@@ -191,7 +191,12 @@ function generateQueryMatrix(identity: IdentityInput): GeneratedQuery[] {
   const queries: GeneratedQuery[] = [];
   const seen = new Set<string>();
 
-  const addQuery = (rawText: string, intent: IntentType, rationale: string, brandScoped = false) => {
+  const addQuery = (
+    rawText: string,
+    intent: IntentType,
+    rationale: string,
+    brandScoped = false
+  ) => {
     const normalizedText = sanitizeQueryPhrase(rawText, canonicalName);
     if (!isMeaningfulQuery(normalizedText)) return;
 
@@ -225,10 +230,25 @@ function generateQueryMatrix(identity: IdentityInput): GeneratedQuery[] {
   if (identity.businessCategory === 'software' || identity.businessCategory === 'organization') {
     if (hasStrongProductSignal) {
       addQuery(`${name} ${primaryTopic}`, 'intent', `Category discovery: "${primaryTopic}"`, true);
-      addQuery(`${name} ${primaryTopic} features`, 'intent', `Feature query for "${primaryTopic}"`, true);
+      addQuery(
+        `${name} ${primaryTopic} features`,
+        'intent',
+        `Feature query for "${primaryTopic}"`,
+        true
+      );
       if (canonicalName !== name) {
-        addQuery(`${canonicalName} ${primaryTopic}`, 'intent', `Canonical category discovery: "${primaryTopic}"`, true);
-        addQuery(`${canonicalName} ${primaryTopic} features`, 'intent', `Canonical feature query for "${primaryTopic}"`, true);
+        addQuery(
+          `${canonicalName} ${primaryTopic}`,
+          'intent',
+          `Canonical category discovery: "${primaryTopic}"`,
+          true
+        );
+        addQuery(
+          `${canonicalName} ${primaryTopic} features`,
+          'intent',
+          `Canonical feature query for "${primaryTopic}"`,
+          true
+        );
       }
     } else {
       addQuery(`what does ${name} do`, 'direct', 'Brand identity probe', false);
@@ -242,8 +262,18 @@ function generateQueryMatrix(identity: IdentityInput): GeneratedQuery[] {
         addQuery(`what does ${canonicalName} do`, 'direct', 'Canonical brand identity probe', true);
         addQuery(`${canonicalName} features`, 'intent', 'Canonical feature exploration', true);
         addQuery(`how to use ${canonicalName}`, 'intent', 'Canonical usage query', true);
-        addQuery(`${canonicalName} alternatives`, 'comparative', 'Canonical alternative-seeking probe', true);
-        addQuery(`${canonicalName} vs competitors`, 'comparative', 'Canonical competitive probe', true);
+        addQuery(
+          `${canonicalName} alternatives`,
+          'comparative',
+          'Canonical alternative-seeking probe',
+          true
+        );
+        addQuery(
+          `${canonicalName} vs competitors`,
+          'comparative',
+          'Canonical competitive probe',
+          true
+        );
         addQuery(`is ${canonicalName} legit`, 'longtail', 'Canonical trust check', true);
       }
     }
@@ -265,7 +295,11 @@ function generateQueryMatrix(identity: IdentityInput): GeneratedQuery[] {
     );
     const phraseCategory = identity.repeatedPhrases
       .map((p) => sanitizeQueryPhrase(p))
-      .find((p) => p.length > 5 && !/^(sign up|log in|get started|click here|learn more|read more|view all|see all)/i.test(p));
+      .find(
+        (p) =>
+          p.length > 5 &&
+          !/^(sign up|log in|get started|click here|learn more|read more|view all|see all)/i.test(p)
+      );
 
     const category = phraseCategory || sanitizeQueryPhrase(schemaFallback ?? '');
     if (category && category.length > 3) {
@@ -283,10 +317,18 @@ function generateQueryMatrix(identity: IdentityInput): GeneratedQuery[] {
     addQuery(`is ${name} legitimate`, 'longtail', 'Trust query', false);
   }
 
-  if (identity.schemaTypes.includes('Organization') || identity.schemaTypes.includes('Corporation')) {
+  if (
+    identity.schemaTypes.includes('Organization') ||
+    identity.schemaTypes.includes('Corporation')
+  ) {
     addQuery(`${name} company`, 'longtail', 'Organization disambiguation query', false);
     if (canonicalName !== name) {
-      addQuery(`${canonicalName} company`, 'longtail', 'Canonical organization disambiguation query', true);
+      addQuery(
+        `${canonicalName} company`,
+        'longtail',
+        'Canonical organization disambiguation query',
+        true
+      );
     }
   }
 
@@ -396,8 +438,8 @@ export { default as queries } from './queries.json' assert { type: 'json' };
 
   console.log('\n=== Query Matrix Summary ===');
   console.log(`Total queries: ${queries.length}`);
-  console.log(`Audit type: ${queries.filter(q => q.type === 'audit').length}`);
-  console.log(`Analysis type: ${queries.filter(q => q.type === 'analysis').length}`);
+  console.log(`Audit type: ${queries.filter((q) => q.type === 'audit').length}`);
+  console.log(`Analysis type: ${queries.filter((q) => q.type === 'analysis').length}`);
   console.log('[QueryGen] Complete');
 }
 

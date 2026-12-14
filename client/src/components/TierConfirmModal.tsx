@@ -19,7 +19,8 @@ const TIER_META: Record<
     badge: 'Starter',
     badgeColor: 'border-sky-400/30 bg-sky-400/10 text-sky-300',
     headline: 'Structural interpretation layer.',
-    outcome: 'Stop guessing why AI misreads a page. Get the exact mismatch and the fix code to correct it.',
+    outcome:
+      'Stop guessing why AI misreads a page. Get the exact mismatch and the fix code to correct it.',
     body: 'Unlocks full mismatch analysis, entity-level ledger entries, and implementation-ready corrections tied to every scan.',
     unlocks: [
       'Full mismatch breakdown with fix code',
@@ -32,7 +33,8 @@ const TIER_META: Record<
     badge: 'Alignment',
     badgeColor: 'border-cyan-400/30 bg-cyan-400/10 text-cyan-300',
     headline: 'Temporal interpretation layer.',
-    outcome: 'See how AI\'s read of your brand drifts over time, across every model, and catch citation decay before it costs you.',
+    outcome:
+      "See how AI's read of your brand drifts over time, across every model, and catch citation decay before it costs you.",
     body: 'Reveals how AI understanding shifts over time. Cross-scan context, propagation evidence, and multi-model verification.',
     unlocks: [
       'Interpretation drift tracking over time',
@@ -45,7 +47,8 @@ const TIER_META: Record<
     badge: 'Signal',
     badgeColor: 'border-violet-400/30 bg-violet-400/10 text-violet-300',
     headline: 'Infrastructure access layer.',
-    outcome: 'Run citation readiness as infrastructure: APIs, automation, and real-time observability for your whole team.',
+    outcome:
+      'Run citation readiness as infrastructure: APIs, automation, and real-time observability for your whole team.',
     body: 'Operationalizes the ledger as infrastructure with APIs, automation, team workflows, and real-time observability.',
     unlocks: [
       'Real-time scan stream observability',
@@ -59,7 +62,8 @@ const TIER_META: Record<
     badge: 'Score Fix',
     badgeColor: 'border-orange-400/30 bg-orange-400/10 text-orange-300',
     headline: 'Continuous remediation layer.',
-    outcome: 'Close citation gaps automatically. Evidence-linked fixes shipped straight to your repo as GitHub PRs.',
+    outcome:
+      'Close citation gaps automatically. Evidence-linked fixes shipped straight to your repo as GitHub PRs.',
     body: 'Automated, evidence-linked remediation cycles with recurring credits and GitHub PR workflows for always-on repair.',
     unlocks: [
       '6-hour ledger watch-mode loop',
@@ -72,7 +76,8 @@ const TIER_META: Record<
     badge: 'Agency',
     badgeColor: 'border-amber-400/30 bg-amber-400/10 text-amber-300',
     headline: 'Scale operations layer.',
-    outcome: 'Operate AI visibility across an entire client portfolio with org-level controls and white-label reporting.',
+    outcome:
+      'Operate AI visibility across an entire client portfolio with org-level controls and white-label reporting.',
     body: 'Full platform access at scale. Team operations, advanced reporting, and volume capacity for client-facing workflows.',
     unlocks: [
       '1,500 audits per month',
@@ -186,7 +191,9 @@ export default function TierConfirmModal({
                 <h2 className="text-lg font-semibold text-white mb-1.5 leading-snug">
                   {meta.headline}
                 </h2>
-                <p className="text-sm text-white/85 mb-2 leading-relaxed font-medium">{meta.outcome}</p>
+                <p className="text-sm text-white/85 mb-2 leading-relaxed font-medium">
+                  {meta.outcome}
+                </p>
                 <p className="text-xs text-white/45 mb-5 leading-relaxed">{meta.body}</p>
 
                 {/* Unlock list */}
@@ -218,8 +225,11 @@ export default function TierConfirmModal({
                         </p>
                         <p className="text-[11px] text-white/40 leading-relaxed mt-1.5">
                           After the trial it continues at{' '}
-                          <span className="text-white/70 font-medium">{displayPrice ?? 'the plan price'}</span>{' '}
-                          unless you cancel. Cancel anytime in one click, no charge during the trial.
+                          <span className="text-white/70 font-medium">
+                            {displayPrice ?? 'the plan price'}
+                          </span>{' '}
+                          unless you cancel. Cancel anytime in one click, no charge during the
+                          trial.
                         </p>
                       </div>
                     </div>

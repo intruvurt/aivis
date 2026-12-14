@@ -31,21 +31,57 @@ import type React from 'react';
 
 export type BusEvent =
   | {
-    id: string;
-    scanId: string;
-    seq: number;
-    timestamp: number;
-    type: 'STAGE_UPDATE';
-    stage: ScanStage;
-    progress?: number;
-    data?: Record<string, unknown>;
-    sourceType?: string;
-  }
-  | { id: string; scanId: string; seq: number; timestamp: number; type: 'CITE_FOUND'; cite: CiteEntry }
-  | { id: string; scanId: string; seq: number; timestamp: number; type: 'ENTITY_FOUND'; entity: EntityRef }
-  | { id: string; scanId: string; seq: number; timestamp: number; type: 'SCORE_UPDATE'; layer: keyof LayerScores; value: number }
-  | { id: string; scanId: string; seq: number; timestamp: number; type: 'SCAN_COMPLETE'; result: ScanResult }
-  | { id: string; scanId: string; seq: number; timestamp: number; type: 'SCAN_ERROR'; message: string };
+      id: string;
+      scanId: string;
+      seq: number;
+      timestamp: number;
+      type: 'STAGE_UPDATE';
+      stage: ScanStage;
+      progress?: number;
+      data?: Record<string, unknown>;
+      sourceType?: string;
+    }
+  | {
+      id: string;
+      scanId: string;
+      seq: number;
+      timestamp: number;
+      type: 'CITE_FOUND';
+      cite: CiteEntry;
+    }
+  | {
+      id: string;
+      scanId: string;
+      seq: number;
+      timestamp: number;
+      type: 'ENTITY_FOUND';
+      entity: EntityRef;
+    }
+  | {
+      id: string;
+      scanId: string;
+      seq: number;
+      timestamp: number;
+      type: 'SCORE_UPDATE';
+      layer: keyof LayerScores;
+      value: number;
+    }
+  | {
+      id: string;
+      scanId: string;
+      seq: number;
+      timestamp: number;
+      type: 'SCAN_COMPLETE';
+      result: ScanResult;
+    }
+  | {
+      id: string;
+      scanId: string;
+      seq: number;
+      timestamp: number;
+      type: 'SCAN_ERROR';
+      message: string;
+    };
 
 /** Payload shape passed to `ingest()`, id/scanId/seq/timestamp are assigned by the engine. */
 type DistributiveOmit<T, K extends keyof T> = T extends T ? Omit<T, K> : never;
@@ -97,11 +133,7 @@ class Sequencer {
     this.activeLocks.delete(scanId);
   }
 
-  execute(
-    scanId: string,
-    events: BusEvent[],
-    commit: (event: BusEvent) => void,
-  ): void {
+  execute(scanId: string, events: BusEvent[], commit: (event: BusEvent) => void): void {
     // Reentrance guard: prevents concurrent execution for the same scan
     if (this.activeLocks.has(scanId)) return;
     this.activeLocks.add(scanId);
@@ -175,7 +207,7 @@ export class ScanEngine {
   private readonly sequencer = new Sequencer();
   private readonly seqCounter = new Map<string, number>();
 
-  constructor(private readonly dispatch: React.Dispatch<Action>) { }
+  constructor(private readonly dispatch: React.Dispatch<Action>) {}
 
   /**
    * Assign a monotonic sequence number and push the event to the buffer.

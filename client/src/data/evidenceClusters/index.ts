@@ -1,8 +1,8 @@
-import type { EvidencePage, EvidenceCluster } from "./types.js";
-import { EVIDENCE_CLUSTER_META } from "./types.js";
-import { citationReadinessPages } from "./citationReadiness.js";
-import { authoritySignalsPages } from "./authoritySignals.js";
-import { aiVisibilityEngineeringPages } from "./aiVisibilityEngineering.js";
+import type { EvidencePage, EvidenceCluster } from './types.js';
+import { EVIDENCE_CLUSTER_META } from './types.js';
+import { citationReadinessPages } from './citationReadiness.js';
+import { authoritySignalsPages } from './authoritySignals.js';
+import { aiVisibilityEngineeringPages } from './aiVisibilityEngineering.js';
 
 export { EVIDENCE_CLUSTER_META };
 export type { EvidencePage, EvidenceCluster };
@@ -32,7 +32,7 @@ for (const page of ALL_EVIDENCE_PAGES) {
 /** Retrieve a single evidence page by cluster + slug. O(1). */
 export function getEvidencePageBySlug(
   cluster: EvidenceCluster,
-  slug: string,
+  slug: string
 ): EvidencePage | undefined {
   return slugIndex.get(`${cluster}/${slug}`);
 }
@@ -41,13 +41,13 @@ export function getEvidencePageBySlug(
 export function getEvidencePagesByCluster(cluster: EvidenceCluster): EvidencePage[] {
   const pages = clusterIndex.get(cluster) ?? [];
   return [...pages].sort((a, b) => {
-    if (a.pillar === "core" && b.pillar !== "core") return -1;
-    if (a.pillar !== "core" && b.pillar === "core") return 1;
+    if (a.pillar === 'core' && b.pillar !== 'core') return -1;
+    if (a.pillar !== 'core' && b.pillar === 'core') return 1;
     return 0;
   });
 }
 
 /** All three pillar (core) pages, used for cross-pillar navigation. */
 export function getPillarPages(): EvidencePage[] {
-  return ALL_EVIDENCE_PAGES.filter((p) => p.pillar === "core");
+  return ALL_EVIDENCE_PAGES.filter((p) => p.pillar === 'core');
 }

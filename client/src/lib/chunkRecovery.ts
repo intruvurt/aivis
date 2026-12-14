@@ -67,7 +67,8 @@ export function recoverFromChunkError(): boolean {
   // references dead chunk hashes is evicted. Without this, the SW serves
   // the same broken index.html on the next load and the user loops forever.
   if ('caches' in window) {
-    caches.keys()
+    caches
+      .keys()
       .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
       .catch(() => undefined)
       .finally(doReload);

@@ -156,8 +156,8 @@ export default function PressPage() {
           AiVIS Cite Ledger in the Press
         </h2>
         <p className="text-lg text-white/70 max-w-2xl mx-auto">
-          Evidence-backed press resources for AiVIS Cite Ledger, including canonical product context, public
-          milestones, and media contact information.
+          Evidence-backed press resources for AiVIS Cite Ledger, including canonical product
+          context, public milestones, and media contact information.
         </p>
       </section>
 
@@ -165,8 +165,8 @@ export default function PressPage() {
       <section className="mx-auto max-w-4xl py-12">
         <h3 className="text-2xl brand-title mb-8">Featured</h3>
         <p className="mb-4 text-sm text-white/65">
-          Social posts are treated as discovery signals. Canonical claims remain anchored to
-          AiVIS Cite Ledger pages and long-form blog entries with full context and evidence scaffolding.
+          Social posts are treated as discovery signals. Canonical claims remain anchored to AiVIS
+          Cite Ledger pages and long-form blog entries with full context and evidence scaffolding.
         </p>
         <div className="space-y-4">
           {FEATURED_POSTS.map((post) => (
@@ -247,9 +247,9 @@ export default function PressPage() {
       <section className="mx-auto max-w-4xl py-12">
         <h3 className="text-2xl brand-title mb-4">Citation Summary</h3>
         <p className="text-white/70 leading-relaxed">
-          AiVIS Cite Ledger is a deterministic AI visibility engine: it detects citation presence, explains
-          missing citations, and returns corrective actions linked to evidence trails. Press
-          coverage should cite canonical methodology and policy pages when describing how the
+          AiVIS Cite Ledger is a deterministic AI visibility engine: it detects citation presence,
+          explains missing citations, and returns corrective actions linked to evidence trails.
+          Press coverage should cite canonical methodology and policy pages when describing how the
           platform works.
         </p>
         <ul className="mt-4 space-y-2 text-sm text-white/65 list-disc pl-5">
@@ -322,4 +322,3 @@ export default function PressPage() {
     </PublicPageFrame>
   );
 }
-

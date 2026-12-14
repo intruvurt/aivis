@@ -26,7 +26,10 @@ export type CloudflareSignalResponse = {
   error?: string;
 };
 
-export async function fetchCloudflareSignal(url: string, workspaceId?: string): Promise<CloudflareSignalResponse> {
+export async function fetchCloudflareSignal(
+  url: string,
+  workspaceId?: string
+): Promise<CloudflareSignalResponse> {
   const params = new URLSearchParams({ url });
   if (workspaceId) params.set('workspace_id', workspaceId);
 
@@ -34,7 +37,9 @@ export async function fetchCloudflareSignal(url: string, workspaceId?: string): 
     method: 'GET',
   });
 
-  const data = await response.json().catch(() => ({ success: false, error: 'Invalid response payload' }));
+  const data = await response
+    .json()
+    .catch(() => ({ success: false, error: 'Invalid response payload' }));
 
   if (!response.ok) {
     return {

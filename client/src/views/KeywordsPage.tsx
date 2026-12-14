@@ -89,8 +89,8 @@ export default function KeywordsPage() {
           record.keywords.set(kw.keyword, kw);
         }
       } catch {
-      // best-effort; failure here is non-fatal
-    }
+        // best-effort; failure here is non-fatal
+      }
     }
 
     // Merge server data

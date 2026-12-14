@@ -76,98 +76,98 @@ function KeywordPageContent({
   return (
     <div className="min-h-screen bg-[#0d0d0f] text-[#f0ede8]">
       <article className="max-w-4xl mx-auto px-4 sm:px-8 py-10 sm:py-16">
-              <nav
-                aria-label="Breadcrumb"
-                className="text-xs text-white/45 mb-6 flex items-center gap-1.5 flex-wrap"
+        <nav
+          aria-label="Breadcrumb"
+          className="text-xs text-white/45 mb-6 flex items-center gap-1.5 flex-wrap"
+        >
+          <Link to="/" className="hover:text-white/80 transition-colors">
+            Home
+          </Link>
+          <ChevronRight className="w-3.5 h-3.5" />
+          <Link to={meta.basePath} className="hover:text-white/80 transition-colors">
+            {meta.label}
+          </Link>
+          <ChevronRight className="w-3.5 h-3.5" />
+          <span className="text-white/65">{page.title}</span>
+        </nav>
+
+        <div className="mb-10">
+          <p className="text-[10px] uppercase tracking-[0.14em] text-[#c8a96e] mb-2">
+            {meta.label}
+          </p>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4 text-white">
+            {page.title}
+          </h1>
+          <p className="text-base text-white/65 leading-relaxed max-w-3xl">{page.hook}</p>
+          <div className="mt-5 rounded-lg border border-white/10 bg-white/[0.03] p-4">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#c8a96e]">
+              What This Guide Covers
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-white/75">
+              Use this guide to diagnose {page.primaryKeyword}, identify related
+              {` ${page.secondaryKeyword} `}issues, and prioritize fixes that make the target page
+              clearer to AI answer engines.
+            </p>
+          </div>
+        </div>
+
+        {page.sections.map((section, i) => (
+          <section
+            key={i}
+            className="mb-7 rounded-xl border border-white/10 bg-[#141417] p-5 sm:p-6"
+          >
+            <h2 className="text-xl sm:text-2xl font-semibold mb-3 text-white/95">
+              {section.heading}
+            </h2>
+            {section.content.map((para, j) => (
+              <p
+                key={j}
+                className="text-white/70 leading-relaxed mb-3 last:mb-0 text-sm sm:text-[15px]"
               >
-                <Link to="/" className="hover:text-white/80 transition-colors">
-                  Home
-                </Link>
-                <ChevronRight className="w-3.5 h-3.5" />
-                <Link to={meta.basePath} className="hover:text-white/80 transition-colors">
-                  {meta.label}
-                </Link>
-                <ChevronRight className="w-3.5 h-3.5" />
-                <span className="text-white/65">{page.title}</span>
-              </nav>
+                {para}
+              </p>
+            ))}
+          </section>
+        ))}
 
-              <div className="mb-10">
-                <p className="text-[10px] uppercase tracking-[0.14em] text-[#c8a96e] mb-2">
-                  {meta.label}
-                </p>
-                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4 text-white">
-                  {page.title}
-                </h1>
-                <p className="text-base text-white/65 leading-relaxed max-w-3xl">{page.hook}</p>
-                <div className="mt-5 rounded-lg border border-white/10 bg-white/[0.03] p-4">
-                  <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-[#c8a96e]">
-                    What This Guide Covers
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-white/75">
-                    Use this guide to diagnose {page.primaryKeyword}, identify related
-                    {` ${page.secondaryKeyword} `}issues, and prioritize fixes that make the
-                    target page clearer to AI answer engines.
-                  </p>
-                </div>
-              </div>
-
-              {page.sections.map((section, i) => (
-                <section
-                  key={i}
-                  className="mb-7 rounded-xl border border-white/10 bg-[#141417] p-5 sm:p-6"
-                >
-                  <h2 className="text-xl sm:text-2xl font-semibold mb-3 text-white/95">
-                    {section.heading}
-                  </h2>
-                  {section.content.map((para, j) => (
-                    <p
-                      key={j}
-                      className="text-white/70 leading-relaxed mb-3 last:mb-0 text-sm sm:text-[15px]"
-                    >
-                      {para}
-                    </p>
-                  ))}
-                </section>
+        {mergedFaqs.length > 0 && (
+          <section className="mt-10 mb-10">
+            <h2 className="text-xl sm:text-2xl font-semibold mb-4">Frequently Asked Questions</h2>
+            <div className="space-y-2">
+              {mergedFaqs.map((faq, i) => (
+                <FaqAccordion key={i} question={faq.question} answer={faq.answer} />
               ))}
+            </div>
+          </section>
+        )}
 
-              {mergedFaqs.length > 0 && (
-                <section className="mt-10 mb-10">
-                  <h2 className="text-xl sm:text-2xl font-semibold mb-4">Frequently Asked Questions</h2>
-                  <div className="space-y-2">
-                    {mergedFaqs.map((faq, i) => (
-                      <FaqAccordion key={i} question={faq.question} answer={faq.answer} />
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {relatedLinks.length > 0 && (
-                <section className="mt-10 mb-10">
-                  <h2 className="text-base font-semibold mb-3 text-white/55">Related</h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {relatedLinks.map((link, i) => (
-                      <Link
-                        key={i}
-                        to={link.to}
-                        className="group flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white/70 hover:text-white hover:border-white/25 transition-all"
-                      >
-                        <ArrowRight className="w-4 h-4 text-white/35 group-hover:text-white/75 transition-colors" />
-                        {link.label}
-                      </Link>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              <div className="rounded-xl border border-[#c8a96e]/25 bg-[#c8a96e]/[0.06] p-6 sm:p-8 text-center">
+        {relatedLinks.length > 0 && (
+          <section className="mt-10 mb-10">
+            <h2 className="text-base font-semibold mb-3 text-white/55">Related</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {relatedLinks.map((link, i) => (
                 <Link
-                  to={page.ctaLink}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#c8a96e] text-[#1a1208] font-semibold px-6 py-3 text-sm hover:opacity-90 transition-colors"
+                  key={i}
+                  to={link.to}
+                  className="group flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white/70 hover:text-white hover:border-white/25 transition-all"
                 >
-                  {page.ctaText}
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 text-white/35 group-hover:text-white/75 transition-colors" />
+                  {link.label}
                 </Link>
-              </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <div className="rounded-xl border border-[#c8a96e]/25 bg-[#c8a96e]/[0.06] p-6 sm:p-8 text-center">
+          <Link
+            to={page.ctaLink}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#c8a96e] text-[#1a1208] font-semibold px-6 py-3 text-sm hover:opacity-90 transition-colors"
+          >
+            {page.ctaText}
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
       </article>
     </div>
   );

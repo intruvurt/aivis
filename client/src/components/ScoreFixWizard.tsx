@@ -1739,8 +1739,8 @@ export default function ScoreFixWizard({
           }
         }
       } catch {
-      // best-effort; failure here is non-fatal
-    }
+        // best-effort; failure here is non-fatal
+      }
     },
     [token]
   );

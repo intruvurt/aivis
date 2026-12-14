@@ -70,9 +70,7 @@ export default function AppPageFrame({
 
         <div className="flex shrink-0 items-center gap-2">
           <DocsPolicyTooltipRail compact />
-          {actions ? (
-            <div className="flex flex-wrap items-center gap-2">{actions}</div>
-          ) : null}
+          {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
         </div>
       </div>
 

@@ -668,4 +668,3 @@ export default function NotificationsPage() {
     </AppPageFrame>
   );
 }
-

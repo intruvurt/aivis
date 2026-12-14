@@ -1,8 +1,8 @@
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import { apiFetch } from "../api/core.js";
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { apiFetch } from '../api/core.js';
 
-export type WorkspaceRole = "owner" | "admin" | "member" | "viewer";
+export type WorkspaceRole = 'owner' | 'admin' | 'member' | 'viewer';
 
 export interface Workspace {
   workspaceId: string;
@@ -56,7 +56,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
 
       canManageMembers: () => {
         const role = get().activeRole();
-        return role === "owner" || role === "admin";
+        return role === 'owner' || role === 'admin';
       },
 
       setActiveWorkspaceId: (id) => set({ activeWorkspaceId: id }),
@@ -70,15 +70,19 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         set({ loading: true });
         workspaceFetchInFlight = (async () => {
           try {
-            const json = await apiFetch<{ data?: unknown[] }>('/api/workspaces', {
-              method: 'GET',
-            }, { includeCredentials: true });
+            const json = await apiFetch<{ data?: unknown[] }>(
+              '/api/workspaces',
+              {
+                method: 'GET',
+              },
+              { includeCredentials: true }
+            );
             const data: Workspace[] = (json.data || []).map((r: any) => ({
               workspaceId: String(r.workspaceId),
-              workspaceName: String(r.workspaceName || "Workspace"),
+              workspaceName: String(r.workspaceName || 'Workspace'),
               organizationId: String(r.organizationId),
-              organizationName: String(r.organizationName || "Organization"),
-              role: r.role || "member",
+              organizationName: String(r.organizationName || 'Organization'),
+              role: r.role || 'member',
               isDefaultWorkspace: r.isDefaultWorkspace === true,
             }));
             set({ workspaces: data, loadError: null });
@@ -88,7 +92,9 @@ export const useWorkspaceStore = create<WorkspaceState>()(
               set({ activeWorkspaceId: data[0].workspaceId });
             }
           } catch {
-            set({ loadError: "We could not load your workspace. Refresh the page or sign in again." });
+            set({
+              loadError: 'We could not load your workspace. Refresh the page or sign in again.',
+            });
           } finally {
             set({ loading: false });
             workspaceFetchInFlight = null;
@@ -107,10 +113,14 @@ export const useWorkspaceStore = create<WorkspaceState>()(
             membershipRole: WorkspaceRole;
             isDefaultWorkspace: boolean;
           };
-        }>('/api/workspaces', {
-          method: "POST",
-          body: JSON.stringify({ organizationName: orgName, workspaceName: wsName }),
-        }, { includeCredentials: true });
+        }>(
+          '/api/workspaces',
+          {
+            method: 'POST',
+            body: JSON.stringify({ organizationName: orgName, workspaceName: wsName }),
+          },
+          { includeCredentials: true }
+        );
         const ws: Workspace = {
           workspaceId: json.data.workspaceId,
           workspaceName: json.data.workspaceName,
@@ -123,10 +133,11 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         return ws;
       },
 
-      reset: () => set({ workspaces: [], activeWorkspaceId: null, loading: false, loadError: null }),
+      reset: () =>
+        set({ workspaces: [], activeWorkspaceId: null, loading: false, loadError: null }),
     }),
     {
-      name: "aivis-workspace",
+      name: 'aivis-workspace',
       partialize: (s) => ({ activeWorkspaceId: s.activeWorkspaceId }),
     }
   )
@@ -137,5 +148,5 @@ let workspaceFetchInFlight: Promise<void> | null = null;
 /** Returns the X-Workspace-Id header object for API calls */
 export function getWorkspaceHeader(): Record<string, string> {
   const id = useWorkspaceStore.getState().activeWorkspaceId;
-  return id ? { "X-Workspace-Id": id } : {};
+  return id ? { 'X-Workspace-Id': id } : {};
 }

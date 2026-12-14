@@ -74,13 +74,20 @@ export default function CompareClearscopePage() {
           </h1>
 
           <p className="text-lg text-white/75 mb-8 leading-relaxed">
-            <strong className="text-white">Clearscope grades content for keyword coverage and NLP term density.</strong>{' '}
-            <strong className="text-white">AiVIS Cite Ledger audits whether AI answer engines can read, trust, and cite your website.</strong>{' '}
+            <strong className="text-white">
+              Clearscope grades content for keyword coverage and NLP term density.
+            </strong>{' '}
+            <strong className="text-white">
+              AiVIS Cite Ledger audits whether AI answer engines can read, trust, and cite your
+              website.
+            </strong>{' '}
             Both matter. They operate on entirely different discovery layers.
           </p>
 
           <section className="mb-10">
-            <h2 className="text-2xl font-bold mb-3 text-white">Why Keyword Grading Misses the AI Layer</h2>
+            <h2 className="text-2xl font-bold mb-3 text-white">
+              Why Keyword Grading Misses the AI Layer
+            </h2>
             <p className="text-white/70 mb-4 leading-relaxed">
               Clearscope was designed for an era when content quality was measured by keyword
               density relative to top-ranking Google documents. Its NLP grading system tells writers
@@ -100,9 +107,9 @@ export default function CompareClearscopePage() {
             <h2 className="text-2xl font-bold mb-3 text-white">What Clearscope Measures</h2>
             <p className="text-white/70 mb-4 leading-relaxed">
               Clearscope is a content optimization platform built around NLP-driven keyword grading.
-              It analyzes top-ranking pages for a target keyword and produces a list of related terms
-              your content should include. Content receives a letter grade (A+ to F) based on term
-              coverage. It integrates with Google Docs, WordPress, and most CMS platforms.
+              It analyzes top-ranking pages for a target keyword and produces a list of related
+              terms your content should include. Content receives a letter grade (A+ to F) based on
+              term coverage. It integrates with Google Docs, WordPress, and most CMS platforms.
             </p>
             <p className="text-white/70 leading-relaxed">
               Clearscope does not test whether AI systems can parse your content, verify citation
@@ -133,35 +140,129 @@ export default function CompareClearscopePage() {
               <table className="w-full text-left border-collapse bg-white/[0.03] rounded-lg overflow-hidden">
                 <thead className="bg-white/[0.06]">
                   <tr>
-                    <th className="p-4 border-b border-white/10 font-semibold text-white/80 border-r border-r-white/10">Capability</th>
-                    <th className="p-4 border-b border-white/10 font-semibold text-cyan-300 border-r border-r-white/10">AiVIS Cite Ledger</th>
-                    <th className="p-4 border-b border-white/10 font-semibold text-white/70">Clearscope</th>
+                    <th className="p-4 border-b border-white/10 font-semibold text-white/80 border-r border-r-white/10">
+                      Capability
+                    </th>
+                    <th className="p-4 border-b border-white/10 font-semibold text-cyan-300 border-r border-r-white/10">
+                      AiVIS Cite Ledger
+                    </th>
+                    <th className="p-4 border-b border-white/10 font-semibold text-white/70">
+                      Clearscope
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="text-sm">
                   {[
-                    ['NLP keyword grading', 'Not a focus', 'Letter-grade content scoring vs SERP leaders', false, true],
-                    ['Content brief generation', 'Not a focus', 'Term-coverage briefs for writers', false, true],
-                    ['CMS / Google Docs integration', 'GitHub PR generation for fixes', 'WordPress, Google Docs, HubSpot plugins', false, true],
-                    ['Content extractability audit', 'Full DOM + JSON-LD parsing for AI consumption', 'Not measured', true, false],
-                    ['Schema completeness audit', 'JSON-LD validation for machine consumption', 'Not measured', true, false],
-                    ['Entity clarity scoring', 'Author, org, and product entity coherence', 'Not measured', true, false],
-                    ['AI citation testing', 'Live verification across ChatGPT, Perplexity, Google', 'Not available', true, false],
-                    ['Multi-model validation', 'Triple-Check: 3 AI models, peer critique, gate', 'Not available', true, false],
-                    ['Automated code fixes', 'Score Fix generates evidence-linked GitHub PRs', 'Not available', true, false],
-                    ['Answer block density', 'Evaluates quotable answer block structure', 'Not measured', true, false],
-                    ['Free tier', 'Observer: 3 audits/mo, full fidelity', 'No free tier (paid plans from ~$170/mo)', true, false],
-                    ['MCP protocol', 'AI agents can invoke tools programmatically', 'Not available', true, false],
-                    ['Evidence trail', 'Every finding hash-locked to evidence artifact', 'Grade with term suggestions only', true, false],
+                    [
+                      'NLP keyword grading',
+                      'Not a focus',
+                      'Letter-grade content scoring vs SERP leaders',
+                      false,
+                      true,
+                    ],
+                    [
+                      'Content brief generation',
+                      'Not a focus',
+                      'Term-coverage briefs for writers',
+                      false,
+                      true,
+                    ],
+                    [
+                      'CMS / Google Docs integration',
+                      'GitHub PR generation for fixes',
+                      'WordPress, Google Docs, HubSpot plugins',
+                      false,
+                      true,
+                    ],
+                    [
+                      'Content extractability audit',
+                      'Full DOM + JSON-LD parsing for AI consumption',
+                      'Not measured',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Schema completeness audit',
+                      'JSON-LD validation for machine consumption',
+                      'Not measured',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Entity clarity scoring',
+                      'Author, org, and product entity coherence',
+                      'Not measured',
+                      true,
+                      false,
+                    ],
+                    [
+                      'AI citation testing',
+                      'Live verification across ChatGPT, Perplexity, Google',
+                      'Not available',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Multi-model validation',
+                      'Triple-Check: 3 AI models, peer critique, gate',
+                      'Not available',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Automated code fixes',
+                      'Score Fix generates evidence-linked GitHub PRs',
+                      'Not available',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Answer block density',
+                      'Evaluates quotable answer block structure',
+                      'Not measured',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Free tier',
+                      'Observer: 3 audits/mo, full fidelity',
+                      'No free tier (paid plans from ~$170/mo)',
+                      true,
+                      false,
+                    ],
+                    [
+                      'MCP protocol',
+                      'AI agents can invoke tools programmatically',
+                      'Not available',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Evidence trail',
+                      'Every finding hash-locked to evidence artifact',
+                      'Grade with term suggestions only',
+                      true,
+                      false,
+                    ],
                   ].map(([feature, aivis, clearscope, aivisYes, clearscopeYes], i) => (
                     <tr key={i} className="border-b border-white/5 last:border-b-0">
-                      <td className="p-3 border-r border-r-white/10 font-medium text-white/80">{feature as string}</td>
+                      <td className="p-3 border-r border-r-white/10 font-medium text-white/80">
+                        {feature as string}
+                      </td>
                       <td className="p-3 border-r border-r-white/10 text-white/70">
-                        {aivisYes ? <CheckCircle2 className="inline text-emerald-400 mr-1.5 h-4 w-4" /> : <Minus className="inline text-white/30 mr-1.5 h-4 w-4" />}
+                        {aivisYes ? (
+                          <CheckCircle2 className="inline text-emerald-400 mr-1.5 h-4 w-4" />
+                        ) : (
+                          <Minus className="inline text-white/30 mr-1.5 h-4 w-4" />
+                        )}
                         {aivis as string}
                       </td>
                       <td className="p-3 text-white/60">
-                        {clearscopeYes ? <CheckCircle2 className="inline text-blue-400 mr-1.5 h-4 w-4" /> : <XCircle className="inline text-white/20 mr-1.5 h-4 w-4" />}
+                        {clearscopeYes ? (
+                          <CheckCircle2 className="inline text-blue-400 mr-1.5 h-4 w-4" />
+                        ) : (
+                          <XCircle className="inline text-white/20 mr-1.5 h-4 w-4" />
+                        )}
                         {clearscope as string}
                       </td>
                     </tr>
@@ -231,10 +332,13 @@ export default function CompareClearscopePage() {
           </section>
 
           <section className="rounded-2xl border border-cyan-400/20 bg-gradient-to-r from-cyan-500/[0.08] to-violet-500/[0.08] p-8 text-center">
-            <h3 className="text-2xl font-bold mb-3 text-white">See What Clearscope Cannot Measure</h3>
+            <h3 className="text-2xl font-bold mb-3 text-white">
+              See What Clearscope Cannot Measure
+            </h3>
             <p className="text-white/65 mb-5 max-w-xl mx-auto">
               Run a free AI visibility audit. Find out exactly how ChatGPT, Perplexity, Claude, and
-              Gemini read your site — with evidence-linked findings and prioritized structural fixes.
+              Gemini read your site — with evidence-linked findings and prioritized structural
+              fixes.
             </p>
             <Link
               to="/"
@@ -245,7 +349,9 @@ export default function CompareClearscopePage() {
           </section>
 
           <section className="mt-10">
-            <h3 className="text-lg font-semibold text-white/80 mb-4">Compare AiVIS Cite Ledger with other tools</h3>
+            <h3 className="text-lg font-semibold text-white/80 mb-4">
+              Compare AiVIS Cite Ledger with other tools
+            </h3>
             <div className="flex flex-wrap gap-3">
               {[
                 ['vs Semrush', '/compare/aivis-vs-semrush'],
@@ -257,7 +363,11 @@ export default function CompareClearscopePage() {
                 ['vs RankScale', '/compare/aivis-vs-rankscale'],
                 ['vs Reaudit', '/compare/aivis-vs-reaudit'],
               ].map(([label, to]) => (
-                <Link key={label} to={to} className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition">
+                <Link
+                  key={label}
+                  to={to}
+                  className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
+                >
                   {label}
                 </Link>
               ))}
@@ -266,7 +376,8 @@ export default function CompareClearscopePage() {
 
           <p className="text-xs text-white/40 mt-6">
             Clearscope is a trademark of Clearscope Inc. This comparison reflects publicly available
-            feature information as of June 2026. AiVIS Cite Ledger is not affiliated with Clearscope.
+            feature information as of June 2026. AiVIS Cite Ledger is not affiliated with
+            Clearscope.
           </p>
         </div>
       </section>

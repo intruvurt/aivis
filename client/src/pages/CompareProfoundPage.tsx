@@ -3,7 +3,11 @@ import { CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { SITE_NAME } from '../config/constants.js';
 import { Link } from 'react-router-dom';
-import { buildBreadcrumbSchema, buildFaqSchema, buildSharedProductSchema } from '../lib/seoSchema.js';
+import {
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  buildSharedProductSchema,
+} from '../lib/seoSchema.js';
 
 const PROFOUND_FAQ = [
   {

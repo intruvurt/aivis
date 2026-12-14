@@ -24,28 +24,24 @@ export function CitationTestPage() {
     loading: testLoading,
     error: testError,
     reload: reloadTest,
-  } = useAbortAwareLoader(
-    async (signal) => {
-      const response = await fetch(`/api/citations/test/${testId}`, { signal });
-      if (!response.ok) throw new Error('Failed to load citation test');
-      return response.json();
-    }
-  );
+  } = useAbortAwareLoader(async (signal) => {
+    const response = await fetch(`/api/citations/test/${testId}`, { signal });
+    if (!response.ok) throw new Error('Failed to load citation test');
+    return response.json();
+  });
 
   // Load evidence with automatic abort
   const {
     data: evidence,
     loading: evidenceLoading,
     error: evidenceError,
-  } = useAbortAwareLoader(
-    async (signal) => {
-      const response = await fetch(`/api/citations/test/${testId}/evidence`, {
-        signal,
-      });
-      if (!response.ok) throw new Error('Failed to load evidence');
-      return response.json();
-    }
-  );
+  } = useAbortAwareLoader(async (signal) => {
+    const response = await fetch(`/api/citations/test/${testId}/evidence`, {
+      signal,
+    });
+    if (!response.ok) throw new Error('Failed to load evidence');
+    return response.json();
+  });
 
   // Stream AI analysis with automatic abort
   const [aiChunks, setAiChunks] = useState<any[]>([]);
@@ -131,9 +127,7 @@ export function CitationTestPage() {
           <div key={item.id} className="evidence-item">
             <h3>{item.query}</h3>
             <p>Cited: {item.cited ? 'Yes' : 'No'}</p>
-            <button onClick={() => handleViewEvidence(item.id)}>
-              View Details
-            </button>
+            <button onClick={() => handleViewEvidence(item.id)}>View Details</button>
           </div>
         ))}
       </section>
@@ -157,22 +151,25 @@ import { loadCitationTest, loadEvidence } from '../../loaders/index.js';
 
 export function registerCitationRoutes() {
   // Register route handler with abort support
-  registerRoute('/citations/test/:id', async ({ url, signal }: { url: URL; signal: AbortSignal }) => {
-    const testId = url.pathname.split('/').pop();
-    if (!testId) return;
+  registerRoute(
+    '/citations/test/:id',
+    async ({ url, signal }: { url: URL; signal: AbortSignal }) => {
+      const testId = url.pathname.split('/').pop();
+      if (!testId) return;
 
-    // Preload citation test and evidence in parallel
-    const [testResult, evidenceResult] = await Promise.all([
-      loadCitationTest(testId, { signal }),
-      loadEvidence(testId, { signal }),
-    ]);
+      // Preload citation test and evidence in parallel
+      const [testResult, evidenceResult] = await Promise.all([
+        loadCitationTest(testId, { signal }),
+        loadEvidence(testId, { signal }),
+      ]);
 
-    if (testResult.aborted || evidenceResult.aborted) {
-      console.log('Citation route aborted - user navigated away');
-      return;
+      if (testResult.aborted || evidenceResult.aborted) {
+        console.log('Citation route aborted - user navigated away');
+        return;
+      }
+
+      // Both resources loaded - React will render the component
+      console.log('Citation data preloaded successfully');
     }
-
-    // Both resources loaded - React will render the component
-    console.log('Citation data preloaded successfully');
-  });
+  );
 }

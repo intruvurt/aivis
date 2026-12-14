@@ -141,7 +141,7 @@ const faqItems = [
   {
     question: 'What encryption standard covers data in transit?',
     answer:
-      'All public connections between browsers and the AiVIS Cite Ledger API are TLS 1.2 minimum, enforced by Cloudflare and Railway. The API connects to the managed PostgreSQL database over Railway\'s isolated private network; public/managed database endpoints use TLS (sslmode=require).',
+      "All public connections between browsers and the AiVIS Cite Ledger API are TLS 1.2 minimum, enforced by Cloudflare and Railway. The API connects to the managed PostgreSQL database over Railway's isolated private network; public/managed database endpoints use TLS (sslmode=require).",
   },
   {
     question: 'Can I test AiVIS Cite Ledger security controls on my own account?',
@@ -222,8 +222,8 @@ export default function SecurityPage() {
           </h2>
           <p className="mb-4">
             This policy covers vulnerabilities in systems directly operated and maintained by AiVIS
-            Cite Ledger. Third-party processors (Stripe, Cloudflare, Railway, Resend) have their
-            own disclosure programmes and should be reported directly to them.
+            Cite Ledger. Third-party processors (Stripe, Cloudflare, Railway, Resend) have their own
+            disclosure programmes and should be reported directly to them.
           </p>
           <div className="rounded-xl border border-white/10 overflow-hidden">
             {scopeItems.map((item) => (

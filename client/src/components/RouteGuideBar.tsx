@@ -10,7 +10,9 @@ interface RouteGuideBarProps {
 
 export default function RouteGuideBar({ guide }: RouteGuideBarProps) {
   const whatThisDoes = guide.whatThisDoes || guide.summary;
-  const whyItMatters = guide.whyItMatters || `This page controls a critical step in the evidence-to-action workflow. If skipped, outcomes become harder to verify and compare.`;
+  const whyItMatters =
+    guide.whyItMatters ||
+    `This page controls a critical step in the evidence-to-action workflow. If skipped, outcomes become harder to verify and compare.`;
   const whatToDoNext = guide.whatToDoNext || guide.nextStep;
 
   return (

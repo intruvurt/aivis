@@ -1,6 +1,6 @@
-#  Quick Start Guide
+# Quick Start Guide
 
-##  Automated Setup (Recommended)
+## Automated Setup (Recommended)
 
 ### Windows
 
@@ -15,7 +15,7 @@ chmod +x setup.sh
 ./setup.sh
 ```
 
-##  Manual Setup
+## Manual Setup
 
 ### Step 1: Install Dependencies
 
@@ -88,13 +88,13 @@ npm run dev:server  # Backend: https://api.aivis.biz
    - Click "Analyze"
    - Wait for results
 
-##  Run Tests
+## Run Tests
 
 ```bash
 npm test
 ```
 
-##  Troubleshooting
+## Troubleshooting
 
 ### Issue: "Cannot find module"
 
@@ -142,7 +142,7 @@ taskkill /PID <PID> /F # Windows
 - Wait 60 seconds
 - Or adjust rate limit in `server.ts` (line 58)
 
-##  Next Steps
+## Next Steps
 
 1. **Read the documentation:**
    - [README.md](README.md) - Full documentation
@@ -160,7 +160,7 @@ taskkill /PID <PID> /F # Windows
    - Add custom styling
    - Extend API endpoints
 
-##  Common Commands
+## Common Commands
 
 | Command              | Description        |
 | -------------------- | ------------------ |
@@ -172,7 +172,7 @@ taskkill /PID <PID> /F # Windows
 | `npm run format`     | Format code        |
 | `npm run build`      | Production build   |
 
-##  Security Checklist
+## Security Checklist
 
 - [ ] Changed default API key
 - [ ] Configured Sentry DSN (optional)
@@ -180,7 +180,7 @@ taskkill /PID <PID> /F # Windows
 - [ ] Reviewed CORS settings
 - [ ] Checked rate limits
 
-##  Tips
+## Tips
 
 1. **Use trending URLs** for quick testing:
    - stripe.com
@@ -195,7 +195,7 @@ taskkill /PID <PID> /F # Windows
    - Restart server to clear node-cache
    - Or implement admin cache clear endpoint
 
-##  Getting Help
+## Getting Help
 
 If you encounter issues:
 
@@ -207,15 +207,15 @@ If you encounter issues:
    - Steps to reproduce
    - Environment details (OS, Node version)
 
-##  Success Indicators
+## Success Indicators
 
 You've successfully set up when:
 
--  Health endpoint returns "healthy"
--  Frontend loads without errors
--  Can analyze a URL successfully
--  Results display with charts and recommendations
--  Tests pass (`npm test`)
+- Health endpoint returns "healthy"
+- Frontend loads without errors
+- Can analyze a URL successfully
+- Results display with charts and recommendations
+- Tests pass (`npm test`)
 
 ---
 

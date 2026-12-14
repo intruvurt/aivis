@@ -32,7 +32,15 @@ interface AnalysisState {
   setResult: (result: AnalysisResponse | null) => void;
   addToHistory: (url: string, result: AnalysisResponse) => void;
   /** Merge server-side audits into local history (server wins on collision). */
-  mergeServerAudits: (audits: Array<{ url: string; visibility_score: number; summary?: string; recommendations?: unknown; created_at: string }>) => void;
+  mergeServerAudits: (
+    audits: Array<{
+      url: string;
+      visibility_score: number;
+      summary?: string;
+      recommendations?: unknown;
+      created_at: string;
+    }>
+  ) => void;
   clearHistory: () => void;
   removeFromHistory: (timestamp: number) => void;
   reset: () => void;
@@ -55,9 +63,10 @@ function sanitizeHistoryEntry(entry: unknown): HistoryEntry | null {
   if (!isObjectRecord(entry)) return null;
 
   const url = typeof entry.url === 'string' ? entry.url.trim() : '';
-  const timestamp = typeof entry.timestamp === 'number' && Number.isFinite(entry.timestamp)
-    ? entry.timestamp
-    : new Date().getTime();
+  const timestamp =
+    typeof entry.timestamp === 'number' && Number.isFinite(entry.timestamp)
+      ? entry.timestamp
+      : new Date().getTime();
   const result = sanitizeResult(entry.result, url);
 
   if (!url || !result) return null;
@@ -105,9 +114,7 @@ export const useAnalysisStore = create<AnalysisState>()(
           return {
             history: [
               { url, result, timestamp: new Date().getTime() },
-              ...history
-                .filter((entry) => buildTargetKey(entry.url) !== targetKey)
-                .slice(0, 49),
+              ...history.filter((entry) => buildTargetKey(entry.url) !== targetKey).slice(0, 49),
             ],
           };
         }),
@@ -137,7 +144,9 @@ export const useAnalysisStore = create<AnalysisState>()(
                   visibility_score: audit.visibility_score,
                   url: audit.url,
                   summary: audit.summary ?? '',
-                  recommendations: Array.isArray(audit.recommendations) ? audit.recommendations : [],
+                  recommendations: Array.isArray(audit.recommendations)
+                    ? audit.recommendations
+                    : [],
                 } as AnalysisResponse,
               });
             }

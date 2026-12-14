@@ -13,12 +13,7 @@ export default function SemanticQueryLibraryPage() {
       title="Semantic Query Library"
       subtitle="25 semantic search operators aligned to the 4-layer citation model (Presence · Persistence · Displacement · Decay). Fill in your brand and competitor, then copy or fire directly into the Answer Presence scanner."
     >
-      <SemanticQueryPanel
-        entity={latestUrl}
-        showInputs
-        showRunButton
-        compact={false}
-      />
+      <SemanticQueryPanel entity={latestUrl} showInputs showRunButton compact={false} />
     </AppPageFrame>
   );
 }

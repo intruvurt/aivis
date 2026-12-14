@@ -145,14 +145,7 @@ type WorkspaceOption = {
 };
 
 type ReportDeliveryProvider =
-  | 'email'
-  | 'generic'
-  | 'slack'
-  | 'discord'
-  | 'zapier'
-  | 'notion'
-  | 'teams'
-  | 'google_chat';
+  'email' | 'generic' | 'slack' | 'discord' | 'zapier' | 'notion' | 'teams' | 'google_chat';
 
 type ReportDeliveryTarget = {
   id: string;

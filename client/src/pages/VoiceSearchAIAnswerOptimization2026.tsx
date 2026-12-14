@@ -25,8 +25,11 @@ export default function VoiceSearchAIAnswerOptimization2026() {
   return ARTICLE ? <VoiceSearchAIAnswerOptimization2026Content article={ARTICLE} /> : null;
 }
 
-function VoiceSearchAIAnswerOptimization2026Content({ article }: { article: NonNullable<typeof ARTICLE> }) {
-
+function VoiceSearchAIAnswerOptimization2026Content({
+  article,
+}: {
+  article: NonNullable<typeof ARTICLE>;
+}) {
   usePageMeta({
     title: 'Voice Search & AI Answer Optimization 2026',
     description: article.description,

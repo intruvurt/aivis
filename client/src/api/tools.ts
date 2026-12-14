@@ -49,63 +49,55 @@ export type {
   ToolResponse,
 } from '@aivis/shared-types';
 
-export function checkServerHeaders(
-  payload: { url: string },
-): Promise<ServerHeadersCheckApiResponse> {
-    return apiFetch<ServerHeadersCheckApiResponse>(
-        '/api/tools/server-headers-check',
-        { method: 'POST', body: JSON.stringify(payload) },
-    );
+export function checkServerHeaders(payload: {
+  url: string;
+}): Promise<ServerHeadersCheckApiResponse> {
+  return apiFetch<ServerHeadersCheckApiResponse>('/api/tools/server-headers-check', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 }
 
-export function checkSchemaMarkup(
-  payload: { url: string },
-): Promise<SchemaValidatorApiResponse> {
-    return apiFetch<SchemaValidatorApiResponse>('/api/tools/schema-validator', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-    });
+export function checkSchemaMarkup(payload: { url: string }): Promise<SchemaValidatorApiResponse> {
+  return apiFetch<SchemaValidatorApiResponse>('/api/tools/schema-validator', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 }
 
-export function checkRobotsAccess(
-  payload: { url: string },
-): Promise<RobotsCheckerApiResponse> {
-    return apiFetch<RobotsCheckerApiResponse>('/api/tools/robots-checker', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-    });
+export function checkRobotsAccess(payload: { url: string }): Promise<RobotsCheckerApiResponse> {
+  return apiFetch<RobotsCheckerApiResponse>('/api/tools/robots-checker', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 }
 
-export function checkContentExtractability(
-  payload: { url: string },
-): Promise<ContentExtractabilityApiResponse> {
-    return apiFetch<ContentExtractabilityApiResponse>('/api/tools/content-extractability', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-    });
+export function checkContentExtractability(payload: {
+  url: string;
+}): Promise<ContentExtractabilityApiResponse> {
+  return apiFetch<ContentExtractabilityApiResponse>('/api/tools/content-extractability', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 }
 
-export function checkLanguage(
-  payload: { url: string },
-): Promise<LanguageCheckerApiResponse> {
-    return apiFetch<LanguageCheckerApiResponse>('/api/tools/language-checker', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-    });
+export function checkLanguage(payload: { url: string }): Promise<LanguageCheckerApiResponse> {
+  return apiFetch<LanguageCheckerApiResponse>('/api/tools/language-checker', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 }
 
-export function generateAIFiles(
-  payload: { url: string },
-): Promise<GenerateAIFilesResponse> {
-    return apiFetch<GenerateAIFilesResponse>('/api/tools/ai-files-generator', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-    });
+export function generateAIFiles(payload: { url: string }): Promise<GenerateAIFilesResponse> {
+  return apiFetch<GenerateAIFilesResponse>('/api/tools/ai-files-generator', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 }
 
 export function getAIFilesGenerationJob(jobId: string): Promise<AIFilesJobResponse> {
-    return apiFetch<AIFilesJobResponse>(
-        `/api/tools/ai-files-generator?jobId=${encodeURIComponent(jobId)}`,
-        { method: 'GET' },
-    );
+  return apiFetch<AIFilesJobResponse>(
+    `/api/tools/ai-files-generator?jobId=${encodeURIComponent(jobId)}`,
+    { method: 'GET' }
+  );
 }

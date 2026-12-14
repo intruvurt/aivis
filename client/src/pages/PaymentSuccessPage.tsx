@@ -7,7 +7,8 @@ import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
 export default function PaymentSuccessPage() {
   usePageMeta({
     title: "Payment Confirmed, You're All Set",
-    description: 'Your AiVIS Cite Ledger`s plan is active and your new features are unlocked. Start auditing how AI sees your business and fixing what it misses right away.',
+    description:
+      'Your AiVIS Cite Ledger`s plan is active and your new features are unlocked. Start auditing how AI sees your business and fixing what it misses right away.',
     path: '/payment-success',
     noIndex: true,
   });
@@ -90,4 +91,3 @@ export default function PaymentSuccessPage() {
     </div>
   );
 }
-

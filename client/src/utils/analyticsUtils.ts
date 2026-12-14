@@ -97,9 +97,25 @@ export interface AnalyticsData {
   totalWarns: number;
   totalFails: number;
   deterministicPipeline: DeterministicPipeline | null;
-  recommendationInsights: { total: number; avgPerAudit: number; topCategories: { category: string; count: number }[] };
-  schemaInsights: { coveragePct: number; avgJsonLd: number; topTypes: { type: string; count: number }[] };
-  contentAndTech: { avgWordCount: number; minWordCount: number; maxWordCount: number; httpsPct: number; avgResponseTimeMs: number; fastestResponseMs: number; slowestResponseMs: number };
+  recommendationInsights: {
+    total: number;
+    avgPerAudit: number;
+    topCategories: { category: string; count: number }[];
+  };
+  schemaInsights: {
+    coveragePct: number;
+    avgJsonLd: number;
+    topTypes: { type: string; count: number }[];
+  };
+  contentAndTech: {
+    avgWordCount: number;
+    minWordCount: number;
+    maxWordCount: number;
+    httpsPct: number;
+    avgResponseTimeMs: number;
+    fastestResponseMs: number;
+    slowestResponseMs: number;
+  };
   citationAndEvidence: {
     auditsWithAnswerPresence: number;
     avgCitationCoverageScore: number;
@@ -154,11 +170,11 @@ export interface PlatformMetricsData {
   timeframeMetrics: PlatformTimeframeMetric[];
   membershipTotals: {
     totalMembers: number;
-    realMembers: number;       // is_test = false
-    testMembers: number;       // is_test = true
+    realMembers: number; // is_test = false
+    testMembers: number; // is_test = true
     freeMembers: number;
-    paidMembers: number;       // all non-observer (includes admin-set)
-    elevatedMembers: number;   // same as paidMembers (alias)
+    paidMembers: number; // all non-observer (includes admin-set)
+    elevatedMembers: number; // same as paidMembers (alias)
     stripePaidMembers: number; // stripe-verified paid only
   };
 }
@@ -187,7 +203,15 @@ export const EMPTY_ANALYTICS_DATA: AnalyticsData = {
   deterministicPipeline: null,
   recommendationInsights: { total: 0, avgPerAudit: 0, topCategories: [] },
   schemaInsights: { coveragePct: 0, avgJsonLd: 0, topTypes: [] },
-  contentAndTech: { avgWordCount: 0, minWordCount: 0, maxWordCount: 0, httpsPct: 0, avgResponseTimeMs: 0, fastestResponseMs: 0, slowestResponseMs: 0 },
+  contentAndTech: {
+    avgWordCount: 0,
+    minWordCount: 0,
+    maxWordCount: 0,
+    httpsPct: 0,
+    avgResponseTimeMs: 0,
+    fastestResponseMs: 0,
+    slowestResponseMs: 0,
+  },
   citationAndEvidence: {
     auditsWithAnswerPresence: 0,
     avgCitationCoverageScore: 0,
@@ -247,7 +271,9 @@ function toDomain(rawUrl: unknown): string {
   }
 }
 
-function mapRecentTrend(scoreHistory: unknown): Array<{ date: string; count: number; avgScore: number }> {
+function mapRecentTrend(
+  scoreHistory: unknown
+): Array<{ date: string; count: number; avgScore: number }> {
   const trendByDay = new Map<string, { date: string; sum: number; count: number }>();
   const list = Array.isArray(scoreHistory) ? scoreHistory : [];
 
@@ -274,7 +300,7 @@ function mapRecentTrend(scoreHistory: unknown): Array<{ date: string; count: num
 }
 
 function normalizePlatformAverages(input: unknown): Record<string, number> {
-  const source = (input && typeof input === 'object') ? (input as Record<string, unknown>) : {};
+  const source = input && typeof input === 'object' ? (input as Record<string, unknown>) : {};
   const aliases: Record<'chatgpt' | 'perplexity' | 'google_ai' | 'claude', string[]> = {
     chatgpt: ['chatgpt'],
     perplexity: ['perplexity'],
@@ -309,7 +335,10 @@ export function mapAnalyticsApiResponse(json: unknown): AnalyticsData {
     bestScore: safeNumber(summary.best_score, 0),
     worstScore: safeNumber(summary.worst_score, 0),
     urlsAudited: safeNumber(summary.urls_audited, 0),
-    topDomainsTotal: safeNumber(data.url_breakdown_total, Array.isArray(data.url_breakdown) ? data.url_breakdown.length : 0),
+    topDomainsTotal: safeNumber(
+      data.url_breakdown_total,
+      Array.isArray(data.url_breakdown) ? data.url_breakdown.length : 0
+    ),
     topDomains: (Array.isArray(data.url_breakdown) ? data.url_breakdown : []).map((item: any) => ({
       domain: toDomain(item?.url),
       count: safeNumber(item?.audits, 0),
@@ -318,37 +347,48 @@ export function mapAnalyticsApiResponse(json: unknown): AnalyticsData {
     })),
     recentTrend: mapRecentTrend(data.score_history),
     platformAverages: normalizePlatformAverages(data.platform_averages),
-    categoryAverages: (Array.isArray(data.category_averages) ? data.category_averages : []).map((item: any) => ({
-      category: String(item?.category || 'Unknown'),
-      avgScore: safeNumber(item?.avg_score, 0),
-    })),
-    seoDiagnosticsSummary: (data.seo_diagnostics_summary && typeof data.seo_diagnostics_summary === 'object')
-      ? data.seo_diagnostics_summary
-      : {},
-    scoreDistribution: (Array.isArray(data.score_distribution) ? data.score_distribution : []).map((item: any) => ({
-      bucket: String(item?.bucket || ''),
-      count: safeNumber(item?.count, 0),
-      pct: safeNumber(item?.pct, 0),
-    })),
-    improvementDeltas: (Array.isArray(data.improvement_deltas) ? data.improvement_deltas : []).map((item: any) => ({
-      domain: String(item?.domain || ''),
-      url: String(item?.url || ''),
-      firstScore: Number.isFinite(Number(item?.first_score)) ? Number(item.first_score) : null,
-      latestScore: Number.isFinite(Number(item?.latest_score)) ? Number(item.latest_score) : null,
-      delta: Number.isFinite(Number(item?.delta)) ? Number(item.delta) : null,
-      audits: safeNumber(item?.audits, 0),
-    })),
-    dailyActivity: (Array.isArray(data.daily_activity) ? data.daily_activity : []).map((item: any) => ({
-      date: String(item?.date || ''),
-      count: safeNumber(item?.count, 0),
-    })),
-    platformTrends: (Array.isArray(data.platform_trends) ? data.platform_trends : []).map((item: any) => ({
-      date: String(item?.date || ''),
-      chatgpt: Number.isFinite(Number(item?.chatgpt)) ? Number(item.chatgpt) : null,
-      perplexity: Number.isFinite(Number(item?.perplexity)) ? Number(item.perplexity) : null,
-      google_ai: Number.isFinite(Number(item?.google_ai)) ? Number(item.google_ai) : null,
-      claude: Number.isFinite(Number(item?.claude)) ? Number(item.claude) : null,
-    })),
+    categoryAverages: (Array.isArray(data.category_averages) ? data.category_averages : []).map(
+      (item: any) => ({
+        category: String(item?.category || 'Unknown'),
+        avgScore: safeNumber(item?.avg_score, 0),
+      })
+    ),
+    seoDiagnosticsSummary:
+      data.seo_diagnostics_summary && typeof data.seo_diagnostics_summary === 'object'
+        ? data.seo_diagnostics_summary
+        : {},
+    scoreDistribution: (Array.isArray(data.score_distribution) ? data.score_distribution : []).map(
+      (item: any) => ({
+        bucket: String(item?.bucket || ''),
+        count: safeNumber(item?.count, 0),
+        pct: safeNumber(item?.pct, 0),
+      })
+    ),
+    improvementDeltas: (Array.isArray(data.improvement_deltas) ? data.improvement_deltas : []).map(
+      (item: any) => ({
+        domain: String(item?.domain || ''),
+        url: String(item?.url || ''),
+        firstScore: Number.isFinite(Number(item?.first_score)) ? Number(item.first_score) : null,
+        latestScore: Number.isFinite(Number(item?.latest_score)) ? Number(item.latest_score) : null,
+        delta: Number.isFinite(Number(item?.delta)) ? Number(item.delta) : null,
+        audits: safeNumber(item?.audits, 0),
+      })
+    ),
+    dailyActivity: (Array.isArray(data.daily_activity) ? data.daily_activity : []).map(
+      (item: any) => ({
+        date: String(item?.date || ''),
+        count: safeNumber(item?.count, 0),
+      })
+    ),
+    platformTrends: (Array.isArray(data.platform_trends) ? data.platform_trends : []).map(
+      (item: any) => ({
+        date: String(item?.date || ''),
+        chatgpt: Number.isFinite(Number(item?.chatgpt)) ? Number(item.chatgpt) : null,
+        perplexity: Number.isFinite(Number(item?.perplexity)) ? Number(item.perplexity) : null,
+        google_ai: Number.isFinite(Number(item?.google_ai)) ? Number(item.google_ai) : null,
+        claude: Number.isFinite(Number(item?.claude)) ? Number(item.claude) : null,
+      })
+    ),
     streakDays: safeNumber(summary.streak_days, 0),
     totalPasses: safeNumber(summary.total_passes, 0),
     totalWarns: safeNumber(summary.total_warns, 0),
@@ -392,10 +432,12 @@ function mapNistRmfInsights(input: unknown): AnalyticsData['nistRmf'] {
       reliability: safeNumber(item?.reliability, 0),
       composite: safeNumber(item?.composite, 0),
     })),
-    topRemediations: (Array.isArray(d.top_remediations) ? d.top_remediations : []).map((item: any) => ({
-      action: String(item?.action || ''),
-      count: safeNumber(item?.count, 0),
-    })),
+    topRemediations: (Array.isArray(d.top_remediations) ? d.top_remediations : []).map(
+      (item: any) => ({
+        action: String(item?.action || ''),
+        count: safeNumber(item?.count, 0),
+      })
+    ),
   };
 }
 
@@ -451,7 +493,9 @@ function mapDeterministicPipeline(input: unknown): DeterministicPipeline | null 
     }
   }
 
-  const rulePassRates: RulePassRate[] = (Array.isArray(d.rule_pass_rates) ? d.rule_pass_rates : []).map((r: any) => ({
+  const rulePassRates: RulePassRate[] = (
+    Array.isArray(d.rule_pass_rates) ? d.rule_pass_rates : []
+  ).map((r: any) => ({
     ruleId: String(r?.rule_id || ''),
     title: String(r?.title || ''),
     family: String(r?.family || ''),
@@ -500,7 +544,16 @@ function mapSchemaInsights(input: unknown): AnalyticsData['schemaInsights'] {
 }
 
 function mapContentAndTech(input: unknown): AnalyticsData['contentAndTech'] {
-  if (!input || typeof input !== 'object') return { avgWordCount: 0, minWordCount: 0, maxWordCount: 0, httpsPct: 0, avgResponseTimeMs: 0, fastestResponseMs: 0, slowestResponseMs: 0 };
+  if (!input || typeof input !== 'object')
+    return {
+      avgWordCount: 0,
+      minWordCount: 0,
+      maxWordCount: 0,
+      httpsPct: 0,
+      avgResponseTimeMs: 0,
+      fastestResponseMs: 0,
+      slowestResponseMs: 0,
+    };
   const d = input as any;
   return {
     avgWordCount: safeNumber(d.avg_word_count, 0),
@@ -560,25 +613,33 @@ export function mapPlatformMetricsResponse(json: unknown): PlatformMetricsData {
   const d = payload.data;
   return {
     trafficProxy: String(d.traffic_proxy || 'session_traffic_from_user_sessions'),
-    timeframeMetrics: (Array.isArray(d.timeframe_metrics) ? d.timeframe_metrics : []).map((row: any) => ({
-      key: String(row?.key || '24h') as PlatformTimeframeMetric['key'],
-      intervalText: String(row?.interval_text || ''),
-      analysesRan: safeNumber(row?.analyses_ran, 0),
-      activeMembers: safeNumber(row?.active_members, 0),
-      freeMemberAnalyses: safeNumber(row?.free_member_analyses, 0),
-      paidMemberAnalyses: safeNumber(row?.paid_member_analyses, 0),
-      freeActiveMembers: safeNumber(row?.free_active_members, 0),
-      paidActiveMembers: safeNumber(row?.paid_active_members, 0),
-      avgVisibilityScore: safeNumber(row?.avg_visibility_score, 0),
-      sessionTraffic: safeNumber(row?.session_traffic, 0),
-    })),
+    timeframeMetrics: (Array.isArray(d.timeframe_metrics) ? d.timeframe_metrics : []).map(
+      (row: any) => ({
+        key: String(row?.key || '24h') as PlatformTimeframeMetric['key'],
+        intervalText: String(row?.interval_text || ''),
+        analysesRan: safeNumber(row?.analyses_ran, 0),
+        activeMembers: safeNumber(row?.active_members, 0),
+        freeMemberAnalyses: safeNumber(row?.free_member_analyses, 0),
+        paidMemberAnalyses: safeNumber(row?.paid_member_analyses, 0),
+        freeActiveMembers: safeNumber(row?.free_active_members, 0),
+        paidActiveMembers: safeNumber(row?.paid_active_members, 0),
+        avgVisibilityScore: safeNumber(row?.avg_visibility_score, 0),
+        sessionTraffic: safeNumber(row?.session_traffic, 0),
+      })
+    ),
     membershipTotals: {
       totalMembers: safeNumber(d?.membership_totals?.total_members, 0),
       realMembers: safeNumber(d?.membership_totals?.real_members, 0),
       testMembers: safeNumber(d?.membership_totals?.test_members, 0),
       freeMembers: safeNumber(d?.membership_totals?.free_members, 0),
-      paidMembers: safeNumber(d?.membership_totals?.elevated_members ?? d?.membership_totals?.paid_members, 0),
-      elevatedMembers: safeNumber(d?.membership_totals?.elevated_members ?? d?.membership_totals?.paid_members, 0),
+      paidMembers: safeNumber(
+        d?.membership_totals?.elevated_members ?? d?.membership_totals?.paid_members,
+        0
+      ),
+      elevatedMembers: safeNumber(
+        d?.membership_totals?.elevated_members ?? d?.membership_totals?.paid_members,
+        0
+      ),
       stripePaidMembers: safeNumber(d?.membership_totals?.stripe_paid_members, 0),
     },
   };

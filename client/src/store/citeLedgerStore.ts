@@ -105,9 +105,20 @@ export interface UIState {
 
 const initialState: Omit<
   UIState,
-  | 'addCite' | 'removeCite' | 'setScoreRefs' | 'setScores' | 'addIssue' | 'removeIssue'
-  | 'addFix' | 'removeFix' | 'setFixPrUrl' | 'setAuditMetadata' | 'setStreaming' | 'recordTimelineEvent'
-  | 'seekTimeline' | 'reset'
+  | 'addCite'
+  | 'removeCite'
+  | 'setScoreRefs'
+  | 'setScores'
+  | 'addIssue'
+  | 'removeIssue'
+  | 'addFix'
+  | 'removeFix'
+  | 'setFixPrUrl'
+  | 'setAuditMetadata'
+  | 'setStreaming'
+  | 'recordTimelineEvent'
+  | 'seekTimeline'
+  | 'reset'
 > = {
   cites: {},
   scoreRefs: {
@@ -291,7 +302,7 @@ export const useCiteLedgerStore = create<UIState>((set) => ({
   setFixPrUrl: (fixId: string, prUrl: string) =>
     set((state) => ({
       fixes: state.fixes.map((f) =>
-        f.id === fixId ? { ...f, prUrl, appliedAt: f.appliedAt ?? new Date().getTime() } : f,
+        f.id === fixId ? { ...f, prUrl, appliedAt: f.appliedAt ?? new Date().getTime() } : f
       ),
     })),
 

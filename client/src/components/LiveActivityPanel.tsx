@@ -15,9 +15,7 @@ function relativeTime(iso: string): string {
 }
 
 function humanizeType(type: string): string {
-  return type
-    .replace(/[._-]/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+  return type.replace(/[._-]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 interface LiveActivityPanelProps {
@@ -67,7 +65,10 @@ export default function LiveActivityPanel({
       {/* Summary tiles */}
       <div className="grid grid-cols-3 gap-3 mb-4">
         <div className="rounded-lg border border-white/8 bg-charcoal-light/40 px-3 py-2 text-center">
-          <p className="text-lg font-bold">{summary?.activeWorkers ?? 0}<span className="text-white/30 text-xs">/{summary?.totalWorkers ?? 0}</span></p>
+          <p className="text-lg font-bold">
+            {summary?.activeWorkers ?? 0}
+            <span className="text-white/30 text-xs">/{summary?.totalWorkers ?? 0}</span>
+          </p>
           <p className="text-[10px] uppercase tracking-wide text-white/50">Workers Active</p>
         </div>
         <div className="rounded-lg border border-white/8 bg-charcoal-light/40 px-3 py-2 text-center">
@@ -75,7 +76,9 @@ export default function LiveActivityPanel({
           <p className="text-[10px] uppercase tracking-wide text-white/50">In Flight</p>
         </div>
         <div className="rounded-lg border border-white/8 bg-charcoal-light/40 px-3 py-2 text-center">
-          <p className={`text-lg font-bold ${(summary?.retryStormQueues?.length ?? 0) > 0 ? 'text-amber-400' : ''}`}>
+          <p
+            className={`text-lg font-bold ${(summary?.retryStormQueues?.length ?? 0) > 0 ? 'text-amber-400' : ''}`}
+          >
             {summary?.retryStormQueues?.length ?? 0}
           </p>
           <p className="text-[10px] uppercase tracking-wide text-white/50">Alerts</p>
@@ -100,11 +103,14 @@ export default function LiveActivityPanel({
                 )}
                 <span className="text-xs text-white/70 truncate">{q.queueName}</span>
                 {q.activeContext?.domain && (
-                  <span className="text-[10px] text-white/35 truncate">· {q.activeContext.domain}</span>
+                  <span className="text-[10px] text-white/35 truncate">
+                    · {q.activeContext.domain}
+                  </span>
                 )}
               </div>
               <span className="text-[10px] text-white/40 shrink-0 ml-2">
-                {q.completed}✓ {q.failed > 0 ? <span className="text-red-400/70">{q.failed}✕</span> : null}
+                {q.completed}✓{' '}
+                {q.failed > 0 ? <span className="text-red-400/70">{q.failed}✕</span> : null}
               </span>
             </div>
           ))}
@@ -124,7 +130,9 @@ export default function LiveActivityPanel({
             ))}
           </ul>
         ) : (
-          <p className="text-xs text-white/35">No recent activity yet. Run a scan to see live worker events.</p>
+          <p className="text-xs text-white/35">
+            No recent activity yet. Run a scan to see live worker events.
+          </p>
         )}
       </div>
     </div>

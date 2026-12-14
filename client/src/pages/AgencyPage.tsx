@@ -628,7 +628,7 @@ export default function AgencyPage() {
                     onClick={() => toggleSort('domain')}
                   >
                     <span className="flex items-center gap-1">
-                      Domain {SortIcon({ field: "domain" })}
+                      Domain {SortIcon({ field: 'domain' })}
                     </span>
                   </th>
                   <th className="text-left p-3 hidden sm:table-cell">Client</th>
@@ -637,7 +637,7 @@ export default function AgencyPage() {
                     onClick={() => toggleSort('latest_score')}
                   >
                     <span className="flex items-center gap-1">
-                      Score {SortIcon({ field: "latest_score" })}
+                      Score {SortIcon({ field: 'latest_score' })}
                     </span>
                   </th>
                   <th className="text-left p-3">Change</th>
@@ -646,7 +646,7 @@ export default function AgencyPage() {
                     onClick={() => toggleSort('status')}
                   >
                     <span className="flex items-center gap-1">
-                      Status {SortIcon({ field: "status" })}
+                      Status {SortIcon({ field: 'status' })}
                     </span>
                   </th>
                   <th className="text-left p-3 hidden lg:table-cell">Last scan</th>

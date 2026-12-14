@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { Loader2 } from "lucide-react";
-import { API_URL } from "../config.js";
+import { useEffect, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
+import { API_URL } from '../config.js';
 
 /**
  * Handles `/r/:code` referral links.
@@ -13,13 +13,16 @@ export default function ReferralRedirect() {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    if (!code) { setError(true); return; }
+    if (!code) {
+      setError(true);
+      return;
+    }
 
     fetch(`${API_URL}/api/agreements/ref/${encodeURIComponent(code)}`, {
-      headers: { Accept: "application/json" },
+      headers: { Accept: 'application/json' },
     })
       .then((res) => {
-        if (!res.ok) throw new Error("not found");
+        if (!res.ok) throw new Error('not found');
         return res.json();
       })
       .then((data: { redirect_url: string }) => {

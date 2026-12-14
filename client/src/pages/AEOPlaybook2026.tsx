@@ -25,7 +25,6 @@ export default function AEOPlaybook2026() {
 }
 
 function AEOPlaybook2026Content({ article }: { article: NonNullable<typeof ARTICLE> }) {
-
   usePageMeta({
     title: 'AEO Playbook 2026 | Answer Engine Optimization',
     description: article.description,

@@ -76,7 +76,6 @@ export const NistRmfProfileCard: React.FC<NistRmfProfileCardProps> = ({
     },
   ];
 
-
   return (
     <div className="space-y-4">
       {/* Header */}

@@ -1,9 +1,9 @@
-import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import { Sparkles } from "lucide-react";
-import changelog from "../data/changelog.js";
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Sparkles } from 'lucide-react';
+import changelog from '../data/changelog.js';
 
-const STORAGE_KEY = "aivis_whats_new_seen";
+const STORAGE_KEY = 'aivis_whats_new_seen';
 
 function getLastSeen(): string | null {
   try {
@@ -27,7 +27,7 @@ export default function WhatsNewPanel() {
   const ref = useRef<HTMLDivElement>(null);
 
   const lastSeen = getLastSeen();
-  const latestDate = changelog[0]?.date ?? "";
+  const latestDate = changelog[0]?.date ?? '';
   const hasUnseen = !lastSeen || lastSeen < latestDate;
   const unseenCount = lastSeen
     ? changelog.filter((e) => e.date > lastSeen).length
@@ -40,8 +40,8 @@ export default function WhatsNewPanel() {
         setOpen(false);
       }
     }
-    if (open) document.addEventListener("mousedown", onClickOutside);
-    return () => document.removeEventListener("mousedown", onClickOutside);
+    if (open) document.addEventListener('mousedown', onClickOutside);
+    return () => document.removeEventListener('mousedown', onClickOutside);
   }, [open]);
 
   function handleOpen() {
@@ -65,7 +65,7 @@ export default function WhatsNewPanel() {
         <Sparkles className="w-4 h-4" />
         {hasUnseen && (
           <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-emerald-500 text-[10px] font-semibold text-black flex items-center justify-center">
-            {unseenCount > 99 ? "99+" : unseenCount}
+            {unseenCount > 99 ? '99+' : unseenCount}
           </span>
         )}
       </button>
@@ -88,9 +88,7 @@ export default function WhatsNewPanel() {
                     <span className="text-xs font-semibold text-white leading-snug">
                       {entry.title}
                     </span>
-                    <span className="text-[10px] text-white/45 shrink-0 mt-0.5">
-                      {entry.date}
-                    </span>
+                    <span className="text-[10px] text-white/45 shrink-0 mt-0.5">{entry.date}</span>
                   </div>
                   <p className="text-xs text-white/70 mt-1 leading-relaxed line-clamp-3">
                     {entry.description}
@@ -104,7 +102,7 @@ export default function WhatsNewPanel() {
               type="button"
               onClick={() => {
                 setOpen(false);
-                navigate("/changelog");
+                navigate('/changelog');
               }}
               className="w-full text-center text-xs px-3 py-2 rounded-lg border border-white/10 bg-charcoal-light text-cyan-200 hover:text-cyan-100"
             >

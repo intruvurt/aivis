@@ -113,15 +113,18 @@ export default function M3MobileMechanicCaseStudyPage() {
           corroboration are tightened.
         </p>
         <p className="mt-3 text-sm leading-relaxed text-slate-300">
-          The baseline audit for m3auto.setmore.com completed at <strong className="text-white">60/100</strong>.
-          That is not a finished success story. It is a strong starting position with visible upside
-          because the trust assets already exist in the business model.
+          The baseline audit for m3auto.setmore.com completed at{' '}
+          <strong className="text-white">60/100</strong>. That is not a finished success story. It
+          is a strong starting position with visible upside because the trust assets already exist
+          in the business model.
         </p>
       </section>
 
       <section className="mb-10 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
-          <p className="mb-3 text-xs uppercase tracking-[0.16em] text-amber-300/80">Why this matters</p>
+          <p className="mb-3 text-xs uppercase tracking-[0.16em] text-amber-300/80">
+            Why this matters
+          </p>
           <h2 className="mb-3 text-xl font-semibold text-white">
             A local service business can prove AI visibility better than a generic software demo
           </h2>
@@ -133,7 +136,9 @@ export default function M3MobileMechanicCaseStudyPage() {
         </div>
 
         <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] p-5">
-          <p className="mb-3 text-xs uppercase tracking-[0.16em] text-emerald-300/80">Current advantage</p>
+          <p className="mb-3 text-xs uppercase tracking-[0.16em] text-emerald-300/80">
+            Current advantage
+          </p>
           <ul className="space-y-3 text-sm leading-relaxed text-slate-200">
             {BASELINE_SIGNALS.map((item) => (
               <li key={item} className="flex gap-3">
@@ -166,7 +171,10 @@ export default function M3MobileMechanicCaseStudyPage() {
         <h2 className="mb-5 text-xl font-semibold text-white">Gap -&gt; Evidence -&gt; Fix</h2>
         <div className="grid gap-4 lg:grid-cols-2">
           {CASE_BLOCKS.map((block) => (
-            <article key={block.title} className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
+            <article
+              key={block.title}
+              className="rounded-xl border border-white/10 bg-white/[0.02] p-5"
+            >
               <h3 className="mb-4 text-lg font-semibold text-white">{block.title}</h3>
               <div className="space-y-4 text-sm leading-relaxed text-slate-300">
                 <div>
@@ -174,11 +182,15 @@ export default function M3MobileMechanicCaseStudyPage() {
                   <p>{block.gap}</p>
                 </div>
                 <div>
-                  <p className="mb-1 text-xs uppercase tracking-[0.16em] text-cyan-300/80">Evidence</p>
+                  <p className="mb-1 text-xs uppercase tracking-[0.16em] text-cyan-300/80">
+                    Evidence
+                  </p>
                   <p>{block.evidence}</p>
                 </div>
                 <div>
-                  <p className="mb-1 text-xs uppercase tracking-[0.16em] text-emerald-300/80">Fix</p>
+                  <p className="mb-1 text-xs uppercase tracking-[0.16em] text-emerald-300/80">
+                    Fix
+                  </p>
                   <p>{block.fix}</p>
                 </div>
               </div>
@@ -189,11 +201,15 @@ export default function M3MobileMechanicCaseStudyPage() {
 
       <section className="mb-10 rounded-xl border border-white/10 bg-white/[0.02] p-6">
         <p className="mb-2 text-xs uppercase tracking-[0.16em] text-amber-300/80">Execution path</p>
-        <h2 className="mb-4 text-xl font-semibold text-white">What the next release loop should look like</h2>
+        <h2 className="mb-4 text-xl font-semibold text-white">
+          What the next release loop should look like
+        </h2>
         <div className="grid gap-3 md:grid-cols-2">
           {EXECUTION_STEPS.map((step, index) => (
             <div key={step} className="rounded-lg border border-white/10 bg-black/20 p-4">
-              <p className="mb-2 text-xs uppercase tracking-[0.14em] text-slate-400">Step {index + 1}</p>
+              <p className="mb-2 text-xs uppercase tracking-[0.14em] text-slate-400">
+                Step {index + 1}
+              </p>
               <p className="text-sm leading-relaxed text-slate-200">{step}</p>
             </div>
           ))}
@@ -202,7 +218,9 @@ export default function M3MobileMechanicCaseStudyPage() {
 
       <section className="mb-10 grid gap-6 md:grid-cols-2">
         <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
-          <p className="mb-3 text-xs uppercase tracking-[0.16em] text-cyan-300/80">AiVIS proof value</p>
+          <p className="mb-3 text-xs uppercase tracking-[0.16em] text-cyan-300/80">
+            AiVIS proof value
+          </p>
           <p className="text-sm leading-relaxed text-slate-300">
             If AiVIS can show that a real mobile mechanic in Gainesville becomes easier for answer
             engines to identify, summarize, and cite after structural remediation, that is stronger
@@ -212,7 +230,9 @@ export default function M3MobileMechanicCaseStudyPage() {
         </div>
 
         <div className="rounded-xl border border-white/10 bg-white/[0.02] p-5">
-          <p className="mb-3 text-xs uppercase tracking-[0.16em] text-cyan-300/80">Integrity note</p>
+          <p className="mb-3 text-xs uppercase tracking-[0.16em] text-cyan-300/80">
+            Integrity note
+          </p>
           <p className="text-sm leading-relaxed text-slate-300">
             This page is intentionally a baseline case file, not a fabricated before-and-after win.
             The current evidence supports a 60/100 starting score, mixed citation coverage, and a
@@ -236,7 +256,9 @@ export default function M3MobileMechanicCaseStudyPage() {
 
       <section className="mt-10 flex flex-col gap-4 rounded-xl border border-white/10 bg-white/[0.02] p-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-base font-semibold text-white">Use the case file, then test the same system on your site</p>
+          <p className="text-base font-semibold text-white">
+            Use the case file, then test the same system on your site
+          </p>
           <p className="mt-1 text-sm text-slate-400">
             Review the methodology, then run a live citation audit on a page that matters.
           </p>

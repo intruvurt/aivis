@@ -56,7 +56,9 @@ const CiteNode: React.FC<{
         <span className={`cite-node__confidence confidence-${confidencePercent}`}>
           {confidencePercent}% confidence
         </span>
-        <span className="cite-node__timestamp">{new Date(cite.created_at ?? Date.now()).toLocaleString()}</span>
+        <span className="cite-node__timestamp">
+          {new Date(cite.created_at ?? Date.now()).toLocaleString()}
+        </span>
       </div>
 
       <div className="cite-node__body">
@@ -136,7 +138,9 @@ export const CiteChain: React.FC<CiteChainProps> = ({
       <div className="cite-chain__stats">
         <span>{citations.length} pieces of evidence</span>
         <span>{Math.round(avgConfidence * 100)}% average confidence</span>
-        <span>{citations.filter((c) => (c.confidence_score ?? 0) > 0.8).length} high-confidence</span>
+        <span>
+          {citations.filter((c) => (c.confidence_score ?? 0) > 0.8).length} high-confidence
+        </span>
       </div>
     </div>
   );

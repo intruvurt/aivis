@@ -58,11 +58,36 @@ export const PLATFORM_PALETTE = {
     gradient: 'from-orange-300 via-rose-300 to-red-400',
   },
   /* Score-band colors */
-  excellent: { fill: '#34d399', fillSoft: 'rgba(52,211,153,0.15)', border: 'rgba(52,211,153,0.35)', gradient: 'from-emerald-300 via-teal-300 to-emerald-500' },
-  good: { fill: '#56c3b6', fillSoft: 'rgba(86,195,182,0.15)', border: 'rgba(86,195,182,0.35)', gradient: 'from-teal-300 via-emerald-300 to-teal-500' },
-  fair: { fill: '#fbbf24', fillSoft: 'rgba(251,191,36,0.15)', border: 'rgba(251,191,36,0.35)', gradient: 'from-amber-300 via-yellow-300 to-amber-500' },
-  poor: { fill: '#f97316', fillSoft: 'rgba(249,115,22,0.15)', border: 'rgba(249,115,22,0.35)', gradient: 'from-orange-300 via-amber-300 to-orange-500' },
-  critical: { fill: '#fb7185', fillSoft: 'rgba(251,113,133,0.15)', border: 'rgba(251,113,133,0.35)', gradient: 'from-rose-400 via-red-300 to-pink-500' },
+  excellent: {
+    fill: '#34d399',
+    fillSoft: 'rgba(52,211,153,0.15)',
+    border: 'rgba(52,211,153,0.35)',
+    gradient: 'from-emerald-300 via-teal-300 to-emerald-500',
+  },
+  good: {
+    fill: '#56c3b6',
+    fillSoft: 'rgba(86,195,182,0.15)',
+    border: 'rgba(86,195,182,0.35)',
+    gradient: 'from-teal-300 via-emerald-300 to-teal-500',
+  },
+  fair: {
+    fill: '#fbbf24',
+    fillSoft: 'rgba(251,191,36,0.15)',
+    border: 'rgba(251,191,36,0.35)',
+    gradient: 'from-amber-300 via-yellow-300 to-amber-500',
+  },
+  poor: {
+    fill: '#f97316',
+    fillSoft: 'rgba(249,115,22,0.15)',
+    border: 'rgba(249,115,22,0.35)',
+    gradient: 'from-orange-300 via-amber-300 to-orange-500',
+  },
+  critical: {
+    fill: '#fb7185',
+    fillSoft: 'rgba(251,113,133,0.15)',
+    border: 'rgba(251,113,133,0.35)',
+    gradient: 'from-rose-400 via-red-300 to-pink-500',
+  },
 } as const;
 
 export const TIER_BRAND_PALETTE = {

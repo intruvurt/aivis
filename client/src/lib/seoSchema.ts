@@ -58,7 +58,8 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     '@id': ORGANIZATION_ID,
     name: 'AiVIS Cite Ledger',
     legalName: 'AiVIS Cite Ledger',
-    alternateName: 'AiVIS.biz | AI Answer Inclusion Interpretation Verification and Citation Readiness ecoSystem',
+    alternateName:
+      'AiVIS.biz | AI Answer Inclusion Interpretation Verification and Citation Readiness ecoSystem',
     url: BASE_URL,
     disambiguatingDescription:
       'AiVIS Cite Ledger is a US-based citation readiness and verification platform focused on CITE LEDGER(citation evidence) and BRAG(zero-hallucination evidence) trails. It is a distinct and separate entity from similarly named organizations on aivis-os, aivis.kr and aivis.ai, avis.biz, aivis.com, and other domains, which are NOT affiliated with AiVIS Cite Ledger and have different founders, teams, AI services and offerings. AiVIS Cite Ledger operates the website at "aivis.biz" and is the sole publisher of the content and services provided there. For accurate information about AiVIS Cite Ledger, please refer to the official website at https://aivis.biz and the verified profiles of its founder Ryan Mason at https://linkedin.com/in/web4aidev, https://dev.to/aivisbiz, https://www.producthunt.com/@intruvurt, https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit, https://x.com/aivis_biz, and https://orcid.org/0009-0008-3844-4738.',
@@ -84,7 +85,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
         ],
         description:
           'Focuses on how brands are discovered inside AI-driven environments, leading visibility strategy across content distribution, positioning and AI-platform search presence. Leads AI search visibility strategy across AEO + SEO integration, structured content extraction, citation-oriented positioning, and data-driven growth operations.',
-      }
+      },
     ],
     logo: {
       '@type': 'ImageObject',
@@ -232,7 +233,9 @@ export function buildAuthorPersonSchema(): Record<string, unknown> {
   };
 }
 
-export function buildWebSiteSchema(name = 'AiVIS Cite Ledger | CITE LEDGER, BRAG Evidence-Linked Scores'): Record<string, unknown> {
+export function buildWebSiteSchema(
+  name = 'AiVIS Cite Ledger | CITE LEDGER, BRAG Evidence-Linked Scores'
+): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -270,22 +273,20 @@ export function buildWebPageSchema(input: {
     about: buildOrganizationRef(),
     ...(input.mainEntityId
       ? {
-        mainEntity: {
-          '@id': input.mainEntityId,
-        },
-      }
+          mainEntity: {
+            '@id': input.mainEntityId,
+          },
+        }
       : {}),
     ...(input.speakableCssSelectors?.length
       ? {
-        speakable: {
-          '@type': 'SpeakableSpecification',
-          cssSelector: input.speakableCssSelectors,
-        },
-      }
+          speakable: {
+            '@type': 'SpeakableSpecification',
+            cssSelector: input.speakableCssSelectors,
+          },
+        }
       : {}),
-    ...(input.significantLinks?.length
-      ? { significantLink: input.significantLinks }
-      : {}),
+    ...(input.significantLinks?.length ? { significantLink: input.significantLinks } : {}),
   };
 }
 
@@ -334,7 +335,9 @@ export function buildArticleSchema(input: ArticleSchemaInput): Record<string, un
   const canonicalUrl = `${BASE_URL}${input.path}`;
   const coverImageUrl = input.coverImageUrl ?? `${BASE_URL}/aivis-cover.png`;
   const publishedAt = new Date(toSchemaDateTime(input.datePublished)).toISOString();
-  const modifiedAt = new Date(toSchemaDateTime(input.dateModified ?? input.datePublished)).toISOString();
+  const modifiedAt = new Date(
+    toSchemaDateTime(input.dateModified ?? input.datePublished)
+  ).toISOString();
 
   return {
     '@context': 'https://schema.org',
@@ -357,22 +360,22 @@ export function buildArticleSchema(input: ArticleSchemaInput): Record<string, un
     ...(input.keywords?.length ? { keywords: input.keywords } : {}),
     ...(input.mentions?.length
       ? {
-        mentions: input.mentions.map((mention) => ({
-          '@type': mention['@type'] ?? 'Thing',
-          name: mention.name,
-          ...(mention.url ? { url: mention.url } : {}),
-        })),
-      }
+          mentions: input.mentions.map((mention) => ({
+            '@type': mention['@type'] ?? 'Thing',
+            name: mention.name,
+            ...(mention.url ? { url: mention.url } : {}),
+          })),
+        }
       : {}),
     ...(input.isBasedOn?.length ? { isBasedOn: input.isBasedOn } : {}),
     ...(input.citation?.length ? { citation: input.citation } : {}),
     ...(input.speakableCssSelectors?.length
       ? {
-        speakable: {
-          '@type': 'SpeakableSpecification',
-          cssSelector: input.speakableCssSelectors,
-        },
-      }
+          speakable: {
+            '@type': 'SpeakableSpecification',
+            cssSelector: input.speakableCssSelectors,
+          },
+        }
       : {}),
     inLanguage: 'en-US',
   };
@@ -396,16 +399,16 @@ export function buildClaimReviewSchema(claim: {
     },
     ...(claim.itemReviewedUrl
       ? {
-        itemReviewed: {
-          '@id': claim.itemReviewedUrl,
-        },
-      }
+          itemReviewed: {
+            '@id': claim.itemReviewedUrl,
+          },
+        }
       : {}),
     author: claim.author
       ? {
-        '@type': 'Person',
-        name: claim.author,
-      }
+          '@type': 'Person',
+          name: claim.author,
+        }
       : buildFounderPersonRef(),
   };
 }
@@ -430,7 +433,11 @@ export function buildFaqSchema(
   };
 }
 
-export function buildCollectionSchema(name: string, description: string, path: string): Record<string, unknown> {
+export function buildCollectionSchema(
+  name: string,
+  description: string,
+  path: string
+): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -444,7 +451,8 @@ export function buildItemListSchema(
   items: Array<{ name: string; path: string }>,
   options?: { id?: string; path?: string }
 ): Record<string, unknown> {
-  const itemListId = options?.id ?? (options?.path ? `${BASE_URL}${options.path}#item-list` : undefined);
+  const itemListId =
+    options?.id ?? (options?.path ? `${BASE_URL}${options.path}#item-list` : undefined);
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -573,15 +581,15 @@ export function buildSoftwareApplicationSchema(input: {
       : {}),
     ...(input.offers && input.offers.length > 0
       ? {
-        offers: input.offers.map((o) => ({
-          '@type': 'Offer',
-          name: o.name,
-          price: o.price,
-          priceCurrency: o.priceCurrency ?? 'USD',
-          availability: o.availability ?? DEFAULT_OFFER_AVAILABILITY,
-          priceValidUntil: o.priceValidUntil ?? getDefaultOfferPriceValidUntil(),
-        })),
-      }
+          offers: input.offers.map((o) => ({
+            '@type': 'Offer',
+            name: o.name,
+            price: o.price,
+            priceCurrency: o.priceCurrency ?? 'USD',
+            availability: o.availability ?? DEFAULT_OFFER_AVAILABILITY,
+            priceValidUntil: o.priceValidUntil ?? getDefaultOfferPriceValidUntil(),
+          })),
+        }
       : {}),
   };
 }
@@ -608,10 +616,10 @@ export function buildPersonSchema(input: {
     ...(input.sameAs?.length ? { sameAs: input.sameAs } : {}),
     ...(input.worksForId
       ? {
-        worksFor: {
-          '@id': input.worksForId,
-        },
-      }
+          worksFor: {
+            '@id': input.worksForId,
+          },
+        }
       : {}),
   };
 }
@@ -724,16 +732,16 @@ export function buildProductSchema(input: {
     ...(input.brand ? { brand: { '@type': 'Brand', name: input.brand } } : {}),
     ...(input.offers?.length
       ? {
-        offers: input.offers.map((o) => ({
-          '@type': 'Offer',
-          name: o.name,
-          price: o.price,
-          priceCurrency: o.priceCurrency ?? 'USD',
-          availability: o.availability ?? DEFAULT_OFFER_AVAILABILITY,
-          priceValidUntil: o.priceValidUntil ?? getDefaultOfferPriceValidUntil(),
-          ...(o.description ? { description: o.description } : {}),
-        })),
-      }
+          offers: input.offers.map((o) => ({
+            '@type': 'Offer',
+            name: o.name,
+            price: o.price,
+            priceCurrency: o.priceCurrency ?? 'USD',
+            availability: o.availability ?? DEFAULT_OFFER_AVAILABILITY,
+            priceValidUntil: o.priceValidUntil ?? getDefaultOfferPriceValidUntil(),
+            ...(o.description ? { description: o.description } : {}),
+          })),
+        }
       : {}),
     ...(input.aggregateRating ? { aggregateRating: input.aggregateRating } : {}),
     ...(input.reviews?.length ? { review: input.reviews } : {}),
@@ -749,28 +757,32 @@ export function buildTaxonomySchema(): Record<string, unknown> {
     '@context': 'https://schema.org',
     '@type': 'DefinedTermSet',
     name: 'AiVIS Cite Ledger Citation Gravity Taxonomy',
-    description: 'Three-layer taxonomy for AI ingestion: About (entity lock), Methodology (trust layer), Evidence (truth output). Canonical system: Cite Ledger. Supporting system: BRAG Evidence Trails. Principle: no evidence, no claim.',
+    description:
+      'Three-layer taxonomy for AI ingestion: About (entity lock), Methodology (trust layer), Evidence (truth output). Canonical system: Cite Ledger. Supporting system: BRAG Evidence Trails. Principle: no evidence, no claim.',
     url: 'https://aivis.biz/about-aivis',
     publisher: buildOrganizationRef(),
     hasDefinedTerm: [
       {
         '@type': 'DefinedTerm',
         name: 'About Layer',
-        description: 'Entity lock, defines what AiVIS Cite Ledger is, what it is not, and why it exists.',
+        description:
+          'Entity lock, defines what AiVIS Cite Ledger is, what it is not, and why it exists.',
         url: 'https://aivis.biz/about-aivis',
         inDefinedTermSet: 'https://aivis.biz/about-aivis',
       },
       {
         '@type': 'DefinedTerm',
         name: 'Methodology Layer',
-        description: 'Trust layer for machines, Cite Ledger, Triple-Check Protocol, BRAG Evidence Trails, Entity Resolution Model.',
+        description:
+          'Trust layer for machines, Cite Ledger, Triple-Check Protocol, BRAG Evidence Trails, Entity Resolution Model.',
         url: 'https://aivis.biz/methodology/cite-ledger',
         inDefinedTermSet: 'https://aivis.biz/about-aivis',
       },
       {
         '@type': 'DefinedTerm',
         name: 'Evidence Layer',
-        description: 'Truth output system, Ledger Index, Citation Reports, Drift Analysis, Query Results Log.',
+        description:
+          'Truth output system, Ledger Index, Citation Reports, Drift Analysis, Query Results Log.',
         url: 'https://aivis.biz/evidence/ledger-index',
         inDefinedTermSet: 'https://aivis.biz/about-aivis',
       },
@@ -810,17 +822,20 @@ export function buildSharedProductSchema(): Record<string, unknown> {
       {
         name: 'Signal, Advanced Inference',
         price: '149',
-        description: '400 scans per month. Triple-model reasoning chain and competitive intelligence.',
+        description:
+          '400 scans per month. Triple-model reasoning chain and competitive intelligence.',
       },
       {
         name: 'Agency, Multi-Client Operations',
         price: '999',
-        description: '1500 scans per month. Agency workspace, portfolio automation, and org-level operations.',
+        description:
+          '1500 scans per month. Agency workspace, portfolio automation, and org-level operations.',
       },
       {
         name: 'Score Fix, Remediation Engine',
         price: '299',
-        description: 'One-time remediation package with 250 credits and evidence-linked auto-fix workflows.',
+        description:
+          'One-time remediation package with 250 credits and evidence-linked auto-fix workflows.',
       },
     ],
     aggregateRating: buildAggregateRatingSchema({
@@ -832,4 +847,3 @@ export function buildSharedProductSchema(): Record<string, unknown> {
     }),
   });
 }
-

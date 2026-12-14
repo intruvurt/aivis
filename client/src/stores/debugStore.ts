@@ -27,13 +27,13 @@ export type DebugNode = {
   id: string;
   type: DebugNodeType;
   eventType: string;
-  timestamp: number;       // performance.now() at tap time
-  wallTime: number;        // wall-clock milliseconds
+  timestamp: number; // performance.now() at tap time
+  wallTime: number; // wall-clock milliseconds
   scanId: string;
   seq: number;
   payload: ScanEvent;
   confidence?: number;
-  jitter: number;          // ms drift from declared scan ts to tap time
+  jitter: number; // ms drift from declared scan ts to tap time
 };
 
 export type DebugEdgeType = 'DERIVES_FROM' | 'CONFLICTS_WITH' | 'CONFIRMS';
@@ -80,7 +80,7 @@ type DebugState = {
   conflicts: DebugConflict[];
   activeScanId: string | null;
   isRecording: boolean;
-  replayIndex: number | null;   // null = live, number = replaying at that index
+  replayIndex: number | null; // null = live, number = replaying at that index
 
   // Actions
   tapEvent: (event: ScanEvent, scanId: string, seq: number) => void;
@@ -95,11 +95,16 @@ type DebugState = {
 
 function eventToNodeType(event: ScanEvent): DebugNodeType {
   switch (event.type) {
-    case 'SCAN_STARTED': return 'AGENT';
-    case 'CITE_FOUND': return 'VOTE';
-    case 'SCORE_UPDATED': return 'REDUCE';
-    case 'SCAN_COMPLETED': return 'REDUCE';
-    default: return 'EVENT';
+    case 'SCAN_STARTED':
+      return 'AGENT';
+    case 'CITE_FOUND':
+      return 'VOTE';
+    case 'SCORE_UPDATED':
+      return 'REDUCE';
+    case 'SCAN_COMPLETED':
+      return 'REDUCE';
+    default:
+      return 'EVENT';
   }
 }
 
@@ -111,23 +116,24 @@ function extractConfidence(event: ScanEvent): number | undefined {
 
 function agentLaneKey(event: ScanEvent): string {
   switch (event.type) {
-    case 'CITE_FOUND': return 'CitationVoter';
-    case 'ENTITY_EXTRACTED': return 'EntityAgent';
-    case 'INTERPRETATION': return 'InterpretAgent';
-    case 'SCORE_UPDATED': return `Reducer:${event.layer}`;
-    case 'SCAN_COMPLETED': return 'Finaliser';
-    default: return 'Orchestrator';
+    case 'CITE_FOUND':
+      return 'CitationVoter';
+    case 'ENTITY_EXTRACTED':
+      return 'EntityAgent';
+    case 'INTERPRETATION':
+      return 'InterpretAgent';
+    case 'SCORE_UPDATED':
+      return `Reducer:${event.layer}`;
+    case 'SCAN_COMPLETED':
+      return 'Finaliser';
+    default:
+      return 'Orchestrator';
   }
 }
 
 let _nodeSerial = 0;
 
-function buildNode(
-  event: ScanEvent,
-  scanId: string,
-  seq: number,
-  nowPerf: number,
-): DebugNode {
+function buildNode(event: ScanEvent, scanId: string, seq: number, nowPerf: number): DebugNode {
   _nodeSerial++;
   const scanTs = event.type === 'SCAN_STARTED' ? event.ts : nowPerf;
   return {
@@ -155,14 +161,12 @@ function detectConflicts(nodes: DebugNode[], newNode: DebugNode): DebugConflict[
       n.eventType === 'CITE_FOUND' &&
       n.scanId === newNode.scanId &&
       (n.payload as Extract<ScanEvent, { type: 'CITE_FOUND' }>).cite.evidence_key ===
-      cite.evidence_key,
+        cite.evidence_key
   );
 
   if (sameKey.length >= 2) {
     const confidences = sameKey
-      .map(
-        (n) => (n.payload as Extract<ScanEvent, { type: 'CITE_FOUND' }>).cite.confidence,
-      )
+      .map((n) => (n.payload as Extract<ScanEvent, { type: 'CITE_FOUND' }>).cite.confidence)
       .filter((c): c is number => typeof c === 'number');
     const max = Math.max(...confidences);
     const min = Math.min(...confidences);
@@ -176,10 +180,8 @@ function detectConflicts(nodes: DebugNode[], newNode: DebugNode): DebugConflict[
         sources: [
           ...new Set(
             sameKey
-              .map(
-                (n) => (n.payload as Extract<ScanEvent, { type: 'CITE_FOUND' }>).cite.source,
-              )
-              .filter((s): s is string => typeof s === 'string'),
+              .map((n) => (n.payload as Extract<ScanEvent, { type: 'CITE_FOUND' }>).cite.source)
+              .filter((s): s is string => typeof s === 'string')
           ),
         ],
         involvedNodeIds: sameKey.map((n) => n.id),

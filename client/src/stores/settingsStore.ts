@@ -32,12 +32,12 @@ interface UserPreferences {
   touchMode: 'auto' | 'on' | 'off';
   showAnimations: boolean;
   fontSize: FontSize;
-  
+
   // Analysis Settings
   defaultAnalysisDepth: AnalysisDepth;
   autoSaveResults: boolean;
   showAdvancedMetrics: boolean;
-  
+
   // Notification Settings
   emailNotifications: boolean;
   browserNotifications: boolean;
@@ -45,12 +45,12 @@ interface UserPreferences {
   inAppEnabled: boolean;
   soundEnabled: boolean;
   mutedCategories: NotificationCategory[];
-  
+
   // Dashboard Settings
   defaultView: DefaultView;
   itemsPerPage: number;
   showQuickStats: boolean;
-  
+
   // Privacy Settings
   shareAnalytics: boolean;
   saveHistory: boolean;
@@ -76,11 +76,11 @@ interface UserPreferences {
 interface SettingsState extends UserPreferences {
   // Profile Details (local cache)
   profile: UserProfile;
-  
+
   // Metadata
   lastSyncedAt: string | null;
   version: number;
-  
+
   // Actions
   setTheme: (theme: ThemeMode) => void;
   setCompactMode: (enabled: boolean) => void;
@@ -124,12 +124,12 @@ const defaultPreferences: UserPreferences = {
   touchMode: 'auto' as const,
   showAnimations: true,
   fontSize: 'medium',
-  
+
   // Analysis
   defaultAnalysisDepth: 'standard',
   autoSaveResults: true,
   showAdvancedMetrics: false,
-  
+
   // Notifications
   emailNotifications: true,
   browserNotifications: false,
@@ -137,12 +137,12 @@ const defaultPreferences: UserPreferences = {
   inAppEnabled: true,
   soundEnabled: true,
   mutedCategories: [],
-  
+
   // Dashboard
   defaultView: 'list',
   itemsPerPage: 10,
   showQuickStats: true,
-  
+
   // Privacy
   shareAnalytics: false,
   saveHistory: true,
@@ -174,12 +174,8 @@ const defaultProfile: UserProfile = {
   website: '',
   primaryColor: '#f97316',
   accentColor: '#0ea5e9',
-  timezone: typeof Intl !== 'undefined' 
-    ? Intl.DateTimeFormat().resolvedOptions().timeZone 
-    : 'UTC',
-  language: typeof navigator !== 'undefined' 
-    ? navigator.language || 'en-US' 
-    : 'en-US',
+  timezone: typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'UTC',
+  language: typeof navigator !== 'undefined' ? navigator.language || 'en-US' : 'en-US',
 };
 
 // Helper to detect system theme preference (defaults to dark)
@@ -195,7 +191,7 @@ export const useSettingsStore = create<SettingsState>()(
       profile: defaultProfile,
       lastSyncedAt: null,
       version: 2,
-      
+
       // Display Actions
       setTheme: (theme) => {
         set({ theme });
@@ -208,18 +204,19 @@ export const useSettingsStore = create<SettingsState>()(
           document.documentElement.style.colorScheme = effectiveTheme;
         }
       },
-      
+
       setCompactMode: (compactMode) => set({ compactMode }),
 
       setTouchMode: (touchMode) => {
         set({ touchMode });
         if (typeof document !== 'undefined') {
-          const shouldEnable = touchMode === 'on' ||
+          const shouldEnable =
+            touchMode === 'on' ||
             (touchMode === 'auto' && window.matchMedia('(pointer: coarse)').matches);
           document.documentElement.classList.toggle('touch-mode', shouldEnable);
         }
       },
-      
+
       setShowAnimations: (showAnimations) => {
         set({ showAnimations });
         // Apply to document
@@ -231,63 +228,65 @@ export const useSettingsStore = create<SettingsState>()(
           }
         }
       },
-      
+
       setFontSize: (fontSize) => {
         set({ fontSize });
         // Apply font size to document
         if (typeof document !== 'undefined') {
           document.documentElement.classList.remove('text-sm', 'text-base', 'text-lg');
-          const sizeClass = 
-            fontSize === 'small' ? 'text-sm' : 
-            fontSize === 'large' ? 'text-lg' : 
-            'text-base';
+          const sizeClass =
+            fontSize === 'small' ? 'text-sm' : fontSize === 'large' ? 'text-lg' : 'text-base';
           document.documentElement.classList.add(sizeClass);
         }
       },
-      
+
       // Analysis Actions
       setDefaultAnalysisDepth: (defaultAnalysisDepth) => set({ defaultAnalysisDepth }),
       setAutoSaveResults: (autoSaveResults) => set({ autoSaveResults }),
       setShowAdvancedMetrics: (showAdvancedMetrics) => set({ showAdvancedMetrics }),
-      
+
       // Notification Actions
       setEmailNotifications: (emailNotifications) => set({ emailNotifications }),
-      
+
       setBrowserNotifications: (browserNotifications) => {
         set({ browserNotifications });
         // Request permission if enabling
-        if (browserNotifications && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+        if (
+          browserNotifications &&
+          typeof Notification !== 'undefined' &&
+          Notification.permission === 'default'
+        ) {
           Notification.requestPermission().catch(console.error);
         }
       },
-      
+
       setNotificationFrequency: (notificationFrequency) => set({ notificationFrequency }),
-      
+
       setInAppEnabled: (inAppEnabled) => set({ inAppEnabled }),
       setSoundEnabled: (soundEnabled) => set({ soundEnabled }),
       setMutedCategories: (mutedCategories) => set({ mutedCategories }),
-      
+
       // Dashboard Actions
       setDefaultView: (defaultView) => set({ defaultView }),
-      
+
       setItemsPerPage: (itemsPerPage) => {
         // Validate range
         const validCount = Math.max(5, Math.min(50, itemsPerPage));
         set({ itemsPerPage: validCount });
       },
-      
+
       setShowQuickStats: (showQuickStats) => set({ showQuickStats }),
-      
+
       // Privacy Actions
       setShareAnalytics: (shareAnalytics) => set({ shareAnalytics }),
       setSaveHistory: (saveHistory) => set({ saveHistory }),
-      
+
       setHistoryRetentionDays: (historyRetentionDays) => {
         // Validate range (7-365 days)
         const validDays = Math.max(7, Math.min(365, historyRetentionDays));
         set({ historyRetentionDays: validDays });
       },
-      
+
       setShareLinkExpirationDays: (shareLinkExpirationDays) => {
         // Valid values: 0 (never), 7, 14, 30, 90
         set({ shareLinkExpirationDays });
@@ -300,7 +299,8 @@ export const useSettingsStore = create<SettingsState>()(
       // Evidence Widget Actions
       setShowEvidenceWidget: (showEvidenceWidget) => set({ showEvidenceWidget }),
       setEvidenceWidgetMode: (evidenceWidgetMode) => set({ evidenceWidgetMode }),
-      setEvidenceWidgetCanvasEnabled: (evidenceWidgetCanvasEnabled) => set({ evidenceWidgetCanvasEnabled }),
+      setEvidenceWidgetCanvasEnabled: (evidenceWidgetCanvasEnabled) =>
+        set({ evidenceWidgetCanvasEnabled }),
       setEvidenceWidgetSticky: (evidenceWidgetSticky) => set({ evidenceWidgetSticky }),
       setEvidenceWidgetOpacityIdle: (evidenceWidgetOpacityIdle) => {
         const clamped = Math.max(0.08, Math.min(0.8, Number(evidenceWidgetOpacityIdle) || 0.24));
@@ -311,7 +311,7 @@ export const useSettingsStore = create<SettingsState>()(
         const y = Math.max(0, Math.round(Number(evidenceWidgetPosition?.y) || 0));
         set({ evidenceWidgetPosition: { x, y } });
       },
-      
+
       // Profile Actions
       updateProfile: (profileUpdate) => {
         set((state) => ({
@@ -319,7 +319,7 @@ export const useSettingsStore = create<SettingsState>()(
           lastSyncedAt: new Date().toISOString(),
         }));
       },
-      
+
       // Utility Actions
       resetSettings: () => {
         set({
@@ -327,12 +327,17 @@ export const useSettingsStore = create<SettingsState>()(
           profile: defaultProfile,
           lastSyncedAt: null,
         });
-        
+
         // Reset document classes
         if (typeof document !== 'undefined') {
           document.documentElement.classList.remove(
-            'light', 'dark', 'no-animations', 'touch-mode',
-            'text-sm', 'text-base', 'text-lg'
+            'light',
+            'dark',
+            'no-animations',
+            'touch-mode',
+            'text-sm',
+            'text-base',
+            'text-lg'
           );
           const effectiveTheme: 'light' | 'dark' = 'dark';
           document.documentElement.classList.add(effectiveTheme, 'text-base');
@@ -340,11 +345,11 @@ export const useSettingsStore = create<SettingsState>()(
           document.documentElement.style.colorScheme = effectiveTheme;
         }
       },
-      
+
       updateLastSynced: () => {
         set({ lastSyncedAt: new Date().toISOString() });
       },
-      
+
       getEffectiveTheme: () => {
         const state = get();
         return state.theme === 'system' ? getSystemTheme() : state.theme;
@@ -424,23 +429,26 @@ export const useSettingsStore = create<SettingsState>()(
 export const useTheme = () => useSettingsStore((state) => state.theme);
 export const useEffectiveTheme = () => useSettingsStore((state) => state.getEffectiveTheme());
 export const useProfile = () => useSettingsStore((state) => state.profile);
-export const useNotificationSettings = () => useSettingsStore((state) => ({
-  email: state.emailNotifications,
-  browser: state.browserNotifications,
-  frequency: state.notificationFrequency,
-  inAppEnabled: state.inAppEnabled,
-  soundEnabled: state.soundEnabled,
-  mutedCategories: state.mutedCategories,
-}));
-export const useDashboardSettings = () => useSettingsStore((state) => ({
-  view: state.defaultView,
-  itemsPerPage: state.itemsPerPage,
-  showQuickStats: state.showQuickStats,
-}));
-export const useBixSettings = () => useSettingsStore((state) => ({
-  webDataEnabled: state.bixWebDataEnabled,
-  verbosity: state.bixVerbosity,
-}));
+export const useNotificationSettings = () =>
+  useSettingsStore((state) => ({
+    email: state.emailNotifications,
+    browser: state.browserNotifications,
+    frequency: state.notificationFrequency,
+    inAppEnabled: state.inAppEnabled,
+    soundEnabled: state.soundEnabled,
+    mutedCategories: state.mutedCategories,
+  }));
+export const useDashboardSettings = () =>
+  useSettingsStore((state) => ({
+    view: state.defaultView,
+    itemsPerPage: state.itemsPerPage,
+    showQuickStats: state.showQuickStats,
+  }));
+export const useBixSettings = () =>
+  useSettingsStore((state) => ({
+    webDataEnabled: state.bixWebDataEnabled,
+    verbosity: state.bixVerbosity,
+  }));
 export const useEvidenceWidgetSettings = () =>
   useSettingsStore((state) => ({
     showEvidenceWidget: state.showEvidenceWidget,

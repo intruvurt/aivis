@@ -25,9 +25,7 @@ function applySettingsToDOM(state: ReturnType<typeof useSettingsStore.getState>)
   // --- Font size ---
   root.classList.remove('text-sm', 'text-base', 'text-lg');
   const sizeClass =
-    state.fontSize === 'small' ? 'text-sm' :
-    state.fontSize === 'large' ? 'text-lg' :
-    'text-base';
+    state.fontSize === 'small' ? 'text-sm' : state.fontSize === 'large' ? 'text-lg' : 'text-base';
   root.classList.add(sizeClass);
 
   // --- Animations ---
@@ -38,8 +36,11 @@ function applySettingsToDOM(state: ReturnType<typeof useSettingsStore.getState>)
   root.classList.toggle('compact', state.compactMode);
 
   // --- Touch mode ---
-  const enableTouch = state.touchMode === 'on' ||
-    (state.touchMode === 'auto' && typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches);
+  const enableTouch =
+    state.touchMode === 'on' ||
+    (state.touchMode === 'auto' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(pointer: coarse)').matches);
   root.classList.toggle('touch-mode', enableTouch);
 }
 
@@ -89,10 +90,14 @@ export function useInitializeSettings() {
         if (parsed.showAnimations !== undefined) store.setShowAnimations(parsed.showAnimations);
         if (parsed.defaultAnalysisDepth) store.setDefaultAnalysisDepth(parsed.defaultAnalysisDepth);
         if (parsed.autoSaveResults !== undefined) store.setAutoSaveResults(parsed.autoSaveResults);
-        if (parsed.showAdvancedMetrics !== undefined) store.setShowAdvancedMetrics(parsed.showAdvancedMetrics);
-        if (parsed.emailNotifications !== undefined) store.setEmailNotifications(parsed.emailNotifications);
-        if (parsed.browserNotifications !== undefined) store.setBrowserNotifications(parsed.browserNotifications);
-        if (parsed.notificationFrequency) store.setNotificationFrequency(parsed.notificationFrequency);
+        if (parsed.showAdvancedMetrics !== undefined)
+          store.setShowAdvancedMetrics(parsed.showAdvancedMetrics);
+        if (parsed.emailNotifications !== undefined)
+          store.setEmailNotifications(parsed.emailNotifications);
+        if (parsed.browserNotifications !== undefined)
+          store.setBrowserNotifications(parsed.browserNotifications);
+        if (parsed.notificationFrequency)
+          store.setNotificationFrequency(parsed.notificationFrequency);
         if (parsed.defaultView) store.setDefaultView(parsed.defaultView);
         if (parsed.itemsPerPage) store.setItemsPerPage(parsed.itemsPerPage);
         if (parsed.showQuickStats !== undefined) store.setShowQuickStats(parsed.showQuickStats);
@@ -102,7 +107,9 @@ export function useInitializeSettings() {
         if (parsed.profile) store.updateProfile(parsed.profile);
         // Remove old key
         localStorage.removeItem('user-settings');
-      } catch { /* ignore corrupt data */ }
+      } catch {
+        /* ignore corrupt data */
+      }
     }
   }, []);
 }
@@ -164,9 +171,10 @@ export function applySettingsEagerly() {
       // No settings saved — respect system preference, default dark (app is dark-first).
       // The inline script in index.html already handled this for the initial paint;
       // we just need to ensure the class is set consistently for React's first render.
-      const prefersDark = typeof window !== 'undefined'
-        ? !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)
-        : true;
+      const prefersDark =
+        typeof window !== 'undefined'
+          ? !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)
+          : true;
       const fallbackTheme: 'light' | 'dark' = prefersDark ? 'dark' : 'dark'; // always dark when no explicit save
       document.documentElement.classList.remove('light', 'dark');
       document.documentElement.classList.add(fallbackTheme);

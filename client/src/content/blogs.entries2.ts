@@ -8,18 +8,34 @@ export const STATIC_BLOG_ENTRIES_PART2: BlogEntry[] = [
     description:
       'The gap between traditional SEO tools and what AI answer engines actually need is costing businesses citations every day. AiVIS Cite Ledger closes that increasing gap for agencies managing multiple clients and SMBs competing against bigger brands.',
     excerpt:
-      'Your SEO tool says you are ranking. The AI answering your customer\'s question says you do not exist. That disconnect is the reason agencies and SMBs are moving to AiVIS Cite Ledger.',
+      "Your SEO tool says you are ranking. The AI answering your customer's question says you do not exist. That disconnect is the reason agencies and SMBs are moving to AiVIS Cite Ledger.",
     publishedAt: '2026-03-24',
     readMinutes: 9,
     category: 'strategy',
-    tags: ['Strategy', 'discovery', 'evidence', 'query', 'mention-monitoring', 'AEO', 'Citations', 'Advanced'],
-    keywords: ['aivis.biz  for agencies', 'smb visibility', 'ai answer engine optimization', 'agency seo tools', 'citation tracking'],
+    tags: [
+      'Strategy',
+      'discovery',
+      'evidence',
+      'query',
+      'mention-monitoring',
+      'AEO',
+      'Citations',
+      'Advanced',
+    ],
+    keywords: [
+      'aivis.biz  for agencies',
+      'smb visibility',
+      'ai answer engine optimization',
+      'agency seo tools',
+      'citation tracking',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Answer Engine Optimization', 'AI Discoverability', 'Agency Strategy'],
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
-      experience: '8+ years in HTML, BLOGGING, AI annotation, AI dataset management, AI ranking strategy, and agency operations',
+      experience:
+        '8+ years in HTML, BLOGGING, AI annotation, AI dataset management, AI ranking strategy, and agency operations',
     },
     content: `Here is the reality nobody in the SEO industry wants to say out loud. Your client ranks on page one. Their meta description is sharp. Their backlink profile is clean. And when a potential customer asks ChatGPT or Perplexity about the exact problem your client solves, their brand does not get mentioned. Not once.
 
@@ -150,7 +166,13 @@ Run your first audit at [aivis.biz](https://aivis.biz). It takes 30 seconds and 
     readMinutes: 7,
     category: 'implementation',
     tags: ['Implementation', 'Strategy', 'Advanced', 'Visibility'],
-    keywords: ['team workspace', 'agency management', 'multi-tenant', 'role-based access', 'client isolation'],
+    keywords: [
+      'team workspace',
+      'agency management',
+      'multi-tenant',
+      'role-based access',
+      'client isolation',
+    ],
     author: {
       name: 'Ryan Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -248,13 +270,36 @@ Try it out at [aivis.biz/app/team](https://aivis.biz/app/team).`,
     publishedAt: '2026-03-24',
     readMinutes: 7,
     category: 'implementation',
-    tags: ['Citations', 'Mentions', 'Authority', 'AEO', 'Implementation', 'Visibility', 'Technical Schema', 'Advanced JSON-LD', 'Structured Data', 'Search Engine Optimization'],
-    keywords: ['citation testing', 'ai citation verification', 'articles and code docs analysis', 'duckduckgo', 'bing', 'perplexity citations', 'brand verification'],
+    tags: [
+      'Citations',
+      'Mentions',
+      'Authority',
+      'AEO',
+      'Implementation',
+      'Visibility',
+      'Technical Schema',
+      'Advanced JSON-LD',
+      'Structured Data',
+      'Search Engine Optimization',
+    ],
+    keywords: [
+      'citation testing',
+      'ai citation verification',
+      'articles and code docs analysis',
+      'duckduckgo',
+      'bing',
+      'perplexity citations',
+      'brand verification',
+    ],
     author: {
-      name: 'R. Mason',  //R. Mason is Ryan Mason - Technical Founder of AiVIS Cite Ledger
+      name: 'R. Mason', //R. Mason is Ryan Mason - Technical Founder of AiVIS Cite Ledger
       title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Citation Verification', 'AI Retrieval Systems', 'Search Engine Architecture'],
-      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research', 'Search Engine Analysis'],
+      credentials: [
+        'Founded AiVIS Cite Ledger',
+        'AI Visibility Research',
+        'Search Engine Analysis',
+      ],
       experience: '8+ years in search infrastructure and AI systems',
     },
     content: `You ran the audit. You fixed the schema. You restructured your headings. You added FAQPage markup. Your visibility score went from 42 to 78. That is real progress.
@@ -373,11 +418,21 @@ Try it at [aivis.ing](https://aivis.ing). The first 3 audits are free.`,
     readMinutes: 7,
     category: 'strategy',
     tags: ['Strategy', 'Visibility', 'AEO', 'Citations', 'Advanced'],
-    keywords: ['competitor tracking', 'competitive analysis', 'ai visibility comparison', 'opportunity detection', 'structural gaps'],
+    keywords: [
+      'competitor tracking',
+      'competitive analysis',
+      'ai visibility comparison',
+      'opportunity detection',
+      'structural gaps',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
-      expertise: ['Competitive Intelligence', 'AI Visibility Strategy', 'Answer Engine Optimization'],
+      expertise: [
+        'Competitive Intelligence',
+        'AI Visibility Strategy',
+        'Answer Engine Optimization',
+      ],
       credentials: ['Founded AiVIS Cite Ledger'],
       experience: '8+ years in SEO competitive analysis and AI systems',
     },
@@ -465,7 +520,12 @@ Add your first competitor at [aivis.ing/competitors](https://aivis.ing/competito
     readMinutes: 6,
     category: 'strategy',
     tags: ['Strategy', 'Visibility', 'Citations', 'AEO', 'Advanced'],
-    keywords: ['brand mention tracking', 'ai source discovery', 'public mention monitoring', 'community signals'],
+    keywords: [
+      'brand mention tracking',
+      'ai source discovery',
+      'public mention monitoring',
+      'community signals',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -539,7 +599,13 @@ Brand mention tracking is available for Alignment tier and above. Start scanning
     readMinutes: 7,
     category: 'technology',
     tags: ['AI-Tech', 'Technical', 'Visibility', 'Schema', 'Extraction'],
-    keywords: ['ssfr framework', 'evidence scoring', 'source signal fact relationship', 'deterministic audit', 'machine readability'],
+    keywords: [
+      'ssfr framework',
+      'evidence scoring',
+      'source signal fact relationship',
+      'deterministic audit',
+      'machine readability',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -643,7 +709,14 @@ See your SSFR breakdown at [aivis.ing](https://aivis.ing). Run your first audit 
     readMinutes: 7,
     category: 'technology',
     tags: ['AI-Tech', 'Implementation', 'Technical', 'Visibility', 'Schema'],
-    keywords: ['score fix', 'autopr', 'automated github pr', 'ai remediation', 'code fix', 'mcp integration'],
+    keywords: [
+      'score fix',
+      'autopr',
+      'automated github pr',
+      'ai remediation',
+      'code fix',
+      'mcp integration',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -739,14 +812,20 @@ Score Fix is available as a $299 one-time add-on at [aivis.biz/pricing](https://
     path: '/blogs/reverse-engineering-competitors-decompile-ghost-audit-simulate',
     title: 'Reverse Engineering Competitors: Decompile, Ghost Audit, and Simulate',
     description:
-      'Take apart any competitor\'s page structure. Run a ghost audit without them knowing. Simulate how AI models evaluate their content versus yours.',
+      "Take apart any competitor's page structure. Run a ghost audit without them knowing. Simulate how AI models evaluate their content versus yours.",
     excerpt:
       'You want to know why they get cited and you do not. The reverse engineering tools show you their structural DNA without guessing.',
     publishedAt: '2026-03-24',
     readMinutes: 6,
     category: 'strategy',
     tags: ['Strategy', 'Advanced', 'Visibility', 'AEO', 'Technical'],
-    keywords: ['reverse engineering', 'competitor decompile', 'ghost audit', 'ai simulation', 'structural analysis'],
+    keywords: [
+      'reverse engineering',
+      'competitor decompile',
+      'ghost audit',
+      'ai simulation',
+      'structural analysis',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -825,7 +904,13 @@ Try the reverse engineering tools at [aivis.ing/reverse-engineer](https://aivis.
     readMinutes: 6,
     category: 'implementation',
     tags: ['Implementation', 'Schema', 'Technical', 'Foundational', 'Extraction'],
-    keywords: ['free schema validator', 'robots checker', 'content extractability', 'free seo tools', 'ai visibility tools'],
+    keywords: [
+      'free schema validator',
+      'robots checker',
+      'content extractability',
+      'free seo tools',
+      'ai visibility tools',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -926,7 +1011,13 @@ Start with the free tools. See what the machines see. Then decide if you want th
     readMinutes: 6,
     category: 'implementation',
     tags: ['Implementation', 'Strategy', 'Advanced', 'Visibility'],
-    keywords: ['scheduled rescans', 'autopilot monitoring', 'score tracking', 'delta tracking', 'ai visibility monitoring'],
+    keywords: [
+      'scheduled rescans',
+      'autopilot monitoring',
+      'score tracking',
+      'delta tracking',
+      'ai visibility monitoring',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -1006,7 +1097,8 @@ Set up your first scheduled rescan at [aivis.ing](https://aivis.ing). It starts 
   {
     slug: 'cannot-access-before-initialization-react-vite-production-tdz-fix',
     path: '/blogs/cannot-access-before-initialization-react-vite-production-tdz-fix',
-    title: 'Cannot Access Before Initialization - React + Vite Production Build TDZ Crash (And How to Fix It)',
+    title:
+      'Cannot Access Before Initialization - React + Vite Production Build TDZ Crash (And How to Fix It)',
     description:
       'Your React app works in dev mode, passes TypeScript checks, has zero circular deps - but crashes in production with a cryptic minified variable error. Here is the exact debugging technique and fix.',
     excerpt:
@@ -1301,7 +1393,16 @@ The real lesson: production builds are a different runtime. Test against the run
     readMinutes: 10,
     category: 'technology',
     tags: ['AI-Tech', 'Strategy', 'Visibility', 'Foundational'],
-    keywords: ['guidebot', 'BIX', 'AI assistant', 'platform assistant', 'bounded AI', 'context-aware', 'AI visibility', 'AiVIS Cite Ledger'],
+    keywords: [
+      'guidebot',
+      'BIX',
+      'AI assistant',
+      'platform assistant',
+      'bounded AI',
+      'context-aware',
+      'AI visibility',
+      'AiVIS Cite Ledger',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -1465,7 +1566,14 @@ That is what boundaries in excess looks like in practice.`,
     readMinutes: 9,
     category: 'technology',
     tags: ['AI-Tech', 'Technical', 'Implementation', 'AEO'],
-    keywords: ['MCP audit workflow', 'Claude Desktop audit', 'AI visibility pipeline', 'automated audit', 'model context protocol', 'AiVIS Cite Ledger MCP'],
+    keywords: [
+      'MCP audit workflow',
+      'Claude Desktop audit',
+      'AI visibility pipeline',
+      'automated audit',
+      'model context protocol',
+      'AiVIS Cite Ledger MCP',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -1546,7 +1654,8 @@ That is the operational shift MCP enables. Not smarter AI. Just tighter loops.`,
   {
     slug: 'team-workspace-aivis-the-shared-audit-layer-builders-have-been-missing',
     path: '/blogs/team-workspace-aivis-the-shared-audit-layer-builders-have-been-missing',
-    title: 'Team Workspaces on AiVIS Cite Ledger: The Shared Audit Layer Builders Have Been Missing',
+    title:
+      'Team Workspaces on AiVIS Cite Ledger: The Shared Audit Layer Builders Have Been Missing',
     description:
       'Solo audits die in Notion. Shared workspaces move your team from findings to shipped fixes without the usual coordination overhead.',
     excerpt:
@@ -1555,7 +1664,14 @@ That is the operational shift MCP enables. Not smarter AI. Just tighter loops.`,
     readMinutes: 7,
     category: 'implementation',
     tags: ['Visibility', 'Implementation', 'Strategy', 'Technical'],
-    keywords: ['team workspace audit', 'shared AI visibility', 'collaborative audit workflow', 'AiVIS Cite Ledger team', 'multi-user audit', 'workspace audit management'],
+    keywords: [
+      'team workspace audit',
+      'shared AI visibility',
+      'collaborative audit workflow',
+      'AiVIS Cite Ledger team',
+      'multi-user audit',
+      'workspace audit management',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -1624,7 +1740,8 @@ That is what shared workspaces solve. Not the technical problem. The organizatio
   {
     slug: 'webmcp-third-party-tool-calling-aivis-the-headless-audit-engine',
     path: '/blogs/webmcp-third-party-tool-calling-aivis-the-headless-audit-engine',
-    title: 'WebMCP and Third-Party Tool Calling on AiVIS Cite Ledger: Treating Your Audit Tool Like an API-First Intelligence Layer',
+    title:
+      'WebMCP and Third-Party Tool Calling on AiVIS Cite Ledger: Treating Your Audit Tool Like an API-First Intelligence Layer',
     description:
       'What happens when you stop treating your audit tool as a dashboard and start treating it as a callable data source for AI agents, Zapier zaps, and custom tooling.',
     excerpt:
@@ -1633,7 +1750,15 @@ That is what shared workspaces solve. Not the technical problem. The organizatio
     readMinutes: 10,
     category: 'technology',
     tags: ['AI-Tech', 'Technical', 'Advanced', 'Citations'],
-    keywords: ['WebMCP', 'AiVIS Cite Ledger API', 'third party tool calling', 'headless audit', 'audit API integration', 'AI agent audit', 'Zapier audit workflow'],
+    keywords: [
+      'WebMCP',
+      'AiVIS Cite Ledger API',
+      'third party tool calling',
+      'headless audit',
+      'audit API integration',
+      'AI agent audit',
+      'Zapier audit workflow',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -1796,7 +1921,14 @@ Your website is not competing for clicks anymore. It is competing to be included
     readMinutes: 11,
     category: 'aeo',
     tags: ['AEO', 'Visibility', 'Citations', 'Strategy'],
-    keywords: ['AI visibility', 'AI answers', 'citation readiness', 'answer engines', 'machine readability', 'AEO'],
+    keywords: [
+      'AI visibility',
+      'AI answers',
+      'citation readiness',
+      'answer engines',
+      'machine readability',
+      'AEO',
+    ],
     author: {
       name: 'R. Mason / AiVIS Cite Ledger',
       title: 'AI Visibility Research',
@@ -1832,7 +1964,14 @@ Your website is not competing for clicks anymore. It is competing to be included
     readMinutes: 9,
     category: 'aeo',
     tags: ['AEO', 'Visibility', 'Citations', 'Strategy', 'Foundational'],
-    keywords: ['AI visibility', 'ranking vs citation', 'answer engine optimization', 'invisible to AI', 'citation gap', 'AEO strategy'],
+    keywords: [
+      'AI visibility',
+      'ranking vs citation',
+      'answer engine optimization',
+      'invisible to AI',
+      'citation gap',
+      'AEO strategy',
+    ],
     author: {
       name: 'R. Mason / AiVIS Cite Ledger',
       title: 'AI Visibility Research',
@@ -1947,7 +2086,14 @@ The time to fix the ranking-citation gap is now, while the window is still open 
     readMinutes: 6,
     category: 'strategy',
     tags: ['Strategy', 'Visibility', 'Foundational'],
-    keywords: ['AiVIS Cite Ledger Starter tier', 'AI visibility pricing', '$15 AI audit', 'paid AI model', 'evidence-backed audit', 'AiVIS Cite Ledger plans'],
+    keywords: [
+      'AiVIS Cite Ledger Starter tier',
+      'AI visibility pricing',
+      '$15 AI audit',
+      'paid AI model',
+      'evidence-backed audit',
+      'AiVIS Cite Ledger plans',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -2045,7 +2191,14 @@ Read more about <a href="/blogs/choosing-the-right-ai-visibility-plan-observer-v
     readMinutes: 8,
     category: 'technology',
     tags: ['AI-Tech', 'Citations', 'Advanced', 'Visibility'],
-    keywords: ['evidence trail', 'BRAG evidence', 'AI audit evidence', 'evidence-backed recommendations', 'audit transparency', 'structural proof'],
+    keywords: [
+      'evidence trail',
+      'BRAG evidence',
+      'AI audit evidence',
+      'evidence-backed recommendations',
+      'audit transparency',
+      'structural proof',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -2136,13 +2289,21 @@ Read about <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15"
     readMinutes: 7,
     category: 'strategy',
     tags: ['Strategy', 'Visibility', 'Foundational'],
-    keywords: ['AiVIS Cite Ledger plans comparison', 'Observer vs Starter', 'Starter vs Alignment', 'AI visibility pricing', 'which AiVIS Cite Ledger plan', 'AiVIS Cite Ledger tier comparison'],
+    keywords: [
+      'AiVIS Cite Ledger plans comparison',
+      'Observer vs Starter',
+      'Starter vs Alignment',
+      'AI visibility pricing',
+      'which AiVIS Cite Ledger plan',
+      'AiVIS Cite Ledger tier comparison',
+    ],
     author: {
       name: 'Ryan Mason',
       title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Answer Engine Optimization', 'Product Strategy', 'AI Discoverability'],
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
-      experience: '8+ years in Web development, IT, SEO, Content or Blog creation, AI answer inclusion strategy',
+      experience:
+        '8+ years in Web development, IT, SEO, Content or Blog creation, AI answer inclusion strategy',
     },
     content: `## The 5-Tier Model
 
@@ -2287,11 +2448,26 @@ Annual billing is available for subscription tiers. Alignment billed annually is
     readMinutes: 9,
     category: 'aeo',
     tags: ['AEO', 'Visibility', 'Strategy', 'Foundational'],
-    keywords: ['AI visibility', 'machine readability', 'answer engines', 'AI search', 'website structure', 'AI citations', 'AI trust signals', 'SEO vs AEO', 'AI understanding'],
+    keywords: [
+      'AI visibility',
+      'machine readability',
+      'answer engines',
+      'AI search',
+      'website structure',
+      'AI citations',
+      'AI trust signals',
+      'SEO vs AEO',
+      'AI understanding',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
-      expertise: ['AI Visibility', 'Machine Readability', 'Answer Engine Optimization', 'Web Infrastructure'],
+      expertise: [
+        'AI Visibility',
+        'Machine Readability',
+        'Answer Engine Optimization',
+        'Web Infrastructure',
+      ],
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in web infrastructure, SaaS, and AI visibility systems',
     },
@@ -2450,7 +2626,7 @@ Curious how your site looks to AI systems? Run a free audit at [AiVIS Cite Ledge
   {
     slug: 'brand-authority-mention-tracking-entity-clarity-ai',
     path: '/blogs/brand-authority-mention-tracking-entity-clarity-ai',
-    title: 'Brand Authority Is No Longer What You Say. It\'s What AI Repeats.',
+    title: "Brand Authority Is No Longer What You Say. It's What AI Repeats.",
     description:
       'Why brand authority has shifted from what you publish to what AI systems can understand, repeat, and cite. A deep look at mention tracking, entity clarity, and the new standard for machine legibility.',
     excerpt:
@@ -2472,7 +2648,12 @@ Curious how your site looks to AI systems? Run a free audit at [AiVIS Cite Ledge
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
-      expertise: ['Brand Authority', 'AI Mention Tracking', 'Entity Clarity', 'Answer Engine Optimization'],
+      expertise: [
+        'Brand Authority',
+        'AI Mention Tracking',
+        'Entity Clarity',
+        'Answer Engine Optimization',
+      ],
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
       experience: '8+ years in SEO, AI ranking strategy',
     },
@@ -2577,14 +2758,16 @@ If you want to know whether your brand is actually being mentioned, cited, and u
       'why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai',
       'why-every-ai-visibility-audit-needs-an-evidence-trail',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blogs/2026/04/brand-authority-mention-tracking-entity-clarity-ai.html',
+    sourceMediumUrl:
+      'https://aivis.biz/blogs/2026/04/brand-authority-mention-tracking-entity-clarity-ai.html',
     tier: 'free',
     featured: false,
   },
   {
     slug: 'zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site',
     path: '/blogs/zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site',
-    title: 'Zero Trust for AI Visibility: Why You Cannot Assume AI Engines Can Find or Cite Your Site',
+    title:
+      'Zero Trust for AI Visibility: Why You Cannot Assume AI Engines Can Find or Cite Your Site',
     description:
       'Stop assuming AI can find and trust your pages. Citation inclusion now follows zero-trust rules: verify entity, verify structure, verify evidence, repeat.',
     excerpt:
@@ -2595,19 +2778,39 @@ If you want to know whether your brand is actually being mentioned, cited, and u
     category: 'aeo',
     tags: ['AEO', 'GEO', 'Technical', 'Advanced', 'Strategy', 'Schema', 'Citations'],
     keywords: [
-      'zero trust AI visibility', 'AI citation readiness', 'AEO', 'GEO', 'Cloudflare Zero Trust',
-      'Perplexity citation', 'ChatGPT citation', 'Organization schema', 'entity clarity',
-      'content extractability', 'AI answer engines', 'structured data AI', 'AI readability',
-      'robots.txt AI crawlers', 'citation revalidation', 'brand mention tracking',
+      'zero trust AI visibility',
+      'AI citation readiness',
+      'AEO',
+      'GEO',
+      'Cloudflare Zero Trust',
+      'Perplexity citation',
+      'ChatGPT citation',
+      'Organization schema',
+      'entity clarity',
+      'content extractability',
+      'AI answer engines',
+      'structured data AI',
+      'AI readability',
+      'robots.txt AI crawlers',
+      'citation revalidation',
+      'brand mention tracking',
     ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
       expertise: [
-        'Answer Engine Optimization', 'AI Citations', 'Zero Trust Content Strategy',
-        'Structured Data', 'Entity Clarity', 'GEO',
+        'Answer Engine Optimization',
+        'AI Citations',
+        'Zero Trust Content Strategy',
+        'Structured Data',
+        'Entity Clarity',
+        'GEO',
       ],
-      credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research', 'Cloudflare Zero Trust Architecture'],
+      credentials: [
+        'Founded AiVIS Cite Ledger',
+        'AI Visibility Research',
+        'Cloudflare Zero Trust Architecture',
+      ],
       experience: '8+ years in SEO, AEO, and next-generation discoverability strategy',
     },
     keyPoints: [
@@ -2624,7 +2827,8 @@ If you want to know whether your brand is actually being mentioned, cited, and u
       'why-traditional-seo-tactics-fail-for-ai-visibility',
       'building-author-authority-for-citations-e-e-a-t-in-ai-era',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blogs/zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site',
+    sourceMediumUrl:
+      'https://aivis.biz/blogs/zero-trust-ai-visibility-never-assume-ai-engines-can-find-cite-your-site',
     tier: 'free',
     featured: true,
     content: `Zero Trust is a security model built on one principle: never trust, always verify. In the old network model, once your device was inside the corporate perimeter, it was trusted to move freely. The Cloudflare One platform, which consolidates Access, Secure Web Gateway, Tunnel, Data Loss Prevention, Remote Browser Isolation, CASB, and Email security, represents the industry's move away from perimeter-based trust toward continuous, identity-aware verification of every single request.
@@ -2694,7 +2898,7 @@ Run your first AiVIS Cite Ledger audit to start the citation verification loop a
   {
     slug: 'why-ai-doesnt-cite-websites',
     path: '/blogs/why-ai-doesnt-cite-websites',
-    title: 'After 968 Website Audits: Why AI Doesn\'t Cite Most Sites (And What Actually Fixes It)',
+    title: "After 968 Website Audits: Why AI Doesn't Cite Most Sites (And What Actually Fixes It)",
     description:
       '968 audits later, the pattern is blunt: most teams are SEO-clean but citation-blind. AI ignores pages with weak entity and extraction signals.',
     excerpt:
@@ -2705,18 +2909,35 @@ Run your first AiVIS Cite Ledger audit to start the citation verification loop a
     category: 'aeo',
     tags: ['AEO', 'GEO', 'Schema', 'Advanced', 'Foundational', 'Citations', 'Technical'],
     keywords: [
-      'why AI doesn\'t cite websites', 'AI visibility audit findings', 'schema markup AI',
-      'content structure AI extraction', 'AEO', 'GEO', 'ChatGPT citation', 'Perplexity citation',
-      'structured data AI', 'JSON-LD FAQPage', 'answer engine optimization', 'AI readability',
-      'heading structure extraction', 'entity clarity', 'AI ignores website',
-      'how to get cited by AI', '968 audits', 'SEO vs AEO',
+      "why AI doesn't cite websites",
+      'AI visibility audit findings',
+      'schema markup AI',
+      'content structure AI extraction',
+      'AEO',
+      'GEO',
+      'ChatGPT citation',
+      'Perplexity citation',
+      'structured data AI',
+      'JSON-LD FAQPage',
+      'answer engine optimization',
+      'AI readability',
+      'heading structure extraction',
+      'entity clarity',
+      'AI ignores website',
+      'how to get cited by AI',
+      '968 audits',
+      'SEO vs AEO',
     ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
       expertise: [
-        'Answer Engine Optimization', 'AI Citation Strategy', 'Structured Data',
-        'Content Architecture', 'GEO', 'E-E-A-T',
+        'Answer Engine Optimization',
+        'AI Citation Strategy',
+        'Structured Data',
+        'Content Architecture',
+        'GEO',
+        'E-E-A-T',
       ],
       credentials: ['Founded AiVIS Cite Ledger', '968+ Website Audits', 'AI Visibility Research'],
       experience: '8+ years in SEO, AEO, and AI-readability research across 968+ live audits',
@@ -2865,7 +3086,13 @@ Run a free AiVIS Cite Ledger audit at [aivis.biz](https://aivis.biz) to receive 
     tags: ['AEO', 'Citations', 'Advanced', 'AI-Tech'],
     publishedAt: '2026-04-15',
     readMinutes: 10,
-    keywords: ['ai citation tracking', 'citation rank score', 'ai visibility analytics', 'probabilistic citation monitoring', 'chatgpt citation tracking'],
+    keywords: [
+      'ai citation tracking',
+      'citation rank score',
+      'ai visibility analytics',
+      'probabilistic citation monitoring',
+      'chatgpt citation tracking',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -2999,14 +3226,20 @@ Your dashboard has no record of whether AI models are citing you, AiVIS Cite Led
   {
     slug: 'mention-juice-score-source-credibility-ai-visibility-2026',
     path: '/blogs/mention-juice-score-source-credibility-ai-visibility-2026',
-    title: "Your Brand Mention Count Is Lying to You About AI Visibility",
+    title: 'Your Brand Mention Count Is Lying to You About AI Visibility',
     description:
       'Mention volume is a vanity metric. AI models weight sources by credibility, one Wikipedia reference outweighs hundreds of directory listings. See how Mention Juice Score measures what actually drives AI citation strength.',
     category: 'aeo',
     tags: ['AEO', 'Visibility', 'Strategy', 'AI-Tech'],
     publishedAt: '2026-04-15',
     readMinutes: 9,
-    keywords: ['mention juice score', 'brand mention credibility', 'ai visibility metrics', 'source credibility weighting', 'mention tracking'],
+    keywords: [
+      'mention juice score',
+      'brand mention credibility',
+      'ai visibility metrics',
+      'source credibility weighting',
+      'mention tracking',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -3143,14 +3376,20 @@ Volume is not your problem, credibility weight is. Run a free AiVIS Cite Ledger 
   {
     slug: 'mcp-query-validation-evidence-id-extraction-ai-rank-2026',
     path: '/blogs/mcp-query-validation-evidence-id-extraction-ai-rank-2026',
-    title: "See Exactly Where Your Brand Ranks in AI Answers, Query by Query, Model by Model",
+    title: 'See Exactly Where Your Brand Ranks in AI Answers, Query by Query, Model by Model',
     description:
       'Stop guessing where your brand appears in ChatGPT, Claude, and Gemini. Run real queries, get real positions, and get a signed evidence trail for every result. Citation rank, not estimated, verified.',
     category: 'implementation',
     tags: ['AEO', 'Technical', 'Implementation', 'Citations'],
     publishedAt: '2026-04-15',
     readMinutes: 9,
-    keywords: ['mcp query validation', 'evidence id extraction', 'ai brand ranking', 'citation rank score', 'ai answer position tracking'],
+    keywords: [
+      'mcp query validation',
+      'evidence id extraction',
+      'ai brand ranking',
+      'citation rank score',
+      'ai answer position tracking',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -3307,11 +3546,11 @@ Stop estimating where your brand appears in AI answers, measure it. Signal tier 
   {
     slug: 'google-crawler-ip-ranges-moved-what-broke-and-how-to-fix-it',
     path: '/blogs/google-crawler-ip-ranges-moved-what-broke-and-how-to-fix-it',
-    title: 'Google\'s Crawler IP Ranges Moved: What Broke and How to Fix It',
+    title: "Google's Crawler IP Ranges Moved: What Broke and How to Fix It",
     description:
-      'Google quietly migrated its crawler IP range JSON files from /search/apis/ipranges/ to /crawling/ipranges/ and renamed googlebot.json to common-crawlers.json. The old URLs now return 200 OK with no IP data. Here\'s what happened, why it matters, and how to update your systems.',
+      "Google quietly migrated its crawler IP range JSON files from /search/apis/ipranges/ to /crawling/ipranges/ and renamed googlebot.json to common-crawlers.json. The old URLs now return 200 OK with no IP data. Here's what happened, why it matters, and how to update your systems.",
     excerpt:
-      'The old Google crawler IP endpoints stopped returning real data on 7 April 2026, but they didn\'t 404, they returned 200 OK with a JSON message. If your firewall, WAF, or bot verification pulls from them, you may already be running on empty allowlists.',
+      "The old Google crawler IP endpoints stopped returning real data on 7 April 2026, but they didn't 404, they returned 200 OK with a JSON message. If your firewall, WAF, or bot verification pulls from them, you may already be running on empty allowlists.",
     publishedAt: '2026-04-17',
     readMinutes: 11,
     category: 'technology',
@@ -3508,7 +3747,8 @@ The goal is the same as any infrastructure dependency: fail fast on unexpected c
   {
     slug: 'why-aivis-is-built-on-evidence-not-opinions',
     path: '/blogs/why-aivis-is-built-on-evidence-not-opinions',
-    title: 'Why AiVIS Cite Ledger Is Built on Evidence, Not Opinions: Data Transparency in AI Visibility',
+    title:
+      'Why AiVIS Cite Ledger Is Built on Evidence, Not Opinions: Data Transparency in AI Visibility',
     description:
       '$299 one-time, 250 repair credits. Score Fix is a one-time add-on - the evidence repair layer. It runs always-on ledger monitoring, detects citation decay and entity graph drift, and generates evidence-linked GitHub pull requests to close each gap. Credits do not expire on a monthly billing cycle. How AiVIS Cite Ledger differentiates from traditional SEO tools by anchoring every audit finding to verifiable evidence through the Cite Ledger, BRAG trails, and deterministic scoring.',
     excerpt:
@@ -4166,7 +4406,8 @@ Generic fix lists tell you what is missing. The Fixpack Correlation Model tells 
       'answer-engine-optimization-2026-why-citation-readiness-matters',
       'sonar-benchmark-2026-citation-velocity-across-industries',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blogs/fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores',
+    sourceMediumUrl:
+      'https://aivis.biz/blogs/fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores',
     tier: 'free',
     featured: true,
   },
@@ -4174,7 +4415,8 @@ Generic fix lists tell you what is missing. The Fixpack Correlation Model tells 
   {
     slug: 'sonar-benchmark-2026-citation-velocity-across-industries',
     path: '/blogs/sonar-benchmark-2026-citation-velocity-across-industries',
-    title: 'Sonar Benchmark 2026: Citation Velocity Across Industries, Who AI Systems Trust and Why',
+    title:
+      'Sonar Benchmark 2026: Citation Velocity Across Industries, Who AI Systems Trust and Why',
     description:
       'The first longitudinal citation velocity benchmark drawn from direct LLM probe data across 11 industry segments. FinTech, Healthcare, AI/ML, Legal, the gaps are wider than expected.',
     excerpt:
@@ -4333,7 +4575,8 @@ The data is now public. What you do with it is the competitive advantage.`,
       'answer-engine-optimization-2026-why-citation-readiness-matters',
       'the-visibility-ledger-every-ai-answer-is-a-data-point',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blogs/sonar-benchmark-2026-citation-velocity-across-industries',
+    sourceMediumUrl:
+      'https://aivis.biz/blogs/sonar-benchmark-2026-citation-velocity-across-industries',
     tier: 'free',
     featured: true,
   },
@@ -4341,7 +4584,8 @@ The data is now public. What you do with it is the competitive advantage.`,
   {
     slug: 'the-visibility-ledger-every-ai-answer-is-a-data-point',
     path: '/blogs/the-visibility-ledger-every-ai-answer-is-a-data-point',
-    title: 'The Visibility Ledger: Why Every AI Answer Is a Data Point Your Competitors Are Studying',
+    title:
+      'The Visibility Ledger: Why Every AI Answer Is a Data Point Your Competitors Are Studying',
     description:
       'How immutable citation records from direct LLM probes create the first longitudinal evidence base for AI visibility, and why that changes competitive intelligence permanently.',
     excerpt:
@@ -4533,7 +4777,8 @@ That is the only kind of evidence that supports a remediation decision worth mak
       'fixpack-correlation-model-which-structural-fixes-move-ai-citation-scores',
       'why-i-built-aivis-when-i-realized-most-websites-are-invisible-to-ai',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blogs/the-visibility-ledger-every-ai-answer-is-a-data-point',
+    sourceMediumUrl:
+      'https://aivis.biz/blogs/the-visibility-ledger-every-ai-answer-is-a-data-point',
     tier: 'free',
     featured: false,
   },
@@ -4542,13 +4787,22 @@ That is the only kind of evidence that supports a remediation decision worth mak
     path: '/blogs/ai-seo-is-not-ai-transparency-what-buyers-actually-mean-by-visibility',
     title: 'AI SEO Is Not AI Transparency: What Buyers Actually Mean By Visibility',
     description:
-      'A forensic breakdown of the language collision between AI transparency, AI SEO, answer engine optimization, and citation readiness. This piece shows how to capture broader search demand without abandoning AiVIS Cite Ledger\'s evidence-led positioning.',
+      "A forensic breakdown of the language collision between AI transparency, AI SEO, answer engine optimization, and citation readiness. This piece shows how to capture broader search demand without abandoning AiVIS Cite Ledger's evidence-led positioning.",
     excerpt:
       'Most people searching for AI visibility are not actually looking for compliance dashboards. They are trying to understand why AI systems do not surface, trust, or cite their brand.',
     publishedAt: '2026-05-11',
     readMinutes: 13,
     category: 'strategy',
-    tags: ['Strategy', 'AEO', 'SEO', 'Visibility', 'Citations', 'query', 'evidence', 'Foundational'],
+    tags: [
+      'Strategy',
+      'AEO',
+      'SEO',
+      'Visibility',
+      'Citations',
+      'query',
+      'evidence',
+      'Foundational',
+    ],
     keywords: [
       'ai seo',
       'seo for ai',
@@ -4909,7 +5163,8 @@ That distinction is the entire opportunity.`,
   {
     slug: 'inbound-marketing-for-ai-citation-readiness-why-automation-still-needs-an-aivis-layer',
     path: '/blogs/inbound-marketing-for-ai-citation-readiness-why-automation-still-needs-an-aivis-layer',
-    title: 'Inbound Marketing For AI Citation Readiness: Why Automation Still Needs An AiVIS Cite Ledger Layer',
+    title:
+      'Inbound Marketing For AI Citation Readiness: Why Automation Still Needs An AiVIS Cite Ledger Layer',
     description:
       'A long-form guide for agencies and operators using HubSpot-style inbound marketing, content marketing, and automation workflows who now need to measure citation readiness, competitor inclusion, and AI answer visibility on top of distribution.',
     excerpt:
@@ -4917,7 +5172,16 @@ That distinction is the entire opportunity.`,
     publishedAt: '2026-05-11',
     readMinutes: 14,
     category: 'strategy',
-    tags: ['Strategy', 'AEO', 'Visibility', 'Citations', 'Implementation', 'query', 'evidence', 'Advanced'],
+    tags: [
+      'Strategy',
+      'AEO',
+      'Visibility',
+      'Citations',
+      'Implementation',
+      'query',
+      'evidence',
+      'Advanced',
+    ],
     keywords: [
       'inbound marketing',
       'outbound marketing',
@@ -5616,7 +5880,13 @@ If your team needs the public operational model, start with [system status and p
     readMinutes: 8,
     category: 'geo',
     tags: ['GEO', 'AEO', 'Citations', 'Visibility', 'Strategy', 'Advanced'],
-    keywords: ['best GEO tools 2026', 'AI visibility tools', 'citation verification tools', 'AEO tools comparison', 'LLM visibility monitoring'],
+    keywords: [
+      'best GEO tools 2026',
+      'AI visibility tools',
+      'citation verification tools',
+      'AEO tools comparison',
+      'LLM visibility monitoring',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -5676,7 +5946,8 @@ This is the playbook for 2026: build machine-readable authority surfaces that ca
       'ai-visibility-tools-2026-what-semrush-ahrefs-moz-cant-measure',
       'answer-engine-optimization-2026-why-citation-readiness-matters',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blog/geo/best-generative-engine-optimization-tools-2026-evidence-matrix',
+    sourceMediumUrl:
+      'https://aivis.biz/blog/geo/best-generative-engine-optimization-tools-2026-evidence-matrix',
     tier: 'free',
     featured: true,
   },
@@ -5692,7 +5963,13 @@ This is the playbook for 2026: build machine-readable authority surfaces that ca
     readMinutes: 7,
     category: 'implementation',
     tags: ['GEO', 'Implementation', 'Citations', 'Technical', 'Foundational'],
-    keywords: ['how to run a GEO audit', 'AI citation readiness checklist', 'extractability audit', 'AEO workflow', 'citation remediation'],
+    keywords: [
+      'how to run a GEO audit',
+      'AI citation readiness checklist',
+      'extractability audit',
+      'AEO workflow',
+      'citation remediation',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -5760,7 +6037,8 @@ If your team cannot answer "which exact fix produced which exact inclusion chang
       '7-step-implementation-roadmap-audit-to-live-citations-30-days',
       'citation-testing-explained-how-to-verify-ai-models-can-find-you',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blog/implementation/how-to-run-a-geo-audit-checklist-citation-first',
+    sourceMediumUrl:
+      'https://aivis.biz/blog/implementation/how-to-run-a-geo-audit-checklist-citation-first',
     tier: 'free',
     featured: false,
   },
@@ -5776,7 +6054,13 @@ If your team cannot answer "which exact fix produced which exact inclusion chang
     readMinutes: 7,
     category: 'strategy',
     tags: ['SEO', 'AEO', 'GEO', 'Strategy', 'Visibility', 'Citations'],
-    keywords: ['GEO vs AEO', 'AEO vs SEO', 'AI visibility vs rankings', 'citation control layer', 'retrieval optimization'],
+    keywords: [
+      'GEO vs AEO',
+      'AEO vs SEO',
+      'AI visibility vs rankings',
+      'citation control layer',
+      'retrieval optimization',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
@@ -5834,7 +6118,8 @@ Treat the three layers like a protocol stack. That is how teams become default-c
       'why-traditional-seo-tactics-fail-for-ai-visibility',
       'answer-engine-optimization-2026-why-citation-readiness-matters',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blog/strategy/geo-vs-aeo-vs-seo-which-layer-controls-citations',
+    sourceMediumUrl:
+      'https://aivis.biz/blog/strategy/geo-vs-aeo-vs-seo-which-layer-controls-citations',
     tier: 'free',
     featured: true,
   },
@@ -5843,14 +6128,27 @@ Treat the three layers like a protocol stack. That is how teams become default-c
     slug: 'answer-compression-why-pages-lose-citations-even-when-retrieved',
     path: '/blogs/answer-compression-why-pages-lose-citations-even-when-retrieved',
     title: 'Answer Compression: Why Pages Lose Citations Even When Retrieved',
-    description: 'Answer compression explains why content gets used but not cited. This guide defines measurable signals and how AiVIS Cite Ledger tracks extraction yield as evidence.',
-    excerpt: 'Retrieval is not attribution. Compression is the gap between what your page says and what survives in the final model answer.',
+    description:
+      'Answer compression explains why content gets used but not cited. This guide defines measurable signals and how AiVIS Cite Ledger tracks extraction yield as evidence.',
+    excerpt:
+      'Retrieval is not attribution. Compression is the gap between what your page says and what survives in the final model answer.',
     publishedAt: '2026-05-14',
     readMinutes: 8,
     category: 'methodology',
     tags: ['Answer Compression', 'CITE LEDGER', 'Evidence', 'Signal'],
-    keywords: ['answer compression', 'extraction yield', 'semantic fidelity score', 'claim survival rate'],
-    author: { name: 'R. Mason', title: 'Founder, AiVIS Cite Ledger', expertise: ['AI Visibility', 'Evidence Systems'], credentials: ['CITE LEDGER Creator'], experience: '8+ years in AI visibility systems and evidence pipelines' },
+    keywords: [
+      'answer compression',
+      'extraction yield',
+      'semantic fidelity score',
+      'claim survival rate',
+    ],
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS Cite Ledger',
+      expertise: ['AI Visibility', 'Evidence Systems'],
+      credentials: ['CITE LEDGER Creator'],
+      experience: '8+ years in AI visibility systems and evidence pipelines',
+    },
     content: `Answer compression is the measurable loss between source meaning and generated answer meaning. AiVIS Cite Ledger calls this Invisible Visibility because teams cannot see it in normal ranking reports.
 
 ## Gap
@@ -5861,7 +6159,11 @@ AiVIS Cite Ledger measures five signals: semantic fidelity, claim survival rate,
 
 ## Fix
 Use direct-answer-first sections, preserve named entities, keep numerical claims intact, and keep definitions in quotable blocks. Compression drops when content is pre-structured for extraction rather than prose flow alone.`,
-    keyPoints: ['Compression can be measured deterministically.', 'Citation loss can happen without retrieval loss.', 'Entity and specificity drops are leading indicators.'],
+    keyPoints: [
+      'Compression can be measured deterministically.',
+      'Citation loss can happen without retrieval loss.',
+      'Entity and specificity drops are leading indicators.',
+    ],
     relatedPostSlugs: ['how-aivis-works-under-the-hood-full-technical-breakdown'],
     sourceMediumUrl: 'https://aivis.biz/blogs/',
     tier: 'free',
@@ -5871,14 +6173,22 @@ Use direct-answer-first sections, preserve named entities, keep numerical claims
     slug: 'gap-evidence-fix-answer-compression-playbook',
     path: '/blogs/gap-evidence-fix-answer-compression-playbook',
     title: 'Gap-Evidence-Fix Playbook for Answer Compression',
-    description: 'A citable operational playbook to reduce answer compression and recover citation precision using BRAG evidence-linked changes.',
-    excerpt: 'If citation presence is unstable, run a Gap-Evidence-Fix loop on compression signals before shipping more content volume.',
+    description:
+      'A citable operational playbook to reduce answer compression and recover citation precision using BRAG evidence-linked changes.',
+    excerpt:
+      'If citation presence is unstable, run a Gap-Evidence-Fix loop on compression signals before shipping more content volume.',
     publishedAt: '2026-05-14',
     readMinutes: 7,
     category: 'implementation',
     tags: ['Gap-Evidence-Fix', 'BRAG', 'Answer Fidelity'],
     keywords: ['gap evidence fix', 'answer fidelity', 'citation inclusion lag'],
-    author: { name: 'R. Mason', title: 'Founder, AiVIS Cite Ledger', expertise: ['Implementation Systems'], credentials: ['BRAG Protocol'], experience: '8+ years in remediation and visibility operations' },
+    author: {
+      name: 'R. Mason',
+      title: 'Founder, AiVIS Cite Ledger',
+      expertise: ['Implementation Systems'],
+      credentials: ['BRAG Protocol'],
+      experience: '8+ years in remediation and visibility operations',
+    },
     content: `This playbook operationalizes answer compression into a weekly execution loop.
 
 ## Gap
@@ -5891,7 +6201,11 @@ Track extraction yield trend and dropped-entity counts by URL and query pattern.
 Ship targeted content patches: preserve exact thresholds, method names, and authoritative phrasing; then re-test citation lag in repeated probes.
 
 This turns answer compression from an abstract concept into a reproducible remediation workflow.`,
-    keyPoints: ['Run repeated probes to expose citation inclusion lag.', 'Prioritize entity anchors and concrete thresholds.', 'Use evidence-linked fixes and re-audit.'],
+    keyPoints: [
+      'Run repeated probes to expose citation inclusion lag.',
+      'Prioritize entity anchors and concrete thresholds.',
+      'Use evidence-linked fixes and re-audit.',
+    ],
     relatedPostSlugs: ['answer-compression-why-pages-lose-citations-even-when-retrieved'],
     sourceMediumUrl: 'https://aivis.biz/blogs/',
     tier: 'free',
@@ -5961,11 +6275,11 @@ This is why visibility engineering now requires deterministic measurement and re
         publishedAt: '2024-07-02',
       },
     ],
-    sourceMediumUrl: 'https://aivis.biz/blog/strategy/zero-click-decoupling-ai-citation-readiness-2026',
+    sourceMediumUrl:
+      'https://aivis.biz/blog/strategy/zero-click-decoupling-ai-citation-readiness-2026',
     tier: 'free',
     featured: true,
   },
-
 
   {
     slug: 'aeo-geo-checklist-2026-citation-ready-websites',
@@ -5995,9 +6309,14 @@ This is why visibility engineering now requires deterministic measurement and re
     author: {
       name: 'AiVIS Cite Ledger Team',
       title: 'AI Visibility Research',
-      expertise: ['Answer Engine Optimization', 'Generative Engine Optimization', 'Citation Diagnostics'],
+      expertise: [
+        'Answer Engine Optimization',
+        'Generative Engine Optimization',
+        'Citation Diagnostics',
+      ],
       credentials: ['AiVIS Cite Ledger Editorial', 'BRAG evidence-gate implementation'],
-      experience: 'Evidence-backed AI visibility analysis, citation testing, and remediation playbooks',
+      experience:
+        'Evidence-backed AI visibility analysis, citation testing, and remediation playbooks',
     },
     content: `AEO and GEO work in 2026 is not a promise to force a model to cite a page. It is an operating discipline for reducing ambiguity so answer systems can crawl the source, identify the entity, extract the claim, verify the evidence, and choose the source when the query context fits.
 
@@ -6390,7 +6709,8 @@ A scalable agent economy is not a checkout page; it is a runtime contract enforc
       'how-mcp-audit-workflows-change-everything-for-dev-teams',
       'webmcp-third-party-tool-calling-aivis-the-headless-audit-engine',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blog/implementation/agent-economy-mcp-monetization-playbook-2026',
+    sourceMediumUrl:
+      'https://aivis.biz/blog/implementation/agent-economy-mcp-monetization-playbook-2026',
     tier: 'free',
     featured: true,
   },
@@ -6398,7 +6718,8 @@ A scalable agent economy is not a checkout page; it is a runtime contract enforc
   {
     slug: 'your-robots-txt-is-blocking-chatgpt-claude-perplexity',
     path: '/blogs/your-robots-txt-is-blocking-chatgpt-claude-perplexity',
-    title: 'Your robots.txt Is Blocking ChatGPT, Claude, and Perplexity, And You Probably Do Not Know It',
+    title:
+      'Your robots.txt Is Blocking ChatGPT, Claude, and Perplexity, And You Probably Do Not Know It',
     description:
       'One line in robots.txt can make your site invisible to GPTBot, ClaudeBot, and PerplexityBot. Here is how to check it in 30 seconds, what each AI crawler is, and how to fix it without breaking your SEO.',
     excerpt:
@@ -6407,13 +6728,22 @@ A scalable agent economy is not a checkout page; it is a runtime contract enforc
     readMinutes: 8,
     category: 'seo',
     tags: ['SEO', 'Technical', 'Citations', 'Visibility', 'AI-Tech'],
-    keywords: ['robots.txt ai crawlers', 'block GPTBot', 'ClaudeBot robots.txt', 'PerplexityBot', 'ai crawler access', 'robots.txt checker', 'allow ai crawlers'],
+    keywords: [
+      'robots.txt ai crawlers',
+      'block GPTBot',
+      'ClaudeBot robots.txt',
+      'PerplexityBot',
+      'ai crawler access',
+      'robots.txt checker',
+      'allow ai crawlers',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Crawler access', 'Technical SEO', 'AI citation mechanics'],
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
-      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+      experience:
+        '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
     },
     content: `Go check your robots.txt right now. Open yourdomain.com/robots.txt in a browser and look for these lines:
 
@@ -6478,22 +6808,35 @@ Crawler access, meta robots, canonical correctness, and HTTP headers are classic
 
 Run the free Robots Checker, fix any blocked critical crawler, then run a full audit to see the other six dimensions.`,
     keyPoints: [
-      'A Disallow: / under GPTBot, ClaudeBot, or PerplexityBot removes you from that platform\'s index entirely.',
+      "A Disallow: / under GPTBot, ClaudeBot, or PerplexityBot removes you from that platform's index entirely.",
       'AI-crawler blocks usually arrive by accident via plugins, CDN/WAF toggles, or copied templates.',
       'The free Robots Checker grades each crawler A–F separately and reads robots.txt, meta robots, and X-Robots-Tag.',
       'An explicit Allow: / for a named bot overrides a wildcard block.',
       'Technical SEO (crawl access, meta, headers) is a large share of the AiVIS citation score, analyzed by default, not a separate product.',
     ],
     faqItems: [
-      { question: 'Does blocking GPTBot affect my Google ranking?', answer: 'No. GPTBot is OpenAI\'s crawler. Blocking it does not change Googlebot\'s access or your Google rankings, but it does stop ChatGPT from crawling and citing you.' },
-      { question: 'Is llms.txt the same as robots.txt for AI?', answer: 'No. robots.txt controls crawler access and is honored by the major AI crawlers. llms.txt is a separate, community-proposed advisory file with only partial adoption. robots.txt is the one that can actually block you.' },
-      { question: 'How do I check all AI crawlers at once?', answer: 'Use the free AiVIS Cite Ledger Robots Checker at aivis.biz/tools/robots-checker. It returns a per-crawler A–F grade and allowed/blocked status with no account required.' },
+      {
+        question: 'Does blocking GPTBot affect my Google ranking?',
+        answer:
+          "No. GPTBot is OpenAI's crawler. Blocking it does not change Googlebot's access or your Google rankings, but it does stop ChatGPT from crawling and citing you.",
+      },
+      {
+        question: 'Is llms.txt the same as robots.txt for AI?',
+        answer:
+          'No. robots.txt controls crawler access and is honored by the major AI crawlers. llms.txt is a separate, community-proposed advisory file with only partial adoption. robots.txt is the one that can actually block you.',
+      },
+      {
+        question: 'How do I check all AI crawlers at once?',
+        answer:
+          'Use the free AiVIS Cite Ledger Robots Checker at aivis.biz/tools/robots-checker. It returns a per-crawler A–F grade and allowed/blocked status with no account required.',
+      },
     ],
     relatedPostSlugs: [
       'what-is-llms-txt-does-your-site-need-one',
       'the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blog/seo/your-robots-txt-is-blocking-chatgpt-claude-perplexity',
+    sourceMediumUrl:
+      'https://aivis.biz/blog/seo/your-robots-txt-is-blocking-chatgpt-claude-perplexity',
     tier: 'free',
     featured: true,
   },
@@ -6510,13 +6853,21 @@ Run the free Robots Checker, fix any blocked critical crawler, then run a full a
     readMinutes: 7,
     category: 'aeo',
     tags: ['AEO', 'Technical', 'AI-Tech', 'Citations', 'Visibility'],
-    keywords: ['what is llms.txt', 'llms.txt generator', 'does my site need llms.txt', 'llmstxt', 'ai crawler context file', 'llms.txt vs robots.txt'],
+    keywords: [
+      'what is llms.txt',
+      'llms.txt generator',
+      'does my site need llms.txt',
+      'llmstxt',
+      'ai crawler context file',
+      'llms.txt vs robots.txt',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
       expertise: ['AI crawler standards', 'Answer Engine Optimization', 'Technical SEO'],
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
-      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+      experience:
+        '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
     },
     content: `llms.txt is a plain-text file you place at your domain root, yourdomain.com/llms.txt, that gives AI crawlers a curated map of your most important pages. It was proposed by Jeremy Howard (answer.ai) in 2024, and the spec lives at llmstxt.org.
 
@@ -6578,9 +6929,21 @@ llms.txt is real and worth adding, just not the silver bullet it is marketed as.
       'Higher-impact priorities first: robots.txt access, Organization/SoftwareApplication schema, FAQPage, direct-answer blocks.',
     ],
     faqItems: [
-      { question: 'Does Google use llms.txt?', answer: 'No. Google AI Overviews relies on its standard index, not llms.txt. Treat llms.txt as a forward-looking, low-cost signal rather than a Google ranking factor.' },
-      { question: 'Will adding llms.txt get me cited by ChatGPT?', answer: 'Not by itself. ChatGPT crawls the open web; llms.txt is not required for it to cite you. Schema, crawl access, and answer-shaped content matter far more.' },
-      { question: 'Does AiVIS generate llms.txt for me?', answer: 'Yes. AiVIS Cite Ledger detects a missing or malformed llms.txt under the AI Readability dimension and generates a correct, spec-compliant file in its fix output.' },
+      {
+        question: 'Does Google use llms.txt?',
+        answer:
+          'No. Google AI Overviews relies on its standard index, not llms.txt. Treat llms.txt as a forward-looking, low-cost signal rather than a Google ranking factor.',
+      },
+      {
+        question: 'Will adding llms.txt get me cited by ChatGPT?',
+        answer:
+          'Not by itself. ChatGPT crawls the open web; llms.txt is not required for it to cite you. Schema, crawl access, and answer-shaped content matter far more.',
+      },
+      {
+        question: 'Does AiVIS generate llms.txt for me?',
+        answer:
+          'Yes. AiVIS Cite Ledger detects a missing or malformed llms.txt under the AI Readability dimension and generates a correct, spec-compliant file in its fix output.',
+      },
     ],
     relatedPostSlugs: [
       'your-robots-txt-is-blocking-chatgpt-claude-perplexity',
@@ -6603,13 +6966,21 @@ llms.txt is real and worth adding, just not the silver bullet it is marketed as.
     readMinutes: 10,
     category: 'aeo',
     tags: ['AEO', 'SEO', 'Schema', 'Technical', 'Foundational', 'Citations'],
-    keywords: ['ai citation dimensions', 'citation readiness score', 'how ai decides what to cite', 'aivis methodology', 'ai visibility scoring', 'technical seo ai citation'],
+    keywords: [
+      'ai citation dimensions',
+      'citation readiness score',
+      'how ai decides what to cite',
+      'aivis methodology',
+      'ai visibility scoring',
+      'technical seo ai citation',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
       expertise: ['AI citation mechanics', 'Scoring methodology', 'Technical SEO'],
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
-      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+      experience:
+        '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
     },
     content: `When AiVIS Cite Ledger audits a page, the score is not a vibe. It is a deterministic, weighted composite of ten scoring families. Same page, same evidence, same score, every time. Here is each dimension, its real weight, and what passing versus failing looks like.
 
@@ -6679,15 +7050,28 @@ Every finding links to a traceable evidence ID you can open and verify, then re-
       'Every finding links to a traceable evidence ID you can verify and re-check after a fix.',
     ],
     faqItems: [
-      { question: 'Does AiVIS replace traditional SEO?', answer: 'No. A large share of the citation-readiness score is traditional technical and on-page SEO (Technical Trust, Meta & Open Graph, Heading Structure), analyzed by default. AiVIS adds the AI-specific layer on top of SEO, not instead of it.' },
-      { question: 'Which dimension matters most for AI citations?', answer: 'Schema & Structured Data, the heaviest dimension. AI systems rely on JSON-LD to classify your entity, and missing or mismatched schema is the most common reason a ranked page is skipped.' },
-      { question: 'Is the score subjective?', answer: 'No. It is deterministic, the same page and evidence always produce the same score, and every finding is tied to a traceable evidence ID you can open and verify.' },
+      {
+        question: 'Does AiVIS replace traditional SEO?',
+        answer:
+          'No. A large share of the citation-readiness score is traditional technical and on-page SEO (Technical Trust, Meta & Open Graph, Heading Structure), analyzed by default. AiVIS adds the AI-specific layer on top of SEO, not instead of it.',
+      },
+      {
+        question: 'Which dimension matters most for AI citations?',
+        answer:
+          'Schema & Structured Data, the heaviest dimension. AI systems rely on JSON-LD to classify your entity, and missing or mismatched schema is the most common reason a ranked page is skipped.',
+      },
+      {
+        question: 'Is the score subjective?',
+        answer:
+          'No. It is deterministic, the same page and evidence always produce the same score, and every finding is tied to a traceable evidence ID you can open and verify.',
+      },
     ],
     relatedPostSlugs: [
       'your-robots-txt-is-blocking-chatgpt-claude-perplexity',
       'what-is-llms-txt-does-your-site-need-one',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blog/aeo/the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
+    sourceMediumUrl:
+      'https://aivis.biz/blog/aeo/the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
     tier: 'free',
     featured: true,
   },
@@ -6704,13 +7088,21 @@ Every finding links to a traceable evidence ID you can open and verify, then re-
     readMinutes: 9,
     category: 'seo',
     tags: ['SEO', 'AEO', 'Foundational', 'Citations', 'Strategy'],
-    keywords: ['seo vs ai citation', 'ranked but not cited', 'domain authority ai', 'why ai ignores my site', 'ai visibility vs ranking', 'keyword density ai answers'],
+    keywords: [
+      'seo vs ai citation',
+      'ranked but not cited',
+      'domain authority ai',
+      'why ai ignores my site',
+      'ai visibility vs ranking',
+      'keyword density ai answers',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
       expertise: ['AI citation mechanics', 'Search behavior', 'Technical SEO'],
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
-      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+      experience:
+        '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
     },
     content: `There is a pattern we see constantly in the audit ledger: a boring, well-run B2B page that ranks #1 on Google for its main term, has a clean backlink profile, and is completely absent from ChatGPT, Perplexity, and Google's own AI Overviews. The owner assumes ranking equals visibility. In the answer layer, it does not.
 
@@ -6759,15 +7151,28 @@ Ranking and citation are two different races. You can win the first and not even
       'Reachable + parseable (SEO) is the prerequisite; quotable (AI layer) is the differentiator.',
     ],
     faqItems: [
-      { question: 'If I rank #1, why am I not in AI answers?', answer: 'Ranking measures popularity and relevance for sending a user to a page. AI citation measures whether a model can extract and attribute a verifiable claim. A popular page with no schema, no entity identity, or no self-contained answer paragraph fails the second test.' },
-      { question: 'Does AiVIS use domain authority?', answer: 'No. The scoring engine deliberately excludes domain authority, backlinks, and keyword density. It scores schema, content depth, technical SEO, meta/OG, AI readability, heading structure, and security/trust.' },
-      { question: 'Is traditional SEO still worth doing?', answer: 'Yes. A large share of the citation-readiness score is traditional technical and on-page SEO. Crawlability and clean structure are prerequisites for being cited at all.' },
+      {
+        question: 'If I rank #1, why am I not in AI answers?',
+        answer:
+          'Ranking measures popularity and relevance for sending a user to a page. AI citation measures whether a model can extract and attribute a verifiable claim. A popular page with no schema, no entity identity, or no self-contained answer paragraph fails the second test.',
+      },
+      {
+        question: 'Does AiVIS use domain authority?',
+        answer:
+          'No. The scoring engine deliberately excludes domain authority, backlinks, and keyword density. It scores schema, content depth, technical SEO, meta/OG, AI readability, heading structure, and security/trust.',
+      },
+      {
+        question: 'Is traditional SEO still worth doing?',
+        answer:
+          'Yes. A large share of the citation-readiness score is traditional technical and on-page SEO. Crawlability and clean structure are prerequisites for being cited at all.',
+      },
     ],
     relatedPostSlugs: [
       'the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
       'why-saas-products-get-skipped-in-ai-tool-recommendations',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blog/seo/ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation',
+    sourceMediumUrl:
+      'https://aivis.biz/blog/seo/ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation',
     tier: 'free',
     featured: true,
   },
@@ -6784,13 +7189,21 @@ Ranking and citation are two different races. You can win the first and not even
     readMinutes: 7,
     category: 'seo',
     tags: ['SEO', 'Schema', 'Implementation', 'Structured Data', 'Citations'],
-    keywords: ['faqpage schema', 'faq json-ld', 'ai citation schema', 'direct answer schema', 'how to add faqpage', 'faq structured data'],
+    keywords: [
+      'faqpage schema',
+      'faq json-ld',
+      'ai citation schema',
+      'direct answer schema',
+      'how to add faqpage',
+      'faq structured data',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Structured data', 'Schema.org', 'AI citation mechanics'],
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
-      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+      experience:
+        '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
     },
     content: `If you do one structured-data thing this week, do this. In the AiVIS Cite Ledger citation tests, pages with FAQPage schema are cited 3.1x more often in direct-answer responses than pages with identical content and no schema. It is one of the top three citation amplifiers we measure, and it takes about ten minutes.
 
@@ -6842,15 +7255,28 @@ FAQPage is the rare case where ten minutes of correct markup measurably changes 
       'Verify free with the Schema Validator and a full audit; FAQPage scores under the heaviest (Schema) dimension.',
     ],
     faqItems: [
-      { question: 'How much does FAQPage schema help AI citation?', answer: 'In AiVIS Cite Ledger citation tests, pages with FAQPage schema are cited 3.1x more often in direct-answer responses than identical content without it.' },
-      { question: 'Does the schema answer have to match the visible text?', answer: 'Yes, verbatim. AI systems cross-check schema against rendered content; a mismatch reduces your trust score. Write the visible answer first, then copy it into the schema.' },
-      { question: 'How do I check my FAQPage schema is valid?', answer: 'Use the free AiVIS Schema Validator at aivis.biz/tools/schema-validator, then run a full audit to see it scored under the Schema & Structured Data dimension.' },
+      {
+        question: 'How much does FAQPage schema help AI citation?',
+        answer:
+          'In AiVIS Cite Ledger citation tests, pages with FAQPage schema are cited 3.1x more often in direct-answer responses than identical content without it.',
+      },
+      {
+        question: 'Does the schema answer have to match the visible text?',
+        answer:
+          'Yes, verbatim. AI systems cross-check schema against rendered content; a mismatch reduces your trust score. Write the visible answer first, then copy it into the schema.',
+      },
+      {
+        question: 'How do I check my FAQPage schema is valid?',
+        answer:
+          'Use the free AiVIS Schema Validator at aivis.biz/tools/schema-validator, then run a full audit to see it scored under the Schema & Structured Data dimension.',
+      },
     ],
     relatedPostSlugs: [
       'organization-schema-the-minimum-viable-json-ld-for-ai-citation',
       'the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blog/seo/faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it',
+    sourceMediumUrl:
+      'https://aivis.biz/blog/seo/faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it',
     tier: 'free',
     featured: false,
   },
@@ -6867,13 +7293,21 @@ FAQPage is the rare case where ten minutes of correct markup measurably changes 
     readMinutes: 8,
     category: 'seo',
     tags: ['SEO', 'Schema', 'EEAT', 'Structured Data', 'Authority', 'Implementation'],
-    keywords: ['organization schema', 'organization json-ld', 'sameas links', 'entity identity ai', 'knowledge graph schema', 'minimum viable schema'],
+    keywords: [
+      'organization schema',
+      'organization json-ld',
+      'sameas links',
+      'entity identity ai',
+      'knowledge graph schema',
+      'minimum viable schema',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Structured data', 'Entity resolution', 'Knowledge graph'],
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
-      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+      experience:
+        '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
     },
     content: `Missing Organization schema is one of the most common hard blockers we find. Pages without it have a 60–80% lower citation probability in AI answer synthesis, because the model literally cannot attribute the content to a known entity. To an answer engine, anonymous content is unquotable content.
 
@@ -6935,15 +7369,28 @@ Run the free Schema Validator (aivis.biz/tools/schema-validator) to confirm it p
       'Back schema with a clear About page; its absence averages 40% lower entity-clarity score.',
     ],
     faqItems: [
-      { question: 'What is the minimum Organization schema I need?', answer: 'type, name, url, and logo are required, but the field that moves AI citation is sameAs, an array of authoritative profile URLs (Wikipedia, Wikidata, LinkedIn, Crunchbase).' },
-      { question: 'How many sameAs links should I add?', answer: 'At least three. In the AiVIS ledger, pages with 3+ sameAs links have a 2.4x higher citation probability for branded queries than pages with none.' },
-      { question: 'Why does missing Organization schema hurt so much?', answer: 'Without it, AI systems cannot attribute your content to a known entity, which correlates with 60–80% lower citation probability in answer synthesis.' },
+      {
+        question: 'What is the minimum Organization schema I need?',
+        answer:
+          'type, name, url, and logo are required, but the field that moves AI citation is sameAs, an array of authoritative profile URLs (Wikipedia, Wikidata, LinkedIn, Crunchbase).',
+      },
+      {
+        question: 'How many sameAs links should I add?',
+        answer:
+          'At least three. In the AiVIS ledger, pages with 3+ sameAs links have a 2.4x higher citation probability for branded queries than pages with none.',
+      },
+      {
+        question: 'Why does missing Organization schema hurt so much?',
+        answer:
+          'Without it, AI systems cannot attribute your content to a known entity, which correlates with 60–80% lower citation probability in answer synthesis.',
+      },
     ],
     relatedPostSlugs: [
       'faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it',
       'why-saas-products-get-skipped-in-ai-tool-recommendations',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blog/seo/organization-schema-the-minimum-viable-json-ld-for-ai-citation',
+    sourceMediumUrl:
+      'https://aivis.biz/blog/seo/organization-schema-the-minimum-viable-json-ld-for-ai-citation',
     tier: 'free',
     featured: false,
   },
@@ -6951,7 +7398,8 @@ Run the free Schema Validator (aivis.biz/tools/schema-validator) to confirm it p
   {
     slug: 'why-saas-products-get-skipped-in-ai-tool-recommendations',
     path: '/blogs/why-saas-products-get-skipped-in-ai-tool-recommendations',
-    title: 'Why SaaS Products Get Skipped in AI Tool Recommendations (And the One Schema Fix That Changes It)',
+    title:
+      'Why SaaS Products Get Skipped in AI Tool Recommendations (And the One Schema Fix That Changes It)',
     description:
       '73% of failed citation tests for SaaS products are missing SoftwareApplication schema. When AI answers "what tools can I use for X?", that is what it scans for. Here is the fix.',
     excerpt:
@@ -6960,13 +7408,21 @@ Run the free Schema Validator (aivis.biz/tools/schema-validator) to confirm it p
     readMinutes: 7,
     category: 'aeo',
     tags: ['AEO', 'Schema', 'Structured Data', 'Implementation', 'Citations', 'SEO'],
-    keywords: ['softwareapplication schema', 'saas ai visibility', 'ai tool recommendations', 'why ai skips my saas', 'software schema json-ld', 'get listed by ai'],
+    keywords: [
+      'softwareapplication schema',
+      'saas ai visibility',
+      'ai tool recommendations',
+      'why ai skips my saas',
+      'software schema json-ld',
+      'get listed by ai',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Structured data', 'SaaS go-to-market', 'AI citation mechanics'],
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
-      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+      experience:
+        '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
     },
     content: `When a buyer asks ChatGPT or Perplexity "what tools can I use for X?", the model is building a list. To populate that list it scans for entities it can classify as software products, and the signal it relies on is SoftwareApplication JSON-LD. If your homepage does not declare it, you are not a candidate, no matter how good the product is or how well you rank.
 
@@ -7014,15 +7470,28 @@ Run a free audit at aivis.biz. SoftwareApplication is scored under Schema & Stru
       'SoftwareApplication is scored under the heaviest (Schema) dimension and flagged when missing.',
     ],
     faqItems: [
-      { question: 'Why does AI skip my SaaS even though it ranks well?', answer: 'AI tool-recommendation answers are built from SoftwareApplication schema, not search rankings. Without that JSON-LD, the model cannot classify you as a software product and excludes you from the list. 73% of failed SaaS citation tests miss this schema.' },
-      { question: 'What applicationCategory should I use?', answer: 'Pick the accurate one: BusinessApplication, DeveloperApplication, UtilitiesApplication, or WebApplication. An inaccurate category surfaces you for the wrong queries, which is worse than a generic match.' },
-      { question: 'Is SoftwareApplication schema enough on its own?', answer: 'It is the entry ticket. To get cited, stack it with Organization schema and sameAs links, a self-contained direct-answer paragraph, and FAQPage schema on your FAQs.' },
+      {
+        question: 'Why does AI skip my SaaS even though it ranks well?',
+        answer:
+          'AI tool-recommendation answers are built from SoftwareApplication schema, not search rankings. Without that JSON-LD, the model cannot classify you as a software product and excludes you from the list. 73% of failed SaaS citation tests miss this schema.',
+      },
+      {
+        question: 'What applicationCategory should I use?',
+        answer:
+          'Pick the accurate one: BusinessApplication, DeveloperApplication, UtilitiesApplication, or WebApplication. An inaccurate category surfaces you for the wrong queries, which is worse than a generic match.',
+      },
+      {
+        question: 'Is SoftwareApplication schema enough on its own?',
+        answer:
+          'It is the entry ticket. To get cited, stack it with Organization schema and sameAs links, a self-contained direct-answer paragraph, and FAQPage schema on your FAQs.',
+      },
     ],
     relatedPostSlugs: [
       'organization-schema-the-minimum-viable-json-ld-for-ai-citation',
       'ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blog/aeo/why-saas-products-get-skipped-in-ai-tool-recommendations',
+    sourceMediumUrl:
+      'https://aivis.biz/blog/aeo/why-saas-products-get-skipped-in-ai-tool-recommendations',
     tier: 'free',
     featured: false,
   },
@@ -7030,7 +7499,8 @@ Run a free audit at aivis.biz. SoftwareApplication is scored under Schema & Stru
   {
     slug: 'how-chatgpt-perplexity-claude-and-google-ai-answer-differently',
     path: '/blogs/how-chatgpt-perplexity-claude-and-google-ai-answer-differently',
-    title: 'How ChatGPT, Perplexity, Claude, and Google AI Answer Differently (And Why It Changes Your Strategy)',
+    title:
+      'How ChatGPT, Perplexity, Claude, and Google AI Answer Differently (And Why It Changes Your Strategy)',
     description:
       'Each AI answer engine sources, ranks, and cites differently. Here is how ChatGPT, Perplexity, Claude, and Google AI Overviews actually build answers, and why optimizing for one is not optimizing for all.',
     excerpt:
@@ -7039,13 +7509,20 @@ Run a free audit at aivis.biz. SoftwareApplication is scored under Schema & Stru
     readMinutes: 9,
     category: 'ai-search',
     tags: ['AI-Tech', 'AEO', 'Visibility', 'Foundational', 'Strategy'],
-    keywords: ['chatgpt vs perplexity vs claude', 'google ai overviews', 'how ai engines cite', 'ai answer engines compared', 'multi-engine ai visibility'],
+    keywords: [
+      'chatgpt vs perplexity vs claude',
+      'google ai overviews',
+      'how ai engines cite',
+      'ai answer engines compared',
+      'multi-engine ai visibility',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
       expertise: ['AI answer system behavior', 'Citation mechanics', 'Multi-engine testing'],
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
-      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+      experience:
+        '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
     },
     content: `"Optimize for AI" is not one job. The four engines that matter, ChatGPT, Perplexity, Claude, and Google AI Overviews, build answers from different sources, which means they cite different pages for the same question. AiVIS Cite Ledger tests all four because being quoted by one is not being quoted by all.
 
@@ -7090,15 +7567,28 @@ Despite the differences, four things help on every engine: AI crawlers allowed (
       'Test and track each engine separately; the shared foundation is crawl access, entity schema, answer-shaped content, and technical SEO.',
     ],
     faqItems: [
-      { question: 'Is optimizing for ChatGPT the same as for Google AI?', answer: 'No. ChatGPT blends training and live browse, while Google AI Overviews builds from its search index and does not use llms.txt. The same page can be cited by one and ignored by the other, so you must test each engine separately.' },
-      { question: 'Which engine is easiest to measure?', answer: 'Perplexity, because it shows numbered citations on most answers. That visible sourcing makes it the clearest feedback loop for whether your citation optimization is working.' },
-      { question: 'Does AiVIS test all four engines?', answer: 'Yes. AiVIS Cite Ledger runs citation tests across ChatGPT, Perplexity, Claude, and Google AI, and the per-engine trend view tracks how your mentions on each move over time.' },
+      {
+        question: 'Is optimizing for ChatGPT the same as for Google AI?',
+        answer:
+          'No. ChatGPT blends training and live browse, while Google AI Overviews builds from its search index and does not use llms.txt. The same page can be cited by one and ignored by the other, so you must test each engine separately.',
+      },
+      {
+        question: 'Which engine is easiest to measure?',
+        answer:
+          'Perplexity, because it shows numbered citations on most answers. That visible sourcing makes it the clearest feedback loop for whether your citation optimization is working.',
+      },
+      {
+        question: 'Does AiVIS test all four engines?',
+        answer:
+          'Yes. AiVIS Cite Ledger runs citation tests across ChatGPT, Perplexity, Claude, and Google AI, and the per-engine trend view tracks how your mentions on each move over time.',
+      },
     ],
     relatedPostSlugs: [
       'the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
       'what-is-llms-txt-does-your-site-need-one',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blog/ai-search/how-chatgpt-perplexity-claude-and-google-ai-answer-differently',
+    sourceMediumUrl:
+      'https://aivis.biz/blog/ai-search/how-chatgpt-perplexity-claude-and-google-ai-answer-differently',
     tier: 'free',
     featured: true,
   },
@@ -7115,13 +7605,20 @@ Despite the differences, four things help on every engine: AI crawlers allowed (
     readMinutes: 8,
     category: 'visibility-systems',
     tags: ['Visibility', 'Strategy', 'mention-monitoring', 'Citations', 'Advanced'],
-    keywords: ['ai citation decay', 'citation score drop', 'ai visibility monitoring', 'why did i lose ai citations', 'citation tracking over time'],
+    keywords: [
+      'ai citation decay',
+      'citation score drop',
+      'ai visibility monitoring',
+      'why did i lose ai citations',
+      'citation tracking over time',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Citation monitoring', 'AI answer volatility', 'Visibility systems'],
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
-      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+      experience:
+        '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
     },
     content: `Here is a failure mode a one-time audit cannot catch: you fix your schema, you start getting cited in AI answers, you move on, and three months later you are gone from the answer, even though nothing on your page changed. Your content did not get worse. The environment around it did.
 
@@ -7177,16 +7674,33 @@ Citation is a position you hold, not a box you check. The sites that stay cited 
       'Re-audit on a schedule, watch per-engine trends, and keep entity signals (canonicals, sameAs) fresh.',
     ],
     faqItems: [
-      { question: 'Does my CITE LEDGER score drop when I lose citations?', answer: 'Not necessarily. The CITE LEDGER score is deterministic, the same page evidence always yields the same score, so an unchanged page keeps its score. What decays is your citation rate (how often AI answers actually quote you), which is competitive and falls as rivals improve. A steady score with a falling citation rate is the classic decay pattern.' },
-      { question: 'Why did I lose AI citations without changing my page?', answer: 'Citation is competitive and the answer is re-synthesized constantly. Competitors adding schema, model/retrieval updates, or new authoritative sources can displace you even when your own page, and its readiness score, is unchanged.' },
-      { question: 'Can a one-time audit catch citation decay?', answer: 'No. A single audit shows readiness today. Decay is a trend, so you need repeated measurement, per-engine citation-rate tracking and drop alerts, to catch it.' },
-      { question: 'How often should I re-audit?', answer: 'Monthly is a reasonable floor; volatile categories need tighter cadence. Watch your per-engine citation-rate trend, not just the readiness score, since the score can hold steady while citations slip.' },
+      {
+        question: 'Does my CITE LEDGER score drop when I lose citations?',
+        answer:
+          'Not necessarily. The CITE LEDGER score is deterministic, the same page evidence always yields the same score, so an unchanged page keeps its score. What decays is your citation rate (how often AI answers actually quote you), which is competitive and falls as rivals improve. A steady score with a falling citation rate is the classic decay pattern.',
+      },
+      {
+        question: 'Why did I lose AI citations without changing my page?',
+        answer:
+          'Citation is competitive and the answer is re-synthesized constantly. Competitors adding schema, model/retrieval updates, or new authoritative sources can displace you even when your own page, and its readiness score, is unchanged.',
+      },
+      {
+        question: 'Can a one-time audit catch citation decay?',
+        answer:
+          'No. A single audit shows readiness today. Decay is a trend, so you need repeated measurement, per-engine citation-rate tracking and drop alerts, to catch it.',
+      },
+      {
+        question: 'How often should I re-audit?',
+        answer:
+          'Monthly is a reasonable floor; volatile categories need tighter cadence. Watch your per-engine citation-rate trend, not just the readiness score, since the score can hold steady while citations slip.',
+      },
     ],
     relatedPostSlugs: [
       'how-chatgpt-perplexity-claude-and-google-ai-answer-differently',
       'the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blog/visibility-systems/ai-citation-score-decay-why-a-cited-page-gets-ignored-later',
+    sourceMediumUrl:
+      'https://aivis.biz/blog/visibility-systems/ai-citation-score-decay-why-a-cited-page-gets-ignored-later',
     tier: 'free',
     featured: false,
   },
@@ -7203,13 +7717,21 @@ Citation is a position you hold, not a box you check. The sites that stay cited 
     readMinutes: 8,
     category: 'aeo',
     tags: ['AEO', 'Implementation', 'Citations', 'Visibility', 'Technical'],
-    keywords: ['answer-shaped content', 'direct answer block', 'aeo content structure', 'how to write for ai answers', 'extractable content', 'featured snippet ai'],
+    keywords: [
+      'answer-shaped content',
+      'direct answer block',
+      'aeo content structure',
+      'how to write for ai answers',
+      'extractable content',
+      'featured snippet ai',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
       expertise: ['Answer Engine Optimization', 'Content structure', 'AI extraction'],
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
-      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+      experience:
+        '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
     },
     content: `"Answer-shaped content" sounds like jargon. It is actually the most concrete, actionable thing in AI visibility, and most pages fail it for the same fixable reason.
 
@@ -7257,15 +7779,28 @@ Run a free audit at aivis.biz. A page that fails will be flagged for thin or non
       'Failing pages are flagged under the Content Depth dimension in a free audit.',
     ],
     faqItems: [
-      { question: 'What is answer-shaped content?', answer: 'Content structured so an AI can lift a self-contained answer and attribute it, typically a 40–120 word Direct Answer Block near the top that starts with the entity name, states what it does, and ends with the benefit.' },
-      { question: 'How much does a direct-answer paragraph help?', answer: 'In AiVIS citation tests, pages with a self-contained direct-answer paragraph are cited 5x more often in zero-click answer positions than pages without one.' },
-      { question: 'Where should the answer block go?', answer: 'Within the first 300 words, ideally directly under the H1, in plain active voice, starting with the entity name rather than marketing language.' },
+      {
+        question: 'What is answer-shaped content?',
+        answer:
+          'Content structured so an AI can lift a self-contained answer and attribute it, typically a 40–120 word Direct Answer Block near the top that starts with the entity name, states what it does, and ends with the benefit.',
+      },
+      {
+        question: 'How much does a direct-answer paragraph help?',
+        answer:
+          'In AiVIS citation tests, pages with a self-contained direct-answer paragraph are cited 5x more often in zero-click answer positions than pages without one.',
+      },
+      {
+        question: 'Where should the answer block go?',
+        answer:
+          'Within the first 300 words, ideally directly under the H1, in plain active voice, starting with the entity name rather than marketing language.',
+      },
     ],
     relatedPostSlugs: [
       'the-7-citation-dimensions-ai-uses-to-decide-if-your-content-is-trustworthy',
       'faqpage-schema-is-a-3x-citation-amplifier-how-to-add-it',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blog/aeo/what-answer-shaped-content-actually-means-and-how-to-audit-yours',
+    sourceMediumUrl:
+      'https://aivis.biz/blog/aeo/what-answer-shaped-content-actually-means-and-how-to-audit-yours',
     tier: 'free',
     featured: false,
   },
@@ -7282,13 +7817,20 @@ Run a free audit at aivis.biz. A page that fails will be flagged for thin or non
     readMinutes: 8,
     category: 'case-study',
     tags: ['Case Study', 'Strategy', 'Visibility', 'EEAT', 'Foundational'],
-    keywords: ['big brands ai visibility', 'domain authority ai citation', 'why big sites fail ai', 'enterprise ai visibility', 'ai citation audit'],
+    keywords: [
+      'big brands ai visibility',
+      'domain authority ai citation',
+      'why big sites fail ai',
+      'enterprise ai visibility',
+      'ai citation audit',
+    ],
     author: {
       name: 'R. Mason',
       title: 'Founder, AiVIS Cite Ledger',
       expertise: ['AI citation mechanics', 'Enterprise site structure', 'Visibility research'],
       credentials: ['Founded AiVIS Cite Ledger', 'AI Visibility Research'],
-      experience: '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
+      experience:
+        '8+ years across HTML, technical SEO, AI dataset management, and citation-readiness auditing.',
     },
     content: `One of the most consistent patterns in the audit ledger is also the most counterintuitive: big, high-authority brands frequently score worse on AI citation readiness than small ones. The 20-year-old domain with thousands of backlinks loses the citation slot to a six-month-old competitor. It happens often enough that it stops being surprising and starts being a lesson.
 
@@ -7328,18 +7870,29 @@ Either way, the test is the same: run an audit and look at whether your pages ar
       'Confirm a WAF is not blocking AI crawlers (free Robots Checker), then run a full audit.',
     ],
     faqItems: [
-      { question: 'Why would a big brand fail an AI visibility audit?', answer: 'AI citation scores whether the current page is classifiable, extractable, and attributable, not domain authority. Large sites often carry legacy templates, heavy JS rendering, committee copy, and crawler-blocking WAF rules that break those signals at scale.' },
-      { question: 'Can a small site really out-cite a big brand?', answer: 'Yes. Because authority is not a citation input, a small site with clean schema, answer-shaped content, and open crawl access can be cited where a high-authority site with none is skipped.' },
-      { question: 'What should a large site audit first?', answer: 'Templates, not just individual pages. A structural flaw in a shared template is replicated across thousands of pages, so a template-level fix is a footprint-level win.' },
+      {
+        question: 'Why would a big brand fail an AI visibility audit?',
+        answer:
+          'AI citation scores whether the current page is classifiable, extractable, and attributable, not domain authority. Large sites often carry legacy templates, heavy JS rendering, committee copy, and crawler-blocking WAF rules that break those signals at scale.',
+      },
+      {
+        question: 'Can a small site really out-cite a big brand?',
+        answer:
+          'Yes. Because authority is not a citation input, a small site with clean schema, answer-shaped content, and open crawl access can be cited where a high-authority site with none is skipped.',
+      },
+      {
+        question: 'What should a large site audit first?',
+        answer:
+          'Templates, not just individual pages. A structural flaw in a shared template is replicated across thousands of pages, so a template-level fix is a footprint-level win.',
+      },
     ],
     relatedPostSlugs: [
       'ranked-1-on-google-invisible-to-ai-why-seo-scores-do-not-predict-citation',
       'organization-schema-the-minimum-viable-json-ld-for-ai-citation',
     ],
-    sourceMediumUrl: 'https://aivis.biz/blog/case-study/why-big-brands-fail-ai-visibility-audits-more-than-small-ones',
+    sourceMediumUrl:
+      'https://aivis.biz/blog/case-study/why-big-brands-fail-ai-visibility-audits-more-than-small-ones',
     tier: 'free',
     featured: false,
   },
-
 ];
-

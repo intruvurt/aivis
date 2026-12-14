@@ -351,7 +351,9 @@ function setStructuredData(
       // removing it leaves JS-rendering crawlers/auditors with zero structured
       // data when the client-side injection isn't captured, which read as
       // Schema=0 in the audit. Keep it alongside any page-injected schema.
-      .querySelectorAll('script[type="application/ld+json"]:not([data-page-schema]):not([data-static-schema])')
+      .querySelectorAll(
+        'script[type="application/ld+json"]:not([data-page-schema]):not([data-static-schema])'
+      )
       .forEach((scriptEl) => {
         const script = scriptEl as HTMLScriptElement;
         const existingTypes = readScriptSchemaTypes(script);
@@ -490,11 +492,15 @@ export function usePageMeta({
     return () => {
       document.title = buildDocumentTitle(title, fullTitle);
       setMeta('robots', 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1');
-      setStructuredData(undefined, {
-        canonicalUrl,
-        title: ogTitle || title,
-        description: ogDescription || description,
-      }, { includeBaseGraph: false });
+      setStructuredData(
+        undefined,
+        {
+          canonicalUrl,
+          title: ogTitle || title,
+          description: ogDescription || description,
+        },
+        { includeBaseGraph: false }
+      );
     };
   }, [
     title,

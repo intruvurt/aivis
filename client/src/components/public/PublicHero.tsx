@@ -47,7 +47,10 @@ export const PublicHero: FC<PublicHeroProps> = ({
           <div className="text-sm text-slate-400">{supportingVisual.alt}</div>
         )}
       </div>
-      <a href={cta.href} className="mt-6 inline-flex rounded-lg bg-cyan-500 px-4 py-2 font-medium text-slate-950">
+      <a
+        href={cta.href}
+        className="mt-6 inline-flex rounded-lg bg-cyan-500 px-4 py-2 font-medium text-slate-950"
+      >
         {cta.label}
       </a>
     </section>

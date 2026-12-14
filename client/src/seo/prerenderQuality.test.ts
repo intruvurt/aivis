@@ -21,30 +21,30 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_ROOT = path.resolve(__dirname, '..', '..', 'dist');
 
 if (!fs.existsSync(DIST_ROOT)) {
-    throw new Error(
-        'Missing prerendered output. Run `npm run build:prerender` before prerender-quality tests.'
-    );
+  throw new Error(
+    'Missing prerendered output. Run `npm run build:prerender` before prerender-quality tests.'
+  );
 }
 
 const REQUIRED_ROUTES = [
-    '/about',
-    '/blog',
-    '/determinism',
-    '/tools/schema-validator',
-    '/tools/content-extractability',
+  '/about',
+  '/blog',
+  '/determinism',
+  '/tools/schema-validator',
+  '/tools/content-extractability',
 ];
 
 /** Read the prerendered HTML for a route, or throw if it does not exist. */
 function readPrerenderedRoute(route: string): string {
-    const htmlPath = path.join(DIST_ROOT, route, 'index.html');
-    if (!fs.existsSync(htmlPath)) {
-        throw new Error(`No prerendered HTML at ${htmlPath}. Run the client build first.`);
-    }
-    return fs.readFileSync(htmlPath, 'utf8');
+  const htmlPath = path.join(DIST_ROOT, route, 'index.html');
+  if (!fs.existsSync(htmlPath)) {
+    throw new Error(`No prerendered HTML at ${htmlPath}. Run the client build first.`);
+  }
+  return fs.readFileSync(htmlPath, 'utf8');
 }
 
 function countTag(html: string, tag: string): number {
-    return (html.match(new RegExp(`<${tag}[^>]*>`, 'gi')) || []).length;
+  return (html.match(new RegExp(`<${tag}[^>]*>`, 'gi')) || []).length;
 }
 
 /**
@@ -55,49 +55,49 @@ function countTag(html: string, tag: string): number {
  * once. Returns the repeated sentences (empty array = clean).
  */
 function findDuplicateSubstantiveSentences(html: string): string[] {
-    const stripped = html
-        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-        .replace(/<script[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, ' ')
-        .replace(/<nav[\s\S]*?<\/nav>/gi, ' ')
-        .replace(/<footer[\s\S]*?<\/footer>/gi, ' ')
-        .replace(/<[^>]*>/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
+  const stripped = html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<script[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<nav[\s\S]*?<\/nav>/gi, ' ')
+    .replace(/<footer[\s\S]*?<\/footer>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 
-    const sentences = stripped
-        .split(/(?<=[.!?])\s+/)
-        .map((s) => s.trim())
-        .filter((s) => s.length > 40);
+  const sentences = stripped
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 40);
 
-    const seen = new Map<string, number>();
-    const dupes: string[] = [];
-    for (const s of sentences) {
-        const key = s.slice(0, 80);
-        const count = seen.get(key) ?? 0;
-        if (count >= 1) dupes.push(s);
-        seen.set(key, count + 1);
-    }
-    return dupes;
+  const seen = new Map<string, number>();
+  const dupes: string[] = [];
+  for (const s of sentences) {
+    const key = s.slice(0, 80);
+    const count = seen.get(key) ?? 0;
+    if (count >= 1) dupes.push(s);
+    seen.set(key, count + 1);
+  }
+  return dupes;
 }
 
 describe('public route prerender quality', () => {
-    for (const route of REQUIRED_ROUTES) {
-        it(`${route} has route-specific prerender output`, () => {
-            const html = readPrerenderedRoute(route);
+  for (const route of REQUIRED_ROUTES) {
+    it(`${route} has route-specific prerender output`, () => {
+      const html = readPrerenderedRoute(route);
 
-            // Exactly one H1
-            expect(countTag(html, 'h1')).toBe(1);
+      // Exactly one H1
+      expect(countTag(html, 'h1')).toBe(1);
 
-            // Route-specific canonical URL
-            expect(html).toContain(`https://aivis.biz${route}/`);
+      // Route-specific canonical URL
+      expect(html).toContain(`https://aivis.biz${route}/`);
 
-            // Must NOT fall back to generic prerender boilerplate
-            expect(html).not.toContain('Primary purpose:');
-            expect(html).not.toContain('Canonical reference:');
+      // Must NOT fall back to generic prerender boilerplate
+      expect(html).not.toContain('Primary purpose:');
+      expect(html).not.toContain('Canonical reference:');
 
-            // No repeated substantive body sentences
-            expect(findDuplicateSubstantiveSentences(html)).toEqual([]);
-        });
-    }
+      // No repeated substantive body sentences
+      expect(findDuplicateSubstantiveSentences(html)).toEqual([]);
+    });
+  }
 });

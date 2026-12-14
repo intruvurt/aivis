@@ -752,8 +752,8 @@ export default function ScoreFixPage() {
             </p>
             <p className="mt-1 text-sm font-semibold text-[#fff3df]">Apply your first fix</p>
             <p className="mt-1 text-xs leading-5 text-[#ffe5c1]/65">
-              Score Fix converts evidence into action. Start the fix flow on your latest audit,
-              then mark onboarding complete.
+              Score Fix converts evidence into action. Start the fix flow on your latest audit, then
+              mark onboarding complete.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button

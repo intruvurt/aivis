@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { API_URL } from "../config.js";
-import { useAuthStore } from "../stores/authStore.js";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { API_URL } from '../config.js';
+import { useAuthStore } from '../stores/authStore.js';
 
 export interface CrawlProgress {
   job_id: string;
@@ -57,7 +57,9 @@ export function useCrawlProgress(jobId: string | null, options: UseCrawlProgress
         onComplete?.(data);
       }
     } catch (err: any) {
-      onError?.(err instanceof Error ? err : new Error(String(err?.message || "Snapshot fetch failed")));
+      onError?.(
+        err instanceof Error ? err : new Error(String(err?.message || 'Snapshot fetch failed'))
+      );
     }
   }, [cleanup, jobId, onComplete, onError]);
 
@@ -68,8 +70,10 @@ export function useCrawlProgress(jobId: string | null, options: UseCrawlProgress
     setProgress(null);
     cleanup();
 
-    if (typeof EventSource !== "undefined") {
-      const es = new EventSource(`${API_URL}/api/site-crawl/${jobId}/stream`, { withCredentials: false });
+    if (typeof EventSource !== 'undefined') {
+      const es = new EventSource(`${API_URL}/api/site-crawl/${jobId}/stream`, {
+        withCredentials: false,
+      });
       eventSourceRef.current = es;
 
       es.onopen = () => setConnected(true);
@@ -83,7 +87,7 @@ export function useCrawlProgress(jobId: string | null, options: UseCrawlProgress
         }
       };
 
-      es.addEventListener("done", async () => {
+      es.addEventListener('done', async () => {
         setDone(true);
         await fetchSnapshot();
         cleanup();

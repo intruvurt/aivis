@@ -111,7 +111,13 @@ async function __localHandleApi(path: string, method: string, body?: any, token?
     if (!user) return unauthorized();
     const audit = __localAudits.get(id);
     if (!audit) return notFound();
-    return ok({ status: audit.status, result: audit.result, id: audit.id, user_id: audit.user_id, userId: audit.user_id });
+    return ok({
+      status: audit.status,
+      result: audit.result,
+      id: audit.id,
+      user_id: audit.user_id,
+      userId: audit.user_id,
+    });
   }
 
   return notFound();
@@ -247,7 +253,10 @@ describe('End-to-End Audit Flow: Create → Analyze → Display', () => {
       }
 
       const path = parsedUrl.pathname || '/';
-      console.log('[e2e-stub] match API path', { path, method: (init.method || 'GET').toUpperCase() });
+      console.log('[e2e-stub] match API path', {
+        path,
+        method: (init.method || 'GET').toUpperCase(),
+      });
       const method = (init.method || 'GET').toUpperCase();
       let body = null;
       try {
@@ -278,7 +287,8 @@ describe('End-to-End Audit Flow: Create → Analyze → Display', () => {
       if (method === 'POST' && path === '/api/auth/signin') {
         const email = String(body?.email || '').toLowerCase();
         const user = localUsers.get(email);
-        if (!user || user.password !== body?.password) return makeResp(401, { error: 'Invalid credentials' });
+        if (!user || user.password !== body?.password)
+          return makeResp(401, { error: 'Invalid credentials' });
         return makeResp(200, { token: user.token, user });
       }
 
@@ -325,14 +335,14 @@ describe('End-to-End Audit Flow: Create → Analyze → Display', () => {
 
     // also set window.fetch if present
     try {
-      // @ts-ignore
+      // @ts-expect-error -- test-only global
       if (typeof window !== 'undefined') window.fetch = globalThis.fetch;
     } catch (e) {
       // ignore
     }
 
     // persist original fetch for afterAll
-    // @ts-ignore
+    // @ts-expect-error -- test-only global
     globalThis.__original_fetch_for_tests = originalFetch;
 
     try {
@@ -347,14 +357,16 @@ describe('End-to-End Audit Flow: Create → Analyze → Display', () => {
   // Cleanup: restore original fetch
   afterAll(async () => {
     try {
-      // @ts-ignore
+      // @ts-expect-error -- test-only global
       const orig = globalThis.__original_fetch_for_tests;
       if (orig) {
         globalThis.fetch = orig;
         try {
-          // @ts-ignore
+          // @ts-expect-error -- test-only global
           if (typeof window !== 'undefined') window.fetch = orig;
-        } catch (e) { }
+        } catch {
+          // window may be read-only in this environment
+        }
       }
     } catch (err) {
       // ignore
@@ -417,7 +429,12 @@ describe('End-to-End Audit Flow: Create → Analyze → Display', () => {
 
   it('Phase 2.1: Wait for analysis to complete (polling)', async () => {
     // Check that the audit result is available (mock server returns completed immediately)
-    const { status, data } = await apiCall(`/api/audits/${testAuditId}`, 'GET', undefined, testUserToken);
+    const { status, data } = await apiCall(
+      `/api/audits/${testAuditId}`,
+      'GET',
+      undefined,
+      testUserToken
+    );
     expect(status).toBe(200);
     const auditData = data;
     expect(auditData).toBeDefined();
@@ -437,7 +454,8 @@ describe('End-to-End Audit Flow: Create → Analyze → Display', () => {
 
     // Check for result object
     const result = auditData.result || auditData;
-    expect(result.url).toContain(TEST_URL) || expect(result.url).toBeDefined();
+    expect(result.url).toBeDefined();
+    expect(String(result.url)).toContain(TEST_URL);
     expect(result.visibility_score !== undefined).toBe(true);
     expect(result.analyzed_at).toBeDefined();
   });

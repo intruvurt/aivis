@@ -8,7 +8,7 @@
  *
  * Run: node scripts/optimize-images.mjs   (also wired into prebuild)
  */
-import { readdir, stat, writeFile, readFile } from 'node:fs/promises';
+import { readdir, writeFile, readFile } from 'node:fs/promises';
 import { join, extname } from 'node:path';
 import sharp from 'sharp';
 

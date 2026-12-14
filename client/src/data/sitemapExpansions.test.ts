@@ -18,14 +18,24 @@ describe('tier page feature generation', () => {
       const features = getTierPageFeatures(tier);
       const limits = TIER_LIMITS[tier];
 
-      expect(features.some((feature) => /multi-format exports/i.test(feature))).toBe(limits.hasExports);
-      expect(features.some((feature) => /shareable public report link/i.test(feature))).toBe(limits.hasShareableLink);
+      expect(features.some((feature) => /multi-format exports/i.test(feature))).toBe(
+        limits.hasExports
+      );
+      expect(features.some((feature) => /shareable public report link/i.test(feature))).toBe(
+        limits.hasShareableLink
+      );
       expect(features.some((feature) => /api access/i.test(feature))).toBe(limits.hasApiAccess);
-      expect(features.some((feature) => /scheduled rescans/i.test(feature))).toBe(limits.hasScheduledRescans);
-      expect(features.some((feature) => feature.includes(`${limits.cacheDays}-day report history`))).toBe(limits.hasReportHistory);
-      expect(features.some((feature) => /triple-check citation pipeline/i.test(feature))).toBe(limits.hasTripleCheck);
+      expect(features.some((feature) => /scheduled rescans/i.test(feature))).toBe(
+        limits.hasScheduledRescans
+      );
+      expect(
+        features.some((feature) => feature.includes(`${limits.cacheDays}-day report history`))
+      ).toBe(limits.hasReportHistory);
+      expect(features.some((feature) => /triple-check citation pipeline/i.test(feature))).toBe(
+        limits.hasTripleCheck
+      );
       expect(features.some((feature) => /queued export jobs \+ export logs/i.test(feature))).toBe(
-        meetsMinimumTier(tier, 'alignment'),
+        meetsMinimumTier(tier, 'alignment')
       );
     }
   });

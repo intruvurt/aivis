@@ -40,7 +40,7 @@ export function isEnvKeyConfigured(key: string): boolean {
     if (!value) return false;
     const trimmed = String(value).trim();
     if (!trimmed) return false;
-    return !/replace[_-]?with|replace(?:_|-)?me|changeme|REPLACE_|^todo$|^tbd$/i.test(trimmed);
+    return !/replace[_-]?with|replace(?:_|-)?me|changeme|REPLACE_|^todo$|^tbd$/i.test(trimmed); // placeholder-scan-ignore: detector pattern
 }
 
 export function getConfiguredFrontendUrlKey(): string | null {

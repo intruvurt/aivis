@@ -1,16 +1,5 @@
 export type SupportedLanguageCode =
-  | 'en'
-  | 'ru'
-  | 'zh'
-  | 'es'
-  | 'fr'
-  | 'de'
-  | 'uk'
-  | 'pt-BR'
-  | 'it'
-  | 'nl'
-  | 'ja'
-  | 'ar';
+  'en' | 'ru' | 'zh' | 'es' | 'fr' | 'de' | 'uk' | 'pt-BR' | 'it' | 'nl' | 'ja' | 'ar';
 
 export interface SupportedLanguage {
   code: SupportedLanguageCode;
@@ -24,7 +13,13 @@ export interface SupportedLanguage {
 export const SUPPORTED_LANGUAGES = [
   { code: 'en', label: 'English', nativeLabel: 'English', flag: '🇺🇸', aliases: ['en-US', 'en-GB'] },
   { code: 'ru', label: 'Russian', nativeLabel: 'Русский', flag: '🇷🇺', aliases: ['ru-RU'] },
-  { code: 'zh', label: 'Chinese (Simplified)', nativeLabel: '简体中文', flag: '🇨🇳', aliases: ['zh-CN', 'zh-Hans'] },
+  {
+    code: 'zh',
+    label: 'Chinese (Simplified)',
+    nativeLabel: '简体中文',
+    flag: '🇨🇳',
+    aliases: ['zh-CN', 'zh-Hans'],
+  },
   { code: 'es', label: 'Spanish', nativeLabel: 'Español', flag: '🇪🇸', aliases: ['es-ES', 'es-MX'] },
   { code: 'fr', label: 'French', nativeLabel: 'Français', flag: '🇫🇷', aliases: ['fr-FR', 'fr-CA'] },
   { code: 'de', label: 'German', nativeLabel: 'Deutsch', flag: '🇩🇪', aliases: ['de-DE'] },

@@ -48,8 +48,7 @@ export default function EntityResolutionModelPage() {
           Language models do not inherently distinguish between "AiVIS Cite Ledger" (a specific
           evidence-backed auditing platform), "AI visibility" (a general marketing concept), and "AI
           VIS" (a potential abbreviation for other systems). Without explicit entity boundaries, the
-          model collapses these into a single, ambiguous node, a failure mode called entity
-          merging.
+          model collapses these into a single, ambiguous node, a failure mode called entity merging.
         </p>
       </section>
 

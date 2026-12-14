@@ -7,18 +7,19 @@
 */
 
 (function () {
-  "use strict";
+  'use strict';
 
-  const STORAGE_KEY = "aivis_consent_v1";
+  const STORAGE_KEY = 'aivis_consent_v1';
   const VERSION = 1;
 
   // Detect privacy signals
   const dntEnabled =
-    (typeof navigator.doNotTrack === "string" && navigator.doNotTrack === "1") ||
-    (typeof window.doNotTrack === "string" && window.doNotTrack === "1") ||
-    (typeof navigator.msDoNotTrack === "string" && navigator.msDoNotTrack === "1");
+    (typeof navigator.doNotTrack === 'string' && navigator.doNotTrack === '1') ||
+    (typeof window.doNotTrack === 'string' && window.doNotTrack === '1') ||
+    (typeof navigator.msDoNotTrack === 'string' && navigator.msDoNotTrack === '1');
 
-  const gpcEnabled = (typeof navigator.globalPrivacyControl === "boolean" && navigator.globalPrivacyControl === true);
+  const gpcEnabled =
+    typeof navigator.globalPrivacyControl === 'boolean' && navigator.globalPrivacyControl === true;
 
   const defaultConsent = {
     version: VERSION,
@@ -26,11 +27,11 @@
     analytics: false,
     marketing: false,
     updatedAt: null,
-    source: "default",
+    source: 'default',
     signals: {
       dnt: !!dntEnabled,
-      gpc: !!gpcEnabled
-    }
+      gpc: !!gpcEnabled,
+    },
   };
 
   function nowISO() {
@@ -52,11 +53,11 @@
   function readConsent() {
     const raw = localStorage.getItem(STORAGE_KEY);
     const parsed = raw ? safeParse(raw) : null;
-    if (!parsed || typeof parsed !== "object") return null;
+    if (!parsed || typeof parsed !== 'object') return null;
     if (parsed.version !== VERSION) return null;
-    if (typeof parsed.necessary !== "boolean") return null;
-    if (typeof parsed.analytics !== "boolean") return null;
-    if (typeof parsed.marketing !== "boolean") return null;
+    if (typeof parsed.necessary !== 'boolean') return null;
+    if (typeof parsed.analytics !== 'boolean') return null;
+    if (typeof parsed.marketing !== 'boolean') return null;
     return parsed;
   }
 
@@ -67,29 +68,35 @@
       analytics: !!consent.analytics,
       marketing: !!consent.marketing,
       updatedAt: nowISO(),
-      source: consent.source || "user",
+      source: consent.source || 'user',
       signals: {
         dnt: !!dntEnabled,
-        gpc: !!gpcEnabled
-      }
+        gpc: !!gpcEnabled,
+      },
     };
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
 
     // Notify the app + any scripts that want to listen
     try {
-      window.dispatchEvent(new CustomEvent("aivis:consent", { detail: payload }));
-      window.dispatchEvent(new CustomEvent("aivis:consent:updated", { detail: payload }));
-    } catch { /* ignore dispatch errors */ }
+      window.dispatchEvent(new CustomEvent('aivis:consent', { detail: payload }));
+      window.dispatchEvent(new CustomEvent('aivis:consent:updated', { detail: payload }));
+    } catch {
+      /* ignore dispatch errors */
+    }
 
     // Also set a lightweight cookie for server-side use if needed (optional)
     // Set to Lax, not cross-site
     try {
       document.cookie =
-        "aivis_consent=" +
-        encodeURIComponent(JSON.stringify({ a: payload.analytics ? 1 : 0, m: payload.marketing ? 1 : 0, v: VERSION })) +
-        "; Path=/; Max-Age=31536000; SameSite=Lax";
-    } catch { /* ignore cookie errors */ }
+        'aivis_consent=' +
+        encodeURIComponent(
+          JSON.stringify({ a: payload.analytics ? 1 : 0, m: payload.marketing ? 1 : 0, v: VERSION })
+        ) +
+        '; Path=/; Max-Age=31536000; SameSite=Lax';
+    } catch {
+      /* ignore cookie errors */
+    }
 
     return payload;
   }
@@ -97,20 +104,26 @@
   function applyConsent(consent) {
     // Put consent flags on <html> for CSS hooks if needed
     try {
-      document.documentElement.dataset.consentAnalytics = consent.analytics ? "1" : "0";
-      document.documentElement.dataset.consentMarketing = consent.marketing ? "1" : "0";
-    } catch { /* ignore DOM errors */ }
+      document.documentElement.dataset.consentAnalytics = consent.analytics ? '1' : '0';
+      document.documentElement.dataset.consentMarketing = consent.marketing ? '1' : '0';
+    } catch {
+      /* ignore DOM errors */
+    }
 
     // Provide a stable global for your app
     window.AiVisConsent = {
       get: () => readConsent() || consent,
-      set: (next) => writeConsent({ ...consent, ...next, source: "api" }),
+      set: (next) => writeConsent({ ...consent, ...next, source: 'api' }),
       open: () => openPreferences(),
       reset: () => {
         localStorage.removeItem(STORAGE_KEY);
-        try { document.cookie = "aivis_consent=; Path=/; Max-Age=0; SameSite=Lax"; } catch { /* ignore */ }
+        try {
+          document.cookie = 'aivis_consent=; Path=/; Max-Age=0; SameSite=Lax';
+        } catch {
+          /* ignore */
+        }
         location.reload();
-      }
+      },
     };
 
     // Hook point: if you use analytics, load it only when consent.analytics === true
@@ -127,7 +140,7 @@
     if (dntEnabled || gpcEnabled) {
       consent.analytics = false;
       consent.marketing = false;
-      consent.source = "privacy-signal";
+      consent.source = 'privacy-signal';
     }
     return consent;
   }
@@ -165,15 +178,15 @@
 .aivis-switch input{width:18px;height:18px}
 #aivis-consent-modal-foot{padding:12px 14px;border-top:1px solid rgba(255,255,255,.10);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 `;
-    const style = document.createElement("style");
-    style.setAttribute("data-aivis-consent-style", "1");
+    const style = document.createElement('style');
+    style.setAttribute('data-aivis-consent-style', '1');
     style.textContent = css;
     document.head.appendChild(style);
   }
 
   function renderBanner(consent) {
-    const root = document.createElement("div");
-    root.id = "aivis-consent-root";
+    const root = document.createElement('div');
+    root.id = 'aivis-consent-root';
 
     root.innerHTML = `
       <div id="aivis-consent-card" role="dialog" aria-live="polite" aria-label="Cookie consent">
@@ -223,7 +236,7 @@
                 <p>Helps us measure traffic and improve the product. No ads. No selling your data.</p>
               </div>
               <div class="aivis-switch">
-                <input id="aivis-consent-analytics" type="checkbox" ${consent.analytics ? "checked" : ""} aria-label="Analytics cookies" />
+                <input id="aivis-consent-analytics" type="checkbox" ${consent.analytics ? 'checked' : ''} aria-label="Analytics cookies" />
               </div>
             </div>
 
@@ -233,7 +246,7 @@
                 <p>Not used by default. Enable only if you run ads/retargeting later.</p>
               </div>
               <div class="aivis-switch">
-                <input id="aivis-consent-marketing" type="checkbox" ${consent.marketing ? "checked" : ""} aria-label="Marketing cookies" />
+                <input id="aivis-consent-marketing" type="checkbox" ${consent.marketing ? 'checked' : ''} aria-label="Marketing cookies" />
               </div>
             </div>
           </div>
@@ -251,14 +264,14 @@
 
   function openPreferences() {
     if (!ui) return;
-    const modal = ui.querySelector("#aivis-consent-modal");
-    if (modal) modal.setAttribute("data-open", "1");
+    const modal = ui.querySelector('#aivis-consent-modal');
+    if (modal) modal.setAttribute('data-open', '1');
   }
 
   function closePreferences() {
     if (!ui) return;
-    const modal = ui.querySelector("#aivis-consent-modal");
-    if (modal) modal.removeAttribute("data-open");
+    const modal = ui.querySelector('#aivis-consent-modal');
+    if (modal) modal.removeAttribute('data-open');
   }
 
   function removeUI() {
@@ -288,41 +301,41 @@
     document.body.appendChild(ui);
 
     // Events
-    ui.addEventListener("click", function (e) {
-      const btn = e.target && e.target.closest ? e.target.closest("[data-action]") : null;
+    ui.addEventListener('click', function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest('[data-action]') : null;
       if (!btn) return;
 
-      const action = btn.getAttribute("data-action");
+      const action = btn.getAttribute('data-action');
 
-      if (action === "accept") {
-        writeConsent({ analytics: true, marketing: false, source: "accept-all" });
+      if (action === 'accept') {
+        writeConsent({ analytics: true, marketing: false, source: 'accept-all' });
         removeUI();
         return;
       }
 
-      if (action === "reject") {
-        writeConsent({ analytics: false, marketing: false, source: "reject-nonessential" });
+      if (action === 'reject') {
+        writeConsent({ analytics: false, marketing: false, source: 'reject-nonessential' });
         removeUI();
         return;
       }
 
-      if (action === "customize") {
+      if (action === 'customize') {
         openPreferences();
         return;
       }
 
-      if (action === "close") {
+      if (action === 'close') {
         closePreferences();
         return;
       }
 
-      if (action === "save") {
-        const a = ui.querySelector("#aivis-consent-analytics");
-        const m = ui.querySelector("#aivis-consent-marketing");
+      if (action === 'save') {
+        const a = ui.querySelector('#aivis-consent-analytics');
+        const m = ui.querySelector('#aivis-consent-marketing');
         writeConsent({
           analytics: !!(a && a.checked),
           marketing: !!(m && m.checked),
-          source: "custom"
+          source: 'custom',
         });
         removeUI();
         return;
@@ -330,14 +343,14 @@
     });
 
     // Esc closes modal
-    window.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") closePreferences();
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closePreferences();
     });
   }
 
   // Run once DOM is ready
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init, { once: true });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
   } else {
     init();
   }

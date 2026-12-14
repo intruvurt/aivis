@@ -156,8 +156,8 @@ export default function PublicAuditShareFeedPage() {
         {/* Own-domain CTA */}
         <div className="rounded-xl border border-[#5dcaa5]/20 bg-[#5dcaa5]/5 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <p className="text-sm text-white/70">
-            <span className="font-semibold text-white">Audit your own domain</span>
-            {' '}— free visibility score, no credit card required.
+            <span className="font-semibold text-white">Audit your own domain</span> — free
+            visibility score, no credit card required.
           </p>
           <a
             href="/analyze"
@@ -228,4 +228,3 @@ export default function PublicAuditShareFeedPage() {
     </PublicPageFrame>
   );
 }
-

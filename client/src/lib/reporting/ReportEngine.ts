@@ -6,18 +6,18 @@ import { generateCSV } from './exporters/csv';
 import { generateJSON } from './exporters/json';
 
 export function generateReport(report: ReportResult, format: ReportFormat): string {
-    switch (format) {
-        case 'html':
-            return generateHTML(report);
-        case 'markdown':
-            return generateMarkdown(report);
-        case 'txt':
-            return generateTXT(report);
-        case 'csv':
-            return generateCSV(report);
-        case 'json':
-            return generateJSON(report);
-        default:
-            return generateJSON(report);
-    }
+  switch (format) {
+    case 'html':
+      return generateHTML(report);
+    case 'markdown':
+      return generateMarkdown(report);
+    case 'txt':
+      return generateTXT(report);
+    case 'csv':
+      return generateCSV(report);
+    case 'json':
+      return generateJSON(report);
+    default:
+      return generateJSON(report);
+  }
 }

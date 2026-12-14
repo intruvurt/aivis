@@ -83,7 +83,9 @@ export default function ForUseCasePage({ slug }: Props) {
 
       {/* Key features */}
       <section className="mb-10">
-        <h2 className="text-xl font-bold text-white mb-5">What Does AiVIS Cite Ledger Give {uc.audience}?</h2>
+        <h2 className="text-xl font-bold text-white mb-5">
+          What Does AiVIS Cite Ledger Give {uc.audience}?
+        </h2>
         <dl className="grid gap-4 sm:grid-cols-2">
           {uc.keyFeatures.map((feat) => (
             <div key={feat.label} className="p-4 rounded-lg border border-white/10 bg-white/[0.02]">
@@ -133,4 +135,3 @@ export default function ForUseCasePage({ slug }: Props) {
     </PublicPageFrame>
   );
 }
-

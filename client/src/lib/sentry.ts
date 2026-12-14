@@ -1,5 +1,5 @@
 // client/src/lib/sentry.ts
-import * as Sentry from "@sentry/react";
+import * as Sentry from '@sentry/react';
 import { hasConsent } from '../components/CookieConsent.js';
 
 let sentryInitialized = false;
@@ -27,7 +27,7 @@ export function initSentryIfConsented(): void {
       if (event.request?.url) {
         event.request.url = event.request.url.replace(
           /([?&])(token|access_token|password|secret|otp|reset_code|api_key|ref)=[^&]*/gi,
-          '$1$2=[REDACTED]',
+          '$1$2=[REDACTED]'
         );
       }
       // Also strip from breadcrumbs
@@ -36,7 +36,7 @@ export function initSentryIfConsented(): void {
           if (typeof bc.data?.url === 'string') {
             bc.data.url = bc.data.url.replace(
               /([?&])(token|access_token|password|secret|otp|reset_code|api_key|ref)=[^&]*/gi,
-              '$1$2=[REDACTED]',
+              '$1$2=[REDACTED]'
             );
           }
         }

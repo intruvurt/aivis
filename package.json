@@ -44,7 +44,8 @@
     "typecheck": "npm run typecheck -w client && npm run typecheck -w server",
     "verify:deployment": "node tools/verify-deployment.mjs",
     "verify:deployment:prod": "AIVIS_API_URL=https://api.aivis.biz node tools/verify-deployment.mjs",
-    "production:verify": "node tools/production-verify.mjs"
+    "production:verify": "node tools/production-verify.mjs",
+    "ci:local": "node tools/ci-local.mjs"
   },
   "devDependencies": {
     "@types/jest": "^29.5.3",

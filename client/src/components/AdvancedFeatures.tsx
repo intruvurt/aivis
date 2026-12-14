@@ -380,7 +380,7 @@ Cite Count: ${fix.citeRefs.length}`;
     } catch (err) {
       console.error('[GitHubIntegration] Create PR error:', err);
       setCreateError(
-        (err instanceof Error && err.message) || 'Failed to create pull request. Try again.',
+        (err instanceof Error && err.message) || 'Failed to create pull request. Try again.'
       );
     } finally {
       setCreating(false);
@@ -530,13 +530,87 @@ Cite Count: ${fix.citeRefs.length}`;
  * generic connectors, and must NOT be treated as entities.
  */
 const ENTITY_STOPWORDS = new Set([
-  'the', 'a', 'an', 'this', 'that', 'these', 'those', 'it', 'its', 'their', 'our', 'your',
-  'his', 'her', 'and', 'or', 'but', 'for', 'nor', 'so', 'yet', 'as', 'at', 'by', 'in', 'of',
-  'on', 'to', 'up', 'off', 'out', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'has',
-  'have', 'had', 'do', 'does', 'did', 'will', 'would', 'can', 'could', 'should', 'if', 'then',
-  'than', 'when', 'while', 'where', 'what', 'who', 'why', 'how', 'which', 'here', 'there',
-  'also', 'not', 'no', 'yes', 'we', 'you', 'they', 'according', 'based', 'however', 'therefore',
-  'meanwhile', 'overall', 'generally', 'typically', 'note', 'source', 'results', 'result',
+  'the',
+  'a',
+  'an',
+  'this',
+  'that',
+  'these',
+  'those',
+  'it',
+  'its',
+  'their',
+  'our',
+  'your',
+  'his',
+  'her',
+  'and',
+  'or',
+  'but',
+  'for',
+  'nor',
+  'so',
+  'yet',
+  'as',
+  'at',
+  'by',
+  'in',
+  'of',
+  'on',
+  'to',
+  'up',
+  'off',
+  'out',
+  'is',
+  'are',
+  'was',
+  'were',
+  'be',
+  'been',
+  'being',
+  'has',
+  'have',
+  'had',
+  'do',
+  'does',
+  'did',
+  'will',
+  'would',
+  'can',
+  'could',
+  'should',
+  'if',
+  'then',
+  'than',
+  'when',
+  'while',
+  'where',
+  'what',
+  'who',
+  'why',
+  'how',
+  'which',
+  'here',
+  'there',
+  'also',
+  'not',
+  'no',
+  'yes',
+  'we',
+  'you',
+  'they',
+  'according',
+  'based',
+  'however',
+  'therefore',
+  'meanwhile',
+  'overall',
+  'generally',
+  'typically',
+  'note',
+  'source',
+  'results',
+  'result',
 ]);
 
 /**
@@ -569,7 +643,10 @@ function extractEntities(text: string): string[] {
     const preceding = text.slice(0, match.index).replace(/\s+$/, '');
     const sentenceInitial = preceding === '' || /[.!?]$/.test(preceding);
 
-    const tokens = candidate.trim().split(/[\s&-]+/).filter(Boolean);
+    const tokens = candidate
+      .trim()
+      .split(/[\s&-]+/)
+      .filter(Boolean);
 
     // Drop leading/trailing stopwords ("The New York Times" → "New York Times").
     const meaningful = tokens.filter((t) => !ENTITY_STOPWORDS.has(t.toLowerCase()));

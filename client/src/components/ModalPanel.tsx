@@ -1,5 +1,5 @@
-import React from "react";
-import { X } from "lucide-react";
+import React from 'react';
+import { X } from 'lucide-react';
 
 interface ModalPanelProps {
   isOpen: boolean;
@@ -21,9 +21,9 @@ export default function ModalPanel({
   subtitle,
   icon,
   children,
-  maxWidthClass = "max-w-2xl",
-  zIndexClass = "z-[220]",
-  contentClassName = "",
+  maxWidthClass = 'max-w-2xl',
+  zIndexClass = 'z-[220]',
+  contentClassName = '',
   headerActions,
 }: ModalPanelProps) {
   if (!isOpen) return null;
@@ -37,8 +37,10 @@ export default function ModalPanel({
         aria-label="Close modal"
       />
 
-      <div className={`relative w-full ${maxWidthClass} overflow-hidden rounded-2xl border border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.96),rgba(12,18,33,0.92))] shadow-[0_32px_90px_rgba(0,0,0,0.45)]`}>
-        {(title || subtitle || icon || headerActions) ? (
+      <div
+        className={`relative w-full ${maxWidthClass} overflow-hidden rounded-2xl border border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.96),rgba(12,18,33,0.92))] shadow-[0_32px_90px_rgba(0,0,0,0.45)]`}
+      >
+        {title || subtitle || icon || headerActions ? (
           <div className="flex items-start justify-between gap-4 border-b border-white/10 px-6 py-5">
             <div className="min-w-0">
               <div className="flex items-center gap-3">
@@ -49,7 +51,9 @@ export default function ModalPanel({
                 ) : null}
                 <div className="min-w-0">
                   {title ? <h2 className="text-lg font-semibold text-white">{title}</h2> : null}
-                  {subtitle ? <p className="mt-1 text-sm leading-relaxed text-white/55">{subtitle}</p> : null}
+                  {subtitle ? (
+                    <p className="mt-1 text-sm leading-relaxed text-white/55">{subtitle}</p>
+                  ) : null}
                 </div>
               </div>
             </div>
@@ -68,7 +72,9 @@ export default function ModalPanel({
           </div>
         ) : null}
 
-        <div className={`max-h-[80vh] overflow-y-auto px-6 py-5 ${contentClassName}`}>{children}</div>
+        <div className={`max-h-[80vh] overflow-y-auto px-6 py-5 ${contentClassName}`}>
+          {children}
+        </div>
       </div>
     </div>
   );

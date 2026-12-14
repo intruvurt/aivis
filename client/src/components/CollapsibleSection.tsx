@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import React, { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 
 interface CollapsibleSectionProps {
   title: string;
@@ -16,15 +16,18 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
   children,
   defaultOpen = false,
   icon: Icon,
-  accent = "rgba(249, 115, 22, 0.22)",
+  accent = 'rgba(249, 115, 22, 0.22)',
 }) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
-    <div className="rounded-2xl transition-all border" style={{ 
-      background: 'rgba(10,14,28,0.75)',
-      borderColor: isOpen ? 'rgba(249, 115, 22, 0.25)' : 'rgba(255, 255, 255, 0.08)',
-    }}>
+    <div
+      className="rounded-2xl transition-all border"
+      style={{
+        background: 'rgba(10,14,28,0.75)',
+        borderColor: isOpen ? 'rgba(249, 115, 22, 0.25)' : 'rgba(255, 255, 255, 0.08)',
+      }}
+    >
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
@@ -43,8 +46,8 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
         <ChevronDown
           className="w-5 h-5 text-white/50 flex-shrink-0 transition-transform"
           style={{
-            transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
-            transitionDuration: "200ms",
+            transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+            transitionDuration: '200ms',
           }}
         />
       </button>

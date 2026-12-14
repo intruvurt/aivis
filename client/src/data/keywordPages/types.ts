@@ -5,18 +5,18 @@
  */
 
 export type KeywordCluster =
-  | "platforms"
-  | "problems"
-  | "signals"
-  | "industries"
-  | "platform-signals"
-  | "models"
-  | "questions"
-  | "how-to";
+  | 'platforms'
+  | 'problems'
+  | 'signals'
+  | 'industries'
+  | 'platform-signals'
+  | 'models'
+  | 'questions'
+  | 'how-to';
 
 export interface ContentSection {
   heading: string;
-  content: string[];          // paragraphs
+  content: string[]; // paragraphs
 }
 
 export interface FAQ {
@@ -32,12 +32,12 @@ export interface InternalLink {
 export interface KeywordPage {
   slug: string;
   cluster: KeywordCluster;
-  title: string;                  // H1
-  metaTitle: string;              // <title> / og:title
+  title: string; // H1
+  metaTitle: string; // <title> / og:title
   metaDescription: string;
   primaryKeyword: string;
   secondaryKeyword: string;
-  hook: string;                   // lead paragraph below H1
+  hook: string; // lead paragraph below H1
   sections: ContentSection[];
   faqs: FAQ[];
   internalLinks: InternalLink[];
@@ -50,65 +50,64 @@ export interface ClusterMeta {
   cluster: KeywordCluster;
   label: string;
   description: string;
-  basePath: string;               // e.g. "/platforms"
+  basePath: string; // e.g. "/platforms"
 }
 
 export const CLUSTER_META: Record<KeywordCluster, ClusterMeta> = {
   platforms: {
-    cluster: "platforms",
-    label: "Citation Readiness Audits",
+    cluster: 'platforms',
+    label: 'Citation Readiness Audits',
     description:
       "Why can't AI answer engines cite my website? Platform-specific audits for WordPress, Shopify, Wix, and 17 more.",
-    basePath: "/platforms",
+    basePath: '/platforms',
   },
   problems: {
-    cluster: "problems",
-    label: "Gap, Evidence, Fix",
+    cluster: 'problems',
+    label: 'Gap, Evidence, Fix',
     description:
-      "Why is AI ignoring my website? Diagnose the most common AI visibility failures and get actionable fixes.",
-    basePath: "/problems",
+      'Why is AI ignoring my website? Diagnose the most common AI visibility failures and get actionable fixes.',
+    basePath: '/problems',
   },
   signals: {
-    cluster: "signals",
-    label: "Signal Audits",
+    cluster: 'signals',
+    label: 'Signal Audits',
     description:
-      "What technical SEO signals do AI answer engines look for? Deep dives into JSON-LD, robots.txt, llms.txt and more.",
-    basePath: "/signals",
+      'What technical SEO signals do AI answer engines look for? Deep dives into JSON-LD, robots.txt, llms.txt and more.',
+    basePath: '/signals',
   },
   industries: {
-    cluster: "industries",
-    label: "Industry and Niche specific Competitor Tracking",
+    cluster: 'industries',
+    label: 'Industry and Niche specific Competitor Tracking',
     description:
-      "How are my competitors getting attributed by LLMs 2026? Tailored guidance for SaaS, healthcare, e-commerce and more.",
-    basePath: "/industries",
+      'How are my competitors getting attributed by LLMs 2026? Tailored guidance for SaaS, healthcare, e-commerce and more.',
+    basePath: '/industries',
   },
-  "platform-signals": {
-    cluster: "platform-signals",
-    label: "Platform × Signal Guides",
+  'platform-signals': {
+    cluster: 'platform-signals',
+    label: 'Platform × Signal Guides',
     description:
-      "How do I configure a specific AI answer visibility signal on my platform? Step-by-step guides for every platform and signal combination.",
-    basePath: "/platform-signals",
+      'How do I configure a specific AI answer visibility signal on my platform? Step-by-step guides for every platform and signal combination.',
+    basePath: '/platform-signals',
   },
   models: {
-    cluster: "models",
-    label: "AI Model Guides",
+    cluster: 'models',
+    label: 'AI Model Guides',
     description:
-      "How does each AI model decide what to cite? Model-specific guides for ChatGPT, Claude, Perplexity, Gemini and more.",
-    basePath: "/models",
+      'How does each AI model decide what to cite? Model-specific guides for ChatGPT, Claude, Perplexity, Gemini and more.',
+    basePath: '/models',
   },
   questions: {
-    cluster: "questions",
-    label: "AI Search Visibility Questions",
+    cluster: 'questions',
+    label: 'AI Search Visibility Questions',
     description:
-      "Answers to every question about LLM answer reconstrcution or AI search visibility, citation readiness and structured data best practices.",
-    basePath: "/questions",
+      'Answers to every question about LLM answer reconstrcution or AI search visibility, citation readiness and structured data best practices.',
+    basePath: '/questions',
   },
-  "how-to": {
-    cluster: "how-to",
-    label: "How-To Guides",
+  'how-to': {
+    cluster: 'how-to',
+    label: 'How-To Guides',
     description:
-      "Step-by-step implementation guides for making your content and website visible, agent-to-agent ready and citable by AI frontier models.",
-    basePath: "/how-to",
+      'Step-by-step implementation guides for making your content and website visible, agent-to-agent ready and citable by AI frontier models.',
+    basePath: '/how-to',
   },
 };
-

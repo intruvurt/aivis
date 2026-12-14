@@ -55,12 +55,14 @@ vi.mock('../utils/evidence.js', () => ({
 }));
 
 vi.mock('../models/Audit.js', () => ({
-    findOne: vi.fn((query: { _id: string; userId: string }) => ({
+    // The controller checks access via loadAccessibleAudit first, then loads the
+    // record by id alone; the record always belongs to tenant A.
+    findOne: vi.fn((query: { _id: string }) => ({
         populate: async () => (
-            query.userId === testState.ownerId
+            query._id === 'audit-a'
                 ? {
                     _id: query._id,
-                    userId: query.userId,
+                    userId: testState.ownerId,
                     websiteId: { url: 'https://tenant-a.example', domain: 'tenant-a.example' },
                     status: 'completed',
                 }

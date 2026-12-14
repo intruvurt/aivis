@@ -5,8 +5,17 @@
  */
 
 import { useEffect, useReducer, useCallback, useRef } from 'react';
-import { realtimeAnalysis, PipelineEvent, PipelineState } from '../services/realtimeAnalysisService.js';
-import { analysisReducer, createInitialState, UIState, AnalysisAction } from './useAnalysisState.js';
+import {
+  realtimeAnalysis,
+  PipelineEvent,
+  PipelineState,
+} from '../services/realtimeAnalysisService.js';
+import {
+  analysisReducer,
+  createInitialState,
+  UIState,
+  AnalysisAction,
+} from './useAnalysisState.js';
 
 interface UseAnalysisOptions {
   runId: string;
@@ -26,73 +35,76 @@ export function useAnalysis(options: UseAnalysisOptions) {
   /**
    * Event handler: receives pipeline events from realtime service
    */
-  const handlePipelineEvent = useCallback((event: PipelineEvent, _pipelineState: PipelineState) => {
-    const timestamp = new Date(event.timestamp).getTime();
+  const handlePipelineEvent = useCallback(
+    (event: PipelineEvent, _pipelineState: PipelineState) => {
+      const timestamp = new Date(event.timestamp).getTime();
 
-    switch (event.type) {
-      case 'stage': {
-        if (event.stage) {
+      switch (event.type) {
+        case 'stage': {
+          if (event.stage) {
+            dispatch({
+              type: 'STAGE_UPDATE',
+              payload: { stage: event.stage },
+              timestamp,
+            });
+          }
+          break;
+        }
+
+        case 'partial': {
+          const d = event.data as Record<string, unknown> | undefined;
+          const { entities, citations, score, visibility } = d || {};
+
+          if (entities) {
+            dispatch({
+              type: 'ENTITIES_UPDATE',
+              payload: { entities: Array.isArray(entities) ? entities : [entities] },
+              timestamp,
+            });
+          }
+
+          if (citations) {
+            dispatch({
+              type: 'CITATIONS_UPDATE',
+              payload: { citations: Array.isArray(citations) ? citations : [citations] },
+              timestamp,
+            });
+          }
+
+          if (score !== undefined || visibility !== undefined) {
+            dispatch({
+              type: 'SCORE_UPDATE',
+              payload: { score, visibility },
+              timestamp,
+            });
+          }
+          break;
+        }
+
+        case 'complete': {
           dispatch({
             type: 'STAGE_UPDATE',
-            payload: { stage: event.stage },
+            payload: { stage: { name: 'cache', status: 'complete' } },
             timestamp,
           });
+          break;
         }
-        break;
-      }
 
-      case 'partial': {
-        const d = event.data as Record<string, unknown> | undefined;
-        const { entities, citations, score, visibility } = d || {};
-
-        if (entities) {
+        case 'error': {
+          const errData = event.data as { message?: string } | undefined;
+          const errorMsg = errData?.message || 'Unknown error';
           dispatch({
-            type: 'ENTITIES_UPDATE',
-            payload: { entities: Array.isArray(entities) ? entities : [entities] },
+            type: 'ERROR',
+            payload: { message: errorMsg },
             timestamp,
           });
+          onError?.(errorMsg);
+          break;
         }
-
-        if (citations) {
-          dispatch({
-            type: 'CITATIONS_UPDATE',
-            payload: { citations: Array.isArray(citations) ? citations : [citations] },
-            timestamp,
-          });
-        }
-
-        if (score !== undefined || visibility !== undefined) {
-          dispatch({
-            type: 'SCORE_UPDATE',
-            payload: { score, visibility },
-            timestamp,
-          });
-        }
-        break;
       }
-
-      case 'complete': {
-        dispatch({
-          type: 'STAGE_UPDATE',
-          payload: { stage: { name: 'cache', status: 'complete' } },
-          timestamp,
-        });
-        break;
-      }
-
-      case 'error': {
-        const errData = event.data as { message?: string } | undefined;
-        const errorMsg = errData?.message || 'Unknown error';
-        dispatch({
-          type: 'ERROR',
-          payload: { message: errorMsg },
-          timestamp,
-        });
-        onError?.(errorMsg);
-        break;
-      }
-    }
-  }, [onError]);
+    },
+    [onError]
+  );
 
   /**
    * Setup realtime subscription (paid tiers only)
@@ -110,11 +122,7 @@ export function useAnalysis(options: UseAnalysisOptions) {
 
     // Paid tiers: subscribe to live stream
     startTimeRef.current = new Date().getTime();
-    unsubscribeRef.current = realtimeAnalysis.subscribeToRun(
-      runId,
-      handlePipelineEvent,
-      userTier
-    );
+    unsubscribeRef.current = realtimeAnalysis.subscribeToRun(runId, handlePipelineEvent, userTier);
 
     return () => {
       if (unsubscribeRef.current) {
@@ -126,30 +134,37 @@ export function useAnalysis(options: UseAnalysisOptions) {
   /**
    * Timeline replay: scrub through recorded events
    */
-  const buildStateAtFrame = useCallback((frame: number): UIState => {
-    const eventsUpToFrame = state.timeline.events
-      .filter((e) => e.frame <= frame && e.action)
-      .sort((a, b) => a.frame - b.frame);
+  const buildStateAtFrame = useCallback(
+    (frame: number): UIState => {
+      const eventsUpToFrame = state.timeline.events
+        .filter((e) => e.frame <= frame && e.action)
+        .sort((a, b) => a.frame - b.frame);
 
-    const replayed = eventsUpToFrame.reduce((acc, timelineEvent) => {
-      return analysisReducer(acc, timelineEvent.action as AnalysisAction);
-    }, createInitialState());
+      const replayed = eventsUpToFrame.reduce((acc, timelineEvent) => {
+        return analysisReducer(acc, timelineEvent.action as AnalysisAction);
+      }, createInitialState());
 
-    return {
-      ...replayed,
-      timeline: {
-        ...replayed.timeline,
-        events: state.timeline.events,
-        currentFrame: frame,
-        isReplaying: frame < (state.timeline.events[state.timeline.events.length - 1]?.frame ?? 0),
-      },
-    };
-  }, [state.timeline.events]);
+      return {
+        ...replayed,
+        timeline: {
+          ...replayed.timeline,
+          events: state.timeline.events,
+          currentFrame: frame,
+          isReplaying:
+            frame < (state.timeline.events[state.timeline.events.length - 1]?.frame ?? 0),
+        },
+      };
+    },
+    [state.timeline.events]
+  );
 
-  const scrubToFrame = useCallback((frame: number) => {
-    const replayState = buildStateAtFrame(frame);
-    dispatch({ type: 'HYDRATE', payload: replayState, timestamp: new Date().getTime() });
-  }, [buildStateAtFrame]);
+  const scrubToFrame = useCallback(
+    (frame: number) => {
+      const replayState = buildStateAtFrame(frame);
+      dispatch({ type: 'HYDRATE', payload: replayState, timestamp: new Date().getTime() });
+    },
+    [buildStateAtFrame]
+  );
 
   /**
    * Auto-replay: cycle through timeline when complete
@@ -167,7 +182,11 @@ export function useAnalysis(options: UseAnalysisOptions) {
       const tick = () => {
         scrubToFrame(currentFrame);
         if (currentFrame >= finalFrame) {
-          dispatch({ type: 'HYDRATE', payload: buildStateAtFrame(finalFrame), timestamp: new Date().getTime() });
+          dispatch({
+            type: 'HYDRATE',
+            payload: buildStateAtFrame(finalFrame),
+            timestamp: new Date().getTime(),
+          });
           return;
         }
         currentFrame = Math.min(finalFrame, currentFrame + step);

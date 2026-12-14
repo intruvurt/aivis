@@ -15,7 +15,11 @@ import { describe, it, beforeAll, afterAll, expect } from 'vitest';
 import { getPool } from '../services/postgresql.js';
 import type { Pool } from 'pg';
 
-describe('P0: Database Assumptions Verification', () => {
+
+// Integration tests against a real Postgres; skipped when DATABASE_URL is unset (e.g. CI).
+const HAS_DATABASE = Boolean(process.env.DATABASE_URL);
+
+describe.skipIf(!HAS_DATABASE)('P0: Database Assumptions Verification', () => {
     let pool: Pool;
 
     beforeAll(async () => {

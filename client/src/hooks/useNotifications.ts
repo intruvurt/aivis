@@ -1,21 +1,21 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "react-hot-toast";
-import { API_URL } from "../config.js";
-import { useAuthStore } from "../stores/authStore.js";
-import { useSettingsStore } from "../stores/settingsStore.js";
-import { apiFetch } from "../utils/api.js";
-import usePageVisible from "./usePageVisible.js";
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from 'react-hot-toast';
+import { API_URL } from '../config.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { useSettingsStore } from '../stores/settingsStore.js';
+import { apiFetch } from '../utils/api.js';
+import usePageVisible from './usePageVisible.js';
 
 const NOTIFICATIONS_SSE_ENABLED =
-  (import.meta.env.VITE_NOTIFICATIONS_SSE_ENABLED as string | undefined) !== "false";
+  (import.meta.env.VITE_NOTIFICATIONS_SSE_ENABLED as string | undefined) !== 'false';
 const NOTIFICATIONS_SSE_CROSS_ORIGIN =
-  (import.meta.env.VITE_NOTIFICATIONS_SSE_CROSS_ORIGIN as string | undefined) === "true";
-const NOTIFICATION_SYNC_EVENT = "aivis:notifications:sync";
+  (import.meta.env.VITE_NOTIFICATIONS_SSE_CROSS_ORIGIN as string | undefined) === 'true';
+const NOTIFICATION_SYNC_EVENT = 'aivis:notifications:sync';
 
 function isSyntheticBrowserRun(): boolean {
-  if (typeof navigator === "undefined") return false;
+  if (typeof navigator === 'undefined') return false;
 
-  const ua = String(navigator.userAgent || "");
+  const ua = String(navigator.userAgent || '');
   if (!ua) return false;
 
   if ((navigator as Navigator & { webdriver?: boolean }).webdriver) return true;
@@ -25,7 +25,7 @@ function isSyntheticBrowserRun(): boolean {
 
 export type NotificationItem = {
   id: string;
-  scope: "user" | "platform";
+  scope: 'user' | 'platform';
   event_type: string;
   title: string;
   message: string;
@@ -37,36 +37,38 @@ export type NotificationItem = {
 /** Resolve a navigation path for a notification based on its event_type and metadata. */
 export function getNotificationDestination(item: NotificationItem): string | null {
   const m = item.metadata ?? {};
-  const auditId = typeof m.auditId === "string" ? m.auditId : undefined;
-  const reportsPath = auditId ? `/app/reports?audit=${encodeURIComponent(auditId)}` : "/app/reports";
+  const auditId = typeof m.auditId === 'string' ? m.auditId : undefined;
+  const reportsPath = auditId
+    ? `/app/reports?audit=${encodeURIComponent(auditId)}`
+    : '/app/reports';
 
   switch (item.event_type) {
-    case "audit_completed":
-    case "scheduled_rescan_completed":
-    case "auto_score_fix_rescan_completed":
-    case "deploy_verification_completed":
-    case "agent_task_completed":
+    case 'audit_completed':
+    case 'scheduled_rescan_completed':
+    case 'auto_score_fix_rescan_completed':
+    case 'deploy_verification_completed':
+    case 'agent_task_completed':
       return reportsPath;
-    case "scheduled_rescan_failed":
-    case "scheduled_rescan_skipped":
-    case "auto_score_fix_rescan_failed":
-    case "deploy_verification_failed":
-      return "/app/settings";
-    case "auto_score_fix_rescan_scheduled":
+    case 'scheduled_rescan_failed':
+    case 'scheduled_rescan_skipped':
+    case 'auto_score_fix_rescan_failed':
+    case 'deploy_verification_failed':
+      return '/app/settings';
+    case 'auto_score_fix_rescan_scheduled':
       return reportsPath;
-    case "plan_upgraded":
-    case "plan_downgraded":
-    case "plan_canceled":
-      return "/app/settings";
-    case "trial_started":
-    case "trial_converted":
-    case "trial_expired":
-      return "/pricing";
-    case "credit_added":
-    case "credit_spent":
-      return "/app/settings";
-    case "forensic_alert":
-      return "/app/notifications";
+    case 'plan_upgraded':
+    case 'plan_downgraded':
+    case 'plan_canceled':
+      return '/app/settings';
+    case 'trial_started':
+    case 'trial_converted':
+    case 'trial_expired':
+      return '/pricing';
+    case 'credit_added':
+    case 'credit_spent':
+      return '/app/settings';
+    case 'forensic_alert':
+      return '/app/notifications';
     default:
       return null;
   }
@@ -82,21 +84,21 @@ type NotificationResponse = {
 
 function isLikelyNetworkFailure(error: unknown): boolean {
   const message =
-    typeof error === "string"
+    typeof error === 'string'
       ? error
       : error instanceof Error
         ? error.message
-        : String(error || "");
+        : String(error || '');
   const value = message.toLowerCase();
   return (
-    value.includes("failed to fetch") ||
-    value.includes("network") ||
-    value.includes("internet") ||
-    value.includes("name_not_resolved") ||
-    value.includes("unreachable") ||
-    value.includes("timeout") ||
-    value.includes("api_transient_outage") ||
-    value.includes("api_unreachable")
+    value.includes('failed to fetch') ||
+    value.includes('network') ||
+    value.includes('internet') ||
+    value.includes('name_not_resolved') ||
+    value.includes('unreachable') ||
+    value.includes('timeout') ||
+    value.includes('api_transient_outage') ||
+    value.includes('api_unreachable')
   );
 }
 
@@ -138,7 +140,7 @@ export default function useNotifications() {
       const oscillator = context.createOscillator();
       const gain = context.createGain();
 
-      oscillator.type = "sine";
+      oscillator.type = 'sine';
       oscillator.frequency.setValueAtTime(880, context.currentTime);
       oscillator.frequency.exponentialRampToValueAtTime(660, context.currentTime + 0.12);
 
@@ -151,7 +153,7 @@ export default function useNotifications() {
       oscillator.start(context.currentTime);
       oscillator.stop(context.currentTime + 0.2);
       oscillator.onended = () => {
-        if (typeof context.close === "function") context.close().catch(() => { });
+        if (typeof context.close === 'function') context.close().catch(() => {});
       };
     } catch {
       // keep notification flow silent on audio failures
@@ -177,7 +179,7 @@ export default function useNotifications() {
       return false;
     }
 
-    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       blockedUntilMsRef.current = nowMs + 30_000;
       return false;
     }
@@ -207,10 +209,10 @@ export default function useNotifications() {
     setLoading(true);
 
     try {
-      const base = (API_URL || "").replace(/\/+$/, "");
+      const base = (API_URL || '').replace(/\/+$/, '');
       const res = await apiFetch('/api/features/notifications?limit=25', {
-        method: "GET",
-        credentials: "include",
+        method: 'GET',
+        credentials: 'include',
       });
 
       if (!res.ok) {
@@ -220,8 +222,8 @@ export default function useNotifications() {
           console.warn('[Notifications] Subsystem unavailable:', degradedHeader || 'notifications');
           // Don't clear existing notifications - keep showing stale data if available
           // Set a flag that notifications are temporarily unavailable
-          setNotifications(prev => prev); // Keep existing
-          setUnreadCount(prev => prev); // Keep existing
+          setNotifications((prev) => prev); // Keep existing
+          setUnreadCount((prev) => prev); // Keep existing
           setLoading(false);
           // Return false to indicate fetch failed but not to retry aggressively
           return false;
@@ -241,7 +243,8 @@ export default function useNotifications() {
         if (res.status >= 500 || res.status === 429 || res.status === 408) {
           const failures = Math.min(networkFailureCountRef.current + 1, 5);
           networkFailureCountRef.current = failures;
-          blockedUntilMsRef.current = Date.now() + Math.min(10_000 * Math.pow(2, failures - 1), 120_000);
+          blockedUntilMsRef.current =
+            Date.now() + Math.min(10_000 * Math.pow(2, failures - 1), 120_000);
         }
         throw new Error(`Notification fetch failed (${res.status})`);
       }
@@ -263,21 +266,24 @@ export default function useNotifications() {
         }
 
         for (const item of newItems.slice(0, 2)) {
-          toast(item.title || "New notification", {
-            icon: item.scope === "platform" ? "📢" : "🔔",
+          toast(item.title || 'New notification', {
+            icon: item.scope === 'platform' ? '📢' : '🔔',
           });
 
           if (
             browserNotificationsEnabled &&
-            typeof Notification !== "undefined" &&
-            Notification.permission === "granted"
+            typeof Notification !== 'undefined' &&
+            Notification.permission === 'granted'
           ) {
             try {
-              const browserNotice = new Notification(item.title || "AiVIS Cite Ledger Notification", {
-                body: item.message || "You have a new update.",
-                tag: `aivis-notification-${item.id}`,
-                silent: true,
-              });
+              const browserNotice = new Notification(
+                item.title || 'AiVIS Cite Ledger Notification',
+                {
+                  body: item.message || 'You have a new update.',
+                  tag: `aivis-notification-${item.id}`,
+                  silent: true,
+                }
+              );
               window.setTimeout(() => browserNotice.close(), 8000);
             } catch {
               // Browser may block notification construction
@@ -286,7 +292,10 @@ export default function useNotifications() {
         }
       }
 
-      const latestMs = nextItems.reduce((max, item) => Math.max(max, parseTimestamp(item.created_at)), latestSeenMsRef.current);
+      const latestMs = nextItems.reduce(
+        (max, item) => Math.max(max, parseTimestamp(item.created_at)),
+        latestSeenMsRef.current
+      );
       latestSeenMsRef.current = latestMs;
       initializedRef.current = true;
       networkFailureCountRef.current = 0;
@@ -301,7 +310,8 @@ export default function useNotifications() {
       if (isLikelyNetworkFailure(error)) {
         const failures = Math.min(networkFailureCountRef.current + 1, 5);
         networkFailureCountRef.current = failures;
-        blockedUntilMsRef.current = Date.now() + Math.min(10_000 * Math.pow(2, failures - 1), 120_000);
+        blockedUntilMsRef.current =
+          Date.now() + Math.min(10_000 * Math.pow(2, failures - 1), 120_000);
       }
       // Silent fail for background polling.
       return false;
@@ -313,27 +323,33 @@ export default function useNotifications() {
   const markRead = useCallback(
     async (id: string) => {
       if (!id || !isAuthenticated) return;
-      const base = (API_URL || "").replace(/\/+$/, "");
+      const base = (API_URL || '').replace(/\/+$/, '');
       const res = await apiFetch(`/api/features/notifications/${encodeURIComponent(id)}/read`, {
-        method: "POST",
-        credentials: "include",
+        method: 'POST',
+        credentials: 'include',
       });
 
       if (!res.ok) return;
 
-      setNotifications((prev) => prev.map((item) => (item.id === id ? { ...item, is_read: true } : item)));
+      setNotifications((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, is_read: true } : item))
+      );
       setUnreadCount((prev) => Math.max(0, prev - 1));
-      window.dispatchEvent(new CustomEvent(NOTIFICATION_SYNC_EVENT, { detail: { unreadCount: Math.max(0, unreadCount - 1) } }));
+      window.dispatchEvent(
+        new CustomEvent(NOTIFICATION_SYNC_EVENT, {
+          detail: { unreadCount: Math.max(0, unreadCount - 1) },
+        })
+      );
     },
     [isAuthenticated, unreadCount]
   );
 
   const markAllRead = useCallback(async () => {
     if (!isAuthenticated) return;
-    const base = (API_URL || "").replace(/\/+$/, "");
+    const base = (API_URL || '').replace(/\/+$/, '');
     const res = await apiFetch('/api/features/notifications/read-all', {
-      method: "POST",
-      credentials: "include",
+      method: 'POST',
+      credentials: 'include',
     });
 
     if (!res.ok) return;
@@ -353,7 +369,7 @@ export default function useNotifications() {
   useEffect(() => {
     const onSync = (event: Event) => {
       const custom = event as CustomEvent<{ unreadCount?: number }>;
-      if (typeof custom.detail?.unreadCount === "number") {
+      if (typeof custom.detail?.unreadCount === 'number') {
         setUnreadCount(Math.max(0, custom.detail.unreadCount));
       }
       void fetchNotifications();
@@ -400,7 +416,7 @@ export default function useNotifications() {
       return;
     }
 
-    const base = (API_URL || "").replace(/\/+$/, "");
+    const base = (API_URL || '').replace(/\/+$/, '');
     const isCrossOriginApi = (() => {
       try {
         const origin = new URL(base, window.location.origin).origin;
@@ -446,13 +462,13 @@ export default function useNotifications() {
 
       eventSourceRef.current = es;
 
-      es.addEventListener("connected", () => {
+      es.addEventListener('connected', () => {
         setStreamConnected(true);
         reconnectAttemptRef.current = 0; // reset backoff on successful connect
         clearReconnectTimer();
       });
 
-      es.addEventListener("notification", () => {
+      es.addEventListener('notification', () => {
         void fetchNotifications();
       });
 
@@ -586,4 +602,3 @@ export default function useNotifications() {
     dismissAll,
   };
 }
-

@@ -1,6 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Bot, CheckCircle2, ShieldCheck, ArrowRight, FileText, Target, Users, Settings2 } from 'lucide-react';
+import {
+  Bot,
+  CheckCircle2,
+  ShieldCheck,
+  ArrowRight,
+  FileText,
+  Target,
+  Users,
+  Settings2,
+} from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 
 const helps = [
@@ -53,12 +62,30 @@ export default function AgentCrewPage() {
         <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
           <h2 className="text-sm font-semibold text-cyan-200">Assistant setup</h2>
           <ul className="mt-3 space-y-2 text-sm text-white/75">
-            <li className="flex gap-2"><FileText className="h-4 w-4 mt-0.5 text-cyan-300" />Choose audit/report</li>
-            <li className="flex gap-2"><Target className="h-4 w-4 mt-0.5 text-cyan-300" />Choose target URL</li>
-            <li className="flex gap-2"><Target className="h-4 w-4 mt-0.5 text-cyan-300" />Choose goal</li>
-            <li className="flex gap-2"><Users className="h-4 w-4 mt-0.5 text-cyan-300" />Choose audience</li>
-            <li className="flex gap-2"><FileText className="h-4 w-4 mt-0.5 text-cyan-300" />Choose output type</li>
-            <li className="flex gap-2"><Settings2 className="h-4 w-4 mt-0.5 text-cyan-300" />Advanced controls</li>
+            <li className="flex gap-2">
+              <FileText className="h-4 w-4 mt-0.5 text-cyan-300" />
+              Choose audit/report
+            </li>
+            <li className="flex gap-2">
+              <Target className="h-4 w-4 mt-0.5 text-cyan-300" />
+              Choose target URL
+            </li>
+            <li className="flex gap-2">
+              <Target className="h-4 w-4 mt-0.5 text-cyan-300" />
+              Choose goal
+            </li>
+            <li className="flex gap-2">
+              <Users className="h-4 w-4 mt-0.5 text-cyan-300" />
+              Choose audience
+            </li>
+            <li className="flex gap-2">
+              <FileText className="h-4 w-4 mt-0.5 text-cyan-300" />
+              Choose output type
+            </li>
+            <li className="flex gap-2">
+              <Settings2 className="h-4 w-4 mt-0.5 text-cyan-300" />
+              Advanced controls
+            </li>
           </ul>
         </div>
       </section>
@@ -68,9 +95,9 @@ export default function AgentCrewPage() {
           <ShieldCheck className="h-4 w-4" /> Safety and evidence note
         </div>
         <p className="mt-2 text-sm text-white/75">
-          The assistant only uses AiVIS audit/report evidence for recommendations. It does not invent
-          source claims. AiVIS report links are internal audit artifacts and are distinct from
-          external source evidence links.
+          The assistant only uses AiVIS audit/report evidence for recommendations. It does not
+          invent source claims. AiVIS report links are internal audit artifacts and are distinct
+          from external source evidence links.
         </p>
       </section>
 
@@ -83,10 +110,16 @@ export default function AgentCrewPage() {
       </section>
 
       <div className="mt-6 flex gap-3">
-        <Link to="/app/reports" className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-4 py-2 text-sm">
+        <Link
+          to="/app/reports"
+          className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-4 py-2 text-sm"
+        >
           Open reports <ArrowRight className="h-4 w-4" />
         </Link>
-        <Link to="/help" className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-4 py-2 text-sm">
+        <Link
+          to="/help"
+          className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-4 py-2 text-sm"
+        >
           Read assistant help
         </Link>
       </div>

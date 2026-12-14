@@ -78,10 +78,10 @@ function enqueue(payload: QueueItem['payload']): void {
   const deduped = queue.filter(
     (item) =>
       !(
-        item.payload.consentType === payload.consentType
-        && item.payload.status === payload.status
-        && item.payload.metadata.surface === payload.metadata.surface
-      ),
+        item.payload.consentType === payload.consentType &&
+        item.payload.status === payload.status &&
+        item.payload.metadata.surface === payload.metadata.surface
+      )
   );
 
   deduped.push({

@@ -14,13 +14,8 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 // Skip E2E by default unless explicitly enabled to avoid requiring a running API/server.
 const RUN_E2E = process.env.RUN_E2E === 'true' || !!process.env.API_URL;
-if (!RUN_E2E) {
-  console.log('Skipping E2E audit tests. Set RUN_E2E=true or API_URL to enable.');
-  // Export a no-op test suite so Vitest marks file as skipped
-  describe.skip('E2E Audit Pipeline (skipped)', () => { });
-  // Stop evaluating the rest of the file
-  export { };
-}
+// `export {}` inside an if-block is a syntax error, so gate with describe.skip.
+const describeE2E = RUN_E2E ? describe : describe.skip;
 import Redis from 'ioredis';
 import request from 'supertest';
 import app from '../app.js';
@@ -32,6 +27,7 @@ const requestClient = API_BASE ? request(API_BASE) : request(app);
 let redis: Redis;
 
 beforeAll(() => {
+  if (!RUN_E2E) return;
   redis = new Redis(process.env.REDIS_URL || 'redis://localhost:6379');
 });
 
@@ -39,7 +35,7 @@ afterAll(async () => {
   if (redis) await redis.quit();
 });
 
-describe('E2E Audit Pipeline', () => {
+describeE2E('E2E Audit Pipeline', () => {
   describe('Happy Path: Full Audit Execution', () => {
     it('should create audit, process through workers, return result', async () => {
       const testUrl = 'https://example.com';
@@ -357,7 +353,7 @@ describe('E2E Audit Pipeline', () => {
   });
 });
 
-describe('Worker Integration Tests', () => {
+describeE2E('Worker Integration Tests', () => {
   it('scan-worker should record service calls', async () => {
     // This runs if we can inspect worker directly
     // For now, verify via audit trace

@@ -10,7 +10,7 @@
 :root {
   /* Typography */
   --font-sans: Verdana, Geneva, Tahoma, Arial, sans-serif;
-  --font-mono: "JetBrains Mono", "Fira Mono", Consolas, Monaco, monospace;
+  --font-mono: 'JetBrains Mono', 'Fira Mono', Consolas, Monaco, monospace;
 
   /* Spacing: 8px base */
   --space-1: 4px;
@@ -73,7 +73,7 @@
 /* ── Light theme ─────────────────────────────────────────────────────────── */
 
 :root,
-[data-theme="light"] {
+[data-theme='light'] {
   --bg-base: #f8f6f2;
   --bg-surface: #ffffff;
   --bg-subtle: #f3f2ed;
@@ -165,7 +165,7 @@
   }
 }
 
-[data-theme="dark"] {
+[data-theme='dark'] {
   --bg-base: #07080a;
   --bg-surface: #14161a;
   --bg-subtle: #1b1d20;
@@ -237,21 +237,22 @@
   font: inherit;
 }
 
-.public-shell :where(button, [role="button"]) {
+.public-shell :where(button, [role='button']) {
   -webkit-tap-highlight-color: transparent;
 }
 
 /* ── Universal keyboard focus ────────────────────────────────────────────── */
 
-.public-shell :where(
-  a,
-  button,
-  input,
-  select,
-  textarea,
-  summary,
-  [tabindex]:not([tabindex="-1"])
-):focus-visible,
+.public-shell
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]:not([tabindex='-1'])
+  ):focus-visible,
 .dt-focus:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
@@ -511,7 +512,7 @@
 }
 
 .dt-btn-primary:disabled,
-.dt-btn-primary[aria-disabled="true"] {
+.dt-btn-primary[aria-disabled='true'] {
   cursor: not-allowed;
   opacity: 0.56;
   box-shadow: none;

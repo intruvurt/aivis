@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { datasetSchema, landingSchema, methodologySchema, vocabularySchema } from './schemaRegistry.js';
+import {
+  datasetSchema,
+  landingSchema,
+  methodologySchema,
+  vocabularySchema,
+} from './schemaRegistry.js';
 import { ORGANIZATION_ID, SOFTWARE_APPLICATION_ID, WEBSITE_ID } from '../lib/seoSchema.js';
 
 type JsonObject = Record<string, unknown>;
@@ -22,7 +27,12 @@ function nodeByType(nodes: JsonObject[], type: string): JsonObject | undefined {
 
 describe('schema registry micro-graphs', () => {
   it('uses canonical organization and website ids in all graphs', () => {
-    const docs = [landingSchema, methodologySchema, vocabularySchema, datasetSchema] as JsonObject[];
+    const docs = [
+      landingSchema,
+      methodologySchema,
+      vocabularySchema,
+      datasetSchema,
+    ] as JsonObject[];
 
     for (const doc of docs) {
       const nodes = graphNodes(doc);

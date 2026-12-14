@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { softwareIdentityRule } from '../../services/visibility/evidenceValidation/rules/schemaEntityRules.js';
 import type { EvidenceItem } from '../../services/visibility/evidenceValidation/types.js';
+import { FindingStatus } from '../../services/visibility/evidenceValidation/types.js';
 
 function makeSchemaEvidence(entities: string[] | null): EvidenceItem {
     const inv = entities ? { entities, entityCount: entities.length, validJsonLdBlocks: 1, invalidJsonLdBlocks: 0, scriptsDetected: 1, jsonLdValid: true } : { entities: [], entityCount: 0, validJsonLdBlocks: 0, invalidJsonLdBlocks: 0, scriptsDetected: 0, jsonLdValid: false };
@@ -19,41 +20,48 @@ function makeSchemaEvidence(entities: string[] | null): EvidenceItem {
     } as EvidenceItem;
 }
 
+// evaluate() returns FindingRecord[]; each case yields exactly one record.
+function evaluateOne(evidence: EvidenceItem[], ctx: any) {
+    const records = softwareIdentityRule.evaluate(evidence, ctx) as any[];
+    expect(records).toHaveLength(1);
+    return records[0];
+}
+
 describe('software_identity_missing rule', () => {
-    it('is NOT_APPLICABLE for non-software industry', () => {
-        const evidence = [makeSchemaEvidence(['Organization'])];
-        const ctx = { industry: 'restaurant', keywords: [] } as any;
-        const d = softwareIdentityRule.evaluate(evidence, ctx);
-        expect(d.status).toBe('NOT_APPLICABLE');
+    it('is not applicable for non-software industry', () => {
+        const d = evaluateOne([makeSchemaEvidence(['Organization'])], { industry: 'restaurant', keywords: [] });
+        expect(d.status).toBe(FindingStatus.CONFIRMED);
+        expect(d.id).toContain(':NA:');
+        expect(d.evidence).toEqual([]);
     });
 
-    it('returns NO_EVIDENCE when no schema evidence present', () => {
-        const evidence: EvidenceItem[] = [];
-        const ctx = { industry: 'SaaS', keywords: ['platform'] } as any;
-        const d = softwareIdentityRule.evaluate(evidence, ctx);
-        expect(d.status).toBe('NO_EVIDENCE');
+    it('needs review when no schema evidence was collected', () => {
+        const d = evaluateOne([], { industry: 'SaaS', keywords: ['platform'] });
+        expect(d.status).toBe(FindingStatus.NEEDS_REVIEW);
+        expect(d.confidence).toBe(0);
+        expect(d.id).toContain(':NO_EVIDENCE:');
     });
 
-    it('PASSED when SoftwareApplication detected', () => {
-        const evidence = [makeSchemaEvidence(['Organization', 'SoftwareApplication'])];
-        const ctx = { isSoftwareEntity: true } as any;
-        const d = softwareIdentityRule.evaluate(evidence, ctx);
-        expect(d.status).toBe('PASSED');
+    it('passes when every expected software entity is present', () => {
+        const d = evaluateOne(
+            [makeSchemaEvidence(['Organization', 'SoftwareApplication', 'WebApplication', 'Product'])],
+            { isSoftwareEntity: true },
+        );
+        expect(d.id).toContain(':OK:');
         expect(d.confidence).toBeGreaterThan(0.9);
     });
 
-    it('VERIFIED when Organization present but SoftwareApplication missing', () => {
-        const evidence = [makeSchemaEvidence(['Organization'])];
-        const ctx = { isSoftwareEntity: true } as any;
-        const d = softwareIdentityRule.evaluate(evidence, ctx);
-        expect(d.status).toBe('VERIFIED');
-        expect((d.evidence as any).missingExpectedEntities).toContain('SoftwareApplication');
+    it('flags missing software identity when only Organization is present', () => {
+        const d = evaluateOne([makeSchemaEvidence(['Organization'])], { isSoftwareEntity: true });
+        expect(d.id).toContain(':MISSING:');
+        expect(d.details.missingExpectedEntities).toContain('SoftwareApplication');
+        expect(d.details.detectedEntities).toEqual(['Organization']);
     });
 
-    it('detects missing WebApplication and Product', () => {
-        const evidence = [makeSchemaEvidence(['Organization'])];
-        const ctx = { industry: 'SaaS' } as any;
-        const d = softwareIdentityRule.evaluate(evidence, ctx);
-        expect((d.evidence as any).missingExpectedEntities).toEqual(expect.arrayContaining(['WebApplication', 'SoftwareApplication']));
+    it('lists each missing software entity type', () => {
+        const d = evaluateOne([makeSchemaEvidence(['Organization'])], { industry: 'SaaS' });
+        expect(d.details.missingExpectedEntities).toEqual(
+            expect.arrayContaining(['WebApplication', 'SoftwareApplication', 'Product']),
+        );
     });
 });

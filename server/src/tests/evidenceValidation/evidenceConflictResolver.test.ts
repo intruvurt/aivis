@@ -1,4 +1,4 @@
-import { resolveEvidenceConflicts } from '../../../services/visibility/evidenceValidation/evidenceConflictResolver';
+import { resolveEvidenceConflicts } from '../../services/visibility/evidenceValidation/evidenceConflictResolver';
 
 describe('evidenceConflictResolver', () => {
     test('consensus -> CONFIRMED', () => {

@@ -42,7 +42,7 @@ The P0 security boundaries are implemented in:
 - **Option A (Recommended):** Dedicated test database in staging
 
   ```
-  postgres://user:pass@staging-db.railway.internal/test_aivis
+  postgres://user:password@staging-db.railway.internal/test_aivis
   ```
 
 - **Option B:** Local PostgreSQL instance (if available)
@@ -53,7 +53,7 @@ The P0 security boundaries are implemented in:
 
 - **Option C:** Railway test database (create a new private database)
   ```
-  postgres://user:token@postgres.railway.internal/test_db
+  postgres://user:password@postgres.railway.internal/test_db
   ```
 
 ### Step 2: Verify Schema is Initialized
@@ -62,7 +62,7 @@ The schema bootstrap happens on server startup. Verify by running the database v
 
 ```powershell
 cd c:\dev\aivis.git\aivis\server
-$env:DATABASE_URL = "postgres://user:pass@host:port/db"
+$env:DATABASE_URL = "postgres://user:password@host:port/db"
 npm.cmd test -- verify-p0-database.test.ts
 ```
 
@@ -88,7 +88,7 @@ If any check fails, see **Troubleshooting** section below.
 Required for test execution:
 
 ```powershell
-$env:DATABASE_URL = "postgres://user:pass@host:port/db"
+$env:DATABASE_URL = "postgres://user:password@host:port/db"
 $env:JWT_SECRET = "your-jwt-secret-or-signing-key"  # Already set in .env typically
 $env:NODE_ENV = "test"                               # Optional but recommended
 ```
@@ -101,7 +101,7 @@ $env:NODE_ENV = "test"                               # Optional but recommended
 
 ```powershell
 cd c:\dev\aivis.git\aivis\server
-$env:DATABASE_URL = "postgres://user:pass@host:port/db"
+$env:DATABASE_URL = "postgres://user:password@host:port/db"
 npm.cmd test -- p0-public-link-integration.test.ts
 ```
 
@@ -200,7 +200,7 @@ expect(link2.snapshotJson.score).toBe(75); // ← Snapshot unchanged ✓
 **Fix:**
 
 ```powershell
-$env:DATABASE_URL = "postgres://user:pass@host:port/db"
+$env:DATABASE_URL = "postgres://user:password@host:port/db"
 npm.cmd test -- verify-p0-database.test.ts
 ```
 

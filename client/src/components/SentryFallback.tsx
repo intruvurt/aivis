@@ -1,14 +1,14 @@
 // client/src/components/SentryFallback.tsx
-import React from "react";
-import type { FallbackRender } from "@sentry/react";
+import React from 'react';
+import type { FallbackRender } from '@sentry/react';
 
 const SentryFallback: FallbackRender = ({ error, resetError, eventId }) => {
   const message =
     error instanceof Error
       ? error.message
-      : typeof error === "string"
+      : typeof error === 'string'
         ? error
-        : "Something went wrong.";
+        : 'Something went wrong.';
 
   return (
     <div className="min-h-[60vh] flex items-center justify-center p-6">

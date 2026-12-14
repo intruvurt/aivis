@@ -79,7 +79,9 @@ export default function TeamWatchPanel({
       if (aJson?.success) setAssignments(aJson.data || []);
       if (dJson?.success) setDigestEnabled(Boolean(dJson.data?.enabled));
       if (canManage) {
-        const sRes = await apiFetch(`${API_URL}/api/team/${workspaceId}/share-links`, { method: 'GET' });
+        const sRes = await apiFetch(`${API_URL}/api/team/${workspaceId}/share-links`, {
+          method: 'GET',
+        });
         const sJson = await sRes.json().catch(() => ({}));
         if (sJson?.success) setShareLinks(sJson.data || []);
       }
@@ -104,7 +106,12 @@ export default function TeamWatchPanel({
       const res = await apiFetch(`${API_URL}/api/team/${workspaceId}/assignments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ assigneeUserId: assignee, targetType, targetValue: targetValue.trim(), note: note.trim() || undefined }),
+        body: JSON.stringify({
+          assigneeUserId: assignee,
+          targetType,
+          targetValue: targetValue.trim(),
+          note: note.trim() || undefined,
+        }),
       });
       const json = await res.json().catch(() => ({}));
       if (json?.success) {
@@ -156,7 +163,9 @@ export default function TeamWatchPanel({
   };
 
   const revokeLink = async (id: string) => {
-    const res = await apiFetch(`${API_URL}/api/team/${workspaceId}/share-links/${id}`, { method: 'DELETE' });
+    const res = await apiFetch(`${API_URL}/api/team/${workspaceId}/share-links/${id}`, {
+      method: 'DELETE',
+    });
     const json = await res.json().catch(() => ({}));
     if (json?.success) {
       flash('Share link revoked.');
@@ -177,9 +186,15 @@ export default function TeamWatchPanel({
   const sendDigestNow = async () => {
     setBusy(true);
     try {
-      const res = await apiFetch(`${API_URL}/api/team/${workspaceId}/digest/send`, { method: 'POST' });
+      const res = await apiFetch(`${API_URL}/api/team/${workspaceId}/digest/send`, {
+        method: 'POST',
+      });
       const json = await res.json().catch(() => ({}));
-      flash(json?.success ? `Digest sent to ${json.data?.sent ?? 0} member(s).` : json?.error || 'Send failed.');
+      flash(
+        json?.success
+          ? `Digest sent to ${json.data?.sent ?? 0} member(s).`
+          : json?.error || 'Send failed.'
+      );
     } finally {
       setBusy(false);
     }
@@ -191,7 +206,9 @@ export default function TeamWatchPanel({
   return (
     <div className="mt-8 space-y-6">
       {notice && (
-        <div className="rounded-lg border border-[#22ff6e]/25 bg-[#22ff6e]/10 px-4 py-2 text-sm text-[#7dffaf]">{notice}</div>
+        <div className="rounded-lg border border-[#22ff6e]/25 bg-[#22ff6e]/10 px-4 py-2 text-sm text-[#7dffaf]">
+          {notice}
+        </div>
       )}
 
       {/* ── Citation Watch ── */}
@@ -208,7 +225,8 @@ export default function TeamWatchPanel({
           </button>
         </div>
         <p className="mt-1 text-xs text-white/45">
-          Assign a query, competitor, or URL to a teammate. Open items appear in the weekly digest until resolved.
+          Assign a query, competitor, or URL to a teammate. Open items appear in the weekly digest
+          until resolved.
         </p>
 
         {showAssign && (
@@ -237,7 +255,13 @@ export default function TeamWatchPanel({
             <input
               value={targetValue}
               onChange={(e) => setTargetValue(e.target.value)}
-              placeholder={targetType === 'query' ? 'best ai visibility tool' : targetType === 'competitor' ? 'competitor.com' : 'https://yoursite.com/page'}
+              placeholder={
+                targetType === 'query'
+                  ? 'best ai visibility tool'
+                  : targetType === 'competitor'
+                    ? 'competitor.com'
+                    : 'https://yoursite.com/page'
+              }
               className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-xs text-white placeholder-white/30"
             />
             <button
@@ -259,18 +283,33 @@ export default function TeamWatchPanel({
         <div className="mt-4 space-y-2">
           {open.length === 0 && <p className="text-xs text-white/35">No open watch items.</p>}
           {open.map((a) => (
-            <div key={a.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-white/8 bg-black/20 px-3 py-2">
-              <span className="rounded bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase text-white/60">{a.target_type}</span>
+            <div
+              key={a.id}
+              className="flex flex-wrap items-center gap-2 rounded-lg border border-white/8 bg-black/20 px-3 py-2"
+            >
+              <span className="rounded bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase text-white/60">
+                {a.target_type}
+              </span>
               <span className="text-sm text-white/90">{a.target_value}</span>
-              <span className="text-xs text-white/40">→ {a.assignee_email || a.assignee_user_id.slice(0, 8)}</span>
+              <span className="text-xs text-white/40">
+                → {a.assignee_email || a.assignee_user_id.slice(0, 8)}
+              </span>
               {a.note && <span className="w-full text-xs text-white/40 sm:w-auto">“{a.note}”</span>}
               <span className="ml-auto flex items-center gap-1">
                 {(a.assignee_user_id === currentUserId || canManage) && (
                   <>
-                    <button title="Mark done" onClick={() => void setStatus(a.id, 'done')} className="rounded p-1 text-[#7dffaf] hover:bg-white/10">
+                    <button
+                      title="Mark done"
+                      onClick={() => void setStatus(a.id, 'done')}
+                      className="rounded p-1 text-[#7dffaf] hover:bg-white/10"
+                    >
                       <CheckCircle2 className="h-4 w-4" />
                     </button>
-                    <button title="Dismiss" onClick={() => void setStatus(a.id, 'dismissed')} className="rounded p-1 text-white/40 hover:bg-white/10">
+                    <button
+                      title="Dismiss"
+                      onClick={() => void setStatus(a.id, 'dismissed')}
+                      className="rounded p-1 text-white/40 hover:bg-white/10"
+                    >
                       <XCircle className="h-4 w-4" />
                     </button>
                   </>
@@ -279,7 +318,9 @@ export default function TeamWatchPanel({
             </div>
           ))}
           {closed.length > 0 && (
-            <p className="text-[11px] text-white/30">{closed.length} resolved/dismissed item(s) retained for the activity log.</p>
+            <p className="text-[11px] text-white/30">
+              {closed.length} resolved/dismissed item(s) retained for the activity log.
+            </p>
           )}
         </div>
       </section>
@@ -299,7 +340,8 @@ export default function TeamWatchPanel({
             </button>
           </div>
           <p className="mt-1 text-xs text-white/45">
-            Read-only, revocable links scoped to one domain — hand a client a live view of their latest audit without an account.
+            Read-only, revocable links scoped to one domain — hand a client a live view of their
+            latest audit without an account.
           </p>
 
           {showShare && (
@@ -351,14 +393,21 @@ export default function TeamWatchPanel({
           )}
 
           <div className="mt-4 space-y-2">
-            {shareLinks.length === 0 && <p className="text-xs text-white/35">No share links yet.</p>}
+            {shareLinks.length === 0 && (
+              <p className="text-xs text-white/35">No share links yet.</p>
+            )}
             {shareLinks.map((l) => (
-              <div key={l.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-white/8 bg-black/20 px-3 py-2 text-xs">
+              <div
+                key={l.id}
+                className="flex flex-wrap items-center gap-2 rounded-lg border border-white/8 bg-black/20 px-3 py-2 text-xs"
+              >
                 <span className="font-semibold text-white/90">{l.domain}</span>
                 {l.label && <span className="text-white/40">{l.label}</span>}
                 <span className="text-white/35">{l.view_count} view(s)</span>
                 {l.revoked_at ? (
-                  <span className="rounded bg-red-400/15 px-2 py-0.5 text-[10px] font-bold text-red-300">REVOKED</span>
+                  <span className="rounded bg-red-400/15 px-2 py-0.5 text-[10px] font-bold text-red-300">
+                    REVOKED
+                  </span>
                 ) : (
                   <button
                     onClick={() => void revokeLink(l.id)}
@@ -386,7 +435,9 @@ export default function TeamWatchPanel({
                 <button
                   onClick={() => void toggleDigest()}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                    digestEnabled ? 'bg-[#22ff6e] text-black' : 'bg-white/10 text-white hover:bg-white/15'
+                    digestEnabled
+                      ? 'bg-[#22ff6e] text-black'
+                      : 'bg-white/10 text-white hover:bg-white/15'
                   }`}
                 >
                   {digestEnabled ? 'Enabled' : 'Enable'}
@@ -403,7 +454,8 @@ export default function TeamWatchPanel({
           </div>
         </div>
         <p className="mt-1 text-xs text-white/45">
-          Audits run, score movement per domain, and open watch items — emailed to every member once a week.
+          Audits run, score movement per domain, and open watch items — emailed to every member once
+          a week.
         </p>
       </section>
     </div>

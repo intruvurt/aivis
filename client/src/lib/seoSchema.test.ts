@@ -12,12 +12,12 @@ describe('seoSchema - Founder Person & Organization Entity Linkage', () => {
     const sameAs = orgSchema.sameAs as string[];
 
     expect(sameAs).toContain('https://linkedin.com/company/aivis-cite-ledger');
-    expect(sameAs).toContain('https://github.com/intruvurt');
+    expect(sameAs).toContain('https://github.com/dobleduche');
   });
 
   it('should build founder Person schema with verified profile links', () => {
     const founder = buildFounderPersonSchema();
-    
+
     expect(founder['@type']).toBe('Person');
     expect(founder['@id']).toBe(FOUNDER_ID);
     expect(founder.name).toBe('Ryan Mason');
@@ -29,7 +29,7 @@ describe('seoSchema - Founder Person & Organization Entity Linkage', () => {
     const founder = buildFounderPersonSchema();
     const sameAs = founder.sameAs as string[];
 
-    expect(sameAs).toContain('https://twitter.com/aivis_biz');
+    expect(sameAs).toContain('https://x.com/dobleduche');
     expect(sameAs).toContain('https://linkedin.com/in/web4aidev');
     expect(sameAs).toContain('https://www.reddit.com/user/intruvurt');
     expect(sameAs).toContain('https://github.com/dobleduche');
@@ -38,7 +38,7 @@ describe('seoSchema - Founder Person & Organization Entity Linkage', () => {
   it('should have proper founder ID anchoring', () => {
     const founder = buildFounderPersonSchema();
     const org = buildOrganizationSchema();
-    
+
     expect(founder['@id']).toBe(FOUNDER_ID);
     expect(org.founder).toBeDefined();
     const founderInOrg = org.founder as Record<string, unknown>;
@@ -48,9 +48,8 @@ describe('seoSchema - Founder Person & Organization Entity Linkage', () => {
   it('should maintain canonical entity IDs across schema modules', () => {
     const orgSchema = buildOrganizationSchema();
     const founderSchema = buildFounderPersonSchema();
-    
+
     expect(orgSchema['@id']).toBe(ORGANIZATION_ID);
     expect(founderSchema['@id']).toBe(FOUNDER_ID);
   });
 });
-

@@ -18,7 +18,15 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { lazy, Suspense } from 'react';
-import { ChevronRight, FileCode2, Folder, FolderOpen, Loader2, RotateCcw, Save } from 'lucide-react';
+import {
+  ChevronRight,
+  FileCode2,
+  Folder,
+  FolderOpen,
+  Loader2,
+  RotateCcw,
+  Save,
+} from 'lucide-react';
 import { API_URL } from '../config.js';
 
 const MonacoEditor = lazy(() => import('@monaco-editor/react'));
@@ -74,18 +82,39 @@ function authHeaders(token: string): HeadersInit {
 function langFromPath(path: string): string {
   const ext = path.split('.').pop()?.toLowerCase() ?? '';
   const MAP: Record<string, string> = {
-    ts: 'typescript', tsx: 'typescript',
-    js: 'javascript', jsx: 'javascript', mjs: 'javascript', cjs: 'javascript',
-    html: 'html', htm: 'html',
-    css: 'css', scss: 'scss', sass: 'scss', less: 'less',
-    json: 'json', jsonc: 'json',
-    yaml: 'yaml', yml: 'yaml',
-    md: 'markdown', mdx: 'markdown',
-    py: 'python', rb: 'ruby', php: 'php',
-    go: 'go', java: 'java', kt: 'kotlin', swift: 'swift', rs: 'rust',
-    sh: 'shell', bash: 'shell', zsh: 'shell',
-    xml: 'xml', svg: 'xml',
-    toml: 'toml', ini: 'ini',
+    ts: 'typescript',
+    tsx: 'typescript',
+    js: 'javascript',
+    jsx: 'javascript',
+    mjs: 'javascript',
+    cjs: 'javascript',
+    html: 'html',
+    htm: 'html',
+    css: 'css',
+    scss: 'scss',
+    sass: 'scss',
+    less: 'less',
+    json: 'json',
+    jsonc: 'json',
+    yaml: 'yaml',
+    yml: 'yaml',
+    md: 'markdown',
+    mdx: 'markdown',
+    py: 'python',
+    rb: 'ruby',
+    php: 'php',
+    go: 'go',
+    java: 'java',
+    kt: 'kotlin',
+    swift: 'swift',
+    rs: 'rust',
+    sh: 'shell',
+    bash: 'shell',
+    zsh: 'shell',
+    xml: 'xml',
+    svg: 'xml',
+    toml: 'toml',
+    ini: 'ini',
   };
   return MAP[ext] ?? 'plaintext';
 }
@@ -155,7 +184,9 @@ function TreeNode({
           ) : (
             <Folder className="h-3.5 w-3.5 shrink-0 text-white/40" />
           )}
-          <ChevronRight className={`h-3 w-3 shrink-0 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
+          <ChevronRight
+            className={`h-3 w-3 shrink-0 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
+          />
           <span className="truncate">{node.name}</span>
         </button>
         {isExpanded &&
@@ -183,16 +214,20 @@ function TreeNode({
         isOpen
           ? 'bg-amber-400/15 text-amber-200'
           : isHighlighted
-          ? 'bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/15'
-          : 'text-white/60 hover:bg-white/5 hover:text-white'
+            ? 'bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/15'
+            : 'text-white/60 hover:bg-white/5 hover:text-white'
       }`}
       style={{ paddingLeft: `${8 + indent}px` }}
     >
       <FileCode2 className="h-3.5 w-3.5 shrink-0 opacity-60" />
       <span className="truncate flex-1">{node.name}</span>
-      {isDirty && <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shrink-0" title="Unsaved changes" />}
+      {isDirty && (
+        <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shrink-0" title="Unsaved changes" />
+      )}
       {isHighlighted && !isDirty && (
-        <span className="rounded px-1 text-[10px] font-medium bg-emerald-500/20 text-emerald-300">fix</span>
+        <span className="rounded px-1 text-[10px] font-medium bg-emerald-500/20 text-emerald-300">
+          fix
+        </span>
       )}
     </button>
   );
@@ -224,7 +259,9 @@ export default function RepoFileEditor({
   const isZip = owner === '__zip__';
   const highlightSet = new Set(highlightPaths ?? []);
   const dirtyPaths = new Set(
-    Array.from(openFiles.values()).filter((f) => f.dirty).map((f) => f.path)
+    Array.from(openFiles.values())
+      .filter((f) => f.dirty)
+      .map((f) => f.path)
   );
 
   // Load file tree
@@ -250,7 +287,9 @@ export default function RepoFileEditor({
         setTree(buildTree(paths));
         // Auto-expand top-level dirs
         const topDirs = new Set(
-          paths.map((p) => p.split('/')[0]).filter((seg) => paths.some((p) => p.startsWith(seg + '/')))
+          paths
+            .map((p) => p.split('/')[0])
+            .filter((seg) => paths.some((p) => p.startsWith(seg + '/')))
         );
         setExpandedDirs(topDirs);
         // Auto-open first highlighted file if any
@@ -263,7 +302,7 @@ export default function RepoFileEditor({
         setTreeLoading(false);
       }
     })();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [owner, repo, branch, sessionId]);
 
   async function loadFile(path: string) {
@@ -273,9 +312,16 @@ export default function RepoFileEditor({
     }
 
     // Placeholder while loading
-    setOpenFiles((prev) => new Map(prev).set(path, {
-      path, content: '', originalContent: '', sha: '', dirty: false, loading: true,
-    }));
+    setOpenFiles((prev) =>
+      new Map(prev).set(path, {
+        path,
+        content: '',
+        originalContent: '',
+        sha: '',
+        dirty: false,
+        loading: true,
+      })
+    );
     setActivePath(path);
 
     try {
@@ -290,7 +336,15 @@ export default function RepoFileEditor({
         const d = await res.json().catch(() => ({}));
         setOpenFiles((prev) => {
           const next = new Map(prev);
-          next.set(path, { path, content: '', originalContent: '', sha: '', dirty: false, loading: false, error: d.error || 'Failed to load file' });
+          next.set(path, {
+            path,
+            content: '',
+            originalContent: '',
+            sha: '',
+            dirty: false,
+            loading: false,
+            error: d.error || 'Failed to load file',
+          });
           return next;
         });
         return;
@@ -311,7 +365,15 @@ export default function RepoFileEditor({
     } catch {
       setOpenFiles((prev) => {
         const next = new Map(prev);
-        next.set(path, { path, content: '', originalContent: '', sha: '', dirty: false, loading: false, error: 'Network error' });
+        next.set(path, {
+          path,
+          content: '',
+          originalContent: '',
+          sha: '',
+          dirty: false,
+          loading: false,
+          error: 'Network error',
+        });
         return next;
       });
     }
@@ -323,7 +385,11 @@ export default function RepoFileEditor({
       const file = prev.get(activePath);
       if (!file) return prev;
       const next = new Map(prev);
-      next.set(activePath, { ...file, content: value ?? '', dirty: value !== file.originalContent });
+      next.set(activePath, {
+        ...file,
+        content: value ?? '',
+        dirty: value !== file.originalContent,
+      });
       return next;
     });
     setSaveError('');
@@ -362,7 +428,8 @@ export default function RepoFileEditor({
   const toggleDir = useCallback((path: string) => {
     setExpandedDirs((prev) => {
       const next = new Set(prev);
-      if (next.has(path)) next.delete(path); else next.add(path);
+      if (next.has(path)) next.delete(path);
+      else next.add(path);
       return next;
     });
   }, []);
@@ -370,7 +437,9 @@ export default function RepoFileEditor({
   const activeFile = openFiles.get(activePath) ?? null;
 
   return (
-    <div className={`flex h-full min-h-[400px] overflow-hidden rounded-xl border border-white/10 bg-[#0d1117] ${className}`}>
+    <div
+      className={`flex h-full min-h-[400px] overflow-hidden rounded-xl border border-white/10 bg-[#0d1117] ${className}`}
+    >
       {/* File tree sidebar */}
       <div className="flex w-48 shrink-0 flex-col border-r border-white/10 overflow-y-auto">
         <div className="border-b border-white/10 px-3 py-2">
@@ -431,7 +500,11 @@ export default function RepoFileEditor({
                 className="flex items-center gap-1 rounded bg-amber-500/20 px-2 py-1 text-xs font-medium text-amber-300 hover:bg-amber-500/30 disabled:opacity-40 transition-colors"
                 title="Save (Ctrl+S)"
               >
-                {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
+                {saving ? (
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                ) : (
+                  <Save className="h-3 w-3" />
+                )}
                 Save
               </button>
             </div>
@@ -452,18 +525,22 @@ export default function RepoFileEditor({
             {activeFile.error}
           </div>
         ) : (
-          <Suspense fallback={
-            <div className="flex flex-1 items-center justify-center gap-2 text-sm text-white/40">
-              <Loader2 className="h-4 w-4 animate-spin" /> Loading editor…
-            </div>
-          }>
+          <Suspense
+            fallback={
+              <div className="flex flex-1 items-center justify-center gap-2 text-sm text-white/40">
+                <Loader2 className="h-4 w-4 animate-spin" /> Loading editor…
+              </div>
+            }
+          >
             <MonacoEditor
               height="100%"
               language={langFromPath(activePath)}
               value={activeFile?.content ?? ''}
               theme="vs-dark"
               onChange={handleEditorChange}
-              onMount={(editor) => { editorRef.current = editor; }}
+              onMount={(editor) => {
+                editorRef.current = editor;
+              }}
               options={{
                 readOnly,
                 minimap: { enabled: false },

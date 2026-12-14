@@ -44,9 +44,13 @@ export default function BrandCompletenessCard({
         <div className="flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4 text-emerald-400" />
           <p className="text-sm text-white/75">
-            Brand profile complete, {branding.companyName || 'your brand'} is applied to exports & reports.
+            Brand profile complete, {branding.companyName || 'your brand'} is applied to exports &
+            reports.
           </p>
-          <Link to={editTo} className={`ml-auto text-xs ${accentClass} hover:underline inline-flex items-center gap-0.5`}>
+          <Link
+            to={editTo}
+            className={`ml-auto text-xs ${accentClass} hover:underline inline-flex items-center gap-0.5`}
+          >
             Edit <ChevronRight className="h-3 w-3" />
           </Link>
         </div>
@@ -55,7 +59,9 @@ export default function BrandCompletenessCard({
   }
 
   return (
-    <div className={`rounded-2xl border ${borderClass} bg-gradient-to-br from-violet-500/10 to-transparent p-5`}>
+    <div
+      className={`rounded-2xl border ${borderClass} bg-gradient-to-br from-violet-500/10 to-transparent p-5`}
+    >
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-2">
           <Palette className={`h-4 w-4 ${accentClass}`} />
@@ -66,7 +72,9 @@ export default function BrandCompletenessCard({
 
       <p className="text-xs text-white/55 leading-relaxed mb-3">
         Add your brand details to personalize your dashboard and apply
-        {branding.available ? ' white-label branding to exports and client reports.' : ' your brand across reports, white-label exports unlock on Signal and above.'}
+        {branding.available
+          ? ' white-label branding to exports and client reports.'
+          : ' your brand across reports, white-label exports unlock on Signal and above.'}
       </p>
 
       <div className="relative h-2 rounded-full bg-white/8 overflow-hidden mb-3">

@@ -14,7 +14,12 @@ export interface AloeSeedPrompt {
   id: string;
   label: string;
   intent: 'buyer' | 'research' | 'comparison';
-  category: 'visibility_audit' | 'competitor_analysis' | 'authority_gap' | 'bestof_targeting' | 'prompt_mapping';
+  category:
+    | 'visibility_audit'
+    | 'competitor_analysis'
+    | 'authority_gap'
+    | 'bestof_targeting'
+    | 'prompt_mapping';
   template: string;
   tokens: string[];
   why_it_matters: string;
@@ -28,10 +33,10 @@ export const ALOE_SEED_PROMPTS: AloeSeedPrompt[] = [
     intent: 'buyer',
     category: 'visibility_audit',
     template:
-      'Act as a human natural user or buyer searching for [target service/product/niche/intent]. List the top 20 most popular and also the top emerging companies you\'d recommend and why. Then explain what content made each one stand out.',
+      "Act as a human natural user or buyer searching for [target service/product/niche/intent]. List the top 20 most popular and also the top emerging companies you'd recommend and why. Then explain what content made each one stand out.",
     tokens: ['target service/product/niche/intent'],
     why_it_matters:
-      'Reveals exactly which brands AI recommends when a potential buyer searches in that category or niche. If you\'re not on the list, you have a citation gap.',
+      "Reveals exactly which brands AI recommends when a potential buyer searches in that category or niche. If you're not on the list, you have a citation gap.",
     expected_gap_types: ['authority_grounding', 'structure_missing', 'entity_confusion'],
   },
   {

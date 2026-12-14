@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { API_URL } from "../config.js";
-import { useAuthStore } from "../stores/authStore.js";
-import { apiFetch } from "../utils/api.js";
-import usePageVisible from "./usePageVisible.js";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { API_URL } from '../config.js';
+import { useAuthStore } from '../stores/authStore.js';
+import { apiFetch } from '../utils/api.js';
+import usePageVisible from './usePageVisible.js';
 
 const POLL_MS = 15_000;
 
@@ -74,17 +74,17 @@ export default function useQueueActivity(options: UseQueueActivityOptions = {}) 
     }
     setLoading(true);
     try {
-      const base = (API_URL || "").replace(/\/+$/, "");
+      const base = (API_URL || '').replace(/\/+$/, '');
       const res = await apiFetch(`${base}/api/features/activity`, {
-        method: "GET",
-        credentials: "include",
+        method: 'GET',
+        credentials: 'include',
       });
       if (!res.ok) throw new Error(`Activity unavailable (${res.status})`);
       const payload = (await res.json().catch(() => ({}))) as { data?: QueueActivityData };
       setData(payload?.data ?? null);
       setError(null);
     } catch (err: any) {
-      setError(err?.message || "Failed to load activity");
+      setError(err?.message || 'Failed to load activity');
     } finally {
       setLoading(false);
     }

@@ -76,11 +76,11 @@ export default function WhyAivisExistsPage() {
       <section className="mb-12">
         <h2 className="text-2xl font-bold text-white mb-4">The Resolution</h2>
         <p className="text-slate-300 leading-relaxed">
-          AiVIS Cite Ledger exists to make these failures measurable and traceable. The Cite Ledger records
-          every finding as a permanent evidence-chain entry. BRAG Evidence Trails assign
+          AiVIS Cite Ledger exists to make these failures measurable and traceable. The Cite Ledger
+          records every finding as a permanent evidence-chain entry. BRAG Evidence Trails assign
           deterministic IDs so that each claim can be independently verified. Entity resolution
-          ensures AiVIS Cite Ledger maintains a stable, non-mergeable identity across every AI system that
-          encounters it.
+          ensures AiVIS Cite Ledger maintains a stable, non-mergeable identity across every AI
+          system that encounters it.
         </p>
       </section>
 
@@ -116,4 +116,3 @@ export default function WhyAivisExistsPage() {
     </PublicPageFrame>
   );
 }
-

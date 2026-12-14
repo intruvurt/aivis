@@ -234,7 +234,9 @@ export default function ALOEGapIntelligencePage() {
       </section>
 
       <section className="mb-6 rounded-2xl border border-white/10 bg-[#0f0f0f]/55 p-4">
-        <p className="text-[10px] uppercase tracking-[0.22em] text-[#ffe5c1]/45">Close your highest-impact citation gaps first</p>
+        <p className="text-[10px] uppercase tracking-[0.22em] text-[#ffe5c1]/45">
+          Close your highest-impact citation gaps first
+        </p>
         <div className="mt-2 space-y-1.5 text-xs text-[#ffe5c1]/72">
           <p>1. Open critical gaps first to fix the highest citation blockers.</p>
           <p>2. Use Run Fix to push remediation for the selected gap class.</p>

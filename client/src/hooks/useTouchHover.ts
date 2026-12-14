@@ -1,4 +1,10 @@
-import { useCallback, useRef, useState, type RefObject, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  useCallback,
+  useRef,
+  useState,
+  type RefObject,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 
 /**
  * Converts a hover-reveal element into one that toggles on

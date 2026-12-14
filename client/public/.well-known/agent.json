@@ -17,10 +17,5 @@
     "type": "bearer",
     "instructions": "Provision an avis_* API key in AiVIS Settings and pass it as Authorization: Bearer <key>."
   },
-  "tags": [
-    "ai-visibility",
-    "citation-ledger",
-    "mcp",
-    "audit"
-  ]
+  "tags": ["ai-visibility", "citation-ledger", "mcp", "audit"]
 }

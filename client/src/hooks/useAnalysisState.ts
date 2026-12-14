@@ -58,7 +58,14 @@ export interface UIState {
 }
 
 export interface AnalysisAction {
-  type: 'STAGE_UPDATE' | 'ENTITIES_UPDATE' | 'CITATIONS_UPDATE' | 'SCORE_UPDATE' | 'ERROR' | 'RESET' | 'HYDRATE';
+  type:
+    | 'STAGE_UPDATE'
+    | 'ENTITIES_UPDATE'
+    | 'CITATIONS_UPDATE'
+    | 'SCORE_UPDATE'
+    | 'ERROR'
+    | 'RESET'
+    | 'HYDRATE';
   payload?: any;
   timestamp: number;
 }
@@ -86,7 +93,8 @@ export function analysisReducer(state: UIState, action: AnalysisAction): UIState
       const { stage } = action.payload;
       if (!stage) return state;
 
-      const stageDuration = STAGE_ANIMATION_DURATIONS[stage.name as keyof typeof STAGE_ANIMATION_DURATIONS] || 1000;
+      const stageDuration =
+        STAGE_ANIMATION_DURATIONS[stage.name as keyof typeof STAGE_ANIMATION_DURATIONS] || 1000;
       const isComplete = stage.status === 'complete';
       const isFailed = stage.status === 'failed';
 
@@ -328,7 +336,10 @@ export function getStageAnimationProgress(
  * Calculate emergence animation progress for an entity
  * Returns 0-1 for smooth fade-in + scale
  */
-export function getEntityEmergenceProgress(entity: UIState['entities'][0], currentTime: number): number {
+export function getEntityEmergenceProgress(
+  entity: UIState['entities'][0],
+  currentTime: number
+): number {
   const elapsed = currentTime - entity.appearedAt;
   return Math.min(elapsed / ENTITY_EMERGENCE_ANIMATION_MS, 1);
 }

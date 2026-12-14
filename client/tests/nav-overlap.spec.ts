@@ -55,9 +55,7 @@ test.describe('Navigation dropdown overlap', () => {
       // Dropdown panels stay mounted at all times (opacity/scale transition),
       // so plain [role="menu"]:visible would always match all three panels
       // regardless of open state. aria-hidden reflects real open/closed state.
-      const visibleDropdowns = await page
-        .locator('[role="menu"][aria-hidden="false"]')
-        .count();
+      const visibleDropdowns = await page.locator('[role="menu"][aria-hidden="false"]').count();
 
       console.log(`${menu}: open dropdowns = ${visibleDropdowns}`);
 

@@ -136,7 +136,10 @@ export function useGuideBotChat(currentPath: string, currentAuditId?: string | n
 
         for (const endpoint of endpoints) {
           const controller = new AbortController();
-          const timeoutId = window.setTimeout(() => controller.abort(), ASSISTANT_CLIENT_TIMEOUT_MS);
+          const timeoutId = window.setTimeout(
+            () => controller.abort(),
+            ASSISTANT_CLIENT_TIMEOUT_MS
+          );
 
           const attempt = await apiFetch(endpoint, {
             method: 'POST',
@@ -176,11 +179,14 @@ export function useGuideBotChat(currentPath: string, currentAuditId?: string | n
           if (parsed.code === 'ASSISTANT_LIMIT_REACHED') {
             const hasSignalPlus = meetsMinimumTier((user?.tier as any) || 'observer', 'signal');
             setError(
-              `Daily limit reached (${parsed.used}/${parsed.limit}). ${hasSignalPlus ? '' : 'Upgrade for more messages!'
+              `Daily limit reached (${parsed.used}/${parsed.limit}). ${
+                hasSignalPlus ? '' : 'Upgrade for more messages!'
               }`
             );
           } else if (parsed.code === 'EMAIL_NOT_VERIFIED') {
-            setError('Please verify your email to use AiVIS Cite Ledger Guide. Check your inbox for the verification link.');
+            setError(
+              'Please verify your email to use AiVIS Cite Ledger Guide. Check your inbox for the verification link.'
+            );
           } else if (parsed.code === 'USER_NOT_FOUND' || parsed.code === 'NO_USER') {
             setError('Your session is out of sync. Please sign out and log back in.');
           } else if (parsed.code === 'NO_TOKEN' || parsed.code === 'INVALID_TOKEN') {
@@ -194,7 +200,9 @@ export function useGuideBotChat(currentPath: string, currentAuditId?: string | n
           return false;
         }
 
-        const normalizedReply = normalizeAssistantReply(typeof data?.reply === 'string' ? data.reply : '');
+        const normalizedReply = normalizeAssistantReply(
+          typeof data?.reply === 'string' ? data.reply : ''
+        );
 
         if (!normalizedReply) {
           setError('Guide returned an empty response. Please try again.');
@@ -225,7 +233,16 @@ export function useGuideBotChat(currentPath: string, currentAuditId?: string | n
         setIsLoading(false);
       }
     },
-    [isLoading, token, messages, currentPath, currentAuditId, user?.tier, bixWebDataEnabled, bixVerbosity]
+    [
+      isLoading,
+      token,
+      messages,
+      currentPath,
+      currentAuditId,
+      user?.tier,
+      bixWebDataEnabled,
+      bixVerbosity,
+    ]
   );
 
   const clearChat = useCallback(() => {
@@ -248,4 +265,3 @@ export function useGuideBotChat(currentPath: string, currentAuditId?: string | n
     lastAction,
   };
 }
-

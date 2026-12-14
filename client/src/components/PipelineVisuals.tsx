@@ -6,7 +6,10 @@
 
 import React, { useMemo } from 'react';
 import { UIState } from '../hooks/useAnalysisState.js';
-import { getStageAnimationProgress, getEntityEmergenceProgress } from '../hooks/useAnalysisState.js';
+import {
+  getStageAnimationProgress,
+  getEntityEmergenceProgress,
+} from '../hooks/useAnalysisState.js';
 
 /**
  * ScanLine Component

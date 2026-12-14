@@ -2,38 +2,43 @@ import express from 'express';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mockValidateApiKey = vi.fn();
-const mockQuery = vi.fn();
-const mockReleaseClient = vi.fn();
-const mockOpenAgentRequest = vi.fn(async () => 'agent_request_1');
-const mockCloseAgentRequest = vi.fn(async () => undefined);
-const mockListAgentRequests = vi.fn(async () => []);
-const mockGetAgentRequestUsageSummary = vi.fn(async () => ({ total: 0 }));
-const mockGetPlatformAgentRequestUsageSummary = vi.fn(async () => ({ total: 0 }));
-const mockCheckMcpCredits = vi.fn(async () => ({ allowed: true, isFreeCall: true, creditCost: 0, payload: {} }));
-const mockDeductToolCredits = vi.fn(async () => undefined);
-const mockGetMcpCreditSummary = vi.fn(async () => ({ credits_remaining: 100, requests_remaining: 100 }));
-const mockGetToolCreditCost = vi.fn(() => 0);
-const mockGetScoreFixAiGenerationReadiness = vi.fn(() => ({ ready: true, reason: 'ok' }));
-const mockGenerateFixPlan = vi.fn();
-const mockSubmitAutoScoreFixJob = vi.fn();
-const mockIsGitHubAppConfigured = vi.fn(() => true);
-const mockGetInstallationForWorkspace = vi.fn();
-const mockGetInstallationForUser = vi.fn();
-const mockListInstallationTree = vi.fn();
-const mockVerifyMcpExecutionEnvelope = vi.fn(async () => ({ ok: true }));
-const mockClaimMcpIdempotency = vi.fn(async () => ({ status: 'claimed', responseJson: null }));
-const mockCompleteMcpIdempotency = vi.fn(async () => undefined);
-const mockFailMcpIdempotency = vi.fn(async () => undefined);
-const mockBuildQuotaSnapshotHash = vi.fn(() => 'quota_snapshot_hash');
-const mockGetOrCreateTraceId = vi.fn(() => 'trace-1');
-const mockComputeDeterministicHash = vi.fn(() => 'payload-hash');
-const mockSupervisorIntercept = vi.fn(async () => ({ approved: true, trustScore: 100 }));
-const mockClient = { query: mockQuery, release: mockReleaseClient };
+// vi.mock factories are hoisted above module-level consts; declare the mocks
+// inside vi.hoisted so the factories can reference them.
+const { mockValidateApiKey, mockQuery, mockReleaseClient, mockOpenAgentRequest, mockCloseAgentRequest, mockListAgentRequests, mockGetAgentRequestUsageSummary, mockGetPlatformAgentRequestUsageSummary, mockCheckMcpCredits, mockDeductToolCredits, mockGetMcpCreditSummary, mockGetToolCreditCost, mockGetScoreFixAiGenerationReadiness, mockGenerateFixPlan, mockSubmitAutoScoreFixJob, mockIsGitHubAppConfigured, mockGetInstallationForWorkspace, mockGetInstallationForUser, mockListInstallationTree, mockVerifyMcpExecutionEnvelope, mockClaimMcpIdempotency, mockCompleteMcpIdempotency, mockFailMcpIdempotency, mockBuildQuotaSnapshotHash, mockGetOrCreateTraceId, mockComputeDeterministicHash, mockSupervisorIntercept, mockClient, forwardMock } = vi.hoisted(() => {
+  const mockValidateApiKey = vi.fn();
+  const mockQuery = vi.fn();
+  const mockReleaseClient = vi.fn();
+  const mockOpenAgentRequest = vi.fn(async () => 'agent_request_1');
+  const mockCloseAgentRequest = vi.fn(async () => undefined);
+  const mockListAgentRequests = vi.fn(async () => []);
+  const mockGetAgentRequestUsageSummary = vi.fn(async () => ({ total: 0 }));
+  const mockGetPlatformAgentRequestUsageSummary = vi.fn(async () => ({ total: 0 }));
+  const mockCheckMcpCredits = vi.fn(async () => ({ allowed: true, isFreeCall: true, creditCost: 0, payload: {} }));
+  const mockDeductToolCredits = vi.fn(async () => undefined);
+  const mockGetMcpCreditSummary = vi.fn(async () => ({ credits_remaining: 100, requests_remaining: 100 }));
+  const mockGetToolCreditCost = vi.fn(() => 0);
+  const mockGetScoreFixAiGenerationReadiness = vi.fn(() => ({ ready: true, reason: 'ok' }));
+  const mockGenerateFixPlan = vi.fn();
+  const mockSubmitAutoScoreFixJob = vi.fn();
+  const mockIsGitHubAppConfigured = vi.fn(() => true);
+  const mockGetInstallationForWorkspace = vi.fn();
+  const mockGetInstallationForUser = vi.fn();
+  const mockListInstallationTree = vi.fn();
+  const mockVerifyMcpExecutionEnvelope = vi.fn(async () => ({ ok: true }));
+  const mockClaimMcpIdempotency = vi.fn(async () => ({ status: 'claimed', responseJson: null }));
+  const mockCompleteMcpIdempotency = vi.fn(async () => undefined);
+  const mockFailMcpIdempotency = vi.fn(async () => undefined);
+  const mockBuildQuotaSnapshotHash = vi.fn(() => 'quota_snapshot_hash');
+  const mockGetOrCreateTraceId = vi.fn(() => 'trace-1');
+  const mockComputeDeterministicHash = vi.fn(() => 'payload-hash');
+  const mockSupervisorIntercept = vi.fn(async () => ({ approved: true, trustScore: 100 }));
+  const mockClient = { query: mockQuery, release: mockReleaseClient };
 
-function forwardMock<T extends (...args: readonly unknown[]) => unknown>(fn: T) {
-  return (...args: Parameters<T>) => fn(...args);
-}
+  function forwardMock<T extends (...args: readonly unknown[]) => unknown>(fn: T) {
+    return (...args: Parameters<T>) => fn(...args);
+  }
+  return { mockValidateApiKey, mockQuery, mockReleaseClient, mockOpenAgentRequest, mockCloseAgentRequest, mockListAgentRequests, mockGetAgentRequestUsageSummary, mockGetPlatformAgentRequestUsageSummary, mockCheckMcpCredits, mockDeductToolCredits, mockGetMcpCreditSummary, mockGetToolCreditCost, mockGetScoreFixAiGenerationReadiness, mockGenerateFixPlan, mockSubmitAutoScoreFixJob, mockIsGitHubAppConfigured, mockGetInstallationForWorkspace, mockGetInstallationForUser, mockListInstallationTree, mockVerifyMcpExecutionEnvelope, mockClaimMcpIdempotency, mockCompleteMcpIdempotency, mockFailMcpIdempotency, mockBuildQuotaSnapshotHash, mockGetOrCreateTraceId, mockComputeDeterministicHash, mockSupervisorIntercept, mockClient, forwardMock };
+});
 
 vi.mock('../services/apiKeyService.js', () => ({
   validateApiKey: forwardMock(mockValidateApiKey),
@@ -77,6 +82,7 @@ vi.mock('../services/githubAppService.js', () => ({
   isGitHubAppConfigured: forwardMock(mockIsGitHubAppConfigured),
   getInstallationForWorkspace: forwardMock(mockGetInstallationForWorkspace),
   getInstallationForUser: forwardMock(mockGetInstallationForUser),
+  listInstallationTree: forwardMock(mockListInstallationTree),
   getInstallationToken: vi.fn(),
 }));
 
@@ -119,8 +125,9 @@ vi.mock('../services/alertService.js', () => ({
 }));
 
 vi.mock('../lib/urlSafety.js', () => ({
-  normalizePublicHttpUrl: vi.fn().mockReturnValue({ ok: true, url: 'https://example.com' }),
-  isPrivateOrLocalHost: vi.fn().mockReturnValue(false),
+  // Plain functions: beforeEach's vi.resetAllMocks() would wipe vi.fn return values.
+  normalizePublicHttpUrl: () => ({ ok: true, url: 'https://example.com' }),
+  isPrivateOrLocalHost: () => false,
 }));
 
 import mcpServer from '../routes/mcpServer.js';

@@ -104,9 +104,11 @@ function flushQueue(reason: 'interval' | 'size' | 'pagehide' | 'visibilitychange
     }
   }
 
-  const posthog = (window as Window & {
-    posthog?: { capture: (event: string, properties?: Record<string, unknown>) => void };
-  }).posthog;
+  const posthog = (
+    window as Window & {
+      posthog?: { capture: (event: string, properties?: Record<string, unknown>) => void };
+    }
+  ).posthog;
 
   if (!posthog || typeof posthog.capture !== 'function') {
     return;

@@ -4,7 +4,10 @@ import { useAuthStore } from '../stores/authStore.js';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { API_URL } from '../config.js';
-import { fetchGrowthBrainSummary, type GrowthBrainSummary } from '../services/growthBrainService.js';
+import {
+  fetchGrowthBrainSummary,
+  type GrowthBrainSummary,
+} from '../services/growthBrainService.js';
 import AdminObservabilityPanel from '../components/AdminObservabilityPanel.js';
 
 interface AdminStats {
@@ -851,7 +854,11 @@ const Admin: React.FC = () => {
 
   const runKgWorkspaceLookup = async () => {
     const brandName = kgBrandName.trim();
-    const canonicalDomain = kgCanonicalDomain.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/$/, '');
+    const canonicalDomain = kgCanonicalDomain
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\//, '')
+      .replace(/\/$/, '');
 
     if (!brandName || !canonicalDomain) {
       toast.error('Brand name and canonical domain are required');
@@ -1096,7 +1103,8 @@ const Admin: React.FC = () => {
               <div>
                 <p className="font-semibold text-white">Knowledge Graph Workspace Verification</p>
                 <p className="text-sm text-white/70 mt-1">
-                  Verify the workspace-specific key path and inspect the real entity match/candidates before production rollout.
+                  Verify the workspace-specific key path and inspect the real entity
+                  match/candidates before production rollout.
                 </p>
               </div>
               <div className="text-xs text-white/55">
@@ -1161,7 +1169,8 @@ const Admin: React.FC = () => {
                     <div className="mt-1">
                       <p className="font-semibold text-white">{kgPanelResult.entity_match.name}</p>
                       <p className="text-xs text-white/65">
-                        {kgPanelResult.entity_match.kg_id} · score {kgPanelResult.entity_match.result_score}
+                        {kgPanelResult.entity_match.kg_id} · score{' '}
+                        {kgPanelResult.entity_match.result_score}
                       </p>
                       {kgPanelResult.entity_match.url && (
                         <a
@@ -1175,7 +1184,9 @@ const Admin: React.FC = () => {
                       )}
                     </div>
                   ) : (
-                    <p className="mt-1 text-white/65">No entity match resolved for this workspace key.</p>
+                    <p className="mt-1 text-white/65">
+                      No entity match resolved for this workspace key.
+                    </p>
                   )}
                 </div>
 
@@ -1819,4 +1830,3 @@ const Admin: React.FC = () => {
 };
 
 export default Admin;
-

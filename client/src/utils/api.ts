@@ -35,7 +35,10 @@ function isIdempotentMethod(method: string): boolean {
 function resolveOrigin(input: RequestInfo): string | null {
   if (typeof input !== 'string') return null;
   try {
-    const url = new URL(input, typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
+    const url = new URL(
+      input,
+      typeof window !== 'undefined' ? window.location.origin : 'http://localhost'
+    );
     return url.origin;
   } catch {
     return null;
@@ -53,7 +56,10 @@ function recordTransientFailure(origin: string): void {
   const now = new Date().getTime();
   const prev = outageByOrigin.get(origin) || { failures: 0, blockedUntilMs: 0 };
   const failures = Math.min(prev.failures + 1, 8);
-  const delayMs = Math.min(OUTAGE_BASE_BACKOFF_MS * Math.pow(2, failures - 1), OUTAGE_MAX_BACKOFF_MS);
+  const delayMs = Math.min(
+    OUTAGE_BASE_BACKOFF_MS * Math.pow(2, failures - 1),
+    OUTAGE_MAX_BACKOFF_MS
+  );
   outageByOrigin.set(origin, {
     failures,
     blockedUntilMs: now + delayMs,
@@ -65,7 +71,15 @@ function clearTransientFailure(origin: string): void {
 }
 
 function isTransientGatewayStatus(status: number): boolean {
-  return status === 408 || status === 429 || status === 502 || status === 503 || status === 504 || status === 522 || status === 524;
+  return (
+    status === 408 ||
+    status === 429 ||
+    status === 502 ||
+    status === 503 ||
+    status === 504 ||
+    status === 522 ||
+    status === 524
+  );
 }
 
 function isAnonymousSession(token: string | null | undefined, isAuthenticated: boolean): boolean {
@@ -85,7 +99,10 @@ function hasLocalRefreshSignal(token: string | null | undefined): boolean {
 function resolvePathname(input: RequestInfo): string {
   if (typeof input !== 'string') return '';
   try {
-    const url = new URL(input, typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
+    const url = new URL(
+      input,
+      typeof window !== 'undefined' ? window.location.origin : 'http://localhost'
+    );
     return url.pathname || '';
   } catch {
     return '';
@@ -99,7 +116,10 @@ function buildAnonBackoffKey(input: RequestInfo, method: string): string {
 function buildAnonInFlightGetKey(input: RequestInfo): string {
   if (typeof input !== 'string') return 'GET:';
   try {
-    const url = new URL(input, typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
+    const url = new URL(
+      input,
+      typeof window !== 'undefined' ? window.location.origin : 'http://localhost'
+    );
     return `GET:${url.pathname}${url.search}`;
   } catch {
     return `GET:${input}`;
@@ -154,7 +174,7 @@ function buildAnonBackoffResponse(key: string): Response {
         'Content-Type': 'application/json',
         'Retry-After': String(Math.max(1, retryAfterSeconds || 1)),
       },
-    },
+    }
   );
 }
 
@@ -175,7 +195,7 @@ function buildOutageResponse(origin: string): Response {
         'Content-Type': 'application/json',
         'Retry-After': String(Math.max(1, retryAfterSeconds || 1)),
       },
-    },
+    }
   );
 }
 
@@ -244,7 +264,12 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
       const requestInput = input;
       let response: Response;
       try {
-        response = await fetch(requestInput, { ...init, headers, credentials, signal: controller.signal });
+        response = await fetch(requestInput, {
+          ...init,
+          headers,
+          credentials,
+          signal: controller.signal,
+        });
       } catch (error) {
         if (targetOrigin) recordTransientFailure(targetOrigin);
         throw error;
@@ -279,7 +304,12 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
             if (nextAuthHeader) {
               headers.set('Authorization', nextAuthHeader);
             }
-            response = await fetch(requestInput, { ...init, headers, credentials, signal: controller.signal });
+            response = await fetch(requestInput, {
+              ...init,
+              headers,
+              credentials,
+              signal: controller.signal,
+            });
           }
         }
 

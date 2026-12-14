@@ -9,13 +9,13 @@
  * If these are not defined, motion becomes decorative noise.
  */
 
-import type { Variants } from "framer-motion";
+import type { Variants } from 'framer-motion';
 
 // ── Inference States ──────────────────────────────────────────────────────────
 
-export type InferenceState = "idle" | "scanning" | "locking" | "drifting" | "committed";
-export type MotionIntensity = "low" | "medium" | "high";
-export type MotionScope = "local" | "entity" | "system";
+export type InferenceState = 'idle' | 'scanning' | 'locking' | 'drifting' | 'committed';
+export type MotionIntensity = 'low' | 'medium' | 'high';
+export type MotionScope = 'local' | 'entity' | 'system';
 
 // ── Temporal Hierarchy ────────────────────────────────────────────────────────
 // micro  = reflex   (80–200ms)
@@ -46,16 +46,16 @@ export const EASING = {
 export const scanSweepVariants: Variants = {
   idle: {
     opacity: 0,
-    y: "-100%",
+    y: '-100%',
   },
   scanning: {
     opacity: [0, 0.12, 0.12, 0],
-    y: ["-100%", "0%", "60%", "200%"],
+    y: ['-100%', '0%', '60%', '200%'],
     transition: {
       duration: 3,
-      ease: "linear",
+      ease: 'linear',
       repeat: Infinity,
-      times: [0, 0.04, 0.90, 1],
+      times: [0, 0.04, 0.9, 1],
     },
   },
 };
@@ -75,7 +75,7 @@ export const pulseLockVariants: Variants = {
     transition: {
       duration: 0.55,
       ease: EASING.confidence,
-      times: [0, 0.40, 0.65, 1],
+      times: [0, 0.4, 0.65, 1],
     },
   },
 };
@@ -88,19 +88,12 @@ export const driftVariants: Variants = {
   stable: {
     x: 0,
     opacity: 1,
-    filter: "blur(0px)",
+    filter: 'blur(0px)',
   },
   drifting: {
     x: [-3, 4, -2, 3, -1, 0],
     opacity: [1, 0.88, 0.93, 0.85, 0.91, 0.94],
-    filter: [
-      "blur(0px)",
-      "blur(0.5px)",
-      "blur(0px)",
-      "blur(0.7px)",
-      "blur(0.2px)",
-      "blur(0px)",
-    ],
+    filter: ['blur(0px)', 'blur(0.5px)', 'blur(0px)', 'blur(0.7px)', 'blur(0.2px)', 'blur(0px)'],
     transition: {
       duration: 2.6,
       ease: EASING.uncertainty,
@@ -118,16 +111,16 @@ export const entitySnapVariants: Variants = {
   unresolved: {
     x: 6,
     opacity: 0.7,
-    filter: "blur(1px)",
+    filter: 'blur(1px)',
     scale: 0.98,
   },
   resolved: {
     x: 0,
     opacity: 1,
-    filter: "blur(0px)",
+    filter: 'blur(0px)',
     scale: 1,
     transition: {
-      type: "spring",
+      type: 'spring',
       stiffness: 900,
       damping: 30,
       mass: 0.4,
@@ -163,7 +156,7 @@ export const idleSystemVariants: Variants = {
     opacity: [0.03, 0.07, 0.04, 0.03],
     transition: {
       duration: 15,
-      ease: "easeInOut",
+      ease: 'easeInOut',
       repeat: Infinity,
       times: [0, 0.35, 0.7, 1],
     },
@@ -201,50 +194,50 @@ export const scoreVariants: Variants = {
   },
   critical: {
     opacity: [1, 0.6, 1],
-    transition: { duration: 2.2, ease: "easeInOut", repeat: Infinity },
+    transition: { duration: 2.2, ease: 'easeInOut', repeat: Infinity },
   },
 };
 
 // ── InferenceState → variant key mapper ──────────────────────────────────────
 
-type VariantScope = "sweep" | "lock" | "drift" | "snap" | "bloom";
+type VariantScope = 'sweep' | 'lock' | 'drift' | 'snap' | 'bloom';
 
 export function inferenceToVariant(state: InferenceState, scope: VariantScope): string {
   const matrix: Record<VariantScope, Record<InferenceState, string>> = {
     sweep: {
-      idle: "idle",
-      scanning: "scanning",
-      locking: "idle",
-      drifting: "idle",
-      committed: "idle",
+      idle: 'idle',
+      scanning: 'scanning',
+      locking: 'idle',
+      drifting: 'idle',
+      committed: 'idle',
     },
     lock: {
-      idle: "idle",
-      scanning: "idle",
-      locking: "locked",
-      drifting: "idle",
-      committed: "locked",
+      idle: 'idle',
+      scanning: 'idle',
+      locking: 'locked',
+      drifting: 'idle',
+      committed: 'locked',
     },
     drift: {
-      idle: "stable",
-      scanning: "stable",
-      locking: "stable",
-      drifting: "drifting",
-      committed: "stable",
+      idle: 'stable',
+      scanning: 'stable',
+      locking: 'stable',
+      drifting: 'drifting',
+      committed: 'stable',
     },
     snap: {
-      idle: "unresolved",
-      scanning: "unresolved",
-      locking: "unresolved",
-      drifting: "unresolved",
-      committed: "resolved",
+      idle: 'unresolved',
+      scanning: 'unresolved',
+      locking: 'unresolved',
+      drifting: 'unresolved',
+      committed: 'resolved',
     },
     bloom: {
-      idle: "dormant",
-      scanning: "blooming",
-      locking: "dormant",
-      drifting: "dormant",
-      committed: "dormant",
+      idle: 'dormant',
+      scanning: 'blooming',
+      locking: 'dormant',
+      drifting: 'dormant',
+      committed: 'dormant',
     },
   };
   return matrix[scope][state];
@@ -256,32 +249,29 @@ export function inferenceToVariant(state: InferenceState, scope: VariantScope): 
 // adjusted by intensity (scales timing factor, not implemented inside
 // variants themselves, caller applies duration override if needed).
 
-export function useInferenceMotion(
-  state: InferenceState,
-  intensity: MotionIntensity = "medium",
-) {
-  const durationFactor = intensity === "low" ? 1.4 : intensity === "high" ? 0.65 : 1;
+export function useInferenceMotion(state: InferenceState, intensity: MotionIntensity = 'medium') {
+  const durationFactor = intensity === 'low' ? 1.4 : intensity === 'high' ? 0.65 : 1;
 
   return {
     sweep: {
       variants: scanSweepVariants,
-      animate: inferenceToVariant(state, "sweep"),
+      animate: inferenceToVariant(state, 'sweep'),
     },
     lock: {
       variants: pulseLockVariants,
-      animate: inferenceToVariant(state, "lock"),
+      animate: inferenceToVariant(state, 'lock'),
     },
     drift: {
       variants: driftVariants,
-      animate: inferenceToVariant(state, "drift"),
+      animate: inferenceToVariant(state, 'drift'),
     },
     snap: {
       variants: entitySnapVariants,
-      animate: inferenceToVariant(state, "snap"),
+      animate: inferenceToVariant(state, 'snap'),
     },
     bloom: {
       variants: fieldBloomVariants,
-      animate: inferenceToVariant(state, "bloom"),
+      animate: inferenceToVariant(state, 'bloom'),
     },
     durationFactor,
     state,
@@ -308,20 +298,20 @@ export const conflictDriftVariants: Variants = {
     x: 0,
     y: 0,
     opacity: 1,
-    filter: "blur(0px)",
+    filter: 'blur(0px)',
   },
   conflicting: {
     x: [-4, 5, -3, 4, -2, 3, 0],
     y: [0, -2, 1, -1, 2, -1, 0],
-    opacity: [1, 0.82, 0.90, 0.78, 0.88, 0.84, 0.90],
+    opacity: [1, 0.82, 0.9, 0.78, 0.88, 0.84, 0.9],
     filter: [
-      "blur(0px)",
-      "blur(0.8px)",
-      "blur(0.2px)",
-      "blur(1px)",
-      "blur(0.3px)",
-      "blur(0.5px)",
-      "blur(0px)",
+      'blur(0px)',
+      'blur(0.8px)',
+      'blur(0.2px)',
+      'blur(1px)',
+      'blur(0.3px)',
+      'blur(0.5px)',
+      'blur(0px)',
     ],
     transition: {
       duration: 3.2,
@@ -345,14 +335,14 @@ export const entityStateVariants: Variants = {
     opacity: 1,
     x: 0,
     y: 0,
-    filter: "blur(0px)",
-    boxShadow: "0 0 6px 1px rgba(34,211,238,0.12)",
+    filter: 'blur(0px)',
+    boxShadow: '0 0 6px 1px rgba(34,211,238,0.12)',
   },
   scanning: {
     opacity: [1, 0.88, 1],
     transition: {
       duration: 1.8,
-      ease: "linear",
+      ease: 'linear',
       repeat: Infinity,
       times: [0, 0.5, 1],
     },
@@ -360,7 +350,7 @@ export const entityStateVariants: Variants = {
   partial: {
     x: [-2, 3, -1, 2, 0],
     opacity: [0.9, 0.75, 0.85, 0.78, 0.82],
-    filter: ["blur(0px)", "blur(0.6px)", "blur(0.2px)", "blur(0.4px)", "blur(0px)"],
+    filter: ['blur(0px)', 'blur(0.6px)', 'blur(0.2px)', 'blur(0.4px)', 'blur(0px)'],
     transition: {
       duration: 2.2,
       ease: EASING.uncertainty,
@@ -372,15 +362,15 @@ export const entityStateVariants: Variants = {
     opacity: 1,
     x: 0,
     y: 0,
-    filter: "blur(0px)",
-    boxShadow: "0 0 10px 2px rgba(34,211,238,0.22)",
+    filter: 'blur(0px)',
+    boxShadow: '0 0 10px 2px rgba(34,211,238,0.22)',
     transition: { duration: 0.5, ease: EASING.confidence },
   },
   conflicting: {
     x: [-4, 5, -3, 4, 0],
     y: [0, -2, 1, -1, 0],
-    opacity: [1, 0.80, 0.88, 0.76, 0.86],
-    filter: ["blur(0px)", "blur(0.8px)", "blur(0.2px)", "blur(0.9px)", "blur(0px)"],
+    opacity: [1, 0.8, 0.88, 0.76, 0.86],
+    filter: ['blur(0px)', 'blur(0.8px)', 'blur(0.2px)', 'blur(0.9px)', 'blur(0px)'],
     transition: {
       duration: 3.2,
       ease: EASING.uncertainty,
@@ -399,7 +389,7 @@ export const analyzingVariants: Variants = {
     opacity: [1, 0.94, 0.97, 0.91, 0.96, 0.93, 1],
     transition: {
       duration: 1.8,
-      ease: "linear",
+      ease: 'linear',
       repeat: Infinity,
       times: [0, 0.15, 0.32, 0.5, 0.65, 0.82, 1],
     },
@@ -413,9 +403,9 @@ export const analyzingVariants: Variants = {
 //   Low confidence (<40) → high entropy, maximum motion
 
 export function dataGravity(confidenceScore: number): MotionIntensity {
-  if (confidenceScore >= 75) return "low";
-  if (confidenceScore >= 40) return "medium";
-  return "high";
+  if (confidenceScore >= 75) return 'low';
+  if (confidenceScore >= 40) return 'medium';
+  return 'high';
 }
 
 /**

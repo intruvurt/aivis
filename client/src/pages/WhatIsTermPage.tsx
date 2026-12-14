@@ -134,4 +134,3 @@ export default function WhatIsTermPage({ slug }: Props) {
     </PublicPageFrame>
   );
 }
-

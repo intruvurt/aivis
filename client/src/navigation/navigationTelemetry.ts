@@ -160,9 +160,7 @@ export function getNavigationAnalytics(): {
   const successes = navigationEvents.filter((e) => e.type === 'navigate_success');
   const errors = navigationEvents.filter((e) => e.type === 'navigate_error');
   const aborts = navigationEvents.filter((e) => e.type === 'navigate_aborted');
-  const guardBlocks = navigationEvents.filter(
-    (e) => e.type === 'navigate_guard_blocked'
-  );
+  const guardBlocks = navigationEvents.filter((e) => e.type === 'navigate_guard_blocked');
 
   const totalNavigations = starts.length;
 
@@ -181,9 +179,7 @@ export function getNavigationAnalytics(): {
   }
 
   const averageLatency =
-    latencies.length > 0
-      ? latencies.reduce((a, b) => a + b, 0) / latencies.length
-      : 0;
+    latencies.length > 0 ? latencies.reduce((a, b) => a + b, 0) / latencies.length : 0;
 
   return {
     totalNavigations,

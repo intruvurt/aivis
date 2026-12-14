@@ -41,24 +41,12 @@ export function TextInputWithPaste({
   };
 
   if (!showPasteButton) {
-    return (
-      <input
-        type="text"
-        {...props}
-        onChange={onChange}
-        className={className}
-      />
-    );
+    return <input type="text" {...props} onChange={onChange} className={className} />;
   }
 
   return (
     <div className={`relative ${wrapperClassName ?? ''}`}>
-      <input
-        type="text"
-        {...props}
-        onChange={onChange}
-        className={`${className ?? ''} pr-10`}
-      />
+      <input type="text" {...props} onChange={onChange} className={`${className ?? ''} pr-10`} />
       <button
         type="button"
         onClick={handlePaste}

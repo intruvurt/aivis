@@ -269,8 +269,8 @@ describe('E2E: Frontend UI Interactions', () => {
     });
 
     it('should support clipboard API in modern browsers', () => {
-      const hasClipboardAPI = typeof navigator !== 'undefined' &&
-        typeof navigator.clipboard !== 'undefined';
+      const hasClipboardAPI =
+        typeof navigator !== 'undefined' && typeof navigator.clipboard !== 'undefined';
 
       expect(hasClipboardAPI).toBe(true);
     });

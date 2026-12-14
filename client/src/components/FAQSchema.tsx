@@ -33,4 +33,3 @@ export default function FAQSchema({ count = 8, path = '/' }: FAQSchemaProps) {
     />
   );
 }
-

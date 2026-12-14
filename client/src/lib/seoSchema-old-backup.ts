@@ -125,8 +125,7 @@ export const SCHEMA_ENTITIES = {
         '@type': 'DefinedTerm',
         '@id': 'https://aivis.biz/#term-brag',
         name: 'BRAG',
-        description:
-          'Zero-hallucination evidence gate for evidence-backed AI optimization',
+        description: 'Zero-hallucination evidence gate for evidence-backed AI optimization',
         inDefinedTermSet: { '@id': 'https://aivis.biz/#terms' },
       },
       {
@@ -838,4 +837,3 @@ export function buildGuidePageSchema(): Record<string, unknown> {
     ],
   };
 }
-

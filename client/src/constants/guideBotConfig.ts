@@ -170,9 +170,7 @@ const SUGGESTIONS_DISPLAY_COUNT = 4;
 export function getSuggestions(path: string): string[] {
   // Try exact match, then /app prefix strip, then default
   const pool =
-    SUGGESTION_POOLS[path] ||
-    SUGGESTION_POOLS[path.replace(/^\/app/, '')] ||
-    SUGGESTION_POOLS['/'];
+    SUGGESTION_POOLS[path] || SUGGESTION_POOLS[path.replace(/^\/app/, '')] || SUGGESTION_POOLS['/'];
 
   if (!pool || pool.length <= SUGGESTIONS_DISPLAY_COUNT) {
     return pool || SUGGESTION_POOLS['/']!;
@@ -237,20 +235,28 @@ export const RELATED_PAGES: Record<string, Array<{ label: string; path: string }
 
 const GREETINGS: Record<string, string> = {
   '/': " Hey! Paste a URL to run an audit, or try: 'track [URL] as competitor', 'test citations for [query]', 'scan mentions for [brand]', 'fetch robots.txt for [URL]'. What would you like to do?",
-  '/app': " Hey! Paste a URL to run an audit, or try: 'track [URL] as competitor', 'test citations for [query]', 'scan mentions for [brand]', 'fetch robots.txt for [URL]'. What would you like to do?",
-  '/app/analytics': " Looking at your trends? I can explain what the charts mean or help you spot patterns.",
-  '/app/competitors': " Tracking competitors? I can help you add one, just say 'track example.com as competitor'.",
-  '/app/citations': " Citation tracking lets you see if AI platforms mention your site. Try 'test citations for [your brand]'!",
-  '/app/reverse-engineer': " The reverse engineer tools let you decode AI answers. Want a walkthrough?",
-  '/pricing': " Comparing plans? I can break down exactly what each tier gives you.",
+  '/app':
+    " Hey! Paste a URL to run an audit, or try: 'track [URL] as competitor', 'test citations for [query]', 'scan mentions for [brand]', 'fetch robots.txt for [URL]'. What would you like to do?",
+  '/app/analytics':
+    ' Looking at your trends? I can explain what the charts mean or help you spot patterns.',
+  '/app/competitors':
+    " Tracking competitors? I can help you add one, just say 'track example.com as competitor'.",
+  '/app/citations':
+    " Citation tracking lets you see if AI platforms mention your site. Try 'test citations for [your brand]'!",
+  '/app/reverse-engineer':
+    ' The reverse engineer tools let you decode AI answers. Want a walkthrough?',
+  '/pricing': ' Comparing plans? I can break down exactly what each tier gives you.',
   '/app/reports': " Need help with reports or exports? I'm here.",
-  '/guide': " Reading the guide? I can clarify any step in detail.",
+  '/guide': ' Reading the guide? I can clarify any step in detail.',
   '/faq': " Can't find your answer in the FAQ? Ask me directly!",
-  '/help': " Welcome to Help & Support. I'm BIX — I can answer platform questions, open a support ticket for you right now, or look up an existing one. What do you need?",
-  '/app/settings': " Need help with settings? I can walk you through any option.",
-  '/app/billing': " Have billing questions? I can explain plans, credits, and upgrades.",
-  '/app/score-fix': " ScoreFix generates automated GitHub PRs to fix your AI visibility issues. Need details?",
-  '/app/notifications': " Here you can see all your notifications. Ask me to check a ticket status anytime!",
+  '/help':
+    " Welcome to Help & Support. I'm BIX — I can answer platform questions, open a support ticket for you right now, or look up an existing one. What do you need?",
+  '/app/settings': ' Need help with settings? I can walk you through any option.',
+  '/app/billing': ' Have billing questions? I can explain plans, credits, and upgrades.',
+  '/app/score-fix':
+    ' ScoreFix generates automated GitHub PRs to fix your AI visibility issues. Need details?',
+  '/app/notifications':
+    ' Here you can see all your notifications. Ask me to check a ticket status anytime!',
 };
 
 const DEFAULT_GREETING =
@@ -335,4 +341,3 @@ export function getProactiveHint(path: string): string | null {
   if (!pool || pool.length === 0) return null;
   return pool[cryptoRandomInt(pool.length)];
 }
-

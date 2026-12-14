@@ -21,12 +21,14 @@ The Navigation API is now **Baseline 2026** on MDN, meaning production-ready bro
 For AIVIS.BIZ, this provides:
 
 ### Deterministic Navigation
+
 - Predictable route transition lifecycle
 - Immutable navigation state
 - Auditable navigation chains
 - Route-level telemetry
 
 ### AI/Evidence Pipeline Benefits
+
 - **Automatic cancellation** - AI generation stops when user navigates away
 - **No memory leaks** - Evidence hydration cleans up automatically
 - **No race conditions** - Citation scoring aborts on navigation
@@ -34,6 +36,7 @@ For AIVIS.BIZ, this provides:
 - **Safe streaming** - SSE/streaming responses cancel cleanly
 
 ### Enterprise Observability
+
 - Route latency tracking
 - Navigation failure chains
 - User flow replay data
@@ -88,9 +91,7 @@ function MyComponent() {
 
   return (
     <div>
-      <button onClick={() => navigate('/dashboard')}>
-        Dashboard
-      </button>
+      <button onClick={() => navigate('/dashboard')}>Dashboard</button>
       <button onClick={back}>Back</button>
       <button onClick={forward}>Forward</button>
     </div>
@@ -132,12 +133,10 @@ registerRoute('/audits/:id', async ({ url, signal, state }) => {
 import { useAbortAwareLoader } from '../hooks/useAbortAwareLoader';
 
 function AuditPage({ auditId }: { auditId: string }) {
-  const { data, loading, error, reload } = useAbortAwareLoader(
-    async (signal) => {
-      const response = await fetch(`/api/audits/${auditId}`, { signal });
-      return response.json();
-    }
-  );
+  const { data, loading, error, reload } = useAbortAwareLoader(async (signal) => {
+    const response = await fetch(`/api/audits/${auditId}`, { signal });
+    return response.json();
+  });
 
   if (loading) return <div>Loading...</div>;
   if (error) return <div>Error: {error.message}</div>;
@@ -154,14 +153,11 @@ import { useStreamingLoader } from '../hooks/useAbortAwareLoader';
 function AIChat() {
   const [chunks, setChunks] = useState([]);
 
-  const { data, loading } = useStreamingLoader(
-    '/api/ai/stream',
-    {
-      onChunk: (chunk) => {
-        setChunks((prev) => [...prev, chunk]);
-      },
-    }
-  );
+  const { data, loading } = useStreamingLoader('/api/ai/stream', {
+    onChunk: (chunk) => {
+      setChunks((prev) => [...prev, chunk]);
+    },
+  });
 
   return (
     <div>
@@ -272,14 +268,15 @@ In development, the navigation telemetry API is exposed:
 
 ```javascript
 // In browser console
-window.__AIVIS_NAV_TELEMETRY.getAnalytics()
-window.__AIVIS_NAV_TELEMETRY.getEvents()
-window.__AIVIS_NAV_TELEMETRY.export()
+window.__AIVIS_NAV_TELEMETRY.getAnalytics();
+window.__AIVIS_NAV_TELEMETRY.getEvents();
+window.__AIVIS_NAV_TELEMETRY.export();
 ```
 
 ## Best Practices
 
 ### DO:
+
 - ✅ Use abort signals in all data fetching
 - ✅ Register route guards for auth boundaries
 - ✅ Track navigation events for analytics
@@ -287,6 +284,7 @@ window.__AIVIS_NAV_TELEMETRY.export()
 - ✅ Test progressive enhancement fallback
 
 ### DON'T:
+
 - ❌ Directly mutate DOM from components during navigation
 - ❌ Allow uncontrolled async fetches without abort signals
 - ❌ Couple navigation to React component lifecycle
@@ -295,12 +293,12 @@ window.__AIVIS_NAV_TELEMETRY.export()
 
 ## Browser Support
 
-| Browser | Navigation API | View Transitions |
-|---------|----------------|------------------|
-| Chrome 102+ | ✅ | ✅ |
-| Edge 102+ | ✅ | ✅ |
-| Safari 17.4+ | ✅ | ❌ |
-| Firefox | 🚧 In Progress | ❌ |
+| Browser      | Navigation API | View Transitions |
+| ------------ | -------------- | ---------------- |
+| Chrome 102+  | ✅             | ✅               |
+| Edge 102+    | ✅             | ✅               |
+| Safari 17.4+ | ✅             | ❌               |
+| Firefox      | 🚧 In Progress | ❌               |
 
 Progressive enhancement ensures the app works everywhere.
 

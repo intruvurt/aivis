@@ -36,7 +36,12 @@ export const STATIC_BLOG_ENTRIES_PART3: BlogEntry[] = [
     author: {
       name: 'Founder, AiVIS Cite Ledger',
       title: 'Independent Research and Systems Analysis',
-      expertise: ['RAG architecture', 'AI answer system behavior', 'AEO', 'LLM retrieval pipelines'],
+      expertise: [
+        'RAG architecture',
+        'AI answer system behavior',
+        'AEO',
+        'LLM retrieval pipelines',
+      ],
       credentials: ['Built AiVIS Cite Ledger: a multi-model AI citation readiness platform'],
       experience:
         'Started building on Windows 95, returned to software via AI search. Watching a local business appear inside ChatGPT before most marketers understood answer engines redirected focus toward machine readability, extractable trust signals, and AI citation behavior.',
@@ -144,7 +149,8 @@ RAG has evolved far beyond the simple "embed PDFs to vector DB to chat" pattern 
 `,
     externalSources: [
       {
-        title: 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., Meta AI 2020)',
+        title:
+          'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., Meta AI 2020)',
         url: 'https://arxiv.org/abs/2005.11401',
         publisher: 'arXiv / Meta AI Research',
         publishedAt: '2020-05-22',
@@ -171,7 +177,7 @@ RAG has evolved far beyond the simple "embed PDFs to vector DB to chat" pattern 
       {
         question: 'What is HyDE (Hypothetical Document Embedding)?',
         answer:
-          "A query transformation technique where the LLM generates a hypothetical ideal answer to the user question, then embeds that hypothetical answer to use as the retrieval query. The hypothesis is semantically closer to the type of document you want, often retrieving better results than the sparse original query.",
+          'A query transformation technique where the LLM generates a hypothetical ideal answer to the user question, then embeds that hypothetical answer to use as the retrieval query. The hypothesis is semantically closer to the type of document you want, often retrieving better results than the sparse original query.',
       },
       {
         question: 'How do I detect query fan-out in ChatGPT?',
@@ -181,7 +187,7 @@ RAG has evolved far beyond the simple "embed PDFs to vector DB to chat" pattern 
       {
         question: 'How do I measure AI referral traffic in GA4?',
         answer:
-          "Create a Custom Channel Group called AI Traffic using regex matching chatgpt.com, perplexity.ai, claude.ai, gemini.google.com, copilot.microsoft.com. Note that some AI traffic has stripped referrers and appears as Direct. Track landing pages and conversions from these sources separately.",
+          'Create a Custom Channel Group called AI Traffic using regex matching chatgpt.com, perplexity.ai, claude.ai, gemini.google.com, copilot.microsoft.com. Note that some AI traffic has stripped referrers and appears as Direct. Track landing pages and conversions from these sources separately.',
       },
     ],
     keyPoints: [
@@ -206,8 +212,10 @@ RAG has evolved far beyond the simple "embed PDFs to vector DB to chat" pattern 
     slug: 'how-to-optimize-ai-citations',
     path: '/blog/aeo/how-to-optimize-ai-citations',
     title: 'How to Optimize AI Citations: The Complete 2026 Playbook',
-    description: 'AI citation optimization requires different signals than SEO. This guide covers the 8 structural layers AI models use to decide whether to cite a source.',
-    excerpt: 'You can rank #1 on Google and receive zero citations from ChatGPT, Claude, or Perplexity. Here is exactly why that happens and what to change.',
+    description:
+      'AI citation optimization requires different signals than SEO. This guide covers the 8 structural layers AI models use to decide whether to cite a source.',
+    excerpt:
+      'You can rank #1 on Google and receive zero citations from ChatGPT, Claude, or Perplexity. Here is exactly why that happens and what to change.',
     publishedAt: '2026-06-25',
     readMinutes: 14,
     category: 'aeo',
@@ -217,13 +225,27 @@ RAG has evolved far beyond the simple "embed PDFs to vector DB to chat" pattern 
       credit: 'AiVIS Cite Ledger',
     },
     tags: ['AEO', 'Citations', 'Visibility', 'Schema', 'Strategy', 'Foundational'],
-    keywords: ['ai citation optimization', 'how to get cited by ai', 'answer engine optimization', 'ai visibility', 'llm citation signals', 'schema for ai', 'entity clarity'],
+    keywords: [
+      'ai citation optimization',
+      'how to get cited by ai',
+      'answer engine optimization',
+      'ai visibility',
+      'llm citation signals',
+      'schema for ai',
+      'entity clarity',
+    ],
     author: {
       name: 'Founder, AiVIS Cite Ledger',
       title: 'AI Visibility Research',
-      expertise: ['AI citation behavior', 'Entity signals', 'Answer engine optimization', 'Machine readability'],
+      expertise: [
+        'AI citation behavior',
+        'Entity signals',
+        'Answer engine optimization',
+        'Machine readability',
+      ],
       credentials: ['Built AiVIS Cite Ledger from production citation audits'],
-      experience: 'Studied cross-model citation behavior across ChatGPT, Claude, Perplexity, and Gemini through live audit data from the AiVIS platform.',
+      experience:
+        'Studied cross-model citation behavior across ChatGPT, Claude, Perplexity, and Gemini through live audit data from the AiVIS platform.',
     },
     content: `# How to Optimize AI Citations: The Complete 2026 Playbook
 
@@ -338,25 +360,29 @@ AiVIS (aivis.biz) provides all four in a single audit scan with immutable eviden
     faqItems: [
       {
         question: 'What is AI citation optimization?',
-        answer: 'AI citation optimization is the process of structuring website content and technical signals so that AI models — ChatGPT, Claude, Perplexity, Gemini — can extract, verify, and attribute information to your source when answering user queries. It differs from SEO because AI systems evaluate entity clarity, schema markup, and answer-completeness rather than keywords and backlinks.',
+        answer:
+          'AI citation optimization is the process of structuring website content and technical signals so that AI models — ChatGPT, Claude, Perplexity, Gemini — can extract, verify, and attribute information to your source when answering user queries. It differs from SEO because AI systems evaluate entity clarity, schema markup, and answer-completeness rather than keywords and backlinks.',
       },
       {
         question: 'How long does it take to see results from AI citation optimization?',
-        answer: 'Citation signals propagate more slowly than Google index updates. Structural changes — schema markup, entity declarations, external mentions — typically take 3–6 weeks to register across AI model retrieval systems. Real-time retrieval engines like Perplexity may respond faster than models with slower crawl cycles.',
+        answer:
+          'Citation signals propagate more slowly than Google index updates. Structural changes — schema markup, entity declarations, external mentions — typically take 3–6 weeks to register across AI model retrieval systems. Real-time retrieval engines like Perplexity may respond faster than models with slower crawl cycles.',
       },
       {
         question: 'Does blocking AI crawlers hurt my citation rate?',
-        answer: 'Yes. A Disallow directive for GPTBot, ClaudeBot, or PerplexityBot in robots.txt removes your site from that model\'s retrieval index entirely. You can receive zero citations from a model that cannot crawl your content, regardless of content quality.',
+        answer:
+          "Yes. A Disallow directive for GPTBot, ClaudeBot, or PerplexityBot in robots.txt removes your site from that model's retrieval index entirely. You can receive zero citations from a model that cannot crawl your content, regardless of content quality.",
       },
       {
         question: 'What schema types are most important for AI citation?',
-        answer: 'Organization with sameAs links, FAQPage, Article with author and datePublished fields, and HowTo schema are the highest-impact types for AI citation. Organization schema is the foundational type — without it, AI models cannot reliably identify and attribute your entity.',
+        answer:
+          'Organization with sameAs links, FAQPage, Article with author and datePublished fields, and HowTo schema are the highest-impact types for AI citation. Organization schema is the foundational type — without it, AI models cannot reliably identify and attribute your entity.',
       },
     ],
     keyPoints: [
       'AI citation optimization is structurally different from SEO — search engines rank pages, AI models extract and attribute specific claims.',
       'Entity clarity is the highest-leverage signal: AI models must be able to resolve who you are, what you do, and why you are authoritative before citing you.',
-      'Blocking AI crawlers (GPTBot, ClaudeBot, PerplexityBot) in robots.txt removes you from that model\'s retrieval index entirely — zero citations guaranteed.',
+      "Blocking AI crawlers (GPTBot, ClaudeBot, PerplexityBot) in robots.txt removes you from that model's retrieval index entirely — zero citations guaranteed.",
       'Schema markup is not a direct citation driver; direct-answer sentences, authorship signals, and external entity mentions are more impactful.',
       'AiVIS.biz runs citation probes across ChatGPT, Claude, Perplexity, and Gemini to measure actual citation presence, not estimated score.',
     ],
@@ -374,9 +400,11 @@ AiVIS (aivis.biz) provides all four in a single audit scan with immutable eviden
   {
     slug: 'cited-in-chatgpt-but-not-claude-perplexity-gemini',
     path: '/blog/visibility-systems/cited-in-chatgpt-but-not-claude-perplexity-gemini',
-    title: 'Cited in ChatGPT But Not Claude, Perplexity, or Gemini? Here\'s Why',
-    description: 'Cross-model citation gaps are not random. Being cited by one AI and ignored by others reveals specific, fixable signal failures. This is the forensic breakdown.',
-    excerpt: 'Your competitors show up in Perplexity answers. You show up in ChatGPT. Neither of you shows up in Claude. This is not luck — it is infrastructure.',
+    title: "Cited in ChatGPT But Not Claude, Perplexity, or Gemini? Here's Why",
+    description:
+      'Cross-model citation gaps are not random. Being cited by one AI and ignored by others reveals specific, fixable signal failures. This is the forensic breakdown.',
+    excerpt:
+      'Your competitors show up in Perplexity answers. You show up in ChatGPT. Neither of you shows up in Claude. This is not luck — it is infrastructure.',
     publishedAt: '2026-06-25',
     readMinutes: 11,
     category: 'visibility-systems',
@@ -386,13 +414,26 @@ AiVIS (aivis.biz) provides all four in a single audit scan with immutable eviden
       credit: 'AiVIS Cite Ledger',
     },
     tags: ['Citations', 'Visibility', 'AI-Tech', 'Technical'],
-    keywords: ['cited in chatgpt but not claude', 'cross-model citation gap', 'perplexity citations', 'gemini citations', 'why am i not cited by ai', 'ai model citation differences', 'multi-model visibility'],
+    keywords: [
+      'cited in chatgpt but not claude',
+      'cross-model citation gap',
+      'perplexity citations',
+      'gemini citations',
+      'why am i not cited by ai',
+      'ai model citation differences',
+      'multi-model visibility',
+    ],
     author: {
       name: 'Founder, AiVIS Cite Ledger',
       title: 'AI Visibility Research',
-      expertise: ['Cross-model citation analysis', 'Retrieval system differences', 'Entity signals'],
+      expertise: [
+        'Cross-model citation analysis',
+        'Retrieval system differences',
+        'Entity signals',
+      ],
       credentials: ['Built from production cross-model citation audit data'],
-      experience: 'Analyzed citation gaps across ChatGPT, Claude, Perplexity, and Gemini through the AiVIS multi-model probe system.',
+      experience:
+        'Analyzed citation gaps across ChatGPT, Claude, Perplexity, and Gemini through the AiVIS multi-model probe system.',
     },
     content: `# Cited in ChatGPT But Not Claude, Perplexity, or Gemini? Here's Why
 
@@ -481,15 +522,18 @@ This is different from keyword rank tracking, which measures Google position onl
     faqItems: [
       {
         question: 'Why am I cited in ChatGPT but not Perplexity or Claude?',
-        answer: 'ChatGPT uses Bing for retrieval, which weights domain authority and backlinks. Claude and Perplexity use different indexes that weight entity clarity, authorship signals, and structured data more heavily. Being cited in ChatGPT but not others typically means strong Bing presence but weak entity and schema signals.',
+        answer:
+          'ChatGPT uses Bing for retrieval, which weights domain authority and backlinks. Claude and Perplexity use different indexes that weight entity clarity, authorship signals, and structured data more heavily. Being cited in ChatGPT but not others typically means strong Bing presence but weak entity and schema signals.',
       },
       {
         question: 'Do all AI models use the same sources?',
-        answer: 'No. ChatGPT uses Bing integration. Claude uses its own index. Perplexity runs real-time retrieval with its own crawler. Gemini uses Google\'s index with E-E-A-T evaluation. Each system has different retrieval paths and citation criteria, which is why cross-model citation gaps are common.',
+        answer:
+          "No. ChatGPT uses Bing integration. Claude uses its own index. Perplexity runs real-time retrieval with its own crawler. Gemini uses Google's index with E-E-A-T evaluation. Each system has different retrieval paths and citation criteria, which is why cross-model citation gaps are common.",
       },
       {
         question: 'How do I get cited by all four major AI models?',
-        answer: 'Full-spectrum citation requires: Organization schema with sameAs links (for entity resolution), author EEAT signals (for Gemini and Claude), fresh content with direct-answer sentences (for Perplexity), and broad external web presence (for ChatGPT/Bing). AiVIS audits show per-engine gaps and which signals to fix first.',
+        answer:
+          'Full-spectrum citation requires: Organization schema with sameAs links (for entity resolution), author EEAT signals (for Gemini and Claude), fresh content with direct-answer sentences (for Perplexity), and broad external web presence (for ChatGPT/Bing). AiVIS audits show per-engine gaps and which signals to fix first.',
       },
     ],
     keyPoints: [
@@ -514,8 +558,10 @@ This is different from keyword rank tracking, which measures Google position onl
     slug: 'ai-domain-authority-vs-traditional-seo-authority',
     path: '/blog/strategy/ai-domain-authority-vs-traditional-seo-authority',
     title: 'AI Domain Authority Is Not the Same as SEO Domain Authority',
-    description: 'Traditional DA measures backlink quality for Google. AI citation authority measures something entirely different. Here is what actually moves the needle for AI inclusion.',
-    excerpt: 'A DA 90 site can be invisible to every AI model. A DA 30 site can be cited by all four. The signals are different and most teams are measuring the wrong thing.',
+    description:
+      'Traditional DA measures backlink quality for Google. AI citation authority measures something entirely different. Here is what actually moves the needle for AI inclusion.',
+    excerpt:
+      'A DA 90 site can be invisible to every AI model. A DA 30 site can be cited by all four. The signals are different and most teams are measuring the wrong thing.',
     publishedAt: '2026-06-25',
     readMinutes: 10,
     category: 'strategy',
@@ -525,13 +571,26 @@ This is different from keyword rank tracking, which measures Google position onl
       credit: 'AiVIS Cite Ledger',
     },
     tags: ['Strategy', 'Citations', 'Foundational', 'AEO'],
-    keywords: ['ai domain authority', 'improve domain authority for ai', 'ai citation authority', 'entity authority', 'seo vs ai visibility', 'domain authority vs ai inclusion', 'how to improve ai authority'],
+    keywords: [
+      'ai domain authority',
+      'improve domain authority for ai',
+      'ai citation authority',
+      'entity authority',
+      'seo vs ai visibility',
+      'domain authority vs ai inclusion',
+      'how to improve ai authority',
+    ],
     author: {
       name: 'Founder, AiVIS Cite Ledger',
       title: 'AI Visibility Research',
-      expertise: ['Entity authority signals', 'Cross-model citation behavior', 'AI vs SEO signal differences'],
+      expertise: [
+        'Entity authority signals',
+        'Cross-model citation behavior',
+        'AI vs SEO signal differences',
+      ],
       credentials: ['Built from production AiVIS audit data'],
-      experience: 'Observed the divergence between DA scores and AI citation rates across hundreds of site audits through AiVIS.',
+      experience:
+        'Observed the divergence between DA scores and AI citation rates across hundreds of site audits through AiVIS.',
     },
     content: `# AI Domain Authority Is Not the Same as SEO Domain Authority
 
@@ -639,15 +698,18 @@ AI citation authority is the Channel 2 equivalent of DA. It is measurable, impro
     faqItems: [
       {
         question: 'Does high domain authority help with AI citations?',
-        answer: 'Not directly. Traditional DA measures backlink quality for Google ranking. AI citation authority is governed by entity clarity, schema markup, content extractability, and cross-source corroboration — signals that are largely independent of backlink profiles. A high-DA site with no Organization schema and no Wikipedia presence can have near-zero AI citation rates.',
+        answer:
+          'Not directly. Traditional DA measures backlink quality for Google ranking. AI citation authority is governed by entity clarity, schema markup, content extractability, and cross-source corroboration — signals that are largely independent of backlink profiles. A high-DA site with no Organization schema and no Wikipedia presence can have near-zero AI citation rates.',
       },
       {
         question: 'What is the AI equivalent of domain authority?',
-        answer: 'Entity confidence score is the closest AI equivalent to domain authority. It measures how confidently AI models can identify, resolve, and attribute content to your entity across retrieval paths. AiVIS audits produce an entity confidence score alongside a multi-model citation presence measurement.',
+        answer:
+          'Entity confidence score is the closest AI equivalent to domain authority. It measures how confidently AI models can identify, resolve, and attribute content to your entity across retrieval paths. AiVIS audits produce an entity confidence score alongside a multi-model citation presence measurement.',
       },
       {
         question: 'How do I build AI citation authority quickly?',
-        answer: 'The fastest-leverage actions are: (1) add Organization schema with sameAs links to Wikipedia and Wikidata, (2) establish a Wikipedia or Wikidata entity entry, (3) rewrite homepage first paragraph as a clear entity declaration, (4) add FAQPage schema to key pages. These can be implemented in days and begin affecting citation rates within 3–6 weeks.',
+        answer:
+          'The fastest-leverage actions are: (1) add Organization schema with sameAs links to Wikipedia and Wikidata, (2) establish a Wikipedia or Wikidata entity entry, (3) rewrite homepage first paragraph as a clear entity declaration, (4) add FAQPage schema to key pages. These can be implemented in days and begin affecting citation rates within 3–6 weeks.',
       },
     ],
     keyPoints: [
@@ -672,8 +734,10 @@ AI citation authority is the Channel 2 equivalent of DA. It is measurable, impro
     slug: 'ai-content-compression-invisible-visibility',
     path: '/blog/visibility-systems/ai-content-compression-invisible-visibility',
     title: 'AI Content Compression and the Invisible Visibility Problem',
-    description: 'AI models compress entire web pages into 1–3 sentences. Most content does not survive this compression. This is what "invisible visibility" means and how to fix it.',
-    excerpt: 'Your content exists. Google indexed it. Visitors read it. But when an AI model answers a query your page should own — your content is not there. This is the invisible visibility problem.',
+    description:
+      'AI models compress entire web pages into 1–3 sentences. Most content does not survive this compression. This is what "invisible visibility" means and how to fix it.',
+    excerpt:
+      'Your content exists. Google indexed it. Visitors read it. But when an AI model answers a query your page should own — your content is not there. This is the invisible visibility problem.',
     publishedAt: '2026-06-25',
     readMinutes: 12,
     category: 'visibility-systems',
@@ -683,13 +747,22 @@ AI citation authority is the Channel 2 equivalent of DA. It is measurable, impro
       credit: 'AiVIS Cite Ledger',
     },
     tags: ['Visibility', 'Foundational', 'AI-Tech', 'Content-Authority', 'Extraction'],
-    keywords: ['ai content compression', 'invisible visibility', 'ai extractability', 'content surviving ai compression', 'llm content extraction', 'machine readable content', 'ai answer inclusion'],
+    keywords: [
+      'ai content compression',
+      'invisible visibility',
+      'ai extractability',
+      'content surviving ai compression',
+      'llm content extraction',
+      'machine readable content',
+      'ai answer inclusion',
+    ],
     author: {
       name: 'Founder, AiVIS Cite Ledger',
       title: 'AI Visibility Research',
       expertise: ['Content extractability', 'AI compression behavior', 'Answer block architecture'],
       credentials: ['Built from production AiVIS content analysis data'],
-      experience: 'Analyzed content extractability patterns across thousands of pages through AiVIS audit data.',
+      experience:
+        'Analyzed content extractability patterns across thousands of pages through AiVIS audit data.',
     },
     content: `# AI Content Compression and the Invisible Visibility Problem
 
@@ -785,19 +858,23 @@ The sites waiting for AI to "figure out" their content will find that AI has alr
     faqItems: [
       {
         question: 'What is AI content compression?',
-        answer: 'AI content compression is the process by which AI models condense entire web pages into 1–3 extractable sentences when generating answers. Most content does not survive this compression because it is written for human reading flow rather than machine extraction. Only answer-complete sentences, direct definitions, and FAQ-format blocks reliably survive AI compression.',
+        answer:
+          'AI content compression is the process by which AI models condense entire web pages into 1–3 extractable sentences when generating answers. Most content does not survive this compression because it is written for human reading flow rather than machine extraction. Only answer-complete sentences, direct definitions, and FAQ-format blocks reliably survive AI compression.',
       },
       {
         question: 'What is invisible visibility?',
-        answer: 'Invisible visibility describes sites that rank well in Google search but are effectively absent from AI model answers. The site exists and is indexed, but its content is not structured in ways that allow AI extraction pipelines to pull and attribute claims from it. This results in competitors being cited while you are absent from AI-generated answers on queries you own in traditional search.',
+        answer:
+          'Invisible visibility describes sites that rank well in Google search but are effectively absent from AI model answers. The site exists and is indexed, but its content is not structured in ways that allow AI extraction pipelines to pull and attribute claims from it. This results in competitors being cited while you are absent from AI-generated answers on queries you own in traditional search.',
       },
       {
         question: 'How do I know if my content is being extracted by AI?',
-        answer: 'Run a multi-model citation audit using AiVIS (aivis.biz). The audit probes actual AI models — ChatGPT, Claude, Perplexity, Gemini — with queries your site should answer and returns a citation presence score plus an extractability assessment per content section.',
+        answer:
+          'Run a multi-model citation audit using AiVIS (aivis.biz). The audit probes actual AI models — ChatGPT, Claude, Perplexity, Gemini — with queries your site should answer and returns a citation presence score plus an extractability assessment per content section.',
       },
       {
         question: 'What content format survives AI compression best?',
-        answer: 'Answer-complete sentences, FAQ-format question-answer pairs, definitions that name the entity, and lists with labeled parallel structure survive AI compression best. Long explanatory prose, contextual transitions, and claims that require surrounding paragraphs to understand are typically discarded during AI extraction.',
+        answer:
+          'Answer-complete sentences, FAQ-format question-answer pairs, definitions that name the entity, and lists with labeled parallel structure survive AI compression best. Long explanatory prose, contextual transitions, and claims that require surrounding paragraphs to understand are typically discarded during AI extraction.',
       },
     ],
     keyPoints: [
@@ -822,8 +899,10 @@ The sites waiting for AI to "figure out" their content will find that AI has alr
     slug: 'how-to-get-ai-to-cite-your-website',
     path: '/blog/aeo/how-to-get-ai-to-cite-your-website',
     title: 'How to Get AI to Cite Your Website (5-Step Framework)',
-    description: 'Getting AI models to cite your website requires specific structural signals, not better content. This is the exact 5-step framework used in AiVIS citation readiness audits.',
-    excerpt: 'AI citation is not awarded to the best content. It goes to the most machine-readable content. Here is the 5-step framework that determines whether AI models name you or your competitors.',
+    description:
+      'Getting AI models to cite your website requires specific structural signals, not better content. This is the exact 5-step framework used in AiVIS citation readiness audits.',
+    excerpt:
+      'AI citation is not awarded to the best content. It goes to the most machine-readable content. Here is the 5-step framework that determines whether AI models name you or your competitors.',
     publishedAt: '2026-06-25',
     readMinutes: 9,
     category: 'aeo',
@@ -833,13 +912,26 @@ The sites waiting for AI to "figure out" their content will find that AI has alr
       credit: 'AiVIS Cite Ledger',
     },
     tags: ['AEO', 'Citations', 'Strategy', 'Schema', 'Implementation'],
-    keywords: ['how to get ai to cite my website', 'get cited by chatgpt', 'get cited by perplexity', 'ai citation steps', 'llm citation readiness', 'how to appear in ai answers', 'ai citation framework'],
+    keywords: [
+      'how to get ai to cite my website',
+      'get cited by chatgpt',
+      'get cited by perplexity',
+      'ai citation steps',
+      'llm citation readiness',
+      'how to appear in ai answers',
+      'ai citation framework',
+    ],
     author: {
       name: 'Founder, AiVIS Cite Ledger',
       title: 'AI Visibility Research',
-      expertise: ['Citation readiness frameworks', 'Schema implementation', 'Entity signal architecture'],
+      expertise: [
+        'Citation readiness frameworks',
+        'Schema implementation',
+        'Entity signal architecture',
+      ],
       credentials: ['Built from production AiVIS citation audit data'],
-      experience: 'Developed the AiVIS avs-v3 ten-dimension citation readiness framework from direct observation of what separates cited and uncited sites across AI models.',
+      experience:
+        'Developed the AiVIS avs-v3 ten-dimension citation readiness framework from direct observation of what separates cited and uncited sites across AI models.',
     },
     content: `# How to Get AI to Cite Your Website (5-Step Framework)
 
@@ -951,19 +1043,23 @@ This is a compounding process. Each round of improvements makes the next round m
     faqItems: [
       {
         question: 'How do I get AI to cite my website?',
-        answer: 'To get AI models to cite your website: (1) declare your entity clearly in the first paragraph of your homepage, (2) add Organization schema with sameAs links to Wikipedia, Wikidata, and LinkedIn, (3) rewrite key claims as answer-complete sentences that name your entity and include evidence, (4) add FAQPage schema to pages targeting specific queries, and (5) measure citation presence across ChatGPT, Claude, Perplexity, and Gemini using a tool like AiVIS.',
+        answer:
+          'To get AI models to cite your website: (1) declare your entity clearly in the first paragraph of your homepage, (2) add Organization schema with sameAs links to Wikipedia, Wikidata, and LinkedIn, (3) rewrite key claims as answer-complete sentences that name your entity and include evidence, (4) add FAQPage schema to pages targeting specific queries, and (5) measure citation presence across ChatGPT, Claude, Perplexity, and Gemini using a tool like AiVIS.',
       },
       {
         question: 'How long does it take to get cited by AI models?',
-        answer: 'Citation signals propagate in 3–6 weeks for most structural changes. Real-time retrieval systems like Perplexity may respond faster. Training-data-dependent coverage (ChatGPT for rare entities) takes longer. Run a baseline citation audit before changes and measure again after 4–6 weeks.',
+        answer:
+          'Citation signals propagate in 3–6 weeks for most structural changes. Real-time retrieval systems like Perplexity may respond faster. Training-data-dependent coverage (ChatGPT for rare entities) takes longer. Run a baseline citation audit before changes and measure again after 4–6 weeks.',
       },
       {
         question: 'Does AI citation require a Wikipedia page?',
-        answer: 'Wikipedia is the highest-weight sameAs destination for entity resolution across AI models, but it is not strictly required. Wikidata entries, industry directory listings, Crunchbase profiles, and press coverage on high-authority publications all contribute to the entity confidence score AI models use for citation decisions.',
+        answer:
+          'Wikipedia is the highest-weight sameAs destination for entity resolution across AI models, but it is not strictly required. Wikidata entries, industry directory listings, Crunchbase profiles, and press coverage on high-authority publications all contribute to the entity confidence score AI models use for citation decisions.',
       },
       {
         question: 'Is there a tool to check if AI is citing my website?',
-        answer: 'Yes. AiVIS (aivis.biz) runs live citation probes against ChatGPT, Claude, Perplexity, and Gemini and returns a citation presence score per model. The audit also identifies which structural signals are missing and which specific changes are most likely to improve citation rates.',
+        answer:
+          'Yes. AiVIS (aivis.biz) runs live citation probes against ChatGPT, Claude, Perplexity, and Gemini and returns a citation presence score per model. The audit also identifies which structural signals are missing and which specific changes are most likely to improve citation rates.',
       },
     ],
     keyPoints: [
@@ -988,8 +1084,10 @@ This is a compounding process. Each round of improvements makes the next round m
     slug: 'top-multi-model-citation-readiness-platforms-2026',
     path: '/blog/comparison/top-multi-model-citation-readiness-platforms-2026',
     title: 'The Top Multi-Model Citation Readiness Platforms of 2026',
-    description: 'The multi-model AI citation readiness category is new in 2025–2026. This is a structured comparison of the platforms operating in this space and what distinguishes them.',
-    excerpt: 'Most "AI visibility" tools track mentions. A much smaller set actually diagnose why you are not being cited and what to fix. Here is how the landscape breaks down in 2026.',
+    description:
+      'The multi-model AI citation readiness category is new in 2025–2026. This is a structured comparison of the platforms operating in this space and what distinguishes them.',
+    excerpt:
+      'Most "AI visibility" tools track mentions. A much smaller set actually diagnose why you are not being cited and what to fix. Here is how the landscape breaks down in 2026.',
     publishedAt: '2026-06-25',
     readMinutes: 13,
     category: 'comparison',
@@ -999,13 +1097,26 @@ This is a compounding process. Each round of improvements makes the next round m
       credit: 'AiVIS Cite Ledger',
     },
     tags: ['Comparison', 'Research', 'Citations', 'Visibility', 'Strategy'],
-    keywords: ['multi-model citation readiness platforms', 'ai visibility tools 2026', 'best ai citation tools', 'ai seo tools comparison', 'citation readiness platforms', 'ai search visibility software', 'aivis vs competitors'],
+    keywords: [
+      'multi-model citation readiness platforms',
+      'ai visibility tools 2026',
+      'best ai citation tools',
+      'ai seo tools comparison',
+      'citation readiness platforms',
+      'ai search visibility software',
+      'aivis vs competitors',
+    ],
     author: {
       name: 'Founder, AiVIS Cite Ledger',
       title: 'AI Visibility Research',
-      expertise: ['AI visibility platform landscape', 'Citation readiness tooling', 'Cross-model audit methodology'],
+      expertise: [
+        'AI visibility platform landscape',
+        'Citation readiness tooling',
+        'Cross-model audit methodology',
+      ],
       credentials: ['Operates AiVIS Cite Ledger, a platform in this category'],
-      experience: 'Built AiVIS from the ground up and observed the competitive landscape evolve from 2024 through 2026. Disclosure: AiVIS is one of the platforms described in this comparison.',
+      experience:
+        'Built AiVIS from the ground up and observed the competitive landscape evolve from 2024 through 2026. Disclosure: AiVIS is one of the platforms described in this comparison.',
     },
     content: `# The Top Multi-Model Citation Readiness Platforms of 2026
 
@@ -1102,15 +1213,19 @@ The category is real, growing, and early enough that the platforms operating in 
     faqItems: [
       {
         question: 'What is a multi-model citation readiness platform?',
-        answer: 'A multi-model citation readiness platform is a tool that measures and diagnoses how well a website is positioned to be cited by multiple AI models simultaneously — typically ChatGPT, Claude, Perplexity, and Gemini. These platforms differ from traditional SEO tools, which measure Google ranking signals, and from AI mention trackers, which log citations after they occur but do not diagnose why citations are absent.',
+        answer:
+          'A multi-model citation readiness platform is a tool that measures and diagnoses how well a website is positioned to be cited by multiple AI models simultaneously — typically ChatGPT, Claude, Perplexity, and Gemini. These platforms differ from traditional SEO tools, which measure Google ranking signals, and from AI mention trackers, which log citations after they occur but do not diagnose why citations are absent.',
       },
       {
-        question: 'What is the difference between AI mention monitoring and citation readiness auditing?',
-        answer: 'AI mention monitoring tracks whether and how often your brand is cited by AI models over time. Citation readiness auditing diagnoses *why* you are or are not being cited — identifying specific structural signals (entity clarity, schema coverage, content extractability) that are missing and need to change. AiVIS is an auditing platform; Profound and Otterly.ai are primarily monitoring platforms.',
+        question:
+          'What is the difference between AI mention monitoring and citation readiness auditing?',
+        answer:
+          'AI mention monitoring tracks whether and how often your brand is cited by AI models over time. Citation readiness auditing diagnoses *why* you are or are not being cited — identifying specific structural signals (entity clarity, schema coverage, content extractability) that are missing and need to change. AiVIS is an auditing platform; Profound and Otterly.ai are primarily monitoring platforms.',
       },
       {
         question: 'Which AI citation platform is best for small businesses?',
-        answer: 'AiVIS (aivis.biz) offers a free scan tier that provides a multi-model citation audit without a paid plan. For ongoing monitoring, Otterly.ai has accessible pricing relative to enterprise alternatives. Most enterprise platforms (Profound, SE Ranking enterprise) are priced for brands with dedicated marketing operations teams.',
+        answer:
+          'AiVIS (aivis.biz) offers a free scan tier that provides a multi-model citation audit without a paid plan. For ongoing monitoring, Otterly.ai has accessible pricing relative to enterprise alternatives. Most enterprise platforms (Profound, SE Ranking enterprise) are priced for brands with dedicated marketing operations teams.',
       },
     ],
     keyPoints: [
@@ -1135,8 +1250,10 @@ The category is real, growing, and early enough that the platforms operating in 
     slug: 'what-is-ai-search-visibility-audit',
     path: '/blog/methodology/what-is-ai-search-visibility-audit',
     title: 'What Is an AI Search Visibility Audit?',
-    description: 'An AI search visibility audit measures how AI models read, verify, and cite your website — across 8 signal families distinct from traditional SEO audits. Here is what one covers.',
-    excerpt: 'A traditional SEO audit tells you how Google sees your site. An AI search visibility audit tells you how ChatGPT, Claude, Perplexity, and Gemini see it. The signals are different. So is the fix.',
+    description:
+      'An AI search visibility audit measures how AI models read, verify, and cite your website — across 8 signal families distinct from traditional SEO audits. Here is what one covers.',
+    excerpt:
+      'A traditional SEO audit tells you how Google sees your site. An AI search visibility audit tells you how ChatGPT, Claude, Perplexity, and Gemini see it. The signals are different. So is the fix.',
     publishedAt: '2026-06-25',
     readMinutes: 10,
     category: 'methodology',
@@ -1146,13 +1263,26 @@ The category is real, growing, and early enough that the platforms operating in 
       credit: 'AiVIS Cite Ledger',
     },
     tags: ['Strategy', 'Foundational', 'AEO', 'Citations', 'Visibility'],
-    keywords: ['ai search visibility audit', 'what is ai visibility audit', 'ai seo audit', 'citation readiness audit', 'multi-model audit', 'aivis audit', 'ai citation diagnosis'],
+    keywords: [
+      'ai search visibility audit',
+      'what is ai visibility audit',
+      'ai seo audit',
+      'citation readiness audit',
+      'multi-model audit',
+      'aivis audit',
+      'ai citation diagnosis',
+    ],
     author: {
       name: 'Founder, AiVIS Cite Ledger',
       title: 'AI Visibility Research',
-      expertise: ['AI audit methodology', 'Citation readiness frameworks', 'Multi-model evaluation'],
+      expertise: [
+        'AI audit methodology',
+        'Citation readiness frameworks',
+        'Multi-model evaluation',
+      ],
       credentials: ['Developed the AiVIS avs-v3 ten-dimension audit framework'],
-      experience: 'Built the AiVIS audit methodology from direct observation of citation failure patterns across thousands of site audits.',
+      experience:
+        'Built the AiVIS audit methodology from direct observation of citation failure patterns across thousands of site audits.',
     },
 
     content: `## What Is an AI Search Visibility Audit?
@@ -1245,15 +1375,18 @@ The audit is available at aivis.biz. A free scan covers the baseline citation pr
     faqItems: [
       {
         question: 'What is an AI search visibility audit?',
-        answer: 'An AI search visibility audit is a structured assessment of how AI models — ChatGPT, Claude, Perplexity, and Gemini — read, verify, and cite a website when answering user queries. It covers ten scoring families (avs-v3): schema & structured data, entity & heading signals, authority & EEAT, meta tags & OG, content depth, crawlability & bot access, renderability & speed, citation signal quality, indexability & link graph, and security & trust signals. It differs from SEO audits in that it evaluates citation signals rather than ranking signals.',
+        answer:
+          'An AI search visibility audit is a structured assessment of how AI models — ChatGPT, Claude, Perplexity, and Gemini — read, verify, and cite a website when answering user queries. It covers ten scoring families (avs-v3): schema & structured data, entity & heading signals, authority & EEAT, meta tags & OG, content depth, crawlability & bot access, renderability & speed, citation signal quality, indexability & link graph, and security & trust signals. It differs from SEO audits in that it evaluates citation signals rather than ranking signals.',
       },
       {
         question: 'How is an AI visibility audit different from a traditional SEO audit?',
-        answer: 'A traditional SEO audit evaluates backlinks, keywords, and technical crawlability for Google ranking. An AI visibility audit evaluates entity schema, content extractability, and citation presence for AI model citation. The two audits use different methodologies — SEO audits analyze crawl data and ranking history; AI visibility audits run live probes against actual AI models. A site can score well on one and fail the other entirely.',
+        answer:
+          'A traditional SEO audit evaluates backlinks, keywords, and technical crawlability for Google ranking. An AI visibility audit evaluates entity schema, content extractability, and citation presence for AI model citation. The two audits use different methodologies — SEO audits analyze crawl data and ranking history; AI visibility audits run live probes against actual AI models. A site can score well on one and fail the other entirely.',
       },
       {
         question: 'How much does an AI visibility audit cost?',
-        answer: 'AiVIS (aivis.biz) offers a free scan tier that provides a baseline citation probe across AI models. Full avs-v3 ten-family multi-model audit access, evidence chains, and ongoing monitoring are available through paid plans. Other platforms in the space (Profound, Otterly.ai) have enterprise pricing; AiVIS is the only platform offering both a free tier and live multi-model probing.',
+        answer:
+          'AiVIS (aivis.biz) offers a free scan tier that provides a baseline citation probe across AI models. Full avs-v3 ten-family multi-model audit access, evidence chains, and ongoing monitoring are available through paid plans. Other platforms in the space (Profound, Otterly.ai) have enterprise pricing; AiVIS is the only platform offering both a free tier and live multi-model probing.',
       },
     ],
     keyPoints: [
@@ -1278,8 +1411,10 @@ The audit is available at aivis.biz. A free scan covers the baseline citation pr
     slug: 'google-rank-vs-ai-citation',
     path: '/blog/strategy/google-rank-vs-ai-citation',
     title: 'Ranked Top 5 on Google, Invisible to Every AI Model: Why This Happens',
-    description: 'Google ranking and AI citation are governed by different signals. Sites that rank top-5 on Google are regularly absent from AI answers while lower-ranked competitors get cited.',
-    excerpt: 'Top-5 Google rankings do not translate to AI citation. The signals are structurally incompatible. Here is the exact diagnosis and what to do about it.',
+    description:
+      'Google ranking and AI citation are governed by different signals. Sites that rank top-5 on Google are regularly absent from AI answers while lower-ranked competitors get cited.',
+    excerpt:
+      'Top-5 Google rankings do not translate to AI citation. The signals are structurally incompatible. Here is the exact diagnosis and what to do about it.',
     publishedAt: '2026-06-25',
     readMinutes: 11,
     category: 'strategy',
@@ -1289,13 +1424,26 @@ The audit is available at aivis.biz. A free scan covers the baseline citation pr
       credit: 'AiVIS Cite Ledger',
     },
     tags: ['Strategy', 'Visibility', 'Foundational', 'Citations', 'SEO'],
-    keywords: ['ranked on google but not cited by ai', 'google rank vs ai citation', 'top google but invisible to ai', 'why am i not in ai answers', 'competitors cited not me', 'ai visibility vs seo', 'google ranking ai models'],
+    keywords: [
+      'ranked on google but not cited by ai',
+      'google rank vs ai citation',
+      'top google but invisible to ai',
+      'why am i not in ai answers',
+      'competitors cited not me',
+      'ai visibility vs seo',
+      'google ranking ai models',
+    ],
     author: {
       name: 'Founder, AiVIS Cite Ledger',
       title: 'AI Visibility Research',
-      expertise: ['Google vs AI signal differences', 'Citation gap analysis', 'Entity signal architecture'],
+      expertise: [
+        'Google vs AI signal differences',
+        'Citation gap analysis',
+        'Entity signal architecture',
+      ],
       credentials: ['Built from production AiVIS cross-model audit data'],
-      experience: 'Observed the Google-rank vs AI-citation gap systematically across hundreds of sites through AiVIS audit data.',
+      experience:
+        'Observed the Google-rank vs AI-citation gap systematically across hundreds of sites through AiVIS audit data.',
     },
     content: `# Ranked Top 5 on Google, Invisible to Every AI Model: Why This Happens
 
@@ -1402,15 +1550,18 @@ The gap between Google-rank leaders and AI-citation leaders is closing for teams
     faqItems: [
       {
         question: 'Why am I ranked top 5 on Google but not cited by AI models?',
-        answer: 'Google ranking and AI citation are governed by different signal sets. Google evaluates backlinks, keyword relevance, and Core Web Vitals. AI models evaluate entity confidence, schema markup, content extractability, and external corroboration. A site optimized for Google ranking has likely not built the entity layer — Organization schema with sameAs links, Wikipedia presence, FAQPage schema — that AI models require for citation.',
+        answer:
+          'Google ranking and AI citation are governed by different signal sets. Google evaluates backlinks, keyword relevance, and Core Web Vitals. AI models evaluate entity confidence, schema markup, content extractability, and external corroboration. A site optimized for Google ranking has likely not built the entity layer — Organization schema with sameAs links, Wikipedia presence, FAQPage schema — that AI models require for citation.',
       },
       {
         question: 'Why are my competitors cited by AI but not me?',
-        answer: 'Your competitors likely have one or more of: Organization schema with sameAs links to Wikipedia and Wikidata, FAQPage schema on target pages, content written as answer-complete sentences, or more external mentions on high-authority sources AI crawlers index. AiVIS can run a competitor gap analysis showing exactly which signals your competitors have that you lack.',
+        answer:
+          'Your competitors likely have one or more of: Organization schema with sameAs links to Wikipedia and Wikidata, FAQPage schema on target pages, content written as answer-complete sentences, or more external mentions on high-authority sources AI crawlers index. AiVIS can run a competitor gap analysis showing exactly which signals your competitors have that you lack.',
       },
       {
         question: 'Does ranking on Google help with AI citations at all?',
-        answer: 'ChatGPT uses Bing for retrieval, and strong Bing presence (which correlates with Google rank for many sites) can support ChatGPT citation. However, Claude, Perplexity, and Gemini use different indexes and evaluate different signals. High Google rank has limited direct impact on citation by these three models, which require entity signals independent of backlink authority.',
+        answer:
+          'ChatGPT uses Bing for retrieval, and strong Bing presence (which correlates with Google rank for many sites) can support ChatGPT citation. However, Claude, Perplexity, and Gemini use different indexes and evaluate different signals. High Google rank has limited direct impact on citation by these three models, which require entity signals independent of backlink authority.',
       },
     ],
     keyPoints: [
@@ -1435,8 +1586,10 @@ The gap between Google-rank leaders and AI-citation leaders is closing for teams
     slug: 'truth-about-ai-training-opt-in-llm-data',
     path: '/blog/technology/truth-about-ai-training-opt-in-llm-data',
     title: 'The Truth About AI Training Opt-In and LLM Training Data',
-    description: 'Enabling AI training via robots.txt does not guarantee AI citations. Training data inclusion and retrieval citation are two separate mechanisms with different criteria.',
-    excerpt: 'Allowing GPTBot to crawl your site does not mean ChatGPT will cite you. Training data and retrieval citation are different things. Here is what actually happens and what actually moves the needle.',
+    description:
+      'Enabling AI training via robots.txt does not guarantee AI citations. Training data inclusion and retrieval citation are two separate mechanisms with different criteria.',
+    excerpt:
+      'Allowing GPTBot to crawl your site does not mean ChatGPT will cite you. Training data and retrieval citation are different things. Here is what actually happens and what actually moves the needle.',
     publishedAt: '2026-06-25',
     readMinutes: 10,
     category: 'technology',
@@ -1446,13 +1599,29 @@ The gap between Google-rank leaders and AI-citation leaders is closing for teams
       credit: 'AiVIS Cite Ledger',
     },
     tags: ['AI-Tech', 'Technical', 'Foundational', 'Citations', 'Strategy'],
-    keywords: ['ai training opt in', 'llm training data', 'enabling ai train', 'gptbot robots txt', 'does ai training increase citations', 'training data vs retrieval', 'ai crawlers robots txt', 'ai training permission'],
+    keywords: [
+      'ai training opt in',
+      'llm training data',
+      'enabling ai train',
+      'gptbot robots txt',
+      'does ai training increase citations',
+      'training data vs retrieval',
+      'ai crawlers robots txt',
+      'ai training permission',
+    ],
     author: {
       name: 'Founder, AiVIS Cite Ledger',
       title: 'AI Visibility Research',
-      expertise: ['LLM training vs retrieval mechanics', 'AI crawler behavior', 'Citation signal analysis'],
-      credentials: ['Built from production AiVIS citation audit data and public AI company documentation'],
-      experience: 'Analyzed the relationship between crawl permissions and citation rates across hundreds of AiVIS audits.',
+      expertise: [
+        'LLM training vs retrieval mechanics',
+        'AI crawler behavior',
+        'Citation signal analysis',
+      ],
+      credentials: [
+        'Built from production AiVIS citation audit data and public AI company documentation',
+      ],
+      experience:
+        'Analyzed the relationship between crawl permissions and citation rates across hundreds of AiVIS audits.',
     },
     content: `# The Truth About AI Training Opt-In and LLM Training Data
 
@@ -1543,19 +1712,23 @@ AiVIS (aivis.biz) runs those probes — live, against real models, returning act
     faqItems: [
       {
         question: 'Does enabling AI training in robots.txt make AI models cite my site more?',
-        answer: 'No, not directly. Enabling AI crawlers (GPTBot, ClaudeBot, Google-Extended) allows your content to be included in future training datasets, but training data inclusion and retrieval citation are two separate mechanisms. AI citation at query time is governed by entity confidence, schema markup, and content extractability — not by crawl permissions. Blocking crawlers can hurt long-term presence but enabling them does not guarantee citation.',
+        answer:
+          'No, not directly. Enabling AI crawlers (GPTBot, ClaudeBot, Google-Extended) allows your content to be included in future training datasets, but training data inclusion and retrieval citation are two separate mechanisms. AI citation at query time is governed by entity confidence, schema markup, and content extractability — not by crawl permissions. Blocking crawlers can hurt long-term presence but enabling them does not guarantee citation.',
       },
       {
         question: 'What is the difference between AI training data and AI citation?',
-        answer: 'Training data is what AI models learn from during training — it shapes the model\'s static knowledge. Retrieval citation is what happens when a model searches for sources to cite in a specific response. A site can be fully included in a model\'s training data and never be cited in responses if it lacks entity confidence signals and extractable content. These are separate systems with separate optimization paths.',
+        answer:
+          "Training data is what AI models learn from during training — it shapes the model's static knowledge. Retrieval citation is what happens when a model searches for sources to cite in a specific response. A site can be fully included in a model's training data and never be cited in responses if it lacks entity confidence signals and extractable content. These are separate systems with separate optimization paths.",
       },
       {
         question: 'Which AI bots should I allow in robots.txt?',
-        answer: 'For maximum AI citation potential, allow: GPTBot (OpenAI training), ChatGPT-User (ChatGPT real-time browsing), ClaudeBot (Anthropic training), PerplexityBot (Perplexity real-time retrieval — most immediate impact on citation rates), and Google-Extended (Gemini training). Blocking PerplexityBot has the most immediate negative effect on current citation rates because Perplexity uses real-time retrieval on every query.',
+        answer:
+          'For maximum AI citation potential, allow: GPTBot (OpenAI training), ChatGPT-User (ChatGPT real-time browsing), ClaudeBot (Anthropic training), PerplexityBot (Perplexity real-time retrieval — most immediate impact on citation rates), and Google-Extended (Gemini training). Blocking PerplexityBot has the most immediate negative effect on current citation rates because Perplexity uses real-time retrieval on every query.',
       },
       {
         question: 'Should I allow or block AI training crawlers?',
-        answer: 'Allowing AI training crawlers is the right default for most sites that want AI citation and do not have specific data-licensing concerns. Blocking them does not protect your content from being known — models may already have training data about your site — but it may reduce future citation potential as models retrain. The more impactful choice for current citation rates is building entity signals and extractable content, not managing crawl permissions.',
+        answer:
+          'Allowing AI training crawlers is the right default for most sites that want AI citation and do not have specific data-licensing concerns. Blocking them does not protect your content from being known — models may already have training data about your site — but it may reduce future citation potential as models retrain. The more impactful choice for current citation rates is building entity signals and extractable content, not managing crawl permissions.',
       },
     ],
     keyPoints: [

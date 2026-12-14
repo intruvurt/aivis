@@ -3,9 +3,7 @@
  * Ensures the URL uses http/https and does not point to local or private IP addresses.
  */
 
-export type ValidateUrlResult =
-  | { valid: true; url: string }
-  | { valid: false; error: string };
+export type ValidateUrlResult = { valid: true; url: string } | { valid: false; error: string };
 
 const URL_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//;
 
@@ -13,7 +11,7 @@ const URL_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//;
  * Validates a string as an IPv4 address.
  */
 function isValidIPv4(host: string): boolean {
-  const parts = host.split(".");
+  const parts = host.split('.');
   if (parts.length !== 4) return false;
   for (const p of parts) {
     if (p.length === 0 || p.length > 3) return false;
@@ -30,7 +28,7 @@ function isValidIPv4(host: string): boolean {
 function isPrivateIPv4(host: string): boolean {
   if (!isValidIPv4(host)) return false;
 
-  const [a, b] = host.split(".").map(Number);
+  const [a, b] = host.split('.').map(Number);
 
   // 10.0.0.0/8
   if (a === 10) return true;
@@ -63,16 +61,17 @@ function isDisallowedIPv6(hostname: string): boolean {
   const h = hostname.toLowerCase();
 
   // exact loopback
-  if (h === "::1") return true;
+  if (h === '::1') return true;
 
   // unique local addresses fc00::/7
-  if (h.startsWith("fc") || h.startsWith("fd")) return true;
+  if (h.startsWith('fc') || h.startsWith('fd')) return true;
 
   // link-local fe80::/10
-  if (h.startsWith("fe8") || h.startsWith("fe9") || h.startsWith("fea") || h.startsWith("feb")) return true;
+  if (h.startsWith('fe8') || h.startsWith('fe9') || h.startsWith('fea') || h.startsWith('feb'))
+    return true;
 
   // unspecified ::
-  if (h === "::") return true;
+  if (h === '::') return true;
 
   return false;
 }
@@ -82,13 +81,13 @@ function isDisallowedIPv6(hostname: string): boolean {
  * if the embedded IPv4 is private.
  */
 function hasPrivateEmbeddedIPv4(hostname: string): boolean {
-  if (!hostname.includes(":") || !hostname.includes(".")) return false;
+  if (!hostname.includes(':') || !hostname.includes('.')) return false;
 
   // Split on ':' and look for the last part that contains a dot.
-  const parts = hostname.split(":");
+  const parts = hostname.split(':');
   for (let i = parts.length - 1; i >= 0; i--) {
     const part = parts[i];
-    if (part.includes(".")) {
+    if (part.includes('.')) {
       // This part should be an IPv4 address.
       // Ensure it's not empty and valid.
       if (isPrivateIPv4(part)) {
@@ -110,13 +109,13 @@ function hasPrivateEmbeddedIPv4(hostname: string): boolean {
  * - Normalizes output by removing trailing slash if it's the only path.
  */
 export function validateUrl(input: string): ValidateUrlResult {
-  const raw = (input ?? "").trim();
-  if (!raw) return { valid: false, error: "URL is required" };
+  const raw = (input ?? '').trim();
+  if (!raw) return { valid: false, error: 'URL is required' };
 
   // Lowercase the scheme before passing to new URL() - handles Https://, HTTP://, etc.
   const schemeLowered = raw.replace(
     /^([A-Za-z][A-Za-z0-9+\-.]*):\/\//,
-    (_: string, scheme: string) => scheme.toLowerCase() + "://"
+    (_: string, scheme: string) => scheme.toLowerCase() + '://'
   );
   const candidate = URL_SCHEME_RE.test(schemeLowered) ? schemeLowered : `https://${schemeLowered}`;
 
@@ -124,39 +123,39 @@ export function validateUrl(input: string): ValidateUrlResult {
   try {
     url = new URL(candidate);
   } catch {
-    return { valid: false, error: "Invalid URL format" };
+    return { valid: false, error: 'Invalid URL format' };
   }
 
   // Only allow http/https
-  if (url.protocol !== "http:" && url.protocol !== "https:") {
-    return { valid: false, error: "Only http and https URLs are allowed" };
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    return { valid: false, error: 'Only http and https URLs are allowed' };
   }
 
   const hostname = url.hostname.toLowerCase();
 
   // Block localhost (and subdomains)
-  if (hostname === "localhost" || hostname.endsWith(".localhost")) {
-    return { valid: false, error: "Local addresses are not allowed" };
+  if (hostname === 'localhost' || hostname.endsWith('.localhost')) {
+    return { valid: false, error: 'Local addresses are not allowed' };
   }
 
   // Block IPv6 local/private ranges
-  if (hostname.includes(":") && isDisallowedIPv6(hostname)) {
-    return { valid: false, error: "Local addresses are not allowed" };
+  if (hostname.includes(':') && isDisallowedIPv6(hostname)) {
+    return { valid: false, error: 'Local addresses are not allowed' };
   }
 
   // Block IPv4 private ranges
   if (isPrivateIPv4(hostname)) {
-    return { valid: false, error: "Private IP ranges are not allowed" };
+    return { valid: false, error: 'Private IP ranges are not allowed' };
   }
 
   // Block IPv6 addresses that embed a private IPv4 (e.g., ::ffff:192.168.1.1)
   if (hasPrivateEmbeddedIPv4(hostname)) {
-    return { valid: false, error: "Private IP ranges are not allowed" };
+    return { valid: false, error: 'Private IP ranges are not allowed' };
   }
 
   // Normalize output so `https://example.com` does NOT become `https://example.com/`
   const normalized =
-    url.pathname === "/" && !url.search && !url.hash
+    url.pathname === '/' && !url.search && !url.hash
       ? `${url.protocol}//${url.host}`
       : url.toString();
 

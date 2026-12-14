@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Network, FileText, ChevronDown, ChevronRight, ShieldCheck, Loader2, Layers } from 'lucide-react';
+import {
+  Network,
+  FileText,
+  ChevronDown,
+  ChevronRight,
+  ShieldCheck,
+  Loader2,
+  Layers,
+} from 'lucide-react';
 import { API_URL } from '../config.js';
 import { apiFetch } from '../utils/api.js';
 
@@ -84,7 +92,9 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
         if (!cancelled) setLoading(false);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [auditId]);
 
   if (loading) {
@@ -128,9 +138,17 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
           </span>
         </h3>
         <div className="flex items-center gap-3 text-xs text-white/50">
-          <span><span className="font-semibold text-white/75">{data.summary.nodeCount}</span> entities</span>
-          <span><span className="font-semibold text-white/75">{data.summary.edgeCount}</span> relationships</span>
-          <span><span className="font-semibold text-white/75">{data.summary.citeCount}</span> cite receipts</span>
+          <span>
+            <span className="font-semibold text-white/75">{data.summary.nodeCount}</span> entities
+          </span>
+          <span>
+            <span className="font-semibold text-white/75">{data.summary.edgeCount}</span>{' '}
+            relationships
+          </span>
+          <span>
+            <span className="font-semibold text-white/75">{data.summary.citeCount}</span> cite
+            receipts
+          </span>
         </div>
       </div>
 
@@ -156,7 +174,10 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
                   </div>
                   {members.length > 0 && (
                     <p className="mt-1.5 truncate text-[11px] text-white/45">
-                      {members.slice(0, 8).map((m) => m.label).join(' · ')}
+                      {members
+                        .slice(0, 8)
+                        .map((m) => m.label)
+                        .join(' · ')}
                       {members.length > 8 ? ` +${members.length - 8} more` : ''}
                     </p>
                   )}
@@ -181,12 +202,20 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
                 onClick={() => setOpenNode(isOpen ? null : node.id)}
                 className="flex w-full items-center gap-2.5 px-3 py-2 text-left"
               >
-                {isOpen ? <ChevronDown className="h-3.5 w-3.5 shrink-0 text-white/40" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/40" />}
-                <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${color}`}>
+                {isOpen ? (
+                  <ChevronDown className="h-3.5 w-3.5 shrink-0 text-white/40" />
+                ) : (
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/40" />
+                )}
+                <span
+                  className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${color}`}
+                >
                   {node.type}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-sm text-white/80">{node.label}</span>
-                <span className="shrink-0 font-mono text-[10px] text-white/35">{(node.cite?.evidence_hash || '').slice(0, 10)}…</span>
+                <span className="shrink-0 font-mono text-[10px] text-white/35">
+                  {(node.cite?.evidence_hash || '').slice(0, 10)}…
+                </span>
               </button>
 
               {isOpen && (
@@ -194,20 +223,30 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
                   {/* The receipt, resolves the node to its immutable cite */}
                   <div className="rounded-md border border-white/8 bg-black/30 p-3">
                     <p className="mb-1.5 flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-white/40">
-                      <FileText className="h-3 w-3" /> Cite receipt · {node.cite?.source_type || 'evidence'}
+                      <FileText className="h-3 w-3" /> Cite receipt ·{' '}
+                      {node.cite?.source_type || 'evidence'}
                     </p>
-                    <p className="break-words text-xs leading-relaxed text-white/65">{node.cite?.raw_evidence || ','}</p>
-                    <p className="mt-2 break-all font-mono text-[10px] text-white/35">evidence_hash: {node.cite?.evidence_hash || ','}</p>
+                    <p className="break-words text-xs leading-relaxed text-white/65">
+                      {node.cite?.raw_evidence || ','}
+                    </p>
+                    <p className="mt-2 break-all font-mono text-[10px] text-white/35">
+                      evidence_hash: {node.cite?.evidence_hash || ','}
+                    </p>
                   </div>
                   {/* Relationships out of this node */}
                   {rels.length > 0 && (
                     <div>
-                      <p className="mb-1 text-[10px] uppercase tracking-wide text-white/40">Relationships</p>
+                      <p className="mb-1 text-[10px] uppercase tracking-wide text-white/40">
+                        Relationships
+                      </p>
                       <ul className="space-y-1">
                         {rels.slice(0, 12).map((e, i) => (
                           <li key={i} className="text-xs text-white/55">
-                            <span className="text-white/40">{e.type}</span>{' → '}
-                            <span className="text-white/75">{nodeById.get(e.target)?.label || e.target.slice(0, 12)}</span>
+                            <span className="text-white/40">{e.type}</span>
+                            {' → '}
+                            <span className="text-white/75">
+                              {nodeById.get(e.target)?.label || e.target.slice(0, 12)}
+                            </span>
                           </li>
                         ))}
                       </ul>

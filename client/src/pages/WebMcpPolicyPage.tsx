@@ -26,8 +26,7 @@ export default function WebMcpPolicyPage() {
   });
 
   const linkCls = 'text-cyan-300/80 underline underline-offset-2 hover:text-cyan-200';
-  const h2Cls =
-    'text-lg font-semibold text-white/90 mb-3 mt-10 first:mt-0 scroll-mt-20';
+  const h2Cls = 'text-lg font-semibold text-white/90 mb-3 mt-10 first:mt-0 scroll-mt-20';
   const pCls = 'text-white/65 text-sm leading-relaxed mb-4';
   const liCls = 'text-white/65 text-sm leading-relaxed';
 
@@ -60,7 +59,10 @@ export default function WebMcpPolicyPage() {
               ['#changes', 'Changes'],
             ].map(([href, label]) => (
               <li key={href}>
-                <a href={href} className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white transition-colors">
+                <a
+                  href={href}
+                  className="rounded-md px-2 py-1 hover:bg-white/10 hover:text-white transition-colors"
+                >
                   {label}
                 </a>
               </li>
@@ -83,12 +85,23 @@ export default function WebMcpPolicyPage() {
         <section id="security">
           <h2 className={h2Cls}>2. Security Architecture</h2>
           <ul className="space-y-3 mb-4">
-            {([
-              ['Browser Sandboxing', 'All WebMCP tools run inside the browser security context for the aivis.biz origin.'],
-              ['Explicit Consent', 'Users must approve tool usage before execution.'],
-              ['Server-Side Controls', 'All sensitive actions (audits, PR creation) are routed through our backend with authentication and quota enforcement.'],
-              ['No Raw Credentials', 'GitHub tokens and other secrets are never exposed to the browser or agents.'],
-            ] as Array<[string, string]>).map(([title, desc]) => (
+            {(
+              [
+                [
+                  'Browser Sandboxing',
+                  'All WebMCP tools run inside the browser security context for the aivis.biz origin.',
+                ],
+                ['Explicit Consent', 'Users must approve tool usage before execution.'],
+                [
+                  'Server-Side Controls',
+                  'All sensitive actions (audits, PR creation) are routed through our backend with authentication and quota enforcement.',
+                ],
+                [
+                  'No Raw Credentials',
+                  'GitHub tokens and other secrets are never exposed to the browser or agents.',
+                ],
+              ] as Array<[string, string]>
+            ).map(([title, desc]) => (
               <li key={title as string} className="flex gap-3">
                 <span className="mt-0.5 flex-shrink-0 w-1.5 h-1.5 rounded-full bg-[#ff7a45] mt-2" />
                 <span className={liCls}>
@@ -125,8 +138,17 @@ export default function WebMcpPolicyPage() {
             <table className="w-full text-sm text-left">
               <thead>
                 <tr className="border-b border-white/10 bg-white/[0.04]">
-                  {['Tier', 'Audits / day', 'PRs / month', 'Competitor analysis / month', 'Citation tests / month'].map(h => (
-                    <th key={h} className="px-4 py-3 text-xs font-semibold text-white/50 uppercase tracking-wide whitespace-nowrap">
+                  {[
+                    'Tier',
+                    'Audits / day',
+                    'PRs / month',
+                    'Competitor analysis / month',
+                    'Citation tests / month',
+                  ].map((h) => (
+                    <th
+                      key={h}
+                      className="px-4 py-3 text-xs font-semibold text-white/50 uppercase tracking-wide whitespace-nowrap"
+                    >
                       {h}
                     </th>
                   ))}
@@ -134,15 +156,52 @@ export default function WebMcpPolicyPage() {
               </thead>
               <tbody className="divide-y divide-white/[0.06]">
                 {[
-                  { tier: 'Observer',    audits: '300',    prs: '8',      comp: '10',     cite: '15',     pill: 'bg-white/10 text-white/50' },
-                  { tier: 'Starter',     audits: '85',     prs: '10',     comp: '20',     cite: '40',     pill: 'bg-green-500/15 text-green-400' },
-                  { tier: 'Alignment',   audits: '20',     prs: '15',     comp: '40',     cite: '120',    pill: 'bg-blue-500/15 text-blue-400' },
-                  { tier: 'Signal',      audits: '50',     prs: '40',     comp: '120',    cite: 'Custom', pill: 'bg-purple-500/15 text-purple-400' },
-                  { tier: 'Enterprise',  audits: 'Custom', prs: 'Custom', comp: 'Custom', cite: 'Custom', pill: 'bg-amber-500/15 text-amber-400' },
-                ].map(r => (
+                  {
+                    tier: 'Observer',
+                    audits: '300',
+                    prs: '8',
+                    comp: '10',
+                    cite: '15',
+                    pill: 'bg-white/10 text-white/50',
+                  },
+                  {
+                    tier: 'Starter',
+                    audits: '85',
+                    prs: '10',
+                    comp: '20',
+                    cite: '40',
+                    pill: 'bg-green-500/15 text-green-400',
+                  },
+                  {
+                    tier: 'Alignment',
+                    audits: '20',
+                    prs: '15',
+                    comp: '40',
+                    cite: '120',
+                    pill: 'bg-blue-500/15 text-blue-400',
+                  },
+                  {
+                    tier: 'Signal',
+                    audits: '50',
+                    prs: '40',
+                    comp: '120',
+                    cite: 'Custom',
+                    pill: 'bg-purple-500/15 text-purple-400',
+                  },
+                  {
+                    tier: 'Enterprise',
+                    audits: 'Custom',
+                    prs: 'Custom',
+                    comp: 'Custom',
+                    cite: 'Custom',
+                    pill: 'bg-amber-500/15 text-amber-400',
+                  },
+                ].map((r) => (
                   <tr key={r.tier} className="hover:bg-white/[0.02] transition-colors">
                     <td className="px-4 py-3">
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${r.pill}`}>{r.tier}</span>
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${r.pill}`}>
+                        {r.tier}
+                      </span>
                     </td>
                     <td className="px-4 py-3 text-white/70 font-mono text-xs">{r.audits}</td>
                     <td className="px-4 py-3 text-white/70 font-mono text-xs">{r.prs}</td>
@@ -154,8 +213,11 @@ export default function WebMcpPolicyPage() {
             </table>
           </div>
           <p className="text-white/40 text-xs">
-            Additional per-IP and per-session rate limiting applies.
-            Enterprise plans available via <a href="mailto:security@aivis.biz" className={linkCls}>sales</a>.
+            Additional per-IP and per-session rate limiting applies. Enterprise plans available via{' '}
+            <a href="mailto:security@aivis.biz" className={linkCls}>
+              sales
+            </a>
+            .
           </p>
         </section>
 
@@ -163,15 +225,23 @@ export default function WebMcpPolicyPage() {
         <section id="data">
           <h2 className={h2Cls}>5. Data Protection and Privacy</h2>
           <ul className="space-y-2 mb-4 list-disc list-inside marker:text-[#ff7a45]">
-            <li className={liCls}>No sensitive user data is returned in tool responses unless explicitly authorized.</li>
-            <li className={liCls}>All tool invocations are logged for security and billing purposes.</li>
             <li className={liCls}>
-              Users can review and revoke agent permissions at any time in the Agent Tools Dashboard.
+              No sensitive user data is returned in tool responses unless explicitly authorized.
+            </li>
+            <li className={liCls}>
+              All tool invocations are logged for security and billing purposes.
+            </li>
+            <li className={liCls}>
+              Users can review and revoke agent permissions at any time in the Agent Tools
+              Dashboard.
             </li>
           </ul>
           <p className={pCls}>
             For full details on data handling see the{' '}
-            <Link to="/privacy" className={linkCls}>Privacy Policy</Link>.
+            <Link to="/privacy" className={linkCls}>
+              Privacy Policy
+            </Link>
+            .
           </p>
         </section>
 
@@ -180,9 +250,14 @@ export default function WebMcpPolicyPage() {
           <h2 className={h2Cls}>6. Acceptable Use and Prohibited Activities</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
             <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] p-4">
-              <p className="text-xs font-semibold text-emerald-400 uppercase tracking-wide mb-2">Allowed</p>
+              <p className="text-xs font-semibold text-emerald-400 uppercase tracking-wide mb-2">
+                Allowed
+              </p>
               <ul className="space-y-1.5">
-                {['Personal and development workflows', 'Automated monitoring within quota limits'].map(item => (
+                {[
+                  'Personal and development workflows',
+                  'Automated monitoring within quota limits',
+                ].map((item) => (
                   <li key={item} className="flex gap-2 text-sm text-white/65">
                     <span className="text-emerald-400 mt-0.5">✓</span> {item}
                   </li>
@@ -190,14 +265,18 @@ export default function WebMcpPolicyPage() {
               </ul>
             </div>
             <div className="rounded-xl border border-red-500/20 bg-red-500/[0.04] p-4">
-              <p className="text-xs font-semibold text-red-400 uppercase tracking-wide mb-2">Prohibited</p>
+              <p className="text-xs font-semibold text-red-400 uppercase tracking-wide mb-2">
+                Prohibited
+              </p>
               <ul className="space-y-1.5">
-                {([
-                  'Scraping or bulk data extraction',
-                  'Denial-of-service style usage',
-                  'Bypassing quotas or security controls',
-                  'Competitive intelligence at industrial scale',
-                ] as string[]).map((item) => (
+                {(
+                  [
+                    'Scraping or bulk data extraction',
+                    'Denial-of-service style usage',
+                    'Bypassing quotas or security controls',
+                    'Competitive intelligence at industrial scale',
+                  ] as string[]
+                ).map((item) => (
                   <li key={item} className="flex gap-2 text-sm text-white/65">
                     <span className="text-red-400 mt-0.5">✗</span> {item}
                   </li>
@@ -215,11 +294,20 @@ export default function WebMcpPolicyPage() {
           <h2 className={h2Cls}>7. User Controls</h2>
           <div className="space-y-3 mb-4">
             {[
-              ['Consent Management', 'Granular per-tool consent with Allow Once, Session, or Always options.'],
-              ['Revocation', 'Users can revoke all agent permissions instantly from account settings.'],
+              [
+                'Consent Management',
+                'Granular per-tool consent with Allow Once, Session, or Always options.',
+              ],
+              [
+                'Revocation',
+                'Users can revoke all agent permissions instantly from account settings.',
+              ],
               ['Transparency', 'Full usage history is available in the Agent Tools Dashboard.'],
             ].map(([title, desc]) => (
-              <div key={title as string} className="flex gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-4 py-3">
+              <div
+                key={title as string}
+                className="flex gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-4 py-3"
+              >
                 <span className="mt-0.5 flex-shrink-0 w-1.5 h-1.5 rounded-full bg-[#ff7a45] mt-2" />
                 <span className={liCls}>
                   <strong className="text-white/85">{title}</strong> — {desc}
@@ -238,7 +326,10 @@ export default function WebMcpPolicyPage() {
           </p>
           <p className={pCls}>
             Questions? Contact{' '}
-            <a href="mailto:security@aivis.biz" className={linkCls}>security@aivis.biz</a>.
+            <a href="mailto:security@aivis.biz" className={linkCls}>
+              security@aivis.biz
+            </a>
+            .
           </p>
         </section>
       </main>

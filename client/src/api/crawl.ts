@@ -16,7 +16,9 @@ export function listSiteCrawls() {
 }
 
 export function getSiteCrawl(id: string) {
-  return apiFetch<{ success: boolean; data: SiteCrawlResult }>(`/api/seo/crawl/${encodeURIComponent(id)}`);
+  return apiFetch<{ success: boolean; data: SiteCrawlResult }>(
+    `/api/seo/crawl/${encodeURIComponent(id)}`
+  );
 }
 
 export interface SiteCrawlPage {
@@ -175,16 +177,25 @@ export function getSiteCrawlJobProgress(jobId: string) {
 export function getSiteCrawlJobReport(jobId: string) {
   return apiFetch<{ success: boolean; report: Record<string, unknown> | null }>(
     `/api/site-crawl/${encodeURIComponent(jobId)}/report`,
-    { method: 'GET', timeoutMs: 30_000 },
+    { method: 'GET', timeoutMs: 30_000 }
   );
 }
 
 export type SiteHealthSeverity = 'critical' | 'warning' | 'info';
 export type SiteHealthIssueType =
-  | 'broken_link' | 'redirect' | 'duplicate_title' | 'missing_title'
-  | 'duplicate_meta_description' | 'missing_meta_description'
-  | 'generic_meta_description' | 'missing_h1' | 'thin_content'
-  | 'orphaned_page' | 'no_index' | 'slow_page' | 'redirect_chain';
+  | 'broken_link'
+  | 'redirect'
+  | 'duplicate_title'
+  | 'missing_title'
+  | 'duplicate_meta_description'
+  | 'missing_meta_description'
+  | 'generic_meta_description'
+  | 'missing_h1'
+  | 'thin_content'
+  | 'orphaned_page'
+  | 'no_index'
+  | 'slow_page'
+  | 'redirect_chain';
 
 export interface SiteHealthIssue {
   type: SiteHealthIssueType;
@@ -234,7 +245,7 @@ export interface SiteHealthReport {
 export function getSiteCrawlHealthReport(jobId: string) {
   return apiFetch<{ success: boolean; report: SiteHealthReport }>(
     `/api/site-crawl/${encodeURIComponent(jobId)}/health`,
-    { method: 'GET', timeoutMs: 30_000 },
+    { method: 'GET', timeoutMs: 30_000 }
   );
 }
 

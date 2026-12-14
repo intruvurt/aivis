@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+// emailService reads RESEND_API_KEY at import time; without a valid-looking
+// key it logs to console instead of calling the (mocked) HTTP client.
+vi.hoisted(() => {
+    process.env.RESEND_API_KEY = 're_test_key_for_vitest';
+});
+
 vi.mock('../lib/httpClient.js', () => ({
     default: vi.fn(async () => ({
         ok: true,

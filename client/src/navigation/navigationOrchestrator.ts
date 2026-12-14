@@ -74,7 +74,9 @@ export const supportsNavigateEvent = (): boolean => {
   try {
     // Check for NavigateEvent with intercept method (constructor only exists at
     // runtime in Chromium; the global type declaration is type-only).
-    const NavCtor = (window as unknown as Record<string, { prototype?: object } | undefined>)['NavigateEvent'];
+    const NavCtor = (window as unknown as Record<string, { prototype?: object } | undefined>)[
+      'NavigateEvent'
+    ];
     return 'NavigateEvent' in window && !!NavCtor && 'intercept' in (NavCtor.prototype ?? {});
   } catch {
     return false;

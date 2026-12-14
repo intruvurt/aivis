@@ -228,8 +228,6 @@ export default function BenchmarksPage() {
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
 
-  if (!isHydrated) return null;
-
   useEffect(() => {
     let mounted = true;
     const run = async () => {
@@ -259,6 +257,7 @@ export default function BenchmarksPage() {
     };
   }, []);
 
+  if (!isHydrated) return null;
   return (
     <div className="benchmarks-page space-y-6">
       <header className="flex items-start justify-between">

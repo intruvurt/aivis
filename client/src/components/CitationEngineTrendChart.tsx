@@ -22,7 +22,13 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { TrendingUp, TrendingDown, Minus, LineChart as LineChartIcon, RefreshCw } from 'lucide-react';
+import {
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  LineChart as LineChartIcon,
+  RefreshCw,
+} from 'lucide-react';
 import { apiFetch } from '../utils/api.js';
 import { API_URL } from '../config.js';
 import { PLATFORM_PALETTE } from '../constants/uiPalette.js';
@@ -91,7 +97,7 @@ export default function CitationEngineTrendChart({ url }: { url: string }) {
     setError(null);
     try {
       const res = await apiFetch(
-        `${API_URL}/api/analytics/citation-trends?url=${encodeURIComponent(url)}&limit=60`,
+        `${API_URL}/api/analytics/citation-trends?url=${encodeURIComponent(url)}&limit=60`
       );
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
@@ -172,11 +178,16 @@ export default function CitationEngineTrendChart({ url }: { url: string }) {
             style={{ borderColor: PLATFORM_PALETTE[pe.engine]?.border }}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-white/70">{ENGINE_LABEL[pe.engine]}</span>
+              <span className="text-[11px] font-medium text-white/70">
+                {ENGINE_LABEL[pe.engine]}
+              </span>
               <DirectionIcon direction={pe.direction} />
             </div>
             <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-lg font-bold" style={{ color: PLATFORM_PALETTE[pe.engine]?.fill }}>
+              <span
+                className="text-lg font-bold"
+                style={{ color: PLATFORM_PALETTE[pe.engine]?.fill }}
+              >
                 {pe.latest}
               </span>
               <span className={`text-[11px] ${deltaColor(pe.direction)}`}>
@@ -236,8 +247,8 @@ export default function CitationEngineTrendChart({ url }: { url: string }) {
       </div>
 
       <p className="mt-3 text-[11px] text-white/30">
-        Mentions per engine across your recorded citation tests ({data.overall.snapshots} snapshots).
-        Observability only, does not affect your CITE LEDGER score.
+        Mentions per engine across your recorded citation tests ({data.overall.snapshots}{' '}
+        snapshots). Observability only, does not affect your CITE LEDGER score.
       </p>
     </section>
   );

@@ -84,7 +84,7 @@ export function assessLlmOutputQuality(text: string, opts?: { expectedJson?: boo
     risk += 20;
   }
 
-  if (/\[(?:insert|placeholder|todo|tbd)/i.test(trimmed)) {
+  if (/\[(?:insert|placeholder|todo|tbd)/i.test(trimmed)) { // placeholder-scan-ignore: detector pattern
     flags.push('placeholder_tokens');
     risk += 30;
   }

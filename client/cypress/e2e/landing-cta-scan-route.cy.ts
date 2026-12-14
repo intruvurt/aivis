@@ -6,7 +6,9 @@ describe('Landing CTA routes to scan workspace without AnalyzePage crash', () =>
       cy.stub(win.console, 'error').as('consoleError');
     });
 
-    cy.contains('a,button', /Run Free Audit/i, { timeout: 20000 }).first().click({ force: true });
+    cy.contains('a,button', /Run Free Audit/i, { timeout: 20000 })
+      .first()
+      .click({ force: true });
 
     cy.location('pathname', { timeout: 20000 }).should('match', /\/app\/(scan|analyze)/);
 
@@ -20,7 +22,9 @@ describe('Landing CTA routes to scan workspace without AnalyzePage crash', () =>
 
     cy.get('@consoleError').should((stub: any) => {
       const calls = stub.getCalls().map((call: any) => call.args.map(String).join(' '));
-      const hasTdz = calls.some((msg: string) => /Cannot access .* before initialization/i.test(msg));
+      const hasTdz = calls.some((msg: string) =>
+        /Cannot access .* before initialization/i.test(msg)
+      );
       expect(hasTdz, 'no TDZ initialization crash should be logged').to.equal(false);
     });
   });

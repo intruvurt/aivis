@@ -12,13 +12,15 @@ export default function DocumentGenerator({
 }) {
   const withMeta: ReportResult = React.useMemo(() => {
     const base: ReportResult = {
-      title: result.metadata?.title
-        ? String(result.metadata.title)
-        : 'AiVIS Cite Ledger Report',
+      title: result.metadata?.title ? String(result.metadata.title) : 'AiVIS Cite Ledger Report',
       url: result.url,
       summary: result.summary,
       metrics: [
-        { name: 'Visibility Score', value: result.visibility_score, score: result.visibility_score },
+        {
+          name: 'Visibility Score',
+          value: result.visibility_score,
+          score: result.visibility_score,
+        },
       ],
       metadata: { ...(result.metadata || {}), brandName: brandName || 'AiVIS' },
     };

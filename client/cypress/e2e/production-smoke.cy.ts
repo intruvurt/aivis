@@ -33,20 +33,28 @@ describe('Landing page CTAs', () => {
   });
 
   it('routes to pricing from the landing page', () => {
-    cy.get('a[href="/pricing"], a[href*="/pricing"]', { timeout: 20000 }).first().click({ force: true });
+    cy.get('a[href="/pricing"], a[href*="/pricing"]', { timeout: 20000 })
+      .first()
+      .click({ force: true });
     cy.location('pathname', { timeout: 20000 }).should('include', '/pricing');
     assertPageHealthy();
     // Tier CTAs must be present — this is the conversion surface.
     cy.get('body').should(($body) => {
       const text = $body.text();
-      expect(/Observer|Starter|Signal|Score ?Fix|Alignment/i.test(text), 'pricing tiers should render').to.equal(true);
+      expect(
+        /Observer|Starter|Signal|Score ?Fix|Alignment/i.test(text),
+        'pricing tiers should render'
+      ).to.equal(true);
     });
   });
 
   it('has no ecommerce/retail metafields cards (hidden until ready)', () => {
     cy.get('body', { timeout: 20000 }).should(($body) => {
       const text = $body.text();
-      expect(/Meta Field Bulk Editor|Retail Entity Layer/i.test(text), 'hidden ecommerce UI should not render').to.equal(false);
+      expect(
+        /Meta Field Bulk Editor|Retail Entity Layer/i.test(text),
+        'hidden ecommerce UI should not render'
+      ).to.equal(false);
     });
   });
 });
@@ -58,21 +66,31 @@ describe('Scan flow entry', () => {
       cy.stub(win.console, 'error').as('consoleError');
     });
 
-    cy.get('input[type="url"], input[type="text"], input[placeholder*="domain" i], input[placeholder*="url" i]', { timeout: 20000 })
+    cy.get(
+      'input[type="url"], input[type="text"], input[placeholder*="domain" i], input[placeholder*="url" i]',
+      { timeout: 20000 }
+    )
       .first()
       .type('example.com');
-    cy.contains('button', /Verify|Scan|Audit|Analyze/i, { timeout: 10000 }).first().click({ force: true });
+    cy.contains('button', /Verify|Scan|Audit|Analyze/i, { timeout: 10000 })
+      .first()
+      .click({ force: true });
 
     // Either the discovery questions or the scanning view should appear.
     cy.get('body', { timeout: 30000 }).should(($body) => {
       const text = $body.text();
-      const reachedFlow = /what you believe|Begin verification|Skip|fetching live page|verifying|extracting/i.test(text);
+      const reachedFlow =
+        /what you believe|Begin verification|Skip|fetching live page|verifying|extracting/i.test(
+          text
+        );
       expect(reachedFlow, 'discovery or scanning stage should render').to.equal(true);
     });
 
     cy.get('@consoleError').should((stub: any) => {
       const calls = stub.getCalls().map((call: any) => call.args.map(String).join(' '));
-      const hasTdz = calls.some((msg: string) => /Cannot access .* before initialization/i.test(msg));
+      const hasTdz = calls.some((msg: string) =>
+        /Cannot access .* before initialization/i.test(msg)
+      );
       expect(hasTdz, 'no TDZ crash during scan entry').to.equal(false);
     });
   });
@@ -119,7 +137,13 @@ describe('Internal link integrity (nav + footer)', () => {
       $links.each((_i, el) => {
         const href = el.getAttribute('href') || '';
         // Skip anchors, auth-gated app routes, and file downloads.
-        if (!href || href.startsWith('/#') || href.startsWith('/app') || /\.(pdf|xml|txt|json|csv)$/i.test(href)) return;
+        if (
+          !href ||
+          href.startsWith('/#') ||
+          href.startsWith('/app') ||
+          /\.(pdf|xml|txt|json|csv)$/i.test(href)
+        )
+          return;
         hrefs.add(href.split('#')[0]);
       });
 

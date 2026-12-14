@@ -1,6 +1,6 @@
 import express from 'express';
 import request from 'supertest';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 const assertFeatureMock = vi.hoisted(() => vi.fn(async () => undefined));
 
@@ -21,6 +21,16 @@ vi.mock('../middleware/authRequired.js', () => ({
 }));
 
 describe('billing entitlement workspace isolation', async () => {
+  // vitest.config enables the x-test-tier shortcut globally; this suite tests
+  // the real workspace-scoped path, so turn the shortcut off here.
+  const previousOverride = process.env.ALLOW_TEST_TIER_OVERRIDE;
+  beforeAll(() => {
+    process.env.ALLOW_TEST_TIER_OVERRIDE = 'false';
+  });
+  afterAll(() => {
+    process.env.ALLOW_TEST_TIER_OVERRIDE = previousOverride;
+  });
+
   const { authRequired } = await import('../middleware/authRequired.js');
   const { requireBillingFeature } = await import('../middleware/billingEntitlementGate.js');
 

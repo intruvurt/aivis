@@ -86,7 +86,7 @@ function makeClient(failure?: ForcedQueryFailure): FakeClient {
 
 vi.hoisted(() => {
     process.env.NODE_ENV = 'test';
-    process.env.DATABASE_URL ??= 'postgres://test:test@localhost:5432/test_migration';
+    process.env.DATABASE_URL ??= 'postgres://user:password@localhost:5432/test_migration';
     process.env.DATABASE_DIRECT_URL ??= process.env.DATABASE_URL;
 });
 
@@ -149,8 +149,8 @@ function assertBefore(
 
 function ensureDbUrl() {
     if (!process.env.DATABASE_URL) {
-        process.env.DATABASE_URL = 'postgres://test:test@localhost:5432/test_migration';
-        process.env.DATABASE_DIRECT_URL = 'postgres://test:test@localhost:5432/test_migration';
+        process.env.DATABASE_URL = 'postgres://user:password@localhost:5432/test_migration';
+        process.env.DATABASE_DIRECT_URL = 'postgres://user:password@localhost:5432/test_migration';
     }
 }
 

@@ -1,17 +1,17 @@
-import { defineConfig } from "cypress";
+import { defineConfig } from 'cypress';
 
-const baseUrl = process.env.CYPRESS_BASE_URL || "http://127.0.0.1:4173";
+const baseUrl = process.env.CYPRESS_BASE_URL || 'http://127.0.0.1:4173';
 
 export default defineConfig({
   e2e: {
     baseUrl,
-    supportFile: "cypress/support/e2e.ts", // or false
-    specPattern: "cypress/e2e/**/*.cy.ts",
+    supportFile: 'cypress/support/e2e.ts', // or false
+    specPattern: 'cypress/e2e/**/*.cy.ts',
     setupNodeEvents(on, config) {
       // implement node event listeners here
     },
     env: {
-      apiUrl: "https://api.aivis.biz"
+      apiUrl: 'https://api.aivis.biz',
     },
     viewportWidth: 1280,
     viewportHeight: 720,
@@ -23,7 +23,7 @@ export default defineConfig({
     responseTimeout: 10000,
     retries: {
       runMode: 2,
-      openMode: 0
-    }
-  }
+      openMode: 0,
+    },
+  },
 });

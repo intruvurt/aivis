@@ -77,6 +77,9 @@ export interface FindingRecord {
     confidence: number; // 0..1 derived from evidence
     impact?: string;
     recommendation?: string;
+    // Structured, evidence-derived facts behind the finding (e.g. which schema
+    // entities were detected / missing).
+    details?: Record<string, unknown>;
     createdAt: string;
     updatedAt: string;
 }

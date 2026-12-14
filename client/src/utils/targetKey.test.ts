@@ -3,18 +3,18 @@ import { isLikelyPublicUrl, normalizePublicUrlInput } from './targetKey.js';
 
 describe('targetKey URL normalization', () => {
   it('normalizes host casing and strips trailing slash', () => {
-    expect(normalizePublicUrlInput('HTTPS://Example.COM/')).toBe('https://example.com/');
+    expect(normalizePublicUrlInput('HTTPS://Example.COM/')).toBe('https://example.com');
   });
 
   it('adds https for bare domains', () => {
-    expect(normalizePublicUrlInput('example.com')).toBe('https://example.com/');
+    expect(normalizePublicUrlInput('example.com')).toBe('https://example.com');
   });
 
   it('extracts a public URL from pasted surrounding text', () => {
     expect(normalizePublicUrlInput('Audit this page: https://Example.COM/path.')).toBe(
       'https://example.com/path'
     );
-    expect(normalizePublicUrlInput('site => aivis.biz')).toBe('https://aivis.biz/');
+    expect(normalizePublicUrlInput('site => aivis.biz')).toBe('https://aivis.biz');
   });
 });
 

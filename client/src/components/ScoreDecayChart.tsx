@@ -87,7 +87,7 @@ export default function ScoreDecayChart({ url }: { url: string }) {
     setError(null);
     try {
       const res = await apiFetch(
-        `${API_URL}/api/analytics/score-trends?url=${encodeURIComponent(url)}&limit=90`,
+        `${API_URL}/api/analytics/score-trends?url=${encodeURIComponent(url)}&limit=90`
       );
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
@@ -117,8 +117,11 @@ export default function ScoreDecayChart({ url }: { url: string }) {
     return (
       <div className="rounded-2xl border border-red-500/20 bg-red-500/5 p-4 flex items-center justify-between gap-3">
         <p className="text-xs text-red-300/80">Score trends unavailable: {error}</p>
-        <button type="button" onClick={() => void load()}
-          className="inline-flex items-center gap-1.5 text-xs text-white/55 hover:text-white/85">
+        <button
+          type="button"
+          onClick={() => void load()}
+          className="inline-flex items-center gap-1.5 text-xs text-white/55 hover:text-white/85"
+        >
           <RefreshCw className="h-3.5 w-3.5" /> Retry
         </button>
       </div>
@@ -160,7 +163,8 @@ export default function ScoreDecayChart({ url }: { url: string }) {
           <span className="font-bold text-white/90 text-sm">{summary.latest_score}</span>
           <span className={`inline-flex items-center gap-1 ${deltaColor(summary.delta)}`}>
             <DirectionIcon direction={direction} />
-            {summary.delta >= 0 ? '+' : ''}{summary.delta}
+            {summary.delta >= 0 ? '+' : ''}
+            {summary.delta}
           </span>
         </div>
       </div>
@@ -212,7 +216,12 @@ export default function ScoreDecayChart({ url }: { url: string }) {
                 y={summary.latest_score}
                 stroke="rgba(240,161,74,0.4)"
                 strokeDasharray="4 3"
-                label={{ value: 'now', position: 'insideTopRight', fill: 'rgba(240,161,74,0.6)', fontSize: 10 }}
+                label={{
+                  value: 'now',
+                  position: 'insideTopRight',
+                  fill: 'rgba(240,161,74,0.6)',
+                  fontSize: 10,
+                }}
               />
             )}
             <Area
@@ -250,7 +259,9 @@ export default function ScoreDecayChart({ url }: { url: string }) {
           </div>
           <div className="text-right">
             <p className="text-[11px] text-white/50">Confidence</p>
-            <p className="text-sm font-bold text-white/70">{(forecast.confidence * 100).toFixed(0)}%</p>
+            <p className="text-sm font-bold text-white/70">
+              {(forecast.confidence * 100).toFixed(0)}%
+            </p>
           </div>
           {forecast.score_in_30d < summary.latest_score - 10 && (
             <div className="rounded-lg bg-red-500/10 border border-red-500/20 px-2 py-1">
@@ -276,7 +287,8 @@ export default function ScoreDecayChart({ url }: { url: string }) {
                 />
                 <span className="text-[11px] text-white/60 capitalize">{k}</span>
                 <span className={`text-[11px] font-medium ${deltaColor(ct.delta)}`}>
-                  {ct.delta >= 0 ? '+' : ''}{ct.delta.toFixed(1)}
+                  {ct.delta >= 0 ? '+' : ''}
+                  {ct.delta.toFixed(1)}
                 </span>
               </div>
             );
@@ -285,8 +297,8 @@ export default function ScoreDecayChart({ url }: { url: string }) {
       )}
 
       <p className="mt-3 text-[11px] text-white/30">
-        {summary.snapshots} score snapshots · {summary.days_span} days· 
-       Forecast uses historical data to estimate future performance.
+        {summary.snapshots} score snapshots · {summary.days_span} days· Forecast uses historical
+        data to estimate future performance.
       </p>
     </section>
   );

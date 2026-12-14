@@ -88,7 +88,9 @@ export default function KeywordsPage() {
         for (const kw of entry.result.keyword_intelligence) {
           record.keywords.set(kw.keyword, kw);
         }
-      } catch {}
+      } catch {
+        // best-effort; failure here is non-fatal
+      }
     }
 
     // Merge server data

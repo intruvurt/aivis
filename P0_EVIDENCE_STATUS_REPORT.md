@@ -204,7 +204,7 @@ getaddrinfo ENOTFOUND postgres-wve9.acela.proxy.rlwy.net
 **Verification**: DATABASE_URL confirmed in `.env.example`:
 
 ```
-postgresql://postgres:tlhgDSbNafRFtrABYjCwzyeSxJMvNwRi@postgres-wve9.acela.proxy.rlwy.net:55580/railway
+postgresql://postgres:password@postgres-wve9.acela.proxy.rlwy.net:55580/railway
 ```
 
 **User Constraint**: Cannot run Docker locally (machine unavailable)

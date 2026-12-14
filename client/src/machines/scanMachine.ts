@@ -19,12 +19,7 @@ type CausalityGraph = any;
 // ── Stage ─────────────────────────────────────────────────────────────────────
 
 export type ScanStage =
-  | 'ingesting'
-  | 'chunking'
-  | 'embedding'
-  | 'entity_resolving'
-  | 'edge_building'
-  | 'scoring';
+  'ingesting' | 'chunking' | 'embedding' | 'entity_resolving' | 'edge_building' | 'scoring';
 
 export const STAGE_LABEL: Record<ScanStage, string> = {
   ingesting: 'fetching live page, verifying source…',
@@ -90,12 +85,12 @@ export interface ScanResult {
 
 /** What the user believes / wants verified. Improves probe context server-side. */
 export type DiscoveryIntent =
-  | 'cited_at_all'        // "Are we being cited at all?"
-  | 'competitor_gap'      // "Why competitors appear more often"
-  | 'which_systems'       // "Which AI systems mention us"
-  | 'discoverability'     // "Whether our content is discoverable"
-  | 'page_influence'      // "Which pages influence citations"
-  | 'not_sure';           // "I'm not sure yet"
+  | 'cited_at_all' // "Are we being cited at all?"
+  | 'competitor_gap' // "Why competitors appear more often"
+  | 'which_systems' // "Which AI systems mention us"
+  | 'discoverability' // "Whether our content is discoverable"
+  | 'page_influence' // "Which pages influence citations"
+  | 'not_sure'; // "I'm not sure yet"
 
 export interface DiscoveryAnswers {
   intent: DiscoveryIntent | null;
@@ -110,15 +105,15 @@ export type AppState =
   | { phase: 'INPUT_FOCUSED' }
   | { phase: 'DISCOVERY'; url: string }
   | {
-    phase: 'SCANNING';
-    url: string;
-    stage: ScanStage;
-    stageProgress: number;
-    timeline: TimelineEvent[];
-    cites: CiteEntry[];
-    entities: EntityRef[];
-    scores: Partial<LayerScores>;
-  }
+      phase: 'SCANNING';
+      url: string;
+      stage: ScanStage;
+      stageProgress: number;
+      timeline: TimelineEvent[];
+      cites: CiteEntry[];
+      entities: EntityRef[];
+      scores: Partial<LayerScores>;
+    }
   | { phase: 'RESULT'; result: ScanResult }
   | { phase: 'ERROR'; error: string };
 
@@ -130,13 +125,13 @@ export type Action =
   | { type: 'BEGIN_DISCOVERY'; url: string }
   | { type: 'START_SCAN'; url: string }
   | {
-    type: 'ADVANCE_STAGE';
-    stage: ScanStage;
-    progress?: number;
-    timestamp?: number;
-    data?: Record<string, unknown>;
-    sourceType?: string;
-  }
+      type: 'ADVANCE_STAGE';
+      stage: ScanStage;
+      progress?: number;
+      timestamp?: number;
+      data?: Record<string, unknown>;
+      sourceType?: string;
+    }
   | { type: 'ACCUMULATE_CITE'; cite: CiteEntry }
   | { type: 'ACCUMULATE_ENTITY'; entity: EntityRef }
   | { type: 'UPDATE_SCORE'; layer: keyof LayerScores; value: number }

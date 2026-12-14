@@ -66,13 +66,21 @@ export default function CompareHubSpotPage() {
           </h1>
 
           <p className="text-lg text-white/75 mb-8 leading-relaxed">
-            <strong className="text-white">HubSpot is a CRM and inbound marketing platform with SEO and content tools.</strong>{' '}
-            <strong className="text-white">AiVIS Cite Ledger is AI Citation Observability Infrastructure that audits why AI answer engines do or do not cite your content.</strong>{' '}
-            HubSpot manages your marketing operations. AiVIS Cite Ledger audits your AI extraction layer.
+            <strong className="text-white">
+              HubSpot is a CRM and inbound marketing platform with SEO and content tools.
+            </strong>{' '}
+            <strong className="text-white">
+              AiVIS Cite Ledger is AI Citation Observability Infrastructure that audits why AI
+              answer engines do or do not cite your content.
+            </strong>{' '}
+            HubSpot manages your marketing operations. AiVIS Cite Ledger audits your AI extraction
+            layer.
           </p>
 
           <section className="mb-10">
-            <h2 className="text-2xl font-bold mb-3 text-white">What HubSpot's SEO Tools Actually Cover</h2>
+            <h2 className="text-2xl font-bold mb-3 text-white">
+              What HubSpot's SEO Tools Actually Cover
+            </h2>
             <p className="text-white/70 mb-4 leading-relaxed">
               HubSpot's SEO tools are part of its broader Content Hub. They provide on-page
               optimization recommendations, topic cluster mapping, internal link suggestions, Google
@@ -128,37 +136,143 @@ export default function CompareHubSpotPage() {
               <table className="w-full text-left border-collapse bg-white/[0.03] rounded-lg overflow-hidden">
                 <thead className="bg-white/[0.06]">
                   <tr>
-                    <th className="p-4 border-b border-white/10 font-semibold text-white/80 border-r border-r-white/10">Capability</th>
-                    <th className="p-4 border-b border-white/10 font-semibold text-cyan-300 border-r border-r-white/10">AiVIS Cite Ledger</th>
-                    <th className="p-4 border-b border-white/10 font-semibold text-white/70">HubSpot</th>
+                    <th className="p-4 border-b border-white/10 font-semibold text-white/80 border-r border-r-white/10">
+                      Capability
+                    </th>
+                    <th className="p-4 border-b border-white/10 font-semibold text-cyan-300 border-r border-r-white/10">
+                      AiVIS Cite Ledger
+                    </th>
+                    <th className="p-4 border-b border-white/10 font-semibold text-white/70">
+                      HubSpot
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="text-sm">
                   {[
-                    ['CRM and contact management', 'Not in scope', 'Core product: contacts, deals, pipelines', false, true],
-                    ['Email marketing', 'Not in scope', 'Full email campaigns with automation', false, true],
-                    ['Landing page builder', 'Not in scope', 'Drag-and-drop landing page creation', false, true],
-                    ['Social media scheduling', 'Not in scope', 'Multi-channel social publishing', false, true],
-                    ['On-page SEO recommendations', 'Not a focus (AI layer differs from Google)', 'Topic clusters, keyword suggestions, meta guidance', false, true],
-                    ['AI content generation', 'Not a focus (audits existing content)', 'AI-assisted writing for blogs, emails, CTAs', false, true],
-                    ['Content extractability audit', 'Full DOM + JSON-LD parsing for AI consumption', 'Not measured', true, false],
-                    ['Schema completeness audit', 'JSON-LD validation for machine consumption', 'Not measured', true, false],
-                    ['Entity clarity scoring', 'Author, org, product entity coherence for AI', 'Not measured', true, false],
-                    ['AI citation testing', 'Live verification across ChatGPT, Perplexity, Google', 'Not available', true, false],
-                    ['Multi-model validation', 'Triple-Check: 3 AI models, peer critique, gate', 'Not available', true, false],
-                    ['Automated code fixes', 'Score Fix: evidence-linked GitHub PRs', 'Not available', true, false],
-                    ['MCP protocol', 'AI agents can invoke tools programmatically', 'Not available', true, false],
-                    ['Evidence trail', 'Every finding hash-locked to artifact', 'Content performance analytics', true, false],
-                    ['Free tier', 'Observer: 3 audits/mo, full fidelity', 'Free CRM tier with limited marketing tools', true, true],
+                    [
+                      'CRM and contact management',
+                      'Not in scope',
+                      'Core product: contacts, deals, pipelines',
+                      false,
+                      true,
+                    ],
+                    [
+                      'Email marketing',
+                      'Not in scope',
+                      'Full email campaigns with automation',
+                      false,
+                      true,
+                    ],
+                    [
+                      'Landing page builder',
+                      'Not in scope',
+                      'Drag-and-drop landing page creation',
+                      false,
+                      true,
+                    ],
+                    [
+                      'Social media scheduling',
+                      'Not in scope',
+                      'Multi-channel social publishing',
+                      false,
+                      true,
+                    ],
+                    [
+                      'On-page SEO recommendations',
+                      'Not a focus (AI layer differs from Google)',
+                      'Topic clusters, keyword suggestions, meta guidance',
+                      false,
+                      true,
+                    ],
+                    [
+                      'AI content generation',
+                      'Not a focus (audits existing content)',
+                      'AI-assisted writing for blogs, emails, CTAs',
+                      false,
+                      true,
+                    ],
+                    [
+                      'Content extractability audit',
+                      'Full DOM + JSON-LD parsing for AI consumption',
+                      'Not measured',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Schema completeness audit',
+                      'JSON-LD validation for machine consumption',
+                      'Not measured',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Entity clarity scoring',
+                      'Author, org, product entity coherence for AI',
+                      'Not measured',
+                      true,
+                      false,
+                    ],
+                    [
+                      'AI citation testing',
+                      'Live verification across ChatGPT, Perplexity, Google',
+                      'Not available',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Multi-model validation',
+                      'Triple-Check: 3 AI models, peer critique, gate',
+                      'Not available',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Automated code fixes',
+                      'Score Fix: evidence-linked GitHub PRs',
+                      'Not available',
+                      true,
+                      false,
+                    ],
+                    [
+                      'MCP protocol',
+                      'AI agents can invoke tools programmatically',
+                      'Not available',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Evidence trail',
+                      'Every finding hash-locked to artifact',
+                      'Content performance analytics',
+                      true,
+                      false,
+                    ],
+                    [
+                      'Free tier',
+                      'Observer: 3 audits/mo, full fidelity',
+                      'Free CRM tier with limited marketing tools',
+                      true,
+                      true,
+                    ],
                   ].map(([feature, aivis, hubspot, aivisYes, hubspotYes], i) => (
                     <tr key={i} className="border-b border-white/5 last:border-b-0">
-                      <td className="p-3 border-r border-r-white/10 font-medium text-white/80">{feature as string}</td>
+                      <td className="p-3 border-r border-r-white/10 font-medium text-white/80">
+                        {feature as string}
+                      </td>
                       <td className="p-3 border-r border-r-white/10 text-white/70">
-                        {aivisYes ? <CheckCircle2 className="inline text-emerald-400 mr-1.5 h-4 w-4" /> : <Minus className="inline text-white/30 mr-1.5 h-4 w-4" />}
+                        {aivisYes ? (
+                          <CheckCircle2 className="inline text-emerald-400 mr-1.5 h-4 w-4" />
+                        ) : (
+                          <Minus className="inline text-white/30 mr-1.5 h-4 w-4" />
+                        )}
                         {aivis as string}
                       </td>
                       <td className="p-3 text-white/60">
-                        {hubspotYes ? <CheckCircle2 className="inline text-blue-400 mr-1.5 h-4 w-4" /> : <XCircle className="inline text-white/20 mr-1.5 h-4 w-4" />}
+                        {hubspotYes ? (
+                          <CheckCircle2 className="inline text-blue-400 mr-1.5 h-4 w-4" />
+                        ) : (
+                          <XCircle className="inline text-white/20 mr-1.5 h-4 w-4" />
+                        )}
                         {hubspot as string}
                       </td>
                     </tr>
@@ -226,7 +340,9 @@ export default function CompareHubSpotPage() {
           </section>
 
           <section className="rounded-2xl border border-cyan-400/20 bg-gradient-to-r from-cyan-500/[0.08] to-violet-500/[0.08] p-8 text-center">
-            <h3 className="text-2xl font-bold mb-3 text-white">Audit What HubSpot Cannot Measure</h3>
+            <h3 className="text-2xl font-bold mb-3 text-white">
+              Audit What HubSpot Cannot Measure
+            </h3>
             <p className="text-white/65 mb-5 max-w-xl mx-auto">
               HubSpot optimizes your marketing operations. AiVIS Cite Ledger audits whether the
               content it produces is actually being cited by AI answer engines — and fixes it when
@@ -241,7 +357,9 @@ export default function CompareHubSpotPage() {
           </section>
 
           <section className="mt-10">
-            <h3 className="text-lg font-semibold text-white/80 mb-4">Compare AiVIS Cite Ledger with other tools</h3>
+            <h3 className="text-lg font-semibold text-white/80 mb-4">
+              Compare AiVIS Cite Ledger with other tools
+            </h3>
             <div className="flex flex-wrap gap-3">
               {[
                 ['vs Semrush', '/compare/aivis-vs-semrush'],
@@ -253,7 +371,11 @@ export default function CompareHubSpotPage() {
                 ['vs RankScale', '/compare/aivis-vs-rankscale'],
                 ['vs Reaudit', '/compare/aivis-vs-reaudit'],
               ].map(([label, to]) => (
-                <Link key={label} to={to} className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition">
+                <Link
+                  key={label}
+                  to={to}
+                  className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-white/70 hover:text-white hover:bg-white/[0.06] transition"
+                >
                   {label}
                 </Link>
               ))}

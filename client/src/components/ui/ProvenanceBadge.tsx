@@ -19,10 +19,7 @@ import React, { useState } from 'react';
 
 export type SignalProvenance = 'measured' | 'observed' | 'structural' | 'unmeasured';
 
-const META: Record<
-  SignalProvenance,
-  { label: string; className: string; explainer: string }
-> = {
+const META: Record<SignalProvenance, { label: string; className: string; explainer: string }> = {
   measured: {
     label: 'MEASURED',
     className: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
@@ -83,7 +80,7 @@ export default function ProvenanceBadge({ source, qualifier, compact = false }: 
 
 /** Maps the audit's ai_platform_basis field to a badge source + qualifier. */
 export function platformBasisToProvenance(
-  basis: 'measured' | 'partial' | 'estimated' | 'real' | undefined,
+  basis: 'measured' | 'partial' | 'estimated' | 'real' | undefined
 ): { source: SignalProvenance; qualifier?: string } {
   if (basis === 'measured' || basis === 'real') return { source: 'measured' };
   if (basis === 'partial') return { source: 'measured', qualifier: 'partial' };

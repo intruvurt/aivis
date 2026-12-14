@@ -18,20 +18,20 @@ import { create } from 'zustand';
 
 export type CommitNode = {
   hash: string;
-  parent: string | null;   // null = root commit
+  parent: string | null; // null = root commit
   branch: string;
   seq: number;
   message: string;
-  confidence: number;      // 0–1
+  confidence: number; // 0–1
   agentId?: string;
-  timestamp?: number;      // wall-clock ms
+  timestamp?: number; // wall-clock ms
 };
 
 export type CommitDiff = {
   added: string[];
   removed: string[];
   modified: string[];
-  affectedNodeIds: string[];  // graph nodes touched by this commit
+  affectedNodeIds: string[]; // graph nodes touched by this commit
 };
 
 export type Cursor = {
@@ -43,21 +43,17 @@ export type Cursor = {
 
 type ReplayState = {
   scanId: string | null;
-  commits: CommitNode[];              // sorted ascending by seq
+  commits: CommitNode[]; // sorted ascending by seq
   diffs: Record<string, CommitDiff>; // hash → diff
   cursor: Cursor;
   maxSeq: number;
-  allBranches: string[];             // in order of first appearance
-  visibleBranches: string[];         // drives filter; min 1 branch always visible
-  hoveredHash: string | null;        // preview without cursor change
+  allBranches: string[]; // in order of first appearance
+  visibleBranches: string[]; // drives filter; min 1 branch always visible
+  hoveredHash: string | null; // preview without cursor change
   commitByHash: Record<string, CommitNode>;
 
   // Actions
-  loadCommits: (
-    scanId: string,
-    commits: CommitNode[],
-    diffs?: Record<string, CommitDiff>,
-  ) => void;
+  loadCommits: (scanId: string, commits: CommitNode[], diffs?: Record<string, CommitDiff>) => void;
   setCursor: (cursor: Cursor) => void;
   setCursorHash: (hash: string) => void;
   setCursorSeq: (seq: number) => void;
@@ -84,7 +80,10 @@ function extractBranches(commits: CommitNode[]): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const c of commits) {
-    if (!seen.has(c.branch)) { seen.add(c.branch); out.push(c.branch); }
+    if (!seen.has(c.branch)) {
+      seen.add(c.branch);
+      out.push(c.branch);
+    }
   }
   return out;
 }
@@ -101,8 +100,8 @@ function lastCommitSeq(commits: CommitNode[]): number {
  */
 export function resolveCursor(cursor: Cursor, commits: CommitNode[]): CommitNode | null {
   if (commits.length === 0) return null;
-  if (cursor.hash) return commits.find(c => c.hash === cursor.hash) ?? null;
-  return commits.find(c => c.seq === cursor.seq) ?? null;
+  if (cursor.hash) return commits.find((c) => c.hash === cursor.hash) ?? null;
+  return commits.find((c) => c.seq === cursor.seq) ?? null;
 }
 
 // ── Store ─────────────────────────────────────────────────────────────────────
@@ -151,7 +150,7 @@ export const useReplayStore = create<ReplayState>((set, get) => ({
       set({ cursor: { seq: 0 } });
       return;
     }
-    const commit = commits.find(c => c.seq === seq) ?? commits[0];
+    const commit = commits.find((c) => c.seq === seq) ?? commits[0];
     if (!commit) {
       set({ cursor: { seq: 0 } });
       return;
@@ -161,7 +160,7 @@ export const useReplayStore = create<ReplayState>((set, get) => ({
 
   stepForward() {
     const { cursor, commits } = get();
-    const idx = commits.findIndex(c => c.seq === cursor.seq);
+    const idx = commits.findIndex((c) => c.seq === cursor.seq);
     if (idx >= 0 && idx < commits.length - 1) {
       const next = commits[idx + 1];
       if (!next) return;
@@ -171,7 +170,7 @@ export const useReplayStore = create<ReplayState>((set, get) => ({
 
   stepBack() {
     const { cursor, commits } = get();
-    const idx = commits.findIndex(c => c.seq === cursor.seq);
+    const idx = commits.findIndex((c) => c.seq === cursor.seq);
     if (idx > 0) {
       const prev = commits[idx - 1];
       if (!prev) return;
@@ -184,7 +183,7 @@ export const useReplayStore = create<ReplayState>((set, get) => ({
     if (visibleBranches.includes(branch)) {
       // Never hide the last visible branch
       if (visibleBranches.length > 1) {
-        set({ visibleBranches: visibleBranches.filter(b => b !== branch) });
+        set({ visibleBranches: visibleBranches.filter((b) => b !== branch) });
       }
     } else {
       set({ visibleBranches: [...visibleBranches, branch] });

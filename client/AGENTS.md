@@ -17,7 +17,6 @@ Never create:
 - fake graphs
 - unexplained scores
 
-
 Every visualization must answer:
 
 1. What happened?
@@ -39,7 +38,6 @@ Inspired by:
 - Datadog observability
 - Palantir intelligence workflows
 
-
 Avoid:
 
 - random gradients
@@ -47,13 +45,11 @@ Avoid:
 - excessive glass effects
 - empty cards
 
-
 ---
 
 # Evidence UI Requirements
 
 Every score requires:
-
 
 Metric
 
@@ -67,10 +63,7 @@ Calculation Source
 
 Last Updated
 
-
-
 Example:
-
 
 Citation Score
 
@@ -85,7 +78,6 @@ EV-39282
 EV-39283
 EV-39284
 
-
 ---
 
 # User Journey
@@ -93,17 +85,16 @@ EV-39284
 Every user should understand:
 
 Landing
- ↓
+↓
 Free Audit
- ↓
+↓
 Evidence Discovery
- ↓
+↓
 Problem Understanding
- ↓
+↓
 Recommended Actions
- ↓
+↓
 Upgrade
-
 
 ---
 
@@ -116,7 +107,6 @@ Required:
 - color contrast
 - responsive mobile layout
 - localization support
-
 
 ---
 
@@ -138,7 +128,6 @@ Priority expansion:
 - Korean
 - Spanish
 
-
 Language selector must remain consistent:
 
 - desktop
@@ -147,7 +136,6 @@ Language selector must remain consistent:
 - auth pages
 - pricing
 - audit pages
-
 
 ---
 
@@ -159,15 +147,13 @@ Never:
 - fake loading data
 - display impossible states
 
-
 All charts require:
 
 API source
- ↓
+↓
 validated schema
- ↓
+↓
 render
-
 
 ---
 
@@ -181,7 +167,6 @@ Reusable components require:
 - empty state
 - accessibility labels
 
-
 ---
 
 # Performance
@@ -193,7 +178,6 @@ Optimize:
 - lazy loading
 - image optimization
 - route splitting
-
 
 PWA requirements:
 

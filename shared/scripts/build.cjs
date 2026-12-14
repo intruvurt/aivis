@@ -308,7 +308,11 @@ try {
           const updated = content
             .replace(/from\s+["']([^"']*)\.js["']/g, 'from "$1"')
             .replace(/import\(\s*["']([^"']*)\.js["']\s*\)/g, 'import("$1")')
-            .replace(/require\(\s*["']([^"']*)\.js["']\s*\)/g, 'require("$1")');
+            .replace(/require\(\s*["']([^"']*)\.js["']\s*\)/g, 'require("$1")')
+            // shared/types/*.ts may import from ../src/*; dist/src/ was
+            // flattened into dist/ above, so point those at ../* instead.
+            // Unrewritten, they resolve to nothing and the export types as any.
+            .replace(/(from\s+["']|import\(\s*["'])\.\.\/src\//g, "$1../");
           if (updated !== content) {
             fs.writeFileSync(full, updated, "utf8");
             count++;

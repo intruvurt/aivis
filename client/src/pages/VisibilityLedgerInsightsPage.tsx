@@ -143,8 +143,9 @@ export default function VisibilityLedgerInsightsPage() {
             </div>
             <h1 className="text-4xl font-bold text-white mb-4">Visibility Ledger</h1>
             <p className="text-slate-400 text-xl leading-relaxed max-w-2xl">
-              Every AI answer is a data point. The AiVIS Cite Ledger Visibility Ledger captures each LLM probe,
-              which entity appeared, in which model, for which query, and stores it permanently.
+              Every AI answer is a data point. The AiVIS Cite Ledger Visibility Ledger captures each
+              LLM probe, which entity appeared, in which model, for which query, and stores it
+              permanently.
             </p>
             <p className="text-slate-500 text-sm mt-4 max-w-xl">
               This is not a dashboard. It is a longitudinal evidence record. Citation patterns here
@@ -264,10 +265,10 @@ export default function VisibilityLedgerInsightsPage() {
             >
               <h2 className="text-xl font-bold text-white mb-3">What the Ledger Proves</h2>
               <p className="text-slate-400 text-sm leading-relaxed mb-6">
-                The AiVIS Cite Ledger Visibility Ledger is the evidentiary foundation of every visibility score,
-                citation gap report, and fixpack recommendation the platform produces. Unlike SEO
-                tools that infer ranking signals, this ledger captures direct LLM output, the
-                actual AI answer, the actual presence or absence of your entity.
+                The AiVIS Cite Ledger Visibility Ledger is the evidentiary foundation of every
+                visibility score, citation gap report, and fixpack recommendation the platform
+                produces. Unlike SEO tools that infer ranking signals, this ledger captures direct
+                LLM output, the actual AI answer, the actual presence or absence of your entity.
               </p>
               <div className="grid md:grid-cols-3 gap-4">
                 {[
@@ -322,4 +323,3 @@ export default function VisibilityLedgerInsightsPage() {
     </div>
   );
 }
-

@@ -71,24 +71,20 @@ export function useAgentTasks(enabled: boolean) {
     };
   }, [enabled, fetchTasks, pageVisible]);
 
-  const cancelTask = useCallback(
-    async (taskId: string) => {
-      try {
-        const res = await apiFetch(
-          `${API_URL}/api/agent/tasks/${encodeURIComponent(taskId)}`,
-          { method: 'DELETE' },
+  const cancelTask = useCallback(async (taskId: string) => {
+    try {
+      const res = await apiFetch(`${API_URL}/api/agent/tasks/${encodeURIComponent(taskId)}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        setTasks((prev) =>
+          prev.map((t) => (t.id === taskId ? { ...t, status: 'cancelled' as const } : t))
         );
-        if (res.ok) {
-          setTasks((prev) =>
-            prev.map((t) => (t.id === taskId ? { ...t, status: 'cancelled' as const } : t)),
-          );
-        }
-      } catch {
-        /* silent */
       }
-    },
-    [],
-  );
+    } catch {
+      /* silent */
+    }
+  }, []);
 
   return { tasks, isLoading, fetchTasks, cancelTask };
 }

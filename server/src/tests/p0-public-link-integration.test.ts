@@ -32,13 +32,17 @@ import {
   deletePublicLink,
 } from './fixtures/index.js';
 
+
+// Integration tests against a real Postgres; skipped when DATABASE_URL is unset (e.g. CI).
+const HAS_DATABASE = Boolean(process.env.DATABASE_URL);
+
 /**
  * TEST 1: Snapshot Immutability
  * 
  * Verifies: Published report snapshot freezes at publication time.
  * Even if the underlying audit record is modified, public viewers see the original data.
  */
-describe('P0 Integration: Snapshot Immutability', () => {
+describe.skipIf(!HAS_DATABASE)('P0 Integration: Snapshot Immutability', () => {
   let workspaceId: string;
   let userId: string;
   let testAuditId: string;
@@ -130,7 +134,7 @@ describe('P0 Integration: Snapshot Immutability', () => {
    * 
    * Verifies: Links with expires_at in the past return 403 or null, not 200.
    */
-describe('P0 Integration: Expiry Enforcement', () => {
+describe.skipIf(!HAS_DATABASE)('P0 Integration: Expiry Enforcement', () => {
   let workspaceId: string;
   let userId: string;
   let testAuditId: string;
@@ -218,7 +222,7 @@ describe('P0 Integration: Expiry Enforcement', () => {
      * 
      * Verifies: Links with is_active = false return 403 or null, not 200.
      */
-describe('P0 Integration: Revocation Enforcement', () => {
+describe.skipIf(!HAS_DATABASE)('P0 Integration: Revocation Enforcement', () => {
   let workspaceId: string;
   let userId: string;
   let testAuditId: string;
@@ -306,7 +310,7 @@ describe('P0 Integration: Revocation Enforcement', () => {
      * 
      * Verifies: Workspace A cannot read workspace B's public links, even with valid token.
      */
-describe('P0 Integration: Workspace Isolation', () => {
+describe.skipIf(!HAS_DATABASE)('P0 Integration: Workspace Isolation', () => {
   let workspaceA_Id: string;
   let workspaceB_Id: string;
   let userA_Id: string;
@@ -416,7 +420,7 @@ describe('P0 Integration: Workspace Isolation', () => {
  * 
  * Verifies: Workspace A and B do NOT share cached analysis results.
  */
-describe('P0 Integration: Cache Isolation (P1 Dependency)', () => {
+describe.skipIf(!HAS_DATABASE)('P0 Integration: Cache Isolation (P1 Dependency)', () => {
   it.skip('workspace A cache does not serve workspace B requests', async () => {
     // This test depends on P1 cache scoping implementation.
     // Placeholder for now.

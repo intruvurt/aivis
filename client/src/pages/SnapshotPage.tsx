@@ -91,26 +91,17 @@ export default function SnapshotPage() {
     return items.slice(0, 3);
   }, [result]);
 
-  // No result in state, redirect to analyze
-  if (!result) {
-    return <Navigate to="/app/analyze" replace />;
-  }
-
-  const score = result.visibility_score ?? 0;
-  const colors = scoreColor(score);
-  const auditId = result.audit_id;
-
   // Highlight the target URL inside the summary text
   const targetHost = (() => {
     try {
-      return new URL(result.url).hostname.replace(/^www\./, '');
+      return new URL(result?.url ?? '').hostname.replace(/^www\./, '');
     } catch {
       return '';
     }
   })();
 
   const summaryNode = useMemo(() => {
-    const raw = result.summary || '';
+    const raw = result?.summary || '';
     if (!targetHost || !raw.includes(targetHost)) return raw;
     const idx = raw.indexOf(targetHost);
     return (
@@ -122,7 +113,16 @@ export default function SnapshotPage() {
         {raw.slice(idx + targetHost.length)}
       </>
     );
-  }, [result.summary, targetHost]);
+  }, [result?.summary, targetHost]);
+
+  // No result in state, redirect to analyze
+  if (!result) {
+    return <Navigate to="/app/analyze" replace />;
+  }
+
+  const score = result.visibility_score ?? 0;
+  const colors = scoreColor(score);
+  const auditId = result.audit_id;
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 text-white sm:px-6">

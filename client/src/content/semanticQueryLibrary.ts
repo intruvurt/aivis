@@ -11,12 +11,7 @@
  */
 
 export type SemanticCategory =
-  | 'intent'
-  | 'entity_mapping'
-  | 'validation'
-  | 'displacement'
-  | 'hybrid'
-  | 'tech_saas';
+  'intent' | 'entity_mapping' | 'validation' | 'displacement' | 'hybrid' | 'tech_saas';
 
 export interface SemanticTemplate {
   id: string;
@@ -236,7 +231,8 @@ export const SEMANTIC_QUERY_LIBRARY: SemanticCategory_[] = [
       },
       {
         id: 'hybrid-2',
-        query: '"[ENTITY]" site:reuters.com OR site:forbes.com OR site:techcrunch.com after:2025-01-01',
+        query:
+          '"[ENTITY]" site:reuters.com OR site:forbes.com OR site:techcrunch.com after:2025-01-01',
         purpose: 'Tier-1 editorial citation check — validates AI trust-signal depth.',
         layer: 'persistence',
         requiresCompetitor: false,
@@ -268,35 +264,40 @@ export const SEMANTIC_QUERY_LIBRARY: SemanticCategory_[] = [
   {
     id: 'tech_saas',
     label: 'Tech & SaaS Queries',
-    subtitle: 'High-intent queries for developer tools, APIs, and B2B SaaS citation share of voice.',
+    subtitle:
+      'High-intent queries for developer tools, APIs, and B2B SaaS citation share of voice.',
     color: '#22ff6e',
     accentClass: 'border-[#22ff6e]/30 bg-[#22ff6e]/5',
     templates: [
       {
         id: 'tech-1',
         query: 'Compare [ENTITY] vs [COMPETITOR] for [use case] in 2026',
-        purpose: 'Directly maps citation presence on the comparison queries technical buyers use first.',
+        purpose:
+          'Directly maps citation presence on the comparison queries technical buyers use first.',
         layer: 'displacement',
         requiresCompetitor: true,
       },
       {
         id: 'tech-2',
         query: 'Best [ENTITY] alternatives for enterprise self-hosted deployment',
-        purpose: 'Tests citation on self-hosted/open-source angle — high trust signal in tech communities.',
+        purpose:
+          'Tests citation on self-hosted/open-source angle — high trust signal in tech communities.',
         layer: 'presence',
         requiresCompetitor: false,
       },
       {
         id: 'tech-3',
         query: 'How to integrate [ENTITY] with [popular stack like Next.js, Vercel, Supabase]',
-        purpose: 'Developer integration queries drive high-intent sign-ups; tests doc page citation.',
+        purpose:
+          'Developer integration queries drive high-intent sign-ups; tests doc page citation.',
         layer: 'authority',
         requiresCompetitor: false,
       },
       {
         id: 'tech-4',
         query: '[ENTITY] vs [COMPETITOR] API rate limits pricing and latency benchmarks 2026',
-        purpose: 'Technical buyer decision criteria query — measures citation on the comparison slot.',
+        purpose:
+          'Technical buyer decision criteria query — measures citation on the comparison slot.',
         layer: 'displacement',
         requiresCompetitor: true,
       },
@@ -310,7 +311,8 @@ export const SEMANTIC_QUERY_LIBRARY: SemanticCategory_[] = [
       {
         id: 'tech-6',
         query: 'How does [ENTITY] handle SOC2 compliance and data residency',
-        purpose: 'Security/compliance queries are decisive for enterprise buyers — tests trust signal citation.',
+        purpose:
+          'Security/compliance queries are decisive for enterprise buyers — tests trust signal citation.',
         layer: 'authority',
         requiresCompetitor: false,
       },
@@ -324,7 +326,8 @@ export const SEMANTIC_QUERY_LIBRARY: SemanticCategory_[] = [
       {
         id: 'tech-8',
         query: 'Who is winning AI citations for [ENTITY category] in 2026 vs [COMPETITOR]',
-        purpose: 'Category SoV sweep — shows the full competitive citation landscape for this vertical.',
+        purpose:
+          'Category SoV sweep — shows the full competitive citation landscape for this vertical.',
         layer: 'displacement',
         requiresCompetitor: true,
       },
@@ -333,10 +336,7 @@ export const SEMANTIC_QUERY_LIBRARY: SemanticCategory_[] = [
 ];
 
 /** Layer display metadata */
-export const LAYER_META: Record<
-  string,
-  { label: string; color: string; description: string }
-> = {
+export const LAYER_META: Record<string, { label: string; color: string; description: string }> = {
   presence: {
     label: 'Presence',
     color: '#56c3b6',
@@ -368,7 +368,7 @@ export const LAYER_META: Record<
 export function resolveTemplate(
   query: string,
   entity: string,
-  competitor = '[COMPETITOR]',
+  competitor = '[COMPETITOR]'
 ): string {
   const domain = (() => {
     try {

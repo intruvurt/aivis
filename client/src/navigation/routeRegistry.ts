@@ -37,10 +37,7 @@ export function registerRoute(path: string, handler: RouteHandler): void {
  * Register a route handler with pattern matching
  * Supports RegExp for dynamic routes
  */
-export function registerRoutePattern(
-  pattern: string | RegExp,
-  handler: RouteHandler
-): void {
+export function registerRoutePattern(pattern: string | RegExp, handler: RouteHandler): void {
   patternRoutes.push({ pattern, handler });
 }
 
@@ -92,10 +89,7 @@ function matchPath(pattern: string, path: string): boolean {
 /**
  * Extract params from path using pattern
  */
-export function extractParams(
-  pattern: string,
-  path: string
-): Record<string, string> {
+export function extractParams(pattern: string, path: string): Record<string, string> {
   const params: Record<string, string> = {};
   const patternParts = pattern.split('/').filter(Boolean);
   const pathParts = path.split('/').filter(Boolean);

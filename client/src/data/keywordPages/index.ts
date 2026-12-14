@@ -1,11 +1,11 @@
-import type { KeywordPage, KeywordCluster } from "./types.js";
-import { CLUSTER_META } from "./types.js";
-import { platformPages } from "./platforms.js";
-import { problemPages } from "./problems.js";
-import { problemExtendedPages } from "./problemsExtended.js";
-import { signalPages } from "./signals.js";
-import { industryPages } from "./industries.js";
-import { problemRawPages } from "./problemsRaw.js";
+import type { KeywordPage, KeywordCluster } from './types.js';
+import { CLUSTER_META } from './types.js';
+import { platformPages } from './platforms.js';
+import { problemPages } from './problems.js';
+import { problemExtendedPages } from './problemsExtended.js';
+import { signalPages } from './signals.js';
+import { industryPages } from './industries.js';
+import { problemRawPages } from './problemsRaw.js';
 
 /** Every keyword page across all clusters (145 total). */
 export const ALL_KEYWORD_PAGES: KeywordPage[] = [
@@ -41,15 +41,12 @@ if (duplicateRouteKeys.size > 0) {
   throw new Error(
     `[keyword-pages] duplicate cluster/slug entries detected: ${Array.from(duplicateRouteKeys)
       .slice(0, 12)
-      .join(', ')}`,
+      .join(', ')}`
   );
 }
 
 /** Retrieve a single page by cluster + slug.  O(1). */
-export function getPageBySlug(
-  cluster: KeywordCluster,
-  slug: string,
-): KeywordPage | undefined {
+export function getPageBySlug(cluster: KeywordCluster, slug: string): KeywordPage | undefined {
   return slugIndex.get(`${cluster}/${slug}`);
 }
 
@@ -66,8 +63,13 @@ export function getAllSlugs(): string[] {
 /**
  * Build deterministic related links for stronger internal crawl graph coverage.
  */
-export function getRecommendedInternalLinks(page: KeywordPage, limit: number = 6): KeywordPage['internalLinks'] {
-  const clusterPages = getPagesByCluster(page.cluster).filter((candidate) => candidate.slug !== page.slug);
+export function getRecommendedInternalLinks(
+  page: KeywordPage,
+  limit: number = 6
+): KeywordPage['internalLinks'] {
+  const clusterPages = getPagesByCluster(page.cluster).filter(
+    (candidate) => candidate.slug !== page.slug
+  );
   const authored = Array.isArray(page.internalLinks) ? page.internalLinks : [];
   const used = new Set(authored.map((link) => link.to));
   const enriched = [...authored];

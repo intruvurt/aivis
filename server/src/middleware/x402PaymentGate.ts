@@ -9,6 +9,7 @@
 
 import { Request, Response, NextFunction } from "express";
 import httpFetch from "../lib/httpClient.js";
+import { buildFacilitatorConfig } from "../lib/x402FacilitatorAuth.js";
 import {
   X402_NETWORK,
   X402_FACILITATOR_URL,
@@ -198,10 +199,14 @@ export async function verifyX402Payment(
     // Verify payment proof with facilitator
     const facilitator = x402Config.facilitatorUrl || "https://x402.io/facilitator";
     const verifyUrl = `${facilitator}/verify`;
+    const facilitatorConfig = buildFacilitatorConfig(facilitator);
+    const authHeaders = facilitatorConfig.createAuthHeaders
+      ? (await facilitatorConfig.createAuthHeaders()).verify
+      : {};
 
     const response = await httpFetch(verifyUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...authHeaders },
       body: JSON.stringify({
         proof: paymentProof,
         endpoint: req.path,

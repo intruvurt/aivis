@@ -10828,8 +10828,8 @@ const METHODOLOGY_MODEL_PROFILES: ModelProfile[] = [
     },
   },
   {
-    modelId: "google/gemini-2.5-flash",
-    label: "Gemini 2.5 Flash",
+    modelId: "google/gemini-3.8-flash",
+    label: "Gemini 3.8 Flash",
     tierScope: "observer",
     bias: 0,
     categoryWeights: {
@@ -24588,7 +24588,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
   if (scoringEnvDiagnostics.issues.length > 0) {
     console.log("[Startup][warn] Scoring provider health degraded", scoringEnvDiagnostics);
     console.warn(
-      "[Startup] Configure SCORING_PROVIDER and SCORING_MODEL (or AI_SCORING_PROVIDER / AI_SCORING_MODEL). Example: SCORING_PROVIDER=openrouter, SCORING_MODEL=google/gemini-2.5-flash",
+      "[Startup] Configure SCORING_PROVIDER and SCORING_MODEL (or AI_SCORING_PROVIDER / AI_SCORING_MODEL). Example: SCORING_PROVIDER=openrouter, SCORING_MODEL=google/gemini-3.8-flash",
     );
   } else {
     console.log(`[Startup] Scoring model configured: ${scoringEnvDiagnostics.provider}/${scoringEnvDiagnostics.model}`);

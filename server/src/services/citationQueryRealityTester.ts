@@ -72,7 +72,7 @@ export const DEFAULT_CITATION_ENGINES: CitationEngine[] = [
     },
     {
         id: 'gemini-native-search',
-        model: 'google/gemini-2.5-flash',
+        model: 'google/gemini-3.8-flash',
         plugins: [{ id: 'web', engine: 'native' }],
         note: 'Google Search grounding - directional proxy for AI Overviews/AI Mode, not identical ranking.',
     },

@@ -73,7 +73,7 @@ interface RankModel {
 const RANK_MODELS_SIGNAL: RankModel[] = [
     { model: RUNTIME_MODEL_PROFILE.ranking, shortName: 'GPT-5 Mini', platform: 'chatgpt' },
     { model: 'anthropic/claude-sonnet-4.5', shortName: 'Claude Sonnet 4.5', platform: 'claude' },
-    { model: 'google/gemini-2.5-flash', shortName: 'Gemini 2.5 Flash', platform: 'google_ai' },
+    { model: 'google/gemini-3.8-flash', shortName: 'Gemini 3.8 Flash', platform: 'google_ai' },
 ];
 
 // Alignment uses only the primary model

@@ -39,7 +39,7 @@ import { useDirectVendorKey } from '../lib/openRouterChat.js';
 //   meta-llama/llama-3.3-70b  — returns non-JSON prose for unknown brands, poisons scoring
 //   google/gemini-2.5-pro     — too expensive per token; flash-lite covers the role
 export const CITATION_PROBE_CHAIN = [
-  { model: 'google/gemini-2.5-flash', role: 'ai_search', timeoutMs: 18_000, weight: 1.20, via: 'openrouter' },
+  { model: 'google/gemini-3.8-flash', role: 'ai_search', timeoutMs: 18_000, weight: 1.20, via: 'openrouter' },
   { model: 'x-ai/grok-4.3', role: 'general_llm', timeoutMs: 20_000, weight: 0.98, via: 'openrouter' },
   { model: 'z-ai/glm-5.2', role: 'general_llm', timeoutMs: 18_000, weight: 0.92, via: 'openrouter' },
   { model: 'anthropic/claude-sonnet-4.5', role: 'general_llm', timeoutMs: 20_000, weight: 1.00, via: 'openrouter' },

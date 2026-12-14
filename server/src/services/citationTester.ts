@@ -115,7 +115,7 @@ const PLATFORM_MODEL_CANDIDATES: Record<CitationPlatform, ProviderCandidate[]> =
   claude: openRouterCandidatesFromChain('anthropic/claude-sonnet-4.5'),
 
   // Google AI: prefer pinned Gemini 2.5-series reasoning models
-  google_ai: openRouterCandidatesFromChain('google/gemini-2.5-flash'),
+  google_ai: openRouterCandidatesFromChain('google/gemini-3.8-flash'),
 };
 
 // Single evaluator prompt — identical evaluation logic regardless of platform.

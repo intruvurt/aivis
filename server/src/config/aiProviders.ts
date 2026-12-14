@@ -33,6 +33,7 @@ import {
   type ModelTier,
 } from './modelPolicy.js';
 import { useDirectVendorKey } from '../lib/openRouterChat.js';
+import { extractJsonValue } from '../lib/jsonUtils.js';
 
 // Uses env vars already loaded by server.ts (import 'dotenv/config')
 // Railway uses OPENROUTER_API_KEY; legacy code used OPENROUTER_API_KEY — accept both.
@@ -471,6 +472,29 @@ Evaluate:
 Execute audit.
 `;
 
+/**
+ * OpenRouter models whose providers reject `response_format` with HTTP 400.
+ * perplexity/* (sonar, sonar-pro, ...) list no response_format in OpenRouter's
+ * supported_parameters, so JSON mode must come from the prompt alone and the
+ * JSON is extracted from the text reply.
+ */
+export function modelSupportsResponseFormat(model: string): boolean {
+  return !String(model || '').toLowerCase().startsWith('perplexity/');
+}
+
+/** Builds the `[OpenRouter Error]` text, including the upstream provider reason. */
+export function describeOpenRouterError(errBody: any, fallback: string): string {
+  const err = errBody?.error;
+  const base = err?.message || (typeof err === 'string' ? err : '') || errBody?.message || fallback;
+  const raw = err?.metadata?.raw;
+  const provider = err?.metadata?.provider_name;
+  const rawText = raw === undefined || raw === null ? '' : (typeof raw === 'string' ? raw : JSON.stringify(raw));
+  const extra = [provider ? `provider=${provider}` : '', rawText ? `raw=${rawText.slice(0, 300)}` : '']
+    .filter(Boolean)
+    .join(' ');
+  return extra ? `${base} (${extra})` : String(base);
+}
+
 export const openrouterPrompt = async (
   promptTemplate: string | any,
   input: any,
@@ -577,10 +601,11 @@ export const openrouterPrompt = async (
       stream: false,
     };
 
-    if (responseFormat === 'json_object') {
+    const sendResponseFormat = modelSupportsResponseFormat(String(model));
+    if (responseFormat === 'json_object' && sendResponseFormat) {
       requestBody.response_format = { type: 'json_object' };
     }
-    if (responseFormat === 'json_schema') {
+    if (responseFormat === 'json_schema' && sendResponseFormat) {
       if (!responseSchema || typeof responseSchema !== 'object') {
         throw new Error('json_schema response_format requires a schema object');
       }
@@ -714,6 +739,11 @@ export const openrouterPrompt = async (
       .replace(/\s{2,}/g, ' ')
       .trim()
       .substring(0, 200);
+    if (responseFormat !== 'text' && !sendResponseFormat && !(cleaned.startsWith('{') || cleaned.startsWith('['))) {
+      // No provider-side JSON mode: pull the JSON value out of the prose reply.
+      const extracted = extractJsonValue(cleaned);
+      if (extracted !== null && typeof extracted === 'object') cleaned = JSON.stringify(extracted);
+    }
     if (responseFormat !== 'text') {
       const startsWithJsonToken = cleaned.startsWith('{') || cleaned.startsWith('[');
       if (!startsWithJsonToken) {
@@ -734,7 +764,7 @@ export const openrouterPrompt = async (
         const errBody = typeof error.response.data === 'string'
           ? JSON.parse(error.response.data)
           : error.response.data;
-        rawMsg = errBody?.error?.message || errBody?.error || errBody?.message || error.message;
+        rawMsg = describeOpenRouterError(errBody, error.message);
       } catch {
         rawMsg = typeof error.response.data === 'string'
           ? error.response.data.substring(0, 200)

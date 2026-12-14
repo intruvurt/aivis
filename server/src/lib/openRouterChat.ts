@@ -32,7 +32,7 @@ export const OPENROUTER_EQUIVALENTS = {
   /** Perplexity answers with live web citations (was api.perplexity.ai). */
   perplexity: process.env.OPENROUTER_PERPLEXITY_MODEL || 'perplexity/sonar',
   /** Google AI answers. */
-  google: process.env.OPENROUTER_GOOGLE_MODEL || 'google/gemini-2.5-flash',
+  google: process.env.OPENROUTER_GOOGLE_MODEL || 'google/gemini-3.8-flash',
 } as const;
 
 export interface OpenRouterChatOptions {

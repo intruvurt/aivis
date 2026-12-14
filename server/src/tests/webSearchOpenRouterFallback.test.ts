@@ -49,7 +49,10 @@ describe('searchYouComApi request', () => {
       results: { web: [{ url: 'https://example.com/a', title: 'A', description: 'desc', contents: { highlights: ['hl'], markdown: '# A' } }] },
     }), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {});
     const r = await searchYouComApi('acme citations', 5);
+    expect(info).toHaveBeenCalledWith('[YouCom] search ok', expect.objectContaining({ status: 200, results: 1 }));
+    info.mockRestore();
     expect(fetchMock.mock.calls[0][0]).toBe('https://ydc-index.io/v1/search');
     expect(fetchMock.mock.calls[0][1].method).toBe('POST');
     expect(fetchMock.mock.calls[0][1].headers['X-API-Key']).toBe('good');

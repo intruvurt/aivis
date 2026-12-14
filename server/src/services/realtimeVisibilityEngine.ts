@@ -53,7 +53,7 @@ const RUN_TTL_SECONDS = 60 * 60;
 const CACHE_TTL_SECONDS = 60 * 60 * 8;
 const ALL_MODELS = [
   'google/gemini-2.5-flash-lite',
-  'google/gemini-2.5-flash',
+  'google/gemini-3.8-flash',
   'x-ai/grok-4.3',
   'z-ai/glm-5.2',
   'anthropic/claude-sonnet-4.5',

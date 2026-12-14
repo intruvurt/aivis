@@ -55,6 +55,8 @@ export interface OpenRouterChatResult {
   model: string;
   /** Deduplicated source URLs from url_citation annotations and `citations`. */
   citedUrls: string[];
+  /** url_citation annotations with title/snippet where the provider gave them. */
+  sources: Array<{ url: string; title: string; snippet: string }>;
 }
 
 export async function openRouterChat(opts: OpenRouterChatOptions): Promise<OpenRouterChatResult> {
@@ -112,7 +114,7 @@ export async function openRouterChat(opts: OpenRouterChatOptions): Promise<OpenR
     const content = String(message?.content ?? '').trim();
     if (!content) throw new Error(`OpenRouter ${opts.model} returned empty content`);
 
-    return { content, model: data.model || opts.model, citedUrls: extractCitedUrls(data) };
+    return { content, model: data.model || opts.model, citedUrls: extractCitedUrls(data), sources: extractSources(data) };
   } catch (err) {
     const msg = String((err as Error)?.message || err);
     if (/abort|timed? ?out/i.test(msg)) {
@@ -137,6 +139,22 @@ export function extractCitedUrls(data: unknown): string[] {
     for (const u of d.citations) if (typeof u === 'string' && /^https?:\/\//i.test(u)) out.add(u);
   }
   return [...out];
+}
+
+/** url_citation annotations as search-style results (title/snippet may be empty). */
+export function extractSources(data: unknown): Array<{ url: string; title: string; snippet: string }> {
+  const d = data as {
+    choices?: Array<{ message?: { annotations?: Array<{ type?: string; url_citation?: { url?: string; title?: string; content?: string } }> } }>;
+  };
+  const seen = new Set<string>();
+  const out: Array<{ url: string; title: string; snippet: string }> = [];
+  for (const ann of d?.choices?.[0]?.message?.annotations ?? []) {
+    const c = ann?.url_citation;
+    if (ann?.type !== 'url_citation' || typeof c?.url !== 'string' || !/^https?:\/\//i.test(c.url) || seen.has(c.url)) continue;
+    seen.add(c.url);
+    out.push({ url: c.url, title: String(c.title || ''), snippet: String(c.content || '').slice(0, 500) });
+  }
+  return out;
 }
 
 /** True when any cited URL is on the given domain (or a subdomain of it). */

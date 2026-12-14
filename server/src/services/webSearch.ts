@@ -2,6 +2,7 @@
 // Web search via You.com API (primary) and Geekflare (secondary). Bing HTML scrape retained as
 // a last-resort fallback for non-presence checks only.
 
+import { hasOpenRouterKey, openRouterChat, OPENROUTER_EQUIVALENTS } from '../lib/openRouterChat.js';
 import { randomInt } from 'node:crypto';
 import httpFetch from '../lib/httpClient.js';
 
@@ -64,6 +65,10 @@ export async function checkWebSearchPresence(
     if (parsed.length === 0 && isGeekflareAvailable()) {
       const gfResults = await searchGeekflare(query, 20, { source: 'web' });
       parsed = gfResults.map((r) => ({ title: r.title, snippet: r.description, href: r.url }));
+    }
+
+    if (parsed.length === 0) {
+      parsed = await searchOpenRouterWebRaw(query, 10);
     }
 
     const targetHostname = extractHost(targetUrl);
@@ -361,6 +366,9 @@ export async function scrapeSearchRaw(
     const dfsResults = await searchDataForSEORaw(query, maxResults);
     if (dfsResults.length > 0) return dfsResults;
   }
+
+  const orResults = await searchOpenRouterWebRaw(query, maxResults);
+  if (orResults.length > 0) return orResults;
 
   return scrapeBingRaw(query, maxResults);
 }
@@ -893,6 +901,40 @@ export async function checkOpenRouterSearchPresence(
   }
 }
 
+const YOUCOM_AUTH_COOLDOWN_MS = 10 * 60_000;
+let youComDisabledUntil = 0;
+
+/**
+ * Web results via OpenRouter's web plugin (real url_citation sources). Used
+ * when the dedicated search APIs return nothing. Returns [] without a key or
+ * on failure; never fabricates results.
+ */
+export async function searchOpenRouterWebRaw(
+  query: string,
+  maxResults = 10,
+): Promise<Array<{ title: string; snippet: string; href: string }>> {
+  if (!hasOpenRouterKey()) return [];
+  try {
+    const r = await openRouterChat({
+      model: process.env.OPENROUTER_SEARCH_MODEL || OPENROUTER_EQUIVALENTS.openai,
+      prompt: `Search the web for: ${query}\nList the most relevant pages you found, one line each.`,
+      maxTokens: 400,
+      temperature: 0,
+      timeoutMs: 20_000,
+      webSearch: true,
+      maxWebResults: Math.min(Math.max(maxResults, 1), 10),
+      title: 'AiVIS Web Evidence',
+    });
+    const fromSources = r.sources.map((s) => ({ title: s.title || extractHost(s.url), snippet: s.snippet, href: s.url }));
+    const known = new Set(fromSources.map((s) => s.href));
+    const extra = r.citedUrls.filter((u) => !known.has(u)).map((u) => ({ title: extractHost(u), snippet: '', href: u }));
+    return [...fromSources, ...extra].slice(0, maxResults);
+  } catch (err) {
+    console.warn(`[OpenRouterWeb] search failed: ${(err as Error)?.message || err}`);
+    return [];
+  }
+}
+
 /**
  * You.com Search API with livecrawl — returns structured results with full page markdown.
  * Requires SEARCH_API_KEY env var. Returns [] if key missing or request fails.
@@ -903,6 +945,7 @@ export async function searchYouComApi(
 ): Promise<Array<{ title: string; snippet: string; href: string; markdown?: string }>> {
   const apiKey = process.env.SEARCH_API_KEY;
   if (!apiKey) return [];
+  if (Date.now() < youComDisabledUntil) return [];
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15_000);
@@ -922,7 +965,13 @@ export async function searchYouComApi(
     });
 
     if (!res.ok) {
-      console.warn('[YouCom] search failed', { status: res.status, query });
+      if (res.status === 401 || res.status === 403) {
+        // Bad or unentitled key: stop paying a round trip per query.
+        youComDisabledUntil = Date.now() + YOUCOM_AUTH_COOLDOWN_MS;
+        console.warn(`[YouCom] HTTP ${res.status}; skipping You.com for ${YOUCOM_AUTH_COOLDOWN_MS / 60000} min`);
+      } else {
+        console.warn('[YouCom] search failed', { status: res.status, query });
+      }
       return [];
     }
 

@@ -1325,7 +1325,8 @@ function ModelBreakdown({
             {liveMeasurement.models_responded != null && liveMeasurement.models_attempted != null
               ? `, ${liveMeasurement.models_responded} of ${liveMeasurement.models_attempted} models responded`
               : ''}
-            . Measured {new Date(liveMeasurement.measured_at).toLocaleString()}.
+            . {liveMeasurement.reused ? 'From the most recent check of this URL, ' : 'Measured '}
+            {new Date(liveMeasurement.measured_at).toLocaleString()}.
           </p>
           {Object.keys(liveMeasurement.per_model_mention_rate_pct || {}).length > 0 && (
             <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">

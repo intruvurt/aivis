@@ -100,6 +100,10 @@ export interface ReportAuditData {
    * score band: a readiness score says nothing about whether engines cite you.
    */
   liveChecks?: { tested: number; mentioned: number };
+  /** Live checks were still running when the link was made. */
+  liveChecksPending?: boolean;
+  /** The confidence gate did not allow committing the score (too few sources). */
+  preliminary?: boolean;
 }
 
 function scoreBand(score: number): 'exceptional' | 'strong' | 'partial' | 'invisible' {
@@ -124,6 +128,9 @@ export function liveCheckSentence(data: ReportAuditData): string {
   if (lc && lc.tested > 0) {
     const m = Math.max(0, Math.min(lc.mentioned, lc.tested));
     return `In live checks, AI engines mentioned ${data.entityName} in ${m} of ${lc.tested} answers.`;
+  }
+  if (data.liveChecksPending) {
+    return 'Live AI answer checks were still running when this link was made; the full report shows them once they finish. This score reflects readiness only.';
   }
   return 'Live AI answer checks did not complete for this audit, so this score reflects readiness only, not measured citations.';
 }
@@ -150,7 +157,7 @@ export function generateShareMessage(data: ReportAuditData, slug: string): strin
   return [
     `We audited ${data.entityName}'s AI citation readiness.`,
     '',
-    `Score: ${data.score}/100`,
+    `Score: ${data.score}/100${data.preliminary ? ' (preliminary: fewer page captures succeeded than needed to confirm it)' : ''}`,
     '',
     `${data.entityName} ${readinessPhrase(data.score)}. ${liveCheckSentence(data)}${gapLine}`,
     '',
@@ -293,6 +300,8 @@ export async function createOrRefreshPublicReportLink(args: {
     topGap: args.auditData?.topGap,
     topModel: args.auditData?.topModel,
     liveChecks: args.auditData?.liveChecks,
+    liveChecksPending: args.auditData?.liveChecksPending,
+    preliminary: args.auditData?.preliminary,
   };
 
   const reportTitle = generateReportTitle(reportData);

@@ -536,6 +536,8 @@ export interface ScrapeResult {
       internal: number;
       external: number;
       internalAnchors?: Array<{ href: string; text: string; context: 'nav' | 'content' | 'footer' | 'header' | 'sidebar' }>;
+      /** About/legal links found anywhere on the page (internalAnchors stops at 50). */
+      identityAnchors?: Array<{ href: string; text: string }>;
       descriptiveAnchorRatio?: number;
     };
     images?: number;
@@ -613,6 +615,8 @@ type EvalData = {
     internal: number;
     external: number;
     internalAnchors?: Array<{ href: string; text: string; context: 'nav' | 'content' | 'footer' | 'header' | 'sidebar' }>;
+      /** About/legal links found anywhere on the page (internalAnchors stops at 50). */
+      identityAnchors?: Array<{ href: string; text: string }>;
     descriptiveAnchorRatio?: number;
   };
   images: number;
@@ -699,6 +703,42 @@ export async function fetchSameSiteFollow(target: string, init: RequestInit, max
     const safe = normalizePublicHttpUrl(next.toString());
     if (!safe.ok || bareHost(next.hostname) !== startHost) return res;
     current = next.toString();
+  }
+}
+
+/**
+ * Fetch robots.txt, llms.txt, sitemap.xml, ai.txt, content-signals and the
+ * Cloudflare markdown probe into `data`. Also run on a cached scrape, so a
+ * re-audit never reuses stale site-file results (they are cheap to fetch and
+ * the cached copy may predate fixes or site changes).
+ */
+async function refreshSiteFiles(parsedUrl: URL, data: ScrapeResult['data']): Promise<void> {
+  try {
+    const [robotsResult, llmsResult, sitemapResult, aiTxtResult, contentSignalsResult, cfMarkdownResult] = await Promise.all([
+      fetchRobotsForOrigin(parsedUrl.origin),
+      fetchLlmsTxt(parsedUrl.origin),
+      fetchSitemap(parsedUrl.origin),
+      fetchAiTxt(parsedUrl.origin),
+      fetchContentSignals(parsedUrl.origin),
+      fetchCfMarkdownAgents(parsedUrl.href),
+    ]);
+    data.robots = robotsResult;
+    data.llmsTxt = llmsResult;
+    data.sitemap = sitemapResult;
+    data.aiTxt = aiTxtResult;
+    data.contentSignals = contentSignalsResult;
+    data.cfMarkdownAgents = cfMarkdownResult;
+
+    if (robotsResult.fetched && robotsResult.rules) {
+      const crawlers = ['GPTBot', 'ChatGPT-User', 'ClaudeBot', 'Anthropic-ai', 'Google-Extended', 'PerplexityBot', 'Applebot-Extended', 'Amazonbot', 'CCBot', 'Bytespider', 'FacebookBot', 'Meta-ExternalAgent', 'Cohere-ai', 'YouBot', 'BingPreview', 'bingbot', 'AdIdxBot', 'MicrosoftPreview', 'BingVideoPreview', 'OAI-SearchBot', 'DuckAssistBot', 'PhindBot'];
+      const access: Record<string, boolean> = {};
+      for (const crawler of crawlers) {
+        access[crawler] = evaluateAgentAllowed(robotsResult.rules, crawler);
+      }
+      data.aiCrawlerAccess = access;
+    }
+  } catch {
+    // Non-fatal enrichment.
   }
 }
 
@@ -1389,6 +1429,10 @@ export function parseHtml(html: string, baseUrl: string, opts: { rendered?: bool
   const internalAnchors: Array<{ href: string; text: string; context: 'nav' | 'content' | 'footer' | 'header' | 'sidebar' }> = [];
   let lm: RegExpExecArray | null;
 
+  // About and legal links usually sit in the footer, past the first 50 links
+  // (nike.com has 600+). Keep them separately for the entity profile.
+  const identityAnchors: Array<{ href: string; text: string }> = [];
+  const identityRe = /(about|company|who-we-are|our-story|privacy|terms|conditions|legal|imprint|impressum|policy|policies)/i;
   while ((lm = anchorRe.exec(html)) !== null) {
     const href = lm[1];
     const anchorText = lm[2].replace(/<[^>]+>/g, '').trim();
@@ -1398,6 +1442,9 @@ export function parseHtml(html: string, baseUrl: string, opts: { rendered?: bool
         internalAnchors.push({ href, text: anchorText.slice(0, 120), context: 'content' });
       }
     } else if (href.startsWith('http')) external++;
+    if (identityAnchors.length < 40 && (identityRe.test(href) || identityRe.test(anchorText))) {
+      identityAnchors.push({ href, text: anchorText.slice(0, 120) });
+    }
   }
 
   // Descriptive anchor ratio: non-generic anchors / total internal
@@ -1507,7 +1554,7 @@ export function parseHtml(html: string, baseUrl: string, opts: { rendered?: bool
     },
     headings: { h1, h2, h3, sequence: headingSequence },
     canonical,
-    links: { internal, external, internalAnchors, descriptiveAnchorRatio },
+    links: { internal, external, internalAnchors, identityAnchors, descriptiveAnchorRatio },
     images,
     imagesWithAlt,
     wordCount,
@@ -2133,7 +2180,8 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       wordCount: Number(cachedExtraction.data?.wordCount || 0),
       ttlHours: EXTRACTION_CACHE_TTL_HOURS,
     });
-    console.log(`[Scraper] Cache hit: ${parsedUrl.href} (ttl=${EXTRACTION_CACHE_TTL_HOURS}h)`);
+    console.log(`[Scraper] Cache hit: ${parsedUrl.href} (ttl=${EXTRACTION_CACHE_TTL_HOURS}h); refreshing site files`);
+    if (cachedExtraction.data) await refreshSiteFiles(parsedUrl, cachedExtraction.data);
     return attachBrag(
       {
         ...cachedExtraction,
@@ -2198,35 +2246,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     });
   };
 
-  const enrichParsedData = async (data: ScrapeResult['data']) => {
-    try {
-      const [robotsResult, llmsResult, sitemapResult, aiTxtResult, contentSignalsResult, cfMarkdownResult] = await Promise.all([
-        fetchRobotsForOrigin(parsedUrl.origin),
-        fetchLlmsTxt(parsedUrl.origin),
-        fetchSitemap(parsedUrl.origin),
-        fetchAiTxt(parsedUrl.origin),
-        fetchContentSignals(parsedUrl.origin),
-        fetchCfMarkdownAgents(parsedUrl.href),
-      ]);
-      data.robots = robotsResult;
-      data.llmsTxt = llmsResult;
-      data.sitemap = sitemapResult;
-      data.aiTxt = aiTxtResult;
-      data.contentSignals = contentSignalsResult;
-      data.cfMarkdownAgents = cfMarkdownResult;
-
-      if (robotsResult.fetched && robotsResult.rules) {
-        const crawlers = ['GPTBot', 'ChatGPT-User', 'ClaudeBot', 'Anthropic-ai', 'Google-Extended', 'PerplexityBot', 'Applebot-Extended', 'Amazonbot', 'CCBot', 'Bytespider', 'FacebookBot', 'Meta-ExternalAgent', 'Cohere-ai', 'YouBot', 'BingPreview', 'bingbot', 'AdIdxBot', 'MicrosoftPreview', 'BingVideoPreview', 'OAI-SearchBot', 'DuckAssistBot', 'PhindBot'];
-        const access: Record<string, boolean> = {};
-        for (const crawler of crawlers) {
-          access[crawler] = evaluateAgentAllowed(robotsResult.rules, crawler);
-        }
-        data.aiCrawlerAccess = access;
-      }
-    } catch {
-      // Non-fatal enrichment.
-    }
-  };
+  const enrichParsedData = (data: ScrapeResult['data']) => refreshSiteFiles(parsedUrl, data);
 
   const runHttpFetch = async (phase: 'confirm' | 'fallback'): Promise<void> => {
     attemptedMethods.add('http_fetch');

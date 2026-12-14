@@ -3223,6 +3223,7 @@ async function runSingleJobInner(
     }
 
     await safeUpdateAuditJobProgress(job.id, 'answer_presence', 84, ['Checking whether AI answers mention the site']);
+    let _lateAnswerPresence: Promise<Awaited<ReturnType<typeof runAnswerPresenceAnalysis>> | null> | null = null;
     // ── Answer presence (deterministic, DuckDuckGo-based , zero AI dependency) ──
     // Previously only the synchronous analyze path produced answer_presence, so
     // queued (default) scans never got off-page citation evidence or citation
@@ -3238,8 +3239,7 @@ async function runSingleJobInner(
             return scraped.url;
           }
         })();
-        const answerPresence = await Promise.race([
-          runAnswerPresenceAnalysis({
+        const _apRun = runAnswerPresenceAnalysis({
             url: scraped.url,
             domain: apDomain,
             html: apHtml,
@@ -3253,9 +3253,20 @@ async function runSingleJobInner(
             tier: auditTier as 'observer' | 'starter' | 'alignment' | 'signal' | 'agency' | 'scorefix',
             apiKey: (process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '').trim() || undefined,
             auditId: auditRunId,
-          }),
+          });
+        const answerPresence = await Promise.race([
+          _apRun,
           new Promise<null>((resolve) => setTimeout(() => resolve(null), 18_000)),
         ]);
+        if (!answerPresence) {
+          // Keep the run going and save its result once the audit row exists,
+          // instead of leaving the report "pending" forever (nike.com finished
+          // 3s after the cutoff and the result was thrown away).
+          _lateAnswerPresence = Promise.race([
+            _apRun,
+            new Promise<null>((resolve) => setTimeout(() => resolve(null), 90_000)),
+          ]).catch(() => null);
+        }
         if (answerPresence) {
           (finalResult as Record<string, unknown>).answer_presence = answerPresence;
           (finalResult as Record<string, unknown>).answer_presence_status = 'ready';
@@ -3634,6 +3645,31 @@ async function runSingleJobInner(
     // The live AI answer check runs in the background; attach its measured
     // result once it finishes. Chained after the row write above, so the final
     // result write can never overwrite it.
+    if (_lateAnswerPresence) {
+      void _lateAnswerPresence
+        .then(async (late) => {
+          if (!late) {
+            console.warn(`[audit-worker] trace=${traceId} answer presence did not finish within 90s; left pending`);
+            return;
+          }
+          const { spa_visibility_report: _spa, ...lateResult } = late;
+          const saved = await pool.query(
+            `UPDATE audits
+                SET result = COALESCE(result, '{}'::jsonb)
+                             || jsonb_build_object('answer_presence', $1::jsonb, 'answer_presence_status', 'ready'),
+                    updated_at = NOW()
+              WHERE id = $2 AND COALESCE(result->>'answer_presence_status', '') = 'pending'`,
+            [JSON.stringify(lateResult), auditRunId],
+          );
+          console.log(
+            `[audit-worker] trace=${traceId} late answer_presence saved=${(saved.rowCount ?? 0) > 0}: ${late.mentions_found}/${late.queries_tested} queries mentioned`,
+          );
+        })
+        .catch((err: unknown) => {
+          console.warn(`[audit-worker] trace=${traceId} late answer presence save failed: ${(err as Error)?.message || err}`);
+        });
+    }
+
     if (_liveMeasurementPromise) {
       void _liveMeasurementPromise
         .then((summary) => persistAuditCitationMeasurement(auditRunId, summary))

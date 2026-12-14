@@ -98,7 +98,7 @@ export function capWords(text: string, max = ENTITY_PROFILE_MAX_WORDS): string {
 }
 
 const PATTERNS: Record<'about' | 'privacy' | 'terms' | 'imprint', { href: RegExp; text: RegExp; fallback: string[] }> = {
-  about: { href: /\/(about|about-us|company|who-we-are|our-story)(\/|$|\?|\.html)/i, text: /^(about|about us|our story|company|who we are)$/i, fallback: ['/about', '/about-us', '/company'] },
+  about: { href: /(\/(about|about-us|company|who-we-are|our-story)(\/|$|\?|\.html)|^https?:\/\/about\.)/i, text: /^(about|about us|about [\w&.' -]{1,40}|our story|company|who we are)$/i, fallback: ['/about', '/about-us', '/company'] },
   privacy: { href: /privacy/i, text: /privacy/i, fallback: ['/privacy', '/privacy-policy'] },
   terms: { href: /(terms|tos|conditions)/i, text: /(terms|conditions)/i, fallback: ['/terms', '/terms-of-service', '/terms-and-conditions'] },
   imprint: { href: /(imprint|impressum|legal-notice|legal$)/i, text: /(imprint|impressum|legal notice)/i, fallback: [] },
@@ -109,9 +109,28 @@ function siteKey(host: string): string {
   return String(host || '').toLowerCase().replace(/^www\./, '');
 }
 
-/** Same site: same host ignoring www, over http(s). */
-export function isSameSite(a: URL, b: URL): boolean {
-  return /^https?:$/.test(a.protocol) && /^https?:$/.test(b.protocol) && siteKey(a.hostname) === siteKey(b.hostname);
+/**
+ * Same site: same host ignoring www, or a subdomain of the audited host
+ * (about.nike.com, agreementservice.svs.nike.com for nike.com), over http(s).
+ */
+export function isSameSite(candidate: URL, base: URL): boolean {
+  if (!/^https?:$/.test(candidate.protocol) || !/^https?:$/.test(base.protocol)) return false;
+  const c = siteKey(candidate.hostname);
+  const b = siteKey(base.hostname);
+  return c === b || (b.includes('.') && c.endsWith(`.${b}`));
+}
+
+const ANCHOR_RE = /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+
+/** All anchors from raw HTML; used when an older cached scrape has no identityAnchors. */
+function anchorsFromHtml(html: string): Array<{ href: string; text: string }> {
+  const out: Array<{ href: string; text: string }> = [];
+  let m: RegExpExecArray | null;
+  ANCHOR_RE.lastIndex = 0;
+  while ((m = ANCHOR_RE.exec(html)) !== null && out.length < 2000) {
+    out.push({ href: m[1], text: m[2].replace(/<[^>]+>/g, '').trim().slice(0, 120) });
+  }
+  return out;
 }
 
 /** Candidate URLs per kind: links found on the page first, then common paths. */
@@ -124,7 +143,11 @@ export function findCandidateUrls(scrape: ScrapeResult, kind: keyof typeof PATTE
   }
   const origin = base.origin;
   const p = PATTERNS[kind];
-  const anchors = scrape.data?.links?.internalAnchors || [];
+  const links = scrape.data?.links;
+  const anchors: Array<{ href: string; text?: string }> = [
+    ...(links?.internalAnchors || []),
+    ...(links?.identityAnchors || (typeof scrape.data?.html === 'string' ? anchorsFromHtml(scrape.data.html) : [])),
+  ];
   const found: string[] = [];
   for (const a of anchors) {
     if (!a?.href) continue;
@@ -172,7 +195,9 @@ async function fetchFirst(
       // A redirect to the homepage or another site is not the page we asked for.
       // nike.com/privacy -> www.nike.com/privacy is the same site and is kept.
       const final = new URL(res.finalUrl);
-      if (!isSameSite(final, new URL(origin)) || final.pathname === '/' || final.pathname === '') continue;
+      const base = new URL(origin);
+      const isHome = (final.pathname === '/' || final.pathname === '') && siteKey(final.hostname) === siteKey(base.hostname);
+      if (!isSameSite(final, base) || isHome) continue;
       const { title, text } = htmlToText(res.html);
       if (text.length < 200) continue;
       return { url: res.finalUrl, title, text: text.slice(0, MAX_PAGE_CHARS) };

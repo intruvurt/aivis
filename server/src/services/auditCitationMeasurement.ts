@@ -157,9 +157,9 @@ export async function hasRecentCitationTest(userId: string, url: string): Promis
       `SELECT EXISTS(
          SELECT 1 FROM citation_tests
           WHERE user_id = $1 AND url = $2
-            AND created_at > NOW() - ($3::int * INTERVAL '1 day')
+            AND created_at > NOW() - ($3::int * INTERVAL '1 hour')
        ) AS exists`,
-      [userId, url, MEASURE_WINDOW_DAYS],
+      [userId, url, PROBE_DEDUP_HOURS],
     );
     return Boolean(rows[0]?.exists);
   } catch (err) {
@@ -173,6 +173,58 @@ const MAX_PROBE_QUERIES = 2;
 // when ANTHROPIC/OPENAI/GEMINI keys are present) is the canonical citation
 // measurement path. Set CITATION_MULTI_MODEL=false to fall back to the legacy
 // single-model testMultipleQueries path if a regression is observed.
+/**
+ * A new live probe runs at most once per URL per this many hours (spend guard).
+ * Was the 45-day read window, which meant re-audits never re-measured.
+ */
+const PROBE_DEDUP_HOURS = Math.max(1, Number(process.env.CITATION_PROBE_DEDUP_HOURS || 24) || 24);
+
+/**
+ * Most recent completed probe for this URL, as an audit summary. Used when the
+ * dedup guard skips a new probe, so the audit still shows the measured result.
+ */
+export async function loadRecentAuditMeasurement(userId: string, url: string): Promise<AuditCitationMeasurementSummary | null> {
+  try {
+    const { rows } = await getPool().query<{ id: string; summary: any; completed_at: string | null; created_at: string; n: number; m: number; q: number }>(
+      `SELECT ct.id, ct.summary, ct.completed_at, ct.created_at,
+              (SELECT COUNT(*)::int FROM citation_results cr WHERE cr.citation_test_id = ct.id) AS n,
+              (SELECT COUNT(*)::int FROM citation_results cr WHERE cr.citation_test_id = ct.id AND cr.mentioned) AS m,
+              (SELECT COUNT(DISTINCT cr.query)::int FROM citation_results cr WHERE cr.citation_test_id = ct.id) AS q
+         FROM citation_tests ct
+        WHERE ct.user_id = $1 AND ct.url = $2 AND ct.status = 'completed' AND ct.summary IS NOT NULL
+        ORDER BY ct.created_at DESC
+        LIMIT 1`,
+      [userId, url],
+    );
+    const r = rows[0];
+    if (!r) return null;
+    const sm = r.summary || {};
+    const perModel: Record<string, number> = {};
+    for (const [k, v] of Object.entries(sm.per_model_mention_rate || {})) perModel[k] = pct(Number(v));
+    const multi = typeof sm.citation_rate === 'number' || sm.per_model_mention_rate;
+    const judged = Number(r.n) || 0;
+    if (judged === 0 && typeof sm.mention_rate !== 'number') return null;
+    return {
+      measured_at: new Date(r.completed_at || r.created_at).toISOString(),
+      method: multi ? 'multi_model' : 'single_model',
+      citation_test_id: r.id,
+      queries_tested: Number(r.q) || 0,
+      answers_judged: judged,
+      answers_mentioning: Number(r.m) || 0,
+      mention_rate_pct: judged > 0 ? pct((Number(r.m) || 0) / judged) : pct(Number(sm.mention_rate) || 0),
+      citation_rate_pct: typeof sm.citation_rate === 'number' ? pct(sm.citation_rate) : null,
+      models_attempted: typeof sm.models_attempted === 'number' ? sm.models_attempted : null,
+      models_responded: typeof sm.models_responded === 'number' ? sm.models_responded : null,
+      per_model_mention_rate_pct: perModel,
+      basis: sm.basis === 'partial' || sm.basis === 'insufficient_quorum' ? sm.basis : 'measured',
+      reused: true,
+    };
+  } catch (err) {
+    console.warn('[audit-measurement] could not load recent measurement:', err instanceof Error ? err.message : String(err));
+    return null;
+  }
+}
+
 const USE_MULTI_MODEL = String(process.env.CITATION_MULTI_MODEL || 'true').trim().toLowerCase() !== 'false';
 
 function brandFromUrl(url: string): string {
@@ -209,16 +261,30 @@ export async function triggerLiveCitationMeasurement(args: {
   entityAliases?: string[];
 }): Promise<AuditCitationMeasurementSummary | null> {
   try {
-    if (!isMeasurementEligible(args.tier)) return null;
+    const skip = (reason: string) => {
+      console.log(`[audit-measurement] live probe skipped url=${args.url} tier=${args.tier} reason=${reason}`);
+      return null;
+    };
+    if (!isMeasurementEligible(args.tier)) {
+      return skip(CITATION_PROBING_DISABLED ? 'disabled_by_AUDIT_AUTO_CITATION_TEST' : 'tier_below_alignment');
+    }
     const openRouterKey = process.env.OPENROUTER_API_KEY || '';
     const hasAnyProvider =
       openRouterKey || process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY ||
       process.env.GEMINI_API_KEY;
-    if (!hasAnyProvider || !args.userId || !args.url) return null;
-    if (await hasRecentCitationTest(args.userId, args.url)) return null;
+    if (!hasAnyProvider) return skip('no_ai_provider_key');
+    if (!args.userId || !args.url) return skip('missing_user_or_url');
+    if (await hasRecentCitationTest(args.userId, args.url)) {
+      const recent = await loadRecentAuditMeasurement(args.userId, args.url);
+      console.log(
+        `[audit-measurement] live probe skipped url=${args.url} reason=probed_within_${PROBE_DEDUP_HOURS}h ` +
+        `reusing=${recent ? `${recent.citation_test_id} (${recent.answers_mentioning}/${recent.answers_judged})` : 'none'}`,
+      );
+      return recent;
+    }
 
     const brand = (args.brandName || brandFromUrl(args.url)).trim();
-    if (!brand) return null;
+    if (!brand) return skip('no_brand');
 
     if (USE_MULTI_MODEL) {
       return await _triggerMultiModelMeasurement({ ...args, brand, openRouterKey, entityAliases: args.entityAliases });
@@ -335,6 +401,8 @@ export interface AuditCitationMeasurementSummary {
   models_responded: number | null;
   per_model_mention_rate_pct: Record<string, number>;
   basis: 'measured' | 'partial' | 'insufficient_quorum';
+  /** True when this audit reused a probe from an earlier audit of the same URL. */
+  reused?: boolean;
 }
 
 /**
@@ -461,6 +529,7 @@ async function _triggerMultiModelMeasurement(args: {
     return 'chatgpt'; // gpt / mistral / llama → chatgpt bucket for legacy compat
   };
 
+  let resultInsertWarned = false;
   for (const qr of measurement.queries) {
     for (const mr of qr.modelResults) {
       if (mr.status !== 'cited' && mr.status !== 'not_cited') continue;
@@ -470,7 +539,12 @@ async function _triggerMultiModelMeasurement(args: {
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
         [testId, qr.query, modelToPlatform(mr.model), mr.mentioned, 0, (mr.excerpt || '').slice(0, 2000), null, (mr as any).attribution ? JSON.stringify((mr as any).attribution) : null,
          entityMatch?.canonicalEntityId ?? null, entityMatch?.matchedAlias ?? null, entityMatch?.matchRule ?? 'no_match', JSON.stringify(entityMatch?.matchEvidenceIds ?? []), entityMatch?.matchConfidence ?? 0],
-      ).catch(() => undefined);
+      ).catch((err: unknown) => {
+        if (!resultInsertWarned) {
+          resultInsertWarned = true;
+          console.warn('[audit-measurement] citation_results insert failed:', err instanceof Error ? err.message : String(err));
+        }
+      });
     }
   }
 

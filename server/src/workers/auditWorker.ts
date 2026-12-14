@@ -93,7 +93,6 @@ import { getDomainLearnedPriors, type DomainLearnedPriors } from '../services/re
 import { synthesizeResults } from '../services/synthesis.js';
 import { ingestEntityGraph, type CiteLedgerRow } from '../services/graphIngestionService.js';
 import { loadMeasuredPlatformScores, loadEvidenceMetrics, triggerLiveCitationMeasurement } from '../services/auditCitationMeasurement.js';
-import { deriveHeadingStructureScore } from '../services/headingStructureProjection.js';
 import { buildEntityDiscoveryReport, type EntityDiscoveryResult } from '../services/entityDiscoveryService.js';
 import { detectCmsProfile, type CmsDetectionResult } from '../services/cmsDetectorService.js';
 
@@ -2736,7 +2735,7 @@ async function runSingleJobInner(
       // aliases are available. The condition is serialised into finalResult as
       // ai_platform_basis = 'estimated' and checked there to avoid scope issues.
 
-      // Canonical 7-dimension breakdown, mapped from the REAL deterministic rule
+      // Canonical 10-family breakdown, mapped from the REAL deterministic rule
       // family scores (scoreSnapshot.familyScores, 0–100). This is the single
       // platform-wide dimension model — the previous 5-dim "retrieval" view is
       // collapsed into it. Grade bands are canonical (A85/B70/C50/D30).
@@ -2751,15 +2750,18 @@ async function runSingleJobInner(
         Object.entries(_fsRaw).map(([k, v]) => [k, _famMax[k] ? (Number(v) / _famMax[k]) * 100 : Number(v)]),
       ) as unknown as typeof _fsRaw;
       const _avgFs = (...ns: number[]) => (ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : 0);
-      const _headingScore = deriveHeadingStructureScore(evidence.items);
+      // Ten canonical scoring families (avs-v3), labels from CANONICAL_DIMENSION_LABELS.
       _categoryGrades = [
         { label: 'Schema & Structured Data', ..._mkGrade100(_fs.schema) },
-        { label: 'Content Depth', ..._mkGrade100(_fs.content) },
-        { label: 'Technical Trust', ..._mkGrade100(_avgFs(_fs.crawlability, _fs.indexability, _fs.renderability)) },
+        { label: 'Entity & Heading Signals', ..._mkGrade100(_fs.entity) },
+        { label: 'Authority & E-E-A-T', ..._mkGrade100(_fs.authority) },
         { label: 'Meta Tags & Open Graph', ..._mkGrade100(_fs.metadata) },
-        { label: 'AI Readability', ..._mkGrade100(_avgFs(_fs.entity, _fs.citation)) },
-        { label: 'Heading Structure', ..._mkGrade100(_headingScore) },
-        { label: 'Security & Trust', ..._mkGrade100(_avgFs(_fs.trust, _fs.authority)) },
+        { label: 'Content Depth', ..._mkGrade100(_fs.content) },
+        { label: 'Crawlability & Bot Access', ..._mkGrade100(_fs.crawlability) },
+        { label: 'Renderability & Page Speed', ..._mkGrade100(_fs.renderability) },
+        { label: 'Citation Signal Quality', ..._mkGrade100(_fs.citation) },
+        { label: 'Indexability & Link Graph', ..._mkGrade100(_fs.indexability) },
+        { label: 'Security & Trust Signals', ..._mkGrade100(_fs.trust) },
       ];
 
       // ── Finalized score snapshot (single source of truth) ──────────────────
@@ -2783,8 +2785,8 @@ async function runSingleJobInner(
         entity: 'Entity & Heading Signals',
         content: 'Content Depth',
         citation: 'Citation Signal Quality',
-        trust: 'Security & Trust',
-        authority: 'Authority / E-E-A-T',
+        trust: 'Security & Trust Signals',
+        authority: 'Authority & E-E-A-T',
       };
       const _dimensions: DimensionResult[] = Object.keys(_familyWeights)
         .filter((k) => _familyWeights[k] > 0)

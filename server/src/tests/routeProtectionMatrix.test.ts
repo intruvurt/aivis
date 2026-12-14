@@ -21,6 +21,7 @@ const EXPLICIT_PUBLIC_ALLOWLIST_REASON: Record<string, string> = {
     'webhookStagingRoutes.ts': 'staging webhook receiver validated by service key/signature',
     'v1WebhookRoutes.ts': 'legacy provider webhook receiver with signature checks',
     'badgeRoutes.ts': 'public embeddable badge surface',
+    'statusRoutes.ts': 'public /status page snapshot; cached 30s, no hosts, keys or raw errors in payload',
     'workerProgressRoutes.ts': 'mounted behind authRequired+requireAdminKey at server route registration',
     'internalCompilerRoutes.ts': 'internal service key checks outside user auth boundary',
     'a2aOAuthRoutes.ts': 'A2A OAuth uses RFC 9728 JWT-bearer verification with trusted-issuer allowlist, not user session auth',

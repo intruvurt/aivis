@@ -52,12 +52,21 @@ if (!existsSync(redirectsPath)) {
   // SPA fallback is expressed as explicit client-side route prefix rewrites.
   // Assert at least the auth route (and a couple of app routes) are covered.
   const SPA_ROUTE_PREFIXES = [
-    '/auth* /index.html 200',
-    '/dashboard* /index.html 200',
-    '/app* /index.html 200',
-    '/analyze* /index.html 200',
+    '/auth* / 200',
+    '/dashboard* / 200',
+    '/app* / 200',
+    '/analyze* / 200',
   ];
   const missingRules = SPA_ROUTE_PREFIXES.filter((rule) => !raw.includes(rule));
+  // Rewriting to /index.html makes Cloudflare Pages answer with a 308 to "/",
+  // so every SPA route bounces to the homepage. Fail the build on that target.
+  const indexHtmlRewrites = raw
+    .split(/\r?\n/)
+    .filter((line) => /^\/[^\s#]*\*\s+\/index\.html\s+200\b/.test(line.trim()));
+  if (indexHtmlRewrites.length > 0) {
+    fail('dist/_redirects rewrites SPA routes to /index.html, which Cloudflare Pages 308-redirects to "/":');
+    for (const line of indexHtmlRewrites) console.error(`[verify-dist]   ❌ ${line.trim()} (use "/" as the target)`);
+  }
   if (missingRules.length > 0) {
     fail('dist/_redirects is missing required SPA fallback rules for client-side routes:');
     for (const rule of missingRules) {

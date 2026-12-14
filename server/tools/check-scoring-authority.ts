@@ -75,13 +75,49 @@ for (const file of files) {
     }
 }
 
-if (violations.length > 0) {
+// Ratchet baseline: the guard landed with hundreds of pre-existing hits
+// (any Math.round counts), so existing ones are frozen in a baseline and only
+// NEW hits fail. Keys are file + pattern + trimmed line text, counted, so the
+// baseline survives unrelated line-number shifts. Fixing a hit lowers the
+// count; regenerate with `--update-baseline` to lock in the improvement.
+const BASELINE_PATH = path.join(repoRoot, 'server', 'tools', 'scoring-authority-baseline.json');
+const keyOf = (v: { file: string; line: number; match: string }) => {
+    const text = fs.readFileSync(path.join(repoRoot, v.file), 'utf8').split(/\r?\n/)[v.line - 1]?.trim() ?? '';
+    return `${v.file}|${v.match}|${text}`;
+};
+const counts = new Map<string, number>();
+for (const v of violations) counts.set(keyOf(v), (counts.get(keyOf(v)) ?? 0) + 1);
+
+if (process.argv.includes('--update-baseline')) {
+    const sorted = Object.fromEntries([...counts.entries()].sort(([a], [b]) => a.localeCompare(b)));
+    fs.writeFileSync(BASELINE_PATH, JSON.stringify(sorted, null, 2) + '\n');
+    console.log(`Scoring authority baseline written: ${violations.length} existing hit(s) in ${counts.size} key(s).`);
+    process.exit(0);
+}
+
+const baseline: Record<string, number> = fs.existsSync(BASELINE_PATH)
+    ? JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'))
+    : {};
+const remaining = new Map(Object.entries(baseline));
+const newViolations = violations.filter((v) => {
+    const k = keyOf(v);
+    const left = remaining.get(k) ?? 0;
+    if (left > 0) {
+        remaining.set(k, left - 1);
+        return false;
+    }
+    return true;
+});
+const baselined = violations.length - newViolations.length;
+
+if (newViolations.length > 0) {
     console.error('\nSCORING AUTHORITY VIOLATION\n');
-    for (const v of violations) {
+    for (const v of newViolations) {
         console.error(`Found scoring calculation: ${v.file}:${v.line} -> ${v.match}`);
     }
     console.error('\nExpected: server/src/services/scoringEngine.ts and approved adapters only.');
+    console.error(`(${baselined} pre-existing hit(s) are baselined in server/tools/scoring-authority-baseline.json.)`);
     process.exitCode = 2;
 } else {
-    console.log('Scoring authority check passed — no duplicate calculators found.');
+    console.log(`Scoring authority check passed — no new scoring calculators (${baselined} baselined pre-existing hit(s)).`);
 }

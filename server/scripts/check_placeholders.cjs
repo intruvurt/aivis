@@ -8,7 +8,7 @@ const ENV_FILE = path.join(ROOT, ".env");
 
 const PLACEHOLDER_PATTERNS = [
   /replace[_-]?with/i,
-  /replace(?:_|-)?me/i,
+  /\breplace(?:_|-)?me\b/i, // \b so "replacement" is not a hit
   /changeme/i,
   /REPLACE_/i,
   /\b(todo|tbd)\b/i,
@@ -26,6 +26,8 @@ function scanFile(filePath) {
   const matches = [];
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
+    // Lines that *detect* placeholders opt out with this marker.
+    if (line.includes("placeholder-scan-ignore")) continue;
     for (const p of PLACEHOLDER_PATTERNS) {
       if (p.test(line)) {
         matches.push({ line: i + 1, text: line.trim() });
@@ -41,7 +43,8 @@ function walkDir(dir, cb) {
   for (const ent of entries) {
     const full = path.join(dir, ent.name);
     if (ent.isDirectory()) {
-      if (ent.name === "node_modules" || ent.name === "dist") continue;
+      // Tests are not production code (it.todo etc. are legitimate there).
+      if (["node_modules", "dist", "tests", "__tests__", "__mocks__"].includes(ent.name)) continue;
       walkDir(full, cb);
     } else if (ent.isFile()) {
       cb(full);
@@ -67,6 +70,7 @@ function main() {
         !file.endsWith(".json")
       )
         return;
+      if (/\.test\.[jt]s$/.test(file)) return;
       const matches = scanFile(file);
       if (matches.length)
         summary.push({ file: path.relative(ROOT, file), matches });

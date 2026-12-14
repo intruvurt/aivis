@@ -56,6 +56,6 @@ export function isPlaceholderValue(value?: string): boolean {
     if (!value) return true;
     const s = String(value).trim();
     if (!s) return true;
-    const patterns = [/replace[_-]?with/i, /replace(?:_|-)?me/i, /changeme/i, /REPLACE_/i, /^todo$/i, /^tbd$/i];
+    const patterns = [/replace[_-]?with/i, /replace(?:_|-)?me/i, /changeme/i, /REPLACE_/i, /^todo$/i, /^tbd$/i]; // placeholder-scan-ignore: detector pattern
     return patterns.some((p) => p.test(s));
 }

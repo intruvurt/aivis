@@ -19,7 +19,8 @@ function collectGuideRules(source, arrayName) {
   const slice = arrayEnd === -1 ? segment : segment.slice(0, arrayEnd);
 
   const rules = [];
-  const regex = /match:\s*"(exact|prefix)"[\s\S]*?path:\s*"([^"]+)"/g;
+  // Accept either quote style (Prettier's singleQuote rewrites the source).
+  const regex = /match:\s*["'](exact|prefix)["'][\s\S]*?path:\s*["']([^"']+)["']/g;
   let m;
   while ((m = regex.exec(slice)) !== null) {
     rules.push({ match: m[1], path: m[2] });

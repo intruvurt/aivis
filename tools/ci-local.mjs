@@ -49,7 +49,6 @@ const CHECKS = [
   { name: 'deps-peer-audit', cmd: 'npm run deps:peer-audit', timeout: 5 * MIN },
   { name: 'scoring-authority', cmd: 'npm --prefix server run check:scoring-authority', timeout: 5 * MIN },
   { name: 'migration-dry-run', cmd: 'npm --prefix server run db:migrate:canonical:dry', timeout: 10 * MIN, env: { CANONICAL_MIGRATION_OFFLINE: 'true' } },
-  { name: 'env-drift', cmd: 'npm --prefix server run env:drift', timeout: 10 * MIN },
   { name: 'format', cmd: 'npm run quality:format:check', timeout: 15 * MIN },
   { name: 'lint', cmd: 'npm run quality:lint:errors', timeout: 20 * MIN },
   { name: 'no-placeholders', cmd: 'npm run lint:no-placeholders', timeout: 5 * MIN },

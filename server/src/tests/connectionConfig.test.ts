@@ -26,7 +26,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 vi.hoisted(() => {
     process.env.NODE_ENV = 'test';
-    process.env.DATABASE_URL ??= 'postgres://test:test@localhost:5432/test_migration';
+    process.env.DATABASE_URL ??= 'postgres://user:password@localhost:5432/test_migration';
     process.env.DATABASE_DIRECT_URL ??= process.env.DATABASE_URL;
 });
 

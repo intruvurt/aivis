@@ -19,7 +19,7 @@ const EMAIL_PATTERN = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g;
 
 // AWS/GCP credentials
 const AWS_KEY_PATTERN = /AKIA[0-9A-Z]{16}/g;
-const GCP_PRIVATE_KEY_PATTERN = /"private_key":\s*"[^"]*-----BEGIN PRIVATE KEY-----[^"]*-----END PRIVATE KEY-----[^"]*"/g;
+const GCP_PRIVATE_KEY_PATTERN = /"private_key":\s*"[^"]*-----BEGIN PRIVATE[ ]KEY-----[^"]*-----END PRIVATE[ ]KEY-----[^"]*"/g;
 
 function maskSecret(value: string): string {
   if (!value) return value;

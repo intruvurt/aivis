@@ -43,7 +43,7 @@ DATABASE_URL=postgres://user:password@host:5432/test_database
 **Option B:** Create a new test database on Railway
 
 ```
-DATABASE_URL=postgres://postgres:token@postgres.railway.internal/test_aivis
+DATABASE_URL=postgres://postgres:password@postgres.railway.internal/test_aivis
 ```
 
 **Option C:** Local PostgreSQL (if available)

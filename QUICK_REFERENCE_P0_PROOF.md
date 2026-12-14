@@ -158,7 +158,7 @@ f1211abf  Fix missing braces in p0 integration tests
 cd server
 
 # Set database URL (Railway PostgreSQL)
-export DATABASE_URL="postgresql://postgres:tlhgDSbNafRFtrABYjCwzyeSxJMvNwRi@postgres-wve9.acela.proxy.rlwy.net:55580/railway"
+export DATABASE_URL="postgresql://postgres:password@postgres-wve9.acela.proxy.rlwy.net:55580/railway"
 
 # Option 1: Verify database schema (8 checks)
 npm.cmd test -- verify-p0-database.test.ts

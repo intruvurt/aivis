@@ -1,0 +1,342 @@
+/**
+ * Site entity profile: a short (<= 200 words) plain-language description of
+ * what a site is and how an AI system is likely to perceive it, built ONLY
+ * from content collected during the audit:
+ *
+ *   - page title, meta description, OG tags, H1        (from the scrape)
+ *   - JSON-LD Organization / WebSite / LocalBusiness     (from the scrape)
+ *   - the site's About page                              (fetched here)
+ *   - legal documents: privacy, terms, imprint            (fetched here)
+ *
+ * Every source carries an evidence ID (EV-{sha256}) and its URL, so each
+ * sentence of the summary can be traced to a collected page. If too little
+ * was collected, the summary is "Insufficient validated evidence collected."
+ * instead of a guess (AGENTS.md: Evidence Before Intelligence).
+ *
+ * Summary text comes from one OpenRouter model call that is given only the
+ * collected excerpts. If the call fails, a deterministic summary is built from
+ * the extracted facts. `method` records which one produced the text.
+ */
+
+import { createHash } from 'crypto';
+import { isSafeExternalUrl } from '../middleware/securityMiddleware.js';
+import { callAIProvider } from './aiProviders.js';
+import { getOpenRouterKey } from '../lib/openRouterChat.js';
+import type { ScrapeResult } from './scraper.js';
+
+export const ENTITY_PROFILE_MAX_WORDS = 200;
+export const INSUFFICIENT_EVIDENCE = 'Insufficient validated evidence collected.';
+const PROFILE_MODEL = process.env.ENTITY_PROFILE_MODEL || 'google/gemini-2.5-flash-lite';
+const FETCH_TIMEOUT_MS = 6_000;
+const MAX_PAGE_CHARS = 4_000;
+
+export type EntitySourceKind = 'homepage' | 'structured_data' | 'about' | 'privacy' | 'terms' | 'imprint';
+
+export interface EntitySource {
+  evidence_id: string;
+  kind: EntitySourceKind;
+  url: string;
+  title?: string;
+  excerpt: string;
+}
+
+export interface EntityFacts {
+  name?: string;
+  legal_name?: string;
+  description?: string;
+  founding_date?: string;
+  location?: string;
+  jurisdiction?: string;
+  same_as: string[];
+  legal_last_updated?: string;
+}
+
+export interface SiteEntityProfile {
+  summary: string;
+  word_count: number;
+  method: 'llm_grounded' | 'deterministic' | 'insufficient_evidence';
+  model?: string;
+  facts: EntityFacts;
+  sources: EntitySource[];
+  missing: EntitySourceKind[];
+  generated_at: string;
+}
+
+// ── helpers ──────────────────────────────────────────────────────────────────
+
+export function evidenceIdFor(auditRunId: string, kind: string, url: string): string {
+  return `EV-${createHash('sha256').update(`${auditRunId}:entity_profile:${kind}:${url}`).digest('hex').slice(0, 12)}`;
+}
+
+export function htmlToText(html: string): { title?: string; text: string } {
+  const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/\s+/g, ' ').trim();
+  const text = html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
+    .replace(/<(nav|header|footer)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return { title, text };
+}
+
+export function countWords(text: string): number {
+  return text.trim() ? text.trim().split(/\s+/).length : 0;
+}
+
+export function capWords(text: string, max = ENTITY_PROFILE_MAX_WORDS): string {
+  const words = text.trim().split(/\s+/);
+  if (words.length <= max) return text.trim();
+  const cut = words.slice(0, max).join(' ');
+  const lastStop = cut.lastIndexOf('.');
+  return lastStop > cut.length * 0.6 ? cut.slice(0, lastStop + 1) : `${cut}…`;
+}
+
+const PATTERNS: Record<'about' | 'privacy' | 'terms' | 'imprint', { href: RegExp; text: RegExp; fallback: string[] }> = {
+  about: { href: /\/(about|about-us|company|who-we-are|our-story)(\/|$|\?|\.html)/i, text: /^(about|about us|our story|company|who we are)$/i, fallback: ['/about', '/about-us', '/company'] },
+  privacy: { href: /privacy/i, text: /privacy/i, fallback: ['/privacy', '/privacy-policy'] },
+  terms: { href: /(terms|tos|conditions)/i, text: /(terms|conditions)/i, fallback: ['/terms', '/terms-of-service', '/terms-and-conditions'] },
+  imprint: { href: /(imprint|impressum|legal-notice|legal$)/i, text: /(imprint|impressum|legal notice)/i, fallback: [] },
+};
+
+/** Candidate URLs per kind: links found on the page first, then common paths. */
+export function findCandidateUrls(scrape: ScrapeResult, kind: keyof typeof PATTERNS): string[] {
+  let origin: string;
+  try {
+    origin = new URL(scrape.url).origin;
+  } catch {
+    return [];
+  }
+  const p = PATTERNS[kind];
+  const anchors = scrape.data?.links?.internalAnchors || [];
+  const found: string[] = [];
+  for (const a of anchors) {
+    if (!a?.href) continue;
+    if (p.href.test(a.href) || p.text.test(String(a.text || '').trim())) {
+      try {
+        const abs = new URL(a.href, origin);
+        if (abs.origin === origin) found.push(abs.toString().split('#')[0]);
+      } catch { /* skip malformed */ }
+    }
+  }
+  const all = [...found, ...p.fallback.map((path) => origin + path)];
+  return [...new Set(all)].slice(0, 3);
+}
+
+type Fetcher = (url: string) => Promise<{ ok: boolean; status: number; html: string; finalUrl: string }>;
+
+const defaultFetcher: Fetcher = async (url) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      redirect: 'follow',
+      headers: { 'user-agent': 'AiVIS-EntityProfile/1.1 (+https://aivis.biz)', accept: 'text/html' },
+    });
+    const type = res.headers.get('content-type') || '';
+    const html = res.ok && /html|text/i.test(type) ? (await res.text()).slice(0, 400_000) : '';
+    return { ok: res.ok, status: res.status, html, finalUrl: res.url || url };
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+async function fetchFirst(
+  urls: string[],
+  origin: string,
+  fetcher: Fetcher,
+): Promise<{ url: string; title?: string; text: string } | null> {
+  for (const url of urls) {
+    if (!isSafeExternalUrl(url)) continue;
+    try {
+      const res = await fetcher(url);
+      if (!res.ok || !res.html) continue;
+      // A redirect to the homepage or another host is not the page we asked for.
+      const final = new URL(res.finalUrl);
+      if (final.origin !== origin || final.pathname === '/' || final.pathname === '') continue;
+      const { title, text } = htmlToText(res.html);
+      if (text.length < 200) continue;
+      return { url: res.finalUrl, title, text: text.slice(0, MAX_PAGE_CHARS) };
+    } catch {
+      /* try the next candidate */
+    }
+  }
+  return null;
+}
+
+const ORG_TYPES = /organization|corporation|localbusiness|onlinebusiness|store|website|brand|ngo|educationalorganization/i;
+
+export function extractFacts(scrape: ScrapeResult, legalTexts: string[]): EntityFacts {
+  const facts: EntityFacts = { same_as: [] };
+  const raw = Array.isArray(scrape.data?.structuredData?.raw) ? scrape.data.structuredData.raw : [];
+  const nodes: any[] = [];
+  const walk = (n: any) => {
+    if (!n || typeof n !== 'object') return;
+    if (Array.isArray(n)) return n.forEach(walk);
+    nodes.push(n);
+    if (Array.isArray(n['@graph'])) n['@graph'].forEach(walk);
+  };
+  raw.forEach(walk);
+  const typeOf = (n: any) => (Array.isArray(n['@type']) ? n['@type'].join(' ') : String(n['@type'] || ''));
+  const org = nodes.find((n) => /organization|corporation|localbusiness|onlinebusiness/i.test(typeOf(n)))
+    || nodes.find((n) => ORG_TYPES.test(typeOf(n)));
+  if (org) {
+    if (typeof org.name === 'string') facts.name = org.name.trim();
+    if (typeof org.legalName === 'string') facts.legal_name = org.legalName.trim();
+    if (typeof org.description === 'string') facts.description = org.description.trim().slice(0, 400);
+    if (typeof org.foundingDate === 'string') facts.founding_date = org.foundingDate;
+    const addr = org.address;
+    if (addr && typeof addr === 'object') {
+      facts.location = [addr.addressLocality, addr.addressRegion, addr.addressCountry?.name || addr.addressCountry]
+        .filter((v: unknown) => typeof v === 'string' && v)
+        .join(', ') || undefined;
+    }
+    const sameAs = Array.isArray(org.sameAs) ? org.sameAs : org.sameAs ? [org.sameAs] : [];
+    facts.same_as = sameAs.filter((s: unknown): s is string => typeof s === 'string').slice(0, 8);
+  }
+  if (!facts.name) {
+    const site = String((scrape.data?.meta as Record<string, unknown> | undefined)?.ogSiteName || '').trim();
+    if (site) facts.name = site;
+  }
+
+  const legal = legalTexts.join(' ');
+  if (!facts.legal_name) {
+    const m = legal.match(/\b([A-Z][A-Za-z0-9&.,' -]{1,60}?\s(?:Inc\.?|LLC|L\.L\.C\.|Ltd\.?|Limited|GmbH|S\.A\.|SAS|B\.V\.|Pty Ltd|Corp\.?|Corporation|PLC|AG|SRL|S\.r\.l\.))(?=[\s,.;)])/);
+    if (m) facts.legal_name = m[1].replace(/^(?:by|of|and|the)\s+/i, '').trim();
+  }
+  const juris = legal.match(/governed by (?:and construed in accordance with )?the laws of (?:the )?((?:State|Commonwealth|Province) of [A-Z][a-zA-Z ]+|[A-Z][a-zA-Z ]{2,40})/);
+  if (juris) facts.jurisdiction = juris[1].replace(/\s+(and|without|excluding)\b.*$/i, '').trim();
+  const updated = legal.match(/(?:last (?:updated|modified|revised)|effective(?: date)?)\s*:?\s*([A-Z][a-z]+ \d{1,2},? \d{4}|\d{4}-\d{2}-\d{2}|\d{1,2} [A-Z][a-z]+ \d{4})/i);
+  if (updated) facts.legal_last_updated = updated[1];
+  return facts;
+}
+
+export function deterministicSummary(facts: EntityFacts, sources: EntitySource[], hostname: string): string {
+  const home = sources.find((s) => s.kind === 'homepage');
+  const about = sources.find((s) => s.kind === 'about');
+  const name = facts.name || hostname;
+  const parts: string[] = [];
+  const desc = facts.description || home?.excerpt;
+  parts.push(desc ? `${name} describes itself as: "${capWords(desc, 45)}"` : `${name} gives no self-description in its title or meta tags.`);
+  if (about) parts.push(`Its About page says: "${capWords(about.excerpt, 50)}"`);
+  if (facts.legal_name) parts.push(`Legal documents name the operating entity as ${facts.legal_name}${facts.jurisdiction ? `, under the laws of ${facts.jurisdiction}` : ''}.`);
+  if (facts.location) parts.push(`Structured data places it in ${facts.location}.`);
+  if (facts.founding_date) parts.push(`It states a founding date of ${facts.founding_date}.`);
+  if (facts.same_as.length) parts.push(`It links ${facts.same_as.length} external profile(s) via sameAs, which helps AI systems confirm the entity.`);
+  const missing = (['about', 'privacy', 'terms'] as const).filter((k) => !sources.some((s) => s.kind === k));
+  if (missing.length) parts.push(`No ${missing.join(', ')} page could be collected, so AI systems have less to verify who runs the site.`);
+  return capWords(parts.join(' '));
+}
+
+const SYSTEM_PROMPT = `You write a short entity profile of a website for an AI-visibility audit.
+Rules:
+- Use ONLY facts in the SOURCES. Never add outside knowledge, guesses, or invented details.
+- At most ${ENTITY_PROFILE_MAX_WORDS} words, plain prose, no headings, no bullet points.
+- Cover: what the site/business is and offers, who it serves, who operates it (from legal pages if present), and how an AI assistant would likely categorise and describe it based on these signals.
+- Point out contradictions or gaps (e.g. title says one thing, About page another; no legal entity named; site looks parked or for sale).
+- If the sources are too thin to say what the site is, say exactly that.`;
+
+// ── main ─────────────────────────────────────────────────────────────────────
+
+export async function buildSiteEntityProfile(
+  auditRunId: string,
+  scrape: ScrapeResult,
+  deps: { fetcher?: Fetcher; summarize?: (prompt: string) => Promise<string> } = {},
+): Promise<SiteEntityProfile> {
+  const fetcher = deps.fetcher || defaultFetcher;
+  const generated_at = new Date().toISOString();
+  let origin = '';
+  let hostname = '';
+  try {
+    const u = new URL(scrape.url);
+    origin = u.origin;
+    hostname = u.hostname.replace(/^www\./, '');
+  } catch { /* handled by insufficient evidence below */ }
+
+  const d = scrape.data || ({} as ScrapeResult['data']);
+  const sources: EntitySource[] = [];
+  const homeExcerpt = [
+    d.title && `Title: ${d.title}`,
+    d.meta?.description && `Meta description: ${d.meta.description}`,
+    d.meta?.ogTitle && d.meta.ogTitle !== d.title && `OG title: ${d.meta.ogTitle}`,
+    d.meta?.ogDescription && d.meta.ogDescription !== d.meta?.description && `OG description: ${d.meta.ogDescription}`,
+    Array.isArray(d.headings?.h1) && d.headings.h1.length && `H1: ${d.headings.h1.slice(0, 2).join(' | ')}`,
+    d.body && `Opening copy: ${String(d.body).replace(/\s+/g, ' ').slice(0, 600)}`,
+  ].filter(Boolean).join('\n');
+  if (homeExcerpt && origin) {
+    sources.push({ evidence_id: evidenceIdFor(auditRunId, 'homepage', scrape.url), kind: 'homepage', url: scrape.url, title: d.title, excerpt: homeExcerpt });
+  }
+
+  const legalTexts: string[] = [];
+  if (origin) {
+    const [about, privacy, terms, imprint] = await Promise.all(
+      (['about', 'privacy', 'terms', 'imprint'] as const).map((k) => fetchFirst(findCandidateUrls(scrape, k), origin, fetcher)),
+    );
+    const add = (kind: EntitySourceKind, page: { url: string; title?: string; text: string } | null, len: number) => {
+      if (!page) return;
+      sources.push({ evidence_id: evidenceIdFor(auditRunId, kind, page.url), kind, url: page.url, title: page.title, excerpt: page.text.slice(0, len) });
+    };
+    add('about', about, 1500);
+    add('privacy', privacy, 800);
+    add('terms', terms, 800);
+    add('imprint', imprint, 600);
+    for (const p of [privacy, terms, imprint]) if (p) legalTexts.push(p.text);
+  }
+
+  const facts = extractFacts(scrape, legalTexts);
+  const orgJson = (Array.isArray(d.structuredData?.raw) ? d.structuredData.raw : []).length > 0 && (facts.name || facts.description || facts.legal_name);
+  if (orgJson) {
+    sources.push({
+      evidence_id: evidenceIdFor(auditRunId, 'structured_data', scrape.url),
+      kind: 'structured_data',
+      url: scrape.url,
+      excerpt: JSON.stringify({ name: facts.name, legalName: facts.legal_name, description: facts.description, foundingDate: facts.founding_date, location: facts.location, sameAs: facts.same_as }),
+    });
+  }
+  const missing = (['about', 'privacy', 'terms'] as EntitySourceKind[]).filter((k) => !sources.some((s) => s.kind === k));
+
+  const substantive = sources.reduce((n, s) => n + s.excerpt.length, 0);
+  if (!sources.length || substantive < 80) {
+    return { summary: INSUFFICIENT_EVIDENCE, word_count: countWords(INSUFFICIENT_EVIDENCE), method: 'insufficient_evidence', facts, sources, missing, generated_at };
+  }
+
+  const prompt = [
+    `SITE: ${hostname}`,
+    'SOURCES:',
+    ...sources.map((s) => `[${s.evidence_id}] (${s.kind}) ${s.url}\n${s.excerpt}`),
+    `EXTRACTED FACTS: ${JSON.stringify(facts)}`,
+    `MISSING PAGES: ${missing.join(', ') || 'none'}`,
+    `Write the entity profile now (max ${ENTITY_PROFILE_MAX_WORDS} words).`,
+  ].join('\n\n');
+
+  const summarize = deps.summarize || (async (p: string) => {
+    const apiKey = getOpenRouterKey();
+    if (!apiKey) throw new Error('OPENROUTER_API_KEY not configured');
+    return callAIProvider({
+      provider: 'openrouter',
+      model: PROFILE_MODEL,
+      prompt: p,
+      apiKey,
+      opts: { systemPrompt: SYSTEM_PROMPT, max_tokens: 450, temperature: 0.1, responseFormat: 'text', timeoutMs: 15_000, retryOnTimeout: false },
+    });
+  });
+
+  try {
+    const text = String(await summarize(prompt) || '').replace(/\s+/g, ' ').trim();
+    if (countWords(text) >= 20) {
+      const summary = capWords(text);
+      return { summary, word_count: countWords(summary), method: 'llm_grounded', model: deps.summarize ? undefined : PROFILE_MODEL, facts, sources, missing, generated_at };
+    }
+    console.warn('[EntityProfile] model summary too short; using deterministic summary', { words: countWords(text) });
+  } catch (err: any) {
+    console.warn('[EntityProfile] model summary failed; using deterministic summary', { reason: err?.message || String(err) });
+  }
+  const summary = deterministicSummary(facts, sources, hostname);
+  return { summary, word_count: countWords(summary), method: 'deterministic', facts, sources, missing, generated_at };
+}

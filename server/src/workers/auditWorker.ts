@@ -94,6 +94,7 @@ import { synthesizeResults } from '../services/synthesis.js';
 import { ingestEntityGraph, type CiteLedgerRow } from '../services/graphIngestionService.js';
 import { loadMeasuredPlatformScores, loadEvidenceMetrics, triggerLiveCitationMeasurement } from '../services/auditCitationMeasurement.js';
 import { buildEntityDiscoveryReport, type EntityDiscoveryResult } from '../services/entityDiscoveryService.js';
+import { buildSiteEntityProfile, type SiteEntityProfile } from '../services/siteEntityProfile.js';
 import { detectCmsProfile, type CmsDetectionResult } from '../services/cmsDetectorService.js';
 
 
@@ -2003,6 +2004,8 @@ async function runSingleJobInner(
     let finalScore = 0;
     let finalResult: Record<string, unknown> = {};
     let entityDiscoveryReport: EntityDiscoveryResult | null = null;
+    // Entity profile fetches About + legal pages; started early, awaited before forensics.
+    let siteEntityProfilePromise: Promise<SiteEntityProfile | null> = Promise.resolve(null);
     let cmsProfile: CmsDetectionResult | null = null;
     let extractionConfidence: ExtractionConfidenceReport | null = null;
     let signalProvenance: Record<string, unknown> | null = null;
@@ -2030,6 +2033,10 @@ async function runSingleJobInner(
         diff: { pageChecks: diff.pageChecks },
       }));
 
+      siteEntityProfilePromise = buildSiteEntityProfile(auditRunId, scraped).catch((err: any) => {
+        console.warn(`[audit-worker] entity profile failed (non-fatal): ${err?.message || err}`);
+        return null;
+      });
       entityDiscoveryReport = await buildEntityDiscoveryReport(scraped);
       cmsProfile = detectCmsProfile(scraped);
       auditTrace('ENTITY_DISCOVERY_COMPLETED', {
@@ -2400,6 +2407,8 @@ async function runSingleJobInner(
         });
       }
 
+      await safeUpdateAuditJobProgress(job.id, 'validate', 70, ['Validating findings against collected evidence']);
+
       // ── BRAG Framework (four-gate orchestration) ─────────────────────────
       // Runs the richer BASED/RETRIEVAL/AUDITABLE/GRADING framework over the
       // same evidence. NON-FATAL: a framework failure must not discard the audit.
@@ -2495,6 +2504,7 @@ async function runSingleJobInner(
       const urlObj = new URL(scraped.url);
       let scanId = auditRunId;
       let citeRows: CiteLedgerRow[] = [];
+      await safeUpdateAuditJobProgress(job.id, 'ledger', 76, ['Committing evidence to the citation ledger']);
 
       // 6. Commit canonical citation_ledger rows before any derived score/graph
       // projections. createAuditEvidenceEntry resolves scan_runs through the
@@ -3210,6 +3220,19 @@ async function runSingleJobInner(
       };
     }
 
+    // ── Entity profile (About page, legal docs, title/description) ──────────
+    await safeUpdateAuditJobProgress(job.id, 'entity_profile', 80, ['Reading About and legal pages', 'Writing the entity profile']);
+    try {
+      const entityProfile = await Promise.race([
+        siteEntityProfilePromise,
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 20_000)),
+      ]);
+      (finalResult as Record<string, unknown>).entity_profile = entityProfile;
+      (finalResult as Record<string, unknown>).entity_profile_status = entityProfile ? 'ready' : 'unavailable';
+    } catch {
+      (finalResult as Record<string, unknown>).entity_profile_status = 'unavailable';
+    }
+
     // ── Content forensics (deterministic deep-read of the scraped copy) ─────
     // Depth, readability, promise-match, echo-lines, stuffing, title-thread.
     // Pure function of the scrape (no AI, no clock in verdicts), so it rides
@@ -3228,6 +3251,7 @@ async function runSingleJobInner(
       (finalResult as Record<string, unknown>).content_forensics_status = 'failed';
     }
 
+    await safeUpdateAuditJobProgress(job.id, 'answer_presence', 84, ['Checking whether AI answers mention the site']);
     // ── Answer presence (deterministic, DuckDuckGo-based , zero AI dependency) ──
     // Previously only the synchronous analyze path produced answer_presence, so
     // queued (default) scans never got off-page citation evidence or citation
@@ -3340,6 +3364,7 @@ async function runSingleJobInner(
       });
     }
 
+    await safeUpdateAuditJobProgress(job.id, 'gap_diagnostic', 88, ['Comparing readiness with measured citations']);
     // ── Gap diagnostic ─────────────────────────────────────────────────────────
     // Runs unconditionally so structural_score and citation_gap are always present
     // on finalResult regardless of whether answer presence succeeded or timed out.

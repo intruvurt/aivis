@@ -1560,6 +1560,13 @@ export interface AnalysisResponse {
    */
   content_forensics?: ContentForensicsReport;
   /**
+   * Entity profile: <= 200 words on what the site is and how AI is likely to
+   * perceive it, written only from collected pages (homepage meta, JSON-LD,
+   * About page, privacy/terms/imprint). Each source carries an evidence ID.
+   */
+  entity_profile?: SiteEntityProfile | null;
+  entity_profile_status?: 'ready' | 'unavailable';
+  /**
    * Score composition metadata — present when citation presence data was available
    * at audit time and blended into visibility_score.
    *
@@ -6566,4 +6573,32 @@ export interface FullAnalysisResult {
   /** Merged top-10 recommendations across all agents, de-duped and ranked */
   topRecommendations: AgentRecommendation[];
   aggregateForecast?: AgentForecast;
+}
+
+export interface SiteEntityProfileSource {
+  evidence_id: string;
+  kind: 'homepage' | 'structured_data' | 'about' | 'privacy' | 'terms' | 'imprint';
+  url: string;
+  title?: string;
+  excerpt: string;
+}
+
+export interface SiteEntityProfile {
+  summary: string;
+  word_count: number;
+  method: 'llm_grounded' | 'deterministic' | 'insufficient_evidence';
+  model?: string;
+  facts: {
+    name?: string;
+    legal_name?: string;
+    description?: string;
+    founding_date?: string;
+    location?: string;
+    jurisdiction?: string;
+    same_as: string[];
+    legal_last_updated?: string;
+  };
+  sources: SiteEntityProfileSource[];
+  missing: SiteEntityProfileSource['kind'][];
+  generated_at: string;
 }

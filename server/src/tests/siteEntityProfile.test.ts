@@ -1,0 +1,124 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  buildSiteEntityProfile,
+  capWords,
+  countWords,
+  extractFacts,
+  findCandidateUrls,
+  INSUFFICIENT_EVIDENCE,
+} from '../services/siteEntityProfile.js';
+
+const longText = (s: string) => `${s} `.repeat(30);
+
+function scrape(overrides: Record<string, unknown> = {}): any {
+  return {
+    url: 'https://acme.example.com/',
+    data: {
+      title: 'Acme Widgets: Industrial widgets for factories',
+      meta: { description: 'Acme makes durable industrial widgets for factories across Europe.' },
+      headings: { h1: ['Industrial widgets that last'], h2: [] },
+      body: 'Acme designs and manufactures industrial widgets. Trusted by 400 factories.',
+      links: {
+        internal: 3,
+        external: 0,
+        internalAnchors: [
+          { href: '/company/about', text: 'About', context: 'nav' },
+          { href: '/legal/privacy', text: 'Privacy', context: 'footer' },
+          { href: '/legal/terms', text: 'Terms', context: 'footer' },
+        ],
+      },
+      structuredData: {
+        jsonLdCount: 1, malformedJsonLdCount: 0, types: {}, uniqueTypes: ['Organization'], hasLocalBusiness: false, hasFAQ: false, hasService: false,
+        raw: [{ '@type': 'Organization', name: 'Acme Widgets', sameAs: ['https://www.linkedin.com/company/acme'], address: { addressLocality: 'Berlin', addressCountry: 'DE' } }],
+      },
+      ...overrides,
+    },
+  };
+}
+
+const pages: Record<string, string> = {
+  'https://acme.example.com/company/about': `<html><title>About Acme</title><body><p>${longText('Acme was founded by engineers in Berlin to build widgets.')}</p></body></html>`,
+  'https://acme.example.com/legal/privacy': `<html><body><p>${longText('Acme Widgets GmbH processes personal data. Last updated: March 3, 2026.')}</p></body></html>`,
+  'https://acme.example.com/legal/terms': `<html><body><p>${longText('These terms are governed by the laws of Germany and Acme Widgets GmbH.')}</p></body></html>`,
+};
+
+const fetcher = vi.fn(async (url: string) => {
+  const html = pages[url];
+  return { ok: Boolean(html), status: html ? 200 : 404, html: html || '', finalUrl: url };
+});
+
+describe('site entity profile', () => {
+  it('collects About and legal pages, extracts facts, and cites evidence IDs', async () => {
+    const summarize = vi.fn(async (prompt: string) => {
+      expect(prompt).toContain('Acme was founded by engineers');
+      expect(prompt).toContain('Acme Widgets GmbH');
+      return 'Acme Widgets is a Berlin-based maker of industrial widgets for factories, operated by Acme Widgets GmbH under German law. An AI assistant would likely categorise it as an industrial B2B manufacturer with a clear identity.';
+    });
+    const p = await buildSiteEntityProfile('run-1', scrape(), { fetcher, summarize });
+
+    expect(p.method).toBe('llm_grounded');
+    expect(p.sources.map((s) => s.kind).sort()).toEqual(['about', 'homepage', 'privacy', 'structured_data', 'terms']);
+    for (const s of p.sources) expect(s.evidence_id).toMatch(/^EV-[0-9a-f]{12}$/);
+    expect(p.facts.name).toBe('Acme Widgets');
+    expect(p.facts.legal_name).toBe('Acme Widgets GmbH');
+    expect(p.facts.jurisdiction).toBe('Germany');
+    expect(p.facts.location).toBe('Berlin, DE');
+    expect(p.facts.legal_last_updated).toBe('March 3, 2026');
+    expect(p.missing).toEqual([]);
+    expect(p.word_count).toBeLessThanOrEqual(200);
+  });
+
+  it('falls back to a deterministic, fact-based summary when the model fails', async () => {
+    const p = await buildSiteEntityProfile('run-2', scrape(), {
+      fetcher,
+      summarize: async () => { throw new Error('timeout'); },
+    });
+    expect(p.method).toBe('deterministic');
+    expect(p.summary).toContain('Acme Widgets GmbH');
+    expect(p.summary).toContain('About page says');
+    expect(countWords(p.summary)).toBeLessThanOrEqual(200);
+  });
+
+  it('reports missing pages and never invents a legal entity', async () => {
+    const none = vi.fn(async (url: string) => ({ ok: false, status: 404, html: '', finalUrl: url }));
+    const p = await buildSiteEntityProfile('run-3', scrape({ structuredData: undefined, links: { internal: 0, external: 0 } }), {
+      fetcher: none,
+      summarize: async () => { throw new Error('down'); },
+    });
+    expect(p.missing).toEqual(['about', 'privacy', 'terms']);
+    expect(p.facts.legal_name).toBeUndefined();
+    expect(p.summary).toMatch(/No about, privacy, terms page could be collected/);
+  });
+
+  it('returns "Insufficient validated evidence collected." when nothing was scraped', async () => {
+    const p = await buildSiteEntityProfile('run-4', { url: 'https://empty.example.com/', data: {} } as any, {
+      fetcher: vi.fn(async (url: string) => ({ ok: false, status: 404, html: '', finalUrl: url })),
+      summarize: vi.fn(),
+    });
+    expect(p.method).toBe('insufficient_evidence');
+    expect(p.summary).toBe(INSUFFICIENT_EVIDENCE);
+  });
+
+  it('ignores redirects to the homepage or another host', async () => {
+    const redirecting = vi.fn(async (url: string) => ({ ok: true, status: 200, html: `<p>${longText('home page text')}</p>`, finalUrl: url.includes('privacy') ? 'https://evil.example.net/x' : 'https://acme.example.com/' }));
+    const p = await buildSiteEntityProfile('run-5', scrape(), { fetcher: redirecting, summarize: async () => { throw new Error('x'); } });
+    expect(p.sources.some((s) => ['about', 'privacy', 'terms'].includes(s.kind))).toBe(false);
+  });
+
+  it('finds candidate URLs from on-page links first, same origin only', () => {
+    const s = scrape();
+    s.data.links.internalAnchors.push({ href: 'https://other.example.org/privacy', text: 'Privacy', context: 'footer' });
+    const urls = findCandidateUrls(s, 'privacy');
+    expect(urls[0]).toBe('https://acme.example.com/legal/privacy');
+    expect(urls.every((u) => u.startsWith('https://acme.example.com/'))).toBe(true);
+  });
+
+  it('caps text at 200 words', () => {
+    const t = Array.from({ length: 260 }, (_, i) => `w${i}`).join(' ');
+    expect(countWords(capWords(t))).toBeLessThanOrEqual(200);
+  });
+
+  it('extracts nothing from empty legal text', () => {
+    expect(extractFacts(scrape({ structuredData: undefined }), [])).toEqual({ same_as: [] });
+  });
+});

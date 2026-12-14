@@ -53,6 +53,7 @@ import toast from 'react-hot-toast';
 import type { AnalysisResponse } from '@aivis/shared-types';
 import { getScoreBand } from '../utils/scoreUtils.js';
 import ContentForensicsPanel from './ContentForensicsPanel.js';
+import EntityProfilePanel from './EntityProfilePanel.js';
 import CitationStatusPanel, { deriveCitationStatus } from './CitationStatusPanel.js';
 import CitationEngineTrendChart from './CitationEngineTrendChart.js';
 import ScoreDecayChart from './ScoreDecayChart.js';
@@ -2368,6 +2369,9 @@ export default function ScanResultScreen({
                   )}
                 </motion.div>
               )}
+
+              {/* Entity profile: what the site is, from its own pages */}
+              {result.entity_profile && <EntityProfilePanel profile={result.entity_profile} />}
 
               {/* Executive Summary */}
               {(summaryText || (result.key_takeaways && result.key_takeaways.length > 0)) && (

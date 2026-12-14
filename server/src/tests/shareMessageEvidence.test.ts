@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest';
+import { generateHeadline, generateReportSummary, generateShareMessage } from '../services/publicReportLinks.js';
+
+const ENGINE_CLAIM = /(is not being cited|cited consistently|cited across|dominates AI citations|earns strong AI citations)/i;
+
+describe('share text makes citation claims only from live checks', () => {
+  it('never claims citation status from the readiness score alone', () => {
+    for (const score of [20, 44, 60, 75, 95]) {
+      const d = { entityName: 'nike.com', score, topGap: 'Exactly one H1 heading' };
+      for (const text of [generateShareMessage(d, 'nike'), generateHeadline(d), generateReportSummary(d)]) {
+        expect(text).not.toMatch(ENGINE_CLAIM);
+      }
+      expect(generateShareMessage(d, 'nike')).toContain('reflects readiness only');
+    }
+  });
+
+  it('reports the measured mention count when live checks ran', () => {
+    const msg = generateShareMessage({ entityName: 'nike.com', score: 44, liveChecks: { tested: 9, mentioned: 7 } }, 'nike');
+    expect(msg).toContain('In live checks, AI engines mentioned nike.com in 7 of 9 answers.');
+    expect(msg).toContain('Score: 44/100');
+  });
+});

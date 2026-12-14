@@ -426,6 +426,8 @@ export type StructuredData = {
 
 export type RobotsInfo = {
   fetched: boolean;
+  /** HTTP status of the final response; undefined when the request itself failed. */
+  httpStatus?: number;
   raw?: string;
   allows?: Record<string, boolean>;
   rules?: Record<string, { allow: string[]; disallow: string[]; crawlDelay?: number }>;
@@ -669,6 +671,37 @@ function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
   }) as Promise<T>;
 }
 
+/** Hostname without a leading "www." for same-site comparisons. */
+function bareHost(host: string): string {
+  return String(host || '').toLowerCase().replace(/^www\./, '');
+}
+
+/**
+ * fetch() that follows redirects only within the same site (apex <-> www,
+ * http -> https) and only to public hosts. robots.txt, sitemap.xml and
+ * llms.txt on many sites (nike.com -> www.nike.com) sit behind a 301; with
+ * redirect:'manual' those files were recorded as missing. Cross-site or
+ * private-network redirects are not followed (SSRF guard).
+ */
+export async function fetchSameSiteFollow(target: string, init: RequestInit, maxHops = 4): Promise<Response> {
+  let current = target;
+  const startHost = bareHost(new URL(target).hostname);
+  for (let hop = 0; ; hop++) {
+    const res = await fetch(current, { ...init, redirect: 'manual' });
+    const location = res.headers.get('location');
+    if (res.status < 300 || res.status >= 400 || !location || hop >= maxHops) return res;
+    let next: URL;
+    try {
+      next = new URL(location, current);
+    } catch {
+      return res;
+    }
+    const safe = normalizePublicHttpUrl(next.toString());
+    if (!safe.ok || bareHost(next.hostname) !== startHost) return res;
+    current = next.toString();
+  }
+}
+
 /**
  * Fetch and parse robots.txt for the given origin.
  * Returns a simple structure indicating allow/disallow for common AI crawlers.
@@ -679,12 +712,12 @@ async function fetchRobotsForOrigin(origin: string): Promise<RobotsInfo> {
 
   const target = `${origin.replace(/\/$/, '')}/robots.txt`;
   try {
-    const res = await fetch(target, {
+    const res = await fetchSameSiteFollow(target, {
       signal: controller.signal,
       redirect: 'manual',
       headers: { 'User-Agent': 'ai-visible-engine-bot/1.0' },
     });
-    if (!res.ok) return { fetched: false };
+    if (!res.ok) return { fetched: false, httpStatus: res.status };
 
     const txt = await res.text();
     const parsed = parseRobotsTxt(txt);
@@ -727,7 +760,7 @@ async function fetchRobotsForOrigin(origin: string): Promise<RobotsInfo> {
       return candidates.length ? Math.min(...candidates) : undefined;
     })();
 
-    return { fetched: true, raw: txt, allows, rules: parsed, sitemapDirectives, ...(crawlDelayS !== undefined ? { crawlDelayS } : {}) };
+    return { fetched: true, httpStatus: res.status, raw: txt, allows, rules: parsed, sitemapDirectives, ...(crawlDelayS !== undefined ? { crawlDelayS } : {}) };
   } catch {
     return { fetched: false };
   } finally {
@@ -759,7 +792,7 @@ async function fetchLlmsTxt(origin: string): Promise<{
   const t = setTimeout(() => controller.abort(), 4000);
   const target = `${origin.replace(/\/$/, '')}/llms.txt`;
   try {
-    const res = await fetch(target, {
+    const res = await fetchSameSiteFollow(target, {
       signal: controller.signal,
       redirect: 'manual',
       headers: { 'User-Agent': 'ai-visible-engine-bot/1.0' },
@@ -836,7 +869,7 @@ async function fetchAiTxt(origin: string): Promise<NonNullable<ScrapeResult['dat
   const t = setTimeout(() => controller.abort(), 4000);
   const target = `${origin.replace(/\/$/, '')}/ai.txt`;
   try {
-    const res = await fetch(target, {
+    const res = await fetchSameSiteFollow(target, {
       signal: controller.signal,
       redirect: 'manual',
       headers: { 'User-Agent': 'ai-visible-engine-bot/1.0' },
@@ -880,7 +913,7 @@ async function fetchContentSignals(origin: string): Promise<NonNullable<ScrapeRe
   const t = setTimeout(() => controller.abort(), 4000);
   const target = `${origin.replace(/\/$/, '')}/content-signals.txt`;
   try {
-    const res = await fetch(target, {
+    const res = await fetchSameSiteFollow(target, {
       signal: controller.signal,
       redirect: 'manual',
       headers: { 'User-Agent': 'ai-visible-engine-bot/1.0' },
@@ -929,7 +962,7 @@ async function fetchCfMarkdownAgents(url: string): Promise<NonNullable<ScrapeRes
   const controller = new AbortController();
   const t = setTimeout(() => controller.abort(), 4000);
   try {
-    const res = await fetch(url, {
+    const res = await fetchSameSiteFollow(url, {
       signal: controller.signal,
       redirect: 'manual',
       headers: {
@@ -998,7 +1031,7 @@ async function fetchSitemap(origin: string): Promise<{
   const t = setTimeout(() => controller.abort(), 4000);
   const target = `${origin.replace(/\/$/, '')}/sitemap.xml`;
   try {
-    const res = await fetch(target, {
+    const res = await fetchSameSiteFollow(target, {
       signal: controller.signal,
       redirect: 'manual',
       headers: { 'User-Agent': 'ai-visible-engine-bot/1.0' },

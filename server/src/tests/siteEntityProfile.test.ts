@@ -105,6 +105,26 @@ describe('site entity profile', () => {
     expect(p.sources.some((s) => ['about', 'privacy', 'terms'].includes(s.kind))).toBe(false);
   });
 
+  it('keeps pages reached through an apex to www redirect (nike.com -> www.nike.com)', async () => {
+    const wwwFetcher = vi.fn(async (url: string) => {
+      const html = pages[url];
+      return { ok: Boolean(html), status: html ? 200 : 404, html: html || '', finalUrl: url.replace('https://acme.example.com', 'https://www.acme.example.com') };
+    });
+    const summarize = vi.fn(async (prompt: string) => {
+      expect(prompt).toContain('not collected by the crawler');
+      return 'Acme Widgets is a Berlin-based maker of industrial widgets.';
+    });
+    const p = await buildSiteEntityProfile('run-6', scrape(), { fetcher: wwwFetcher, summarize });
+    expect(p.sources.map((s) => s.kind)).toEqual(expect.arrayContaining(['about', 'privacy', 'terms']));
+    expect(p.missing).toEqual([]);
+  });
+
+  it('accepts www links on an apex site as same-site candidates', () => {
+    const s = scrape();
+    s.data.links.internalAnchors = [{ href: 'https://www.acme.example.com/help/privacy-policy', text: 'Privacy', context: 'footer' }];
+    expect(findCandidateUrls(s, 'privacy')[0]).toBe('https://www.acme.example.com/help/privacy-policy');
+  });
+
   it('finds candidate URLs from on-page links first, same origin only', () => {
     const s = scrape();
     s.data.links.internalAnchors.push({ href: 'https://other.example.org/privacy', text: 'Privacy', context: 'footer' });

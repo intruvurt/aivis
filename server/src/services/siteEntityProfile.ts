@@ -22,7 +22,7 @@ import { createHash } from 'crypto';
 import { isSafeExternalUrl } from '../middleware/securityMiddleware.js';
 import { callAIProvider } from './aiProviders.js';
 import { getOpenRouterKey } from '../lib/openRouterChat.js';
-import type { ScrapeResult } from './scraper.js';
+import { fetchSameSiteFollow, type ScrapeResult } from './scraper.js';
 
 export const ENTITY_PROFILE_MAX_WORDS = 200;
 export const INSUFFICIENT_EVIDENCE = 'Insufficient validated evidence collected.';
@@ -104,14 +104,25 @@ const PATTERNS: Record<'about' | 'privacy' | 'terms' | 'imprint', { href: RegExp
   imprint: { href: /(imprint|impressum|legal-notice|legal$)/i, text: /(imprint|impressum|legal notice)/i, fallback: [] },
 };
 
+/** Host without a leading "www.", so nike.com and www.nike.com count as one site. */
+function siteKey(host: string): string {
+  return String(host || '').toLowerCase().replace(/^www\./, '');
+}
+
+/** Same site: same host ignoring www, over http(s). */
+export function isSameSite(a: URL, b: URL): boolean {
+  return /^https?:$/.test(a.protocol) && /^https?:$/.test(b.protocol) && siteKey(a.hostname) === siteKey(b.hostname);
+}
+
 /** Candidate URLs per kind: links found on the page first, then common paths. */
 export function findCandidateUrls(scrape: ScrapeResult, kind: keyof typeof PATTERNS): string[] {
-  let origin: string;
+  let base: URL;
   try {
-    origin = new URL(scrape.url).origin;
+    base = new URL(scrape.url);
   } catch {
     return [];
   }
+  const origin = base.origin;
   const p = PATTERNS[kind];
   const anchors = scrape.data?.links?.internalAnchors || [];
   const found: string[] = [];
@@ -120,7 +131,7 @@ export function findCandidateUrls(scrape: ScrapeResult, kind: keyof typeof PATTE
     if (p.href.test(a.href) || p.text.test(String(a.text || '').trim())) {
       try {
         const abs = new URL(a.href, origin);
-        if (abs.origin === origin) found.push(abs.toString().split('#')[0]);
+        if (isSameSite(abs, base)) found.push(abs.toString().split('#')[0]);
       } catch { /* skip malformed */ }
     }
   }
@@ -134,9 +145,10 @@ const defaultFetcher: Fetcher = async (url) => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    const res = await fetch(url, {
+    // Follows apex <-> www and http -> https only; never another host or a
+    // private address (a plain redirect:'follow' would allow both).
+    const res = await fetchSameSiteFollow(url, {
       signal: controller.signal,
-      redirect: 'follow',
       headers: { 'user-agent': 'AiVIS-EntityProfile/1.1 (+https://aivis.biz)', accept: 'text/html' },
     });
     const type = res.headers.get('content-type') || '';
@@ -157,9 +169,10 @@ async function fetchFirst(
     try {
       const res = await fetcher(url);
       if (!res.ok || !res.html) continue;
-      // A redirect to the homepage or another host is not the page we asked for.
+      // A redirect to the homepage or another site is not the page we asked for.
+      // nike.com/privacy -> www.nike.com/privacy is the same site and is kept.
       const final = new URL(res.finalUrl);
-      if (final.origin !== origin || final.pathname === '/' || final.pathname === '') continue;
+      if (!isSameSite(final, new URL(origin)) || final.pathname === '/' || final.pathname === '') continue;
       const { title, text } = htmlToText(res.html);
       if (text.length < 200) continue;
       return { url: res.finalUrl, title, text: text.slice(0, MAX_PAGE_CHARS) };
@@ -240,7 +253,8 @@ Rules:
 - At most ${ENTITY_PROFILE_MAX_WORDS} words, plain prose, no headings, no bullet points.
 - Cover: what the site/business is and offers, who it serves, who operates it (from legal pages if present), and how an AI assistant would likely categorise and describe it based on these signals.
 - Point out contradictions or gaps (e.g. title says one thing, About page another; no legal entity named; site looks parked or for sale).
-- If the sources are too thin to say what the site is, say exactly that.`;
+- If the sources are too thin to say what the site is, say exactly that.
+- MISSING PAGES lists pages the crawler could not collect (blocked, timed out, or not linked). Never say the site lacks or has no such page; say it could not be collected for this audit.`;
 
 // ── main ─────────────────────────────────────────────────────────────────────
 
@@ -311,7 +325,7 @@ export async function buildSiteEntityProfile(
     'SOURCES:',
     ...sources.map((s) => `[${s.evidence_id}] (${s.kind}) ${s.url}\n${s.excerpt}`),
     `EXTRACTED FACTS: ${JSON.stringify(facts)}`,
-    `MISSING PAGES: ${missing.join(', ') || 'none'}`,
+    `MISSING PAGES (not collected by the crawler; the site may still have them): ${missing.join(', ') || 'none'}`,
     `Write the entity profile now (max ${ENTITY_PROFILE_MAX_WORDS} words).`,
   ].join('\n\n');
 

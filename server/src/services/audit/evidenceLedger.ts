@@ -362,7 +362,16 @@ function robotsEvidence(robots?: RobotsInfo): RawEvidenceItem {
   const aiBlocked = aiAgents.filter((a) => allows[a] === false);
   const allBlocked = aiBlocked.length >= 2;
 
-  if (!fetched) notes.push('robots.txt was not fetched or does not exist.');
+  if (!fetched) {
+    const status = robots?.httpStatus;
+    notes.push(
+      status === 404 || status === 410
+        ? `robots.txt does not exist (HTTP ${status}).`
+        : status
+          ? `robots.txt could not be retrieved (HTTP ${status}); presence not verified.`
+          : 'robots.txt could not be retrieved (network error or timeout); presence not verified.',
+    );
+  }
   if (allBlocked) notes.push('Multiple AI crawlers are blocked via robots.txt.');
   if (aiBlocked.length > 0 && !allBlocked) notes.push(`Some AI crawlers blocked: ${aiBlocked.join(', ')}`);
 

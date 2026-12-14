@@ -22,6 +22,7 @@ import { RecommendationList } from '../components/RecommendationList.js';
 import PlatformProofLoopCard from '../components/PlatformProofLoopCard.js';
 import TextSummaryView from '../components/TextSummaryView.js';
 import SyntheticResultBanner from '../components/SyntheticResultBanner.js';
+import EntityProfilePanel from '../components/EntityProfilePanel.js';
 
 interface PublicAuditResponse {
   id: string;
@@ -996,50 +997,56 @@ export default function PublicReportPage() {
                 </div>
               )}
 
-              <div className="rounded-xl border border-cyan-400/20 bg-cyan-500/5 p-4 space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xs uppercase tracking-wide text-cyan-200/80">
-                      Entity profile
-                    </p>
-                    <h3 className="mt-1 text-base font-semibold text-white">
-                      {entityProfile?.name || 'Entity description'}
-                    </h3>
+              {reportResult?.entity_profile ? (
+                <EntityProfilePanel profile={reportResult.entity_profile} />
+              ) : (
+                <div className="rounded-xl border border-cyan-400/20 bg-cyan-500/5 p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-xs uppercase tracking-wide text-cyan-200/80">
+                        Entity profile
+                      </p>
+                      <h3 className="mt-1 text-base font-semibold text-white">
+                        {entityProfile?.name || 'Entity description'}
+                      </h3>
+                    </div>
+                    {entityProfile?.clarityScore != null && (
+                      <span className="shrink-0 text-sm font-semibold text-cyan-200">
+                        {Math.round(entityProfile.clarityScore)}/100 clarity
+                      </span>
+                    )}
                   </div>
-                  {entityProfile?.clarityScore != null && (
-                    <span className="shrink-0 text-sm font-semibold text-cyan-200">
-                      {Math.round(entityProfile.clarityScore)}/100 clarity
-                    </span>
+                  {entityProfile?.description ? (
+                    <p className="text-sm leading-6 text-white/80">{entityProfile.description}</p>
+                  ) : (
+                    <p className="text-sm leading-6 text-amber-200/80">
+                      No page description was extracted from the audited URL. AI systems have less
+                      reliable entity context when the page does not state what the entity is.
+                    </p>
                   )}
+                  {entityProfile?.clarityExcerpt &&
+                    entityProfile.clarityExcerpt !== entityProfile.description && (
+                      <p className="border-l-2 border-cyan-300/30 pl-3 text-xs leading-5 text-white/55">
+                        Extracted entity signal: {entityProfile.clarityExcerpt}
+                      </p>
+                    )}
+                  <div className="grid gap-2 text-xs text-white/55 sm:grid-cols-2">
+                    {entityProfile?.pageTitle && (
+                      <p>
+                        Page title: <span className="text-white/75">{entityProfile.pageTitle}</span>
+                      </p>
+                    )}
+                    {entityProfile?.canonicalUrl && (
+                      <p>
+                        Canonical:{' '}
+                        <span className="text-white/75 break-all">
+                          {entityProfile.canonicalUrl}
+                        </span>
+                      </p>
+                    )}
+                  </div>
                 </div>
-                {entityProfile?.description ? (
-                  <p className="text-sm leading-6 text-white/80">{entityProfile.description}</p>
-                ) : (
-                  <p className="text-sm leading-6 text-amber-200/80">
-                    No page description was extracted from the audited URL. AI systems have less
-                    reliable entity context when the page does not state what the entity is.
-                  </p>
-                )}
-                {entityProfile?.clarityExcerpt &&
-                  entityProfile.clarityExcerpt !== entityProfile.description && (
-                    <p className="border-l-2 border-cyan-300/30 pl-3 text-xs leading-5 text-white/55">
-                      Extracted entity signal: {entityProfile.clarityExcerpt}
-                    </p>
-                  )}
-                <div className="grid gap-2 text-xs text-white/55 sm:grid-cols-2">
-                  {entityProfile?.pageTitle && (
-                    <p>
-                      Page title: <span className="text-white/75">{entityProfile.pageTitle}</span>
-                    </p>
-                  )}
-                  {entityProfile?.canonicalUrl && (
-                    <p>
-                      Canonical:{' '}
-                      <span className="text-white/75 break-all">{entityProfile.canonicalUrl}</span>
-                    </p>
-                  )}
-                </div>
-              </div>
+              )}
 
               <div className="rounded-xl border border-amber-400/20 bg-amber-500/5 p-4 space-y-3">
                 <div className="flex items-start justify-between gap-3">

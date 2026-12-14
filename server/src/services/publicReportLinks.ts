@@ -94,6 +94,12 @@ export interface ReportAuditData {
   authoritySources?: number;
   topGap?: string;
   topModel?: string;
+  /**
+   * Live AI answer checks from this audit (answer_presence). Citation claims
+   * in share text are made ONLY from these counts, never from the readiness
+   * score band: a readiness score says nothing about whether engines cite you.
+   */
+  liveChecks?: { tested: number; mentioned: number };
 }
 
 function scoreBand(score: number): 'exceptional' | 'strong' | 'partial' | 'invisible' {
@@ -103,122 +109,50 @@ function scoreBand(score: number): 'exceptional' | 'strong' | 'partial' | 'invis
   return 'invisible';
 }
 
+/** Readiness wording per band: describes on-page signals, not citations. */
+function readinessPhrase(score: number): string {
+  const band = scoreBand(score);
+  if (band === 'exceptional') return 'has nearly all the on-page signals AI answer engines use to pick sources';
+  if (band === 'strong') return 'has most of the on-page signals AI answer engines use to pick sources';
+  if (band === 'partial') return 'has some of the on-page signals AI answer engines use, with clear gaps';
+  return 'is missing many of the on-page signals AI answer engines use to pick sources';
+}
+
+/** Evidence-backed citation sentence, or an explicit "not measured" note. */
+export function liveCheckSentence(data: ReportAuditData): string {
+  const lc = data.liveChecks;
+  if (lc && lc.tested > 0) {
+    const m = Math.max(0, Math.min(lc.mentioned, lc.tested));
+    return `In live checks, AI engines mentioned ${data.entityName} in ${m} of ${lc.tested} answers.`;
+  }
+  return 'Live AI answer checks did not complete for this audit, so this score reflects readiness only, not measured citations.';
+}
+
 export function generateReportTitle(data: ReportAuditData): string {
   return `${data.entityName} AI Readiness Results`;
 }
 
 export function generateReportSummary(data: ReportAuditData): string {
-  const band = scoreBand(data.score);
-  const gap = data.topGap ? ` The largest opportunity for improvement was ${data.topGap.toLowerCase()} authority.` : '';
-
-  if (band === 'exceptional') {
-    return `${data.entityName} achieved an AI Visibility Score of ${data.score}/100, demonstrating exceptional presence across AI search engines and strong citation coverage.${gap}`;
-  }
-  if (band === 'strong') {
-    return `${data.entityName} achieved an AI Visibility Score of ${data.score}/100 with strong citation coverage across major AI search engines.${gap}`;
-  }
-  if (band === 'partial') {
-    return `${data.entityName} achieved an AI Visibility Score of ${data.score}/100, appearing in AI-generated answers with significant citation opportunities remaining.${gap}`;
-  }
-  return `${data.entityName} achieved an AI Visibility Score of ${data.score}/100, with limited visibility across AI search experiences.${gap}`;
+  const gap = data.topGap ? ` The largest gap found was: ${data.topGap}.` : '';
+  return `${data.entityName} scored ${data.score}/100 for AI citation readiness: it ${readinessPhrase(data.score)}. ${liveCheckSentence(data)}${gap}`;
 }
 
 export function generateHeadline(data: ReportAuditData): string {
-  const band = scoreBand(data.score);
-  const entity = data.entityName;
-  const gap = data.topGap;
-  const model = data.topModel;
-
-  if (band === 'exceptional') {
-    return gap
-      ? `${entity} dominates AI citations but leaves ${gap.toLowerCase()} opportunities on the table.`
-      : `${entity} demonstrates exceptional AI visibility across major search engines.`;
-  }
-  if (band === 'strong') {
-    if (gap && model) {
-      return `${entity} earns strong AI citations on ${model}, but ${gap.toLowerCase()} remains underutilized.`;
-    }
-    if (gap) {
-      return `${entity} is highly visible in AI search, but ${gap.toLowerCase()} remains underutilized.`;
-    }
-    return `${entity} has strong AI discoverability with several opportunities to increase citation frequency.`;
-  }
-  if (band === 'partial') {
-    return gap
-      ? `${entity} appears in AI answers, but ${gap.toLowerCase()} gaps limit consistent citation.`
-      : `${entity} appears in AI-generated answers but significant citation opportunities remain untapped.`;
-  }
-  return gap
-    ? `${entity} is largely invisible across AI search — ${gap.toLowerCase()} is the biggest gap.`
-    : `${entity} is largely invisible across AI search experiences.`;
+  const gap = data.topGap ? ` Biggest gap: ${data.topGap}.` : '';
+  return `${data.entityName} ${readinessPhrase(data.score)}.${gap}`;
 }
 
 export function generateShareMessage(data: ReportAuditData, slug: string): string {
-  const band = scoreBand(data.score);
   const url = `${FRONTEND_URL}/audits/${encodeURIComponent(slug)}`;
-
-  const citationLine = data.topModel && data.citationRate !== undefined
-    ? `${Math.round(data.citationRate)}% citation rate on ${data.topModel}.`
-    : data.topModel
-      ? `Strong citation performance on ${data.topModel}.`
-      : '';
-
-  const gapLine = data.topGap
-    ? ` ${data.topGap} identified as the biggest growth opportunity.`
-    : '';
-
-  const context = citationLine
-    ? `${citationLine}${gapLine}`
-    : gapLine.trim() || '';
-
+  const gapLine = data.topGap ? ` Biggest gap: ${data.topGap}.` : '';
   // Embed the URL inline with the message — "See the full report:" as a separate
   // line followed by a bare URL made the notification panel look disconnected.
-  if (band === 'exceptional') {
-    return [
-      `We audited ${data.entityName}'s AI citation readiness.`,
-      '',
-      `Score: ${data.score}/100`,
-      '',
-      `${data.entityName} is cited consistently across ChatGPT, Perplexity, Claude, and Google AI.${context ? ' ' + context : ''} Rare score in this range.`,
-      '',
-      `Full report: ${url}`,
-    ].join('\n');
-  }
-
-  if (band === 'strong') {
-    return [
-      `We audited ${data.entityName}'s AI citation readiness.`,
-      '',
-      `Score: ${data.score}/100`,
-      '',
-      `${data.entityName} is cited across major AI engines${data.topModel ? ` — strongest on ${data.topModel}` : ''}. ${data.topGap ? `${data.topGap} is the next gap to close.` : 'A few structural gaps remain before reaching top-tier coverage.'}`,
-      '',
-      `Full report: ${url}`,
-    ].join('\n');
-  }
-
-  if (band === 'partial') {
-    return [
-      `We audited ${data.entityName}'s AI citation readiness.`,
-      '',
-      `Score: ${data.score}/100`,
-      '',
-      `${data.entityName} shows up in some AI answers but drops out in others. ${data.topGap ? `${data.topGap} is the biggest gap holding it back.` : 'Inconsistent entity signals and citation structure are the main blockers.'}`,
-      '',
-      `Full report: ${url}`,
-    ].join('\n');
-  }
-
-  // invisible
-  const invisibleGapLine = data.topGap
-    ? `Top blocker: ${data.topGap}. Fix this and the score moves.`
-    : `Missing entity signals and citation structure are the most common blockers at this score.`;
   return [
     `We audited ${data.entityName}'s AI citation readiness.`,
     '',
     `Score: ${data.score}/100`,
     '',
-    `${data.entityName} is not being cited by ChatGPT, Perplexity, Claude, or Google AI — the content is present but the trust signals aren't. ${invisibleGapLine}`,
+    `${data.entityName} ${readinessPhrase(data.score)}. ${liveCheckSentence(data)}${gapLine}`,
     '',
     `Full report: ${url}`,
   ].join('\n');
@@ -358,6 +292,7 @@ export async function createOrRefreshPublicReportLink(args: {
     authoritySources: args.auditData?.authoritySources,
     topGap: args.auditData?.topGap,
     topModel: args.auditData?.topModel,
+    liveChecks: args.auditData?.liveChecks,
   };
 
   const reportTitle = generateReportTitle(reportData);

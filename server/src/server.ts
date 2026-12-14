@@ -15261,6 +15261,11 @@ app.post(
         authoritySources: auditResult?.authority_sources ?? auditResult?.authoritySources,
         topGap: derivedTopGap,
         topModel: auditResult?.top_model ?? auditResult?.topModel ?? auditResult?.best_platform,
+        liveChecks: (() => {
+          const ap = auditResult?.answer_presence;
+          const tested = Number(ap?.queries_tested ?? 0);
+          return tested > 0 ? { tested, mentioned: Number(ap?.mentions_found ?? 0) } : undefined;
+        })(),
       };
 
       const shareLink = await createOrRefreshPublicReportLink({
@@ -15451,6 +15456,11 @@ app.post(
         citationRate: publicAuditResult?.citation_rate ?? publicAuditResult?.citationRate,
         topGap: publicDerivedTopGap,
         topModel: publicAuditResult?.top_model ?? publicAuditResult?.topModel,
+        liveChecks: (() => {
+          const ap = publicAuditResult?.answer_presence;
+          const tested = Number(ap?.queries_tested ?? 0);
+          return tested > 0 ? { tested, mentioned: Number(ap?.mentions_found ?? 0) } : undefined;
+        })(),
       };
 
       const shareLink = await createOrRefreshPublicReportLink({

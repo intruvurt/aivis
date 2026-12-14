@@ -1251,7 +1251,11 @@ function ModelBreakdown({
   modelScores?: AnalysisResponse['ai_model_scores'];
   tier: Tier;
   /** Present on 'estimated' scores: the page signals and weights behind each engine. */
-  derivation?: { summary?: string; inputs?: Record<string, number | null>; weights?: Record<string, Record<string, number>> };
+  derivation?: {
+    summary?: string;
+    inputs?: Record<string, number | null>;
+    weights?: Record<string, Record<string, number>>;
+  };
 }) {
   const SIGNAL_LABELS: Record<string, string> = {
     extraction: 'content extraction',

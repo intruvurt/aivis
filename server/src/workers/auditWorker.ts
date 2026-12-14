@@ -2730,7 +2730,7 @@ async function runSingleJobInner(
         inputs: Object.fromEntries(
           ['extraction', 'entity', 'llmInterpretability', 'citation', 'crawlerAccessibility'].map((k) => [
             k,
-            typeof (_rs as Record<string, unknown>)[k] === 'number' ? Math.round(((_rs as Record<string, number>)[k]) * 1000) / 1000 : null,
+            typeof (_rs as Record<string, unknown>)[k] === 'number' ? (_rs as Record<string, number>)[k] : null,
           ]),
         ),
         weights: _platformReadinessWeights,

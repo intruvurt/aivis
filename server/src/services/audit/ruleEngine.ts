@@ -1266,7 +1266,7 @@ function authorityPoints(rules: RuleResult[], maxWeight: number): number {
   const earned = rules
     .filter((r) => r.passed && r.evidenceIds.length > 0)
     .reduce((sum, r) => sum + ruleWeight(r.ruleId), 0);
-  return Math.round(maxWeight * (earned / total) * 100) / 100;
+  return roundTo(maxWeight * (earned / total), 2);
 }
 
 export function computeScore(

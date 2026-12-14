@@ -584,6 +584,12 @@ import {
 import type { OcrPageResult } from "./services/ocrService.js";
 import { computeNistRmfProfile } from "./utils/nistRmfComputation.js";
 import { computeGoogleAiOptimizationChecklist } from "./services/googleAiOptimizationChecklist.js";
+import {
+  backfillAnalysisGaps,
+  classifyReasons,
+  extractDeterministicEntities,
+  extractDeterministicKeywords,
+} from "./services/auditFallbackEnrichment.js";
 
 installConsoleRedaction();
 
@@ -622,6 +628,18 @@ const MIN_AI_BUDGET_MS = readBoundedMsEnv(
   10_000,
   3_500,
   30_000,
+);
+// AI1 per-provider time caps. The audit JSON contract is ~3-4k output tokens;
+// a 20s primary cap timed out before typical models could finish, forcing the
+// deterministic fallback on most runs. The reserve logic in the AI1 loop still
+// keeps MIN_FALLBACK_BUDGET_MS free for one fallback attempt.
+const AI1_PRIMARY_CAP_MS = readBoundedMsEnv('AI1_PRIMARY_CAP_MS', 40_000, 10_000, 60_000);
+const AI1_FALLBACK_CAP_MS = readBoundedMsEnv('AI1_FALLBACK_CAP_MS', 20_000, 8_000, 45_000);
+// How much page body text AI1 sees. 2000 chars (~300 words) was usually only
+// nav and hero copy, so content, claim and entity judgements were made blind.
+const AI1_BODY_CHARS = Math.max(
+  1_000,
+  Math.min(20_000, Number(process.env.AI1_BODY_CHARS) || 6_000),
 );
 
 /** Wraps a fire-and-forget promise with a hard timeout to prevent background task leaks. */
@@ -11656,13 +11674,16 @@ function buildDeterministicAnalysis(
     const score = Math.round(
       Math.min(100, Math.max(0, bound.floor + spread * 0.55 + weight * 5)),
     );
+    // Reasons are neutral findings ("312 words - thin content"), so sort them
+    // by wording instead of treating the first two as strengths.
+    const { strengths, improvements } = classifyReasons(bound.reasons);
     return {
       grade: scoreToGrade(score),
       label,
       score,
       summary: `Evidence-based fallback score from scraped signals (${bound.floor}-${bound.ceiling}).`,
-      strengths: bound.reasons.slice(0, 2),
-      improvements: bound.reasons.slice(2),
+      strengths,
+      improvements,
     };
   });
 
@@ -11798,23 +11819,25 @@ function buildDeterministicAnalysis(
 
   return {
     visibility_score: visibilityScore,
+    // No provider ran, so there is no per-platform evidence. Fixed multipliers
+    // (0.95 / 0.82 / ...) presented invented differences between platforms;
+    // every platform now carries the same evidence-bounded score, flagged.
     ai_platform_scores: {
-      chatgpt: Math.round(Math.min(100, Math.max(0, visibilityScore * 0.95))),
-      perplexity: Math.round(
-        Math.min(100, Math.max(0, visibilityScore * 0.82)),
-      ),
-      google_ai: Math.round(Math.min(100, Math.max(0, visibilityScore * 0.9))),
-      claude: Math.round(Math.min(100, Math.max(0, visibilityScore * 0.88))),
+      chatgpt: visibilityScore,
+      perplexity: visibilityScore,
+      google_ai: visibilityScore,
+      claude: visibilityScore,
     },
+    ai_platform_scores_source: "deterministic_uniform" as const,
     summary: `Partial analysis failure recorded for ${host}: provider-backed scoring timed out, so this run uses deterministic scoring from the latest crawl evidence.`,
     key_takeaways: [
       "This report is generated from current scraped technical and content evidence without provider inference.",
       "Visibility score and category grades are bounded by objective on-page signals.",
       "Provider failure is recorded separately so scoring remains traceable and reproducible.",
     ],
-    topical_keywords: [],
+    topical_keywords: extractDeterministicKeywords(sd),
     keyword_intelligence: [],
-    brand_entities: [],
+    brand_entities: extractDeterministicEntities(sd, host),
     recommendations,
     category_grades: categoryGrades,
     content_highlights: [
@@ -17133,7 +17156,7 @@ app.post(
       } = { ocrData: null, crossCheck: null, usePythonPayload: false };
 
       // Default body snippet , recomputed after OCR validation if Python fallback activates
-      let bodySnippet: string = (sd.body || "").substring(0, 2000);
+      let bodySnippet: string = (sd.body || "").substring(0, AI1_BODY_CHARS);
       let ocrFallbackApplied = false;
 
       // ── Diagnostic pre-compute (deterministic, runs before AI) ──────────────
@@ -18189,12 +18212,12 @@ For each recommendation:
       const MIN_PROVIDER_ATTEMPT_MS = 3_500; // minimum useful per-provider attempt window
       // Cap primary model at 20s to guarantee ≥20s for the fallback chain.
       // Without this cap the primary's 30s axios default eats the entire budget.
-      const PRIMARY_MODEL_CAP_MS = 20_000;
+      const PRIMARY_MODEL_CAP_MS = AI1_PRIMARY_CAP_MS;
       // Cap each fallback provider at 15s so no single fallback hogs the budget.
       // With a ~43s AI budget: primary 20s + fallback1 15s = 35s → 8s left for fallback2.
       // Without this cap, a single slow fallback consumes the remaining ~23s, leaving
       // zero budget for faster providers (e.g. Claude Sonnet after two OpenAI timeouts).
-      const FALLBACK_PROVIDER_CAP_MS = 15_000;
+      const FALLBACK_PROVIDER_CAP_MS = AI1_FALLBACK_CAP_MS;
 
       let activeDeadlineTimer: ReturnType<typeof setTimeout> | null = null;
       const makeDeadlinePromise = (label: string, budgetMs: number) =>
@@ -18252,6 +18275,7 @@ For each recommendation:
         let usedModel = providers[0].model;
         let lastErr: Error = new Error("AI1 not started");
         let openRouterFreeRouteBlocked = false;
+        let ai1Repaired = false;
 
         // Model provenance tracking for AI1
         // ai1Provenance is declared above the try so the response builder can read it
@@ -18317,7 +18341,7 @@ For each recommendation:
                 endpoint: prov.endpoint,
                 opts: {
                   max_tokens: Number(
-                    process.env.AI1_MAX_TOKENS || (isscorefixTier ? 4200 : 2400),
+                    process.env.AI1_MAX_TOKENS || (isscorefixTier ? 6000 : 4096),
                   ),
                   temperature: 0.1,
                   timeoutMs: effectiveBudgetMs,
@@ -18363,6 +18387,17 @@ For each recommendation:
                 );
 
                 ai1ParseResult = parsed;
+                ai1Repaired = Boolean((parsed as any).repaired);
+                if (ai1Repaired) {
+                  // Output hit max_tokens and was cut off. The repaired JSON keeps
+                  // the fields written before the cut; later ones are missing.
+                  traceAiProviderFailure(
+                    "ai1",
+                    prov.provider,
+                    prov.model,
+                    "output truncated, JSON repaired; missing fields backfilled from crawl evidence",
+                  );
+                }
                 break; // success - stop iterating
               } else if (parsed.ok) {
                 lastErr = new Error(
@@ -18490,6 +18525,28 @@ For each recommendation:
         const validatedAiPayload = validateAuditResponseStrict(parsedAiPayload);
 
         aiAnalysis = normalizeAnalysis(validatedAiPayload, evidenceBounds);
+
+        // A truncated or sparse provider payload used to ship as a complete
+        // audit (1 recommendation, no keywords/entities). Fill only the empty
+        // fields from deterministic crawl evidence and record what was filled.
+        const gapReport = backfillAnalysisGaps(
+          aiAnalysis,
+          buildDeterministicAnalysis(
+            sd,
+            schemaMarkup,
+            targetUrl,
+            evidenceBounds,
+            parsedTargetUrl.hostname,
+          ),
+        );
+        if (ai1Repaired || gapReport.filled.length > 0) {
+          aiAnalysis.analysis_completeness = {
+            provider_output_truncated: ai1Repaired,
+            backfilled_from_crawl_evidence: gapReport.filled,
+            thin_fields: gapReport.thinFields,
+          };
+          console.warn(`[${requestId}] AI1 payload incomplete; backfilled`, aiAnalysis.analysis_completeness);
+        }
       } catch (aiErr: any) {
         const msg = String(aiErr?.message || "").toLowerCase();
         const isPipelineDeadline =

@@ -18,7 +18,7 @@ jobs:
           python-version: '3.12'
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2
+        uses: docker/setup-buildx-action@v3
 
       - name: Verify Python service boundaries
         run: |
@@ -40,19 +40,19 @@ jobs:
 
       - name: Validate critical native imports
         run: |
-          docker run --rm \
+          docker run --rm -i \
             aivis-python-test \
             python - <<'PY'
-import sys
-try:
-    import fitz
-    import spacy
-    import numpy
-    print('native imports OK')
-except Exception as e:
-    print('native imports FAIL:', e)
-    sys.exit(1)
-PY
+          import sys
+          try:
+              import fitz
+              import spacy
+              import numpy
+              print('native imports OK')
+          except Exception as e:
+              print('native imports FAIL:', e)
+              sys.exit(1)
+          PY
 
       - name: Run startup contract (staging smoke)
         run: |

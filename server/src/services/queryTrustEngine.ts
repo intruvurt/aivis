@@ -325,9 +325,11 @@ export function scoreSignalIntegrity(
 
   const matchedBrand = brandTokens.find(b => b && containsBrandAlias(snippet, b)) ?? '';
   const sentiment = analyzeContextSentiment(buildContextWindow(snippet, matchedBrand));
+  // Neutral is the normal register of a factual answer; only negative framing
+  // is penalised. (A -10 neutral penalty kept plain, correct mentions below
+  // the VALID bar.)
   let sentimentPenalty = 0;
   if (sentiment === 'negative') sentimentPenalty = 65;
-  else if (sentiment === 'neutral') sentimentPenalty = 10;
 
   const total = clamp(
     identity_match + context_match + authority_match + citation_strength_score - sentimentPenalty,
@@ -335,8 +337,14 @@ export function scoreSignalIntegrity(
     100,
   );
 
+  // An exact, word-boundary brand match in the answer text, not negatively
+  // framed, is a verified mention on its own. Model-only probes carry no SERP
+  // authority or citation data, so the weighted total alone capped them near
+  // 50 and reported "0 verified" beside Answer Presence's confirmed mentions.
+  const exactVerifiedMention = identity_raw === 100 && sentiment !== 'negative';
+
   let classification: SignalClassification;
-  if (total >= SIS_THRESHOLD_VALID) classification = 'VALID';
+  if (total >= SIS_THRESHOLD_VALID || exactVerifiedMention) classification = 'VALID';
   else if (total >= SIS_THRESHOLD_AMBIGUOUS) classification = 'AMBIGUOUS';
   else classification = 'FALSE_POSITIVE';
 
@@ -435,7 +443,8 @@ export function buildAuditConfidence(
     human_readable = `${bandLabel}: no meaningful AI answer visibility detected across ${qualifiedCount} qualified ${qualifiedCount === 1 ? 'query' : 'queries'}.`;
   } else {
     const validCount = validEvidence.filter(s => s.classification === 'VALID').length;
-    human_readable = `${bandLabel}: ${validCount} verified ${validCount === 1 ? 'mention' : 'mentions'} found across ${qualifiedCount} qualified ${qualifiedCount === 1 ? 'query' : 'queries'}.`;
+    const unverified = mentionsFound - validCount;
+    human_readable = `${bandLabel}: ${validCount} of ${mentionsFound} ${mentionsFound === 1 ? 'mention' : 'mentions'} verified across ${qualifiedCount} qualified ${qualifiedCount === 1 ? 'query' : 'queries'}${unverified > 0 ? ` (${unverified} could not be confirmed by name match or citation)` : ''}.`;
   }
 
   return {
@@ -488,7 +497,8 @@ export function scoreAudit(
 
   // 3. SIS per evidence row
   const signal_integrity_scores = evidenceRows.map((ev, i) =>
-    scoreSignalIntegrity(ev, brandTokens, queries[i]?.text ?? ev.query)
+    // Rows are not index-aligned with queries (several layers per query).
+    scoreSignalIntegrity(ev, brandTokens, ev.query || queries[i]?.text || '')
   );
 
   // 4. Build composite confidence

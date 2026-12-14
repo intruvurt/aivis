@@ -19,6 +19,7 @@ import { usePageMeta } from '../hooks/usePageMeta.js';
 import type { AnalysisResponse } from '@aivis/shared-types';
 import Spinner from '../components/Spinner.js';
 import { getScoreColor as scoreColor } from '../utils/scoreUtils.js';
+import SyntheticResultBanner from '../components/SyntheticResultBanner.js';
 
 const SCORE_SOURCE_LABELS: Record<string, string> = {
   preview: 'Preview score',
@@ -229,6 +230,7 @@ export default function AuditDetails() {
     >
       {/* ── Summary strip ─────────────────────────────────────── */}
       <section className="grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
+        <SyntheticResultBanner result={audit as any} subject="audit" className="mb-4" />
         <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/44">Summary</p>
           <div className="mt-4 grid gap-4 md:grid-cols-5">

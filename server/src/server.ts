@@ -139,14 +139,15 @@ import {
 } from "./middleware/agentMeteringGate.js";
 import { getUserById } from "./models/User.js";
 import {
-  BRAG_TRAIL_LABEL,
   TIER_LIMITS,
   PRICING,
   uiTierFromCanonical,
   meetsMinimumTier,
-  getTextSummaryDepth,
   getTierDisplayName,
 } from "@aivis/shared-types";
+// Imported from the types barrel: the package root's runtimeShims.js stubs
+// shadow these (BRAG_TRAIL_LABEL = "brag-trail", getTextSummaryDepth() => 0).
+import { BRAG_TRAIL_LABEL, getTextSummaryDepth } from "@aivis/shared-types/types/index";
 import type { CanonicalTier, LegacyTier, PipelineScanStage, ScanEvent, StrictRubricSystem } from "@aivis/shared-types";
 import { signUserToken, verifyRefreshToken, verifyUserToken } from "./lib/utils/jwt.js";
 import {
@@ -260,6 +261,7 @@ import { workspaceRequired } from "./middleware/workspaceRequired.js";
 import { requireWorkspacePermission } from "./middleware/workspacePermission.js";
 import { usageGate } from "./middleware/usageGate.js";
 import { incrementUsage } from "./middleware/incrementUsage.js";
+import { refundSyntheticAuditUsage } from "./services/syntheticAuditBilling.js";
 import { billingUsageGate, consumeBillingAuditUsage } from "./middleware/billingEntitlementGate.js";
 import { enforceApiProtection } from "./middleware/apiProtection.js";
 import { x402PaymentGate, logPaymentEvents, verifyX402Payment } from "./middleware/x402PaymentGate.js";
@@ -548,6 +550,7 @@ import { runBragValidationGate, persistBragTrail, persistCiteLedger } from "./se
 import { migrationsRan, verifyCriticalSchema, dbConfigured } from "./services/postgresql.js";
 import { runCiteLedgerPipeline } from "./services/citeLedgerService.js";
 import { buildAuditProvenance } from "./services/audit/forensicProvenance.js";
+import statusRoutes from "./routes/statusRoutes.js";
 import { runAnswerPresenceAnalysis } from "./services/answerPresenceService.js";
 import {
   extractEvidenceFromScrape,
@@ -837,6 +840,10 @@ app.get('/api/ready', async (_req: Request, res: Response) => {
 app.get('/api/live', (_req: Request, res: Response) => {
   return res.status(200).json({ status: 'alive', timestamp: new Date().toISOString() });
 });
+
+// Public status snapshot for the /status page: API, database, AI providers.
+// Cached server-side (30s) so it cannot be used to amplify upstream probes.
+app.use('/api/status', statusRoutes);
 
 // Robots.txt for search engine crawlers
 app.get('/robots.txt', (_req: Request, res: Response) => {
@@ -16875,6 +16882,7 @@ app.post(
               [ownerUserId],
             );
           });
+          req.usageDailyIncrements = Number(req.usageDailyIncrements || 0) + 1;
         } catch (meterErr: any) {
           console.error(
             `[${requestId}] CRITICAL: Metering write failed:`,
@@ -17809,10 +17817,16 @@ app.post(
               : " Consider SSR/SSG or a prerendered marketing/documentation route for AI visibility."),
         });
 
-        const thinCreditCharge = await consumeAuditCreditsOrThrow();
-        if (thinCreditCharge) {
-          (thinResult as any).credit_charge = thinCreditCharge;
-        }
+        // Thin-content (scrape-only) results ran no AI analysis, so they are
+        // not billed: no pack credits, and any metered monthly scan is refunded.
+        req.usageSkipIncrement = true;
+        const thinBilling = await refundSyntheticAuditUsage({
+          userId: ownerUserId,
+          requestId,
+          kind: "thin_content",
+          dailyIncrements: Number(req.usageDailyIncrements || 0),
+          reservationId: req.usageReservationId,
+        });
 
         try {
           await AnalysisCacheService.set(cacheKey, thinResult as any);
@@ -17854,9 +17868,16 @@ app.post(
           );
         }
 
+        // Billing is per-request, so it rides on the response, not the cache entry.
         const thinPayload = {
           ...thinResult,
           request_id: requestId,
+          billing: thinBilling,
+          credit_charge: {
+            total: 0,
+            reasons: [],
+            funding_source: thinBilling.funding_source,
+          },
           text_summary: generateTextSummary(
             thinResult as any,
             getTextSummaryDepth(normalizedRequestTier as CanonicalTier),
@@ -18243,6 +18264,8 @@ For each recommendation:
         });
       };
 
+      // Model provenance tracking for AI1 (hoisted: read later when building the response)
+      let ai1Provenance: ModelProvenance | null = null;
       try {
         let ai1Raw: string | null = null;
         let ai1ParseResult:
@@ -18255,7 +18278,7 @@ For each recommendation:
         let ai1Repaired = false;
 
         // Model provenance tracking for AI1
-        let ai1Provenance: ModelProvenance | null = null;
+        // ai1Provenance is declared above the try so the response builder can read it
         const ai1Attempts: ModelAttempt[] = [];
         const ai1RequestedModel = providers[0]?.model || '';
         const ai1RequestedProvider = providers[0]?.provider || 'openrouter';
@@ -19326,10 +19349,16 @@ For each recommendation:
             : {}),
         });
 
-        const deterministicCreditCharge = await consumeAuditCreditsOrThrow();
-        if (deterministicCreditCharge) {
-          (partial as any).credit_charge = deterministicCreditCharge;
-        }
+        // SYNTHETIC results are never billed (Phase 13 G4 / Phase 14 P0.4).
+        // Do not consume pack credits, and give back any monthly scan this
+        // request already metered (usage_daily and/or ledger reservation).
+        req.usageSkipIncrement = true;
+        const syntheticBilling = await refundSyntheticAuditUsage({
+          userId: ownerUserId,
+          requestId,
+          dailyIncrements: Number(req.usageDailyIncrements || 0),
+          reservationId: req.usageReservationId,
+        });
 
         AnalysisCacheService.set(cacheKey, partial as any).catch((e: any) =>
           console.error(
@@ -19337,9 +19366,16 @@ For each recommendation:
             e?.message,
           ),
         );
+        // Billing is per-request, so it rides on the response, not the cache entry.
         const partialPayload = {
           ...partial,
           request_id: requestId,
+          billing: syntheticBilling,
+          credit_charge: {
+            total: 0,
+            reasons: [],
+            funding_source: syntheticBilling.funding_source,
+          },
           ...(meteringDegraded ? { metering_degraded: true } : {}),
           text_summary: generateTextSummary(
             partial as any,

@@ -43,6 +43,9 @@ function AppFooter({ compact = false }: { compact?: boolean }) {
             <Link to="/terms" className="hover:text-[color:var(--text)] transition-colors">
               Terms
             </Link>
+            <Link to="/status" className="hover:text-[color:var(--text)] transition-colors">
+              Status
+            </Link>
             <Link to="/webmcp-policy" className="hover:text-[color:var(--text)] transition-colors">
               Agent Policy
             </Link>
@@ -78,6 +81,9 @@ function AppFooter({ compact = false }: { compact?: boolean }) {
             </NavLink>
             <NavLink to="/terms" className="hover:text-[color:var(--text)] transition-colors">
               Terms of Service
+            </NavLink>
+            <NavLink to="/status" className="hover:text-[color:var(--text)] transition-colors">
+              System Status
             </NavLink>
             <NavLink
               to="/webmcp-policy"

@@ -77,6 +77,9 @@ export async function incrementUsage(req: Request, res: Response, next: NextFunc
         [userId]
       );
     });
+    // Track how many usage_daily increments this request made so a
+    // non-billable outcome (e.g. a SYNTHETIC fallback audit) can refund them.
+    (req as any).usageDailyIncrements = Number((req as any).usageDailyIncrements || 0) + 1;
   } catch (err: any) {
     console.error('[incrementUsage] CRITICAL: Metering write failed:', err?.message || err);
     const failClosed = String(

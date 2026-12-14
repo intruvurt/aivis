@@ -475,6 +475,26 @@ export function isProviderInBackoff(providerName: string, model: string): boolea
   return !!(until && until > new Date().getTime());
 }
 
+/**
+ * Read-only view of active provider/model backoffs, grouped by provider.
+ * Used by the public status page. Model ids are counted, not exposed.
+ */
+export function getProviderBackoffSnapshot(): Record<string, { modelsInBackoff: number; longestBackoffUntil: string | null }> {
+  const now = new Date().getTime();
+  const out: Record<string, { modelsInBackoff: number; longestBackoffUntil: string | null }> = {};
+  for (const [key, until] of providerFailureBackoff.entries()) {
+    if (until <= now) continue;
+    const provider = key.split(':')[0] || 'unknown';
+    const entry = out[provider] ?? { modelsInBackoff: 0, longestBackoffUntil: null };
+    entry.modelsInBackoff += 1;
+    if (!entry.longestBackoffUntil || until > Date.parse(entry.longestBackoffUntil)) {
+      entry.longestBackoffUntil = new Date(until).toISOString();
+    }
+    out[provider] = entry;
+  }
+  return out;
+}
+
 export function clearProviderBackoff(providerName?: string, model?: string) {
   if (!providerName) {
     // Only clear expired entries - don't nuke active backoffs

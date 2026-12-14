@@ -25,7 +25,7 @@
  */
 
 import { buildScoreAncestry, type ScoreAncestry } from './scoreAncestry.js';
-import type { AuditModelProvenance, ModelProvenance } from '@aivis/shared-types';
+import type { AuditModelProvenance } from '../config/modelPolicy.js';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -329,7 +329,7 @@ export function buildAuditApiResponse(
     url: String(normalized.url || normalized.targetUrl || ''),
   };
 
-  response.generated_from = buildScoreAncestry(normalized, responseTimestamp);
+  response.generated_from = buildScoreAncestry(normalized, responseTimestamp) as GeneratedFrom | undefined;
 
   // Scores ALWAYS include causal context
   response.scores = {

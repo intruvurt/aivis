@@ -97,26 +97,29 @@
 # ── SPA fallback (client-side routes) ────────────────────────────────────────
 # Cloudflare Pages rejects a bare "/* /index.html 200" splat as an infinite loop
 # (/* matches /index.html itself). Instead, explicitly rewrite the known
-# client-side SPA route trees to index.html with 200. Each is a specific prefix
+# client-side SPA route trees to the SPA shell with 200. Each is a specific prefix
 # rewrite, so no self-referential loop is created.
 #   /auth, /login, /register  → auth flow (signin/signup/reset)
 #   /dashboard, /app          → authenticated app shell
 #   /scan, /analyze           → audit entry
 # Real static files (sitemaps, assets, prerendered pages) are still served
 # directly because these rules only fire for the listed prefixes.
-/auth* /index.html 200
-/login* /index.html 200
-/register* /index.html 200
-/dashboard* /index.html 200
-/app* /index.html 200
-/scan* /index.html 200
-/analyze* /index.html 200
-/settings* /index.html 200
-/profile* /index.html 200
-/billing* /index.html 200
-/notifications* /index.html 200
-/team* /index.html 200
-/referrals* /index.html 200
+# Target is "/" and NOT "/index.html": Pages' HTML handling 308-redirects any
+# request for /index.html to /, and that applies to rewrite targets too, so
+# "/auth* /index.html 200" bounced every visitor to the homepage.
+/auth* / 200
+/login* / 200
+/register* / 200
+/dashboard* / 200
+/app* / 200
+/scan* / 200
+/analyze* / 200
+/settings* / 200
+/profile* / 200
+/billing* / 200
+/notifications* / 200
+/team* / 200
+/referrals* / 200
 
 # ── 404 catch-all ────────────────────────────────────────────────────────────
 # Cloudflare Pages natively serves 404.html (copied from index.html by prerender)

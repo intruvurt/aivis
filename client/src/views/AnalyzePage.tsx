@@ -52,6 +52,7 @@ import {
 } from '../utils/onboardingTour.js';
 import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
 import { CITE_LEDGER_WEIGHT_SUMMARY } from '../config/citeLedgerDimensions.js';
+import SyntheticResultBanner from '../components/SyntheticResultBanner.js';
 
 const AnalyzeCognitionView = React.lazy(() => import('./AnalyzeCognitionView.js'));
 const ScanResultScreen = React.lazy(() => import('../components/ScanResultScreen.js'));
@@ -3078,6 +3079,7 @@ function _LegacyRender_UNUSED(props: {
       {/* ── Post-scan result detail strip ── */}
       {result && (
         <section id="analysis-report" className="mt-8 space-y-4">
+          <SyntheticResultBanner result={result as any} subject="audit" />
           <div className="rounded-2xl border border-[color:var(--border)] bg-[var(--bg-panel)] p-5 shadow-2xl sm:p-6 space-y-5">
             {/* Badge + share strip */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -3101,6 +3103,21 @@ function _LegacyRender_UNUSED(props: {
                 >
                   {scoreSourceLabel(result)}
                 </div>
+                {(result as any)?.billing?.charged === false && (
+                  <div
+                    className={[
+                      'inline-flex items-center gap-2 rounded-full px-3 py-1',
+                      'border border-emerald-500/30 bg-emerald-500/10',
+                      'text-[11px] uppercase tracking-wide text-emerald-300',
+                    ].join(' ')}
+                    title={
+                      (result as any)?.billing?.reason ||
+                      'Deterministic fallback results are not billed'
+                    }
+                  >
+                    Not billed
+                  </div>
+                )}
               </div>
               <ShareButtons
                 url={result.url}

@@ -534,7 +534,7 @@ const categories: FAQCategory[] = [
         answer: [
           `Starter ($${FAQ_PRICING.starterMonthly}/month) gives you ${FAQ_PRICING.starterScans} audits per month and the full recommendation suite. Every finding includes implementation code tailored to your specific page context, not generic examples but JSON-LD blocks, heading rewrites, and meta tag code generated for your actual domain and content.`,
           'Starter audits use the same primary analysis model as Alignment (Claude Sonnet 4.5) with a paid fallback chain, a cost structure that allows comprehensive analysis at consumer pricing.',
-          'Shareable public report links and PDF exports are included on Starter. This makes it practical for solo teams reporting to a client or a manager: you can generate an evidence-backed report that looks credible and links directly to the findings.',
+          'Starter adds PDF exports on top of the shareable public report links that every plan, including the free Observer tier, already has. This makes it practical for solo teams reporting to a client or a manager: you can generate an evidence-backed report that looks credible and links directly to the findings.',
         ],
       },
       {

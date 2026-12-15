@@ -67,7 +67,10 @@ function requireAlignment(req: Request, res: Response): boolean {
  *   loop_status , current pipeline state (idle | discovering | testing | fixing | re-testing)
  */
 router.get('/dashboard', async (req: Request, res: Response) => {
-  if (!requireAlignment(req, res)) return;
+  // Read-only view of the user's own audits. Open to every signed-in tier:
+  // /app/home renders this for all users, and the gate made the home page
+  // fail to load for Observer and Starter (file header: observer/starter get
+  // read-only views).
 
   const uid = userId(req);
   if (!uid) return res.status(401).json({ success: false, error: 'Unauthenticated' });
@@ -539,7 +542,10 @@ router.get('/gaps', async (req: Request, res: Response) => {
  * Returns: { pages[] }, each with ai_extractability_score, sections_used, issues[]
  */
 router.get('/pages', async (req: Request, res: Response) => {
-  if (!requireAlignment(req, res)) return;
+  // Read-only view of the user's own audits. Open to every signed-in tier:
+  // /app/home renders this for all users, and the gate made the home page
+  // fail to load for Observer and Starter (file header: observer/starter get
+  // read-only views).
 
   const uid = userId(req);
 

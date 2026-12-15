@@ -28,6 +28,7 @@ import OptimizedImage from '../components/OptimizedImage.js';
 import toast from 'react-hot-toast';
 import { apiFetch } from '../utils/api.js';
 import { useAuthStore } from '../stores/authStore.js';
+import { meetsMinimumTier } from '@aivis/shared-types';
 import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
 import {
   ALOE_SEED_PROMPTS,
@@ -360,7 +361,8 @@ export default function ALOEDashboardPage() {
   const [dims, setDims] = useState<DimRow[]>([]);
   const token = useAuthStore((s) => s.token);
   const userTier = useAuthStore((s) => (s as any).user?.tier as string | undefined);
-  const canRunAll = userTier === 'alignment' || userTier === 'scorefix' || userTier === 'agency';
+  // Was an exact list that left out Signal. The server gate is Alignment or higher.
+  const canRunAll = meetsMinimumTier((userTier || 'observer') as Parameters<typeof meetsMinimumTier>[0], 'alignment');
 
   useEffect(() => {
     // Flush deferred signup event (email-verification path sets this in sessionStorage)
@@ -374,7 +376,12 @@ export default function ALOEDashboardPage() {
     let cancelled = false;
     setLoading(true);
     apiFetch('/api/aloe/dashboard')
-      .then((r) => r.json())
+      .then(async (r) => {
+        const res = await r.json().catch(() => null);
+        // An error body ({ success:false, error }) used to be stored as dashboard data.
+        if (!r.ok || !res || res.success === false) throw new Error(res?.error || `HTTP ${r.status}`);
+        return res;
+      })
       .then((res) => {
         if (!cancelled) setData(res);
       })

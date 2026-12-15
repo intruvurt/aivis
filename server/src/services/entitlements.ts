@@ -674,6 +674,12 @@ export async function getBillingPeriod(workspaceId: string): Promise<BillingPeri
   return deriveUsagePeriod({ planKey: ownerPlan });
 }
 
+function mergePlanFeatures<T extends Record<string, unknown>>(a: T, b: T): T {
+  const out: Record<string, unknown> = { ...a };
+  for (const [k, v] of Object.entries(b)) out[k] = Boolean(out[k]) || Boolean(v);
+  return out as T;
+}
+
 export async function getWorkspaceEntitlements(workspaceId: string): Promise<WorkspaceEntitlements> {
   const ownerUserId = await resolveWorkspaceOwner(workspaceId);
   if (!ownerUserId) throw new EntitlementError(401, 'AUTH_REQUIRED', 'Workspace owner not found');
@@ -722,6 +728,10 @@ export async function getWorkspaceEntitlements(workspaceId: string): Promise<Wor
     }
   }
 
+  // Plan the workspace is on before a ScoreFix purchase takes over planKey.
+  // Used to keep subscription features (see `features` below).
+  const subscriptionPlanKey: PlanKey = planKey;
+
   if (scorefix) {
     planKey = 'scorefix';
     status = 'active';
@@ -766,7 +776,17 @@ export async function getWorkspaceEntitlements(workspaceId: string): Promise<Wor
     purchasedEvidenceCreditsRemaining,
     evidenceUsageBreakdown,
     resetAt: period.end.toISOString(),
-    features: plan.features,
+    // A ScoreFix purchase used to replace the subscription's features, so a
+    // Signal subscriber who bought ScoreFix lost competitor analysis, citation
+    // tests, triple-check, etc. and got 403s on every feature-gated route.
+    // Keep both: subscription features OR ScoreFix features.
+    features:
+      scorefix && subscriptionPlanKey !== 'observer'
+        ? mergePlanFeatures(
+            (CANONICAL_BILLING_PLANS[subscriptionPlanKey] ?? CANONICAL_BILLING_PLANS.observer).features,
+            plan.features,
+          )
+        : plan.features,
     subscription: subscriptionView,
   };
 }

@@ -2479,7 +2479,9 @@ export default function ScanResultScreen({
 
               {/* Entity profile: what the site is, from its own pages */}
               {result.entity_profile && <EntityProfilePanel profile={result.entity_profile} />}
-              <ScrapedHeadingsPanel records={result.evidence_records} />
+              {tierHasAccess(tier, 'starter') && (
+                <ScrapedHeadingsPanel records={result.evidence_records} />
+              )}
 
               {/* Executive Summary */}
               {(summaryText || (result.key_takeaways && result.key_takeaways.length > 0)) && (
@@ -3197,7 +3199,9 @@ export default function ScanResultScreen({
             >
               <PhasedRoadmap
                 recommendations={result.recommendations ?? []}
-                evidenceRecords={result.evidence_records}
+                evidenceRecords={
+                  tierHasAccess(tier, 'starter') ? result.evidence_records : undefined
+                }
                 tier={tier}
                 userTier={tier}
               />

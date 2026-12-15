@@ -390,6 +390,8 @@ export function buildPublicSharedResult(
         evidence_manifest: undefined,
         keyword_intelligence: undefined,
         content_highlights: undefined,
+        // Collected evidence values (scraped H1s, per-finding proof) are a paid-tier feature.
+        evidence_records: undefined,
         recommendation_evidence_summary: undefined,
         evidence_fix_plan: undefined,
         citation_parity_audit: undefined,

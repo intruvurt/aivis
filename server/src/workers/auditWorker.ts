@@ -92,7 +92,7 @@ import { detectAndPersistCommunities } from '../services/graphCommunityService.j
 import { getDomainLearnedPriors, type DomainLearnedPriors } from '../services/registryLearningService.js';
 import { synthesizeResults } from '../services/synthesis.js';
 import { ingestEntityGraph, type CiteLedgerRow } from '../services/graphIngestionService.js';
-import { loadMeasuredPlatformScores, loadEvidenceMetrics, triggerLiveCitationMeasurement, persistAuditCitationMeasurement, markAuditCitationMeasurementStatus } from '../services/auditCitationMeasurement.js';
+import { loadMeasuredPlatformScores, loadEvidenceMetrics, triggerLiveCitationMeasurement, persistAuditCitationMeasurement, markAuditCitationMeasurementStatus, isMeasurementEligible } from '../services/auditCitationMeasurement.js';
 import { buildEntityDiscoveryReport, type EntityDiscoveryResult } from '../services/entityDiscoveryService.js';
 import { buildSiteEntityProfile, type SiteEntityProfile } from '../services/siteEntityProfile.js';
 import { buildContentHighlightsFromEvidence, buildEvidenceRecords } from '../services/audit/contentHighlights.js';
@@ -3355,8 +3355,14 @@ async function runSingleJobInner(
       const _probeBrand = typeof _apResult?.primary_entity === 'string' && _apResult.primary_entity.trim().length >= 2
         ? _apResult.primary_entity.trim()
         : undefined;
-      (finalResult as Record<string, unknown>).citation_measurement_status = 'running';
-      _liveMeasurementPromise = triggerLiveCitationMeasurement({
+      // Tiers without the probe get 'not_run' so reports don't show a running
+      // or failed check that was never started.
+      const _probeEligible = isMeasurementEligible(auditTier);
+      (finalResult as Record<string, unknown>).citation_measurement_status = _probeEligible ? 'running' : 'not_run';
+      if (!_probeEligible) {
+        console.log(`[audit-measurement] live probe not run url=${scraped.url} tier=${auditTier} reason=tier_or_disabled`);
+      }
+      _liveMeasurementPromise = !_probeEligible ? null : triggerLiveCitationMeasurement({
         userId: job.payload.userId,
         workspaceId: job.payload.workspaceId ?? null,
         url: scraped.url,

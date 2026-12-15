@@ -4,7 +4,6 @@ import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { requireWorkspacePermission } from '../middleware/workspacePermission.js';
 import {
-  addWorkspaceMember,
   createOrganizationWorkspace,
   listWorkspaceMembers,
   listWorkspacesForUser,
@@ -18,7 +17,6 @@ import {
   renameWorkspace,
   getWorkspaceOwnerTier,
 } from '../services/tenantService.js';
-import { getUserByEmail } from '../models/User.js';
 import { TIER_LIMITS, uiTierFromCanonical } from '@aivis/shared-types/server';
 import type { CanonicalTier } from '@aivis/shared-types';
 import { sendWorkspaceInviteEmail } from '../services/emailService.js';
@@ -116,74 +114,18 @@ router.get('/:workspaceId/members', async (req: Request, res: Response) => {
   }
 });
 
-router.post(
-  '/:workspaceId/members',
-  requireWorkspacePermission('team:manage'),
-  [
-    body('email').isEmail(),
-    body('role').isIn(['admin', 'member', 'viewer']),
-  ],
-  async (req: Request, res: Response) => {
-    try {
-      const workspaceId = String(req.params.workspaceId || '');
-      const ownerTier = await getWorkspaceOwnerTier(workspaceId);
-      const limits = getOwnerTierLimits(ownerTier);
-      if (!limits.hasTeamWorkspaces) {
-        return res.status(403).json({
-          success: false,
-          error: 'Team workspaces require Starter or higher.',
-          code: 'TIER_REQUIRED',
-          requiredTier: 'starter',
-        });
-      }
-
-      const actorUserId = String(req.user?.id || '');
-      const email = String(req.body?.email || '').toLowerCase().trim();
-      const role = req.body?.role as 'admin' | 'member' | 'viewer';
-
-      // Enforce seat limit based on workspace owner's tier
-      const maxSeats = limits.maxTeamMembers;
-      if (maxSeats !== -1) {
-        const currentCount = await getWorkspaceMemberCount(workspaceId);
-        if (currentCount >= maxSeats) {
-          return res.status(403).json({
-            success: false,
-            error: `This workspace allows a maximum of ${maxSeats} team members. The workspace owner needs to upgrade to add more.`,
-            code: 'SEAT_LIMIT_REACHED',
-            maxSeats,
-            currentCount,
-          });
-        }
-      }
-
-      const target = await getUserByEmail(email);
-      if (!target?.id) {
-        return res.status(404).json({ success: false, error: 'User not found for provided email' });
-      }
-
-      const member = await addWorkspaceMember(workspaceId, actorUserId, target.id, role);
-      await logWorkspaceActivity({
-        workspaceId,
-        userId: actorUserId,
-        type: 'workspace.member_added',
-        metadata: { targetUserId: target.id, targetEmail: email, role },
-      });
-      res.status(201).json({ success: true, data: member });
-    } catch (err: any) {
-      const msg = String(err?.message || '');
-      if (msg.includes('WORKSPACE_ROLE_INSUFFICIENT')) {
-        return res.status(403).json({ success: false, error: 'Only owners/admins can manage members' });
-      }
-      if (msg.includes('CANNOT_CHANGE_OWNER_ROLE')) {
-        return res.status(403).json({ success: false, error: 'Cannot change the workspace owner role' });
-      }
-      if (msg.includes('WORKSPACE_ACCESS_DENIED')) {
-        return res.status(403).json({ success: false, error: 'You do not have access to this workspace' });
-      }
-      internalServerError(res, 'Failed to add workspace member');
-    }
-  }
-);
+// Direct add-by-email was removed (owner decision, 15 Dec 2026): it added a
+// person to a workspace without their consent and its 404 revealed whether an
+// email had an account. Members join only by accepting an invite
+// (POST /:workspaceId/invites, then POST /invites/:token/accept).
+router.post('/:workspaceId/members', requireWorkspacePermission('team:manage'), (_req: Request, res: Response) => {
+  res.status(410).json({
+    success: false,
+    error: 'Adding members directly is no longer supported. Send an invite instead.',
+    code: 'DIRECT_MEMBER_ADD_REMOVED',
+    use: 'POST /api/workspaces/:workspaceId/invites',
+  });
+});
 
 // Update member role
 router.patch(

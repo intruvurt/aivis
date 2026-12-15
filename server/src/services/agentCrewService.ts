@@ -424,7 +424,7 @@ export async function generateDraft(
         providerInput: model,
         prompt: buildPublisherPrompt(outlineRaw, scoutCtx, thread.platform),
         apiKey: OPENROUTER_API_KEY,
-        opts: { max_tokens: 2000, timeoutMs: 40_000 },
+        opts: { max_tokens: 2000, timeoutMs: 40_000, responseFormat: 'text' },
       })).trim();
       if (content) break;
     } catch (err) {
@@ -943,7 +943,7 @@ export async function runCitationCheck(
           providerInput: model,
           prompt: `${query}\n\nAnswer the question and list the URLs of the sources you used.`,
           apiKey: OPENROUTER_API_KEY,
-          opts: { max_tokens: 600, timeoutMs: 25_000 },
+          opts: { max_tokens: 600, timeoutMs: 25_000, responseFormat: 'text' },
         });
         const match = detectPostCitation(String(response || ''), post.published_url);
         results.push({ query, model, found: match !== 'none', match, context: String(response || '').slice(0, 500) });

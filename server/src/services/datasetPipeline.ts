@@ -11,6 +11,7 @@
 import crypto from 'node:crypto';
 import { pool } from './postgresql.js';
 import { callAIProvider } from './aiProviders.js';
+import { extractJsonArray } from '../lib/jsonUtils.js';
 import { PROVIDERS, FREE_PROVIDERS } from './aiProviders.js';
 import type {
     DatasetVertical,
@@ -656,7 +657,7 @@ Return ONLY the JSON array, no markdown.`;
             model: providers[0]?.model || 'google/gemma-4-31b-it:free',
             prompt,
             apiKey: process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '',
-            opts: { max_tokens: 3000, timeoutMs: 25_000 },
+            opts: { max_tokens: 3000, timeoutMs: 25_000, responseFormat: 'text' },
         });
     } catch {
         return [];
@@ -664,9 +665,7 @@ Return ONLY the JSON array, no markdown.`;
 
     let parsed: unknown[];
     try {
-        const cleaned = rawResponse.replace(/^```json?\s*/i, '').replace(/```\s*$/i, '').trim();
-        const result = JSON.parse(cleaned);
-        parsed = Array.isArray(result) ? result : [];
+        parsed = extractJsonArray(rawResponse);
     } catch {
         return [];
     }

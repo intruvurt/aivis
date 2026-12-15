@@ -467,7 +467,9 @@ Return ONLY the implementation and the Explanation paragraph. No other commentar
         model: PROVIDERS[0].model,
         prompt,
         apiKey,
-        opts: { max_tokens: 1500 },
+        // Markdown / JSON-LD script / config text plus an "Explanation:"
+        // paragraph. Not a JSON object, so json_object mode always failed.
+        opts: { max_tokens: 1500, responseFormat: 'text' },
       }),
       'Generate Fix',
     );

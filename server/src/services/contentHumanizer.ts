@@ -328,6 +328,7 @@ export async function humanizeContent(
           opts: {
             temperature: 0.45, // Low enough to stay faithful, high enough to vary phrasing
             max_tokens: Math.min(8000, Math.ceil(pass1Text.length * 2)),
+            responseFormat: 'text',
           },
         }),
         deadline,

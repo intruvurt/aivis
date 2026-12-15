@@ -681,7 +681,7 @@ function Step3Connect({
     try {
       const form = new FormData();
       form.append('archive', zipFile);
-      const res = await fetch(`${apiBase()}/api/score-fix/import/zip`, {
+      const res = await fetch(`${apiBase()}/api/scorefix/import/zip`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${authToken}` },
         credentials: 'include',

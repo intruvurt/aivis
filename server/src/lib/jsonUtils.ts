@@ -169,3 +169,20 @@ export function extractJsonValue<T = unknown>(raw: unknown): T | null {
   }
   return null;
 }
+
+/**
+ * Pull a JSON array out of a model reply. Prompts that ask for "a JSON array"
+ * often come back wrapped in an object ({"brands":[...]}), because OpenAI-style
+ * json_object mode only allows objects. Accept a bare array, or the first
+ * array-valued property of an object. Anything else gives [].
+ */
+export function extractJsonArray<T = unknown>(raw: unknown): T[] {
+  const value = extractJsonValue<unknown>(raw);
+  if (Array.isArray(value)) return value as T[];
+  if (value && typeof value === 'object') {
+    for (const v of Object.values(value as Record<string, unknown>)) {
+      if (Array.isArray(v)) return v as T[];
+    }
+  }
+  return [];
+}

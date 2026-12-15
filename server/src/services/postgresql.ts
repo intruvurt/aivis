@@ -6468,6 +6468,70 @@ export async function runMigrations(): Promise<void> {
             console.warn(`[DB] Incremental patch 070 skipped due to error: ${err?.message || 'unknown error'}`);
           }
 
+          // ── Patch 071: competitor_change_events + competitor_alert_rules ──
+          // Both tables were only in the first-time schema block, so databases
+          // initialised before they were added never got them and the Competitors
+          // page 500s on /change-events, /change-events/stats and /alert-rules.
+          try {
+            const inc071: string[] = [
+              `CREATE TABLE IF NOT EXISTS competitor_change_events (
+                id              UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+                competitor_id   UUID        NOT NULL REFERENCES competitor_tracking(id) ON DELETE CASCADE,
+                user_id         UUID        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                workspace_id    UUID        REFERENCES workspaces(id) ON DELETE CASCADE,
+                signal_type     TEXT        NOT NULL,
+                materiality     TEXT        NOT NULL DEFAULT 'medium',
+                summary         TEXT        NOT NULL,
+                source_url      TEXT,
+                before_snapshot TEXT,
+                after_snapshot  TEXT,
+                confidence      FLOAT       NOT NULL DEFAULT 0.5,
+                reviewer_status TEXT        NOT NULL DEFAULT 'pending',
+                reviewed_by     UUID        REFERENCES users(id),
+                evidence        JSONB,
+                detected_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+              )`,
+              `CREATE INDEX IF NOT EXISTS idx_cce_competitor ON competitor_change_events(competitor_id, detected_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_cce_user ON competitor_change_events(user_id, detected_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_cce_workspace ON competitor_change_events(workspace_id, detected_at DESC) WHERE workspace_id IS NOT NULL`,
+              `CREATE INDEX IF NOT EXISTS idx_cce_status ON competitor_change_events(reviewer_status) WHERE reviewer_status = 'pending'`,
+              `CREATE TABLE IF NOT EXISTS competitor_alert_rules (
+                id                    UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+                user_id               UUID        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                workspace_id          UUID        REFERENCES workspaces(id) ON DELETE CASCADE,
+                signal_types          TEXT[]      NOT NULL DEFAULT ARRAY['pricing','feature','company'],
+                materiality_threshold TEXT        NOT NULL DEFAULT 'medium',
+                email_enabled         BOOLEAN     NOT NULL DEFAULT TRUE,
+                slack_enabled         BOOLEAN     NOT NULL DEFAULT FALSE,
+                slack_webhook_url     TEXT,
+                quiet_hours_start     INT,
+                quiet_hours_end       INT,
+                created_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                updated_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                UNIQUE(user_id)
+              )`,
+            ];
+            const inc071Hash = 'inc071:competitor_change_events_alert_rules';
+            if (await isPatchVersionApplied(client, inc071Hash)) {
+              console.log(`[DB] Incremental patch 071 skipped, already applied`);
+            } else {
+              let fail071 = 0;
+              for (const stmt of inc071) {
+                try { await queryInSavepoint(client, stmt); }
+                catch (e: any) { console.warn(`[DB] Patch 071 stmt failed: ${e?.message}`); fail071++; }
+              }
+              if (fail071 === 0) {
+                await recordPatchVersion(client, inc071Hash);
+                console.log(`[DB] Incremental patch 071 complete`);
+              } else {
+                console.error(`[DB] Patch 071 NOT recorded: ${fail071} statement(s) failed — will retry on next boot`);
+              }
+            }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 071 skipped due to error: ${err?.message || 'unknown error'}`);
+          }
+
           try {
             await ensureProbeLabTables(client);
           } catch (error) {

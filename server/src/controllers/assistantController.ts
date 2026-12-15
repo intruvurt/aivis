@@ -75,6 +75,22 @@ export function getAssistantProviderChain(tier: CanonicalTier): AiProvider[] {
   return uniqueProviders([...(primary ? [primary] : []), ...fastPaid, ...otherPaid, ...FREE_PROVIDERS, ...ollamaProviders]);
 }
 
+/**
+ * Options for each BIX model call. Chat replies are prose: without
+ * responseFormat 'text', openrouterPrompt defaults to json_object mode, so a
+ * good plain-language answer is thrown as "non-JSON content" and the chat falls
+ * through to the canned reliability-fallback reply.
+ */
+export function buildAssistantModelOpts(args: { maxTokens: number; systemPrompt: string; timeoutMs: number }) {
+  return {
+    max_tokens: args.maxTokens,
+    temperature: 0.7,
+    systemPrompt: args.systemPrompt,
+    timeoutMs: args.timeoutMs,
+    responseFormat: 'text' as const,
+  };
+}
+
 const fmtUsd = (n: number) => `$${n.toLocaleString('en-US')}`;
 
 /**
@@ -1544,7 +1560,7 @@ export async function handleAssistantMessage(req: Request, res: Response) {
           prompt: userPrompt,
           apiKey,
           endpoint: model.endpoint,
-          opts: { max_tokens: maxTokens, temperature: 0.7, systemPrompt, timeoutMs: perCallTimeoutMs },
+          opts: buildAssistantModelOpts({ maxTokens, systemPrompt, timeoutMs: perCallTimeoutMs }),
         });
 
         if (typeof aiResponse === 'string' && aiResponse.trim().length > 0) {

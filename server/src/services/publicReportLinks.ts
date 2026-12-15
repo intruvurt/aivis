@@ -99,7 +99,7 @@ export interface ReportAuditData {
    * in share text are made ONLY from these counts, never from the readiness
    * score band: a readiness score says nothing about whether engines cite you.
    */
-  liveChecks?: { tested: number; mentioned: number };
+  liveChecks?: { tested: number; mentioned: number; reusedFrom?: string };
   /** Live checks were still running when the link was made. */
   liveChecksPending?: boolean;
   /** The confidence gate did not allow committing the score (too few sources). */
@@ -127,11 +127,45 @@ function readinessPhrase(score: number): string {
   return 'is missing many of the on-page signals AI answer engines use to pick sources';
 }
 
+/**
+ * Which live-check numbers a share text may quote. This audit's own answer
+ * presence run comes first. A citation probe reused from an earlier audit is
+ * quoted only with its date: peerpush.net (15 Dec 2026) shared "10 of 12
+ * answers" from an earlier probe while this run measured 5 of 15.
+ */
+export function liveChecksFromResult(result: any): {
+  liveChecks?: { tested: number; mentioned: number; reusedFrom?: string };
+  liveChecksPending: boolean;
+} {
+  const ap = result?.answer_presence;
+  const tested = Number(ap?.queries_tested ?? 0);
+  if (tested > 0) {
+    return { liveChecks: { tested, mentioned: Number(ap?.mentions_found ?? 0) }, liveChecksPending: false };
+  }
+  const pending = result?.answer_presence_status === 'pending';
+  const cm = result?.citation_measurement;
+  const judged = Number(cm?.answers_judged ?? 0);
+  if (judged > 0) {
+    const mentioned = Number(cm?.answers_mentioning ?? 0);
+    if (!cm?.reused) return { liveChecks: { tested: judged, mentioned }, liveChecksPending: false };
+    // While this run's own check is still running, say so rather than quote an old probe.
+    if (pending) return { liveChecksPending: true };
+    const at = cm?.measured_at ? new Date(cm.measured_at) : null;
+    const reusedFrom =
+      at && !Number.isNaN(at.getTime()) ? at.toISOString().slice(0, 10) : 'an earlier audit';
+    return { liveChecks: { tested: judged, mentioned, reusedFrom }, liveChecksPending: false };
+  }
+  return { liveChecksPending: pending };
+}
+
 /** Evidence-backed citation sentence, or an explicit "not measured" note. */
 export function liveCheckSentence(data: ReportAuditData): string {
   const lc = data.liveChecks;
   if (lc && lc.tested > 0) {
     const m = Math.max(0, Math.min(lc.mentioned, lc.tested));
+    if (lc.reusedFrom) {
+      return `In an earlier live check (${lc.reusedFrom}), AI engines mentioned ${data.entityName} in ${m} of ${lc.tested} answers.`;
+    }
     return `In live checks, AI engines mentioned ${data.entityName} in ${m} of ${lc.tested} answers.`;
   }
   if (data.liveChecksPending) {

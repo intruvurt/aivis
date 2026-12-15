@@ -2789,8 +2789,13 @@ async function runSingleJobInner(
       (finalResult as Record<string, unknown>).score_snapshot = _scoreSnapshot;
 
       // Derive recommendations from failed rule results (severity-mapped priority).
+      // CI03 (TL;DR at top) also fails when there is no TL;DR at all, which
+      // CT03 already reports on the same evidence: peerpush.net (15 Dec 2026)
+      // listed one missing summary block as two gaps. Keep one recommendation.
+      const ct03Failed = ruleResults.some((r) => r.ruleId === 'CT03' && !r.passed);
       _recommendations = ruleResults
         .filter((r) => !r.passed)
+        .filter((r) => !(r.ruleId === 'CI03' && ct03Failed))
         .sort((a, b) => {
           const order: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 };
           return (order[a.severity] ?? 2) - (order[b.severity] ?? 2);

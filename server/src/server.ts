@@ -435,6 +435,7 @@ import {
 import {
   createOrRefreshPublicReportLink,
   resolvePublicReportReference,
+  liveChecksFromResult,
 } from "./services/publicReportLinks.js";
 import { runProductionHardChecks } from "./services/deterministicContractService.js";
 import {
@@ -15321,15 +15322,7 @@ app.post(
         authoritySources: auditResult?.authority_sources ?? auditResult?.authoritySources,
         topGap: derivedTopGap,
         topModel: auditResult?.top_model ?? auditResult?.topModel ?? auditResult?.best_platform,
-        liveChecks: (() => {
-          const ap = auditResult?.answer_presence;
-          const tested = Number(ap?.queries_tested ?? 0);
-          if (tested > 0) return { tested, mentioned: Number(ap?.mentions_found ?? 0) };
-          const cm = auditResult?.citation_measurement;
-          const judged = Number(cm?.answers_judged ?? 0);
-          return judged > 0 ? { tested: judged, mentioned: Number(cm?.answers_mentioning ?? 0) } : undefined;
-        })(),
-        liveChecksPending: auditResult?.answer_presence_status === 'pending',
+        ...liveChecksFromResult(auditResult),
         // Only the confidence gate (too few page captures) makes the score preliminary.
         // A scoring model that did not respond is reported separately.
         preliminary: auditResult?.score_commit?.allowed === false,
@@ -15530,15 +15523,7 @@ app.post(
         citationRate: publicAuditResult?.citation_rate ?? publicAuditResult?.citationRate,
         topGap: publicDerivedTopGap,
         topModel: publicAuditResult?.top_model ?? publicAuditResult?.topModel,
-        liveChecks: (() => {
-          const ap = publicAuditResult?.answer_presence;
-          const tested = Number(ap?.queries_tested ?? 0);
-          if (tested > 0) return { tested, mentioned: Number(ap?.mentions_found ?? 0) };
-          const cm = publicAuditResult?.citation_measurement;
-          const judged = Number(cm?.answers_judged ?? 0);
-          return judged > 0 ? { tested: judged, mentioned: Number(cm?.answers_mentioning ?? 0) } : undefined;
-        })(),
-        liveChecksPending: publicAuditResult?.answer_presence_status === 'pending',
+        ...liveChecksFromResult(publicAuditResult),
         // Only the confidence gate (too few page captures) makes the score preliminary.
         // A scoring model that did not respond is reported separately.
         preliminary: publicAuditResult?.score_commit?.allowed === false,

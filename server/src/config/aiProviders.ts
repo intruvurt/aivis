@@ -1,4 +1,7 @@
-import { reasoningControlFor } from '../lib/reasoningBudget.js';
+import { isReasoningModel, reasoningControlFor } from '../lib/reasoningBudget.js';
+
+/** Hard cap for the one reasoning-budget retry in openrouterPrompt. */
+const REASONING_RETRY_MAX_TOKENS = 4000;
 import { resolveLiveModelId } from './retiredModels.js';
 import axios from 'axios';
 import { recordModelInvocation } from '../services/modelTelemetry.js';
@@ -518,6 +521,24 @@ export const openrouterPrompt = async (
     );
   }
 
+  // One retry with a larger budget when reasoning ate max_tokens (see below).
+  const openrouterPromptReasoningRetry = (retryTokens: number) =>
+    openrouterPrompt(
+      promptTemplate,
+      input,
+      retryCount,
+      model,
+      retryTokens,
+      systemPrompt,
+      temperature,
+      responseFormat,
+      timeoutMs,
+      abortSignal,
+      responseSchema,
+      plugins,
+      tools,
+    );
+
   // ── Telemetry (best-effort, never throws into inference) ──────────────────────
   const __telemetryStart = Date.now();
   let __telemetryUsage: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number } | null = null;
@@ -697,7 +718,24 @@ export const openrouterPrompt = async (
 
     const content = parsedResponse.choices?.[0]?.message?.content;
     if (!content) {
+      // A reasoning model that spends the whole max_tokens on hidden reasoning
+      // returns finish_reason=length with no content. z-ai/glm-5.2 did this in
+      // answer presence at 700 tokens even with effort "low" (peerpush.net,
+      // 15 Dec 2026), and the error then marked the model unhealthy for every
+      // parallel probe. Retry once with room for reasoning plus the answer.
+      const emptyFinish = parsedResponse.choices?.[0]?.finish_reason;
+      const reasoningTokens = Number(parsedResponse?.usage?.completion_tokens_details?.reasoning_tokens) || 0;
+      if (emptyFinish === 'length' && isReasoningModel(String(model)) && maxTokens < REASONING_RETRY_MAX_TOKENS) {
+        // Straight to the cap, so the retried call cannot retry again.
+        const retryTokens = REASONING_RETRY_MAX_TOKENS;
+        console.warn(`[OpenRouter] ${model} used max_tokens=${maxTokens} on reasoning (${reasoningTokens} reasoning tokens); retrying once with max_tokens=${retryTokens}`);
+        __recordTelemetry(false, Number(response?.status) || 200, 'reasoning_budget_exhausted');
+        return openrouterPromptReasoningRetry(retryTokens);
+      }
       console.error('[OpenRouter] No content in response:', JSON.stringify(parsedResponse).substring(0, 500));
+      if (emptyFinish === 'length') {
+        throw new Error(`OpenRouter ${model} spent max_tokens=${maxTokens} on reasoning and returned no answer (finish_reason=length)`);
+      }
       throw new Error('OpenRouter returned empty content - model may be unavailable');
     }
 

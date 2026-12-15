@@ -33,6 +33,35 @@ import { userCanAccessAudit } from '../services/auditAccess.js';
 
 const router = Router();
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Scan-scoped graph routes take either an audit id or a `scans.id`. A caller
+ * may read or change a scan's graph only when they can access the audit it
+ * belongs to (owner or workspace member). Before this check any signed-in
+ * user could read, export, re-resolve or feed back into another tenant's scan.
+ */
+export async function userCanAccessScan(scanId: string, userId: string): Promise<boolean> {
+  if (!userId || !UUID_RE.test(scanId)) return false;
+  if (await userCanAccessAudit(scanId, userId)) return true;
+  const { rows } = await getPool().query(`SELECT audit_id FROM scans WHERE id = $1 LIMIT 1`, [scanId]);
+  const auditId = rows[0]?.audit_id ? String(rows[0].audit_id) : '';
+  return auditId ? userCanAccessAudit(auditId, userId) : false;
+}
+
+async function denyUnlessScanAccess(req: Request, res: Response, scanId: string): Promise<boolean> {
+  const userId = String((req as any).user?.id || '');
+  if (!userId) {
+    res.status(401).json({ error: 'Unauthorized' });
+    return true;
+  }
+  if (!(await userCanAccessScan(scanId, userId))) {
+    res.status(404).json({ error: 'Scan not found' });
+    return true;
+  }
+  return false;
+}
+
 /**
  * GET /api/graph/pipeline-status/:auditId
  *
@@ -123,6 +152,7 @@ router.get(
     }
 
     try {
+      if (await denyUnlessScanAccess(req, res, scanId)) return;
       const resolutions = await getResolutionsForScan(scanId);
       res.json({ scanId, resolutions, count: resolutions.length });
     } catch (err: unknown) {
@@ -151,6 +181,7 @@ router.post(
     }
 
     try {
+      if (await denyUnlessScanAccess(req, res, scanId)) return;
       const result = await runResolution({ scanId });
       res.json(result);
     } catch (err: unknown) {
@@ -180,6 +211,7 @@ router.get(
     }
 
     try {
+      if (await denyUnlessScanAccess(req, res, scanId)) return;
       const graph = await buildGraphExport(scanId);
       res.setHeader('Content-Type', 'application/ld+json');
       res.json(graph);
@@ -304,6 +336,8 @@ router.post(
       return;
     }
 
+    if (await denyUnlessScanAccess(req, res, scanId)) return;
+
     if (isFeedbackLoopActive(scanId)) {
       res.status(409).json({ error: 'Feedback loop already running for this scan_id' });
       return;
@@ -382,6 +416,7 @@ router.get(
     }
 
     try {
+      if (await denyUnlessScanAccess(req, res, scanId)) return;
       const conflicts = await getConflictsForScan(scanId);
       res.json({ scanId, conflicts, count: conflicts.length });
     } catch (err: unknown) {
@@ -575,6 +610,14 @@ router.get(
         res.json({ success: true, data: { query: q, hits: [] } });
         return;
       }
+      // graph_nodes holds every tenant's audit graph. An unscoped search would
+      // return other customers' entities, so the search must name an audit the
+      // caller can access.
+      if (!auditId) {
+        res.status(400).json({ success: false, error: 'auditId required' });
+        return;
+      }
+      if (await denyUnlessScanAccess(req, res, auditId)) return;
       const hits = await searchGraphBySimilarity(q, { auditId, limit });
       res.json({ success: true, data: { query: q, auditId: auditId || null, count: hits.length, hits } });
     } catch (err) {

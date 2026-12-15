@@ -28,6 +28,7 @@ import { embedText } from './embeddingService.js';
 import { callAIProvider, PROVIDERS } from './aiProviders.js';
 import { scrapeWebsite } from './scraper.js';
 import httpFetch from '../lib/httpClient.js';
+import { normalizeAndResolvePublicHttpUrl } from '../lib/urlSafety.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -40,6 +41,7 @@ export type CitationProblemType =
   | 'stale'              // Source exists but content has changed
   | 'overgeneralized'    // Source supports narrow point used broadly
   | 'drifted'            // Model changed meaning across conversation
+  | 'unreachable'        // Source could not be observed (timeout, 403, 429, 5xx, blocked): NOT evidence it is fake
   | 'none';              // No problem detected
 
 export interface CitationVerificationInput {
@@ -124,32 +126,75 @@ function chunkText(text: string, chunkSize = 1600, overlap = 200): string[] {
   return chunks.filter(c => c.trim().length > 50);
 }
 
-/** Lightweight bare HTTP fallback for existence check (avoids full Playwright budget). */
-async function httpExistenceCheck(url: string): Promise<{ ok: boolean; status: number }> {
-  try {
-    const res = await httpFetch(url, {
-      method: 'HEAD',
-      redirect: 'follow',
-      headers: { 'User-Agent': 'AiVIS-CitationVerifier/1.0 (+https://aivis.biz)' },
-      timeoutMs: 8_000,
+const VERIFIER_UA = 'AiVIS-CitationVerifier/1.0 (+https://aivis.biz)';
+const MAX_VERIFIER_REDIRECTS = 5;
+
+/**
+ * Fetch a cited URL without letting it reach private or internal hosts.
+ * Cited URLs come from model output and web results, so they are untrusted:
+ * every hop (including each redirect target) is DNS-resolved and rejected if
+ * it points at a private, loopback or link-local address (SSRF guard).
+ */
+export async function fetchPublicUrl(
+  url: string,
+  opts: { method: 'HEAD' | 'GET'; timeoutMs: number },
+): Promise<Response> {
+  let current = url;
+  for (let hop = 0; hop <= MAX_VERIFIER_REDIRECTS; hop++) {
+    const safety = await normalizeAndResolvePublicHttpUrl(current);
+    if (!safety.ok) throw new BlockedUrlError(safety.error);
+    const res = (await httpFetch(current, {
+      method: opts.method,
+      redirect: 'manual',
+      headers: { 'User-Agent': VERIFIER_UA },
+      timeoutMs: opts.timeoutMs,
       attempts: 2,
-    } as any);
-    return { ok: res.status >= 200 && res.status < 400, status: res.status };
-  } catch {
-    // HEAD might be blocked; try GET
+    } as any)) as unknown as Response;
+    const location = res.headers.get('location');
+    if (res.status >= 300 && res.status < 400 && location) {
+      current = new URL(location, current).toString();
+      continue;
+    }
+    return res;
+  }
+  throw new Error('Too many redirects');
+}
+
+export class BlockedUrlError extends Error {}
+
+export type ExistenceOutcome =
+  /** 2xx/3xx: the source exists. */
+  | 'exists'
+  /** 404/410: the source is gone or never existed. */
+  | 'not_found'
+  /** Timeout, network error, 401/403/429/5xx: we could not observe it. Not evidence of absence. */
+  | 'unreachable'
+  /** Private/internal target refused by the SSRF guard. */
+  | 'blocked';
+
+export function classifyExistence(status: number): ExistenceOutcome {
+  if (status >= 200 && status < 400) return 'exists';
+  if (status === 404 || status === 410) return 'not_found';
+  return 'unreachable';
+}
+
+/** Lightweight bare HTTP existence check (avoids full Playwright budget). */
+async function httpExistenceCheck(url: string): Promise<{ ok: boolean; status: number; outcome: ExistenceOutcome }> {
+  let lastStatus = 0;
+  for (const [method, timeoutMs] of [['HEAD', 8_000], ['GET', 10_000]] as const) {
     try {
-      const res = await httpFetch(url, {
-        method: 'GET',
-        redirect: 'follow',
-        headers: { 'User-Agent': 'AiVIS-CitationVerifier/1.0 (+https://aivis.biz)' },
-        timeoutMs: 10_000,
-        attempts: 2,
-      } as any);
-      return { ok: res.status >= 200 && res.status < 400, status: res.status };
-    } catch {
-      return { ok: false, status: 0 };
+      const res = await fetchPublicUrl(url, { method, timeoutMs });
+      lastStatus = res.status;
+      const outcome = classifyExistence(res.status);
+      // HEAD is often refused (405/403); retry those with GET.
+      if (method === 'HEAD' && outcome !== 'exists') continue;
+      return { ok: outcome === 'exists', status: res.status, outcome };
+    } catch (err) {
+      if (err instanceof BlockedUrlError) return { ok: false, status: 0, outcome: 'blocked' };
+      // network error / timeout: try GET, then report unreachable
     }
   }
+  return { ok: false, status: lastStatus, outcome: lastStatus ? classifyExistence(lastStatus) : 'unreachable' };
 }
 
 // ─── LLM-as-Judge prompts ────────────────────────────────────────────────────
@@ -344,13 +389,23 @@ export async function verifyCitation(input: CitationVerificationInput): Promise<
     base.exists = true; // Caller opted out; assume exists
   } else {
     levelsRun.push(1);
-    const { ok, status } = await httpExistenceCheck(input.cited_url);
+    const { ok, status, outcome } = await httpExistenceCheck(input.cited_url);
     base.exists = ok;
     base.http_status = status;
 
     if (!ok) {
-      base.problem_type = 'hallucinated';
-      base.overall_verdict = 'unverified';
+      // Only a definitive 404/410 is evidence the cited source does not exist.
+      // A timeout, bot block, rate limit or server error is "not checked".
+      if (outcome === 'not_found') {
+        base.problem_type = 'hallucinated';
+        base.overall_verdict = 'unverified';
+      } else {
+        base.problem_type = 'unreachable';
+        base.overall_verdict = 'error';
+        base.error = outcome === 'blocked'
+          ? 'Cited URL targets a private or internal host; not fetched'
+          : `Cited URL could not be observed (HTTP ${status || 'no response'})`;
+      }
       base.levels_run = levelsRun;
       await persistResult(base, input);
       return base;
@@ -368,11 +423,8 @@ export async function verifyCitation(input: CitationVerificationInput): Promise<
       console.warn('[CitationVerifier] Scrape failed, attempting bare HTTP fallback:', (err as Error)?.message);
       // Bare HTTP fallback — good enough for text-heavy pages
       try {
-        const res = await httpFetch(input.cited_url, {
-          headers: { 'User-Agent': 'AiVIS-CitationVerifier/1.0 (+https://aivis.biz)' },
-          timeoutMs: 12_000,
-          attempts: 2,
-        } as any);
+        const res = await fetchPublicUrl(input.cited_url, { method: 'GET', timeoutMs: 12_000 });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const html = await res.text();
         // Strip tags for a rough text extraction
         pageText = html.replace(/<script[\s\S]*?<\/script>/gi, '')
@@ -382,10 +434,11 @@ export async function verifyCitation(input: CitationVerificationInput): Promise<
           .slice(0, 40_000);
         base.page_content_length = pageText.length;
       } catch {
-        // Can't fetch — mark as non-existent rather than silently passing
-        base.exists = false;
-        base.problem_type = 'hallucinated';
-        base.overall_verdict = 'unverified';
+        // The page answered the existence check but its content could not be
+        // fetched: we cannot judge support. That is "not checked", not a
+        // hallucination, so do not mark the source as non-existent.
+        base.problem_type = 'unreachable';
+        base.overall_verdict = 'error';
         base.error = 'Page exists (HTTP 2xx) but content could not be fetched for verification';
         base.levels_run = levelsRun;
         await persistResult(base, input);

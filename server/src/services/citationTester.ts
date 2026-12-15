@@ -1196,6 +1196,7 @@ export async function testQueryCitations(
         competitors_mentioned: [],
         created_at: new Date().toISOString(),
         source_type: 'suppressed',
+        measurement_status: 'suppressed',
         attribution: {
           outcome: 'suppressed',
           evidenceLevel: 'none',
@@ -1280,6 +1281,7 @@ export async function testQueryCitations(
         position: 0,
         excerpt: `Error: ${sanitized}`,
         competitors_mentioned: [],
+        measurement_status: 'provider_error',
         created_at: new Date().toISOString(),
       });
     }
@@ -1670,6 +1672,7 @@ export async function testMultipleQueries(
             position: 0,
             excerpt: `Error: query test failed`,
             competitors_mentioned: [],
+            measurement_status: 'provider_error',
             created_at: new Date().toISOString(),
           })),
           tested_at: new Date().toISOString(),
@@ -1696,6 +1699,12 @@ export async function testMultipleQueries(
 export function calculateCitationSummary(results: CitationTestResult[]): {
   total_queries: number;
   mention_rate: number;
+  /** Rows that are real observations (the mention_rate denominator). */
+  results_measured: number;
+  results_provider_error: number;
+  results_suppressed: number;
+  /** 'not_measured' means mention_rate 0 is NOT an observation of absence. */
+  mention_rate_status: 'measured' | 'not_measured';
   avg_position: number;
   platforms: Record<string, number>;
   web_search_found_rate?: number;
@@ -1713,7 +1722,15 @@ export function calculateCitationSummary(results: CitationTestResult[]): {
   openrouter_found_rate?: number;
   openrouter_avg_position?: number;
 } {
-  const allResults = results.flatMap((result) => result.results);
+  const everyResult = results.flatMap((result) => result.results);
+  // Only real observations count. Provider errors and suppressed queries are
+  // "not checked", not "absent": counting them in the denominator made a
+  // provider outage lower the mention rate.
+  const allResults = everyResult.filter(
+    (result) => !result.measurement_status || result.measurement_status === 'measured',
+  );
+  const providerErrors = everyResult.filter((result) => result.measurement_status === 'provider_error').length;
+  const suppressed = everyResult.filter((result) => result.measurement_status === 'suppressed').length;
   const mentioned = allResults.filter((result) => result.mentioned);
 
   const platforms: Record<string, number> = {};
@@ -1755,6 +1772,10 @@ export function calculateCitationSummary(results: CitationTestResult[]): {
   return {
     total_queries: results.length,
     mention_rate: Math.round(mentionRate * 10) / 10,
+    results_measured: allResults.length,
+    results_provider_error: providerErrors,
+    results_suppressed: suppressed,
+    mention_rate_status: allResults.length > 0 ? 'measured' : 'not_measured',
     avg_position: Math.round(avgPosition * 10) / 10,
     platforms,
     ...(webSearchResults.length > 0 && {

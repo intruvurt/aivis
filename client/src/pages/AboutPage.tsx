@@ -130,7 +130,6 @@ import {
   buildPersonSchema,
   buildSoftwareApplicationSchema,
   buildProductSchema,
-  buildAggregateRatingSchema,
 } from '../lib/seoSchema.js';
 import { PLATFORM_NARRATIVE } from '../constants/platformNarrative.js';
 import PlatformShiftBanner from '../components/PlatformShiftBanner.js';
@@ -269,13 +268,6 @@ const ABOUT_STRUCTURED_DATA = [
         description: `${signalLimits.auditsPerMonth} scans per month. Triple-model reasoning chain and competitive intelligence.`,
       },
     ],
-    aggregateRating: buildAggregateRatingSchema({
-      ratingValue: '4.8',
-      bestRating: '5',
-      worstRating: '1',
-      ratingCount: '47',
-      reviewCount: '47',
-    }),
   }),
   buildPersonSchema({
     id: AUTHOR_ID,

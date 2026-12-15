@@ -4,7 +4,7 @@
   "description": "AiVIS Answer Inclusion CLI — check AI citation readiness, generate manifests, validate schema",
   "type": "module",
   "bin": {
-    "aivis": "./bin/aivis.mjs"
+    "aivis": "bin/aivis.mjs"
   },
   "files": [
     "bin/"
@@ -23,7 +23,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/intruvurt/aivis"
+    "url": "git+https://github.com/intruvurt/aivis.git"
   },
-  "homepage": "https://aivis.biz"
+  "homepage": "https://aivis.biz",
+  "publishConfig": {
+    "access": "public"
+  }
 }

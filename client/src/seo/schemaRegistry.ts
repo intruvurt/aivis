@@ -325,16 +325,6 @@ export const landingSchema = {
           shippingDetails: DIGITAL_SHIPPING,
         },
       ],
-      aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: '4.6',
-        bestRating: '5',
-        worstRating: '1',
-        ratingCount: '1',
-        // reviewCount removed: it was 0 (invalid — Google requires positive).
-        // ratingCount stays as the aggregate count; add reviewCount back only
-        // when real written reviews exist.
-      },
     },
 
     // FAQPage (homepage FAQ) — REMOVED 2026-06-06.

@@ -868,6 +868,27 @@ function assertLegacySnapshotRetired(): void {
  *  2. Long-running ALTER TABLE operations need session-level durability
  *  3. Initial schema bootstrap must complete atomically
  */
+/**
+ * Run one schema-patch statement inside a SAVEPOINT.
+ *
+ * The patch loops in runMigrations() all run inside one BEGIN/COMMIT. Without
+ * a savepoint, the first statement that fails puts the transaction into the
+ * aborted state: every later statement then fails with "current transaction
+ * is aborted", and the final COMMIT silently becomes a ROLLBACK. One bad
+ * statement therefore discarded every schema patch on every boot.
+ * Rolling back to the savepoint keeps the failure non-fatal, as intended.
+ */
+export async function queryInSavepoint(client: pg.Client, sql: string): Promise<void> {
+  await client.query('SAVEPOINT aivis_patch_stmt');
+  try {
+    await client.query(sql);
+  } catch (err) {
+    await client.query('ROLLBACK TO SAVEPOINT aivis_patch_stmt');
+    throw err;
+  }
+  await client.query('RELEASE SAVEPOINT aivis_patch_stmt');
+}
+
 async function createMigrationClient(): Promise<pg.Client> {
   // Use DATABASE_DIRECT_URL if available (bypasses PgBouncer)
   // Fall back to DATABASE_URL for environments without separate pooler
@@ -3162,6 +3183,21 @@ export async function runMigrations(): Promise<void> {
               `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS verified_at TIMESTAMPTZ`,
               `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS verification_status VARCHAR(20)`,
               `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS verification_score NUMERIC(4,3)`,
+              // 'agency' is a sold tier (CanonicalTier, PayPal + Stripe plans) but the
+              // first-boot users_tier_canonical CHECK omitted it, so provisioning an
+              // Agency customer failed. Re-create the constraint with every canonical tier.
+              `DO $$
+               BEGIN
+                 IF EXISTS (
+                   SELECT 1 FROM pg_constraint
+                    WHERE conname = 'users_tier_canonical' AND conrelid = 'users'::regclass
+                      AND pg_get_constraintdef(oid) NOT LIKE '%agency%'
+                 ) THEN
+                   ALTER TABLE users DROP CONSTRAINT users_tier_canonical;
+                   ALTER TABLE users ADD CONSTRAINT users_tier_canonical
+                     CHECK (tier IN ('observer', 'starter', 'alignment', 'signal', 'agency', 'scorefix'));
+                 END IF;
+               END $$`,
             ];
             // ── Patch version gate: skip 400+ serial round-trips if hash matches ──
             await ensurePatchVersionTable(client);
@@ -3176,7 +3212,7 @@ export async function runMigrations(): Promise<void> {
               let patchFail = 0;
               for (const stmt of patchStatements) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   patchOk++;
                 } catch (stmtErr: any) {
                   patchFail++;
@@ -3194,7 +3230,7 @@ export async function runMigrations(): Promise<void> {
                 if (Number(chkRaw.rows[0]?.cnt || 0) === 0) {
                   try {
                     const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'raw_url');
-                    await client.query(sql);
+                    await queryInSavepoint(client, sql);
                   } catch (e: unknown) {
                     const message = e instanceof Error ? e.message : String(e);
                     console.error('[DB] Failed to set NOT NULL on analysis_cache.raw_url:', message.slice(0, 200));
@@ -3204,7 +3240,7 @@ export async function runMigrations(): Promise<void> {
                 if (Number(chkUrlHash.rows[0]?.cnt || 0) === 0) {
                   try {
                     const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'url_hash');
-                    await client.query(sql);
+                    await queryInSavepoint(client, sql);
                   } catch (e: unknown) {
                     const message = e instanceof Error ? e.message : String(e);
                     console.error('[DB] Failed to set NOT NULL on analysis_cache.url_hash:', message.slice(0, 200));
@@ -3214,7 +3250,7 @@ export async function runMigrations(): Promise<void> {
                 if (Number(chkAnalyzedAt.rows[0]?.cnt || 0) === 0) {
                   try {
                     const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'analyzed_at');
-                    await client.query(sql);
+                    await queryInSavepoint(client, sql);
                   } catch (e: unknown) {
                     const message = e instanceof Error ? e.message : String(e);
                     console.error('[DB] Failed to set NOT NULL on analysis_cache.analyzed_at:', message.slice(0, 200));
@@ -3224,7 +3260,7 @@ export async function runMigrations(): Promise<void> {
                 if (Number(chkExpiresAt.rows[0]?.cnt || 0) === 0) {
                   try {
                     const sql = format("ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL", 'public', 'analysis_cache', 'expires_at');
-                    await client.query(sql);
+                    await queryInSavepoint(client, sql);
                   } catch (e: unknown) {
                     const message = e instanceof Error ? e.message : String(e);
                     console.error('[DB] Failed to set NOT NULL on analysis_cache.expires_at:', message.slice(0, 200));
@@ -3294,7 +3330,7 @@ export async function runMigrations(): Promise<void> {
               let fail026 = 0;
               for (const stmt of inc026) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok026++;
                 } catch (stmtErr: any) {
                   fail026++;
@@ -3346,7 +3382,7 @@ export async function runMigrations(): Promise<void> {
               let fail027 = 0;
               for (const stmt of inc027) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok027++;
                 } catch (stmtErr: any) {
                   fail027++;
@@ -3388,7 +3424,7 @@ export async function runMigrations(): Promise<void> {
               let fail028 = 0;
               for (const stmt of inc028) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok028++;
                 } catch (stmtErr: any) {
                   fail028++;
@@ -3498,7 +3534,7 @@ export async function runMigrations(): Promise<void> {
               let fail029 = 0;
               for (const stmt of inc029) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok029++;
                 } catch (stmtErr: any) {
                   fail029++;
@@ -3544,7 +3580,7 @@ export async function runMigrations(): Promise<void> {
               let fail030 = 0;
               for (const stmt of inc030) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok030++;
                 } catch (stmtErr: any) {
                   fail030++;
@@ -3578,7 +3614,7 @@ export async function runMigrations(): Promise<void> {
               let fail031 = 0;
               for (const stmt of inc031) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok031++;
                 } catch (stmtErr: any) {
                   fail031++;
@@ -3624,7 +3660,7 @@ export async function runMigrations(): Promise<void> {
               let fail032 = 0;
               for (const stmt of inc032) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok032++;
                 } catch (stmtErr: any) {
                   fail032++;
@@ -3697,7 +3733,7 @@ export async function runMigrations(): Promise<void> {
               let fail033 = 0;
               for (const stmt of inc033) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok033++;
                 } catch (stmtErr: any) {
                   fail033++;
@@ -3746,7 +3782,7 @@ export async function runMigrations(): Promise<void> {
               let fail034 = 0;
               for (const stmt of inc034) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok034++;
                 } catch (stmtErr: any) {
                   fail034++;
@@ -3838,7 +3874,7 @@ export async function runMigrations(): Promise<void> {
               let fail035 = 0;
               for (const stmt of inc035) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok035++;
                 } catch (stmtErr: any) {
                   fail035++;
@@ -3997,7 +4033,7 @@ export async function runMigrations(): Promise<void> {
               let fail036 = 0;
               for (const stmt of inc036) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok036++;
                 } catch (stmtErr: any) {
                   fail036++;
@@ -4094,7 +4130,7 @@ export async function runMigrations(): Promise<void> {
               let fail037 = 0;
               for (const stmt of inc037) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok037++;
                 } catch (stmtErr: any) {
                   fail037++;
@@ -4168,7 +4204,7 @@ export async function runMigrations(): Promise<void> {
               let fail038 = 0;
               for (const stmt of inc038) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok038++;
                 } catch (stmtErr: any) {
                   fail038++;
@@ -4249,7 +4285,7 @@ export async function runMigrations(): Promise<void> {
               let fail039 = 0;
               for (const stmt of inc039) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok039++;
                 } catch (stmtErr: any) {
                   fail039++;
@@ -4321,7 +4357,7 @@ export async function runMigrations(): Promise<void> {
               let fail040 = 0;
               for (const stmt of inc040) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok040++;
                 } catch (stmtErr: any) {
                   fail040++;
@@ -4367,7 +4403,7 @@ export async function runMigrations(): Promise<void> {
               let fail041 = 0;
               for (const stmt of inc041) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok041++;
                 } catch (stmtErr: any) {
                   fail041++;
@@ -4450,7 +4486,7 @@ export async function runMigrations(): Promise<void> {
               let fail042 = 0;
               for (const stmt of inc042) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok042++;
                 } catch (stmtErr: any) {
                   fail042++;
@@ -4493,7 +4529,7 @@ export async function runMigrations(): Promise<void> {
               let fail043 = 0;
               for (const stmt of inc043) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok043++;
                 } catch (stmtErr: any) {
                   fail043++;
@@ -4553,7 +4589,7 @@ export async function runMigrations(): Promise<void> {
               let fail043e = 0;
               for (const stmt of inc043e) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok043e++;
                 } catch (stmtErr: any) {
                   fail043e++;
@@ -4589,7 +4625,7 @@ export async function runMigrations(): Promise<void> {
               let fail043f = 0;
               for (const stmt of inc043f) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok043f++;
                 } catch (stmtErr: any) {
                   fail043f++;
@@ -4713,7 +4749,7 @@ export async function runMigrations(): Promise<void> {
               let fail044 = 0;
               for (const stmt of inc044) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok044++;
                 } catch (stmtErr: any) {
                   fail044++;
@@ -4819,7 +4855,7 @@ export async function runMigrations(): Promise<void> {
               let fail045 = 0;
               for (const stmt of inc045) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok045++;
                 } catch (stmtErr: any) {
                   fail045++;
@@ -4900,7 +4936,7 @@ export async function runMigrations(): Promise<void> {
               let fail046 = 0;
               for (const stmt of inc046) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok046++;
                 } catch (stmtErr: any) {
                   fail046++;
@@ -5031,7 +5067,7 @@ export async function runMigrations(): Promise<void> {
               let fail047 = 0;
               for (const stmt of inc047) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok047++;
                 } catch (stmtErr: any) {
                   fail047++;
@@ -5176,7 +5212,7 @@ export async function runMigrations(): Promise<void> {
               let fail048 = 0;
               for (const stmt of inc048) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok048++;
                 } catch (stmtErr: any) {
                   fail048++;
@@ -5258,7 +5294,7 @@ export async function runMigrations(): Promise<void> {
               let fail049 = 0;
               for (const stmt of inc049) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok049++;
                 } catch (stmtErr: any) {
                   fail049++;
@@ -5344,7 +5380,7 @@ export async function runMigrations(): Promise<void> {
               let fail050 = 0;
               for (const stmt of inc050) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok050++;
                 } catch (stmtErr: any) {
                   fail050++;
@@ -5412,7 +5448,7 @@ export async function runMigrations(): Promise<void> {
               let fail051 = 0;
               for (const stmt of inc051) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok051++;
                 } catch (stmtErr: any) {
                   fail051++;
@@ -5490,7 +5526,7 @@ export async function runMigrations(): Promise<void> {
               let fail052 = 0;
               for (const stmt of inc052) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok052++;
                 } catch (stmtErr: any) {
                   fail052++;
@@ -5554,7 +5590,7 @@ export async function runMigrations(): Promise<void> {
               let fail053 = 0;
               for (const stmt of inc053) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok053++;
                 } catch (stmtErr: any) {
                   fail053++;
@@ -5595,7 +5631,7 @@ export async function runMigrations(): Promise<void> {
               let fail053a = 0;
               for (const stmt of inc053a) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok053a++;
                 } catch (stmtErr: any) {
                   fail053a++;
@@ -5664,7 +5700,7 @@ export async function runMigrations(): Promise<void> {
               let fail054 = 0;
               for (const stmt of inc054) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok054++;
                 } catch (stmtErr: any) {
                   fail054++;
@@ -5733,7 +5769,7 @@ export async function runMigrations(): Promise<void> {
               let fail055 = 0;
               for (const stmt of inc055) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok055++;
                 } catch (stmtErr: any) {
                   fail055++;
@@ -5764,7 +5800,7 @@ export async function runMigrations(): Promise<void> {
               let ok056 = 0, fail056 = 0;
               for (const stmt of inc056Stmts) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok056++;
                 } catch {
                   fail056++;
@@ -5812,7 +5848,7 @@ export async function runMigrations(): Promise<void> {
               let ok057 = 0, fail057 = 0;
               for (const stmt of inc057) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok057++;
                 } catch {
                   fail057++;
@@ -5921,7 +5957,7 @@ export async function runMigrations(): Promise<void> {
               let ok059 = 0, fail059 = 0;
               for (const stmt of inc059) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok059++;
                 } catch (stmtErr: any) {
                   fail059++;
@@ -5983,7 +6019,7 @@ export async function runMigrations(): Promise<void> {
               let ok060 = 0, fail060 = 0;
               for (const stmt of inc060) {
                 try {
-                  await client.query(stmt);
+                  await queryInSavepoint(client, stmt);
                   ok060++;
                 } catch (e: any) {
                   console.warn(`[DB] Patch 060 stmt failed: ${e?.message}`);
@@ -6026,7 +6062,7 @@ export async function runMigrations(): Promise<void> {
             } else {
               let ok061 = 0, fail061 = 0;
               for (const stmt of inc061) {
-                try { await client.query(stmt); ok061++; }
+                try { await queryInSavepoint(client, stmt); ok061++; }
                 catch (e: any) { console.warn(`[DB] Patch 061 stmt failed: ${e?.message}`); fail061++; }
               }
               if (fail061 === 0) {
@@ -6083,7 +6119,7 @@ export async function runMigrations(): Promise<void> {
             } else {
               let ok062 = 0, fail062 = 0;
               for (const stmt of inc062) {
-                try { await client.query(stmt); ok062++; }
+                try { await queryInSavepoint(client, stmt); ok062++; }
                 catch (e: any) { console.warn(`[DB] Patch 062 stmt failed: ${e?.message}`); fail062++; }
               }
               if (fail062 === 0) {
@@ -6112,7 +6148,7 @@ export async function runMigrations(): Promise<void> {
             } else {
               let ok063 = 0, fail063 = 0;
               for (const stmt of inc063) {
-                try { await client.query(stmt); ok063++; }
+                try { await queryInSavepoint(client, stmt); ok063++; }
                 catch (e: any) { console.warn(`[DB] Patch 063 stmt failed: ${e?.message}`); fail063++; }
               }
               if (fail063 === 0) {
@@ -6162,7 +6198,7 @@ export async function runMigrations(): Promise<void> {
             } else {
               let ok064 = 0, fail064 = 0;
               for (const stmt of inc064) {
-                try { await client.query(stmt); ok064++; }
+                try { await queryInSavepoint(client, stmt); ok064++; }
                 catch (e: any) { console.warn(`[DB] Patch 064 stmt failed: ${e?.message}`); fail064++; }
               }
               if (fail064 === 0) {
@@ -6191,7 +6227,7 @@ export async function runMigrations(): Promise<void> {
             } else {
               let ok065 = 0, fail065 = 0;
               for (const stmt of inc065) {
-                try { await client.query(stmt); ok065++; }
+                try { await queryInSavepoint(client, stmt); ok065++; }
                 catch (e: any) { console.warn(`[DB] Patch 065 stmt failed: ${e?.message}`); fail065++; }
               }
               if (fail065 === 0) {
@@ -6232,7 +6268,7 @@ export async function runMigrations(): Promise<void> {
             } else {
               let ok066 = 0, fail066 = 0;
               for (const stmt of inc066) {
-                try { await client.query(stmt); ok066++; }
+                try { await queryInSavepoint(client, stmt); ok066++; }
                 catch (e: any) { console.warn(`[DB] Patch 066 stmt failed: ${e?.message}`); fail066++; }
               }
               if (fail066 === 0) {
@@ -6279,7 +6315,7 @@ export async function runMigrations(): Promise<void> {
             } else {
               let ok067 = 0, fail067 = 0;
               for (const stmt of inc067) {
-                try { await client.query(stmt); ok067++; }
+                try { await queryInSavepoint(client, stmt); ok067++; }
                 catch (e: any) { console.warn(`[DB] Patch 067 stmt failed: ${e?.message}`); fail067++; }
               }
               if (fail067 === 0) {
@@ -6308,7 +6344,7 @@ export async function runMigrations(): Promise<void> {
             } else {
               let ok068 = 0, fail068 = 0;
               for (const stmt of inc068) {
-                try { await client.query(stmt); ok068++; }
+                try { await queryInSavepoint(client, stmt); ok068++; }
                 catch (e: any) { console.warn(`[DB] Patch 068 stmt failed: ${e?.message}`); fail068++; }
               }
               if (fail068 === 0) {
@@ -6344,7 +6380,7 @@ export async function runMigrations(): Promise<void> {
             } else {
               let ok069 = 0, fail069 = 0;
               for (const stmt of inc069) {
-                try { await client.query(stmt); ok069++; }
+                try { await queryInSavepoint(client, stmt); ok069++; }
                 catch (e: any) { console.warn(`[DB] Patch 069 stmt failed: ${e?.message}`); fail069++; }
               }
               if (fail069 === 0) {
@@ -6370,7 +6406,7 @@ export async function runMigrations(): Promise<void> {
             } else {
               let fail070 = 0;
               for (const stmt of inc070) {
-                try { await client.query(stmt); }
+                try { await queryInSavepoint(client, stmt); }
                 catch (e: any) { console.warn(`[DB] Patch 070 stmt failed: ${e?.message}`); fail070++; }
               }
               if (fail070 === 0) {
@@ -8661,7 +8697,7 @@ export async function runMigrations(): Promise<void> {
         END IF;
 
         ALTER TABLE users ADD CONSTRAINT users_tier_canonical
-          CHECK (tier IN ('observer', 'starter', 'alignment', 'signal', 'scorefix'));
+          CHECK (tier IN ('observer', 'starter', 'alignment', 'signal', 'agency', 'scorefix'));
       END $$;
     `);
 

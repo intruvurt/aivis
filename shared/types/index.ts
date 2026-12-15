@@ -2124,6 +2124,13 @@ export interface AICitationResult {
   model_short?: string;
   model_role?: 'primary' | 'fallback';
   source_type?: 'openai_web_search' | 'perplexity_sonar' | 'gemini_grounded' | 'direct_model' | 'openrouter_proxy' | 'suppressed';
+  /**
+   * Whether this row is a real observation. `provider_error` and `suppressed`
+   * rows carry `mentioned: false` but are NOT negative findings: a provider
+   * outage or a suppressed query must never count as "not mentioned".
+   * Absent means measured (rows written before this field existed).
+   */
+  measurement_status?: 'measured' | 'provider_error' | 'suppressed';
   embedding_consensus?: EmbeddingConsensusSignal;
   /**
    * ── Real citation attribution (Signal) ────────────────────────────────

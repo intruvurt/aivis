@@ -1304,13 +1304,6 @@ export default function PricingPage() {
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Web',
         publisher: buildOrganizationRef(),
-        aggregateRating: {
-          '@type': 'AggregateRating',
-          ratingValue: '4.8',
-          reviewCount: '47',
-          bestRating: '5',
-          worstRating: '1',
-        },
         offers: [
           {
             '@type': 'Offer',

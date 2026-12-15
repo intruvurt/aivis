@@ -604,7 +604,11 @@ export default function AnswerPresencePage() {
 
   const userTier = (user?.tier as any) || 'observer';
   const hasAccess = meetsMinimumTier(userTier, 'starter');
-  const [mode, setMode] = useState<'existence' | 'corpus'>('existence');
+  // Corpus Probe uses /api/citations/test (Starter+), but the Existence Map
+  // calls /api/citations/existence, which the server gates at Alignment+.
+  // Starter users used to get a 403 on every Existence Map run.
+  const canRunExistence = meetsMinimumTier(userTier, 'alignment');
+  const [mode, setMode] = useState<'existence' | 'corpus'>(canRunExistence ? 'existence' : 'corpus');
 
   const pageTitleClass = isLightTheme ? 'text-slate-900' : 'text-white';
   const bodyTextClass = isLightTheme ? 'text-slate-600' : 'text-white/50';
@@ -864,8 +868,15 @@ export default function AnswerPresencePage() {
         )}
 
         {/* Existence Map mode */}
+        {mode === 'existence' && !canRunExistence && (
+          <UpgradeWall
+            feature="Existence Map"
+            description="Map where your entity appears across AI answer engines. Corpus Probe is included in your plan."
+            requiredTier="alignment"
+          />
+        )}
         {
-          mode === 'existence' && (
+          mode === 'existence' && canRunExistence && (
             <>
               {/* URL input form */}
               <form onSubmit={handleUrlSubmit} className="mb-10">

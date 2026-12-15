@@ -1548,6 +1548,7 @@ export async function getAlertRules(req: Request, res: Response) {
     }
     return res.json(rows[0]);
   } catch (err: any) {
+    console.error('[Competitors] getAlertRules error:', err?.message);
     return res.status(500).json({ error: 'Failed to load alert rules' });
   }
 }

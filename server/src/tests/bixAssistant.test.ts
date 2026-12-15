@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('../services/postgresql.js', () => ({ getPool: () => ({ query: vi.fn() }) }));
 
-import { getAssistantProviderChain, buildPlanFactsTable } from '../controllers/assistantController.js';
+import { getAssistantProviderChain, buildPlanFactsTable, buildAssistantModelOpts } from '../controllers/assistantController.js';
 import { PRICING, TIER_LIMITS } from '@aivis/shared-types/server';
 
 describe('BIX assistant provider chain', () => {
@@ -41,5 +41,13 @@ describe('BIX plan facts', () => {
     const agency = rows.find((r) => r.startsWith('| Agency'))!;
     expect(signal.trim().endsWith('| no |')).toBe(true);
     expect(agency.trim().endsWith('| yes |')).toBe(true);
+  });
+});
+
+describe('BIX model call options', () => {
+  it('asks for plain text, not JSON mode (JSON mode rejected every prose reply)', () => {
+    const opts = buildAssistantModelOpts({ maxTokens: 800, systemPrompt: 'sys', timeoutMs: 20_000 });
+    expect(opts.responseFormat).toBe('text');
+    expect(opts).toMatchObject({ max_tokens: 800, systemPrompt: 'sys', timeoutMs: 20_000 });
   });
 });

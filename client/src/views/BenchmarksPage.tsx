@@ -22,6 +22,7 @@ import { meetsMinimumTier } from '@aivis/shared-types';
 import UpgradeWall from '../components/UpgradeWall.js';
 import apiFetch from '../utils/api.js';
 import type { PublicBenchmarkPayload, FixOutcomeStudy, IQAStat } from '@aivis/shared-types';
+import { hasPlanAccess } from '../utils/planAccess.js';
 
 // ─── IQA stat tooltip ─────────────────────────────────────────────────────────
 
@@ -219,7 +220,7 @@ function FixOutcomePanel({ study }: { study: FixOutcomeStudy }) {
 export default function BenchmarksPage() {
   const { user, isHydrated } = useAuthStore();
   const userTier = (user?.tier as string) || 'observer';
-  const hasAccess = meetsMinimumTier(userTier as Parameters<typeof meetsMinimumTier>[0], 'starter');
+  const hasAccess = hasPlanAccess(userTier as Parameters<typeof meetsMinimumTier>[0], 'starter');
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);

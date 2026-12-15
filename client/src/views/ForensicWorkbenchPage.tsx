@@ -16,7 +16,8 @@ import {
 import apiFetch from '../utils/api.js';
 import UpgradeWall from '../components/UpgradeWall.js';
 import { useAuthStore } from '../stores/authStore.js';
-import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
+import { uiTierFromCanonical } from '@aivis/shared-types';
+import { hasPlanAccess } from '../utils/planAccess.js';
 
 type ConsensusFixItem = {
   key: string;
@@ -141,7 +142,7 @@ export default function ForensicWorkbenchPage() {
   const user = useAuthStore((s) => s.user);
   const rawTier = (user as any)?.tier ?? 'observer';
   const tier = uiTierFromCanonical(rawTier as any);
-  const hasAccess = meetsMinimumTier(rawTier as any, 'alignment');
+  const hasAccess = hasPlanAccess(rawTier as any, 'alignment');
 
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(true);

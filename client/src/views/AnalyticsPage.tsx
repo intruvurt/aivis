@@ -56,7 +56,6 @@ import {
   Lightbulb,
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore.js';
-import { meetsMinimumTier } from '@aivis/shared-types';
 import { API_URL } from '../config.js';
 import apiFetch from '../utils/api.js';
 import UpgradeWall from '../components/UpgradeWall.js';
@@ -77,6 +76,7 @@ import {
 } from '../utils/analyticsUtils.js';
 import { CHART_PALETTE, PLATFORM_PALETTE } from '../constants/uiPalette.js';
 import { getScoreBand as _getScoreBand } from '../utils/scoreUtils.js';
+import { hasPlanAccess } from '../utils/planAccess.js';
 /* ── helpers ─────────────────────────────────────────────────────────────── */
 
 type RangeKey = '7d' | '30d' | '90d' | 'all';
@@ -996,7 +996,7 @@ export default function AnalyticsPage() {
   });
 
   const userTier = (user?.tier as any) || 'observer';
-  const hasAccess = meetsMinimumTier(userTier, 'alignment');
+  const hasAccess = hasPlanAccess(userTier, 'alignment');
 
   const [data, setData] = useState(EMPTY_ANALYTICS_DATA);
   const [platformMetrics, setPlatformMetrics] =

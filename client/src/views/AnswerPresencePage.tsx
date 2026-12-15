@@ -24,7 +24,6 @@ import {
   ChevronUp,
   ChevronDown,
 } from 'lucide-react';
-import { meetsMinimumTier } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import UpgradeWall from '../components/UpgradeWall.js';
 import PlatformProofLoopCard from '../components/PlatformProofLoopCard.js';
@@ -36,6 +35,7 @@ import {
   CANONICAL_WEIGHTS,
   CANONICAL_DIMENSION_LABELS,
 } from '@aivis/shared-types';
+import { hasPlanAccess } from '../utils/planAccess.js';
 
 /* ── Static data ────────────────────────────────────── */
 const AI_PLATFORMS = [
@@ -603,11 +603,11 @@ export default function AnswerPresencePage() {
   }, [isAuthenticated, navigate]);
 
   const userTier = (user?.tier as any) || 'observer';
-  const hasAccess = meetsMinimumTier(userTier, 'starter');
+  const hasAccess = hasPlanAccess(userTier, 'starter');
   // Corpus Probe uses /api/citations/test (Starter+), but the Existence Map
   // calls /api/citations/existence, which the server gates at Alignment+.
   // Starter users used to get a 403 on every Existence Map run.
-  const canRunExistence = meetsMinimumTier(userTier, 'alignment');
+  const canRunExistence = hasPlanAccess(userTier, 'alignment');
   const [mode, setMode] = useState<'existence' | 'corpus'>(canRunExistence ? 'existence' : 'corpus');
 
   const pageTitleClass = isLightTheme ? 'text-slate-900' : 'text-white';
@@ -666,7 +666,7 @@ export default function AnswerPresencePage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             url: normalized,
-            queryCount: meetsMinimumTier(userTier, 'signal') ? 25 : 15,
+            queryCount: hasPlanAccess(userTier, 'signal') ? 25 : 15,
           }),
           timeoutMs: 180000,
         });

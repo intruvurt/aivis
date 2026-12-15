@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Activity, ArrowRight, Eye, Loader2, Network, Plus, Trash2, Zap } from 'lucide-react';
 import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer } from 'recharts';
-import { meetsMinimumTier, type SimulationRunResult } from '@aivis/shared-types';
+import { type SimulationRunResult } from '@aivis/shared-types';
 
 import UpgradeWall from '../components/UpgradeWall.js';
 import ForgeGraphView from '../components/forge/ForgeGraphView.js';
@@ -16,6 +16,7 @@ import {
 import { useAuthStore } from '../stores/authStore.js';
 import { useAnalysisStore } from '../stores/analysisStore.js';
 import { normalizePublicUrlInput } from '../utils/targetKey.js';
+import { hasPlanAccess } from '../utils/planAccess.js';
 
 interface SourcePage {
   id: string;
@@ -88,7 +89,7 @@ export default function CrossPageVisibilityForgePage() {
   const userTier = useAuthStore((state) => state.user?.tier || 'observer');
   const latestResult = useAnalysisStore((state) => state.result);
 
-  const hasAccess = meetsMinimumTier(userTier, 'alignment');
+  const hasAccess = hasPlanAccess(userTier, 'alignment');
 
   const [targetUrl, setTargetUrl] = useState(latestResult?.url || '');
   const [primaryEntity, setPrimaryEntity] = useState('');

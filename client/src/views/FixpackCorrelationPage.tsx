@@ -9,8 +9,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import apiFetch from '../utils/api.js';
 import { useAuthStore } from '../stores/authStore.js';
-import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
+import { uiTierFromCanonical } from '@aivis/shared-types';
 import UpgradeWall from '../components/UpgradeWall.js';
+import { hasPlanAccess } from '../utils/planAccess.js';
 
 /* ── Types ─────────────────────────────────────────────────────────────── */
 interface BragCorrelationRow {
@@ -77,7 +78,7 @@ export default function FixpackCorrelationPage() {
   const user = useAuthStore((s) => s.user);
   const rawTier = (user as any)?.tier ?? 'observer';
   const tier = uiTierFromCanonical(rawTier as any);
-  const canAccess = meetsMinimumTier(rawTier as any, 'alignment');
+  const canAccess = hasPlanAccess(rawTier as any, 'alignment');
 
   const [publicStats, setPublicStats] = useState<PublicStats | null>(null);
   const [report, setReport] = useState<CorrelationReport | null>(null);
@@ -308,7 +309,7 @@ export default function FixpackCorrelationPage() {
         )}
 
         {/* Reload as aggregate (for signal+) */}
-        {canAccess && meetsMinimumTier(rawTier as any, 'signal') && (
+        {canAccess && hasPlanAccess(rawTier as any, 'signal') && (
           <div className="mt-6 flex justify-end">
             <button
               onClick={() => loadReport(true)}

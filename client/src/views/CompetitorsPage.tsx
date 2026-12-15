@@ -29,7 +29,7 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore.js';
 import { useAnalysisStore } from '../stores/analysisStore.js';
-import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
+import { uiTierFromCanonical } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { API_URL } from '../config.js';
 import apiFetch from '../utils/api.js';
@@ -39,6 +39,7 @@ import CompetitorComparison from '../components/CompetitorComparison.js';
 import LiveCompetitorComparison from '../components/LiveCompetitorComparison.js';
 import UpgradeWall from '../components/UpgradeWall.js';
 import { CompetitorRadarIcon } from '../components/icons/index.js';
+import { hasPlanAccess } from '../utils/planAccess.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -588,7 +589,7 @@ export default function CompetitorsPage() {
   const navigate = useNavigate();
   const { token, isAuthenticated, user } = useAuthStore();
   const userTier = uiTierFromCanonical(user?.tier || 'observer');
-  const hasAccess = meetsMinimumTier(userTier, 'alignment');
+  const hasAccess = hasPlanAccess(userTier, 'alignment');
   const latestResult = useAnalysisStore((s) => s.result);
 
   usePageMeta({

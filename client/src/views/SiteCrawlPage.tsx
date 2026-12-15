@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore.js';
 import { useWorkspaceStore } from '../stores/workspaceStore.js';
-import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
+import { uiTierFromCanonical } from '@aivis/shared-types';
 import { getClientTierLimits } from '../lib/clientTierLimits.js';
 import type { CanonicalTier } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta.js';
@@ -28,6 +28,7 @@ import {
   Briefcase,
 } from 'lucide-react';
 import Spinner from '../components/Spinner.js';
+import { hasPlanAccess } from '../utils/planAccess.js';
 
 /* ── Crawl context (tier-aware experience) ──────────────────────
  * One shared crawl engine, three distinct product surfaces. The
@@ -388,14 +389,14 @@ export default function SiteCrawlPage() {
   const workspaceStore = useWorkspaceStore();
   const userTier = (user?.tier || 'observer') as CanonicalTier;
   const uiTier = uiTierFromCanonical(userTier);
-  const hasAccess = meetsMinimumTier(uiTier, 'alignment');
+  const hasAccess = hasPlanAccess(uiTier, 'alignment');
   const limits = getClientTierLimits(uiTier);
 
   // Resolve the crawl context from tier. Alignment = single site,
   // Signal = team workspace, Agency = client portfolio.
-  const context: CrawlContext = meetsMinimumTier(uiTier, 'agency')
+  const context: CrawlContext = hasPlanAccess(uiTier, 'agency')
     ? 'agency'
-    : meetsMinimumTier(uiTier, 'signal')
+    : hasPlanAccess(uiTier, 'signal')
       ? 'workspace'
       : 'single-site';
   const experience = crawlExperience[context];

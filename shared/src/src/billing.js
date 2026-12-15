@@ -76,7 +76,7 @@ export const LEGACY_FEATURE_MIN_TIER = {
     tripleCheckConsensus: 'signal',
     tripleCheckPipeline: 'signal',
     multiModelConsensus: 'signal',
-    whiteLabelReports: 'signal',
+    whiteLabelReports: 'agency',
     apiAccess: 'alignment',
     singleUrlDeepAudit: 'scorefix',
     githubAutofixPr: 'scorefix',

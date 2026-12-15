@@ -36,6 +36,16 @@ describe('billing plan feature ladder', () => {
     expect(hasPlanFeature('starter', 'apiAccess')).toBe(false);
   });
 
+  it('white-label branding is Agency only (plan features and TIER_LIMITS agree)', async () => {
+    const { TIER_LIMITS } = await import('@aivis/shared-types/types/index');
+    for (const tier of ['observer', 'starter', 'alignment', 'signal', 'scorefix']) {
+      expect(hasPlanFeature(tier, 'whiteLabelReports'), tier).toBe(false);
+      expect((TIER_LIMITS as any)[tier].hasWhiteLabel, tier).toBe(false);
+    }
+    expect(hasPlanFeature('agency', 'whiteLabelReports')).toBe(true);
+    expect((TIER_LIMITS as any).agency.hasWhiteLabel).toBe(true);
+  });
+
   it('Score Fix one-time features stay off the subscription ladder, and Score Fix is unchanged', () => {
     for (const tier of LADDER) {
       expect(hasPlanFeature(tier, 'githubAutofixPr'), tier).toBe(false);

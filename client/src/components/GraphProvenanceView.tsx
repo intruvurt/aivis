@@ -71,18 +71,27 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
   const [data, setData] = useState<GraphData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [locked, setLocked] = useState(false);
   const [openNode, setOpenNode] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [building, setBuilding] = useState(false);
+  const [buildMessage, setBuildMessage] = useState<string | null>(null);
+  const base = (API_URL || '').replace(/\/+$/, '');
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       setLoading(true);
+      setError(null);
       try {
-        const base = (API_URL || '').replace(/\/+$/, '');
         const res = await apiFetch(`${base}/api/graph/audit/${encodeURIComponent(auditId)}`, {
           method: 'GET',
           credentials: 'include',
         });
+        if (res.status === 403) {
+          if (!cancelled) setLocked(true);
+          return;
+        }
         if (!res.ok) throw new Error(`Graph unavailable (${res.status})`);
         const payload = (await res.json().catch(() => ({}))) as { data?: GraphData };
         if (!cancelled) setData(payload?.data ?? null);
@@ -95,12 +104,75 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
     return () => {
       cancelled = true;
     };
-  }, [auditId]);
+  }, [auditId, base, reloadKey]);
+
+  // On-demand build: the graph is not built inside every audit any more.
+  async function buildGraph() {
+    setBuilding(true);
+    setBuildMessage('Building the evidence graph from this audit\'s Cite Ledger…');
+    try {
+      const res = await apiFetch(`${base}/api/graph/audit/${encodeURIComponent(auditId)}/index`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      const payload = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setBuildMessage(payload?.error || `Could not start the graph build (HTTP ${res.status}).`);
+        setBuilding(false);
+        return;
+      }
+      for (let attempt = 0; attempt < 45; attempt++) {
+        await new Promise((r) => setTimeout(r, 4000));
+        const statusRes = await apiFetch(
+          `${base}/api/graph/audit/${encodeURIComponent(auditId)}/index-status`,
+          { method: 'GET', credentials: 'include' },
+        );
+        if (!statusRes.ok) continue;
+        const status = (await statusRes.json().catch(() => ({}))) as {
+          data?: { indexed?: boolean; job?: { state?: string; failedReason?: string | null } };
+        };
+        const job = status.data?.job;
+        if (job?.state === 'completed' || (status.data?.indexed && job?.state !== 'active' && job?.state !== 'waiting')) {
+          setBuildMessage(null);
+          setBuilding(false);
+          setReloadKey((k) => k + 1);
+          return;
+        }
+        if (job?.state === 'failed') {
+          const reason = String(job.failedReason || '');
+          setBuildMessage(
+            reason.includes('EMPTY_GRAPH')
+              ? 'The graph build finished but found no resolvable entities in this audit\'s evidence.'
+              : 'The graph build failed. Please try again in a few minutes.',
+          );
+          setBuilding(false);
+          return;
+        }
+      }
+      setBuildMessage('The graph build is still running. Check back in a few minutes.');
+    } catch (e: any) {
+      setBuildMessage(e?.message || 'Could not start the graph build.');
+    }
+    setBuilding(false);
+  }
 
   if (loading) {
     return (
       <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-charcoal-deep/50 p-6 text-sm text-white/55">
         <Loader2 className="h-4 w-4 animate-spin" /> Loading evidence graph…
+      </div>
+    );
+  }
+
+  if (locked) {
+    return (
+      <div className="rounded-2xl border border-white/10 bg-charcoal-deep/50 p-6">
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-white/80">
+          <Network className="h-4 w-4 text-violet-400" /> Evidence Graph
+        </h3>
+        <p className="mt-2 text-sm text-white/50">
+          The evidence knowledge graph is included with Alignment and higher plans.
+        </p>
       </div>
     );
   }
@@ -114,8 +186,20 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
         <p className="mt-2 text-sm text-white/50">
           {error
             ? 'Graph temporarily unavailable, please retry shortly.'
-            : 'No evidence graph has been indexed for this audit yet. Entity nodes and relationships are extracted from the cite ledger for Signal-tier and above audits, and can take a short while to appear after a scan completes. If it stays empty, the page produced no resolvable entities to graph.'}
+            : 'No evidence graph has been built for this audit yet. Building it extracts entities and relationships from the audit\'s Cite Ledger evidence and usually takes under a minute.'}
         </p>
+        {!error && (
+          <button
+            type="button"
+            onClick={buildGraph}
+            disabled={building}
+            className="mt-4 inline-flex items-center gap-2 rounded-lg border border-violet-400/30 bg-violet-400/10 px-3 py-1.5 text-sm font-medium text-violet-200 hover:bg-violet-400/20 disabled:opacity-60"
+          >
+            {building ? <Loader2 className="h-4 w-4 animate-spin" /> : <Network className="h-4 w-4" />}
+            {building ? 'Building graph…' : 'Build evidence graph'}
+          </button>
+        )}
+        {buildMessage && <p className="mt-3 text-xs text-white/55">{buildMessage}</p>}
       </div>
     );
   }

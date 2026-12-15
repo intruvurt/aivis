@@ -111,4 +111,32 @@ Tests: `citationQueryFallback.test.ts`.
 - x402 payments disabled in prod: the facilitator returns 401 on every boot
   (CDP credential).
 - The production API service has a Postgres data volume mounted
-  (`/var/lib/postgresql/data`). Worth checking it is not in use.
+  (`/var/lib/postgresql/data`). The API image (`ops/docker/Dockerfile`) runs only
+  `node server/startup/entry.mjs`, has no Postgres binary, and the server code never
+  writes to that path (it talks to the separate Postgres service over
+  `DATABASE_URL`). The API does not need the volume; the owner may remove it after
+  checking it holds nothing they want.
+
+## 6. Product decisions applied (15 Dec 2026, owner)
+
+- **White label is Agency only.** Before: `TIER_LIMITS.signal.hasWhiteLabel = true`,
+  `agency = false` (inverted), and plan feature `whiteLabelReports` started at Signal.
+  Now `hasWhiteLabel` and `whiteLabelReports` are true only for Agency (shared
+  `types/index.ts`, `types/client/index.ts`, `plans.ts`, runtime `src/plans.js`,
+  `billing.ts`). `/api/features/branding` checked locally: Observer to Signal 403,
+  Agency 200. Client copy updated (settings panel badge, brand card, Signal pricing
+  blurb, FAQ that said no white label exists).
+- **GraphRAG is a separate Alignment+ feature.** Audits no longer build the graph
+  (the auditWorker enqueue for Signal/Agency/Score Fix is removed; audits still write
+  the Cite Ledger rows the graph is built from). New
+  `POST /api/graph/audit/:auditId/index` (one job per audit; waiting/active job is
+  reported as `already_queued`, finished/failed job is replaced) and
+  `GET /api/graph/audit/:auditId/index-status` (job state, failure reason, node
+  count). All `/api/graph/*` routes now require Alignment, Signal, Agency or Score
+  Fix; before, any signed-in user, Observer included, could call them. The evidence
+  graph view has a "Build evidence graph" button that polls status. Checked locally:
+  Observer/Starter 403, Alignment+ allowed, enqueue, duplicate click
+  `already_queued`, failed job reported with reason, rebuild re-queues. The graph was
+  empty locally only because this container can't reach OpenRouter.
+- GraphRAG telemetry service (`entity_nodes`) stays unwired; the on-demand graph
+  above is the user-facing feature.

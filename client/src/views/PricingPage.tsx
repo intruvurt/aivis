@@ -271,7 +271,7 @@ const TIER_COPY: Record<
   },
   signal: {
     headline: 'Infrastructure: Automate the stack.',
-    body: 'Signal unlocks the operational tier: Triple-Check validation, multi-model consensus, white-label evidence reports, and authenticated API access.',
+    body: 'Signal unlocks the operational tier: Triple-Check validation, multi-model consensus, and authenticated API access.',
     includes: [
       '400 audits per month',
       'Full Triple-Check, 3 models',

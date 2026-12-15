@@ -139,6 +139,9 @@ function buildFeaturesFor(tier) {
     f.tripleCheckConsensus = true;
     f.tripleCheckPipeline = true;
     f.multiModelConsensus = true;
+  }
+  if (rank >= SUBSCRIPTION_LADDER.indexOf("agency")) {
+    // White-label branding is an Agency-only feature (product decision 15 Dec 2026).
     f.whiteLabelReports = true;
   }
   if (tier === "scorefix") {
@@ -244,7 +247,7 @@ const LEGACY_FEATURE_MIN_TIER = {
   tripleCheckConsensus: "signal",
   tripleCheckPipeline: "signal",
   multiModelConsensus: "signal",
-  whiteLabelReports: "signal",
+  whiteLabelReports: "agency",
   apiAccess: "alignment",
   singleUrlDeepAudit: "scorefix",
   githubAutofixPr: "scorefix",

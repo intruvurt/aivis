@@ -30,8 +30,23 @@ import {
 import { getPool, dbConfigured } from '../services/postgresql.js';
 import { langsmithEnabled } from '../services/langsmithTrace.js';
 import { userCanAccessAudit, userCanAccessScan } from '../services/auditAccess.js';
+import { requireTier } from '../middleware/tierGate.js';
+import { indexAuditGraph } from '../services/graphRagIndexer.js';
+import { detectAndPersistCommunities } from '../services/graphCommunityService.js';
+import {
+  enqueueOnDemandGraphRagIndexJob,
+  getOnDemandGraphRagJobStatus,
+} from '../infra/queues/graphRagQueue.js';
 
 const router = Router();
+
+/**
+ * The knowledge graph (GraphRAG) is a separate Alignment+ feature (product
+ * decision 15 Dec 2026). Every /api/graph route needs a signed-in Alignment,
+ * Signal, Agency or Score Fix account. Before this, any signed-in user,
+ * including Observer, could call these routes.
+ */
+router.use(authRequired, requireTier('alignment'));
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -621,6 +636,126 @@ router.get(
     }
   },
 );
+
+/**
+ * POST /api/graph/audit/:auditId/index
+ *
+ * Builds (or rebuilds) the evidence-bound knowledge graph for one audit on
+ * demand. Audits no longer build the graph automatically; the user starts it
+ * from the provenance page. Work runs on the graphrag-index queue; without
+ * Redis it runs in this process in the background. Poll
+ * GET /api/graph/audit/:auditId/index-status and GET /api/graph/audit/:auditId.
+ */
+router.post('/audit/:auditId/index', async (req: Request, res: Response): Promise<void> => {
+  try {
+    const auditId = String((req.params as { auditId: string }).auditId || '').trim();
+    const userId = String((req as any).user?.id || '');
+    if (!auditId || !UUID_RE.test(auditId)) {
+      res.status(400).json({ success: false, error: 'Valid auditId required', code: 'INVALID_AUDIT_ID' });
+      return;
+    }
+    if (!dbConfigured) {
+      res.status(503).json({ success: false, error: 'Database not configured', code: 'DB_UNAVAILABLE' });
+      return;
+    }
+    if (!(await userCanAccessAudit(auditId, userId))) {
+      res.status(404).json({ success: false, error: 'Audit not found' });
+      return;
+    }
+    const pool = getPool();
+    const { rows } = await pool.query(
+      `SELECT a.url,
+              (SELECT COUNT(*)::int FROM citation_ledger cl
+                 JOIN scan_runs sr ON sr.id = cl.scan_id
+                WHERE sr.audit_id = a.id OR sr.id = a.id) AS cite_rows
+         FROM audits a WHERE a.id = $1`,
+      [auditId],
+    );
+    const audit = rows[0];
+    if (!audit) {
+      res.status(404).json({ success: false, error: 'Audit not found' });
+      return;
+    }
+    if (Number(audit.cite_rows || 0) === 0) {
+      res.status(409).json({
+        success: false,
+        error: 'This audit has no Cite Ledger evidence to build a graph from. Run a new audit first.',
+        code: 'NO_CITE_EVIDENCE',
+      });
+      return;
+    }
+    const tier = String((req as any).user?.tier || '');
+    const job = { auditRunId: auditId, url: String(audit.url || ''), tier, requireGraph: true };
+    const queued = await enqueueOnDemandGraphRagIndexJob(job);
+    if (queued.state === 'queue_unavailable') {
+      void indexAuditGraph(job)
+        .then(async (result) => {
+          const community = await detectAndPersistCommunities(auditId).catch(() => ({ communities: 0 }));
+          console.log(
+            `[graphRoutes] on-demand inline graph build audit=${auditId} nodes=${result.nodes} edges=${result.edges} communities=${(community as any).communities ?? 0}`,
+          );
+        })
+        .catch((err: unknown) => {
+          console.warn(`[graphRoutes] on-demand inline graph build failed audit=${auditId}: ${err instanceof Error ? err.message : String(err)}`);
+        });
+      res.status(202).json({ success: true, data: { auditId, status: 'running_inline' } });
+      return;
+    }
+    res.status(202).json({ success: true, data: { auditId, status: queued.state } });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Graph build failed to start';
+    console.error('[graphRoutes] POST audit index failed:', msg);
+    res.status(500).json({ success: false, error: 'Failed to start graph build' });
+  }
+});
+
+/**
+ * GET /api/graph/audit/:auditId/index-status
+ *
+ * State of the on-demand graph build job: none | waiting | active | completed |
+ * failed (with the reason, e.g. GRAPH_RAG_EMPTY_GRAPH), plus whether graph
+ * nodes exist for the audit.
+ */
+router.get('/audit/:auditId/index-status', async (req: Request, res: Response): Promise<void> => {
+  try {
+    const auditId = String((req.params as { auditId: string }).auditId || '').trim();
+    const userId = String((req as any).user?.id || '');
+    if (!auditId || !UUID_RE.test(auditId)) {
+      res.status(400).json({ success: false, error: 'Valid auditId required', code: 'INVALID_AUDIT_ID' });
+      return;
+    }
+    if (!dbConfigured) {
+      res.status(503).json({ success: false, error: 'Database not configured', code: 'DB_UNAVAILABLE' });
+      return;
+    }
+    if (!(await userCanAccessAudit(auditId, userId))) {
+      res.status(404).json({ success: false, error: 'Audit not found' });
+      return;
+    }
+    const { rows } = await getPool().query(
+      `SELECT COUNT(*)::int AS nodes
+         FROM graph_nodes gn
+         JOIN citation_ledger cl ON cl.id = gn.cite_ledger_id
+         JOIN scan_runs sr ON sr.id = cl.scan_id
+        WHERE sr.audit_id = $1 OR sr.id = $1`,
+      [auditId],
+    ).catch(() => ({ rows: [{ nodes: 0 }] as any[] }));
+    const job = await getOnDemandGraphRagJobStatus(auditId).catch(() => null);
+    res.json({
+      success: true,
+      data: {
+        auditId,
+        nodes: Number(rows[0]?.nodes || 0),
+        indexed: Number(rows[0]?.nodes || 0) > 0,
+        job: job ?? { state: 'queue_unavailable', failedReason: null, finishedAt: null },
+      },
+    });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Status failed';
+    console.error('[graphRoutes] GET audit index-status failed:', msg);
+    res.status(500).json({ success: false, error: 'Failed to read graph build status' });
+  }
+});
 
 /**
  * GET /api/graph/search?q=...&auditId=...&limit=10

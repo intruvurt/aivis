@@ -84,11 +84,7 @@ import {
   callAIProvider,
   callSignalTripleCheck,
   normalizeAiProvider,
-  isHighClassTier,
 } from '../services/aiProviders.js';
-import { indexAuditGraph, type IndexAuditGraphOptions } from '../services/graphRagIndexer.js';
-import { enqueueGraphRagIndexJob } from '../infra/queues/graphRagQueue.js';
-import { detectAndPersistCommunities } from '../services/graphCommunityService.js';
 import { getDomainLearnedPriors, type DomainLearnedPriors } from '../services/registryLearningService.js';
 import { synthesizeResults } from '../services/synthesis.js';
 import { ingestEntityGraph, type CiteLedgerRow } from '../services/graphIngestionService.js';
@@ -2588,64 +2584,11 @@ async function runSingleJobInner(
         });
       }
 
-      // ── GraphRAG indexing (high-class tiers only) ──
-      // Builds the evidence-bound knowledge graph (graph_nodes/edges) from this
-      // audit's canonical citation_ledger rows. Queue the work so graph indexing
-      // is owned by a background worker instead of the audit worker process
-      // lifetime. If Redis is unavailable, retain the previous non-blocking
-      // in-process fallback and record the degraded path explicitly.
-      if (isHighClassTier(auditTier)) {
-        const graphJob: IndexAuditGraphOptions = {
-          auditRunId,
-          scanId,
-          url: scraped.url,
-          tier: auditTier,
-          contentSnippet: String((scraped?.data as any)?.body || ''),
-        };
-        try {
-          const queued = await enqueueGraphRagIndexJob(graphJob);
-          if (queued) {
-            await appendForensicScanEvent(scanId, 'graphrag:queued', { auditRunId, tier: auditTier });
-          } else {
-            await appendForensicScanEvent(scanId, 'graphrag:degraded_inline', {
-              auditRunId,
-              tier: auditTier,
-              reason: 'redis_unavailable',
-            });
-            void indexAuditGraph(graphJob)
-              .then(async (graphResult) => {
-                const community = await detectAndPersistCommunities(auditRunId).catch(() => ({ communities: 0, summarized: 0 }));
-                // Structured outcome so a successful audit that produced an EMPTY
-                // graph (zero nodes/edges) is detectable in monitoring rather than
-                // silently passing. Graph stays non-fatal to the score by design.
-                auditTrace(graphResult.nodes > 0 ? 'GRAPH_INDEXED' : 'GRAPH_INDEX_EMPTY', {
-                  nodes: graphResult.nodes,
-                  edges: graphResult.edges,
-                  rejected: graphResult.rejected,
-                  citeRows: graphResult.citeRows,
-                  source: graphResult.source,
-                  communities: community.communities,
-                  inline: true,
-                });
-              })
-              .catch((graphErr: any) => {
-                auditTrace('GRAPH_INDEX_DEGRADED', { reason: String(graphErr?.message || graphErr).slice(0, 200), inline: true });
-                console.warn(
-                  `[audit-worker] GraphRAG indexing/community skipped (non-fatal): ${graphErr?.message || graphErr}`,
-                );
-              });
-          }
-        } catch (graphQueueErr: any) {
-          await appendForensicScanEvent(scanId, 'graphrag:queue_failed', {
-            auditRunId,
-            tier: auditTier,
-            reason: String(graphQueueErr?.message || graphQueueErr).slice(0, 200),
-          });
-          console.warn(
-            `[audit-worker] GraphRAG enqueue failed (non-fatal): ${graphQueueErr?.message || graphQueueErr}`,
-          );
-        }
-      }
+      // ── GraphRAG indexing ──
+      // Not run here any more (product decision 15 Dec 2026): the knowledge
+      // graph is a separate Alignment+ feature that the user builds on demand
+      // via POST /api/graph/audit/:auditId/index. The audit still writes the
+      // citation_ledger rows the graph is built from.
 
       const bragFindingsCount = bragValidation.findings?.length ?? 0;
       const bragRejectedCount = bragValidation.rejected_count ?? 0;

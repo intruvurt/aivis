@@ -7,7 +7,15 @@ const DISMISS_KEY = 'aivis_trial_promo_dismissed_at';
 // Show again a week after it was closed, so a returning visitor is reminded once.
 const DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 // Pages where a promo would get in the way of what the visitor is doing.
-const HIDDEN_PREFIXES = ['/auth', '/login', '/signup', '/reset', '/verify', '/checkout', '/billing'];
+const HIDDEN_PREFIXES = [
+  '/auth',
+  '/login',
+  '/signup',
+  '/reset',
+  '/verify',
+  '/checkout',
+  '/billing',
+];
 
 function recentlyDismissed(): boolean {
   try {

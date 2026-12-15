@@ -224,8 +224,8 @@ export default function TierConfirmModal({
                           Full Alignment access for 14 days. No credit card required.
                         </p>
                         <p className="text-[11px] text-white/40 leading-relaxed mt-1.5">
-                          Nothing is charged. When the 14 days end your account returns to the
-                          free Observer plan unless you subscribe at{' '}
+                          Nothing is charged. When the 14 days end your account returns to the free
+                          Observer plan unless you subscribe at{' '}
                           <span className="text-white/70 font-medium">
                             {displayPrice ?? 'the plan price'}
                           </span>

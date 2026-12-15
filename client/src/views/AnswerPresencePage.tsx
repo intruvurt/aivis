@@ -608,7 +608,9 @@ export default function AnswerPresencePage() {
   // calls /api/citations/existence, which the server gates at Alignment+.
   // Starter users used to get a 403 on every Existence Map run.
   const canRunExistence = hasPlanAccess(userTier, 'alignment');
-  const [mode, setMode] = useState<'existence' | 'corpus'>(canRunExistence ? 'existence' : 'corpus');
+  const [mode, setMode] = useState<'existence' | 'corpus'>(
+    canRunExistence ? 'existence' : 'corpus'
+  );
 
   const pageTitleClass = isLightTheme ? 'text-slate-900' : 'text-white';
   const bodyTextClass = isLightTheme ? 'text-slate-600' : 'text-white/50';

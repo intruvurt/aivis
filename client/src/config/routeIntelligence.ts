@@ -983,8 +983,7 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
     guide: {
       title: 'Home',
       section: 'Overview',
-      summary:
-        'Your latest audit score, citation gaps and the next fix to make, in one place.',
+      summary: 'Your latest audit score, citation gaps and the next fix to make, in one place.',
       nextStep: 'Open the top gap and run its fix path, then re-audit the page.',
       instructions: [
         'Start with the highest-impact gap listed.',
@@ -1003,7 +1002,8 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
       section: 'Visibility',
       summary:
         'Per-prompt citation tracking across ChatGPT, Perplexity, Claude and Google AI: whether you are named, your rank, sentiment, and the sources each engine cites.',
-      nextStep: 'Add the prompts your buyers ask, then check which engines name a competitor instead of you.',
+      nextStep:
+        'Add the prompts your buyers ask, then check which engines name a competitor instead of you.',
       instructions: [
         "Add prompts in your buyers' own words.",
         'Compare engines side by side; a gap in one engine usually points to a missing source.',
@@ -1021,7 +1021,8 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
       section: 'Visibility',
       summary:
         '25 ready-made search operators mapped to the citation model (presence, persistence, displacement, decay) for your brand and a competitor.',
-      nextStep: 'Fill in your brand and one competitor, then run or copy the presence queries first.',
+      nextStep:
+        'Fill in your brand and one competitor, then run or copy the presence queries first.',
       instructions: [
         'Enter your brand and a competitor.',
         'Run presence queries before displacement or decay.',
@@ -1039,7 +1040,8 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
       section: 'Technical',
       summary:
         'A 12-point technical SEO health check for one URL. It is separate from the AI visibility score.',
-      nextStep: 'Fix failing checks that block crawling first (status, robots, canonical), then the rest.',
+      nextStep:
+        'Fix failing checks that block crawling first (status, robots, canonical), then the rest.',
       instructions: [
         'Enter the page URL and run the check.',
         'Crawl-blocking failures come first.',

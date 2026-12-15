@@ -1351,42 +1351,17 @@ async function configureX402Middleware(app: express.Express): Promise<void> {
       return; // Skip applying payment middleware to avoid unhandled rejections
     }
 
-    app.use(
-      paymentMiddleware(
-        {
-          "POST /api/payment/stripe": {
-            accepts: {
-              scheme: "exact",
-              price: checkoutPrice,
-              network,
-              payTo,
-            },
-            description: "Create subscription checkout session",
-          },
-          "POST /api/payment/checkout": {
-            accepts: {
-              scheme: "exact",
-              price: checkoutPrice,
-              network,
-              payTo,
-            },
-            description: "Create subscription checkout session (alias)",
-          },
-          "POST /api/payment/scan-pack/checkout": {
-            accepts: {
-              scheme: "exact",
-              price: scanPackPrice,
-              network,
-              payTo,
-            },
-            description: "Create scan-pack checkout session",
-          },
-        },
-        resourceServer,
-      ),
-    );
-
-    console.log(`[x402] Enabled for payable routes on ${network} via facilitator ${facilitatorUrl}`);
+    // Card checkout endpoints must never sit behind an x402 paywall: their
+    // handlers create Stripe sessions and never read an x402 payment, so the
+    // old paywall here would answer 402 to every browser checkout (and charge
+    // USDC just to open a card checkout) as soon as CDP keys were configured.
+    // Paid agent tools are gated per route by mcpTools.routes instead, so this
+    // function now only proves the facilitator answers at boot.
+    void paymentMiddleware;
+    void checkoutPrice;
+    void scanPackPrice;
+    void payTo;
+    console.log(`[x402] Facilitator ready on ${network} via ${facilitatorUrl} (card checkout is not x402-gated)`);
   } catch (err: any) {
     console.warn(`[x402] Failed to initialize middleware: ${err?.message || err}`);
   }
@@ -4213,7 +4188,10 @@ app.use("/api/oauth", oauthRoutes);
 // process is running in the web/api role.
 const enableMcp = process.env.ENABLE_MCP === "true";
 const mcpRawRole = (process.env.WORKER_ROLE ?? "api").trim().toLowerCase();
-const isApiRole = mcpRawRole === "api" || mcpRawRole === "web";
+// "all" is the single-service deploy (web + workers in one container, as on
+// Railway today), so it serves the API and must be able to expose MCP too.
+// Dedicated worker roles (queue/audit/automation/fix) stay fail-closed.
+const isApiRole = mcpRawRole === "api" || mcpRawRole === "web" || mcpRawRole === "all";
 if (enableMcp && isApiRole) {
   app.use("/api/mcp", mcpServer);
   app.use("/api/webmcp", webMcpRouter);

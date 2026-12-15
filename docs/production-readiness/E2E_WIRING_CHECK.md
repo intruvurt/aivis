@@ -67,11 +67,17 @@ Every literal `/api/...` path in `client/src` (341) was called against the runni
 
 ## Still open (found, not fixed here)
 
-- With providers down the audit still finishes as `completed` with `audit_lifecycle.status = ready` and
-  `citation_basis = openrouter_probe`. The evidence gate already says `preliminary_only: true`.
-- Template fallback queries for github.com were about "email marketing platform", and the answer-presence
-  brand became "GitHub email". The fallback category detection is wrong. It only matters when the LLM query
-  generator is down.
+- ~~With providers down the audit finished as `completed` / `ready` with `citation_basis = openrouter_probe`.~~
+  Fixed in the follow-up PR: such audits are stored as `unavailable` with `citation_basis: unavailable` and
+  `missing_stages: [citation_evidence]`. A later live probe still makes them `ready`.
+- ~~Template fallback queries for github.com were about "email marketing platform".~~ Fixed: category hits
+  are counted, not capped at one per pattern, and a "software development platform" category exists.
+  The answer-presence name for short software brands still gets a category word ("GitHub software").
+- ~~Export worker logged `audit_export_jobs does not exist` on new databases~~ (the table is created by the
+  first export; the reconcile pass now treats it as empty). ~~A malformed workspace id returned 500~~ (now 403).
+- PR-P3-07: two incompatible `entity_nodes` schemas share one name (bootstrap: UUID id with `job_id`;
+  telemetry patches 049/050: TEXT id). On a new database patch 050's foreign key fails and its patch never
+  records. Fixing it means renaming a table, which needs the production schema checked first.
 - A workspace admin can add any existing account by email without an invite ("User not found" also
   confirms whether an email has an account). Viewers can create public share links of team audits.
   Both are product decisions.

@@ -21,9 +21,21 @@ export function deriveCitationEvidenceBasis(result: unknown): CitationEvidenceBa
     if (measurement && Number(measurement.answers_judged ?? 0) > 0 && measurement.basis !== 'insufficient_quorum') {
         return 'live_ai_probe';
     }
-    const answerPresence = (result as { answer_presence?: { evidence?: Array<{ source?: string; presence_layer?: string }> } })
-        ?.answer_presence;
-    const evidence = Array.isArray(answerPresence?.evidence) ? answerPresence.evidence : [];
+    const answerPresence = (
+        result as {
+            answer_presence?: {
+                evidence?: Array<{ source?: string; presence_layer?: string }>;
+                measurement_status?: string;
+            };
+        }
+    )?.answer_presence;
+    // Probes that all failed are not evidence of any kind (provider outage).
+    const evidence =
+        answerPresence?.measurement_status === 'not_measured'
+            ? []
+            : Array.isArray(answerPresence?.evidence)
+                ? answerPresence.evidence
+                : [];
     if (evidence.some((item) => item.source === 'ai_simulation' || item.presence_layer === 'model')) {
         return 'openrouter_probe';
     }
@@ -60,11 +72,22 @@ export function deriveAuditLifecycle(result: unknown): AuditLifecycle {
                     : answerStatus === 'pending'
                         ? 'pending'
                         : null;
-    const status: AuditLifecycleStatus = fromAnswer ?? stored?.status ?? 'pending';
     const derivedBasis = deriveCitationEvidenceBasis(record);
+    // Answer presence "ran" but every AI probe failed: citation evidence is
+    // unavailable, not ready, unless a later live probe measured something.
+    const notMeasured =
+        (record.answer_presence as { measurement_status?: string } | undefined)?.measurement_status === 'not_measured' &&
+        derivedBasis !== 'live_ai_probe';
+    const status: AuditLifecycleStatus =
+        notMeasured && (fromAnswer === 'ready' || fromAnswer === null)
+            ? 'unavailable'
+            : fromAnswer ?? stored?.status ?? 'pending';
     const storedBasis = stored?.citation_basis;
-    const basis: CitationEvidenceBasis =
-        storedBasis && BASIS_RANK[storedBasis] >= BASIS_RANK[derivedBasis] ? storedBasis : derivedBasis;
+    const basis: CitationEvidenceBasis = notMeasured
+        ? derivedBasis
+        : storedBasis && BASIS_RANK[storedBasis] >= BASIS_RANK[derivedBasis]
+            ? storedBasis
+            : derivedBasis;
     const unchanged = stored?.status === status && storedBasis === basis;
 
     return {

@@ -79,6 +79,7 @@ const PRODUCT_CATEGORY_MAP: Array<[RegExp, string]> = [
   [/\b(design|figma|ui kit|prototype|wireframe|design system)/i, 'design tool'],
   [/\b(video|screen record|webinar|loom|async video|video message)/i, 'video communication tool'],
   // Dev / infrastructure
+  [/\b(code hosting|git repositor|source code|pull requests?|code review|open source|developer platform|version control|code collaboration|copilot)/i, 'software development platform'],
   [/\b(ci\/cd|deployment pipeline|devops|container|kubernetes|docker|gitops)/i, 'devops platform'],
   [/\b(database|sql|postgres|mysql|query builder|orm|nosql)/i, 'database tool'],
   [/\b(monitor|alert|incident|uptime|observabil|distributed trac|apm)/i, 'monitoring platform'],
@@ -350,10 +351,14 @@ const ADVERTISING_SUBORDINATE_CATEGORIES = new Set([
   'digital marketing platform',
 ]);
 
-function extractProductTopics(bodyText: string): string[] {
+export function extractProductTopics(bodyText: string): string[] {
   const hits = new Map<string, number>();
   for (const [re, label] of PRODUCT_CATEGORY_MAP) {
-    const matchCount = (bodyText.match(re) ?? []).length;
+    // Count every occurrence. The map's patterns are non-global, so
+    // String.match returned at most one hit and the tie fell to map order:
+    // one footer "newsletter" link made github.com an "email marketing platform".
+    const globalRe = new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`);
+    const matchCount = (bodyText.match(globalRe) ?? []).length;
     if (matchCount > 0) {
       hits.set(label, (hits.get(label) ?? 0) + matchCount);
     }

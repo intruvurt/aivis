@@ -88,6 +88,11 @@ export async function ensureDefaultWorkspaceForUser(userId: string, preferredLab
 export async function resolveWorkspaceForUser(userId: string, requestedWorkspaceId?: string): Promise<WorkspaceContext | null> {
   const pool = getPool();
   const workspaceFilter = requestedWorkspaceId?.trim() || null;
+  // A malformed id (e.g. "undefined" from a client bug) cannot match a
+  // membership. Answer "no access" instead of letting the ::uuid cast throw a 500.
+  if (workspaceFilter && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(workspaceFilter)) {
+    return null;
+  }
 
   const { rows } = await pool.query(
     `SELECT

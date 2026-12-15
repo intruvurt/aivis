@@ -14,6 +14,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { normalizeAuditStage } from '../utils/auditStageMap.js';
 
 export interface LiveArtifacts {
   title?: string;
@@ -31,6 +32,8 @@ export interface LiveArtifacts {
 
 interface Props {
   step: string;
+  /** Plain-language description of the worker's current stage, from the queue SSE. */
+  stageDetail?: string | null;
   percent: number;
   artifacts?: LiveArtifacts;
   activeUrl?: string;
@@ -95,16 +98,15 @@ const PHASES: Phase[] = [
 ];
 
 function normalizedStep(step: string): string {
-  return String(step || '')
-    .trim()
-    .toLowerCase();
+  // Accept both client pipeline keys and raw worker stage names.
+  return normalizeAuditStage(step);
 }
 
 function resolvePhase(step: string): { index: number; next?: Phase } {
   const s = normalizedStep(step);
   if (s === 'complete') return { index: PHASES.length - 1 };
 
-  if (['starting', 'initializing', 'dns', 'crawl', 'fetch'].includes(s)) {
+  if (['starting', 'initializing', 'processing', 'dns', 'crawl', 'fetch'].includes(s)) {
     return { index: 0, next: PHASES[1] };
   }
   if (['extract', 'schema', 'entity_resolving', 'entity_resolved'].includes(s)) {
@@ -116,7 +118,7 @@ function resolvePhase(step: string): { index: number; next?: Phase } {
   if (['ai1', 'ai2', 'ai3', 'embedding', 'claim_writing'].includes(s)) {
     return { index: 3, next: PHASES[4] };
   }
-  if (['compile', 'finalize', 'scoring', 'ingestion_complete', 'processing'].includes(s)) {
+  if (['compile', 'finalize', 'scoring', 'ingestion_complete'].includes(s)) {
     return { index: 4 };
   }
 
@@ -170,6 +172,7 @@ function ProgressBar({ percent }: { percent: number }) {
 
 function LiveAuditProgress({
   step,
+  stageDetail,
   percent,
   artifacts,
   activeUrl,
@@ -211,38 +214,38 @@ function LiveAuditProgress({
           className="w-full rounded-2xl border p-4 shadow-2xl sm:p-5"
           style={{ borderColor: TOKENS.border, background: TOKENS.panel, color: TOKENS.text }}
         >
-          {/* Stacks on narrow screens: side by side, the title and the two
-              buttons collided on phones. */}
           <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="text-[11px] uppercase tracking-[0.16em]" style={{ color: TOKENS.dim }}>
                 Live SSE Audit
               </p>
-              <h2 className="mt-1 break-words text-lg font-semibold">Checking {siteHost}</h2>
+              <h2 className="mt-1 break-words text-lg font-semibold" style={{ color: TOKENS.text }}>
+                Checking {siteHost}
+              </h2>
               <p className="mt-1 text-sm" style={{ color: TOKENS.dim }}>
                 {current.plain}
               </p>
             </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               {onMinimize && (
                 <button
                   type="button"
                   onClick={onMinimize}
-                  className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs"
+                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-2 text-xs sm:min-h-0 sm:flex-none sm:px-2.5 sm:py-1.5"
                   style={{ borderColor: TOKENS.soft, color: TOKENS.dim }}
                   title="Keep running in the background"
                 >
-                  <Minimize2 className="h-3.5 w-3.5" /> Background
+                  <Minimize2 className="h-3.5 w-3.5 shrink-0" /> Background
                 </button>
               )}
               {onCancel && (
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs"
+                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-2 text-xs sm:min-h-0 sm:flex-none sm:px-2.5 sm:py-1.5"
                   style={{ borderColor: TOKENS.soft, color: TOKENS.dim }}
                 >
-                  <X className="h-3.5 w-3.5" /> Cancel
+                  <X className="h-3.5 w-3.5 shrink-0" /> Cancel
                 </button>
               )}
             </div>
@@ -265,7 +268,9 @@ function LiveAuditProgress({
               ) : (
                 <Loader2 className="h-4 w-4 animate-spin" style={{ color: TOKENS.accentA }} />
               )}
-              <span className="text-sm font-semibold">{current.label}</span>
+              <span className="text-sm font-semibold">
+                {clamped >= 100 ? 'Complete' : current.label}
+              </span>
             </div>
           </div>
 
@@ -331,7 +336,7 @@ function LiveAuditProgress({
                         {item.label}
                       </p>
                       <p className="text-xs" style={{ color: TOKENS.dim }}>
-                        {item.plain}
+                        {isActive && stageDetail ? stageDetail : item.plain}
                       </p>
                     </div>
                     <AnimatePresence>

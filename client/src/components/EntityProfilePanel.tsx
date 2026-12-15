@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Fingerprint } from 'lucide-react';
+import { Fingerprint, CheckCircle2, XCircle, FileText, AlertTriangle } from 'lucide-react';
 import type { SiteEntityProfile } from '@aivis/shared-types';
 
 const KIND_LABEL: Record<string, string> = {
@@ -10,6 +10,82 @@ const KIND_LABEL: Record<string, string> = {
   terms: 'Terms of service',
   imprint: 'Imprint / legal notice',
 };
+
+type Assessment = NonNullable<SiteEntityProfile['assessment']>;
+type Point = Assessment['points'][number];
+
+const RELATION: Record<Point['relation'], { label: string; cls: string; Icon: typeof CheckCircle2 }> = {
+  supported: { label: 'Backed by code/schema', cls: 'text-emerald-300/90 border-emerald-400/25', Icon: CheckCircle2 },
+  contradicted: { label: 'Contradicted by code/schema', cls: 'text-rose-300/90 border-rose-400/25', Icon: XCircle },
+  page_text_only: { label: 'Page text only, no code/schema signal', cls: 'text-sky-300/85 border-sky-400/25', Icon: FileText },
+  code_only: { label: 'Code/schema gap the profile does not mention', cls: 'text-amber-300/90 border-amber-400/25', Icon: AlertTriangle },
+};
+
+const RELATION_ORDER: Point['relation'][] = ['contradicted', 'code_only', 'page_text_only', 'supported'];
+
+/**
+ * Key points: what the profile (model) says vs what the code and schema show.
+ * Quotes are validated server-side as exact text from the profile; check text
+ * is written by code from the scrape. Nothing here is model free text.
+ */
+function ModelVsCodeSummary({ assessment }: { assessment: Assessment }) {
+  const checkById = new Map(assessment.checks.map((c) => [c.id, c]));
+  const points = [...assessment.points].sort(
+    (a, b) => RELATION_ORDER.indexOf(a.relation) - RELATION_ORDER.indexOf(b.relation)
+  );
+  return (
+    <div className="mt-6 border-t border-white/10 pt-5">
+      <h3 className="text-sm font-semibold tracking-tight text-white">
+        Model view vs code and schema: key points
+      </h3>
+      <p className="mt-1 text-xs text-white/55">{assessment.headline}</p>
+      {assessment.method === 'code_only' && (
+        <p className="mt-1 text-[11px] text-white/40">
+          The profile could not be matched claim by claim, so only the code and schema findings are
+          listed.
+        </p>
+      )}
+      {points.length > 0 && (
+        <ul className="mt-4 space-y-3">
+          {points.map((p, i) => {
+            const r = RELATION[p.relation];
+            const checks = p.check_ids.map((id) => checkById.get(id)).filter(Boolean);
+            return (
+              <li key={`${p.relation}-${i}`} className="rounded-xl border border-white/10 bg-white/[0.02] p-3 text-xs">
+                <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] ${r.cls}`}>
+                  <r.Icon className="h-3 w-3" />
+                  {r.label}
+                </span>
+                {p.profile_quote && (
+                  <p className="mt-2 text-white/75">
+                    <span className="text-white/45">Profile says: </span>&ldquo;{p.profile_quote}&rdquo;
+                  </p>
+                )}
+                {checks.map((c) => (
+                  <p key={c!.id} className="mt-1.5 text-white/65">
+                    <span className="text-white/45">{c!.label}: </span>
+                    {c!.detail}
+                  </p>
+                ))}
+                {p.relation === 'page_text_only' && (
+                  <p className="mt-1.5 text-white/50">
+                    No code or schema check covers this statement. It comes from the page text in
+                    the sources below.
+                  </p>
+                )}
+                {p.evidence_ids.length > 0 && (
+                  <p className="mt-1.5 text-[11px] text-white/35">
+                    Evidence: {p.evidence_ids.map((id) => <code key={id} className="mr-1.5">{id}</code>)}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 const METHOD_LABEL: Record<SiteEntityProfile['method'], string> = {
   llm_grounded: 'Written from the collected pages only',
@@ -74,6 +150,8 @@ export default function EntityProfilePanel({ profile }: { profile: SiteEntityPro
           {profile.missing.map((k) => KIND_LABEL[k] || k).join(', ')}.
         </p>
       )}
+
+      {profile.assessment && <ModelVsCodeSummary assessment={profile.assessment} />}
 
       {profile.sources?.length > 0 && (
         <div className="mt-5">

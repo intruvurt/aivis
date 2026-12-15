@@ -6654,4 +6654,29 @@ export interface SiteEntityProfile {
   sources: SiteEntityProfileSource[];
   missing: SiteEntityProfileSource['kind'][];
   generated_at: string;
+  /** Model view vs code/schema checks, shown as key points under the profile. */
+  assessment?: SiteEntityProfileAssessment;
+}
+
+export interface SiteEntityProfileCheck {
+  id: string;
+  label: string;
+  status: 'pass' | 'warn' | 'fail' | 'info';
+  /** Written by code from the scrape, never by a model. */
+  detail: string;
+  evidence_ids: string[];
+}
+
+export interface SiteEntityProfileAssessment {
+  method: 'model_mapped' | 'code_only';
+  model?: string;
+  headline: string;
+  checks: SiteEntityProfileCheck[];
+  points: Array<{
+    relation: 'supported' | 'contradicted' | 'page_text_only' | 'code_only';
+    /** Exact quote from the profile summary (validated server-side). Empty for code_only. */
+    profile_quote: string;
+    check_ids: string[];
+    evidence_ids: string[];
+  }>;
 }

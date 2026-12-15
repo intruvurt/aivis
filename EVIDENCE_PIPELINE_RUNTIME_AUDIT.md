@@ -8,7 +8,7 @@ This audit traces the modern Evidence Validation pipeline (Schema/HTML/Content v
 
 ## ACTIVE
 
-These components are executed by the production request/worker pipeline (observed runtime calls):
+These components are executed by the production request/workers pipeline (observed runtime calls):
 
 | Component                                       |                                                                             Path | Runtime Entry                                                                                                              |
 | ----------------------------------------------- | -------------------------------------------------------------------------------: | -------------------------------------------------------------------------------------------------------------------------- |

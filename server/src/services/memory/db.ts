@@ -48,11 +48,27 @@ const CREATE_TABLES = [
     file_refs TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
     recoverable BOOLEAN NOT NULL DEFAULT TRUE,
     source_memory_ids UUID[] NOT NULL DEFAULT ARRAY[]::UUID[],
-    embedding VECTOR(768),
+    embedding VECTOR(1536),
     token_estimate INTEGER NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`,
+  // embeddingService (OpenAI / OpenRouter text-embedding-3-small and the local
+  // hash fallback) always returns 1536 dims, so a VECTOR(768) column rejected
+  // every archive insert. Widen tables created before this fix; no 768-dim
+  // value can exist, so existing embeddings are cleared rather than cast.
+  `DO $$
+  BEGIN
+    IF EXISTS (
+      SELECT 1 FROM pg_attribute
+      WHERE attrelid = to_regclass('memory_archives')
+        AND attname = 'embedding'
+        AND atttypmod = 768
+    ) THEN
+      ALTER TABLE memory_archives ALTER COLUMN embedding TYPE VECTOR(1536) USING NULL;
+    END IF;
+  END
+  $$`,
   `CREATE TABLE IF NOT EXISTS memory_graph_nodes (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     workspace_id UUID REFERENCES workspaces(id) ON DELETE CASCADE,

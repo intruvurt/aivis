@@ -203,7 +203,7 @@ describe.skipIf(!HAS_DATABASE)('P0 Integration: Expiry Enforcement', () => {
 
     // Then: Should throw error (link is expired)
     try {
-      await validatePublicLinkAuthorization(testLinkId, linkToken);
+      await validatePublicLinkAuthorization(linkToken, 'token');
       expect.fail('Should have thrown error for expired link');
     } catch (err: any) {
       expect(err.message).toContain('expired');
@@ -291,7 +291,7 @@ describe.skipIf(!HAS_DATABASE)('P0 Integration: Revocation Enforcement', () => {
 
     // Then: Should throw error (link is revoked)
     try {
-      await validatePublicLinkAuthorization(testLinkId, linkToken);
+      await validatePublicLinkAuthorization(linkToken, 'token');
       expect.fail('Should have thrown error for revoked link');
     } catch (err: any) {
       expect(err.message).toMatch(/revoked|inactive/);

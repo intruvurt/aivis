@@ -30,9 +30,9 @@ export async function createTestAudit(
 
     const { rows } = await pool.query(
         `INSERT INTO audits 
-     (workspace_id, user_id, target_url, visibility_score, tier_at_analysis, created_at, updated_at)
+     (workspace_id, user_id, url, visibility_score, tier_at_analysis, created_at, updated_at)
      VALUES ($1, $2, $3, $4, $5, NOW(), NOW())
-     RETURNING id, workspace_id, user_id, target_url, visibility_score, created_at`,
+     RETURNING id, workspace_id, user_id, url AS target_url, visibility_score, created_at`,
         [workspaceId, userId, targetUrl, visibilityScore, tier]
     );
 
@@ -78,7 +78,7 @@ export async function getAudit(auditId: string): Promise<AuditTestFixture | null
     const pool = getPool();
 
     const { rows } = await pool.query(
-        `SELECT id, workspace_id, user_id, target_url, visibility_score, created_at
+        `SELECT id, workspace_id, user_id, url AS target_url, visibility_score, created_at
      FROM audits
      WHERE id = $1`,
         [auditId]

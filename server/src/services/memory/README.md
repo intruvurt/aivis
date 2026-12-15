@@ -44,7 +44,7 @@ chat history.
 
 - **Postgres** — `active_memories`, `memory_archives`, `memory_graph_nodes`,
   `memory_graph_edges`, `memory_events` (append-only audit trail).
-- **pgvector** — `memory_archives.embedding` (768-dim) for semantic retrieval.
+- **pgvector** — `memory_archives.embedding` (1536-dim) for semantic retrieval.
 - Migration: `server/src/migrations/044_agent_memory.sql`.
 
 ## Key Principles

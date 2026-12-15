@@ -99,112 +99,97 @@ describe.skipIf(!HAS_DATABASE)('P0: Database Assumptions Verification', () => {
         expect(rows.length).toBeGreaterThanOrEqual(3);
     });
 
-    it('users table has workspace_id reference', async () => {
+    it('workspace_members links users to workspaces (tenancy model)', async () => {
+        // Users are not owned by one workspace; membership lives in workspace_members.
         const { rows } = await pool.query(`
       SELECT column_name
       FROM information_schema.columns
-      WHERE table_name = 'users'
-      AND column_name = 'workspace_id'
+      WHERE table_schema = 'public'
+      AND table_name = 'workspace_members'
+      AND column_name IN ('workspace_id', 'user_id', 'role')
     `);
 
-        expect(rows.length).toBeGreaterThan(0);
+        expect(rows.map(r => r.column_name).sort()).toEqual(['role', 'user_id', 'workspace_id']);
     });
 
     it('foreign key constraints enforce cascade deletes', async () => {
-        // Verify public_report_links → audits has CASCADE
-        const { rows: linkConstraints } = await pool.query(`
-      SELECT constraint_name, delete_rule
-      FROM information_schema.referential_constraints
-      WHERE constraint_schema = 'public'
-      AND table_name = 'public_report_links'
-      AND referenced_table_name = 'audits'
+        const { rows } = await pool.query(`
+      SELECT conrelid::regclass::text AS child, confrelid::regclass::text AS parent, confdeltype
+      FROM pg_constraint
+      WHERE contype = 'f'
+      AND (
+        (conrelid = 'public.public_report_links'::regclass AND confrelid = 'public.audits'::regclass)
+        OR (conrelid = 'public.audits'::regclass AND confrelid = 'public.workspaces'::regclass)
+      )
     `);
 
-        if (linkConstraints.length > 0) {
-            expect(linkConstraints[0].delete_rule).toBe('CASCADE');
-        }
+        const rule = (child: string, parent: string) =>
+            rows.find(r => r.child === child && r.parent === parent)?.confdeltype;
 
-        // Verify audits → workspaces has CASCADE
-        const { rows: auditConstraints } = await pool.query(`
-      SELECT constraint_name, delete_rule
-      FROM information_schema.referential_constraints
-      WHERE constraint_schema = 'public'
-      AND table_name = 'audits'
-      AND referenced_table_name = 'workspaces'
-    `);
-
-        if (auditConstraints.length > 0) {
-            expect(auditConstraints[0].delete_rule).toBe('CASCADE');
-        }
+        // 'c' = ON DELETE CASCADE
+        expect(rule('public_report_links', 'audits')).toBe('c');
+        expect(rule('audits', 'workspaces')).toBe('c');
     });
 
+    async function createOrgWorkspaceUser() {
+        const userId = crypto.randomUUID();
+        const orgId = crypto.randomUUID();
+        const workspaceId = crypto.randomUUID();
+        const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        await pool.query(
+            `INSERT INTO users (id, email, password_hash, tier, is_verified) VALUES ($1, $2, 'fixture-not-a-real-hash', 'observer', true)`,
+            [userId, `verify-p0-${stamp}@test.local`]
+        );
+        await pool.query(
+            `INSERT INTO organizations (id, name, slug, owner_user_id) VALUES ($1, $2, $3, $4)`,
+            [orgId, `verify-p0-org-${stamp}`, `verify-p0-org-${stamp}`, userId]
+        );
+        await pool.query(
+            `INSERT INTO workspaces (id, organization_id, name, slug, created_by_user_id) VALUES ($1, $2, $3, $4, $5)`,
+            [workspaceId, orgId, `verify-p0-ws-${stamp}`, `verify-p0-ws-${stamp}`, userId]
+        );
+        return { userId, orgId, workspaceId };
+    }
+
+    async function dropOrgWorkspaceUser(ids: { userId: string; orgId: string; workspaceId: string }) {
+        await pool.query(`DELETE FROM workspaces WHERE id = $1`, [ids.workspaceId]);
+        await pool.query(`DELETE FROM organizations WHERE id = $1`, [ids.orgId]);
+        await pool.query(`DELETE FROM users WHERE id = $1`, [ids.userId]);
+    }
+
     it('test user can create and delete test data', async () => {
-        // Attempt to insert a test row to verify permissions
-        const testId = crypto.randomUUID?.() || `test-${Date.now()}`;
+        const ids = await createOrgWorkspaceUser();
 
-        try {
-            await pool.query(
-                `INSERT INTO workspaces (id, name, created_at) VALUES ($1, $2, NOW())`,
-                [testId, `test-workspace-${Date.now()}`]
-            );
+        const { rows } = await pool.query(`SELECT id FROM workspaces WHERE id = $1`, [ids.workspaceId]);
+        expect(rows.length).toBe(1);
 
-            const { rows } = await pool.query(
-                `SELECT id FROM workspaces WHERE id = $1`,
-                [testId]
-            );
+        await dropOrgWorkspaceUser(ids);
 
-            expect(rows.length).toBe(1);
-
-            // Cleanup
-            await pool.query(`DELETE FROM workspaces WHERE id = $1`, [testId]);
-
-            const { rows: afterDelete } = await pool.query(
-                `SELECT id FROM workspaces WHERE id = $1`,
-                [testId]
-            );
-
-            expect(afterDelete.length).toBe(0);
-        } catch (err) {
-            throw new Error(`Test data permissions failed: ${err instanceof Error ? err.message : String(err)}`);
-        }
+        const { rows: afterDelete } = await pool.query(`SELECT id FROM workspaces WHERE id = $1`, [ids.workspaceId]);
+        expect(afterDelete.length).toBe(0);
     });
 
     it('snapshot_json column can store and retrieve JSONB data', async () => {
-        const testAuditId = crypto.randomUUID?.() || `audit-${Date.now()}`;
-        const testWorkspaceId = crypto.randomUUID?.() || `ws-${Date.now()}`;
-        const testUserId = crypto.randomUUID?.() || `user-${Date.now()}`;
-
         const testSnapshot = {
             entityName: 'test-entity',
             score: 85,
             publishedAt: new Date().toISOString(),
         };
 
+        const ids = await createOrgWorkspaceUser();
+        const testAuditId = crypto.randomUUID();
         try {
-            // Setup: Create workspace, user, audit (minimal required)
             await pool.query(
-                `INSERT INTO workspaces (id, name) VALUES ($1, $2)`,
-                [testWorkspaceId, `test-ws-${Date.now()}`]
+                `INSERT INTO audits (id, user_id, workspace_id, url) VALUES ($1, $2, $3, $4)`,
+                [testAuditId, ids.userId, ids.workspaceId, 'https://test.local']
             );
 
             await pool.query(
-                `INSERT INTO users (id, workspace_id, email) VALUES ($1, $2, $3)`,
-                [testUserId, testWorkspaceId, `test-${Date.now()}@test.local`]
+                `INSERT INTO public_report_links (audit_id, user_id, workspace_id, slug, public_token, is_active, snapshot_json)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+                [testAuditId, ids.userId, ids.workspaceId, `test-slug-${Date.now()}`, `token-${Date.now()}`, true, JSON.stringify(testSnapshot)]
             );
 
-            await pool.query(
-                `INSERT INTO audits (id, user_id, workspace_id, target_url) VALUES ($1, $2, $3, $4)`,
-                [testAuditId, testUserId, testWorkspaceId, 'https://test.local']
-            );
-
-            // Insert with snapshot_json
-            await pool.query(
-                `INSERT INTO public_report_links (audit_id, slug, public_token, is_active, snapshot_json)
-         VALUES ($1, $2, $3, $4, $5)`,
-                [testAuditId, `test-slug-${Date.now()}`, `token-${Date.now()}`, true, JSON.stringify(testSnapshot)]
-            );
-
-            // Retrieve and verify
             const { rows } = await pool.query(
                 `SELECT snapshot_json FROM public_report_links WHERE audit_id = $1`,
                 [testAuditId]
@@ -212,17 +197,10 @@ describe.skipIf(!HAS_DATABASE)('P0: Database Assumptions Verification', () => {
 
             expect(rows.length).toBe(1);
             expect(rows[0].snapshot_json).toEqual(testSnapshot);
-        } catch (err) {
-            throw new Error(`JSONB storage failed: ${err instanceof Error ? err.message : String(err)}`);
         } finally {
-            // Cleanup cascade: Delete audit triggers cascade delete of public_report_links and cleans up users/workspace
-            try {
-                await pool.query(`DELETE FROM audits WHERE id = $1`, [testAuditId]);
-                await pool.query(`DELETE FROM users WHERE id = $1`, [testUserId]);
-                await pool.query(`DELETE FROM workspaces WHERE id = $1`, [testWorkspaceId]);
-            } catch {
-                // Ignore cleanup errors
-            }
+            // audits -> public_report_links cascade; workspace delete cascades audits.
+            await pool.query(`DELETE FROM audits WHERE id = $1`, [testAuditId]);
+            await dropOrgWorkspaceUser(ids);
         }
     });
 });

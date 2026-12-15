@@ -25,6 +25,20 @@ async function withRollbackTx<T>(fn: (client: PoolClient) => Promise<T>): Promis
   }
 }
 
+// audit_score_snapshots rows must reference a real audit (the snapshot trigger
+// looks the audit up), so create the parent user + audit inside the test tx.
+async function insertParentAudit(client: PoolClient, auditId: string, userId: string): Promise<void> {
+  await client.query(
+    `INSERT INTO users (id, email, password_hash, tier, is_verified)
+     VALUES ($1, $2, 'fixture-not-a-real-hash', 'observer', true)`,
+    [userId, `ledger-trigger-${userId}@test.local`],
+  );
+  await client.query(
+    `INSERT INTO audits (id, user_id, url) VALUES ($1, $2, 'https://example.com')`,
+    [auditId, userId],
+  );
+}
+
 describeIfDb('Citation Ledger DB Trigger Integration', () => {
   beforeAll(async () => {
     try {
@@ -152,6 +166,7 @@ describeIfDb('Citation Ledger DB Trigger Integration', () => {
     await withRollbackTx(async (client) => {
       const auditId = randomUUID();
       const userId = randomUUID();
+      await insertParentAudit(client, auditId, userId);
 
       await client.query(
         `INSERT INTO audit_score_snapshots (
@@ -184,6 +199,7 @@ describeIfDb('Citation Ledger DB Trigger Integration', () => {
     await withRollbackTx(async (client) => {
       const auditId = randomUUID();
       const userId = randomUUID();
+      await insertParentAudit(client, auditId, userId);
 
       await client.query(
         `INSERT INTO audit_score_snapshots (

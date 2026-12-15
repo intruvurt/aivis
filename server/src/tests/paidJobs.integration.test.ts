@@ -49,7 +49,7 @@ describeIfDb('PaidJobs concurrency & recovery integration', () => {
         // Insert a payment record to reference
         await pool.query(
             `INSERT INTO payments (id, network, asset, amount, payer_wallet, payee_wallet, transaction_hash, tool_name, status)
-       VALUES ($1,'test','USDC',1.00,'pw','pw','tx-'||$1,'itest','verified')`,
+       VALUES ($1::uuid,'test','USDC',1.00,'pw','pw','tx-'||$1::uuid::text,'itest','verified')`,
             [paymentId],
         );
 
@@ -95,12 +95,12 @@ describeIfDb('PaidJobs concurrency & recovery integration', () => {
 
         await pool.query(
             `INSERT INTO payments (id, network, asset, amount, payer_wallet, payee_wallet, transaction_hash, tool_name, status)
-       VALUES ($1,'test','USDC',1.00,'pw','pw','tx-'||$1,'itest','verified')`,
+       VALUES ($1::uuid,'test','USDC',1.00,'pw','pw','tx-'||$1::uuid::text,'itest','verified')`,
             [paymentA],
         );
         await pool.query(
             `INSERT INTO payments (id, network, asset, amount, payer_wallet, payee_wallet, transaction_hash, tool_name, status)
-       VALUES ($1,'test','USDC',1.00,'pw','pw','tx-'||$1,'itest','verified')`,
+       VALUES ($1::uuid,'test','USDC',1.00,'pw','pw','tx-'||$1::uuid::text,'itest','verified')`,
             [paymentB],
         );
 
@@ -140,7 +140,7 @@ describeIfDb('PaidJobs concurrency & recovery integration', () => {
 
         await pool.query(
             `INSERT INTO payments (id, network, asset, amount, payer_wallet, payee_wallet, transaction_hash, tool_name, status)
-       VALUES ($1,'test','USDC',1.00,'pw','pw','tx-'||$1,'itest','verified')`,
+       VALUES ($1::uuid,'test','USDC',1.00,'pw','pw','tx-'||$1::uuid::text,'itest','verified')`,
             [paymentId],
         );
 
@@ -171,7 +171,7 @@ describeIfDb('PaidJobs concurrency & recovery integration', () => {
 
         await pool.query(
             `INSERT INTO payments (id, network, asset, amount, payer_wallet, payee_wallet, transaction_hash, tool_name, status)
-       VALUES ($1,'test','USDC',1.00,'pw','pw','tx-'||$1,'itest','verified')`,
+       VALUES ($1::uuid,'test','USDC',1.00,'pw','pw','tx-'||$1::uuid::text,'itest','verified')`,
             [paymentId],
         );
 

@@ -2148,7 +2148,7 @@ async function runSingleJobInner(
       }));
 
       // 2. Evaluate rules against evidence
-      ruleResults = evaluateRules(evidence.items, evidence.contradictions.length);
+      ruleResults = evaluateRules(evidence.items, evidence.contradictions);
 
       // 3. Compute visibility score from rule results
       scoreSnapshot = computeScore(ruleResults, evidence.items, evidence.contradictions.length);

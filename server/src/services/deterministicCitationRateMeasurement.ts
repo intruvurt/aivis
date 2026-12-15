@@ -475,9 +475,22 @@ async function probeModelDirect(
 
 // ── Heuristic citation detection ──────────────────────────────────────────────
 
-interface HeuristicResult { mentioned: boolean; confidence: number; excerpt: string | null }
+interface HeuristicResult { mentioned: boolean; confidence: number; excerpt: string | null; domainCited: boolean }
 
-function heuristicDetect(response: string, brand: string, domain: string, aliases?: string[]): HeuristicResult {
+/** Answers that only echo the asked-about name without knowing the entity. */
+const NON_RECOGNITION_PATTERN = new RegExp(
+  [
+    "\\bi (?:do not|don't|cannot|can't|could not|couldn't) (?:have|find|verify|confirm|access|fetch|identify)\\b",
+    "\\b(?:not|isn't|is not) (?:familiar|aware)\\b",
+    "\\bno (?:verifiable|reliable|verified|specific|publicly available|public) (?:data|information|evidence|details|record)",
+    "\\bnot enough (?:verified |reliable )?information\\b",
+    "\\bunable to (?:find|verify|confirm|identify)\\b",
+    "\\b(?:different|multiple) (?:apps|products|companies|services|entities|businesses) (?:under|with|named|called|using|share)\\b",
+  ].join('|'),
+  'i',
+);
+
+export function heuristicDetect(response: string, brand: string, domain: string, aliases?: string[]): HeuristicResult {
   const lc = response.toLowerCase();
   const brandLc = brand.toLowerCase();
   const domainLc = domain.toLowerCase().replace(/^www\./, '');
@@ -487,9 +500,27 @@ function heuristicDetect(response: string, brand: string, domain: string, aliase
   const domainMatch = lc.includes(domainLc);
   const strippedMatch = stripped.length > 3 && lc.includes(stripped);
   const aliasMatch = aliases ? aliases.some((a) => a.length > 3 && lc.includes(a.toLowerCase())) : false;
-  const mentioned = brandIdx !== -1 || domainMatch || strippedMatch || aliasMatch;
+  const nameSeen = brandIdx !== -1 || domainMatch || strippedMatch || aliasMatch;
 
-  if (!mentioned) return { mentioned: false, confidence: 0.88, excerpt: null };
+  if (!nameSeen) return { mentioned: false, confidence: 0.88, excerpt: null, domainCited: false };
+
+  // The probe asks about the brand by name, so the name in the answer is not
+  // by itself a mention. Before 15 Dec 2026 these counted as "cited":
+  // coupleup.xyz scored 100% (8/8) while the answers said "I do not have
+  // enough information about CoupleUp" or described other apps called
+  // CoupleUp (a dating app, coupleupapp.com).
+  if (!domainMatch && NON_RECOGNITION_PATTERN.test(lc.slice(0, 600))) {
+    return { mentioned: false, confidence: 0.8, excerpt: null, domainCited: false };
+  }
+  if (!domainMatch && stripped.length > 3) {
+    const otherDomains = (lc.match(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b/g) || [])
+      .map((d) => d.replace(/^www\./, ''))
+      .filter((d) => d !== domainLc && d.includes(stripped));
+    if (otherDomains.length > 0) {
+      // The answer ties the name to another website: a different entity.
+      return { mentioned: false, confidence: 0.75, excerpt: null, domainCited: false };
+    }
+  }
 
   const brandCount = (lc.match(new RegExp(brandLc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
   const nearStart = brandIdx !== -1 && brandIdx < 300;
@@ -499,7 +530,7 @@ function heuristicDetect(response: string, brand: string, domain: string, aliase
   const start = Math.max(0, idx - 80);
   const excerpt = response.slice(start, start + 240).replace(/\s+/g, ' ').trim();
 
-  return { mentioned: true, confidence, excerpt };
+  return { mentioned: true, confidence, excerpt, domainCited: domainMatch };
 }
 
 async function llmAnalysisPass(
@@ -565,15 +596,16 @@ async function probeOneModel(
       recordCbSuccess(cbKey);
       const domainLc = domain.toLowerCase().replace(/^www\./, '');
       const strippedDomain = domainLc.split('.')[0];
+      // A source counts only when its host is the site or a subdomain of it:
+      // "coupleupapp.com" contains "coupleup" but is another company.
       const citedInSources = result.sources.some((s) => {
-        const sUrl = s.url.toLowerCase();
-        return sUrl.includes(domainLc) || (strippedDomain.length > 3 && sUrl.includes(strippedDomain));
+        let host = '';
+        try { host = new URL(s.url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return false; }
+        return host === domainLc || host.endsWith(`.${domainLc}`);
       });
       const contentLc = result.content.toLowerCase();
       const brandLc = brand.toLowerCase();
-      const mentionedInContent = contentLc.includes(brandLc) || contentLc.includes(domainLc) ||
-        (strippedDomain.length > 3 && contentLc.includes(strippedDomain)) ||
-        (aliases ? aliases.some((a) => a.length > 3 && contentLc.includes(a.toLowerCase())) : false);
+      const mentionedInContent = heuristicDetect(result.content, brand, domain, aliases).mentioned;
 
       const mentioned = citedInSources || mentionedInContent;
       const cited = citedInSources;
@@ -645,7 +677,9 @@ async function probeOneModel(
     confidence = analysis.confidence; excerpt = analysis.excerpt ?? excerpt;
     detectionPass = 'llm_analysis';
   } else {
-    cited = mentioned && h.confidence >= 0.85;
+    // Cited only when the answer names the site's domain; a confident name
+    // mention is a mention, not a citation.
+    cited = mentioned && h.domainCited;
   }
 
   return { ...base, status: mentioned ? 'cited' : 'not_cited', mentioned, cited, confidence, excerpt, rawResponseLength: raw.length, detectionPass, latencyMs: Date.now() - t0 };

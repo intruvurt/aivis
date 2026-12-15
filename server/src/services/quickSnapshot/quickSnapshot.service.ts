@@ -68,7 +68,7 @@ export async function runQuickSnapshot(input: QuickSnapshotRequest): Promise<Qui
         const providers = mapCitationSummaryToProviders(citationResults);
         const platformScores = calculateCitationSummary(citationResults as any);
 
-        const ruleResults = evaluateRules(evidenceLedger.items, evidenceLedger.contradictions.length);
+        const ruleResults = evaluateRules(evidenceLedger.items, evidenceLedger.contradictions);
         const structural = computeScore(
             ruleResults,
             evidenceLedger.items,

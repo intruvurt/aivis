@@ -120,7 +120,7 @@ export async function runDeterministicAuditLayer(
   }
 
   // 3. Run rule engine against augmented evidence
-  const ruleResults = evaluateRules(ledger.items, ledger.contradictions.length);
+  const ruleResults = evaluateRules(ledger.items, ledger.contradictions);
 
   // 4. Compute score
   const scoreSnapshot = computeScore(ruleResults);

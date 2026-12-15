@@ -8881,7 +8881,7 @@ app.post(
           let topFailingRules: string[] = [];
           try {
             const pageEvidence = extractEvidenceFromScrapedData(randomUUID(), scraped);
-            const pageRuleResults = evaluateRules(pageEvidence.items, pageEvidence.contradictions.length);
+            const pageRuleResults = evaluateRules(pageEvidence.items, pageEvidence.contradictions);
             const pageRuleSnapshot = computeRuleScore(pageRuleResults, pageEvidence.items, pageEvidence.contradictions.length);
             evidenceScore = pageRuleSnapshot.finalScore ?? evidenceScore;
             topFailingRules = pageRuleResults
@@ -17076,7 +17076,7 @@ app.post(
       // Build the typed evidence ledger from scraped data (30 evidence items + contradiction detection).
       // Then run the 30-rule deterministic rule engine pre-AI to establish evidence-derived score bounds.
       const evidenceLedger = extractEvidenceFromScrapedData(requestId, scraped);
-      const ruleResults = evaluateRules(evidenceLedger.items, evidenceLedger.contradictions.length);
+      const ruleResults = evaluateRules(evidenceLedger.items, evidenceLedger.contradictions);
       const ruleSnapshot = computeRuleScore(ruleResults, evidenceLedger.items, evidenceLedger.contradictions.length);
 
       // ── Pipeline state tracker ──
@@ -25122,7 +25122,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
             );
             return null;
           }
-          const ruleResults = evaluateRules(evidenceLedger.items, evidenceLedger.contradictions.length);
+          const ruleResults = evaluateRules(evidenceLedger.items, evidenceLedger.contradictions);
           const ruleSnapshot = computeRuleScore(
             ruleResults,
             evidenceLedger.items,

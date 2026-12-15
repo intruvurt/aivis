@@ -1216,15 +1216,24 @@ const RULES: RuleDef[] = [
 
 export function evaluateRules(
   evidence: EvidenceItem[],
-  contradictionCount: number,
+  contradictions: number | Array<{ a: string; b: string }>,
 ): RuleResult[] {
+  const contradictionCount = Array.isArray(contradictions) ? contradictions.length : contradictions;
+  // T03 cites the evidence on both sides of each contradiction. Before
+  // 15 Dec 2026 it had no evidence keys, so a failed T03 surfaced as a
+  // recommendation with evidence_ids [] (coupleup.xyz).
+  const contradictionKeys = Array.isArray(contradictions)
+    ? [...new Set(contradictions.flatMap((c) => [c.a, c.b]))]
+    : [];
   const evidenceMap = new Map<string, EvidenceItem>();
   for (const item of evidence) evidenceMap.set(item.key, item);
 
   const results: RuleResult[] = [];
 
   for (const rule of RULES) {
-    const { passed, keys } = rule.evaluate(evidenceMap);
+    const evaluated = rule.evaluate(evidenceMap);
+    const passed = evaluated.passed;
+    const keys = rule.id === 'T03' && contradictionKeys.length > 0 ? contradictionKeys : evaluated.keys;
 
     // Special case: T03 overrides based on contradiction count
     const actualPassed = rule.id === 'T03' ? contradictionCount === 0 : passed;

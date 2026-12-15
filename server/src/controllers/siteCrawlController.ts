@@ -42,7 +42,7 @@ function createDefaultAuditRunner(rootUrl: string): AuditRunner {
     ]);
 
     const evidence = extractEvidenceFromScrapedData(randomUUID(), scrape);
-    const ruleResults = evaluateRules(evidence.items, evidence.contradictions.length);
+    const ruleResults = evaluateRules(evidence.items, evidence.contradictions);
     const ruleSnapshot = computeRuleScore(ruleResults, evidence.items, evidence.contradictions.length);
 
     if (crawlJobId) {

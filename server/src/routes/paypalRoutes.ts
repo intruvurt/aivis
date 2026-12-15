@@ -24,6 +24,7 @@ import {
   activatePayPalSubscription,
   verifyPayPalWebhook,
   PAYPAL_TIER_PRICING,
+  markPayPalOrderCaptured,
 } from '../services/paypalService.js';
 import { createUserNotification } from '../services/notificationService.js';
 import { getPool } from '../services/postgresql.js';
@@ -161,10 +162,42 @@ router.get('/activate', authRequired, async (req: Request, res: Response) => {
 
 // ── Public: PayPal webhook ────────────────────────────────────────────────
 
+let webhookEventsTableReady = false;
+async function ensureWebhookEventsTable(): Promise<void> {
+  if (webhookEventsTableReady) return;
+  await getPool().query(`
+    CREATE TABLE IF NOT EXISTS paypal_webhook_events (
+      event_id    TEXT PRIMARY KEY,
+      event_type  TEXT NOT NULL,
+      received_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`);
+  webhookEventsTableReady = true;
+}
+
+/**
+ * Claim a webhook event id. Returns false when the event was already
+ * processed (PayPal redelivers on timeouts and on any non-2xx).
+ */
+async function claimWebhookEvent(eventId: string, eventType: string): Promise<boolean> {
+  await ensureWebhookEventsTable();
+  const { rowCount } = await getPool().query(
+    `INSERT INTO paypal_webhook_events (event_id, event_type) VALUES ($1, $2) ON CONFLICT (event_id) DO NOTHING`,
+    [eventId, eventType],
+  );
+  return (rowCount ?? 0) > 0;
+}
+
+async function releaseWebhookEvent(eventId: string): Promise<void> {
+  await getPool()
+    .query(`DELETE FROM paypal_webhook_events WHERE event_id = $1`, [eventId])
+    .catch(() => undefined);
+}
+
 router.post(
   '/webhook',
   express.raw({ type: 'application/json', limit: '2mb' }),
   async (req: Request, res: Response) => {
+    let claimedEventId = '';
     try {
       const rawBody = typeof req.body === 'string' ? req.body : req.body?.toString?.('utf8') ?? '';
 
@@ -175,13 +208,23 @@ router.post(
         return res.status(401).json({ error: 'Webhook verification failed.' });
       }
 
-      const event = JSON.parse(rawBody) as { event_type: string; resource: Record<string, any> };
+      const event = JSON.parse(rawBody) as { id?: string; event_type: string; resource: Record<string, any> };
       console.log(`[PayPal] Webhook event: ${event.event_type}`);
+
+      const eventId = typeof event.id === 'string' ? event.id.trim() : '';
+      if (!eventId) {
+        return res.status(400).json({ error: 'Webhook event has no id.' });
+      }
+      if (!(await claimWebhookEvent(eventId, event.event_type))) {
+        console.log(`[PayPal] Duplicate webhook ${eventId} ignored.`);
+        return res.status(200).json({ received: true, duplicate: true });
+      }
+      claimedEventId = eventId;
 
       switch (event.event_type) {
         case 'PAYMENT.CAPTURE.COMPLETED': {
           const orderId = event.resource?.supplementary_data?.related_ids?.order_id;
-          if (orderId) await capturePayPalOrder(orderId);
+          if (orderId) await markPayPalOrderCaptured(String(orderId));
           break;
         }
 
@@ -222,6 +265,8 @@ router.post(
       return res.status(200).json({ received: true });
     } catch (err: any) {
       console.error('[PayPal] Webhook error:', err);
+      // Let PayPal's retry reprocess the event.
+      if (claimedEventId) await releaseWebhookEvent(claimedEventId);
       return res.status(500).json({ error: 'Webhook processing failed.' });
     }
   },

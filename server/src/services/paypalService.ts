@@ -225,6 +225,30 @@ export async function capturePayPalOrder(
   return { captured: capture.status === 'COMPLETED', userId: userId ?? '', tier: tier ?? '' };
 }
 
+/**
+ * Webhook path for PAYMENT.CAPTURE.COMPLETED. The capture has already happened
+ * (usually via the return-URL capture route), so calling the capture API again
+ * fails with ORDER_ALREADY_CAPTURED and PayPal retries the webhook forever.
+ * Instead, mark our own pending payment row completed and apply the tier that
+ * was recorded server-side when the order was created (never the event body).
+ * Idempotent: a second call finds no pending row and changes nothing.
+ */
+export async function markPayPalOrderCaptured(
+  orderId: string,
+): Promise<{ updated: boolean; userId: string; tier: string }> {
+  const pool = getPool();
+  const { rows } = await pool.query<{ user_id: string; tier: string | null }>(
+    `UPDATE payments SET status = 'completed', completed_at = COALESCE(completed_at, NOW()), updated_at = NOW()
+      WHERE method = 'paypal' AND metadata->>'paypal_order_id' = $1 AND status <> 'completed'
+      RETURNING user_id, tier`,
+    [orderId],
+  );
+  const row = rows[0];
+  if (!row?.user_id || !row.tier) return { updated: false, userId: row?.user_id ?? '', tier: row?.tier ?? '' };
+  await pool.query(`UPDATE users SET tier = $1, updated_at = NOW() WHERE id = $2`, [row.tier, row.user_id]);
+  return { updated: true, userId: row.user_id, tier: row.tier };
+}
+
 // ── Subscriptions ───────────────────────────────────────────────────────────
 
 /**
@@ -333,8 +357,16 @@ export async function verifyPayPalWebhook(
 ): Promise<boolean> {
   const webhookId = process.env.PAYPAL_WEBHOOK_ID;
   if (!webhookId) {
-    console.warn('[PayPal] No PAYPAL_WEBHOOK_ID configured – skipping webhook verification in dev.');
-    return !IS_PRODUCTION;
+    // Unverified webhooks can grant paid tiers, so skipping verification is an
+    // explicit, non-production-only opt-in (any staging DB with real users would
+    // otherwise accept forged events).
+    const skipAllowed = !IS_PRODUCTION && process.env.PAYPAL_WEBHOOK_SKIP_VERIFY === 'true';
+    console.warn(
+      skipAllowed
+        ? '[PayPal] PAYPAL_WEBHOOK_ID not set; PAYPAL_WEBHOOK_SKIP_VERIFY=true, accepting unverified webhook (non-production).'
+        : '[PayPal] PAYPAL_WEBHOOK_ID not set; rejecting webhook (set it, or PAYPAL_WEBHOOK_SKIP_VERIFY=true outside production).',
+    );
+    return skipAllowed;
   }
 
   try {

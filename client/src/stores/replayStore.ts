@@ -13,6 +13,7 @@
  */
 
 import { create } from 'zustand';
+import { registerLogoutCleanup } from './authStore.js';
 
 // ── Data model ────────────────────────────────────────────────────────────────
 
@@ -208,3 +209,5 @@ export const useReplayStore = create<ReplayState>((set, get) => ({
     });
   },
 }));
+
+registerLogoutCleanup(() => useReplayStore.getState().reset());

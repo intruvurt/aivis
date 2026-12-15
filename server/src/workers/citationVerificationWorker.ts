@@ -42,7 +42,7 @@ const CONCURRENCY = Number(process.env.CITATION_VERIFY_CONCURRENCY ?? 5);
 
 // ─── Job processor ────────────────────────────────────────────────────────────
 
-async function processCitationVerificationJob(
+export async function processCitationVerificationJob(
   job: Job<CitationVerificationJob>,
 ): Promise<void> {
   const { data } = job;
@@ -63,6 +63,14 @@ async function processCitationVerificationJob(
     user_id: data.user_id,
     trace_id: data.trace_id ?? String(job.id),
   });
+
+  // No stored evidence row means no proof behind the verdict: fail the job so
+  // BullMQ retries it, instead of stamping citation_results as verified.
+  if (result.evidence_persisted === false) {
+    throw new Error(
+      `verification evidence for ${data.ledger_id ?? data.cited_url.slice(0, 80)} was not persisted; not stamping citation_results`,
+    );
+  }
 
   // Stamp the originating citation_results row so the UI can show
   // "verified" vs "unverified" without joining to verification_results.

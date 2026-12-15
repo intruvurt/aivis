@@ -560,6 +560,7 @@ async function emitGapDiscoveredRssEvent(
 
 export interface ContentPageRow {
     id: string;
+    scan_id?: string | null;
     entity: string;
     page_type: ContentPageType;
     title: string;
@@ -575,7 +576,7 @@ export async function getContentPagesForEntity(
     const pool = getPool();
     try {
         const result = await pool.query(
-            `SELECT id, entity, page_type, title, slug, status, indexed_at, created_at
+            `SELECT id, scan_id, entity, page_type, title, slug, status, indexed_at, created_at
              FROM content_pages
              WHERE LOWER(entity) = LOWER($1)
              ORDER BY created_at DESC

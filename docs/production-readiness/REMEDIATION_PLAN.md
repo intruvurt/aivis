@@ -51,13 +51,30 @@ Severity: P0 security/data/billing/outage · P1 core function broken or misleadi
 - **Remediation:** removed the three blocks. **Verification:** client typecheck, lint, tests, build PASS.
 - **Not changed:** `PublicReportPage.tsx` emits a `Review` whose `ratingValue` is the audit's visibility score. It is real data but presents a score as a review rating; recommend removing (P2).
 
+## Round 2 (2026-12-15, PRs #297–#302)
+
+| ID | Change | Regression test | Result |
+|---|---|---|---|
+| PR-P1-01 | First-boot DDL applied per statement in savepoints until stable (#299). Legacy-column statements guarded, tenant RLS helper skips tables without `tenant_id`, `inc033` jsonb cast (#301) | Empty-DB boot: 573/573 patch, hash recorded | PASS |
+| PR-P1-06 | `queueEntry.ts` starts citation, verification and cite-ledger workers (#297) | Prod boot log | Confirmed |
+| PR-P1-07 | Fixtures match real schema (#299, #300). `ci:local test-server-db` migrates once, then runs the suite on `TEST_DATABASE_URL`; reports SKIPPED without it (#301) | Whole server suite on empty PG16 | 1,226 pass, 0 fail (×2) |
+| x402 | Account required before payment; `payments.user_id`, `paid_jobs.limits` (#300) | `x402AccountRequired`, `mcpToolsAccessToken`, `paidJobs.integration` | PASS |
+| memory | `memory_archives.embedding` 768 → 1536 (#299) | `memory/integration` | PASS |
+| PR-P2-02 | Verifier flags `evidence_persisted`; worker fails the job instead of stamping verified (#302) | `citationVerificationPersistence` | PASS |
+| PR-P2-03 | Removed the `'2026.1'` methodology back-fill; unknown stays NULL and out of the index (#302) | n/a (data rule) | Note: rows already stamped in prod cannot be told apart |
+| PR-P2-04 | PayPal webhook event-id dedupe; capture webhook marks our own payment row instead of re-capturing (#302) | `paypalWebhook` | PASS |
+| PR-P2-05 | No `PAYPAL_WEBHOOK_ID` → reject; explicit non-prod opt-in only (#302) | `paypalWebhook` | PASS |
+| PR-P2-06 | `/relationships`, `/visibility-events`, `/content-pages` filtered to caller's scans; `/subject-resolution` needs a contributing scan (#302) | `productionAuditRemediation` › entity rows | PASS (real PG) |
+| PR-P2-07 | Scraper guard runs in every environment and resolves DNS (#302). Residual: resolve-then-fetch TOCTOU (no IP pinning) | `scraperSsrfGuard` | PASS |
+| PR-P2-08 | Logout runs registered store resets and purges `aivis-analysis` / `aivis-workspace` (#302) | client `logoutCleanup` | PASS |
+
 ## Open — P1
 
 | ID | Finding | Minimal safe remediation | Regression test |
 |---|---|---|---|
-| PR-P1-01 | Clean DB bootstrap fails (no-pgvector abort; `audits.entity_id` index before column; 7 persistent errors) | Baseline migration from a prod `pg_dump --schema-only`; make pgvector failure truly optional; CI job that boots on empty Postgres | CI: empty PG → `/api/readiness` 200 and zero DDL errors |
-| PR-P1-06 | Downgraded to P2 (15 Dec): `queueEntry.ts` starts 4 consumers, but production runs no queue-worker service (Railway: Redis, Lucent-Pictor_ioT, Python-Citation-Service, Postgres, PgBouncer). The web service loads `server.ts`, which starts all queue consumers when Redis is up and `ENABLE_QUEUE`/`ENABLE_AUDIT_WORKER`/queue `WORKER_ROLE` is set | #297 adds citation + verification to `queueEntry.ts`; add `startCiteLedgerWorker`/`stopCiteLedgerWorker` too. Confirm in prod logs: `[Workers] Queue workers started (…citation/cite-ledger…)` vs `Queue-core workers skipped` | Boot test asserting each queue has a registered consumer |
-| PR-P1-07 | DB-gated test suites rotted (24 failures) and never run | Fix fixtures (`organization_id`, payments columns, Redis mock), then run them in `ci:local` with a disposable Postgres + Redis | The suites themselves |
+| ~~PR-P1-01~~ | Closed in round 2. Was: Clean DB bootstrap fails (no-pgvector abort; `audits.entity_id` index before column; 7 persistent errors) | Baseline migration from a prod `pg_dump --schema-only`; make pgvector failure truly optional; CI job that boots on empty Postgres | CI: empty PG → `/api/readiness` 200 and zero DDL errors |
+| ~~PR-P1-06~~ | Closed in round 2. Was: Downgraded to P2 (15 Dec): `queueEntry.ts` starts 4 consumers, but production runs no queue-worker service (Railway: Redis, Lucent-Pictor_ioT, Python-Citation-Service, Postgres, PgBouncer). The web service loads `server.ts`, which starts all queue consumers when Redis is up and `ENABLE_QUEUE`/`ENABLE_AUDIT_WORKER`/queue `WORKER_ROLE` is set | #297 adds citation + verification to `queueEntry.ts`; add `startCiteLedgerWorker`/`stopCiteLedgerWorker` too. Confirm in prod logs: `[Workers] Queue workers started (…citation/cite-ledger…)` vs `Queue-core workers skipped` | Boot test asserting each queue has a registered consumer |
+| ~~PR-P1-07~~ | Closed in round 2. Was: DB-gated test suites rotted (24 failures) and never run | Fix fixtures (`organization_id`, payments columns, Redis mock), then run them in `ci:local` with a disposable Postgres + Redis | The suites themselves |
 | PR-P1-08 | No live production verification possible from the audit environment | Run `verify:deployment:prod` and a scripted two-tenant probe from a session in the `aivis` cloud environment (allows `aivis.biz`) or via Remote Control | Smoke test output attached to the release |
 
 ## Open — P2
@@ -65,15 +82,16 @@ Severity: P0 security/data/billing/outage · P1 core function broken or misleadi
 | ID | Finding | Location |
 |---|---|---|
 | PR-P2-01 | Hash-fallback embeddings drive `out_of_context` / `overgeneralized` problem types | `citationVerifier.ts` `diagnoseProblemType` |
-| PR-P2-02 | Verifier marks `citation_results` verified even if its evidence row failed to persist | `citationVerificationWorker.ts` |
-| PR-P2-03 | `methodology_version` back-filled to `'2026.1'` for audits with unknown version | `postgresql.ts` ~L3090 |
-| PR-P2-04 | PayPal webhook: no event-id dedupe; replayed capture → endless 500 retries | `paypalRoutes.ts` |
-| PR-P2-05 | PayPal verification passes without `PAYPAL_WEBHOOK_ID` outside production | `paypalService.ts` |
-| PR-P2-06 | Graph entity/subject routes read global tables (possible cross-tenant data) | `graphRoutes.ts` |
-| PR-P2-07 | Scraper SSRF check: production-only, hostname-only, no DNS rebinding defence | `scraper.ts` ~L2248 |
-| PR-P2-08 | Logout leaves in-memory report + workspace stores; multi-account leak in same tab | `authStore.ts`, `analysisStore.ts` |
+| ~~PR-P2-02~~ (fixed, round 2) | Verifier marks `citation_results` verified even if its evidence row failed to persist | `citationVerificationWorker.ts` |
+| ~~PR-P2-03~~ (fixed, round 2) | `methodology_version` back-filled to `'2026.1'` for audits with unknown version | `postgresql.ts` ~L3090 |
+| ~~PR-P2-04~~ (fixed, round 2) | PayPal webhook: no event-id dedupe; replayed capture → endless 500 retries | `paypalRoutes.ts` |
+| ~~PR-P2-05~~ (fixed, round 2) | PayPal verification passes without `PAYPAL_WEBHOOK_ID` outside production | `paypalService.ts` |
+| ~~PR-P2-06~~ (fixed, round 2) | Graph entity/subject routes read global tables (possible cross-tenant data) | `graphRoutes.ts` |
+| ~~PR-P2-07~~ (fixed, round 2) | Scraper SSRF check: production-only, hostname-only, no DNS rebinding defence | `scraper.ts` ~L2248 |
+| ~~PR-P2-08~~ (fixed, round 2) | Logout leaves in-memory report + workspace stores; multi-account leak in same tab | `authStore.ts`, `analysisStore.ts` |
 | PR-P2-09 | SW serves install-time shell for any non-OK/redirected navigation (stale chunks) | `client/public/sw.js` |
 | PR-P2-10 | JWT in `localStorage` | `authStore.ts` |
+| PR-P2-12 | **New.** RLS is FORCEd on every public table with almost no policies, so it only "works" because the app role bypasses RLS. Isolation is application-only. Confirm with `SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user;` on prod, then either write real policies or stop forcing RLS | `postgresql.ts` patch DO block (FORCE on all tables) |
 | PR-P2-11 | `railway.toml` and `railway.json` disagree (healthcheck path); multi-service tables may be ignored | repo root |
 
 ## Open — P3
@@ -85,6 +103,7 @@ Severity: P0 security/data/billing/outage · P1 core function broken or misleadi
 | PR-P3-03 | Duplicate modules: two `evidenceLedger.ts`, three `entityClarity.ts`; two Dockerfiles |
 | PR-P3-04 | `server.ts` 25,867 lines with 159 inline routes; `postgresql.ts` 11.7k lines with three schema authorities |
 | PR-P3-05 | ~150 historical reports and probe scripts at repo root; committed `.d.ts` drift in `shared/types` |
+| PR-P3-07 | `inc049`/`inc050` assume a TEXT-keyed telemetry `entity_nodes`, but the bootstrap creates a UUID-keyed one; `audit_export_jobs` is created after the export worker's first reconcile. Both are empty-DB only (prod recorded these patches) |
 | PR-P3-06 | `Boolean(import.meta.env.VITE_AUTOSCOREFIX_SIMULATE_FAILURE)` treats `"0"` as on |
 
 ## Suggested order

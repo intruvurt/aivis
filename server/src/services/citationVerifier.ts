@@ -98,6 +98,12 @@ export interface CitationVerificationResult {
   levels_run: number[];
   verified_at: string;
   error?: string;
+  /**
+   * Whether the evidence row reached citation_verification_results. Callers
+   * must not mark anything as verified when this is false: there would be a
+   * verdict with no stored proof behind it.
+   */
+  evidence_persisted?: boolean;
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -304,6 +310,7 @@ function computeVerdict(
 // ─── Storage ─────────────────────────────────────────────────────────────────
 
 async function persistResult(result: CitationVerificationResult, input: CitationVerificationInput): Promise<void> {
+  result.evidence_persisted = false;
   try {
     await getPool().query(
       `INSERT INTO citation_verification_results (
@@ -347,9 +354,11 @@ async function persistResult(result: CitationVerificationResult, input: Citation
         result.verified_at,
       ],
     );
+    result.evidence_persisted = true;
   } catch (err) {
-    // Non-fatal — observability failure must never break the verification result
-    console.warn('[CitationVerifier] Failed to persist result (non-fatal):', (err as Error)?.message);
+    // The verdict is still returned, but flagged so callers do not stamp
+    // anything verified without a stored evidence row.
+    console.warn('[CitationVerifier] Failed to persist result:', (err as Error)?.message);
   }
 }
 

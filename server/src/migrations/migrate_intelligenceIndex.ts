@@ -71,10 +71,8 @@ SET completed_at = (
 )
 WHERE a.completed_at IS NULL;
 
--- Backfill methodology_version to a default for existing completed audits
-UPDATE audits
-SET methodology_version = '2026.1'
-WHERE methodology_version IS NULL AND status = 'completed';
+-- No methodology_version back-fill: audits with an unknown methodology stay
+-- NULL and are excluded from the intelligence index (see the view below).
 
 -- ── Intelligence index releases (parent table) ───────────────────────────────
 CREATE TABLE IF NOT EXISTS intelligence_index_releases (

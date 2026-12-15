@@ -139,7 +139,7 @@ export function startEventOutboxPublisher(): void {
     intervalHandle.unref?.();
 
     console.log(
-        `[EventOutbox] Publisher started (stream=${STREAM_KEY}, poll=${POLL_INTERVAL_MS}ms, batch=${BATCH_SIZE})`,
+        `[EventOutbox] Publisher started (stream=${STREAM_KEY.length > 24 ? `${STREAM_KEY.slice(0, 8)}…(${STREAM_KEY.length} chars)` : STREAM_KEY}, poll=${POLL_INTERVAL_MS}ms, batch=${BATCH_SIZE})`,
     );
 }
 

@@ -265,7 +265,7 @@ import { incrementUsage } from "./middleware/incrementUsage.js";
 import { refundSyntheticAuditUsage } from "./services/syntheticAuditBilling.js";
 import { billingUsageGate, consumeBillingAuditUsage } from "./middleware/billingEntitlementGate.js";
 import { enforceApiProtection } from "./middleware/apiProtection.js";
-import { x402PaymentGate, logPaymentEvents, verifyX402Payment } from "./middleware/x402PaymentGate.js";
+import { x402PaymentGate, logPaymentEvents, verifyX402Payment, x402Config, isX402SettlementReady } from "./middleware/x402PaymentGate.js";
 import { csrfSessionGuard } from "./middleware/csrfGuard.js";
 import { executionSupervisorGuard } from "./middleware/executionSupervisorGuard.js";
 import { handleAssistantMessage } from "./controllers/assistantController.js";
@@ -906,9 +906,16 @@ app.get("/api/health/scoring", (_req: Request, res: Response) => {
     ok: ok && scoringEnabled,
     providers: {
       llm: llmStatus,
-      embeddings: "unavailable",
-      citationConfidence: "unavailable",
-      entityResolution: "unavailable",
+      // Same rule as the startup capability matrix (lib/startupChecks.ts):
+      // embeddings run on OPENAI_API_KEY, else OpenRouter's embedding model.
+      embeddings:
+        String(process.env.OPENAI_API_KEY || "").trim() ||
+        String(process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || "").trim()
+          ? "ok"
+          : "unavailable",
+      // No live probe exists for these two; say so instead of reporting an outage.
+      citationConfidence: "not_monitored",
+      entityResolution: "not_monitored",
     },
     scoringEnabled,
     fallbackMode,
@@ -1351,42 +1358,17 @@ async function configureX402Middleware(app: express.Express): Promise<void> {
       return; // Skip applying payment middleware to avoid unhandled rejections
     }
 
-    app.use(
-      paymentMiddleware(
-        {
-          "POST /api/payment/stripe": {
-            accepts: {
-              scheme: "exact",
-              price: checkoutPrice,
-              network,
-              payTo,
-            },
-            description: "Create subscription checkout session",
-          },
-          "POST /api/payment/checkout": {
-            accepts: {
-              scheme: "exact",
-              price: checkoutPrice,
-              network,
-              payTo,
-            },
-            description: "Create subscription checkout session (alias)",
-          },
-          "POST /api/payment/scan-pack/checkout": {
-            accepts: {
-              scheme: "exact",
-              price: scanPackPrice,
-              network,
-              payTo,
-            },
-            description: "Create scan-pack checkout session",
-          },
-        },
-        resourceServer,
-      ),
-    );
-
-    console.log(`[x402] Enabled for payable routes on ${network} via facilitator ${facilitatorUrl}`);
+    // Card checkout endpoints must never sit behind an x402 paywall: their
+    // handlers create Stripe sessions and never read an x402 payment, so the
+    // old paywall here would answer 402 to every browser checkout (and charge
+    // USDC just to open a card checkout) as soon as CDP keys were configured.
+    // Paid agent tools are gated per route by mcpTools.routes instead, so this
+    // function now only proves the facilitator answers at boot.
+    void paymentMiddleware;
+    void checkoutPrice;
+    void scanPackPrice;
+    void payTo;
+    console.log(`[x402] Facilitator ready on ${network} via ${facilitatorUrl} (card checkout is not x402-gated)`);
   } catch (err: any) {
     console.warn(`[x402] Failed to initialize middleware: ${err?.message || err}`);
   }
@@ -4213,7 +4195,10 @@ app.use("/api/oauth", oauthRoutes);
 // process is running in the web/api role.
 const enableMcp = process.env.ENABLE_MCP === "true";
 const mcpRawRole = (process.env.WORKER_ROLE ?? "api").trim().toLowerCase();
-const isApiRole = mcpRawRole === "api" || mcpRawRole === "web";
+// "all" is the single-service deploy (web + workers in one container, as on
+// Railway today), so it serves the API and must be able to expose MCP too.
+// Dedicated worker roles (queue/audit/automation/fix) stay fail-closed.
+const isApiRole = mcpRawRole === "api" || mcpRawRole === "web" || mcpRawRole === "all";
 if (enableMcp && isApiRole) {
   app.use("/api/mcp", mcpServer);
   app.use("/api/webmcp", webMcpRouter);
@@ -4639,9 +4624,11 @@ app.get("/.well-known/dns-aid", (_req, res) => {
 app.get("/.well-known/x402", logPaymentEvents(), (_req, res) => {
   setAgentDiscoveryLinkHeaders(res);
   const apiBase = String(process.env.API_BASE_URL || "https://api.aivis.biz").replace(/\/+$/, "");
-  const facilitator = process.env.X402_FACILITATOR_URL || "https://x402.io/facilitator";
+  // Same facilitator and readiness as /api/payment/x402/config, so the two
+  // public documents never disagree or advertise payments that can't settle.
+  const facilitator = x402Config.facilitatorUrl;
   const walletAddress = process.env.X402_WALLET_ADDRESS || process.env.PAYMENT_WALLET_ADDRESS || "";
-  const enabled = process.env.X402_ENABLED === "true";
+  const enabled = isX402SettlementReady();
 
   res.type("application/json");
   res.setHeader("Cache-Control", "public, max-age=600");

@@ -9,7 +9,7 @@
 
 import { Request, Response, NextFunction } from "express";
 import httpFetch from "../lib/httpClient.js";
-import { buildFacilitatorConfig } from "../lib/x402FacilitatorAuth.js";
+import { buildFacilitatorConfig, getCdpApiKey, isCdpFacilitator } from "../lib/x402FacilitatorAuth.js";
 import {
   X402_NETWORK,
   X402_FACILITATOR_URL,
@@ -236,3 +236,16 @@ export async function verifyX402Payment(
 }
 
 export { x402Config };
+
+/**
+ * True only when x402 payments can actually settle: X402_ENABLED is on and,
+ * for Coinbase's CDP facilitator, the CDP API key pair is present (without it
+ * every facilitator call 401s). Used by public discovery documents so they
+ * don't advertise payments that would fail. Deliberately NOT used by
+ * x402PaymentGate itself, which must stay on whenever X402_ENABLED is set.
+ */
+export function isX402SettlementReady(env: NodeJS.ProcessEnv = process.env): boolean {
+  if (!x402Config.enabled) return false;
+  const facilitator = String(x402Config.facilitatorUrl || "");
+  return !isCdpFacilitator(facilitator) || getCdpApiKey(env) !== null;
+}

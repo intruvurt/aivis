@@ -16,7 +16,7 @@ import {
   startFreeTrial,
 } from "../controllers/paymentController.js";
 import { authRequired } from "../middleware/authRequired.js";
-import { x402Config } from "../middleware/x402PaymentGate.js";
+import { x402Config, isX402SettlementReady } from "../middleware/x402PaymentGate.js";
 
 const router = Router();
 
@@ -210,7 +210,8 @@ router.get("/solana/:paymentId", async (req: express.Request, res: express.Respo
 router.get('/x402/config', (_req: express.Request, res: express.Response) => {
   try {
     return res.json({
-      enabled: !!x402Config.enabled,
+      enabled: isX402SettlementReady(),
+      configured: !!x402Config.enabled,
       facilitator: x402Config.facilitatorUrl,
       supported_chains: x402Config.supportedChains,
       cost_per_request: x402Config.costPerRequest,

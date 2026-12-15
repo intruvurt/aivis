@@ -22,6 +22,11 @@ import express from 'express';
 import crypto from 'crypto';
 import { buildX402Middleware } from '../middleware/x402Middleware.js';
 import { X402_NETWORK, AIVIS_WALLET } from '../mcp/paymentConfig.js';
+import { getRequestAuthToken } from '../lib/authSession.js';
+import { validateApiKey } from '../services/apiKeyService.js';
+import { verifyUserToken } from '../lib/utils/jwt.js';
+import { getUserById } from '../models/User.js';
+import { ensureDefaultWorkspaceForUser } from '../services/tenantService.js';
 import {
     recordPayment,
     createPaidJob,
@@ -115,12 +120,61 @@ function timingSafeEqualHex(a: string, b: string): boolean {
     }
 }
 
+interface X402Account {
+    userId: string;
+    workspaceId: string;
+}
+
+/**
+ * x402 paid tools require a linked AiVIS account (decided 15 Dec 2026): every
+ * payment and paid job belongs to a user and workspace, like the rest of the
+ * platform. Runs BEFORE the payment gate so a wallet is never charged for a
+ * call that cannot be attributed. No tier gate: the call itself is paid.
+ */
+export async function requireX402Account(
+    req: express.Request,
+    res: express.Response,
+    next: express.NextFunction,
+): Promise<void> {
+    const deny = () => {
+        res.status(401).json({
+            error: 'account_required',
+            message: 'x402 paid tools require a linked AiVIS account. Send Authorization: Bearer avis_* (API key) or a session token.',
+        });
+    };
+    try {
+        const token = getRequestAuthToken(req);
+        if (!token) return deny();
+
+        let account: X402Account | null = null;
+        if (token.startsWith('avis_')) {
+            const result = await validateApiKey(token, { skipTierGate: true });
+            if (result.ok && result.userId && result.workspaceId) {
+                account = { userId: String(result.userId), workspaceId: String(result.workspaceId) };
+            }
+        } else {
+            const decoded = verifyUserToken(token);
+            const user = decoded?.userId ? await getUserById(decoded.userId) : null;
+            if (user) {
+                const ctx = await ensureDefaultWorkspaceForUser(user.id, user.name || user.email);
+                account = { userId: String(user.id), workspaceId: String(ctx.workspaceId) };
+            }
+        }
+        if (!account) return deny();
+        (req as any).x402Account = account;
+        next();
+    } catch {
+        deny();
+    }
+}
+
 const router = express.Router();
 
 // ── POST /api/mcp/tools/run_audit ─────────────────────────────────────────────
 // x402 gate verifies payment, then records payment + creates paid_jobs row.
 router.post(
     '/mcp/tools/run_audit',
+    requireX402Account,
     buildX402Middleware('run_ai_visibility_audit'),
     async (req, res) => {
         try {
@@ -138,6 +192,7 @@ router.post(
             }
 
             const ctx = extractX402Context(req);
+            const account = (req as any).x402Account as X402Account;
 
             // Daily budget enforcement — fail-open on DB error (isDailyLimitExceeded is safe)
             const overLimit = await isDailyLimitExceeded(ctx.payerWallet, ctx.amount);
@@ -154,6 +209,7 @@ router.post(
             let paymentId: string;
             try {
                 paymentId = await recordPayment({
+                    userId: account.userId,
                     network: ctx.network,
                     asset: ctx.asset,
                     amount: ctx.amount,
@@ -177,8 +233,8 @@ router.post(
 
             // Create the paid_jobs row (DB-level idempotency via idempotency_key)
             const jobId = await createPaidJob({
-                workspaceId: (req as any).x402?.workspace_id || (req as any).workspace_id || null,
-                userId: (req as any).x402?.user_id || (req as any).user_id || null,
+                workspaceId: account.workspaceId,
+                userId: account.userId,
                 paymentId,
                 jobType: 'run_ai_visibility_audit',
                 input: { url },

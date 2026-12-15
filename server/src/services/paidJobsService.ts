@@ -21,6 +21,8 @@ export type PaymentStatus = 'pending' | 'verified' | 'failed' | 'refunded';
 export type PaidJobStatus = 'queued' | 'running' | 'complete' | 'failed';
 
 export interface CreatePaymentInput {
+    /** AiVIS account that made the call; x402 payments require a linked account. */
+    userId: string;
     network: string;
     asset: string;
     amount: number;
@@ -82,10 +84,11 @@ export async function recordPayment(input: CreatePaymentInput): Promise<string> 
     const pool = getPool();
     const res = await pool.query<{ id: string }>(
         `INSERT INTO payments
-       (network, asset, amount, payer_wallet, payee_wallet, transaction_hash, tool_name, status, raw_header)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,'verified',$8)
+       (user_id, network, asset, amount, payer_wallet, payee_wallet, transaction_hash, tool_name, status, raw_header, method)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'verified',$9,'x402')
      RETURNING id`,
         [
+            input.userId,
             input.network,
             input.asset,
             input.amount,

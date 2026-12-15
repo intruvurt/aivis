@@ -104,6 +104,11 @@ export interface ReportAuditData {
   liveChecksPending?: boolean;
   /** The confidence gate did not allow committing the score (too few sources). */
   preliminary?: boolean;
+  /**
+   * Some Triple-Check scoring models did not respond; the score comes from
+   * the ones that did. This is not a page-capture problem.
+   */
+  scoringModelsMissing?: { succeeded: number; total: number };
 }
 
 function scoreBand(score: number): 'exceptional' | 'strong' | 'partial' | 'invisible' {
@@ -149,6 +154,15 @@ export function generateHeadline(data: ReportAuditData): string {
   return `${data.entityName} ${readinessPhrase(data.score)}.${gap}`;
 }
 
+function qualifierForShareText(data: ReportAuditData): string {
+  if (data.preliminary) return ' (preliminary: fewer page captures succeeded than needed to confirm it)';
+  const m = data.scoringModelsMissing;
+  if (m && m.succeeded > 0 && m.total > m.succeeded) {
+    return ` (${m.succeeded} of ${m.total} scoring models responded)`;
+  }
+  return '';
+}
+
 export function generateShareMessage(data: ReportAuditData, slug: string): string {
   const url = `${FRONTEND_URL}/audits/${encodeURIComponent(slug)}`;
   const gapLine = data.topGap ? ` Biggest gap: ${data.topGap}.` : '';
@@ -157,7 +171,7 @@ export function generateShareMessage(data: ReportAuditData, slug: string): strin
   return [
     `We audited ${data.entityName}'s AI citation readiness.`,
     '',
-    `Score: ${data.score}/100${data.preliminary ? ' (preliminary: fewer page captures succeeded than needed to confirm it)' : ''}`,
+    `Score: ${data.score}/100${qualifierForShareText(data)}`,
     '',
     `${data.entityName} ${readinessPhrase(data.score)}. ${liveCheckSentence(data)}${gapLine}`,
     '',
@@ -302,6 +316,7 @@ export async function createOrRefreshPublicReportLink(args: {
     liveChecks: args.auditData?.liveChecks,
     liveChecksPending: args.auditData?.liveChecksPending,
     preliminary: args.auditData?.preliminary,
+    scoringModelsMissing: args.auditData?.scoringModelsMissing,
   };
 
   const reportTitle = generateReportTitle(reportData);

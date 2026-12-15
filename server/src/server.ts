@@ -15300,7 +15300,16 @@ app.post(
           return judged > 0 ? { tested: judged, mentioned: Number(cm?.answers_mentioning ?? 0) } : undefined;
         })(),
         liveChecksPending: auditResult?.answer_presence_status === 'pending',
-        preliminary: auditResult?.scoring_status === 'partial' || auditResult?.score_commit?.allowed === false,
+        // Only the confidence gate (too few page captures) makes the score preliminary.
+        // A scoring model that did not respond is reported separately.
+        preliminary: auditResult?.score_commit?.allowed === false,
+        scoringModelsMissing: (() => {
+          if (auditResult?.score_commit?.allowed === false) return undefined;
+          const tc = auditResult?.triple_check || auditResult?.triple_check_summary;
+          const failed = Array.isArray(tc?.model_errors) ? tc.model_errors.length : 0;
+          const ok = Number(tc?.models_succeeded ?? 0);
+          return failed > 0 && ok > 0 ? { succeeded: ok, total: ok + failed } : undefined;
+        })(),
       };
 
       const shareLink = await createOrRefreshPublicReportLink({
@@ -15500,7 +15509,16 @@ app.post(
           return judged > 0 ? { tested: judged, mentioned: Number(cm?.answers_mentioning ?? 0) } : undefined;
         })(),
         liveChecksPending: publicAuditResult?.answer_presence_status === 'pending',
-        preliminary: publicAuditResult?.scoring_status === 'partial' || publicAuditResult?.score_commit?.allowed === false,
+        // Only the confidence gate (too few page captures) makes the score preliminary.
+        // A scoring model that did not respond is reported separately.
+        preliminary: publicAuditResult?.score_commit?.allowed === false,
+        scoringModelsMissing: (() => {
+          if (publicAuditResult?.score_commit?.allowed === false) return undefined;
+          const tc = publicAuditResult?.triple_check || publicAuditResult?.triple_check_summary;
+          const failed = Array.isArray(tc?.model_errors) ? tc.model_errors.length : 0;
+          const ok = Number(tc?.models_succeeded ?? 0);
+          return failed > 0 && ok > 0 ? { succeeded: ok, total: ok + failed } : undefined;
+        })(),
       };
 
       const shareLink = await createOrRefreshPublicReportLink({

@@ -3332,9 +3332,26 @@ async function runSingleJobInner(
       // runs. Attach that probe as this audit's live check instead of leaving
       // citation_measurement empty (aivis.biz 15:24 UTC 15 Dec 2026: basis
       // "partial", no probe, no live-check section in the report).
-      (finalResult as Record<string, unknown>).citation_measurement_status = 'running';
-      _liveMeasurementPromise = loadRecentAuditMeasurement(job.payload.userId, scraped.url)
-        .then((recent) => (recent && recent.answers_judged > 0 ? { ...recent, reused: true } : null));
+      //
+      // The lookup is one indexed query, so it is awaited and written with the
+      // audit row itself. It used to be a late background patch, and the
+      // aivis.biz run at 15:49 UTC 15 Dec 2026 kept "running" with no log line
+      // saying whether the earlier probe was found or the patch failed.
+      const recent = await loadRecentAuditMeasurement(job.payload.userId, scraped.url);
+      if (recent && recent.answers_judged > 0) {
+        (finalResult as Record<string, unknown>).citation_measurement = { ...recent, reused: true };
+        (finalResult as Record<string, unknown>).citation_measurement_status = 'ready';
+        console.log(
+          `[audit-measurement] attached earlier probe url=${scraped.url} test=${recent.citation_test_id} ` +
+          `(${recent.answers_mentioning}/${recent.answers_judged}) basis=${(finalResult as any).ai_platform_basis}`,
+        );
+      } else {
+        (finalResult as Record<string, unknown>).citation_measurement_status = 'unavailable';
+        console.log(
+          `[audit-measurement] no earlier probe with judged answers url=${scraped.url} ` +
+          `basis=${(finalResult as any).ai_platform_basis}; live probe section unavailable`,
+        );
+      }
     }
 
     await safeUpdateAuditJobProgress(job.id, 'gap_diagnostic', 88, ['Comparing readiness with measured citations']);
@@ -3664,7 +3681,10 @@ async function runSingleJobInner(
             await markAuditCitationMeasurementStatus(auditRunId, 'unavailable');
           }
         })
-        .catch(() => markAuditCitationMeasurementStatus(auditRunId, 'failed'));
+        .catch((err: unknown) => {
+          console.warn(`[audit-measurement] live probe chain failed audit=${auditRunId}: ${(err as Error)?.message || err}`);
+          return markAuditCitationMeasurementStatus(auditRunId, 'failed');
+        });
     }
 
     // BRAG snapshot + trail now that the audits row exists.

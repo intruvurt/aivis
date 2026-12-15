@@ -64,3 +64,20 @@ Not changed: `/api/health` is cached by Cloudflare (`CF-Cache-Status: HIT`, `Age
 Cloudflare cache rule on api.aivis.biz). openai/gpt-5-mini returned empty content with
 `finish_reason=length` at 700 max tokens and x-ai/grok-4.3 timed out repeatedly in the
 answer-presence probes; not changed without a live test.
+
+## Re-run 15:49 UTC (score 91 "preliminary", build bbd83938 = PR #311)
+
+Confirmed fixed live: no AggregateRating gap, recommendations empty, no
+false-positive warning. Page captures were fine: gate PASS, confidence 88,
+`score_commit.allowed: true`.
+
+| What the report said | Root cause | Fix |
+|---|---|---|
+| "Score 91/100 (preliminary: fewer page captures succeeded…)" | The share text treated `scoring_status: 'partial'` as preliminary. That status is also set when one Triple-Check scoring model fails (x-ai/grok-4.3 timed out at 9.8 s); 2 of 3 models still scored | Only `score_commit.allowed === false` makes the score preliminary. A failed scoring model is reported as "(2 of 3 scoring models responded)" |
+| Live-check section stuck at "running" | `completeAuditJob` ran `UPDATE audits SET result = $1`, overwriting the row with the in-memory result after the reused-probe patch (which resolves in ms) had already set it to `ready` | The job completion merges into the stored result with stored keys winning. The reused probe is also now looked up before the row write and saved with it; the probe chain logs its outcome |
+| `geekflare_scrape` 0 words on every audit | Geekflare returns `data: { markdownLlm: "…" }` (checked live: 17,094 chars, apiStatus success); the parser read only `html/content/markdown/text` | The requested format key (and its camelCase form) is read first; failures are logged under `[geekflare]` |
+| `browser_worker` fails every audit (HTTP 404 HTML) | Config, not code: `CF_BIX_WORKER_URL` points at `aivis.steep-brook-7ce4.workers.dev`, which answers Cloudflare error 1042 (no Worker deployed there) on every path | Owner: redeploy `workers/browser-worker` and point the variable at it, or set `ENABLE_BROWSER_WORKER_SCRAPE=false` |
+
+Not changed: openai/gpt-5-mini empty content (`finish_reason=length`), z-ai glm empty
+once, x-ai/grok-4.3 timeouts. These are model behaviour at the current token and
+time limits; no change without a live comparison.

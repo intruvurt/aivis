@@ -10,6 +10,12 @@
  *   npm run ci:local -- --only lint,typecheck
  *   npm run ci:local -- --skip test-server,build
  *   npm run ci:local -- --list       # list check names and exit
+ *   TEST_DATABASE_URL=postgres://… npm run ci:local -- --only test-server-db
+ *
+ * test-server-db reruns the server suite with DATABASE_URL pointed at a
+ * disposable Postgres (pgvector optional), so the DB-gated integration tests
+ * (tenant isolation, ledger triggers, paid jobs, public links…) actually run.
+ * Without TEST_DATABASE_URL it is reported as SKIPPED, never as PASS.
  *
  * Each check has a timeout; a check that exceeds it is killed and marked
  * TIMEOUT. Exit code is 0 only when every selected check passed.
@@ -55,6 +61,16 @@ const CHECKS = [
   { name: 'typecheck', cmd: 'npm run quality:typecheck', timeout: 20 * MIN },
   { name: 'test-client', cmd: 'npm --prefix client test -- --run', timeout: 20 * MIN },
   { name: 'test-server', cmd: 'npm --prefix server test', timeout: 20 * MIN },
+  // REDIS_URL is cleared: the DB suites mock queues, and a live Redis URL makes
+  // ioredis-mocked modules fail with "Redis is not a constructor".
+  {
+    name: 'test-server-db',
+    // Migrate once first so parallel test files do not race the first boot.
+    cmd: 'npm --prefix server run db:migrate:test && npm --prefix server test',
+    timeout: 30 * MIN,
+    requiresEnv: 'TEST_DATABASE_URL',
+    env: () => ({ DATABASE_URL: process.env.TEST_DATABASE_URL, REDIS_URL: '' }),
+  },
   { name: 'build-client', cmd: 'npm --prefix client run build', timeout: 30 * MIN, env: { VITE_API_URL: 'https://api.aivis.biz' } },
   { name: 'build-server', cmd: 'npm --prefix server run build:server', timeout: 30 * MIN },
   // Loads compiled adapters from server/dist, so it must follow build-server.
@@ -135,8 +151,13 @@ const steps = [
 
 const results = [];
 for (const step of steps) {
+  if (step.requiresEnv && !String(process.env[step.requiresEnv] || '').trim()) {
+    console.log(`\n[ci-local] SKIPPED ${step.name}: set ${step.requiresEnv} to run it`);
+    results.push({ name: step.name, status: 'SKIPPED', secs: 0 });
+    continue;
+  }
   console.log(`\n[ci-local] ▶ ${step.name}: ${step.cmd}`);
-  const r = await run(step);
+  const r = await run({ ...step, env: typeof step.env === 'function' ? step.env() : step.env });
   results.push(r);
   console.log(`[ci-local] ${r.status} ${step.name} (${r.secs}s)`);
   if (r.status !== 'PASS' && (opts.bail || step.name === 'install')) break;
@@ -146,6 +167,8 @@ console.log('\n[ci-local] Summary');
 for (const r of results) console.log(`  ${r.status.padEnd(7)} ${r.name} (${r.secs}s)`);
 const notRun = steps.length - results.length;
 if (notRun) console.log(`  (${notRun} not run)`);
-const ok = results.length === steps.length && results.every((r) => r.status === 'PASS');
-console.log(ok ? '\n[ci-local] All checks passed.' : '\n[ci-local] Some checks did not pass.');
+const skipped = results.filter((r) => r.status === 'SKIPPED');
+const ok = results.length === steps.length && results.every((r) => r.status === 'PASS' || r.status === 'SKIPPED');
+const skipNote = skipped.length ? ` ${skipped.length} skipped (not run, not passed): ${skipped.map((r) => r.name).join(', ')}.` : '';
+console.log(ok ? `\n[ci-local] All run checks passed.${skipNote}` : `\n[ci-local] Some checks did not pass.${skipNote}`);
 process.exit(ok ? 0 : 1);

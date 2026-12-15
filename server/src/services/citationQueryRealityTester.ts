@@ -1,3 +1,4 @@
+import { reasoningControlFor } from '../lib/reasoningBudget.js';
 import axios from 'axios';
 import { chatWithFallback, scoreAnswerPresence } from '../config/aiFallbacks.js';
 
@@ -191,6 +192,8 @@ async function openrouterChatRaw(
         stream: false,
         plugins,
     };
+    const reasoning = reasoningControlFor(String(model));
+    if (reasoning) requestBody.reasoning = reasoning;
 
     const response = await axios.post<string | OpenRouterChatPayload>(OPENROUTER_CHAT_ENDPOINT, requestBody, {
         headers: {

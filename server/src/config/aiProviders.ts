@@ -1,3 +1,4 @@
+import { reasoningControlFor } from '../lib/reasoningBudget.js';
 import { resolveLiveModelId } from './retiredModels.js';
 import axios from 'axios';
 import { recordModelInvocation } from '../services/modelTelemetry.js';
@@ -603,6 +604,8 @@ export const openrouterPrompt = async (
       max_tokens: maxTokens,
       stream: false,
     };
+    const reasoning = reasoningControlFor(String(model));
+    if (reasoning) requestBody.reasoning = reasoning;
 
     const sendResponseFormat = modelSupportsResponseFormat(String(model));
     if (responseFormat === 'json_object' && sendResponseFormat) {

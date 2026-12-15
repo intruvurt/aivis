@@ -6,6 +6,53 @@
 **Branch for remediation:** `claude/project-thread-fmc3wj`
 **Git status at start:** clean (0 tracked modifications, 0 untracked files). 4,029 tracked files.
 
+## Status update: 2026-12-15 ~19:00 UTC (round 3; main = b2994f3 plus this round's PR)
+
+**Verdict: still NOT READY, but close.** Every finding left open after round 2 is now fixed, downgraded with evidence,
+or waiting on an owner step. The remaining blockers are owner actions, listed below. No known code defect blocks
+release once this round's PR is merged and deployed.
+
+New since round 2:
+
+- **Live production evidence (PR-P1-08, now partially closed).** The owner's PC ran checks against prod all day:
+  health ready, sign-in, `/status`, boot logs, deploy fingerprints, and six real audits (aivis.biz ×4,
+  coupleup.xyz, nike.com earlier). Each report was checked against its stored result. PRs #309 to #313 fixed what
+  was wrong, and later runs confirmed the fixes live. A scripted two-tenant probe against prod has still not been run.
+- **Body/query id sweep done** (REMEDIATION_PLAN "Round 3"). It found a GitHub App installation takeover (P1),
+  unchecked installation and fix ids on `/v1`, an unauthenticated "anonymised" leaderboard that listed every
+  tenant's audited URLs, and a cross-tenant cohort export. All fixed in this round's PR.
+- **Browser worker**: open to unauthenticated callers (live 200), storage unbound, and pointed at the wrong host
+  in prod. Code fixed; owner must set the URL and the worker secret.
+- PR-P2-01 and PR-P2-09 fixed. PR-P2-10 downgraded to P3 with evidence. PR-P2-11 confirmed against Railway
+  (deadline 2027-01-01). PR-P3-07 left as is, with the reason recorded.
+- AI probes: the Grok 9.8 s cut-off (a budget split bug) is fixed. gpt-5-mini/GLM empty answers are fixed
+  by a reasoning budget, not yet confirmed live.
+
+Re-scored (all ten categories now have evidence):
+
+| Category | Weight | Round 2 | Now | Basis |
+|---|---:|---|---|---|
+| Evidence provenance and ledger | 15% | 60 | 70 | Late live-check results no longer erased by job completion (#313). Live reports reconciled against stored rows |
+| AI citation integrity | 15% | 55 | 65 | Mention and domain-citation rules fixed and confirmed live (#309–#311). P2-01 fixed. Probe reuse and attachment fixed |
+| API and backend reliability | 10% | 60 | 65 | Job-completion overwrite and AI timeout split fixed. Prod boot and deploys read |
+| Security and tenant isolation | 10% | 55 | 60 | Path, body and query sweeps complete, 5 new cross-tenant gaps closed. Capped: prod DB still superuser until the owner's cutover |
+| Billing and entitlements | 5% | 55 | 55 | No new evidence |
+| Deployment and observability | 5% | 40 | 50 | Prod config confirmed. Two misconfigs found (worker URL, unused railway.toml). Config-as-code EOL 2027-01-01 |
+| PWA functionality | 10% | 60 | 65 | SW stale-shell fix (no browser run) |
+| Visibility scoring integrity | 10% | 50 | 65 | Page-load, schema, robots, ecommerce and preliminary-label errors fixed and confirmed on live runs |
+| AI platform integrations | 10% | UNVERIFIED | 55 | Live: OpenRouter multi-model probe (6–7 of 8 models), You.com 200, query generation via claude-sonnet-4.5, Geekflare key works. Browser worker down in prod (URL); gpt-5-mini fix unconfirmed |
+| Entity intelligence | 10% | UNVERIFIED | 50 | Live: entity profile and alias fixes (founder names, slogan, www). AI still confuses aivis.biz with another "Aivis" |
+
+**Weighted: 61.5 of 100** (round 2: 44.5 of 80 verified). That is not a passing grade under the brief's release
+rules, so the verdict stays NOT READY.
+
+Owner steps that move it to "ready with known P2/P3 items":
+1. Merge this round's PR after setting the browser-worker secret (same value as Railway `CF_BIX_WORKER_SECRET`), and set
+   `CF_BIX_WORKER_URL=https://browser-worker.steep-brook-7ce4.workers.dev`.
+2. Run the least-privilege DB role cutover (DB_ROLE_CUTOVER.md).
+3. Move Railway settings off config as code before 2027-01-01.
+4. One scripted two-tenant probe against prod (closes PR-P1-08).
+
 ## Status update: 2026-12-15 ~05:00 UTC (main after PRs #296–#300, plus open #301 and #302)
 
 **Verdict for current main: still NOT READY**, but every P0 and the code-side P1s are now closed. The gap is

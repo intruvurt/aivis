@@ -1,7 +1,7 @@
 /* eslint-disable no-restricted-globals */
 // AiVIS PWA service worker — robust, minimal, and safe
 
-const SW_VERSION = 'aivis-sw-v25';
+const SW_VERSION = 'aivis-sw-v26';
 const PRECACHE_NAME = `${SW_VERSION}-precache`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 const MAX_RUNTIME_ENTRIES = 100;
@@ -167,12 +167,12 @@ self.addEventListener('fetch', (event) => {
       (async () => {
         try {
           const netRes = await fetch(request);
-          // A redirected response (e.g. /faq -> /faq/) cannot be returned to a
-          // navigation request whose redirect mode is not "follow" — doing so
-          // throws "a redirected response was used for a request whose redirect
-          // mode is not follow" and breaks the page. For an SPA, the correct
-          // behavior is to serve the cached shell and let the client router
-          // handle the path.
+          // Requests that reach this point use redirect mode "follow" (others
+          // return above), so a redirected response is valid to return. A
+          // non-OK response (404, 5xx) is the server's real answer. Serving the
+          // install-time index.html instead pointed at hashed chunks that a
+          // later deploy had removed (blank page). Only a network failure
+          // falls back to the cached shell.
           if (netRes && netRes.ok && !netRes.redirected && netRes.type !== 'opaqueredirect') {
             if (shouldRuntimeCache(request)) {
               const copy = netRes.clone();
@@ -184,11 +184,8 @@ self.addEventListener('fetch', (event) => {
                 })
                 .catch(() => {});
             }
-            return netRes;
           }
-          const cache = await caches.open(PRECACHE_NAME);
-          const fallback = (await cache.match('/index.html')) || (await cache.match('/'));
-          return fallback || offlineResponse('Service temporarily unavailable');
+          return netRes;
         } catch (err) {
           const cache = await caches.open(PRECACHE_NAME);
           const cached = (await cache.match('/index.html')) || (await cache.match('/'));

@@ -530,7 +530,13 @@ export async function callAIProvider(args: CallAIProviderArgs): Promise<string> 
       ? Math.max(1_000, args.opts.timeoutMs)
       : Number(process.env.AI_CALL_TIMEOUT_MS || 30_000);
   const retryOnTimeout = args.opts?.retryOnTimeout !== false;
-  const primaryAttemptTimeoutMs = Math.max(2_500, Math.floor(timeoutMs * 0.7));
+  // The 70/30 split only makes sense when a retry will use the remaining 30%.
+  // With retryOnTimeout false (Triple-Check passes 14s) the first attempt was
+  // cut at 9.8s and the rest of the budget went unused (x-ai/grok-4.3
+  // "timed out after 9800ms" on aivis.biz, 15 Dec 2026).
+  const primaryAttemptTimeoutMs = retryOnTimeout
+    ? Math.max(2_500, Math.floor(timeoutMs * 0.7))
+    : timeoutMs;
   const retryAttemptTimeoutMs = Math.max(2_000, timeoutMs - primaryAttemptTimeoutMs);
 
   const backoffKey = `${provider}:${model}`;

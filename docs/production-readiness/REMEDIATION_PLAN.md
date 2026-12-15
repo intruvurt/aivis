@@ -68,6 +68,61 @@ Severity: P0 security/data/billing/outage · P1 core function broken or misleadi
 | PR-P2-07 | Scraper guard runs in every environment and resolves DNS (#302). Residual: resolve-then-fetch TOCTOU (no IP pinning) | `scraperSsrfGuard` | PASS |
 | PR-P2-08 | Logout runs registered store resets and purges `aivis-analysis` / `aivis-workspace` (#302) | client `logoutCleanup` | PASS |
 
+## Round 3 (2026-12-15 evening)
+
+### Body/query id sweep (completes the PR-P2-12 route review)
+
+Method: every `req.body.*Id`, `req.query.*Id` and destructured `*Id`/`*_id` read in `server.ts`, `routes/*` and
+`controllers/*` (58 sites) was traced to the query or service it feeds.
+
+| Route | Problem | Fix | Test |
+|---|---|---|---|
+| `GET /api/github-app/callback` | **P1.** `installation_id` comes from the query string. Any user holding a valid state for their own account could name another customer's installation; `saveInstallation` re-assigned it (`ON CONFLICT … SET user_id`), giving read access to their repos (`/tree`, `/file`) and PR creation | Only claim an installation with no AiVIS owner (missing, or the webhook's GitHub-id placeholder created within 15 min) or one the caller already owns | `readinessRound3.test.ts` |
+| `POST /v1/projects` | `repo_installation_id` from the body was stored unchecked; the PR worker acts through it | Must be a non-suspended installation the caller owns, else 403 | same |
+| `POST /v1/pr` | Fix loaded by id with no org or project check (leaked issue title/severity into a PR in the caller's repo) | Fix must belong to an audit of the named, org-owned project | same |
+| `POST /v1/fix` | `project_id` not tied to the issue | Issue must belong to that project | same |
+| `GET /api/benchmarks/leaderboard` | **Unauthenticated**, commented "anonymised", returned URL, page title and domain of every tenant's audits | Returns rank, score, niche only (no client caller) | same |
+| `GET /api/benchmarks/export` | Filter cohorts matched every tenant's audits and exported URL + title | Limited to audits the caller can access, for both cohort kinds | same |
+| `POST /api/citations/existence` | `auditId` linked the scan run to any audit; query insights are authorised through that link | Must be an accessible audit (UUID), else 404 | type-checked |
+| MCP `export_audit` / remediation, ALOE routes | Filtered `audits.status = 'complete'`, but the worker writes `completed`: these never found a normal audit | `status IN ('complete','completed')` | same |
+
+Checked and fine: `queryScanRoutes` (write-only analytics), `pipelineRoutes`, deterministic loop, simulation,
+`webMcp` PR (user + workspace filter), cite-ledger multimodal (`loadAccessibleAudit`), assistant (user + workspace),
+citation verification (write-only), external API v1 compiler, citation prompt ledger, ecommerce (user-scoped),
+portfolio bulk fix, GSC (`getPropertyForUser`), team assignments (membership check), share events, internal
+worker routes (worker secret), cohort ownership checks. Left as designed: badge `uid` (public badges), OAuth
+`client_id`, PayPal return ids. Low risk, not changed: `/api/probe/*` attach an arbitrary `scanId` to telemetry
+(GraphRAG telemetry is unwired by owner decision).
+
+### Browser worker (`workers/browser-worker`)
+
+- Fail-open auth: with no `BROWSER_WORKER_SECRET`, extract, retrieve and the KV read/write/delete API accepted
+  anyone. Live check 15 Dec: an unauthenticated extract returned 200. Now fails closed. **Owner: set the
+  worker secret (same value as Railway `CF_BIX_WORKER_SECRET`) before this deploys.**
+- `kv_bound:false` live: `wrangler.jsonc` binds `BIX_AIVIS`, the code read only `KV`/`browse_con`. Fixed.
+- Prod `CF_BIX_WORKER_URL` named a non-existent worker (`aivis.…workers.dev`, Cloudflare 1042). Owner to set
+  `https://browser-worker.steep-brook-7ce4.workers.dev` (verified live: health 200, extract 200).
+
+### Findings closed
+
+| ID | Outcome |
+|---|---|
+| PR-P2-01 | Fixed. Relevance counts only when claim and chunks are real embeddings from one model; otherwise `relevance_method = fallback_hash` and the diagnosis is the new `unsupported` (no invented out_of_context/overgeneralized split) |
+| PR-P2-09 | Fixed. The SW returns the server's own response for non-OK or redirected HTML; the install-time shell is used only on network failure. SW v26 |
+| PR-P2-10 | Downgraded to P3, not changed. The stored token is the 15-minute access token (`ACCESS_TOKEN_TTL` is unset in prod, so the 15m default applies; prod's `JWT_EXPIRE=7d` is read by no code); refresh lives in an httpOnly cookie, and the API already accepts the httpOnly `aivis_session` cookie with CSRF. An XSS could still call the refresh endpoint with the cookie, so moving the access token out of localStorage alone would not stop an XSS acting as the user; CSP is the control that matters. Full cookie-only migration touches ~36 client files |
+| PR-P2-11 | Re-classified as an owner deadline. Railway says config as code (`railway.json`/`railway.toml`) is deprecated, works until **2027-01-01**, and describes one deployment per file; `[services.*]` tables are not a Railway feature, so `railway.toml`'s multi-service layout was never deployed (prod is one service, `WORKER_ROLE=all`). Confirmed on Railway 15 Dec: the service uses `/railway.json` (Dockerfile `ops/docker/Dockerfile`, health `/api/live`, start command from the dashboard); `railway.toml` is unused and now says so at the top. Before 2027-01-01 move these settings to the dashboard or Railway's IaC (`.railway/railway.ts`) |
+| PR-P3-07 | Not changed. `audit_export_jobs` ordering was fixed in #305. The `inc049`/`inc050` collision only affects empty databases and the GraphRAG telemetry tables that stay unwired. Editing those arrays would change their hashes and re-run `ALTER TABLE entity_edges RENAME` in prod, so a fix needs a new guarded patch, not an edit |
+
+### AI probe failures
+
+- `x-ai/grok-4.3` "timed out after 9800ms" in Triple-Check: `callAIProvider` split every budget 70/30 for a retry,
+  even with `retryOnTimeout: false`, so the 14 s budget became 9.8 s. The first attempt now gets the whole budget
+  when no retry will run.
+- `openai/gpt-5-mini` empty content with `finish_reason=length`: reasoning tokens count against `max_tokens`
+  (OpenRouter reasoning-tokens guide). Reasoning models (`openai/gpt-5*`, `openai/o*`, `z-ai/glm-*`) now send
+  `reasoning: { effort: "low" }` in `openrouterPrompt`, `openRouterChat`, the query reality tester and web search.
+  Not yet confirmed live.
+
 ## Open — P1
 
 | ID | Finding | Minimal safe remediation | Regression test |

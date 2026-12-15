@@ -42,6 +42,7 @@ export type CitationProblemType =
   | 'overgeneralized'    // Source supports narrow point used broadly
   | 'drifted'            // Model changed meaning across conversation
   | 'unreachable'        // Source could not be observed (timeout, 403, 429, 5xx, blocked): NOT evidence it is fake
+  | 'unsupported'        // Source real, judge found no support, relevance not measured (no real embedding)
   | 'none';              // No problem detected
 
 export interface CitationVerificationInput {
@@ -274,7 +275,7 @@ Where faithfulness_score is:
 
 // ─── Problem type diagnosis ───────────────────────────────────────────────────
 
-function diagnoseProblemType(
+export function diagnoseProblemType(
   exists: boolean,
   supportLevel: SupportLevel | null,
   relevanceScore: number | null,
@@ -282,8 +283,12 @@ function diagnoseProblemType(
 ): CitationProblemType {
   if (!exists) return 'hallucinated';
   if (supportLevel === 'contradicts') return 'misattributed';
-  if (supportLevel === 'none' && (relevanceScore ?? 0) < 0.3) return 'out_of_context';
-  if (supportLevel === 'none' && (relevanceScore ?? 0) >= 0.3) return 'overgeneralized';
+  // out_of_context vs overgeneralized is decided by measured relevance. With no
+  // real embedding (hash fallback or embedding failure) relevance is unknown,
+  // so the split would be invented: report plain 'unsupported' instead.
+  if (supportLevel === 'none' && relevanceScore === null) return 'unsupported';
+  if (supportLevel === 'none' && relevanceScore !== null && relevanceScore < 0.3) return 'out_of_context';
+  if (supportLevel === 'none' && relevanceScore !== null && relevanceScore >= 0.3) return 'overgeneralized';
   if (faithfulnessScore !== null && faithfulnessScore < 0.4) return 'drifted';
   return 'none';
 }
@@ -484,7 +489,13 @@ export async function verifyCitation(input: CitationVerificationInput): Promise<
       });
 
       base.relevance_score = Math.round(bestScore * 1000) / 1000;
-      base.relevance_method = claimEmbed.fromFallback ? 'fallback_hash' : 'embedding';
+      // Cosine is only meaningful when every vector is a real embedding from
+      // the same model. A hash vector, or a claim and chunks embedded by
+      // different models, gives a number that is not relevance.
+      const realSameModel =
+        claimEmbed.provider !== 'local-fallback' &&
+        chunkEmbeds.every((c) => c.provider !== 'local-fallback' && c.model === claimEmbed.model);
+      base.relevance_method = realSameModel ? 'embedding' : 'fallback_hash';
       base.best_matching_chunk = bestChunk.slice(0, 400);
     } catch (err) {
       console.warn('[CitationVerifier] Embedding failed:', (err as Error)?.message);
@@ -604,7 +615,8 @@ export async function verifyCitation(input: CitationVerificationInput): Promise<
   base.problem_type = diagnoseProblemType(
     base.exists,
     base.support_level,
-    base.relevance_score,
+    // Hash-fallback similarity is not semantic relevance; never diagnose from it.
+    base.relevance_method === 'embedding' ? base.relevance_score : null,
     base.faithfulness_score,
   );
   base.overall_verdict = computeVerdict(

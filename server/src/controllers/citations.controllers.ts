@@ -85,6 +85,7 @@ import {
 } from '../services/citationIntelligenceService.js';
 import { sendAiError } from '../utils/aiErrorResponse.js';
 import { syntheticProvenance } from '../services/audit/forensicProvenance.js';
+import { userCanAccessAudit } from '../services/auditAccess.js';
 import type {
   CitationMentionTrend,
   CitationCompetitorShareEntry,
@@ -3897,12 +3898,23 @@ export async function runExistenceMap(req: Request, res: Response) {
     }
   }
 
+  // The scan run is linked to this audit, and query insights are authorised
+  // through that link, so only an audit the caller can access may be named.
+  let linkedAuditId: string | undefined;
+  if (typeof auditId === 'string' && auditId.trim()) {
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(auditId.trim());
+    if (!isUuid || !(await userCanAccessAudit(auditId.trim(), String(user.id)))) {
+      return res.status(404).json({ error: 'Audit not found', code: 'AUDIT_NOT_FOUND' });
+    }
+    linkedAuditId = auditId.trim();
+  }
+
   try {
     const report = await mapExistence(normalized.url, apiKey, {
       brandName: typeof brandName === 'string' ? sanitizeHtmlServer(brandName.trim()).slice(0, 100) : undefined,
       niche: typeof niche === 'string' ? sanitizeHtmlServer(niche.trim()).slice(0, 80) : undefined,
       queryCount: resolvedCount,
-      auditId: typeof auditId === 'string' ? auditId : undefined,
+      auditId: linkedAuditId,
       siteProfile,
     });
     return res.json({ success: true, report });

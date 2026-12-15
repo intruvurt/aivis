@@ -11,6 +11,7 @@
  * real `url_citation` annotations, which are returned as `citedUrls`. That is
  * what makes citation probes evidence-backed rather than model recall.
  */
+import { reasoningControlFor } from './reasoningBudget.js';
 import { resolveLiveModelId } from '../config/retiredModels.js';
 import { httpFetch } from './httpClient.js';
 
@@ -74,6 +75,8 @@ export async function openRouterChat(opts: OpenRouterChatOptions): Promise<OpenR
     max_tokens: opts.maxTokens ?? 600,
     temperature: opts.temperature ?? 0.2,
   };
+  const reasoning = reasoningControlFor(String(body.model));
+  if (reasoning) body.reasoning = reasoning;
   if (opts.webSearch) {
     body.plugins = [{ id: 'web', ...(opts.maxWebResults ? { max_results: opts.maxWebResults } : {}) }];
   }

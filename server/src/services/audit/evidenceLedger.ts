@@ -286,23 +286,38 @@ function numericEvidence(
   };
 }
 
-function headingsEvidence(headings?: { h1: string[]; h2: string[]; h3: string[] }): RawEvidenceItem {
+export function headingsEvidence(headings?: { h1: string[]; h2: string[]; h3: string[]; h1Raw?: string[]; h1Rendered?: string[] }): RawEvidenceItem {
   const notes: string[] = [];
-  const h1Count = headings?.h1?.length ?? 0;
+  // Score H1 from the raw HTML when it was captured: that is what non-JS AI
+  // crawlers read, and it does not change with which capture was selected.
+  const scoredH1 = Array.isArray(headings?.h1Raw) ? headings!.h1Raw : headings?.h1 ?? [];
+  const h1Count = scoredH1.length;
   const h2Count = headings?.h2?.length ?? 0;
 
   if (h1Count === 0) notes.push('Missing H1 - primary heading is absent.');
   if (h1Count > 1) notes.push(`Multiple H1 tags (${h1Count}) - should be exactly one.`);
   if (h2Count === 0) notes.push('No H2 headings - content lacks section structure.');
+  const rendered = headings?.h1Rendered;
+  const renderedDiffers = Array.isArray(rendered) && Array.isArray(headings?.h1Raw)
+    && (rendered.length !== scoredH1.length || rendered.some((h, i) => h !== scoredH1[i]));
+  if (renderedDiffers) {
+    notes.push(
+      `Warning: after JavaScript runs the page shows ${rendered!.length} H1 heading(s) (${rendered!.map((h) => `"${h.slice(0, 60)}"`).join(', ')}), ` +
+        `but the raw HTML has ${h1Count}. Scored from raw HTML; JavaScript-rendering crawlers such as Google see the rendered set.`,
+    );
+  }
 
   return {
     category: 'content',
     key: 'headings',
     label: 'Heading structure',
     value: {
-      h1: headings?.h1 ?? [],
+      h1: scoredH1,
       h2: headings?.h2 ?? [],
       h3: headings?.h3 ?? [],
+      h1_source: Array.isArray(headings?.h1Raw) ? 'raw_html' : 'selected_capture',
+      h1_rendered: Array.isArray(rendered) ? rendered : null,
+      h1_rendered_differs: renderedDiffers,
     },
     status: h1Count > 0 ? 'present' : 'absent',
     confidence: 1.0,
@@ -474,6 +489,7 @@ function sitemapEvidence(sitemap?: {
   freshestMod?: string;
   isIndex?: boolean;
   indexCount?: number;
+  childrenSampled?: number;
   source?: 'default_path' | 'robots_directive';
   url?: string;
 }): RawEvidenceItem {
@@ -482,7 +498,12 @@ function sitemapEvidence(sitemap?: {
 
   if (!present) notes.push('No sitemap found at /sitemap.xml or in robots.txt Sitemap: lines - search engines and AI crawlers cannot discover pages efficiently.');
   if (present && sitemap?.source === 'robots_directive') notes.push(`Sitemap declared in robots.txt: ${sitemap.url}.`);
-  if (present && sitemap?.isIndex) notes.push(`Sitemap index lists ${sitemap.indexCount ?? 0} sitemaps.`);
+  if (present && sitemap?.isIndex) {
+    notes.push(
+      `Sitemap index lists ${sitemap.indexCount ?? 0} sitemaps` +
+        (sitemap.childrenSampled ? `; URL count and freshness come from the first ${sitemap.childrenSampled} of them.` : '; child sitemaps could not be read.'),
+    );
+  }
   if (present && !sitemap?.isIndex && (sitemap?.urlCount ?? 0) === 0) notes.push('Sitemap exists but contains no URL entries.');
   if (present && (sitemap?.urlCount ?? 0) > 0) notes.push(`Sitemap contains ${sitemap!.urlCount} URLs.`);
   if (present && sitemap?.hasLastmod) {

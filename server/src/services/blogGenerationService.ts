@@ -78,7 +78,7 @@ Write as if you are an expert in this specific subject matter. Your readers want
     // Temperature 0.6 balances creativity with consistency
     const responseText = await callAIProvider({
       provider: 'openrouter',
-      model: 'openai/gpt-4-turbo', // Higher quality model for expert content
+      model: 'openai/gpt-4.1', // Higher quality model for expert content
       prompt,
       apiKey: process.env.OPENROUTER_API_KEY || '',
       opts: {

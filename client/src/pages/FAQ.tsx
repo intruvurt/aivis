@@ -558,7 +558,7 @@ const categories: FAQCategory[] = [
         answer: [
           'Yes. Higher paid plans are designed for agency workflows. Shareable report links can be sent to clients without requiring them to create an AiVIS Cite Ledger account. PDF exports are formatted for client presentation with evidence-backed findings summarized in non-technical language.',
           "The evidence trail architecture is specifically valuable for agencies: when a client asks 'what changed since last month?' or 'why did our AI visibility score drop after the site redesign?', the historical audit comparison shows exactly which evidence IDs appeared or resolved between two audit timestamps.",
-          'There is no branded white-label layer currently, reports are AiVIS Cite Ledger-branded. If agency white-labeling is a requirement for your workflow, reach out through the contact form.',
+          'White-label branding (your logo, colors and footer on exported PDF reports) is included with the Agency plan. Reports on other plans are AiVIS Cite Ledger-branded.',
         ],
       },
     ],

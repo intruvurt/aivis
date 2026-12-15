@@ -74,7 +74,7 @@ export default function BrandCompletenessCard({
         Add your brand details to personalize your dashboard and apply
         {branding.available
           ? ' white-label branding to exports and client reports.'
-          : ' your brand across reports, white-label exports unlock on Signal and above.'}
+          : ' your brand across reports, white-label exports are included with Agency.'}
       </p>
 
       <div className="relative h-2 rounded-full bg-white/8 overflow-hidden mb-3">

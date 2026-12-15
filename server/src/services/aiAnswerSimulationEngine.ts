@@ -45,7 +45,7 @@ type ProviderRef = AiProviderConfig;
 
 const FREE_MODEL: ProviderRef = normalizeAiProvider({
     provider: 'openrouter',
-    model: 'meta-llama/llama-3.1-8b-instruct:free',
+    model: 'google/gemma-4-26b-a4b-it:free',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
     label: 'Llama 3.1 8B',
 });

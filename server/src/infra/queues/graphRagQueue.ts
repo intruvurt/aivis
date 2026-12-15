@@ -56,3 +56,53 @@ export async function enqueueGraphRagIndexJob(data: GraphRagJobData): Promise<bo
   await queue.add('index-audit-graph', data, { jobId });
   return true;
 }
+
+export type OnDemandGraphJobState =
+  | 'queued'
+  | 'already_queued'
+  | 'queue_unavailable';
+
+function onDemandJobId(auditRunId: string): string {
+  return buildSafeBullJobId(['graphrag-manual', auditRunId]);
+}
+
+/**
+ * On-demand graph build (15 Dec 2026 product decision: the knowledge graph is
+ * its own Alignment+ feature, built when the user asks for it, not inside every
+ * audit). One job per audit at a time: a waiting/active job is reported back
+ * instead of duplicated; a finished or failed job is replaced so the user can
+ * rebuild.
+ */
+export async function enqueueOnDemandGraphRagIndexJob(
+  data: GraphRagJobData,
+): Promise<{ state: OnDemandGraphJobState; jobId: string | null }> {
+  const queue = getGraphRagQueue();
+  if (!queue) return { state: 'queue_unavailable', jobId: null };
+  const jobId = onDemandJobId(data.auditRunId);
+  const existing = await queue.getJob(jobId);
+  if (existing) {
+    const current = await existing.getState();
+    if (current === 'waiting' || current === 'active' || current === 'delayed' || current === 'prioritized' || current === 'waiting-children') {
+      return { state: 'already_queued', jobId };
+    }
+    await existing.remove().catch(() => undefined);
+  }
+  await queue.add('index-audit-graph', data, { jobId });
+  return { state: 'queued', jobId };
+}
+
+export async function getOnDemandGraphRagJobStatus(auditRunId: string): Promise<{
+  state: string;
+  failedReason: string | null;
+  finishedAt: number | null;
+} | null> {
+  const queue = getGraphRagQueue();
+  if (!queue) return null;
+  const job = await queue.getJob(onDemandJobId(auditRunId));
+  if (!job) return { state: 'none', failedReason: null, finishedAt: null };
+  return {
+    state: await job.getState(),
+    failedReason: job.failedReason ? String(job.failedReason).slice(0, 300) : null,
+    finishedAt: job.finishedOn ?? null,
+  };
+}

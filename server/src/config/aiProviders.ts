@@ -1,3 +1,4 @@
+import { resolveLiveModelId } from './retiredModels.js';
 import axios from 'axios';
 import { recordModelInvocation } from '../services/modelTelemetry.js';
 import { traceLangSmithRun, langsmithEnabled } from '../services/langsmithTrace.js';
@@ -587,6 +588,8 @@ export const openrouterPrompt = async (
       }
       : { role: 'system', content: systemContent };
 
+    // Stale IDs anywhere upstream are swapped for their listed successor.
+    model = resolveLiveModelId(String(model));
     const requestBody: Record<string, unknown> = {
       model: model,
       messages: [

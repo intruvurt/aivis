@@ -54,7 +54,7 @@ export const MODEL_COST_WEIGHTS: Record<string, number> = {
   'perplexity/sonar': 0.9,
   'deepseek/deepseek-v4-flash': 0.78,
   'openai/gpt-5-mini': 1.0,
-  'x-ai/grok-4': 0.75,
+  'x-ai/grok-4.3': 0.75,
 };
 
 export const MODEL_FALLBACK_CHAINS: Record<string, string[]> = {
@@ -62,7 +62,7 @@ export const MODEL_FALLBACK_CHAINS: Record<string, string[]> = {
     'google/gemini-3.8-flash',
     'google/gemini-3.1-flash-lite',
     'google/gemini-3.5-flash',
-    'google/gemini-2.0-flash-001',
+    'google/gemini-3.1-flash-lite',
   ],
   'anthropic/claude-sonnet-4.5': [
     'anthropic/claude-sonnet-4.5',
@@ -73,13 +73,13 @@ export const MODEL_FALLBACK_CHAINS: Record<string, string[]> = {
   'perplexity/sonar': [
     'perplexity/sonar',
     'perplexity/sonar-pro',
-    'perplexity/sonar-reasoning',
+    'perplexity/sonar-pro',
     'perplexity/sonar-deep-research',
   ],
   'deepseek/deepseek-v4-flash': [
     'deepseek/deepseek-v4-flash',
     'deepseek/deepseek-v3.2',
-    'deepseek/deepseek-v3.2-speciale',
+    'deepseek/deepseek-v3.2',
     'deepseek/deepseek-v4-pro',
   ],
   'openai/gpt-5-mini': [
@@ -88,12 +88,7 @@ export const MODEL_FALLBACK_CHAINS: Record<string, string[]> = {
     'openai/gpt-5-nano',
     'openai/gpt-4.1-mini',
   ],
-  'x-ai/grok-4': [
-    'x-ai/grok-4',
-    'x-ai/grok-4-fast',
-    'x-ai/grok-4.1-fast',
-    'x-ai/grok-4.3',
-  ],
+  'x-ai/grok-4.3': ['x-ai/grok-4.3'],
 };
 
 export const EMBEDDING_FALLBACK_CHAIN: string[] = [

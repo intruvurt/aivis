@@ -178,10 +178,11 @@ interface PageBrandSignals {
   title: string;
   ogSiteName: string;
   schemaOrgName: string;
+  metaDescription: string;
 }
 
 async function fetchPageBrandSignals(targetUrl: string): Promise<PageBrandSignals> {
-  const empty: PageBrandSignals = { title: '', ogSiteName: '', schemaOrgName: '' };
+  const empty: PageBrandSignals = { title: '', ogSiteName: '', schemaOrgName: '', metaDescription: '' };
   try {
     const response = await fetchWithTimeout(targetUrl, 6000);
     if (!response.ok) return empty;
@@ -214,7 +215,14 @@ async function fetchPageBrandSignals(targetUrl: string): Promise<PageBrandSignal
       }
     }
 
-    return { title, ogSiteName, schemaOrgName };
+    const metaDescription = stripHtml(
+      html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']description["']/i)?.[1] ||
+      html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
+      '',
+    ).trim();
+
+    return { title, ogSiteName, schemaOrgName, metaDescription };
   } catch (e: any) {
     console.warn('[PageBrand] extractPageBrand failed:', e?.message);
     return empty;
@@ -231,6 +239,20 @@ async function resolveCitationIdentity(
   rawUrl: string,
   workspaceId?: string | null,
 ): Promise<CitationIdentityResponse | null> {
+  return (await resolveCitationIdentityWithSignals(userId, rawUrl, workspaceId))?.identity ?? null;
+}
+
+/**
+ * Same as resolveCitationIdentity, plus the live page title and meta
+ * description it fetched. Query generation needs those when the URL has no
+ * saved audit; without them the prompt said "Page title: N/A" and the
+ * template fallback had no topic at all.
+ */
+async function resolveCitationIdentityWithSignals(
+  userId: string,
+  rawUrl: string,
+  workspaceId?: string | null,
+): Promise<{ identity: CitationIdentityResponse; live: PageBrandSignals | null } | null> {
   const normalized = normalizePublicHttpUrl(rawUrl);
   if (!normalized.ok) return null;
 
@@ -243,13 +265,16 @@ async function resolveCitationIdentity(
   // If the audit brand looks like a full name (has spaces, > 12 chars), trust it directly
   if (auditBrand && !isShortAcronym(auditBrand)) {
     return {
-      normalized_url: normalized.url,
-      business_name: auditBrand,
-      business_name_source: 'audit_evidence',
-      page_title: auditTitle || undefined,
-      evidence_updated_at: recentAudit?.created_at ? new Date(recentAudit.created_at).toISOString() : undefined,
-      evidence_url: recentAudit?.url ? String(recentAudit.url) : normalized.url,
-      recent_audit_found: true,
+      identity: {
+        normalized_url: normalized.url,
+        business_name: auditBrand,
+        business_name_source: 'audit_evidence',
+        page_title: auditTitle || undefined,
+        evidence_updated_at: recentAudit?.created_at ? new Date(recentAudit.created_at).toISOString() : undefined,
+        evidence_url: recentAudit?.url ? String(recentAudit.url) : normalized.url,
+        recent_audit_found: true,
+      },
+      live: null,
     };
   }
 
@@ -281,13 +306,16 @@ async function resolveCitationIdentity(
   }
 
   return {
-    normalized_url: normalized.url,
-    business_name: businessName,
-    business_name_source: businessNameSource,
-    page_title: auditTitle || live.title || undefined,
-    evidence_updated_at: recentAudit?.created_at ? new Date(recentAudit.created_at).toISOString() : undefined,
-    evidence_url: recentAudit?.url ? String(recentAudit.url) : normalized.url,
-    recent_audit_found: Boolean(recentAudit),
+    identity: {
+      normalized_url: normalized.url,
+      business_name: businessName,
+      business_name_source: businessNameSource,
+      page_title: auditTitle || live.title || undefined,
+      evidence_updated_at: recentAudit?.created_at ? new Date(recentAudit.created_at).toISOString() : undefined,
+      evidence_url: recentAudit?.url ? String(recentAudit.url) : normalized.url,
+      recent_audit_found: Boolean(recentAudit),
+    },
+    live,
   };
 }
 
@@ -489,14 +517,15 @@ async function buildCitationQueryBundle(params: {
   count: number;
   apiKey: string;
 }): Promise<CitationQueryBundle | null> {
-  const identity = await resolveCitationIdentity(params.userId, String(params.rawUrl), params.workspaceId);
-  if (!identity) return null;
+  const resolved = await resolveCitationIdentityWithSignals(params.userId, String(params.rawUrl), params.workspaceId);
+  if (!resolved) return null;
+  const { identity, live } = resolved;
 
   const auditRecord = await findLatestAuditForTarget(params.userId, identity.normalized_url, params.workspaceId);
   const audit = auditRecord?.result;
   const content = {
-    title: audit?.domain_intelligence?.page_title || '',
-    description: audit?.domain_intelligence?.page_description || '',
+    title: audit?.domain_intelligence?.page_title || live?.title || '',
+    description: audit?.domain_intelligence?.page_description || live?.metaDescription || '',
     keywords: audit?.topical_keywords || [],
     topics: audit?.primary_topics || audit?.domain_intelligence?.primary_topics || [],
     brandName: identity.business_name || extractDomainLabel(identity.normalized_url),

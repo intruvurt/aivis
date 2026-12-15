@@ -33,7 +33,8 @@ describe('canonical billing plan contract', () => {
 
     expect(hasPlanFeature('signal', 'tripleCheckPipeline')).toBe(true);
     expect(hasPlanFeature('signal', 'multiModelConsensus')).toBe(true);
-    expect(hasPlanFeature('signal', 'whiteLabelReports')).toBe(true);
+    expect(hasPlanFeature('signal', 'whiteLabelReports')).toBe(false);
+    expect(hasPlanFeature('agency', 'whiteLabelReports')).toBe(true);
     expect(hasPlanFeature('signal', 'apiAccess')).toBe(true);
     expect(hasPlanFeature('signal', 'githubPrGeneration')).toBe(false);
 
@@ -126,7 +127,8 @@ describe('canonical billing plan contract', () => {
     expect(plan.signal.auditLimit).toBe(400);
     expect(plan.signal.features.tripleCheckPipeline).toBe(true);
     expect(plan.signal.features.multiModelConsensus).toBe(true);
-    expect(plan.signal.features.whiteLabelReports).toBe(true);
+    expect(plan.signal.features.whiteLabelReports).toBe(false);
+    expect(plan.agency.features.whiteLabelReports).toBe(true);
     expect(plan.signal.features.apiAccess).toBe(true);
     expect(plan.signal.features.githubPrGeneration).toBe(false);
 

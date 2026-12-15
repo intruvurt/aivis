@@ -119,6 +119,9 @@ function detectPageType(input: {
  * Generate relevant search queries based on website content
  * These queries will be used to test AI platform citations
  */
+/** Listed OpenRouter models (catalog checked 15 Dec 2026) tried after the primary. */
+export const QUERY_GEN_PAID_FALLBACKS = ['openai/gpt-4o-mini', 'deepseek/deepseek-v4-flash', 'google/gemini-3.1-flash-lite'] as const;
+
 export async function generateQueries(
   url: string,
   content: {
@@ -218,7 +221,9 @@ export async function generateQueries(
     new Set(
       [
         ...(productCategory ? [productCategory] : []),
-        ...(entityProfile.niche ? [entityProfile.niche] : []),
+        // deriveNiche joins its top two topics with ", "; keep them as two
+        // topics so templates never read "other a, b options".
+        ...(entityProfile.niche ? entityProfile.niche.split(/\s*,\s*/) : []),
         ...entityProfile.topics,
         ...topics,
       ]
@@ -247,10 +252,17 @@ export async function generateQueries(
   });
 
   // Primary: use ALIGNMENT_PRIMARY (Claude Sonnet 4.5), reliable JSON output
-  // Secondary: iterate FREE_PROVIDERS chain before falling back to templates.
-  // FREE_PROVIDERS is ordered: non-Google models first (guardrail-safe), Google last.
+  // Secondary: listed paid models (query generation is a Starter+ feature),
+  // then FREE_PROVIDERS, then non-OpenRouter fallbacks, then templates. Until
+  // 15 Dec 2026 the only fallbacks here were four retired :free models, so one
+  // primary failure went straight to templates.
   const modelsToTry = [
     { provider: ALIGNMENT_PRIMARY.provider, model: ALIGNMENT_PRIMARY.model, endpoint: ALIGNMENT_PRIMARY.endpoint },
+    ...QUERY_GEN_PAID_FALLBACKS.map((model) => ({
+      provider: 'openrouter' as const,
+      model,
+      endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+    })),
     ...FREE_PROVIDERS.slice(0, 4).map((p) => ({ provider: p.provider, model: p.model, endpoint: p.endpoint })),
     ...getObserverNonOpenRouterFallbacks().map((p) => ({ provider: p.provider, model: p.model, endpoint: p.endpoint })),
   ];
@@ -354,9 +366,16 @@ export async function generateQueries(
 
   console.warn('[QueryGenerator] All models failed, using template fallback');
 
+  // Templates lead with the audit's own topics (evidence from the saved audit),
+  // then the grounded topics the AI prompt saw (page category, entity-profile
+  // topics). Without the second list a never-audited URL had no topic at all.
+  const fallbackTopics = Array.from(
+    new Set([...topics, ...groundedTopics].map((t) => String(t || '').trim()).filter(Boolean)),
+  );
+
   // Even on full AI failure, surface GSC-prefilled queries if available
   if (gscEnrichment?.meta.source === 'live_gsc' && gscEnrichment.verifiedQueries.length > 0) {
-    const fallback = generateFallbackQueries(brandName, url, topics, count);
+    const fallback = generateFallbackQueries(brandName, url, fallbackTopics, count);
     const merged = Array.from(
       new Set([
         ...gscEnrichment.verifiedQueries,
@@ -374,7 +393,7 @@ export async function generateQueries(
     };
   }
 
-  return { ...generateFallbackQueries(brandName, url, topics, count), fallback: true };
+  return { ...generateFallbackQueries(brandName, url, fallbackTopics, count), fallback: true };
 }
 
 /**
@@ -564,7 +583,7 @@ function generateFallbackQueries(
   topics: string[],
   count: number
 ): GeneratedQueries {
-  const primaryTopic = topics[0] || 'solution';
+  const primaryTopic = String(topics[0] || '').trim();
   const fallbackItems = buildCitationFallbackQueries(brandName, topics, count);
   const queries = fallbackItems.map((item) => item.query);
   const queriesWithIntent: QueryWithIntent[] = fallbackItems.map((item) => ({
@@ -578,7 +597,8 @@ function generateFallbackQueries(
   return {
     queries,
     queriesWithIntent,
-    industry: primaryTopic || 'General',
+    // "Unknown" when no topic was evidenced: never report a made-up industry.
+    industry: primaryTopic || 'Unknown',
     topics: topics.slice(0, 5),
   };
 }

@@ -56,8 +56,15 @@ export type CaptureInterpretationSnapshotResult = {
   | 'weekly_cap_reached'
   | 'not_due_yet'
   | 'missing_user_or_url'
-  | 'storage_error';
+  | 'storage_error'
+  | 'not_measured';
   driftLevel?: DriftLevel;
+  /**
+   * 'first_snapshot' when there was no earlier snapshot for this URL: the
+   * metrics compare the result with itself, so 0 drift means "baseline
+   * recorded", not "measured as stable".
+   */
+  comparison?: 'first_snapshot' | 'vs_previous_snapshot';
   metrics?: InterpretationDriftMetrics;
   verify?: RemediationVerification;
   policy: {
@@ -116,6 +123,15 @@ function jaccardDistance(a: string[], b: string[]): number {
     if (right.has(item)) overlap += 1;
   }
   return Number((1 - overlap / union.size).toFixed(4));
+}
+
+/** True when the audit's AI measurement did not run (every probe failed). */
+export function isUnmeasuredResult(result: Record<string, unknown> | null | undefined): boolean {
+  const r = (result || {}) as any;
+  return (
+    r?.answer_presence?.measurement_status === 'not_measured' ||
+    r?.audit_lifecycle?.status === 'unavailable'
+  );
 }
 
 function extractInterpretationVector(result: Record<string, unknown>): InterpretationVector {
@@ -477,7 +493,25 @@ export async function captureInterpretationDriftSnapshot(
     };
   }
 
+  // An audit whose AI probes all failed has no interpretation to measure.
+  // Storing it would make the next real audit look like a large drift.
+  if (isUnmeasuredResult(input.currentResult)) {
+    return {
+      inserted: false,
+      skippedReason: 'not_measured',
+      policy: {
+        weeklySnapshotCap: policy.weeklySnapshotCap,
+        warningThreshold: policy.warningThreshold,
+        criticalThreshold: policy.criticalThreshold,
+      },
+    };
+  }
+
   const currentVector = extractInterpretationVector(input.currentResult);
+  const comparison: 'first_snapshot' | 'vs_previous_snapshot' =
+    latest?.interpretation_vector && typeof latest.interpretation_vector === 'object'
+      ? 'vs_previous_snapshot'
+      : 'first_snapshot';
 
   let baselineVector = currentVector;
   let baselineDriftScore: number | null = null;
@@ -570,6 +604,7 @@ export async function captureInterpretationDriftSnapshot(
   return {
     inserted: true,
     driftLevel: level,
+    comparison,
     metrics,
     verify: remediationVerify,
     policy: {

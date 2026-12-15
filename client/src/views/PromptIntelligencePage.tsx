@@ -1000,7 +1000,18 @@ export default function PromptIntelligencePage() {
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
           body: JSON.stringify({ url: normalized }),
         });
-        if (!response.ok) throw new Error('Failed to generate prompt variants');
+        if (!response.ok) {
+          const errPayload = await response.json().catch(() => null);
+          const serverMessage =
+            typeof errPayload?.error === 'string' && errPayload.error.trim()
+              ? errPayload.error.trim()
+              : '';
+          throw new Error(
+            serverMessage
+              ? `Failed to generate prompt variants: ${serverMessage}`
+              : `Failed to generate prompt variants (HTTP ${response.status})`
+          );
+        }
 
         const data = await response.json();
         const queries = Array.isArray(data.queries) ? data.queries : [];

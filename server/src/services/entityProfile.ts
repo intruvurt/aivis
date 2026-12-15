@@ -24,6 +24,8 @@ const TOPIC_STOPWORDS = new Set([
   'terms', 'login', 'sign', 'menu', 'search', 'click', 'read', 'learn', 'get', 'new', 'best',
   // Web/marketing noise that frequently pollutes topic phrases
   'cookie', 'banner', 'update', 'newsletter', 'blog', 'story', 'stories', 'latest', 'trending',
+  // Contractions and site-chrome words ("let's build", "reload to refresh")
+  'let', 'lets', 'reload', 'refresh', 'session', 'tab', 'window', 'skip', 'toggle', 'navigation',
 ]);
 
 function tokenizeForTopics(text: string): string[] {
@@ -78,6 +80,49 @@ export function deriveNiche(
   return bizType || undefined;
 }
 
+const UI_BOILERPLATE_PATTERNS: RegExp[] = [
+  /you signed (in|out) (with|in) another tab or window\.?/gi,
+  /you switched accounts on another tab or window\.?/gi,
+  /reload to refresh your session\.?/gi,
+  /skip to (main )?content/gi,
+  /toggle navigation/gi,
+  /dismiss alert/gi,
+  /we use cookies[^.]*\./gi,
+  /accept (all )?cookies/gi,
+  /enable javascript[^.]*\./gi,
+];
+
+/**
+ * Page text without site chrome. Navigation menus, headers, footers, banners
+ * and "reload your session" notices are the same on every page of a site and
+ * used to win the topic ranking (e.g. GitHub's /about produced "another tab
+ * window reload"). Prefer <main>/<article> when the page has one.
+ */
+export function extractMainContentText(html: string): string {
+  let body = String(html || '')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
+    .replace(/<template[\s\S]*?<\/template>/gi, ' ')
+    .replace(/<svg[\s\S]*?<\/svg>/gi, ' ');
+  const main = body.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || body.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i)?.[1];
+  if (main && main.replace(/<[^>]+>/g, ' ').trim().length > 200) body = main;
+  body = body
+    .replace(/<(nav|header|footer|aside|form|dialog)\b[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&#(x[0-9a-f]+|\d+);/gi, (_m, code: string) => {
+      const n = code[0].toLowerCase() === 'x' ? parseInt(code.slice(1), 16) : parseInt(code, 10);
+      return Number.isFinite(n) && n > 31 && n < 0x10ffff ? String.fromCodePoint(n) : ' ';
+    })
+    .replace(/&[a-z]+;/gi, ' ');
+  for (const pattern of UI_BOILERPLATE_PATTERNS) body = body.replace(pattern, ' ');
+  return body.replace(/\s+/g, ' ').trim();
+}
+
 /** Best-effort, bounded, parallel fetch of the /about page text. Non-fatal → ''. */
 export async function fetchAboutPageText(url: string): Promise<string> {
   let origin: string;
@@ -99,12 +144,7 @@ export async function fetchAboutPageText(url: string): Promise<string> {
       });
       if (!res.ok) return '';
       const html = await res.text();
-      const text = html
-        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-        .replace(/<[^>]+>/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
+      const text = extractMainContentText(html);
       return text.length > 200 ? text.slice(0, 4000) : '';
     } catch {
       return '';

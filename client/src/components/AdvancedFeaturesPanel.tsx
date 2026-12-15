@@ -1946,7 +1946,10 @@ const AdvancedFeaturesPanel: React.FC = () => {
   const user = useAuthStore((s) => s.user);
   const token = useAuthStore((s) => s.token);
   const hasAdvancedAccess = meetsMinimumTier((user?.tier as any) || 'observer', 'alignment');
-  const hasSignalAccess = meetsMinimumTier((user?.tier as any) || 'observer', 'signal');
+  const hasWhiteLabelAccess = Boolean(
+    TIER_LIMITS[uiTierFromCanonical(((user?.tier as any) || 'observer') as CanonicalTier)]
+      ?.hasWhiteLabel
+  );
   const [featureCounts, setFeatureCounts] = useState<{
     rescans: { used: number; max: number };
     apiKeys: { used: number; max: number };
@@ -2118,17 +2121,16 @@ const AdvancedFeaturesPanel: React.FC = () => {
         <ReportDeliveryPanel />
       </SectionCard>
 
-      <SectionCard icon={Palette} title="White-Label Branding" badge="Signal+">
-        {hasSignalAccess ? (
+      <SectionCard icon={Palette} title="White-Label Branding" badge="Agency">
+        {hasWhiteLabelAccess ? (
           <BrandingPanel />
         ) : (
           <div className="p-4 rounded-lg bg-charcoal-deep border border-white/10">
             <p className="text-sm text-white/70 flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-purple-400 shrink-0" />
-              White-label branding requires <strong className="text-purple-300 ml-1">
-                Signal
-              </strong>{' '}
-              or higher. Upgrade to add your logo, colors, and custom footer to exported PDFs.
+              White-label branding is included with{' '}
+              <strong className="text-purple-300 ml-1">Agency</strong>. Upgrade to add your logo,
+              colors, and custom footer to exported PDFs.
             </p>
           </div>
         )}

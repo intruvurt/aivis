@@ -198,7 +198,7 @@ const SCOREFIX_CODE_GEN_PRIMARY_CHAIN = [
 
 const SCOREFIX_CROSS_REFERENCE_MODELS = [
   'anthropic/claude-sonnet-4.5',
-  'openai/gpt-5-codex',
+  'openai/gpt-5.1',
 ];
 
 function shouldRunScoreFixCrossReference(): boolean {

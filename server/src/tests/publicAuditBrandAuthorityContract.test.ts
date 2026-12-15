@@ -224,6 +224,17 @@ describe("Observer public share", () => {
         expect(JSON.stringify(OBSERVER_RESULT_WITH_BAE)).toBe(original);
     });
 
+    it("does NOT include collected evidence records (paid-tier proof panels)", () => {
+        const withRecords = {
+            ...OBSERVER_RESULT_WITH_BAE,
+            evidence_records: [{ evidence_id: "ev_h1", key: "headings", value: { h1: ["Hi"] } }],
+        };
+        const shared = buildPublicSharedResult(withRecords, "observer");
+        expect((shared.result as Record<string, unknown>).evidence_records).toBeUndefined();
+        const paid = buildPublicSharedResult(withRecords, "alignment");
+        expect((paid.result as Record<string, unknown>).evidence_records).toHaveLength(1);
+    });
+
     it("returns redacted: true for observer tier", () => {
         expect(result.redacted).toBe(true);
     });

@@ -393,7 +393,13 @@ export async function reconcileQueuedExports(graceSeconds = RECONCILE_STARTUP_GR
       ORDER BY created_at ASC
       LIMIT $2`,
     [graceSeconds, RECONCILE_BATCH],
-  );
+  ).catch((err: { code?: string }) => {
+    // audit_export_jobs is created lazily by the first export request
+    // (ensureAuditExportOpsTables in server.ts). Until then there is nothing
+    // to reconcile, so a missing table is not an error to log every pass.
+    if (err?.code === '42P01') return { rows: [] as StaleJobRow[] };
+    throw err;
+  });
 
   for (const row of rows) {
     const ok = await enqueueExportJob(buildPayloadFromRow(row));

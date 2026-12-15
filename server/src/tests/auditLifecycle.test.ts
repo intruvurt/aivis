@@ -86,4 +86,29 @@ describe('audit lifecycle contract', () => {
     });
     expect(lifecycle.citation_basis).toBe('live_ai_probe');
   });
+
+  it('every AI probe failed: citation evidence is unavailable, not ready (E2E 2026-12-15)', () => {
+    const lifecycle = deriveAuditLifecycle({
+      answer_presence_status: 'ready',
+      answer_presence: {
+        measurement_status: 'not_measured',
+        evidence: [{ source: 'ai_simulation', presence_layer: 'model' }],
+      },
+    });
+    expect(lifecycle.status).toBe('unavailable');
+    expect(lifecycle.citation_basis).toBe('unavailable');
+    expect(lifecycle.degraded).toBe(true);
+    expect(lifecycle.missing_stages).toContain('citation_evidence');
+    expect(toAuditStorageStatus(lifecycle)).toBe('unavailable');
+  });
+
+  it('a later live probe still makes an unmeasured answer-presence run ready', () => {
+    const lifecycle = deriveAuditLifecycle({
+      answer_presence_status: 'ready',
+      answer_presence: { measurement_status: 'not_measured', evidence: [] },
+      citation_measurement: { answers_judged: 8, basis: 'measured' },
+    });
+    expect(lifecycle.status).toBe('ready');
+    expect(lifecycle.citation_basis).toBe('live_ai_probe');
+  });
 });

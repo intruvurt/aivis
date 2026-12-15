@@ -363,7 +363,10 @@ export default function ALOEDashboardPage() {
   const token = useAuthStore((s) => s.token);
   const userTier = useAuthStore((s) => (s as any).user?.tier as string | undefined);
   // Was an exact list that left out Signal. The server gate is Alignment or higher.
-  const canRunAll = hasPlanAccess((userTier || 'observer') as Parameters<typeof meetsMinimumTier>[0], 'alignment');
+  const canRunAll = hasPlanAccess(
+    (userTier || 'observer') as Parameters<typeof meetsMinimumTier>[0],
+    'alignment'
+  );
 
   useEffect(() => {
     // Flush deferred signup event (email-verification path sets this in sessionStorage)
@@ -380,7 +383,8 @@ export default function ALOEDashboardPage() {
       .then(async (r) => {
         const res = await r.json().catch(() => null);
         // An error body ({ success:false, error }) used to be stored as dashboard data.
-        if (!r.ok || !res || res.success === false) throw new Error(res?.error || `HTTP ${r.status}`);
+        if (!r.ok || !res || res.success === false)
+          throw new Error(res?.error || `HTTP ${r.status}`);
         return res;
       })
       .then((res) => {

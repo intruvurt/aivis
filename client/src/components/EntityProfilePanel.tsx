@@ -14,14 +14,38 @@ const KIND_LABEL: Record<string, string> = {
 type Assessment = NonNullable<SiteEntityProfile['assessment']>;
 type Point = Assessment['points'][number];
 
-const RELATION: Record<Point['relation'], { label: string; cls: string; Icon: typeof CheckCircle2 }> = {
-  supported: { label: 'Backed by code/schema', cls: 'text-emerald-300/90 border-emerald-400/25', Icon: CheckCircle2 },
-  contradicted: { label: 'Contradicted by code/schema', cls: 'text-rose-300/90 border-rose-400/25', Icon: XCircle },
-  page_text_only: { label: 'Page text only, no code/schema signal', cls: 'text-sky-300/85 border-sky-400/25', Icon: FileText },
-  code_only: { label: 'Code/schema gap the profile does not mention', cls: 'text-amber-300/90 border-amber-400/25', Icon: AlertTriangle },
+const RELATION: Record<
+  Point['relation'],
+  { label: string; cls: string; Icon: typeof CheckCircle2 }
+> = {
+  supported: {
+    label: 'Backed by code/schema',
+    cls: 'text-emerald-300/90 border-emerald-400/25',
+    Icon: CheckCircle2,
+  },
+  contradicted: {
+    label: 'Contradicted by code/schema',
+    cls: 'text-rose-300/90 border-rose-400/25',
+    Icon: XCircle,
+  },
+  page_text_only: {
+    label: 'Page text only, no code/schema signal',
+    cls: 'text-sky-300/85 border-sky-400/25',
+    Icon: FileText,
+  },
+  code_only: {
+    label: 'Code/schema gap the profile does not mention',
+    cls: 'text-amber-300/90 border-amber-400/25',
+    Icon: AlertTriangle,
+  },
 };
 
-const RELATION_ORDER: Point['relation'][] = ['contradicted', 'code_only', 'page_text_only', 'supported'];
+const RELATION_ORDER: Point['relation'][] = [
+  'contradicted',
+  'code_only',
+  'page_text_only',
+  'supported',
+];
 
 /**
  * Key points: what the profile (model) says vs what the code and schema show.
@@ -51,14 +75,20 @@ function ModelVsCodeSummary({ assessment }: { assessment: Assessment }) {
             const r = RELATION[p.relation];
             const checks = p.check_ids.map((id) => checkById.get(id)).filter(Boolean);
             return (
-              <li key={`${p.relation}-${i}`} className="rounded-xl border border-white/10 bg-white/[0.02] p-3 text-xs">
-                <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] ${r.cls}`}>
+              <li
+                key={`${p.relation}-${i}`}
+                className="rounded-xl border border-white/10 bg-white/[0.02] p-3 text-xs"
+              >
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] ${r.cls}`}
+                >
                   <r.Icon className="h-3 w-3" />
                   {r.label}
                 </span>
                 {p.profile_quote && (
                   <p className="mt-2 text-white/75">
-                    <span className="text-white/45">Profile says: </span>&ldquo;{p.profile_quote}&rdquo;
+                    <span className="text-white/45">Profile says: </span>&ldquo;{p.profile_quote}
+                    &rdquo;
                   </p>
                 )}
                 {checks.map((c) => (
@@ -75,7 +105,12 @@ function ModelVsCodeSummary({ assessment }: { assessment: Assessment }) {
                 )}
                 {p.evidence_ids.length > 0 && (
                   <p className="mt-1.5 text-[11px] text-white/35">
-                    Evidence: {p.evidence_ids.map((id) => <code key={id} className="mr-1.5">{id}</code>)}
+                    Evidence:{' '}
+                    {p.evidence_ids.map((id) => (
+                      <code key={id} className="mr-1.5">
+                        {id}
+                      </code>
+                    ))}
                   </p>
                 )}
               </li>

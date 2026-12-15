@@ -265,7 +265,7 @@ import { incrementUsage } from "./middleware/incrementUsage.js";
 import { refundSyntheticAuditUsage } from "./services/syntheticAuditBilling.js";
 import { billingUsageGate, consumeBillingAuditUsage } from "./middleware/billingEntitlementGate.js";
 import { enforceApiProtection } from "./middleware/apiProtection.js";
-import { x402PaymentGate, logPaymentEvents, verifyX402Payment } from "./middleware/x402PaymentGate.js";
+import { x402PaymentGate, logPaymentEvents, verifyX402Payment, x402Config, isX402SettlementReady } from "./middleware/x402PaymentGate.js";
 import { csrfSessionGuard } from "./middleware/csrfGuard.js";
 import { executionSupervisorGuard } from "./middleware/executionSupervisorGuard.js";
 import { handleAssistantMessage } from "./controllers/assistantController.js";
@@ -906,9 +906,16 @@ app.get("/api/health/scoring", (_req: Request, res: Response) => {
     ok: ok && scoringEnabled,
     providers: {
       llm: llmStatus,
-      embeddings: "unavailable",
-      citationConfidence: "unavailable",
-      entityResolution: "unavailable",
+      // Same rule as the startup capability matrix (lib/startupChecks.ts):
+      // embeddings run on OPENAI_API_KEY, else OpenRouter's embedding model.
+      embeddings:
+        String(process.env.OPENAI_API_KEY || "").trim() ||
+        String(process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || "").trim()
+          ? "ok"
+          : "unavailable",
+      // No live probe exists for these two; say so instead of reporting an outage.
+      citationConfidence: "not_monitored",
+      entityResolution: "not_monitored",
     },
     scoringEnabled,
     fallbackMode,
@@ -4617,9 +4624,11 @@ app.get("/.well-known/dns-aid", (_req, res) => {
 app.get("/.well-known/x402", logPaymentEvents(), (_req, res) => {
   setAgentDiscoveryLinkHeaders(res);
   const apiBase = String(process.env.API_BASE_URL || "https://api.aivis.biz").replace(/\/+$/, "");
-  const facilitator = process.env.X402_FACILITATOR_URL || "https://x402.io/facilitator";
+  // Same facilitator and readiness as /api/payment/x402/config, so the two
+  // public documents never disagree or advertise payments that can't settle.
+  const facilitator = x402Config.facilitatorUrl;
   const walletAddress = process.env.X402_WALLET_ADDRESS || process.env.PAYMENT_WALLET_ADDRESS || "";
-  const enabled = process.env.X402_ENABLED === "true";
+  const enabled = isX402SettlementReady();
 
   res.type("application/json");
   res.setHeader("Cache-Control", "public, max-age=600");

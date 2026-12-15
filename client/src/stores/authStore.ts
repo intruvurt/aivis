@@ -4,6 +4,39 @@ import config from '../config.js';
 import { buildBearerHeader, normalizeAuthToken } from '../utils/authToken.js';
 import { secureRandomToken } from '../lib/secureRandom.js';
 
+/**
+ * Per-account client state must not survive a logout: the next account in the
+ * same tab or browser would otherwise see the previous user's report, audit
+ * history and workspace. Stores register their reset here (avoids importing
+ * them into the auth store), and their persisted localStorage keys are purged
+ * even if the store module was never loaded in this session.
+ */
+const logoutCleanups = new Set<() => void>();
+export const PER_ACCOUNT_STORAGE_KEYS = ['aivis-analysis', 'aivis-workspace'] as const;
+
+export function registerLogoutCleanup(fn: () => void): () => void {
+  logoutCleanups.add(fn);
+  return () => logoutCleanups.delete(fn);
+}
+
+function clearPerAccountState(): void {
+  for (const fn of logoutCleanups) {
+    try {
+      fn();
+    } catch {
+      /* one store failing to reset must not block logout */
+    }
+  }
+  if (typeof window === 'undefined') return;
+  for (const key of PER_ACCOUNT_STORAGE_KEYS) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch {
+      /* storage unavailable */
+    }
+  }
+}
+
 export type AuthTier = 'observer' | 'starter' | 'alignment' | 'signal' | 'agency' | 'scorefix';
 
 export type AuthUser = {
@@ -402,6 +435,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     clearRefreshRateLimit();
     set({ user: null, token: null, isAuthenticated: false, isHydrated: true });
     clearLegacyAuthStorage();
+    clearPerAccountState();
 
     if (typeof window !== 'undefined') {
       void fetch(`${config.API_URL}/api/auth/logout`, {

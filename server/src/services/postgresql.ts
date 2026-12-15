@@ -3130,7 +3130,11 @@ export async function runMigrations(): Promise<void> {
               `ALTER TABLE audits ADD COLUMN IF NOT EXISTS methodology_version TEXT`,
               `ALTER TABLE audits ADD COLUMN IF NOT EXISTS exclude_from_aggregate_research BOOLEAN DEFAULT FALSE`,
               `ALTER TABLE audits ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`,
-              `UPDATE audits SET methodology_version = '2026.1' WHERE methodology_version IS NULL AND status = 'completed'`,
+              // No methodology_version back-fill: nothing writes the real version
+              // per audit yet, so stamping '2026.1' onto every completed audit
+              // whenever this patch re-ran labelled audits with a version they
+              // were never scored under. The intelligence index already excludes
+              // audits with no version, which is the honest outcome.
               `CREATE TABLE IF NOT EXISTS intelligence_index_releases (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               release_key TEXT NOT NULL UNIQUE,

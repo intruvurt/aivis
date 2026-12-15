@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { AnalysisResponse } from '@aivis/shared-types';
 import { buildTargetKey } from '../utils/targetKey.js';
+import { registerLogoutCleanup } from './authStore.js';
 
 interface HistoryEntry {
   url: string;
@@ -185,3 +186,6 @@ export const useAnalysisStore = create<AnalysisState>()(
     }
   )
 );
+
+// Audit results and history are per-account; clear them on logout.
+registerLogoutCleanup(() => useAnalysisStore.getState().reset());

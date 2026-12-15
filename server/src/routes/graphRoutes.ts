@@ -49,6 +49,27 @@ export async function userCanAccessScan(scanId: string, userId: string): Promise
   return auditId ? userCanAccessAudit(auditId, userId) : false;
 }
 
+/**
+ * Entity-keyed graph tables (entity_relationships, visibility_events,
+ * content_pages, claims) are shared across tenants and only carry scan_id.
+ * Keep only rows from scans the caller can access; rows with no scan_id cannot
+ * be attributed to an owner and are dropped.
+ */
+export async function filterRowsByScanAccess<T extends { scan_id?: string | null }>(
+  rows: T[],
+  userId: string,
+): Promise<T[]> {
+  if (!userId || rows.length === 0) return [];
+  const allowed = new Map<string, boolean>();
+  for (const row of rows) {
+    const scanId = row.scan_id ? String(row.scan_id) : '';
+    if (scanId && !allowed.has(scanId)) {
+      allowed.set(scanId, await userCanAccessScan(scanId, userId));
+    }
+  }
+  return rows.filter((row) => Boolean(row.scan_id && allowed.get(String(row.scan_id))));
+}
+
 async function denyUnlessScanAccess(req: Request, res: Response, scanId: string): Promise<boolean> {
   const userId = String((req as any).user?.id || '');
   if (!userId) {
@@ -245,7 +266,11 @@ router.get(
       : undefined;
 
     try {
-      const relationships = await getEntityRelationships(entity, types as any);
+      const userId = String((req as any).user?.id || '');
+      const relationships = await filterRowsByScanAccess(
+        await getEntityRelationships(entity, types as any),
+        userId,
+      );
       res.json({ entity, relationships, count: relationships.length });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Relationship fetch failed';
@@ -275,7 +300,11 @@ router.get(
     const limit = isNaN(rawLimit) ? 100 : Math.min(Math.max(1, rawLimit), 500);
 
     try {
-      const events = await getVisibilityEventsForEntity(entity, limit);
+      const userId = String((req as any).user?.id || '');
+      const events = await filterRowsByScanAccess(
+        await getVisibilityEventsForEntity(entity, limit),
+        userId,
+      );
       res.json({ entity, events, count: events.length });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Visibility events fetch failed';
@@ -301,7 +330,8 @@ router.get(
     }
 
     try {
-      const pages = await getContentPagesForEntity(entity);
+      const userId = String((req as any).user?.id || '');
+      const pages = await filterRowsByScanAccess(await getContentPagesForEntity(entity), userId);
       res.json({ entity, pages, count: pages.length });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Content pages fetch failed';
@@ -452,6 +482,18 @@ router.get(
     }
 
     try {
+      // claim_clusters aggregate claims across scans; only answer for a subject
+      // the caller has at least one contributing scan for.
+      const userId = String((req as any).user?.id || '');
+      const contributing = await getPool().query<{ scan_id: string | null }>(
+        `SELECT DISTINCT scan_id FROM claims WHERE subject_id = $1 AND scan_id IS NOT NULL LIMIT 50`,
+        [subjectId],
+      );
+      const visible = await filterRowsByScanAccess(contributing.rows, userId);
+      if (visible.length === 0) {
+        res.status(404).json({ error: 'No cluster found for subject + predicate' });
+        return;
+      }
       const resolution = await getSubjectResolution(subjectId, predicate);
       if (!resolution) {
         res.status(404).json({ error: 'No cluster found for subject + predicate' });

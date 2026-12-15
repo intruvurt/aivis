@@ -5,7 +5,7 @@ import fs from 'fs';
 import { URL } from 'url';
 import { randomUUID } from 'crypto';
 import parseJSON from '../ingestion/parsers/jsonParser.js';
-import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
+import { normalizePublicHttpUrl, normalizeAndResolvePublicHttpUrl } from '../lib/urlSafety.js';
 import { isCfBrowserRunAvailable, cfFetchContent } from './cfBrowserRun.js';
 import { scrapeGeekflare, isGeekflareAvailable } from './geekflareService.js';
 import { isFirecrawlAvailable, extractPage } from './firecrawlService.js';
@@ -2245,9 +2245,13 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     };
   }
 
-  // Defense-in-depth: reject private/local hosts even if caller forgot
-  if (process.env.NODE_ENV === 'production') {
-    const urlCheck = normalizePublicHttpUrl(inputUrl);
+  // Defense-in-depth: reject private/local targets even if the caller forgot.
+  // Runs in every environment (staging and preview deploys reach internal
+  // networks too) and resolves DNS, so a public-looking hostname that points at
+  // a private address is refused. Dev-only escape hatch:
+  // ALLOW_PRIVATE_ANALYZE_TARGETS=true (ignored in production).
+  {
+    const urlCheck = await normalizeAndResolvePublicHttpUrl(inputUrl);
     if (!urlCheck.ok) {
       addStage("url_validation", "failed", 0, { url: inputUrl, error: urlCheck.error }, "URL_BLOCKED", urlCheck.error);
       throw new Error(`[Scraper] Blocked URL: ${urlCheck.error}`);

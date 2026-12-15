@@ -6,6 +6,48 @@
 **Branch for remediation:** `claude/project-thread-fmc3wj`
 **Git status at start:** clean (0 tracked modifications, 0 untracked files). 4,029 tracked files.
 
+## Status update: 2026-12-15 ~05:00 UTC (main after PRs #296–#300, plus open #301 and #302)
+
+**Verdict for current main: still NOT READY**, but every P0 and the code-side P1s are now closed. The gap is
+mostly verification, not known broken code:
+
+| Item | State now | Evidence |
+|---|---|---|
+| PR-P0-01 patch rollback | Fixed, **confirmed in prod** | Prod boot log (build f1019256) records patch hash `a6943acc00aca8b8`, which I recomputed from #296's `patchStatements`. The runner records a hash only when every statement succeeds |
+| PR-P0-02 `agency` tier | Fixed, **confirmed in prod** | Owner ran `pg_get_constraintdef` on prod: CHECK lists `agency` |
+| PR-P1-01 empty-DB bootstrap | Fixed for the bootstrap and main patch (#299, #301) | Empty PG16: 573/573 patch statements, hash recorded. Residual: `inc049`/`inc050` entity-graph tables collide with bootstrap shapes (now PR-P3-07) |
+| PR-P1-06 worker entrypoint | Closed | #297 merged (citation, verification, cite-ledger); prod log shows all three workers started in Lucent-Pictor_ioT |
+| PR-P1-07 DB-gated tests | Fixed (#299, #300, #301) | `TEST_DATABASE_URL=<empty PG16> npm run ci:local -- --only test-server-db`: 1,226 passed, 0 failed, run twice on new databases. Includes the adversarial tenant-isolation suite |
+| PR-P1-08 live verification | **Open (environment)** | Still no route from the audit container to `aivis.biz` |
+| x402 paid path | Fixed (#300) | It could not write a payment or paid job at all (`payments.user_id`, missing `paid_jobs.limits`). It now requires a linked account (owner decision). Still off in prod (no CDP keys, `ENABLE_MCP` unset) |
+| memory archives | Fixed (#299) | `VECTOR(768)` column vs 1536-dim embeddings: every archive insert failed |
+| P2-02/03/04/05/06/07/08 | Fixed in #302 | Regression tests listed in REMEDIATION_PLAN |
+| **PR-P2-12 (new)** RLS is not an isolation layer | **Open, prod UNVERIFIED** | A patch statement FORCEs RLS on every public table, and almost none have policies. That prod works at all means the app's DB role bypasses RLS (superuser or BYPASSRLS). Tenant isolation therefore rests entirely on application checks |
+
+Why still NOT READY: production has not been exercised end to end by this audit (PR-P1-08). Tenant isolation is
+application-only, and the role setting is not confirmed (PR-P2-12). The route-by-route ownership review recommended
+below has not been done: the graph routes alone had five IDOR-class gaps.
+
+Updated scorecard (only categories with new evidence changed; the basis is in the table above):
+
+| Category | Weight | Before | Now |
+|---|---:|---|---|
+| Evidence provenance and ledger | 15% | 40 | 60: patches reach prod (confirmed), no fake methodology back-fill, no "verified" without a stored evidence row |
+| AI citation integrity | 15% | 45 | 55: verifier persistence gate; outage/SSRF fixes from #296 |
+| API and backend reliability | 10% | 45 | 60: empty-DB boot, DB suites run, worker entrypoint closed |
+| Security and tenant isolation | 10% | 40 | 55: graph entity routes owner-filtered, scraper SSRF guard in all environments with DNS, logout purge, adversarial tenant suite passing. Capped by PR-P2-12 and the missing route review |
+| Billing and entitlements | 5% | 35 | 55: PayPal replay dedupe, no re-capture loop, no unverified webhooks, x402 attributable. Agency confirmed in prod |
+| Deployment and observability | 5% | 30 | 40: prod boot logs read and patch state confirmed; health fingerprint staleness not re-checked |
+| PWA functionality | 10% | 55 | 60: logout clears per-account state (static and unit-tested; no browser run) |
+| Visibility scoring integrity | 10% | 50 | 50 (no new evidence) |
+| AI platform integrations | 10% | UNVERIFIED | UNVERIFIED |
+| Entity intelligence | 10% | UNVERIFIED | UNVERIFIED |
+
+**Weighted over verified categories: 44.5 of 80 possible weight points** (was 35.0). The release class stays
+NOT READY until PR-P1-08 and PR-P2-12 have evidence.
+
+---
+
 ## Verdict: NOT READY
 
 AiVIS is **not production ready** and should not be described as such. It is a large, actively running system

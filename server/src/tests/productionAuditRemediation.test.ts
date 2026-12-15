@@ -165,4 +165,37 @@ describe.skipIf(!HAS_DB)('real Postgres: schema patch + tenant scoping (PR-P1-01
       await pool.query(`DELETE FROM users WHERE id = ANY($1::uuid[])`, [[owner, outsider]]).catch(() => undefined);
     }
   });
+
+  it('entity-keyed graph rows are filtered to scans the caller owns', async () => {
+    const { getPool, runMigrations } = await import('../services/postgresql.js');
+    const { filterRowsByScanAccess } = await import('../routes/graphRoutes.js');
+    await runMigrations();
+    const pool = getPool();
+    const owner = randomUUID();
+    const outsider = randomUUID();
+    const ownAudit = randomUUID();
+    const otherAudit = randomUUID();
+    try {
+      await pool.query(
+        `INSERT INTO users (id, email, password_hash, tier, is_verified)
+         VALUES ($1, $2, 'x', 'observer', TRUE), ($3, $4, 'x', 'observer', TRUE)`,
+        [owner, `owner-${owner}@example.test`, outsider, `outsider-${outsider}@example.test`],
+      );
+      await pool.query(
+        `INSERT INTO audits (id, user_id, url) VALUES ($1, $2, 'https://a.example'), ($3, $4, 'https://b.example')`,
+        [ownAudit, owner, otherAudit, outsider],
+      );
+      const rows = [
+        { id: 'mine', scan_id: ownAudit },
+        { id: 'theirs', scan_id: otherAudit },
+        { id: 'orphan', scan_id: null },
+      ];
+      expect((await filterRowsByScanAccess(rows, owner)).map((r) => r.id)).toEqual(['mine']);
+      expect((await filterRowsByScanAccess(rows, outsider)).map((r) => r.id)).toEqual(['theirs']);
+      expect(await filterRowsByScanAccess(rows, '')).toEqual([]);
+    } finally {
+      await pool.query(`DELETE FROM audits WHERE id = ANY($1::uuid[])`, [[ownAudit, otherAudit]]).catch(() => undefined);
+      await pool.query(`DELETE FROM users WHERE id = ANY($1::uuid[])`, [[owner, outsider]]).catch(() => undefined);
+    }
+  });
 });

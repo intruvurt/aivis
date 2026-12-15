@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { apiFetch } from '../api/core.js';
+import { registerLogoutCleanup } from './authStore.js';
 
 export type WorkspaceRole = 'owner' | 'admin' | 'member' | 'viewer';
 
@@ -142,6 +143,9 @@ export const useWorkspaceStore = create<WorkspaceState>()(
     }
   )
 );
+
+// Workspaces belong to the signed-in account; clear them on logout.
+registerLogoutCleanup(() => useWorkspaceStore.getState().reset());
 
 let workspaceFetchInFlight: Promise<void> | null = null;
 

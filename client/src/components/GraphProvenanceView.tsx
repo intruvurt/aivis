@@ -109,7 +109,7 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
   // On-demand build: the graph is not built inside every audit any more.
   async function buildGraph() {
     setBuilding(true);
-    setBuildMessage('Building the evidence graph from this audit\'s Cite Ledger…');
+    setBuildMessage("Building the evidence graph from this audit's Cite Ledger…");
     try {
       const res = await apiFetch(`${base}/api/graph/audit/${encodeURIComponent(auditId)}/index`, {
         method: 'POST',
@@ -125,14 +125,17 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
         await new Promise((r) => setTimeout(r, 4000));
         const statusRes = await apiFetch(
           `${base}/api/graph/audit/${encodeURIComponent(auditId)}/index-status`,
-          { method: 'GET', credentials: 'include' },
+          { method: 'GET', credentials: 'include' }
         );
         if (!statusRes.ok) continue;
         const status = (await statusRes.json().catch(() => ({}))) as {
           data?: { indexed?: boolean; job?: { state?: string; failedReason?: string | null } };
         };
         const job = status.data?.job;
-        if (job?.state === 'completed' || (status.data?.indexed && job?.state !== 'active' && job?.state !== 'waiting')) {
+        if (
+          job?.state === 'completed' ||
+          (status.data?.indexed && job?.state !== 'active' && job?.state !== 'waiting')
+        ) {
           setBuildMessage(null);
           setBuilding(false);
           setReloadKey((k) => k + 1);
@@ -142,8 +145,8 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
           const reason = String(job.failedReason || '');
           setBuildMessage(
             reason.includes('EMPTY_GRAPH')
-              ? 'The graph build finished but found no resolvable entities in this audit\'s evidence.'
-              : 'The graph build failed. Please try again in a few minutes.',
+              ? "The graph build finished but found no resolvable entities in this audit's evidence."
+              : 'The graph build failed. Please try again in a few minutes.'
           );
           setBuilding(false);
           return;
@@ -186,7 +189,7 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
         <p className="mt-2 text-sm text-white/50">
           {error
             ? 'Graph temporarily unavailable, please retry shortly.'
-            : 'No evidence graph has been built for this audit yet. Building it extracts entities and relationships from the audit\'s Cite Ledger evidence and usually takes under a minute.'}
+            : "No evidence graph has been built for this audit yet. Building it extracts entities and relationships from the audit's Cite Ledger evidence and usually takes under a minute."}
         </p>
         {!error && (
           <button
@@ -195,7 +198,11 @@ export default function GraphProvenanceView({ auditId }: { auditId: string }) {
             disabled={building}
             className="mt-4 inline-flex items-center gap-2 rounded-lg border border-violet-400/30 bg-violet-400/10 px-3 py-1.5 text-sm font-medium text-violet-200 hover:bg-violet-400/20 disabled:opacity-60"
           >
-            {building ? <Loader2 className="h-4 w-4 animate-spin" /> : <Network className="h-4 w-4" />}
+            {building ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Network className="h-4 w-4" />
+            )}
             {building ? 'Building graph…' : 'Build evidence graph'}
           </button>
         )}

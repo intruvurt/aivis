@@ -2129,7 +2129,8 @@ const AdvancedFeaturesPanel: React.FC = () => {
             <p className="text-sm text-white/70 flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-purple-400 shrink-0" />
               White-label branding is included with{' '}
-              <strong className="text-purple-300 ml-1">Agency</strong>. Upgrade to add your logo, colors, and custom footer to exported PDFs.
+              <strong className="text-purple-300 ml-1">Agency</strong>. Upgrade to add your logo,
+              colors, and custom footer to exported PDFs.
             </p>
           </div>
         )}

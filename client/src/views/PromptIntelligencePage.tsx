@@ -19,7 +19,6 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react';
-import { meetsMinimumTier } from '@aivis/shared-types';
 import { useAuthStore } from '../stores/authStore.js';
 import { useEffectiveTheme } from '../stores/settingsStore.js';
 import { useAnalysisStore } from '../stores/analysisStore.js';
@@ -40,6 +39,7 @@ import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
 import SemanticQueryPanel from '../components/SemanticQueryPanel.js';
 import { EmptyStatePromptIntelligence } from '../components/EmptyState.js';
 import SyntheticResultBanner from '../components/SyntheticResultBanner.js';
+import { hasPlanAccess } from '../utils/planAccess.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -799,7 +799,7 @@ export default function PromptIntelligencePage() {
   }, [isAuthenticated, navigate]);
 
   const userTier = (user?.tier as any) || 'observer';
-  const hasAccess = meetsMinimumTier(userTier, 'alignment');
+  const hasAccess = hasPlanAccess(userTier, 'alignment');
 
   // ── Form state ──
   const [urlInput, setUrlInput] = useState(latestResult?.url || '');
@@ -1048,7 +1048,7 @@ export default function PromptIntelligencePage() {
           });
         }
 
-        if (meetsMinimumTier(userTier, 'signal')) {
+        if (hasPlanAccess(userTier, 'signal')) {
           const ledgerRes = await apiFetch(
             `${API_URL}/api/citations/prompt-ledger?url=${encodeURIComponent(normalized)}&limit=200`,
             { method: 'GET', headers: { Authorization: `Bearer ${token}` } }

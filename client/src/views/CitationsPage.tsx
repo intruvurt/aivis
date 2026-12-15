@@ -36,13 +36,13 @@ import {
   Loader2,
   Fingerprint,
 } from 'lucide-react';
-import { meetsMinimumTier } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import PlatformProofLoopCard from '../components/PlatformProofLoopCard.js';
 import UpgradeWall from '../components/UpgradeWall.js';
 import { normalizePublicUrlInput } from '../utils/targetKey.js';
 import PageQASection from '../components/PageQASection.js';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
+import { hasPlanAccess } from '../utils/planAccess.js';
 
 const CITATIONS_FAQ = [
   {
@@ -245,8 +245,8 @@ export default function CitationsPage() {
   }, [isAuthenticated, isHydrated, navigate]);
 
   const userTier = (user?.tier as any) || 'observer';
-  const hasAccess = meetsMinimumTier(userTier, 'starter');
-  const hasSignal = meetsMinimumTier(userTier, 'signal');
+  const hasAccess = hasPlanAccess(userTier, 'starter');
+  const hasSignal = hasPlanAccess(userTier, 'signal');
 
   /* URL input state - defaults to latest audited URL if available */
   const defaultUrl = latestResult?.url || '';
@@ -764,7 +764,7 @@ export default function CitationsPage() {
               <div className="mt-3 flex items-center gap-1 overflow-x-auto rounded-xl border border-white/8 bg-charcoal-deep p-1">
                 {TABS.map((tab) => {
                   const Icon = tab.icon;
-                  const locked = !meetsMinimumTier(userTier, tab.minTier as any);
+                  const locked = !hasPlanAccess(userTier, tab.minTier as any);
                   return (
                     <button
                       key={tab.id}

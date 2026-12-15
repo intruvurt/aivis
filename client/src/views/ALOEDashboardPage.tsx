@@ -44,6 +44,7 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from 'recharts';
+import { hasPlanAccess } from '../utils/planAccess.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -362,7 +363,7 @@ export default function ALOEDashboardPage() {
   const token = useAuthStore((s) => s.token);
   const userTier = useAuthStore((s) => (s as any).user?.tier as string | undefined);
   // Was an exact list that left out Signal. The server gate is Alignment or higher.
-  const canRunAll = meetsMinimumTier((userTier || 'observer') as Parameters<typeof meetsMinimumTier>[0], 'alignment');
+  const canRunAll = hasPlanAccess((userTier || 'observer') as Parameters<typeof meetsMinimumTier>[0], 'alignment');
 
   useEffect(() => {
     // Flush deferred signup event (email-verification path sets this in sessionStorage)

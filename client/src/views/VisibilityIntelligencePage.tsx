@@ -20,13 +20,14 @@ import { API_URL } from '../config.js';
 import { useWorkspaceStore } from '../stores/workspaceStore.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { buildWebPageSchema } from '../lib/seoSchema.js';
-import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
+import { uiTierFromCanonical } from '@aivis/shared-types';
 import {
   EMPTY_ANALYTICS_DATA,
   mapAnalyticsApiResponse,
   type AnalyticsData,
 } from '../utils/analyticsUtils.js';
 import { apiFetch } from '../utils/api.js';
+import { hasPlanAccess } from '../utils/planAccess.js';
 
 const CHECK_LABELS: Record<string, string> = {
   schema: 'Missing or invalid schema markup',
@@ -72,7 +73,7 @@ export default function VisibilityIntelligencePage() {
   const [publicProof, setPublicProof] = useState<PublicProof | null>(null);
 
   const userTier = uiTierFromCanonical(user?.tier || 'observer');
-  const hasAccess = meetsMinimumTier(userTier, 'alignment');
+  const hasAccess = hasPlanAccess(userTier, 'alignment');
 
   usePageMeta({
     title: 'How AI Sees You Right Now, Live View',

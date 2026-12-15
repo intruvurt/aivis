@@ -37,9 +37,10 @@ import {
   Activity,
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore.js';
+import { hasPlanAccess, SCOREFIX_ACCOUNT_ROUTES } from '../utils/planAccess.js';
 import { useWorkspaceStore } from '../stores/workspaceStore.js';
 import { getDisplayAvatarUrl, getDisplayName, getIdentityInitials } from '../utils/userIdentity.js';
-import { meetsMinimumTier, type CanonicalTier, uiTierFromCanonical } from '@aivis/shared-types';
+import { type CanonicalTier, uiTierFromCanonical } from '@aivis/shared-types';
 import { APP_NAV_GROUPS, formatTierGateLabel, type NavItem } from '../config/routeIntelligence.js';
 import { isRouteNavigable } from '../navigation/routeVisibility.js';
 const LOGO_URL = '/aivis-logo.webp';
@@ -108,7 +109,12 @@ function NavSection({
       {items
         .filter((item) => isRouteNavigable(item.to))
         .map((item) => {
-          const locked = item.minTier ? !meetsMinimumTier(tier, item.minTier) : false;
+          const locked = item.minTier
+            ? !(
+                hasPlanAccess(tier, item.minTier) ||
+                (tier === 'scorefix' && SCOREFIX_ACCOUNT_ROUTES.has(item.to))
+              )
+            : false;
           const Icon = ICON_BY_NAME[item.iconName];
           return (
             <NavLink

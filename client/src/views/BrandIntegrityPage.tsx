@@ -23,7 +23,6 @@ import {
   FileText,
   Users,
 } from 'lucide-react';
-import { meetsMinimumTier } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import UpgradeWall from '../components/UpgradeWall.js';
 import PlatformProofLoopCard from '../components/PlatformProofLoopCard.js';
@@ -40,6 +39,7 @@ import type {
 import PageQASection from '../components/PageQASection.js';
 import { secureRandomToken } from '../lib/secureRandom.js';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
+import { hasPlanAccess } from '../utils/planAccess.js';
 
 /* ── FAQ data ────────────────────────────────────────── */
 const BRAND_INTEGRITY_FAQ = [
@@ -263,7 +263,7 @@ export default function BrandIntegrityPage() {
   }, [isAuthenticated, isHydrated, navigate]);
 
   const userTier = (user?.tier as any) || 'observer';
-  const hasAccess = meetsMinimumTier(userTier, 'alignment');
+  const hasAccess = hasPlanAccess(userTier, 'alignment');
 
   const defaultUrl = latestResult?.url || '';
   const [urlInput, setUrlInput] = useState(defaultUrl);

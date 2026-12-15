@@ -27,13 +27,14 @@ import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useAuthStore } from '../stores/authStore.js';
-import { meetsMinimumTier, type CanonicalTier } from '@aivis/shared-types';
+import { type CanonicalTier } from '@aivis/shared-types';
 import UpgradeWall from '../components/UpgradeWall.js';
 import FeatureInstruction from '../components/FeatureInstruction.js';
 import apiFetch from '../utils/api.js';
 import Spinner from '../components/Spinner.js';
 import PageQASection from '../components/PageQASection.js';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
+import { hasPlanAccess } from '../utils/planAccess.js';
 
 /* ─────────────────────────────────────────────── */
 
@@ -121,7 +122,7 @@ export default function GscConsolePage() {
 
   const user = useAuthStore((s) => s.user);
   const tier = (user?.tier || 'observer') as CanonicalTier;
-  const hasAccess = meetsMinimumTier(tier, 'alignment');
+  const hasAccess = hasPlanAccess(tier, 'alignment');
 
   const [searchParams, setSearchParams] = useSearchParams();
 

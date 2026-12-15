@@ -42,7 +42,7 @@ import toast from 'react-hot-toast';
 import { API_URL } from '../config.js';
 import UpgradeWall from '../components/UpgradeWall.js';
 import FeatureInstruction from '../components/FeatureInstruction.js';
-import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
+import { uiTierFromCanonical } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import {
   AnswerDecompilerIcon,
@@ -51,6 +51,7 @@ import {
 } from '../components/icons/index.js';
 import PageQASection from '../components/PageQASection.js';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
+import { hasPlanAccess } from '../utils/planAccess.js';
 
 const REVERSE_ENGINEER_FAQ = [
   {
@@ -2971,8 +2972,8 @@ export default function ReverseEngineerPage() {
   });
 
   const userTier = uiTierFromCanonical(user?.tier || 'observer');
-  const hasAccess = meetsMinimumTier(userTier, 'alignment');
-  const isSignalTier = meetsMinimumTier(userTier, 'signal');
+  const hasAccess = hasPlanAccess(userTier, 'alignment');
+  const isSignalTier = hasPlanAccess(userTier, 'signal');
 
   const [activeTool, setActiveTool] = useState<Tool>('decompile');
   const [input, setInput] = useState('');

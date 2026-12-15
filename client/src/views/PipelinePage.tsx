@@ -19,7 +19,7 @@ import {
 import { Link } from 'react-router-dom';
 import apiFetch from '../utils/api.js';
 import { useAuthStore } from '../stores/authStore.js';
-import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
+import { uiTierFromCanonical } from '@aivis/shared-types';
 import UpgradeWall from '../components/UpgradeWall.js';
 import type {
   PipelineRun,
@@ -28,6 +28,7 @@ import type {
   LevelledFixpack,
 } from '@aivis/shared-types';
 import toast from 'react-hot-toast';
+import { hasPlanAccess } from '../utils/planAccess.js';
 
 /* ── Status badge helpers ──────────────────────────────────────────────── */
 
@@ -247,7 +248,7 @@ export default function PipelinePage() {
   const user = useAuthStore((s) => s.user);
   const userTier = uiTierFromCanonical((user as any)?.tier ?? 'observer');
 
-  if (!meetsMinimumTier(userTier, 'alignment')) {
+  if (!hasPlanAccess(userTier, 'alignment')) {
     return (
       <div className="max-w-3xl mx-auto py-16 px-4">
         <UpgradeWall

@@ -2,7 +2,7 @@ import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
-import { meetsMinimumTier, TIER_LIMITS, type CanonicalTier } from '@aivis/shared-types';
+import { TIER_LIMITS, type CanonicalTier } from '@aivis/shared-types';
 import UpgradeWall from '../components/UpgradeWall.js';
 import FeatureInstruction from '../components/FeatureInstruction.js';
 import { API_URL } from '../config.js';
@@ -27,6 +27,7 @@ import {
   Target,
   RotateCcw,
 } from 'lucide-react';
+import { hasPlanAccess } from '../utils/planAccess.js';
 
 /* ── Types ────────────────────────────────────────────────────────── */
 
@@ -125,7 +126,7 @@ export default function NicheDiscoveryPage() {
 
   const user = useAuthStore((s) => s.user);
   const tier = (user?.tier || 'observer') as CanonicalTier;
-  const hasAccess = meetsMinimumTier(tier, 'alignment');
+  const hasAccess = hasPlanAccess(tier, 'alignment');
 
   /* ── Search state ──────────────────────────────── */
   const [query, setQuery] = useState('');

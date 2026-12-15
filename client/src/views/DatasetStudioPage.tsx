@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import apiFetch from '../utils/api.js';
 import { useAuthStore } from '../stores/authStore.js';
-import { meetsMinimumTier, uiTierFromCanonical } from '@aivis/shared-types';
+import { uiTierFromCanonical } from '@aivis/shared-types';
 import UpgradeWall from '../components/UpgradeWall.js';
 import type {
   DatasetVertical,
@@ -30,6 +30,7 @@ import type {
   DatasetAuditProof,
 } from '@aivis/shared-types';
 import toast from 'react-hot-toast';
+import { hasPlanAccess } from '../utils/planAccess.js';
 
 /* ── Constants ─────────────────────────────────────────────────────────── */
 
@@ -194,7 +195,7 @@ export default function DatasetStudioPage() {
   const user = useAuthStore((s) => s.user);
   const rawTier = user?.tier ?? 'observer';
   const tier = uiTierFromCanonical(rawTier as any);
-  const canAccess = meetsMinimumTier(rawTier as any, 'signal');
+  const canAccess = hasPlanAccess(rawTier as any, 'signal');
 
   /* ── State ── */
   const [activeVertical, setActiveVertical] = useState<DatasetVertical>('ai_governance');

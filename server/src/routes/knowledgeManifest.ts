@@ -15,7 +15,9 @@
 import { Router, Request, Response } from 'express';
 import crypto from 'node:crypto';
 import { getPool } from '../services/postgresql.js';
-import { authRequired } from '../middleware/authRequired.js';
+import { authRequiredOrApiKey } from '../middleware/authOrApiKey.js';
+
+const manifestAuth = authRequiredOrApiKey();
 
 const router = Router();
 
@@ -295,7 +297,7 @@ function generateSchemaJson(input: ManifestInput): Record<string, unknown> {
 
 // ── Route ────────────────────────────────────────────────────────────────────
 
-router.post('/', authRequired, async (req: Request, res: Response) => {
+router.post('/', manifestAuth, async (req: Request, res: Response) => {
   try {
     await ensureSdkTables();
 
@@ -408,7 +410,7 @@ router.post('/', authRequired, async (req: Request, res: Response) => {
 });
 
 // List project manifests
-router.get('/projects', authRequired, async (req: Request, res: Response) => {
+router.get('/projects', manifestAuth, async (req: Request, res: Response) => {
   try {
     await ensureSdkTables();
     const userId = (req as any).user?.id || (req as any).userId;
@@ -432,7 +434,7 @@ router.get('/projects', authRequired, async (req: Request, res: Response) => {
 });
 
 // Get latest manifest for a project
-router.get('/projects/:projectId', authRequired, async (req: Request, res: Response) => {
+router.get('/projects/:projectId', manifestAuth, async (req: Request, res: Response) => {
   try {
     await ensureSdkTables();
     const userId = (req as any).user?.id || (req as any).userId;

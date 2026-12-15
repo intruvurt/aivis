@@ -32,7 +32,7 @@ function dim(s)   { return color(DIM, s); }
 
 function printLogo() {
   console.log('');
-  console.log(bold(cyan('  AiVIS.biz Cite Ledger')) + grey('  — Answer Inclusion CLI v0.1'));
+  console.log(bold(cyan('  AiVIS.biz Cite Ledger')) + grey('  — Answer Inclusion CLI v0.2'));
   console.log(grey('  ─────────────────────────────────────────'));
 }
 
@@ -78,60 +78,58 @@ async function cmdCheck(args) {
   console.log(grey(`  Checking citation readiness for ${urlArg}…`));
   console.log('');
 
-  let result;
-  try {
-    result = await apiFetch('/api/aloe/quick-check', {
-      method: 'POST',
-      body: JSON.stringify({ url: urlArg }),
-    });
-  } catch (err) {
-    // Fallback: derive score from manifest endpoint or public audit
-    try {
-      result = await apiFetch('/api/audits/latest', {
-        method: 'POST',
-        body: JSON.stringify({ url: urlArg }),
-      });
-    } catch {
-      console.error(red(`  ✗  API error: ${err.message}`));
-      if (!API_KEY) console.log(yellow('  ⚠  Set AIVIS_KEY env var for authenticated checks'));
-      process.exit(1);
+  // Public, unauthenticated checks served by /api/tools (rate limited per IP).
+  // Each returns { success, result: { score, grade, issues[] } }.
+  const TOOLS = [
+    { path: '/api/tools/robots-checker',        label: 'AI crawler access' },
+    { path: '/api/tools/schema-validator',      label: 'Structured data' },
+    { path: '/api/tools/content-extractability', label: 'Content extractability' },
+  ];
+
+  const settled = await Promise.allSettled(TOOLS.map((t) =>
+    apiFetch(t.path, { method: 'POST', body: JSON.stringify({ url: urlArg }) }),
+  ));
+
+  const dims = [];
+  const issues = [];
+  const failures = [];
+  settled.forEach((r, i) => {
+    const t = TOOLS[i];
+    if (r.status === 'fulfilled' && r.value?.success && typeof r.value?.result?.score === 'number') {
+      dims.push({ label: t.label, score: r.value.result.score, max: 100 });
+      for (const issue of (r.value.result.issues || []).slice(0, 3)) {
+        issues.push(typeof issue === 'string' ? issue : (issue?.message || issue?.title || JSON.stringify(issue)));
+      }
+    } else {
+      failures.push(`${t.label}: ${r.status === 'rejected' ? r.reason?.message : 'no score returned'}`);
     }
+  });
+
+  if (!dims.length) {
+    console.error(red('  ✗  All checks failed'));
+    for (const f of failures) console.log(grey(`     ${f}`));
+    process.exit(1);
   }
 
-  const score = result?.visibility_score ?? result?.score ?? 0;
-  const dims  = result?.category_grades  ?? result?.dimensions ?? [];
-  const recs  = result?.recommendations  ?? [];
+  // Overall = plain mean of the checks that returned a score; failed checks
+  // are listed, never silently counted as zero.
+  const score = Math.round(dims.reduce((s, d) => s + d.score, 0) / dims.length);
 
   console.log(`  ${bold('AiVIS Citation Readiness')}  ${grade(score)}  ${bar(score)}`);
   console.log('');
-  console.log(`  ${bold('Overall')}   ${cyan(String(score).padStart(3))}/100`);
+  console.log(`  ${bold('Overall')}   ${cyan(String(score).padStart(3))}/100  ${grey(`(mean of ${dims.length}/${TOOLS.length} checks)`)}`);
   console.log('');
 
-  if (dims.length) {
-    console.log(grey('  ─── Dimensions ───────────────────────────────'));
-    for (const d of dims) {
-      const s = d.score ?? 0;
-      const m = d.max   ?? 100;
-      const label = (d.label || d.name || '').padEnd(28);
-      console.log(`  ${label} ${bar(s, m, 14)}  ${cyan(String(s).padStart(3))}/${m}`);
-    }
-    console.log('');
+  console.log(grey('  ─── Checks ───────────────────────────────────'));
+  for (const d of dims) {
+    console.log(`  ${d.label.padEnd(28)} ${bar(d.score, d.max, 14)}  ${cyan(String(d.score).padStart(3))}/${d.max}`);
   }
+  for (const f of failures) console.log(`  ${yellow('⚠')}  ${grey(f)}`);
+  console.log('');
 
-  const issues = recs.filter(r => r.priority === 'high' || r.lift_pct >= 10).slice(0, 6);
   if (issues.length) {
     console.log(grey('  ─── Issues ───────────────────────────────────'));
-    for (const r of issues) {
-      const tag = r.priority === 'high' ? yellow('⚠') : dim('·');
-      console.log(`  ${tag}  ${r.title || r.description || ''}`);
-    }
-    console.log('');
-  }
-
-  const lift = result?.estimated_citation_lift
-    ?? (issues.reduce((s, r) => s + (r.lift_pct || 0), 0));
-  if (lift) {
-    console.log(`  ${bold('Estimated citation lift')}  ${green(`+${typeof lift === 'number' ? lift + '%' : lift}`)}`);
+    for (const text of issues.slice(0, 8)) console.log(`  ${yellow('⚠')}  ${text}`);
     console.log('');
   }
 
@@ -159,7 +157,7 @@ async function cmdManifest(args) {
 
   if (!API_KEY) {
     console.error(red('  ✗  AIVIS_KEY required for manifest generation'));
-    console.log(yellow('     Get a free key at: https://aivis.biz/app/settings'));
+    console.log(yellow('     Create an API key (Alignment plan or higher) at: https://aivis.biz/app/settings'));
     process.exit(1);
   }
 
@@ -207,22 +205,23 @@ async function cmdScore(args) {
 
   if (!API_KEY) {
     console.error(red('  ✗  AIVIS_KEY required'));
-    console.log(yellow('     Get a free key at: https://aivis.biz/app/settings'));
+    console.log(yellow('     Create an API key (Alignment plan or higher) at: https://aivis.biz/app/settings'));
     process.exit(1);
   }
 
   console.log(grey(`  Queuing audit for ${urlArg}…`));
 
-  const queued = await apiFetch('/api/webmcp/audit', {
+  // /api/extension/start-audit queues a normal audit on the main pipeline and is
+  // always mounted (the /api/webmcp routes only exist when ENABLE_MCP=true).
+  // The API key needs the write:audits scope.
+  const queued = await apiFetch('/api/extension/start-audit', {
     method: 'POST',
     body: JSON.stringify({ url: urlArg }),
-    headers: { 'x-aivis-agent': 'true' },
   });
 
-  console.log(`  ${bold('Audit queued')}   ${cyan(queued.audit_id)}`);
-  console.log(grey('  Poll status: ') + cyan(`${API_BASE}/api/mcp/async/${queued.audit_id}/status`));
+  console.log(`  ${bold('Audit queued')}   ${cyan(String(queued.jobId))}  ${grey(queued.status || '')}`);
   console.log('');
-  console.log(grey('  Full report: ') + cyan(`https://aivis.biz/app/scan`));
+  console.log(grey('  Results appear in your dashboard: ') + cyan('https://aivis.biz/app'));
   console.log('');
 }
 
@@ -232,9 +231,9 @@ function cmdHelp() {
   console.log('');
   console.log(bold('  Commands'));
   console.log('');
-  console.log(`  ${cyan('check')}     ${grey('--url <url>')}     Check AI citation readiness (no key needed for public check)`);
+  console.log(`  ${cyan('check')}     ${grey('--url <url>')}     Quick public readiness check: robots, schema, extractability (no key)`);
   console.log(`  ${cyan('manifest')} ${grey('--file <path>')}   Generate AI asset manifest from aivis.config.json`);
-  console.log(`  ${cyan('score')}    ${grey('--url <url>')}     Queue a full CITE LEDGER audit (AIVIS_KEY required)`);
+  console.log(`  ${cyan('score')}    ${grey('--url <url>')}     Queue a full audit (AIVIS_KEY with write:audits scope)`);
   console.log('');
   console.log(bold('  Environment'));
   console.log('');

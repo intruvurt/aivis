@@ -4180,6 +4180,10 @@ app.use("/api/v1/audit", v1AuditAliasRouter);
 // advertised on the homepage (RFC 9727 §3 requires the service description to
 // be fetchable by agents without credentials).
 app.use("/api/v1", openApiSpec);
+// knowledge-manifest (Answer Inclusion) MUST also be mounted before externalApiV1:
+// its router-level apiKeyAuth 401s cookie sessions and passes avis_ keys through
+// to a JWT-only check, so the route was unreachable for browser and CLI alike.
+app.use("/api/v1/knowledge-manifest", knowledgeManifestRouter);
 // MPP (Machine Payment Protocol) discovery + RFC: also serve the OpenAPI document
 // (with x-payment-info on payable operations) at the origin root /openapi.json.
 app.get("/openapi.json", (_req: Request, res: Response) => {
@@ -4209,7 +4213,6 @@ if (enableMcp && isApiRole) {
     `[Startup] MCP routes disabled (ENABLE_MCP=${process.env.ENABLE_MCP ?? ""}, WORKER_ROLE=${mcpRawRole})`,
   );
 }
-app.use("/api/v1/knowledge-manifest", knowledgeManifestRouter);
 app.use("/api/contact", contactRouter);
 app.use("/api/support", supportRoutes);
 app.use("/api/agent", agentRoutes);

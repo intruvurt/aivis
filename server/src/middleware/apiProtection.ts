@@ -49,6 +49,10 @@ const PUBLIC_ALLOWLIST: RegExp[] = [
     /^\/api\/openapi(?:\/|$)/i,
     /^\/api\/v1\/openapi\.json(?:\?.*)?$/i,
     /^\/api\/mcp\/tools(?:\/|$)/i,
+    // Free single-URL diagnostics behind the public /tools pages and `aivis check`.
+    // They have their own per-IP limiter (publicToolLimiter) and SSRF URL guard;
+    // without this, logged-out visitors and the CLI got API_AUTH_REQUIRED.
+    /^\/api\/tools\/(?:robots-checker|schema-validator|content-extractability|language-checker)\/?$/i,
     /^\/api\/auth\/(?:login|signin|register|signup|refresh|resend-verification|verify-email|forgot-password|reset-password|google|github)/i,
     /^\/api\/user\/refresh(?:\/|$)/i,
     /^\/api\/webhooks?(?:\/|$)/i,

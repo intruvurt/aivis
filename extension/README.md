@@ -8,8 +8,8 @@
 
 ## Setup
 1. Open extension popup.
-2. Set **AiVIS API Base URL** (example: `http://api.aivis.biz` or production URL).
-3. Paste user JWT token.
+2. **AiVIS API Base URL** defaults to `https://api.aivis.biz` (https is required; `http://localhost` is allowed for local dev).
+3. Paste an **API key** (`avis_…`). Create one at https://aivis.biz/app/settings (Alignment plan or higher). Running audits needs the `write:audits` scope; snapshots and the watchlist work with any valid key.
 4. Click **Save Connection**.
 
 ## Actions

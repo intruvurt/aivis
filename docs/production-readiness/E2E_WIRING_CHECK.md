@@ -78,7 +78,10 @@ Every literal `/api/...` path in `client/src` (341) was called against the runni
 - PR-P3-07: two incompatible `entity_nodes` schemas share one name (bootstrap: UUID id with `job_id`;
   telemetry patches 049/050: TEXT id). On a new database patch 050's foreign key fails and its patch never
   records. Fixing it means renaming a table, which needs the production schema checked first.
-- A workspace admin can add any existing account by email without an invite ("User not found" also
-  confirms whether an email has an account). Viewers can create public share links of team audits.
-  Both are product decisions.
+- ~~A workspace admin can add any existing account by email without an invite ("User not found" also
+  confirms whether an email has an account). Viewers can create public share links.~~ Owner decided
+  (15 Dec): invites only, viewers can't share. `POST /api/workspaces/:id/members` now answers 410
+  `DIRECT_MEMBER_ADD_REMOVED` for every email (the client already used invites), and
+  `POST /api/audits/share-link` requires `audit:run` (member or above). Tests in
+  `teamRoleEnforcement.test.ts`.
 - On a brand-new database `audit_export_jobs` is missing, so the export worker logs errors (PR-P3-07).

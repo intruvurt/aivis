@@ -15092,6 +15092,9 @@ app.post(
   "/api/audits/share-link",
   authRequired,
   workspaceRequired,
+  // Viewers are read-only: only members and above may publish public report
+  // links (owner decision, 15 Dec 2026).
+  requireWorkspacePermission("audit:run"),
   heavyActionLimiter,
   async (req: Request, res: Response) => {
     try {

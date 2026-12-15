@@ -6,6 +6,8 @@ import { describe, expect, it, vi, beforeAll, afterAll } from 'vitest';
 import express from 'express';
 import request from 'supertest';
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 vi.mock('../middleware/authRequired.js', () => ({
   authRequired: (req: any, res: any, next: any) => {
@@ -36,6 +38,7 @@ const HAS_DB = Boolean(String(process.env.DATABASE_URL || '').trim());
 describe.skipIf(!HAS_DB)('team roles on real Postgres', () => {
   const owner = randomUUID();
   const viewer = randomUUID();
+  const outsider = randomUUID();
   const workspaceId = randomUUID();
   const orgId = randomUUID();
   let ownerAudit = '';
@@ -48,8 +51,8 @@ describe.skipIf(!HAS_DB)('team roles on real Postgres', () => {
     pool = pg.getPool();
     await pool.query(
       `INSERT INTO users (id, email, password_hash, tier, is_verified)
-       VALUES ($1, $2, 'x', 'agency', TRUE), ($3, $4, 'x', 'starter', TRUE)`,
-      [owner, `own-${owner}@e2e.test`, viewer, `view-${viewer}@e2e.test`],
+       VALUES ($1, $2, 'x', 'agency', TRUE), ($3, $4, 'x', 'starter', TRUE), ($5, $6, 'x', 'starter', TRUE)`,
+      [owner, `own-${owner}@e2e.test`, viewer, `view-${viewer}@e2e.test`, outsider, `out-${outsider}@e2e.test`],
     );
     await pool.query(`INSERT INTO organizations (id, name, slug, owner_user_id) VALUES ($1, 'Org', $2, $3)`, [
       orgId,
@@ -83,7 +86,7 @@ describe.skipIf(!HAS_DB)('team roles on real Postgres', () => {
     await pool.query(`DELETE FROM audits WHERE id = ANY($1::uuid[])`, [[ownerAudit, viewerAudit]]).catch(() => undefined);
     await pool.query(`DELETE FROM workspaces WHERE id = $1`, [workspaceId]).catch(() => undefined);
     await pool.query(`DELETE FROM organizations WHERE id = $1`, [orgId]).catch(() => undefined);
-    await pool.query(`DELETE FROM users WHERE id = ANY($1::uuid[])`, [[owner, viewer]]).catch(() => undefined);
+    await pool.query(`DELETE FROM users WHERE id = ANY($1::uuid[])`, [[owner, viewer, outsider]]).catch(() => undefined);
   });
 
   it('a viewer cannot delete a teammate audit; owner/admin and the creator can', async () => {
@@ -119,5 +122,56 @@ describe.skipIf(!HAS_DB)('team roles on real Postgres', () => {
       .set('x-workspace-id', workspaceId)
       .send({ title: 'Account notice', message: 'Click here' });
     expect(res.status).toBe(403);
+  });
+
+  it('an admin cannot add an existing account without an invite; the add is refused for unknown emails the same way', async () => {
+    const { default: workspaceRoutes } = await import('../routes/workspaceRoutes.js');
+    const app = express().use(express.json()).use('/api/workspaces', workspaceRoutes);
+    const known = await request(app)
+      .post(`/api/workspaces/${workspaceId}/members`)
+      .set('x-test-user', owner)
+      .send({ email: `out-${outsider}@e2e.test`, role: 'member' });
+    expect(known.status).toBe(410);
+    expect(known.body.code).toBe('DIRECT_MEMBER_ADD_REMOVED');
+    const unknown = await request(app)
+      .post(`/api/workspaces/${workspaceId}/members`)
+      .set('x-test-user', owner)
+      .send({ email: `nobody-${randomUUID()}@e2e.test`, role: 'member' });
+    // Same answer either way, so the route no longer reveals which emails have accounts.
+    expect(unknown.status).toBe(known.status);
+    expect(unknown.body).toEqual(known.body);
+    const { rows } = await pool.query(
+      `SELECT 1 FROM workspace_members WHERE workspace_id = $1 AND user_id = $2`,
+      [workspaceId, outsider],
+    );
+    expect(rows).toHaveLength(0);
+  });
+
+  it('a viewer is refused share-link permission; a member-level role is allowed', async () => {
+    const { requireWorkspacePermission } = await import('../middleware/workspacePermission.js');
+    const { workspaceRequired } = await import('../middleware/workspaceRequired.js');
+    const { authRequired } = await import('../middleware/authRequired.js');
+    const app = express()
+      .use(express.json())
+      .post('/share', authRequired as any, workspaceRequired as any, requireWorkspacePermission('audit:run'), (_req, res) =>
+        res.json({ ok: true }),
+      );
+    const v = await request(app).post('/share').set('x-test-user', viewer).set('x-workspace-id', workspaceId).send({});
+    expect(v.status).toBe(403);
+    const o = await request(app).post('/share').set('x-test-user', owner).set('x-workspace-id', workspaceId).send({});
+    expect(o.status).toBe(200);
+  });
+});
+
+describe('share-link route wiring', () => {
+  it('POST /api/audits/share-link requires the audit:run workspace permission (viewers are read-only)', () => {
+    const src = readFileSync(fileURLToPath(new URL('../server.ts', import.meta.url)), 'utf8');
+    const start = src.indexOf('"/api/audits/share-link"');
+    expect(start).toBeGreaterThan(-1);
+    const handler = src.indexOf('async (req', start);
+    const chain = src.slice(start, handler);
+    expect(chain).toContain('workspaceRequired');
+    expect(chain).toContain('requireWorkspacePermission("audit:run")');
+    expect(chain.indexOf('workspaceRequired')).toBeLessThan(chain.indexOf('requireWorkspacePermission'));
   });
 });

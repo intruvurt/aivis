@@ -286,8 +286,8 @@ function loadPublicFooterLinkConfig() {
   const footerLinksPath = path.resolve(process.cwd(), 'src', 'data', 'publicFooterLinks.json');
   const fallback = {
     prerenderLinks: [
-      { label: 'Privacy Policy', to: 'https://aivis.biz/privacy' },
-      { label: 'Terms of Service', to: 'https://aivis.biz/terms' },
+      { label: 'Privacy Policy', to: 'https://aivis.biz/privacy/' },
+      { label: 'Terms of Service', to: 'https://aivis.biz/terms/' },
       { label: 'About', to: 'https://aivis.biz/about' },
       { label: 'Disclosures', to: 'https://aivis.biz/disclosures' },
     ],
@@ -2874,23 +2874,23 @@ const routeSpecificEnrichment = {
             parts: [
               {
                 name: 'Guide',
-                url: 'https://aivis.biz/guide',
+                url: 'https://aivis.biz/guide/',
                 description: 'Workflow guidance for audits, fixes, and rechecks.',
               },
               {
                 name: 'FAQ',
-                url: 'https://aivis.biz/faq',
+                url: 'https://aivis.biz/faq/',
                 description: 'Frequently asked questions about AI visibility scoring and audits.',
               },
               {
                 name: 'Pricing',
-                url: 'https://aivis.biz/pricing',
+                url: 'https://aivis.biz/pricing/',
                 description:
                   'Plan and billing information for Observer, Alignment, Signal, and Score Fix.',
               },
               {
                 name: 'Privacy',
-                url: 'https://aivis.biz/privacy',
+                url: 'https://aivis.biz/privacy/',
                 description: 'Privacy and security information for the AiVIS Cite Ledger platform.',
               },
             ],
@@ -3396,7 +3396,7 @@ function renderBlogBody(route, canonicalUrl) {
         ${externalSourcesHtml}
 				<footer style="margin-top:24px;padding-top:16px;border-top:1px solid rgba(0,0,0,0.08);">
 					${tagsHtml}
-          <p style="margin:8px 0 0;color:#6b7280;font-size:13px;">Published on <a href="https://aivis.biz/blog" style="color:#1d4ed8;">AiVIS Cite Ledger Blogs</a> · <a href="${canonicalUrl}" style="color:#1d4ed8;">${canonicalUrl}</a></p>
+          <p style="margin:8px 0 0;color:#6b7280;font-size:13px;">Published on <a href="https://aivis.biz/blog/" style="color:#1d4ed8;">AiVIS Cite Ledger Blogs</a> · <a href="${canonicalUrl}" style="color:#1d4ed8;">${canonicalUrl}</a></p>
 				</footer>
 			</article>
 			${PRERENDER_FOOTER}
@@ -3493,15 +3493,15 @@ function renderRouteBody(route, canonicalUrl) {
       id: 'source-of-truth',
       listItems: [
         'https://aivis.biz/about-aivis',
-        'https://aivis.biz/methodology',
-        'https://aivis.biz/faq',
-        'https://aivis.biz/pricing',
+        'https://aivis.biz/methodology/',
+        'https://aivis.biz/faq/',
+        'https://aivis.biz/pricing/',
       ],
     },
     {
       heading: 'Citation sources',
       id: 'citation-sources',
-      listItems: ['https://aivis.biz/methodology', 'https://aivis.biz/faq', 'https://schema.org'],
+      listItems: ['https://aivis.biz/methodology/', 'https://aivis.biz/faq/', 'https://schema.org'],
     },
     {
       heading: 'Media dependency policy',
@@ -4357,11 +4357,40 @@ const INDEXED_PUBLIC_ASSETS = [
   },
 ];
 
+// Paths that public/_redirects sends elsewhere with a 3xx must never be
+// listed in a sitemap (crawlers report every one as a redirect error).
+const REDIRECTED_PATH_MATCHERS = (() => {
+  const redirectsPath = path.resolve(process.cwd(), 'public', '_redirects');
+  if (!fs.existsSync(redirectsPath)) return [];
+  return fs
+    .readFileSync(redirectsPath, 'utf8')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'))
+    .map((line) => line.split(/\s+/))
+    .filter(([, , status]) => /^3\d\d$/.test(String(status || '')))
+    .map(([from]) => {
+      const pattern = from
+        .replace(/\/+$/, '')
+        .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+        .replace(/\*/g, '.*')
+        .replace(/:[A-Za-z]+/g, '[^/]+');
+      return new RegExp(`^${pattern}/?$`);
+    });
+})();
+
+function isRedirectedPath(routePath) {
+  const p = String(routePath || '/').replace(/\/+$/, '') || '/';
+  if (p === '/') return false;
+  return REDIRECTED_PATH_MATCHERS.some((re) => re.test(p));
+}
+
 const indexableSitemapPaths = Array.from(
   new Set(
     routes
       .map((route) => normalizeRoutePath(route.path))
       .filter((routePath) => !SITEMAP_SKIP.has(routePath))
+      .filter((routePath) => !isRedirectedPath(routePath))
       .filter((routePath) => !shouldNoindexPath(routePath))
       .filter((routePath) => isAllowlistedIndexPath(routePath))
       .map((routePath) => resolveCanonicalPath(routePath))
@@ -4621,7 +4650,8 @@ const ROBOTS_DISALLOW = [
 
 const publicRoutes = routes
   .map((r) => r.path)
-  .filter((p) => !ROBOTS_DISALLOW.some((d) => p === d || p.startsWith(d)));
+  .filter((p) => !ROBOTS_DISALLOW.some((d) => p === d || p.startsWith(d)))
+  .filter((p) => !isRedirectedPath(p));
 const indexedAssetRoutes = INDEXED_PUBLIC_ASSETS.map((asset) => asset.path);
 
 // Simpler: just bucket by prefix

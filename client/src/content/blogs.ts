@@ -4625,7 +4625,7 @@ Before any AI model touches your data, AiVIS Cite Ledger runs its deterministic 
 
 **Relationship evidence** maps how your page connects to the broader web. Internal linking patterns, external citations to authoritative sources, breadcrumb structure, and entity consistency across your site. AI models use relationship signals to determine whether a source is a standalone claim or part of a verified knowledge network.
 
-Each of these 27 rules produces a pass, partial, or fail result. The composite SSFR score determines how much of your content is machine-extractable before we even ask an AI model to evaluate you. Every finding produced by SSFR is assigned a <a href="/methodology/brag-evidence-trails">BRAG evidence trail</a> and appended to the <a href="/methodology/cite-ledger">Cite Ledger</a>, the verifiable evidence chain that links each entry to the previous through content fingerprints.
+Each of these 27 rules produces a pass, partial, or fail result. The composite SSFR score determines how much of your content is machine-extractable before we even ask an AI model to evaluate you. Every finding produced by SSFR is assigned a <a href="/methodology/brag-evidence-trails/">BRAG evidence trail</a> and appended to the <a href="/methodology/cite-ledger/">Cite Ledger</a>, the verifiable evidence chain that links each entry to the previous through content fingerprints.
 
 ## Step 3: The AI Analysis Pipeline
 
@@ -4639,7 +4639,7 @@ After SSFR, the crawl data and evidence scores flow into the AI model pipeline. 
 
 AI1 generates the primary analysis with the full prompt. AI2 receives the AI1 output and runs a peer critique, checking scores, challenging recommendations, and adding anything the first model missed. AI3 validates the final result, confirms or adjusts the score, and locks in the output. Three separate model calls, three separate perspectives, one final result.
 
-This is not a claim-level vote. Each model returns an evidence-grounded score, and the synthesis layer computes a weighted score consensus with divergence metadata. The system degrades gracefully if one model fails. Every stage writes its findings to the <a href="/methodology/cite-ledger">Cite Ledger</a> with a verifiable <a href="/methodology/brag-evidence-trails">BRAG trail</a>, so the full audit chain is reproducible.
+This is not a claim-level vote. Each model returns an evidence-grounded score, and the synthesis layer computes a weighted score consensus with divergence metadata. The system degrades gracefully if one model fails. Every stage writes its findings to the <a href="/methodology/cite-ledger/">Cite Ledger</a> with a verifiable <a href="/methodology/brag-evidence-trails/">BRAG trail</a>, so the full audit chain is reproducible.
 
 **Score Fix (AutoFix PR tier)** runs the same triple-check architecture but with the same high-quality models and looser timeout budgets. Claude Sonnet 4.5 primary with Grok 4.3 and GLM 5.2 score consensus. This tier also powers automated GitHub PR generation where the AI analysis feeds directly into code-level fixes.
 
@@ -5848,7 +5848,7 @@ For technical details on the validation algorithm, see the [Methodology](/method
       },
       {
         title: 'Methodology: BRAG Evidence Trails',
-        url: 'https://aivis.biz/methodology/brag-evidence-trails',
+        url: 'https://aivis.biz/methodology/brag-evidence-trails/',
         publisher: 'AiVIS Cite Ledger',
         note: 'Detailed technical documentation of BRAG gate implementation in AiVIS audits.',
       },

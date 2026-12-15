@@ -5,6 +5,10 @@ import { createUserNotification } from './notificationService.js';
 import { trackBrandMentions, persistMentionScan } from './mentionTracker.js';
 import { pushToUser } from './sseHub.js';
 import type { CanonicalTier } from '@aivis/shared-types';
+import { TIER_LIMITS } from '@aivis/shared-types/server';
+import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
+import { ensureDefaultWorkspaceForUser } from './tenantService.js';
+import { createScheduledRescan } from './scheduledRescanService.js';
 
 /* ────────────────────────────────────────────────────────────────────────────
  * Types
@@ -118,6 +122,47 @@ async function executeTask(task: AgentTask): Promise<Record<string, unknown>> {
   }
 }
 
+// ── Helpers shared by the BIX task executors ────────────────────────────────
+
+function taskTier(task: AgentTask): CanonicalTier {
+  const raw = String(task.payload.tier || 'observer') as CanonicalTier;
+  return (raw in TIER_LIMITS ? raw : 'observer') as CanonicalTier;
+}
+
+/**
+ * BIX runs outside workspaceRequired, so the request has no workspace. Rows
+ * written with workspace_id NULL never show up in the workspace-scoped UI
+ * lists, so resolve the user's default workspace like the competitor route.
+ */
+async function taskWorkspaceId(task: AgentTask): Promise<string | null> {
+  const fromPayload = typeof task.payload.workspace_id === 'string' ? task.payload.workspace_id : '';
+  if (fromPayload) return fromPayload;
+  const ctx = await ensureDefaultWorkspaceForUser(task.user_id).catch(() => null);
+  return ctx?.workspaceId || null;
+}
+
+function normalizeTaskUrl(raw: string): string {
+  const candidate = /^https?:\/\//i.test(raw.trim()) ? raw.trim() : `https://${raw.trim()}`;
+  const normalized = normalizePublicHttpUrl(candidate);
+  if (!normalized.ok) throw new Error(normalized.error || `Invalid URL: ${raw}`);
+  return normalized.url;
+}
+
+async function assertRescanCapacity(task: AgentTask, workspaceId: string | null, adding: number): Promise<void> {
+  const limits = TIER_LIMITS[taskTier(task)] as any;
+  const max = Number(limits.maxScheduledRescans ?? 0);
+  if (max === -1) return;
+  const { rows } = await getPool().query<{ count: string }>(
+    `SELECT COUNT(*)::text AS count FROM scheduled_rescans
+      WHERE user_id = $1 AND workspace_id IS NOT DISTINCT FROM $2 AND enabled = TRUE AND frequency <> 'once'`,
+    [task.user_id, workspaceId],
+  );
+  const current = Number(rows[0]?.count || 0);
+  if (current + adding > max) {
+    throw new Error(`Your plan allows ${max} scheduled rescan${max === 1 ? '' : 's'} (${current} in use). Upgrade to schedule more.`);
+  }
+}
+
 async function executeScheduleAudits(task: AgentTask): Promise<Record<string, unknown>> {
   const urls = (task.payload.urls as string[]) || [];
   if (!urls.length) throw new Error('No URLs provided');
@@ -125,16 +170,20 @@ async function executeScheduleAudits(task: AgentTask): Promise<Record<string, un
 
   const pool = getPool();
   const scheduled: string[] = [];
-  const workspaceId = (task.payload.workspace_id as string) || null;
+  const workspaceId = await taskWorkspaceId(task);
 
   for (const url of urls) {
-    const normalized = url.trim().toLowerCase();
-    if (!normalized) continue;
+    if (!url.trim()) continue;
+    // Previously lower-cased the whole URL, which broke case-sensitive paths.
+    const normalized = normalizeTaskUrl(url);
 
+    // One-off audit: the scheduler disables 'once' rows after the first run.
+    // Never overwrite an existing recurring schedule for the same URL.
     await pool.query(
       `INSERT INTO scheduled_rescans (user_id, workspace_id, url, frequency, next_run_at)
        VALUES ($1, $2, $3, 'once', NOW())
-       ON CONFLICT (user_id, COALESCE(workspace_id, '00000000-0000-0000-0000-000000000000'::uuid), url) DO UPDATE SET next_run_at = NOW(), enabled = TRUE`,
+       ON CONFLICT (user_id, COALESCE(workspace_id, '00000000-0000-0000-0000-000000000000'::uuid), url)
+       DO UPDATE SET next_run_at = NOW(), enabled = TRUE, updated_at = NOW()`,
       [task.user_id, workspaceId, normalized],
     );
     scheduled.push(normalized);
@@ -144,42 +193,76 @@ async function executeScheduleAudits(task: AgentTask): Promise<Record<string, un
 }
 
 async function executeScheduleRescan(task: AgentTask): Promise<Record<string, unknown>> {
-  const url = (task.payload.url as string) || '';
+  const rawUrl = (task.payload.url as string) || '';
   const frequency = (task.payload.frequency as string) || 'weekly';
-  if (!url) throw new Error('No URL provided');
+  if (!rawUrl) throw new Error('No URL provided');
 
-  const pool = getPool();
-  const workspaceId = (task.payload.workspace_id as string) || null;
-  const nextRun = frequency === 'daily' ? "NOW() + INTERVAL '1 day'" : "NOW() + INTERVAL '7 days'";
+  const allowed = ((TIER_LIMITS[taskTier(task)] as any).allowedRescanFrequencies || []) as readonly string[];
+  if (!allowed.includes(frequency)) {
+    throw new Error(
+      allowed.length
+        ? `Your plan supports ${allowed.join(', ')} rescans, not ${frequency}.`
+        : 'Scheduled rescans are not included in your plan.',
+    );
+  }
 
-  await pool.query(
-    `INSERT INTO scheduled_rescans (user_id, workspace_id, url, frequency, next_run_at)
-     VALUES ($1, $2, $3, $4, ${nextRun})
-     ON CONFLICT (user_id, COALESCE(workspace_id, '00000000-0000-0000-0000-000000000000'::uuid), url) DO UPDATE SET frequency = $4, next_run_at = ${nextRun}, enabled = TRUE`,
-    [task.user_id, workspaceId, url.trim().toLowerCase(), frequency],
+  const url = normalizeTaskUrl(rawUrl);
+  const workspaceId = await taskWorkspaceId(task);
+  const { rows: existing } = await getPool().query(
+    `SELECT 1 FROM scheduled_rescans
+      WHERE user_id = $1 AND workspace_id IS NOT DISTINCT FROM $2 AND url = $3 AND enabled = TRUE AND frequency <> 'once'`,
+    [task.user_id, workspaceId, url],
   );
+  if (!existing.length) await assertRescanCapacity(task, workspaceId, 1);
+
+  if (!workspaceId) throw new Error('No workspace found for this account');
+  await createScheduledRescan(task.user_id, workspaceId, url, frequency);
 
   return { url, frequency, status: 'scheduled' };
 }
 
 async function executeAddCompetitor(task: AgentTask): Promise<Record<string, unknown>> {
-  const targetUrl = (task.payload.target_url as string) || '';
-  const competitorUrl = (task.payload.competitor_url as string) || '';
-  if (!targetUrl || !competitorUrl) throw new Error('Both target_url and competitor_url are required');
+  // BIX sends { url }; older payloads used competitor_url.
+  const rawUrl = String(task.payload.url || task.payload.competitor_url || '');
+  if (!rawUrl) throw new Error('Competitor URL is required');
+
+  const competitorUrl = normalizeTaskUrl(rawUrl);
+  const canonicalDomain = new URL(competitorUrl).hostname.replace(/^www\./, '').toLowerCase();
 
   const pool = getPool();
+  const maxCompetitors = Number(TIER_LIMITS[taskTier(task)]?.competitors || 0);
+  const { rows: countRows } = await pool.query<{ count: string }>(
+    'SELECT COUNT(*)::text AS count FROM competitor_tracking WHERE user_id = $1',
+    [task.user_id],
+  );
+  const current = Number(countRows[0]?.count || 0);
+  const { rows: dup } = await pool.query(
+    'SELECT 1 FROM competitor_tracking WHERE user_id = $1 AND competitor_url = $2',
+    [task.user_id, competitorUrl],
+  );
+  if (!dup.length && current >= maxCompetitors) {
+    throw new Error(`Your plan allows ${maxCompetitors} competitor${maxCompetitors === 1 ? '' : 's'}. Upgrade to track more.`);
+  }
+
+  const workspaceId = await taskWorkspaceId(task);
+  // The old insert used a non-existent target_url column and omitted the
+  // NOT NULL nickname, so every BIX "add competitor" task failed.
   const res = await pool.query(
-    `INSERT INTO competitor_tracking (user_id, target_url, competitor_url)
-     VALUES ($1, $2, $3)
-     ON CONFLICT DO NOTHING
-     RETURNING id`,
-    [task.user_id, targetUrl.trim().toLowerCase(), competitorUrl.trim().toLowerCase()],
+    `INSERT INTO competitor_tracking
+       (user_id, competitor_url, nickname, monitoring_enabled, next_monitor_at, canonical_domain, workspace_id)
+     VALUES ($1, $2, $3, TRUE, NOW(), $4, $5)
+     ON CONFLICT (user_id, competitor_url) DO UPDATE SET
+       monitoring_enabled = TRUE,
+       workspace_id = COALESCE(competitor_tracking.workspace_id, $5),
+       updated_at = NOW()
+     RETURNING id, (xmax = 0) AS inserted`,
+    [task.user_id, competitorUrl, canonicalDomain.slice(0, 80), canonicalDomain, workspaceId],
   );
 
   return {
-    target_url: targetUrl,
     competitor_url: competitorUrl,
-    added: (res.rowCount ?? 0) > 0,
+    competitor_id: res.rows[0]?.id,
+    added: Boolean(res.rows[0]?.inserted),
   };
 }
 
@@ -208,23 +291,51 @@ async function executeScanMentions(task: AgentTask): Promise<Record<string, unkn
 }
 
 async function executeRunCitationTest(task: AgentTask): Promise<Record<string, unknown>> {
-  const query = (task.payload.query as string) || '';
-  const brandName = (task.payload.brand_name as string) || '';
-  const url = (task.payload.url as string) || '';
+  const query = String(task.payload.query || '').trim();
+  const brandName = String(task.payload.brand_name || '').trim();
   if (!query) throw new Error('Query/keyword is required for citation testing');
 
-  // Create a citation test record
   const pool = getPool();
+  const workspaceId = await taskWorkspaceId(task);
+
+  // citation_tests.url is NOT NULL and the old insert never set it (nor the
+  // NOT NULL queries column), so every BIX citation test failed. Use the URL
+  // from the message, else the user's most recent audited URL.
+  let url = String(task.payload.url || '').trim();
+  if (!url) {
+    const { rows } = await pool.query<{ url: string }>(
+      `SELECT url FROM audits WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1`,
+      [task.user_id],
+    );
+    url = rows[0]?.url || '';
+  }
+  if (!url) throw new Error('Run an audit first (or include your site URL) so the citation test knows which site to check.');
+  url = normalizeTaskUrl(url);
+
+  // Monthly allowance check mirrors the Citations page gate.
+  const monthlyCap = Number((TIER_LIMITS[taskTier(task)] as any).maxCitationTestsPerMonth ?? 0);
+  if (monthlyCap >= 0) {
+    const { rows: used } = await pool.query<{ count: string }>(
+      `SELECT COUNT(*)::text AS count FROM citation_tests
+        WHERE user_id = $1 AND created_at >= date_trunc('month', NOW())`,
+      [task.user_id],
+    );
+    if (Number(used[0]?.count || 0) >= monthlyCap) {
+      throw new Error(`Monthly citation test allowance reached (${monthlyCap}).`);
+    }
+  }
+
   const testRes = await pool.query(
-    `INSERT INTO citation_tests (user_id, query, brand_name, url, status)
-     VALUES ($1, $2, $3, $4, 'pending')
+    `INSERT INTO citation_tests (user_id, workspace_id, url, queries, brand_name, status, query_source)
+     VALUES ($1, $2, $3, $4::jsonb, $5, 'pending', 'user_authored')
      RETURNING id`,
-    [task.user_id, query, brandName, url],
+    [task.user_id, workspaceId, url, JSON.stringify([query]), brandName || null],
   );
 
   return {
     citation_test_id: testRes.rows[0]?.id,
     query,
+    url,
     brand_name: brandName,
     status: 'created',
     message: 'Citation test created. Run it from the Citations page to see full results.',
@@ -378,7 +489,7 @@ function friendlyTaskResult(type: AgentTaskType, result: Record<string, unknown>
     case 'scan_mentions':
       return `Found ${result.total_mentions ?? 0} mentions for "${result.brand ?? ''}" across ${result.sources_checked ?? 0} sources.`;
     case 'add_competitor':
-      return `Competitor ${result.competitor_url ?? ''} ${result.added ? 'added' : 'already tracked'} for ${result.target_url ?? ''}.`;
+      return `Competitor ${result.competitor_url ?? ''} ${result.added ? 'added and queued for monitoring' : 'was already tracked'}.`;
     case 'schedule_rescan':
       return `Rescan scheduled for ${result.url ?? ''} (${result.frequency ?? 'weekly'}).`;
     case 'run_citation_test':

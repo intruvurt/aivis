@@ -675,7 +675,7 @@ Each rule contributes to its category score. The four category scores combine in
 
 A page with high SSFR scores gives the AI model strong structural evidence to work with, producing more accurate and specific recommendations. A page with low SSFR scores means the AI model has to infer more, which produces vaguer output.
 
-The SSFR breakdown is visible in every audit report. You can see exactly which rules passed and which failed. Every recommendation in the report traces back to a specific SSFR finding backed by a <a href="/methodology/brag-evidence-trails">BRAG evidence trail</a>. Not a guess. Not a heuristic. A deterministic rule that evaluated a specific structural element of your page. Each finding is appended to the <a href="/methodology/cite-ledger">Cite Ledger</a>, the write-once evidence chain that makes every audit reproducible and verifiable.
+The SSFR breakdown is visible in every audit report. You can see exactly which rules passed and which failed. Every recommendation in the report traces back to a specific SSFR finding backed by a <a href="/methodology/brag-evidence-trails/">BRAG evidence trail</a>. Not a guess. Not a heuristic. A deterministic rule that evaluated a specific structural element of your page. Each finding is appended to the <a href="/methodology/cite-ledger/">Cite Ledger</a>, the write-once evidence chain that makes every audit reproducible and verifiable.
 
 This is what makes AiVIS Cite Ledger different from tools that run a crawler and assign a magic number. The number comes from evidence. The evidence is transparent. The fixes are specific.
 
@@ -2226,7 +2226,7 @@ When AiVIS Cite Ledger scans a URL, it does not generate recommendations from a 
 
 3. **AI analysis**, the evidence-tagged signals are sent to the AI model (free-tier models for <a href="/pricing">Observer</a>, Claude Sonnet 4.5 for <a href="/blogs/aivis-starter-tier-evidence-backed-ai-audits-from-15">Starter</a> and Alignment, triple-check pipeline for <a href="/pricing">Signal</a>). The model generates recommendations that reference specific evidence IDs.
 
-4. **Evidence manifest**, the final result includes an evidence manifest: a structured record of every evidence item, its category, the recommendation it supports, and whether it was verified against the actual page content. Every validated finding is appended to the <a href="/methodology/cite-ledger">Cite Ledger</a>, a verifiable evidence chain where each entry links to the previous through content fingerprints.
+4. **Evidence manifest**, the final result includes an evidence manifest: a structured record of every evidence item, its category, the recommendation it supports, and whether it was verified against the actual page content. Every validated finding is appended to the <a href="/methodology/cite-ledger/">Cite Ledger</a>, a verifiable evidence chain where each entry links to the previous through content fingerprints.
 
 ## What You See in an Audit Result
 
@@ -3798,15 +3798,15 @@ Before any AI model is involved, 27 deterministic rules evaluate your page acros
 
 Source evidence checks whether your page identifies its creator with verifiable schema. Signal evidence evaluates technical trust indicators like HTTPS, heading hierarchy, and security headers. Fact evidence measures the density of specific, extractable claims versus vague assertions. Relationship evidence maps how your page connects to the rest of the web through internal links, external citations, breadcrumbs, and entity consistency.
 
-Every SSFR finding is assigned a <a href="/methodology/brag-evidence-trails">BRAG evidence trail</a>, a unique identifier generated from the finding's source and content hash. That trail links the finding to the specific structural element on your page that triggered it.
+Every SSFR finding is assigned a <a href="/methodology/brag-evidence-trails/">BRAG evidence trail</a>, a unique identifier generated from the finding's source and content hash. That trail links the finding to the specific structural element on your page that triggered it.
 
 ### 2. Multi-model AI analysis
 
-After SSFR, the crawl data and evidence scores flow into the AI analysis pipeline. For <a href="/pricing">Signal tier</a> audits, this means a <a href="/methodology/triple-check-protocol">triple-check pipeline</a>: three independent AI models that analyze, critique, and validate your visibility posture.
+After SSFR, the crawl data and evidence scores flow into the AI analysis pipeline. For <a href="/pricing">Signal tier</a> audits, this means a <a href="/methodology/triple-check-protocol/">triple-check pipeline</a>: three independent AI models that analyze, critique, and validate your visibility posture.
 
 The first model generates the primary analysis. The second receives that output and runs a peer critique, adjusting scores within a bounded range and challenging recommendations. The third validates the final result, confirming or overriding the composite score.
 
-Each stage writes its findings to the <a href="/methodology/cite-ledger">Cite Ledger</a> with an evidence fingerprint linking it to the previous entry. The full audit chain is reproducible from the first crawl observation to the final score.
+Each stage writes its findings to the <a href="/methodology/cite-ledger/">Cite Ledger</a> with an evidence fingerprint linking it to the previous entry. The full audit chain is reproducible from the first crawl observation to the final score.
 
 ### 3. Citation verification
 
@@ -3816,7 +3816,7 @@ This is the difference between "your site is optimized" and "your site actually 
 
 ## The Cite Ledger: why traceability changes everything
 
-The <a href="/methodology/cite-ledger">Cite Ledger</a> is the infrastructure layer that makes evidence-backed scoring possible. It is a write-once, verifiable record where every audit finding is stored with:
+The <a href="/methodology/cite-ledger/">Cite Ledger</a> is the infrastructure layer that makes evidence-backed scoring possible. It is a write-once, verifiable record where every audit finding is stored with:
 
 - A **sequence number** establishing chronological order
 - A **BRAG ID** linking the entry to the specific finding and its evidence

@@ -9,7 +9,7 @@ import {
   type AiProvider,
 } from '../services/aiProviders.js';
 import { getPool } from '../services/postgresql.js';
-import { TIER_LIMITS, meetsMinimumTier } from '@aivis/shared-types/server';
+import { TIER_LIMITS, PRICING, meetsMinimumTier } from '@aivis/shared-types/server';
 import type { CanonicalTier } from '@aivis/shared-types';
 import { createTask, type AgentTaskType } from '../services/agentTaskService.js'; // FIX: removed unused DAILY_TASK_LIMITS
 import { isSafeExternalUrl } from '../middleware/securityMiddleware.js';
@@ -47,16 +47,65 @@ function uniqueProviders(providers: AiProvider[]): AiProvider[] {
   return deduped;
 }
 
-function getAssistantProviderChain(tier: CanonicalTier): AiProvider[] {
-  const paidOpenRouter = PROVIDERS.filter((provider) => provider.provider === 'openrouter');
+// Models that are unsuitable for interactive chat: grok-4.3 routinely times
+// out (and 404s under strict OpenRouter data policy), so it only burns the
+// chat budget before the next model gets a turn.
+const ASSISTANT_SKIP_MODELS = new Set<string>(['x-ai/grok-4.3']);
+
+// Fast conversational model tried right after the primary model so a slow or
+// failing primary still leaves budget for a real answer.
+const ASSISTANT_FAST_MODELS = new Set<string>(['google/gemini-2.5-flash-lite']);
+
+export function getAssistantProviderChain(tier: CanonicalTier): AiProvider[] {
+  const paidOpenRouter = PROVIDERS.filter(
+    (provider) => provider.provider === 'openrouter' && !ASSISTANT_SKIP_MODELS.has(provider.model),
+  );
   const ollamaProviders = PROVIDERS.filter((provider) => provider.provider === 'ollama');
+  const [primary, ...restPaid] = paidOpenRouter;
+  const fastPaid = restPaid.filter((p) => ASSISTANT_FAST_MODELS.has(p.model));
+  const otherPaid = restPaid.filter((p) => !ASSISTANT_FAST_MODELS.has(p.model));
 
   if (tier === 'observer') {
-    return uniqueProviders([...FREE_PROVIDERS, ...paidOpenRouter, ...ollamaProviders]);
+    // Free models first, then the fast paid model, so a rate-limited free
+    // model never leaves an Observer user with a 502.
+    return uniqueProviders([...FREE_PROVIDERS, ...fastPaid, ...(primary ? [primary] : []), ...otherPaid, ...ollamaProviders]);
   }
 
-  // Paid tiers prefer premium chain first, then free models, then local ollama.
-  return uniqueProviders([...paidOpenRouter, ...FREE_PROVIDERS, ...ollamaProviders]);
+  // Paid tiers: primary model, then the fast model, then the rest.
+  return uniqueProviders([...(primary ? [primary] : []), ...fastPaid, ...otherPaid, ...FREE_PROVIDERS, ...ollamaProviders]);
+}
+
+const fmtUsd = (n: number) => `$${n.toLocaleString('en-US')}`;
+
+/**
+ * Plan facts generated from the shared PRICING / TIER_LIMITS source of truth so
+ * BIX never quotes stale scan counts, prices or entitlements.
+ */
+export function buildPlanFactsTable(): string {
+  const rows: string[] = [
+    '| Tier | Price | Audits/Month | Competitors | Citation tests/mo | Scheduled rescans | API | White-label |',
+    '|------|-------|--------------|-------------|-------------------|-------------------|-----|-------------|',
+  ];
+  const order: CanonicalTier[] = ['observer', 'starter', 'alignment', 'signal', 'agency', 'scorefix'];
+  for (const key of order) {
+    const price = PRICING[key];
+    const limits = TIER_LIMITS[key] as any;
+    const priceLabel = key === 'scorefix'
+      ? `${fmtUsd(price.billing.monthly)} one-time (${(PRICING.scorefix as any).credits} credits)`
+      : price.billing.monthly === 0 ? '$0' : `${fmtUsd(price.billing.monthly)}/mo`;
+    rows.push(
+      `| ${TIER_DISPLAY[key]} | ${priceLabel} | ${limits.scansPerMonth} | ${limits.competitors} | ${limits.maxCitationTestsPerMonth ?? price.limits.citations} | ${limits.maxScheduledRescans === -1 ? 'unlimited' : limits.maxScheduledRescans ?? 0} | ${limits.hasApiAccess ? 'yes' : 'no'} | ${limits.hasWhiteLabel ? 'yes' : 'no'} |`,
+    );
+  }
+  rows.push('', 'Agency above 1,500 audits/month is a custom plan via sales. White-label reports are Agency-only.');
+  return rows.join('\n');
+}
+
+function planSummaryLine(key: CanonicalTier): string {
+  const limits = TIER_LIMITS[key] as any;
+  const price = PRICING[key];
+  const priceLabel = price.billing.monthly === 0 ? 'free' : `${fmtUsd(price.billing.monthly)}/mo`;
+  return `- ${TIER_DISPLAY[key]} (${priceLabel}): ${limits.scansPerMonth} audits/mo, ${limits.competitors} competitors, ${limits.maxCitationTestsPerMonth ?? price.limits.citations} citation tests/mo, ${DAILY_LIMITS[key]} BIX messages/day${limits.hasApiAccess ? ', API access' : ''}${limits.hasWhiteLabel ? ', white-label reports' : ''}`;
 }
 
 function getDeterministicFallbackReply(message: string): string {
@@ -65,24 +114,25 @@ function getDeterministicFallbackReply(message: string): string {
   if (/free tier|observer|what can i do on the free|free plan/.test(normalized)) {
     return [
       'Observer (Free) includes:',
-      '- 3 scans/month',
+      `- ${TIER_LIMITS.observer.scansPerMonth} audits/month`,
       '- AI visibility score + category grades',
       '- Key takeaways + top 3 recommendations',
       '- Schema and technical signal checks',
       '- Analysis history in-app',
       '',
-      'Upgrade to Starter ($15/mo) for full recommendations with implementation code, exports, and shareable links. Or jump to Alignment ($49/mo) to unlock competitor tracking, reverse engineer tools, and mention scanning. Compare plans at [Pricing](/pricing).'
+      `Upgrade to Starter (${fmtUsd(PRICING.starter.billing.monthly)}/mo) for full recommendations with implementation code, exports, and shareable links. Or jump to Alignment (${fmtUsd(PRICING.alignment.billing.monthly)}/mo) to unlock competitor tracking, reverse engineer tools, and mention scanning. Compare plans at [Pricing](/pricing).`
     ].join('\n');
   }
 
   if (/alignment|signal|pricing|plan|tiers?/.test(normalized)) {
     return [
       'Quick tier breakdown:',
-      '- Observer: 3 scans/mo + score + grades + top 3 recommendations + history',
-      '- Starter: 30 scans/mo + full recommendations with implementation code + exports + shareable links + report history',
-      '- Alignment: 100 scans/mo + competitor tracking (1) + reverse engineer + mention scanner + force refresh + 50 citations/mo',
-      '- Signal: 400 scans/mo + triple-check AI (3 models) + citation testing (250/mo) + API + white-label + scheduled rescans + 10 competitors + 30 Bix messages/day',
-      '- Score Fix: 250 credits/pack + automated GitHub PR remediation via MCP (600-1008 code lines)',
+      planSummaryLine('observer'),
+      planSummaryLine('starter'),
+      planSummaryLine('alignment'),
+      planSummaryLine('signal'),
+      planSummaryLine('agency'),
+      `- Score Fix: ${fmtUsd(PRICING.scorefix.billing.monthly)} one-time, ${PRICING.scorefix.credits} credits + automated GitHub PR remediation`,
       '',
       'Open [Pricing](/pricing) for full details and current billing options.',
     ].join('\n');
@@ -96,7 +146,7 @@ function getDeterministicFallbackReply(message: string): string {
       '- Improve content depth around target questions',
       '- Ensure HTTPS/canonical/meta coverage is clean',
       '',
-      'Your audit report shows your top priorities. Alignment and above unlocks step-by-step implementation fixes for every recommendation.',
+      'Your audit report shows your top priorities. Starter and above unlocks implementation code for every recommendation.',
       '',
       'Use [Guide](/guide) for the methodology and your latest report for exact priorities.',
     ].join('\n');
@@ -256,12 +306,15 @@ async function lookupTicket(userId: string, ticketNumber: string): Promise<strin
   return lines.join('\n');
 }
 
+// Aligned with TIER_LIMITS: Observer has no BIX task allowance (DAILY_TASK_LIMITS
+// observer = 0) or scheduled rescans; citation tests and monthly rescans start
+// at Starter. Frequency/count limits are enforced by the task executors.
 const ACTION_TIER_GATES: Record<AgentTaskType, CanonicalTier> = {
-  schedule_audits: 'observer',
-  run_citation_test: 'signal',
+  schedule_audits: 'starter',
+  run_citation_test: 'starter',
   add_competitor: 'alignment',
   scan_mentions: 'alignment',
-  schedule_rescan: 'signal',
+  schedule_rescan: 'starter',
 };
 
 const TIER_DISPLAY: Record<CanonicalTier, string> = {
@@ -347,19 +400,6 @@ function detectActionIntent(message: string): DetectedAction | null {
   return null;
 }
 
-type PricingTierSnapshot = {
-  key: string;
-  pricing?: {
-    monthly?: { amount?: number; formatted?: string } | null;
-    yearly?: { amount?: number; formatted?: string } | null;
-  };
-  limits?: {
-    scans_per_month?: number;
-    competitors?: number;
-    api_access?: boolean;
-    scheduled_rescans?: boolean;
-  };
-};
 
 type PublicSharedAuditPayload = {
   id: string;
@@ -398,28 +438,17 @@ async function fetchJsonWithTimeout<T>(url: string, timeoutMs: number): Promise<
   }
 }
 
-async function buildLivePricingContext(req: Request): Promise<string> {
-  const payload = await fetchJsonWithTimeout<{ success?: boolean; tiers?: PricingTierSnapshot[] }>(
-    `${getBaseOrigin(req)}/api/pricing`,
-    3500,
-  );
-
-  const tiers = payload?.tiers || [];
-  if (!tiers.length) {
-    return [
-      'LIVE_PRICING_AVAILABLE: false',
-      `observer_scans_per_month=${TIER_LIMITS.observer.scansPerMonth}`,
-      `alignment_scans_per_month=${TIER_LIMITS.alignment.scansPerMonth}`,
-      `signal_scans_per_month=${TIER_LIMITS.signal.scansPerMonth}`,
-      `scorefix_scans_per_month=${TIER_LIMITS.scorefix.scansPerMonth}`,
-      'If asked exact pricing when unavailable, direct users to /pricing for live values.',
-    ].join('\n');
-  }
-
+function buildLivePricingContext(): string {
+  // Built in-process from the shared PRICING / TIER_LIMITS source of truth.
+  // This used to HTTP-fetch our own /api/pricing through the public host on
+  // every BIX message (up to 3.5 s through Cloudflare before the model call).
+  const order: CanonicalTier[] = ['observer', 'starter', 'alignment', 'signal', 'agency', 'scorefix'];
   const lines = ['LIVE_PRICING_AVAILABLE: true', 'LIVE_PRICING_TIERS:'];
-  for (const tier of tiers) {
+  for (const key of order) {
+    const price = PRICING[key];
+    const limits = TIER_LIMITS[key] as any;
     lines.push(
-      `- ${tier.key}: monthly=${tier.pricing?.monthly?.formatted || 'N/A'}, yearly=${tier.pricing?.yearly?.formatted || 'N/A'}, scans_per_month=${tier.limits?.scans_per_month ?? 'N/A'}, competitors=${tier.limits?.competitors ?? 'N/A'}, api_access=${Boolean(tier.limits?.api_access)}, scheduled_rescans=${Boolean(tier.limits?.scheduled_rescans)}`,
+      `- ${key}: monthly=${fmtUsd(price.billing.monthly)}, yearly=${price.billing.yearly ? fmtUsd(price.billing.yearly) : 'N/A'}, scans_per_month=${limits.scansPerMonth}, competitors=${limits.competitors}, citation_tests_per_month=${limits.maxCitationTestsPerMonth ?? price.limits.citations}, api_access=${Boolean(limits.hasApiAccess)}, scheduled_rescans=${Boolean(limits.hasScheduledRescans)}, white_label=${Boolean(limits.hasWhiteLabel)}, bix_messages_per_day=${DAILY_LIMITS[key]}`,
     );
   }
   return lines.join('\n');
@@ -665,7 +694,7 @@ Scores use an A-F grading scale. Most sites score C or D on their first audit.
 Most sites score C or D on their first audit. Do not describe 50 as "average" — it means active blockers.
 
 ## AI Models Used
-- **Free Observer tier:** Gemini 4 31B free (primary), Gemini 4 26B MoE free, Nemotron 3 Super 120B free, MiniMax M2.5 free, Nemotron 3 Nano 30B free, GPT-OSS 120B free. All via OpenRouter :free variants, $0.00/scan.
+- **Free Observer tier:** lower-cost models via OpenRouter (free-tier Gemma 4 models with a Gemini Flash Lite fallback). Each report lists the exact model that produced it.
 - **Starter / Alignment tier:** Claude Sonnet 4.5 (primary analysis) with a paid fallback chain
 - **Signal triple-check pipeline:** Claude Sonnet 4.5 → Grok 4.3 → GLM 5.2 weighted score consensus
 - **Score Fix AutoFix PR:** Claude Sonnet 4.5 → Grok 4.3 → GLM 5.2 (3 independent model families)
@@ -679,14 +708,7 @@ Signal tier subscribers ($149/mo) get every analysis reviewed by 3 independent A
 The synthesis layer computes a weighted score consensus and divergence label. Observer, Starter, and Alignment get a single-model analysis (still evidence-grounded).
 
 ## Pricing Tiers
-| Tier | Price | Scans/Month | Key Features |
-|------|-------|-------------|--------------|
-| Observer [Free] | $0 | 3 | AI visibility score, keyword intelligence, schema audit, top 3 recommendations (title + description only), analysis history |
-| Starter | $15/mo | 30 | + Full recommendations with implementation code, content highlights, PDF export, shareable links, report history |
-| Alignment [Core] | $49/mo | 60| + Competitor tracking (1), reverse engineer tools, mention scanner, force refresh, 50 citations/mo |
-| Signal [Pro] | $149/mo | 200 | + Triple-check AI (3 models), citation tracker (250/mo), API access, white-label reports, scheduled rescans, 10 competitors |
-| Agency [VaaS] | $999/mo | 1000-1500 | + 2,500 Score Fix credits, 30 team seats, 50 client workspaces, org branding, bulk remediation |
-| Score Fix [AutoFix PR] | $299 one-time | 250 credits | + Automated GitHub PR remediation via MCP, continuous ledger repair, 6-hour watch cycle, citation decay detection |
+${buildPlanFactsTable()}
 
 All paid subscription tiers (Starter, Alignment, Signal, Agency) are recurring monthly subscriptions. Score Fix is a $299 one-time add-on with 250 repair credits. Purchase on demand, credits do not expire on a monthly cycle.
 Always verify exact current pricing from live pricing context and /pricing.
@@ -740,7 +762,7 @@ AI answer analysis tools:
 - **Simulate:** Test how an AI would answer a specific question about your site
 
 ### Reports (/reports)
-View, compare, and export your audit reports. Signal tier gets white-label export options.
+View, compare, and export your audit reports. White-label export is Agency-only.
 
 ### API Documentation (/api-docs)
 Developer reference for API keys, scopes, endpoints, and integration examples.
@@ -1118,6 +1140,19 @@ async function rollbackUsageIncrement(userId: string): Promise<void> {
  * Body: { message: string, history?: {role,content}[], pageContext?: string }
  * ──────────────────────────────────────────────────────────────────────────── */
 export async function handleAssistantMessage(req: Request, res: Response) {
+  // Hoisted so server-side failures (task/ticket creation errors, unexpected
+  // exceptions) don't silently burn one of the user's daily messages.
+  let usageIncremented = false;
+  let usageUserId: string | null = null;
+  const refundUsage = async () => {
+    if (!usageIncremented || !usageUserId) return;
+    usageIncremented = false;
+    try {
+      await rollbackUsageIncrement(usageUserId);
+    } catch (rollbackErr: any) {
+      console.warn('[Assistant] Failed to roll back usage:', rollbackErr?.message);
+    }
+  };
   try {
     const user = req.user as any;
     if (!user?.id) {
@@ -1143,9 +1178,11 @@ export async function handleAssistantMessage(req: Request, res: Response) {
 
     // ── Rate-limit check ──
     const usage = await checkAndIncrementUsage(user.id, tier);
-    let usageIncremented = true;
+    if (usage.allowed && usage.limit !== -1) {
+      usageIncremented = true;
+      usageUserId = user.id;
+    }
     if (!usage.allowed) {
-      usageIncremented = false;
       return res.status(429).json({
         error: `Daily message limit reached (${usage.limit} messages/day for ${tier} tier). Upgrade for more.`,
         code: 'ASSISTANT_LIMIT_REACHED',
@@ -1186,9 +1223,26 @@ export async function handleAssistantMessage(req: Request, res: Response) {
 
       try {
         // Include workspace context so scheduled_rescans uses correct unique constraint
+        // Pre-check the rescan frequency so the user gets an answer now
+        // instead of a failed task notification later.
+        if (detectedAction.type === 'schedule_rescan') {
+          const frequency = String(detectedAction.payload.frequency || 'weekly');
+          const allowed = ((TIER_LIMITS[tier] as any).allowedRescanFrequencies || []) as readonly string[];
+          if (!allowed.includes(frequency)) {
+            await refundUsage();
+            return res.json({
+              success: true,
+              reply: `${frequency[0].toUpperCase()}${frequency.slice(1)} rescans aren't included in ${TIER_DISPLAY[tier]}. Your plan supports: ${allowed.join(', ') || 'none'}.\n\nUpgrade at [Pricing](/pricing) for more frequent rescans.`,
+              action: { type: 'tier_blocked', feature: detectedAction.type },
+              usage: { used: Math.max(0, usage.used - 1), limit: usage.limit },
+            });
+          }
+        }
         const payloadWithWorkspace = {
           ...detectedAction.payload,
           workspace_id: req.workspace?.id ?? null,
+          // Executors enforce plan limits (competitors, rescans, citation tests).
+          tier,
         };
         const task = await createTask(user.id, detectedAction.type, payloadWithWorkspace, tier);
         return res.json({
@@ -1199,6 +1253,7 @@ export async function handleAssistantMessage(req: Request, res: Response) {
         });
       } catch (taskErr: any) {
         if (taskErr.message?.includes('Daily task limit')) {
+          await refundUsage();
           return res.status(429).json({
             success: false,
             error: `Daily task limit reached for ${TIER_DISPLAY[tier]}.`,
@@ -1208,6 +1263,7 @@ export async function handleAssistantMessage(req: Request, res: Response) {
           });
         }
         console.error('[Assistant] Task creation failed:', taskErr.message);
+        await refundUsage();
         return res.status(500).json({
           success: false,
           error: 'Task creation failed',
@@ -1218,7 +1274,7 @@ export async function handleAssistantMessage(req: Request, res: Response) {
     }
 
     // ── Build live context for the model ──
-    const livePricingContext = await buildLivePricingContext(req);
+    const livePricingContext = buildLivePricingContext();
     const shareToken = extractShareTokenFromMessage(message);
     const sharedReportContext = await buildSharedReportContext(req, shareToken);
     const currentAuditContext = await buildCurrentAuditContext(user.id, auditId, req.workspace?.id ?? null);
@@ -1262,6 +1318,7 @@ export async function handleAssistantMessage(req: Request, res: Response) {
           }
         } catch (err: any) {
           console.error('[Assistant] Ticket creation from chat failed:', err.message);
+          await refundUsage();
           return res.status(500).json({
             success: false,
             error: 'Ticket creation failed',
@@ -1427,7 +1484,7 @@ export async function handleAssistantMessage(req: Request, res: Response) {
     // Quick local FAQ responses for common clicks (avoid external AI call)
     const normalizedMsg = message.trim().toLowerCase();
     const FAQ_RESPONSES: Record<string, string> = {
-      'what does my score mean': `Score Interpretation:\n- 0-20: Critical - AI systems will almost certainly ignore this site\n- 21-40: Poor - Major gaps in AI visibility\n- 41-60: Fair - Some AI-friendly elements present but significant room for improvement\n- 61-80: Good - Well-optimized for AI discovery\n- 81-100: Excellent - Among the most AI-visible sites\n\nFor more detail, open the Recommendations section or view the Guide.`,
+      'what does my score mean': `Score Interpretation:\n- 85-100 (A, Elite): AI-citation ready. Structurally unambiguous, machine-extractable, trusted.\n- 70-84 (B, Ready): Close to citation breakthrough. Minor structural gaps remain.\n- 50-69 (C, Partial): Active citation blockers present. Common on a first audit.\n- 30-49 (D, Blocked): Most citation paths are closed.\n- 0-29 (F, Invisible): Citation probability near zero.\n\nFor more detail, open the Recommendations section or view the Guide.`,
     };
 
     if (FAQ_RESPONSES[normalizedMsg] || normalizedMsg.startsWith('what does my score mean')) {
@@ -1446,7 +1503,11 @@ export async function handleAssistantMessage(req: Request, res: Response) {
     let aiResponse: string | null = null;
     let lastProviderFailure: string | null = null;
     const providerChain = getAssistantProviderChain(tier);
-    const ASSISTANT_TOTAL_BUDGET_MS = 20_000;
+    // Client aborts at 45 s. The system prompt is ~8k tokens, so the old 8 s
+    // per-call cap cut off almost every Sonnet answer and the old 20 s total
+    // budget was spent before the fast fallback model got a turn.
+    const ASSISTANT_TOTAL_BUDGET_MS = 38_000;
+    const ASSISTANT_PER_CALL_MAX_MS = 20_000;
     const assistantDeadline = new Date().getTime() + ASSISTANT_TOTAL_BUDGET_MS;
     for (let i = 0; i < providerChain.length; i++) {
       const remainingMs = assistantDeadline - new Date().getTime();
@@ -1468,7 +1529,10 @@ export async function handleAssistantMessage(req: Request, res: Response) {
 
       try {
         console.log(`[Assistant] Trying model ${model.model}...`);
-        const perCallTimeoutMs = Math.max(2500, Math.min(8000, remainingMs - 500));
+        // Leave the fast model at least ~12 s when the primary times out.
+        const isLast = i === providerChain.length - 1;
+        const reserveMs = isLast ? 0 : 12_000;
+        const perCallTimeoutMs = Math.max(4000, Math.min(ASSISTANT_PER_CALL_MAX_MS, remainingMs - 500 - reserveMs));
         const maxTokens = bixPrefs?.verbosity === 'detailed' ? 1200 : 800;
         aiResponse = await callAIProvider({
           provider: model.provider,
@@ -1503,22 +1567,17 @@ export async function handleAssistantMessage(req: Request, res: Response) {
     }
 
     if (!aiResponse || looksLikeNonConversationalResponse(aiResponse)) {
-      if (usageIncremented) {
-        try {
-          await rollbackUsageIncrement(user.id);
-          usageIncremented = false;
-        } catch (rollbackErr: any) {
-          console.warn('[Assistant] Failed to roll back usage after provider failure:', rollbackErr?.message);
-        }
-      }
+      await refundUsage();
 
-      return res.status(502).json({
-        success: false,
-        error: 'Provider Failure',
-        details:
-          lastProviderFailure ||
-          'All configured assistant providers failed before returning a conversational response.',
-        code: 'ASSISTANT_PROVIDER_FAILURE',
+      // Every model failed: answer from the deterministic fallback instead of
+      // showing the user a raw "Provider Failure" error. The message is not
+      // counted against the daily limit (rolled back above).
+      console.warn(`[Assistant] All providers failed (${lastProviderFailure || 'no detail'}); serving fallback reply`);
+      return res.json({
+        success: true,
+        reply: getDeterministicFallbackReply(message),
+        fallback_mode: true,
+        ...(targetResolutionAction ? { action: targetResolutionAction } : {}),
         usage: {
           used: Math.max(0, usage.used - 1),
           limit: usage.limit,
@@ -1545,6 +1604,7 @@ export async function handleAssistantMessage(req: Request, res: Response) {
     });
   } catch (error: any) {
     console.error('[Assistant] Error:', error.message);
+    await refundUsage();
     return sendAiError(
       res,
       error,

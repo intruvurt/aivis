@@ -275,7 +275,7 @@ const SiteProfileForm: React.FC<Props> = ({ workspaceId }) => {
 
   useEffect(() => {
     if (!workspaceId || !token) return;
-    apiFetch(`/api/v1/workspaces/${workspaceId}/site-profile`, { method: 'GET' })
+    apiFetch(`/api/workspaces/${workspaceId}/site-profile`, { method: 'GET' })
       .then((r) => r.json())
       .then((res) => {
         if (res.success && res.data) {
@@ -292,7 +292,7 @@ const SiteProfileForm: React.FC<Props> = ({ workspaceId }) => {
     if (!token) return;
     setSaving(true);
     try {
-      const res = await apiFetch(`/api/v1/workspaces/${workspaceId}/site-profile`, {
+      const res = await apiFetch(`/api/workspaces/${workspaceId}/site-profile`, {
         method: 'PUT',
         body: JSON.stringify(profile),
         headers: { 'Content-Type': 'application/json' },

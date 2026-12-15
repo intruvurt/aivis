@@ -67,6 +67,10 @@ import PromptIntelligenceTable, {
 } from './PromptIntelligenceTable.js';
 import ProvenanceBadge, { platformBasisToProvenance } from './ui/ProvenanceBadge.js';
 import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
+import {
+  answerPresenceNotMeasured,
+  measuredAnswerPresence,
+} from '../utils/answerPresenceMeasurement.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1555,7 +1559,8 @@ export default function ScanResultScreen({
 
   const isLive = !result.cached;
   const ts = fmtTimestamp(result.analyzed_at);
-  const ap = result.answer_presence;
+  // Unmeasured probes (every provider failed) are hidden, not shown as zeros.
+  const ap = measuredAnswerPresence(result);
 
   const engines: Record<string, number> = result.ai_platform_scores
     ? { ...result.ai_platform_scores }
@@ -2666,7 +2671,7 @@ export default function ScanResultScreen({
                       }
                     />
                     <StatTile
-                      label={t('scanResults.citationCoverageScore', 'Audit completeness')}
+                      label={t('scanResults.citationCoverageScore', 'Citation coverage')}
                       value={Math.round(ap.citation_coverage_score)}
                       suffix="/100"
                       tone={
@@ -2687,7 +2692,7 @@ export default function ScanResultScreen({
                     <p className="text-[11px] text-white/40 leading-relaxed mb-4 px-1">
                       {t(
                         'scanResults.coverageVsVisibilityNote',
-                        'Audit completeness is high — your page has enough structure to analyze. But the brand did not appear in the searches we ran, which means it has low search visibility for these queries.'
+                        'Citation coverage is high because most misses were low-reliability and not counted against you. The brand still did not appear in the answers we checked, so visibility for these queries is low.'
                       )}
                     </p>
                   )}
@@ -3032,7 +3037,9 @@ export default function ScanResultScreen({
                       ? 'Citation testing is running in the background. This report updates by itself when it finishes.'
                       : result.answer_presence_status === 'failed'
                         ? 'Citation testing could not complete for this audit. Re-run the audit to retry.'
-                        : undefined
+                        : answerPresenceNotMeasured(result)
+                          ? 'Every AI answer probe failed for this run (the providers did not respond), so citation presence was not measured. This is not a finding about your site. Re-run the audit to retry.'
+                          : undefined
                   }
                 />
               )}

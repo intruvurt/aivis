@@ -25,6 +25,12 @@ import { STREAM_TOPICS, processFullStreamingTick, produceQueryEvent } from '../s
 
 const router = Router();
 router.use(authRequired);
+
+// Mounted at /api/visibility-intelligence (server.ts). Routes written with the
+// full '/api/visibility-intelligence/...' prefix resolve to a doubled path and
+// are unreachable; only the read routes the client calls use the short form.
+// The pipeline/probe/stream routes stay unreachable until they get tier and
+// tenant guards.
 type StreamTopic = (typeof STREAM_TOPICS)[keyof typeof STREAM_TOPICS];
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -314,7 +320,7 @@ router.get('/api/visibility-intelligence/graph/domain/:domain', async (req: Requ
   }
 });
 
-router.get('/api/visibility-intelligence/ledger/:traceId/events', async (req: Request, res: Response) => {
+router.get('/ledger/:traceId/events', async (req: Request, res: Response) => {
   try {
     const traceId = String(req.params.traceId || '').trim();
     if (!UUID_RE.test(traceId)) {
@@ -334,7 +340,7 @@ router.get('/api/visibility-intelligence/ledger/:traceId/events', async (req: Re
 });
 
 // GET /api/visibility-intelligence/user/visibility/dashboard
-router.get('/api/visibility-intelligence/user/visibility/dashboard', workspaceRequired, async (req: Request, res: Response) => {
+router.get('/user/visibility/dashboard', workspaceRequired, async (req: Request, res: Response) => {
   try {
     const workspaceId = req.workspace?.id;
     const userId = (req as any).user?.id;
@@ -351,7 +357,7 @@ router.get('/api/visibility-intelligence/user/visibility/dashboard', workspaceRe
 });
 
 // GET /api/visibility-intelligence/user/query-benchmarks
-router.get('/api/visibility-intelligence/user/query-benchmarks', workspaceRequired, async (req: Request, res: Response) => {
+router.get('/user/query-benchmarks', workspaceRequired, async (req: Request, res: Response) => {
   try {
     const workspaceId = req.workspace?.id;
     const userId = (req as any).user?.id;
@@ -370,7 +376,7 @@ router.get('/api/visibility-intelligence/user/query-benchmarks', workspaceRequir
 });
 
 // GET /api/visibility-intelligence/platform/benchmarks
-router.get('/api/visibility-intelligence/platform/benchmarks', async (req: Request, res: Response) => {
+router.get('/platform/benchmarks', async (req: Request, res: Response) => {
   try {
     const industry = String(req.query.industry || '').trim() || null;
 
@@ -382,7 +388,7 @@ router.get('/api/visibility-intelligence/platform/benchmarks', async (req: Reque
 });
 
 // GET /api/visibility-intelligence/platform/industry-insights
-router.get('/api/visibility-intelligence/platform/industry-insights', async (req: Request, res: Response) => {
+router.get('/platform/industry-insights', async (req: Request, res: Response) => {
   try {
     const industry = String(req.query.industry || '').trim();
 
@@ -397,7 +403,7 @@ router.get('/api/visibility-intelligence/platform/industry-insights', async (req
   }
 });
 
-router.get('/api/visibility-intelligence/ledger/:traceId/projection', async (req: Request, res: Response) => {
+router.get('/ledger/:traceId/projection', async (req: Request, res: Response) => {
   try {
     const traceId = String(req.params.traceId || '').trim();
     if (!UUID_RE.test(traceId)) {

@@ -40,6 +40,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { AnalysisResponse } from '@aivis/shared-types';
+import { measuredAnswerPresence } from '../utils/answerPresenceMeasurement.js';
 import UpgradeWall from './UpgradeWall.js';
 
 /* ─── Tier helpers ─────────────────────────────────────────────────── */
@@ -615,8 +616,8 @@ export default function AuditForensicReport({
   });
   const categoryGrades = result.category_grades ?? [];
   const evidenceIssues = result.evidence_fix_plan?.issues ?? [];
-  const answerPresence = result.answer_presence;
-  const citationEvidence = answerPresence?.evidence ?? [];
+  const answerPresence = measuredAnswerPresence(result);
+  const citationEvidence = result.answer_presence?.evidence ?? [];
 
   const processingLabel = result.processing_time_ms
     ? `${(result.processing_time_ms / 1000).toFixed(1)}s`
@@ -853,7 +854,7 @@ export default function AuditForensicReport({
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {[
                 { label: 'Knowledge Presence', value: answerPresence.entity_clarity_score },
-                { label: 'Citation Readiness', value: answerPresence.citation_coverage_score },
+                { label: 'Citation Coverage', value: answerPresence.citation_coverage_score },
                 { label: 'Authority Attribution', value: answerPresence.authority_alignment_score },
               ].map((m) => {
                 const mg = GRADE_META[scoreToGrade(m.value)];

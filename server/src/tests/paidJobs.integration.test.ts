@@ -91,20 +91,22 @@ describeIfDb('PaidJobs concurrency & recovery integration', () => {
         );
 
         try {
-            const insertSql = `INSERT INTO paid_jobs (workspace_id, user_id, payment_id, job_type, input, credits_charged, limits, idempotency_key)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
-        ON CONFLICT (idempotency_key) DO UPDATE SET idempotency_key = EXCLUDED.idempotency_key
-        RETURNING id`;
 
-            const payload = [workspace, user, paymentId, 'paid-audit', JSON.stringify({ url: 'https://example.com' }), 1, JSON.stringify({}), idemp];
-
-            const [r1, r2] = await Promise.all([
-                pool.query<{ id: string }>(insertSql, payload),
-                pool.query<{ id: string }>(insertSql, payload),
-            ]);
-
-            const idA = r1.rows[0]?.id;
-            const idB = r2.rows[0]?.id;
+            // Go through createPaidJob, not raw SQL: under a true race Postgres can
+            // raise the payment_id unique violation instead of taking the
+            // idempotency_key ON CONFLICT path, and createPaidJob is what
+            // recovers from that. The raw statement alone was flaky.
+            const { createPaidJob } = await import('../services/paidJobsService.js');
+            const jobInput = {
+                workspaceId: workspace,
+                userId: user,
+                paymentId,
+                jobType: 'paid-audit',
+                input: { url: 'https://example.com' },
+                creditsCharged: 1,
+                idempotencyKey: idemp,
+            };
+            const [idA, idB] = await Promise.all([createPaidJob(jobInput), createPaidJob(jobInput)]);
             expect(idA).toBeTruthy();
             expect(idB).toBeTruthy();
             expect(idA).toBe(idB);

@@ -2979,6 +2979,14 @@ export interface AnswerPresenceResult {
   authority_alignment_score: number;
   /** 0-100: composite presence score derived from evidence */
   answer_presence_score: number;
+  /**
+   * Whether the coverage scores rest on real retrievals. 'not_measured' means
+   * every probe failed (provider down or blocked): the scores are 0 by
+   * construction and must be shown as "not measured", not as a finding.
+   */
+  measurement_status?: 'measured' | 'partial' | 'not_measured';
+  /** Probes whose retrieval succeeded; the coverage denominator. */
+  measured_query_count?: number;
   /** Synthesis Inclusion metrics aligned to modern AI answer visibility measurement */
   synthesis_inclusion: SynthesisInclusionMetrics;
   /**

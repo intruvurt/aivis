@@ -125,7 +125,7 @@ describe.skipIf(!HAS_DB)('tenant route ownership on real Postgres', () => {
   it('visibility-intelligence ledger requires access to the scan', async () => {
     const mod = await import('../routes/visibilityIntelligenceRoutes.js');
     const router = mod.default;
-    const app = express().use(express.json()).use(router);
+    const app = express().use(express.json()).use('/api/visibility-intelligence', router);
     const mine = await request(app)
       .get(`/api/visibility-intelligence/ledger/${auditId}/events`)
       .set('x-test-user', owner);

@@ -2607,15 +2607,38 @@ function computeScores(
   evidence: QueryEvidence[],
   gaps: GapItem[],
   identity: IdentityExtraction,
-): Pick<AnswerPresenceResult, 'entity_clarity_score' | 'citation_coverage_score' | 'authority_alignment_score' | 'answer_presence_score'> {
+): Pick<
+  AnswerPresenceResult,
+  | 'entity_clarity_score'
+  | 'citation_coverage_score'
+  | 'authority_alignment_score'
+  | 'answer_presence_score'
+  | 'measurement_status'
+  | 'measured_query_count'
+> {
   if (evidence.length === 0) {
-    return { entity_clarity_score: 0, citation_coverage_score: 0, authority_alignment_score: 0, answer_presence_score: 0 };
+    return {
+      entity_clarity_score: 0,
+      citation_coverage_score: 0,
+      authority_alignment_score: 0,
+      answer_presence_score: 0,
+      measurement_status: 'not_measured',
+      measured_query_count: 0,
+    };
   }
+
+  // Only probes whose retrieval succeeded measured anything. A failed probe is
+  // neither a hit nor a miss, so it must not enter the coverage denominator.
+  // Before this, misses from failed probes were dropped from the numerator
+  // while staying in the denominator, so a run where every provider failed
+  // reported 100% citation coverage.
+  const measured = evidence.filter((e) => !e.qualification || e.qualification.retrievalSucceeded !== false);
+  const measurement_status: 'measured' | 'partial' | 'not_measured' =
+    measured.length === 0 ? 'not_measured' : measured.length < evidence.length ? 'partial' : 'measured';
 
   // Citation coverage: weight each miss by findingReliability.
   // Gaps below FINDING_RELIABILITY_THRESHOLD are already excluded from the gap array
   // (filtered in detectGaps), but double-check here for defensive correctness.
-  const mentionedCount = evidence.filter((e) => e.mentioned).length;
 
   // Only count gaps backed by evidence above the reliability threshold that actually
   // retrieved category-relevant results. retrievalSucceeded=false and categoryMatched=false
@@ -2630,10 +2653,10 @@ function computeScores(
       return sum + rel;
     }, 0);
 
-  const adjustedTotal = evidence.length;
+  const adjustedTotal = measured.length;
   const adjustedMisses = Math.min(adjustedTotal, reliabilityWeightedMisses);
   const adjustedMentions = Math.max(0, adjustedTotal - adjustedMisses);
-  const mentionRate = adjustedTotal > 0 ? adjustedMentions / adjustedTotal : mentionedCount / evidence.length;
+  const mentionRate = adjustedTotal > 0 ? adjustedMentions / adjustedTotal : 0;
   const citation_coverage_score = Math.round(mentionRate * 100);
 
   // Entity clarity: weight penalties by findingReliability so that low-confidence
@@ -2674,7 +2697,15 @@ function computeScores(
     authority_alignment_score * 0.3,
   );
 
-  return { entity_clarity_score, citation_coverage_score, authority_alignment_score, answer_presence_score };
+  return {
+    entity_clarity_score,
+    citation_coverage_score,
+    authority_alignment_score,
+    // With nothing measured there is no presence evidence at all.
+    answer_presence_score: measurement_status === 'not_measured' ? 0 : answer_presence_score,
+    measurement_status,
+    measured_query_count: measured.length,
+  };
 }
 
 // ─── Orchestrator ─────────────────────────────────────────────────────────────
@@ -3070,3 +3101,6 @@ export async function runAnswerPresenceAnalysis(
 
   return finalResult;
 }
+
+/** Exported for regression tests of the scoring maths. */
+export { computeScores as computeAnswerPresenceScores };

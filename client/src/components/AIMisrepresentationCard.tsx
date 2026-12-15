@@ -22,6 +22,7 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import type { AnalysisResponse } from '@aivis/shared-types';
+import { measuredAnswerPresence } from '../utils/answerPresenceMeasurement.js';
 
 // ── Severity tiers ──────────────────────────────────────────────────────────
 
@@ -41,7 +42,7 @@ interface ProblemStatement {
 // ── Derive one dominant problem statement ───────────────────────────────────
 
 export function deriveProblemStatement(result: AnalysisResponse): ProblemStatement | null {
-  const ap = result.answer_presence;
+  const ap = measuredAnswerPresence(result);
   const cr = result.contradiction_report;
   const competitor = result.competitor_hint;
   const platforms = result.ai_platform_scores;

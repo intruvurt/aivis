@@ -509,6 +509,7 @@ export interface ScrapeResult {
       description?: string;
       keywords?: string;
       ogTitle?: string;
+      ogSiteName?: string;
       ogDescription?: string;
       ogImage?: string;
       /** og:type, e.g. website | article | product (OGP spec: unset is treated as website) */
@@ -597,6 +598,8 @@ type EvalData = {
     description: string;
     keywords: string;
     ogTitle: string;
+    /** og:site_name; the brand name, unlike og:title which often carries a slogan. */
+    ogSiteName?: string;
     ogDescription: string;
     ogImage: string;
     ogType: string;
@@ -1455,6 +1458,7 @@ export function parseHtml(html: string, baseUrl: string, opts: { rendered?: bool
   // OGP spec: first tag from top wins on conflict — .match() returns the first
   // occurrence, which satisfies that rule.
   const ogTitle = getMeta('property', 'og:title');
+  const ogSiteName = getMeta('property', 'og:site_name');
   const ogDesc = getMeta('property', 'og:description');
   const ogImage = getMeta('property', 'og:image');
   const ogType = getMeta('property', 'og:type');
@@ -1643,7 +1647,7 @@ export function parseHtml(html: string, baseUrl: string, opts: { rendered?: bool
     tldrText: tldrText || undefined,
     tldrPosition,
     meta: {
-      description, keywords, ogTitle, ogDescription: ogDesc, ogImage,
+      description, keywords, ogTitle, ogSiteName, ogDescription: ogDesc, ogImage,
       ogType, ogUrl, ogImageAlt, ogImageWidth, ogImageHeight,
       articlePublishedTime, articleModifiedTime,
       twitterCard, twitterTitle, twitterDescription,

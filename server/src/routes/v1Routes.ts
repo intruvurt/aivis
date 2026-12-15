@@ -216,8 +216,8 @@ router.post('/fix', async (req: Request, res: Response) => {
     `SELECT i.id FROM v1_issues i
      JOIN v1_audits a ON a.id = i.audit_id
      JOIN v1_projects p ON p.id = a.project_id
-     WHERE i.id = $1 AND p.org_id = $2`,
-    [issueId, orgId]
+     WHERE i.id = $1 AND p.org_id = $2 AND p.id = $3`,
+    [issueId, orgId, projectId]
   );
   if (!issueCheck.length) return res.status(404).json({ error: 'Issue not found' });
 
@@ -273,8 +273,9 @@ router.post('/pr', async (req: Request, res: Response) => {
     `SELECT f.*, i.title AS issue_title, i.severity
      FROM v1_fixes f
      JOIN v1_issues i ON i.id = f.issue_id
-     WHERE f.id = $1`,
-    [fixId]
+     JOIN v1_audits a ON a.id = i.audit_id
+     WHERE f.id = $1 AND a.project_id = $2`,
+    [fixId, projectId]
   );
   if (!fixRows.length) return res.status(404).json({ error: 'Fix not found' });
 
@@ -331,6 +332,22 @@ router.post('/projects', async (req: Request, res: Response) => {
   }
 
   const pool = getPool();
+
+  // The PR worker acts through this GitHub App installation, so it must be
+  // one the caller installed. A bare id from the body would let a caller open
+  // PRs in another customer's repositories.
+  if (repoInstallationId) {
+    const userId = getUserId(req);
+    const { rows: inst } = await pool.query(
+      `SELECT 1 FROM github_app_installations
+        WHERE installation_id::text = $1 AND user_id = $2 AND suspended_at IS NULL
+        LIMIT 1`,
+      [repoInstallationId, userId],
+    );
+    if (!inst.length) {
+      return res.status(403).json({ error: 'GitHub App installation not found for this account', code: 'INSTALLATION_NOT_OWNED' });
+    }
+  }
 
   // Check for duplicate domain within org
   const { rows: existing } = await pool.query(

@@ -6944,12 +6944,13 @@ app.get(
       }
 
       params.push(limit);
+      // Unauthenticated and labelled anonymised: it read every tenant's audits
+      // and returned their URL, page title and domain, so anyone could list
+      // which sites AiVIS customers audited. Only rank, score and niche now.
       const sql = `
             SELECT
-              url,
+              ROW_NUMBER() OVER (ORDER BY (result->>'visibility_score')::int DESC NULLS LAST)::int AS rank,
               (result->>'visibility_score')::int AS score,
-              COALESCE(result->>'title', '') AS title,
-              COALESCE(result->>'canonical_domain', '') AS domain,
               result->>'niche' AS niche
             FROM audits
             ${where}
@@ -7157,7 +7158,11 @@ app.get(
         // Accept simple filter fields: niche, min_score, max_score, domain_like, recent_days, limit
         const f = cohort.filters as any;
         const params: any[] = [];
-        let where = "WHERE status = 'completed' AND (result->>'visibility_score')::int IS NOT NULL";
+        // Only audits the caller can access: the cohort export lists URLs and
+        // titles, and the filter form used to match every tenant's audits.
+        params.push(userId);
+        let where = `WHERE status = 'completed' AND (result->>'visibility_score')::int IS NOT NULL
+          AND (user_id = $1 OR EXISTS (SELECT 1 FROM workspace_members wm WHERE wm.workspace_id = audits.workspace_id AND wm.user_id = $1))`;
         if (f.niche) {
           params.push(`%${f.niche}%`);
           where += ` AND (result->>'niche') ILIKE $${params.length}`;
@@ -7185,7 +7190,13 @@ app.get(
       } else {
         const urls: string[] = cohort.urls || [];
         if (!Array.isArray(urls) || urls.length === 0) return res.status(400).json({ success: false, error: 'Cohort is empty' });
-        rowsRes = await pool.query(`SELECT url, (result->>'visibility_score')::int AS score, result->>'title' AS title, created_at FROM audits WHERE url = ANY($1::text[])`, [urls]);
+        rowsRes = await pool.query(
+          `SELECT url, (result->>'visibility_score')::int AS score, result->>'title' AS title, created_at
+             FROM audits
+            WHERE url = ANY($1::text[])
+              AND (user_id = $2 OR EXISTS (SELECT 1 FROM workspace_members wm WHERE wm.workspace_id = audits.workspace_id AND wm.user_id = $2))`,
+          [urls, userId],
+        );
       }
 
       // Build CSV

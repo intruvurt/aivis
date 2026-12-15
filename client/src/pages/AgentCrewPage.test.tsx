@@ -41,7 +41,14 @@ const access = (over: Record<string, unknown> = {}) =>
     ...over,
   });
 
-const wf = { id: 'wf-1', name: 'AI search', pipeline_mode: 'audit', topical_clusters: ['ai search'], status: 'active', created_at: '' };
+const wf = {
+  id: 'wf-1',
+  name: 'AI search',
+  pipeline_mode: 'audit',
+  topical_clusters: ['ai search'],
+  status: 'active',
+  created_at: '',
+};
 const draft = {
   id: 'd-1',
   workflow_id: 'wf-1',
@@ -61,7 +68,7 @@ function renderPage() {
   return render(
     <MemoryRouter>
       <AgentCrewPage />
-    </MemoryRouter>,
+    </MemoryRouter>
   );
 }
 
@@ -100,10 +107,18 @@ describe('AgentCrewPage', () => {
 
   it("shows the server's error when an action fails", async () => {
     api.access.mockResolvedValue(access());
-    api.approveDraft.mockResolvedValue({ ok: false, status: 409, data: null, error: 'Only drafts waiting for review can be approved' });
+    api.approveDraft.mockResolvedValue({
+      ok: false,
+      status: 409,
+      data: null,
+      error: 'Only drafts waiting for review can be approved',
+    });
     renderPage();
     fireEvent.click(await screen.findByRole('tab', { name: /Drafts/ }));
     fireEvent.click(await screen.findByRole('button', { name: /Approve/ }));
-    expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Only drafts waiting for review can be approved');
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      'Only drafts waiting for review can be approved'
+    );
   });
 });

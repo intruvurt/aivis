@@ -97,7 +97,8 @@ async function call<T>(path: string, init?: RequestInit): Promise<CrewResult<T>>
       headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
     });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) return { ok: false, status: res.status, data: null, error: errorText(body, res.status) };
+    if (!res.ok)
+      return { ok: false, status: res.status, data: null, error: errorText(body, res.status) };
     return { ok: true, status: res.status, data: body as T, error: null };
   } catch (err: any) {
     return { ok: false, status: 0, data: null, error: err?.message || 'Network error' };
@@ -109,45 +110,76 @@ const post = (body: unknown): RequestInit => ({ method: 'POST', body: JSON.strin
 export const agentCrewApi = {
   access: () => call<CrewAccess>('/access'),
   listWorkflows: () => call<{ workflows: CrewWorkflow[] }>('/workflows'),
-  createWorkflow: (input: { name: string; pipelineMode: CrewWorkflow['pipeline_mode']; topicalClusters: string[] }) =>
-    call<{ workflow: CrewWorkflow }>('/workflows', post(input)),
+  createWorkflow: (input: {
+    name: string;
+    pipelineMode: CrewWorkflow['pipeline_mode'];
+    topicalClusters: string[];
+  }) => call<{ workflow: CrewWorkflow }>('/workflows', post(input)),
   listThreads: (workflowId: string) =>
     call<{ threads: CrewThread[] }>(`/workflows/${encodeURIComponent(workflowId)}/threads`),
-  runDiscovery: (input: { workflowId: string; keywords: string[]; minComments: number; minAgeHours: number }) =>
+  runDiscovery: (input: {
+    workflowId: string;
+    keywords: string[];
+    minComments: number;
+    minAgeHours: number;
+  }) =>
     call<{ threads_discovered: number; threads: CrewThread[] }>(
       '/discovery/run',
-      post({ ...input, providers: ['reddit'] }),
+      post({ ...input, providers: ['reddit'] })
     ),
   generateDraft: (input: { workflowId: string; discoveryThreadId: string; scanId?: string }) =>
     call<{ draft: CrewDraft }>('/drafts/generate', post({ ...input, forensicMode: true })),
   listDrafts: () => call<{ drafts: CrewDraft[] }>('/drafts'),
   approveDraft: (id: string, notes?: string) =>
-    call<{ draft: CrewDraft }>(`/drafts/${encodeURIComponent(id)}/approve`, post(notes ? { notes } : {})),
+    call<{ draft: CrewDraft }>(
+      `/drafts/${encodeURIComponent(id)}/approve`,
+      post(notes ? { notes } : {})
+    ),
   rejectDraft: (id: string, notes: string) =>
     call<{ draft: CrewDraft }>(`/drafts/${encodeURIComponent(id)}/reject`, post({ notes })),
   publishDraft: (id: string) =>
-    call<{ draft: CrewDraft; published_url: string }>(`/drafts/${encodeURIComponent(id)}/publish`, post({})),
-  checkCitations: (input: { workflowId: string; postId: string; modelProviders: string[]; queries: string[] }) =>
-    call<{ results: CrewCitationResult[]; total: number; found: number }>('/citation-hits/check', post(input)),
+    call<{ draft: CrewDraft; published_url: string }>(
+      `/drafts/${encodeURIComponent(id)}/publish`,
+      post({})
+    ),
+  checkCitations: (input: {
+    workflowId: string;
+    postId: string;
+    modelProviders: string[];
+    queries: string[];
+  }) =>
+    call<{ results: CrewCitationResult[]; total: number; found: number }>(
+      '/citation-hits/check',
+      post(input)
+    ),
   listCredentials: () => call<{ credentials: CrewCredential[] }>('/credentials'),
   connectCredential: (platform: CrewPlatform, accessToken: string) =>
     call<{ connected: boolean }>('/credentials/connect', post({ platform, accessToken })),
   revokeCredential: (platform: CrewPlatform) =>
-    call<{ revoked: boolean }>(`/credentials/${encodeURIComponent(platform)}`, { method: 'DELETE' }),
+    call<{ revoked: boolean }>(`/credentials/${encodeURIComponent(platform)}`, {
+      method: 'DELETE',
+    }),
 };
 
 /** Audits the user can attach as evidence (their own, newest first). */
-export async function listRecentAudits(): Promise<Array<{ id: string; url: string; score: number | null; created_at: string }>> {
+export async function listRecentAudits(): Promise<
+  Array<{ id: string; url: string; score: number | null; created_at: string }>
+> {
   try {
     const res = await apiFetch('/api/audits?limit=20');
     if (!res.ok) return [];
     const body: any = await res.json().catch(() => ({}));
-    const raw: any[] = Array.isArray(body) ? body : body?.audits ?? body?.data ?? [];
+    const raw: any[] = Array.isArray(body) ? body : (body?.audits ?? body?.data ?? []);
     return raw
       .map((a) => ({
         id: String(a?.id ?? a?._id ?? ''),
         url: String(a?.url ?? ''),
-        score: typeof a?.visibility_score === 'number' ? a.visibility_score : typeof a?.overallScore === 'number' ? a.overallScore : null,
+        score:
+          typeof a?.visibility_score === 'number'
+            ? a.visibility_score
+            : typeof a?.overallScore === 'number'
+              ? a.overallScore
+              : null,
         created_at: String(a?.created_at ?? a?.createdAt ?? ''),
       }))
       .filter((a) => a.id && a.url);

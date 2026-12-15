@@ -41,6 +41,7 @@ interface KVNamespaceType {
 export interface Env {
   KV?: KVNamespaceType;
   browse_con?: KVNamespaceType;
+  BIX_AIVIS?: KVNamespaceType;
   FIXPACK_CACHE?: {
     get(key: string, type?: 'json'): Promise<unknown>;
     put(key: string, value: string, opts?: { expirationTtl?: number }): Promise<void>;
@@ -208,7 +209,10 @@ function readWorkerSecret(env: Env): string {
 
 function isWorkerAuthorized(request: Request, env: Env): boolean {
   const expected = readWorkerSecret(env);
-  if (!expected) return true;
+  // Fail closed. With no secret set, extract, retrieve and the KV read/write/
+  // delete API were open to anyone (live check 15 Dec 2026: unauthenticated
+  // extract returned 200).
+  if (!expected) return false;
 
   const headerSecret = String(request.headers.get('x-aivis-worker-secret') || '').trim();
   if (headerSecret && headerSecret === expected) return true;
@@ -224,6 +228,9 @@ function isWorkerAuthorized(request: Request, env: Env): boolean {
 function getKvBinding(env: Env): KVNamespaceType | null {
   if (env.KV) return env.KV as KVNamespaceType;
   if (env.browse_con) return env.browse_con as KVNamespaceType;
+  // wrangler.jsonc binds the namespace as BIX_AIVIS; only KV/browse_con were
+  // read, so the deployed worker reported kv_bound:false.
+  if (env.BIX_AIVIS) return env.BIX_AIVIS as KVNamespaceType;
   return null;
 }
 
@@ -1046,7 +1053,7 @@ async function handleKvRequest(request: Request, env: Env): Promise<Response> {
 
   const kv = getKvBinding(env);
   if (!kv) {
-    return Response.json({ error: 'kv_not_bound', message: 'Bind KV in wrangler.jsonc as KV (or browse_con).' }, { status: 500 });
+    return Response.json({ error: 'kv_not_bound', message: 'Bind KV in wrangler.jsonc as BIX_AIVIS (or KV / browse_con).' }, { status: 500 });
   }
 
   const url = new URL(request.url);

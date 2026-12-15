@@ -79,6 +79,26 @@ function decodeAppState(raw: string): GitHubAppState | null {
   }
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const INSTALL_CLAIM_WINDOW_MS = 15 * 60 * 1000;
+
+/**
+ * An AiVIS user id is a UUID; the webhook stores GitHub's numeric sender id
+ * as a placeholder until the installer returns through /callback.
+ */
+export function canClaimInstallation(
+  existing: { user_id?: string | null; created_at?: string | Date | null } | null | undefined,
+  userId: string,
+  now: number = Date.now(),
+): boolean {
+  if (!existing) return true;
+  const owner = String(existing.user_id || '');
+  if (owner === userId) return true;
+  if (UUID_RE.test(owner)) return false;
+  const created = existing.created_at ? new Date(existing.created_at).getTime() : NaN;
+  return Number.isFinite(created) && now - created <= INSTALL_CLAIM_WINDOW_MS;
+}
+
 const router = Router();
 
 // ─── Webhook (unauthenticated - signature-verified) ──────────────────────────
@@ -206,6 +226,17 @@ router.get('/callback', async (req: Request, res: Response) => {
       // The webhook may have already saved the installation with a placeholder user.
       // Update it with the real user ID from the signed state.
       const existing = await getInstallationById(installationId);
+      // installation_id comes from the query string, so anyone holding a valid
+      // state for their own account could name another customer's installation
+      // and take over its repo access. Only claim an installation that has no
+      // AiVIS owner yet (missing, or the webhook's GitHub-id placeholder) and
+      // was created within the state window, or one this user already owns.
+      if (!canClaimInstallation(existing, appState.userId)) {
+        console.warn(
+          `[GitHubApp] Refused to associate installation ${installationId} with user ${appState.userId}: owned by another account or too old to claim`,
+        );
+        return res.redirect(`${frontendUrl}/scorefix?github_app=error&reason=installation_not_claimable`);
+      }
       await saveInstallation(
         appState.userId,
         appState.workspaceId || null,

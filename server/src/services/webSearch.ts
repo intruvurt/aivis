@@ -2,6 +2,7 @@
 // Web search via You.com API (primary) and Geekflare (secondary). Bing HTML scrape retained as
 // a last-resort fallback for non-presence checks only.
 
+import { reasoningControlFor } from '../lib/reasoningBudget.js';
 import { hasOpenRouterKey, openRouterChat, OPENROUTER_EQUIVALENTS } from '../lib/openRouterChat.js';
 import { randomInt } from 'node:crypto';
 import httpFetch from '../lib/httpClient.js';
@@ -807,6 +808,7 @@ export async function checkOpenRouterSearchPresence(
         max_tokens: 900,
         temperature: 0.2,
         stream: false,
+        ...(reasoningControlFor(OPENROUTER_WEB_SEARCH_MODEL) ? { reasoning: reasoningControlFor(OPENROUTER_WEB_SEARCH_MODEL) } : {}),
       }),
       signal: controller.signal,
     });

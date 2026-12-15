@@ -2125,7 +2125,7 @@ router.post('/export-report', async (req: Request, res: Response) => {
 
     const { rows } = await pool.query(
       `SELECT id, url, visibility_score, result, created_at FROM audits
-       WHERE id = $1 AND user_id = $2 AND workspace_id = $3 AND status = 'complete'`,
+       WHERE id = $1 AND user_id = $2 AND workspace_id = $3 AND status IN ('complete', 'completed')`,
       [audit_id, userId, workspaceId],
     );
 
@@ -2383,7 +2383,7 @@ router.post('/remediation-plan', async (req: Request, res: Response) => {
 
     const { rows } = await pool.query(
       `SELECT id, url, visibility_score, result FROM audits
-       WHERE id = $1 AND user_id = $2 AND workspace_id = $3 AND status = 'complete'`,
+       WHERE id = $1 AND user_id = $2 AND workspace_id = $3 AND status IN ('complete', 'completed')`,
       [audit_id, userId, workspaceId],
     );
 

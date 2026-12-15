@@ -78,7 +78,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
       `SELECT id, url, visibility_score, created_at, result
          FROM audits
          WHERE user_id = $1
-           AND status = 'complete'
+           AND status IN ('complete', 'completed')
          ORDER BY created_at DESC
          LIMIT 1`,
       [uid],
@@ -132,7 +132,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
              ROUND(AVG(visibility_score))::int           AS score
            FROM audits
            WHERE user_id = $1
-             AND status = 'complete'
+             AND status IN ('complete', 'completed')
              AND visibility_score IS NOT NULL
              AND created_at > NOW() - INTERVAL '30 days'
            GROUP BY 1
@@ -440,7 +440,7 @@ router.get('/gaps', async (req: Request, res: Response) => {
   try {
     // Pull recommendations from the latest complete audit
     const auditRow = await tenantQuery(
-      `SELECT result FROM audits WHERE user_id = $1 AND status = 'complete' ORDER BY created_at DESC LIMIT 1`,
+      `SELECT result FROM audits WHERE user_id = $1 AND status IN ('complete', 'completed') ORDER BY created_at DESC LIMIT 1`,
       [uid],
     )
       .then((r: any) => r.rows[0] || null);
@@ -549,7 +549,7 @@ router.get('/pages', async (req: Request, res: Response) => {
       `SELECT id, url, visibility_score, result, created_at
          FROM audits
          WHERE user_id = $1
-           AND status = 'complete'
+           AND status IN ('complete', 'completed')
          ORDER BY created_at DESC
          LIMIT 25`,
       [uid],

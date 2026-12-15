@@ -1,3 +1,10 @@
+# NOT USED BY PRODUCTION (checked 2026-12-15): the live Railway service
+# (Lucent-Pictor_ioT) deploys from /railway.json plus dashboard settings, runs
+# one service with WORKER_ROLE=all, and health-checks /api/live. Railway has no
+# [services.*] tables, so the layout below was never deployed. Config as code is
+# deprecated and stops working on 2027-01-01. Kept only because
+# tools/check-production-contract.mjs reads it.
+#
 # Railway multi-service config for AiVIS Cite Ledger.
 #
 # Three services share the same Docker image but boot different entrypoints:

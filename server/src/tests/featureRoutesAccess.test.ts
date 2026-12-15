@@ -228,8 +228,19 @@ describe('featureRoutes tier gating + workspace scoping', () => {
       expect(mockGetBranding).not.toHaveBeenCalled();
     });
 
-    it('updates branding for signal tier with workspace context', async () => {
+    it('blocks signal tier: white label is Agency only (15 Dec 2026)', async () => {
       authState.tier = 'signal';
+      const app = makeApp();
+      const res = await request(app)
+        .put('/api/features/branding')
+        .send({ company_name: 'Acme', primary_color: '#0ea5e9' });
+
+      expect(res.status).toBe(403);
+      expect(mockUpsertBranding).not.toHaveBeenCalled();
+    });
+
+    it('updates branding for agency tier with workspace context', async () => {
+      authState.tier = 'agency';
       mockUpsertBranding.mockResolvedValue({ id: 'brand_1', company_name: 'Acme' });
 
       const app = makeApp();

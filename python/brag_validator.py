@@ -374,8 +374,9 @@ class BragValidator:
         findings: list[dict[str, Any]] = []
 
         # Thin content check
-        word_count = scrape_summary.get("word_count", 0)
-        if isinstance(word_count, (int, float)) and word_count < 100:
+        # A missing word_count means "not reported", not zero words.
+        word_count = scrape_summary.get("word_count")
+        if isinstance(word_count, (int, float)) and not isinstance(word_count, bool) and word_count < 100:
             findings.append({
                 "brag_id": _brag_id("python", "thin_content", str(word_count)),
                 "source": "python",

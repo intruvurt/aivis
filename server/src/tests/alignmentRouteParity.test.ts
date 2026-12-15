@@ -110,7 +110,7 @@ describe('alignment route parity', () => {
         expect(allowed.body.config?.monitoringEnabled).toBe(false);
     });
 
-    it('denies the ALOE read surface below alignment', async () => {
+    it('keeps the ALOE home read surface open but denies gap/settings below alignment', async () => {
         const app = makeApp('/api/aloe', aloeRoutes);
 
         const dashboard = await request(app)
@@ -126,9 +126,10 @@ describe('alignment route parity', () => {
             .get('/api/aloe/settings')
             .set('x-test-tier', 'starter');
 
-        expect(dashboard.status).toBe(403);
+        // /app/home renders the ALOE dashboard for every plan (PR #323).
+        expect(dashboard.status).not.toBe(403);
+        expect(pages.status).not.toBe(403);
         expect(gaps.status).toBe(403);
-        expect(pages.status).toBe(403);
         expect(settings.status).toBe(403);
     });
 

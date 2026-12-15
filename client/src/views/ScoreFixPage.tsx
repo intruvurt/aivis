@@ -93,7 +93,7 @@ const blockerRows = [
 ];
 
 const deliverables = [
-  'Continuous ledger monitoring, evaluates citation presence, entity clarity, and schema integrity every 6 hours',
+  'Before/after ledger checks: re-audits each fixed page for citation presence, entity clarity, and schema integrity',
   'Auto-detection of citation decay: tracks when AI systems stop citing your entity',
   'Auto-detection of entity graph drift: flags missing @id continuity and broken schema links',
   'Evidence delta tracking: compares repair cycle outcomes over time',

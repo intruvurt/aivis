@@ -1571,7 +1571,7 @@ router.post('/analytics/measurement-event', enforceFeature('api'), async (req: R
 });
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// BRANDING / WHITE-LABEL (Signal-tier)
+// BRANDING / WHITE-LABEL (Agency plan)
 // ═══════════════════════════════════════════════════════════════════════════════
 
 router.get('/branding', enforceFeature('whiteLabel'), async (req: Request, res: Response) => {
@@ -1631,7 +1631,7 @@ router.post('/exports/report-pdf-session', enforceFeature('export'), async (req:
 
     const tier = uiTierFromCanonical((req.user?.tier as any) || 'observer');
     if (!TIER_LIMITS[tier].hasWhiteLabel) {
-      return res.status(403).json({ success: false, error: 'Branded PDF export requires Signal or Score Fix.' });
+      return res.status(403).json({ success: false, error: 'Branded PDF export is part of the Agency plan.' });
     }
 
     const branding = await getBranding(req.user!.id, req.workspace!.id);
@@ -1693,7 +1693,7 @@ router.post('/exports/generate-pdf', enforceFeature('export'), async (req: Reque
   if (branded) {
     const tier = uiTierFromCanonical((req.user?.tier as any) || 'observer');
     if (!TIER_LIMITS[tier].hasWhiteLabel) {
-      return res.status(403).json({ success: false, error: 'Branded PDF export requires Signal or Score Fix.' });
+      return res.status(403).json({ success: false, error: 'Branded PDF export is part of the Agency plan.' });
     }
     const branding = await getBranding(req.user!.id, req.workspace!.id);
     if (!branding) {

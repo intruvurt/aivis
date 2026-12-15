@@ -62,6 +62,13 @@ const PipelinePage = React.lazy(() => import('./views/PipelinePage.js'));
 const DatasetStudioPage = React.lazy(() => import('./views/DatasetStudioPage.js'));
 const DomainAuditPage = React.lazy(() => import('./views/DomainAuditPage.js'));
 const ForensicWorkbenchPage = React.lazy(() => import('./views/ForensicWorkbenchPage.js'));
+// Stripe returns buyers to /billing?checkout=success&session_id=...; a plain
+// <Navigate> would drop that query and the billing page could not confirm the unlock.
+function NavigateKeepQuery({ to }: { to: string }) {
+  const location = useLocation();
+  return <Navigate to={`${to}${location.search}${location.hash}`} replace />;
+}
+
 const ALOEDashboardPage = React.lazy(() => import('./views/ALOEDashboardPage.js'));
 const ALOEGapIntelligencePage = React.lazy(() => import('./views/ALOEGapIntelligencePage.js'));
 const ALOEAutoOptimizationPage = React.lazy(() => import('./views/ALOEAutoOptimizationPage.js'));
@@ -1081,7 +1088,7 @@ export default function App() {
             <Route path="/domain-rating" element={<Navigate to="/app/domain-rating" replace />} />
             <Route path="/profile" element={<Navigate to="/app/profile" replace />} />
             <Route path="/settings" element={<Navigate to="/app/settings" replace />} />
-            <Route path="/billing" element={<Navigate to="/app/billing" replace />} />
+            <Route path="/billing" element={<NavigateKeepQuery to="/app/billing" />} />
             <Route path="/notifications" element={<Navigate to="/app/notifications" replace />} />
             <Route path="/admin" element={<Navigate to="/app/admin" replace />} />
             <Route path="/team" element={<Navigate to="/app/team" replace />} />

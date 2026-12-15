@@ -64,7 +64,7 @@ export default function TrialBanner() {
             Try Alignment free for 14 days, unlock deeper diagnostics and remediation workflows
           </span>
           <button
-            onClick={() => navigate('/pricing?intent=alignment-trial')}
+            onClick={() => navigate('/pricing?tier=alignment&confirm=1')}
             className="ml-2 px-3 py-0.5 rounded bg-white/20 hover:bg-white/30 transition-colors text-xs font-semibold"
             type="button"
           >

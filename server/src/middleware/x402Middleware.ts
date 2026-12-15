@@ -6,6 +6,7 @@ import { paymentMiddleware, x402ResourceServer } from '@x402/express';
 import { ExactEvmScheme } from '@x402/evm/exact/server';
 import { HTTPFacilitatorClient } from '@x402/core/server';
 import { buildFacilitatorConfig } from '../lib/x402FacilitatorAuth.js';
+import { isX402SettlementReady } from './x402PaymentGate.js';
 import {
     X402_NETWORK,
     AIVIS_WALLET,
@@ -70,9 +71,14 @@ export function buildX402Middleware(toolName: keyof typeof TOOL_PRICES) {
         if (initPromise) return initPromise;
 
         initPromise = (async () => {
-            if (!isTruthy(process.env.X402_ENABLED)) {
+            if (!isTruthy(process.env.X402_ENABLED) || !isX402SettlementReady()) {
+                // Also covers X402_ENABLED with no CDP API keys: the facilitator
+                // would 401 every call, so answer clearly instead.
                 return function _x402Disabled(_req: Request, res: Response) {
-                    res.status(503).json({ error: 'payment_gate_disabled', message: 'x402 payment membrane disabled' });
+                    res.status(503).json({
+                        error: 'payment_gate_disabled',
+                        message: 'Pay-per-call (x402) is not available right now. Use an AiVIS account or API key with the MCP server at /api/mcp.',
+                    });
                 };
             }
 

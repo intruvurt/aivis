@@ -276,7 +276,7 @@ const TIER_COPY: Record<
       '400 audits per month',
       'Full Triple-Check, 3 models',
       'Multi-model consensus',
-      'White-label reports',
+      'Alert integrations and automation webhooks',
       'API access',
       'GitHub PR generation locked',
     ],
@@ -284,11 +284,11 @@ const TIER_COPY: Record<
   },
   agency: {
     headline: 'Multi-Client VaaS: Built for agencies.',
-    body: 'Agency is built for agencies and multi-client teams. Run the full Detect-Verify-Fix workflow across large client portfolios with team seats, custom domain support, and organization-level controls.',
+    body: 'Agency is built for agencies and multi-client teams. Run the full Detect-Verify-Fix workflow across large client portfolios with team seats, white-label reports, and organization-level controls.',
     includes: [
       '1,500 scans/month with multi-client orchestration',
       '30 team seats for collaboration',
-      'Custom domain and org branding',
+      'White-label PDF reports with your logo and colors',
       'Agency dashboard with multi-client registry',
       'Bulk fix workflows and automation',
       'Unlimited projects under agency policy',
@@ -382,7 +382,7 @@ const TIER_SUMMARY: Record<
     evidence: [
       'Org-level citation registry aggregates',
       'Bulk scan and competitor tracking across clients',
-      'Custom domain and branded ledger report exports',
+      'Branded (white-label) ledger report exports',
     ],
     bestFor: 'Best for digital agencies, consultancies, and multi-client teams.',
   },
@@ -500,7 +500,7 @@ const PRICING_FAQ_ITEMS = [
   },
   {
     question: 'What is the difference between Observer, Starter, Alignment, and Signal?',
-    answer: `Observer provides baseline scoring and a ${PRICING_FIGURES.observerScans}-scan/month probe. Starter ($${PRICING_FIGURES.starterMonthly}/mo, ${PRICING_FIGURES.starterScans} scans) adds full evidence traces, exports, and shareable reports. Alignment ($${PRICING_FIGURES.alignmentMonthly}/mo, ${PRICING_FIGURES.alignmentScans} scans) adds competitor tracking, mention digests, and deeper verification. Signal ($${PRICING_FIGURES.signalMonthly}/mo, ${PRICING_FIGURES.signalScans} scans) adds triple-model verification, alert integrations, automation webhooks, API access, and batch remediation. Agency ($${PRICING_FIGURES.agencyMonthly}/mo, ${PRICING_FIGURES.agencyScans} scans) adds multi-client orchestration controls. Score Fix is a $${PRICING_FIGURES.scoreFixOneTime} one-time add-on with ${PRICING_FIGURES.scoreFixCredits} repair credits, continuous ledger monitoring, and automated GitHub PRs.`,
+    answer: `Observer provides baseline scoring and a ${PRICING_FIGURES.observerScans}-scan/month probe. Starter ($${PRICING_FIGURES.starterMonthly}/mo, ${PRICING_FIGURES.starterScans} scans) adds full evidence traces, exports, and shareable reports. Alignment ($${PRICING_FIGURES.alignmentMonthly}/mo, ${PRICING_FIGURES.alignmentScans} scans) adds competitor tracking, mention digests, and deeper verification. Signal ($${PRICING_FIGURES.signalMonthly}/mo, ${PRICING_FIGURES.signalScans} scans) adds triple-model verification, alert integrations, automation webhooks, API access, and batch remediation. Agency ($${PRICING_FIGURES.agencyMonthly}/mo, ${PRICING_FIGURES.agencyScans} scans) adds multi-client orchestration, 30 team seats and white-label PDF reports. Score Fix is a $${PRICING_FIGURES.scoreFixOneTime} one-time add-on with ${PRICING_FIGURES.scoreFixCredits} repair credits, before/after ledger verification, and automated GitHub PRs.`,
   },
   {
     question: 'How are pricing and limits enforced?',
@@ -514,7 +514,7 @@ const PRICING_FAQ_ITEMS = [
   },
   {
     question: 'How does Score Fix billing work?',
-    answer: `Score Fix is a $${PRICING_FIGURES.scoreFixOneTime} one-time add-on that includes ${PRICING_FIGURES.scoreFixCredits} repair credits, automated GitHub PR remediation, continuous ledger monitoring, and citation decay detection. Purchase Score Fix on top of any plan to unlock automated repairs. Credits do not expire on a monthly cycle.`,
+    answer: `Score Fix is a $${PRICING_FIGURES.scoreFixOneTime} one-time add-on that includes ${PRICING_FIGURES.scoreFixCredits} repair credits, automated GitHub PR remediation, and before/after ledger verification of every fix. Purchase Score Fix on top of any plan to unlock automated repairs. Credits do not expire on a monthly cycle.`,
   },
   {
     question: 'How does annual billing work?',
@@ -774,13 +774,12 @@ function enrichTiersForDisplay(sourceTiers: TierPricing[]): TierPricing[] {
         'Signal+ team workflow automation (Notion/Airtable/CRM via Zapier)',
         /workflow automation|signal\+/i
       );
-      ensureFeature('White-label ledger reports', /white[- ]label/i);
       ensureFeature('Bix AI assistant (30 messages/day)', /bix ai assistant/i);
     }
 
     if (tier.key === 'agency') {
       ensureFeature('Everything in Signal, plus:', /everything in signal/i);
-      ensureFeature('Custom domain and org branding', /custom domain|org branding/i);
+      ensureFeature('White-label PDF reports (your logo, colors and footer)', /white[- ]label/i);
       ensureFeature(
         'Agency dashboard and org-level citation registry',
         /agency dashboard|org.level/i

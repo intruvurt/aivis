@@ -365,7 +365,7 @@ export const TIER_LIMITS = {
         maxApiKeys: 50, maxWebhooks: 100, maxReportDeliveries: -1, maxTeamMembers: 30, maxStoredAudits: -1,
         maxApiRequestsPerMonth: 20000,
         hasAgencyDashboard: true, hasBulkFix: true, hasOrgBranding: true,
-        hasEmbedWidgets: true, hasIndustryBenchmarks: true, hasCustomDomain: true, maxProjects: -1,
+        hasEmbedWidgets: true, hasIndustryBenchmarks: true, hasCustomDomain: false /* not built yet; do not advertise */, maxProjects: -1,
         maxCitationQueries: 200, maxCitationTestsPerMonth: PRICING.agency.limits.citations,
         dailyAiTokenLimit: -1,
     },

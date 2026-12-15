@@ -979,6 +979,150 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
   },
   {
     match: 'exact',
+    path: '/app/home',
+    guide: {
+      title: 'Home',
+      section: 'Overview',
+      summary:
+        'Your latest audit score, citation gaps and the next fix to make, in one place.',
+      nextStep: 'Open the top gap and run its fix path, then re-audit the page.',
+      instructions: [
+        'Start with the highest-impact gap listed.',
+        'Run All (Alignment and up) re-checks every tracked page.',
+        'Re-audit after each fix to confirm the score moved.',
+      ],
+      primaryActionPath: '/app/scan',
+      primaryActionLabel: 'Run an audit',
+    },
+  },
+  {
+    match: 'exact',
+    path: '/app/llm-tracker',
+    guide: {
+      title: 'Live LLM Tracker',
+      section: 'Visibility',
+      summary:
+        'Per-prompt citation tracking across ChatGPT, Perplexity, Claude and Google AI: whether you are named, your rank, sentiment, and the sources each engine cites.',
+      nextStep: 'Add the prompts your buyers ask, then check which engines name a competitor instead of you.',
+      instructions: [
+        "Add prompts in your buyers' own words.",
+        'Compare engines side by side; a gap in one engine usually points to a missing source.',
+        'Open cited sources to see what the engine trusts.',
+      ],
+      primaryActionPath: '/app/scan',
+      primaryActionLabel: 'Run an audit',
+    },
+  },
+  {
+    match: 'exact',
+    path: '/app/semantic-queries',
+    guide: {
+      title: 'Semantic Query Library',
+      section: 'Visibility',
+      summary:
+        '25 ready-made search operators mapped to the citation model (presence, persistence, displacement, decay) for your brand and a competitor.',
+      nextStep: 'Fill in your brand and one competitor, then run or copy the presence queries first.',
+      instructions: [
+        'Enter your brand and a competitor.',
+        'Run presence queries before displacement or decay.',
+        'Copy any query to test it in an AI engine yourself.',
+      ],
+      primaryActionPath: '/app/llm-tracker',
+      primaryActionLabel: 'Open LLM Tracker',
+    },
+  },
+  {
+    match: 'exact',
+    path: '/app/seo-audit',
+    guide: {
+      title: 'Technical SEO Audit',
+      section: 'Technical',
+      summary:
+        'A 12-point technical SEO health check for one URL. It is separate from the AI visibility score.',
+      nextStep: 'Fix failing checks that block crawling first (status, robots, canonical), then the rest.',
+      instructions: [
+        'Enter the page URL and run the check.',
+        'Crawl-blocking failures come first.',
+        'Re-run after fixes to confirm each check passes.',
+      ],
+      primaryActionPath: '/app/scan',
+      primaryActionLabel: 'Run AI visibility audit',
+    },
+  },
+  {
+    match: 'exact',
+    path: '/app/aloe/gaps',
+    guide: {
+      title: 'Gap Intelligence',
+      section: 'ALOE',
+      summary:
+        'Why AI engines are not citing you, grouped by gap type, each with its exact fix path.',
+      nextStep: 'Pick the gap with the most affected pages and run its fix.',
+      instructions: [
+        'Sort by affected pages.',
+        'Open a gap to see the evidence behind it.',
+        'Run the fix, then re-audit the affected pages.',
+      ],
+      primaryActionPath: '/app/aloe',
+      primaryActionLabel: 'Back to ALOE home',
+    },
+  },
+  {
+    match: 'exact',
+    path: '/app/aloe/pages',
+    guide: {
+      title: 'Page-Level Extractability',
+      section: 'ALOE',
+      summary:
+        'Which pages AI can extract and cite, and what blocks each section from being used in answers.',
+      nextStep: 'Open the lowest-scoring page and fix the blocked sections it lists.',
+      instructions: [
+        'Start with your most important pages.',
+        "Each blocked section lists the reason it can't be extracted.",
+        'Re-audit the page after editing it.',
+      ],
+      primaryActionPath: '/app/aloe/gaps',
+      primaryActionLabel: 'Open Gap Intelligence',
+    },
+  },
+  {
+    match: 'exact',
+    path: '/app/aloe/auto-optimize',
+    guide: {
+      title: 'Auto-Optimize',
+      section: 'ALOE',
+      summary:
+        'Choose how automatic fixes are, from manual approval of every change to autonomous remediation.',
+      nextStep: 'Start with manual approval and raise automation once you trust the fixes.',
+      instructions: [
+        'Manual approval shows every change before it ships.',
+        'Higher levels apply fixes without asking.',
+        'You can lower the level at any time.',
+      ],
+      primaryActionPath: '/app/aloe/gaps',
+      primaryActionLabel: 'Open Gap Intelligence',
+    },
+  },
+  {
+    match: 'exact',
+    path: '/app/aloe/edge',
+    guide: {
+      title: 'Edge Injection',
+      section: 'ALOE',
+      summary:
+        "Serve answer blocks and schema at the edge to specific AI crawlers, without editing your site's code.",
+      nextStep: 'Deploy one answer block to one page, then confirm crawlers receive it.',
+      instructions: [
+        'Pick a page and the AI crawlers to target.',
+        'Preview the injected block before deploying.',
+        'Re-audit to confirm the block is picked up.',
+      ],
+      primaryActionPath: '/app/aloe/pages',
+      primaryActionLabel: 'Open page extractability',
+    },
+  },
+  {
+    match: 'exact',
     path: '/app/agency',
     guide: {
       title: 'Agency Workspace',

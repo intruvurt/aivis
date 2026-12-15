@@ -205,7 +205,7 @@ export const TIER_LIMITS: Readonly<Record<UiTier, TierLimits>> = {
         maxApiKeys: 50, maxWebhooks: 100, maxReportDeliveries: -1, maxTeamMembers: 30, maxStoredAudits: -1,
         maxApiRequestsPerMonth: 20_000,
         hasAgencyDashboard: true, hasBulkFix: true, hasOrgBranding: true,
-        hasEmbedWidgets: true, hasIndustryBenchmarks: true, hasCustomDomain: true, maxProjects: -1,
+        hasEmbedWidgets: true, hasIndustryBenchmarks: true, hasCustomDomain: false, maxProjects: -1,
         maxCitationQueries: 200, maxCitationTestsPerMonth: 1000, dailyAiTokenLimit: -1,
     },
     scorefix: {

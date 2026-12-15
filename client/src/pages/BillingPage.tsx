@@ -140,6 +140,39 @@ export default function BillingPage() {
   const { status: featureStatus, updatedAtLabel: featureStatusUpdatedAt } = useFeatureStatus();
 
   const packStatus = searchParams.get('pack');
+  const checkoutStatus = searchParams.get('checkout');
+  const checkoutPlan = String(searchParams.get('plan') || '').toLowerCase();
+  const refreshUser = useAuthStore((s) => s.refreshUser);
+  const [unlockState, setUnlockState] = useState<'idle' | 'waiting' | 'done' | 'slow'>('idle');
+
+  // After Stripe checkout the webhook can land a few seconds after the redirect.
+  // Re-fetch the signed-in user until the new plan shows up, so locked pages
+  // open without a manual reload or a fresh sign-in.
+  useEffect(() => {
+    if (checkoutStatus !== 'success') return;
+    let cancelled = false;
+    setUnlockState('waiting');
+    const planReached = () => {
+      const tier = String(useAuthStore.getState().user?.tier || 'observer').toLowerCase();
+      if (tier === 'observer') return false;
+      return !checkoutPlan || checkoutPlan === tier || checkoutPlan.startsWith(tier);
+    };
+    (async () => {
+      for (let attempt = 0; attempt < 10 && !cancelled; attempt += 1) {
+        await refreshUser({ force: true }).catch(() => false);
+        if (cancelled) return;
+        if (planReached()) {
+          setUnlockState('done');
+          return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+      }
+      if (!cancelled) setUnlockState('slow');
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [checkoutStatus, checkoutPlan, refreshUser]);
 
   // Prefer API_URL if defined, otherwise same-origin.
   const baseUrl = useMemo(() => {
@@ -746,13 +779,13 @@ export default function BillingPage() {
               />
               <div>
                 <p className="text-sm font-semibold text-white">
-                  Signal Trial - {subscription.trial.daysRemaining} day
+                  Alignment trial: {subscription.trial.daysRemaining} day
                   {subscription.trial.daysRemaining !== 1 ? 's' : ''} remaining
                 </p>
                 <p className="text-xs text-white/55">
                   {subscription.trial.endsAt
                     ? `Expires ${new Date(subscription.trial.endsAt).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}`
-                    : 'Subscribe to keep Signal features after the trial ends.'}
+                    : 'Subscribe to keep Alignment features after the trial ends.'}
                 </p>
               </div>
             </div>
@@ -865,6 +898,31 @@ export default function BillingPage() {
               <CreditCard className="w-4 h-4" />
               <p>Loading billing profile…</p>
             </div>
+          )}
+
+          {checkoutStatus === 'success' && unlockState === 'waiting' && (
+            <p className="mb-4 text-sm text-white/80 border border-white/15 bg-charcoal-light rounded-lg px-3 py-2">
+              Payment received. Unlocking your plan, this usually takes a few seconds…
+            </p>
+          )}
+
+          {checkoutStatus === 'success' && unlockState === 'done' && (
+            <p className="mb-4 text-sm text-emerald-300/90 border border-emerald-400/25 bg-emerald-500/10 rounded-lg px-3 py-2">
+              Your plan is active. Every feature in it is unlocked now.
+            </p>
+          )}
+
+          {checkoutStatus === 'success' && unlockState === 'slow' && (
+            <p className="mb-4 text-sm text-amber-200/90 border border-amber-400/25 bg-amber-500/10 rounded-lg px-3 py-2">
+              Payment received, but your plan has not switched over yet. Reload this page in a
+              minute. If it still shows the old plan, contact support with your receipt.
+            </p>
+          )}
+
+          {checkoutStatus === 'cancel' && (
+            <p className="mb-4 text-sm text-white/75 border border-white/10 bg-charcoal-light rounded-lg px-3 py-2">
+              Checkout was canceled. You have not been charged.
+            </p>
           )}
 
           {!loading && !error && packStatus === 'success' && (

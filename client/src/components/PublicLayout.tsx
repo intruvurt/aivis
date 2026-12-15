@@ -12,6 +12,7 @@ const TopNav = React.lazy(() => import('./TopNav.js'));
 const Footer = React.lazy(() => import('./Footer.js'));
 const ScrollToTopButton = React.lazy(() => import('./ScrollToTopButton.js'));
 const RouteGuideBar = React.lazy(() => import('./RouteGuideBar.js'));
+const TrialPromoBubble = React.lazy(() => import('./TrialPromoBubble.js'));
 
 function buildFallbackHeading(pathname: string): string {
   if (pathname === '/') return 'AiVIS Cite Ledger Home';
@@ -204,6 +205,9 @@ export default function PublicLayout() {
       ) : null}
       <Suspense fallback={null}>
         <ScrollToTopButton />
+      </Suspense>
+      <Suspense fallback={null}>
+        <TrialPromoBubble />
       </Suspense>
     </div>
   );

@@ -2224,8 +2224,8 @@ export default function Landing() {
                 </Link>
                 {p.plan === 'alignment' && (
                   <p className="p-trial-note">
-                    14 days free · then ${CANONICAL_PRICING.alignment.billing.monthly}/mo · cancel
-                    anytime
+                    14 days free · no card needed · ${CANONICAL_PRICING.alignment.billing.monthly}/mo
+                    only if you subscribe
                   </p>
                 )}
               </div>

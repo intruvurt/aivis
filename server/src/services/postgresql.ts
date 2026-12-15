@@ -1097,8 +1097,8 @@ export async function runMigrations(): Promise<void> {
               `ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS session_token_last4 VARCHAR(4)`,
               `ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS revoked_at TIMESTAMPTZ`,
               `ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS last_active_at TIMESTAMPTZ DEFAULT NOW()`,
-              `UPDATE user_sessions SET session_token_hash = encode(digest(session_token, 'sha256'), 'hex') WHERE session_token_hash IS NULL AND session_token IS NOT NULL`,
-              `UPDATE user_sessions SET session_token_last4 = RIGHT(session_token, 4) WHERE session_token_last4 IS NULL AND session_token IS NOT NULL`,
+              `DO $$ BEGIN IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'user_sessions' AND column_name = 'session_token') THEN EXECUTE $q$UPDATE user_sessions SET session_token_hash = encode(digest(session_token, 'sha256'), 'hex') WHERE session_token_hash IS NULL AND session_token IS NOT NULL$q$; END IF; END $$`,
+              `DO $$ BEGIN IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'user_sessions' AND column_name = 'session_token') THEN EXECUTE $q$UPDATE user_sessions SET session_token_last4 = RIGHT(session_token, 4) WHERE session_token_last4 IS NULL AND session_token IS NOT NULL$q$; END IF; END $$`,
               `ALTER TABLE user_sessions ALTER COLUMN session_token_hash SET NOT NULL`,
               `CREATE UNIQUE INDEX IF NOT EXISTS idx_user_sessions_token_hash ON user_sessions(session_token_hash)`,
               `CREATE INDEX IF NOT EXISTS idx_user_sessions_active ON user_sessions(user_id, revoked_at, expires_at DESC)`,
@@ -1720,9 +1720,9 @@ export async function runMigrations(): Promise<void> {
               `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS notes JSONB`,
               `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS evidence_id VARCHAR(20)`,
               `ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS entity_id TEXT`,
-              `ALTER TABLE audit_evidence ALTER COLUMN category DROP NOT NULL`,
-              `ALTER TABLE audit_evidence ALTER COLUMN key DROP NOT NULL`,
-              `ALTER TABLE audit_evidence ALTER COLUMN label DROP NOT NULL`,
+              `DO $$ BEGIN IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'audit_evidence' AND column_name = 'category') THEN EXECUTE $q$ALTER TABLE audit_evidence ALTER COLUMN category DROP NOT NULL$q$; END IF; END $$`,
+              `DO $$ BEGIN IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'audit_evidence' AND column_name = 'key') THEN EXECUTE $q$ALTER TABLE audit_evidence ALTER COLUMN key DROP NOT NULL$q$; END IF; END $$`,
+              `DO $$ BEGIN IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'audit_evidence' AND column_name = 'label') THEN EXECUTE $q$ALTER TABLE audit_evidence ALTER COLUMN label DROP NOT NULL$q$; END IF; END $$`,
               `CREATE TABLE IF NOT EXISTS audit_rule_results (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
               audit_id UUID,
@@ -3742,7 +3742,7 @@ export async function runMigrations(): Promise<void> {
                  digest(
                    coalesce(raw_evidence, '') || '|' ||
                    coalesce(source_type, '') || '|' ||
-                   coalesce(extracted_signal, ''),
+                   coalesce(extracted_signal::text, ''),
                    'sha256'
                  ), 'hex')
              WHERE evidence_hash IS NULL`,
@@ -7603,8 +7603,8 @@ export async function runMigrations(): Promise<void> {
         for (const [col, def] of sessionCols) {
           _q(`ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS ${col} ${def}`);
         }
-        _q(`UPDATE user_sessions SET session_token_hash = encode(digest(session_token, 'sha256'), 'hex') WHERE session_token_hash IS NULL AND session_token IS NOT NULL`);
-        _q(`UPDATE user_sessions SET session_token_last4 = RIGHT(session_token, 4) WHERE session_token_last4 IS NULL AND session_token IS NOT NULL`);
+        _q(`DO $$ BEGIN IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'user_sessions' AND column_name = 'session_token') THEN EXECUTE $q$UPDATE user_sessions SET session_token_hash = encode(digest(session_token, 'sha256'), 'hex') WHERE session_token_hash IS NULL AND session_token IS NOT NULL$q$; END IF; END $$`);
+        _q(`DO $$ BEGIN IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'user_sessions' AND column_name = 'session_token') THEN EXECUTE $q$UPDATE user_sessions SET session_token_last4 = RIGHT(session_token, 4) WHERE session_token_last4 IS NULL AND session_token IS NOT NULL$q$; END IF; END $$`);
         _q(`CREATE UNIQUE INDEX IF NOT EXISTS idx_user_sessions_token_hash ON user_sessions(session_token_hash)`);
         _q(`CREATE INDEX IF NOT EXISTS idx_user_sessions_active ON user_sessions(user_id, revoked_at, expires_at DESC)`);
 
@@ -8341,7 +8341,7 @@ export async function runMigrations(): Promise<void> {
         _q(`ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS notes JSONB`);
         _q(`ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS evidence_id VARCHAR(20)`);
         _q(`ALTER TABLE audit_evidence ADD COLUMN IF NOT EXISTS entity_id TEXT`);
-        _q(`ALTER TABLE audit_evidence ALTER COLUMN key DROP NOT NULL`);
+        _q(`DO $$ BEGIN IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'audit_evidence' AND column_name = 'key') THEN EXECUTE $q$ALTER TABLE audit_evidence ALTER COLUMN key DROP NOT NULL$q$; END IF; END $$`);
 
         // ─── SSFR Rule Results ──────────────────────────────────────────────────
         _q(`
@@ -9077,10 +9077,10 @@ export async function runMigrations(): Promise<void> {
       )
     `);
         _q(
-          `CREATE INDEX IF NOT EXISTS idx_audit_evidence_run ON audit_evidence(audit_run_id)`,
+          `DO $$ BEGIN IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'audit_evidence' AND column_name = 'audit_run_id') THEN EXECUTE $q$CREATE INDEX IF NOT EXISTS idx_audit_evidence_run ON audit_evidence(audit_run_id)$q$; END IF; END $$`,
         );
         _q(
-          `CREATE INDEX IF NOT EXISTS idx_audit_evidence_url ON audit_evidence(url)`,
+          `DO $$ BEGIN IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'audit_evidence' AND column_name = 'url') THEN EXECUTE $q$CREATE INDEX IF NOT EXISTS idx_audit_evidence_url ON audit_evidence(url)$q$; END IF; END $$`,
         );
         _q(
           `CREATE INDEX IF NOT EXISTS idx_audit_evidence_created ON audit_evidence(created_at DESC)`,
@@ -11307,6 +11307,12 @@ export async function runMigrations(): Promise<void> {
       BEGIN
         FOREACH tbl IN ARRAY tables_with_tenant
         LOOP
+          IF NOT EXISTS (
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = tbl AND column_name = 'tenant_id'
+          ) THEN
+            CONTINUE;
+          END IF;
           -- Drop existing policies if they exist
           BEGIN
             EXECUTE format('DROP POLICY IF EXISTS %I_tenant_isolation ON %I', tbl || '_rls', tbl);
@@ -11317,14 +11323,14 @@ export async function runMigrations(): Promise<void> {
           EXECUTE format(
             'CREATE POLICY %I ON %I AS PERMISSIVE FOR ALL TO PUBLIC
              USING (
-               COALESCE(current_setting(''app.bypass_rls''), ''false'')::boolean = true
+               current_setting(''app.bypass_rls'', true) = ''true''
                OR tenant_id IS NULL
-               OR tenant_id = COALESCE(current_setting(''app.tenant_id'')::uuid, ''00000000-0000-0000-0000-000000000000''::uuid)
+               OR tenant_id::text = current_setting(''app.tenant_id'', true)
              )
              WITH CHECK (
-               COALESCE(current_setting(''app.bypass_rls''), ''false'')::boolean = true
+               current_setting(''app.bypass_rls'', true) = ''true''
                OR tenant_id IS NULL
-               OR tenant_id = COALESCE(current_setting(''app.tenant_id'')::uuid, ''00000000-0000-0000-0000-000000000000''::uuid)
+               OR tenant_id::text = current_setting(''app.tenant_id'', true)
              )',
             tbl || '_rls',
             tbl

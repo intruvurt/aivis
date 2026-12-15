@@ -78,6 +78,38 @@ const QUESTION_WORDS = ['how', 'what', 'why', 'which', 'when', 'where', 'who', '
 const NATURAL_MODIFIERS = ['best', 'top', 'vs', 'compare', 'alternatives', 'reviews', 'guide', 'help', 'list'];
 const GENERIC_CATEGORY_PATTERNS = /^(ai|seo|marketing|software|saas|tools?|platform|service|app|website)s?$/i;
 
+/** Words too generic to tie a query to this site's topic. */
+const TOPIC_STOPWORDS = new Set([
+  'about', 'after', 'also', 'best', 'from', 'have', 'into', 'more', 'most', 'that', 'their', 'them',
+  'then', 'there', 'these', 'they', 'this', 'what', 'when', 'where', 'which', 'with', 'your', 'yours',
+  'generic', 'organization', 'website', 'webpage', 'webapplication', 'thing', 'online', 'free',
+]);
+
+/**
+ * Topic words for QQS "is this query about this site's subject". Callers
+ * passed the business category enum ("software", "generic") and schema types
+ * ("organization", "website"), which natural queries never contain, so every
+ * unbranded discovery query scored no_entity and was rejected: 11 of 15 on
+ * peerpush.net (15 Dec 2026). Product-topic phrases are split into words.
+ */
+export function topicTokens(phrases: Array<string | null | undefined>): string[] {
+  const out = new Set<string>();
+  for (const phrase of phrases) {
+    for (const raw of String(phrase || '').toLowerCase().split(/[^a-z0-9]+/)) {
+      if (raw.length >= 4 && !TOPIC_STOPWORDS.has(raw)) out.add(raw);
+    }
+  }
+  return [...out];
+}
+
+function mentionsTopic(query: string, tokens: string[]): boolean {
+  return tokens.some((t) => {
+    if (!t) return false;
+    const stem = t.length > 5 && t.endsWith('s') ? t.slice(0, -1) : t;
+    return new RegExp(`\\b${escapeRegExp(stem)}`, 'i').test(query);
+  });
+}
+
 export function containsBrandAlias(text: string, brandName: string): boolean {
   const normalizedText = text.toLowerCase();
   const normalizedBrand = brandName.toLowerCase().trim();
@@ -146,7 +178,8 @@ export function scoreQueryQuality(
   let brand_specificity = 0;
   const hasBrand = brandTokens.some(b => b && containsBrandAlias(q, b));
   if (hasBrand) brand_specificity += 60;
-  if (categoryTokens.some(c => c && q.includes(c.toLowerCase()))) brand_specificity += 25;
+  const hasTopic = mentionsTopic(q, categoryTokens);
+  if (hasTopic) brand_specificity += 25;
   if (words.length >= 3 && hasBrand) brand_specificity += 15; // specific phrase, not bare brand
   brand_specificity = clamp(brand_specificity, 0, 100);
 
@@ -164,7 +197,7 @@ export function scoreQueryQuality(
   // ── Surface relevance (0-100) ─────────────────────────────────────────
   let surface_relevance = 20; // baseline
   if (hasBrand) surface_relevance += 35;
-  if (categoryTokens.some(c => c && q.includes(c.toLowerCase()))) surface_relevance += 30;
+  if (hasTopic) surface_relevance += 30;
   if (intentTypesDetected > 0) surface_relevance += 15;
   surface_relevance = clamp(surface_relevance, 0, 100);
 
@@ -176,12 +209,19 @@ export function scoreQueryQuality(
   const uniqueness = clamp(100 - Math.round(maxOverlap * 100), 0, 100);
 
   // ── Weighted composite ────────────────────────────────────────────────
-  const raw =
-    human_intent * 0.25 +
-    brand_specificity * 0.25 +
-    intent_clarity * 0.20 +
-    surface_relevance * 0.20 +
-    uniqueness * 0.10;
+  // Unbranded discovery queries ("where should I list my product so ChatGPT
+  // recommends it") are the ones that test whether AI recommends the site
+  // without being told its name. Scoring them on brand specificity rejected
+  // every one (10 of 10 on peerpush.net, 15 Dec 2026), so the confidence
+  // layer kept only queries that name the brand. Without a brand, the brand
+  // dimension is left out and the other weights are rescaled.
+  const raw = hasBrand
+    ? human_intent * 0.25 +
+      brand_specificity * 0.25 +
+      intent_clarity * 0.2 +
+      surface_relevance * 0.2 +
+      uniqueness * 0.1
+    : (human_intent * 0.25 + intent_clarity * 0.2 + surface_relevance * 0.2 + uniqueness * 0.1) / 0.75;
 
   // ── Weak query penalty ────────────────────────────────────────────────
   const weak_reasons: string[] = [];
@@ -191,7 +231,9 @@ export function scoreQueryQuality(
     weak_penalty += 25;
     weak_reasons.push('keyword_only: query is too short and keyword-style');
   }
-  if (!hasBrand && brand_specificity < 20) {
+  // Unbranded is fine for a discovery query with a clear intent or topic; it
+  // is only weak when nothing says what the query is about.
+  if (!hasBrand && !hasTopic && intentTypesDetected === 0) {
     weak_penalty += 20;
     weak_reasons.push('no_entity: query does not reference a specific brand or product');
   }
@@ -446,7 +488,8 @@ export function buildAuditConfidence(
   const warnings: string[] = [];
   if (rejected.length > 0) {
     warnings.push(
-      `${rejected.length} of ${totalQueries} ${rejected.length === 1 ? 'query was' : 'queries were'} excluded — too broad or entity-ambiguous.`
+      // These queries were still asked and counted; only the confidence average leaves them out.
+      `${rejected.length} of ${totalQueries} ${rejected.length === 1 ? 'query scored' : 'queries scored'} as too broad or entity-ambiguous and ${rejected.length === 1 ? 'was' : 'were'} left out of the confidence average (all queries were still tested).`
     );
   }
   if (trusted.length < 4 && totalQueries >= 4) {

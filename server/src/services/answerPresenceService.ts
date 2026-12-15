@@ -24,7 +24,7 @@ import * as cheerio from 'cheerio';
 import Fuse from 'fuse.js';
 import type { AnswerPresenceResult, QueryEvidence, GapItem, MatchConfidence } from '@aivis/shared-types';
 import { classifyResult as auditClassifyResult } from './brandAuditEngine.js';
-import { scoreAudit } from './queryTrustEngine.js';
+import { scoreAudit, topicTokens } from './queryTrustEngine.js';
 import { getPool } from './postgresql.js';
 import type { ScrapeResult } from './scraper.js';
 import { generateSpaVisibilityReport } from './spaVisibilityInstrumentation.js';
@@ -3052,11 +3052,11 @@ export async function runAnswerPresenceAnalysis(
 
   // STEP 6b: Query Trust Engine — pure deterministic scoring, no LLM calls
   const brandTokens = [resolvedBrand, ...entityAliases].filter(Boolean).map(s => s.toLowerCase());
-  const categoryTokens = [
+  const categoryTokens = topicTokens([
+    ...identity.productTopics,
+    queryContext.canonicalCategory,
     identity.businessCategory,
-    ...identity.schemaTypes,
-    ...(queryContext.canonicalCategory ? [queryContext.canonicalCategory] : []),
-  ].filter(Boolean).map(s => s.toLowerCase());
+  ]);
   const qteQueries = queries.map(q => ({ text: q.text, intent: q.intent }));
   const qteResult = scoreAudit(qteQueries, evidence, brandTokens, categoryTokens);
 

@@ -79,3 +79,20 @@ describe('fetchSitemap reads robots.txt Sitemap: lines', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('fetchSitemap picks the most useful declared sitemap', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it('prefers an index, then the freshest, and reports its real URL', async () => {
+    const help = '<urlset><url><loc>https://www.nike.com/help/a</loc><lastmod>2019-02-06</lastmod></url></urlset>';
+    const idx = '<sitemapindex><sitemap><loc>https://www.nike.com/p1.xml</loc><lastmod>2026-12-14</lastmod></sitemap></sitemapindex>';
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url.endsWith('/sitemap-us-help.xml')) return new Response(help, { status: 200 });
+      if (url.endsWith('/sitemap-v2-pdp-index.xml')) return new Response(idx, { status: 200 });
+      return new Response('', { status: 404 });
+    }));
+    const r = await fetchSitemap('https://www.nike.com', ['https://www.nike.com/sitemap-us-help.xml', 'https://www.nike.com/sitemap-v2-pdp-index.xml']);
+    expect(r.url).toBe('https://www.nike.com/sitemap-v2-pdp-index.xml');
+    expect(r.freshestMod).toBe('2026-12-14');
+    expect(r.declaredCount).toBe(2);
+  });
+});

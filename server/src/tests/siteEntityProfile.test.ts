@@ -7,6 +7,7 @@ import {
   findCandidateUrls,
   INSUFFICIENT_EVIDENCE,
   isSameSite,
+  decodeHtmlEntities,
 } from '../services/siteEntityProfile.js';
 
 const longText = (s: string) => `${s} `.repeat(30);
@@ -169,6 +170,20 @@ describe('site entity profile', () => {
     expect(about.some((u) => u.includes('magazine'))).toBe(false);
     expect(terms[0]).toBe('https://nike.com/legal/terms-of-use');
     expect(terms.some((u) => u.endsWith('/acg'))).toBe(false);
+  });
+
+  it('decodes &amp; in hrefs and prefers the site terms over promotion terms', () => {
+    expect(decodeHtmlEntities('https://a.example.com/x?a=1&amp;amp;b=2&#38;c=3')).toBe('https://a.example.com/x?a=1&b=2&c=3');
+    const s = scrape();
+    s.url = 'https://nike.com/';
+    s.data.links.internalAnchors = [
+      { href: 'https://www.nike.com/help/a/birthday-promo-terms', text: 'Birthday Promo Terms', context: 'content' },
+      { href: 'https://agreementservice.svs.nike.com/rest/agreement?agreementType=termsOfUse&amp;amp;uxId=com.nike', text: 'Terms of Use', context: 'footer' },
+    ];
+    s.data.links.identityAnchors = [];
+    const terms = findCandidateUrls(s, 'terms');
+    expect(terms[0]).toBe('https://agreementservice.svs.nike.com/rest/agreement?agreementType=termsOfUse&uxId=com.nike');
+    expect(terms.indexOf('https://www.nike.com/help/a/birthday-promo-terms')).toBeGreaterThan(0);
   });
 
   it('finds candidate URLs from on-page links first, same origin only', () => {

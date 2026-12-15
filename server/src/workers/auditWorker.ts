@@ -1036,7 +1036,8 @@ function buildArtifactReceiptEvents(input: {
     {
       artifact: 'sitemap_xml',
       value: sitemap?.present ? `present (${Number(sitemap?.urlCount || 0)} urls)` : 'missing',
-      source: sourceOrigin ? `${sourceOrigin}/sitemap.xml` : 'unknown',
+      // The sitemap actually read (may come from a robots.txt Sitemap: line).
+      source: (sitemap as { url?: string } | undefined)?.url || (sourceOrigin ? `${sourceOrigin}/sitemap.xml` : 'unknown'),
       confidence: sitemap?.fetched ? 0.95 : 0.3,
       assessment: sitemap?.present ? 'discovery graph available' : 'discovery graph unavailable',
     },

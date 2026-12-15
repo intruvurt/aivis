@@ -3145,6 +3145,23 @@ export async function runMigrations(): Promise<void> {
                 AND COALESCE(a.exclude_from_aggregate_research, FALSE) = FALSE
                 AND a.evidence_schema_version IS NOT NULL
                 AND a.methodology_version IS NOT NULL`,
+              // Columns the live citation probe writes. They were only in the
+              // first-boot DDL batch, so databases created earlier never got
+              // them ("column attribution of relation citation_results does
+              // not exist", 15 Dec) and every probe result row failed to save.
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS source_type VARCHAR(20)`,
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS citation_urls JSONB`,
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS attribution JSONB`,
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS model_used TEXT`,
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS model_role VARCHAR(20)`,
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS canonical_entity_id TEXT`,
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS matched_alias TEXT`,
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS match_rule VARCHAR(20) DEFAULT 'no_match'`,
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS match_evidence_ids JSONB DEFAULT '[]'::jsonb`,
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS match_confidence NUMERIC(4,3) DEFAULT 0`,
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS verified_at TIMESTAMPTZ`,
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS verification_status VARCHAR(20)`,
+              `ALTER TABLE citation_results ADD COLUMN IF NOT EXISTS verification_score NUMERIC(4,3)`,
             ];
             // ── Patch version gate: skip 400+ serial round-trips if hash matches ──
             await ensurePatchVersionTable(client);

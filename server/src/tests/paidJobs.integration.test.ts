@@ -1,6 +1,6 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
-import type { PoolClient } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 
 import { getPool, runMigrations } from '../services/postgresql.js';
 import {
@@ -25,6 +25,32 @@ async function withCleanup<T>(fn: (client: PoolClient) => Promise<T>): Promise<T
     }
 }
 
+
+// Paid jobs and x402 payments belong to a real user + workspace (x402 requires a
+// linked account), so each test creates one and afterAll removes them.
+const createdAccounts: Array<{ userId: string; orgId: string; workspaceId: string }> = [];
+
+async function createAccount(pool: Pool): Promise<{ userId: string; workspaceId: string }> {
+    const userId = randomUUID();
+    const orgId = randomUUID();
+    const workspaceId = randomUUID();
+    const tag = userId.slice(0, 8);
+    await pool.query(
+        `INSERT INTO users (id, email, password_hash, tier, is_verified) VALUES ($1, $2, 'fixture-not-a-real-hash', 'observer', true)`,
+        [userId, `paidjobs-${userId}@test.local`],
+    );
+    await pool.query(
+        `INSERT INTO organizations (id, name, slug, owner_user_id) VALUES ($1, $2, $2, $3)`,
+        [orgId, `paidjobs-org-${tag}`, userId],
+    );
+    await pool.query(
+        `INSERT INTO workspaces (id, organization_id, name, slug, created_by_user_id) VALUES ($1, $2, $3, $3, $4)`,
+        [workspaceId, orgId, `paidjobs-ws-${tag}`, userId],
+    );
+    createdAccounts.push({ userId, orgId, workspaceId });
+    return { userId, workspaceId };
+}
+
 describeIfDb('PaidJobs concurrency & recovery integration', () => {
     beforeAll(async () => {
         try {
@@ -38,19 +64,30 @@ describeIfDb('PaidJobs concurrency & recovery integration', () => {
         }
     }, 120_000);
 
+    afterAll(async () => {
+        if (!dbReady) return;
+        const pool = getPool();
+        for (const a of createdAccounts) {
+            await pool.query(`DELETE FROM paid_jobs WHERE user_id = $1`, [a.userId]).catch(() => null);
+            await pool.query(`DELETE FROM payments WHERE user_id = $1`, [a.userId]).catch(() => null);
+            await pool.query(`DELETE FROM workspaces WHERE id = $1`, [a.workspaceId]).catch(() => null);
+            await pool.query(`DELETE FROM organizations WHERE id = $1`, [a.orgId]).catch(() => null);
+            await pool.query(`DELETE FROM users WHERE id = $1`, [a.userId]).catch(() => null);
+        }
+    });
+
     it('creates a single row when two concurrent requests use the same idempotency key', async () => {
         if (!dbReady) return;
         const pool = getPool();
         const idemp = `itest-${randomUUID()}`;
         const paymentId = randomUUID();
-        const workspace = randomUUID();
-        const user = randomUUID();
+        const { userId: user, workspaceId: workspace } = await createAccount(pool);
 
         // Insert a payment record to reference
         await pool.query(
-            `INSERT INTO payments (id, network, asset, amount, payer_wallet, payee_wallet, transaction_hash, tool_name, status)
-       VALUES ($1::uuid,'test','USDC',1.00,'pw','pw','tx-'||$1::uuid::text,'itest','verified')`,
-            [paymentId],
+            `INSERT INTO payments (id, user_id, network, asset, amount, payer_wallet, payee_wallet, transaction_hash, tool_name, status)
+       VALUES ($1::uuid,$2,'test','USDC',1.00,'pw','pw','tx-'||$1::uuid::text,'itest','verified')`,
+            [paymentId, user],
         );
 
         try {
@@ -88,20 +125,18 @@ describeIfDb('PaidJobs concurrency & recovery integration', () => {
         const idemp = `itest-${randomUUID()}`;
         const paymentA = randomUUID();
         const paymentB = randomUUID();
-        const wsA = randomUUID();
-        const wsB = randomUUID();
-        const userA = randomUUID();
-        const userB = randomUUID();
+        const { userId: userA, workspaceId: wsA } = await createAccount(pool);
+        const { userId: userB, workspaceId: wsB } = await createAccount(pool);
 
         await pool.query(
-            `INSERT INTO payments (id, network, asset, amount, payer_wallet, payee_wallet, transaction_hash, tool_name, status)
-       VALUES ($1::uuid,'test','USDC',1.00,'pw','pw','tx-'||$1::uuid::text,'itest','verified')`,
-            [paymentA],
+            `INSERT INTO payments (id, user_id, network, asset, amount, payer_wallet, payee_wallet, transaction_hash, tool_name, status)
+       VALUES ($1::uuid,$2,'test','USDC',1.00,'pw','pw','tx-'||$1::uuid::text,'itest','verified')`,
+            [paymentA, userA],
         );
         await pool.query(
-            `INSERT INTO payments (id, network, asset, amount, payer_wallet, payee_wallet, transaction_hash, tool_name, status)
-       VALUES ($1::uuid,'test','USDC',1.00,'pw','pw','tx-'||$1::uuid::text,'itest','verified')`,
-            [paymentB],
+            `INSERT INTO payments (id, user_id, network, asset, amount, payer_wallet, payee_wallet, transaction_hash, tool_name, status)
+       VALUES ($1::uuid,$2,'test','USDC',1.00,'pw','pw','tx-'||$1::uuid::text,'itest','verified')`,
+            [paymentB, userB],
         );
 
         try {
@@ -135,13 +170,12 @@ describeIfDb('PaidJobs concurrency & recovery integration', () => {
         if (!dbReady) return;
         const pool = getPool();
         const paymentId = randomUUID();
-        const ws = randomUUID();
-        const user = randomUUID();
+        const { userId: user, workspaceId: ws } = await createAccount(pool);
 
         await pool.query(
-            `INSERT INTO payments (id, network, asset, amount, payer_wallet, payee_wallet, transaction_hash, tool_name, status)
-       VALUES ($1::uuid,'test','USDC',1.00,'pw','pw','tx-'||$1::uuid::text,'itest','verified')`,
-            [paymentId],
+            `INSERT INTO payments (id, user_id, network, asset, amount, payer_wallet, payee_wallet, transaction_hash, tool_name, status)
+       VALUES ($1::uuid,$2,'test','USDC',1.00,'pw','pw','tx-'||$1::uuid::text,'itest','verified')`,
+            [paymentId, user],
         );
 
         const jobRes = await pool.query<{ id: string }>(
@@ -166,13 +200,12 @@ describeIfDb('PaidJobs concurrency & recovery integration', () => {
         if (!dbReady) return;
         const pool = getPool();
         const paymentId = randomUUID();
-        const ws = randomUUID();
-        const user = randomUUID();
+        const { userId: user, workspaceId: ws } = await createAccount(pool);
 
         await pool.query(
-            `INSERT INTO payments (id, network, asset, amount, payer_wallet, payee_wallet, transaction_hash, tool_name, status)
-       VALUES ($1::uuid,'test','USDC',1.00,'pw','pw','tx-'||$1::uuid::text,'itest','verified')`,
-            [paymentId],
+            `INSERT INTO payments (id, user_id, network, asset, amount, payer_wallet, payee_wallet, transaction_hash, tool_name, status)
+       VALUES ($1::uuid,$2,'test','USDC',1.00,'pw','pw','tx-'||$1::uuid::text,'itest','verified')`,
+            [paymentId, user],
         );
 
         // processing, locked 20 minutes ago, attempts=0

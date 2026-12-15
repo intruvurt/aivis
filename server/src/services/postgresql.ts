@@ -722,6 +722,7 @@ async function reconcileCriticalTableColumns(client: ClientBase): Promise<void> 
       completed_at       TIMESTAMPTZ,
       failed_at        TIMESTAMPTZ,
       error            TEXT,
+      limits           JSONB       NOT NULL DEFAULT '{}'::jsonb,
       UNIQUE (payment_id),
       UNIQUE (idempotency_key)
     )
@@ -3238,6 +3239,9 @@ export async function runMigrations(): Promise<void> {
                      CHECK (tier IN ('observer', 'starter', 'alignment', 'signal', 'agency', 'scorefix'));
                  END IF;
                END $$`,
+              // paidJobsService writes paid_jobs.limits (per-job page/runtime/LLM caps)
+              // but no CREATE TABLE declared it, so every paid job insert failed.
+              `ALTER TABLE paid_jobs ADD COLUMN IF NOT EXISTS limits JSONB NOT NULL DEFAULT '{}'::jsonb`,
             ];
             // ── Patch version gate: skip 400+ serial round-trips if hash matches ──
             await ensurePatchVersionTable(client);
@@ -11393,6 +11397,7 @@ export async function runMigrations(): Promise<void> {
         completed_at     TIMESTAMPTZ,
         failed_at        TIMESTAMPTZ,
         error            TEXT,
+        limits           JSONB       NOT NULL DEFAULT '{}'::jsonb,
         UNIQUE (payment_id),
         UNIQUE (idempotency_key)
       )`);

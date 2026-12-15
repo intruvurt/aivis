@@ -18,11 +18,18 @@ vi.mock('../middleware/x402Middleware.js', () => ({
                 to: 'wallet_2',
                 transactionHash: '0xabc123',
             },
-            workspace_id: 'ws_1',
-            user_id: 'user_1',
         };
         next();
     },
+}));
+
+// x402 paid tools require a linked account; the API key resolves the payer.
+vi.mock('../services/apiKeyService.js', () => ({
+    validateApiKey: vi.fn(async (key: string) =>
+        key === 'avis_test_key'
+            ? { ok: true, userId: 'user_1', workspaceId: 'ws_1' }
+            : { ok: false, reason: 'invalid' },
+    ),
 }));
 
 vi.mock('../mcp/paymentConfig.js', () => ({
@@ -67,11 +74,23 @@ describe('mcp tools access token enforcement', async () => {
 
         const app = createApp();
 
+        const noAccountRes = await request(app)
+            .post('/api/mcp/tools/run_audit')
+            .send({ url: 'https://example.com' });
+        expect(noAccountRes.status).toBe(401);
+        expect(noAccountRes.body.error).toBe('account_required');
+        expect(recordPaymentMock).not.toHaveBeenCalled();
+
         const createRes = await request(app)
             .post('/api/mcp/tools/run_audit')
+            .set('Authorization', 'Bearer avis_test_key')
             .send({ url: 'https://example.com' });
 
         expect(createRes.status).toBe(202);
+        expect(recordPaymentMock).toHaveBeenCalledWith(expect.objectContaining({ userId: 'user_1' }));
+        expect(createPaidJobMock).toHaveBeenCalledWith(
+            expect.objectContaining({ userId: 'user_1', workspaceId: 'ws_1' }),
+        );
         expect(createRes.body.job_id).toBe('11111111-1111-4111-8111-111111111111');
         expect(typeof createRes.body.access_token).toBe('string');
         expect(createRes.body.access_token.length).toBeGreaterThan(20);

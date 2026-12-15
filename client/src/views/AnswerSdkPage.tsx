@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Card, CardContent } from '../components/ui/Card.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { apiFetch } from '../utils/api.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -249,9 +250,10 @@ export default function AnswerSdkPage() {
     setError(null);
     setResult(null);
     try {
-      const res = await fetch('/api/v1/knowledge-manifest', {
+      // apiFetch resolves /api against API_URL (api.aivis.biz) and attaches the
+      // session bearer; a bare relative fetch hit the Pages frontend instead.
+      const res = await apiFetch('/api/v1/knowledge-manifest', {
         method: 'POST',
-        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });

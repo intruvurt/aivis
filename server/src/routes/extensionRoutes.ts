@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { authRequired } from '../middleware/authRequired.js';
+import { authRequiredOrApiKey } from '../middleware/authOrApiKey.js';
 import { isSafeExternalUrl } from '../middleware/securityMiddleware.js';
 import { sanitizeInput } from '../utils/sanitize.js';
 import { getPool } from '../services/postgresql.js';
@@ -49,12 +49,12 @@ function ensureExtensionTables(): Promise<void> {
 
 const urlSchema = z.string().min(1).max(500);
 
-router.get('/session', authRequired, async (req, res) => {
+router.get('/session', authRequiredOrApiKey(), async (req, res) => {
   const user = (req as any).user;
   return res.json({ success: true, user: { id: user.id, email: user.email, tier: user.tier } });
 });
 
-router.post('/page-snapshot', authRequired, async (req, res) => {
+router.post('/page-snapshot', authRequiredOrApiKey(), async (req, res) => {
   await ensureExtensionTables();
   const parsed = z.object({
     url: urlSchema,
@@ -82,7 +82,7 @@ router.post('/page-snapshot', authRequired, async (req, res) => {
   return res.status(201).json({ success: true });
 });
 
-router.post('/start-audit', authRequired, async (req, res) => {
+router.post('/start-audit', authRequiredOrApiKey('write:audits'), async (req, res) => {
   const parsed = z.object({ url: urlSchema }).safeParse(req.body || {});
   if (!parsed.success) return res.status(400).json({ success: false, error: 'invalid_payload' });
   const user = (req as any).user;
@@ -99,7 +99,7 @@ router.post('/start-audit', authRequired, async (req, res) => {
   return res.status(202).json({ success: true, jobId: String(jobId), status: 'queued' });
 });
 
-router.post('/watch-url', authRequired, async (req, res) => {
+router.post('/watch-url', authRequiredOrApiKey(), async (req, res) => {
   await ensureExtensionTables();
   const parsed = z.object({ url: urlSchema, note: z.string().max(280).optional() }).safeParse(req.body || {});
   if (!parsed.success) return res.status(400).json({ success: false, error: 'invalid_payload' });
@@ -117,7 +117,7 @@ router.post('/watch-url', authRequired, async (req, res) => {
   return res.status(201).json({ success: true, url });
 });
 
-router.get('/watchlist', authRequired, async (req, res) => {
+router.get('/watchlist', authRequiredOrApiKey(), async (req, res) => {
   await ensureExtensionTables();
   const user = (req as any).user;
   const pool = getPool();

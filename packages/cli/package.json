@@ -1,6 +1,6 @@
 {
   "name": "@aivis/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "AiVIS Answer Inclusion CLI — check AI citation readiness, generate manifests, validate schema",
   "type": "module",
   "bin": {
@@ -10,7 +10,7 @@
     "bin/"
   ],
   "engines": {
-    "node": "22.22.3"
+    "node": ">=18"
   },
   "keywords": [
     "aivis",

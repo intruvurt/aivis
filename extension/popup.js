@@ -1,5 +1,5 @@
 const defaults = {
-  apiBase: 'http://api.aivis.biz',
+  apiBase: 'https://api.aivis.biz',
   token: '',
 };
 
@@ -22,6 +22,14 @@ async function saveSettings() {
   const apiBase = ($('apiBase').value || '').trim().replace(/\/$/, '');
   const token = ($('token').value || '').trim();
   if (!apiBase) return setStatus('API base URL is required.', true);
+  // Plain http would be redirected to https, and fetch turns a redirected POST
+  // into a GET, so every action would fail. Only allow http for local dev.
+  if (!/^https:\/\//i.test(apiBase) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(apiBase)) {
+    return setStatus('API base URL must start with https://', true);
+  }
+  if (token && !token.startsWith('avis_')) {
+    return setStatus('Paste an API key that starts with avis_ (session tokens expire in minutes).', true);
+  }
   await chrome.storage.local.set({ aivis_api_base: apiBase, aivis_token: token });
   setStatus('Connection settings saved.');
 }
@@ -47,6 +55,7 @@ async function post(route, payload) {
   const { aivis_api_base, aivis_token } = await chrome.storage.local.get(['aivis_api_base', 'aivis_token']);
   const apiBase = (aivis_api_base || defaults.apiBase).replace(/\/$/, '');
   const token = aivis_token || '';
+  if (!token) throw new Error('Save an API key first.');
   const res = await fetch(`${apiBase}${route}`, {
     method: 'POST',
     headers: {
@@ -56,6 +65,8 @@ async function post(route, payload) {
     body: JSON.stringify(payload),
   });
   const body = await res.json().catch(() => ({}));
+  if (res.status === 401) throw new Error(body.error || 'API key rejected (401).');
+  if (res.status === 403) throw new Error(body.error || 'Not allowed for this key or plan (403).');
   if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
   return body;
 }
@@ -65,10 +76,18 @@ async function runAction(label, route, payload) {
     setStatus(`${label}…`);
     const resp = await post(route, payload);
     setStatus(`${label} complete.`);
-    alert(`${label} success:\n${JSON.stringify(resp, null, 2)}`);
+    showResult(resp);
   } catch (err) {
     setStatus(`${label} failed: ${err.message}`, true);
+    showResult(null);
   }
+}
+
+function showResult(resp) {
+  const el = $('result');
+  if (!resp) { el.hidden = true; el.textContent = ''; return; }
+  el.hidden = false;
+  el.textContent = JSON.stringify(resp, null, 2);
 }
 
 (async () => {

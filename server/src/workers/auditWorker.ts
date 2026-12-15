@@ -3199,8 +3199,13 @@ async function runSingleJobInner(
     try {
       const apHtml = String((scraped?.data as any)?.html || (scraped?.data as any)?.body || '');
       if (apHtml && (finalResult as Record<string, unknown>).success !== false) {
+        // A domain that redirects elsewhere (peerpush.net -> peerpush.com) is
+        // probed under the site that actually serves the page; the domain
+        // probe was "site:peerpush.net", a domain with no pages of its own.
         const apDomain = (() => {
           try {
+            const siteOrigin = (scraped?.data as Record<string, unknown> | undefined)?.siteFilesOrigin;
+            if (typeof siteOrigin === 'string' && siteOrigin) return new URL(siteOrigin).hostname;
             return new URL(scraped.url).hostname;
           } catch {
             return scraped.url;

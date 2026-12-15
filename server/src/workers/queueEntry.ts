@@ -24,6 +24,7 @@ import { startPaidAuditWorker, stopPaidAuditWorker } from './paidAuditWorker.js'
 import { startPaidJobsRecoveryWorker, stopPaidJobsRecoveryWorker } from './paidJobsRecoveryWorker.js';
 import { startCitationWorker, stopCitationWorker } from './citationWorker.js';
 import { startCitationVerificationWorker, stopCitationVerificationWorker } from './citationVerificationWorker.js';
+import { startCiteLedgerWorker, stopCiteLedgerWorker } from './citeLedgerWorker.js';
 import startEmbeddingEnrichmentWorker from './embeddingEnrichmentWorker.js';
 let _embeddingWorker: ReturnType<typeof startEmbeddingEnrichmentWorker> | null = null;
 
@@ -64,6 +65,11 @@ startAuditWorkerLoop();
 startPaidAuditWorker();
 startPaidJobsRecoveryWorker();
 startCitationWorker();
+// cite-ledger consumer: server.ts starts it alongside the citation workers;
+// keep the two entry points consuming the same citation queues.
+void startCiteLedgerWorker().catch((err) => {
+    console.warn('[queue-entry] cite-ledger worker failed to start:', (err as Error)?.message || err);
+});
 try {
     startCitationVerificationWorker();
 } catch (err) {
@@ -84,6 +90,7 @@ const gracefulShutdown = (signal: string) => {
         stopPaidAuditWorker(JOB_TIMEOUT_MS),
         stopPaidJobsRecoveryWorker(),
         stopCitationWorker(),
+        stopCiteLedgerWorker(),
         stopCitationVerificationWorker(JOB_TIMEOUT_MS),
     ]).then(() => {
         try { _embeddingWorker?.close?.(); } catch { };

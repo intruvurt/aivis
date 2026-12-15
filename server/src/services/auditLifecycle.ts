@@ -16,6 +16,11 @@ export interface AuditLifecycle {
 }
 
 export function deriveCitationEvidenceBasis(result: unknown): CitationEvidenceBasis {
+    // A saved multi-model probe is the strongest basis: real answers from live models.
+    const measurement = (result as { citation_measurement?: { basis?: string; answers_judged?: number } })?.citation_measurement;
+    if (measurement && Number(measurement.answers_judged ?? 0) > 0 && measurement.basis !== 'insufficient_quorum') {
+        return 'live_ai_probe';
+    }
     const answerPresence = (result as { answer_presence?: { evidence?: Array<{ source?: string; presence_layer?: string }> } })
         ?.answer_presence;
     const evidence = Array.isArray(answerPresence?.evidence) ? answerPresence.evidence : [];
@@ -28,28 +33,49 @@ export function deriveCitationEvidenceBasis(result: unknown): CitationEvidenceBa
     return basis === 'measured' || basis === 'real' ? 'live_ai_probe' : 'unavailable';
 }
 
+const BASIS_RANK: Record<CitationEvidenceBasis, number> = {
+    unavailable: 0,
+    estimated: 1,
+    web_search_corroboration: 2,
+    openrouter_probe: 3,
+    live_ai_probe: 4,
+};
+
 export function deriveAuditLifecycle(result: unknown): AuditLifecycle {
     const record = (result && typeof result === 'object' ? result : {}) as Partial<AnalysisResponse> & {
         audit_lifecycle?: Partial<AuditLifecycle>;
     };
-    const answerStatus = record.answer_presence_status;
-    const status: AuditLifecycleStatus =
-        record.audit_lifecycle?.status === 'pending' || answerStatus === 'pending'
-            ? 'pending'
-            : record.audit_lifecycle?.status === 'failed' || answerStatus === 'failed'
+    const stored = record.audit_lifecycle;
+    const answerStatus = record.answer_presence_status as string | undefined;
+    // The answer-presence status is the live truth: background checks that
+    // finish after the audit is saved flip it to ready/failed. A stored
+    // lifecycle written at save time ("pending") must not override that.
+    const fromAnswer: AuditLifecycleStatus | null =
+        answerStatus === 'ready'
+            ? 'ready'
+            : answerStatus === 'failed'
                 ? 'failed'
-                : record.audit_lifecycle?.status === 'unavailable' || answerStatus === 'unavailable' || answerStatus === 'skipped'
+                : answerStatus === 'unavailable' || answerStatus === 'skipped'
                     ? 'unavailable'
-                    : record.audit_lifecycle?.status === 'ready' || answerStatus === 'ready'
-                        ? 'ready'
-                        : 'pending';
-    const basis = record.audit_lifecycle?.citation_basis || deriveCitationEvidenceBasis(record);
+                    : answerStatus === 'pending'
+                        ? 'pending'
+                        : null;
+    const status: AuditLifecycleStatus = fromAnswer ?? stored?.status ?? 'pending';
+    const derivedBasis = deriveCitationEvidenceBasis(record);
+    const storedBasis = stored?.citation_basis;
+    const basis: CitationEvidenceBasis =
+        storedBasis && BASIS_RANK[storedBasis] >= BASIS_RANK[derivedBasis] ? storedBasis : derivedBasis;
+    const unchanged = stored?.status === status && storedBasis === basis;
 
     return {
         status,
-        degraded: record.audit_lifecycle?.degraded ?? (status !== 'ready' || basis !== 'live_ai_probe'),
+        degraded: unchanged && typeof stored?.degraded === 'boolean'
+            ? stored.degraded
+            : status !== 'ready' || basis !== 'live_ai_probe',
         citation_basis: basis,
-        missing_stages: record.audit_lifecycle?.missing_stages ?? (status === 'ready' ? [] : ['citation_evidence']),
+        missing_stages: unchanged && Array.isArray(stored?.missing_stages)
+            ? stored!.missing_stages!
+            : status === 'ready' ? [] : ['citation_evidence'],
     };
 }
 

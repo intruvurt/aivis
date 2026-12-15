@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Card } from './ui/Card.js';
 import { Link } from 'react-router-dom';
+import EvidenceProof, { type EvidenceRecord } from './EvidenceProof.js';
 
 // ─── BRAG Evidence Labels ─────────────────────────────────────────────────────
 // Maps ev_* IDs from the server's evidence manifest to human-readable labels.
@@ -248,6 +249,8 @@ interface RecommendationListProps {
   recommendations: Recommendation[];
   /** Current user tier, controls implementation code visibility */
   tier?: string;
+  /** Collected evidence values, keyed by evidence_id, shown under each finding's trail. */
+  evidenceRecords?: EvidenceRecord[];
 }
 
 function getVerificationTone(status?: Recommendation['verification_status']) {
@@ -265,6 +268,7 @@ function getVerificationLabel(status?: Recommendation['verification_status']) {
 export const RecommendationList: React.FC<RecommendationListProps> = ({
   recommendations,
   tier = 'observer',
+  evidenceRecords,
 }) => {
   const [expandedEvidence, setExpandedEvidence] = useState<Set<number>>(new Set());
   const isPaid = tier !== 'observer' && tier !== 'free';
@@ -433,6 +437,13 @@ export const RecommendationList: React.FC<RecommendationListProps> = ({
                           ))}
                         </div>
                       )}
+                      {expandedEvidence.has(idx) &&
+                        evidenceRecords &&
+                        evidenceRecords.length > 0 && (
+                          <div className="mt-2">
+                            <EvidenceProof ids={rec.evidence_ids} records={evidenceRecords} />
+                          </div>
+                        )}
                     </div>
                   )}
                   {(!rec.evidence_ids || rec.evidence_ids.length === 0) && (

@@ -11,6 +11,7 @@
  */
 
 import { getPool } from './postgresql.js';
+import { patchAuditResult } from './auditLatePatch.js';
 import { testMultipleQueries, calculateCitationSummary } from './citationTester.js';
 import { enqueueCitationUrlsFromResult } from '../infra/queues/citationVerificationQueue.js';
 import { recordMentionTrendSnapshot } from './citationIntelligenceService.js';
@@ -413,6 +414,12 @@ export interface AuditCitationMeasurementSummary {
   reused?: boolean;
 }
 
+/** Record that the live measurement ended without a result (skipped or failed). */
+export async function markAuditCitationMeasurementStatus(auditId: string, status: 'unavailable' | 'failed'): Promise<void> {
+  if (!auditId) return;
+  await patchAuditResult(auditId, { citation_measurement_status: status });
+}
+
 /**
  * Attach a finished live measurement to its audit row. Called after the audit
  * row is written, so the final result write cannot overwrite it.
@@ -422,19 +429,12 @@ export async function persistAuditCitationMeasurement(
   summary: AuditCitationMeasurementSummary | null,
 ): Promise<boolean> {
   if (!auditId || !summary) return false;
-  try {
-    const { rowCount } = await getPool().query(
-      `UPDATE audits
-          SET result = jsonb_set(COALESCE(result, '{}'::jsonb), '{citation_measurement}'::text[], $1::jsonb),
-              updated_at = NOW()
-        WHERE id = $2`,
-      [JSON.stringify(summary), auditId],
-    );
-    return (rowCount ?? 0) > 0;
-  } catch (err) {
-    console.warn('[audit-measurement] could not save measurement on audit:', err instanceof Error ? err.message : String(err));
-    return false;
-  }
+  // Lifecycle is recomputed from the merged result, so a measured probe moves
+  // the evidence basis to live_ai_probe. Per-engine ai_platform_scores stay
+  // labelled estimated: the probe measures models, not the four engines.
+  const ok = await patchAuditResult(auditId, { citation_measurement: summary, citation_measurement_status: 'ready' });
+  if (!ok) console.warn(`[audit-measurement] could not save measurement on audit ${auditId}`);
+  return ok;
 }
 
 // ── Multi-model path (CITATION_MULTI_MODEL=true) ──────────────────────────────

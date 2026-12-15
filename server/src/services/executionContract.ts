@@ -185,7 +185,8 @@ export function deriveTraceId(req?: Request): string {
   return fromReq || crypto.randomUUID();
 }
 
-export async function listExecutionTraces(limit: number): Promise<any[]> {
+export async function listExecutionTraces(limit: number, userId: string): Promise<any[]> {
+  if (!userId) return [];
   await ensureTraceTable();
   const pool = getPool();
   const safeLimit = Math.max(1, Math.min(limit, 200));
@@ -193,19 +194,21 @@ export async function listExecutionTraces(limit: number): Promise<any[]> {
     `SELECT trace_id, user_id, workspace_id, action, source, worker_id, outcome,
             supervisor_verdict, approved, cost_score, trust_score, latency_ms, created_at
      FROM execution_traces
+     WHERE user_id::text = $2
      ORDER BY created_at DESC
      LIMIT $1`,
-    [safeLimit],
+    [safeLimit, userId],
   );
   return rows;
 }
 
-export async function getExecutionTraceById(traceId: string): Promise<any | null> {
+export async function getExecutionTraceById(traceId: string, userId: string): Promise<any | null> {
+  if (!userId) return null;
   await ensureTraceTable();
   const pool = getPool();
   const { rows } = await pool.query(
-    `SELECT * FROM execution_traces WHERE trace_id = $1 LIMIT 1`,
-    [traceId],
+    `SELECT * FROM execution_traces WHERE trace_id = $1 AND user_id::text = $2 LIMIT 1`,
+    [traceId, userId],
   );
   return rows[0] || null;
 }

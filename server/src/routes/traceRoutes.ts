@@ -8,7 +8,7 @@ router.use(authRequired);
 
 router.get('/', async (req: Request, res: Response) => {
   const limit = Math.max(1, Math.min(Number(req.query.limit || 100), 200));
-  const traces = await listExecutionTraces(limit);
+  const traces = await listExecutionTraces(limit, String((req as any).user?.id || ''));
   res.json({ success: true, traces, count: traces.length });
 });
 
@@ -19,7 +19,7 @@ router.get('/:id', async (req: Request, res: Response) => {
     return;
   }
 
-  const trace = await getExecutionTraceById(traceId);
+  const trace = await getExecutionTraceById(traceId, String((req as any).user?.id || ''));
   if (!trace) {
     res.status(404).json({ success: false, error: 'trace not found' });
     return;

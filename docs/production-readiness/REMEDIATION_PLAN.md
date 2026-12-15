@@ -94,6 +94,32 @@ Severity: P0 security/data/billing/outage · P1 core function broken or misleadi
 | PR-P2-12 | **New.** RLS is FORCEd on every public table with almost no policies, so it only "works" because the app role bypasses RLS. Isolation is application-only. Confirm with `SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user;` on prod, then either write real policies or stop forcing RLS | `postgresql.ts` patch DO block (FORCE on all tables) |
 | PR-P2-11 | `railway.toml` and `railway.json` disagree (healthcheck path); multi-service tables may be ignored | repo root |
 
+### PR-P2-12 follow-up: route-by-route ownership review (2026-12-15)
+
+Method: every Express route with a path parameter in `server/src/routes/*` and `server.ts` (137 routes) was
+listed by script. Each handler, or the controller it calls, was checked for an owner filter (`user_id`,
+`userCanAccessAudit`, `userCanAccessScan`, workspace membership, signed tokens). Routes that take ids only in the
+body or query string were not swept this way.
+
+| Route | Problem | Fix | Test |
+|---|---|---|---|
+| `GET /api/brag/:auditId` | Any signed-in user could read any audit's BRAG trail | `userCanAccessAudit`, else 404 | `tenantRouteOwnership.test.ts` |
+| `GET /api/traces`, `GET /api/traces/:id` | Listed and returned every user's execution traces | Scoped to `user_id` of the caller | same |
+| `GET /api/query/:queryId/insights` | Any signed-in user could read another tenant's query results | Ownership through `scan_runs.audit_id` | same |
+| `GET /api/public/audit/ledger/:traceId/{events,projection,verify}` | **Unauthenticated**: served the pipeline ledger (URL, scores) of private audits by request id | Only homepage artifact sessions are public, matching `/audit/session/:id`; else 404 | same |
+| `GET /api/visibility-intelligence/ledger/:traceId/{events,projection}` | Any signed-in user could read any scan's events and projection. A duplicate, unreachable `events` route was removed | `userCanAccessScan`, else 404 | same |
+| `GET /api/scorefix/import/zip/:sessionId/*` | Uploaded source ZIPs were readable by any user who had the session id | Session is bound to the uploader | type-checked; random UUID ids made it low risk |
+| `GET /api/payment/solana/:paymentId` | Unauthenticated status lookup returned the payer's `user_id` | `user_id` dropped from the response | n/a |
+
+Checked and fine: citation tests/evidence/schedules/niche ranking, domain audits, BIX routes (`loadAccessibleAudit`),
+MCP job routes (access token), internal compiler routes (fail-closed key), `/api/workers/*` (auth plus admin key in `server.ts`), agent definitions (static registry),
+public homepage trace sessions.
+
+Left open, lower risk:
+- `GET /api/visibility/stream/:runId` has no owner. By design, runs are cached per domain per day and shared,
+  and run ids are random UUIDs.
+- `GET /api/mentions/influence/entity/:entityId` reads the shared `graph_entities` graph by design.
+
 ## Open — P3
 
 | ID | Finding |

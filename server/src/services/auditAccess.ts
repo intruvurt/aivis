@@ -60,4 +60,22 @@ export async function userCanAccessAudit(
   return !!row;
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * A "scan id" in graph/visibility tables is either an audits.id or a scans.id
+ * whose audit_id the caller can access. Fails closed on non-UUID input.
+ */
+export async function userCanAccessScan(
+  scanId: string,
+  userId: string,
+  db: DbLike = getPool(),
+): Promise<boolean> {
+  if (!userId || !UUID_RE.test(scanId)) return false;
+  if (await userCanAccessAudit(scanId, userId, db)) return true;
+  const { rows } = await db.query(`SELECT audit_id FROM scans WHERE id = $1 LIMIT 1`, [scanId]);
+  const auditId = rows[0]?.audit_id ? String(rows[0].audit_id) : '';
+  return auditId ? userCanAccessAudit(auditId, userId, db) : false;
+}
+
 export { AUDIT_ACCESS_SQL };

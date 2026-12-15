@@ -21,6 +21,20 @@ import {
 
 const router = Router();
 
+/**
+ * Ledger trace ids are analysis request ids, including private user audits.
+ * Under /api/public only the homepage artifact session is public, matching
+ * GET /audit/session/:id. Anything else answers 404 so ids cannot be probed.
+ */
+async function isPublicHomepageTrace(traceId: string): Promise<boolean> {
+    try {
+        const artifact = await getAuditSessionById(traceId);
+        return artifact?.session?.session_type === 'homepage';
+    } catch {
+        return false;
+    }
+}
+
 // Public: latest homepage trace session reference.
 // Never fabricates a session. If missing, queues a real session and returns explicit unavailability.
 router.get('/audit/session/latest', async (_req: Request, res: Response) => {
@@ -229,6 +243,7 @@ router.get('/audit/ledger/:traceId/projection', async (req: Request, res: Respon
     try {
         const traceId = String(req.params.traceId || '').trim();
         if (!traceId) return res.status(400).json({ ok: false, code: 'TRACE_ID_REQUIRED' });
+        if (!(await isPublicHomepageTrace(traceId))) return res.status(404).json({ ok: false, code: 'TRACE_NOT_FOUND' });
 
         const atMsRaw = req.query.at_ms;
         const reducerVersion = String(req.query.reducer_version || CURRENT_REDUCER_VERSION);
@@ -264,6 +279,7 @@ router.get('/audit/ledger/:traceId/events', async (req: Request, res: Response) 
     try {
         const traceId = String(req.params.traceId || '').trim();
         if (!traceId) return res.status(400).json({ ok: false, code: 'TRACE_ID_REQUIRED' });
+        if (!(await isPublicHomepageTrace(traceId))) return res.status(404).json({ ok: false, code: 'TRACE_NOT_FOUND' });
 
         const fromSequence = Number(req.query.from_sequence ?? 0);
         const limit = Math.min(Number(req.query.limit ?? 500), 2000);
@@ -292,6 +308,7 @@ router.get('/audit/ledger/:traceId/verify', async (req: Request, res: Response) 
     try {
         const traceId = String(req.params.traceId || '').trim();
         if (!traceId) return res.status(400).json({ ok: false, code: 'TRACE_ID_REQUIRED' });
+        if (!(await isPublicHomepageTrace(traceId))) return res.status(404).json({ ok: false, code: 'TRACE_NOT_FOUND' });
 
         const result = await verifyChain(traceId);
         return res.json({ ok: true, trace_id: traceId, chain_valid: result });

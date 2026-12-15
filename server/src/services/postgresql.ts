@@ -889,6 +889,44 @@ export async function queryInSavepoint(client: pg.Client, sql: string): Promise<
   await client.query('RELEASE SAVEPOINT aivis_patch_stmt');
 }
 
+/**
+ * Apply statements one by one (each in a savepoint), re-running the failures
+ * while a pass still makes progress, so dependency-ordered DDL converges.
+ * Returns the statements that still fail. Never throws for a statement error.
+ */
+export async function applyStatementsUntilStable(
+  client: pg.Client,
+  statements: string[],
+  label: string,
+  maxPasses = 5,
+): Promise<string[]> {
+  let pending = statements;
+  let lastErrors: string[] = [];
+  for (let pass = 1; pending.length > 0 && pass <= maxPasses; pass++) {
+    const failed: string[] = [];
+    const errors: string[] = [];
+    for (const stmt of pending) {
+      try {
+        await queryInSavepoint(client, stmt);
+      } catch (stmtErr: any) {
+        failed.push(stmt);
+        errors.push(String(stmtErr?.message || stmtErr));
+      }
+    }
+    console.log(`[DB] ${label} pass ${pass}: ${pending.length - failed.length} applied, ${failed.length} pending`);
+    const stalled = failed.length === pending.length;
+    pending = failed;
+    lastErrors = errors;
+    if (stalled) break;
+  }
+  pending.forEach((stmt, i) => {
+    console.warn(
+      `[DB] ${label} stmt still failing: ${stmt.replace(/\s+/g, ' ').slice(0, 100)}... | ${(lastErrors[i] || '').slice(0, 100)}`,
+    );
+  });
+  return pending;
+}
+
 async function createMigrationClient(): Promise<pg.Client> {
   // Use DATABASE_DIRECT_URL if available (bypasses PgBouncer)
   // Fall back to DATABASE_URL for environments without separate pooler
@@ -924,6 +962,8 @@ export async function runMigrations(): Promise<void> {
       ? Math.floor(retriesFromEnv)
       : 3;
   let lastError: any;
+  let freshBootstrapPatchPassDone = false;
+  let bootstrapDeferredStatements: string[] = [];
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
@@ -6466,6 +6506,16 @@ export async function runMigrations(): Promise<void> {
             );
           }
 
+          if (bootstrapDeferredStatements.length > 0) {
+            // Second half of a fresh bootstrap: the patches above have added
+            // the columns these deferred bootstrap statements depend on.
+            bootstrapDeferredStatements = await applyStatementsUntilStable(
+              client,
+              bootstrapDeferredStatements,
+              'Bootstrap (after patches)',
+            );
+          }
+
           markDatabaseAvailable();
           console.log("[DB] Database already initialized, schema verified");
           // Commit the transaction before returning. This path still acquired
@@ -6484,14 +6534,17 @@ export async function runMigrations(): Promise<void> {
         console.log(
           `[DB] Running database migrations (non-transactional) - attempt ${attempt}/${maxRetries}...`,
         );
+        // Savepoints: a failed CREATE EXTENSION must not abort the migration
+        // transaction (it used to, so a Postgres without pgvector could never
+        // be bootstrapped even though pgvector is meant to be optional).
         try {
-          await client.query(`CREATE EXTENSION IF NOT EXISTS pgcrypto`);
+          await queryInSavepoint(client, `CREATE EXTENSION IF NOT EXISTS pgcrypto`);
         } catch (_extErr) {
           console.warn("[DB] pgcrypto extension unavailable; digest-based schema backfills may be skipped");
         }
         // Ensure pgvector extension is available before any vector column DDL
         try {
-          await client.query(`CREATE EXTENSION IF NOT EXISTS vector`);
+          await queryInSavepoint(client, `CREATE EXTENSION IF NOT EXISTS vector`);
         } catch (_extErr) {
           // pgvector not installed in this Postgres instance, vector columns will be skipped
           console.warn("[DB] pgvector extension unavailable; vector indexes will not be created");
@@ -11378,10 +11431,15 @@ export async function runMigrations(): Promise<void> {
       $$`);
 
         if (_ddl.length > 0) {
-          console.log(
-            `[DB] Executing ${_ddl.length} DDL statements in single batch...`,
-          );
-          await client.query(_ddl.join(";\n"));
+          // Fresh-database bootstrap. This used to run as one multi-statement
+          // query, so a single ordering problem (an index created before the
+          // column it needs, an optional extension type) aborted the whole
+          // bootstrap and a clean database could never be built from code.
+          // Run each statement in its own savepoint and re-run failures while
+          // passes still make progress (dependency order). What remains is
+          // retried after the patch path, which runs next (see COMMIT below).
+          console.log(`[DB] Bootstrapping ${_ddl.length} DDL statements (per-statement savepoints)...`);
+          bootstrapDeferredStatements = await applyStatementsUntilStable(client, _ddl, 'Bootstrap');
         }
 
         try {
@@ -11400,6 +11458,16 @@ export async function runMigrations(): Promise<void> {
         // would error against an xact-scoped lock anyway).
         await client.query('COMMIT');
         txCommitted = true;
+        if (!freshBootstrapPatchPassDone) {
+          // Existing databases only ever receive the patch path, and the
+          // bootstrap DDL assumes columns that only patches add. Run the patch
+          // path once now (next loop iteration, without consuming a retry),
+          // then retry the deferred bootstrap statements there.
+          console.log("[DB] Fresh database bootstrap committed; running schema patches next");
+          freshBootstrapPatchPassDone = true;
+          attempt--;
+          continue;
+        }
         markDatabaseAvailable();
         migrationsRan = true;
         console.log("[DB] Database migrations complete");

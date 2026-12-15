@@ -36,16 +36,16 @@ export function generateTestToken(
  * Workspace A context (typically owner)
  */
 export const WORKSPACE_A = {
-    id: 'ws-a-uuid-test-123',
+    id: 'a0000000-0000-4000-8000-00000000a001',
     name: 'test-workspace-a',
-    orgId: 'org-a-uuid-test',
+    orgId: 'a0000000-0000-4000-8000-00000000a0a0',
 };
 
 /**
  * User in Workspace A
  */
 export const USER_A = {
-    id: 'user-a-uuid-test-456',
+    id: 'a0000000-0000-4000-8000-00000000a456',
     email: 'user-a@test.local',
     workspaceId: WORKSPACE_A.id,
 };
@@ -65,16 +65,16 @@ export function getWorkspaceAToken(): TestAuthContext {
  * Workspace B context (separate tenant)
  */
 export const WORKSPACE_B = {
-    id: 'ws-b-uuid-test-789',
+    id: 'b0000000-0000-4000-8000-00000000b789',
     name: 'test-workspace-b',
-    orgId: 'org-b-uuid-test',
+    orgId: 'b0000000-0000-4000-8000-00000000b0b0',
 };
 
 /**
  * User in Workspace B
  */
 export const USER_B = {
-    id: 'user-b-uuid-test-101',
+    id: 'b0000000-0000-4000-8000-00000000b101',
     email: 'user-b@test.local',
     workspaceId: WORKSPACE_B.id,
 };

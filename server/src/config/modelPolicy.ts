@@ -136,7 +136,7 @@ export interface AuditModelProvenance {
 export const FREE_MODEL_REGISTRY: ModelRegistryEntry[] = [
     // High-quality free models (as of 2026)
     {
-        modelId: 'qwen/qwen-2.5-72b-instruct:free',
+        modelId: 'google/gemma-4-31b-it:free',
         displayName: 'Qwen 2.5 72B Instruct (Free)',
         provider: 'openrouter',
         tier: 'free',
@@ -146,7 +146,7 @@ export const FREE_MODEL_REGISTRY: ModelRegistryEntry[] = [
         costWeight: 0,
     },
     {
-        modelId: 'meta-llama/llama-3.1-70b-instruct:free',
+        modelId: 'google/gemma-4-31b-it:free',
         displayName: 'Llama 3.1 70B Instruct (Free)',
         provider: 'openrouter',
         tier: 'free',
@@ -156,7 +156,7 @@ export const FREE_MODEL_REGISTRY: ModelRegistryEntry[] = [
         costWeight: 0,
     },
     {
-        modelId: 'mistralai/mistral-nemo:free',
+        modelId: 'google/gemma-4-26b-a4b-it:free',
         displayName: 'Mistral Nemo (Free)',
         provider: 'openrouter',
         tier: 'free',
@@ -166,7 +166,7 @@ export const FREE_MODEL_REGISTRY: ModelRegistryEntry[] = [
         costWeight: 0,
     },
     {
-        modelId: 'google/gemma-2-27b-it:free',
+        modelId: 'google/gemma-4-31b-it:free',
         displayName: 'Gemma 2 27B IT (Free)',
         provider: 'openrouter',
         tier: 'free',
@@ -176,7 +176,7 @@ export const FREE_MODEL_REGISTRY: ModelRegistryEntry[] = [
         costWeight: 0,
     },
     {
-        modelId: 'microsoft/phi-3.5-mini-instruct:free',
+        modelId: 'google/gemma-4-26b-a4b-it:free',
         displayName: 'Phi 3.5 Mini Instruct (Free)',
         provider: 'openrouter',
         tier: 'free',
@@ -235,7 +235,7 @@ export const PAID_MODEL_REGISTRY: Record<string, ModelRegistryEntry[]> = {
             costWeight: 0.5,
         },
         {
-            modelId: 'anthropic/claude-3.5-haiku',
+            modelId: 'openai/gpt-4o-mini',
             displayName: 'Claude 3.5 Haiku',
             provider: 'openrouter',
             tier: 'paid',
@@ -279,7 +279,7 @@ export const PAID_MODEL_REGISTRY: Record<string, ModelRegistryEntry[]> = {
             costWeight: 1.0,
         },
         {
-            modelId: 'x-ai/grok-4',
+            modelId: 'x-ai/grok-4.3',
             displayName: 'Grok 4',
             provider: 'openrouter',
             tier: 'paid',

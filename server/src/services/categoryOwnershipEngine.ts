@@ -223,7 +223,7 @@ async function runDiscoveryProbes(
 
   // Use 3 fastest/most-capable models only to cap cost
   const probeModels = CITATION_PROBE_CHAIN.filter((m) =>
-    ['perplexity/sonar', 'google/gemini-2.5-pro', 'google/gemini-2.5-flash-lite'].includes(m.model),
+    ['perplexity/sonar', 'google/gemini-3.1-pro-preview', 'google/gemini-2.5-flash-lite'].includes(m.model),
   );
 
   const results: Array<{ query: string; model: string; response: string }> = [];
@@ -322,7 +322,7 @@ Generate 5–8 specific, actionable playbook entries to increase this brand's ci
 Return ONLY valid JSON array. No markdown.`;
 
   const raw = await callAIProvider({
-    provider: 'openrouter', model: 'google/gemini-2.5-pro',
+    provider: 'openrouter', model: 'google/gemini-3.1-pro-preview',
     prompt, apiKey,
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
     opts: { max_tokens: 1000, temperature: 0.2, timeoutMs: 25_000 },

@@ -10798,7 +10798,7 @@ type ModelProfile = {
 
 const METHODOLOGY_MODEL_PROFILES: ModelProfile[] = [
   {
-    modelId: "deepseek/deepseek-r1",
+    modelId: "deepseek/deepseek-v4-pro",
     label: "DeepSeek R1",
     tierScope: "observer",
     bias: 1,
@@ -25781,6 +25781,15 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       console.log('[GraphRAGTelemetry] Service initialized');
     } else {
       console.warn('[GraphRAGTelemetry] Service init skipped (database unavailable)');
+    }
+
+    // ── Model catalog check (non-blocking, read-only) ────────────────────────
+    // Logs any configured OpenRouter model ID that is no longer listed, so a
+    // retired model shows up in deploy logs instead of as silent fallbacks.
+    if (process.env.NODE_ENV !== 'test' && process.env.MODEL_CATALOG_CHECK !== 'false') {
+      void import('./services/modelCatalogCheck.js')
+        .then((m) => m.checkConfiguredModelsAgainstCatalog())
+        .catch(() => undefined);
     }
 
     // Start public metrics publisher: periodically broadcast sanitized snapshot to SSE clients

@@ -606,7 +606,9 @@ export default function CitationTracker({
 
   const canRunAuthorityCheck = meetsMinimumTier(userTier as any, 'alignment');
   const canTrackMentions = meetsMinimumTier(userTier as any, 'alignment');
-  const canRunCitationTests = meetsMinimumTier(userTier as any, 'signal');
+  // Matches the server gate on /api/citations/generate-queries and /test
+  // (Starter and up; monthly test caps come from TIER_LIMITS per plan).
+  const canRunCitationTests = meetsMinimumTier(userTier as any, 'starter');
   const normalizedAuthorityTarget = normalizePublicUrlInput(authorityTarget || url || '');
   const businessNameStorageKey = normalizedAuthorityTarget
     ? `aivis-citation-business:${buildTargetKey(normalizedAuthorityTarget)}`
@@ -835,7 +837,7 @@ export default function CitationTracker({
       }
       if (response.status === 403) {
         const errorData = await response.json().catch(() => ({}));
-        setError(errorData.error || 'Citation query generation requires a Signal plan or higher.');
+        setError(errorData.error || 'Citation query generation requires a Starter plan or higher.');
         return;
       }
       if (!response.ok) {
@@ -2367,8 +2369,8 @@ export default function CitationTracker({
 
           {!canRunCitationTests && (
             <span className="text-xs text-white/60">
-              Alignment unlocks the live authority engine. Signal unlocks AI query generation and
-              full multi-platform citation test runs.
+              Starter unlocks AI query generation and multi-platform citation test runs. Alignment
+              adds the live authority engine.
             </span>
           )}
 

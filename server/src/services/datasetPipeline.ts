@@ -586,7 +586,7 @@ Return ONLY a JSON object with these keys:
         const providers = PROVIDERS.length > 0 ? PROVIDERS : FREE_PROVIDERS;
         labelText = await callAIProvider({
             provider: providers[0]?.provider || 'openrouter',
-            model: providers[0]?.model || 'google/gemma-3-27b-it:free',
+            model: providers[0]?.model || 'google/gemma-4-31b-it:free',
             prompt,
             apiKey: process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '',
             opts: { max_tokens: 800, timeoutMs: 15_000 },
@@ -653,7 +653,7 @@ Return ONLY the JSON array, no markdown.`;
         const providers = PROVIDERS.length > 0 ? PROVIDERS : FREE_PROVIDERS;
         rawResponse = await callAIProvider({
             provider: providers[0]?.provider || 'openrouter',
-            model: providers[0]?.model || 'google/gemma-3-27b-it:free',
+            model: providers[0]?.model || 'google/gemma-4-31b-it:free',
             prompt,
             apiKey: process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '',
             opts: { max_tokens: 3000, timeoutMs: 25_000 },

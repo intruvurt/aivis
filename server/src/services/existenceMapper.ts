@@ -38,7 +38,7 @@ import type { IntentFamily, ContentFamily } from './topicClassifier.js';
 import { sanitizeQueryBatch } from './querySanitizer.js';
 
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
-const QUERY_GEN_MODEL = 'google/gemma-3-27b-it:free';
+const QUERY_GEN_MODEL = 'google/gemma-4-31b-it:free';
 const MAX_PARALLEL_PROBES = 3;
 const PROBE_DELAY_MS = 300;
 

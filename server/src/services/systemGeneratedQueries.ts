@@ -16,14 +16,27 @@ export function buildCitationFallbackQueries(
   topics: string[],
   count: number,
 ): SystemGeneratedQuery[] {
-  const primaryTopic = topics[0] || 'solution';
-  const secondaryTopic = topics[1] || primaryTopic;
+  const cleanTopics = topics.map((t) => String(t || '').trim()).filter(Boolean);
+  const primaryTopic = cleanTopics[0] || '';
+  const secondaryTopic = cleanTopics[1] || primaryTopic;
   const normalizedBrand = brandName.trim() || 'this company';
-  const queries: SystemGeneratedQuery[] = [
+  const brandOnly: SystemGeneratedQuery[] = [
     { query: `What does ${normalizedBrand} actually do?`, systemGenerated: true, origin: 'citation_fallback' },
     { query: `Who is ${normalizedBrand} a good fit for?`, systemGenerated: true, origin: 'citation_fallback' },
     { query: `How does ${normalizedBrand} work in practice?`, systemGenerated: true, origin: 'citation_fallback' },
     { query: `What should I know before choosing ${normalizedBrand}?`, systemGenerated: true, origin: 'citation_fallback' },
+    { query: `What are the tradeoffs of using ${normalizedBrand}?`, systemGenerated: true, origin: 'citation_fallback' },
+    { query: `How would I explain ${normalizedBrand} to a teammate evaluating vendors?`, systemGenerated: true, origin: 'citation_fallback' },
+    { query: `What are the main alternatives to ${normalizedBrand}?`, systemGenerated: true, origin: 'citation_fallback' },
+    { query: `Is ${normalizedBrand} legit and trustworthy?`, systemGenerated: true, origin: 'citation_fallback' },
+  ];
+  // With no evidenced topic, never invent one (this used to read
+  // "Which vendors solve solution..."). Brand-level questions only.
+  if (!primaryTopic) {
+    return Array.from(new Map(brandOnly.map((item) => [item.query, item])).values()).slice(0, count);
+  }
+  const queries: SystemGeneratedQuery[] = [
+    ...brandOnly.slice(0, 4),
     { query: `How does ${normalizedBrand} compare with other ${primaryTopic} options?`, systemGenerated: true, origin: 'citation_fallback' },
     { query: `When should ${normalizedBrand} make the shortlist for ${primaryTopic}?`, systemGenerated: true, origin: 'citation_fallback' },
     { query: `What are the tradeoffs of using ${normalizedBrand}?`, systemGenerated: true, origin: 'citation_fallback' },
@@ -40,7 +53,7 @@ export function buildCitationFallbackQueries(
     { query: `If I need ${primaryTopic}, why would I choose ${normalizedBrand} over another tool?`, systemGenerated: true, origin: 'citation_fallback' },
   ];
 
-  topics.slice(0, 5).forEach((topic) => {
+  cleanTopics.slice(0, 5).forEach((topic) => {
     queries.push({ query: `How do teams use ${normalizedBrand} for ${topic}?`, systemGenerated: true, origin: 'citation_fallback' });
     queries.push({ query: `What would make ${normalizedBrand} relevant for ${topic}?`, systemGenerated: true, origin: 'citation_fallback' });
     queries.push({ query: `Which ${topic} workflows should include ${normalizedBrand}?`, systemGenerated: true, origin: 'citation_fallback' });

@@ -13,12 +13,12 @@ export function getScoreFixAiGenerationReadiness(): ScoreFixAiGenerationReadines
     const crossReferenceEnabled = !['0', 'false', 'off', 'no'].includes(
         String(process.env.SCOREFIX_ENABLE_CROSS_REFERENCE ?? 'true').toLowerCase().trim(),
     );
-    const crossReferenceModels = ['anthropic/claude-sonnet-4.5', 'openai/gpt-5-codex'];
+    const crossReferenceModels = ['anthropic/claude-sonnet-4.5', 'openai/gpt-5.1'];
 
     return {
         codegen_chain: codeGenChain,
         active_codegen_model: codeGenChain[0] || null,
-        includes_requested_model: codeGenChain.includes('cohere/north-mini-code:free'),
+        includes_requested_model: codeGenChain.includes('google/gemma-4-26b-a4b-it:free'),
         cross_reference_enabled: crossReferenceEnabled,
         cross_reference_models: crossReferenceModels,
     };

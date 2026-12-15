@@ -52,6 +52,9 @@ const AUDIT_LIMITS = {
     agency: 1500,
     scorefix: 250,
 };
+// Subscription ladder, lowest first. Score Fix is a one-time product with its
+// own feature set and is deliberately not on this ladder.
+const SUBSCRIPTION_LADDER = ['observer', 'starter', 'alignment', 'signal', 'agency'];
 function buildFeaturesFor(tier) {
     const f = {
         dimensionScores: true,
@@ -74,21 +77,27 @@ function buildFeaturesFor(tier) {
         schemaPatchFiles: false,
         reAuditIncluded: false,
     };
-    if (tier === 'starter') {
+    // Subscription tiers are cumulative: each tier keeps every feature of the
+    // tiers below it. (Before 15 Dec 2026 each block only applied to its own
+    // tier, so Alignment, Signal and Agency lost Starter features such as
+    // bragEvidenceIds, and Agency had none of the paid features at all.)
+    const rank = SUBSCRIPTION_LADDER.indexOf(tier);
+    if (rank >= SUBSCRIPTION_LADDER.indexOf('starter')) {
         f.bragEvidenceIds = true;
         f.priorityRankedFindings = true;
         f.fixRecommendations = true;
     }
-    if (tier === 'alignment') {
+    if (rank >= SUBSCRIPTION_LADDER.indexOf('alignment')) {
         f.competitorRetrievalAnalysis = true;
         f.historicalScoreTracking = true;
         f.priorityFixPacks = true;
+        f.apiAccess = true;
     }
-    if (tier === 'signal') {
+    if (rank >= SUBSCRIPTION_LADDER.indexOf('signal')) {
+        f.tripleCheckConsensus = true;
         f.tripleCheckPipeline = true;
         f.multiModelConsensus = true;
         f.whiteLabelReports = true;
-        f.apiAccess = true;
     }
     if (tier === 'scorefix') {
         f.singleUrlDeepAudit = true;

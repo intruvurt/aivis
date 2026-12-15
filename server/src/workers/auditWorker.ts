@@ -3493,6 +3493,7 @@ async function runSingleJobInner(
           inserted: interpretationSnapshot.inserted,
           skipped_reason: interpretationSnapshot.skippedReason,
           level: interpretationSnapshot.driftLevel,
+          comparison: interpretationSnapshot.comparison,
           metrics: interpretationSnapshot.metrics,
           remediation_verify: interpretationSnapshot.verify,
           policy: interpretationSnapshot.policy,

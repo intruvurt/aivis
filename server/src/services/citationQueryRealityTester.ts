@@ -90,7 +90,7 @@ export const DEFAULT_CITATION_ENGINES: CitationEngine[] = [
     },
     {
         id: 'grok-native-search',
-        model: 'x-ai/grok-4',
+        model: 'x-ai/grok-4.3',
         plugins: [{ id: 'web', engine: 'native' }],
         note: 'xAI native web + X/Twitter search grounding.',
     },

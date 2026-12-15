@@ -11,6 +11,7 @@
  * real `url_citation` annotations, which are returned as `citedUrls`. That is
  * what makes citation probes evidence-backed rather than model recall.
  */
+import { resolveLiveModelId } from '../config/retiredModels.js';
 import { httpFetch } from './httpClient.js';
 
 const OPENROUTER_CHAT_URL = `${(process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1').replace(/\/+$/, '')}/chat/completions`;
@@ -68,7 +69,7 @@ export async function openRouterChat(opts: OpenRouterChatOptions): Promise<OpenR
   messages.push({ role: 'user', content: opts.prompt });
 
   const body: Record<string, unknown> = {
-    model: opts.model,
+    model: resolveLiveModelId(opts.model),
     messages,
     max_tokens: opts.maxTokens ?? 600,
     temperature: opts.temperature ?? 0.2,

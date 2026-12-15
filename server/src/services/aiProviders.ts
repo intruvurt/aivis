@@ -242,7 +242,7 @@ export const SCOREFIX_CODE_GEN_CHAIN: AiProviderConfig[] = [
   },
   {
     provider: 'openrouter',
-    model: 'cohere/north-mini-code:free',
+    model: 'google/gemma-4-26b-a4b-it:free',
     endpoint: OPENROUTER_ENDPOINT,
     label: 'North Mini Code',
     displayName: 'Cohere North Mini Code (Free)',
@@ -266,54 +266,26 @@ export const ALIGNMENT_PRIMARY = normalizeAiProvider(auditModelChain[0]);
 export const UPLOAD_AUDIT_PRIMARY = normalizeAiProvider('meta-llama/llama-3.3-70b-instruct');
 
 // ── Free model providers (Observer tier - $0.00 per scan) ──
-// Ordered by guardrail compatibility first, then JSON-output reliability.
-// Google/Gemma :free models are placed last, they 404 on accounts with strict
-// OpenRouter data-policy settings (https://openrouter.ai/settings/privacy).
-// Non-Google providers (NVIDIA, MiniMax, OpenAI-OSS) are tried first.
-// Verified against OpenRouter /models?q=:free on 2026-05-04.
+// Only :free models still listed in OpenRouter's public catalog (checked
+// 15 Dec 2026, GET /api/v1/models). The earlier non-Google free entries
+// (gpt-oss-120b:free, nemotron-3-super/nano:free, minimax-m2.5:free) were
+// retired, so every call to them failed. Gemma :free can 404 on accounts with
+// strict data-policy settings (https://openrouter.ai/settings/privacy);
+// callers keep non-OpenRouter fallbacks after this list for that case.
 export const FREE_PROVIDERS: AiProvider[] = [
-  {
-    provider: 'openrouter',
-    model: 'openai/gpt-oss-120b:free',
-    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'GPT-OSS 120B (Free)',
-    label: 'GPT-OSS 120B',
-  },
-  {
-    provider: 'openrouter',
-    model: 'nvidia/nemotron-3-super-120b-a12b:free',
-    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'Nemotron 3 Super 120B (Free)',
-    label: 'Nemotron 3 Super 120B',
-  },
-  {
-    provider: 'openrouter',
-    model: 'minimax/minimax-m2.5:free',
-    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'MiniMax M2.5 (Free)',
-    label: 'MiniMax M2.5',
-  },
-  {
-    provider: 'openrouter',
-    model: 'nvidia/nemotron-3-nano-30b-a3b:free',
-    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'Nemotron 3 Nano 30B (Free)',
-    label: 'Nemotron 3 Nano 30B',
-  },
-  // Google Gemma :free models, placed last; require lenient data-policy settings
   {
     provider: 'openrouter',
     model: 'google/gemma-4-31b-it:free',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'Gemini 4 31B (Free)',
-    label: 'Gemini 4 31B',
+    displayName: 'Gemma 4 31B (Free)',
+    label: 'Gemma 4 31B',
   },
   {
     provider: 'openrouter',
     model: 'google/gemma-4-26b-a4b-it:free',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    displayName: 'Gemini 4 26B MoE (Free)',
-    label: 'Gemini 4 26B MoE',
+    displayName: 'Gemma 4 26B MoE (Free)',
+    label: 'Gemma 4 26B MoE',
   },
 ];
 

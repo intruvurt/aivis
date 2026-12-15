@@ -46,7 +46,7 @@ Cloudflare Pages (aivis.biz)  --->  api.aivis.biz (Railway "web", WORKER_ROLE=ap
 
 With the repo's `railway.toml` (web: `ENABLE_QUEUE=false`; queue-worker: `queueEntry.js`), the right-hand
 consumers run **nowhere**. Production audits do complete (earlier live checks), so prod must be configured
-differently from the repo. Finding PR-P1-06.
+differently from the repo. **Update 15 Dec:** the Railway project has no queue-worker or automation-worker service; the only app service (Lucent-Pictor_ioT) runs `node server/startup/entry.mjs`, so `railway.toml`'s `[services.*]` tables are not deployed and consumers start from `server.ts` when its queue role is on. Finding PR-P1-06 (now P2).
 
 ## Main execution path (synchronous audit)
 

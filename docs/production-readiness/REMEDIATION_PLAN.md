@@ -56,7 +56,7 @@ Severity: P0 security/data/billing/outage · P1 core function broken or misleadi
 | ID | Finding | Minimal safe remediation | Regression test |
 |---|---|---|---|
 | PR-P1-01 | Clean DB bootstrap fails (no-pgvector abort; `audits.entity_id` index before column; 7 persistent errors) | Baseline migration from a prod `pg_dump --schema-only`; make pgvector failure truly optional; CI job that boots on empty Postgres | CI: empty PG → `/api/readiness` 200 and zero DDL errors |
-| PR-P1-06 | `queueEntry.ts` starts 4 consumers; citation, cite-ledger, citation-verification and 11 others start only from `server.ts` | First confirm prod start commands in the Railway dashboard. Then either make `queueEntry.ts` start the full consumer set or set `WORKER_ROLE=queue` + `server.js` for the queue service | Boot test asserting each queue has a registered consumer (BullMQ `getWorkers()`) |
+| PR-P1-06 | Downgraded to P2 (15 Dec): `queueEntry.ts` starts 4 consumers, but production runs no queue-worker service (Railway: Redis, Lucent-Pictor_ioT, Python-Citation-Service, Postgres, PgBouncer). The web service loads `server.ts`, which starts all queue consumers when Redis is up and `ENABLE_QUEUE`/`ENABLE_AUDIT_WORKER`/queue `WORKER_ROLE` is set | #297 adds citation + verification to `queueEntry.ts`; add `startCiteLedgerWorker`/`stopCiteLedgerWorker` too. Confirm in prod logs: `[Workers] Queue workers started (…citation/cite-ledger…)` vs `Queue-core workers skipped` | Boot test asserting each queue has a registered consumer |
 | PR-P1-07 | DB-gated test suites rotted (24 failures) and never run | Fix fixtures (`organization_id`, payments columns, Redis mock), then run them in `ci:local` with a disposable Postgres + Redis | The suites themselves |
 | PR-P1-08 | No live production verification possible from the audit environment | Run `verify:deployment:prod` and a scripted two-tenant probe from a session in the `aivis` cloud environment (allows `aivis.biz`) or via Remote Control | Smoke test output attached to the release |
 
@@ -90,7 +90,7 @@ Severity: P0 security/data/billing/outage · P1 core function broken or misleadi
 ## Suggested order
 
 1. Deploy this branch; read the first boot's `Schema patch complete` line and the `users_tier_canonical` definition in prod.
-2. PR-P1-06 (confirm Railway start commands; this decides whether citation verification runs at all).
+2. PR-P1-06: read the Lucent-Pictor_ioT startup log for `Queue workers started` vs `Queue-core workers skipped`; that decides whether citation verification runs at all.
 3. PR-P1-07 + PR-P1-01 together (a disposable-Postgres CI job unblocks both).
 4. PR-P1-08 live smoke from the `aivis` environment.
 5. P2 security items (06, 07, 04, 05), then the rest.

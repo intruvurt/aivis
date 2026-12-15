@@ -98,9 +98,11 @@ export function capWords(text: string, max = ENTITY_PROFILE_MAX_WORDS): string {
 }
 
 const PATTERNS: Record<'about' | 'privacy' | 'terms' | 'imprint', { href: RegExp; text: RegExp; fallback: string[] }> = {
-  about: { href: /(\/(about|about-us|company|who-we-are|our-story)(\/|$|\?|\.html)|^https?:\/\/about\.)/i, text: /^(about|about us|about [\w&.' -]{1,40}|our story|company|who we are)$/i, fallback: ['/about', '/about-us', '/company'] },
+  // about.<site> counts only at its root (or a locale root): about.nike.com/en/magazine/... is an article.
+  about: { href: /(\/(about|about-us|company|who-we-are|our-story)(\/|$|\?|\.html)|^https?:\/\/about\.[^/]+\/?([a-z]{2}([-_][a-z]{2})?\/?)?$)/i, text: /^(about|about us|about [\w&.'-]+( [\w&.'-]+)?|our story|our company|company|who we are)$/i, fallback: ['/about', '/about-us', '/company'] },
   privacy: { href: /privacy/i, text: /privacy/i, fallback: ['/privacy', '/privacy-policy'] },
-  terms: { href: /(terms|tos|conditions)/i, text: /(terms|conditions)/i, fallback: ['/terms', '/terms-of-service', '/terms-and-conditions'] },
+  // Match the policy itself, not any link containing "conditions" (Nike's "All Conditions Gear" = /acg).
+  terms: { href: /(terms|\/tos(\/|$|\.|\?)|conditions-of-(use|sale)|agreementtype=termsofuse)/i, text: /^(terms|terms of (use|service|sale)|terms (&|and) conditions|conditions of (use|sale)|terms (&|and) policies|legal)$/i, fallback: ['/terms', '/terms-of-service', '/terms-and-conditions'] },
   imprint: { href: /(imprint|impressum|legal-notice|legal$)/i, text: /(imprint|impressum|legal notice)/i, fallback: [] },
 };
 

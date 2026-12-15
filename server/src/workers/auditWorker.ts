@@ -456,6 +456,7 @@ async function appendForensicScanEvent(
   );
 }
 
+const AUDIT_SCRAPE_CACHE = String(process.env.AUDIT_SCRAPE_CACHE || '').trim().toLowerCase() === 'true';
 const JOB_TIMEOUT_MS = 55_000;
 // A claim older than the queue's stuck-lock threshold belongs to an attempt
 // the queue has already given up on (recoverStuckAuditJobs uses the same
@@ -1813,7 +1814,11 @@ async function runSingleJobInner(
     let scraped: Awaited<ReturnType<typeof scrapeWebsite>>;
     try {
       scraped = await Promise.race([
-        scrapeWebsite(job.payload.url, { tier: auditTier }),
+        // Audits capture the page fresh. The 24h extraction cache stores one
+        // capture method only, so a cache hit can never meet the two-method
+        // confidence gate and every re-audit came out "preliminary" (nike.com).
+        // AUDIT_SCRAPE_CACHE=true restores cache reuse for audits.
+        scrapeWebsite(job.payload.url, { tier: auditTier, ignoreCache: !AUDIT_SCRAPE_CACHE }),
         new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Audit worker timeout')), JOB_TIMEOUT_MS)),
       ]);
       const scrapeMs = Date.now() - scrapeStart;

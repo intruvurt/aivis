@@ -153,6 +153,24 @@ describe('site entity profile', () => {
     expect(p.sources.find((x) => x.kind === 'about')?.url).toBe('https://about.nike.com/');
   });
 
+  it('does not take magazine articles or product lines as About/Terms pages', () => {
+    const s = scrape();
+    s.url = 'https://nike.com/';
+    s.data.links.internalAnchors = [
+      { href: 'https://about.nike.com/en/magazine/how-nike-made-tuned-air', text: 'How Nike Made Tuned Air', context: 'content' },
+      { href: '/acg', text: 'All Conditions Gear', context: 'nav' },
+      { href: 'https://about.nike.com/en', text: 'About Nike', context: 'footer' },
+      { href: '/legal/terms-of-use', text: 'Terms of Use', context: 'footer' },
+    ];
+    s.data.links.identityAnchors = [];
+    const about = findCandidateUrls(s, 'about');
+    const terms = findCandidateUrls(s, 'terms');
+    expect(about[0]).toBe('https://about.nike.com/en');
+    expect(about.some((u) => u.includes('magazine'))).toBe(false);
+    expect(terms[0]).toBe('https://nike.com/legal/terms-of-use');
+    expect(terms.some((u) => u.endsWith('/acg'))).toBe(false);
+  });
+
   it('finds candidate URLs from on-page links first, same origin only', () => {
     const s = scrape();
     s.data.links.internalAnchors.push({ href: 'https://other.example.org/privacy', text: 'Privacy', context: 'footer' });

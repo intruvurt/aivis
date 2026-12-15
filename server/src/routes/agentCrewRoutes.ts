@@ -16,8 +16,12 @@ import {
   getDraft,
   runCitationCheck,
   getWorkflowEvents,
+  listDiscoveryThreads,
+  CREW_CITATION_MODELS,
   CrewOwnershipError,
   CrewComplianceError,
+  CrewStateError,
+  CrewInputError,
 } from '../services/agentCrewService.js';
 import {
   storeCredential,
@@ -45,6 +49,28 @@ function isAgentCrewClosedBeta(): boolean {
   // (same as before), but AGENT_CREW_CLOSED_BETA=true used to *disable* it.
   const raw = String(process.env.AGENT_CREW_CLOSED_BETA ?? 'true').trim().toLowerCase();
   return raw !== 'false' && raw !== '0' && raw !== 'off';
+}
+
+/**
+ * Closed-beta testers: AGENT_CREW_BETA_USERS is a comma-separated list of user
+ * ids or emails. While the beta is closed, everyone else gets the
+ * coming-soon payload. (Before this, closed beta blocked every user,
+ * including the owner, so the feature could not be tested at all.)
+ */
+export function isAgentCrewBetaTester(user: { id?: unknown; email?: unknown } | undefined): boolean {
+  if (!user) return false;
+  const allow = String(process.env.AGENT_CREW_BETA_USERS || '')
+    .split(',')
+    .map((v) => v.trim().toLowerCase())
+    .filter(Boolean);
+  if (!allow.length) return false;
+  const id = String(user.id || '').toLowerCase();
+  const email = String(user.email || '').toLowerCase();
+  return (id !== '' && allow.includes(id)) || (email !== '' && allow.includes(email));
+}
+
+function hasCrewAccess(req: Request): boolean {
+  return !isAgentCrewClosedBeta() || isAgentCrewBetaTester((req as any).user);
 }
 
 // ── Zod schemas ───────────────────────────────────────────────────────────────
@@ -123,6 +149,14 @@ function handleCrewError(err: unknown, res: Response): void {
     res.status(404).json({ success: false, error: 'Not found or access denied.' });
     return;
   }
+  if (err instanceof CrewStateError) {
+    res.status(409).json({ success: false, error: err.message });
+    return;
+  }
+  if (err instanceof CrewInputError) {
+    res.status(400).json({ success: false, error: err.message });
+    return;
+  }
   if (err instanceof CrewComplianceError) {
     res.status(422).json({
       success: false,
@@ -170,15 +204,31 @@ router.get('/status', (_req: Request, res: Response) => {
   });
 });
 
-// Keep capability/status discoverable, but gate operational routes in closed beta.
+router.use(authRequired);
+
+// ── GET /access ── what the signed-in user can do (drives the UI gate) ──────
+router.get('/access', (req: Request, res: Response) => {
+  const userTier = ((req as any).user?.tier || 'observer') as CanonicalTier | LegacyTier;
+  res.json({
+    success: true,
+    feature_status: isAgentCrewClosedBeta() ? 'closed_beta' : 'enabled',
+    has_access: hasCrewAccess(req),
+    tier_ok: meetsMinimumTier(userTier, 'signal'),
+    required_tier: 'signal',
+    citation_models: CREW_CITATION_MODELS,
+    discovery_providers: { reddit: true, quora: false },
+  });
+});
+
+// Keep capability/status discoverable, but gate operational routes in closed
+// beta to listed beta testers.
 router.use((req: Request, res: Response, next) => {
-  if (isAgentCrewClosedBeta()) {
+  if (!hasCrewAccess(req)) {
     return res.status(503).json(CLOSED_BETA_PAYLOAD);
   }
   return next();
 });
 
-router.use(authRequired);
 router.use(workspaceRequired);
 
 // ── GET /workflows ─────────────────────────────────────────────────────────────
@@ -213,12 +263,28 @@ router.post('/workflows', async (req: Request, res: Response) => {
 router.get('/workflows/:workflowId/events', async (req: Request, res: Response) => {
   if (!requireAgentTier(req, res)) return;
   const workflowId = String(req.params.workflowId || '').trim();
-  if (!workflowId) return void res.status(400).json({ success: false, error: 'workflowId is required' });
+  if (!z.string().uuid().safeParse(workflowId).success) return void res.status(400).json({ success: false, error: 'workflowId must be a UUID' });
 
   try {
     const userId = String((req as any).user?.id || '');
     const events = await getWorkflowEvents(workflowId, userId);
     res.json({ success: true, workflowId, events });
+  } catch (err) {
+    handleCrewError(err, res);
+  }
+});
+
+// ── GET /workflows/:workflowId/threads ───────────────────────────────────────
+router.get('/workflows/:workflowId/threads', async (req: Request, res: Response) => {
+  if (!requireAgentTier(req, res)) return;
+  const workflowId = String(req.params.workflowId || '').trim();
+  if (!z.string().uuid().safeParse(workflowId).success) {
+    return void res.status(400).json({ success: false, error: 'workflowId must be a UUID' });
+  }
+  try {
+    const userId = String((req as any).user?.id || '');
+    const threads = await listDiscoveryThreads(workflowId, userId);
+    res.json({ success: true, workflowId, threads });
   } catch (err) {
     handleCrewError(err, res);
   }
@@ -233,7 +299,9 @@ router.post('/discovery/run', async (req: Request, res: Response) => {
   try {
     const userId = String((req as any).user?.id || '');
     const threads = await runDiscovery(userId, parsed.data);
-    res.json({ success: true, threads_discovered: threads.length, threads });
+    // Quora has no public API; say so instead of returning an empty run.
+    const unavailable = parsed.data.providers.filter((p) => p === 'quora');
+    res.json({ success: true, threads_discovered: threads.length, threads, unavailable_providers: unavailable });
   } catch (err) {
     handleCrewError(err, res);
   }
@@ -271,7 +339,7 @@ router.get('/drafts', async (req: Request, res: Response) => {
 router.get('/drafts/:draftId', async (req: Request, res: Response) => {
   if (!requireAgentTier(req, res)) return;
   const draftId = String(req.params.draftId || '').trim();
-  if (!draftId) return void res.status(400).json({ success: false, error: 'draftId is required' });
+  if (!z.string().uuid().safeParse(draftId).success) return void res.status(400).json({ success: false, error: 'draftId must be a UUID' });
 
   try {
     const userId = String((req as any).user?.id || '');
@@ -286,7 +354,7 @@ router.get('/drafts/:draftId', async (req: Request, res: Response) => {
 router.post('/drafts/:draftId/approve', async (req: Request, res: Response) => {
   if (!requireAgentTier(req, res)) return;
   const draftId = String(req.params.draftId || '').trim();
-  if (!draftId) return void res.status(400).json({ success: false, error: 'draftId is required' });
+  if (!z.string().uuid().safeParse(draftId).success) return void res.status(400).json({ success: false, error: 'draftId must be a UUID' });
 
   const parsed = draftReviewSchema.safeParse(req.body || {});
   if (!parsed.success) return void res.status(400).json({ success: false, error: parsed.error.flatten() });
@@ -304,7 +372,7 @@ router.post('/drafts/:draftId/approve', async (req: Request, res: Response) => {
 router.post('/drafts/:draftId/reject', async (req: Request, res: Response) => {
   if (!requireAgentTier(req, res)) return;
   const draftId = String(req.params.draftId || '').trim();
-  if (!draftId) return void res.status(400).json({ success: false, error: 'draftId is required' });
+  if (!z.string().uuid().safeParse(draftId).success) return void res.status(400).json({ success: false, error: 'draftId must be a UUID' });
 
   const parsed = draftRejectSchema.safeParse(req.body || {});
   if (!parsed.success) return void res.status(400).json({ success: false, error: parsed.error.flatten() });
@@ -322,7 +390,7 @@ router.post('/drafts/:draftId/reject', async (req: Request, res: Response) => {
 router.post('/drafts/:draftId/publish', async (req: Request, res: Response) => {
   if (!requireAgentTier(req, res)) return;
   const draftId = String(req.params.draftId || '').trim();
-  if (!draftId) return void res.status(400).json({ success: false, error: 'draftId is required' });
+  if (!z.string().uuid().safeParse(draftId).success) return void res.status(400).json({ success: false, error: 'draftId must be a UUID' });
 
   try {
     const userId = String((req as any).user?.id || '');

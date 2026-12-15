@@ -48,3 +48,16 @@ Main causes:
 4. Sitemaps listed ~50 URLs that `_redirects` 301s away (audience audit pages, `/evidence/*`, old aliases). Prerender now drops any path matched by a 3xx `_redirects` rule.
 
 Not verified against live aivis.biz from here (this container cannot reach it); re-run the Screaming Frog crawl after deploy.
+
+## Agent Crew UI (follow-up, closed beta kept)
+
+`/app/agent-crew` is now a working screen: workflows, Reddit discovery, draft writing with an optional audit as evidence, compliance result and evidence IDs, approve / reject, publish, connected accounts, and a citation check on published posts.
+
+Backend fixes that came with it:
+- Closed beta blocked everyone, including the owner. `AGENT_CREW_BETA_USERS` (ids or emails) now lets listed testers in; `GET /api/agent-crew/access` drives the UI gate.
+- `GET /workflows/:id/threads` added (discovery results could not be listed again).
+- Discovery inserted duplicates on every run (no unique key, `ON CONFLICT DO NOTHING` never fired); `minAgeHours` was ignored.
+- Draft writer used grok-4.3 and saved placeholder text on failure; now Sonnet then Gemini Flash Lite, and no draft is saved if both fail.
+- Any audit id could be attached as draft evidence, leaking another user's ledger IDs; ownership is now checked.
+- The citation check asked the model to print `CITATION_FOUND=yes/no` without saying which post or brand to look for. It now requires a published post, limits models to an allowlist (Perplexity Sonar, Sonnet, Gemini Flash Lite), and decides "cited" by finding the post URL in the answer.
+- Invalid draft transitions returned 500; now 409 / 400 with a readable message. Non-UUID ids return 400.

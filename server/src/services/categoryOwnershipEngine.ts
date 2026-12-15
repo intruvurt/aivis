@@ -15,6 +15,7 @@
 
 import { randomUUID } from 'crypto';
 import { callAIProvider } from './aiProviders.js';
+import { extractJsonArray } from '../lib/jsonUtils.js';
 import {
   CITATION_PROBE_CHAIN,
   buildDeterministicQuerySet,
@@ -139,7 +140,7 @@ async function callProbeModel(
       provider: 'openrouter', model,
       prompt, apiKey,
       endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-      opts: { max_tokens: 800, temperature: 0.1, timeoutMs },
+      opts: { max_tokens: 800, temperature: 0.1, timeoutMs, responseFormat: 'text' },
     }) ?? null;
   } catch { return null; }
 }
@@ -169,13 +170,11 @@ Return ONLY valid JSON array, no markdown. Example:
     provider: 'openrouter', model: ANALYSIS_MODEL,
     prompt, apiKey,
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    opts: { max_tokens: 600, temperature: 0.0, timeoutMs: ANALYSIS_TIMEOUT_MS },
+    opts: { max_tokens: 600, temperature: 0.0, timeoutMs: ANALYSIS_TIMEOUT_MS, responseFormat: 'text' },
   }) ?? '';
 
   try {
-    const cleaned = raw.trim().replace(/^```(?:json)?\s*\n?/i, '').replace(/\n?```\s*$/i, '');
-    const parsed = JSON.parse(cleaned);
-    if (!Array.isArray(parsed)) return [];
+    const parsed = extractJsonArray<any>(raw);
     return parsed.filter((e) => typeof e?.name === 'string' && e.name.length > 0).slice(0, 15);
   } catch { return []; }
 }
@@ -206,7 +205,7 @@ Reply with ONLY a single decimal number between 0.0 and 1.0. No explanation.`;
     provider: 'openrouter', model: ANALYSIS_MODEL,
     prompt, apiKey,
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    opts: { max_tokens: 10, temperature: 0.0, timeoutMs: 8_000 },
+    opts: { max_tokens: 10, temperature: 0.0, timeoutMs: 8_000, responseFormat: 'text' },
   }) ?? '';
 
   const score = parseFloat(raw.trim().replace(/[^0-9.]/g, ''));
@@ -325,13 +324,12 @@ Return ONLY valid JSON array. No markdown.`;
     provider: 'openrouter', model: 'google/gemini-3.1-pro-preview',
     prompt, apiKey,
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    opts: { max_tokens: 1000, temperature: 0.2, timeoutMs: 25_000 },
+    opts: { max_tokens: 1000, temperature: 0.2, timeoutMs: 25_000, responseFormat: 'text' },
   }) ?? '';
 
   try {
-    const cleaned = raw.trim().replace(/^```(?:json)?\s*\n?/i, '').replace(/\n?```\s*$/i, '');
-    const parsed = JSON.parse(cleaned);
-    if (!Array.isArray(parsed)) return defaultPlaybook(ctx, comparativeResults);
+    const parsed = extractJsonArray<any>(raw);
+    if (parsed.length === 0) return defaultPlaybook(ctx, comparativeResults);
     return parsed
       .filter((e) => typeof e?.action === 'string')
       .slice(0, 8)

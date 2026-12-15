@@ -388,7 +388,7 @@ export default function TeamPage() {
     if (!activeWorkspaceId || !renameValue.trim()) return;
     setRenamingSaving(true);
     try {
-      const resp = await apiFetch(`${API_URL}/api/workspaces/${activeWorkspaceId}/rename`, {
+      const resp = await apiFetch(`${API_URL}/api/workspaces/${activeWorkspaceId}`, {
         method: 'PATCH',
         headers: wsHeaders(activeWorkspaceId, true),
         body: JSON.stringify({ name: renameValue.trim() }),

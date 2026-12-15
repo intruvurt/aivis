@@ -151,6 +151,8 @@ export async function executeProbe(input: ProbeExecutionInput): Promise<ProbeExe
             temperature: selected.temperature ?? 0.2,
             max_tokens: 1200,
             timeoutMs: 30_000,
+            // buildPrompt asks for plain text sections, not JSON.
+            responseFormat: 'text',
         },
     });
 

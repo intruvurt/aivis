@@ -292,7 +292,9 @@ async function runSingleEngineProbe(
                 prompt: query,
                 apiKey,
                 endpoint: OPENROUTER_ENDPOINT,
-                opts: { max_tokens: 500, temperature: PROBE_TEMPERATURE, systemPrompt },
+                // The engine answers the user's query in prose; json_object mode made
+                // every OpenRouter probe fail and fall back to the heuristic.
+                opts: { max_tokens: 500, temperature: PROBE_TEMPERATURE, systemPrompt, responseFormat: 'text' },
             }) ?? '';
             via = 'openrouter';
         } catch {

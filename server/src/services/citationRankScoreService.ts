@@ -215,6 +215,10 @@ export async function computeCitationRankScore(
                         temperature: 0.3,
                         max_tokens: 800,
                         timeoutMs: 20_000,
+                        // Prose answer with a ranked list. The default json_object
+                        // mode made every model fail or answer in JSON, so the
+                        // brand was never found and every score was 0.
+                        responseFormat: 'text',
                     },
                 });
             } catch {

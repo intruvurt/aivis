@@ -44,6 +44,8 @@ export interface RuleResult {
   hardBlocker: boolean;
   evidenceIds: string[]; // EV-hash IDs for database traceability
   remediationKey: string | null;
+  /** Failed rules only: the rule phrased as the gap ("robots.txt not reachable"), not the pass condition. */
+  gapTitle?: string;
 }
 
 export interface ScoreBreakdown {
@@ -327,7 +329,7 @@ function buildAVSReasons(
 
       return {
         pillar,
-        issue: result.title,
+        issue: result.gapTitle ?? result.title,
         impact: -roundTo((Math.abs(result.scoreImpact) / denominator) * pillarConfig.maxPoints, 1),
         evidenceIds: result.evidenceIds,
         rationale: evidenceLabel
@@ -423,6 +425,57 @@ function buildAVSSummary(
     confidence: buildAVSConfidence(evidence, contradictionCount),
   };
 }
+
+// ─── Gap phrasing ─────────────────────────────────────────────────────────────
+// Rule titles state the pass condition ("Robots.txt fetched"). Shown as a gap
+// they read like an achievement (peerpush.net 15 Dec 2026 share text:
+// "Biggest gap: Robots.txt fetched."). Failed rules carry this phrasing instead.
+export const RULE_GAP_TITLES: Readonly<Record<string, string>> = {
+  C01: 'robots.txt could not be fetched',
+  C02: 'AI crawlers are blocked in robots.txt',
+  C03: 'No llms.txt file',
+  I01: 'No canonical URL',
+  I02: 'Too few internal links',
+  I03: 'No external links',
+  I04: 'No XML sitemap found',
+  R01: 'Page loads slower than 3 seconds',
+  R02: 'LCP over 2500ms',
+  R03: 'No images on the page',
+  R04: 'Image alt text coverage below 80%',
+  M01: 'Missing title tag',
+  M02: 'Missing meta description',
+  M03: 'Missing OG title',
+  M04: 'Missing OG description',
+  M05: 'Missing OG image',
+  M06: 'Missing HTML lang attribute',
+  S01: 'No JSON-LD structured data',
+  S02: 'No entity or product schema',
+  S02b: 'No product or service intent schema',
+  S03: 'Only one schema type',
+  S04: 'JSON-LD entities missing required properties',
+  S05: 'Invalid JSON-LD syntax',
+  E01: 'Page does not have exactly one H1',
+  E02: 'Weak H2 section structure',
+  E03: 'Title and OG title disagree',
+  CT01: 'Word count below 300, insufficient content',
+  CT02: 'No question-style headings',
+  CT03: 'No TL;DR or summary block',
+  CI01: 'Meta description is not a usable citation snippet',
+  CI02: 'Description and OG description disagree',
+  CI03: 'No TL;DR at the top of the page',
+  T01: 'HTTPS or canonical URL missing',
+  T02: 'No hreflang or language targeting',
+  T03: 'Evidence contradictions found',
+  EC01: 'No Product JSON-LD schema',
+  EC02: 'No Offer or price schema',
+  EC03: 'Reviews shown without AggregateRating schema',
+  EC04: 'No BreadcrumbList schema',
+  EC05: 'Missing merchant trust signals',
+  AU01: 'Brand not confirmed in Google Knowledge Graph',
+  AU02: 'Not in SERP top-10',
+  AU03: 'No featured snippet or knowledge panel',
+  AU04: 'No citations to external authoritative sources',
+};
 
 // ─── Rule definitions ─────────────────────────────────────────────────────────
 
@@ -1259,6 +1312,7 @@ export function evaluateRules(
       hardBlocker: rule.hardBlocker && !actualPassed,
       evidenceIds,
       remediationKey: actualPassed ? null : rule.remediationKey,
+      ...(actualPassed ? {} : { gapTitle: RULE_GAP_TITLES[rule.id] ?? rule.title }),
     });
   }
 

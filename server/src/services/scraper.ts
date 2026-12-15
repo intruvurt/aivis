@@ -723,13 +723,58 @@ export async function fetchSameSiteFollow(target: string, init: RequestInit, max
 }
 
 /**
+ * Where the audited page really lives. peerpush.net 301s every path to
+ * peerpush.com; the page scrapers followed that redirect, but robots.txt,
+ * sitemap and llms.txt were read from peerpush.net, where the cross-site 301
+ * is not followed, so a site that allows every AI crawler was reported as
+ * "robots.txt could not be fetched" (15 Dec 2026). Follow the page's own
+ * redirect chain (every hop must be a public host) and read the site files
+ * from the final origin. Falls back to the requested URL on any failure.
+ */
+export async function resolveFinalPageUrl(target: URL, maxHops = 5, timeoutMs = 6000): Promise<URL> {
+  let current = target.href;
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    for (let hop = 0; hop < maxHops; hop++) {
+      const res = await fetch(current, {
+        method: 'GET',
+        redirect: 'manual',
+        signal: controller.signal,
+        headers: { 'User-Agent': pickUA(), Accept: 'text/html,*/*;q=0.8' },
+      });
+      try {
+        await res.body?.cancel();
+      } catch {
+        /* body already closed */
+      }
+      const location = res.headers.get('location');
+      if (res.status < 300 || res.status >= 400 || !location) break;
+      const safe = await normalizeAndResolvePublicHttpUrl(new URL(location, current).toString());
+      if (!safe.ok) break;
+      current = safe.url;
+    }
+    return new URL(current);
+  } catch {
+    return target;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+/**
  * Fetch robots.txt, llms.txt, sitemap.xml, ai.txt, content-signals and the
  * Cloudflare markdown probe into `data`. Also run on a cached scrape, so a
  * re-audit never reuses stale site-file results (they are cheap to fetch and
  * the cached copy may predate fixes or site changes).
  */
-async function refreshSiteFiles(parsedUrl: URL, data: ScrapeResult['data']): Promise<void> {
+async function refreshSiteFiles(requestedUrl: URL, data: ScrapeResult['data']): Promise<void> {
   try {
+    const parsedUrl = await resolveFinalPageUrl(requestedUrl);
+    if (parsedUrl.origin !== requestedUrl.origin) {
+      (data as Record<string, unknown>).siteFilesOrigin = parsedUrl.origin;
+      console.log(`[Scraper] Site files read from ${parsedUrl.origin} (${requestedUrl.origin} redirects there)`);
+    }
     const robotsPromise = fetchRobotsForOrigin(parsedUrl.origin);
     const [robotsResult, llmsResult, sitemapResult, aiTxtResult, contentSignalsResult, cfMarkdownResult] = await Promise.all([
       robotsPromise,
@@ -2053,34 +2098,9 @@ async function fetchFallback(url: string, timeoutMs: number): Promise<ScrapeResu
 
     const data = parseHtml(html, url);
 
-    try {
-      const [robotsResult, llmsResult, sitemapResult, aiTxtResult, contentSignalsResult, cfMarkdownResult] = await Promise.all([
-        fetchRobotsForOrigin(new URL(url).origin),
-        fetchLlmsTxt(new URL(url).origin),
-        fetchRobotsForOrigin(new URL(url).origin).then((r) => fetchSitemap(new URL(url).origin, r.sitemapDirectives || [])),
-        fetchAiTxt(new URL(url).origin),
-        fetchContentSignals(new URL(url).origin),
-        fetchCfMarkdownAgents(url),
-      ]);
-      data.robots = robotsResult;
-      data.llmsTxt = llmsResult;
-      data.sitemap = sitemapResult;
-      data.aiTxt = aiTxtResult;
-      data.contentSignals = contentSignalsResult;
-      data.cfMarkdownAgents = cfMarkdownResult;
-
-      // Compute per-crawler access from robots data
-      if (robotsResult.fetched && robotsResult.rules) {
-        const crawlers = ['GPTBot', 'ChatGPT-User', 'ClaudeBot', 'Anthropic-ai', 'Google-Extended', 'PerplexityBot', 'Applebot-Extended', 'Amazonbot', 'CCBot', 'Bytespider', 'FacebookBot', 'Meta-ExternalAgent', 'Cohere-ai', 'YouBot', 'BingPreview', 'bingbot', 'AdIdxBot', 'MicrosoftPreview', 'BingVideoPreview', 'OAI-SearchBot', 'DuckAssistBot', 'PhindBot'];
-        const access: Record<string, boolean> = {};
-        for (const crawler of crawlers) {
-          access[crawler] = evaluateAgentAllowed(robotsResult.rules, crawler);
-        }
-        data.aiCrawlerAccess = access;
-      }
-    } catch (e: any) {
-      console.warn('[Scraper] robots.txt / AI crawler access evaluation failed:', e?.message);
-    }
+    // Same site-file logic as every other method (follows the page's own
+    // cross-site redirect, e.g. peerpush.net -> peerpush.com).
+    await refreshSiteFiles(new URL(url), data);
 
     return { url, data };
   } finally {

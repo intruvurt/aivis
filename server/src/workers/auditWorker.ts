@@ -2800,7 +2800,7 @@ async function runSingleJobInner(
           id: r.ruleId,
           priority: (r.severity === 'critical' || r.severity === 'high' ? 'high' : r.severity === 'medium' ? 'medium' : 'low') as 'high' | 'medium' | 'low',
           category: r.family,
-          title: r.title,
+          title: r.gapTitle ?? r.title,
           description: r.description || r.title,
           impact: `+${Math.abs(r.scoreImpact)} score points`,
           difficulty: (r.hardBlocker ? 'hard' : Math.abs(r.scoreImpact) >= 8 ? 'medium' : 'easy') as 'easy' | 'medium' | 'hard',

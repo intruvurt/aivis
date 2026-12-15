@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { headingsEvidence } from '../services/audit/evidenceLedger.js';
 import { fetchSameSiteFollow, fetchSitemap } from '../services/scraper.js';
 import { stripBrandDomainArtifacts } from '../services/answerPresenceService.js';
 
@@ -94,5 +95,45 @@ describe('fetchSitemap picks the most useful declared sitemap', () => {
     expect(r.url).toBe('https://www.nike.com/sitemap-v2-pdp-index.xml');
     expect(r.freshestMod).toBe('2026-12-14');
     expect(r.declaredCount).toBe(2);
+  });
+});
+
+describe('fetchSitemap follows a sitemap index into its children', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it('counts URLs and freshness from same-site child sitemaps only', async () => {
+    const idx = '<sitemapindex><sitemap><loc>https://www.nike.com/lp-1.xml</loc></sitemap><sitemap><loc>https://evil-nike.com/x.xml</loc></sitemap><sitemap><loc>https://www.nike.com/lp-2.xml</loc></sitemap></sitemapindex>';
+    const child = (d: string) => `<urlset><url><loc>https://www.nike.com/a</loc><lastmod>${d}</lastmod></url><url><loc>https://www.nike.com/b</loc></url></urlset>`;
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.endsWith('/sitemap-v2-landingpage-index.xml')) return new Response(idx, { status: 200 });
+      if (url === 'https://www.nike.com/lp-1.xml') return new Response(child('2026-12-10'), { status: 200 });
+      if (url === 'https://www.nike.com/lp-2.xml') return new Response(child('2026-12-13'), { status: 200 });
+      return new Response('', { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const r = await fetchSitemap('https://www.nike.com', ['https://www.nike.com/sitemap-v2-landingpage-index.xml']);
+    expect(r.isIndex).toBe(true);
+    expect(r.urlCount).toBe(4);
+    expect(r.freshestMod).toBe('2026-12-13');
+    expect(r.childrenSampled).toBe(2);
+    expect(fetchMock.mock.calls.some((c) => String(c[0]).includes('evil-nike'))).toBe(false);
+  });
+});
+
+describe('H1 evidence: scored from raw HTML, flagged when the rendered page differs', () => {
+  it('scores the raw H1 and warns about the script-injected one', () => {
+    const ev = headingsEvidence({ h1: ['GIFTS THAT SHINE', 'NikeAI'], h2: ['x'], h3: [], h1Raw: ['GIFTS THAT SHINE'], h1Rendered: ['GIFTS THAT SHINE', 'NikeAI'] });
+    const v = ev.value as Record<string, unknown>;
+    expect(v.h1).toEqual(['GIFTS THAT SHINE']);
+    expect(v.h1_source).toBe('raw_html');
+    expect(v.h1_rendered_differs).toBe(true);
+    expect(ev.notes.join(' ')).toContain('after JavaScript runs the page shows 2 H1');
+  });
+
+  it('falls back to the selected capture and adds no warning when only one capture exists', () => {
+    const ev = headingsEvidence({ h1: ['A', 'B'], h2: [], h3: [] });
+    const v = ev.value as Record<string, unknown>;
+    expect(v.h1).toEqual(['A', 'B']);
+    expect(v.h1_rendered_differs).toBe(false);
+    expect(ev.notes.join(' ')).toContain('Multiple H1 tags (2)');
   });
 });

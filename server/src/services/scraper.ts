@@ -532,6 +532,10 @@ export interface ScrapeResult {
       h2: string[];
       h3: string[];
       sequence?: Array<{ level: 1 | 2 | 3 | 4 | 5 | 6; text: string }>;
+      /** H1s in the raw HTML (what non-JS AI crawlers read), when an http_fetch capture exists. */
+      h1Raw?: string[];
+      /** H1s after JavaScript, when a browser capture exists. */
+      h1Rendered?: string[];
     };
     canonical?: string;
     links?: {
@@ -1062,6 +1066,8 @@ async function fetchCfMarkdownAgents(url: string): Promise<NonNullable<ScrapeRes
  * extract lastmod dates, and return first 100 URLs for crawl seeding.
  * 4-second timeout; never throws.
  */
+const CF_BROWSER_RUN_TIMEOUT_MS = Math.max(5_000, Number(process.env.CF_BROWSER_RUN_TIMEOUT_MS || 16_000) || 16_000);
+
 type SitemapResult = {
   fetched: boolean;
   present: boolean;
@@ -1077,6 +1083,8 @@ type SitemapResult = {
   url?: string;
   /** Number of same-site Sitemap: lines read from robots.txt. */
   declaredCount?: number;
+  /** For an index: child sitemaps read to count URLs (urlCount covers only these). */
+  childrenSampled?: number;
 };
 
 /**
@@ -1115,7 +1123,39 @@ export async function fetchSitemap(origin: string, robotsDirectives: string[] = 
   return { ...best.r, source: 'robots_directive', url: best.url, declaredCount: candidates.length };
 }
 
-async function fetchSitemapAt(target: string): Promise<SitemapResult> {
+/**
+ * A sitemap index lists child sitemaps, not pages. Read the first two children
+ * (same site only) so URL count and freshness describe real
+ * pages instead of "0 URLs, no lastmod" (nike.com landing-page index).
+ */
+async function fetchSitemapAt(target: string, depth = 0): Promise<SitemapResult> {
+  const r = await fetchSitemapFile(target);
+  if (!r.present || !r.isIndex || depth > 0 || !r.sitemapUrls?.length) return r;
+  const host = bareHost(new URL(target).hostname);
+  const children = r.sitemapUrls
+    .filter((u) => {
+      try {
+        const h = bareHost(new URL(u).hostname);
+        return normalizePublicHttpUrl(u).ok && (h === host || h.endsWith(`.${host}`));
+      } catch {
+        return false;
+      }
+    })
+    .slice(0, 2);
+  const kids = await Promise.all(children.map((u) => fetchSitemapFile(u)));
+  const ok = kids.filter((k) => k.present && !k.isIndex);
+  if (!ok.length) return r;
+  const mods = [r.freshestMod, ...ok.map((k) => k.freshestMod)].filter((d): d is string => Boolean(d)).sort((a, b) => b.localeCompare(a));
+  return {
+    ...r,
+    urlCount: ok.reduce((n, k) => n + (k.urlCount || 0), 0),
+    hasLastmod: Boolean(r.hasLastmod || ok.some((k) => k.hasLastmod)),
+    freshestMod: mods[0],
+    childrenSampled: ok.length,
+  };
+}
+
+async function fetchSitemapFile(target: string): Promise<SitemapResult> {
   const controller = new AbortController();
   const t = setTimeout(() => controller.abort(), 4000);
   try {
@@ -2886,7 +2926,9 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
 
     const stepStart = new Date().getTime();
     try {
-      const cfTimeout = Math.min(10_000, remaining - 500);
+      // 10s aborted nike.com's rendered capture (15 Dec), so the score fell back
+      // to raw HTML and moved 7 points between identical runs.
+      const cfTimeout = Math.min(CF_BROWSER_RUN_TIMEOUT_MS, remaining - 500);
       const { html: cfHtml, browserMs } = await cfFetchContent(parsedUrl.href, cfTimeout);
       const parsed = parseHtml(cfHtml, parsedUrl.href, { rendered: true });
       parsed.html = cfHtml.substring(0, MAX_HTML_CAPTURE_CHARS);
@@ -3085,10 +3127,26 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       },
       crawlFallbackTriggered: false,
     });
+    // H1 is scored from the raw HTML (most AI crawlers do not run JavaScript),
+    // and flagged when the rendered page differs (nike.com: a script-injected
+    // "NikeAI" H1). Recording both keeps the score the same whichever capture
+    // wins selection.
+    const rawCapture = candidates.find((c) => c.method === 'http_fetch')?.result.data.headings?.h1;
+    const renderedCapture = candidates.find((c) => c.method === 'cf_browser_run' || c.method === 'playwright' || c.method === 'browser_worker')?.result.data.headings?.h1;
+    const selectedHeadings = bestCandidate.result.data.headings;
     const finalized = attachBrag({
       ...bestCandidate.result,
       data: {
         ...bestCandidate.result.data,
+        ...(selectedHeadings
+          ? {
+            headings: {
+              ...selectedHeadings,
+              ...(rawCapture ? { h1Raw: rawCapture } : {}),
+              ...(renderedCapture ? { h1Rendered: renderedCapture } : {}),
+            },
+          }
+          : {}),
         pageLoadMs,
         javascriptDetection,
       },

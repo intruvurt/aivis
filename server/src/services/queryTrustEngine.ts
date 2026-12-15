@@ -40,13 +40,33 @@ const SIS_THRESHOLD_VALID = DEFAULT_SIS_VALID_THRESHOLD;
 const SIS_THRESHOLD_AMBIGUOUS = DEFAULT_SIS_AMBIGUOUS_THRESHOLD;
 
 const INTENT_SIGNALS: Record<string, string[]> = {
-  definition: ['what is', 'what are', 'define', 'meaning of', 'explain'],
-  comparison: ['vs', 'versus', 'compare', 'alternatives to', 'vs.', 'or '],
-  how_to: ['how to', 'how do i', 'how can i', 'steps to', 'guide to', 'tutorial'],
+  definition: ['what is', 'what are', 'define', 'meaning of', 'explain', 'what does', 'what do', 'which'],
+  comparison: ['vs', 'versus', 'compare', 'alternatives to', 'alternative to', 'vs.', 'or ', 'difference between', 'differences between'],
+  how_to: ['how to', 'how do i', 'how can i', 'steps to', 'guide to', 'tutorial', 'how do', 'how can'],
   evaluation: ['review', 'best', 'top', 'rated', 'recommend', 'worth it', 'pros cons'],
   trust: ['legit', 'safe', 'scam', 'reliable', 'trustworthy', 'support', 'pricing'],
-  discovery: ['tools for', 'software for', 'platform for', 'solution for', 'services for'],
+  discovery: [
+    'tools for', 'software for', 'platform for', 'solution for', 'services for',
+    'tool to', 'tools to', 'tool that', 'tools that', 'software that', 'platform that',
+    'app to', 'app that', 'service that', 'audit platform', 'with fix',
+  ],
+  // Problem / diagnostic questions ("my site ranks but AI never mentions it, why").
+  diagnostic: ['why', 'not showing', 'never mentions', 'not cited', 'not mentioned', 'not appearing', 'how to fix', 'fix'],
 };
+
+/**
+ * Phrase match on word boundaries, so "why" does not match inside another
+ * word and "fix" does not match "prefix". Before 15 Dec 2026 this was a plain
+ * substring check over a short list, and clear questions such as "difference
+ * between seo rank tracking and ai citation measurement" or "tool to audit if
+ * ai models can extract answers from my content" were rejected as "no_intent".
+ */
+function hasIntentPhrase(query: string, phrase: string): boolean {
+  const trimmed = phrase.trim();
+  if (!trimmed) return false;
+  const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRegExp(trimmed)}([^\\p{L}\\p{N}]|$)`, 'iu');
+  return pattern.test(query);
+}
 
 const QUESTION_WORDS = ['how', 'what', 'why', 'which', 'when', 'where', 'who', 'can', 'does', 'is', 'are'];
 const NATURAL_MODIFIERS = ['best', 'top', 'vs', 'compare', 'alternatives', 'reviews', 'guide', 'help', 'list'];
@@ -128,8 +148,10 @@ export function scoreQueryQuality(
   let intent_clarity = 30; // baseline
   let intentTypesDetected = 0;
   for (const signals of Object.values(INTENT_SIGNALS)) {
-    if (signals.some(s => q.includes(s))) intentTypesDetected++;
+    if (signals.some(s => hasIntentPhrase(q, s))) intentTypesDetected++;
   }
+  // A query that opens with a question word ("what schema ... do ai models need") has a clear informational intent.
+  if (intentTypesDetected === 0 && QUESTION_WORDS.includes(words[0] ?? '')) intentTypesDetected = 1;
   intent_clarity += intentTypesDetected * 25;
   intent_clarity = clamp(intent_clarity, 0, 100);
 

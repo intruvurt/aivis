@@ -558,7 +558,12 @@ export interface ScrapeResult {
     aiCrawlerAccess?: Record<string, boolean>;
 
     lcpMs?: number;
+    /** Time for one plain GET of the page (or the browser render time if no plain GET ran). */
     pageLoadMs?: number;
+    /** Where pageLoadMs came from: http_fetch_response | cf_browser_run_render | not_measured. */
+    pageLoadSource?: string;
+    /** Wall time of the whole scrape pipeline (all methods). Not a page-speed measure. */
+    scrapePipelineMs?: number;
     javascriptDetection?: JavaScriptDetectionReport;
 
     /** OCR results from page images (populated post-scrape) */
@@ -2352,6 +2357,19 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
 
   const enrichParsedData = (data: ScrapeResult['data']) => refreshSiteFiles(parsedUrl, data);
 
+  // page_load_ms must describe the target page, not this scraper. Before
+  // 15 Dec 2026 it was the wall time of the whole multi-method pipeline
+  // (aivis.biz: 4,808 ms while the page answered in ~0.15 s and the
+  // http_fetch step took 273 ms), which failed R01 "Page loads within 3
+  // seconds" for fast sites.
+  let measuredHttpFetchMs: number | null = null;
+  let measuredBrowserMs: number | null = null;
+  const measuredPageLoad = (): { pageLoadMs: number | undefined; pageLoadSource: string } => {
+    if (measuredHttpFetchMs !== null) return { pageLoadMs: measuredHttpFetchMs, pageLoadSource: 'http_fetch_response' };
+    if (measuredBrowserMs !== null) return { pageLoadMs: measuredBrowserMs, pageLoadSource: 'cf_browser_run_render' };
+    return { pageLoadMs: undefined, pageLoadSource: 'not_measured' };
+  };
+
   const runHttpFetch = async (phase: 'confirm' | 'fallback'): Promise<void> => {
     attemptedMethods.add('http_fetch');
     const remaining = SCRAPE_BUDGET_MS - (new Date().getTime() - startTime);
@@ -2377,6 +2395,9 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       const timeoutMs = Math.min(profile.httpTimeoutMs, Math.max(1500, remaining - 250));
       const result = await fetchFallback(parsedUrl.href, timeoutMs);
       thinHttpResult = result;
+      // Time for one plain GET of the page, the closest thing this pipeline has
+      // to what an AI crawler experiences. Used as page_load_ms (see below).
+      if (measuredHttpFetchMs === null) measuredHttpFetchMs = new Date().getTime() - stepStart;
       const wordCount = result.data.wordCount || 0;
       const usable = isScrapeResultUsable(result);
       pipelineSteps.push({
@@ -2938,6 +2959,9 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       // to raw HTML and moved 7 points between identical runs.
       const cfTimeout = Math.min(CF_BROWSER_RUN_TIMEOUT_MS, remaining - 500);
       const { html: cfHtml, browserMs } = await cfFetchContent(parsedUrl.href, cfTimeout);
+      if (typeof browserMs === 'number' && Number.isFinite(browserMs) && measuredBrowserMs === null) {
+        measuredBrowserMs = browserMs;
+      }
       const parsed = parseHtml(cfHtml, parsedUrl.href, { rendered: true });
       parsed.html = cfHtml.substring(0, MAX_HTML_CAPTURE_CHARS);
       await enrichParsedData(parsed);
@@ -3124,7 +3148,8 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       wordCount: bestCandidate.result.data.wordCount || 0,
     });
 
-    const pageLoadMs = new Date().getTime() - startTime;
+    const scrapePipelineMs = new Date().getTime() - startTime;
+    const { pageLoadMs, pageLoadSource } = measuredPageLoad();
     const baselineResult = candidates.find((candidate) => candidate.method === 'http_fetch')?.result || null;
     const javascriptDetection = buildJavaScriptDetection({
       initialHtml: baselineResult?.data.html || bestCandidate.result.data.html || '',
@@ -3156,6 +3181,8 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
           }
           : {}),
         pageLoadMs,
+        pageLoadSource,
+        scrapePipelineMs,
         javascriptDetection,
       },
     }, bestCandidate.method);
@@ -3170,7 +3197,8 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
   }
 
   if (profile.allowThinHttpFallback && thinHttpResult) {
-    const pageLoadMs = new Date().getTime() - startTime;
+    const scrapePipelineMs = new Date().getTime() - startTime;
+    const { pageLoadMs, pageLoadSource } = measuredPageLoad();
     const thinResult = thinHttpResult as ScrapeResult;
     console.warn(`[Scraper][FALLBACK_MODE] Falling back to thin HTTP evidence for ${tier}. Playwright/crawl render was unavailable or insufficient.`);
     appendStepNote('http_fetch', 'thin_http_fallback');
@@ -3193,6 +3221,8 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       data: {
         ...thinResult.data,
         pageLoadMs,
+        pageLoadSource,
+        scrapePipelineMs,
         javascriptDetection,
       },
     }, 'http_fetch');

@@ -1847,9 +1847,8 @@ async function runSingleJobInner(
       const htmlLen = String(sd.html || '').length;
       const bodyLen = String(sd.body || '').trim().length;
       const wordCount = Number(sd.wordCount || 0);
-      const schemaItemCount = Array.isArray(sd.structuredData?.items)
-        ? sd.structuredData.items.length
-        : 0;
+      // structuredData has no `items`; jsonLdCount is the parsed JSON-LD entity count.
+      const schemaItemCount = Number(sd.structuredData?.jsonLdCount ?? 0);
       const headingCount =
         (sd.headings?.h1?.length || 0) + (sd.headings?.h2?.length || 0) + (sd.headings?.h3?.length || 0);
       // Machine-readable / public-file signals an AI crawler relies on. A
@@ -2340,7 +2339,16 @@ async function runSingleJobInner(
           evidenceItems: evidence.items,
           ruleResults: ruleResults,
           aiRecommendations: [],
-          scrapeSummary: scraped.data,
+          // The BRAG gates read snake_case keys (word_count, meta_description,
+          // json_ld_blocks). Passing scraped.data (camelCase wordCount) made the
+          // Python gate read word_count=0 and add "Critically thin content
+          // detected" (critical) to every audit, e.g. aivis.biz with 4,003 words.
+          scrapeSummary: {
+            word_count: scraped.data?.wordCount,
+            title: scraped.data?.title,
+            meta_description: scraped.data?.meta?.description,
+            json_ld_blocks: scraped.data?.structuredData?.raw,
+          },
         });
       } catch (bragErr: any) {
         console.error(
@@ -2657,7 +2665,9 @@ async function runSingleJobInner(
       // queried; measured citation rates replace these when a citation test exists.
       const _platformScoresDerivation = {
         method: 'readiness_model',
-        summary: 'Estimated from on-page retrieval signals; no AI engine was queried. Run a citation test for measured rates.',
+        // Was "no AI engine was queried", which contradicted the live answer checks
+        // that run for the same audit (aivis.biz 15 Dec: 9 queries, 5 models).
+        summary: 'These per-engine scores are estimated from on-page retrieval signals, not from AI answers. Live AI answer checks, where they ran, are reported separately.',
         inputs: Object.fromEntries(
           ['extraction', 'entity', 'llmInterpretability', 'citation', 'crawlerAccessibility'].map((k) => [
             k,

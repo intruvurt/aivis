@@ -346,6 +346,10 @@ function structuredDataEvidence(sd?: StructuredData): RawEvidenceItem {
     value: {
       count,
       types,
+      // Rules S02/S02b/S03 read `uniqueTypes`. Before 15 Dec 2026 only `types`
+      // was set, so "Product or service intent schema" and "Multiple schema
+      // types" failed on every site (aivis.biz has 32 types incl. Product).
+      uniqueTypes: types,
       hasLocalBusiness: sd?.hasLocalBusiness ?? false,
       hasFAQ: sd?.hasFAQ ?? false,
       hasService: sd?.hasService ?? false,

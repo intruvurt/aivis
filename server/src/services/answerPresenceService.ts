@@ -770,6 +770,21 @@ function isValidEntityName(s: string): boolean {
   return true;
 }
 
+
+/**
+ * Schema entries that name a person or a content fragment, not the brand.
+ * Before 15 Dec 2026 every JSON-LD `name` was a brand-name candidate, so the
+ * founders listed in aivis.biz's schema ("Ryan Mason", "Kayla Richardson",
+ * and first names "Ryan", "Kayla") became brand aliases for mention matching.
+ */
+const NON_BRAND_SCHEMA_TYPE =
+  /^(Person|Question|Answer|ImageObject|VideoObject|Review|Rating|AggregateRating|ListItem|BreadcrumbList|HowToStep|HowToSection|Offer|PropertyValue|ContactPoint|PostalAddress|Place|DefinedTerm|SpeakableSpecification)$/i;
+
+function isNonBrandSchemaEntry(entry: Record<string, unknown>): boolean {
+  const types = schemaTypeNames(entry?.['@type']);
+  return types.length > 0 && types.every((t) => NON_BRAND_SCHEMA_TYPE.test(t));
+}
+
 export function extractIdentity(html: string, domain: string): IdentityExtraction {
   const $ = cheerio.load(html);
   const candidates: string[] = [];
@@ -808,6 +823,8 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
 
   // schema.org name property — filter out pure schema-type names
   $('[itemtype*="schema.org"] [itemprop="name"]').each((_i, el) => {
+    const scopeType = String($(el).closest('[itemtype]').attr('itemtype') || '');
+    if (NON_BRAND_SCHEMA_TYPE.test(scopeType.replace(/^.*\//, ''))) return;
     const t = $(el).text().trim();
     if (t && t.length < 60 && isValidEntityName(t)) candidates.push(t);
   });
@@ -818,7 +835,7 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
       const data = JSON.parse($(el).html() ?? '{}');
       const entries = schemaEntriesFromJsonLd(data);
       for (const entry of entries) {
-        if (entry && typeof entry.name === 'string') {
+        if (entry && typeof entry.name === 'string' && !isNonBrandSchemaEntry(entry)) {
           const n = stripMarketingDescriptor(entry.name.trim());
           if (n.length < 60 && isValidEntityName(n)) candidates.push(n);
         }
@@ -848,6 +865,8 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
       const entries = schemaEntriesFromJsonLd(d);
       for (const entry of entries) {
         if (!entry) continue;
+        // A founder's or author's alternateName/sameAs is not the brand's.
+        if (isNonBrandSchemaEntry(entry)) continue;
         // organizationName: prefer Organization/LocalBusiness/WebSite entries
         const types = schemaTypeNames(entry?.['@type']);
         const isOrg = types.some((t) => /Organization|WebSite|LocalBusiness|Corporation|NGO/i.test(t));
@@ -903,6 +922,17 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
     });
   }
 
+  // Collect JSON-LD @types now: the script tags are removed just below.
+  const jsonLdTypesBeforeCleanup: string[] = [];
+  $('script[type="application/ld+json"]').each((_i, el) => {
+    try {
+      const d = JSON.parse($(el).html() ?? '{}');
+      for (const entry of schemaEntriesFromJsonLd(d)) {
+        jsonLdTypesBeforeCleanup.push(...schemaTypeNames(entry?.['@type']));
+      }
+    } catch { /* ignore */ }
+  });
+
   // alternateNames also feed the candidates pool as lower-priority name signals
   for (const altName of jsonLdAlternateNames) {
     if (altName.length < 60 && isValidEntityName(altName)) candidates.push(altName);
@@ -957,15 +987,11 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
     const m = /schema\.org\/(\w+)/.exec(t);
     if (m?.[1]) schemaTypes.push(m[1]);
   });
-  $('script[type="application/ld+json"]').each((_i, el) => {
-    try {
-      const d = JSON.parse($(el).html() ?? '{}');
-      const entries = schemaEntriesFromJsonLd(d);
-      for (const entry of entries) {
-        schemaTypes.push(...schemaTypeNames(entry?.['@type']));
-      }
-    } catch { /* ignore */ }
-  });
+  // JSON-LD types were read here from the DOM, but the script tags were
+  // already removed above (body-text cleanup), so schema_types was always []
+  // (aivis.biz 15 Dec: 16 JSON-LD nodes, identity reported none). Use the
+  // types collected before that removal.
+  schemaTypes.push(...jsonLdTypesBeforeCleanup);
 
   const h1Texts: string[] = [];
   const rawH1Texts: string[] = [];
@@ -2279,11 +2305,14 @@ async function verifyModelMention(
     }
   }
 
-  if (bestScore <= 0.25) {
-    const confidence: MatchConfidence =
-      bestScore <= 0.05 ? 'exact'
-        : bestScore <= 0.12 ? 'high'
-          : 'partial';
+  // Only exact/high token matches count as a mention. A "partial" token match
+  // (Fuse score 0.12-0.25) is a near-spelling, not the brand: on 15 Dec 2026
+  // the aivis.biz audit counted an answer naming only Profound, Otterly.ai and
+  // Peec.ai as a mention ("AiVIS" ~ "visibility"), giving "5 of 9" where 4
+  // answers named the brand. Partial matches fall through to the optional
+  // LLM judge below and are otherwise not counted.
+  if (bestScore <= 0.12) {
+    const confidence: MatchConfidence = bestScore <= 0.05 ? 'exact' : 'high';
     return { mentioned: true, confidence, method: 'fuzzy' };
   }
 

@@ -116,9 +116,20 @@ function attributeCauses(
   // Signs: authority family score low, no KG entity, not in SERP top-10, few backlinks
   const authorityRules = ruleResults.filter(r => r.family === 'authority' && !r.passed);
   const backlinks = evidenceVal<Record<string, unknown>>(evidenceMap, 'backlink_authority');
-  const referringDomains = (backlinks?.referring_domains as number ?? 0);
+  // Referring domains are only known when backlink evidence was collected.
+  // Before 15 Dec 2026 a missing value counted as 0, so every audit without
+  // backlink data got this cause with "Current referring domains: unknown".
+  const referringDomainsRaw = backlinks?.referring_domains;
+  const referringDomains = typeof referringDomainsRaw === 'number' && Number.isFinite(referringDomainsRaw)
+    ? referringDomainsRaw
+    : null;
+  const hasWikidataOrWikipedia = rawJsonLd.some((entity) => {
+    const sa = entity['sameAs'];
+    const list = Array.isArray(sa) ? sa : typeof sa === 'string' ? [sa] : [];
+    return list.some((u) => typeof u === 'string' && /wikidata\.org|wikipedia\.org/i.test(u));
+  });
 
-  if (authorityRules.length >= 2 || referringDomains < 10) {
+  if (authorityRules.length >= 2 || (referringDomains !== null && referringDomains < 10)) {
     const authIds = authorityRules.flatMap(r => r.evidenceIds);
     if (evidenceId(evidenceMap, 'backlink_authority')) {
       authIds.push(evidenceId(evidenceMap, 'backlink_authority')!);
@@ -126,9 +137,13 @@ function attributeCauses(
     causes.push({
       code: 'weak_authority',
       label: 'Weak external authority',
-      description: `AI models weight third-party citation signals heavily. Pages with fewer than ~50 referring domains rarely appear in AI answers even when structurally perfect. Current referring domains: ${referringDomains || 'unknown'}.`,
+      description: referringDomains !== null
+        ? `AI models weight third-party citation signals heavily. Pages with fewer than ~50 referring domains rarely appear in AI answers even when structurally perfect. Current referring domains: ${referringDomains}.`
+        : `${authorityRules.length} authority check(s) failed on this page. AI models weight third-party citation signals heavily; referring-domain counts were not measured for this audit.`,
       confidence: authorityRules.length >= 3 ? 0.88 : 0.65,
-      remediation: 'Build backlinks from industry publications, directories, and partnership pages. Pursue a Wikipedia or Wikidata entity record.',
+      remediation: hasWikidataOrWikipedia
+        ? 'Build backlinks from industry publications, directories, and partnership pages, and keep the existing Wikidata/Wikipedia record linked and current.'
+        : 'Build backlinks from industry publications, directories, and partnership pages. Pursue a Wikipedia or Wikidata entity record.',
       evidenceIds: [...new Set(authIds)],
     });
   }

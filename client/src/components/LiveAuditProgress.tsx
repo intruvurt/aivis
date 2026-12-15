@@ -211,17 +211,19 @@ function LiveAuditProgress({
           className="w-full rounded-2xl border p-4 shadow-2xl sm:p-5"
           style={{ borderColor: TOKENS.border, background: TOKENS.panel, color: TOKENS.text }}
         >
-          <header className="mb-4 flex items-start justify-between gap-3">
-            <div>
+          {/* Stacks on narrow screens: side by side, the title and the two
+              buttons collided on phones. */}
+          <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
               <p className="text-[11px] uppercase tracking-[0.16em]" style={{ color: TOKENS.dim }}>
                 Live SSE Audit
               </p>
-              <h2 className="mt-1 text-lg font-semibold">Checking {siteHost}</h2>
+              <h2 className="mt-1 break-words text-lg font-semibold">Checking {siteHost}</h2>
               <p className="mt-1 text-sm" style={{ color: TOKENS.dim }}>
                 {current.plain}
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
               {onMinimize && (
                 <button
                   type="button"

@@ -41,6 +41,8 @@ import FeatureInstruction from '../components/FeatureInstruction.js';
 import AeoContextPanel from '../components/AeoContextPanel.js';
 import ConversionCTA from '../components/ConversionCTA.js';
 import LiveAuditProgress from '../components/LiveAuditProgress.js';
+import { normalizeAuditStage } from '../utils/auditStages.js';
+import { isRecoverableChunkError, recoverFromChunkError } from '../lib/chunkRecovery.js';
 import { isLikelyPublicUrl, normalizePublicUrlInput } from '../utils/targetKey.js';
 import { hasValidAnalysisResult } from '../utils/analysisResult.js';
 import PageQASection from '../components/PageQASection.js';
@@ -72,6 +74,10 @@ class SafePanel extends React.Component<
     return { hasError: true };
   }
   componentDidCatch(error: unknown) {
+    // A tab opened before a deploy asks for a chunk hash that no longer exists
+    // (Pages answers 404 HTML). Reload onto the new build instead of showing
+    // "temporarily unavailable" for the rest of the session.
+    if (isRecoverableChunkError(error) && recoverFromChunkError()) return;
     console.error('[AnalyzePage] visualization panel crashed:', error);
   }
   render() {
@@ -1083,7 +1089,7 @@ const AnalyzePage: React.FC = () => {
     es.onmessage = (evt) => {
       try {
         const data = JSON.parse(evt.data) as ProgressEventPayload;
-        const nextStep = data.step || data.stage;
+        const nextStep = normalizeAuditStage(data.step || data.stage) || undefined;
         const nextPercent = typeof data.percent === 'number' ? data.percent : data.progress;
         if (typeof nextPercent === 'number' && typeof nextStep === 'string') {
           sseAliveRef.current = true;
@@ -1209,7 +1215,7 @@ const AnalyzePage: React.FC = () => {
         if (typeof nextPercent === 'number') {
           setProgress((prev) => ({
             requestId: ack.session_id || prev.requestId,
-            step: payload.step || payload.stage || prev.step || 'processing',
+            step: normalizeAuditStage(payload.step || payload.stage) || prev.step || 'processing',
             percent: Math.max(prev.percent || 0, Math.min(99, Math.round(nextPercent))),
             artifacts: payload.artifacts || prev.artifacts,
           }));
@@ -1298,7 +1304,7 @@ const AnalyzePage: React.FC = () => {
             const progressValue = payload.progress;
             setProgress((prev) => ({
               requestId: ack.session_id || prev.requestId,
-              step: payload.step || payload.stage || prev.step || 'processing',
+              step: normalizeAuditStage(payload.step || payload.stage) || prev.step || 'processing',
               percent: Math.max(prev.percent || 0, Math.min(99, Math.round(progressValue))),
               artifacts: payload.artifacts || prev.artifacts,
             }));

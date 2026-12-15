@@ -69,8 +69,11 @@ export function buildAuditReportHtml(args: {
   const brandName = branded ? String(branding?.company_name || DEFAULT_BRAND_NAME).trim() || DEFAULT_BRAND_NAME : DEFAULT_BRAND_NAME;
   const primary = branded ? String(branding?.primary_color || '#0ea5e9') : '#0ea5e9';
   const accent = branded ? String(branding?.accent_color || '#6366f1') : '#6366f1';
-  const logo = branded ? String(branding?.logo_base64 || branding?.logo_url || DEFAULT_LOGO_URL) : DEFAULT_LOGO_URL;
-  const footer = branded ? String(branding?.footer_text || 'Generated with AiVIS Cite Ledger').trim() : 'Generated with AiVIS Cite Ledger';
+  // White-label: never fall back to the AiVIS logo or footer on a branded report.
+  const logo = branded ? String(branding?.logo_base64 || branding?.logo_url || '') : DEFAULT_LOGO_URL;
+  const footer = branded
+    ? String(branding?.footer_text || `Prepared by ${brandName}`).trim()
+    : 'Generated with AiVIS Cite Ledger';
 
   const categoryGrades = normalizeItems<any>(result?.category_grades).slice(0, 6);
   const findings = normalizeItems<any>(result?.content_highlights).slice(0, 5);
@@ -256,10 +259,10 @@ export function buildAuditReportHtml(args: {
         <div class="row between gap">
           <div>
             <div class="row gap-sm">
-              <img class="logo" src="${escapeHtml(logo)}" alt="${escapeHtml(brandName)}" />
+              ${logo ? `<img class="logo" src="${escapeHtml(logo)}" alt="${escapeHtml(brandName)}" />` : ''}
               <div class="muted" style="font-size:12px;">AI Visibility Audit Report</div>
             </div>
-            <h1 class="title-xl">${escapeHtml(brandName)} audit delivery</h1>
+            <h1 class="title-xl">${escapeHtml(brandName)} audit report</h1>
             <div class="body small">${escapeHtml(url)}</div>
             <div class="meta">Audit ${escapeHtml(auditId)} • ${escapeHtml(formatDate(result?.analyzed_at || result?.created_at))}</div>
           </div>
@@ -292,7 +295,7 @@ export function buildAuditReportHtml(args: {
         </div>
       </div>
 
-      ${publicReportUrl ? `
+      ${publicReportUrl && !branded ? `
       <div class="section">
         <div class="card">
           <div class="label">Public share link</div>

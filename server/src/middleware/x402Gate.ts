@@ -24,6 +24,7 @@
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import { AGENT_ACTION_PRICING } from "./agentMeteringGate.js";
 import { X402_NETWORK, AIVIS_WALLET, X402_SCHEME, validateX402ConfigOrThrow } from "../mcp/paymentConfig.js";
+import { isX402SettlementReady } from "./x402PaymentGate.js";
 const DEFAULT_USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const USDC_DECIMALS = 6;
 
@@ -67,6 +68,13 @@ export function x402Gate(actionKey: keyof typeof AGENT_ACTION_PRICING): RequestH
     const cfg = x402Config();
     const action = AGENT_ACTION_PRICING[actionKey];
     if (!cfg.enabled || !cfg.wallet || !action) {
+      next();
+      return;
+    }
+    // Signed-in accounts are billed by plan + agent metering, never by x402.
+    // And when payments can't settle (e.g. CDP keys missing) a 402 would be a
+    // dead end, so the account path is the only one.
+    if ((req as any).user?.id || !isX402SettlementReady()) {
       next();
       return;
     }

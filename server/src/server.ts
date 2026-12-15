@@ -27,6 +27,7 @@
   };
 }
 
+import { getBranding } from "./services/brandingService.js";
 import { buildFacilitatorConfig } from "./lib/x402FacilitatorAuth.js";
 import "./config/bootstrapEnv.js"; // loads dotenv + normalizes env aliases (must be first)
 
@@ -1301,6 +1302,12 @@ function parseBooleanFlag(value: unknown): boolean {
 
 async function configureX402Middleware(app: express.Express): Promise<void> {
   if (!envFlagEnabled(process.env.X402_ENABLED)) return;
+  if (!isX402SettlementReady()) {
+    // CDP facilitator without CDP_API_KEY_ID/SECRET: every facilitator call
+    // would 401. Skip it; agents use accounts/API keys until keys are added.
+    console.log("[x402] Settlement not configured (CDP API keys missing); pay-per-call is off, account access only.");
+    return;
+  }
 
   const payTo = String(
     process.env.X402_PAY_TO || process.env.X402_WALLET_ADDRESS || process.env.AIVIS_WALLET || "",
@@ -14103,11 +14110,20 @@ app.get(
         return res.status(200).send(text);
       }
 
+      // White-label (Agency): use the workspace branding when it is set up.
+      // ?branded=0 forces the standard AiVIS report. Before this, direct
+      // exports were always AiVIS-branded; only scheduled deliveries used
+      // branding.
+      let exportBranding: Awaited<ReturnType<typeof getBranding>> = null;
+      if (TIER_LIMITS[auditTier].hasWhiteLabel && workspaceId && String(req.query.branded || '') !== '0') {
+        exportBranding = await getBranding(String(userId), String(workspaceId)).catch(() => null);
+      }
       const html = buildAuditReportHtml({
         auditId,
         url: payload.url,
         result: payload.result || {},
-        branded: false,
+        branding: exportBranding,
+        branded: Boolean(exportBranding?.company_name),
       });
       const pdf = await renderPdfFromHtml(html);
       const fileName = `${filenameBase}.pdf`;

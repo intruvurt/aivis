@@ -43,6 +43,7 @@ import ConversionCTA from '../components/ConversionCTA.js';
 import LiveAuditProgress from '../components/LiveAuditProgress.js';
 import { isLikelyPublicUrl, normalizePublicUrlInput } from '../utils/targetKey.js';
 import { hasValidAnalysisResult } from '../utils/analysisResult.js';
+import { describeWorkerStage, normalizeAuditStage } from '../utils/auditStageMap.js';
 import PageQASection from '../components/PageQASection.js';
 import { buildFaqSchema, buildWebPageSchema } from '../lib/seoSchema.js';
 import {
@@ -178,6 +179,8 @@ type ProgressState = {
   requestId: string | null;
   step: string;
   percent: number;
+  /** Raw worker stage name from the queue SSE, used for the live "now doing" label. */
+  workerStage?: string;
   artifacts?: {
     title?: string;
     metaDescription?: string | null;
@@ -1091,7 +1094,8 @@ const AnalyzePage: React.FC = () => {
           // Queue progress update to batch multiple events into one render
           pendingProgressRef.current = {
             requestId,
-            step: nextStep,
+            step: normalizeAuditStage(nextStep) || nextStep,
+            workerStage: nextStep,
             percent: Math.max(0, Math.min(100, Math.round(nextPercent))),
             artifacts: data.artifacts,
           };
@@ -1209,7 +1213,8 @@ const AnalyzePage: React.FC = () => {
         if (typeof nextPercent === 'number') {
           setProgress((prev) => ({
             requestId: ack.session_id || prev.requestId,
-            step: payload.step || payload.stage || prev.step || 'processing',
+            step: normalizeAuditStage(payload.step || payload.stage) || prev.step || 'processing',
+            workerStage: payload.step || payload.stage || prev.workerStage,
             percent: Math.max(prev.percent || 0, Math.min(99, Math.round(nextPercent))),
             artifacts: payload.artifacts || prev.artifacts,
           }));
@@ -1298,7 +1303,8 @@ const AnalyzePage: React.FC = () => {
             const progressValue = payload.progress;
             setProgress((prev) => ({
               requestId: ack.session_id || prev.requestId,
-              step: payload.step || payload.stage || prev.step || 'processing',
+              step: normalizeAuditStage(payload.step || payload.stage) || prev.step || 'processing',
+              workerStage: payload.step || payload.stage || prev.workerStage,
               percent: Math.max(prev.percent || 0, Math.min(99, Math.round(progressValue))),
               artifacts: payload.artifacts || prev.artifacts,
             }));
@@ -2076,6 +2082,7 @@ const AnalyzePage: React.FC = () => {
       <LiveAuditProgress
         step={effectiveReplayStep}
         percent={animatedProgressPercent}
+        stageDetail={describeWorkerStage(progress.workerStage)}
         artifacts={progress.artifacts}
         activeUrl={scannedUrl}
         timelineCount={timelineEvents.length}

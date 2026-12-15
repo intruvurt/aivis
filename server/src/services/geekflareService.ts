@@ -100,10 +100,17 @@ async function gfRawPost<T>(path: string, body: Record<string, unknown>): Promis
 
 // ── Helper: extract string content from webScrape/metaScrape response ─────────
 
-function extractResponseString(data: string | Record<string, unknown>): string {
+function extractResponseString(data: string | Record<string, unknown> | undefined | null, format?: string): string {
   if (typeof data === 'string') return data;
-  // SDK may wrap content in data.html / data.content / data.markdown
-  for (const key of ['html', 'content', 'markdown', 'text']) {
+  if (!data || typeof data !== 'object') return '';
+  // SDK may wrap content in data.html / data.content / data.markdown, or key it
+  // by the requested format (e.g. data['markdown-llm']). Only the generic keys
+  // were read before, so an object keyed by format came back as 0 words.
+  const keys = [
+    ...(format ? [format, format.replace(/-([a-z])/g, (_m, c: string) => c.toUpperCase())] : []),
+    'html', 'content', 'markdown', 'text',
+  ];
+  for (const key of keys) {
     if (typeof (data as Record<string, unknown>)[key] === 'string') {
       return (data as Record<string, unknown>)[key] as string;
     }
@@ -732,13 +739,25 @@ export async function scrapeGeekflare(
       fileOutput: false,
       waitTime: 0,
     });
-    if (res.apiStatus !== 'success') return null;
-    const content = extractResponseString(res.data as string | Record<string, unknown>);
-    if (!content) return null;
+    if (res.apiStatus !== 'success') {
+      console.warn(`[geekflare] webscraping ${format} apiStatus=${res.apiStatus} url=${url}`);
+      return null;
+    }
+    const content = extractResponseString(res.data as string | Record<string, unknown>, format);
+    if (!content) {
+      const shape = res.data && typeof res.data === 'object'
+        ? `object keys=${Object.keys(res.data).slice(0, 8).join(',')}`
+        : typeof res.data;
+      console.warn(`[geekflare] webscraping ${format} returned no text url=${url} data=${shape}`);
+      return null;
+    }
     const value: GeekflareScrapePayload = { url, format, content };
     await cacheSet('scrape', ck, value, CACHE_TTL.scrape);
     return value;
-  } catch { return null; }
+  } catch (err) {
+    console.warn(`[geekflare] webscraping ${format} failed url=${url}: ${err instanceof Error ? err.message : String(err)}`);
+    return null;
+  }
 }
 
 // ── 11. Lighthouse quality gate ───────────────────────────────────────────────

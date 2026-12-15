@@ -417,7 +417,8 @@ export interface AuditCitationMeasurementSummary {
 /** Record that the live measurement ended without a result (skipped or failed). */
 export async function markAuditCitationMeasurementStatus(auditId: string, status: 'unavailable' | 'failed'): Promise<void> {
   if (!auditId) return;
-  await patchAuditResult(auditId, { citation_measurement_status: status });
+  const ok = await patchAuditResult(auditId, { citation_measurement_status: status });
+  console.log(`[audit-measurement] audit=${auditId} live probe status=${status} saved=${ok}`);
 }
 
 /**
@@ -434,6 +435,7 @@ export async function persistAuditCitationMeasurement(
   // labelled estimated: the probe measures models, not the four engines.
   const ok = await patchAuditResult(auditId, { citation_measurement: summary, citation_measurement_status: 'ready' });
   if (!ok) console.warn(`[audit-measurement] could not save measurement on audit ${auditId}`);
+  else console.log(`[audit-measurement] audit=${auditId} live probe saved (${summary.answers_mentioning}/${summary.answers_judged})`);
   return ok;
 }
 

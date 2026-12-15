@@ -30,6 +30,7 @@ export async function patchAuditResult(
     const { rows } = await q.query(`SELECT result FROM audits WHERE id = $1 FOR UPDATE`, [auditId]);
     if (!rows.length) {
       await q.query('ROLLBACK');
+      console.warn(`[audit-late-patch] audit ${auditId} not found; fields not saved: ${Object.keys(patch).join(',')}`);
       return false;
     }
     const raw = rows[0].result;

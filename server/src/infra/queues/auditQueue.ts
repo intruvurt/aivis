@@ -433,8 +433,17 @@ export async function completeAuditJob(id: string, result: unknown) {
   if (analysisResult && id) {
     try {
       const pool = getPool();
+      // Merge, with the stored keys winning. The worker already wrote this
+      // result to the row, and background checks (reused or live citation
+      // probe, late answer presence) may have patched it since. A plain
+      // `result = $1` erased those patches: aivis.biz 15:49 UTC 15 Dec 2026
+      // kept citation_measurement_status "running" with no live-check section.
+      // Keys only in the job result (url, timeline_scan_id) are still added.
       await pool.query(
-        `UPDATE audits SET result = $1, visibility_score = $2 WHERE id = $3`,
+        `UPDATE audits
+            SET result = $1::jsonb || COALESCE(result, '{}'::jsonb),
+                visibility_score = $2
+          WHERE id = $3`,
         [JSON.stringify(analysisResult), score, id],
       );
 

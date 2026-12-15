@@ -33,3 +33,26 @@ describe('share text for pending checks and preliminary scores', () => {
     expect(generateShareMessage({ entityName: 'nike.com', score: 44 }, 'nike')).not.toContain('preliminary');
   });
 });
+
+describe('a scoring model that did not respond is not a page-capture failure', () => {
+  // aivis.biz 15:49 UTC 15 Dec 2026: captures passed (confidence 88, commit
+  // allowed) but grok-4.3 timed out in Triple-Check, and the share text said
+  // "fewer page captures succeeded".
+  it('names the missing scoring model instead of calling the score preliminary', () => {
+    const msg = generateShareMessage(
+      { entityName: 'aivis.biz', score: 91, scoringModelsMissing: { succeeded: 2, total: 3 } },
+      'aivis',
+    );
+    expect(msg).toContain('Score: 91/100 (2 of 3 scoring models responded)');
+    expect(msg).not.toContain('page captures');
+    expect(msg).not.toContain('preliminary');
+  });
+
+  it('keeps the capture wording when the confidence gate blocked the score', () => {
+    const msg = generateShareMessage(
+      { entityName: 'aivis.biz', score: 91, preliminary: true, scoringModelsMissing: { succeeded: 2, total: 3 } },
+      'aivis',
+    );
+    expect(msg).toContain('preliminary: fewer page captures succeeded');
+  });
+});

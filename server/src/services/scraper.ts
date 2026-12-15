@@ -2860,7 +2860,9 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       pipelineSteps.push({
         method: 'geekflare_scrape', attempted: true, success: usable,
         duration_ms: new Date().getTime() - stepStart, word_count: wordCount,
-        note: 'markdown_llm',
+        // null = Geekflare call failed or returned no text (reason is logged
+        // under [geekflare]); not a page with zero words.
+        note: gfResult ? 'markdown_llm' : 'markdown_llm_no_content',
       });
       addStage("fetch", usable ? "passed" : "failed", new Date().getTime() - stepStart, {
         method: 'geekflare_scrape',

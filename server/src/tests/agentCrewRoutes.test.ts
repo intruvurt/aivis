@@ -2,8 +2,12 @@ import express from 'express';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+let currentUser: any = { id: 'u-1', email: 'owner@example.com', tier: 'signal' };
 vi.mock('../middleware/authRequired.js', () => ({
-  authRequired: (_req: any, _res: any, next: any) => next(),
+  authRequired: (req: any, _res: any, next: any) => {
+    req.user = currentUser;
+    next();
+  },
 }));
 
 vi.mock('../middleware/workspaceRequired.js', () => ({
@@ -26,7 +30,11 @@ vi.mock('../services/agentCrewService.js', () => ({
   getDraft: vi.fn(),
   runCitationCheck: vi.fn(),
   getWorkflowEvents: vi.fn(),
+  listDiscoveryThreads: vi.fn(),
+  CREW_CITATION_MODELS: ['perplexity/sonar'],
   CrewOwnershipError: class CrewOwnershipError extends Error { },
+  CrewStateError: class CrewStateError extends Error { },
+  CrewInputError: class CrewInputError extends Error { },
   CrewComplianceError: class CrewComplianceError extends Error {
     reason = 'compliance';
   },
@@ -39,6 +47,7 @@ vi.mock('../services/publishingCredentialService.js', () => ({
 }));
 
 import agentCrewRoutes from '../routes/agentCrewRoutes.js';
+import * as crew from '../services/agentCrewService.js';
 
 function makeApp() {
   const app = express();
@@ -51,6 +60,8 @@ describe('agent crew closed beta UX', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     process.env.AGENT_CREW_CLOSED_BETA = 'true';
+    delete process.env.AGENT_CREW_BETA_USERS;
+    currentUser = { id: 'u-1', email: 'owner@example.com', tier: 'signal' };
   });
 
   it('keeps capabilities route discoverable during closed beta with canonical tiering', async () => {
@@ -75,5 +86,49 @@ describe('agent crew closed beta UX', () => {
 
     expect(res.status).toBe(503);
     expect(res.body.status).toBe('coming_soon');
+  });
+});
+
+describe('agent crew beta testers', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    process.env.AGENT_CREW_CLOSED_BETA = 'true';
+    process.env.AGENT_CREW_BETA_USERS = 'Owner@Example.com, some-other-id';
+    currentUser = { id: 'u-1', email: 'owner@example.com', tier: 'signal' };
+  });
+
+  it('lets a listed beta tester use operational routes while the beta is closed', async () => {
+    vi.mocked(crew.listWorkflows).mockResolvedValue([] as any);
+    const res = await request(makeApp()).get('/api/agent-crew/workflows');
+    expect(res.status).toBe(200);
+    expect(res.body.workflows).toEqual([]);
+  });
+
+  it('still blocks users who are not on the list', async () => {
+    currentUser = { id: 'u-2', email: 'someone@example.com', tier: 'signal' };
+    const res = await request(makeApp()).get('/api/agent-crew/workflows');
+    expect(res.status).toBe(503);
+  });
+
+  it('reports access for the UI gate', async () => {
+    const res = await request(makeApp()).get('/api/agent-crew/access');
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ feature_status: 'closed_beta', has_access: true, tier_ok: true });
+    expect(res.body.discovery_providers).toEqual({ reddit: true, quora: false });
+  });
+
+  it('maps an invalid draft transition to 409, not 500', async () => {
+    vi.mocked(crew.approveDraft).mockRejectedValue(new (crew as any).CrewStateError('Only drafts waiting for review can be approved'));
+    const res = await request(makeApp())
+      .post('/api/agent-crew/drafts/7b0c8a52-8d9e-4c64-9d0a-1a2b3c4d5e6f/approve')
+      .send({});
+    expect(res.status).toBe(409);
+    expect(res.body.error).toMatch(/waiting for review/);
+  });
+
+  it('rejects a non-UUID draft id before touching the database', async () => {
+    const res = await request(makeApp()).get('/api/agent-crew/drafts/not-a-uuid');
+    expect(res.status).toBe(400);
+    expect(crew.getDraft).not.toHaveBeenCalled();
   });
 });

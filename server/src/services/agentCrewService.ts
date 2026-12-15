@@ -8,8 +8,8 @@ import { getPool } from './postgresql.js';
 import {
   callAIProvider,
   SIGNAL_AI1,
-  SIGNAL_AI2,
   SIGNAL_AI3,
+  aiModels,
   normalizeAiProvider,
 } from './aiProviders.js';
 import { getCiteLedgerForRun } from './citeLedgerService.js';
@@ -30,6 +30,22 @@ export class CrewComplianceError extends Error {
     super(`[agentCrew] Compliance audit rejected draft: ${reason}`);
     this.name = 'CrewComplianceError';
     this.reason = reason;
+  }
+}
+
+/** A draft is not in the state the requested transition needs (HTTP 409). */
+export class CrewStateError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'CrewStateError';
+  }
+}
+
+/** The request cannot be served as asked (HTTP 400), e.g. no draft content. */
+export class CrewInputError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'CrewInputError';
   }
 }
 
@@ -140,6 +156,23 @@ export async function listWorkflows(userId: string): Promise<WorkflowRow[]> {
   return rows;
 }
 
+export async function listDiscoveryThreads(
+  workflowId: string,
+  userId: string,
+): Promise<Array<DiscoveryThreadRow & { draft_count: number }>> {
+  await assertWorkflowOwner(workflowId, userId);
+  const { rows } = await getPool().query<DiscoveryThreadRow & { draft_count: number }>(
+    `SELECT t.*,
+            (SELECT COUNT(*)::int FROM crew_drafts d WHERE d.discovery_thread_id = t.id) AS draft_count
+       FROM crew_discovery_threads t
+      WHERE t.workflow_id = $1 AND t.user_id = $2
+      ORDER BY t.discovered_at DESC
+      LIMIT 100`,
+    [workflowId, userId],
+  );
+  return rows;
+}
+
 // ── Discovery ─────────────────────────────────────────────────────────────────
 export interface DiscoveryRunParams {
   workflowId: string;
@@ -158,7 +191,7 @@ interface RawThread {
   score: number;
 }
 
-async function fetchRedditThreads(keywords: string[], minComments: number): Promise<RawThread[]> {
+async function fetchRedditThreads(keywords: string[], minComments: number, minAgeHours = 0): Promise<RawThread[]> {
   const results: RawThread[] = [];
   const query = encodeURIComponent(keywords.slice(0, 5).join(' '));
   const url = `https://www.reddit.com/search.json?q=${query}&sort=relevance&limit=25&type=link`;
@@ -178,6 +211,9 @@ async function fetchRedditThreads(keywords: string[], minComments: number): Prom
       if (!post) continue;
       const comments = Number(post.num_comments ?? 0);
       if (comments < minComments) continue;
+      // minAgeHours was accepted by the API but never applied.
+      const createdUtc = Number(post.created_utc ?? 0);
+      if (minAgeHours > 0 && createdUtc > 0 && Date.now() / 1000 - createdUtc < minAgeHours * 3600) continue;
       results.push({
         platform: 'reddit',
         url: `https://www.reddit.com${String(post.permalink ?? '')}`,
@@ -209,7 +245,7 @@ export async function runDiscovery(
   const raw: RawThread[] = [];
 
   const fetchers = params.providers.map((p) => {
-    if (p === 'reddit') return fetchRedditThreads(params.keywords, params.minComments);
+    if (p === 'reddit') return fetchRedditThreads(params.keywords, params.minComments, params.minAgeHours);
     if (p === 'quora') return fetchQuoraThreads(params.keywords);
     return Promise.resolve([]);
   });
@@ -225,10 +261,14 @@ export async function runDiscovery(
   const inserted: DiscoveryThreadRow[] = [];
   for (const thread of raw) {
     const { rows } = await pool.query<DiscoveryThreadRow>(
+      // crew_discovery_threads has no unique key, so the old ON CONFLICT DO
+      // NOTHING never fired and every run duplicated the same threads.
       `INSERT INTO crew_discovery_threads
          (workflow_id, user_id, platform, thread_url, thread_title, thread_body, comment_count, score)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-       ON CONFLICT DO NOTHING
+       SELECT $1, $2, $3, $4, $5, $6, $7, $8
+        WHERE NOT EXISTS (
+          SELECT 1 FROM crew_discovery_threads WHERE workflow_id = $1 AND thread_url = $4
+        )
        RETURNING *`,
       [
         params.workflowId,
@@ -342,7 +382,15 @@ export async function generateDraft(
   const thread = threadRows[0];
   if (!thread) throw new CrewOwnershipError(`crew_discovery_thread/${params.discoveryThreadId}`);
 
-  // Step 1: Scout, retrieve cite ledger
+  // Step 1: Scout, retrieve cite ledger. The audit must belong to this user,
+  // otherwise any audit id would leak another tenant's ledger into the draft.
+  if (params.scanId) {
+    const { rows: owned } = await pool.query(
+      `SELECT 1 FROM audits WHERE id = $1 AND user_id = $2 LIMIT 1`,
+      [params.scanId, userId],
+    );
+    if (!owned[0]) throw new CrewOwnershipError(`audit/${params.scanId}`);
+  }
   const ledger = params.scanId ? await getCiteLedgerForRun(params.scanId) : [];
   const bragIds = (ledger as Array<Record<string, unknown>>)
     .map((e) => String(e.brag_id ?? ''))
@@ -365,17 +413,26 @@ export async function generateDraft(
   }
 
   // Step 3: Publisher, write content
+  // The publisher used SIGNAL_AI2 (grok-4.3), which times out / 404s under
+  // strict OpenRouter data policy, and on failure stored a placeholder string
+  // as the draft body. Try the primary model, then a fast fallback, and stop
+  // with an error instead of saving placeholder text.
   let content = '';
-  try {
-    content = await callAIProvider({
-      providerInput: SIGNAL_AI2.model,
-      prompt: buildPublisherPrompt(outlineRaw, scoutCtx, thread.platform),
-      apiKey: OPENROUTER_API_KEY,
-      opts: { max_tokens: 2000, timeoutMs: 40_000 },
-    });
-  } catch (err) {
-    console.warn('[agentCrew] Publisher step failed:', err);
-    content = `[Draft generation failed at publisher step. Outline: ${outlineRaw.slice(0, 200)}]`;
+  for (const model of [SIGNAL_AI1.model, aiModels.openrouterFallback]) {
+    try {
+      content = (await callAIProvider({
+        providerInput: model,
+        prompt: buildPublisherPrompt(outlineRaw, scoutCtx, thread.platform),
+        apiKey: OPENROUTER_API_KEY,
+        opts: { max_tokens: 2000, timeoutMs: 40_000 },
+      })).trim();
+      if (content) break;
+    } catch (err) {
+      console.warn(`[agentCrew] Publisher step failed on ${model}:`, err);
+    }
+  }
+  if (!content) {
+    throw new CrewInputError('Draft writer models did not return content. Try again in a minute.');
   }
 
   // Step 4: Auditor, compliance check. Fail closed when the auditor cannot
@@ -447,7 +504,7 @@ export async function approveDraft(
   const pool = getPool();
   const draft = await assertDraftOwner(draftId, userId);
   if (draft.status !== 'pending_review') {
-    throw new Error(`[agentCrew] Cannot approve draft with status '${draft.status}'`);
+    throw new CrewStateError(`Only drafts waiting for review can be approved (this one is '${draft.status}').`);
   }
 
   const { rows } = await pool.query<DraftRow>(
@@ -468,7 +525,7 @@ export async function rejectDraft(
   const pool = getPool();
   const draft = await assertDraftOwner(draftId, userId);
   if (draft.status !== 'pending_review') {
-    throw new Error(`[agentCrew] Cannot reject draft with status '${draft.status}'`);
+    throw new CrewStateError(`Only drafts waiting for review can be rejected (this one is '${draft.status}').`);
   }
 
   const { rows } = await pool.query<DraftRow>(
@@ -487,12 +544,12 @@ export async function publishDraft(draftId: string, userId: string): Promise<Dra
   const draft = await assertDraftOwner(draftId, userId);
 
   if (draft.status !== 'approved') {
-    throw new Error(`[agentCrew] Draft must be approved before publishing. Current status: '${draft.status}'`);
+    throw new CrewStateError(`Approve the draft before publishing (current status '${draft.status}').`);
   }
 
   const cred = await getDecryptedCredential(userId, draft.platform as SupportedPlatform);
   if (!cred) {
-    throw new Error(`[agentCrew] No credential found for platform '${draft.platform}'. Connect account first.`);
+    throw new CrewInputError(`Connect a ${draft.platform} account before publishing.`);
   }
 
   // Platform dispatch, extend as platforms are integrated
@@ -814,7 +871,42 @@ interface CitationCheckResult {
   query: string;
   model: string;
   found: boolean;
+  /** How `found` was decided: exact published URL, or URL path on the post's host. */
+  match: 'url' | 'host_path' | 'none' | 'error';
   context: string;
+}
+
+/**
+ * Models a citation check may use. Perplexity Sonar searches the live web,
+ * so it is the one most likely to surface a freshly published post; the
+ * others answer from training data. Client-supplied model ids outside this
+ * list are dropped (they were previously passed straight to OpenRouter).
+ */
+export const CREW_CITATION_MODELS: readonly string[] = Object.freeze([
+  'perplexity/sonar',
+  SIGNAL_AI1.model,
+  aiModels.openrouterFallback,
+]);
+
+function normalizeForMatch(text: string): string {
+  return text.toLowerCase().replace(/https?:\/\/(www\.)?/g, '').replace(/\/+(?=[\s)\]"'>,.]|$)/g, '');
+}
+
+/** Deterministic: does the answer text contain the published post's URL? */
+export function detectPostCitation(answer: string, publishedUrl: string): CitationCheckResult['match'] {
+  let url: URL;
+  try {
+    url = new URL(publishedUrl);
+  } catch {
+    return 'none';
+  }
+  const haystack = normalizeForMatch(answer);
+  const full = normalizeForMatch(url.toString());
+  if (full && haystack.includes(full)) return 'url';
+  const host = url.hostname.replace(/^www\./, '').toLowerCase();
+  const path = url.pathname.replace(/\/+$/, '').toLowerCase();
+  if (path.length > 1 && haystack.includes(`${host}${path}`)) return 'host_path';
+  return 'none';
 }
 
 export async function runCitationCheck(
@@ -824,49 +916,48 @@ export async function runCitationCheck(
   const pool = getPool();
   await assertWorkflowOwner(params.workflowId, userId);
 
-  // Verify post ownership
-  const { rows: draftRows } = await pool.query<{ id: string }>(
-    `SELECT id FROM crew_drafts WHERE id = $1 AND user_id = $2 LIMIT 1`,
+  const { rows: draftRows } = await pool.query<{ id: string; published_url: string | null; workflow_id: string }>(
+    `SELECT id, published_url, workflow_id FROM crew_drafts WHERE id = $1 AND user_id = $2 LIMIT 1`,
     [params.postId, userId],
   );
-  if (!draftRows[0]) throw new CrewOwnershipError(`crew_draft/${params.postId}`);
+  const post = draftRows[0];
+  if (!post || post.workflow_id !== params.workflowId) throw new CrewOwnershipError(`crew_draft/${params.postId}`);
+  // The old check asked the model to print CITATION_FOUND=yes/no without ever
+  // telling it which post or brand to look for, so "found" was the model's
+  // guess. Now we only check published posts, and decide "found" ourselves
+  // by looking for the post URL in the answer.
+  if (!post.published_url) {
+    throw new CrewStateError('Publish the post before checking whether AI answers cite it.');
+  }
+
+  const models = params.modelProviders.filter((m) => CREW_CITATION_MODELS.includes(m)).slice(0, 3);
+  if (!models.length) {
+    throw new CrewInputError(`Choose at least one supported model: ${CREW_CITATION_MODELS.join(', ')}`);
+  }
 
   const results: CitationCheckResult[] = [];
-
-  // Run citation checks: for each query, ask the primary model if the brand appears
   for (const query of params.queries.slice(0, 10)) {
-    for (const model of params.modelProviders.slice(0, 3)) {
-      const [provider, modelId] = model.includes('/') ? ['openrouter', model] : [model, model];
+    for (const model of models) {
       try {
         const response = await callAIProvider({
-          provider,
-          model: modelId,
-          endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-          prompt: `Answer this question as you would normally: ${query}\n\nThen respond with a final line: CITATION_FOUND=yes or CITATION_FOUND=no`,
+          providerInput: model,
+          prompt: `${query}\n\nAnswer the question and list the URLs of the sources you used.`,
           apiKey: OPENROUTER_API_KEY,
-          opts: { max_tokens: 400, timeoutMs: 20_000 },
+          opts: { max_tokens: 600, timeoutMs: 25_000 },
         });
-        const found = response.includes('CITATION_FOUND=yes');
-        results.push({ query, model: modelId, found, context: response.slice(0, 500) });
+        const match = detectPostCitation(String(response || ''), post.published_url);
+        results.push({ query, model, found: match !== 'none', match, context: String(response || '').slice(0, 500) });
       } catch (err) {
-        results.push({ query, model: modelId, found: false, context: String(err) });
+        results.push({ query, model, found: false, match: 'error', context: String((err as Error)?.message || err).slice(0, 200) });
       }
     }
   }
 
-  // Persist citation check record
   await pool.query(
     `INSERT INTO crew_citation_checks
        (workflow_id, post_id, user_id, model_providers, queries, results)
      VALUES ($1, $2, $3, $4, $5, $6)`,
-    [
-      params.workflowId,
-      params.postId,
-      userId,
-      params.modelProviders,
-      params.queries,
-      JSON.stringify(results),
-    ],
+    [params.workflowId, params.postId, userId, models, params.queries.slice(0, 10), JSON.stringify(results)],
   );
 
   return results;

@@ -166,7 +166,7 @@ function topConcepts(corpus: string, max = 6): string[] {
         .map(([token]) => token);
 }
 
-function resolveEntityName(scrape: ScrapeResult): string {
+export function resolveEntityName(scrape: ScrapeResult): string {
     const data = scrape.data || {};
     const sd = data.structuredData;
     const entities = Array.isArray(sd?.entities) ? sd.entities : [];
@@ -174,11 +174,19 @@ function resolveEntityName(scrape: ScrapeResult): string {
     const entityName = typeof orgEntity?.name === 'string' ? orgEntity.name.trim() : '';
     if (entityName) return entityName;
 
-    const ogTitle = String(data.meta?.ogTitle || '').trim();
-    if (ogTitle) return ogTitle.slice(0, 80);
+    // Priority (server/AGENTS.md): JSON-LD Organization, og:site_name,
+    // metadata, hostname. og:title and <title> often carry a slogan
+    // ("GitHub · Change is constant. GitHub keeps you ahead."), so only their
+    // first segment is used.
+    const ogSiteName = String((data.meta as { ogSiteName?: string } | undefined)?.ogSiteName || '').trim();
+    if (ogSiteName) return ogSiteName.slice(0, 80);
 
+    const firstSegment = (value: string) => value.split(/\s[|\-:·–—]\s|[|·]/)[0].trim().slice(0, 80);
     const title = String(data.title || '').trim();
-    if (title) return title.split(/[|\-:]/)[0].trim().slice(0, 80);
+    if (title && firstSegment(title)) return firstSegment(title);
+
+    const ogTitle = String(data.meta?.ogTitle || '').trim();
+    if (ogTitle && firstSegment(ogTitle)) return firstSegment(ogTitle);
 
     try {
         const host = new URL(scrape.url).hostname.replace(/^www\./i, '');

@@ -382,6 +382,8 @@ export function buildAuditConfidence(
   validEvidence: SignalIntegrityScore[],
   mentionsFound: number,
   totalQueries: number,
+  /** Probes whose retrieval succeeded. 0 means nothing was measured. */
+  measuredCount: number = totalQueries,
 ): AuditConfidence {
   const trusted = qqs.filter(q => q.verdict !== 'rejected');
   const rejected = qqs.filter(q => q.verdict === 'rejected');
@@ -439,7 +441,12 @@ export function buildAuditConfidence(
 
   const qualifiedCount = trusted.length;
   let human_readable: string;
-  if (mentionsFound === 0) {
+  if (measuredCount === 0 && totalQueries > 0) {
+    // Every probe failed (provider outage or blocked host). Absence of
+    // mentions is not evidence of absence here.
+    warnings.push(`All ${totalQueries} AI answer probes failed; answer visibility was not measured.`);
+    human_readable = 'Not measured: every AI answer probe failed for this run, so no visibility finding can be made.';
+  } else if (mentionsFound === 0) {
     human_readable = `${bandLabel}: no meaningful AI answer visibility detected across ${qualifiedCount} qualified ${qualifiedCount === 1 ? 'query' : 'queries'}.`;
   } else {
     const validCount = validEvidence.filter(s => s.classification === 'VALID').length;
@@ -511,6 +518,7 @@ export function scoreAudit(
     signal_integrity_scores,
     mentionsFound,
     queries.length,
+    evidenceRows.filter((e) => !e.qualification || e.qualification.retrievalSucceeded !== false).length,
   );
 
   return { query_quality_scores, coverage_confidence, signal_integrity_scores, audit_confidence };

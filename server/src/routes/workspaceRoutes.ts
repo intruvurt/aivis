@@ -88,6 +88,15 @@ router.post(
       const created = await createOrganizationWorkspace(userId, organizationName, workspaceName);
       res.status(201).json({ success: true, data: created });
     } catch (err: any) {
+      // organizations.slug is derived from the name and the owner, so a second
+      // organization with the same name from the same owner collides.
+      if (err?.code === '23505') {
+        return res.status(409).json({
+          success: false,
+          error: 'You already have an organization with this name. Choose a different name.',
+          code: 'ORGANIZATION_EXISTS',
+        });
+      }
       internalServerError(res, 'Failed to create workspace');
     }
   }
@@ -477,6 +486,7 @@ router.get('/:workspaceId/site-profile', async (req: Request, res: Response) => 
 
 router.put(
   '/:workspaceId/site-profile',
+  requireWorkspacePermission('team:manage'),
   [
     body('site_name').optional().isString().isLength({ max: 120 }),
     body('brand_name').optional().isString().isLength({ max: 120 }),

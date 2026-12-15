@@ -257,7 +257,7 @@ import { authRequired } from "./middleware/authRequired.js";
 import { bindTenantRls } from "./services/requestContext.js";
 import { bindTraceContext, enrichTraceContext, getTraceString, getTraceContext, runWithTraceContext } from "./services/traceContext.js";
 import { requireFeature, attachEntitlements } from "./middleware/featureGate.js";
-import { loadAccessibleAudit, loadAccessibleAuditWithColumns } from "./services/auditAccess.js";
+import { loadAccessibleAudit, loadAccessibleAuditWithColumns, userCanDeleteAudit } from "./services/auditAccess.js";
 import { workspaceRequired } from "./middleware/workspaceRequired.js";
 import { requireWorkspacePermission } from "./middleware/workspacePermission.js";
 import { usageGate } from "./middleware/usageGate.js";
@@ -14609,6 +14609,15 @@ app.delete(
       if (!accessibleAudit) {
         return res.status(404).json({ error: "Audit not found" });
       }
+      // Read access comes from any workspace role. Deleting someone else's
+      // audit in a shared workspace needs owner/admin there; viewers and
+      // members may only delete their own audits.
+      if (!(await userCanDeleteAudit(accessibleAudit, userId, pool))) {
+        return res.status(403).json({
+          error: "Only the audit's creator or a workspace owner/admin can delete it",
+          code: "WORKSPACE_PERMISSION_DENIED",
+        });
+      }
 
       const { rowCount } = await pool.query(
         "DELETE FROM audits WHERE id = $1",
@@ -16637,7 +16646,9 @@ app.post(
         });
 
         const streamUrl = `/api/analyze/timeline/${queuedSession.id}/stream`;
-        const nextUrl = `/dashboard/scans/${queuedSession.id}`;
+        // The worker saves the audit row under the job id (auditWorker: auditRunId = job.id),
+        // so links and auditId must use it. The session id only addresses the timeline.
+        const nextUrl = `/dashboard/scans/${String(jobId)}`;
         return res.status(202).json({
           ok: true,
           success: true,
@@ -16650,7 +16661,7 @@ app.post(
             note: "AI scoring executes independently and may complete, partially complete, or fail without blocking deterministic evidence streaming.",
           },
           scanId: queuedSession.id,
-          auditId: queuedSession.id,
+          auditId: String(jobId),
           streamUrl,
           nextUrl,
           request_id: requestId,

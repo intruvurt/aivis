@@ -60,6 +60,28 @@ export async function userCanAccessAudit(
   return !!row;
 }
 
+/**
+ * Delete rule for an audit the caller can already read: its creator may delete
+ * it, and so may an owner/admin of the workspace it belongs to.
+ */
+export async function userCanDeleteAudit(
+  audit: Record<string, unknown>,
+  userId: string,
+  db: DbLike = getPool(),
+): Promise<boolean> {
+  if (!userId) return false;
+  if (String(audit.user_id || '') === userId) return true;
+  const workspaceId = audit.workspace_id ? String(audit.workspace_id) : '';
+  if (!workspaceId) return false;
+  const { rows } = await db.query(
+    `SELECT 1 FROM workspace_members
+      WHERE workspace_id = $1 AND user_id = $2 AND role IN ('owner', 'admin')
+      LIMIT 1`,
+    [workspaceId, userId],
+  );
+  return rows.length > 0;
+}
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**

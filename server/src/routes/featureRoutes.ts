@@ -164,15 +164,18 @@ function notificationsDegraded(res: Response, fallback = 'Notifications temporar
   });
 }
 
-function hasNotificationAdminAccess(req: Request): boolean {
-  const globalRole = String(req.user?.role || '').toLowerCase();
-  const workspaceRole = String(req.workspace?.role || '').toLowerCase();
-  return globalRole === 'admin' || workspaceRole === 'owner' || workspaceRole === 'admin';
+/**
+ * Platform notifications are inserted with scope 'platform' and pushed to every
+ * connected client, so only a platform admin may publish or schedule them.
+ * Workspace owner/admin is not enough: every user owns their personal workspace.
+ */
+export function hasNotificationAdminAccess(req: Request): boolean {
+  return String(req.user?.role || '').toLowerCase() === 'admin';
 }
 
 function ensureNotificationAdmin(req: Request, res: Response): boolean {
   if (hasNotificationAdminAccess(req)) return true;
-  res.status(403).json({ success: false, error: 'Admin or workspace owner/admin role is required' });
+  res.status(403).json({ success: false, error: 'Platform admin role is required' });
   return false;
 }
 

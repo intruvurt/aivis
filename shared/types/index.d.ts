@@ -2179,6 +2179,8 @@ export interface AnswerPresenceResult {
     authority_alignment_score: number;
     /** 0-100: composite presence score derived from evidence */
     answer_presence_score: number;
+    measurement_status?: 'measured' | 'partial' | 'not_measured';
+    measured_query_count?: number;
     /** Synthesis Inclusion metrics aligned to modern AI answer visibility measurement */
     synthesis_inclusion: SynthesisInclusionMetrics;
     /**

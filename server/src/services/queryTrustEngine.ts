@@ -49,7 +49,11 @@ const INTENT_SIGNALS: Record<string, string[]> = {
     'tools for', 'software for', 'platform for', 'solution for', 'services for',
     'tool to', 'tools to', 'tool that', 'tools that', 'software that', 'platform that',
     'app to', 'app that', 'service that', 'audit platform', 'with fix',
+    'tool with', 'tools with', 'platform with', 'software with', 'system with',
+    'audit tool', 'scoring system', 'checker', 'tracker',
   ],
+  // Search-operator probes ("site:example.com Brand") are navigational lookups.
+  navigational: ['site:'],
   // Problem / diagnostic questions ("my site ranks but AI never mentions it, why").
   diagnostic: ['why', 'not showing', 'never mentions', 'not cited', 'not mentioned', 'not appearing', 'how to fix', 'fix'],
 };
@@ -64,7 +68,9 @@ const INTENT_SIGNALS: Record<string, string[]> = {
 function hasIntentPhrase(query: string, phrase: string): boolean {
   const trimmed = phrase.trim();
   if (!trimmed) return false;
-  const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRegExp(trimmed)}([^\\p{L}\\p{N}]|$)`, 'iu');
+  // Phrases ending in punctuation ("site:") need no trailing boundary.
+  const tail = /[\p{L}\p{N}]$/u.test(trimmed) ? '([^\\p{L}\\p{N}]|$)' : '';
+  const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRegExp(trimmed)}${tail}`, 'iu');
   return pattern.test(query);
 }
 
@@ -449,7 +455,12 @@ export function buildAuditConfidence(
   if (ccs.confidence_band === 'unreliable' || ccs.confidence_band === 'weak') {
     warnings.push(`Coverage confidence is ${ccs.confidence_band} — consider running a broader audit.`);
   }
-  const falsePositives = validEvidence.filter(s => s.classification === 'FALSE_POSITIVE').length;
+  // Only rows that claimed a mention (identity_match > 0) and failed
+  // verification are false positives. Answers that never named the brand
+  // also score FALSE_POSITIVE (identity 0); counting them said "10 apparent
+  // mentions were classified as false positive" for 10 plain non-mentions
+  // (aivis.biz, 15 Dec 2026).
+  const falsePositives = validEvidence.filter(s => s.classification === 'FALSE_POSITIVE' && (s.identity_match ?? 0) > 0).length;
   if (falsePositives > 0) {
     warnings.push(`${falsePositives} apparent ${falsePositives === 1 ? 'mention was' : 'mentions were'} classified as false positive and excluded from the count.`);
   }

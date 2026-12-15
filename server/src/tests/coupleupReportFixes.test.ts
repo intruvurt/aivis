@@ -93,3 +93,20 @@ describe('T03 cites the contradicting evidence', () => {
     }
   });
 });
+
+describe('AggregateRating advice only when reviews are shown', () => {
+  const sd = {
+    jsonLdCount: 2, malformedJsonLdCount: 0,
+    types: { SoftwareApplication: 1, Organization: 1 },
+    uniqueTypes: ['SoftwareApplication', 'Organization'],
+    hasLocalBusiness: false, hasFAQ: false, hasService: false, raw: [],
+  };
+  it('a software site with no visible reviews is not told to add AggregateRating', () => {
+    const ledger = ledgerFor({ structuredData: sd, html: '<main><div class="audit-review-panel">Pricing</div></main>' });
+    expect(rule(evaluateRules(ledger.items, ledger.contradictions), 'EC03')?.passed).toBe(true);
+  });
+  it('a page showing star ratings without markup still gets EC03', () => {
+    const ledger = ledgerFor({ structuredData: sd, html: '<section class="testimonials"><p>Rated 4.8 out of 5 stars</p></section>' });
+    expect(rule(evaluateRules(ledger.items, ledger.contradictions), 'EC03')?.passed).toBe(false);
+  });
+});

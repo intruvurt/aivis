@@ -88,7 +88,7 @@ import {
 import { getDomainLearnedPriors, type DomainLearnedPriors } from '../services/registryLearningService.js';
 import { synthesizeResults } from '../services/synthesis.js';
 import { ingestEntityGraph, type CiteLedgerRow } from '../services/graphIngestionService.js';
-import { loadMeasuredPlatformScores, loadEvidenceMetrics, triggerLiveCitationMeasurement, persistAuditCitationMeasurement, markAuditCitationMeasurementStatus, isMeasurementEligible } from '../services/auditCitationMeasurement.js';
+import { loadMeasuredPlatformScores, loadEvidenceMetrics, triggerLiveCitationMeasurement, persistAuditCitationMeasurement, markAuditCitationMeasurementStatus, isMeasurementEligible, loadRecentAuditMeasurement } from '../services/auditCitationMeasurement.js';
 import { buildEntityDiscoveryReport, type EntityDiscoveryResult } from '../services/entityDiscoveryService.js';
 import { buildSiteEntityProfile, type SiteEntityProfile } from '../services/siteEntityProfile.js';
 import { buildContentHighlightsFromEvidence, buildEvidenceRecords } from '../services/audit/contentHighlights.js';
@@ -3324,6 +3324,17 @@ async function runSingleJobInner(
         scrapedData: scraped as unknown as Record<string, unknown>,
         entityAliases: _entityAliases,
       });
+    } else if (
+      ((finalResult as any).ai_platform_basis === 'measured' || (finalResult as any).ai_platform_basis === 'partial') &&
+      isMeasurementEligible(auditTier)
+    ) {
+      // Platform scores came from an earlier probe of this URL, so no new probe
+      // runs. Attach that probe as this audit's live check instead of leaving
+      // citation_measurement empty (aivis.biz 15:24 UTC 15 Dec 2026: basis
+      // "partial", no probe, no live-check section in the report).
+      (finalResult as Record<string, unknown>).citation_measurement_status = 'running';
+      _liveMeasurementPromise = loadRecentAuditMeasurement(job.payload.userId, scraped.url)
+        .then((recent) => (recent && recent.answers_judged > 0 ? { ...recent, reused: true } : null));
     }
 
     await safeUpdateAuditJobProgress(job.id, 'gap_diagnostic', 88, ['Comparing readiness with measured citations']);

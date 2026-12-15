@@ -1083,6 +1083,11 @@ const RULES: RuleDef[] = [
       if (!val?.isEcommerce && !isSoftware) return { passed: true, keys: ['ecommerce_platform'] };
       const rating = ev.get('aggregate_rating_schema');
       const rVal = rating?.value as Record<string, unknown> | undefined;
+      // Only ask for AggregateRating when the page shows reviews to mark up;
+      // otherwise the advice would invite unsourced ratings.
+      if (rVal?.present !== true && rVal?.visibleReviewsDetected !== true) {
+        return { passed: true, keys: ['aggregate_rating_schema'] };
+      }
       return { passed: rVal?.present === true, keys: ['ecommerce_platform', 'aggregate_rating_schema', 'structured_data'] };
     },
   },

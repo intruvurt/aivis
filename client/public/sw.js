@@ -1,7 +1,7 @@
 /* eslint-disable no-restricted-globals */
 // AiVIS PWA service worker — robust, minimal, and safe
 
-const SW_VERSION = 'aivis-sw-v26';
+const SW_VERSION = 'aivis-sw-v27';
 const PRECACHE_NAME = `${SW_VERSION}-precache`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 const MAX_RUNTIME_ENTRIES = 100;
@@ -198,6 +198,12 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
+
+  // Only static assets go through the cache-first branch. Anything else
+  // (route prefetches such as speculation-rules fetches of /scan, JSON, etc.)
+  // is left to the browser: intercepting it turned a cancelled or failed
+  // fetch into a synthetic 503 ("scan:1 ... status of 503" in the console).
+  if (!['script', 'style', 'image', 'font', 'manifest'].includes(request.destination)) return;
 
   // Static resources: cache-first then network, never throw from SW fetch handler.
   event.respondWith(

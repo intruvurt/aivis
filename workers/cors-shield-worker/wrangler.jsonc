@@ -32,6 +32,7 @@
     "AIVIS_API": "https://api.aivis.biz",
     "ALLOW_LOCAL_DEV_ORIGINS": "false",
     "RAILWAY_BACKEND_URL": "https://aivis.up.railway.app",
+    "UPSTREAM_TIMEOUT_MS": "120000",
   },
   "kv_namespaces": [
     {

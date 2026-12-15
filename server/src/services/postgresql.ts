@@ -6532,6 +6532,429 @@ export async function runMigrations(): Promise<void> {
             console.warn(`[DB] Incremental patch 071 skipped due to error: ${err?.message || 'unknown error'}`);
           }
 
+          // ── Patch 072: tables that only existed in the first-time schema block ──
+          // Production was initialised before these were added to the bootstrap
+          // block, and no incremental patch created them (checked against the
+          // prod catalog on 15 Dec 2026). Same DDL as the bootstrap block.
+          try {
+            const inc072: string[] = [
+              `CREATE TABLE IF NOT EXISTS email_deliveries (
+                  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+                  to_email VARCHAR(320) NOT NULL,
+                  email_type VARCHAR(80) NOT NULL,
+                  request_id VARCHAR(255) NOT NULL UNIQUE,
+                  stripe_event_id VARCHAR(255),
+                  status VARCHAR(20) NOT NULL DEFAULT 'pending',
+                  last_error VARCHAR(1500),
+                  metadata JSONB,
+                  created_at TIMESTAMPTZ DEFAULT NOW(),
+                  updated_at TIMESTAMPTZ DEFAULT NOW()
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_email_deliveries_user_id ON email_deliveries(user_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_email_deliveries_status ON email_deliveries(status, updated_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS fix_learning_ledger (
+                  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                  tenant_id UUID,
+                  user_id UUID NOT NULL,
+                  workspace_id UUID,
+                  job_id UUID NOT NULL,
+                  audit_id_before UUID,
+                  audit_id_after UUID,
+                  url VARCHAR(2048) NOT NULL,
+                  route_key VARCHAR(120),
+                  viewport_bucket VARCHAR(32),
+                  issue_signature VARCHAR(256) NOT NULL,
+                  patch_hash VARCHAR(64),
+                  patch_type VARCHAR(60),
+                  evidence_ids JSONB DEFAULT '[]'::jsonb,
+                  lifecycle_event VARCHAR(32) NOT NULL,
+                  score_before NUMERIC(6,2),
+                  score_after NUMERIC(6,2),
+                  score_delta NUMERIC(6,2),
+                  citation_before INTEGER DEFAULT 0,
+                  citation_after INTEGER DEFAULT 0,
+                  citation_delta INTEGER DEFAULT 0,
+                  created_at TIMESTAMPTZ DEFAULT NOW(),
+                  updated_at TIMESTAMPTZ DEFAULT NOW()
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_fll_issue_sig ON fix_learning_ledger(issue_signature, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_fll_user_job ON fix_learning_ledger(user_id, job_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_fll_route ON fix_learning_ledger(route_key, viewport_bucket, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_fll_event ON fix_learning_ledger(lifecycle_event, created_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS fix_job_locks (
+                  job_id UUID PRIMARY KEY,
+                  user_id UUID NOT NULL,
+                  workspace_id UUID,
+                  locked_at TIMESTAMPTZ DEFAULT NOW(),
+                  lock_expires_at TIMESTAMPTZ NOT NULL,
+                  lock_token VARCHAR(128) NOT NULL UNIQUE,
+                  execution_instance VARCHAR(256),
+                  UNIQUE(job_id, lock_token)
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_fjl_user ON fix_job_locks(user_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_fjl_expires ON fix_job_locks(lock_expires_at)`,
+              `CREATE TABLE IF NOT EXISTS quota_events (
+                  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                  user_id UUID NOT NULL,
+                  metric VARCHAR(50) NOT NULL,
+                  action VARCHAR(20) NOT NULL,
+                  plan VARCHAR(30),
+                  used INTEGER NOT NULL,
+                  limit_val INTEGER NOT NULL,
+                  pct NUMERIC(5,2),
+                  endpoint VARCHAR(255),
+                  created_at TIMESTAMPTZ DEFAULT NOW()
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_quota_events_user_created ON quota_events(user_id, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_quota_events_action ON quota_events(action, created_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS citation_verification_results (
+                  id UUID PRIMARY KEY,
+                  claim TEXT NOT NULL,
+                  cited_url TEXT NOT NULL,
+                  ledger_id UUID,
+                  audit_id UUID,
+                  user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+                  trace_id TEXT,
+                  exists_ok BOOLEAN NOT NULL DEFAULT FALSE,
+                  http_status SMALLINT,
+                  page_content_length INTEGER,
+                  relevance_score NUMERIC(6,3),
+                  relevance_method VARCHAR(20),
+                  best_matching_chunk TEXT,
+                  support_level VARCHAR(20),
+                  judge_explanation TEXT,
+                  key_evidence TEXT,
+                  support_confidence NUMERIC(4,3),
+                  faithfulness_score NUMERIC(4,3),
+                  faithfulness_issues JSONB,
+                  problem_type VARCHAR(30) NOT NULL DEFAULT 'none',
+                  overall_verdict VARCHAR(20) NOT NULL DEFAULT 'unverified',
+                  model_used VARCHAR(100),
+                  provider_used VARCHAR(50),
+                  levels_run JSONB NOT NULL DEFAULT '[]',
+                  error TEXT,
+                  verified_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_cite_verify_user_time ON citation_verification_results(user_id, verified_at DESC) WHERE user_id IS NOT NULL`,
+              `CREATE INDEX IF NOT EXISTS idx_cite_verify_url ON citation_verification_results(cited_url, verified_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_cite_verify_verdict ON citation_verification_results(overall_verdict, verified_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_cite_verify_ledger ON citation_verification_results(ledger_id) WHERE ledger_id IS NOT NULL`,
+              `CREATE INDEX IF NOT EXISTS idx_cite_verify_audit ON citation_verification_results(audit_id) WHERE audit_id IS NOT NULL`,
+              `CREATE TABLE IF NOT EXISTS domain_audit_runs (
+                  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                  user_id UUID NOT NULL,
+                  workspace_id UUID,
+                  root_url TEXT NOT NULL,
+                  root_host TEXT NOT NULL DEFAULT '',
+                  status VARCHAR(16) NOT NULL DEFAULT 'discovering' CHECK (status IN ('discovering','scanning','aggregating','complete','failed')),
+                  max_pages INT NOT NULL DEFAULT 5,
+                  max_depth INT NOT NULL DEFAULT 2,
+                  discovered_count INT NOT NULL DEFAULT 0,
+                  scanned_count INT NOT NULL DEFAULT 0,
+                  site_score INT,
+                  entity_resolution_score INT,
+                  summary JSONB,
+                  error TEXT,
+                  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                  completed_at TIMESTAMPTZ
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_domain_audit_runs_user ON domain_audit_runs(user_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_domain_audit_runs_status ON domain_audit_runs(status)`,
+              `CREATE INDEX IF NOT EXISTS idx_domain_audit_runs_created ON domain_audit_runs(created_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS domain_audit_pages (
+                  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                  run_id UUID NOT NULL REFERENCES domain_audit_runs(id) ON DELETE CASCADE,
+                  url TEXT NOT NULL,
+                  depth INT NOT NULL DEFAULT 0,
+                  is_homepage BOOLEAN NOT NULL DEFAULT FALSE,
+                  weight FLOAT NOT NULL DEFAULT 1,
+                  status VARCHAR(12) NOT NULL DEFAULT 'queued' CHECK (status IN ('queued','scanned','failed')),
+                  score INT,
+                  entity_clarity INT,
+                  findings JSONB,
+                  evidence_summary JSONB,
+                  error TEXT,
+                  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                  UNIQUE (run_id, url)
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_domain_audit_pages_run ON domain_audit_pages(run_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_domain_audit_pages_status ON domain_audit_pages(status)`,
+              `CREATE TABLE IF NOT EXISTS solana_payments (
+                  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                  user_id UUID,
+                  service VARCHAR(64) NOT NULL DEFAULT '',
+                  amount_atomic BIGINT NOT NULL,
+                  amount_usd NUMERIC(12,4) NOT NULL,
+                  memo TEXT NOT NULL,
+                  recipient TEXT NOT NULL,
+                  usdc_mint TEXT NOT NULL,
+                  network VARCHAR(64) NOT NULL DEFAULT 'solana-mainnet',
+                  status VARCHAR(12) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','confirmed','expired','failed')),
+                  signature TEXT,
+                  credits_granted INT NOT NULL DEFAULT 0,
+                  verified_at TIMESTAMPTZ,
+                  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                  expires_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '30 minutes')
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_solana_payments_user ON solana_payments(user_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_solana_payments_status ON solana_payments(status)`,
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_solana_payments_signature_unique ON solana_payments(signature) WHERE signature IS NOT NULL`,
+              `CREATE TABLE IF NOT EXISTS visibility_simulations (
+                  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                  dataset_entry_id UUID NOT NULL REFERENCES dataset_entries(id) ON DELETE CASCADE,
+                  user_id UUID NOT NULL,
+                  scan_id UUID,
+                  simulation_timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                  overall_score FLOAT NOT NULL,
+                  citation_probability FLOAT,
+                  semantic_uniqueness FLOAT,
+                  entity_authority FLOAT,
+                  cross_page_coherence FLOAT,
+                  structured_readiness FLOAT,
+                  query_count INTEGER,
+                  top_gaps JSONB,
+                  recommendations JSONB,
+                  raw_simulation_data JSONB,
+                  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_visibility_simulations_entry ON visibility_simulations(dataset_entry_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_visibility_simulations_user_score ON visibility_simulations(user_id, overall_score DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_visibility_simulations_ts ON visibility_simulations(simulation_timestamp DESC)`,
+              `CREATE TABLE IF NOT EXISTS dataset_visibility_links (
+                  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                  dataset_entry_id UUID NOT NULL REFERENCES dataset_entries(id) ON DELETE CASCADE,
+                  simulation_id UUID NOT NULL REFERENCES visibility_simulations(id) ON DELETE CASCADE,
+                  user_id UUID NOT NULL,
+                  link_type TEXT NOT NULL,
+                  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                  UNIQUE(dataset_entry_id, simulation_id)
+                )`,
+              `CREATE TABLE IF NOT EXISTS ecommerce_connections (
+                  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                  platform VARCHAR(40) NOT NULL,
+                  store_url TEXT NOT NULL,
+                  auth_payload JSONB NOT NULL DEFAULT '{}',
+                  status VARCHAR(20) NOT NULL DEFAULT 'connected',
+                  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_ecom_connections_user ON ecommerce_connections(user_id, created_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS ecommerce_products (
+                  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                  connection_id UUID NOT NULL REFERENCES ecommerce_connections(id) ON DELETE CASCADE,
+                  source_product_id TEXT NOT NULL,
+                  title TEXT NOT NULL DEFAULT '',
+                  description TEXT NOT NULL DEFAULT '',
+                  product_url TEXT NOT NULL DEFAULT '',
+                  metadata JSONB NOT NULL DEFAULT '{}',
+                  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                  UNIQUE (user_id, connection_id, source_product_id)
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_ecom_products_user ON ecommerce_products(user_id, updated_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS ecommerce_product_optimizations (
+                  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                  product_id UUID NOT NULL REFERENCES ecommerce_products(id) ON DELETE CASCADE,
+                  scan_id UUID NOT NULL,
+                  prompt_version TEXT NOT NULL,
+                  before_payload JSONB NOT NULL,
+                  after_payload JSONB NOT NULL,
+                  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_ecom_opts_user_scan ON ecommerce_product_optimizations(user_id, scan_id, created_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS ecommerce_publish_events (
+                  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                  product_id UUID NOT NULL REFERENCES ecommerce_products(id) ON DELETE CASCADE,
+                  optimization_id UUID NOT NULL REFERENCES ecommerce_product_optimizations(id) ON DELETE CASCADE,
+                  publish_target TEXT NOT NULL DEFAULT 'platform_api',
+                  status TEXT NOT NULL DEFAULT 'queued',
+                  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_ecom_publish_user ON ecommerce_publish_events(user_id, created_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS agent_registrations (
+                  registration_id TEXT PRIMARY KEY,
+                  registration_type TEXT NOT NULL CHECK (registration_type IN ('identity_assertion','service_auth','anonymous')),
+                  claim_token TEXT UNIQUE,
+                  user_code TEXT UNIQUE,
+                  agent_id TEXT,
+                  agent_email TEXT,
+                  user_email TEXT,
+                  id_jag_issuer TEXT,
+                  id_jag_sub TEXT,
+                  verified_at TIMESTAMPTZ,
+                  expires_at TIMESTAMPTZ NOT NULL,
+                  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                  updated_at TIMESTAMPTZ DEFAULT NOW()
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_registrations_claim ON agent_registrations(claim_token)`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_registrations_code ON agent_registrations(user_code)`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_registrations_agent ON agent_registrations(agent_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_registrations_email ON agent_registrations(agent_email)`,
+              `CREATE TABLE IF NOT EXISTS agent_tokens (
+                  token_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                  token_hash TEXT UNIQUE NOT NULL,
+                  agent_id TEXT NOT NULL,
+                  scopes TEXT[],
+                  issued_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                  expires_at TIMESTAMPTZ NOT NULL,
+                  revoked_at TIMESTAMPTZ,
+                  jti TEXT UNIQUE
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_tokens_agent ON agent_tokens(agent_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_tokens_expires ON agent_tokens(expires_at)`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_tokens_revoked ON agent_tokens(revoked_at)`,
+              `CREATE TABLE IF NOT EXISTS agent_identities (
+                  agent_id TEXT PRIMARY KEY,
+                  email TEXT UNIQUE NOT NULL,
+                  verified_at TIMESTAMPTZ NOT NULL,
+                  id_jag_iss TEXT,
+                  id_jag_sub TEXT,
+                  name TEXT,
+                  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                  updated_at TIMESTAMPTZ DEFAULT NOW()
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_identities_email ON agent_identities(email)`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_identities_jag ON agent_identities(id_jag_iss, id_jag_sub)`,
+              `CREATE TABLE IF NOT EXISTS set_events (
+                  event_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                  agent_id TEXT NOT NULL,
+                  event_type TEXT NOT NULL,
+                  iss TEXT NOT NULL,
+                  sub TEXT NOT NULL,
+                  aud TEXT,
+                  event_timestamp BIGINT NOT NULL,
+                  events JSONB NOT NULL,
+                  delivered_at TIMESTAMPTZ,
+                  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_set_events_agent ON set_events(agent_id)`,
+              `CREATE INDEX IF NOT EXISTS idx_set_events_delivered ON set_events(delivered_at)`,
+              `CREATE TABLE IF NOT EXISTS agent_budget_limits (
+                  wallet TEXT PRIMARY KEY,
+                  daily_limit NUMERIC(20,8) NOT NULL DEFAULT 10.00,
+                  monthly_limit NUMERIC(20,8) NOT NULL DEFAULT 100.00,
+                  calls_per_minute INTEGER NOT NULL DEFAULT 10,
+                  blocked BOOLEAN NOT NULL DEFAULT FALSE,
+                  block_reason TEXT,
+                  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_agent_budget_wallet ON agent_budget_limits(wallet)`,
+              // Also bootstrap-only in this file (their other CREATE is in
+              // db/migrations/*.sql, which nothing runs). Harmless if present.
+              `CREATE TABLE IF NOT EXISTS stripe_events (
+                  id TEXT PRIMARY KEY,
+                  type TEXT NOT NULL,
+                  payload JSONB NOT NULL,
+                  received_at TIMESTAMPTZ,
+                  processing_status TEXT,
+                  processed_at TIMESTAMPTZ,
+                  error TEXT,
+                  error_reason TEXT,
+                  signature_verified BOOLEAN DEFAULT FALSE,
+                  customer_id TEXT,
+                  subscription_id TEXT,
+                  idempotency_key TEXT,
+                  created_at TIMESTAMPTZ DEFAULT NOW()
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_stripe_events_type_created ON stripe_events(type, created_at DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_stripe_events_processed ON stripe_events(processed_at DESC)`,
+              `CREATE TABLE IF NOT EXISTS credit_reservations (
+                  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                  amount NUMERIC(12,2) NOT NULL,
+                  request_id TEXT,
+                  source VARCHAR(30) NOT NULL DEFAULT 'gateway',
+                  status VARCHAR(20) NOT NULL DEFAULT 'reserved',
+                  expires_at TIMESTAMPTZ NOT NULL,
+                  committed_at TIMESTAMPTZ,
+                  released_at TIMESTAMPTZ,
+                  created_at TIMESTAMPTZ DEFAULT NOW(),
+                  updated_at TIMESTAMPTZ DEFAULT NOW()
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_credit_reservations_user_status ON credit_reservations(user_id, status, expires_at)`,
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_credit_reservations_user_request_id ON credit_reservations(user_id, request_id) WHERE request_id IS NOT NULL`,
+              `CREATE TABLE IF NOT EXISTS dataset_visibility (
+                  id                  UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+                  dataset_entry_id    UUID         NOT NULL REFERENCES dataset_entries(id) ON DELETE CASCADE,
+                  user_id             UUID         NOT NULL,
+                  visibility_score    FLOAT        NOT NULL DEFAULT 0,
+                  drift_index         FLOAT        NOT NULL DEFAULT 0,
+                  brag_confidence     FLOAT        NOT NULL DEFAULT 0,
+                  query_source        TEXT         NOT NULL DEFAULT '',
+                  url                 TEXT         NOT NULL DEFAULT '',
+                  exposure_count      INT          NOT NULL DEFAULT 0,
+                  model_id            TEXT,
+                  supervisor_run_id   TEXT,
+                  last_seen           TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+                  created_at          TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+                )`,
+              `CREATE INDEX IF NOT EXISTS idx_dv_entry      ON dataset_visibility(dataset_entry_id, last_seen DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_dv_user       ON dataset_visibility(user_id, last_seen DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_dv_score      ON dataset_visibility(visibility_score DESC)`,
+              `CREATE INDEX IF NOT EXISTS idx_dv_supervisor ON dataset_visibility(supervisor_run_id) WHERE supervisor_run_id IS NOT NULL`,
+              `ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS adwin_window_size INTEGER DEFAULT 0`,
+              `ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS adwin_mean FLOAT`,
+              `ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS last_adwin_drift_at TIMESTAMPTZ`,
+              `ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS drift_type TEXT`,
+              `ALTER TABLE dataset_visibility ADD COLUMN IF NOT EXISTS semantic_drift_index FLOAT`,
+              `CREATE INDEX IF NOT EXISTS idx_dataset_visibility_adwin_drift ON dataset_visibility(user_id, last_adwin_drift_at DESC) WHERE last_adwin_drift_at IS NOT NULL`,
+              `CREATE INDEX IF NOT EXISTS idx_dataset_visibility_semantic_drift ON dataset_visibility(user_id, semantic_drift_index DESC) WHERE semantic_drift_index IS NOT NULL`,
+              `CREATE OR REPLACE FUNCTION enforce_dataset_visibility_owner_match()
+                RETURNS trigger AS $$
+                DECLARE
+                  entry_owner UUID;
+                BEGIN
+                  SELECT de.user_id
+                    INTO entry_owner
+                    FROM dataset_entries de
+                   WHERE de.id = NEW.dataset_entry_id;
+
+                  IF entry_owner IS NULL THEN
+                    RAISE EXCEPTION 'dataset entry % not found', NEW.dataset_entry_id;
+                  END IF;
+
+                  IF NEW.user_id IS DISTINCT FROM entry_owner THEN
+                    RAISE EXCEPTION 'dataset visibility owner mismatch for entry %', NEW.dataset_entry_id;
+                  END IF;
+
+                  RETURN NEW;
+                END;
+                $$ LANGUAGE plpgsql`,
+              `DROP TRIGGER IF EXISTS trg_enforce_dataset_visibility_owner_match ON dataset_visibility`,
+              `CREATE TRIGGER trg_enforce_dataset_visibility_owner_match
+                BEFORE INSERT OR UPDATE OF dataset_entry_id, user_id
+                ON dataset_visibility
+                FOR EACH ROW
+                EXECUTE FUNCTION enforce_dataset_visibility_owner_match()`,
+            ];
+            const inc072Hash = 'inc072:bootstrap_only_tables';
+            if (await isPatchVersionApplied(client, inc072Hash)) {
+              console.log(`[DB] Incremental patch 072 skipped, already applied`);
+            } else {
+              let fail072 = 0;
+              for (const stmt of inc072) {
+                try { await queryInSavepoint(client, stmt); }
+                catch (e: any) { console.warn(`[DB] Patch 072 stmt failed: ${e?.message}`); fail072++; }
+              }
+              if (fail072 === 0) {
+                await recordPatchVersion(client, inc072Hash);
+                console.log(`[DB] Incremental patch 072 complete: ${inc072.length} statements applied`);
+              } else {
+                console.error(`[DB] Patch 072 NOT recorded: ${fail072} statement(s) failed — will retry on next boot`);
+              }
+            }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 072 skipped due to error: ${err?.message || 'unknown error'}`);
+          }
+
           try {
             await ensureProbeLabTables(client);
           } catch (error) {

@@ -65,7 +65,8 @@ const CHECKS = [
   // ioredis-mocked modules fail with "Redis is not a constructor".
   {
     name: 'test-server-db',
-    cmd: 'npm --prefix server test',
+    // Migrate once first so parallel test files do not race the first boot.
+    cmd: 'npm --prefix server run db:migrate:test && npm --prefix server test',
     timeout: 30 * MIN,
     requiresEnv: 'TEST_DATABASE_URL',
     env: () => ({ DATABASE_URL: process.env.TEST_DATABASE_URL, REDIS_URL: '' }),

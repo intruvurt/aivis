@@ -152,7 +152,7 @@ export function extractEvidenceFromScrapedData(
   rawItems.push(ecommerceOfferSchemaEvidence(d.structuredData));
 
   // 28. AggregateRating schema (reviews)
-  rawItems.push(ecommerceRatingSchemaEvidence(d.structuredData));
+  rawItems.push(ecommerceRatingSchemaEvidence(d.structuredData, d.html || ''));
 
   // 29. BreadcrumbList schema depth
   rawItems.push(ecommerceBreadcrumbEvidence(d.structuredData, d.html || ''));
@@ -845,7 +845,26 @@ function ecommerceOfferSchemaEvidence(sd?: StructuredData): RawEvidenceItem {
   };
 }
 
-function ecommerceRatingSchemaEvidence(sd?: StructuredData): RawEvidenceItem {
+/**
+ * Whether the page visibly shows customer reviews or star ratings: review
+ * microdata/classes, star glyphs, or "4.8 out of 5"-style text.
+ */
+export function detectVisibleReviews(html: string): boolean {
+  if (!html) return false;
+  const lower = html.toLowerCase();
+  if (/itemprop=["'](review|reviewrating|ratingvalue)["']/.test(lower)) return true;
+  const reviewClassTokens = new Set(['review', 'reviews', 'customer-review', 'customer-reviews', 'testimonial', 'testimonials', 'star-rating', 'rating-stars']);
+  for (const m of lower.matchAll(/class=["']([^"']*)["']/g)) {
+    if (m[1].split(/\s+/).some((token) => reviewClassTokens.has(token))) return true;
+  }
+  if (/[★⭐]{3,}/.test(html)) return true;
+  const text = html.replace(/<[^>]+>/g, ' ');
+  if (/\b[1-5](?:\.\d)?\s*(?:\/\s*5|out of 5)\s*stars?\b/i.test(text)) return true;
+  if (/\brated\s+[1-5](?:\.\d)?\s*(?:\/\s*5|out of 5)/i.test(text)) return true;
+  return false;
+}
+
+function ecommerceRatingSchemaEvidence(sd?: StructuredData, html = ''): RawEvidenceItem {
   const types = sd?.uniqueTypes ?? [];
   const raw = structuredDataEntries(sd?.raw ?? []);
   const hasRating = types.some((t) => /^AggregateRating$/i.test(t)) || raw.some((e) => hasSchemaTypeValue(e?.['@type'], /^AggregateRating$/i));
@@ -859,18 +878,26 @@ function ecommerceRatingSchemaEvidence(sd?: StructuredData): RawEvidenceItem {
   });
 
   const present = hasRating || hasNestedRating;
+  // AggregateRating may only describe real reviews shown to users. Without
+  // visible reviews on the page there is nothing honest to mark up, so the
+  // rule must not ask for it (aivis.biz 15 Dec 2026: "Biggest gap:
+  // AggregateRating schema present" on a site that deliberately removed
+  // unsourced ratings).
+  const visibleReviewsDetected = detectVisibleReviews(html);
   const notes: string[] = [];
   if (present) {
     notes.push('AggregateRating schema found. Review signals are machine-readable for AI platforms.');
+  } else if (visibleReviewsDetected) {
+    notes.push('Reviews or ratings are shown on the page but are not marked up with AggregateRating schema.');
   } else {
-    notes.push('No AggregateRating schema. Products without ratings lose rich snippet eligibility and AI trust signals.');
+    notes.push('No reviews or ratings are shown on the page, so no AggregateRating markup is expected. Add it only for genuine, sourced reviews.');
   }
 
   return {
     category: 'ecommerce',
     key: 'aggregate_rating_schema',
     label: 'AggregateRating (review) schema',
-    value: { present },
+    value: { present, visibleReviewsDetected },
     status: present ? 'present' : 'absent',
     confidence: 1.0,
     notes,

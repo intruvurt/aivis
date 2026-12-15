@@ -248,8 +248,13 @@ function buildSummary(
   }
 
   const topCause = causes[0];
-  const causeLabel = topCause ? ` Primary driver: ${topCause.label.toLowerCase()}.` : '';
-  return `Structural health is ${structural}/100 but citation coverage is only ${citation}/100 — a ${gap!}-point gap.${causeLabel} The page is technically ready; the gap is in the ecosystem, not the code.`;
+  if (!topCause) {
+    // No cause was attributed from the collected evidence: say so rather
+    // than assert where the gap lies (aivis.biz 15 Dec 2026: "severe" gap,
+    // causes [], summary blamed "the ecosystem").
+    return `Structural health is ${structural}/100 but citation coverage is only ${citation}/100 — a ${gap!}-point gap. No cause could be attributed from the evidence collected in this audit.`;
+  }
+  return `Structural health is ${structural}/100 but citation coverage is only ${citation}/100 — a ${gap!}-point gap. Primary driver: ${topCause.label.toLowerCase()}. The page is technically ready; the gap is in the ecosystem, not the code.`;
 }
 
 // ─── Public API ───────────────────────────────────────────────────────────────

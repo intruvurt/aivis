@@ -56,3 +56,11 @@ describe('query intent classification', () => {
     expect(r.weak_reasons.some((w) => w.startsWith('no_intent'))).toBe(true);
   });
 });
+
+describe('query intent: product-noun and site: probes (aivis.biz 15:24 run)', () => {
+  const all = ['ai visibility audit tool with evidence-backed scoring', 'site:aivis.biz AiVIS Cite Ledger'];
+  it.each(all)('"%s" has a classified intent', (q) => {
+    const r = scoreQueryQuality(q, ['AiVIS Cite Ledger'], ['citation'], all);
+    expect(r.weak_reasons.some((w) => w.startsWith('no_intent'))).toBe(false);
+  });
+});

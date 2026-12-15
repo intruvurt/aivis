@@ -41,3 +41,26 @@ non-existent `structuredData.items`; it now logs `jsonLdCount`.
   entity discovery confidence was 94 and Crawlability A/100. Not traced yet.
 - The q6 answer named three competitors but `competitor_mentions_in_results` was 0.
 - Rule R01/R02 pass when no timing was measured ("no data = pass").
+
+## Re-run 15:24 UTC (score 91, build 8f78eccd = PRs #309 + #310)
+
+Confirmed fixed live: page load 325 ms (`pageLoadSource: http_fetch_response`,
+pipeline 6,125 ms reported separately), Schema A/100 with 16 JSON-LD nodes, schema
+types populated in answer presence, no thin-content or Magento findings, founder
+names no longer aliases, robots evidence lists all AI crawlers as allowed.
+
+Still wrong, fixed in the follow-up PR:
+
+| What the report said | Root cause | Fix |
+|---|---|---|
+| "Biggest gap: AggregateRating schema present" | EC03 applies to any page with SoftwareApplication schema and asked for ratings whether or not the page shows reviews. It only surfaced now because #309 made `uniqueTypes` visible to the rules | EC03 applies only when the page visibly shows reviews or star ratings (review microdata/classes, star glyphs, "4.8 out of 5 stars"); otherwise the evidence says no AggregateRating is expected |
+| No live-check section (`citation_measurement` absent) | Platform scores came from the earlier 14:24 probe (basis `partial`), and the probe step only ran when basis was `estimated`, so nothing was attached | When basis is measured/partial, the earlier probe is attached as `citation_measurement` with `reused: true` |
+| "10 apparent mentions were classified as false positive" | Answers that never named the brand also score FALSE_POSITIVE (identity 0) and were counted | Only rows that claimed a mention and failed verification are counted |
+| Citation gap "severe", causes `[]`, "the gap is in the ecosystem, not the code" | Summary text asserted a cause when none was attributed | With no attributed cause, the summary says so |
+| "ai visibility audit tool with evidence-backed scoring" and the `site:` probe rejected as no_intent | Intent phrases lacked "tool with", "audit tool", search operators | Added; `site:` counts as navigational |
+
+Not changed: `/api/health` is cached by Cloudflare (`CF-Cache-Status: HIT`, `Age:
+1406`) despite `Cache-Control: no-store`, so it can report an old commit for ~25 min (a
+Cloudflare cache rule on api.aivis.biz). openai/gpt-5-mini returned empty content with
+`finish_reason=length` at 700 max tokens and x-ai/grok-4.3 timed out repeatedly in the
+answer-presence probes; not changed without a live test.

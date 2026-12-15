@@ -92,10 +92,11 @@ import { detectAndPersistCommunities } from '../services/graphCommunityService.j
 import { getDomainLearnedPriors, type DomainLearnedPriors } from '../services/registryLearningService.js';
 import { synthesizeResults } from '../services/synthesis.js';
 import { ingestEntityGraph, type CiteLedgerRow } from '../services/graphIngestionService.js';
-import { loadMeasuredPlatformScores, loadEvidenceMetrics, triggerLiveCitationMeasurement, persistAuditCitationMeasurement } from '../services/auditCitationMeasurement.js';
+import { loadMeasuredPlatformScores, loadEvidenceMetrics, triggerLiveCitationMeasurement, persistAuditCitationMeasurement, markAuditCitationMeasurementStatus } from '../services/auditCitationMeasurement.js';
 import { buildEntityDiscoveryReport, type EntityDiscoveryResult } from '../services/entityDiscoveryService.js';
 import { buildSiteEntityProfile, type SiteEntityProfile } from '../services/siteEntityProfile.js';
-import { buildContentHighlightsFromEvidence } from '../services/audit/contentHighlights.js';
+import { buildContentHighlightsFromEvidence, buildEvidenceRecords } from '../services/audit/contentHighlights.js';
+import { patchAuditResult } from '../services/auditLatePatch.js';
 import { detectCmsProfile, type CmsDetectionResult } from '../services/cmsDetectorService.js';
 
 
@@ -3042,6 +3043,7 @@ async function runSingleJobInner(
         // null (grades.length === 0 && highlights.length === 0) and the user
         // sees an empty report even though the audit produced real evidence.
         content_highlights: buildContentHighlightsFromEvidence(evidence?.items || []),
+        evidence_records: buildEvidenceRecords(evidence?.items || []),
         audit_version: {
           version: '1.0',
           timestamp: new Date().toISOString(),
@@ -3178,6 +3180,7 @@ async function runSingleJobInner(
         category_grades: _categoryGrades || [],
         recommendations: _recommendations || [],
         content_highlights: buildContentHighlightsFromEvidence(evidence?.items || []),
+        evidence_records: buildEvidenceRecords(evidence?.items || []),
         audit_version: {
           version: '1.0',
           timestamp: new Date().toISOString(),
@@ -3352,6 +3355,7 @@ async function runSingleJobInner(
       const _probeBrand = typeof _apResult?.primary_entity === 'string' && _apResult.primary_entity.trim().length >= 2
         ? _apResult.primary_entity.trim()
         : undefined;
+      (finalResult as Record<string, unknown>).citation_measurement_status = 'running';
       _liveMeasurementPromise = triggerLiveCitationMeasurement({
         userId: job.payload.userId,
         workspaceId: job.payload.workspaceId ?? null,
@@ -3655,18 +3659,21 @@ async function runSingleJobInner(
       void _lateAnswerPresence
         .then(async (late) => {
           if (!late) {
-            console.warn(`[audit-worker] trace=${traceId} answer presence did not finish within 90s; left pending`);
+            console.warn(`[audit-worker] trace=${traceId} answer presence did not finish within 90s; marked failed`);
+            await patchAuditResult(
+              auditRunId,
+              { answer_presence_status: 'failed' },
+              (cur) => cur.answer_presence_status === 'pending',
+            );
             return;
           }
           const { spa_visibility_report: _spa, ...lateResult } = late;
-          const saved = await pool.query(
-            `UPDATE audits
-                SET result = COALESCE(result, '{}'::jsonb)
-                             || jsonb_build_object('answer_presence', $1::jsonb, 'answer_presence_status', 'ready'),
-                    updated_at = NOW()
-              WHERE id = $2 AND COALESCE(result->>'answer_presence_status', '') = 'pending'`,
-            [JSON.stringify(lateResult), auditRunId],
+          const savedOk = await patchAuditResult(
+            auditRunId,
+            { answer_presence: lateResult, answer_presence_status: 'ready' },
+            (cur) => cur.answer_presence_status === 'pending',
           );
+          const saved = { rowCount: savedOk ? 1 : 0 };
           console.log(
             `[audit-worker] trace=${traceId} late answer_presence saved=${(saved.rowCount ?? 0) > 0}: ${late.mentions_found}/${late.queries_tested} queries mentioned`,
           );
@@ -3678,8 +3685,15 @@ async function runSingleJobInner(
 
     if (_liveMeasurementPromise) {
       void _liveMeasurementPromise
-        .then((summary) => persistAuditCitationMeasurement(auditRunId, summary))
-        .catch(() => undefined);
+        .then(async (summary) => {
+          if (summary) {
+            await persistAuditCitationMeasurement(auditRunId, summary);
+          } else {
+            // Skipped (tier, no key) or failed: say so instead of "running" forever.
+            await markAuditCitationMeasurementStatus(auditRunId, 'unavailable');
+          }
+        })
+        .catch(() => markAuditCitationMeasurementStatus(auditRunId, 'failed'));
     }
 
     // BRAG snapshot + trail now that the audits row exists.

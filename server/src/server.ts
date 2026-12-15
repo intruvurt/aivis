@@ -14500,6 +14500,37 @@ app.get(
   },
 );
 
+// Background live checks (answer presence + multi-model probe) finish after
+// the audit is returned. The report polls this small owner-only endpoint so
+// results appear without re-opening the audit. Any tier: these are fields of
+// the user's own audit, not report history.
+app.get(
+  "/api/audits/:id/live-checks",
+  authRequired,
+  async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user?.id;
+      const auditId = String((req.params as any).id || "").trim();
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      if (!isUuidV4(auditId)) return res.status(400).json({ error: "Invalid audit id" });
+      const row = await loadAccessibleAuditWithColumns(auditId, userId, 'a.result', getPool());
+      if (!row) return res.status(404).json({ error: "Audit not found" });
+      const r = (typeof row.result === 'string' ? JSON.parse(row.result) : row.result) || {};
+      return res.json({
+        answer_presence_status: r.answer_presence_status ?? null,
+        answer_presence: r.answer_presence ?? null,
+        citation_measurement_status: r.citation_measurement_status ?? null,
+        citation_measurement: r.citation_measurement ?? null,
+        ai_platform_basis: r.ai_platform_basis ?? null,
+        ai_platform_scores: r.ai_platform_scores ?? null,
+      });
+    } catch (err: any) {
+      console.error("[Audits] live-checks error:", err?.message || err);
+      return res.status(500).json({ error: "Failed to load live checks" });
+    }
+  },
+);
+
 app.get(
   "/api/audits/:id",
   authRequired,

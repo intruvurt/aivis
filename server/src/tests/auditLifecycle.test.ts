@@ -47,4 +47,43 @@ describe('audit lifecycle contract', () => {
     expect(toAuditStorageStatus(deriveAuditLifecycle({ answer_presence_status: 'failed' }))).toBe('failed');
     expect(toAuditStorageStatus(deriveAuditLifecycle({ answer_presence_status: 'skipped' }))).toBe('unavailable');
   });
+
+  it('lets a late ready answer-presence status override a stored pending lifecycle', () => {
+    const stale = deriveAuditLifecycle({ visibility_score: 56 });
+    const lifecycle = deriveAuditLifecycle({
+      audit_lifecycle: stale,
+      answer_presence_status: 'ready',
+      answer_presence: { evidence: [{ source: 'ai_simulation', presence_layer: 'model' }] },
+    });
+    expect(lifecycle.status).toBe('ready');
+    expect(lifecycle.citation_basis).toBe('openrouter_probe');
+    expect(lifecycle.missing_stages).toEqual([]);
+    expect(toAuditStorageStatus(lifecycle)).toBe('completed');
+  });
+
+  it('uses a judged multi-model probe as live evidence, but not an insufficient quorum', () => {
+    const measured = deriveAuditLifecycle({
+      answer_presence_status: 'ready',
+      answer_presence: { evidence: [] },
+      citation_measurement: { answers_judged: 12, basis: 'measured' },
+    });
+    expect(measured.citation_basis).toBe('live_ai_probe');
+    expect(measured.degraded).toBe(false);
+    expect(
+      deriveCitationEvidenceBasis({ citation_measurement: { answers_judged: 0, basis: 'measured' } }),
+    ).not.toBe('live_ai_probe');
+    expect(
+      deriveCitationEvidenceBasis({
+        citation_measurement: { answers_judged: 3, basis: 'insufficient_quorum' },
+      }),
+    ).not.toBe('live_ai_probe');
+  });
+
+  it('never downgrades a stored basis when a later patch carries less evidence', () => {
+    const lifecycle = deriveAuditLifecycle({
+      audit_lifecycle: { status: 'ready', degraded: false, citation_basis: 'live_ai_probe', missing_stages: [] },
+      answer_presence_status: 'ready',
+    });
+    expect(lifecycle.citation_basis).toBe('live_ai_probe');
+  });
 });

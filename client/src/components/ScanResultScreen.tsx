@@ -54,6 +54,9 @@ import type { AnalysisResponse } from '@aivis/shared-types';
 import { getScoreBand } from '../utils/scoreUtils.js';
 import ContentForensicsPanel from './ContentForensicsPanel.js';
 import EntityProfilePanel from './EntityProfilePanel.js';
+import EvidenceProof, { type EvidenceRecord } from './EvidenceProof.js';
+import { ScrapedHeadingsPanel } from './AuditEvidencePanels.js';
+import { apiFetch } from '../utils/api.js';
 import CitationStatusPanel, { deriveCitationStatus } from './CitationStatusPanel.js';
 import CitationEngineTrendChart from './CitationEngineTrendChart.js';
 import ScoreDecayChart from './ScoreDecayChart.js';
@@ -774,10 +777,12 @@ function PhasedRoadmap({
   recommendations,
   tier,
   userTier,
+  evidenceRecords,
 }: {
   recommendations: AnalysisResponse['recommendations'];
   tier: Tier;
   userTier: Tier;
+  evidenceRecords?: EvidenceRecord[];
 }) {
   const [expandedIdx, setExpandedIdx] = useState<Set<string>>(new Set());
   const [proofCopied, setProofCopied] = useState<string | null>(null);
@@ -933,6 +938,14 @@ function PhasedRoadmap({
                               <pre className="text-[11px] font-mono text-white/70 whitespace-pre-wrap break-words max-h-48 overflow-y-auto">
                                 {rec.suggested_content}
                               </pre>
+                            </div>
+                          )}
+                          {Array.isArray(rec.evidence_ids) && rec.evidence_ids.length > 0 && (
+                            <div className="space-y-1.5">
+                              <p className="text-[9px] uppercase tracking-widest text-white/35">
+                                Evidence collected
+                              </p>
+                              <EvidenceProof ids={rec.evidence_ids} records={evidenceRecords} />
                             </div>
                           )}
                           {rec.brag_id && (
@@ -1438,8 +1451,61 @@ function HistoricalTrend({ url }: { url: string }) {
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
+type LiveChecks = Pick<
+  AnalysisResponse,
+  | 'answer_presence_status'
+  | 'answer_presence'
+  | 'citation_measurement_status'
+  | 'citation_measurement'
+  | 'ai_platform_basis'
+  | 'ai_platform_scores'
+>;
+
+/**
+ * Answer presence and the multi-model probe finish in the background after
+ * the audit is returned. Poll the audit's live-check fields until both have
+ * settled (about 3 minutes at most) so results appear without re-opening it.
+ */
+function useLiveChecks(
+  auditId: string | undefined,
+  result: AnalysisResponse
+): Partial<LiveChecks> | null {
+  const [live, setLive] = useState<Partial<LiveChecks> | null>(null);
+  const apPending = result.answer_presence_status === 'pending';
+  const probeRunning = result.citation_measurement_status === 'running';
+  useEffect(() => {
+    if (!auditId || (!apPending && !probeRunning)) return;
+    let cancelled = false;
+    let tries = 0;
+    const tick = async () => {
+      tries += 1;
+      try {
+        const res = await apiFetch(`/api/audits/${encodeURIComponent(auditId)}/live-checks`);
+        if (res.ok) {
+          const data = (await res.json()) as Partial<LiveChecks>;
+          if (cancelled) return;
+          setLive(data);
+          const settled =
+            data.answer_presence_status !== 'pending' &&
+            data.citation_measurement_status !== 'running';
+          if (settled) return;
+        }
+      } catch {
+        /* keep polling */
+      }
+      if (!cancelled && tries < 30) timer = setTimeout(tick, 6000);
+    };
+    let timer = setTimeout(tick, 4000);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [auditId, apPending, probeRunning]);
+  return live;
+}
+
 export default function ScanResultScreen({
-  result,
+  result: resultProp,
   tier,
   onRerunAudit,
   auditId,
@@ -1450,6 +1516,11 @@ export default function ScanResultScreen({
   onOnboardingNext,
   onOnboardingDismiss,
 }: Props) {
+  const liveChecks = useLiveChecks(auditId, resultProp);
+  const result = useMemo<AnalysisResponse>(
+    () => (liveChecks ? ({ ...resultProp, ...liveChecks } as AnalysisResponse) : resultProp),
+    [resultProp, liveChecks]
+  );
   const { t, i18n } = useTranslation();
   // Prefer the finalized score snapshot when present so the score card and the
   // dimension grid always come from the SAME record. Fall back to the legacy
@@ -2408,6 +2479,7 @@ export default function ScanResultScreen({
 
               {/* Entity profile: what the site is, from its own pages */}
               {result.entity_profile && <EntityProfilePanel profile={result.entity_profile} />}
+              <ScrapedHeadingsPanel records={result.evidence_records} />
 
               {/* Executive Summary */}
               {(summaryText || (result.key_takeaways && result.key_takeaways.length > 0)) && (
@@ -2955,7 +3027,7 @@ export default function ScanResultScreen({
                   status={deriveCitationStatus(ap, result.answer_presence_status, tier)}
                   detail={
                     result.answer_presence_status === 'pending'
-                      ? 'Citation testing is running in the background. Re-open this audit shortly to see results.'
+                      ? 'Citation testing is running in the background. This report updates by itself when it finishes.'
                       : result.answer_presence_status === 'failed'
                         ? 'Citation testing could not complete for this audit. Re-run the audit to retry.'
                         : undefined
@@ -3125,6 +3197,7 @@ export default function ScanResultScreen({
             >
               <PhasedRoadmap
                 recommendations={result.recommendations ?? []}
+                evidenceRecords={result.evidence_records}
                 tier={tier}
                 userTier={tier}
               />

@@ -1352,6 +1352,23 @@ export interface AnalysisResponse {
    * audit is saved, so it can be absent on the first response and present on
    * reload. Rates are 0-100 percentages of judged model answers.
    */
+  /** Background live probe state: running until it saves, then ready/unavailable/failed. */
+  citation_measurement_status?: 'running' | 'ready' | 'unavailable' | 'failed' | 'not_run';
+  /**
+   * Every evidence item collected for this audit (bounded copies of the
+   * scraped values), so findings can show their proof, e.g. the actual H1s.
+   */
+  evidence_records?: Array<{
+    evidence_id: string;
+    key: string;
+    label: string;
+    category: string;
+    status: string;
+    value: unknown;
+    notes: string[];
+    selector?: string;
+    source?: string;
+  }>;
   citation_measurement?: {
     measured_at: string;
     method: 'multi_model' | 'single_model';

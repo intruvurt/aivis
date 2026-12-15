@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   AlertCircle,
@@ -23,6 +23,7 @@ import PlatformProofLoopCard from '../components/PlatformProofLoopCard.js';
 import TextSummaryView from '../components/TextSummaryView.js';
 import SyntheticResultBanner from '../components/SyntheticResultBanner.js';
 import EntityProfilePanel from '../components/EntityProfilePanel.js';
+import { LiveProbePanel, ScrapedHeadingsPanel } from '../components/AuditEvidencePanels.js';
 
 interface PublicAuditResponse {
   id: string;
@@ -326,6 +327,45 @@ export default function PublicReportPage() {
 
     return () => controller.abort();
   }, [shareId]);
+
+  // Answer presence and the live AI probe finish after the audit is shared.
+  // Re-fetch the report until both settle (~3 minutes max) so it updates itself.
+  const liveChecksPending =
+    audit?.result?.answer_presence_status === 'pending' ||
+    audit?.result?.citation_measurement_status === 'running';
+  const livePolls = useRef(0);
+  useEffect(() => {
+    if (!shareId || !liveChecksPending || livePolls.current >= 30) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    const path = uuidRe.test(shareId)
+      ? `/api/public/audits/id/${encodeURIComponent(shareId)}`
+      : `/api/public/audits/${encodeURIComponent(shareId)}`;
+    const tick = async () => {
+      livePolls.current += 1;
+      try {
+        // Query param keeps edge caches from serving the pending copy again.
+        const res = await fetch(`${API_URL}${path}?live=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = (await res.json()) as PublicAuditResponse;
+          if (cancelled) return;
+          if (data?.result) {
+            setAudit(data);
+            return; // the effect re-runs if still pending
+          }
+        }
+      } catch {
+        /* keep polling */
+      }
+      if (!cancelled && livePolls.current < 30) timer = setTimeout(tick, 8000);
+    };
+    timer = setTimeout(tick, 8000);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [shareId, liveChecksPending, audit]);
 
   const reportResult = useMemo(() => audit?.result ?? null, [audit]);
   const publicAuditState = useMemo<PublicAuditState>(() => {
@@ -1048,6 +1088,13 @@ export default function PublicReportPage() {
                 </div>
               )}
 
+              <ScrapedHeadingsPanel records={reportResult?.evidence_records} />
+
+              <LiveProbePanel
+                measurement={reportResult?.citation_measurement}
+                status={reportResult?.citation_measurement_status}
+              />
+
               <div className="rounded-xl border border-amber-400/20 bg-amber-500/5 p-4 space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -1516,6 +1563,7 @@ export default function PublicReportPage() {
                     </button>
                   </div>
                   <RecommendationList
+                    evidenceRecords={reportResult.evidence_records}
                     recommendations={reportResult.recommendations.filter(
                       (rec) =>
                         !showOnlyNonAivis ||

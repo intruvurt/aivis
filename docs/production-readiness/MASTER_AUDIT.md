@@ -82,7 +82,7 @@ the release class is NOT READY regardless of the average because of open P1s and
 | PR-P1-03 | P1 | Citation verifier SSRF and timeout→"hallucinated" | **Fixed + tested** |
 | PR-P1-04 | P1 | Cross-tenant graph read/rewrite via `/api/graph/*/:scanId` and unscoped `/search` | **Fixed + tested + HTTP-proven** |
 | PR-P1-05 | P1 | Fabricated `AggregateRating` (4.8★/47, 4.6★/1) in public structured data | **Fixed** |
-| PR-P1-06 | P1 | queue-worker service does not start citation/cite-ledger/verification consumers | Open (needs Railway dashboard check) |
+| PR-P1-06 | P2 | `queueEntry.ts` (repo's queue-worker entry) does not start citation/cite-ledger/verification consumers. Production has no queue-worker service (5 Railway services; web runs `entry.mjs` → `server.ts`), so prod is unaffected | Partly fixed in #297 (citation + verification); cite-ledger still missing. Prod: confirm `[Workers] Queue workers started` in Lucent-Pictor_ioT logs |
 | PR-P1-07 | P1 | DB integration tests rotted; tenant-isolation adversarial test cannot run | Open |
 | PR-P1-08 | P1 | Production not reachable from audit environment; no live verification | Open (environment) |
 | PR-P2-* | P2 | 11 reliability/UX/billing items | Open, see REMEDIATION_PLAN |

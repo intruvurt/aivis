@@ -16,6 +16,12 @@ export interface Env {
   /** Full Railway backend origin, e.g. https://aivis.up.railway.app */
   RAILWAY_BACKEND_URL: string;
   /**
+   * Upstream timeout in ms (default 120000). The API itself allows up to 300 s
+   * (server.requestTimeout) and BIX chat can take ~40 s, so a short cap here
+   * turns slow-but-healthy responses into gateway 504s.
+   */
+  UPSTREAM_TIMEOUT_MS?: string;
+  /**
    * Comma-separated extra allowed origins beyond the hardcoded aivis.biz set.
    * Mirrors server EXTRA_CORS_ORIGINS env var.
    */
@@ -199,6 +205,14 @@ function injectCors(response: Response, corsHeaders: Headers | null): Response {
 // Worker entry point
 // ---------------------------------------------------------------------------
 
+const DEFAULT_UPSTREAM_TIMEOUT_MS = 120_000;
+
+function resolveUpstreamTimeoutMs(env: Pick<Env, 'UPSTREAM_TIMEOUT_MS'>): number {
+  const parsed = Number.parseInt(String(env.UPSTREAM_TIMEOUT_MS ?? ''), 10);
+  if (!Number.isFinite(parsed) || parsed < 5_000) return DEFAULT_UPSTREAM_TIMEOUT_MS;
+  return Math.min(parsed, 300_000);
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     if (!corsStartupDiagnosticsLogged) {
@@ -301,8 +315,9 @@ export default {
     }
 
     // Timeout: prevent Worker from hanging indefinitely when Railway is unresponsive.
+    const upstreamTimeoutMs = resolveUpstreamTimeoutMs(env);
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15_000);
+    const timeout = setTimeout(() => controller.abort(), upstreamTimeoutMs);
 
     let upstream: Response;
     try {
@@ -316,7 +331,7 @@ export default {
       return new Response(
         JSON.stringify({
           error: isTimeout
-            ? 'API gateway: upstream timed out after 15 seconds'
+            ? `API gateway: upstream timed out after ${Math.round(upstreamTimeoutMs / 1000)} seconds`
             : 'API gateway: upstream unreachable',
           detail: err instanceof Error ? err.message : String(err),
         }),

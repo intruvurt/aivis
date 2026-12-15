@@ -1140,6 +1140,10 @@ async function rollbackUsageIncrement(userId: string): Promise<void> {
  * Body: { message: string, history?: {role,content}[], pageContext?: string }
  * ──────────────────────────────────────────────────────────────────────────── */
 export async function handleAssistantMessage(req: Request, res: Response) {
+  // The model budget below counts from here, so slow context building (DB,
+  // shared-report fetch, site-file fetch) can't push the reply past the
+  // client's 45 s abort.
+  const requestStartedAt = Date.now();
   // Hoisted so server-side failures (task/ticket creation errors, unexpected
   // exceptions) don't silently burn one of the user's daily messages.
   let usageIncremented = false;
@@ -1508,7 +1512,7 @@ export async function handleAssistantMessage(req: Request, res: Response) {
     // budget was spent before the fast fallback model got a turn.
     const ASSISTANT_TOTAL_BUDGET_MS = 38_000;
     const ASSISTANT_PER_CALL_MAX_MS = 20_000;
-    const assistantDeadline = new Date().getTime() + ASSISTANT_TOTAL_BUDGET_MS;
+    const assistantDeadline = requestStartedAt + ASSISTANT_TOTAL_BUDGET_MS;
     for (let i = 0; i < providerChain.length; i++) {
       const remainingMs = assistantDeadline - new Date().getTime();
       if (remainingMs <= 1200) {

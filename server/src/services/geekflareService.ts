@@ -91,10 +91,44 @@ async function gfRawPost<T>(path: string, body: Record<string, unknown>): Promis
       signal: ctrl.signal,
     });
     clearTimeout(timer);
-    if (!res.ok) throw new Error(`Geekflare ${path} → HTTP ${res.status}`);
+    if (!res.ok) throw new GeekflareHttpError(path, res.status, res.headers.get('retry-after'));
     return res.json() as Promise<T>;
   } finally {
     clearTimeout(timer);
+  }
+}
+
+export class GeekflareHttpError extends Error {
+  constructor(
+    readonly path: string,
+    readonly status: number,
+    readonly retryAfter: string | null,
+  ) {
+    super(`Geekflare ${path} → HTTP ${status}${status === 429 ? ' (rate limited)' : ''}`);
+  }
+}
+
+/** Wait from a Retry-After header (seconds), capped so an audit never stalls. */
+export function retryAfterMs(header: string | null, capMs = 3000, fallbackMs = 1500): number {
+  if (header === null || header.trim() === '') return fallbackMs;
+  const secs = Number(header);
+  if (!Number.isFinite(secs) || secs < 0) return fallbackMs;
+  return Math.min(capMs, secs * 1000);
+}
+
+/**
+ * gfRawPost with one retry on HTTP 429. An audit fires several Geekflare
+ * calls at once (scrape, meta signals, cross-ref HTML, screenshot); the
+ * scrape got HTTP 429 on peerpush.net (15 Dec 2026) and was recorded as a
+ * 0-word "thin content" capture.
+ */
+async function gfPostRetry429<T>(path: string, body: Record<string, unknown>): Promise<T> {
+  try {
+    return await gfRawPost<T>(path, body);
+  } catch (err) {
+    if (!(err instanceof GeekflareHttpError) || err.status !== 429) throw err;
+    await new Promise((r) => setTimeout(r, retryAfterMs(err.retryAfter)));
+    return gfRawPost<T>(path, body);
   }
 }
 
@@ -723,13 +757,14 @@ export interface GeekflareScrapePayload {
 export async function scrapeGeekflare(
   url: string,
   format: GeekflareScrapeFormat = 'markdown-llm',
+  opts?: { throwOnError?: boolean },
 ): Promise<GeekflareScrapePayload | null> {
   if (!isGeekflareAvailable()) return null;
   const ck = `${url.trim().toLowerCase()}::${format}`;
   const cached = await cacheGet<GeekflareScrapePayload | null>('scrape', ck);
   if (cached?.content) return cached;
   try {
-    const res = await gfRawPost<WebScrapeAPIResponse>('/webscraping', {
+    const res = await gfPostRetry429<WebScrapeAPIResponse>('/webscraping', {
       url,
       device: 'desktop',
       renderJS: true,
@@ -756,6 +791,9 @@ export async function scrapeGeekflare(
     return value;
   } catch (err) {
     console.warn(`[geekflare] webscraping ${format} failed url=${url}: ${err instanceof Error ? err.message : String(err)}`);
+    // The audit scraper records the real reason (e.g. HTTP 429) instead of
+    // reporting a 0-word capture as thin content.
+    if (opts?.throwOnError) throw err;
     return null;
   }
 }

@@ -768,9 +768,9 @@ export async function resolveFinalPageUrl(target: URL, maxHops = 5, timeoutMs = 
  * re-audit never reuses stale site-file results (they are cheap to fetch and
  * the cached copy may predate fixes or site changes).
  */
-async function refreshSiteFiles(requestedUrl: URL, data: ScrapeResult['data']): Promise<void> {
+async function refreshSiteFiles(requestedUrl: URL, data: ScrapeResult['data'], resolvedUrl?: URL): Promise<void> {
   try {
-    const parsedUrl = await resolveFinalPageUrl(requestedUrl);
+    const parsedUrl = resolvedUrl ?? (await resolveFinalPageUrl(requestedUrl));
     if (parsedUrl.origin !== requestedUrl.origin) {
       (data as Record<string, unknown>).siteFilesOrigin = parsedUrl.origin;
       console.log(`[Scraper] Site files read from ${parsedUrl.origin} (${requestedUrl.origin} redirects there)`);
@@ -2353,13 +2353,17 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
   // We do a lightweight pre-fetch of robots.txt (shared with enrichParsedData later).
   // If Crawl-delay is declared and exceeds our default, we honour the larger value.
   let robotsCrawlDelayMs: number | undefined;
+  // Crawl-delay belongs to the host that actually serves the page
+  // (peerpush.net -> peerpush.com); resolve once and reuse for site files.
+  const siteFilesUrl = await resolveFinalPageUrl(parsedUrl);
   try {
-    const preRobots = await fetchRobotsForOrigin(parsedUrl.origin);
+    const preRobots = await fetchRobotsForOrigin(siteFilesUrl.origin);
     if (preRobots.crawlDelayS !== undefined) {
       robotsCrawlDelayMs = Math.round(preRobots.crawlDelayS * 1000);
     }
     addStage("robots_pre_fetch", "passed", new Date().getTime() - startTime, {
-      origin: parsedUrl.origin,
+      origin: siteFilesUrl.origin,
+      ...(siteFilesUrl.origin !== parsedUrl.origin ? { redirectedFrom: parsedUrl.origin } : {}),
       crawlDelayS: preRobots.crawlDelayS,
       fetched: preRobots.fetched,
     });
@@ -2403,7 +2407,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
     });
   };
 
-  const enrichParsedData = (data: ScrapeResult['data']) => refreshSiteFiles(parsedUrl, data);
+  const enrichParsedData = (data: ScrapeResult['data']) => refreshSiteFiles(parsedUrl, data, siteFilesUrl);
 
   // page_load_ms must describe the target page, not this scraper. Before
   // 15 Dec 2026 it was the wall time of the whole multi-method pipeline
@@ -2891,7 +2895,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
 
     const stepStart = new Date().getTime();
     try {
-      const gfResult = await scrapeGeekflare(parsedUrl.href, 'markdown-llm');
+      const gfResult = await scrapeGeekflare(parsedUrl.href, 'markdown-llm', { throwOnError: true });
       const body = (gfResult?.content || '').substring(0, MAX_BODY_CAPTURE_CHARS);
       const wordCount = body.split(/\s+/).filter((word: string) => word.length > 0).length;
       const mdHeadings = headingsFromMarkdown(body);

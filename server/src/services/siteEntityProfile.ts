@@ -22,6 +22,7 @@ import { createHash } from 'crypto';
 import { isSafeExternalUrl } from '../middleware/securityMiddleware.js';
 import { callAIProvider } from './aiProviders.js';
 import { getOpenRouterKey } from '../lib/openRouterChat.js';
+import { assessEntityProfile, type EntityProfileAssessment } from './entityProfileAssessment.js';
 import { fetchSameSiteFollow, type ScrapeResult } from './scraper.js';
 
 export const ENTITY_PROFILE_MAX_WORDS = 200;
@@ -60,6 +61,8 @@ export interface SiteEntityProfile {
   sources: EntitySource[];
   missing: EntitySourceKind[];
   generated_at: string;
+  /** Model view vs code/schema checks, shown as key points under the profile. */
+  assessment?: EntityProfileAssessment;
 }
 
 // ── helpers ──────────────────────────────────────────────────────────────────
@@ -301,10 +304,44 @@ Rules:
 
 // ── main ─────────────────────────────────────────────────────────────────────
 
+type ProfileDeps = {
+  fetcher?: Fetcher;
+  summarize?: (prompt: string) => Promise<string>;
+  /** Maps profile sentences to code checks. Tests inject it; production uses PROFILE_MODEL. */
+  assess?: (prompt: string, system: string) => Promise<string>;
+};
+
 export async function buildSiteEntityProfile(
   auditRunId: string,
   scrape: ScrapeResult,
-  deps: { fetcher?: Fetcher; summarize?: (prompt: string) => Promise<string> } = {},
+  deps: ProfileDeps = {},
+): Promise<SiteEntityProfile> {
+  const profile = await buildProfileCore(auditRunId, scrape, deps);
+  // Tests that inject summarize without assess get code checks only (no network).
+  const mapper = deps.assess || (deps.summarize ? undefined : async (prompt: string, system: string) => {
+    const apiKey = getOpenRouterKey();
+    if (!apiKey) throw new Error('OPENROUTER_API_KEY not configured');
+    return callAIProvider({
+      provider: 'openrouter',
+      model: PROFILE_MODEL,
+      prompt,
+      apiKey,
+      // 10s: the worker waits at most 20s for the whole profile once the audit is done.
+      opts: { systemPrompt: system, max_tokens: 900, temperature: 0, responseFormat: 'json_object', timeoutMs: 10_000, retryOnTimeout: false },
+    });
+  });
+  try {
+    profile.assessment = await assessEntityProfile(profile, scrape, mapper, deps.assess ? undefined : PROFILE_MODEL);
+  } catch (err: any) {
+    console.warn('[EntityProfile] assessment failed (non-fatal)', { reason: err?.message || String(err) });
+  }
+  return profile;
+}
+
+async function buildProfileCore(
+  auditRunId: string,
+  scrape: ScrapeResult,
+  deps: ProfileDeps,
 ): Promise<SiteEntityProfile> {
   const fetcher = deps.fetcher || defaultFetcher;
   const generated_at = new Date().toISOString();

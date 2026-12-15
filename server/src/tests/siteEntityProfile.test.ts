@@ -203,3 +203,47 @@ describe('site entity profile', () => {
     expect(extractFacts(scrape({ structuredData: undefined }), [])).toEqual({ same_as: [] });
   });
 });
+
+describe('entity profile assessment (model view vs code/schema)', () => {
+  const summary = 'Acme Widgets is a Berlin-based maker of industrial widgets for factories, operated by Acme Widgets GmbH under German law. It is trusted by 400 factories.';
+
+  it('keeps only exact quotes and real check ids; adds code-only gaps', async () => {
+    const assess = vi.fn(async (prompt: string) => {
+      expect(prompt).toContain('CHECKS:');
+      return JSON.stringify({
+        points: [
+          { profile_quote: 'operated by Acme Widgets GmbH under German law', check_ids: ['legal_entity'], relation: 'supported' },
+          { profile_quote: 'It is trusted by 400 factories.', check_ids: [], relation: 'page_text_only' },
+          { profile_quote: 'Acme is the market leader in Europe', check_ids: ['schema_org'], relation: 'supported' }, // not in profile
+          { profile_quote: 'Berlin-based maker of industrial widgets', check_ids: ['made_up_check'], relation: 'supported' }, // unknown check
+        ],
+      });
+    });
+    const p = await buildSiteEntityProfile('run-a1', scrape(), { fetcher, summarize: async () => summary, assess });
+    const a = p.assessment!;
+    expect(a.method).toBe('model_mapped');
+    const quotes = a.points.filter((x) => x.profile_quote).map((x) => x.profile_quote);
+    expect(quotes).toEqual(['operated by Acme Widgets GmbH under German law', 'It is trusted by 400 factories.']);
+    expect(a.points.find((x) => x.relation === 'supported')!.evidence_ids.length).toBeGreaterThan(0);
+    // No meta-desc problem in fixture, but the schema has no description -> code-only gap
+    expect(a.points.some((x) => x.relation === 'code_only' && x.check_ids[0] === 'schema_description')).toBe(true);
+    expect(a.headline).toMatch(/1 backed by code\/schema, 0 contradicted, 1 resting on page text only/);
+  });
+
+  it('falls back to code checks only when the mapper fails or invents everything', async () => {
+    const p = await buildSiteEntityProfile('run-a2', scrape({ structuredData: undefined }), {
+      fetcher,
+      summarize: async () => summary,
+      assess: async () => '{"points":[{"profile_quote":"totally invented claim here","check_ids":["h1"],"relation":"supported"}]}',
+    });
+    expect(p.assessment!.method).toBe('code_only');
+    expect(p.assessment!.points.every((x) => x.relation === 'code_only')).toBe(true);
+    expect(p.assessment!.checks.find((c) => c.id === 'schema_org')!.status).toBe('fail');
+  });
+
+  it('builds code checks without a model call when tests inject summarize only', async () => {
+    const p = await buildSiteEntityProfile('run-a3', scrape(), { fetcher, summarize: async () => summary });
+    expect(p.assessment!.method).toBe('code_only');
+    expect(p.assessment!.checks.map((c) => c.id)).toContain('legal_entity');
+  });
+});

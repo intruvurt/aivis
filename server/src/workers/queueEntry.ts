@@ -22,6 +22,8 @@ import * as Sentry from '@sentry/node';
 import { startAuditWorkerLoop, stopAuditWorkerLoop } from './auditWorker.js';
 import { startPaidAuditWorker, stopPaidAuditWorker } from './paidAuditWorker.js';
 import { startPaidJobsRecoveryWorker, stopPaidJobsRecoveryWorker } from './paidJobsRecoveryWorker.js';
+import { startCitationWorker, stopCitationWorker } from './citationWorker.js';
+import { startCitationVerificationWorker, stopCitationVerificationWorker } from './citationVerificationWorker.js';
 import startEmbeddingEnrichmentWorker from './embeddingEnrichmentWorker.js';
 let _embeddingWorker: ReturnType<typeof startEmbeddingEnrichmentWorker> | null = null;
 
@@ -61,6 +63,12 @@ console.log('[queue-worker] Starting with limits:', {
 startAuditWorkerLoop();
 startPaidAuditWorker();
 startPaidJobsRecoveryWorker();
+startCitationWorker();
+try {
+    startCitationVerificationWorker();
+} catch (err) {
+    console.warn('[queue-entry] citation verification worker failed to start:', (err as Error)?.message || err);
+}
 // optional embedding enrichment worker
 try {
     _embeddingWorker = startEmbeddingEnrichmentWorker();
@@ -75,6 +83,8 @@ const gracefulShutdown = (signal: string) => {
         stopAuditWorkerLoop(JOB_TIMEOUT_MS),
         stopPaidAuditWorker(JOB_TIMEOUT_MS),
         stopPaidJobsRecoveryWorker(),
+        stopCitationWorker(),
+        stopCitationVerificationWorker(JOB_TIMEOUT_MS),
     ]).then(() => {
         try { _embeddingWorker?.close?.(); } catch { };
     })

@@ -24,7 +24,11 @@ export function normalizeCanonicalUrl(input?: string): string {
   // redirect when Cloudflare serves /route/ from /route/index.html.
   url.pathname = url.pathname.replace(/\/{2,}/g, '/');
   if (!url.pathname) url.pathname = '/';
-  if (url.pathname !== '/' && !url.pathname.endsWith('/')) {
+  // Files (last segment has an extension, e.g. the white paper PDF) must not
+  // get a trailing slash: "/file.pdf/" is a 404.
+  const lastSegment = url.pathname.split('/').pop() || '';
+  const looksLikeFile = /\.[a-z0-9]{2,5}$/i.test(lastSegment);
+  if (url.pathname !== '/' && !url.pathname.endsWith('/') && !looksLikeFile) {
     url.pathname += '/';
   }
 

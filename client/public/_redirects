@@ -88,11 +88,13 @@
 
 /evidence/* /app/ 301
 
-# ── Removed /methodology/* sub-pages → /methodology/ ───────────────────────
-
-/methodology/ /methodology/index.html 200
-/methodology/index.html /methodology/index.html 200
-/methodology/:page /methodology/ 301
+# /methodology/ and its sub-pages (cite-ledger, triple-check-protocol,
+# brag-evidence-trails, entity-resolution-model) are prerendered static pages,
+# served directly. Do NOT add a "/methodology/ /methodology/index.html 200"
+# rewrite: Pages 308-redirects any /index.html target back to /methodology/,
+# which made /methodology/ (linked from every page footer and both sitemaps)
+# a redirect loop. A "/methodology/:page /methodology/ 301" rule also used to
+# send the live sub-pages back to the hub.
 
 # ── SPA fallback (client-side routes) ────────────────────────────────────────
 # Cloudflare Pages rejects a bare "/* /index.html 200" splat as an infinite loop

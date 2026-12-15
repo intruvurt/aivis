@@ -367,18 +367,26 @@ function robotsEvidence(robots?: RobotsInfo): RawEvidenceItem {
   const fetched = robots?.fetched ?? false;
   const allows = robots?.allows ?? {};
 
+  // AI answer-engine and AI-training crawlers, matched case-insensitively
+  // against the robots `allows` map (the scraper stores names such as
+  // "GPTBot" and "ClaudeBot"). Before 15 Dec 2026 this list held mostly
+  // lowercase/Bing names that never matched, so a site blocking GPTBot,
+  // ChatGPT-User, ClaudeBot, anthropic-ai and Google-Extended (coupleup.xyz,
+  // Cloudflare's managed AI-bot robots.txt) scored Crawlability A/100.
   const aiAgents = [
-    'gptbot',
-    'GPTBot',
-    'OpenAI',
-    'openai',
-    'BingPreview',
-    'bingbot',
-    'adidxbot',
-    'microsoftpreview',
-    'bingvideopreview',
+    'GPTBot', 'ChatGPT-User', 'OAI-SearchBot',
+    'ClaudeBot', 'Claude-Web', 'Anthropic-ai',
+    'Google-Extended', 'PerplexityBot',
+    'Applebot-Extended', 'Amazonbot', 'CCBot', 'Bytespider',
+    'Meta-ExternalAgent', 'Cohere-ai', 'YouBot', 'DuckAssistBot', 'PhindBot',
+    'bingbot', 'BingPreview',
   ];
-  const aiBlocked = aiAgents.filter((a) => allows[a] === false);
+  const allowsLower = new Map<string, boolean>();
+  for (const [agent, allowed] of Object.entries(allows)) {
+    if (typeof allowed === 'boolean') allowsLower.set(agent.toLowerCase(), allowed);
+  }
+  const aiBlocked = aiAgents.filter((a) => allowsLower.get(a.toLowerCase()) === false);
+  const aiAllowed = aiAgents.filter((a) => allowsLower.get(a.toLowerCase()) === true);
   const allBlocked = aiBlocked.length >= 2;
 
   if (!fetched) {
@@ -391,14 +399,17 @@ function robotsEvidence(robots?: RobotsInfo): RawEvidenceItem {
           : 'robots.txt could not be retrieved (network error or timeout); presence not verified.',
     );
   }
-  if (allBlocked) notes.push('Multiple AI crawlers are blocked via robots.txt.');
+  if (allBlocked) {
+    notes.push(`Multiple AI crawlers are blocked via robots.txt: ${aiBlocked.join(', ')}.`);
+    if (aiAllowed.length > 0) notes.push(`Still allowed: ${aiAllowed.join(', ')}.`);
+  }
   if (aiBlocked.length > 0 && !allBlocked) notes.push(`Some AI crawlers blocked: ${aiBlocked.join(', ')}`);
 
   return {
     category: 'crawlability',
     key: 'robots_ai_crawlers',
     label: 'AI crawler access (robots.txt)',
-    value: { fetched, allows, aiBlocked, allBlocked },
+    value: { fetched, allows, aiBlocked, aiAllowed, allBlocked },
     status: fetched ? 'present' : 'absent',
     confidence: fetched ? 1.0 : 0.3,
     notes,
@@ -697,13 +708,23 @@ function ecommercePlatformEvidence(html: string): RawEvidenceItem {
   let platform = 'none';
   if (lower.includes('shopify')) platform = 'shopify';
   else if (lower.includes('woocommerce') || lower.includes('wc-block')) platform = 'woocommerce';
-  else if (lower.includes('magento') || lower.includes('mage/')) platform = 'magento';
+  // "mage/" alone matched "image/png" in every favicon link, so nearly every
+  // site was classed as a Magento store (coupleup.xyz, 15 Dec 2026). Match
+  // Magento's real asset paths instead.
+  else if (
+    lower.includes('magento') ||
+    /(^|[^a-z0-9])mage\/(cookies|requirejs|bootstrap|translate|apply|dataPost|validation)/i.test(lower) ||
+    /\/static\/(version\d+\/)?frontend\//.test(lower)
+  ) platform = 'magento';
   else if (lower.includes('bigcommerce')) platform = 'bigcommerce';
   else if (lower.includes('prestashop')) platform = 'prestashop';
   else if (
-    lower.includes('add-to-cart') || lower.includes('add_to_cart') ||
-    lower.includes('product-price') || lower.includes('product_price') ||
-    lower.includes('sku') || lower.includes('cart-item')
+    // Whole-token matches only. A bare substring test for "sku" matched
+    // ordinary words and asset hashes (e.g. "husky", "dusk", minified JS),
+    // so a date-ideas site (coupleup.xyz, 15 Dec 2026) got Product, Offer,
+    // AggregateRating and merchant-trust "ecommerce" recommendations.
+    /(^|[^a-z0-9])(add[-_]to[-_]cart|product[-_]price|cart[-_]item)([^a-z0-9]|$)/.test(lower) ||
+    /itemprop=["']sku["']|["']sku["']\s*:/.test(lower)
   ) platform = 'generic_ecommerce';
 
   const isEcommerce = platform !== 'none';

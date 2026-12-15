@@ -122,6 +122,16 @@ export function isSameSite(candidate: URL, base: URL): boolean {
   return c === b || (b.includes('.') && c.endsWith(`.${b}`));
 }
 
+/** Decode the entities that appear in raw href attributes (&amp; and numeric forms). */
+export function decodeHtmlEntities(v: string): string {
+  let out = String(v || '');
+  for (let i = 0; i < 3 && /&(amp|#38|#x26);/i.test(out); i++) out = out.replace(/&(amp|#38|#x26);/gi, '&');
+  return out
+    .replace(/&quot;|&#34;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#x2f;|&#47;/gi, '/');
+}
+
 const ANCHOR_RE = /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
 
 /** All anchors from raw HTML; used when an older cached scrape has no identityAnchors. */
@@ -150,17 +160,23 @@ export function findCandidateUrls(scrape: ScrapeResult, kind: keyof typeof PATTE
     ...(links?.internalAnchors || []),
     ...(links?.identityAnchors || (typeof scrape.data?.html === 'string' ? anchorsFromHtml(scrape.data.html) : [])),
   ];
-  const found: string[] = [];
-  for (const a of anchors) {
-    if (!a?.href) continue;
-    if (p.href.test(a.href) || p.text.test(String(a.text || '').trim())) {
-      try {
-        const abs = new URL(a.href, origin);
-        if (isSameSite(abs, base)) found.push(abs.toString().split('#')[0]);
-      } catch { /* skip malformed */ }
-    }
-  }
-  const all = [...found, ...p.fallback.map((path) => origin + path)];
+  // Rank: link text naming the page beats an href match; promotion or
+  // campaign terms ("birthday-promo-terms") rank last.
+  const found: Array<{ url: string; rank: number }> = [];
+  anchors.forEach((a, i) => {
+    if (!a?.href) return;
+    const href = decodeHtmlEntities(a.href);
+    const textMatch = p.text.test(String(a.text || '').trim());
+    if (!textMatch && !p.href.test(href)) return;
+    try {
+      const abs = new URL(href, origin);
+      if (!isSameSite(abs, base)) return;
+      const promo = /(promo|campaign|offer|sweepstake|contest|giveaway|reward|gift-?card|birthday)/i.test(href);
+      found.push({ url: abs.toString().split('#')[0], rank: (textMatch ? 0 : 1000) + (promo ? 5000 : 0) + i });
+    } catch { /* skip malformed */ }
+  });
+  found.sort((x, y) => x.rank - y.rank);
+  const all = [...found.map((f) => f.url), ...p.fallback.map((path) => origin + path)];
   return [...new Set(all)].slice(0, 3);
 }
 

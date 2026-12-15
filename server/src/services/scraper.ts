@@ -1075,6 +1075,8 @@ type SitemapResult = {
   source?: 'default_path' | 'robots_directive';
   /** The sitemap URL that was read. */
   url?: string;
+  /** Number of same-site Sitemap: lines read from robots.txt. */
+  declaredCount?: number;
 };
 
 /**
@@ -1097,14 +1099,20 @@ export async function fetchSitemap(origin: string, robotsDirectives: string[] = 
         return false;
       }
     })
-    .slice(0, 3);
-  let anyFetched = primary.fetched;
-  for (const url of candidates) {
-    const r = await fetchSitemapAt(url);
-    anyFetched = anyFetched || r.fetched;
-    if (r.present) return { ...r, source: 'robots_directive', url };
-  }
-  return { fetched: anyFetched, present: false };
+    .slice(0, 8);
+  // Read every declared sitemap and keep the most useful one: an index first
+  // (it covers the others), then the freshest lastmod. Taking the first one
+  // picked nike.com's help-centre sitemap, last updated in 2019.
+  const results = await Promise.all(candidates.map(async (url) => ({ url, r: await fetchSitemapAt(url) })));
+  const anyFetched = primary.fetched || results.some((x) => x.r.fetched);
+  const present = results.filter((x) => x.r.present);
+  if (!present.length) return { fetched: anyFetched, present: false };
+  present.sort((a, b) =>
+    Number(Boolean(b.r.isIndex)) - Number(Boolean(a.r.isIndex))
+    || String(b.r.freshestMod || '').localeCompare(String(a.r.freshestMod || ''))
+    || (b.r.urlCount || 0) - (a.r.urlCount || 0));
+  const best = present[0];
+  return { ...best.r, source: 'robots_directive', url: best.url, declaredCount: candidates.length };
 }
 
 async function fetchSitemapAt(target: string): Promise<SitemapResult> {
@@ -1132,12 +1140,18 @@ async function fetchSitemapAt(target: string): Promise<SitemapResult> {
       while ((m = locRe.exec(raw)) !== null) {
         indexLocs.push(m[1].trim());
       }
+      const indexMods: string[] = [];
+      const modRe = /<lastmod>\s*(.*?)\s*<\/lastmod>/gi;
+      while ((m = modRe.exec(raw)) !== null) indexMods.push(m[1].trim());
+      const freshestIndexMod = indexMods.filter((d) => /^\d{4}/.test(d)).sort((a, b) => b.localeCompare(a))[0];
       return {
         fetched: true,
         present: true,
         urlCount: 0,
         isIndex: true,
         indexCount: indexLocs.length,
+        hasLastmod: indexMods.length > 0,
+        freshestMod: freshestIndexMod,
         sitemapUrls: indexLocs.slice(0, 20),
       };
     }

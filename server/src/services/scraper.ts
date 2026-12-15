@@ -2108,6 +2108,34 @@ function isScrapeResultUsable(result: ScrapeResult | null | undefined): boolean 
   return wordCount >= 30 && (hasTitle || hasHeadings || hasStructuredEvidence);
 }
 
+/**
+ * Why isScrapeResultUsable rejected a capture. The stage message always said
+ * "Word count N below threshold", so a 2,363-word Geekflare capture with no
+ * title or headings (aivis.biz, 15 Dec 2026) read as thin content.
+ */
+function unusableReason(result: ScrapeResult | null | undefined): string {
+  const wordCount = result?.data?.wordCount || 0;
+  if (wordCount < 30) return `Word count ${wordCount} below threshold (30)`;
+  return `No title, headings or JSON-LD in capture (${wordCount} words)`;
+}
+
+/**
+ * Geekflare's markdown output has no separate title field. Take the title and
+ * headings from the markdown itself so the capture can pass the usability check.
+ */
+export function headingsFromMarkdown(markdown: string): { title: string; h1: string[]; h2: string[] } {
+  const h1: string[] = [];
+  const h2: string[] = [];
+  for (const line of String(markdown || '').split('\n')) {
+    const m = /^(#{1,2})\s+(.+?)\s*#*\s*$/.exec(line.trim());
+    if (!m) continue;
+    const text = m[2].replace(/[*_`[\]]/g, '').trim();
+    if (!text) continue;
+    (m[1] === '#' ? h1 : h2).push(text.slice(0, 300));
+  }
+  return { title: h1[0] || '', h1, h2 };
+}
+
 function getMethodTierBonus(method: ScrapeMethod, tier: ScrapeExecutionTier): number {
   switch (tier) {
     case 'observer':
@@ -2412,7 +2440,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         usable,
         timeoutMs,
         url: parsedUrl.href,
-      }, usable ? undefined : "THIN_CONTENT", usable ? undefined : `Word count ${wordCount} below threshold`);
+      }, usable ? undefined : "THIN_CONTENT", usable ? undefined : unusableReason(result));
 
       if (usable) {
         console.log(`[Scraper] HTTP fetch ${phase} produced ${wordCount} words`);
@@ -2799,7 +2827,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         h1Count: result.data.headings?.h1?.length || 0,
         jsonLdCount: result.data.structuredData?.jsonLdCount || 0,
         url: parsedUrl.href,
-      }, usable ? undefined : "THIN_CONTENT", usable ? undefined : `Word count ${wordCount} below threshold`);
+      }, usable ? undefined : "THIN_CONTENT", usable ? undefined : unusableReason(result));
       if (usable) {
         console.log(`[Scraper] Playwright scraped ${wordCount} words`);
         pushCandidate('playwright', result);
@@ -2846,13 +2874,17 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       const gfResult = await scrapeGeekflare(parsedUrl.href, 'markdown-llm');
       const body = (gfResult?.content || '').substring(0, MAX_BODY_CAPTURE_CHARS);
       const wordCount = body.split(/\s+/).filter((word: string) => word.length > 0).length;
+      const mdHeadings = headingsFromMarkdown(body);
       const result: ScrapeResult = {
         url: parsedUrl.href,
         data: {
-          title: gfResult?.title || '',
+          title: gfResult?.title || mdHeadings.title,
           body,
           html: '',
           wordCount,
+          ...(mdHeadings.h1.length || mdHeadings.h2.length
+            ? { headings: { h1: mdHeadings.h1, h2: mdHeadings.h2, h3: [] } }
+            : {}),
           ...(gfResult?.description ? { meta: { description: gfResult.description } } : {}),
         } as ScrapeResult['data'],
       };
@@ -2869,7 +2901,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         wordCount,
         usable,
         url: parsedUrl.href,
-      }, usable ? undefined : "THIN_CONTENT", usable ? undefined : `Word count ${wordCount} below threshold`);
+      }, usable ? undefined : "THIN_CONTENT", usable ? undefined : unusableReason(result));
       if (usable) {
         console.log(`[Scraper] Geekflare produced ${wordCount} words`);
         pushCandidate('geekflare_scrape', result);
@@ -2925,7 +2957,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         wordCount,
         usable,
         url: parsedUrl.href,
-      }, usable ? undefined : "THIN_CONTENT", usable ? undefined : `Word count ${wordCount} below threshold`);
+      }, usable ? undefined : "THIN_CONTENT", usable ? undefined : unusableReason(result));
       if (usable) {
         console.log(`[Scraper] Firecrawl produced ${wordCount} words`);
         pushCandidate('firecrawl', result);
@@ -2984,7 +3016,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         usable,
         browserMs,
         url: parsedUrl.href,
-      }, usable ? undefined : "THIN_CONTENT", usable ? undefined : `Word count ${wordCount} below threshold`);
+      }, usable ? undefined : "THIN_CONTENT", usable ? undefined : unusableReason(result));
       if (usable) {
         console.log(`[Scraper] CF Browser Run produced ${wordCount} words`);
         pushCandidate('cf_browser_run', result);
@@ -3071,7 +3103,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
         wordCount,
         usable,
         url: parsedUrl.href,
-      }, usable ? undefined : "THIN_CONTENT", usable ? undefined : `Word count ${wordCount} below threshold`);
+      }, usable ? undefined : "THIN_CONTENT", usable ? undefined : unusableReason(result));
       if (usable) {
         console.log(`[Scraper] Browser Worker produced ${wordCount} words`);
         pushCandidate('browser_worker', result);

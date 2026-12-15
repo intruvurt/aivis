@@ -195,7 +195,9 @@ router.get("/solana/:paymentId", async (req: express.Request, res: express.Respo
     const { getSolanaPayment } = await import("../services/solanaPaymentService.js");
     const payment = await getSolanaPayment(String(req.params.paymentId));
     if (!payment) return res.status(404).json({ error: "Payment not found" });
-    return res.json({ success: true, payment });
+    // Unauthenticated status lookup: never expose which account paid.
+    const { user_id: _userId, ...publicPayment } = payment as Record<string, unknown>;
+    return res.json({ success: true, payment: publicPayment });
   } catch (err: any) {
     console.error("[Solana] get payment error:", err?.message);
     return res.status(500).json({ error: "Failed to load payment" });

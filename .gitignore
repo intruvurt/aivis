@@ -165,6 +165,7 @@ server/eng.traineddata
 backups/
 temp_db_url.txt
 *.sql
+!server/db/roles/*.sql
 audit-content-output.txt
 lint-client-out.txt
 lint-server-out.txt

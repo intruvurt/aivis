@@ -22,11 +22,12 @@ mostly verification, not known broken code:
 | x402 paid path | Fixed (#300) | It could not write a payment or paid job at all (`payments.user_id`, missing `paid_jobs.limits`). It now requires a linked account (owner decision). Still off in prod (no CDP keys, `ENABLE_MCP` unset) |
 | memory archives | Fixed (#299) | `VECTOR(768)` column vs 1536-dim embeddings: every archive insert failed |
 | P2-02/03/04/05/06/07/08 | Fixed in #302 | Regression tests listed in REMEDIATION_PLAN |
-| **PR-P2-12 (new)** RLS is not an isolation layer | **Open, prod UNVERIFIED** | A patch statement FORCEs RLS on every public table, and almost none have policies. That prod works at all means the app's DB role bypasses RLS (superuser or BYPASSRLS). Tenant isolation therefore rests entirely on application checks |
+| **PR-P2-12** RLS is not an isolation layer | **Confirmed in prod; mitigation in review** | Owner ran the role query on 2026-12-15: `rolsuper = true`, `rolbypassrls = true`. Owner chose a least-privilege role plus a route review. `server/db/roles/least_privilege_app_role.sql` and `DB_ROLE_CUTOVER.md` (boot and 1,241 DB tests pass as the new role locally). The route review closed 6 ownership gaps (REMEDIATION_PLAN). Prod stays superuser until the owner switches `DATABASE_URL` |
 
 Why still NOT READY: production has not been exercised end to end by this audit (PR-P1-08). Tenant isolation is
-application-only, and the role setting is not confirmed (PR-P2-12). The route-by-route ownership review recommended
-below has not been done: the graph routes alone had five IDOR-class gaps.
+application-only, and production still connects as a superuser until the owner runs the DB_ROLE_CUTOVER.md steps
+(PR-P2-12). The route-by-route ownership review is done for routes that take an id in the path (see REMEDIATION_PLAN).
+Routes that take ids only in the body or query were not swept the same way.
 
 Updated scorecard (only categories with new evidence changed; the basis is in the table above):
 

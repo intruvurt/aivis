@@ -13,6 +13,7 @@ import { x402Gate } from "../middleware/x402Gate.js";
 import { tieredRateLimit } from "../middleware/tieredRateLimiter.js";
 import { intelligenceAnalyzeHandler } from "../controllers/intelligenceAnalyzeController.js";
 import { getPool } from "../services/postgresql.js";
+import { userCanAccessAudit } from "../services/auditAccess.js";
 
 const router = Router();
 
@@ -111,6 +112,22 @@ router.get("/query/:queryId/insights", authRequired, async (req: Request, res: R
 
   try {
     const pool = getPool();
+
+    // scan_queries -> scan_runs -> audits: only the audit's owner or workspace
+    // members may read a query's citation insights.
+    const userId = String((req as any).user?.id || "");
+    const { rows: ownerRows } = await pool.query(
+      `SELECT sr.audit_id::text AS audit_id
+         FROM scan_queries sq
+         JOIN scan_runs sr ON sr.id = sq.scan_id
+        WHERE sq.id::text = $1
+        LIMIT 1`,
+      [queryId],
+    );
+    const ownerAuditId = ownerRows[0]?.audit_id ? String(ownerRows[0].audit_id) : "";
+    if (!userId || !ownerAuditId || !(await userCanAccessAudit(ownerAuditId, userId, pool))) {
+      return res.status(404).json({ error: "query_not_found" });
+    }
 
     const { rows } = await pool.query(
       `WITH cached_query AS (

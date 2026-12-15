@@ -2,6 +2,7 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { authRequired } from '../middleware/authRequired.js';
+import { userCanAccessScan } from '../services/auditAccess.js';
 import { tieredRateLimit } from '../middleware/tieredRateLimiter.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { requireFeature } from '../middleware/featureGate.js';
@@ -319,6 +320,9 @@ router.get('/api/visibility-intelligence/ledger/:traceId/events', async (req: Re
     if (!UUID_RE.test(traceId)) {
       return res.status(400).json({ error: 'Invalid traceId format' });
     }
+    if (!(await userCanAccessScan(traceId, String((req as any).user?.id || '')).catch(() => false))) {
+      return res.status(404).json({ error: 'Trace not found' });
+    }
 
     const limit = Math.min(Math.max(Number(req.query.limit || 500), 1), 5000);
     const events = await getTraceEvents(traceId, limit);
@@ -393,27 +397,14 @@ router.get('/api/visibility-intelligence/platform/industry-insights', async (req
   }
 });
 
-router.get('/api/visibility-intelligence/ledger/:traceId/events', async (req: Request, res: Response) => {
-  try {
-    const traceId = String(req.params.traceId || '').trim();
-    if (!UUID_RE.test(traceId)) {
-      return res.status(400).json({ error: 'Invalid traceId format' });
-    }
-
-    const limit = Math.min(Math.max(Number(req.query.limit || 500), 1), 5000);
-    const events = await getTraceEvents(traceId, limit);
-
-    return res.json({ trace_id: traceId, count: events.length, events });
-  } catch (err: any) {
-    return res.status(500).json({ error: err?.message || 'Failed to fetch trace events' });
-  }
-});
-
 router.get('/api/visibility-intelligence/ledger/:traceId/projection', async (req: Request, res: Response) => {
   try {
     const traceId = String(req.params.traceId || '').trim();
     if (!UUID_RE.test(traceId)) {
       return res.status(400).json({ error: 'Invalid traceId format' });
+    }
+    if (!(await userCanAccessScan(traceId, String((req as any).user?.id || '')).catch(() => false))) {
+      return res.status(404).json({ error: 'Trace not found' });
     }
 
     const projection = await getVisibilityProjection(traceId);

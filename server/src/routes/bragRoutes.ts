@@ -13,6 +13,7 @@ import { Router, Request, Response } from 'express';
 import { runBragFramework } from '../services/brag/index.js';
 import { authRequired } from '../middleware/authRequired.js';
 import { getPool } from '../services/postgresql.js';
+import { userCanAccessAudit } from '../services/auditAccess.js';
 
 const router = Router();
 
@@ -63,6 +64,10 @@ router.get('/:auditId', authRequired, async (req: Request, res: Response) => {
     const auditId = String(req.params.auditId || '').trim();
     if (!auditId) {
       return res.status(400).json({ success: false, error: 'auditId is required' });
+    }
+    const userId = String((req as any).user?.id || '');
+    if (!userId || !(await userCanAccessAudit(auditId, userId).catch(() => false))) {
+      return res.status(404).json({ success: false, error: 'Audit not found' });
     }
 
     const result = await getPool().query(

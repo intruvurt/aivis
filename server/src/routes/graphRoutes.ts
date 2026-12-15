@@ -29,7 +29,7 @@ import {
 } from '../services/knowledgeGraphRepository.js';
 import { getPool, dbConfigured } from '../services/postgresql.js';
 import { langsmithEnabled } from '../services/langsmithTrace.js';
-import { userCanAccessAudit } from '../services/auditAccess.js';
+import { userCanAccessAudit, userCanAccessScan } from '../services/auditAccess.js';
 
 const router = Router();
 
@@ -41,13 +41,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
  * belongs to (owner or workspace member). Before this check any signed-in
  * user could read, export, re-resolve or feed back into another tenant's scan.
  */
-export async function userCanAccessScan(scanId: string, userId: string): Promise<boolean> {
-  if (!userId || !UUID_RE.test(scanId)) return false;
-  if (await userCanAccessAudit(scanId, userId)) return true;
-  const { rows } = await getPool().query(`SELECT audit_id FROM scans WHERE id = $1 LIMIT 1`, [scanId]);
-  const auditId = rows[0]?.audit_id ? String(rows[0].audit_id) : '';
-  return auditId ? userCanAccessAudit(auditId, userId) : false;
-}
+export { userCanAccessScan };
 
 /**
  * Entity-keyed graph tables (entity_relationships, visibility_events,

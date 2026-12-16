@@ -1,5 +1,5 @@
 {
-  "name": "@aivis/cli",
+  "name": "@aivisguru/cli",
   "version": "0.2.0",
   "description": "AiVIS Answer Inclusion CLI — check AI citation readiness, generate manifests, validate schema",
   "type": "module",

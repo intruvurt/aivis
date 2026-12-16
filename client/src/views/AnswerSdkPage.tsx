@@ -345,9 +345,9 @@ export default function AnswerSdkPage() {
       >
         <Code2 size={14} style={{ color: 'var(--signal, #22ff6e)', flexShrink: 0 }} />
         <code className="flex-1 text-xs" style={{ color: 'var(--fg-muted, #ccc)' }}>
-          npx @aivis/cli check --url https://yoursite.com
+          npx @aivisguru/cli check --url https://yoursite.com
         </code>
-        <CopyButton text="npx @aivis/cli check --url https://yoursite.com" />
+        <CopyButton text="npx @aivisguru/cli check --url https://yoursite.com" />
       </div>
 
       {/* Form */}

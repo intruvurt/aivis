@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * @aivis/cli — AiVIS Answer Inclusion CLI
- * npx @aivis/cli check --url https://yoursite.com
- * npx @aivis/cli manifest --file aivis.config.json
- * npx @aivis/cli score --url https://yoursite.com
+ * @aivisguru/cli — AiVIS Answer Inclusion CLI
+ * npx @aivisguru/cli check --url https://yoursite.com
+ * npx @aivisguru/cli manifest --file aivis.config.json
+ * npx @aivisguru/cli score --url https://yoursite.com
  */
 
 import { readFileSync, existsSync } from 'node:fs';
@@ -71,7 +71,7 @@ async function cmdCheck(args) {
 
   if (!urlArg) {
     console.error(red('  ✗  --url is required'));
-    console.log(grey('     Usage: npx @aivis/cli check --url https://yoursite.com'));
+    console.log(grey('     Usage: npx @aivisguru/cli check --url https://yoursite.com'));
     process.exit(1);
   }
 
@@ -242,9 +242,9 @@ function cmdHelp() {
   console.log('');
   console.log(bold('  Examples'));
   console.log('');
-  console.log(`  ${grey('npx @aivis/cli check --url https://yoursite.com')}`);
-  console.log(`  ${grey('AIVIS_KEY=avis_xxx npx @aivis/cli manifest --file aivis.config.json')}`);
-  console.log(`  ${grey('AIVIS_KEY=avis_xxx npx @aivis/cli score --url https://yoursite.com')}`);
+  console.log(`  ${grey('npx @aivisguru/cli check --url https://yoursite.com')}`);
+  console.log(`  ${grey('AIVIS_KEY=avis_xxx npx @aivisguru/cli manifest --file aivis.config.json')}`);
+  console.log(`  ${grey('AIVIS_KEY=avis_xxx npx @aivisguru/cli score --url https://yoursite.com')}`);
   console.log('');
 }
 

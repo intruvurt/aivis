@@ -32,6 +32,16 @@ function foreignEvidence(): SSFREvidenceItem[] {
 }
 
 describe('grounded finding generator', () => {
+  it('lists a key once even when it is both scored and display-only (appscout.co, 16 Dec 2026)', () => {
+    const findings = generateGroundedFindings('https://appscout.co/', [
+      ev('robots_txt', true, 'present'),
+      ev('cf_markdown_agents', false, 'missing'),
+    ]);
+    const all = findings.map((f) => f.statement).join('\n');
+    const hits = all.split('Cloudflare Markdown for Agents not enabled').length - 1;
+    expect(hits).toBe(1);
+  });
+
   it('produces target-specific, value-bearing findings that name the host', () => {
     const findings = generateGroundedFindings('https://acme-widgets.com/', foreignEvidence());
     expect(findings.length).toBeGreaterThan(0);

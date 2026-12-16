@@ -380,7 +380,7 @@ const PROVIDER_SETUP_STEPS: Record<IntegrationPreset['key'] | 'custom', string[]
   ],
   custom: [
     'Use any HTTPS endpoint that accepts POST requests',
-    'AiVIS Cite Ledger sends a signed JSON payload with an X-AiVIS Cite Ledger-Signature header',
+    'AiVIS Cite Ledger sends a signed JSON payload with an X-AiVIS-Signature header',
     'Paste your endpoint URL below',
   ],
 };
@@ -1019,7 +1019,7 @@ function ThirdPartyIntegrationsPanel() {
               {selected === 'custom' && (
                 <p className="text-[11px] text-white/40 mt-1.5">
                   Receives <code className="text-white/60">POST</code> with{' '}
-                  <code className="text-white/60">X-AiVIS Cite Ledger-Signature</code> HMAC header
+                  <code className="text-white/60">X-AiVIS-Signature</code> HMAC header
                   on audit events.
                 </p>
               )}
@@ -1312,7 +1312,7 @@ function WebhooksPanel() {
 
       <p className="text-xs text-white/50">
         Receives <code className="text-white/70">POST</code> with{' '}
-        <code className="text-white/70">X-AiVIS Cite Ledger-Signature</code> header on{' '}
+        <code className="text-white/70">X-AiVIS-Signature</code> header on{' '}
         <code className="text-white/70">audit.completed</code> events.
       </p>
 

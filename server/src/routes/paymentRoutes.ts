@@ -38,8 +38,8 @@ function legacyStripeCheckoutDeprecation(
   res.setHeader("Deprecation", "true");
   res.setHeader("Sunset", "Fri, 31 Dec 2027 23:59:59 GMT");
   res.setHeader("Link", `<${CHECKOUT_MIGRATION_DOC}>; rel="deprecation"`);
-  res.setHeader("X-AiVIS Cite Ledger-Deprecated-Endpoint", "/api/payment/stripe");
-  res.setHeader("X-AiVIS Cite Ledger-Replacement-Endpoint", "/api/payment/checkout");
+  res.setHeader("X-AiVIS-Deprecated-Endpoint", "/api/payment/stripe");
+  res.setHeader("X-AiVIS-Replacement-Endpoint", "/api/payment/checkout");
 
   return next();
 }

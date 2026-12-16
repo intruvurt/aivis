@@ -219,11 +219,11 @@ async function deliverWebhook(
   const sig = signWebhookPayload(body, deliveryId);
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    "X-AiVIS Cite Ledger-Delivery": deliveryId,
-    "X-AiVIS Cite Ledger-Job-ID": data.jobId,
+    "X-AiVIS-Delivery": deliveryId,
+    "X-AiVIS-Job-ID": data.jobId,
     "User-Agent": "AiVIS Cite Ledger-ExportWorker/1.0",
   };
-  if (sig) headers["X-AiVIS Cite Ledger-Signature-256"] = sig;
+  if (sig) headers["X-AiVIS-Signature-256"] = sig;
 
   let responseCode = 0;
   try {

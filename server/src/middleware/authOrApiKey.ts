@@ -2,7 +2,7 @@
  * authRequiredOrApiKey — accepts either a normal user session (JWT bearer or
  * session cookie, via authRequired) or an `avis_` API key.
  *
- * Used by thin clients that cannot hold a browser session: the @aivis/cli
+ * Used by thin clients that cannot hold a browser session: the @aivisguru/cli
  * package and the Chrome extension. Session cookies are httpOnly and access
  * JWTs live ~15 minutes, so those clients need a long-lived API key.
  *

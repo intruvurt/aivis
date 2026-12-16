@@ -400,7 +400,7 @@ router.post('/', manifestAuth, async (req: Request, res: Response) => {
         `Publish /.ai/entity.json on your site root.`,
         `Serve /llms.txt at your domain root.`,
         `Inject schema.json as <script type="application/ld+json"> on your homepage.`,
-        `Run \`npx @aivis/cli check --url ${p.officialSite || 'https://yoursite.com'}\` after publishing.`,
+        `Run \`npx @aivisguru/cli check --url ${p.officialSite || 'https://yoursite.com'}\` after publishing.`,
       ],
     });
   } catch (err: any) {

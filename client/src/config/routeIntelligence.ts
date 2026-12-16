@@ -1555,7 +1555,7 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
       instructions: [
         "Fill the form and click 'Generate Manifest' to get your readiness score.",
         'Publish generated assets at your domain root (llms.txt, /.ai/entity.json).',
-        'Run `npx @aivis/cli check --url https://yoursite.com` after publishing to verify.',
+        'Run `npx @aivisguru/cli check --url https://yoursite.com` after publishing to verify.',
         'Then run a full CITE LEDGER audit from /app/scan for evidence-backed findings.',
       ],
       primaryActionPath: '/app/scan',

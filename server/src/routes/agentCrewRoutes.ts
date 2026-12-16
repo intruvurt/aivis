@@ -2,6 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
+import { RedditSearchError, redditSearchUserMessage } from '../services/redditSearchClient.js';
 import { meetsMinimumTier } from '@aivis/shared-types/server';
 import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 import {
@@ -162,6 +163,14 @@ function handleCrewError(err: unknown, res: Response): void {
       success: false,
       error: 'Compliance validation rejected this draft.',
       reason: sanitizeComplianceReason(err.reason),
+    });
+    return;
+  }
+  if (err instanceof RedditSearchError) {
+    console.error('[agentCrewRoutes] discovery search failed:', err.message);
+    res.status(err.kind === 'rate_limited' ? 429 : 502).json({
+      success: false,
+      error: redditSearchUserMessage(err.kind),
     });
     return;
   }

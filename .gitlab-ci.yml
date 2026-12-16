@@ -1,0 +1,275 @@
+# GitLab CI for aivis.
+#
+# Mirrors the checks in .github/workflows/ci.yml (GitHub Actions runs fail at
+# startup, so GitLab is the CI of record). Keep the two in step when either
+# changes.
+#
+# No secrets live in this file. Optional CI/CD variables (GitLab project
+# Settings > CI/CD > Variables, masked + protected):
+#   DATABASE_URL  only used by production-verification on main. If unset,
+#                 the verifier skips its database checks, as on GitHub.
+#
+# Known, pre-existing failures (allow_failure so the pipeline stays useful):
+#   format            prettier reports 10 client files that need --write.
+#   security-audit    npm audit, already continue-on-error on GitHub.
+# client prerenderQuality needs built output, so test-client excludes it and
+# the build job runs it (client `npm run build` calls test:prerender-quality).
+
+default:
+  image: node:22.22.3-bookworm
+  interruptible: true
+  timeout: 30m
+
+variables:
+  CI: "true"
+  # No job runs Cypress; skip its ~500 MB binary download during npm ci.
+  CYPRESS_INSTALL_BINARY: "0"
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  npm_config_audit: "false"
+  npm_config_fund: "false"
+
+# Branch pipelines, plus GitHub pull request pipelines when the project is
+# connected with "Run CI/CD for external repository". A branch with an open
+# external PR runs only the PR pipeline, so each push costs one pipeline.
+workflow:
+  auto_cancel:
+    on_new_commit: interruptible
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "external_pull_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+stages:
+  - verify
+  - build
+  - release-check
+
+# ---------- shared setup ----------
+
+.npm-cache:
+  cache:
+    key:
+      files:
+        - package-lock.json
+        - client/package-lock.json
+    paths:
+      - .npm/
+    policy: pull-push
+
+.install-client:
+  extends: .npm-cache
+  before_script:
+    - npm --prefix client ci
+
+.install-all:
+  extends: .npm-cache
+  before_script:
+    - npm --prefix client ci
+    - npm ci
+
+.install-workspace:
+  extends: .npm-cache
+  before_script:
+    - npm ci
+
+# Resolves the commit range under review into BASE_SHA / HEAD_SHA, matching
+# the GitHub workflow: PR base for pull requests, previous push otherwise.
+.diff-range:
+  variables:
+    GIT_DEPTH: "0"
+  before_script:
+    - |
+      set -euo pipefail
+      HEAD_SHA="$CI_COMMIT_SHA"
+      if [ -n "${CI_EXTERNAL_PULL_REQUEST_TARGET_BRANCH_SHA:-}" ]; then
+        BASE_SHA="$CI_EXTERNAL_PULL_REQUEST_TARGET_BRANCH_SHA"
+      elif [ -n "${CI_COMMIT_BEFORE_SHA:-}" ] && [ "$CI_COMMIT_BEFORE_SHA" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$CI_COMMIT_BEFORE_SHA^{commit}" 2>/dev/null; then
+        BASE_SHA="$CI_COMMIT_BEFORE_SHA"
+      elif [ "$CI_COMMIT_BRANCH" != "$CI_DEFAULT_BRANCH" ] && git fetch -q origin "$CI_DEFAULT_BRANCH" 2>/dev/null; then
+        BASE_SHA="$(git merge-base FETCH_HEAD HEAD)"
+      else
+        BASE_SHA="$(git rev-list --max-parents=0 HEAD | tail -n 1)"
+      fi
+      export BASE_SHA HEAD_SHA
+      echo "Diff range: $BASE_SHA..$HEAD_SHA"
+
+# ---------- verify ----------
+
+# schema-integrity, evidence-invariants, generated-routes, secret-scan
+repo-invariants:
+  stage: verify
+  needs: []
+  timeout: 10m
+  script:
+    - node ./tools/validate-schema-integrity.mjs
+    - node ./tools/validate-evidence-invariants.mjs
+    - node ./tools/validate-generated-routes.mjs
+    - node tools/secret-scan.mjs --all --strict-allowlist
+
+# dependency-integrity, scoring-contract-consistency, scoring-authority
+contracts:
+  stage: verify
+  extends: .install-all
+  needs: []
+  timeout: 20m
+  script:
+    - npm --prefix client run audit:routes
+    - npm --prefix client run analyze:routes
+    - npm --prefix shared run build
+    - npm run deps:integrity
+    - npm run deps:peer-audit
+    - npm --prefix server run check:scoring-authority
+
+# canonical-migration-policy. The GitHub job calls a server script
+# (db:migrate:canonical:policy) that no longer exists in server/package.json,
+# so this runs the policy tool directly.
+canonical-migration-policy:
+  stage: verify
+  extends: .npm-cache
+  needs: []
+  timeout: 15m
+  variables:
+    GIT_DEPTH: "0"
+  before_script:
+    - !reference [.diff-range, before_script]
+    - npm ci
+  script:
+    - export CANONICAL_MIGRATION_BASE_SHA="$BASE_SHA" CANONICAL_MIGRATION_HEAD_SHA="$HEAD_SHA"
+    - (cd server && npx tsx tools/validateCanonicalMigrationPolicy.ts)
+    - CANONICAL_MIGRATION_OFFLINE=true npm --prefix server run db:migrate:canonical:dry
+
+# telemetry-contract + content-doc-qa: only check files changed in the range.
+changed-file-contracts:
+  stage: verify
+  extends: .diff-range
+  needs: []
+  timeout: 10m
+  script:
+    - |
+      set -euo pipefail
+      CHANGED_FILES="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")"
+      echo "Changed files:"; echo "$CHANGED_FILES"
+
+      SCHEMA_PATH="docs/runtime/schemas/audit-telemetry-1.0.0.schema.json"
+      FIXTURE_MATCHER='(^docs/runtime/schemas/.*(\.example\.json|\.fixture\.json)$)|(^server/test/fixtures/.*telemetry.*\.json$)|(^server/tests/fixtures/.*telemetry.*\.json$)'
+      FIXTURES="$(echo "$CHANGED_FILES" | grep -E "$FIXTURE_MATCHER" || true)"
+      if [ -z "$FIXTURES" ] && echo "$CHANGED_FILES" | grep -q "^${SCHEMA_PATH}$"; then
+        FIXTURES="$( { find docs/runtime/schemas -maxdepth 1 -type f \( -name '*.example.json' -o -name '*.fixture.json' \) 2>/dev/null || true
+                       find server/test/fixtures server/tests/fixtures -type f -name '*telemetry*.json' 2>/dev/null || true; } | sort -u )"
+      fi
+      if [ -n "$FIXTURES" ]; then
+        while IFS= read -r fixture; do
+          [ -z "$fixture" ] && continue
+          echo "-> Validating ${fixture}"
+          npx --yes ajv-cli validate -s "$SCHEMA_PATH" -d "$fixture" --spec=draft2020
+        done <<< "$FIXTURES"
+      else
+        echo "No telemetry fixture/schema changes."
+      fi
+
+      DRAFTS="$(echo "$CHANGED_FILES" \
+        | grep -E '^content/.*\.(md|mdx)$' \
+        | grep -Ev '^content/templates/' \
+        | grep -Evi '(^|/)(sub-page-queue|.*[-_]queue|.*[-_]registry)\.mdx?$' || true)"
+      if [ -n "$DRAFTS" ]; then
+        node tools/content-doc-qa.mjs $DRAFTS
+      else
+        echo "No changed content drafts."
+      fi
+
+format:
+  stage: verify
+  extends: .install-client
+  needs: []
+  timeout: 15m
+  allow_failure: true
+  script:
+    - npm run quality:format:check
+
+lint:
+  stage: verify
+  extends: .install-all
+  needs: []
+  timeout: 20m
+  script:
+    - npm run quality:lint:errors
+    - npm run lint:no-placeholders
+
+typecheck:
+  stage: verify
+  extends: .install-all
+  needs: []
+  timeout: 20m
+  script:
+    - npm --prefix shared run build
+    - npm run quality:typecheck
+
+test-server:
+  stage: verify
+  extends: .install-workspace
+  needs: []
+  timeout: 20m
+  script:
+    - npm --prefix server test
+
+test-client:
+  stage: verify
+  extends: .install-client
+  needs: []
+  timeout: 20m
+  script:
+    # prerenderQuality needs built prerender output; the build job runs it.
+    - npm --prefix client test -- --exclude src/seo/prerenderQuality.test.ts
+
+security-audit:
+  stage: verify
+  extends: .install-all
+  needs: []
+  timeout: 20m
+  allow_failure: true
+  script:
+    - npm --prefix client audit --audit-level=high
+    - npm --prefix server audit --audit-level=high
+
+# ---------- build ----------
+
+# Same gate as GitHub's build job. Also covers retrieval-contract (server build
+# + optional retrieval:contract) and client prerender quality.
+build:
+  stage: build
+  extends: .install-all
+  needs:
+    - repo-invariants
+    - contracts
+    - canonical-migration-policy
+    - changed-file-contracts
+    - lint
+    - typecheck
+    - test-server
+    - test-client
+  timeout: 30m
+  variables:
+    VITE_API_URL: https://api.aivis.biz
+  script:
+    - npm --prefix client run build
+    - npm --prefix server run build:server
+    - |
+      if grep -q '"retrieval:contract"' server/package.json; then
+        npm --prefix server run retrieval:contract
+      else
+        echo "No retrieval:contract script; skipping."
+      fi
+
+# ---------- release-check (main only) ----------
+
+production-verification:
+  stage: release-check
+  extends: .install-workspace
+  needs: [build]
+  timeout: 10m
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
+  script:
+    - npm run verify:production

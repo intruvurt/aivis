@@ -42,11 +42,12 @@ export function redditSearchUserMessage(kind: RedditSearchFailure): string {
     case 'rate_limited':
       return 'Reddit is limiting searches right now. Please try again in a minute.';
     case 'not_configured':
+      return 'Reddit search is not available yet, so no search was run and no threads were added.';
     case 'auth_failed':
     case 'blocked':
-      return 'Reddit search is not available right now. Please try again later.';
+      return 'Reddit did not accept the search, so no threads were added. Please try again later.';
     default:
-      return 'Reddit did not respond. Please try again in a few minutes.';
+      return 'Reddit did not respond, so no threads were added. Please try again in a few minutes.';
   }
 }
 
@@ -94,6 +95,11 @@ export function readRedditCredentials(env: NodeJS.ProcessEnv = process.env): Red
     }
   }
   return null;
+}
+
+/** True when Reddit app credentials are set, so server-side search can run. */
+export function isRedditSearchConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
+  return readRedditCredentials(env) !== null;
 }
 
 let cachedToken: { value: string; expiresAt: number } | null = null;

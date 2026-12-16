@@ -240,9 +240,12 @@ function WorkflowList({
 function DiscoverTab({
   workflow,
   onDraftCreated,
+  redditAvailable = true,
 }: {
   workflow: CrewWorkflow;
   onDraftCreated: () => void;
+  /** False when the server can't search Reddit; the search would only fail. */
+  redditAvailable?: boolean;
 }) {
   const [threads, setThreads] = useState<CrewThread[] | null>(null);
   const [keywords, setKeywords] = useState(workflow.topical_clusters.join(', '));
@@ -319,6 +322,11 @@ function DiscoverTab({
         <p className="mt-1 text-xs text-white/55">
           X discovery is not available yet, so only Reddit is searched.
         </p>
+        {!redditAvailable && (
+          <p className="mt-2 text-xs text-amber-200/90" role="status">
+            Reddit search is not available yet. Threads you already found are listed below.
+          </p>
+        )}
         <div className="mt-3 grid gap-3 md:grid-cols-[1fr_120px_120px]">
           <div>
             <label className="block text-xs text-white/60" htmlFor="crew-keywords">
@@ -364,7 +372,7 @@ function DiscoverTab({
         <button
           type="submit"
           className={`${btnPrimary} mt-3`}
-          disabled={busy !== null || !keywords.trim()}
+          disabled={busy !== null || !keywords.trim() || !redditAvailable}
         >
           {busy === 'discover' ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -1024,7 +1032,11 @@ export default function CommunityPage() {
                 </div>
                 <div role="tabpanel">
                   {tab === 'discover' && (
-                    <DiscoverTab workflow={selected} onDraftCreated={() => void loadDrafts()} />
+                    <DiscoverTab
+                      workflow={selected}
+                      onDraftCreated={() => void loadDrafts()}
+                      redditAvailable={access?.discovery_providers?.reddit !== false}
+                    />
                   )}
                   {tab === 'drafts' && (
                     <DraftsTab

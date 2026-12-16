@@ -300,6 +300,14 @@ export default {
         })(),
         body: ['GET', 'HEAD'].includes(request.method) ? null : request.body,
         redirect: 'manual',
+        // Never serve the API from Cloudflare's cache. On 16 Dec 2026
+        // api.aivis.biz/api/health returned one stored response (cf-cache-status
+        // HIT, age 65+ min, an old commit) while the origin was already on a
+        // newer build. Responses here are per-user or live status; a cached
+        // copy is wrong at best and another user's data at worst. A negative
+        // TTL for every status overrides any zone Cache Rule for this
+        // subrequest (GET/HEAD; other methods are never cached).
+        cf: { cacheTtlByStatus: { '100-599': -1 } },
       });
     } catch (err) {
       const errHeaders = corsHeaders ?? new Headers();

@@ -211,6 +211,68 @@ router.get('/dashboard', async (req: Request, res: Response) => {
   }
 });
 
+/* ─── POST /api/aloe/autofix/run-all ─────────────────────────────── */
+/**
+ * "Magic Button", trigger full ALOE pipeline for the user's primary URL.
+ * MUST be registered before /autofix/:id to prevent route shadowing.
+ * Body: { url?, mode: 'safe' | 'assisted' | 'autonomous' }
+ * Returns: { pipeline_run_id, stages_queued, mode, estimated_completion_ms }
+ */
+router.post('/autofix/run-all', async (req: Request, res: Response) => {
+  if (!requireAlignment(req, res)) return;
+
+  const uid = userId(req);
+
+  const mode = (['safe', 'assisted', 'autonomous'] as const).includes(req.body?.mode)
+    ? (req.body.mode as 'safe' | 'assisted' | 'autonomous')
+    : 'safe';
+
+  // url is optional, fall back to the user's most recent audit URL
+  let url = String(req.body?.url || '').trim();
+  if (!url) {
+    try {
+      const row = await tenantQuery(`SELECT url FROM audits WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1`, [uid])
+        .then((r: any) => r.rows[0] || null);
+      url = row?.url ? String(row.url) : '';
+    } catch {
+      // non-fatal
+    }
+  }
+
+  if (!url) return res.status(400).json({ success: false, error: 'No URL provided and no prior audit found' });
+
+  const encodedUrl = encodeURIComponent(url);
+  const wizardPath = `/fixes/wizard?source=aloe-autofix&mode=${mode}&url=${encodedUrl}`;
+
+  return res.status(200).json({
+    success: true,
+    status: 'wizard_required',
+    code: 'ALOE_AUTOFIX_WIZARD_REQUIRED',
+    url,
+    mode,
+    user_facing_action: 'open_remediation_wizard',
+    remediation_wizard: {
+      path: wizardPath,
+      connect_repo_required: true,
+      reason: 'Repository access is required before AiVIS can apply verified autofix patches.',
+    },
+    message:
+      'Autofix requires repository connection. Open the remediation wizard to connect your repo and run fixes tied to audit evidence.',
+  });
+});
+
+/* ─── POST /api/aloe/autofix/:issueId ─────────────────────────────── */
+/**
+ * Trigger a fix for a single identified gap.
+ * Registered AFTER /autofix/run-all to avoid shadowing.
+ * Body: {}
+ * Returns: { fixJobId, status }
+ */
+router.use('/autofix', (req: Request, res: Response, next) => {
+  if (!requireAlignment(req, res)) return;
+  next();
+}, aloeAutofixRouter);
+
 /* ─── GET /api/aloe/gaps ─────────────────────────────────────────── */
 /**
  * Gap breakdown by type.

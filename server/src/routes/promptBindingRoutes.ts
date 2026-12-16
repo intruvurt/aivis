@@ -1,12 +1,23 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { authRequired } from '../middleware/authRequired.js';
-import { listScanPrompts, bindPromptForOwner } from '../services/promptBinding.js';
+import { listScanPrompts, bindPromptForOwner, listOwnerScans } from '../services/promptBinding.js';
 import { PromptAttributionError } from '../services/promptAttributionProducer.js';
 
 const router = Router();
 
 const bindSchema = z.object({ brandId: z.string().min(1).max(253) });
+
+router.get('/scans', authRequired, async (req: Request, res: Response) => {
+  try {
+    const userId = String((req as any).user?.id || '');
+    const scans = await listOwnerScans(userId);
+    res.json({ success: true, scans });
+  } catch (err) {
+    console.error('[promptBinding] scans error:', (err as Error)?.message);
+    res.status(500).json({ success: false, error: 'Internal server error.' });
+  }
+});
 
 router.get('/scans/:scanId/prompts', authRequired, async (req: Request, res: Response) => {
   try {

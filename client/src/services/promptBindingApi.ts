@@ -35,3 +35,20 @@ export async function bindPrompt(scanQueryId: string, brandId: string): Promise<
     return { ok: false, error: 'Could not bind this prompt.' };
   }
 }
+
+export interface OwnerScan {
+  scan_id: string;
+  domain: string;
+  created_at: string;
+}
+
+export async function listOwnerScans(): Promise<{ ok: boolean; scans: OwnerScan[]; error: string | null }> {
+  try {
+    const res = await apiFetch('/api/attribution/scans');
+    const body: any = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, scans: [], error: body?.error || 'Could not load your scans.' };
+    return { ok: true, scans: Array.isArray(body?.scans) ? body.scans : [], error: null };
+  } catch {
+    return { ok: false, scans: [], error: 'Could not load your scans.' };
+  }
+}

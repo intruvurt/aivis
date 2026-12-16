@@ -1009,6 +1009,7 @@ export default function App() {
               <Route path="agent-tools" element={<AgentToolsDashboard />} />
               <Route path="answer-sdk" element={<AnswerSdkPage />} />
               <Route path="community" element={<CommunityPage />} />
+              <Route path="prompt-binding" element={<PromptBindingPage />} />
               <Route path="prompt-binding/:scanId" element={<PromptBindingPage />} />
               <Route path="agent-crew" element={<Navigate to="/app/community" replace />} />
               <Route path="ai-terminal" element={<AiVISTerminalPage />} />

@@ -442,7 +442,9 @@
     "benchmarksLive": "Live Benchmark Data",
     "cohorts": "Cohort Comparison",
     "community": "Community",
-    "tip.community": "Find Reddit discussions, review drafts, and check AI citations."
+    "tip.community": "Find Reddit discussions, review drafts, and check AI citations.",
+    "brandPrompts": "Brand prompts",
+    "tip.brandPrompts": "Confirm which of your AI questions are about your brand."
   },
   "settings": {
     "title": "Settings",

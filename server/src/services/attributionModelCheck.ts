@@ -57,6 +57,15 @@ function sha(v: string): string {
   return createHash('sha256').update(v, 'utf8').digest('hex');
 }
 
+function normalizeForNameCheck(v: string): string {
+  return v.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[^a-z0-9]/g, '');
+}
+
+/** True when a quoted span is only the brand's id, its domain, or its name with no other text. */
+export function isNameOnlySpan(span: string, brandId: string): boolean {
+  return normalizeForNameCheck(span) === normalizeForNameCheck(brandId) || normalizeForNameCheck(span).length === 0;
+}
+
 /** Strictly validates model output. Anything invalid becomes unresolved. */
 export function validateModelOutput(
   raw: string,
@@ -91,6 +100,11 @@ export function validateModelOutput(
   if (!brand || !knownBrandIds.includes(brand)) return { valid: false, output: null, reason: 'model_brand_unknown' };
   if (spans.length === 0 || !spans.every((s) => s.length > 0 && response.includes(s))) {
     return { valid: false, output: null, reason: 'model_evidence_not_verbatim' };
+  }
+  // A name or id on its own is a mention, never verified attribution. A verified
+  // answer must quote at least one span that says more than the brand's id.
+  if (state === 'verified' && !spans.some((s) => !isNameOnlySpan(s, brand))) {
+    return { valid: false, output: null, reason: 'model_verified_name_only' };
   }
   if (state === 'verified' && brand !== intendedBrandId) {
     return { valid: false, output: null, reason: 'model_verified_other_brand' };

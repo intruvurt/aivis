@@ -14,6 +14,7 @@ import { isCommittedScanStatus } from './crewEvidenceAccess.js';
 import { runAndRecordPromptAttribution } from './attributionCheckRunner.js';
 import type { BrandProfile } from './brandEntityMatcher.js';
 import type { ModelCaller } from './attributionModelCheck.js';
+import { meteredModelCaller } from './attributionModelCredits.js';
 
 export interface PromptAttributionScanSummary {
   scanId: string;
@@ -46,6 +47,8 @@ export async function runPromptAttributionForScan(
   const domain = String(scan.domain || '').trim().toLowerCase();
   if (!domain) return { ...summary, skippedReason: 'scan_has_no_domain' };
 
+  const metered = meteredModelCaller(String(scan.user_id), scanId, call);
+
   const profile: BrandProfile = {
     brandId: domain,
     names: scan.input_brand ? [String(scan.input_brand)] : [],
@@ -77,7 +80,7 @@ export async function runPromptAttributionForScan(
           response,
           profiles: [profile],
           model,
-          call,
+          call: metered,
         });
         summary.checked += 1;
       } catch {

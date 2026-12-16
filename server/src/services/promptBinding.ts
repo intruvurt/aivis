@@ -49,3 +49,23 @@ export async function bindPromptForOwner(userId: string, scanQueryId: string, br
   }
   await bindPromptToBrand(userId, scanQueryId, domain);
 }
+
+export interface ScanSummaryRow {
+  scan_id: string;
+  domain: string;
+  created_at: string;
+}
+
+/** The signed-in owner's committed scans that have a domain, newest first. */
+export async function listOwnerScans(userId: string, limit = 20): Promise<ScanSummaryRow[]> {
+  const res = await getPool().query(
+    `SELECT sr.id AS scan_id, sr.domain, sr.created_at
+       FROM scan_runs sr
+       JOIN audits a ON a.id = sr.audit_id
+      WHERE a.user_id = $1 AND sr.status = ANY($2::text[]) AND sr.domain IS NOT NULL
+      ORDER BY sr.created_at DESC
+      LIMIT $3`,
+    [userId, ['complete', 'completed'], Math.min(Math.max(limit, 1), 50)],
+  );
+  return res.rows as ScanSummaryRow[];
+}

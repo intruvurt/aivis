@@ -47,7 +47,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
     what: 'Entity resolution determines whether "AiVIS Cite Ledger", "aivis.biz", and "AI Visibility Auditing System" resolve to the same node in an AI knowledge graph. When resolution fails, the same brand produces different embeddings across queries,reducing citation probability to near zero.',
     why: 'AI answer engines build compressed semantic representations of content before generating responses. If your entity boundary is unclear, the model treats multiple near-identical signals as noise rather than as a single authoritative source. Clear entity resolution is the prerequisite for all other citation improvements.',
     howAiVISCiteLedgerMeasures:
-      'AiVIS Cite Ledger runs entity probes against ChatGPT, Perplexity, and Bing Copilot using 12 intent-matched queries. Each response is parsed for exact entity name match, partial match, and displacement. Results are stored in the CITE LEDGER with SHA-256 content fingerprints for reproducibility.',
+      'AiVIS Cite Ledger runs entity probes against ChatGPT, Perplexity, Claude, and Gemini using 12 intent-matched queries. Each response is parsed for exact entity name match, partial match, and displacement. Results are stored in the CITE LEDGER with SHA-256 content fingerprints for reproducibility.',
     signals: [
       {
         label: 'Name disambiguation',
@@ -269,7 +269,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
       },
       {
         label: 'Engine coverage',
-        detail: 'Are you cited by ChatGPT, Perplexity, and Bing Copilot, or only one engine?',
+        detail: 'Are you cited by ChatGPT, Perplexity, Claude, and Gemini, or only one engine?',
       },
       {
         label: 'Paraphrase detection',
@@ -288,7 +288,7 @@ export const AUDIT_DIMENSIONS: AuditDimensionConfig[] = [
       },
       {
         q: 'Which AI systems does AiVIS Cite Ledger probe for citation testing?',
-        a: 'AiVIS Cite Ledger tests against ChatGPT (OpenAI), Perplexity AI, Bing Copilot (Microsoft), and optionally Claude (Anthropic) and Gemini (Google). The triple-check pipeline (Signal tier) cross-validates results across all three primary models.',
+        a: 'AiVIS Cite Ledger tests against ChatGPT (OpenAI), Perplexity AI, Claude (Anthropic), and Gemini (Google). The triple-check pipeline (Signal tier) cross-validates results across three models.',
       },
     ],
     relatedDimensions: [
@@ -1119,7 +1119,7 @@ export const USE_CASES: UseCaseConfig[] = [
     keyFeatures: [
       {
         label: 'Brand monitoring',
-        detail: 'Continuous AI citation monitoring across ChatGPT, Perplexity, and Bing Copilot.',
+        detail: 'Continuous AI citation monitoring across ChatGPT, Perplexity, Claude, and Gemini.',
       },
       {
         label: 'Misrepresentation detection',
@@ -1403,7 +1403,7 @@ export const HOW_TO_GUIDES: HowToGuideConfig[] = [
     faq: [
       {
         q: 'Can I see which AI systems cite my site?',
-        a: 'Yes. AiVIS Cite Ledger probes ChatGPT, Perplexity, and Bing Copilot with intent-matched queries and records whether your entity appears in the response,stored in the CITE LEDGER with full context.',
+        a: 'Yes. AiVIS Cite Ledger probes ChatGPT, Perplexity, Claude, and Gemini with intent-matched queries and records whether your entity appears in the response,stored in the CITE LEDGER with full context.',
       },
       {
         q: 'Do AI systems cite the same sources as Google?',
@@ -1475,7 +1475,7 @@ export const HOW_TO_GUIDES: HowToGuideConfig[] = [
       },
       {
         q: 'Which AI systems should I prioritize?',
-        a: 'ChatGPT (OpenAI), Perplexity, and Bing Copilot cover approximately 70% of AI answer engine usage. AiVIS Cite Ledger audits all three by default.',
+        a: 'Start with the engines your audience already uses. AiVIS Cite Ledger checks ChatGPT (OpenAI), Perplexity, Claude (Anthropic), and Gemini (Google). Bing Copilot is not tested directly.',
       },
     ],
     relatedPaths: [

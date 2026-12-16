@@ -70,7 +70,7 @@ const APP_PAGES: { label: string; path: string; keywords: string[] }[] = [
     keywords: ['domain', 'rating', 'authority'],
   },
   { label: 'MCP Console', path: '/app/mcp', keywords: ['mcp', 'console', 'protocol'] },
-  { label: 'Dataset Studio', path: '/app/dataset', keywords: ['dataset', 'studio', 'export'] },
+  { label: 'Dataset Studio', path: '/app/dataset', keywords: ['dataset', 'studio', 'labels'] },
   { label: 'API Docs', path: '/app/api-docs', keywords: ['api', 'docs', 'openapi'] },
   {
     label: 'Integrations',

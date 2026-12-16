@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "environmentId": "01a3b5ff-6736-4ea2-89cc-89e60bc106fc",
+  "environmentName": "production",
+  "createdAt": "2026-12-16T01:31:53.947501700+00:00",
+  "services": [
+    {
+      "serviceId": "6ed2dd86-7df5-4214-b146-4ee2f8440aa3",
+      "serviceName": "Lucent-Pictor_ioT",
+      "railwayConfigFile": "./railway.json"
+    },
+    {
+      "serviceId": "d67810fa-92bc-42f1-a82c-9b347cb23cbd",
+      "serviceName": "Python-Citation-Service",
+      "railwayConfigFile": "/python/railway.json"
+    }
+  ]
+}

@@ -1082,8 +1082,19 @@ export async function createAuditEvidenceEntry(
 /**
  * Retrieve unified citation_ledger evidence rows for a given audit, ordered by write time.
  */
+const EVIDENCE_LOOKUP_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function getAuditEvidenceEntries(auditId: string): Promise<AuditEvidenceEntry[]> {
+  // The id may be an audits.id or a scan_runs.id. Both columns are UUID, so a
+  // non-UUID id can match nothing; skip the query instead of letting the
+  // ::uuid cast throw.
+  const lookupId = String(auditId || '').trim();
+  if (!EVIDENCE_LOOKUP_UUID_RE.test(lookupId)) return [];
   const pool = getPool();
+  // One untyped parameter compared to both a uuid column and a text
+  // expression makes Postgres infer $1 as uuid and then fail with
+  // "operator does not exist: text = uuid" on every call, which 500'd
+  // /api/cite-ledger/audit/:id/projection and /public-view. Cast explicitly.
   const { rows } = await pool.query(
     `SELECT cl.id, cl.raw_evidence, cl.evidence_hash, cl.extracted_signal, cl.confidence,
             cl.context, cl.source_type AS ledger_source_type, cl.ledger_hash, cl.created_at,
@@ -1093,10 +1104,10 @@ export async function getAuditEvidenceEntries(auditId: string): Promise<AuditEvi
        JOIN scan_runs sr ON sr.id = cl.scan_id
        JOIN scan_queries sq ON sq.id = cl.query_id
        JOIN sources s ON s.id = cl.source_id
-      WHERE sr.audit_id = $1 OR sr.id::text = $1
+      WHERE sr.audit_id = $1::uuid OR sr.id = $1::uuid
       ORDER BY cl.created_at ASC
       LIMIT 200`,
-    [auditId],
+    [lookupId],
   );
 
   return rows.map((row: Record<string, unknown>) => {

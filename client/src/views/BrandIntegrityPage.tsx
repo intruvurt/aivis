@@ -7,12 +7,9 @@ import {
   ShieldCheck,
   Eye,
   Search,
-  BarChart3,
-  Target,
   TrendingUp,
   ArrowRight,
   Layers3,
-  Sparkles,
   CheckCircle2,
   AlertTriangle,
   Brain,
@@ -25,7 +22,6 @@ import {
 } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import UpgradeWall from '../components/UpgradeWall.js';
-import PlatformProofLoopCard from '../components/PlatformProofLoopCard.js';
 import { normalizePublicUrlInput } from '../utils/targetKey.js';
 import apiFetch from '../utils/api.js';
 import { API_URL } from '../config.js';
@@ -44,143 +40,132 @@ import { hasPlanAccess } from '../utils/planAccess.js';
 /* ── FAQ data ────────────────────────────────────────── */
 const BRAND_INTEGRITY_FAQ = [
   {
-    question: 'What is brand integrity monitoring?',
+    question: 'What does Brand Check do?',
     answer:
-      'Brand integrity monitoring tracks what AI platforms and public sources say about your brand. It detects misrepresentations, alias drift, and inaccurate information across 19 sources including Reddit, Hacker News, Google News, and GitHub.',
+      'It searches public websites, forums, news and directories for places that mention your brand, and shows you what they say. You can also list the facts about your business that should always be right, and we will check for mentions that get them wrong.',
   },
   {
-    question: 'How does brand mention scanning work?',
+    question: 'Why does this matter for AI answers?',
     answer:
-      'The monitor scans supported public source categories for mentions of a brand name and URL. Each mention is categorised by sentiment, source, and accuracy so workspace members can detect and respond to misrepresentations before they spread.',
+      'AI assistants learn about your business from what is written about it online. If those pages use the wrong name, an old price or a wrong description, AI answers can repeat the mistake. Finding and fixing those mentions helps AI describe you correctly.',
   },
   {
-    question: 'Why does brand consistency matter for AI visibility?',
+    question: 'Where do you look for mentions?',
     answer:
-      'AI language models learn from public text. If your brand is cited inconsistently, with variant names, wrong descriptions, or conflicting facts, models build a fragmented or inaccurate entity profile. Consistent, accurate public mentions are prerequisite for reliable AI citations.',
+      'Public sources such as community forums, news sites, developer sites, Q&A sites, product directories and social posts. You do not need to connect any accounts or add API keys.',
   },
   {
-    question: 'Which sources are scanned for brand mentions?',
+    question: 'What should I put in "Facts AI should get right"?',
     answer:
-      'The monitor checks supported public source categories and search operators without requiring customer-supplied API keys.',
+      'Short, true statements about your business, each with a link to the page on your site that proves it. For example: "Acme was founded in 2019" with a link to your About page. Keep them up to date when things change.',
   },
   {
-    question: 'Who needs this feature?',
+    question: 'How often are mentions checked?',
     answer:
-      'Any brand seeking to control how AI systems represent them. This is especially critical for companies in technical markets where product descriptions, feature sets, or pricing are frequently discussed in forums and aggregators that feed AI training and retrieval pipelines.',
+      'You can run a search any time. If you turn on automatic checks, we also search on the schedule you choose and tell you in your notifications when something looks wrong.',
   },
 ];
 
 /* ── Static data ────────────────────────────────────── */
 const MENTION_SOURCES = [
-  { name: 'Community forums', desc: 'Public discussion threads' },
-  { name: 'Developer surfaces', desc: 'Open-source and technical references' },
-  { name: 'Search surfaces', desc: 'Public web search result signals' },
-  { name: 'News surfaces', desc: 'Published coverage and news mentions' },
-  { name: 'Knowledge bases', desc: 'Reference and encyclopedia-style mentions' },
-  { name: 'Social channels', desc: 'Public social discussion and posts' },
-  { name: 'Product directories', desc: 'Launch and listing references' },
-  { name: 'Q&A surfaces', desc: 'Question-and-answer mentions' },
+  { name: 'Forums', desc: 'Public discussion threads' },
+  { name: 'Developer sites', desc: 'Open-source projects and docs' },
+  { name: 'Search results', desc: 'Public web pages' },
+  { name: 'News', desc: 'Articles and press coverage' },
+  { name: 'Reference sites', desc: 'Wikis and encyclopedias' },
+  { name: 'Social posts', desc: 'Public social discussion' },
+  { name: 'Product directories', desc: 'Launch sites and listings' },
+  { name: 'Q&A sites', desc: 'Questions and answers' },
 ];
 
 const INTEGRITY_SIGNALS = [
   {
     icon: CheckCircle2,
-    label: 'Accurate mention',
+    label: 'Correct',
     color: 'ui-accent-text-strong',
-    detail: 'Brand described correctly with factual claims.',
+    detail: 'The mention describes your business accurately.',
   },
   {
     icon: AlertTriangle,
-    label: 'Misrepresentation risk',
+    label: 'Possibly wrong or out of date',
     color: 'ui-accent-text-strong',
-    detail: 'Brand mentioned with potentially inaccurate context or outdated information.',
+    detail: 'The mention may have an old price, a wrong description or other mistakes.',
   },
   {
     icon: XCircle,
-    label: 'Absence',
+    label: 'Missing',
     color: 'text-red-400',
-    detail: 'Brand not found where it should appear based on query relevance.',
+    detail: 'You are not mentioned in a place where people would expect to find you.',
   },
   {
     icon: Users,
-    label: 'Competitor substitution',
+    label: 'A competitor shows up instead',
     color: 'text-violet-400',
-    detail: 'A competitor appears in the answer space that should reference your brand.',
+    detail: 'A competitor is named in a place where your brand should be.',
   },
 ];
 
 const VALUE_CARDS = [
   {
     icon: ShieldCheck,
-    title: 'Monitor brand accuracy across AI',
-    detail:
-      'Track what AI platforms and public sources actually say about your business - and whether it is factually correct.',
+    title: 'See what is said about you',
+    detail: 'Find public pages that mention your brand, in one list.',
   },
   {
     icon: Eye,
-    title: 'Detect misrepresentations early',
-    detail:
-      'Catch inaccurate claims, outdated information, or incorrect associations before they propagate through AI training data.',
+    title: 'Catch mistakes early',
+    detail: 'Spot wrong or outdated information before AI assistants pick it up and repeat it.',
   },
   {
     icon: Search,
-    title: 'Scan public source categories',
-    detail:
-      'Brand mentions are tracked across supported public source categories and search operators - no customer-supplied API keys needed.',
+    title: 'No setup needed',
+    detail: 'Just type your brand name. No accounts to connect and no API keys.',
   },
   {
     icon: TrendingUp,
-    title: 'Track integrity over time',
-    detail:
-      'See how brand accuracy and mention sentiment change as you publish corrections, update schema, and improve content.',
+    title: 'Watch it change over time',
+    detail: 'See how many mentions you get and whether they are getting more positive.',
   },
 ];
 
 const WORKFLOW_STEPS = [
   {
     step: 1,
-    label: 'Enter your brand URL',
-    detail:
-      'Paste your business URL - brand name, domain, and entity signals are extracted automatically.',
+    label: 'Type your brand name',
+    detail: 'Add your website too if you like. It helps us skip pages from your own site.',
   },
   {
     step: 2,
-    label: 'Multi-source scan',
-    detail:
-      'Supported public source categories are queried simultaneously for recent brand mentions and references.',
+    label: 'We search public sources',
+    detail: 'Forums, news, directories, Q&A and social sites are searched at the same time.',
   },
   {
     step: 3,
-    label: 'Integrity analysis',
-    detail:
-      'Each mention is classified: accurate, potentially inaccurate, absent, or displaced by a competitor.',
+    label: 'Review what we found',
+    detail: 'Each mention is listed with its source, a short quote and a link.',
   },
   {
     step: 4,
-    label: 'Timeline tracking',
-    detail:
-      'View mention history, detect emerging issues, and verify that corrections are propagating.',
+    label: 'Fix and re-check',
+    detail: 'Correct the wrong ones at the source, then search again to confirm the fix.',
   },
 ];
 
 const TIER_PATH = [
   {
     tier: 'Alignment',
-    title: 'Brand Integrity Monitoring',
-    detail:
-      'Run brand mention scans across supported public source categories. See mention history, source breakdown, and integrity timeline.',
+    title: 'Brand Check',
+    detail: 'Search for brand mentions, see where they come from and track them over time.',
   },
   {
     tier: 'Signal',
-    title: 'Deep integrity analytics',
-    detail:
-      'Cross-reference brand mentions with AI citation data. Detect consistency gaps between what AI says and what public sources confirm.',
+    title: 'Compare with AI answers',
+    detail: 'See whether what AI assistants say about you matches what public sources say.',
   },
   {
     tier: 'Score Fix',
-    title: 'Automated integrity remediation',
-    detail:
-      'Generate schema corrections, entity disambiguation patches, and factual claim updates - pushed as evidence-linked PRs.',
+    title: 'Get fixes for your site',
+    detail: 'Receive ready-made changes for your website that make your brand facts clearer.',
   },
 ];
 
@@ -242,16 +227,16 @@ export default function BrandIntegrityPage() {
   const latestResult = useAnalysisStore((s) => s.result);
 
   usePageMeta({
-    title: 'Brand Integrity Monitoring Workspace',
+    title: 'Brand Check: What the Internet Says About Your Brand',
     description:
-      'Monitor what AI platforms and public sources say about your brand, verify citation-critical facts, and run corrective actions from one workspace.',
+      'Find public pages that mention your brand, check they get your facts right, and fix mistakes before AI assistants repeat them.',
     path: '/brand-integrity',
     structuredData: [
       buildWebPageSchema({
         path: '/brand-integrity',
-        name: 'Brand Integrity Monitoring | Workspace',
+        name: 'Brand Check',
         description:
-          'Brand integrity workspace for monitoring mention accuracy across supported public source categories, verifying canonical facts, and executing corrective actions.',
+          'Find public pages that mention your brand and check they get your facts right.',
       }),
       buildFaqSchema(BRAND_INTEGRITY_FAQ, { path: '/brand-integrity' }),
     ],
@@ -286,76 +271,6 @@ export default function BrandIntegrityPage() {
   ]);
   const resultsRef = useRef<HTMLDivElement>(null);
 
-  const profileTargetUrl = React.useMemo(() => {
-    const normalized = normalizePublicUrlInput(urlInput.trim());
-    if (normalized) return normalized;
-    return normalizePublicUrlInput(defaultUrl) || '';
-  }, [defaultUrl, urlInput]);
-
-  const profileHost = React.useMemo(() => {
-    if (!profileTargetUrl) return '';
-    try {
-      return new URL(profileTargetUrl).hostname.replace(/^www\./i, '');
-    } catch {
-      return profileTargetUrl.replace(/^https?:\/\//i, '').replace(/\/.*/, '');
-    }
-  }, [profileTargetUrl]);
-
-  const canonicalFactsSnapshot = React.useMemo(
-    () => serializeFacts(canonicalFacts),
-    [canonicalFacts]
-  );
-
-  const profileDescription = React.useMemo(() => {
-    const factDescription = canonicalFactsSnapshot.find(
-      (fact) => fact.category === 'product_description'
-    )?.claim;
-    return (
-      factDescription ||
-      latestResult?.domain_intelligence?.page_description ||
-      'No description detected yet. Add a product_description canonical fact or run a scan.'
-    );
-  }, [canonicalFactsSnapshot, latestResult?.domain_intelligence?.page_description]);
-
-  const detectedBrandLabel = React.useMemo(() => {
-    return (
-      brandInput.trim() ||
-      scanResult?.brand ||
-      latestResult?.brand_entities?.[0] ||
-      profileHost ||
-      'Unresolved brand'
-    );
-  }, [brandInput, scanResult?.brand, latestResult?.brand_entities, profileHost]);
-
-  const codeLevelSignals = React.useMemo(
-    () => [
-      {
-        label: 'Page title',
-        value: latestResult?.domain_intelligence?.page_title || 'Unavailable',
-      },
-      {
-        label: 'Canonical URL',
-        value:
-          latestResult?.domain_intelligence?.canonical_url || profileTargetUrl || 'Unavailable',
-      },
-      {
-        label: 'Schema types',
-        value: latestResult?.schema_markup?.schema_types?.slice(0, 4).join(', ') || 'None detected',
-      },
-      {
-        label: 'Entity signals',
-        value: latestResult?.brand_entities?.slice(0, 4).join(', ') || 'None detected',
-      },
-    ],
-    [
-      latestResult?.brand_entities,
-      latestResult?.domain_intelligence?.canonical_url,
-      latestResult?.domain_intelligence?.page_title,
-      latestResult?.schema_markup?.schema_types,
-      profileTargetUrl,
-    ]
-  );
-
   const loadConfig = useCallback(async () => {
     if (!isHydrated || !isAuthenticated || !token || !hasAccess) return;
 
@@ -367,11 +282,11 @@ export default function BrandIntegrityPage() {
       });
       if (!res.ok) {
         if (res.status === 401) {
-          setConfigError('Sign in again to load Brand Integrity monitoring settings.');
+          setConfigError('Please sign in again to load your saved facts.');
           return;
         }
         const errData = await res.json().catch(() => null);
-        throw new Error(errData?.error || 'Failed to load Brand Integrity config');
+        throw new Error(errData?.error || 'We could not load your saved facts. Please try again.');
       }
 
       const data = (await res.json()) as { config?: BrandIntegrityConfigResponse };
@@ -400,7 +315,7 @@ export default function BrandIntegrityPage() {
       setUrlInput((current) => current || firstFactUrl);
       setBrandInput((current) => current || firstFactBrand);
     } catch (err: any) {
-      setConfigError(err.message || 'Failed to load Brand Integrity config');
+      setConfigError(err.message || 'We could not load your saved facts. Please try again.');
     } finally {
       setConfigLoading(false);
     }
@@ -412,13 +327,13 @@ export default function BrandIntegrityPage() {
 
   const handleSaveConfig = useCallback(async () => {
     if (!isAuthenticated || !token) {
-      setConfigError('Sign in again to save Brand Integrity settings.');
+      setConfigError('Please sign in again to save.');
       return;
     }
 
     const factsPayload = serializeFacts(canonicalFacts);
     if (factsPayload.length === 0) {
-      setConfigError('Add at least one canonical fact with a source URL before saving.');
+      setConfigError('Add at least one fact with a link to the page that proves it, then save.');
       return;
     }
 
@@ -442,11 +357,11 @@ export default function BrandIntegrityPage() {
 
       if (!res.ok) {
         if (res.status === 401) {
-          setConfigError('Session expired. Sign in again to save settings.');
+          setConfigError('Your session ended. Please sign in again to save.');
           return;
         }
         const errData = await res.json().catch(() => null);
-        throw new Error(errData?.error || 'Failed to save Brand Integrity config');
+        throw new Error(errData?.error || 'We could not save your facts. Please try again.');
       }
 
       const data = (await res.json()) as { config?: BrandIntegrityConfigResponse };
@@ -464,9 +379,9 @@ export default function BrandIntegrityPage() {
           toEditableFacts(Array.isArray(config.canonicalFacts) ? config.canonicalFacts : [])
         );
       }
-      setConfigSavedMessage('Brand Integrity settings saved.');
+      setConfigSavedMessage('Saved.');
     } catch (err: any) {
-      setConfigError(err.message || 'Failed to save Brand Integrity config');
+      setConfigError(err.message || 'We could not save your facts. Please try again.');
     } finally {
       setConfigSaving(false);
     }
@@ -504,12 +419,12 @@ export default function BrandIntegrityPage() {
       e?.preventDefault();
       const brand = brandInput.trim();
       if (!brand || brand.length < 2) {
-        setError('Brand name is required (at least 2 characters)');
+        setError('Please type your brand name (at least 2 characters).');
         return;
       }
       const normalized = normalizePublicUrlInput(urlInput.trim());
       if (!isAuthenticated || !token) {
-        setError('Sign in again to run a brand integrity scan.');
+        setError('Please sign in again to search.');
         return;
       }
       // Extract domain from URL input (optional but helpful)
@@ -534,10 +449,10 @@ export default function BrandIntegrityPage() {
         });
         if (!res.ok) {
           if (res.status === 401) {
-            throw new Error('Session expired. Sign in again to run scans.');
+            throw new Error('Your session ended. Please sign in again to search.');
           }
           const errData = await res.json().catch(() => null);
-          throw new Error(errData?.error || 'Brand mention scan failed');
+          throw new Error(errData?.error || 'The search did not finish. Please try again.');
         }
         const data: BrandMentionScanResponse = await res.json();
         setScanResult(data);
@@ -558,21 +473,20 @@ export default function BrandIntegrityPage() {
           if (kpiData.kpi) setMentionKPI(kpiData.kpi);
         }
       } catch (err: any) {
-        setError(err.message || 'Something went wrong');
+        setError(err.message || 'Something went wrong. Please try again.');
       } finally {
         setLoading(false);
       }
     },
     [brandInput, urlInput, isAuthenticated, token]
   );
-
   if (!isHydrated) {
     return (
       <div
         className={`brand-integrity-page space-y-4 ${isLightTheme ? 'brand-integrity-page--light' : ''}`}
       >
         <div className="rounded-2xl border border-slate-700 bg-slate-900/70 p-6">
-          <p className="text-sm text-white/70">Loading Brand Integrity workspace…</p>
+          <p className="text-sm text-white/70">Loading Brand Check…</p>
         </div>
       </div>
     );
@@ -583,22 +497,22 @@ export default function BrandIntegrityPage() {
     return (
       <div className={`brand-integrity-page ${isLightTheme ? 'brand-integrity-page--light' : ''}`}>
         <div className="py-16">
-          <h1 className="text-2xl font-semibold text-white mb-4">Brand Integrity Monitoring</h1>
+          <h1 className="text-2xl font-semibold text-white mb-4">Brand Check</h1>
           <p className="text-white/60 text-lg mb-8 max-w-2xl">
-            Monitor what AI platforms and public sources say about your business. Detect
-            misrepresentations, track accuracy, and protect your brand narrative across 19 free
-            sources.
+            What is the internet saying about your brand, and is it right? Brand Check finds public
+            pages that mention you so you can spot and fix mistakes before AI assistants repeat
+            them.
           </p>
           <UpgradeWall
-            feature="Brand Integrity Monitoring"
-            description="Monitor brand accuracy across public sources."
+            feature="Brand Check"
+            description="See what public sources say about your brand."
             requiredTier="alignment"
           />
 
           {/* Sources grid */}
           <div className="mt-12">
-            <h2 className="text-lg font-bold text-white mb-4">19 sources monitored</h2>
-            <div className="grid grid-cols-3 gap-3">
+            <h2 className="text-lg font-bold text-white mb-4">Where we look</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {MENTION_SOURCES.map((source) => (
                 <div
                   key={source.name}
@@ -613,7 +527,7 @@ export default function BrandIntegrityPage() {
 
           {/* Integrity signal types */}
           <div className="mt-10">
-            <h2 className="text-lg font-bold text-white mb-4">Integrity signals</h2>
+            <h2 className="text-lg font-bold text-white mb-4">What we flag</h2>
             <div className="grid sm:grid-cols-2 gap-4">
               {INTEGRITY_SIGNALS.map((signal) => (
                 <div
@@ -641,9 +555,9 @@ export default function BrandIntegrityPage() {
             ))}
           </div>
 
-          {/* Tier progression */}
+          {/* Plan path */}
           <div className="mt-12">
-            <h2 className="text-xl font-bold text-white mb-6">Tier progression</h2>
+            <h2 className="text-xl font-bold text-white mb-6">What each plan adds</h2>
             <div className="space-y-4">
               {TIER_PATH.map((t, i) => (
                 <div key={t.tier} className="flex gap-4 items-start">
@@ -665,6 +579,8 @@ export default function BrandIntegrityPage() {
     );
   }
 
+  const savedFactCount = serializeFacts(canonicalFacts).length;
+
   /* ── Main page for Alignment+ ── */
   return (
     <div
@@ -673,381 +589,61 @@ export default function BrandIntegrityPage() {
       <div>
         {/* Header */}
         <div className="flex items-center gap-3 mb-2">
-          <h1 className="text-xl font-semibold text-white">Brand Integrity Monitoring</h1>
-          <span className="ml-auto px-2 py-0.5 rounded-full ui-accent-bg-strong border ui-accent-border-soft ui-accent-text text-[10px] font-bold uppercase tracking-widest">
-            Alignment+
-          </span>
+          <h1 className="text-xl font-semibold text-white">Brand Check</h1>
         </div>
-        <p className="text-white/50 text-sm mb-8 max-w-2xl">
-          Workspace members use this page to verify brand claims, detect misrepresentation risk, and
-          run corrective actions tied to citation evidence.
+        <p className="text-white/60 text-sm mb-8 max-w-2xl">
+          What is the internet saying about your brand, and is it right? Search for mentions below,
+          then list the facts AI assistants should always get right about you.
         </p>
 
+        {/* Step 1: Scan form */}
         <section className="rounded-2xl border border-slate-700 bg-slate-900/90 p-5 mb-8">
-          <p className="text-[10px] uppercase tracking-[0.22em] text-white/45">
-            Lock your canonical brand identity
+          <h2 className="text-white font-semibold">1. Find mentions of your brand</h2>
+          <p className="text-white/50 text-sm mt-1 mb-4">
+            We search forums, news, directories, Q&amp;A and social sites for public pages that
+            mention you.
           </p>
-          <div className="mt-2 space-y-1.5 text-xs text-white/75">
-            <p>1. Define the canonical brand identity and source URLs for this workspace.</p>
-            <p>
-              2. Save monitoring settings so every scheduled check validates against that source of
-              truth.
-            </p>
-            <p>3. Review evidence and execute corrections for inaccurate or risky mentions.</p>
-          </div>
-          <p className="mt-3 text-[11px] text-white/50">
-            Data shown here is workspace-scoped, so each account only sees its own monitored facts.
-          </p>
-        </section>
-
-        <section className="rounded-2xl border border-slate-700 bg-slate-900/90 p-5 mb-8 space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] uppercase tracking-wider text-emerald-300">
-              Brand monitoring profile
-            </span>
-            {scanResult ? (
-              <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-[10px] uppercase tracking-wider text-cyan-200">
-                Latest scan result available
-              </span>
-            ) : (
-              <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[10px] uppercase tracking-wider text-amber-200">
-                Monitoring config only
-              </span>
-            )}
-          </div>
-
-          <div className="grid gap-4 lg:grid-cols-2">
-            <div className="rounded-xl border border-slate-700 bg-slate-950 p-4">
-              <p className="text-[10px] uppercase tracking-wider text-white/45 mb-2">
-                Workspace brand profile
-              </p>
-              <p className="text-white text-base font-semibold">{detectedBrandLabel}</p>
-              <p className="text-xs text-white/55 mt-2 leading-relaxed">{profileDescription}</p>
-              <p className="text-[11px] text-white/45 mt-3">
-                Target URL: <span className="text-white/75">{profileTargetUrl || 'Not set'}</span>
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-700 bg-slate-950 p-4">
-              <p className="text-[10px] uppercase tracking-wider text-white/45 mb-2">
-                Code-level signals currently detected
-              </p>
-              <div className="space-y-2">
-                {codeLevelSignals.map((signal) => (
-                  <div
-                    key={signal.label}
-                    className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2"
-                  >
-                    <p className="text-[10px] uppercase tracking-wider text-white/40">
-                      {signal.label}
-                    </p>
-                    <p className="text-xs text-white/75 mt-1 break-words">{signal.value}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <p className="text-xs text-white/45">
-            This panel blends saved facts with latest analysis evidence so each workspace member can
-            validate their own brand profile against real source traces.
-          </p>
-        </section>
-
-        <div className="rounded-2xl border border-slate-700 bg-slate-900/90 p-5 mb-8 space-y-5">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-[10px] uppercase tracking-widest text-white/40 mb-2">
-                Monitoring Configuration
-              </p>
-              <h2 className="text-white font-semibold">Configure Brand Integrity Monitoring</h2>
-              <p className="text-white/45 text-sm mt-1 max-w-2xl">
-                Save monitoring cadence and canonical facts to define what accuracy means for this
-                brand. These facts power misrepresentation detection and corrective evidence checks.
-              </p>
-              <p className="text-[11px] text-white/45 mt-2">
-                Scope: <span className="text-white/75">Continuous monitoring configuration</span>
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => void loadConfig()}
-              disabled={configLoading}
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-white/70 text-sm hover:text-white disabled:opacity-50"
-            >
-              <RefreshCw className={`w-4 h-4 ${configLoading ? 'animate-spin' : ''}`} /> Refresh
-            </button>
-          </div>
-
-          {configError && (
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-              {configError}
-            </div>
-          )}
-
-          {configSavedMessage && !configError && (
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
-              {configSavedMessage}
-            </div>
-          )}
-
-          <div className="grid lg:grid-cols-[1.2fr,0.8fr] gap-5">
-            <div className="space-y-4">
-              <div className="rounded-xl border border-slate-700 bg-slate-950 p-4 space-y-4">
-                <label className="flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-white text-sm font-medium">Enable continuous monitoring</p>
-                    <p className="text-white/45 text-xs mt-1">
-                      When enabled, scheduled checks continuously validate mention accuracy for this
-                      workspace profile.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={monitoringEnabled}
-                    onClick={() => setMonitoringEnabled((current) => !current)}
-                    className={`relative inline-flex h-7 w-12 items-center rounded-full transition ${monitoringEnabled ? 'bg-emerald-500/80' : 'bg-slate-700'}`}
-                  >
-                    <span
-                      className={`inline-block h-5 w-5 transform rounded-full bg-white transition ${monitoringEnabled ? 'translate-x-6' : 'translate-x-1'}`}
-                    />
-                  </button>
-                </label>
-
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <label className="space-y-2 text-sm text-white/70">
-                    <span>Check interval</span>
-                    <select
-                      value={checkIntervalMinutes}
-                      onChange={(e) => setCheckIntervalMinutes(Number(e.target.value))}
-                      className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-white focus:outline-none focus:border-orange-400"
-                    >
-                      <option value={15}>Every 15 minutes</option>
-                      <option value={30}>Every 30 minutes</option>
-                      <option value={60}>Every hour</option>
-                      <option value={180}>Every 3 hours</option>
-                      <option value={360}>Every 6 hours</option>
-                      <option value={720}>Every 12 hours</option>
-                      <option value={1440}>Every 24 hours</option>
-                    </select>
-                  </label>
-
-                  <div className="space-y-2 text-sm text-white/70">
-                    <span>Next scheduled check</span>
-                    <div className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-white/70 min-h-[46px] flex items-center">
-                      {nextCheckAt ? new Date(nextCheckAt).toLocaleString() : 'Not scheduled yet'}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-2 text-sm text-white/70">
-                  <span>Alert channels</span>
-                  <div className="flex flex-wrap gap-3">
-                    {[
-                      { value: 'email', label: 'Email' },
-                      { value: 'webhook', label: 'Webhook' },
-                    ].map((channel) => {
-                      const checked = alertChannels.includes(channel.value);
-                      return (
-                        <label
-                          key={channel.value}
-                          className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-white/75"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() =>
-                              setAlertChannels((current) =>
-                                checked
-                                  ? current.filter((item) => item !== channel.value)
-                                  : [...current, channel.value]
-                              )
-                            }
-                            className="rounded border-slate-600 bg-slate-950"
-                          />
-                          {channel.label}
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-700 bg-slate-950 p-4 space-y-3">
-              <p className="text-sm font-medium text-white">Monitoring status</p>
-              <div className="grid grid-cols-2 gap-3 text-sm">
-                <div className="rounded-xl border border-slate-700 bg-slate-900 p-3">
-                  <p className="text-white/40 text-[10px] uppercase tracking-wider mb-1">Mode</p>
-                  <p
-                    className={`font-semibold ${monitoringEnabled ? 'text-emerald-300' : 'text-white/75'}`}
-                  >
-                    {monitoringEnabled ? 'Monitoring enabled' : 'Monitoring paused'}
-                  </p>
-                </div>
-                <div className="rounded-xl border border-slate-700 bg-slate-900 p-3">
-                  <p className="text-white/40 text-[10px] uppercase tracking-wider mb-1">
-                    Canonical facts
-                  </p>
-                  <p className="font-semibold text-white">
-                    {serializeFacts(canonicalFacts).length}
-                  </p>
-                </div>
-              </div>
-              <p className="text-white/45 text-xs leading-relaxed">
-                Monitoring quality depends on explicit, current facts tied to canonical source URLs.
-                Keep these updated so alerts and remediation stay evidence-backed.
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <h3 className="text-white font-semibold">Canonical facts</h3>
-                <p className="text-white/45 text-xs mt-1">
-                  Add the facts that must remain stable across AI answers. Each fact needs a claim,
-                  category, and canonical URL.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={addFact}
-                className="px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-white/75 text-sm hover:text-white"
-              >
-                Add fact
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              {canonicalFacts.map((fact, index) => (
-                <div
-                  key={fact.id}
-                  className="rounded-xl border border-slate-700 bg-slate-950 p-4 space-y-3"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="text-white/70 text-xs uppercase tracking-widest">
-                      Fact {index + 1}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => removeFact(fact.id)}
-                      className="text-xs text-white/45 hover:text-white"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                  <input
-                    type="text"
-                    value={fact.claim}
-                    onChange={(e) => updateFact(fact.id, 'claim', e.target.value)}
-                    placeholder="Claim to defend, e.g. Acme is an enterprise AI observability platform"
-                    className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-white placeholder-white/25 focus:outline-none focus:border-orange-400"
-                  />
-                  <div className="grid sm:grid-cols-2 gap-3">
-                    <select
-                      value={fact.category}
-                      onChange={(e) => updateFact(fact.id, 'category', e.target.value)}
-                      className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-white focus:outline-none focus:border-orange-400"
-                    >
-                      {FACT_CATEGORY_OPTIONS.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
-                    <input
-                      type="url"
-                      value={fact.sourceUrl}
-                      onChange={(e) => updateFact(fact.id, 'sourceUrl', e.target.value)}
-                      placeholder="Canonical source URL"
-                      className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-white placeholder-white/25 focus:outline-none focus:border-orange-400"
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => void handleSaveConfig()}
-              disabled={configSaving || configLoading}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[color:var(--accent-primary)] to-cyan-600 text-[#06231c] font-semibold hover:from-[color:var(--accent-primary-hover)] hover:to-cyan-500 disabled:opacity-50"
-            >
-              {configSaving ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <ShieldCheck className="w-4 h-4" />
-              )}
-              Save monitoring config
-            </button>
-            <p className="text-white/45 text-xs">
-              Saving here updates the persisted monitoring profile used for future checks and
-              alerts.
-            </p>
-          </div>
-        </div>
-
-        {/* Source badges */}
-        <div className="flex flex-wrap gap-2 mb-8">
-          {MENTION_SOURCES.map((source) => (
-            <span
-              key={source.name}
-              className="px-2.5 py-1 rounded-full border border-slate-700 bg-slate-900 text-white/60 text-xs font-medium"
-            >
-              {source.name}
-            </span>
-          ))}
-        </div>
-
-        {/* Scan form */}
-        <form onSubmit={handleScan} className="mb-10 space-y-3">
-          <div className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-[11px] text-white/55">
-            Scope: <span className="text-white/75">On-demand scan result</span> for this brand. This
-            does not overwrite monitoring config unless you save changes above.
-          </div>
-          <div className="flex gap-3">
-            <div className="flex-1 relative">
+          <form onSubmit={handleScan} className="space-y-3">
+            <div className="relative">
               <Brain className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
               <input
                 type="text"
                 value={brandInput}
                 onChange={(e) => setBrandInput(e.target.value)}
                 enterKeyHint="go"
-                placeholder="Brand name (e.g. Stripe, Notion, HubSpot)..."
+                aria-label="Brand name"
+                placeholder="Brand name (e.g. Stripe, Notion, HubSpot)"
                 className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-700 bg-slate-950 text-white placeholder-white/30 focus:outline-none focus:border-orange-400 focus:ring-1 focus:ring-orange-400/25 transition"
               />
             </div>
-          </div>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="flex-1 relative">
-              <ShieldCheck className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
-              <input
-                type="text"
-                value={urlInput}
-                onChange={(e) => setUrlInput(e.target.value)}
-                enterKeyHint="go"
-                placeholder="Domain (optional, e.g. stripe.com)..."
-                className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-700 bg-slate-950 text-white placeholder-white/30 focus:outline-none focus:border-orange-400 focus:ring-1 focus:ring-orange-400/25 transition"
-              />
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex-1 relative">
+                <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+                <input
+                  type="text"
+                  value={urlInput}
+                  onChange={(e) => setUrlInput(e.target.value)}
+                  enterKeyHint="go"
+                  aria-label="Your website (optional)"
+                  placeholder="Your website, optional (e.g. stripe.com)"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-700 bg-slate-950 text-white placeholder-white/30 focus:outline-none focus:border-orange-400 focus:ring-1 focus:ring-orange-400/25 transition"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={loading || !brandInput.trim()}
+                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#22ff6e] text-black font-semibold hover:bg-[#4dff8c] disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
+              >
+                {loading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Search className="w-4 h-4" />
+                )}
+                Find mentions
+              </button>
             </div>
-            <button
-              type="submit"
-              disabled={loading || !brandInput.trim()}
-              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-[color:var(--accent-primary)] to-cyan-600 text-[#06231c] font-semibold hover:from-[color:var(--accent-primary-hover)] hover:to-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
-            >
-              {loading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <ShieldCheck className="w-4 h-4" />
-              )}
-              Scan Brand
-            </button>
-          </div>
-        </form>
+          </form>
+        </section>
 
         {/* Error state */}
         {error && (
@@ -1064,13 +660,13 @@ export default function BrandIntegrityPage() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
               <div className="rounded-xl border border-slate-700 bg-slate-900 p-4">
                 <p className="text-white/40 text-xs font-medium uppercase tracking-wider mb-1">
-                  Total Mentions
+                  Mentions found
                 </p>
                 <p className="text-white text-2xl font-bold">{scanResult.mentions?.length ?? 0}</p>
               </div>
               <div className="rounded-xl border border-slate-700 bg-slate-900 p-4">
                 <p className="text-white/40 text-xs font-medium uppercase tracking-wider mb-1">
-                  Sources Found
+                  Sources searched
                 </p>
                 <p className="text-white text-2xl font-bold">
                   {scanResult.sources_checked?.length ?? 0}
@@ -1078,7 +674,7 @@ export default function BrandIntegrityPage() {
               </div>
               <div className="rounded-xl border border-slate-700 bg-slate-900 p-4">
                 <p className="text-white/40 text-xs font-medium uppercase tracking-wider mb-1">
-                  Brand Name
+                  Brand
                 </p>
                 <p className="ui-accent-text text-lg font-bold truncate">
                   {scanResult.brand || '-'}
@@ -1086,10 +682,10 @@ export default function BrandIntegrityPage() {
               </div>
               <div className="rounded-xl border border-slate-700 bg-slate-900 p-4">
                 <p className="text-white/40 text-xs font-medium uppercase tracking-wider mb-1">
-                  Scan Status
+                  Search
                 </p>
                 <p className="ui-accent-text-strong text-sm font-semibold flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4" /> Complete
+                  <CheckCircle2 className="w-4 h-4" /> Done
                 </p>
               </div>
             </div>
@@ -1097,12 +693,12 @@ export default function BrandIntegrityPage() {
             {/* KPI Dashboard */}
             {mentionKPI && (
               <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 mb-6 space-y-4">
-                <p className="text-[10px] uppercase tracking-widest text-white/40">KPI Dashboard</p>
+                <p className="text-[10px] uppercase tracking-widest text-white/40">Summary</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div className="rounded-xl border border-slate-700 bg-slate-950 p-3 text-center">
                     <p className="text-2xl font-bold text-white">{mentionKPI.volume}</p>
                     <p className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">
-                      Total Mentions
+                      Mentions on record
                     </p>
                   </div>
                   <div className="rounded-xl border border-slate-700 bg-slate-950 p-3 text-center">
@@ -1113,16 +709,20 @@ export default function BrandIntegrityPage() {
                       {mentionKPI.net_sentiment_score.toFixed(1)}%
                     </p>
                     <p className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">
-                      Net Sentiment
+                      Overall tone
                     </p>
                   </div>
                   <div className="rounded-xl border border-slate-700 bg-slate-950 p-3 text-center">
                     <p className="text-2xl font-bold text-white">
                       {mentionKPI.source_count}
-                      <span className="text-sm text-white/40">/19</span>
+                      {scanResult.sources_checked?.length ? (
+                        <span className="text-sm text-white/40">
+                          /{scanResult.sources_checked.length}
+                        </span>
+                      ) : null}
                     </p>
                     <p className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">
-                      Sources Active
+                      Sources with mentions
                     </p>
                   </div>
                   <div className="rounded-xl border border-slate-700 bg-slate-950 p-3 text-center">
@@ -1132,7 +732,7 @@ export default function BrandIntegrityPage() {
                       {Math.round(mentionKPI.brand_health_score)}
                     </p>
                     <p className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">
-                      Brand Health
+                      Brand health (0-100)
                     </p>
                   </div>
                 </div>
@@ -1181,7 +781,7 @@ export default function BrandIntegrityPage() {
                 {mentionKPI.top_sources.length > 0 && (
                   <div>
                     <p className="text-[10px] uppercase tracking-wide text-white/40 mb-2">
-                      Top Sources
+                      Where mentions come from
                     </p>
                     <div className="space-y-1">
                       {mentionKPI.top_sources.map((s) => {
@@ -1216,7 +816,7 @@ export default function BrandIntegrityPage() {
             {mentionTimeline && mentionTimeline.length > 0 && (
               <div className="rounded-xl border border-slate-700 bg-slate-900 p-3 mb-6">
                 <p className="text-[10px] uppercase tracking-widest text-white/40 mb-2">
-                  Mentions, Last 30 days
+                  Mentions, last 30 days
                 </p>
                 <div className="flex items-end gap-[2px] h-12">
                   {mentionTimeline.map((pt) => {
@@ -1240,7 +840,7 @@ export default function BrandIntegrityPage() {
               <div className="space-y-3">
                 <h2 className="text-lg font-bold text-white flex items-center gap-2">
                   <FileText className="w-5 h-5 ui-accent-text-strong" />
-                  Brand Mentions ({scanResult.mentions.length})
+                  What we found ({scanResult.mentions.length})
                 </h2>
                 {scanResult.mentions.map((mention: any, i: number) => (
                   <div
@@ -1249,11 +849,11 @@ export default function BrandIntegrityPage() {
                   >
                     <div className="flex items-start gap-3">
                       <span className="flex-shrink-0 px-2 py-0.5 rounded-full ui-accent-bg-strong ui-accent-text text-[10px] font-bold uppercase">
-                        {mention.source || 'unknown'}
+                        {mention.source ? String(mention.source).replace(/_/g, ' ') : 'Other'}
                       </span>
                       <div className="flex-1 min-w-0">
                         <p className="text-white text-sm font-medium truncate">
-                          {mention.title || mention.url || 'Untitled mention'}
+                          {mention.title || mention.url || 'Untitled page'}
                         </p>
                         {mention.snippet && (
                           <p className="text-white/45 text-xs mt-1 line-clamp-2">
@@ -1279,10 +879,11 @@ export default function BrandIntegrityPage() {
               <div className="text-center py-12 rounded-xl border border-slate-700 bg-slate-900">
                 <AlertTriangle className="w-8 h-8 ui-accent-text-strong mx-auto mb-3" />
                 <p className="text-white/60 text-sm">
-                  No brand mentions found across scanned sources.
+                  We did not find any public mentions of this brand.
                 </p>
                 <p className="text-white/40 text-xs mt-1">
-                  This may indicate your brand has low public discussion presence.
+                  That usually means few people are writing about it yet. Check the spelling, or try
+                  again later.
                 </p>
               </div>
             )}
@@ -1291,23 +892,220 @@ export default function BrandIntegrityPage() {
 
         {/* Empty state */}
         {!scanResult && !loading && (
-          <div className="text-center py-16">
-            <ShieldCheck className="w-12 h-12 ui-accent-text-strong mx-auto mb-4" />
-            <h3 className="text-white/70 text-lg font-semibold mb-2">
-              Enter a URL to scan brand integrity
-            </h3>
+          <div className="text-center py-10 mb-8 rounded-2xl border border-dashed border-slate-700">
+            <ShieldCheck className="w-10 h-10 ui-accent-text-strong mx-auto mb-3" />
+            <h3 className="text-white/70 text-base font-semibold mb-1">No search yet</h3>
             <p className="text-white/40 text-sm max-w-md mx-auto">
-              The Brand Integrity Monitor scans supported public sources for mentions of a brand and
-              analyzes accuracy, sentiment, and competitor displacement.
+              Type your brand name above and press Find mentions to see what public sources say
+              about you.
             </p>
           </div>
         )}
+
+        {/* Step 2: Facts + automatic checks */}
+        <section className="rounded-2xl border border-slate-700 bg-slate-900/90 p-5 mb-8 space-y-5">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 className="text-white font-semibold">2. Facts AI should get right</h2>
+              <p className="text-white/50 text-sm mt-1 max-w-2xl">
+                List short, true statements about your business, each with a link to the page on
+                your site that proves it. We use them to spot mentions that get your facts wrong.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void loadConfig()}
+              disabled={configLoading}
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-white/70 text-sm hover:text-white disabled:opacity-50"
+            >
+              <RefreshCw className={`w-4 h-4 ${configLoading ? 'animate-spin' : ''}`} /> Reload
+            </button>
+          </div>
+
+          {configError && (
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+              {configError}
+            </div>
+          )}
+
+          {configSavedMessage && !configError && (
+            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+              {configSavedMessage}
+            </div>
+          )}
+
+          <div className="space-y-3">
+            {canonicalFacts.map((fact, index) => (
+              <div
+                key={fact.id}
+                className="rounded-xl border border-slate-700 bg-slate-950 p-4 space-y-3"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-white/70 text-xs uppercase tracking-widest">
+                    Fact {index + 1}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => removeFact(fact.id)}
+                    className="text-xs text-white/45 hover:text-white"
+                  >
+                    Remove
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  value={fact.claim}
+                  onChange={(e) => updateFact(fact.id, 'claim', e.target.value)}
+                  aria-label="Fact"
+                  placeholder="e.g. Acme was founded in 2019"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-white placeholder-white/25 focus:outline-none focus:border-orange-400"
+                />
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <select
+                    value={fact.category}
+                    onChange={(e) => updateFact(fact.id, 'category', e.target.value)}
+                    aria-label="What kind of fact"
+                    className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-white focus:outline-none focus:border-orange-400"
+                  >
+                    {FACT_CATEGORY_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="url"
+                    value={fact.sourceUrl}
+                    onChange={(e) => updateFact(fact.id, 'sourceUrl', e.target.value)}
+                    aria-label="Page that proves it"
+                    placeholder="Page that proves it, e.g. https://acme.com/about"
+                    className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-white placeholder-white/25 focus:outline-none focus:border-orange-400"
+                  />
+                </div>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={addFact}
+              className="px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-white/75 text-sm hover:text-white"
+            >
+              + Add another fact
+            </button>
+          </div>
+
+          <div className="rounded-xl border border-slate-700 bg-slate-950 p-4 space-y-4">
+            <label className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-white text-sm font-medium">Check automatically</p>
+                <p className="text-white/45 text-xs mt-1">
+                  {monitoringEnabled
+                    ? 'On. We search for new mentions on the schedule below.'
+                    : 'Off. Turn this on and we will search for new mentions for you.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={monitoringEnabled}
+                aria-label="Check automatically"
+                onClick={() => setMonitoringEnabled((current) => !current)}
+                className={`relative inline-flex h-7 w-12 items-center rounded-full transition ${monitoringEnabled ? 'bg-emerald-500/80' : 'bg-slate-700'}`}
+              >
+                <span
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white transition ${monitoringEnabled ? 'translate-x-6' : 'translate-x-1'}`}
+                />
+              </button>
+            </label>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              <label className="space-y-2 text-sm text-white/70">
+                <span>How often</span>
+                <select
+                  value={checkIntervalMinutes}
+                  onChange={(e) => setCheckIntervalMinutes(Number(e.target.value))}
+                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-white focus:outline-none focus:border-orange-400"
+                >
+                  <option value={15}>Every 15 minutes</option>
+                  <option value={30}>Every 30 minutes</option>
+                  <option value={60}>Every hour</option>
+                  <option value={180}>Every 3 hours</option>
+                  <option value={360}>Every 6 hours</option>
+                  <option value={720}>Every 12 hours</option>
+                  <option value={1440}>Every 24 hours</option>
+                </select>
+              </label>
+              <div className="space-y-2 text-sm text-white/70">
+                <span>Next check</span>
+                <div className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-white/70 min-h-[46px] flex items-center">
+                  {nextCheckAt
+                    ? new Date(nextCheckAt).toLocaleString()
+                    : monitoringEnabled
+                      ? 'After you save'
+                      : 'Not scheduled'}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2 text-sm text-white/70">
+              <span>Tell me by</span>
+              <div className="flex flex-wrap gap-3">
+                {[
+                  { value: 'email', label: 'Email' },
+                  { value: 'webhook', label: 'Webhook' },
+                ].map((channel) => {
+                  const checked = alertChannels.includes(channel.value);
+                  return (
+                    <label
+                      key={channel.value}
+                      className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-white/75"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() =>
+                          setAlertChannels((current) =>
+                            checked
+                              ? current.filter((item) => item !== channel.value)
+                              : [...current, channel.value]
+                          )
+                        }
+                        className="rounded border-slate-600 bg-slate-950"
+                      />
+                      {channel.label}
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => void handleSaveConfig()}
+              disabled={configSaving || configLoading}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#22ff6e] text-black font-semibold hover:bg-[#4dff8c] disabled:opacity-50"
+            >
+              {configSaving ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <ShieldCheck className="w-4 h-4" />
+              )}
+              Save facts and settings
+            </button>
+            <p className="text-white/45 text-xs">
+              {savedFactCount === 1
+                ? '1 fact ready to save'
+                : `${savedFactCount} facts ready to save`}
+            </p>
+          </div>
+        </section>
 
         {/* How it works */}
         <div className="mt-12">
           <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
             <Layers3 className="w-5 h-5 ui-accent-text-strong" />
-            How Brand Integrity works
+            How it works
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {WORKFLOW_STEPS.map((step) => (
@@ -1322,36 +1120,27 @@ export default function BrandIntegrityPage() {
           </div>
         </div>
 
-        {/* Proof loop + cross-links */}
-        <div className="mt-10">
-          <PlatformProofLoopCard />
-        </div>
-
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link
-            to="/app/prompt-intelligence"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-violet-400/20 bg-violet-500/10 text-violet-300 text-sm font-medium hover:bg-violet-500/20 transition"
-          >
-            <Brain className="w-4 h-4" /> Prompt Intelligence <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
           <Link
             to="/app/answer-presence"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-cyan-400/20 bg-cyan-500/10 text-cyan-300 text-sm font-medium hover:bg-cyan-500/20 transition"
           >
-            <Globe className="w-4 h-4" /> Answer Presence <ArrowRight className="w-3.5 h-3.5" />
+            <Globe className="w-4 h-4" /> See if AI answers mention you{' '}
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
           <Link
             to="/app/citations"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-violet-400/20 bg-violet-500/10 text-violet-300 text-sm font-medium hover:bg-violet-500/20 transition"
           >
-            <Eye className="w-4 h-4" /> Citation Intelligence <ArrowRight className="w-3.5 h-3.5" />
+            <Eye className="w-4 h-4" /> See which sites AI cites{' '}
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </div>
 
       <PageQASection
         items={BRAND_INTEGRITY_FAQ}
-        heading="Understanding Brand Integrity Monitoring for AI"
+        heading="Questions about Brand Check"
         className="mt-6"
       />
     </div>

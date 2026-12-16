@@ -887,7 +887,7 @@ export default function BillingPage() {
             </div>
           </div>
           <p className="text-xs text-white/55 mt-2">
-            Values are loaded from live feature status and workspace-scoped configuration
+            Shows what your current plan includes
             {featureStatusUpdatedAt ? ` • Updated ${featureStatusUpdatedAt}` : ''}.
           </p>
         </div>

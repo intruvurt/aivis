@@ -428,7 +428,7 @@ export default function CrossPageVisibilityForgePage() {
           <div className="rounded-2xl border border-white/10 bg-charcoal-deep p-4">
             <h2 className="mb-2 text-sm font-semibold text-white">Forge Run History</h2>
             <p className="mb-3 text-xs text-white/55">
-              Persisted simulation runs from the platform ledger for run-over-run AVP comparison.
+              Your past runs for this URL, so you can compare results over time.
             </p>
 
             {historyError && (
@@ -452,7 +452,7 @@ export default function CrossPageVisibilityForgePage() {
                   {historyRows.length === 0 && (
                     <tr>
                       <td colSpan={5} className="px-3 py-3 text-white/50">
-                        No persisted forge runs yet for this URL.
+                        No past runs for this URL yet.
                       </td>
                     </tr>
                   )}

@@ -259,7 +259,7 @@ const faqItems = [
   {
     question: 'How does AiVIS Cite Ledger ensure the Triple-Check pipeline is reproducible?',
     answer:
-      'Every audit result includes the evidence_manifest, pipeline stage completion flags, model identifiers, and integrity metadata (buildAnalysisIntegrity). The complete result is persisted to both Redis and PostgreSQL. Re-auditing the same URL produces a new extraction against the current page state, and score deltas are computed against the stored baseline, not against a re-calculated reconstruction.',
+      'Every audit result records the evidence it used, which checks completed, which AI models ran, and integrity details. The full result is saved. Re-auditing the same URL produces a new extraction against the current page state, and score deltas are computed against the stored baseline, not against a re-calculated reconstruction.',
   },
 ] as const;
 

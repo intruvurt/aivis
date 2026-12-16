@@ -205,7 +205,7 @@ const CONTENT: Record<AeoContextVariant, PanelContent> = {
       'Author bios with verifiable credentials boost E-E-A-T signals directly',
       'Wikidata, Crunchbase, LinkedIn — entity presence reinforces trust',
     ],
-    cta: { label: 'Brand integrity check', to: '/app/brand-integrity' },
+    cta: { label: 'Check what sites say about you', to: '/app/brand-integrity' },
     learnMore: { label: 'Authority signals', to: '/aeo#authority' },
   },
 

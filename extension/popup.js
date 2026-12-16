@@ -30,6 +30,13 @@ async function saveSettings() {
   if (token && !token.startsWith('avis_')) {
     return setStatus('Paste an API key that starts with avis_ (session tokens expire in minutes).', true);
   }
+  // Only api.aivis.biz is granted at install. Any other base (local dev,
+  // self-hosted) is an optional host permission asked for on this click.
+  const origin = `${new URL(apiBase).origin}/*`;
+  if (origin !== 'https://api.aivis.biz/*') {
+    const granted = await chrome.permissions.request({ origins: [origin] });
+    if (!granted) return setStatus(`Permission to reach ${new URL(apiBase).host} was not granted.`, true);
+  }
   await chrome.storage.local.set({ aivis_api_base: apiBase, aivis_token: token });
   setStatus('Connection settings saved.');
 }

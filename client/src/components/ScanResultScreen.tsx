@@ -2931,7 +2931,9 @@ export default function ScanResultScreen({
                                   ? '#ffb830'
                                   : conf === 'false_positive'
                                     ? '#ff5757'
-                                    : 'inherit';
+                                    : conf === 'true_negative'
+                                      ? 'rgba(255,255,255,0.4)'
+                                      : 'inherit';
                           return (
                             <div key={i} className="flex items-center gap-2 text-xs text-white/50">
                               <span className="shrink-0 rounded px-1 py-0.5 text-[10px] font-mono bg-white/5 text-white/40">
@@ -2943,7 +2945,9 @@ export default function ScanResultScreen({
                                   className="shrink-0 text-[10px] font-semibold"
                                   style={{ color: confColor }}
                                 >
-                                  {conf}
+                                  {conf === 'true_negative'
+                                    ? 'not mentioned'
+                                    : conf.replace(/_/g, ' ')}
                                 </span>
                               )}
                               {trace && (

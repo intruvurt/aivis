@@ -1397,6 +1397,8 @@ export async function authorityGranularCheck(req: Request, res: Response) {
       backlink_count: number;
       content_breakdown: Record<ContentNature, number>;
       items: AuthorityCitationItem[];
+      /** The platform's own search failed; any results came from fallback web search only. */
+      search_incomplete: boolean;
     };
 
     let totalEntityBlockedCount = 0;
@@ -1433,6 +1435,7 @@ export async function authorityGranularCheck(req: Request, res: Response) {
 
             const parsedRows: Array<{ title: string; snippet: string; href: string }> = [];
             const seenHref = new Set<string>();
+            let directSearchFailed = false;
 
             // ── Direct API path for platforms that expose free JSON endpoints ──
             if (hasDirectApi(platform)) {
@@ -1463,6 +1466,7 @@ export async function authorityGranularCheck(req: Request, res: Response) {
                 }
                 console.log(`[AuthorityCheck] platform=${platform} direct API found ${parsedRows.length} results`);
               } catch (directErr: any) {
+                directSearchFailed = true;
                 console.warn(`[AuthorityCheck] direct API failed for platform=${platform}: ${directErr?.message}`);
               }
             }
@@ -1657,6 +1661,7 @@ export async function authorityGranularCheck(req: Request, res: Response) {
               backlink_count: items.filter((item) => item.backlink_found).length,
               content_breakdown: contentBreakdown,
               items,
+              search_incomplete: directSearchFailed,
             };
           })
         );

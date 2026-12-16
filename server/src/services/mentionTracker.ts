@@ -19,10 +19,18 @@ export interface MentionRow {
   relevance_reasons?: string[];
 }
 
+/** A source that could not be searched during a scan, with wording safe to show users. */
+export interface MentionSourceFailure {
+  source: string;
+  message: string;
+}
+
 export interface MentionScanResult {
   brand: string;
   domain: string;
   sources_checked: string[];
+  /** Sources that could not be searched. Their absence from results means "not searched", not "no mentions". */
+  sources_failed: MentionSourceFailure[];
   mentions: MentionRow[];
   entity_aliases: string[];
   scanned_at: string;
@@ -54,6 +62,7 @@ export interface MentionOperatorConfig {
 }
 
 import httpFetch from '../lib/httpClient.js';
+import { RedditSearchError, searchRedditPosts } from './redditSearchClient.js';
 
 const SOURCE_AUTHORITY_WEIGHT: Record<string, number> = {
   wikipedia: 1.0,
@@ -376,27 +385,25 @@ function scoreMentionRelevance(row: MentionRow, brand: string, domain: string, a
   };
 }
 
-// ── Source: Reddit JSON ─────────────────────────────────────────────────────
+// ── Source: Reddit (OAuth API via redditSearchClient) ───────────────────────
 
+/**
+ * Throws RedditSearchError when Reddit could not be searched, so the scan can
+ * report the source as failed instead of "searched, nothing found".
+ */
 async function scanReddit(brand: string): Promise<MentionRow[]> {
+  const posts = await searchRedditPosts(brand, { sort: 'new', time: 'all', limit: 25 });
   const rows: MentionRow[] = [];
-  const url = `https://www.reddit.com/search.json?q=${encodeURIComponent(brand)}&sort=new&limit=25&type=link`;
-  const res = await fetchWithTimeout(url);
-  if (!res?.ok) return rows;
-  try {
-    const data = await res.json() as any;
-    for (const child of data?.data?.children || []) {
-      const d = child.data;
-      if (!d?.title) continue;
-      rows.push({
-        source: 'reddit',
-        url: `https://www.reddit.com${d.permalink}`,
-        title: d.title,
-        snippet: truncate(d.selftext?.replace(/\s+/g, ' ') || d.subreddit_name_prefixed || '', 300),
-        detected_at: d.created_utc ? new Date(d.created_utc * 1000).toISOString() : new Date().toISOString(),
-      });
-    }
-  } catch { /* skip */ }
+  for (const d of posts) {
+    if (!d.title) continue;
+    rows.push({
+      source: 'reddit',
+      url: `https://www.reddit.com${d.permalink}`,
+      title: d.title,
+      snippet: truncate(d.selftext.replace(/\s+/g, ' ') || (d.subreddit ? `r/${d.subreddit}` : ''), 300),
+      detected_at: d.created_utc ? new Date(d.created_utc * 1000).toISOString() : new Date().toISOString(),
+    });
+  }
   return rows;
 }
 
@@ -1088,6 +1095,19 @@ function buildDorkQueries(brand: string, domain: string, op?: MentionOperatorCon
   return [`"${brand}"${domain ? ` -site:${domain}` : ''}`.trim()];
 }
 
+function describeSourceFailure(source: string, err: unknown): MentionSourceFailure {
+  if (err instanceof RedditSearchError) {
+    return {
+      source,
+      message:
+        err.kind === 'rate_limited'
+          ? 'Reddit is limiting searches right now, so Reddit mentions are missing from this scan. Try again in a minute.'
+          : 'Reddit could not be searched this time, so Reddit mentions are missing from this scan.',
+    };
+  }
+  return { source, message: 'One source could not be searched this time, so some mentions may be missing.' };
+}
+
 /**
  * Scan all free public sources for brand mentions.
  * Returns deduplicated results across all sources.
@@ -1107,9 +1127,10 @@ export async function trackBrandMentions(
     activeSources.map(async (s) => {
       try {
         const rows = await (s.fn as (b: string, d: string, op?: MentionOperatorConfig) => Promise<MentionRow[]>)(brand, domain, operatorConfig);
-        return { source: s.name, rows };
-      } catch {
-        return { source: s.name, rows: [] };
+        return { source: s.name, rows, failure: null as MentionSourceFailure | null };
+      } catch (err) {
+        console.warn(`[MentionTracker] source=${s.name} failed:`, (err as Error)?.message || err);
+        return { source: s.name, rows: [] as MentionRow[], failure: describeSourceFailure(s.name, err) };
       }
     }),
   );
@@ -1118,9 +1139,15 @@ export async function trackBrandMentions(
   const seenUrls = new Set<string>();
   const sourcesChecked: string[] = [];
 
+  const sourcesFailed: MentionSourceFailure[] = [];
+
   for (const result of settled) {
     if (result.status !== 'fulfilled') continue;
-    const { source, rows } = result.value;
+    const { source, rows, failure } = result.value;
+    if (failure) {
+      sourcesFailed.push(failure);
+      continue;
+    }
     sourcesChecked.push(source);
     for (const row of rows) {
       if (!row.url || seenUrls.has(row.url)) continue;
@@ -1143,6 +1170,7 @@ export async function trackBrandMentions(
     brand,
     domain,
     sources_checked: sourcesChecked,
+    sources_failed: sourcesFailed,
     mentions,
     entity_aliases: entityAliases,
     scanned_at: new Date().toISOString(),

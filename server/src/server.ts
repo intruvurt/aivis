@@ -5272,7 +5272,7 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
     const storedAuditCount = Number(storedAuditResult.rows[0]?.total || 0);
 
     // Scan requests metered in usage_daily. Only 90 days are kept, and audits
-    // billed to a workspace plan or served from cache are not metered here.
+    // paid with pack credits or served from cache are not metered here.
     const lifetimeScanResult = await pool.query(
       `SELECT COALESCE(SUM(requests), 0)::int AS total FROM usage_daily WHERE user_id = $1`,
       [userId],

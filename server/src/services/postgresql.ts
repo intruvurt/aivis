@@ -7024,6 +7024,116 @@ export async function runMigrations(): Promise<void> {
             console.warn(`[DB] Incremental patch 073 skipped due to error: ${err?.message || 'unknown error'}`);
           }
 
+          // ── Patch 074: better lifetime_audit_count seed ──
+          // Patch 073 seeded the counter from stored rows and usage_daily only.
+          // This raises it (never lowers it) to the best lower bound from every
+          // record that survives audit trimming. Audits counted by the 073
+          // trigger since deploy are in stored rows and usage_daily too.
+          try {
+            const inc074: string[] = [
+              // Backfill from records that survive audit trimming. Each source
+              // can only undercount, so the seed is the largest of:
+              //   stored: scored audit rows still in audits;
+              //   metered: usage_daily (last 90 days)
+              //          + older billing periods from workspace_usage (ended
+              //            before the usage_daily window, on workspaces the
+              //            user owns, overlapping periods dropped)
+              //          + credit-funded audits from credit_ledger (these
+              //            skip usage_daily, so they never double count);
+              //   milestone: the 25 / 100 audit milestones already awarded.
+              `WITH stored AS (
+                 SELECT user_id::text AS uid, COUNT(*)::bigint AS n
+                   FROM audits
+                  WHERE user_id IS NOT NULL AND visibility_score IS NOT NULL
+                  GROUP BY user_id
+               ),
+               daily AS (
+                 SELECT user_id::text AS uid, COALESCE(SUM(requests), 0)::bigint AS n
+                   FROM usage_daily
+                  GROUP BY user_id
+               ),
+               credit AS (
+                 SELECT user_id::text AS uid, COUNT(*)::bigint AS n
+                   FROM credit_ledger
+                  WHERE type = 'usage'
+                    AND delta < 0
+                    AND metadata->>'reason' = 'audit_advanced_validation'
+                  GROUP BY user_id
+               ),
+               periods AS (
+                 SELECT COALESCE(o.owner_user_id, w.created_by_user_id)::text AS uid,
+                        wu.period_start, wu.period_end,
+                        MAX(wu.used_count)::bigint AS used
+                   FROM workspace_usage wu
+                   JOIN workspaces w ON w.id = wu.workspace_id
+                   LEFT JOIN organizations o ON o.id = w.organization_id
+                  WHERE wu.usage_key = 'audits'
+                    AND wu.period_end <= date_trunc('day', NOW()) - INTERVAL '90 days'
+                  GROUP BY 1, 2, 3
+               ),
+               history AS (
+                 SELECT p.uid, COALESCE(SUM(GREATEST(p.used, 0)), 0)::bigint AS n
+                   FROM periods p
+                  WHERE p.uid IS NOT NULL
+                    AND NOT EXISTS (
+                      SELECT 1 FROM periods q
+                       WHERE q.uid = p.uid
+                         AND (q.period_start, q.period_end) <> (p.period_start, p.period_end)
+                         AND q.period_start < p.period_end
+                         AND p.period_start < q.period_end
+                    )
+                  GROUP BY p.uid
+               ),
+               milestone AS (
+                 SELECT user_id::text AS uid,
+                        MAX(CASE milestone_key
+                              WHEN 'century_club_100' THEN 100
+                              WHEN 'power_scanner_25' THEN 25
+                              WHEN 'first_audit' THEN 1
+                              ELSE 0 END)::bigint AS n
+                   FROM user_milestones
+                  GROUP BY user_id
+               ),
+               seed AS (
+                 SELECT x.id,
+                        LEAST(GREATEST(
+                          COALESCE(s.n, 0),
+                          COALESCE(d.n, 0) + COALESCE(h.n, 0) + COALESCE(c.n, 0),
+                          COALESCE(m.n, 0)
+                        ), 2147483647)::int AS n
+                   FROM users x
+                   LEFT JOIN stored s ON s.uid = x.id::text
+                   LEFT JOIN daily d ON d.uid = x.id::text
+                   LEFT JOIN credit c ON c.uid = x.id::text
+                   LEFT JOIN history h ON h.uid = x.id::text
+                   LEFT JOIN milestone m ON m.uid = x.id::text
+               )
+               UPDATE users u
+                  SET lifetime_audit_count = seed.n
+                 FROM seed
+                WHERE seed.id = u.id
+                  AND seed.n > u.lifetime_audit_count`,
+            ];
+            const inc074Hash = 'inc074:users_lifetime_audit_count_reseed';
+            if (await isPatchVersionApplied(client, inc074Hash)) {
+              console.log(`[DB] Incremental patch 074 skipped, already applied`);
+            } else {
+              let fail074 = 0;
+              for (const stmt of inc074) {
+                try { await queryInSavepoint(client, stmt); }
+                catch (e: any) { console.warn(`[DB] Patch 074 stmt failed: ${e?.message}`); fail074++; }
+              }
+              if (fail074 === 0) {
+                await recordPatchVersion(client, inc074Hash);
+                console.log(`[DB] Incremental patch 074 complete: ${inc074.length} statements applied`);
+              } else {
+                console.error(`[DB] Patch 074 NOT recorded: ${fail074} statement(s) failed — will retry on next boot`);
+              }
+            }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 074 skipped due to error: ${err?.message || 'unknown error'}`);
+          }
+
           try {
             await ensureProbeLabTables(client);
           } catch (error) {

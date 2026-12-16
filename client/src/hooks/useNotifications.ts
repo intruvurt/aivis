@@ -236,7 +236,9 @@ export default function useNotifications() {
           // Treating every 401/403 as a hard stop (not just specific codes)
           // prevents the retry storm seen when a stale/expired session returns
           // a generic 401 that previously fell through to an unbounded retry.
-          authBlockedUntilMsRef.current = Date.now() + 5 * 60_000;
+          // Block until the token changes (login/refresh). A 5-minute timeout
+          // kept re-probing a session the server had already rejected.
+          authBlockedUntilMsRef.current = Number.MAX_SAFE_INTEGER;
           lastBlockedTokenRef.current = useAuthStore.getState().token ?? null;
           return false;
         }
@@ -506,7 +508,8 @@ export default function useNotifications() {
 
   // Fallback polling - only runs when SSE is NOT connected (avoids duplicate traffic)
   useEffect(() => {
-    if (!isAuthenticated) return;
+    // Signed-out visitors never poll. A persisted-but-empty session has no token to send.
+    if (!isAuthenticated || !useAuthStore.getState().token) return;
     if (!pageVisible) return;
 
     // SSE handles real-time when connected - skip polling entirely

@@ -203,3 +203,6 @@ failure-*.log
 *capture*.txt
 shared-build-*.txt
 build_output.txt
+
+# Railway IaC cutover undo snapshot (local only)
+.railway/.cac-migration.json

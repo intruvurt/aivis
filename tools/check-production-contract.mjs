@@ -439,8 +439,8 @@ async function checkEnvContract() {
     return;
   }
 
-  // fallback: check railway.toml for declared variables
-  const railwayPath = path.join(root, "railway.toml");
+  // fallback: check the reference multiservice toml (not read by Railway) for declared variables
+  const railwayPath = path.join(root, "ops/railway/multiservice.reference.toml");
   let railwayRaw = "";
   if (await fileExists(railwayPath))
     railwayRaw = await fs.readFile(railwayPath, "utf8");
@@ -457,7 +457,7 @@ async function checkEnvContract() {
     throw new Error("Missing required env vars: " + stillMissing.join(", "));
   }
 
-  log("Required env vars declared in railway.toml");
+  log("Required env vars declared in ops/railway/multiservice.reference.toml");
 }
 
 async function checkWorkerRoles() {
@@ -468,8 +468,8 @@ async function checkWorkerRoles() {
   // check process.env
   if (process.env.WORKER_ROLE) roles.add(process.env.WORKER_ROLE);
 
-  // parse railway.toml for WORKER_ROLE assignments
-  const railwayPath = path.join(root, "railway.toml");
+  // parse the reference multiservice toml for WORKER_ROLE assignments
+  const railwayPath = path.join(root, "ops/railway/multiservice.reference.toml");
   if (await fileExists(railwayPath)) {
     const txt = await fs.readFile(railwayPath, "utf8");
     for (const m of txt.matchAll(/WORKER_ROLE\s*=\s*"([^"]+)"/g)) {
@@ -478,7 +478,7 @@ async function checkWorkerRoles() {
   }
 
   if (roles.size === 0) {
-    log("No WORKER_ROLE found in env or railway.toml — assuming api default");
+    log("No WORKER_ROLE found in env or the reference multiservice toml — assuming api default");
     return;
   }
 

@@ -33,7 +33,6 @@ import {
   RefreshCw,
   AlertTriangle,
   Target,
-  Loader2,
   Fingerprint,
 } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
@@ -254,7 +253,6 @@ export default function CitationsPage() {
   const [activeUrl, setActiveUrl] = useState(defaultUrl);
   const [brandSeed, setBrandSeed] = useState('');
   const [activeTab, setActiveTab] = useState<CitationTab>('engine');
-  const [demoAuditRunning, setDemoAuditRunning] = useState(false);
   const [demoMessage, setDemoMessage] = useState<string | null>(null);
   const engineRef = useRef<HTMLDivElement>(null);
 
@@ -375,20 +373,22 @@ export default function CitationsPage() {
     [urlInput]
   );
 
+  // Starts the real citation tests: the Citation Engine tab runs live platform
+  // checks for the URL. No simulated result is shown here.
   const runDemoAudit = useCallback(() => {
     const normalized = normalizePublicUrlInput(urlInput.trim());
-    if (!normalized) return;
+    if (!normalized) {
+      setDemoMessage('Enter a valid public URL to run a citation test.');
+      return;
+    }
     setUrlInput(normalized);
     setActiveUrl(normalized);
-    setDemoAuditRunning(true);
-    setDemoMessage(null);
-
-    window.setTimeout(() => {
-      setDemoAuditRunning(false);
-      setDemoMessage(
-        'Audit complete: this preview mirrors the BRAG summary layer. Open Citation Engine below for live platform tests.'
-      );
-    }, 900);
+    setActiveTab('engine');
+    setDemoMessage(`Running live citation tests for ${normalized} in the Citation Engine below.`);
+    setTimeout(
+      () => engineRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+      100
+    );
   }, [urlInput]);
 
   React.useEffect(() => {
@@ -464,14 +464,9 @@ export default function CitationsPage() {
                 <button
                   type="button"
                   onClick={runDemoAudit}
-                  disabled={demoAuditRunning}
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-teal-500 px-8 py-4 font-semibold text-black transition hover:bg-teal-400 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-teal-500 px-8 py-4 font-semibold text-black transition hover:bg-teal-400"
                 >
-                  {demoAuditRunning ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Search className="h-4 w-4" />
-                  )}
+                  <Search className="h-4 w-4" />
                   Analyze
                 </button>
               </div>
@@ -482,7 +477,6 @@ export default function CitationsPage() {
               <button
                 type="button"
                 onClick={runDemoAudit}
-                disabled={demoAuditRunning}
                 className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white/90 transition hover:border-white/20 hover:bg-white/10"
               >
                 <Zap className="h-4 w-4" />
@@ -504,7 +498,13 @@ export default function CitationsPage() {
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab('intelligence')}
+                onClick={() => {
+                  if (!hasPlanAccess(userTier, 'alignment' as any)) {
+                    setDemoMessage('The citation ledger needs the Alignment plan or higher.');
+                    return;
+                  }
+                  setActiveTab('intelligence');
+                }}
                 className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-slate-900 px-4 py-2 text-sm font-semibold text-white/80 transition hover:border-white/20 hover:text-white"
               >
                 <FileText className="h-4 w-4" />

@@ -24,7 +24,6 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import AppPageFrame from '../components/AppPageFrame.js';
-import OptimizedImage from '../components/OptimizedImage.js';
 import toast from 'react-hot-toast';
 import { apiFetch } from '../utils/api.js';
 import { useAuthStore } from '../stores/authStore.js';
@@ -252,6 +251,24 @@ function MetricPill({
         </p>
       )}
     </div>
+  );
+}
+
+function SnapshotPanel({
+  title,
+  caption,
+  children,
+}: {
+  title: string;
+  caption: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <figure className="flex flex-col rounded-2xl border border-[color:var(--border)] bg-[color:var(--bg-elevated)] p-4">
+      <p className="mb-3 text-sm font-medium text-[color:var(--text)]">{title}</p>
+      <div className="flex-1">{children}</div>
+      <figcaption className="pt-3 text-[11px] text-[color:var(--text-muted)]">{caption}</figcaption>
+    </figure>
   );
 }
 
@@ -682,6 +699,44 @@ export default function ALOEDashboardPage() {
   const displayDims = dims.length >= 1 ? dims : CANONICAL_DIMS;
   const hasDimData = dims.length >= 1;
 
+  const hasScan = data !== null && (hero.visibility_score > 0 || trend.length > 0 || hasDimData);
+  const hasCitationData = hasScan && (hero.citation_rate > 0 || hero.missed_prompts > 0);
+  const citedPct = Math.max(0, Math.min(100, Math.round(hero.citation_rate)));
+  const gapsFound = data?.opportunities?.length ?? 0;
+  const progressSteps = [
+    {
+      label: 'Scan your site',
+      done: hasScan,
+      detail: hasScan ? `Score ${hero.visibility_score}/100` : 'Not started',
+    },
+    {
+      label: 'Find what AI misses',
+      done: hasScan && gapsFound > 0,
+      detail: hasScan ? `${gapsFound} gap${gapsFound === 1 ? '' : 's'} found` : 'After scan',
+    },
+    {
+      label: 'Apply fixes',
+      done: hero.fixes_applied > 0,
+      detail: `${hero.fixes_applied} applied`,
+    },
+    {
+      label: 'Re-check results',
+      done: trend.length > 1,
+      detail: trend.length > 1 ? `${trend.length} checks` : 'After fixes',
+    },
+  ];
+  const readabilityBands = [
+    { label: 'Easy to read', min: 70, max: 101, color: 'var(--signal)' },
+    { label: 'Needs work', min: 40, max: 70, color: 'var(--amber)' },
+    { label: 'Hard to read', min: -1, max: 40, color: '#e24b4a' },
+  ].map((band) => ({
+    ...band,
+    count: pageSummaries.filter((p) => {
+      const score = Number(p.extractability_score || 0);
+      return score >= band.min && score < band.max;
+    }).length,
+  }));
+
   return (
     <AppPageFrame
       icon={Activity}
@@ -762,50 +817,107 @@ export default function ALOEDashboardPage() {
       </div>
 
       <div className="grid gap-3 lg:grid-cols-3 mb-5">
-        <figure className="rounded-2xl border border-[color:var(--border)] bg-[color:var(--bg-elevated)] p-2.5">
-          <OptimizedImage
-            src="/images/platform/audit-pipeline-flow.webp"
-            srcSet="/images/platform/audit-pipeline-flow-960.webp 960w, /images/platform/audit-pipeline-flow.webp 1200w"
-            sizes="(max-width: 1024px) 94vw, 32vw"
-            width={916}
-            height={820}
-            alt="Audit pipeline flow from ingestion to scoring and remediation."
-            className="w-full h-auto rounded-xl"
-          />
-          <figcaption className="pt-2 text-[11px] text-[color:var(--text-muted)] px-1">
-            Pipeline trace view
-          </figcaption>
-        </figure>
+        <SnapshotPanel
+          title="Your progress"
+          caption="Where you are in the scan, fix and re-check cycle."
+        >
+          <ol className="space-y-2.5" aria-label="Progress steps">
+            {progressSteps.map((step, index) => (
+              <li key={step.label} className="flex items-center gap-3">
+                <span
+                  className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+                    step.done
+                      ? 'bg-[color:var(--signal-glow)] text-[color:var(--signal)]'
+                      : 'bg-[color:var(--bg-panel)] text-[color:var(--text-muted)]'
+                  }`}
+                  aria-hidden="true"
+                >
+                  {step.done ? <CheckCircle2 className="h-3.5 w-3.5" /> : index + 1}
+                </span>
+                <span className="flex-1 text-xs text-[color:var(--text)]">{step.label}</span>
+                <span className="text-[11px] text-[color:var(--text-dim)]">{step.detail}</span>
+              </li>
+            ))}
+          </ol>
+        </SnapshotPanel>
 
-        <figure className="rounded-2xl border border-[color:var(--border)] bg-[color:var(--bg-elevated)] p-2.5">
-          <OptimizedImage
-            src="/images/platform/data-aggregation.webp"
-            srcSet="/images/platform/data-aggregation-960.webp 960w, /images/platform/data-aggregation.webp 1200w"
-            sizes="(max-width: 1024px) 94vw, 32vw"
-            width={1024}
-            height={1024}
-            alt="Data aggregation surface combining cross-model evidence streams."
-            className="w-full h-auto rounded-xl"
-          />
-          <figcaption className="pt-2 text-[11px] text-[color:var(--text-muted)] px-1">
-            Aggregation layer
-          </figcaption>
-        </figure>
+        <SnapshotPanel
+          title="AI answers that cite you"
+          caption="Share of tracked AI answers that name or link your site."
+        >
+          {hasCitationData ? (
+            <>
+              <p className="text-2xl font-medium text-[color:var(--text)]">
+                {citedPct}%
+                <span className="ml-1.5 text-xs font-normal text-[color:var(--text-dim)]">
+                  cited
+                </span>
+              </p>
+              <div
+                className="mt-3 flex h-2.5 w-full overflow-hidden rounded-full bg-[color:var(--bg-panel)]"
+                role="img"
+                aria-label={`${citedPct}% of tracked AI answers cite your site`}
+              >
+                <div
+                  className="h-full bg-[color:var(--signal)] transition-all duration-500"
+                  style={{ width: `${citedPct}%` }}
+                />
+              </div>
+              <div className="mt-3 flex justify-between text-[11px] text-[color:var(--text-dim)]">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[color:var(--signal)]" />
+                  Cited {citedPct}%
+                </span>
+                <span>
+                  {hero.missed_prompts} prompt{hero.missed_prompts === 1 ? '' : 's'} not citing you
+                </span>
+              </div>
+            </>
+          ) : (
+            <p className="text-xs text-[color:var(--text-dim)]">
+              Run a scan to see how often AI answers cite your site.
+            </p>
+          )}
+        </SnapshotPanel>
 
-        <figure className="rounded-2xl border border-[color:var(--border)] bg-[color:var(--bg-elevated)] p-2.5">
-          <OptimizedImage
-            src="/images/platform/invisible-visibility-content-compression.webp"
-            srcSet="/images/platform/invisible-visibility-content-compression-960.webp 960w, /images/platform/invisible-visibility-content-compression.webp 1200w"
-            sizes="(max-width: 1024px) 94vw, 32vw"
-            width={1024}
-            height={1024}
-            alt="Content compression diagnostic map for extractability bottlenecks."
-            className="w-full h-auto rounded-xl"
-          />
-          <figcaption className="pt-2 text-[11px] text-[color:var(--text-muted)] px-1">
-            Compression diagnostics
-          </figcaption>
-        </figure>
+        <SnapshotPanel
+          title="How readable your pages are"
+          caption="How easily AI can pull clear answers from each page."
+        >
+          {pageSummaries.length > 0 ? (
+            <>
+              <div className="space-y-2">
+                {readabilityBands.map((band) => (
+                  <div key={band.label} className="flex items-center gap-3">
+                    <span className="w-[92px] flex-shrink-0 text-xs text-[color:var(--text-dim)]">
+                      {band.label}
+                    </span>
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-[color:var(--bg-panel)]">
+                      <div
+                        className="h-2 rounded-full transition-all duration-500"
+                        style={{
+                          width: `${(band.count / pageSummaries.length) * 100}%`,
+                          background: band.color,
+                        }}
+                      />
+                    </div>
+                    <span className="w-6 text-right text-xs font-medium text-[color:var(--text)]">
+                      {band.count}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 text-[11px] text-[color:var(--text-dim)]">
+                {pageSummaries.length} page{pageSummaries.length === 1 ? '' : 's'} checked
+                {schemaMissing ? ` · ${schemaMissing} missing structured data` : ''}
+              </p>
+            </>
+          ) : (
+            <p className="text-xs text-[color:var(--text-dim)]">
+              Run a scan to see which of your pages AI can read easily.
+            </p>
+          )}
+        </SnapshotPanel>
       </div>
 
       {/* Main grid */}

@@ -841,7 +841,7 @@ Starter, Alignment, and Signal tiers include exports and shareable report links.
 Server-side hard caps. Your tier limit is checked before every analysis request. When you hit your monthly limit, you see a clear message with next reset time.
 
 **Q: What platforms does this cover?**
-ChatGPT (with browsing), Perplexity, Claude, Google Gemini / AI Overviews, Bing Copilot, and You.com.
+Audits test how ChatGPT, Perplexity, Claude, and Google Gemini answer questions about your site. The fixes also help with Google AI Overviews and other answer engines, but Bing Copilot and You.com are not tested directly.
 
 **Q: Do I need technical knowledge?**
 Not at all. Reports are in plain language with prioritized recommendations. Each suggestion tells you exactly what to change and why. Technical details are available for developers too.

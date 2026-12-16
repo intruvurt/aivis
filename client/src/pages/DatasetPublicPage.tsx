@@ -1,8 +1,9 @@
 /**
  * DatasetPublicPage, Public landing page for /dataset.
  *
- * Schema: Dataset + BreadcrumbList
- * AEO: Direct answer first, dataset description, citation readiness context
+ * Describes Dataset Studio (/app/dataset) as it exists: the user's own
+ * audit recommendations and pasted text, AI labels, marked AI examples,
+ * and entry verification. No public benchmark, no export API.
  */
 import React from 'react';
 import { Link } from 'react-router-dom';
@@ -12,62 +13,24 @@ import PublicPageFrame from '../components/PublicPageFrame.js';
 import {
   buildWebPageSchema,
   buildBreadcrumbSchema,
-  BASE_URL,
-  ORGANIZATION_ID,
 } from '../lib/seoSchema.js';
-
-function buildDatasetSchema(): Record<string, unknown> {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Dataset',
-    '@id': `${BASE_URL}/dataset#dataset`,
-    name: 'AiVIS Cite Ledger Citation Readiness Benchmark Dataset',
-    description:
-      'Weekly-updated benchmark dataset of AI citation readiness scores across 500+ web entities, measuring citation rates across ChatGPT, Perplexity, and Bing Copilot using the ten-family AiVIS Cite Ledger audit methodology. Includes entity clarity, schema coverage, parsability, and trust vector scores.',
-    url: `${BASE_URL}/dataset`,
-    creator: { '@id': ORGANIZATION_ID },
-    publisher: { '@id': ORGANIZATION_ID },
-    license: 'https://creativecommons.org/licenses/by/4.0/',
-    encodingFormat: 'application/json',
-    temporalCoverage: '2026/..',
-    spatialCoverage: 'Worldwide',
-    measurementMethod: 'Direct AI model probing with CITE LEDGER evidence recording',
-    variableMeasured: [
-      'Citation rate (% of queries resulting in AI citation)',
-      'Entity clarity score (0–100)',
-      'Schema coverage score (0–100)',
-      'AI parsability score (0–100)',
-      'Trust vector score (0–100)',
-      'Displacement rate (% of queries where competitor cited instead)',
-    ],
-    isAccessibleForFree: false,
-    conditionsOfAccess: 'Available to Signal and Agency tier subscribers via API',
-    includedInDataCatalog: {
-      '@type': 'DataCatalog',
-      name: 'AiVIS Cite Ledger Data Services',
-      url: `${BASE_URL}/dataset`,
-    },
-  };
-}
 
 export default function DatasetPublicPage() {
   usePageMeta({
-    title: 'AiVIS Cite Ledger Citation Readiness Dataset, AI Visibility Benchmark Data',
+    title: 'Dataset Studio, Turn AiVIS Audit Findings into a Labeled Dataset',
     description:
-      'Weekly-updated benchmark dataset of AI citation readiness scores across 500+ entities, measuring citation rates across ChatGPT, Perplexity, and Bing Copilot. Available via API to Signal and Agency tier subscribers.',
+      'Dataset Studio collects the recommendations from your AiVIS audits and any text you paste into one list, labels each entry with AI, and verifies entries so you can prove later they have not changed. Available on Signal and Agency plans.',
     path: '/dataset',
     structuredData: [
-      buildDatasetSchema(),
       buildWebPageSchema({
         path: '/dataset',
-        name: 'AiVIS Cite Ledger Citation Readiness Benchmark Dataset',
+        name: 'AiVIS Dataset Studio',
         description:
-          'Weekly AI citation readiness benchmark dataset with entity clarity, schema, parsability, and trust vector scores across 500+ web entities.',
-        mainEntityId: `${BASE_URL}/dataset#dataset`,
+          'Collect audit recommendations and pasted text in one list, label them with AI, add clearly marked AI examples, and verify entries.',
       }),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
-        { name: 'Dataset', path: '/dataset' },
+        { name: 'Dataset Studio', path: '/dataset' },
       ]),
     ],
   });
@@ -75,58 +38,53 @@ export default function DatasetPublicPage() {
   return (
     <PublicPageFrame
       icon={Database}
-      title="AiVIS Cite Ledger Citation Readiness Dataset"
-      subtitle="Weekly-updated AI visibility benchmark, 500+ entities across ten scoring families"
+      title="AiVIS Dataset Studio"
+      subtitle="Your audit findings and notes, labeled and verified in one place"
       backTo="/"
     >
       {/* Direct answer */}
       <section className="mb-8 p-5 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.04]">
         <p className="text-white text-base font-medium leading-relaxed">
-          The AiVIS Cite Ledger Citation Readiness Dataset is a weekly-updated benchmark of AI
-          citation probability scores across 500+ web entities. It measures citation rates against
-          ChatGPT, Perplexity, and Bing Copilot using the{' '}
+          Dataset Studio is a workspace inside AiVIS for Signal and Agency plans. Every
+          recommendation from your{' '}
           <Link to="/audit-methodology" className="text-emerald-400 hover:underline font-medium">
-            AiVIS Cite Ledger AI visibility audit methodology
-          </Link>
-          through the ten-family citation readiness framework. Each entity record includes entity
-          clarity, schema coverage, parsability, trust vector, and displacement scores.
+            AiVIS audits
+          </Link>{' '}
+          is added to it automatically, and you can paste in your own text too. Each entry is
+          labeled with AI and can be verified, so you can prove later that it has not changed. It
+          holds your own data only. It is not a public benchmark of other websites.
         </p>
       </section>
 
-      {/* What the dataset contains */}
+      {/* What it does */}
       <section className="mb-10">
-        <h2 className="text-xl font-bold text-white mb-5">What Does the Dataset Contain?</h2>
+        <h2 className="text-xl font-bold text-white mb-5">What Can You Do in Dataset Studio?</h2>
         <dl className="grid gap-4 sm:grid-cols-2">
           {[
             {
-              label: 'Citation rate',
+              label: 'Collect audit findings',
               detail:
-                'Percentage of intent-matched queries that result in the entity being cited by each AI engine.',
+                'Recommendations from each audit you run are added as entries, so nothing gets lost between audits.',
             },
             {
-              label: 'Entity clarity score',
+              label: 'Add your own text',
               detail:
-                'Composite score (0–100) measuring how unambiguously AI systems identify the entity.',
+                'Paste in content, notes, or answers you want to keep alongside your audit findings.',
             },
             {
-              label: 'Schema coverage score',
+              label: 'Label entries with AI',
               detail:
-                "Percentage of applicable schema.org types present and valid on the entity's key pages.",
+                'Each entry is tagged with a category, severity, and the key names it mentions, so you can sort and review it quickly.',
             },
             {
-              label: 'AI parsability score',
+              label: 'Add AI examples',
               detail:
-                "Measure of how cleanly AI systems can extract accurate claims from the entity's content.",
+                'Generate extra example entries. They are always marked as AI-made so they never mix with your real data.',
             },
             {
-              label: 'Brand integrity vector score',
+              label: 'Verify entries',
               detail:
-                'E-E-A-T signal coverage including author identity, publication dates, and source citations.',
-            },
-            {
-              label: 'Displacement rate',
-              detail:
-                'Percentage of queries where a competitor is cited instead of the target entity.',
+                'Verifying an entry records a fingerprint of its text and labels. If either changes later, the fingerprint no longer matches.',
             },
           ].map((item) => (
             <div key={item.label} className="p-4 rounded-lg border border-white/10 bg-white/[0.02]">
@@ -137,31 +95,19 @@ export default function DatasetPublicPage() {
         </dl>
       </section>
 
-      {/* Update frequency */}
-      <section className="mb-10">
-        <h2 className="text-xl font-bold text-white mb-4">How Often Is the Dataset Updated?</h2>
-        <p className="text-slate-300 leading-relaxed">
-          The dataset is updated weekly. Each update run re-probes all 500+ entities across the full
-          AI engine set, records new citation events in the CITE LEDGER, and computes updated
-          composite scores. Subscribers can access historical weekly snapshots via the API to
-          measure citation rate trends over time.
-        </p>
-      </section>
-
       {/* Access */}
       <section className="mb-10">
-        <h2 className="text-xl font-bold text-white mb-4">How Do I Access the Dataset?</h2>
+        <h2 className="text-xl font-bold text-white mb-4">How Do I Get Access?</h2>
         <p className="text-slate-300 leading-relaxed mb-4">
-          The citation readiness dataset is available to Signal and Agency tier subscribers via the
-          AiVIS Cite Ledger REST API. Endpoints support entity lookup by domain, score history
-          queries, competitor comparison, and bulk export.
+          Dataset Studio is included in the Signal and Agency plans. Once you upgrade, open it from
+          the app menu.
         </p>
         <div className="flex flex-wrap gap-3">
           <Link
             to="/signal-tier"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-orange-500/30 text-orange-400 hover:bg-white/5 text-sm transition-colors"
           >
-            Signal tier, API included <ArrowRight className="w-3.5 h-3.5" />
+            See the Signal plan <ArrowRight className="w-3.5 h-3.5" />
           </Link>
           <Link
             to="/pricing"
@@ -170,14 +116,6 @@ export default function DatasetPublicPage() {
             Compare all plans <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
-      </section>
-
-      {/* License */}
-      <section className="mb-6 p-4 rounded-lg border border-white/10 text-sm text-slate-500">
-        <p>
-          <strong className="text-slate-400">License:</strong> Creative Commons Attribution 4.0 (CC
-          BY 4.0). Attribution required: "AiVIS Cite Ledger Citation Readiness Dataset, aivis.biz".
-        </p>
       </section>
     </PublicPageFrame>
   );

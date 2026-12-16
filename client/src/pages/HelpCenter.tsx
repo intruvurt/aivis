@@ -363,11 +363,6 @@ const CATEGORIES: HelpCategory[] = [
         tags: ['urlhaus', 'google', 'safe browsing', 'heuristics', 'providers'],
       },
       {
-        q: 'How do I verify dataset visibility capabilities and live feeds?',
-        a: 'Signal+ users can validate dataset visibility surfaces from the Dataset and API layers. User-facing routes include /dataset and /visibility-ledger. API surfaces include /api/dataset/visibility/heat (snapshot ranking) and /api/dataset/visibility/stream (SSE updates). Use these together to verify retrieval context, visibility movement, and drift status over time.',
-        tags: ['dataset', 'visibility', 'stream', 'heat index', 'signal', 'api'],
-      },
-      {
         q: 'Which MCP and WebMCP endpoints are live for agent integrations?',
         a: 'Start with discovery manifests at /.well-known/mcp.json and /.well-known/webmcp.json, then call tool endpoints on the API host with valid bearer credentials for your tier. In plain terms, these are the entry points for assistant-based automation. Technically, they expose tool contracts used for citation tracking, competitor workflows, brand integrity checks, and monitoring actions. Use /api-docs and /integrations to confirm current endpoint versions before production setup.',
         tags: ['mcp', 'webmcp', 'manifest', 'agent integration', 'api docs'],

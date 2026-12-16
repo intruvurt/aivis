@@ -63,30 +63,78 @@ export interface AttributionCheckInput {
   brandId: string;
   attributionStatus: 'verified' | 'misattributed' | 'unresolved';
   evidenceHash: string;
+  method: string;
+  modelVersion: string;
+  rawResponse: string;
+  reason: string;
 }
 
-/** Record one attribution check. Refused unless the prompt is bound to this brand and the scan is committed. */
-export async function recordAttributionCheck(userId: string, input: AttributionCheckInput): Promise<void> {
+/**
+ * Record one automatic attribution check. Refused unless the prompt is bound to this brand
+ * and the scan is committed. The row is never updated afterwards.
+ */
+export async function recordAttributionCheck(userId: string, input: AttributionCheckInput): Promise<number> {
   if (!input.evidenceHash) throw new PromptAttributionError('Evidence hash is required.');
+  if (!input.method || !input.modelVersion) throw new PromptAttributionError('Method and model version are required.');
   const ctx = await loadQueryContext(userId, input.scanQueryId);
   if (!ctx.audit_id || !ctx.user_id) throw new PromptAttributionError('Scan has no provable owner.');
   if (!isCommittedScanStatus(ctx.scan_status)) throw new PromptAttributionError('Scan has not committed yet.');
   if (ctx.brand_id !== input.brandId) throw new PromptAttributionError('Prompt is not bound to this brand.');
 
-  await getPool().query(
+  const res = await getPool().query(
     `INSERT INTO prompt_attribution_checks
-       (scan_query_id, audit_id, tenant_id, brand_id, attribution_status, evidence_hash)
-     VALUES ($1, $2, $3, $4, $5, $6)
-     ON CONFLICT (scan_query_id, brand_id, evidence_hash) DO NOTHING`,
-    [input.scanQueryId, ctx.audit_id, userId, input.brandId, input.attributionStatus, input.evidenceHash],
+       (scan_query_id, audit_id, tenant_id, brand_id, attribution_status, evidence_hash,
+        method, model_version, raw_response, reason)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+     ON CONFLICT (scan_query_id, brand_id, evidence_hash) DO NOTHING
+     RETURNING id`,
+    [
+      input.scanQueryId, ctx.audit_id, userId, input.brandId, input.attributionStatus, input.evidenceHash,
+      input.method, input.modelVersion, input.rawResponse, input.reason,
+    ],
+  );
+  return Number(res.rows[0]?.id ?? 0);
+}
+
+/**
+ * Manual review. Allowed only on an automatic result that was unresolved (ambiguous).
+ * Never overwrites the automated row; the reviewer's verdict is appended as an override.
+ */
+export async function recordManualOverride(
+  userId: string,
+  checkId: number,
+  state: 'verified' | 'misattributed' | 'unresolved',
+  note: string,
+): Promise<void> {
+  const res = await getPool().query(
+    `SELECT id, attribution_status FROM prompt_attribution_checks WHERE id = $1 AND tenant_id = $2`,
+    [checkId, userId],
+  );
+  const row = res.rows[0] as { id: number; attribution_status: string } | undefined;
+  if (!row) throw new PromptAttributionError('Attribution check not available to this account.');
+  if (row.attribution_status !== 'unresolved') {
+    throw new PromptAttributionError('Only ambiguous automatic results can be reviewed manually.');
+  }
+  await getPool().query(
+    `INSERT INTO prompt_attribution_overrides (check_id, reviewer_user_id, state, note)
+     VALUES ($1, $2, $3, $4)`,
+    [checkId, userId, state, String(note || '').slice(0, 1000)],
   );
 }
 
-/** Links for one audit owned by userId, shaped for resolveAttribution after verification. */
+/**
+ * Effective links for one audit owned by userId. The latest manual override wins over the
+ * automated result, and the automated result stays in the table.
+ */
 export async function loadPromptAttributionLinks(userId: string, auditId: string): Promise<PromptAttributionLink[]> {
   const res = await getPool().query(
-    `SELECT pac.scan_query_id, pac.audit_id, pac.tenant_id, pac.brand_id,
-            pac.attribution_status, pac.evidence_hash
+    `SELECT pac.id, pac.scan_query_id, pac.audit_id, pac.tenant_id, pac.brand_id,
+            pac.evidence_hash,
+            COALESCE(
+              (SELECT o.state FROM prompt_attribution_overrides o
+                WHERE o.check_id = pac.id ORDER BY o.id DESC LIMIT 1),
+              pac.attribution_status
+            ) AS effective_status
        FROM prompt_attribution_checks pac
       WHERE pac.audit_id = $1 AND pac.tenant_id = $2
       ORDER BY pac.id ASC`,
@@ -97,7 +145,7 @@ export async function loadPromptAttributionLinks(userId: string, auditId: string
     auditId: String(r.audit_id),
     brandId: String(r.brand_id),
     tenantId: String(r.tenant_id),
-    attributionStatus: r.attribution_status,
+    attributionStatus: r.effective_status,
     evidenceHash: String(r.evidence_hash),
   }));
 }

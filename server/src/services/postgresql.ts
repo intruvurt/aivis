@@ -2519,6 +2519,22 @@ export async function runMigrations(): Promise<void> {
               UNIQUE (scan_query_id, brand_id, evidence_hash)
             )`,
               `CREATE INDEX IF NOT EXISTS idx_prompt_attribution_checks_audit ON prompt_attribution_checks(audit_id)`,
+              // Automatic check provenance: method, model version, the original response, and the reason
+              `ALTER TABLE prompt_attribution_checks ADD COLUMN IF NOT EXISTS method TEXT`,
+              `ALTER TABLE prompt_attribution_checks ADD COLUMN IF NOT EXISTS model_version TEXT`,
+              `ALTER TABLE prompt_attribution_checks ADD COLUMN IF NOT EXISTS raw_response TEXT`,
+              `ALTER TABLE prompt_attribution_checks ADD COLUMN IF NOT EXISTS reason TEXT`,
+              // Manual review is an append-only override for ambiguous automated results only.
+              // The automated row is never modified.
+              `CREATE TABLE IF NOT EXISTS prompt_attribution_overrides (
+              id BIGSERIAL PRIMARY KEY,
+              check_id BIGINT NOT NULL REFERENCES prompt_attribution_checks(id) ON DELETE CASCADE,
+              reviewer_user_id UUID NOT NULL,
+              state TEXT NOT NULL CHECK (state IN ('verified','misattributed','unresolved')),
+              note TEXT,
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )`,
+              `CREATE INDEX IF NOT EXISTS idx_prompt_attribution_overrides_check ON prompt_attribution_overrides(check_id)`,
               // SOURCES (authority layer, deduplicated by domain)
               `CREATE TABLE IF NOT EXISTS sources (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

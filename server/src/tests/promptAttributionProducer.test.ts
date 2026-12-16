@@ -6,6 +6,7 @@ vi.mock('../services/postgresql.js', () => ({ getPool: () => ({ query }) }));
 import {
   bindPromptToBrand,
   recordAttributionCheck,
+  recordManualOverride,
   loadPromptAttributionLinks,
   PromptAttributionError,
 } from '../services/promptAttributionProducer.js';
@@ -42,12 +43,16 @@ describe('bindPromptToBrand', () => {
 });
 
 describe('recordAttributionCheck', () => {
-  const input = { scanQueryId: Q, brandId: 'brand-1', attributionStatus: 'verified' as const, evidenceHash: 'h1' };
+  const input = {
+    scanQueryId: Q, brandId: 'brand-1', attributionStatus: 'verified' as const, evidenceHash: 'h1',
+    method: 'entity_identification_v1', modelVersion: 'm-1', rawResponse: 'raw text', reason: 'entity_matches_intended_brand',
+  };
 
   it('records a check for a committed, owned, bound prompt', async () => {
-    query.mockResolvedValueOnce({ rows: [ctx()] }).mockResolvedValueOnce({ rows: [] });
-    await recordAttributionCheck(USER, input);
-    expect(query).toHaveBeenLastCalledWith(expect.stringContaining('INSERT INTO prompt_attribution_checks'), [Q, AUDIT, USER, 'brand-1', 'verified', 'h1']);
+    query.mockResolvedValueOnce({ rows: [ctx()] }).mockResolvedValueOnce({ rows: [{ id: 7 }] });
+    const id = await recordAttributionCheck(USER, input);
+    expect(id).toBe(7);
+    expect(query).toHaveBeenLastCalledWith(expect.stringContaining('INSERT INTO prompt_attribution_checks'), [Q, AUDIT, USER, 'brand-1', 'verified', 'h1', 'entity_identification_v1', 'm-1', 'raw text', 'entity_matches_intended_brand']);
   });
 
   it('refuses an uncommitted scan', async () => {
@@ -71,11 +76,30 @@ describe('recordAttributionCheck', () => {
   });
 });
 
+describe('manual override', () => {
+  it('allowed only on an ambiguous automatic result, appended, never overwriting', async () => {
+    query.mockResolvedValueOnce({ rows: [{ id: 3, attribution_status: 'unresolved' }] }).mockResolvedValueOnce({ rows: [] });
+    await recordManualOverride(USER, 3, 'verified', 'checked the page');
+    expect(query).toHaveBeenLastCalledWith(expect.stringContaining('INSERT INTO prompt_attribution_overrides'), [3, USER, 'verified', 'checked the page']);
+    expect(query.mock.calls.some((c) => /UPDATE prompt_attribution_checks/.test(String(c[0])))).toBe(false);
+  });
+
+  it('refuses to override a verified or misattributed automatic result', async () => {
+    query.mockResolvedValueOnce({ rows: [{ id: 3, attribution_status: 'misattributed' }] });
+    await expect(recordManualOverride(USER, 3, 'verified', 'x')).rejects.toThrow('Only ambiguous');
+  });
+
+  it("refuses another tenant's check", async () => {
+    query.mockResolvedValueOnce({ rows: [] });
+    await expect(recordManualOverride(OTHER, 3, 'verified', 'x')).rejects.toBeInstanceOf(PromptAttributionError);
+  });
+});
+
 describe('end to end: producer output through verifier and attribution', () => {
   it('a recorded misattribution is honoured for that brand only, after verification', async () => {
     query.mockResolvedValueOnce({ rows: [{
       audit_id: AUDIT, tenant_id: USER, scan_query_id: Q, brand_id: 'brand-1',
-      attribution_status: 'misattributed', evidence_hash: 'h1',
+      effective_status: 'misattributed', evidence_hash: 'h1',
     }] });
     const links = await loadPromptAttributionLinks(USER, AUDIT);
     expect(links).toHaveLength(1);

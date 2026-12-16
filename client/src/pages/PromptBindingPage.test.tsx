@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../hooks/usePageMeta.js', () => ({ usePageMeta: () => undefined }));
 
-const api = vi.hoisted(() => ({ listScanPrompts: vi.fn(), bindPrompt: vi.fn() }));
+const api = vi.hoisted(() => ({ listScanPrompts: vi.fn(), bindPrompt: vi.fn(), listOwnerScans: vi.fn() }));
 vi.mock('../services/promptBindingApi.js', () => api);
 
 import PromptBindingPage from './PromptBindingPage.js';
@@ -25,6 +25,7 @@ function renderPage() {
 
 describe('PromptBindingPage', () => {
   beforeEach(() => {
+    api.listOwnerScans.mockReset();
     api.listScanPrompts.mockReset();
     api.bindPrompt.mockReset();
   });
@@ -37,8 +38,8 @@ describe('PromptBindingPage', () => {
     });
     renderPage();
     expect(await screen.findByText('best crm tools')).toBeTruthy();
-    expect(screen.getByText(/Not bound yet/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Bind to acme.example/ })).toBeTruthy();
+    expect(screen.getByText(/Not confirmed yet/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Confirm: about acme.example/ })).toBeTruthy();
   });
 
   it('shows bound prompts without a bind button', async () => {
@@ -48,8 +49,21 @@ describe('PromptBindingPage', () => {
       prompts: [{ ...base, scan_query_id: 'q1', query: 'best crm tools', brand_id: 'acme.example' }],
     });
     renderPage();
-    expect(await screen.findByText(/Bound to acme.example/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Bind to/ })).toBeNull();
+    expect(await screen.findByText(/Confirmed as about acme.example/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Confirm: about/ })).toBeNull();
+  });
+
+  it('lists the scans the owner can open as links when no scan is chosen', async () => {
+    api.listOwnerScans.mockResolvedValue({ ok: true, error: null, scans: [{ scan_id: 's1', domain: 'acme.example', created_at: '2026-12-16T00:00:00Z' }] });
+    render(
+      <MemoryRouter initialEntries={['/app/prompt-binding']}>
+        <Routes>
+          <Route path="/app/prompt-binding" element={<PromptBindingPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    const link = await screen.findByRole('link', { name: /acme.example/ });
+    expect(link.getAttribute('href')).toBe('/app/prompt-binding/s1');
   });
 
   it('binds only after the owner clicks, then reloads the list', async () => {
@@ -67,9 +81,9 @@ describe('PromptBindingPage', () => {
     api.bindPrompt.mockResolvedValue({ ok: true, error: null });
     renderPage();
     expect(api.bindPrompt).not.toHaveBeenCalled();
-    fireEvent.click(await screen.findByRole('button', { name: /Bind to acme.example/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Confirm: about acme.example/ }));
     await waitFor(() => expect(api.bindPrompt).toHaveBeenCalledWith('q1', 'acme.example'));
-    expect(await screen.findByText(/Bound to acme.example/)).toBeTruthy();
+    expect(await screen.findByText(/Confirmed as about acme.example/)).toBeTruthy();
   });
 
   it('shows the server error for a row when binding is refused', async () => {
@@ -80,7 +94,7 @@ describe('PromptBindingPage', () => {
     });
     api.bindPrompt.mockResolvedValue({ ok: false, error: 'Brand must be the audited domain of this scan.' });
     renderPage();
-    fireEvent.click(await screen.findByRole('button', { name: /Bind to acme.example/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Confirm: about acme.example/ }));
     expect(await screen.findByText('Brand must be the audited domain of this scan.')).toBeTruthy();
   });
 });

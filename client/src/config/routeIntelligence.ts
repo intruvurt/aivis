@@ -276,6 +276,13 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         minTier: 'signal',
       },
       {
+        to: '/app/prompt-binding',
+        labelKey: 'sidebar.brandPrompts',
+        iconName: 'Target',
+        tooltipKey: 'sidebar.tip.brandPrompts',
+        minTier: 'signal',
+      },
+      {
         to: '/app/forensic-workbench',
         labelKey: 'sidebar.forensicWorkbench',
         iconName: 'Layers',

@@ -299,7 +299,10 @@ export function generateGroundedFindings(
     const extraItems = (FINDING_EXTRA_KEYS[dimension] ?? [])
       .map((k) => byKey.get(k))
       .filter((i): i is SSFREvidenceItem => Boolean(i));
-    const items = [...scoredItems, ...extraItems];
+    // A key can be both scored and display-only for a dimension; list it once
+    // (cf_markdown_agents printed its gap twice in one finding, 16 Dec 2026).
+    const scoredKeys = new Set(scoredItems.map((i) => i.evidence_key));
+    const items = [...scoredItems, ...extraItems.filter((i) => !scoredKeys.has(i.evidence_key))];
     if (items.length === 0) continue; // never invent a finding without evidence
 
     const have: string[] = [];
@@ -313,8 +316,8 @@ export function generateGroundedFindings(
       values[item.evidence_key] = item.value;
       evidenceStatuses[item.evidence_key] = item.status;
       const { have: h, gap } = describeKey(item);
-      if (h) have.push(h);
-      if (gap) gaps.push(gap);
+      if (h && !have.includes(h)) have.push(h);
+      if (gap && !gaps.includes(gap)) gaps.push(gap);
     }
 
     const statusBasis = scoredItems.length ? scoredItems : items;

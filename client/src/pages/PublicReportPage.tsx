@@ -499,11 +499,28 @@ export default function PublicReportPage() {
         const grades = Array.isArray(reportResult?.category_grades)
           ? reportResult.category_grades
           : [];
+        const clampScore = (n: unknown): number | null =>
+          typeof n === 'number' && Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : null;
+        // Audits write category_grades with the canonical avs-v3 labels (see
+        // promptRegistry REQUIRED_CATEGORY_LABELS); `category` is optional and
+        // usually absent. Matching only on `category` left all ten cells "—"
+        // on public reports (appscout.co, 16 Dec 2026).
+        const exact = grades.find(
+          (grade) =>
+            String(grade.category || '') === meta.key ||
+            String(grade.label || '')
+              .trim()
+              .toLowerCase() === meta.label.toLowerCase()
+        );
+        const exactScore = clampScore(exact?.score);
+        if (exactScore !== null) return exactScore;
         const findGrade = (matcher: RegExp): number | null => {
-          const hit = grades.find((grade) => matcher.test(String(grade.category || '')));
-          return typeof hit?.score === 'number' ? Math.max(0, Math.min(100, hit.score)) : null;
+          const hit = grades.find((grade) =>
+            matcher.test(String(grade.category || grade.label || ''))
+          );
+          return clampScore(hit?.score);
         };
-        // Map canonical dimension keys to the closest grade matcher.
+        // Older audits: map canonical dimension keys to the closest grade matcher.
         const key = meta.key;
         if (key === 'schema_structured_data') {
           return findGrade(/retrieval|authority|crawl|index|access/i) ?? null;
@@ -1015,7 +1032,9 @@ export default function PublicReportPage() {
                     Detailed findings, from your page's actual content
                   </p>
                   {groundedSummary && (
-                    <p className="text-sm text-white/70 whitespace-pre-line">{groundedSummary}</p>
+                    // The summary's first line is the lead; the bullets after it
+                    // repeat the first findings, which the list below shows in full.
+                    <p className="text-sm text-white/70">{groundedSummary.split('\n')[0]}</p>
                   )}
                   <ul className="space-y-2">
                     {groundedFindings.map((f, i) => (

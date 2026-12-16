@@ -2504,6 +2504,21 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
               `CREATE INDEX IF NOT EXISTS idx_scan_queries_scan ON scan_queries(scan_id)`,
+              // PR 5: brand link on prompts (explicit binding only; never inferred or backfilled)
+              `ALTER TABLE scan_queries ADD COLUMN IF NOT EXISTS brand_id TEXT`,
+              // PR 5: append-only attribution checks, the producer output for prompt-to-brand links
+              `CREATE TABLE IF NOT EXISTS prompt_attribution_checks (
+              id BIGSERIAL PRIMARY KEY,
+              scan_query_id UUID NOT NULL REFERENCES scan_queries(id) ON DELETE CASCADE,
+              audit_id UUID NOT NULL,
+              tenant_id UUID NOT NULL,
+              brand_id TEXT NOT NULL,
+              attribution_status TEXT NOT NULL CHECK (attribution_status IN ('verified','misattributed','unresolved')),
+              evidence_hash TEXT NOT NULL,
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              UNIQUE (scan_query_id, brand_id, evidence_hash)
+            )`,
+              `CREATE INDEX IF NOT EXISTS idx_prompt_attribution_checks_audit ON prompt_attribution_checks(audit_id)`,
               // SOURCES (authority layer, deduplicated by domain)
               `CREATE TABLE IF NOT EXISTS sources (
               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

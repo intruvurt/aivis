@@ -12,7 +12,7 @@ const ROBOTS_FAQ = [
   {
     question: 'Which AI bots should be allowed to crawl my site?',
     answer:
-      "GPTBot (OpenAI/ChatGPT), ClaudeBot (Anthropic), PerplexityBot, Googlebot-Extended (Google AI Overview), OAI-SearchBot, and YouBot are the primary AI crawler user agents affecting citation and answer inclusion. Blocking any of these reduces your probability of appearing in that platform's AI-generated answers. Common robots.txt mistakes include using wildcard blocks (User-agent: *) that inadvertently block AI bots, or adding GPTBot to disallow lists over opt-out preferences without realizing the cost to AI visibility.",
+      'AI companies now run separate agents for training, search indexing, and user-requested fetches. The search agents that decide whether you can appear in AI answers are OAI-SearchBot (ChatGPT search), Claude-SearchBot (Claude), and PerplexityBot (Perplexity). GPTBot and ClaudeBot are training crawlers: blocking them opts you out of model training but does not remove you from ChatGPT or Claude search. Google-Extended is a robots.txt token, not a crawler, and Google says it does not affect Search inclusion or ranking, including AI Overviews. The most common mistake is a wildcard block (User-agent: *) that catches search agents with no group of their own.',
   },
   {
     question: 'What is the difference between robots.txt, meta robots, and X-Robots-Tag?',
@@ -72,7 +72,7 @@ export default function RobotsCheckerPage() {
   usePageMeta({
     title: 'AI Crawler Access Checker \u2014 Robots.txt Audit for AI Bots',
     description:
-      'Free tool to check if GPTBot, ClaudeBot, Googlebot, and 12 other AI crawlers can access your site. Audit robots.txt, meta robots, and X-Robots-Tag directives.',
+      'Free tool to check if GPTBot, ClaudeBot, Googlebot, and 20 other AI crawlers can access your site. Audit robots.txt, meta robots, and X-Robots-Tag directives.',
     path: '/tools/robots-checker',
     structuredData: [
       buildWebPageSchema({
@@ -156,7 +156,7 @@ export default function RobotsCheckerPage() {
             </h1>
             <p className="text-lg text-white/60 max-w-2xl mx-auto">
               Find out which AI bots can access your content. Audit robots.txt for GPTBot,
-              ClaudeBot, Google-Extended, PerplexityBot, and 11 more AI crawlers.
+              ClaudeBot, Google-Extended, PerplexityBot, and 19 more AI crawlers.
             </p>
           </div>
         </section>

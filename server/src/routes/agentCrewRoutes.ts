@@ -2,7 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
-import { RedditSearchError, redditSearchUserMessage } from '../services/redditSearchClient.js';
+import { RedditSearchError, isRedditSearchConfigured, redditSearchUserMessage } from '../services/redditSearchClient.js';
 import { meetsMinimumTier } from '@aivis/shared-types/server';
 import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 import {
@@ -168,9 +168,13 @@ function handleCrewError(err: unknown, res: Response): void {
   }
   if (err instanceof RedditSearchError) {
     console.error('[agentCrewRoutes] discovery search failed:', err.message);
-    res.status(err.kind === 'rate_limited' ? 429 : 502).json({
+    // 503, not 502: the API itself answered; the search could not run. A 502
+    // reads as a broken gateway in the browser console and hid the real reason.
+    res.status(err.kind === 'rate_limited' ? 429 : 503).json({
       success: false,
       error: redditSearchUserMessage(err.kind),
+      code: `reddit_${err.kind}`,
+      threads_discovered: 0,
     });
     return;
   }
@@ -225,7 +229,9 @@ router.get('/access', (req: Request, res: Response) => {
     tier_ok: meetsMinimumTier(userTier, 'signal'),
     required_tier: 'signal',
     citation_models: CREW_CITATION_MODELS,
-    discovery_providers: { reddit: true, x: false },
+    // Reddit search only runs from our servers with Reddit app credentials;
+    // without them Reddit blocks the request, so tell the page up front.
+    discovery_providers: { reddit: isRedditSearchConfigured(), x: false },
   });
 });
 

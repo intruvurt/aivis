@@ -105,6 +105,15 @@ describe('CommunityPage', () => {
     await waitFor(() => expect(api.approveDraft).toHaveBeenCalledWith('d-1', undefined));
   });
 
+  it('says Reddit search is unavailable and disables Search instead of failing on click', async () => {
+    api.access.mockResolvedValue(access({ discovery_providers: { reddit: false, x: false } }));
+    renderPage();
+    expect(await screen.findByText(/Reddit search is not available yet/)).toBeTruthy();
+    const search = screen.getByRole('button', { name: /^Search$/ }) as HTMLButtonElement;
+    expect(search.disabled).toBe(true);
+    expect(api.runDiscovery).not.toHaveBeenCalled();
+  });
+
   it("shows the server's error when an action fails", async () => {
     api.access.mockResolvedValue(access());
     api.approveDraft.mockResolvedValue({

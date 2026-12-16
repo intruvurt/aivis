@@ -95,6 +95,8 @@ describe('agent crew beta testers', () => {
     vi.clearAllMocks();
     process.env.AGENT_CREW_CLOSED_BETA = 'true';
     process.env.AGENT_CREW_BETA_USERS = 'Owner@Example.com, some-other-id';
+    process.env.REDDIT_CLIENT_ID = 'test-id';
+    process.env.REDDIT_CLIENT_SECRET = 'test-secret';
     currentUser = { id: 'u-1', email: 'owner@example.com', tier: 'signal' };
   });
 
@@ -118,6 +120,21 @@ describe('agent crew beta testers', () => {
     expect(res.body.discovery_providers).toEqual({ reddit: true, x: false });
   });
 
+  it('reports Reddit search as unavailable when no Reddit app credentials are set', async () => {
+    const saved = { id: process.env.REDDIT_CLIENT_ID, secret: process.env.REDDIT_CLIENT_SECRET, key: process.env.REDDIT_API_KEY };
+    delete process.env.REDDIT_CLIENT_ID;
+    delete process.env.REDDIT_CLIENT_SECRET;
+    delete process.env.REDDIT_API_KEY;
+    try {
+      const res = await request(makeApp()).get('/api/agent-crew/access');
+      expect(res.body.discovery_providers).toEqual({ reddit: false, x: false });
+    } finally {
+      if (saved.id !== undefined) process.env.REDDIT_CLIENT_ID = saved.id;
+      if (saved.secret !== undefined) process.env.REDDIT_CLIENT_SECRET = saved.secret;
+      if (saved.key !== undefined) process.env.REDDIT_API_KEY = saved.key;
+    }
+  });
+
   it('maps an invalid draft transition to 409, not 500', async () => {
     vi.mocked(crew.approveDraft).mockRejectedValue(new (crew as any).CrewStateError('Only drafts waiting for review can be approved'));
     const res = await request(makeApp())
@@ -132,10 +149,40 @@ describe('agent crew beta testers', () => {
     const res = await request(makeApp())
       .post('/api/agent-crew/discovery/run')
       .send({ workflowId: '7b0c8a52-8d9e-4c64-9d0a-1a2b3c4d5e6f', providers: ['reddit'], keywords: ['llm citations'], minComments: 0, minAgeHours: 0 });
-    expect(res.status).toBe(502);
+    // 503, not 502: a 502 looks like a broken gateway in the browser console.
+    expect(res.status).toBe(503);
     expect(res.body.success).toBe(false);
+    expect(res.body.code).toBe('reddit_not_configured');
+    expect(res.body.threads_discovered).toBe(0);
     expect(res.body.error).toMatch(/Reddit search is not available/);
     expect(res.body.error).not.toMatch(/403|REDDIT_/);
+  });
+
+  it('never answers a failed Reddit search with 502', async () => {
+    for (const kind of ['not_configured', 'auth_failed', 'blocked', 'unavailable'] as const) {
+      vi.mocked(crew.runDiscovery).mockRejectedValue(new RedditSearchError(kind, 'detail'));
+      const res = await request(makeApp())
+        .post('/api/agent-crew/discovery/run')
+        .send({ workflowId: '7b0c8a52-8d9e-4c64-9d0a-1a2b3c4d5e6f', providers: ['reddit'], keywords: ['llm citations'] });
+      expect(res.status).toBe(503);
+      expect(res.body.code).toBe(`reddit_${kind}`);
+    }
+    vi.mocked(crew.runDiscovery).mockRejectedValue(new RedditSearchError('rate_limited', 'detail'));
+    const limited = await request(makeApp())
+      .post('/api/agent-crew/discovery/run')
+      .send({ workflowId: '7b0c8a52-8d9e-4c64-9d0a-1a2b3c4d5e6f', providers: ['reddit'], keywords: ['llm citations'] });
+    expect(limited.status).toBe(429);
+  });
+
+  it('returns the threads a successful run stored', async () => {
+    const thread = { id: 't-1', platform: 'reddit', thread_url: 'https://www.reddit.com/r/seo/comments/abc/x/', thread_title: 'x' };
+    vi.mocked(crew.runDiscovery).mockResolvedValue([thread] as any);
+    const res = await request(makeApp())
+      .post('/api/agent-crew/discovery/run')
+      .send({ workflowId: '7b0c8a52-8d9e-4c64-9d0a-1a2b3c4d5e6f', providers: ['reddit'], keywords: ['llm citations'] });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ success: true, threads_discovered: 1 });
+    expect(res.body.threads[0].thread_url).toBe(thread.thread_url);
   });
 
   it('rejects a non-UUID draft id before touching the database', async () => {

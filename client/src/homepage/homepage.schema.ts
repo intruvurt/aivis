@@ -20,7 +20,7 @@ import {
   buildFaqSchema,
   buildSharedProductSchema,
 } from '../lib/seoSchema.js';
-import { BRAND, getTierSnapshot } from './homepage.contract.js';
+import { getTierSnapshot } from './homepage.contract.js';
 
 /* ── FAQ items (contract-sourced definitions) ───────────────────────────── */
 

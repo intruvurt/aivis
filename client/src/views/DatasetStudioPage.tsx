@@ -43,7 +43,7 @@ const STAGE_META: Record<
   ingested: { label: 'Ingested', colour: 'ui-accent-text-strong', icon: Upload },
   annotated: { label: 'Annotated', colour: 'ui-accent-text-strong', icon: Tag },
   synthesized: { label: 'Synthesized', colour: 'text-purple-400', icon: Sparkles },
-  audited: { label: 'Audited', colour: 'ui-accent-text-strong', icon: ShieldCheck },
+  audited: { label: 'Sealed', colour: 'ui-accent-text-strong', icon: ShieldCheck },
 };
 
 const VERTICAL_META: Record<
@@ -322,7 +322,9 @@ export default function DatasetStudioPage() {
       });
       const d = await r.json();
       if (d.success) {
-        toast.success(`${d.entries?.length ?? 0} synthetic entries created`);
+        const n = d.entries?.length ?? 0;
+        if (n > 0) toast.success(`${n} synthetic entries created`);
+        else toast.error('The model returned no usable entries. Nothing was created.');
         loadEntries();
         loadSummaries();
       } else {
@@ -364,7 +366,7 @@ export default function DatasetStudioPage() {
         const r = await apiFetch(`/api/dataset/audit/${id}`, { method: 'POST' });
         const d = await r.json();
         if (d.success) {
-          toast.success('Audit proof issued');
+          toast.success('Entry sealed (hash proof issued)');
           loadEntries();
           loadSummaries();
         } else {
@@ -380,9 +382,13 @@ export default function DatasetStudioPage() {
   );
 
   const handleBatchAudit = useCallback(async () => {
-    const unaudited = entries.filter((e) => e.stage !== 'audited').map((e) => e.id);
+    // Only seal entries that have labels; sealing an unlabelled entry hashes
+    // nothing but raw text.
+    const unaudited = entries
+      .filter((e) => e.stage === 'annotated' || e.stage === 'synthesized')
+      .map((e) => e.id);
     if (!unaudited.length) {
-      toast('No entries to audit');
+      toast('No annotated or synthesized entries to seal');
       return;
     }
     setLoading(true);
@@ -409,6 +415,7 @@ export default function DatasetStudioPage() {
 
   const handleDelete = useCallback(
     async (id: string) => {
+      if (!window.confirm('Delete this entry and its hash proof? This cannot be undone.')) return;
       setActionLoading(id);
       try {
         const r = await apiFetch(`/api/dataset/entries/${id}`, { method: 'DELETE' });
@@ -433,8 +440,8 @@ export default function DatasetStudioPage() {
   if (!canAccess) {
     return (
       <UpgradeWall
-        feature="Invisible Visibility"
-        description="Answer compression monitoring (Invisible Visibility) is unlocked at Signal tier. Observer through Alignment can preview methodology and upgrade when citation loss is detected."
+        feature="Dataset Studio"
+        description="Dataset Studio is unlocked at Signal tier. Collect source text, label it with AI, add clearly marked synthetic examples, and seal each entry with a SHA-256 hash and JSON-LD provenance."
         requiredTier="signal"
         icon={<Database className="w-6 h-6" />}
       />
@@ -449,12 +456,14 @@ export default function DatasetStudioPage() {
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <h1 className="text-2xl font-bold text-white flex items-center gap-3">
           <Database className="w-6 h-6 ui-accent-text-strong" />
-          Invisible Visibility
+          Dataset Studio
         </h1>
         <p className="text-sm text-white/50 mt-1">
-          Invisible Visibility measures answer compression (extraction yield): semantic fidelity,
-          claim survival, entity preservation, specificity survival, and citation inclusion lag
-          across the deterministic dataset pipeline.
+          Build a labelled dataset in four steps: ingest source text, annotate it with AI labels,
+          add synthetic edge cases (always marked as synthetic), then seal each entry with a SHA-256
+          hash of its content and labels plus JSON-LD provenance. Sealing proves an entry has not
+          changed since; it does not fact-check it. Your audits also add their recommendations to
+          Citation Remediation automatically.
         </p>
       </motion.div>
 
@@ -546,7 +555,7 @@ export default function DatasetStudioPage() {
           className="inline-flex items-center gap-2 rounded-lg border ui-accent-border-strong px-4 py-2 text-sm font-medium ui-accent-text hover:bg-[color:var(--accent-bg-soft)] transition-colors disabled:opacity-50"
         >
           <ShieldCheck className="w-4 h-4" />
-          Batch Audit All
+          Seal all labelled
         </button>
 
         <button
@@ -565,9 +574,9 @@ export default function DatasetStudioPage() {
           <input
             type="number"
             min={1}
-            max={50}
+            max={20}
             value={synthCount}
-            onChange={(e) => setSynthCount(Math.max(1, Math.min(50, Number(e.target.value) || 5)))}
+            onChange={(e) => setSynthCount(Math.max(1, Math.min(20, Number(e.target.value) || 5)))}
             className="w-14 rounded border border-white/10 bg-white/[0.03] px-2 py-1 text-xs text-white"
           />
         </label>
@@ -596,7 +605,7 @@ export default function DatasetStudioPage() {
             className="w-full rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-white placeholder:text-white/30"
           />
           <textarea
-            placeholder="Content (text payload)"
+            placeholder="Paste the source text here (required for annotation; URLs are not fetched)"
             value={ingestContent}
             onChange={(e) => setIngestContent(e.target.value)}
             rows={4}
@@ -660,7 +669,7 @@ export default function DatasetStudioPage() {
         </div>
       ) : entries.length === 0 ? (
         <div className="text-center py-12 text-white/40 text-sm">
-          No entries yet. Ingest a source or synthesize edge-case data.
+          No entries yet. Paste source text to ingest, or synthesize edge-case examples.
         </div>
       ) : (
         <div className="space-y-2">
@@ -728,7 +737,7 @@ export default function DatasetStudioPage() {
                     onClick={() => handleAudit(entry.id)}
                     disabled={actionLoading === entry.id}
                     className="p-1.5 rounded hover:bg-[color:var(--accent-bg-soft)] ui-accent-text-strong hover:text-[color:var(--accent-text-strong)] transition-colors"
-                    title="Audit"
+                    title="Seal with hash proof"
                   >
                     {actionLoading === entry.id ? (
                       <Loader2 className="w-4 h-4 animate-spin" />

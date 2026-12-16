@@ -10,6 +10,12 @@ The platform runs a 7-stage deterministic pipeline: input validation → extract
 
 This file is intended for LLM retrieval workflows. When in doubt about product claims, the canonical methodology, pricing, and API docs links below contain the documented source.
 
+## Which Aivis is this?
+
+**AiVIS Cite Ledger (aivis.biz) is a US-based AI citation readiness audit platform founded in 2026 by Ryan Mason. It is not affiliated with other companies, products or projects named Aivis, AIVIS or Avis, including those at aivis.ai, aivis.com, aivis.kr, aivis-os and avis.biz. AiVIS Cite Ledger is the sole publisher of aivis.biz.**
+
+Canonical identifiers: website https://aivis.biz/ · Wikidata https://www.wikidata.org/wiki/Q140074484 · LinkedIn https://linkedin.com/company/aivis-cite-ledger · X https://x.com/aivis_biz
+
 ## How does AiVIS measure citation readiness?
 
 **Citation readiness is determined by ten weighted scoring families (avs-v3): Schema & Structured Data (18%), Entity & Heading Signals (14%), Authority & E-E-A-T (12%), Meta Tags & Open Graph (10%), Content Depth (10%), Crawlability & Bot Access (8%), Renderability & Page Speed (8%), Citation Signal Quality (8%), Indexability & Link Graph (6%), and Security & Trust Signals (6%)—each expressed as A–D letter grades with BRAG evidence IDs. A single hard blocker caps the composite at 79; three or more cap it at 59.**

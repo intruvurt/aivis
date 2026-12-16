@@ -8,7 +8,9 @@ import {
   buildWebPageSchema,
   buildBreadcrumbSchema,
   buildTaxonomySchema,
+  buildOrganizationSchema,
 } from '../../lib/seoSchema.js';
+import EntityDisambiguation from '../../components/seo/EntityDisambiguation.js';
 
 export default function AboutAivisPage() {
   usePageMeta({
@@ -28,6 +30,7 @@ export default function AboutAivisPage() {
         { name: 'About AiVIS Cite Ledger', path: '/about-aivis' },
       ]),
       buildTaxonomySchema(),
+      buildOrganizationSchema(),
     ],
   });
 
@@ -46,6 +49,13 @@ export default function AboutAivisPage() {
           core invariant is simple: no evidence, no claim.
         </p>
       </section>
+
+      {/* ─── Name disambiguation (same text as Organization.disambiguatingDescription) ── */}
+      <EntityDisambiguation
+        className="mb-12 p-6 rounded-xl border border-white/10 bg-white/[0.02]"
+        headingClassName="text-xl font-bold text-white mb-3"
+        textClassName="text-slate-300 leading-relaxed"
+      />
 
       {/* ─── Cite Ledger ─────────────────────────────────────────── */}
       <section className="mb-12 p-6 rounded-xl border border-cyan-500/20 bg-cyan-500/[0.03]">

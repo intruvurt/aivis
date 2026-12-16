@@ -1,0 +1,36 @@
+{
+  "_comment": "Single source of truth for the AiVIS Cite Ledger Organization entity. index.html, seoSchema.ts, schemaRegistry.ts and scripts/prerender-routes.mjs all read or are tested against this file (see src/seo/entityFacts.test.ts). Change facts here, not in the copies.",
+  "id": "https://aivis.biz/#organization",
+  "name": "AiVIS Cite Ledger",
+  "legalName": "AiVIS Cite Ledger",
+  "alternateName": [
+    "AiVIS",
+    "AiVIS.biz"
+  ],
+  "url": "https://aivis.biz/",
+  "domain": "aivis.biz",
+  "foundingDate": "2026",
+  "founderId": "https://aivis.biz/#founder-ryan-mason",
+  "founderName": "Ryan Mason",
+  "wikidata": "https://www.wikidata.org/wiki/Q140074484",
+  "description": "AiVIS Cite Ledger is an evidence-backed AI citation readiness audit and remediation platform, published at aivis.biz. It measures how AI answer engines such as ChatGPT, Perplexity, Claude and Google AI interpret, trust and cite a website, using CITE LEDGER citation records and BRAG evidence-linked findings.",
+  "disambiguatingDescription": "AiVIS Cite Ledger (aivis.biz) is a US-based AI citation readiness audit platform founded in 2026 by Ryan Mason. It is not affiliated with other companies, products or projects named Aivis, AIVIS or Avis, including those at aivis.ai, aivis.com, aivis.kr, aivis-os and avis.biz. AiVIS Cite Ledger is the sole publisher of aivis.biz.",
+  "notAffiliatedWith": [
+    "aivis.ai",
+    "aivis.com",
+    "aivis.kr",
+    "aivis-os",
+    "avis.biz"
+  ],
+  "sameAs": [
+    "https://www.wikidata.org/wiki/Q140074484",
+    "https://linkedin.com/company/aivis-cite-ledger",
+    "https://x.com/aivis_biz",
+    "https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit",
+    "https://dev.to/aivisbiz",
+    "https://www.indiehackers.com/AiVIS_biz",
+    "https://www.tiktok.com/@aivis_citeledger",
+    "https://www.youtube.com/@mediatechmele",
+    "https://relaxstart.com/startup/ai-visibility-intelligence-platform"
+  ]
+}

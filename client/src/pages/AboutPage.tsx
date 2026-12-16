@@ -131,6 +131,7 @@ import {
   buildSoftwareApplicationSchema,
   buildProductSchema,
 } from '../lib/seoSchema.js';
+import EntityDisambiguation from '../components/seo/EntityDisambiguation.js';
 import { PLATFORM_NARRATIVE } from '../constants/platformNarrative.js';
 import PlatformShiftBanner from '../components/PlatformShiftBanner.js';
 import { PRICING } from '@aivis/shared-types';
@@ -402,6 +403,13 @@ export default function AboutPage() {
                 clarity, source confidence, trust signals, and structured context so teams can take
                 clear remediation steps with evidence-backed reports.
               </p>
+            </FadeUp>
+            <FadeUp delay={0.18}>
+              <EntityDisambiguation
+                className="mt-5 max-w-2xl mx-auto text-left rounded-xl border border-white/10 bg-white/[0.03] p-4"
+                headingClassName="text-sm font-semibold text-white mb-1"
+                textClassName="text-sm text-white/70 leading-relaxed"
+              />
             </FadeUp>
             <FadeUp delay={0.2}>
               <div className="mt-5 max-w-2xl mx-auto text-left">

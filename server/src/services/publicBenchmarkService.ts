@@ -9,7 +9,17 @@ import type {
   PublicBenchmarkPayload,
 } from '@aivis/shared-types';
 
+import { CANONICAL_DIMENSIONS, CANONICAL_DIMENSION_LABELS } from '@aivis/shared-types';
+import type { CanonicalDimension } from '@aivis/shared-types';
+
 export type { IQAStat, FixOutcomeStudy, PublicBenchmarkPayload };
+
+// The ten avs-v3 category labels, in canonical order. Older audits stored a
+// different, smaller set of labels; those are left out of the per-category
+// averages so the public page only reports categories the audit computes today.
+const CANONICAL_CATEGORY_ORDER: string[] = CANONICAL_DIMENSIONS.map(
+  (d: CanonicalDimension) => CANONICAL_DIMENSION_LABELS[d],
+);
 
 let benchmarkCorpusInitPromise: Promise<void> | null = null;
 let publicBenchmarkMemo:
@@ -210,13 +220,15 @@ export async function getPublicBenchmarkPayload(
       }
     }
 
-    const categoryAverages = [...categoryAggregate.entries()]
-      .map(([label, values]) => ({
+    const categoryAverages = CANONICAL_CATEGORY_ORDER.flatMap((label) => {
+      const values = categoryAggregate.get(label);
+      if (!values || values.count === 0) return [];
+      return [{
         label,
-        avg_score: Math.round(values.sum / Math.max(1, values.count)),
+        avg_score: Math.round(values.sum / values.count),
         sample_count: values.count,
-      }))
-      .sort((a, b) => a.avg_score - b.avg_score);
+      }];
+    });
 
     // Build IQA-compliant fix outcome study
     const fixRow = fixOutcomeResult?.rows?.[0] ?? null;

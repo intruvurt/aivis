@@ -19,7 +19,19 @@ import {
   Shield,
   FileCode,
   Braces,
+  Award,
+  Bot,
+  Gauge,
+  Quote,
+  Link2,
+  Lock,
 } from 'lucide-react';
+import {
+  CANONICAL_DIMENSIONS,
+  CANONICAL_WEIGHTS,
+  CANONICAL_DIMENSION_LABELS,
+  type CanonicalDimension,
+} from '@aivis/shared-types';
 import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema.js';
 
 interface BenchmarkData {
@@ -35,6 +47,83 @@ interface BenchmarkData {
   source_breakdown?: { audits_rows: number; cache_only_rows: number; imported_rows?: number };
   methodology?: string;
 }
+
+/**
+ * The ten canonical scoring categories (avs-v3). Labels and weights come from the
+ * shared scoring contract so this page can never drift from what the audit computes.
+ */
+const CATEGORY_COPY: Record<
+  CanonicalDimension,
+  { desc: string; icon: React.ReactNode; border: string; bg: string }
+> = {
+  schema_structured_data: {
+    desc: 'Whether the page tells machines, in JSON-LD, what it is: organization, product, article, FAQ. Complete, accurate schema is the easiest thing for an AI to quote.',
+    icon: <Braces className="w-5 h-5 text-cyan-400" />,
+    border: 'border-cyan-500/20',
+    bg: 'bg-cyan-500/10',
+  },
+  entity_heading_signals: {
+    desc: 'Whether your brand, products and topics are named clearly and consistently, and whether headings (one H1, then H2/H3) describe what each section answers.',
+    icon: <Layers className="w-5 h-5 text-rose-400" />,
+    border: 'border-rose-500/20',
+    bg: 'bg-rose-500/10',
+  },
+  authority_eeat: {
+    desc: 'Signals that a real, accountable expert stands behind the content: named authors, credentials, about and contact pages, and outside references.',
+    icon: <Award className="w-5 h-5 text-yellow-400" />,
+    border: 'border-yellow-500/20',
+    bg: 'bg-yellow-500/10',
+  },
+  meta_tags_open_graph: {
+    desc: 'The title, meta description, Open Graph tags and canonical URL. These are the summary an AI reads first to decide what the page is about.',
+    icon: <Shield className="w-5 h-5 text-emerald-400" />,
+    border: 'border-emerald-500/20',
+    bg: 'bg-emerald-500/10',
+  },
+  content_depth: {
+    desc: 'How much real substance the page has: enough words, specific facts and direct answers to cover the topic instead of thin marketing copy.',
+    icon: <FileCode className="w-5 h-5 text-violet-400" />,
+    border: 'border-violet-500/20',
+    bg: 'bg-violet-500/10',
+  },
+  crawlability_bot_access: {
+    desc: 'Whether AI crawlers such as GPTBot, ClaudeBot and PerplexityBot are allowed in by robots.txt and llms.txt, and can reach the page from the sitemap.',
+    icon: <Bot className="w-5 h-5 text-orange-400" />,
+    border: 'border-orange-500/20',
+    bg: 'bg-orange-500/10',
+  },
+  renderability_page_speed: {
+    desc: 'Whether the content is in the raw HTML or only appears after JavaScript runs, and how fast it loads. Many AI fetchers never run JavaScript.',
+    icon: <Gauge className="w-5 h-5 text-sky-400" />,
+    border: 'border-sky-500/20',
+    bg: 'bg-sky-500/10',
+  },
+  citation_signal_quality: {
+    desc: 'How easy it is to lift a clean, quotable answer: short answer blocks, Q&A sections, clear claims and passages that make sense on their own.',
+    icon: <Quote className="w-5 h-5 text-amber-400" />,
+    border: 'border-amber-500/20',
+    bg: 'bg-amber-500/10',
+  },
+  indexability_link_graph: {
+    desc: 'Whether the page can be indexed (no stray noindex, correct canonicals) and is linked from the rest of the site so crawlers find and trust it.',
+    icon: <Link2 className="w-5 h-5 text-teal-400" />,
+    border: 'border-teal-500/20',
+    bg: 'bg-teal-500/10',
+  },
+  security_trust_signals: {
+    desc: 'Baseline trust checks: HTTPS, security headers, a privacy policy and no mixed content. AI systems avoid citing pages that look unsafe.',
+    icon: <Lock className="w-5 h-5 text-lime-400" />,
+    border: 'border-lime-500/20',
+    bg: 'bg-lime-500/10',
+  },
+};
+
+const SCORING_CATEGORIES = CANONICAL_DIMENSIONS.map((key) => ({
+  key,
+  label: CANONICAL_DIMENSION_LABELS[key],
+  weight: CANONICAL_WEIGHTS[key],
+  ...CATEGORY_COPY[key],
+}));
 
 const fadeUp = { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0 } };
 const stagger = { visible: { transition: { staggerChildren: 0.12 } } };
@@ -112,6 +201,10 @@ export default function AiVisibilityBenchmark() {
       void loadBenchmarks();
     }
   }, [isPageVisible, loadBenchmarks]);
+
+  const categoryAverageByLabel = new Map(
+    (live?.category_averages ?? []).map((c) => [c.label, c] as const)
+  );
 
   const lowBandPct = live
     ? Math.round(
@@ -455,76 +548,52 @@ export default function AiVisibilityBenchmark() {
           variants={stagger}
           className="mb-16"
         >
-          <div className="text-xs font-semibold tracking-widest uppercase text-white/40 mb-6 text-center">
+          <div className="text-xs font-semibold tracking-widest uppercase text-white/40 mb-2 text-center">
             Scoring Methodology
           </div>
-          <div className="grid md:grid-cols-3 gap-4">
-            {[
-              {
-                icon: <FileCode className="w-5 h-5 text-violet-400" />,
-                border: 'border-violet-500/20',
-                bg: 'bg-violet-500/10',
-                title: 'Content Depth',
-                desc: 'Word count, topical coverage, factual claim density, explanatory depth',
-                weight: '18%',
-              },
-              {
-                icon: <Braces className="w-5 h-5 text-cyan-400" />,
-                border: 'border-cyan-500/20',
-                bg: 'bg-cyan-500/10',
-                title: 'Schema & Structured Data',
-                desc: 'JSON-LD coverage, entity completeness, FAQ/HowTo/Organization schema accuracy',
-                weight: '20%',
-              },
-              {
-                icon: <Target className="w-5 h-5 text-orange-400" />,
-                border: 'border-orange-500/20',
-                bg: 'bg-orange-500/10',
-                title: 'Technical Brand Integrity',
-                desc: 'Robots.txt access, llms.txt governance, sitemap consistency, and reliable delivery paths',
-                weight: '15%',
-              },
-              {
-                icon: <Shield className="w-5 h-5 text-emerald-400" />,
-                border: 'border-emerald-500/20',
-                bg: 'bg-emerald-500/10',
-                title: 'Meta Tags & Open Graph',
-                desc: 'Title tag specificity, meta description, OG completeness, and canonical signals',
-                weight: '15%',
-              },
-              {
-                icon: <Search className="w-5 h-5 text-amber-400" />,
-                border: 'border-amber-500/20',
-                bg: 'bg-amber-500/10',
-                title: 'AI Readability',
-                desc: 'Answer block density, Q&A sections, extractable claims, citation-ready passages',
-                weight: '12%',
-              },
-              {
-                icon: <Layers className="w-5 h-5 text-rose-400" />,
-                border: 'border-rose-500/20',
-                bg: 'bg-rose-500/10',
-                title: 'Heading Structure',
-                desc: 'Single H1 presence, H2/H3 hierarchy, keyword-bearing headings, heading density',
-                weight: '10%',
-              },
-            ].map((cat) => (
-              <motion.div
-                key={cat.title}
-                variants={fadeUp}
-                transition={{ duration: 0.5 }}
-                className={`rounded-2xl border ${cat.border} bg-[#0d1117] p-6 text-center hover:bg-[#111827] transition-colors`}
-              >
-                <div
-                  className={`inline-flex items-center justify-center w-10 h-10 rounded-lg ${cat.bg} border ${cat.border} mb-4`}
+          <p className="text-sm text-white/60 mb-6 text-center max-w-2xl mx-auto leading-relaxed">
+            Every audit scores the same {SCORING_CATEGORIES.length} categories. The weights add up
+            to {SCORING_CATEGORIES.reduce((s, c) => s + c.weight, 0)}% of the overall score. Where
+            enough audits exist, each card also shows the live average for that category across the
+            benchmark corpus.
+          </p>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {SCORING_CATEGORIES.map((cat) => {
+              const avg = categoryAverageByLabel.get(cat.label);
+              return (
+                <motion.div
+                  key={cat.key}
+                  variants={fadeUp}
+                  transition={{ duration: 0.5 }}
+                  className={`rounded-2xl border ${cat.border} bg-[#0d1117] p-5 text-center hover:bg-[#111827] transition-colors flex flex-col`}
                 >
-                  {cat.icon}
-                </div>
-                <div className="text-2xl font-black text-white mb-1 tabular-nums">{cat.weight}</div>
-                <div className="text-sm font-semibold text-white mb-2">{cat.title}</div>
-                <p className="text-xs text-white/40 leading-relaxed">{cat.desc}</p>
-              </motion.div>
-            ))}
+                  <div
+                    className={`inline-flex items-center justify-center w-10 h-10 rounded-lg ${cat.bg} border ${cat.border} mb-3 mx-auto`}
+                  >
+                    {cat.icon}
+                  </div>
+                  <div className="text-2xl font-black text-white mb-1 tabular-nums">
+                    {cat.weight}%
+                  </div>
+                  <div className="text-sm font-semibold text-white mb-2">{cat.label}</div>
+                  <p className="text-xs text-white/55 leading-relaxed flex-1">{cat.desc}</p>
+                  <div className="mt-3 pt-3 border-t border-white/5 text-xs">
+                    {avg ? (
+                      <span className="text-white/70">
+                        Live average{' '}
+                        <strong className="text-cyan-300 tabular-nums">{avg.avg_score}/100</strong>
+                        <span className="text-white/35">
+                          {' '}
+                          · {avg.sample_count.toLocaleString()} audits
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="text-white/35">Live average: not enough audits yet</span>
+                    )}
+                  </div>
+                </motion.div>
+              );
+            })}
           </div>
         </motion.section>
 

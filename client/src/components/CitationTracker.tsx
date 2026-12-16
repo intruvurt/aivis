@@ -1235,8 +1235,7 @@ export default function CitationTracker({
           <div>
             <h3 className="text-lg font-semibold text-white">Brand Citation Authority Check</h3>
             <p className="text-xs text-white/55">
-              Run authority and citation checks for the selected brand, using workspace-scoped
-              identity signals.
+              Check how often AI assistants cite this brand and which sources they trust.
             </p>
           </div>
         </div>
@@ -1317,12 +1316,8 @@ export default function CitationTracker({
               {identityLoading
                 ? 'Reading the latest audited evidence to populate the business name…'
                 : citationIdentity?.business_name
-                  ? `Using ${citationIdentity.business_name_source === 'audit_evidence' ? 'recent audit evidence' : citationIdentity.business_name_source === 'schema_org' ? 'schema.org structured data' : citationIdentity.business_name_source === 'og_site_name' ? 'Open Graph site name' : citationIdentity.business_name_source === 'page_title' ? 'live page title' : 'domain fallback'} for repeatable citation identity.`
-                  : 'Business name falls back to the latest audited evidence first, then live page title, then domain label.'}
-            </p>
-            <p className="mt-1 text-[11px] text-white/45">
-              Scope: Monitoring identity context for this brand target. Separate from individual
-              query run results.
+                  ? `Business name taken from ${citationIdentity.business_name_source === 'audit_evidence' ? 'your latest audit' : citationIdentity.business_name_source === 'schema_org' ? "your site's structured data" : citationIdentity.business_name_source === 'og_site_name' ? "your site's sharing info" : citationIdentity.business_name_source === 'page_title' ? 'your page title' : 'your domain name'}.`
+                  : 'We take your business name from your latest audit, your page title or your domain name.'}
             </p>
             <div className="mt-3">
               <button

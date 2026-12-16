@@ -736,15 +736,15 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
     match: 'exact',
     path: '/app/brand-integrity',
     guide: {
-      title: 'Brand Integrity',
+      title: 'Brand Check',
       section: 'Extensions',
-      summary:
-        'Track entity naming consistency so models retain a single canonical brand identity.',
-      nextStep: 'Fix alias drift and enforce exact entity anchors across all high-traffic pages.',
+      summary: 'See what public sites say about your brand and whether they get your facts right.',
+      whyItMatters: 'AI assistants repeat what they read online, including mistakes about you.',
+      nextStep: 'Search for your brand, then add the facts AI assistants should always get right.',
       instructions: [
-        'Audit all entity variants in content.',
-        'Enforce canonical names in schema and copy.',
-        'Re-test with answer engines for drift.',
+        'Type your brand name and press Find mentions.',
+        'Open any mention that looks wrong and fix it at the source if you can.',
+        'Add your key facts and turn on automatic checks.',
       ],
       primaryActionPath: '/app/answer-presence',
       primaryActionLabel: 'Track Presence',
@@ -837,8 +837,7 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
       section: 'Signal',
       summary:
         'Collect source text into five verticals, label it with AI, add marked synthetic edge cases, and seal entries with a SHA-256 hash plus JSON-LD provenance.',
-      nextStep:
-        'Paste source text (URLs are not fetched), annotate, review the labels, then seal.',
+      nextStep: 'Paste source text (URLs are not fetched), annotate, review the labels, then seal.',
       instructions: [
         'Ingest: paste the source text; the URL is stored for reference only.',
         'Annotate: AI labels category, severity, entities and confidence from the text.',

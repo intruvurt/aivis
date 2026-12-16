@@ -168,7 +168,7 @@ export default function AppSidebar({ isOpen = false, onClose }: AppSidebarProps)
   const workspaceSubtitle =
     activeWorkspace?.organizationName ||
     user?.website?.replace(/^https?:\/\//, '').replace(/\/$/, '') ||
-    'Multitenant Evidence Ops';
+    'Your workspace';
 
   return (
     <aside

@@ -67,14 +67,12 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
       <main className="min-h-[70vh] bg-[#05070d] px-6 py-14 text-[#f4f7fb]">
         <div className="mx-auto max-w-2xl rounded-2xl border border-[#c8a96e]/30 bg-[#0b1020]/80 p-8 shadow-2xl backdrop-blur">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#c8a96e]">
-            Scan Access Required
+            Sign in required
           </p>
-          <h1 className="mt-3 text-2xl font-semibold text-white">
-            Sign in to continue to the scan flow
-          </h1>
+          <h1 className="mt-3 text-2xl font-semibold text-white">Please sign in to continue</h1>
           <p className="mt-3 text-sm leading-6 text-[#b6bfd4]">
-            The scan lifecycle requires an authenticated workspace session so usage limits, evidence
-            traceability, and scan records are tied to a verified account.
+            This page is part of your account. Sign in and we will bring you right back here, with
+            your scans and results saved.
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">

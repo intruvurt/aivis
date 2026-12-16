@@ -1939,8 +1939,8 @@ const SettingsPage: React.FC = () => {
               <p className="text-xs text-white/50 leading-relaxed">
                 Visual preferences (theme, font size, compact mode, animations) are stored locally
                 in your browser. Audit history, account data, and feature configurations are stored
-                server-side and included in GDPR data exports. Email update preference and public
-                share-link expiration policy are persisted server-side.
+                server-side and included in GDPR data exports. Your email preferences and share-link
+                expiry settings are saved to your account.
               </p>
             </SettingsPanel>
           )}

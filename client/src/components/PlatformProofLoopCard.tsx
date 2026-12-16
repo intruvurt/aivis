@@ -15,7 +15,7 @@ export default function PlatformProofLoopCard({
   score,
   compact = false,
   title = 'Proof Loop',
-  subtitle = 'Use the platform as an operating loop: baseline, fix, validate, and share.',
+  subtitle = 'Measure, fix one thing, re-check, and share the result.',
 }: PlatformProofLoopCardProps) {
   const encodedUrl = url ? encodeURIComponent(url) : '';
   const needsscorefix = typeof score === 'number' && score < 75;

@@ -20,7 +20,7 @@ const NAV_GROUPS = [
   {
     label: 'Alerts Center',
     items: [
-      { to: '/app/brand-integrity', label: 'Entity Drift Alerts' },
+      { to: '/app/brand-integrity', label: 'Brand Check' },
       { to: '/app/citations', label: 'Citation Loss Alerts' },
       { to: '/app/reverse-engineer', label: 'Hallucination Alerts' },
     ],
@@ -99,7 +99,7 @@ function NavGroup({
 function Sidebar({ currentPath, onClose }: { currentPath: string; onClose?: () => void }) {
   const activeWorkspace = useWorkspaceStore((s) => s.activeWorkspace());
   const workspaceTitle = activeWorkspace?.workspaceName || 'Workspace';
-  const workspaceSubtitle = activeWorkspace?.organizationName || 'Multitenant evidence ops';
+  const workspaceSubtitle = activeWorkspace?.organizationName || 'Your workspace';
 
   return (
     <aside

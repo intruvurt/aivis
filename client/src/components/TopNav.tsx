@@ -194,10 +194,10 @@ const AI_TOOL_GROUPS: ToolGroup[] = [
       },
       {
         to: '/app/brand-integrity',
-        label: 'Brand Integrity',
+        label: 'Brand Check',
         labelKey: 'navItems.brandIntegrity',
         icon: ShieldCheck,
-        desc: 'Brand accuracy monitoring',
+        desc: 'Is what people say about you correct?',
         descKey: 'navItems.brandIntegrityDesc',
         minTier: 'alignment',
         color: 'text-emerald-400',
@@ -337,7 +337,7 @@ const DOCS_GROUPS: DocsGroup[] = [
         icon: Shield,
         color: 'text-rose-300',
       },
-      { to: '/trust', label: 'Brand Integrity', icon: BadgeCheck, color: 'text-cyan-300' },
+      { to: '/trust', label: 'How we verify results', icon: BadgeCheck, color: 'text-cyan-300' },
       {
         to: '/compare',
         label: 'Compare',
@@ -363,7 +363,7 @@ type UserMenuLink = {
 /** Extra links moved into the user menu for discoverability */
 const USER_EXTRA_LINKS: UserMenuLink[] = [
   { to: '/about', label: 'About', labelKey: 'nav.about', icon: BookOpen, color: 'text-[#c8ffd8]' },
-  { to: '/trust', label: 'Brand Integrity Signals', icon: ShieldCheck, color: 'text-cyan-300' },
+  { to: '/trust', label: 'How we verify results', icon: ShieldCheck, color: 'text-cyan-300' },
   {
     to: '/support',
     label: 'Support',

@@ -88,8 +88,8 @@ const BASE_COMMANDS: PaletteCommand[] = [
   },
   {
     id: 'brand-integrity',
-    label: 'Brand Integrity',
-    description: 'Entity-clarity and reconstruction monitoring',
+    label: 'Brand Check',
+    description: 'See what public sites say about your brand',
     group: 'Intelligence',
     to: '/brand-integrity',
     authRequired: true,

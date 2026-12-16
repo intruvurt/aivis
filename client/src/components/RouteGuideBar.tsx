@@ -10,9 +10,7 @@ interface RouteGuideBarProps {
 
 export default function RouteGuideBar({ guide }: RouteGuideBarProps) {
   const whatThisDoes = guide.whatThisDoes || guide.summary;
-  const whyItMatters =
-    guide.whyItMatters ||
-    `This page controls a critical step in the evidence-to-action workflow. If skipped, outcomes become harder to verify and compare.`;
+  const whyItMatters = guide.whyItMatters;
   const whatToDoNext = guide.whatToDoNext || guide.nextStep;
 
   return (
@@ -39,9 +37,11 @@ export default function RouteGuideBar({ guide }: RouteGuideBarProps) {
           <p className="route-guide-summary" title="Concise purpose of this page in the workflow.">
             <span className="font-semibold text-white/85">What this does:</span> {whatThisDoes}
           </p>
-          <p className="route-guide-summary" title="Operational impact if this page is ignored.">
-            <span className="font-semibold text-white/85">Why it matters:</span> {whyItMatters}
-          </p>
+          {whyItMatters ? (
+            <p className="route-guide-summary">
+              <span className="font-semibold text-white/85">Why it matters:</span> {whyItMatters}
+            </p>
+          ) : null}
           <p className="route-guide-next">
             <Sparkles className="h-3.5 w-3.5 text-[#22ff6e]" aria-hidden="true" />
             <span>

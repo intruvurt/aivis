@@ -61,7 +61,7 @@ export default function PrivacyPage() {
       maxWidthClass="max-w-4xl"
     >
       <main id="privacy-main-content" aria-label="Privacy policy content">
-        <p className="text-white/55 text-sm mb-10">Last updated: April 23, 2026</p>
+        <p className="text-white/55 text-sm mb-10">Last updated: December 16, 2026</p>
         <nav
           className="mb-8 rounded-2xl border border-white/10 bg-white/[0.03] p-4"
           aria-label="Privacy policy sections"
@@ -239,6 +239,19 @@ export default function PrivacyPage() {
               permissions. Plaintext keys are displayed once at creation and never stored. Webhook
               endpoint URLs and HMAC signing secrets you configure are stored server-side to enable
               delivery.
+            </p>
+
+            <h3 className="text-lg font-medium text-white/90 mt-4 mb-2">
+              1.6 AiVIS Visibility Lens (Chrome extension)
+            </h3>
+            <p>
+              The extension reads the page you have open only when you click one of its buttons. It
+              collects that page&apos;s URL, title, meta description and canonical URL, and counts
+              its H1 headings, structured-data blocks and links. It sends these to your AiVIS
+              account at api.aivis.biz to save a snapshot, start an audit or watch the URL. Your API
+              key and API base URL are stored only in your browser&apos;s extension storage on that
+              device. The extension does not read other tabs, your browsing history, form fields or
+              cookies, does not run in the background, and does not sell or share this data.
             </p>
           </section>
 

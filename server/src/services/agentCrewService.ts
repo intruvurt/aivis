@@ -15,6 +15,7 @@ import {
 import { getCiteLedgerForRun } from './citeLedgerService.js';
 import { getDecryptedCredential, type SupportedPlatform } from './publishingCredentialService.js';
 import httpFetch from '../lib/httpClient.js';
+import { RedditSearchError, searchRedditPosts } from './redditSearchClient.js';
 
 // ── Error types ───────────────────────────────────────────────────────────────
 export class CrewOwnershipError extends Error {
@@ -192,40 +193,49 @@ interface RawThread {
 }
 
 async function fetchRedditThreads(keywords: string[], minComments: number, minAgeHours = 0): Promise<RawThread[]> {
+  // Search each keyword phrase on its own. Joining every keyword into one
+  // query made Reddit require all words at once, which rarely matched.
+  const queries = Array.from(new Set(keywords.map((k) => k.trim()).filter(Boolean))).slice(0, 5);
+  const seen = new Set<string>();
   const results: RawThread[] = [];
-  const query = encodeURIComponent(keywords.slice(0, 5).join(' '));
-  const url = `https://www.reddit.com/search.json?q=${query}&sort=relevance&limit=25&type=link`;
+  let lastError: RedditSearchError | null = null;
+  let succeeded = 0;
 
-  try {
-    const resp = await httpFetch(url, {
-      headers: { 'User-Agent': 'AiVIS Cite Ledger-AgentCrew/1.0 (citation-discovery-bot)' },
-      timeoutMs: 12_000,
-      attempts: 3,
-    });
-    if (!resp.ok) return results;
-    const data = (await resp.json()) as {
-      data?: { children?: Array<{ data?: Record<string, unknown> }> };
-    };
-    for (const child of data?.data?.children ?? []) {
-      const post = child?.data;
-      if (!post) continue;
-      const comments = Number(post.num_comments ?? 0);
-      if (comments < minComments) continue;
-      // minAgeHours was accepted by the API but never applied.
-      const createdUtc = Number(post.created_utc ?? 0);
-      if (minAgeHours > 0 && createdUtc > 0 && Date.now() / 1000 - createdUtc < minAgeHours * 3600) continue;
+  for (const q of queries) {
+    let posts;
+    try {
+      posts = await searchRedditPosts(q, { limit: 25, sort: 'relevance', time: 'year' });
+      succeeded++;
+    } catch (err) {
+      if (err instanceof RedditSearchError) {
+        console.warn('[agentCrew] Reddit discovery failed:', err.message);
+        lastError = err;
+        // Credentials or access problems will fail every query the same way.
+        if (err.kind !== 'unavailable') break;
+        continue;
+      }
+      throw err;
+    }
+    for (const post of posts) {
+      if (post.num_comments < minComments) continue;
+      if (minAgeHours > 0 && post.created_utc > 0 && Date.now() / 1000 - post.created_utc < minAgeHours * 3600) continue;
+      const url = `https://www.reddit.com${post.permalink}`;
+      if (seen.has(url)) continue;
+      seen.add(url);
       results.push({
         platform: 'reddit',
-        url: `https://www.reddit.com${String(post.permalink ?? '')}`,
-        title: String(post.title ?? '').slice(0, 300),
-        body: String(post.selftext ?? '').slice(0, 1000),
-        commentCount: comments,
-        score: Number(post.score ?? 0),
+        url,
+        title: post.title.slice(0, 300),
+        body: post.selftext.slice(0, 1000),
+        commentCount: post.num_comments,
+        score: post.score,
       });
     }
-  } catch {
-    // Discovery is best-effort; partial failures are normal
   }
+
+  // Report a failed search instead of an empty result, so the page does not
+  // say "no threads matched" when Reddit was never actually searched.
+  if (succeeded === 0 && lastError) throw lastError;
   return results;
 }
 
@@ -254,9 +264,12 @@ export async function runDiscovery(
   });
 
   const settled = await Promise.allSettled(fetchers);
+  let searchError: RedditSearchError | null = null;
   for (const r of settled) {
     if (r.status === 'fulfilled') raw.push(...r.value);
+    else if (r.reason instanceof RedditSearchError) searchError = r.reason;
   }
+  if (raw.length === 0 && searchError) throw searchError;
 
   if (raw.length === 0) return [];
 

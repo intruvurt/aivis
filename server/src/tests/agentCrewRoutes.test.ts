@@ -48,6 +48,7 @@ vi.mock('../services/publishingCredentialService.js', () => ({
 
 import agentCrewRoutes from '../routes/agentCrewRoutes.js';
 import * as crew from '../services/agentCrewService.js';
+import { RedditSearchError } from '../services/redditSearchClient.js';
 
 function makeApp() {
   const app = express();
@@ -124,6 +125,17 @@ describe('agent crew beta testers', () => {
       .send({});
     expect(res.status).toBe(409);
     expect(res.body.error).toMatch(/waiting for review/);
+  });
+
+  it('reports a failed Reddit search as an error, not as zero matches', async () => {
+    vi.mocked(crew.runDiscovery).mockRejectedValue(new RedditSearchError('not_configured', 'public search returned 403'));
+    const res = await request(makeApp())
+      .post('/api/agent-crew/discovery/run')
+      .send({ workflowId: '7b0c8a52-8d9e-4c64-9d0a-1a2b3c4d5e6f', providers: ['reddit'], keywords: ['llm citations'], minComments: 0, minAgeHours: 0 });
+    expect(res.status).toBe(502);
+    expect(res.body.success).toBe(false);
+    expect(res.body.error).toMatch(/Reddit search is not available/);
+    expect(res.body.error).not.toMatch(/403|REDDIT_/);
   });
 
   it('rejects a non-UUID draft id before touching the database', async () => {

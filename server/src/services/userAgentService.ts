@@ -12,6 +12,7 @@ import {
 import { normalizeAndResolvePublicHttpUrl } from '../lib/urlSafety.js';
 import { sanitizeInput } from '../utils/sanitize.js';
 import { getPool } from './postgresql.js';
+import { assertScanIdsOwned, assertWorkspaceOwned, COMMITTED_SCAN_STATUSES } from './crewEvidenceAccess.js';
 import { createTask } from './agentTaskService.js';
 import { createUserNotification } from './notificationService.js';
 import { openrouterPrompt } from '../config/aiProviders.js';
@@ -186,6 +187,7 @@ async function normalizeUrlList(urls: string[] | undefined, label: string): Prom
 export async function validateAgentDeploymentConfig(
   blueprint: AgentBlueprint,
   inputConfig: unknown,
+  userId: string,
 ): Promise<AgentDeploymentConfig> {
   const merged = {
     ...blueprint.defaultConfig,
@@ -201,6 +203,10 @@ export async function validateAgentDeploymentConfig(
   if (competitorUrls.length > blueprint.defaultConfig.maxTargets) {
     throw new Error(`${blueprint.name} supports up to ${blueprint.defaultConfig.maxTargets} competitor URL(s).`);
   }
+
+  // Tenant boundary: client-supplied scan and workspace ids must belong to this user.
+  if (parsed.scanIds?.length) await assertScanIdsOwned(userId, parsed.scanIds);
+  if (parsed.workspaceId) await assertWorkspaceOwned(userId, parsed.workspaceId);
 
   return {
     frequency: parsed.frequency ?? blueprint.defaultConfig.frequency,
@@ -303,7 +309,7 @@ export async function deployUserAgent(params: {
     throw new Error(`${blueprint.name} requires the ${blueprint.minimumTier} tier or higher.`);
   }
 
-  const config = await validateAgentDeploymentConfig(blueprint, params.config);
+  const config = await validateAgentDeploymentConfig(blueprint, params.config, params.userId);
   const pool = getPool();
   const sanitizedName = sanitizeInput(params.name || blueprint.name, 120);
   const sanitizedDescription = params.description ? sanitizeInput(params.description, 500) : blueprint.description;
@@ -523,11 +529,15 @@ async function loadCitationEvidence(team: UserAgentTeamRecord): Promise<Citation
             s.url AS source_url,
             cl.context
      FROM citation_ledger cl
+     JOIN scan_runs sr ON sr.id = cl.scan_id
+     JOIN audits a ON a.id = sr.audit_id
      LEFT JOIN sources s ON s.id = cl.source_id
      WHERE cl.scan_id = ANY($1::uuid[])
+       AND a.user_id = $2
+       AND sr.status = ANY($3::text[])
      ORDER BY cl.created_at DESC
      LIMIT 25`,
-    [scanIds],
+    [scanIds, team.user_id, COMMITTED_SCAN_STATUSES],
   );
   return res.rows as CitationEvidenceRecord[];
 }

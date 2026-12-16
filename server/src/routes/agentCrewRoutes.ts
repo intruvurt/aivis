@@ -83,7 +83,7 @@ const workflowCreateSchema = z.object({
 
 const discoveryRunSchema = z.object({
   workflowId: z.string().uuid(),
-  providers: z.array(z.enum(['reddit', 'quora'])).min(1),
+  providers: z.array(z.enum(['reddit', 'x'])).min(1),
   keywords: z.array(z.string().min(2)).min(1),
   minComments: z.number().int().min(0).max(10000).default(5),
   minAgeHours: z.number().int().min(0).max(720).default(24),
@@ -216,7 +216,7 @@ router.get('/access', (req: Request, res: Response) => {
     tier_ok: meetsMinimumTier(userTier, 'signal'),
     required_tier: 'signal',
     citation_models: CREW_CITATION_MODELS,
-    discovery_providers: { reddit: true, quora: false },
+    discovery_providers: { reddit: true, x: false },
   });
 });
 
@@ -299,8 +299,8 @@ router.post('/discovery/run', async (req: Request, res: Response) => {
   try {
     const userId = String((req as any).user?.id || '');
     const threads = await runDiscovery(userId, parsed.data);
-    // Quora has no public API; say so instead of returning an empty run.
-    const unavailable = parsed.data.providers.filter((p) => p === 'quora');
+    // X discovery needs API access that is not configured; say so instead of returning an empty run.
+    const unavailable = parsed.data.providers.filter((p) => p === 'x');
     res.json({ success: true, threads_discovered: threads.length, threads, unavailable_providers: unavailable });
   } catch (err) {
     handleCrewError(err, res);

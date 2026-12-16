@@ -157,7 +157,7 @@ const ResetPassword = React.lazy(() => import('./pages/ResetPassword.js'));
 const HelpCenter = React.lazy(() => import('./pages/HelpCenter.js'));
 const ContactPage = React.lazy(() => import('./pages/ContactPage.js'));
 const RagInternalsPage = React.lazy(() => import('./pages/RagInternalsPage.js'));
-const AgentCrewPage = React.lazy(() => import('./pages/AgentCrewPage.js'));
+const CommunityPage = React.lazy(() => import('./pages/CommunityPage.js'));
 const AiVISTerminalPage = React.lazy(() => import('./views/AiVISTerminalPage.js'));
 const SampleReport = React.lazy(() => import('./pages/SampleReport.js'));
 const WhyAIVisibility = React.lazy(() => import('./pages/WhyAIVisibility.js'));
@@ -1007,7 +1007,8 @@ export default function App() {
               <Route path="playbook" element={<PlaybookPage />} />
               <Route path="agent-tools" element={<AgentToolsDashboard />} />
               <Route path="answer-sdk" element={<AnswerSdkPage />} />
-              <Route path="agent-crew" element={<AgentCrewPage />} />
+              <Route path="community" element={<CommunityPage />} />
+              <Route path="agent-crew" element={<Navigate to="/app/community" replace />} />
               <Route path="ai-terminal" element={<AiVISTerminalPage />} />
               <Route path="debugger" element={<DebuggerPage />} />
               <Route path="benchmarks-live" element={<BenchmarksLivePage />} />

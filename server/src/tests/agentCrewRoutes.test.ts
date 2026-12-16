@@ -114,7 +114,7 @@ describe('agent crew beta testers', () => {
     const res = await request(makeApp()).get('/api/agent-crew/access');
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ feature_status: 'closed_beta', has_access: true, tier_ok: true });
-    expect(res.body.discovery_providers).toEqual({ reddit: true, quora: false });
+    expect(res.body.discovery_providers).toEqual({ reddit: true, x: false });
   });
 
   it('maps an invalid draft transition to 409, not 500', async () => {

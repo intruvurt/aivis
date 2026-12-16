@@ -27,7 +27,7 @@ vi.mock('../services/agentCrewApi.js', () => ({
   listRecentAudits: vi.fn(async () => []),
 }));
 
-import AgentCrewPage from './AgentCrewPage.js';
+import CommunityPage from './CommunityPage.js';
 
 const ok = <T,>(data: T) => ({ ok: true, status: 200, data, error: null });
 const access = (over: Record<string, unknown> = {}) =>
@@ -37,7 +37,7 @@ const access = (over: Record<string, unknown> = {}) =>
     tier_ok: true,
     required_tier: 'signal',
     citation_models: ['perplexity/sonar'],
-    discovery_providers: { reddit: true, quora: false },
+    discovery_providers: { reddit: true, x: false },
     ...over,
   });
 
@@ -67,7 +67,7 @@ const draft = {
 function renderPage() {
   return render(
     <MemoryRouter>
-      <AgentCrewPage />
+      <CommunityPage />
     </MemoryRouter>
   );
 }
@@ -80,7 +80,7 @@ beforeEach(() => {
   api.listThreads.mockResolvedValue(ok({ threads: [] }));
 });
 
-describe('AgentCrewPage', () => {
+describe('CommunityPage', () => {
   it('shows the closed-beta notice and loads nothing else for non-testers', async () => {
     api.access.mockResolvedValue(access({ has_access: false }));
     renderPage();
